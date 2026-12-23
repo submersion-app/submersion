@@ -49,6 +49,9 @@ class FakeApplePeripheralManager extends UniversalBlePeripheralPlatform {
   /// The next add fails after power-on, as `didAdd` reporting an error does.
   bool failNextAdd = false;
 
+  /// Every start fails with this until it is cleared.
+  Object? failStart;
+
   /// Runs once the service is hosted, before the add reports back.
   Future<void> Function()? afterAdd;
 
@@ -124,6 +127,7 @@ class FakeApplePeripheralManager extends UniversalBlePeripheralPlatform {
     ManufacturerData? manufacturerData,
     PeripheralPlatformConfig? platformConfig,
   }) async {
+    if (failStart case final error?) throw error;
     advertising = state == PeripheralReadinessState.ready;
   }
 

@@ -75,6 +75,12 @@ class InMemoryNearbyCarrier implements NearbyCarrier {
   @override
   final bool canAdvertise;
 
+  @override
+  bool get isFindable => canAdvertise;
+
+  @override
+  Stream<bool> get findableChanges => const Stream.empty();
+
   bool _advertising = false;
   NearbyAvailability _state = NearbyAvailability.ready;
   bool _scanning = false;

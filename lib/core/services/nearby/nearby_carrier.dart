@@ -65,8 +65,16 @@ abstract class NearbyEndpoint {
 /// Moves bytes between nearby devices: advertise to be found, scan to find,
 /// connect to open an [NearbyEndpoint].
 abstract class NearbyCarrier {
-  /// False where the platform cannot host the Submersion service (Linux).
+  /// False where the platform cannot host the Submersion service.
   bool get canAdvertise;
+
+  /// Whether other devices can find this one, as far as is known: true
+  /// until [startAdvertising] fails with [NearbyNotFindable], and again once
+  /// it succeeds. Always false without [canAdvertise].
+  bool get isFindable;
+
+  /// Changes to [isFindable].
+  Stream<bool> get findableChanges;
 
   Future<void> startAdvertising();
 

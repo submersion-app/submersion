@@ -92,8 +92,23 @@ class BleNearbyCarrier implements NearbyCarrier {
   /// off since.
   bool _serviceInPlace = false;
 
+  bool _findable = true;
+  final _findableChanges = StreamController<bool>.broadcast();
+
   @override
   bool get canAdvertise => _canAdvertise;
+
+  @override
+  bool get isFindable => _canAdvertise && _findable;
+
+  @override
+  Stream<bool> get findableChanges => _findableChanges.stream;
+
+  void _setFindable(bool findable) {
+    if (_findable == findable || _findableChanges.isClosed) return;
+    _findable = findable;
+    _findableChanges.add(findable);
+  }
 
   @override
   Stream<NearbyPeerSighting> get sightings => _sightings.stream;
@@ -238,6 +253,16 @@ class BleNearbyCarrier implements NearbyCarrier {
     if (!canAdvertise) {
       throw UnsupportedError('This platform cannot host the nearby service');
     }
+    try {
+      await _hostAndAdvertise();
+      _setFindable(true);
+    } on NearbyNotFindable {
+      _setFindable(false);
+      rethrow;
+    }
+  }
+
+  Future<void> _hostAndAdvertise() async {
     await _hostService();
     // Disposed meanwhile: the next carrier owns the request handlers now.
     if (_incoming.isClosed) return;
@@ -403,6 +428,7 @@ class BleNearbyCarrier implements NearbyCarrier {
     await _sightings.close();
     await _incoming.close();
     await _availability.close();
+    await _findableChanges.close();
   }
 
   /// The largest read answer that cannot trigger a long read: an ATT read
