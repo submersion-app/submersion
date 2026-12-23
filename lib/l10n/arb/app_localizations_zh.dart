@@ -70834,7 +70834,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get problemReport_failGithub => '目前无法连接 GitHub。草稿已保留。';
 
   @override
-  String get problemReport_failOffline => '无法发送报告。请检查网络连接。草稿已保留。';
+  String get problemReport_failOffline =>
+      '没有收到回复，因此无法确定报告是否已发送。请检查网络连接后重试。草稿已保留。';
 
   @override
   String get problemReport_failUnexpected => '发送时出错。草稿已保留。';

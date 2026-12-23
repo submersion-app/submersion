@@ -76817,7 +76817,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get problemReport_failOffline =>
-      'تعذر إرسال البلاغ. تحقق من اتصالك. مسودتك محفوظة.';
+      'لم يصل رد، لذا ربما أُرسل البلاغ وربما لم يُرسل. تحقق من اتصالك وأعد المحاولة. مسودتك محفوظة.';
 
   @override
   String get problemReport_failUnexpected =>

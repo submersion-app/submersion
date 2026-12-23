@@ -203,6 +203,22 @@ void main() {
       expect(find.text('Report sent'), findsOneWidget);
     });
 
+    testWidgets('are not called unpublished after a lost answer', (
+      tester,
+    ) async {
+      await open(tester);
+      await agreeAndSend(tester);
+      expect(find.textContaining('Nothing is published yet'), findsOneWidget);
+      harness.relay.onSend = (_) =>
+          throw const RelayException(RelayError.offline, resultUnknown: true);
+
+      await tester.tap(find.text('Send as a new report'));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('may or may not have been'), findsOneWidget);
+      expect(find.textContaining('Nothing is published yet'), findsNothing);
+    });
+
     testWidgets('one that was closed meanwhile goes', (tester) async {
       await open(tester);
       await agreeAndSend(tester);

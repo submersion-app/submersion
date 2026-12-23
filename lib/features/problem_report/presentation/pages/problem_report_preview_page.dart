@@ -52,8 +52,8 @@ class _ProblemReportPreviewPageState
   Future<void> _begin() async {
     if (!mounted) return;
     final state = await ref.read(problemReportNotifierProvider.future);
-    if (!mounted || state.phase == SendPhase.sending) return;
-    ref.read(problemReportNotifierProvider.notifier).startPreview();
+    // A send that is running or has ended is shown as it stands.
+    if (!mounted || state.phase != SendPhase.idle) return;
     // Reached by a typed address, past the checks of the form.
     final draft = state.data.draft;
     if (draft == null || validateDraft(draft).isNotEmpty) {
@@ -110,6 +110,7 @@ class _ProblemReportPreviewPageState
               ..._error(state, onRetry: () => _send(_target)),
               SimilarIssuesView(
                 issues: state.similar,
+                isUnpublished: state.data.draft?.unconfirmed.isEmpty ?? true,
                 onOpen: (issue) => _open(issue.url),
                 onChoose: _send,
               ),

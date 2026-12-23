@@ -75129,7 +75129,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get problemReport_failOffline =>
-      'De melding kon niet worden verzonden. Controleer je verbinding. Je concept blijft bewaard.';
+      'Er kwam geen antwoord. Misschien is de melding verzonden, misschien niet. Controleer je verbinding en probeer het opnieuw. Je concept blijft bewaard.';
 
   @override
   String get problemReport_failUnexpected =>

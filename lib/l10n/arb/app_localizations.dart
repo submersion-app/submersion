@@ -117332,7 +117332,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemReport_failOffline.
   ///
   /// In en, this message translates to:
-  /// **'The report could not be sent. Check your connection. Your draft is kept.'**
+  /// **'No answer arrived, so the report may or may not have been sent. Check your connection and retry. Your draft is kept.'**
   String get problemReport_failOffline;
 
   /// No description provided for @problemReport_failUnexpected.

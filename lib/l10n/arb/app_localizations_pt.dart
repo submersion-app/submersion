@@ -75553,7 +75553,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get problemReport_failOffline =>
-      'Não foi possível enviar o relatório. Verifique sua conexão. Seu rascunho foi mantido.';
+      'Nenhuma resposta chegou, então o relatório pode ou não ter sido enviado. Verifique sua conexão e tente novamente. Seu rascunho foi mantido.';
 
   @override
   String get problemReport_failUnexpected =>

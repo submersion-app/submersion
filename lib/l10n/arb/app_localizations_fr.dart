@@ -75736,7 +75736,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get problemReport_failOffline =>
-      'Le rapport n\'a pas pu être envoyé. Vérifiez votre connexion. Votre brouillon est conservé.';
+      'Aucune réponse n\'est arrivée. Le rapport a peut-être été envoyé, peut-être pas. Vérifiez votre connexion et réessayez. Votre brouillon est conservé.';
 
   @override
   String get problemReport_failUnexpected =>

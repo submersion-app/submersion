@@ -75618,7 +75618,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get problemReport_failOffline =>
-      'No se ha podido enviar el informe. Comprueba tu conexión. Tu borrador se conserva.';
+      'No ha llegado respuesta, así que el informe puede haberse enviado o no. Comprueba tu conexión e inténtalo de nuevo. Tu borrador se conserva.';
 
   @override
   String get problemReport_failUnexpected =>

@@ -21740,7 +21740,7 @@
   "problemReport_failTextMismatch": "Diese App-Version kann keine Berichte mehr senden. Aktualisiere die App und versuche es erneut. Dein Entwurf bleibt erhalten.",
   "problemReport_failTargetClosed": "Dieser Eintrag wurde inzwischen geschlossen. Wähle einen anderen oder sende einen neuen Bericht.",
   "problemReport_failGithub": "GitHub ist gerade nicht erreichbar. Dein Entwurf bleibt erhalten.",
-  "problemReport_failOffline": "Der Bericht konnte nicht gesendet werden. Prüfe deine Verbindung. Dein Entwurf bleibt erhalten.",
+  "problemReport_failOffline": "Es kam keine Antwort. Vielleicht wurde der Bericht gesendet, vielleicht auch nicht. Prüfe deine Verbindung und versuche es erneut. Dein Entwurf bleibt erhalten.",
   "problemReport_failUnexpected": "Beim Senden ist etwas schiefgegangen. Dein Entwurf bleibt erhalten.",
   "problemReport_sentTitle": "Bericht gesendet",
   "problemReport_sentNew": "Er ist auf GitHub öffentlich als Nr. {number}. Du findest ihn unter Meine Berichte wieder.",

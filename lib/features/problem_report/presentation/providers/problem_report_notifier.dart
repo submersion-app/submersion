@@ -27,6 +27,7 @@ class ProblemReportState {
     this.similar = const [],
     this.error,
     this.published,
+    this.saveFailed = false,
   });
 
   final ProblemReportData data;
@@ -41,14 +42,19 @@ class ProblemReportState {
   /// written since.
   final SentReport? published;
 
-  /// The same phase with other [data].
-  ProblemReportState withData(ProblemReportData data) => ProblemReportState(
-    data: data,
-    phase: phase,
-    similar: similar,
-    error: error,
-    published: published,
-  );
+  /// Whether the last save failed, so that [data] is only in memory.
+  final bool saveFailed;
+
+  /// The same phase with other [data] or another outcome of saving it.
+  ProblemReportState copyWith({ProblemReportData? data, bool? saveFailed}) =>
+      ProblemReportState(
+        data: data ?? this.data,
+        saveFailed: saveFailed ?? this.saveFailed,
+        phase: phase,
+        similar: similar,
+        error: error,
+        published: published,
+      );
 }
 
 /// The report being written and the ones already sent.
@@ -72,7 +78,12 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
   void edit(ProblemReportDraft draft) {
     final current = state.requireValue;
     if (current.phase == SendPhase.sending) return;
-    state = AsyncData(ProblemReportState(data: current.data.withDraft(draft)));
+    state = AsyncData(
+      ProblemReportState(
+        data: current.data.withDraft(draft),
+        saveFailed: current.saveFailed,
+      ),
+    );
     _pendingSave?.cancel();
     _pendingSave = Timer(_saveDelay, () => unawaited(flush()));
   }
@@ -84,28 +95,39 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     if (!ref.mounted) return;
     final data = state.value?.data;
     if (data == null) return;
+    var failed = false;
     try {
       await _store.save(data);
     } on Object catch (e) {
+      failed = true;
       _logger.warning('Problem report could not be saved', error: e);
     }
+    if (!ref.mounted) return;
+    final current = state.requireValue;
+    if (current.saveFailed == failed) return;
+    state = AsyncData(current.copyWith(saveFailed: failed));
   }
 
   /// Deletes the draft. One on its way can no longer be taken back.
   Future<void> discard() async {
     if (state.requireValue.phase == SendPhase.sending) return;
     state = AsyncData(
-      ProblemReportState(data: state.requireValue.data.withDraft(null)),
+      ProblemReportState(
+        data: state.requireValue.data.withDraft(null),
+        saveFailed: state.requireValue.saveFailed,
+      ),
     );
     await flush();
   }
 
-  /// Starts a visit to the preview. What an earlier visit left behind, such
+  /// Starts a new visit to the preview. What an earlier one left behind, such
   /// as an error to retry, must not send without the diver agreeing again.
   void startPreview() {
     final current = state.requireValue;
     if (current.phase == SendPhase.sending) return;
-    state = AsyncData(ProblemReportState(data: current.data));
+    state = AsyncData(
+      ProblemReportState(data: current.data, saveFailed: current.saveFailed),
+    );
   }
 
   /// Sends the draft. Every failure keeps it.
@@ -116,6 +138,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     state = AsyncData(
       ProblemReportState(
         data: before.data,
+        saveFailed: before.saveFailed,
         phase: SendPhase.sending,
         similar: before.similar,
       ),
@@ -157,6 +180,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
           state = AsyncData(
             ProblemReportState(
               data: state.requireValue.data,
+              saveFailed: state.requireValue.saveFailed,
               phase: SendPhase.choosing,
               similar: issues,
             ),
@@ -177,6 +201,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
       state = AsyncData(
         ProblemReportState(
           data: state.requireValue.data,
+          saveFailed: state.requireValue.saveFailed,
           phase: before.phase == SendPhase.choosing
               ? SendPhase.choosing
               : SendPhase.idle,
@@ -263,6 +288,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
         data: data
             .withDraft(isCurrent ? null : draft.asNewReport())
             .copyWith(sent: [report, ...data.sent]),
+        saveFailed: state.requireValue.saveFailed,
         phase: SendPhase.published,
         published: report,
       ),
@@ -272,13 +298,15 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
 
   Future<void> _replaceDraft(ProblemReportDraft draft) {
     final current = state.requireValue;
-    state = AsyncData(current.withData(current.data.withDraft(draft)));
+    state = AsyncData(current.copyWith(data: current.data.withDraft(draft)));
     return flush();
   }
 
   Future<void> _replaceSent(List<SentReport> sent) {
     final current = state.requireValue;
-    state = AsyncData(current.withData(current.data.copyWith(sent: sent)));
+    state = AsyncData(
+      current.copyWith(data: current.data.copyWith(sent: sent)),
+    );
     return flush();
   }
 }

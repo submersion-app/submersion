@@ -21615,7 +21615,7 @@
   "problemReport_failTextMismatch": "Questa versione dell'app non può più inviare segnalazioni. Aggiorna l'app e riprova. La bozza resta salvata.",
   "problemReport_failTargetClosed": "Quella segnalazione è stata chiusa nel frattempo. Scegline un'altra o inviane una nuova.",
   "problemReport_failGithub": "GitHub non è raggiungibile al momento. La bozza resta salvata.",
-  "problemReport_failOffline": "Impossibile inviare la segnalazione. Controlla la connessione. La bozza resta salvata.",
+  "problemReport_failOffline": "Non è arrivata risposta, quindi la segnalazione potrebbe essere stata inviata oppure no. Controlla la connessione e riprova. La bozza resta salvata.",
   "problemReport_failUnexpected": "Qualcosa è andato storto durante l'invio. La bozza resta salvata.",
   "problemReport_sentTitle": "Segnalazione inviata",
   "problemReport_sentNew": "È pubblica su GitHub con il numero {number}. La ritrovi in Le mie segnalazioni.",

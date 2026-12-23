@@ -21615,7 +21615,7 @@
   "problemReport_failTextMismatch": "גרסה זו של האפליקציה כבר לא יכולה לשלוח דיווחים. יש לעדכן את האפליקציה ולנסות שוב. הטיוטה נשמרה.",
   "problemReport_failTargetClosed": "הפנייה הזו נסגרה בינתיים. אפשר לבחור אחרת או לשלוח דיווח חדש.",
   "problemReport_failGithub": "אין כרגע גישה ל-GitHub. הטיוטה נשמרה.",
-  "problemReport_failOffline": "לא ניתן היה לשלוח את הדיווח. יש לבדוק את החיבור. הטיוטה נשמרה.",
+  "problemReport_failOffline": "לא התקבלה תשובה, ולכן ייתכן שהדיווח נשלח וייתכן שלא. יש לבדוק את החיבור ולנסות שוב. הטיוטה נשמרה.",
   "problemReport_failUnexpected": "משהו השתבש בשליחה. הטיוטה נשמרה.",
   "problemReport_sentTitle": "הדיווח נשלח בהצלחה",
   "problemReport_sentNew": "הוא גלוי לכולם ב-GitHub כפנייה מספר {number}. אפשר למצוא אותו שוב תחת הדיווחים שלי.",

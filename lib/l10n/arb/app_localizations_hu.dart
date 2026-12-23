@@ -75126,7 +75126,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get problemReport_failOffline =>
-      'A bejelentést nem sikerült elküldeni. Ellenőrizze a kapcsolatot. A piszkozata megmarad.';
+      'Nem érkezett válasz, ezért nem tudni, hogy a bejelentés elment-e. Ellenőrizze a kapcsolatot, és próbálja újra. A piszkozata megmarad.';
 
   @override
   String get problemReport_failUnexpected =>

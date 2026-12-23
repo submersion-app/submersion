@@ -10,11 +10,16 @@ class SimilarIssuesView extends StatelessWidget {
   const SimilarIssuesView({
     super.key,
     required this.issues,
+    required this.isUnpublished,
     required this.onOpen,
     required this.onChoose,
   });
 
   final List<SimilarIssue> issues;
+
+  /// Whether the report is certain not to be public. A send whose answer was
+  /// lost leaves that open.
+  final bool isUnpublished;
   final ValueChanged<SimilarIssue> onOpen;
   final ValueChanged<SendTarget> onChoose;
 
@@ -29,8 +34,10 @@ class SimilarIssuesView extends StatelessWidget {
           liveRegion: true,
           child: Text(l10n.problemReport_similarTitle, style: text.titleLarge),
         ),
-        const SizedBox(height: Spacing.s8),
-        Text(l10n.problemReport_similarNote, style: text.bodyMedium),
+        if (isUnpublished) ...[
+          const SizedBox(height: Spacing.s8),
+          Text(l10n.problemReport_similarNote, style: text.bodyMedium),
+        ],
         const SizedBox(height: Spacing.s16),
         for (final issue in issues)
           Card(

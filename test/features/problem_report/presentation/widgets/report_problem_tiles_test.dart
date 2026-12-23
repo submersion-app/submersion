@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_disclaimer_gate.dart';
 import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
 import 'package:submersion/features/problem_report/presentation/pages/my_reports_page.dart';
@@ -114,6 +115,20 @@ void main() {
   testWidgets('says that a draft is waiting', (tester) async {
     await pump(tester, store: MemoryReportStore(draft: draft));
     expect(find.text('Draft saved'), findsOneWidget);
+  });
+
+  testWidgets('says nothing about a draft that could not be saved', (
+    tester,
+  ) async {
+    await pump(tester, store: MemoryReportStore()..isDiskFull = true);
+    final notifier = ProviderScope.containerOf(
+      tester.element(find.byType(ReportProblemTiles)),
+    ).read(problemReportNotifierProvider.notifier);
+    notifier.edit(draft);
+    await notifier.flush();
+    await tester.pumpAndSettle();
+
+    expect(find.text('Draft saved'), findsNothing);
   });
 
   testWidgets('says nothing about an empty draft', (tester) async {

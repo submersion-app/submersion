@@ -1,7 +1,7 @@
 # Terms of Use
 
 **App:** Submersion
-**Last Updated:** 2026-07-11
+**Last Updated:** 2026-12-22
 
 ## Acceptance of Terms
 

@@ -78,9 +78,9 @@
 
 **Produces:** `class GitHub(env)`: `createIssue(title, body, type)`, `createComment(issue, body)`, `searchOpenIssues(title): Promise<SimilarIssue[]>` (up to 5), `getIssue(n)`, `userExists(login)`, `findByReference(ref, since)`
 
-App JWT signed with WebCrypto RS256; the installation token is reused in memory until 5 minutes before expiry. New issues carry the label `reported-in-app`. The search query is the title with search operators and quotes removed, cut to 200 characters, plus `repo:`, `is:issue`, `is:open`. `findByReference` lists recent issues and comments by the App since the time given and does not use search, whose index lags.
+App JWT signed with WebCrypto RS256; the installation token is reused in memory until 5 minutes before expiry. New issues carry the label `reported-in-app`. A comment has no title of its own, so it starts with the report's title in an escaped `<pre>` block, followed by the body; the text hash stays that of title and body. The search query is the title with search operators and quotes removed, cut to 200 characters, plus `repo:`, `is:issue`, `is:open`. `findByReference` lists recent issues and comments by the App since the time given and does not use search, whose index lags.
 
-- [ ] **Step 1: Failing tests:** token reuse and renewal; `type` is `Bug` or `Feature`; a title of `repo:x is:closed "` cannot change the search scope; 403, 429 and 5xx become `github_unavailable`; `findByReference` finds an issue and a comment.
+- [ ] **Step 1: Failing tests:** token reuse and renewal; `type` is `Bug` or `Feature`; a title of `repo:x is:closed "` cannot change the search scope; 403, 429 and 5xx become `github_unavailable`; `findByReference` finds an issue and a comment; a comment starts with the title, and a title holding `</pre>` stays literal.
 - [ ] **Step 2:** Fail. **Step 3:** Implement. **Step 4:** Pass. **Step 5:** Commit.
 
 ### Task 4: Sending

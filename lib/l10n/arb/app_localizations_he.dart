@@ -74035,7 +74035,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get problemReport_failOffline =>
-      'לא ניתן היה לשלוח את הדיווח. יש לבדוק את החיבור. הטיוטה נשמרה.';
+      'לא התקבלה תשובה, ולכן ייתכן שהדיווח נשלח וייתכן שלא. יש לבדוק את החיבור ולנסות שוב. הטיוטה נשמרה.';
 
   @override
   String get problemReport_failUnexpected => 'משהו השתבש בשליחה. הטיוטה נשמרה.';

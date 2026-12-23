@@ -1,3 +1,5 @@
+import 'dart:io' show FileSystemException;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -32,11 +34,15 @@ class MemoryReportStore implements ProblemReportStore {
   ProblemReportData data;
   int saves = 0;
 
+  /// Makes every save fail.
+  bool isDiskFull = false;
+
   @override
   Future<ProblemReportData> load() async => data;
 
   @override
   Future<void> save(ProblemReportData data) async {
+    if (isDiskFull) throw const FileSystemException('No space left');
     saves++;
     this.data = data;
   }

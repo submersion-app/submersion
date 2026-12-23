@@ -20,10 +20,12 @@ class ReportProblemTiles extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final data = ref.watch(reportRelayUriProvider) == null
+    final state = ref.watch(reportRelayUriProvider) == null
         ? null
-        : ref.watch(problemReportNotifierProvider).value?.data;
-    final hasDraft = !(data?.draft?.isEmpty ?? true);
+        : ref.watch(problemReportNotifierProvider).value;
+    final data = state?.data;
+    final hasDraft =
+        !(data?.draft?.isEmpty ?? true) && !(state?.saveFailed ?? false);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [

@@ -12,6 +12,7 @@ import 'package:submersion/features/problem_report/presentation/providers/proble
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
 import 'package:submersion/features/settings/presentation/about_links.dart';
 
+import '../../support/fake_report_relay.dart';
 import '../../support/problem_report_harness.dart';
 
 void main() {
@@ -188,11 +189,11 @@ void main() {
       store: MemoryReportStore(draft: draft),
     );
     await harness.pump(tester);
-    await ProviderScope.containerOf(
-          tester.element(find.byType(ProblemReportPage)),
-        )
-        .read(problemReportNotifierProvider.notifier)
-        .send(const TargetUndecided());
+    final router = GoRouter.of(tester.element(find.byType(ProblemReportPage)));
+    final form = router.routerDelegate.currentConfiguration;
+    await notifierOf(tester).send(const TargetUndecided());
+    await tester.pumpAndSettle();
+    router.restore(form);
     await tester.pumpAndSettle();
 
     expect(find.text('Chart is empty'), findsNothing);
@@ -229,6 +230,8 @@ void main() {
     await harness.pump(tester);
     harness.relay.offline = true;
     await notifierOf(tester).send(const TargetUndecided());
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
@@ -278,6 +281,79 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(ProblemReportPreviewPage), findsOneWidget);
+  });
+
+  // Back in a browser uncovers the form while the report is on its way.
+  group('after a browser went back during a send the form shows', () {
+    Future<void> send(WidgetTester tester, Future<SendResult> answer) async {
+      final harness = ProblemReportHarness(
+        store: MemoryReportStore(draft: draft),
+      );
+      await harness.pump(tester);
+      harness.relay.onSend = (_) => answer;
+      final router = GoRouter.of(
+        tester.element(find.byType(ProblemReportPage)),
+      );
+      final form = router.routerDelegate.currentConfiguration;
+      await tester.tap(find.text('Preview'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(Checkbox));
+      await tester.pump();
+      await tester.tap(find.text('Send report'));
+      await tester.pump();
+      router.restore(form);
+      await tester.pumpAndSettle();
+      expect(find.byType(ProblemReportPreviewPage), findsNothing);
+    }
+
+    testWidgets('that it was published', (tester) async {
+      final answer = Completer<SendResult>();
+      await send(tester, answer.future);
+      answer.complete(fakePublished(6071, text: draft));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Report sent'), findsOneWidget);
+      await tester.tap(find.text('Done'));
+      await tester.pumpAndSettle();
+      expect(find.text('Home'), findsOneWidget);
+    });
+
+    testWidgets('that it failed', (tester) async {
+      final answer = Completer<SendResult>();
+      await send(tester, answer.future);
+      answer.completeError(const RelayException(RelayError.rateLimited));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Too many reports'), findsOneWidget);
+    });
+
+    testWidgets('the similar issues', (tester) async {
+      final answer = Completer<SendResult>();
+      await send(tester, answer.future);
+      answer.complete(SendNeedsChoice([fakeSimilar(1)]));
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('Similar issue 1'), findsOneWidget);
+    });
+  });
+
+  testWidgets('claims no saved draft while saving fails', (tester) async {
+    final harness = ProblemReportHarness();
+    await harness.pump(tester);
+    harness.store.isDiskFull = true;
+    await tester.enterText(field('Title'), 'Disk is full');
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Draft saved on this device'), findsNothing);
+
+    await tester.enterText(field('Title'), 'Disk is still full');
+    await tester.pump();
+    expect(find.text('Draft saved on this device'), findsNothing);
+
+    harness.store.isDiskFull = false;
+    await tester.enterText(field('Title'), 'Disk has room');
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Draft saved on this device'), findsOneWidget);
+    expect(harness.store.data.draft?.title, 'Disk has room');
   });
 
   testWidgets('discards only after asking', (tester) async {

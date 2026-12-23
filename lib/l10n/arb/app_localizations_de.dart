@@ -75434,7 +75434,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemReport_failOffline =>
-      'Der Bericht konnte nicht gesendet werden. Prüfe deine Verbindung. Dein Entwurf bleibt erhalten.';
+      'Es kam keine Antwort. Vielleicht wurde der Bericht gesendet, vielleicht auch nicht. Prüfe deine Verbindung und versuche es erneut. Dein Entwurf bleibt erhalten.';
 
   @override
   String get problemReport_failUnexpected =>

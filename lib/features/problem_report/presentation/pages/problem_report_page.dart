@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
 import 'package:submersion/features/problem_report/presentation/problem_report_paths.dart';
@@ -146,8 +147,25 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
       return _reveal(problems.keys.toSet());
     }
     _isOpeningPreview = true;
+    _notifier.startPreview();
     await _notifier.flush();
     if (!mounted) return;
+    await _openPreview();
+  }
+
+  /// Brings the preview back when a send ends without it, so that the diver
+  /// learns what became of the report.
+  void _showOutcome() {
+    final matches = GoRouter.of(
+      context,
+    ).routerDelegate.currentConfiguration.matches;
+    if (leafMatch(matches.last).matchedLocation == ProblemReportPaths.preview) {
+      return;
+    }
+    unawaited(_openPreview());
+  }
+
+  Future<void> _openPreview() async {
     await context.push(ProblemReportPaths.preview);
     if (!mounted) return;
     final state = ref.read(problemReportNotifierProvider).value;
@@ -196,6 +214,17 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
       (previous, next) {
         if (previous != null && next == null) _startOver();
       },
+    );
+    ref.listen(
+      problemReportNotifierProvider.select((state) => state.value?.phase),
+      (previous, _) {
+        if (previous == SendPhase.sending) _showOutcome();
+      },
+    );
+    final saveFailed = ref.watch(
+      problemReportNotifierProvider.select(
+        (state) => state.value?.saveFailed ?? false,
+      ),
     );
     // A browser's Back button leaves the preview even during a send. Text
     // typed now would be lost when the send ends.
@@ -310,7 +339,7 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
                   onPressed: _preview,
                   child: Text(l10n.problemReport_preview),
                 ),
-                if (!_draft.isEmpty) ...[
+                if (!_draft.isEmpty && !saveFailed) ...[
                   const SizedBox(height: Spacing.s8),
                   Text(
                     l10n.problemReport_draftSaved,

@@ -75594,7 +75594,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get problemReport_failOffline =>
-      'Impossibile inviare la segnalazione. Controlla la connessione. La bozza resta salvata.';
+      'Non è arrivata risposta, quindi la segnalazione potrebbe essere stata inviata oppure no. Controlla la connessione e riprova. La bozza resta salvata.';
 
   @override
   String get problemReport_failUnexpected =>
