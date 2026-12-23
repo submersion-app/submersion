@@ -1,6 +1,8 @@
 part of 'app_database_migrations.dart';
 
-/// The backstops that run on every open, after any upgrade.
+/// The full pass: every backstop, after any upgrade. An open runs it only
+/// when `BeforeOpenDecision` finds a reason to, and Repair database on demand.
+/// "On a full pass" in this folder means here.
 ///
 /// A database that arrives by restore or by adopting a synced copy never
 /// runs the upgrade ladder, so each rung that must hold for every file is
@@ -415,7 +417,7 @@ extension BeforeOpenBackstops on AppDatabase {
     // v171 backstop: re-assert trip_day_weather (same parallel-branch
     // version-collision self-heal). The helper is CREATE TABLE IF NOT
     // EXISTS plus CREATE UNIQUE INDEX IF NOT EXISTS, so it is a no-op on
-    // every open after the first.
+    // every pass after the first.
     await _assertTripDayWeatherSchema();
 
     // v173 backstop: re-assert dive_types.short_name (same
@@ -430,13 +432,13 @@ extension BeforeOpenBackstops on AppDatabase {
     // v175 backstop: re-assert dive_computers.equipment_id (gear twins;
     // same parallel-branch version-collision self-heal). Column only:
     // backfillDiveComputerGearTwins is a full-table pass that belongs to
-    // the ladder, and re-running it on every open would resurrect a gear
+    // the ladder, and re-running it on a full pass would resurrect a gear
     // item the user deleted.
     await _assertDiveComputerEquipmentColumn();
 
     // v180 backstop: re-assert the dives statistics-exclusion columns
     // (same parallel-branch version-collision self-heal). Safe to re-run
-    // on every open: the helper is column-only with no backfill, so it
+    // on a full pass: the helper is column-only with no backfill, so it
     // cannot resurrect or overwrite diver data.
     await _assertDiveStatsExclusionColumns();
 
@@ -564,13 +566,13 @@ extension BeforeOpenBackstops on AppDatabase {
 
     // v186 backstop: re-assert pre_dive_checklist_template_items.
     // equipment_id (same parallel-branch version-collision self-heal).
-    // Safe to re-run on every open: the helper is column-only with no
+    // Safe to re-run on a full pass: the helper is column-only with no
     // backfill, so it cannot resurrect or overwrite diver data.
     await _assertTemplateItemEquipmentIdColumn();
 
     // v187 backstop: re-assert pre_dive_session_items.overdue_services
     // (same parallel-branch version-collision self-heal). Safe to re-run
-    // on every open: the helper is column-only with no backfill, so it
+    // on a full pass: the helper is column-only with no backfill, so it
     // cannot resurrect or overwrite diver data.
     await _assertSessionItemOverdueServicesColumn();
 
@@ -582,7 +584,7 @@ extension BeforeOpenBackstops on AppDatabase {
 
     // v189 backstop: re-assert media.equipment_id and its index (same
     // parallel-branch version-collision self-heal). Safe to re-run on
-    // every open: column-and-index only, no backfill, so it cannot
+    // a full pass: column-and-index only, no backfill, so it cannot
     // resurrect or overwrite diver data.
     await _assertMediaEquipmentIdColumn();
 
@@ -621,7 +623,7 @@ extension BeforeOpenBackstops on AppDatabase {
 
     // v147 backstop: re-run the buddy_roles fold (parallel-branch
     // schema-version collision self-heal). This is safe to re-run on
-    // every open, unlike the #553 inline-cert copy above, which must
+    // a full pass, unlike the #553 inline-cert copy above, which must
     // NEVER run here -- that helper's source columns (buddies.
     // certification_level/_agency) survive until v110, so re-running it
     // in beforeOpen would resurrect a user-deleted buddy cert from
@@ -640,7 +642,7 @@ extension BeforeOpenBackstops on AppDatabase {
     // the seed runs only in onCreate and the one-shot v93 step -- yet a
     // replace-adopt clears dive_types and refills from a payload that omits
     // built-ins, and a library copied from an already-empty device carries
-    // the hole with it. Re-assert on every open, mirroring the built-in
+    // the hole with it. Re-assert on a full pass, mirroring the built-in
     // species seed. INSERT OR IGNORE is idempotent, and the stable slug ids
     // are exactly what dive_dive_types references, so orphaned junction
     // rows resolve again.
@@ -656,9 +658,9 @@ extension BeforeOpenBackstops on AppDatabase {
     // that claims the same schema version can advance user_version past
     // the v99 block without creating its objects, and no later migration
     // would ever repair that. The ALTER is PRAGMA-guarded, so re-assert
-    // the v99 object on every open. (buddy_roles was also created here
+    // the v99 object on a full pass. (buddy_roles was also created here
     // historically; v147 dropped it, so it must NOT be re-created below
-    // -- doing so would resurrect the dropped table on every open.)
+    // -- doing so would resurrect the dropped table on each full pass.)
     final certCols = await customSelect(
       "PRAGMA table_info('certifications')",
     ).get();
@@ -731,7 +733,7 @@ extension BeforeOpenBackstops on AppDatabase {
     // so a database created fresh at a recent schema version -- or
     // arriving via restore or sync-adopt -- never got them, and per-dive
     // child lookups degraded to full scans of million-row tables.
-    // Re-assert the canonical set on every open (IF NOT EXISTS: free
+    // Re-assert the canonical set on a full pass (IF NOT EXISTS: free
     // after the first heal). ANALYZE runs inside only when something was
     // actually created.
     final createdIndexes = await ensurePerformanceIndexes(this);

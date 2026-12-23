@@ -82,7 +82,7 @@ Future<bool> _heldByOtherType(
 ///      canonical serial for transmitters), any status except `wanted`
 ///   4. a new item at the live chain id
 ///
-/// Safe to run on every open and after every sync: a linked device is never
+/// Safe to run on a full pass and after every sync: a linked device is never
 /// touched, so a second pass changes nothing.
 ///
 /// Every row it writes is left with a NULL hlc, unlike the v175 backfill, so

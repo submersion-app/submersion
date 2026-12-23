@@ -2229,7 +2229,7 @@ class AppDatabase extends _$AppDatabase {
   int get schemaVersion => currentSchemaVersion;
 
   /// The upgrade ladder, the helpers its rungs call and the backstops
-  /// that run on every open live in `migrations/`, outside this library.
+  /// that run on a full pass live in `migrations/`, outside this library.
   /// drift_dev resolves all of this library while it generates code, so
   /// what is declared here is paid for on every build (issue #2502).
   @override

@@ -55,7 +55,7 @@ extension DataSourceMigrations on AppDatabase {
   /// before it drops, so a dive that had primary legacy rows has a primary
   /// series row and is still healed.
   ///
-  /// Runs on every open; a cheap no-op once healed (the NOT EXISTS guard leaves
+  /// Runs on a full pass; a cheap no-op once healed (the NOT EXISTS guard leaves
   /// nothing to insert). Local-only by design: the id is deterministic
   /// (`legacy-src-<diveId>`), so every device heals to the identical row
   /// without syncing, and a device on an older build simply heals itself after
@@ -144,7 +144,7 @@ extension DataSourceMigrations on AppDatabase {
   /// parent column (issue #1064), and to the consolidation service's
   /// same-computer guard.
   ///
-  /// Runs on every open; a cheap no-op once healed (the `IN` set is empty when
+  /// Runs on a full pass; a cheap no-op once healed (the `IN` set is empty when
   /// no dive is missing attribution). Local-only by design: the value is
   /// derived from already-synced `dive_data_sources` rows, so every device
   /// heals to the identical id independently. It never touches the dive's HLC,

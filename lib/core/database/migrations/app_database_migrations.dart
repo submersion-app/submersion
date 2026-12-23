@@ -1,5 +1,5 @@
 /// The migrations of [AppDatabase]: the upgrade ladder, the helpers its
-/// rungs call, and the backstops that run on every open.
+/// rungs call, and the backstops that run on a full pass.
 ///
 /// Kept out of `database.dart` on purpose. During code generation
 /// drift_dev resolves the whole library that declares the database, so

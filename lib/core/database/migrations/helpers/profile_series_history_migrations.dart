@@ -43,7 +43,7 @@ extension ProfileSeriesHistoryMigrations on AppDatabase {
   /// Backfill history rows for existing series using the safest classifier
   /// the current schema supports.
   ///
-  /// Runs on every open, so only series that still lack a history row are
+  /// Runs on a full pass, so only series that still lack a history row are
   /// classified: the per-row source lookup is skipped for the rest.
   ///
   /// Minimal old-schema fixtures do not all carry `source_id`,

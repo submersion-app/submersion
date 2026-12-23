@@ -101,7 +101,7 @@ const String _recordedNobody = '[]';
 /// v260: fills `dive_tanks.shared_computer_ids` on every consolidated dive
 /// nothing has recorded it for yet (see [inferSharedComputers]).
 ///
-/// Runs on upgrade and on every open, so a consolidated dive that arrives
+/// Runs on upgrade and on a full pass, so a consolidated dive that arrives
 /// after the upgrade (folded on a pre-v260 peer, or synced into a fresh
 /// install, which runs no rungs) is inferred too. A dive is a candidate
 /// while any cylinder of its primary computer, the only merge targets, is
