@@ -8,7 +8,7 @@ import 'package:drift/drift.dart';
 import 'package:submersion/core/database/tables/buddy_tables.dart';
 import 'package:submersion/core/database/tables/trip_tables.dart';
 
-/// A course the diver takes on a trip, and the days it runs there (v468,
+/// A course the diver takes on a trip, and the days it runs there (v469,
 /// issue #5913). A course is also on a trip through the dives logged for it
 /// there, which is read from the dives and never stored here. Both parents
 /// cascade: a link means nothing without its trip or its course. A course is

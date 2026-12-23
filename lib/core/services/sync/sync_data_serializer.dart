@@ -5976,7 +5976,7 @@ class SyncDataSerializer {
     );
   }
 
-  /// Applies incoming `trip_courses` rows (v468, issue #5913).
+  /// Applies incoming `trip_courses` rows (v469, issue #5913).
   ///
   /// A link has its own uuid and a unique (trip, course) pair, so two devices
   /// that each put a course on a trip while apart mint two ids for one pair.
@@ -12526,7 +12526,7 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
-  /// The courses a diver takes on a trip (v468, issue #5913).
+  /// The courses a diver takes on a trip (v469, issue #5913).
   Future<List<Map<String, dynamic>>> _exportTripCourses(
     String? hlcSince,
   ) async {

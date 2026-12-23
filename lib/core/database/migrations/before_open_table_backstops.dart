@@ -219,7 +219,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v409 backstop: a trip's site wish list (synced, idempotent).
     await _assertTripSiteWishesTable();
 
-    // v468 backstop: the courses taken on a trip (synced, idempotent, issue
+    // v469 backstop: the courses taken on a trip (synced, idempotent, issue
     // #5913).
     await _assertTripCoursesTable();
 
