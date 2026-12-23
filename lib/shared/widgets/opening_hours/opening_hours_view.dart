@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/core/opening_hours/opening_status.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/util/site_time_zone.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/shared/widgets/opening_hours/opening_schedule_editor.dart'
@@ -130,7 +131,7 @@ class OpeningHoursView extends ConsumerWidget {
       children: [
         if (statusText != null)
           Padding(
-            padding: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.only(bottom: Spacing.s8),
             child: Text(
               statusText,
               key: const ValueKey('opening_hours_status'),
@@ -147,7 +148,10 @@ class OpeningHoursView extends ConsumerWidget {
           for (final schedule in schedules) ...[
             if (heading(schedule) case final title?)
               Padding(
-                padding: const EdgeInsets.only(top: 6, bottom: 2),
+                padding: const EdgeInsets.only(
+                  top: Spacing.s6,
+                  bottom: Spacing.s2,
+                ),
                 child: Text(
                   title,
                   key: const ValueKey('opening_hours_heading'),
@@ -171,7 +175,7 @@ class OpeningHoursView extends ConsumerWidget {
           ],
         if (note != null && note.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
+            padding: const EdgeInsets.only(top: Spacing.s8),
             child: Text(note, style: secondary),
           ),
       ],
@@ -196,12 +200,12 @@ class _DayGroupRow extends StatelessWidget {
       fontWeight: today ? FontWeight.bold : null,
     );
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 2),
+      padding: const EdgeInsets.symmetric(vertical: Spacing.s2),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Expanded(flex: 2, child: Text(days, style: style)),
-          const SizedBox(width: 12),
+          const SizedBox(width: Spacing.s12),
           Expanded(
             flex: 3,
             child: Text(hours, style: style, textAlign: TextAlign.end),

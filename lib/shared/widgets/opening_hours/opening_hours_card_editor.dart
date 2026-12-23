@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/opening_hours/opening_hours.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/shared/widgets/forms/form_style.dart';
 import 'package:submersion/shared/widgets/opening_hours/opening_hours_validation.dart';
 import 'package:submersion/shared/widgets/opening_hours/opening_schedule_editor.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -78,7 +80,7 @@ class _OpeningHoursCardEditorState<T> extends State<OpeningHoursCardEditor<T>> {
         final ids = _idsFor(hours.schedules.length);
         final invalid = invalidOpeningDays(hours);
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: FormStyle.rowInset),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -93,7 +95,7 @@ class _OpeningHoursCardEditorState<T> extends State<OpeningHoursCardEditor<T>> {
               if (!hours.alwaysOpen) ...[
                 if (hours.schedules.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    padding: const EdgeInsets.symmetric(vertical: Spacing.s4),
                     child: Text(
                       l10n.diveSites_hours_noSchedule,
                       style: theme.textTheme.bodyMedium?.copyWith(
@@ -147,7 +149,7 @@ class _OpeningHoursCardEditorState<T> extends State<OpeningHoursCardEditor<T>> {
               if (invalid.isNotEmpty &&
                   !openingHoursCanBeSaved(widget.session, widget.field))
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: Spacing.s8),
                   child: Text(
                     l10n.diveSites_hours_invalid,
                     style: TextStyle(color: theme.colorScheme.error),
@@ -168,7 +170,7 @@ class _OpeningHoursCardEditorState<T> extends State<OpeningHoursCardEditor<T>> {
                       : _hours.copyWith(note: text),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: Spacing.s8),
             ],
           ),
         );
