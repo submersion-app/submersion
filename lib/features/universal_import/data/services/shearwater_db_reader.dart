@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:sqlite3/common.dart';
 
 import 'package:submersion/core/platform/zlib/platform_zlib.dart';
+import 'package:submersion/core/utils/map_in_slices.dart';
 import 'package:submersion/features/universal_import/data/services/sqlite_temp_copy.dart';
 
 /// One GF99 reading from `dive_log_records`, in seconds from the start of
@@ -241,8 +242,11 @@ ORDER BY currentTime
   ///
   /// Joins dive_details with log_data, decompresses binary profile data,
   /// and parses embedded JSON fields. Empty strings are normalized to null.
-  static Future<List<ShearwaterRawDive>> readDives(Uint8List bytes) {
-    return withTempSqliteCopy(
+  ///
+  /// The rows are read in one go, then unpacked in slices: unpacking is the
+  /// slow part, and thousands of logs would otherwise freeze the screen.
+  static Future<List<ShearwaterRawDive>> readDives(Uint8List bytes) async {
+    final rows = await withTempSqliteCopy(
       bytes,
       prefix: _tempPrefix,
       body: (db) {
@@ -259,15 +263,23 @@ ORDER BY currentTime
           // Bound as read: an integer key's text form would not match an
           // integer stored in an untyped key column.
           final Object? diveId = row['DiveId'];
-          return _rowToRawDive(
-            row,
+          return (
+            dive: row,
             header: _readDiveLogHeader(db, diveId, diveLogColumns),
             gf99Samples: hasGf99Records
                 ? _readGf99Samples(db, diveId)
-                : const [],
+                : const <ShearwaterGf99Sample>[],
           );
         }).toList();
       },
+    );
+    return mapInSlices(
+      rows,
+      (row) => _rowToRawDive(
+        row.dive,
+        header: row.header,
+        gf99Samples: row.gf99Samples,
+      ),
     );
   }
 
