@@ -20,10 +20,15 @@ import 'package:submersion_transcoder/src/color_timeline.dart';
 /// 0..1 over the ranges in [_Hdr].
 class LinuxColorTables {
   const LinuxColorTables({
+    required this.count,
     required this.before,
     required this.after,
     required this.overlayMap,
   });
+
+  /// How many tables there are over time. [haldFile] holds the last once
+  /// more.
+  final int count;
 
   /// Filters from the signal to what the table corrects, each ending in a
   /// comma; empty for SDR, whose table works on the signal itself.
@@ -54,18 +59,31 @@ Future<LinuxColorTables> writeLinuxColorTables(
   bool overlay = false,
 }) async {
   final path = dir.path;
+  // The table for the middle of its stretch, so a frame is at most half a
+  // stretch from the colour the timeline gives it. The last is the last
+  // key's, which is held from there on: a correction that never changes is
+  // one table.
+  final end = timeline.keys.length == 1 ? 0 : timeline.keys.last.timeMs;
+  final count = (end / LinuxColorTables.stepMs).ceil() + 1;
   await Isolate.run(
     () => _writeAll(
       Directory(path),
+      count: count,
       timeline: timeline,
       transfer: transfer,
       overlay: overlay,
     ),
   );
   if (transfer == SignalTransfer.sdr) {
-    return const LinuxColorTables(before: '', after: '', overlayMap: '');
+    return LinuxColorTables(
+      count: count,
+      before: '',
+      after: '',
+      overlayMap: '',
+    );
   }
   return LinuxColorTables(
+    count: count,
     before:
         '${_curve('linear')},lut3d=file=to709.cube,'
         '${_curve('encode')},',
@@ -80,6 +98,7 @@ String _curve(String name) => 'lut1d=file=$name.cube:interp=linear';
 
 void _writeAll(
   Directory dir, {
+  required int count,
   required ColorTimeline timeline,
   required SignalTransfer transfer,
   required bool overlay,
@@ -87,18 +106,18 @@ void _writeAll(
   File at(String name) => File.fromUri(dir.uri.resolve(name));
   final hald = at(LinuxColorTables.haldFile).openSync(mode: FileMode.write);
   try {
-    // The table for the middle of its stretch, so a frame is at most half a
-    // stretch from the colour the timeline gives it. The last is the last
-    // key's, which ffmpeg keeps using from there on: a correction that
-    // never changes is one table.
     const step = LinuxColorTables.stepMs;
-    final end = timeline.keys.length == 1 ? 0 : timeline.keys.last.timeMs;
-    for (var ms = 0; ms < end; ms += step) {
+    for (var i = 0; i < count - 1; i++) {
       hald.writeFromSync(
-        linuxHaldTable(timeline.matrixAt(ms + step ~/ 2), transfer),
+        linuxHaldTable(timeline.matrixAt(i * step + step ~/ 2), transfer),
       );
     }
-    hald.writeFromSync(linuxHaldTable(timeline.keys.last.matrix, transfer));
+    // Twice: ffmpeg's `loop`, which holds it, counts the frame it starts at
+    // from 0 or from 1, by version.
+    final last = linuxHaldTable(timeline.keys.last.matrix, transfer);
+    hald
+      ..writeFromSync(last)
+      ..writeFromSync(last);
   } finally {
     hald.closeSync();
   }

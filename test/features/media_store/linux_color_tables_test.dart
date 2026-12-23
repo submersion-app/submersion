@@ -147,16 +147,17 @@ void main() {
     expect(dir.listSync().map((f) => p.basename(f.path)), ['hald.raw']);
   });
 
-  test('a correction that never changes is one table', () async {
-    await writeLinuxColorTables(
+  test('a correction that never changes is one table, and again', () async {
+    final tables = await writeLinuxColorTables(
       dir,
       timeline: ColorTimeline([
         ColorTimelineKey(timeMs: 0, matrix: _underwater),
       ]),
       transfer: SignalTransfer.sdr,
     );
-    expect(haldFile(), linuxHaldTable(_underwater, SignalTransfer.sdr));
-    expect(haldFile(), hasLength(8 * 8 * 3 * 4));
+    final table = linuxHaldTable(_underwater, SignalTransfer.sdr);
+    expect(haldFile(), [...table, ...table]);
+    expect(tables.count, 1);
   });
 
   test(
@@ -166,18 +167,22 @@ void main() {
         ColorTimelineKey(timeMs: 0, matrix: _identity),
         ColorTimelineKey(timeMs: 2000, matrix: _underwater),
       ]);
-      await writeLinuxColorTables(
+      final tables = await writeLinuxColorTables(
         dir,
         timeline: timeline,
         transfer: SignalTransfer.sdr,
       );
       final file = haldFile();
       const frame = 8 * 8 * 3 * 4;
-      expect(file, hasLength(51 * frame));
-      expect(
-        Uint8List.sublistView(file, 50 * frame),
-        linuxHaldTable(_underwater, SignalTransfer.sdr),
-      );
+      expect(tables.count, 51);
+      expect(file, hasLength(52 * frame));
+      // The last is there twice, for the filter that holds it.
+      for (final last in [50, 51]) {
+        expect(
+          Uint8List.sublistView(file, last * frame, (last + 1) * frame),
+          linuxHaldTable(_underwater, SignalTransfer.sdr),
+        );
+      }
       // The 26th is used from 1000 ms, and taken at 1020.
       expect(
         Uint8List.sublistView(file, 25 * frame, 26 * frame),

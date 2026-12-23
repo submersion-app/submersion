@@ -179,6 +179,72 @@ void main() {
     expect(got.last - got.first, closeTo(want.last - want.first, 0.002));
   });
 
+  // Between two filters that share no pixel format ffmpeg puts a conversion
+  // of its own and says nothing: 4.4 so clipped the tables to 1, and with
+  // them every correction that brightens.
+  for (final tenBit in [false, true]) {
+    test('ffmpeg converts nothing unasked, ten bit: $tenBit', () async {
+      final source = await make('plain.mp4', [
+        ...picture,
+        ...(tenBit
+            ? [
+                ...['-c:v', 'libx265', '-pix_fmt', 'yuv420p10le'],
+                ...['-x265-params', 'log-level=error:transfer=smpte2084'],
+              ]
+            : h264),
+      ]);
+      final copy = File(p.join(dir.path, 'copy.mp4'));
+      await LinuxFfmpegColorEncoder(
+        start: (executable, arguments, {workingDirectory}) => Process.start(
+          executable,
+          ['-noauto_conversion_filters', ...arguments],
+          workingDirectory: workingDirectory,
+        ),
+      ).encodeWithColor(source: source, output: copy, timeline: testTimeline);
+      final video = (await streams(copy)).first;
+      expect(video['pix_fmt'], tenBit ? 'yuv420p10le' : 'yuv420p');
+      if (tenBit) expect(video['color_transfer'], 'smpte2084');
+    });
+  }
+
+  test('the last correction is the one held to the end', () async {
+    final source = await make('grey.mp4', [
+      ...['-f', 'lavfi', '-i', 'color=c=0x808080:s=320x240:d=2:r=30'],
+      ...h264,
+    ]);
+    List<double> gain(double g) => [
+      for (var row = 0; row < 4; row++)
+        for (var column = 0; column < 5; column++)
+          row != column
+              ? 0
+              : row == 3
+              ? 1
+              : g,
+    ];
+    final copy = File(p.join(dir.path, 'copy.mp4'));
+    // Two tables: one for 20 ms, halfway, and the last.
+    await LinuxFfmpegColorEncoder().encodeWithColor(
+      source: source,
+      output: copy,
+      timeline: ColorTimeline([
+        ColorTimelineKey(timeMs: 0, matrix: gain(1)),
+        ColorTimelineKey(timeMs: 40, matrix: gain(2)),
+      ]),
+    );
+    for (final at in [0.5, 1.8]) {
+      final seen = await lumaAt(
+        ffmpeg,
+        ffprobe,
+        copy,
+        at,
+        160,
+        120,
+        tenBit: false,
+      );
+      expect(seen.luma, closeTo(235, 3), reason: 'at $at s');
+    }
+  });
+
   test('a turned Matroska clip stays turned', () async {
     final plain = await make('plain.mp4', [...picture, ...h264]);
     for (final degrees in [90, -90, 180]) {

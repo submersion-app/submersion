@@ -1,7 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
-const _sdrTables = LinuxColorTables(before: '', after: '', overlayMap: '');
+const _sdrTables = LinuxColorTables(
+  count: 51,
+  before: '',
+  after: '',
+  overlayMap: '',
+);
 
 LinuxSourceInfo _info({
   int width = 3840,
@@ -176,6 +181,7 @@ void main() {
       arguments(
         info: _info(isH264: false, tenBit: true, transfer: SignalTransfer.pq),
         tables: const LinuxColorTables(
+          count: 1,
           before: 'in1,in2,',
           after: ',out1,out2',
           overlayMap: '',
@@ -216,7 +222,10 @@ void main() {
       ),
       '-filter_complex',
     )!;
-    expect('tpad=stop=-1'.allMatches(filters), hasLength(2));
+    // Not tpad for the tables: ffmpeg 4.4's knows no floating point, and
+    // the whole numbers they would become end at 1.
+    expect(filters, startsWith('[1:v]loop=loop=-1:size=1:start=51[tables];'));
+    expect('tpad=stop=-1'.allMatches(filters), hasLength(1));
     expect('shortest=1'.allMatches(filters), hasLength(2));
   });
 
@@ -365,6 +374,7 @@ void main() {
         const [1, 0, 0, 1],
         hdr: true,
         tables: const LinuxColorTables(
+          count: 1,
           before: '',
           after: '',
           overlayMap: 'lut3d=file=overlay.cube',

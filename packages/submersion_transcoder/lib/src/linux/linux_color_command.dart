@@ -216,10 +216,13 @@ String _filters(
       'color_trc=${info.trc}:colorspace=${info.matrix}[out]';
   // ffmpeg would go on writing frames for as long as the tables or the
   // overlay outlast the video. Both are held on their last picture for ever
-  // instead, and the video ends them.
+  // instead, and the video ends them. The tables not by `tpad`: ffmpeg 4.4's
+  // has no floating point, and the whole numbers it would make of them clip
+  // at 1, short of what a correction that brightens needs.
   const held = 'tpad=stop=-1:stop_mode=clone';
+  final heldTable = 'loop=loop=-1:size=1:start=${tables.count}';
   final corrected =
-      '[1:v]$held[tables];'
+      '[1:v]$heldTable[tables];'
       '[0:${info.videoIndex}]'
       'scale=w=${size.width}:h=${size.height}:'
       'in_color_matrix=${info.swsMatrix}:'
