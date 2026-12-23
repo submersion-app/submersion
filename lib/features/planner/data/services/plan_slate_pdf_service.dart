@@ -428,51 +428,33 @@ class PlanSlatePdfService {
               pw.NewPage(freeSpace: 500),
               section(
                 labels.contingencies,
-                pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    for (final deviation in deviations) ...[
-                      _subTitle(
-                        _deviationLabel(
-                          deviation,
-                          deviationDepthDelta,
-                          deviationTimeMinutes,
-                          units,
-                          labels,
-                        ),
-                      ),
-                      _runtimeTable(
-                        deviation.outcome,
-                        units,
-                        labels,
-                        graphic: graphic,
-                      ),
-                      pw.SizedBox(height: 6),
-                    ],
-                    for (final lost in lostGas) ...[
-                      _subTitle(
-                        labels.lostGasLabel(labels.gasName(lost.tank.gasMix)),
-                      ),
-                      _runtimeTable(
-                        lost.outcome,
-                        units,
-                        labels,
-                        graphic: graphic,
-                      ),
-                      pw.SizedBox(height: 6),
-                    ],
-                  ],
+                _graphicContingencies(
+                  deviations,
+                  lostGas,
+                  units,
+                  labels,
+                  deviationDepthDelta: deviationDepthDelta,
+                  deviationTimeMinutes: deviationTimeMinutes,
                 ),
               ),
             ],
-            if (rangeTable != null && !rangeTable.isEmpty) ...[
+            if (rangeTable != null &&
+                !rangeTable.isEmpty &&
+                settings.isNotEmpty) ...[
+              pw.SizedBox(height: 10),
+              _graphicSectionPair(
+                labels.rangeTable,
+                _rangeGrid(rangeTable, units, labels, graphic: graphic),
+                labels.plannerSettings,
+                _settingsTable(settings, graphic: graphic),
+              ),
+            ] else if (rangeTable != null && !rangeTable.isEmpty) ...[
               pw.SizedBox(height: 10),
               section(
                 labels.rangeTable,
                 _rangeGrid(rangeTable, units, labels, graphic: graphic),
               ),
-            ],
-            if (settings.isNotEmpty) ...[
+            ] else if (settings.isNotEmpty) ...[
               pw.SizedBox(height: 10),
               section(
                 labels.plannerSettings,
@@ -791,6 +773,56 @@ class PlanSlatePdfService {
     );
   }
 
+  pw.Widget _graphicContingencies(
+    List<DeviationOutcome> deviations,
+    List<LostGasOutcome> lostGas,
+    UnitFormatter units,
+    PlanSlateLabels labels, {
+    required double deviationDepthDelta,
+    required int deviationTimeMinutes,
+  }) {
+    final sections = <pw.Widget>[
+      for (final deviation in deviations)
+        _graphicContingency(
+          _deviationLabel(
+            deviation,
+            deviationDepthDelta,
+            deviationTimeMinutes,
+            units,
+            labels,
+          ),
+          deviation.outcome,
+          units,
+          labels,
+        ),
+      for (final lost in lostGas)
+        _graphicContingency(
+          labels.lostGasLabel(labels.gasName(lost.tank.gasMix)),
+          lost.outcome,
+          units,
+          labels,
+        ),
+    ];
+
+    return pw.Wrap(spacing: 8, runSpacing: 8, children: sections);
+  }
+
+  pw.Widget _graphicContingency(
+    String title,
+    PlanOutcome outcome,
+    UnitFormatter units,
+    PlanSlateLabels labels,
+  ) => pw.SizedBox(
+    width: 251,
+    child: pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.start,
+      children: [
+        _subTitle(title),
+        _runtimeTable(outcome, units, labels, graphic: true),
+      ],
+    ),
+  );
+
   pw.Widget _graphicBailoutSection(
     BailoutOutcome bailout,
     UnitFormatter units,
@@ -963,12 +995,13 @@ class PlanSlatePdfService {
       ];
     }
 
-    return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+    return pw.Wrap(
+      spacing: 8,
+      runSpacing: 8,
       children: [
         for (final usage in usages)
           pw.Container(
-            margin: const pw.EdgeInsets.only(bottom: 8),
+            width: 251,
             padding: const pw.EdgeInsets.fromLTRB(8, 7, 8, 7),
             decoration: pw.BoxDecoration(
               color: PdfColors.white,
@@ -1222,6 +1255,20 @@ class PlanSlatePdfService {
       ],
     );
   }
+
+  pw.Widget _graphicSectionPair(
+    String leftTitle,
+    pw.Widget leftBody,
+    String rightTitle,
+    pw.Widget rightBody,
+  ) => pw.Row(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      pw.Expanded(child: _section(leftTitle, leftBody, graphic: true)),
+      pw.SizedBox(width: 8),
+      pw.Expanded(child: _section(rightTitle, rightBody, graphic: true)),
+    ],
+  );
 
   pw.Widget _sectionTitle(String text) => pw.Padding(
     padding: const pw.EdgeInsets.only(bottom: 3),
