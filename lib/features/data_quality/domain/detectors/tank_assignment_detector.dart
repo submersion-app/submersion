@@ -529,17 +529,36 @@ class _GasTimelines {
     for (final sw in _ctx.gasSwitches) ?sw.computerId,
   };
 
-  /// The timelines that say when [tank] was breathed: those of its own
-  /// computer and of the ones it is shared with. A cylinder no computer owns
-  /// (hand-added, or from a file that names no computer) can be on any of
-  /// them, or on the switches that name no computer either.
-  List<_GasTimeline> of(DiveTank tank) => [
-    for (final computer
-        in tank.computerId == null
-            ? [null, ..._switchComputers]
-            : [tank.computerId, ...?tank.sharedComputerIds])
-      ?_byComputer.putIfAbsent(computer, () => _build(computer)),
-  ];
+  /// The timelines that say when [tank] was breathed. When several computers
+  /// logged it, one that never left its starting gas (a backup the diver did
+  /// not switch) says nothing about when the others did, so it counts only
+  /// where no other timeline moves.
+  List<_GasTimeline> of(DiveTank tank) {
+    final all = [
+      for (final computer in _recordersOf(tank))
+        ?_byComputer.putIfAbsent(computer, () => _build(computer)),
+    ];
+    final moving = [
+      for (final timeline in all)
+        if (timeline.leavesStart) timeline,
+    ];
+    return moving.isEmpty ? all : moving;
+  }
+
+  /// The computers that logged [tank]: its own, the ones it is shared with,
+  /// and any that switched to it, since the shared list can be missing (a
+  /// dive merged before it was stored) or name a computer entry since merged
+  /// into another. A cylinder no computer owns (hand-added, or from a file
+  /// that names no computer) can be on any computer's timeline, or on the
+  /// switches that name no computer (null).
+  Set<String?> _recordersOf(DiveTank tank) => tank.computerId == null
+      ? {null, ..._switchComputers}
+      : {
+          tank.computerId,
+          ...?tank.sharedComputerIds,
+          for (final sw in _ctx.gasSwitches)
+            if (sw.tankId == tank.id) ?sw.computerId,
+        };
 
   /// [computer]'s timeline, from its own switches and those that apply to
   /// every computer, or for null the latter alone. A suit inflation bottle
@@ -594,6 +613,9 @@ class _GasTimeline {
       breathed.sortedBy<num>((sw) => sw.timestamp),
     );
   }
+
+  /// Whether any switch moves off the starting cylinder.
+  bool get leavesStart => _switches.any((sw) => sw.tankId != _startId);
 
   /// The cylinder breathed at [t] seconds.
   String activeAt(int t) {

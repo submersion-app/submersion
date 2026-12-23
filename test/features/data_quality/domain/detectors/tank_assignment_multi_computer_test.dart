@@ -311,4 +311,70 @@ void main() {
     );
     expect(det.detect(ctx), isEmpty);
   });
+
+  test('a computer that switched to a cylinder counts even where its sharing '
+      'was not recorded', () {
+    // One stage row, the Teric's. The Ratio switched to it at 1604 s and the
+    // Teric only at 2700 s, but nothing lists the Ratio as sharing it: a
+    // dive consolidated before sharing was stored, or a list naming an entry
+    // the diver has since merged into another.
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          _tank(id: 'bgT', order: 0, computerId: teric),
+          _tank(
+            id: 'st',
+            order: 1,
+            role: TankRole.stage,
+            o2: 50,
+            computerId: teric,
+            sharedComputerIds: const ['merged-away'],
+          ),
+          _tank(id: 'bgR', order: 2, computerId: ratio),
+        ],
+      ),
+      pressures: {
+        'st': [..._ramp(0, 1600, 200, 200), ..._ramp(1610, 3000, 200, 150)],
+      },
+      gasSwitches: [
+        _sw(id: 'gR', t: 1604, tankId: 'st', computerId: ratio),
+        _sw(id: 'gT', t: 2700, tankId: 'st', computerId: teric),
+      ],
+    );
+    expect(det.detect(ctx), isEmpty);
+  });
+
+  test('a computer that never left its starting gas does not vouch for a '
+      'shared cylinder', () {
+    // A backup left on the back gas logs only the gas it started on. The
+    // Teric was on its stage from 1604 s, so the 50 bar the shared back gas
+    // loses after that is idle.
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          _tank(
+            id: 'bg',
+            order: 0,
+            computerId: teric,
+            sharedComputerIds: const [ratio],
+          ),
+          _tank(
+            id: 'stT',
+            order: 1,
+            role: TankRole.stage,
+            o2: 50,
+            computerId: teric,
+          ),
+        ],
+      ),
+      pressures: {
+        'bg': [..._ramp(0, 1600, 200, 200), ..._ramp(1610, 3000, 200, 150)],
+      },
+      gasSwitches: [
+        _sw(id: 'gR', t: 0, tankId: 'bg', computerId: ratio),
+        _sw(id: 'gT', t: 1604, tankId: 'stT', computerId: teric),
+      ],
+    );
+    expect(det.detect(ctx).single.params['tankId'], 'bg');
+  });
 }
