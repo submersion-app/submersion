@@ -1,8 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/foundation.dart';
-import 'package:flutter/painting.dart';
+import 'package:flutter/widgets.dart';
 
 import 'package:flutter_riverpod/misc.dart' show ProviderOrFamily;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -839,13 +838,25 @@ final mediaStoreReuploadProvider =
       };
     });
 
+/// Asks this platform's engine whether it can transcode video; a provider so
+/// tests swap in a fake.
+final videoTranscodeProbeProvider = Provider<Future<bool> Function()>(
+  (ref) => PlatformVideoTranscoder().isAvailable,
+);
+
 /// Whether this device can transcode video right now (spec section 12).
 /// Drives the Linux settings hint; false on platforms without an engine.
 ///
 /// autoDispose so it re-checks each time Settings is re-entered: a plain
 /// FutureProvider would cache a `false` (ffmpeg not yet installed) for the
 /// container's lifetime, leaving the "install ffmpeg" hint stale after the
-/// user installs ffmpeg and comes back.
-final videoTranscodeAvailableProvider = FutureProvider.autoDispose<bool>(
-  (ref) => PlatformVideoTranscoder().isAvailable(),
-);
+/// user installs ffmpeg and comes back. On Linux it also re-checks when the
+/// app comes back to the front, so an ffmpeg installed from a terminal counts
+/// on a page that stayed open.
+final videoTranscodeAvailableProvider = FutureProvider.autoDispose<bool>((ref) {
+  if (ref.watch(isLinuxPlatformProvider)) {
+    final backInFront = AppLifecycleListener(onResume: ref.invalidateSelf);
+    ref.onDispose(backInFront.dispose);
+  }
+  return ref.watch(videoTranscodeProbeProvider)();
+});
