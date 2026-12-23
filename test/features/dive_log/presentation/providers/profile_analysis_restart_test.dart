@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
@@ -85,12 +86,14 @@ void main() {
 
   /// The dives analysed, in order, one entry per run. [holdAt] keeps that
   /// dive's runs, from the [holdFrom]th on, from finishing until [gate]
-  /// completes.
+  /// completes. [inputs] collects what each run was given.
   (ProviderContainer, List<String>) makeContainer({
     required String holdAt,
     required Completer<void> gate,
     required Completer<void> started,
     int holdFrom = 1,
+    List<ProfileAnalysisInput>? inputs,
+    MetricDataSource? cnsSource,
   }) {
     final runs = <String>[];
     final container = ProviderContainer(
@@ -99,6 +102,7 @@ void main() {
         safetyReviewEnabledProvider.overrideWithValue(true),
         profileAnalysisRunProvider.overrideWithValue((input) async {
           runs.add(input.diveId);
+          inputs?.add(input);
           if (input.diveId == holdAt &&
               runs.where((id) => id == holdAt).length >= holdFrom) {
             if (!started.isCompleted) started.complete();
@@ -109,6 +113,9 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
+    if (cnsSource != null) {
+      container.read(settingsProvider.notifier).setDefaultCnsSource(cnsSource);
+    }
     return (container, runs);
   }
 
@@ -456,6 +463,74 @@ void main() {
         );
     expect(graded, 2, reason: 'the sweep moved on with the old analysis');
   });
+
+  // Which of a held dive's providers is read first depends on the source.
+  for (final cnsSource in MetricDataSource.values) {
+    test('a dive is graded on the new data of the held dives before it '
+        '(${cnsSource.name} CNS)', () async {
+      await insertDive('third', DateTime.utc(2026, 6, 1, 15));
+      final gate = Completer<void>();
+      final started = Completer<void>();
+      final inputs = <ProfileAnalysisInput>[];
+      final (container, runs) = makeContainer(
+        holdAt: 'third',
+        gate: gate,
+        started: started,
+        inputs: inputs,
+        cnsSource: cnsSource,
+      );
+
+      // Cancelled during the third dive, so the two before stay held, unread.
+      var cancelled = false;
+      final sweep = container
+          .read(safetyReviewSweepProvider)
+          .run(
+            diveIds: ['first', 'second', 'third'],
+            recompute: true,
+            isCancelled: () => cancelled,
+          );
+      await started.future;
+      cancelled = true;
+      expect((await sweep).cancelled, isTrue);
+      gate.complete();
+      await Future<void>.delayed(settle);
+
+      // More oxygen and some helium: the dives after it start with another
+      // CNS and other tissues.
+      await db
+          .into(db.diveTanks)
+          .insert(
+            const DiveTanksCompanion(
+              id: Value('trimix'),
+              diveId: Value('first'),
+              o2Percent: Value(32),
+              hePercent: Value(35),
+            ),
+          );
+      await Future<void>.delayed(settle);
+      expect(runs, ['first', 'second', 'third']);
+
+      await container
+          .read(safetyReviewSweepProvider)
+          .run(diveIds: ['third'], recompute: true);
+      expect(runs.skip(3), ['first', 'second', 'third']);
+
+      final fresh = <ProfileAnalysisInput>[];
+      final (reopened, _) = makeContainer(
+        holdAt: 'none',
+        gate: Completer<void>(),
+        started: Completer<void>(),
+        inputs: fresh,
+        cnsSource: cnsSource,
+      );
+      await reopened
+          .read(safetyReviewSweepProvider)
+          .run(diveIds: ['third'], recompute: true);
+      expect(inputs.last.diveId, 'third');
+      expect(inputs.last.startCns, fresh.last.startCns);
+      expect(inputs.last, fresh.last);
+    });
+  }
 
   // A page reads some of these on their own, before or without the analysis.
   final inputs = <String, ProviderListenable<AsyncValue<Object?>>>{

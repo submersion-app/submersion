@@ -1888,7 +1888,7 @@ Future<({double cnsEnd, Duration? unknownDiveAge})?> _knownCnsEnd(
   // interleave every computer's CNS, so their last reading may be another
   // computer's (#2545).
   if (inputs.cnsSource == MetricDataSource.computer) {
-    final series = await ref.container.awaitFuture(
+    final series = await ref.container.awaitCaughtUpFuture(
       diveAnalysisSeriesProvider(diveId).future,
     );
     // No series means overlapping computers with no one recording to
@@ -1907,8 +1907,10 @@ Future<({double cnsEnd, Duration? unknownDiveAge})?> _knownCnsEnd(
   // invalidations. Each profileAnalysisProvider independently watches
   // settings, so a one-shot lookback is sufficient. Not ref.read: nothing
   // else may be listening to it, and an invalidation mid-load would then
-  // strand this dive and every dive after it (#3807).
-  final analysis = await ref.container.awaitFuture(
+  // strand this dive and every dive after it (#3807). Caught up first: held
+  // without a listener, it may not have followed a change yet, and this dive
+  // would carry the load from before it.
+  final analysis = await ref.container.awaitCaughtUpFuture(
     profileAnalysisProvider(diveId).future,
   );
   if (analysis == null) return null;
@@ -1920,7 +1922,7 @@ Future<({double cnsEnd, Duration? unknownDiveAge})?> _knownCnsEnd(
 /// The highest last computer CNS reading among [diveId]'s data sources, each
 /// read from that source's own samples; null when none logged a CNS series.
 Future<double?> _highestSourceCnsEnd(Ref ref, String diveId) async {
-  final profiles = await ref.container.awaitFuture(
+  final profiles = await ref.container.awaitCaughtUpFuture(
     sourceProfilesProvider(diveId).future,
   );
   double? highest;
@@ -1957,7 +1959,7 @@ Future<List<TissueCompartment>?> _computeResidualTissueState(
       window: kResidualLookback,
       readPrevious: (previousDiveId) async {
         // One-shot await (not watch), as in [_knownCnsEnd].
-        final previousAnalysis = await ref.container.awaitFuture(
+        final previousAnalysis = await ref.container.awaitCaughtUpFuture(
           profileAnalysisProvider(previousDiveId).future,
         );
         // Loaded by that analysis. Read as a value, not awaited: a dive that
@@ -2047,7 +2049,7 @@ Future<double> _computeResidualOtu(Ref ref, String diveId) async {
       to: diveDate,
       // One-shot await (not watch), as in [_knownCnsEnd].
       analysisOf: (id) =>
-          ref.container.awaitFuture(profileAnalysisProvider(id).future),
+          ref.container.awaitCaughtUpFuture(profileAnalysisProvider(id).future),
     );
   } catch (e, stackTrace) {
     _log.error(
@@ -2155,7 +2157,7 @@ final otuRunProvider = FutureProvider.family<OtuRun, String>((
       to: currentEnd.isAfter(endOfDay) ? currentEnd : endOfDay,
       // One-shot await (not watch), as in [_knownCnsEnd].
       analysisOf: (id) =>
-          ref.container.awaitFuture(profileAnalysisProvider(id).future),
+          ref.container.awaitCaughtUpFuture(profileAnalysisProvider(id).future),
     );
   } catch (e, stackTrace) {
     // Reported, not read as a fresh diver: the card falls back to the dive's
