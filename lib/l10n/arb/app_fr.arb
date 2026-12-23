@@ -12377,6 +12377,7 @@
   "settings_repairDatabase_subtitle": "Corrige les problèmes dus à d'anciennes versions, aux importations ou à la synchronisation",
   "settings_repairDatabase_intro": "Vérifie votre carnet de plongée et corrige les problèmes laissés par d'anciennes versions, des importations ou la synchronisation. Vos plongées, notes et photos ne sont pas supprimées.",
   "settings_repairDatabase_backupFirst": "Une sauvegarde est d'abord effectuée.",
+  "settings_repairDatabase_downloadFirst": "Une sauvegarde est d'abord téléchargée.",
   "settings_repairDatabase_otherDevices": "La plupart des corrections restent sur cet appareil. Vos autres appareils font les mêmes lors de leur mise à jour, ou lorsque vous lancez cette réparation dessus.",
   "settings_repairDatabase_action": "Vérifier et réparer",
   "settings_repairDatabase_waitForSync": "Disponible une fois la synchronisation en cours terminée.",

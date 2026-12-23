@@ -44114,6 +44114,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_repairDatabase_backupFirst => 'A backup is made first.';
 
   @override
+  String get settings_repairDatabase_downloadFirst =>
+      'A backup is downloaded first.';
+
+  @override
   String get settings_repairDatabase_otherDevices =>
       'Most fixes stay on this device. Your other devices make the same ones when they are updated, or when you run this there.';
 

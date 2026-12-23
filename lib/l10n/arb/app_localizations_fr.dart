@@ -44956,6 +44956,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Une sauvegarde est d\'abord effectuée.';
 
   @override
+  String get settings_repairDatabase_downloadFirst =>
+      'Une sauvegarde est d\'abord téléchargée.';
+
+  @override
   String get settings_repairDatabase_otherDevices =>
       'La plupart des corrections restent sur cet appareil. Vos autres appareils font les mêmes lors de leur mise à jour, ou lorsque vous lancez cette réparation dessus.';
 

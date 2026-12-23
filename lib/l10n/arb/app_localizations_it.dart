@@ -44862,6 +44862,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Prima viene creato un backup.';
 
   @override
+  String get settings_repairDatabase_downloadFirst =>
+      'Prima viene scaricato un backup.';
+
+  @override
   String get settings_repairDatabase_otherDevices =>
       'La maggior parte delle correzioni resta su questo dispositivo. Gli altri tuoi dispositivi fanno le stesse quando vengono aggiornati, o quando esegui la riparazione lì.';
 

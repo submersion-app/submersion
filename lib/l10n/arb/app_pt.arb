@@ -12377,6 +12377,7 @@
   "settings_repairDatabase_subtitle": "Corrige problemas deixados por versões antigas, importações ou sincronização",
   "settings_repairDatabase_intro": "Verifica seu registro de mergulho e corrige problemas deixados por versões antigas, importações ou sincronização. Seus mergulhos, notas e fotos não são excluídos.",
   "settings_repairDatabase_backupFirst": "Um backup é feito primeiro.",
+  "settings_repairDatabase_downloadFirst": "Um backup é baixado primeiro.",
   "settings_repairDatabase_otherDevices": "A maioria das correções fica neste dispositivo. Seus outros dispositivos fazem as mesmas quando são atualizados, ou quando você executa isto neles.",
   "settings_repairDatabase_action": "Verificar e reparar",
   "settings_repairDatabase_waitForSync": "Disponível quando a sincronização atual terminar.",

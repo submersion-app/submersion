@@ -42851,6 +42851,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_repairDatabase_backupFirst => '最初にバックアップを作成します。';
 
   @override
+  String get settings_repairDatabase_downloadFirst => '最初にバックアップをダウンロードします。';
+
+  @override
   String get settings_repairDatabase_otherDevices =>
       'ほとんどの修正はこのデバイスにのみ反映されます。ほかのデバイスでは、更新時またはそのデバイスで実行したときに同じ修正が行われます。';
 

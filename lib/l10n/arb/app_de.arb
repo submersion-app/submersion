@@ -12540,6 +12540,7 @@
   "settings_repairDatabase_subtitle": "Probleme durch ältere Versionen, Importe oder Synchronisierung beheben",
   "settings_repairDatabase_intro": "Prüft dein Logbuch und behebt Probleme, die ältere Versionen, Importe oder die Synchronisierung hinterlassen haben. Deine Tauchgänge, Notizen und Fotos werden nicht gelöscht.",
   "settings_repairDatabase_backupFirst": "Zuerst wird ein Backup erstellt.",
+  "settings_repairDatabase_downloadFirst": "Zuerst wird ein Backup heruntergeladen.",
   "settings_repairDatabase_otherDevices": "Die meisten Korrekturen bleiben auf diesem Gerät. Deine anderen Geräte nehmen dieselben vor, wenn sie aktualisiert werden oder wenn du die Reparatur dort ausführst.",
   "settings_repairDatabase_action": "Prüfen und reparieren",
   "settings_repairDatabase_waitForSync": "Verfügbar, sobald die laufende Synchronisierung abgeschlossen ist.",

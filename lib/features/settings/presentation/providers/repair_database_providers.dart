@@ -1,6 +1,8 @@
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_repair/database_repair_service.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/backup/data/services/browser_backup_download.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 
@@ -12,13 +14,21 @@ typedef DatabaseRepairRunner =
       void Function(RepairReport progress)? onProgress,
     });
 
+/// A browser has no backup folder, so its library downloads instead; tests
+/// replace it.
+final browserRepairCopyProvider = Provider<Future<void> Function()>(
+  (ref) => downloadLibraryBeforeRepair,
+);
+
 final databaseRepairRunnerProvider = Provider<DatabaseRepairRunner>((ref) {
   final backups = ref.watch(backupServiceProvider);
   final sync = ref.watch(syncRepositoryProvider);
+  final browser = ref.watch(deviceCapabilitiesProvider).isBrowser;
+  final download = ref.watch(browserRepairCopyProvider);
   return ({required backupNote, onProgress}) => DatabaseRepairService(
     db: DatabaseService.instance.database,
     sync: sync,
-    backup: () => backups.performBackup(note: backupNote),
+    backup: browser ? download : () => backups.performBackup(note: backupNote),
   ).run(onProgress: onProgress);
 });
 

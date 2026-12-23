@@ -12377,6 +12377,7 @@
   "settings_repairDatabase_subtitle": "תיקון בעיות שנותרו מגרסאות ישנות, מייבוא או מסנכרון",
   "settings_repairDatabase_intro": "בודק את יומן הצלילות ומתקן בעיות שנותרו מגרסאות ישנות, מייבוא או מסנכרון. הצלילות, ההערות והתמונות שלך אינן נמחקות.",
   "settings_repairDatabase_backupFirst": "תחילה נוצר גיבוי.",
+  "settings_repairDatabase_downloadFirst": "תחילה יורד גיבוי.",
   "settings_repairDatabase_otherDevices": "רוב התיקונים נשארים במכשיר זה. המכשירים האחרים שלך מבצעים את אותם תיקונים כשהם מתעדכנים, או כשמפעילים את התיקון בהם.",
   "settings_repairDatabase_action": "בדיקה ותיקון",
   "settings_repairDatabase_waitForSync": "זמין לאחר סיום הסנכרון הנוכחי.",

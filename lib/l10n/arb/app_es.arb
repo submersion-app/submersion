@@ -12377,6 +12377,7 @@
   "settings_repairDatabase_subtitle": "Corrige problemas de versiones anteriores, importaciones o sincronización",
   "settings_repairDatabase_intro": "Revisa tu registro de buceo y corrige problemas que dejaron versiones anteriores, importaciones o la sincronización. Tus inmersiones, notas y fotos no se eliminan.",
   "settings_repairDatabase_backupFirst": "Primero se hace una copia de seguridad.",
+  "settings_repairDatabase_downloadFirst": "Primero se descarga una copia de seguridad.",
   "settings_repairDatabase_otherDevices": "La mayoría de las correcciones se quedan en este dispositivo. Tus otros dispositivos hacen las mismas al actualizarse, o cuando ejecutas esto en ellos.",
   "settings_repairDatabase_action": "Revisar y reparar",
   "settings_repairDatabase_waitForSync": "Disponible cuando termine la sincronización en curso.",

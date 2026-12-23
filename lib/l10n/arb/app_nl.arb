@@ -12377,6 +12377,7 @@
   "settings_repairDatabase_subtitle": "Verhelpt problemen door oudere versies, imports of synchronisatie",
   "settings_repairDatabase_intro": "Controleert je duiklogboek en verhelpt problemen die oudere versies, imports of synchronisatie hebben achtergelaten. Je duiken, notities en foto's worden niet verwijderd.",
   "settings_repairDatabase_backupFirst": "Er wordt eerst een back-up gemaakt.",
+  "settings_repairDatabase_downloadFirst": "Er wordt eerst een back-up gedownload.",
   "settings_repairDatabase_otherDevices": "De meeste correcties blijven op dit apparaat. Je andere apparaten voeren dezelfde uit wanneer ze worden bijgewerkt, of wanneer je dit daar uitvoert.",
   "settings_repairDatabase_action": "Controleren en repareren",
   "settings_repairDatabase_waitForSync": "Beschikbaar zodra de huidige synchronisatie klaar is.",

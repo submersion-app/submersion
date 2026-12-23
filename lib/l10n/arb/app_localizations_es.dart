@@ -44872,6 +44872,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Primero se hace una copia de seguridad.';
 
   @override
+  String get settings_repairDatabase_downloadFirst =>
+      'Primero se descarga una copia de seguridad.';
+
+  @override
   String get settings_repairDatabase_otherDevices =>
       'La mayoría de las correcciones se quedan en este dispositivo. Tus otros dispositivos hacen las mismas al actualizarse, o cuando ejecutas esto en ellos.';
 

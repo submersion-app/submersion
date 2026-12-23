@@ -42118,6 +42118,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_repairDatabase_backupFirst => '会先创建备份。';
 
   @override
+  String get settings_repairDatabase_downloadFirst => '会先下载备份。';
+
+  @override
   String get settings_repairDatabase_otherDevices =>
       '大多数修复只保留在此设备上。您的其他设备会在更新时，或在该设备上运行此功能时进行相同的修复。';
 

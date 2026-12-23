@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/services/database_repair/database_repair_service.dart';
 import 'package:submersion/features/settings/presentation/pages/repair_database_page.dart';
 import 'package:submersion/features/settings/presentation/providers/repair_database_providers.dart';
@@ -41,6 +42,7 @@ void main() {
     WidgetTester tester, {
     bool syncing = false,
     bool syncOn = false,
+    bool browser = false,
     Size size = const Size(400, 900),
     double textScale = 1,
     Locale locale = const Locale('en'),
@@ -77,6 +79,10 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
           isSyncingProvider.overrideWithValue(syncing),
           isSyncEnabledProvider.overrideWithValue(syncOn),
+          if (browser)
+            deviceCapabilitiesProvider.overrideWithValue(
+              DeviceCapabilities.web,
+            ),
           databaseRepairRunnerProvider.overrideWithValue(({
             required backupNote,
             onProgress,
@@ -124,6 +130,12 @@ void main() {
     expect(tester.widget<FilledButton>(button).enabled, isTrue);
     expect(find.text('Dive details'), findsNothing);
     expect(runs, 0);
+  });
+
+  testWidgets('says that a browser downloads its backup', (tester) async {
+    await pumpPage(tester, browser: true);
+    expect(find.text('A backup is downloaded first.'), findsOneWidget);
+    expect(find.text('A backup is made first.'), findsNothing);
   });
 
   testWidgets('waits for a running sync and says so', (tester) async {

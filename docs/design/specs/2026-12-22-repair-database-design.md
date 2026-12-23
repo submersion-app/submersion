@@ -187,6 +187,8 @@ In order:
 2. **Backup**, through `BackupService.performBackup`, with a note that names the
    repair. If it fails, nothing else runs and nothing is changed. It is an
    ordinary backup, unpinned, like the one made before a restore.
+   A browser has no backup folder, so there the library downloads as a file
+   first, as it does before a restore, and the page says so.
 3. **Tables and indexes:** the structure comparison, then the full pass, then
    the comparison again. The row counts what was missing and is now there.
 4. **Dive details:** the repairs `SyncService._repairLegacyPeerRows` runs after

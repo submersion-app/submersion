@@ -12377,6 +12377,7 @@
   "settings_repairDatabase_subtitle": "إصلاح المشكلات التي خلّفتها الإصدارات القديمة أو الاستيراد أو المزامنة",
   "settings_repairDatabase_intro": "يفحص سجل الغوص ويصلح المشكلات التي خلّفتها الإصدارات القديمة أو الاستيراد أو المزامنة. لا تُحذف غوصاتك وملاحظاتك وصورك.",
   "settings_repairDatabase_backupFirst": "تُنشأ نسخة احتياطية أولاً.",
+  "settings_repairDatabase_downloadFirst": "تُنزَّل نسخة احتياطية أولاً.",
   "settings_repairDatabase_otherDevices": "تبقى معظم الإصلاحات على هذا الجهاز. تُجري أجهزتك الأخرى الإصلاحات نفسها عند تحديثها أو عند تشغيل هذا الإجراء عليها.",
   "settings_repairDatabase_action": "فحص وإصلاح",
   "settings_repairDatabase_waitForSync": "يتاح بعد انتهاء المزامنة الحالية.",

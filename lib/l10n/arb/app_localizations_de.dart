@@ -44743,6 +44743,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Zuerst wird ein Backup erstellt.';
 
   @override
+  String get settings_repairDatabase_downloadFirst =>
+      'Zuerst wird ein Backup heruntergeladen.';
+
+  @override
   String get settings_repairDatabase_otherDevices =>
       'Die meisten Korrekturen bleiben auf diesem Gerät. Deine anderen Geräte nehmen dieselben vor, wenn sie aktualisiert werden oder wenn du die Reparatur dort ausführst.';
 

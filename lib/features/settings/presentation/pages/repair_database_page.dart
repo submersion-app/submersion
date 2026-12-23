@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_repair/database_repair_service.dart';
 import 'package:submersion/core/theme/spacing.dart';
@@ -53,7 +54,9 @@ class RepairDatabasePage extends ConsumerWidget {
                   ),
                   gap,
                   Text(
-                    l10n.settings_repairDatabase_backupFirst,
+                    ref.watch(deviceCapabilitiesProvider).isBrowser
+                        ? l10n.settings_repairDatabase_downloadFirst
+                        : l10n.settings_repairDatabase_backupFirst,
                     style: textTheme.bodyLarge,
                   ),
                   if (ref.watch(isSyncEnabledProvider)) ...[

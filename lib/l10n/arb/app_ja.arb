@@ -13041,6 +13041,7 @@
   "settings_repairDatabase_subtitle": "旧バージョン、インポート、同期が残した問題を修正します",
   "settings_repairDatabase_intro": "ダイブログを確認し、旧バージョン、インポート、同期が残した問題を修正します。ダイブ、メモ、写真は削除されません。",
   "settings_repairDatabase_backupFirst": "最初にバックアップを作成します。",
+  "settings_repairDatabase_downloadFirst": "最初にバックアップをダウンロードします。",
   "settings_repairDatabase_otherDevices": "ほとんどの修正はこのデバイスにのみ反映されます。ほかのデバイスでは、更新時またはそのデバイスで実行したときに同じ修正が行われます。",
   "settings_repairDatabase_action": "確認して修復",
   "settings_repairDatabase_waitForSync": "現在の同期が終わると利用できます。",

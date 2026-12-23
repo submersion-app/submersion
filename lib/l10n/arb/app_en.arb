@@ -27111,6 +27111,8 @@
   "@settings_repairDatabase_intro": {"description": "Repair database page: what the button does (issue #6053)"},
   "settings_repairDatabase_backupFirst": "A backup is made first.",
   "@settings_repairDatabase_backupFirst": {"description": "Repair database page (issue #6053)"},
+  "settings_repairDatabase_downloadFirst": "A backup is downloaded first.",
+  "@settings_repairDatabase_downloadFirst": {"description": "Repair database page in a browser, where the backup is a download (issue #6053)"},
   "settings_repairDatabase_otherDevices": "Most fixes stay on this device. Your other devices make the same ones when they are updated, or when you run this there.",
   "@settings_repairDatabase_otherDevices": {"description": "Repair database page, shown when sync is on (issue #6053)"},
   "settings_repairDatabase_action": "Check and repair",

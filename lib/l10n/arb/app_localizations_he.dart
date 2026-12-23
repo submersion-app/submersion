@@ -43767,6 +43767,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_repairDatabase_backupFirst => 'תחילה נוצר גיבוי.';
 
   @override
+  String get settings_repairDatabase_downloadFirst => 'תחילה יורד גיבוי.';
+
+  @override
   String get settings_repairDatabase_otherDevices =>
       'רוב התיקונים נשארים במכשיר זה. המכשירים האחרים שלך מבצעים את אותם תיקונים כשהם מתעדכנים, או כשמפעילים את התיקון בהם.';
 

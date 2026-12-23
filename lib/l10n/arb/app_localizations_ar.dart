@@ -45517,6 +45517,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تُنشأ نسخة احتياطية أولاً.';
 
   @override
+  String get settings_repairDatabase_downloadFirst =>
+      'تُنزَّل نسخة احتياطية أولاً.';
+
+  @override
   String get settings_repairDatabase_otherDevices =>
       'تبقى معظم الإصلاحات على هذا الجهاز. تُجري أجهزتك الأخرى الإصلاحات نفسها عند تحديثها أو عند تشغيل هذا الإجراء عليها.';
 

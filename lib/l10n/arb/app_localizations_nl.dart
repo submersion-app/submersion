@@ -44544,6 +44544,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Er wordt eerst een back-up gemaakt.';
 
   @override
+  String get settings_repairDatabase_downloadFirst =>
+      'Er wordt eerst een back-up gedownload.';
+
+  @override
   String get settings_repairDatabase_otherDevices =>
       'De meeste correcties blijven op dit apparaat. Je andere apparaten voeren dezelfde uit wanneer ze worden bijgewerkt, of wanneer je dit daar uitvoert.';
 

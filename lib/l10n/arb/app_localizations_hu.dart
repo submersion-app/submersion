@@ -44595,6 +44595,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Először biztonsági mentés készül.';
 
   @override
+  String get settings_repairDatabase_downloadFirst =>
+      'Először letöltődik egy biztonsági mentés.';
+
+  @override
   String get settings_repairDatabase_otherDevices =>
       'A legtöbb javítás ezen az eszközön marad. A többi eszközöd ugyanezeket elvégzi, amikor frissül, vagy amikor ott is futtatod.';
 

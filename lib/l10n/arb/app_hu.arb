@@ -12377,6 +12377,7 @@
   "settings_repairDatabase_subtitle": "Régebbi verziók, importálások vagy szinkronizálás okozta hibák javítása",
   "settings_repairDatabase_intro": "Ellenőrzi a merülési naplódat, és kijavítja a régebbi verziók, importálások vagy a szinkronizálás által hagyott hibákat. A merüléseid, jegyzeteid és fotóid nem törlődnek.",
   "settings_repairDatabase_backupFirst": "Először biztonsági mentés készül.",
+  "settings_repairDatabase_downloadFirst": "Először letöltődik egy biztonsági mentés.",
   "settings_repairDatabase_otherDevices": "A legtöbb javítás ezen az eszközön marad. A többi eszközöd ugyanezeket elvégzi, amikor frissül, vagy amikor ott is futtatod.",
   "settings_repairDatabase_action": "Ellenőrzés és javítás",
   "settings_repairDatabase_waitForSync": "A folyamatban lévő szinkronizálás befejezése után érhető el.",

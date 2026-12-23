@@ -69684,6 +69684,12 @@ abstract class AppLocalizations {
   /// **'A backup is made first.'**
   String get settings_repairDatabase_backupFirst;
 
+  /// Repair database page in a browser, where the backup is a download (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'A backup is downloaded first.'**
+  String get settings_repairDatabase_downloadFirst;
+
   /// Repair database page, shown when sync is on (issue #6053)
   ///
   /// In en, this message translates to:
