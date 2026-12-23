@@ -21399,7 +21399,7 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count gruppi',
-      one: '1 gruppo',
+      one: '$count gruppo',
     );
     return '$_temp0';
   }

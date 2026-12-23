@@ -21321,7 +21321,7 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count csoport',
-      one: '1 csoport',
+      one: '$count csoport',
     );
     return '$_temp0';
   }

@@ -6064,7 +6064,7 @@
   "marineLife_speciesPage_sort_firstSeen": "Először látott",
   "marineLife_speciesPage_sort_name": "Név",
   "marineLife_speciesPage_speciesCount": "{count, plural, =1{1 faj} other{{count} faj}}",
-  "marineLife_groupsCount": "{count, plural, =1{1 csoport} other{{count} csoport}}",
+  "marineLife_groupsCount": "{count, plural, =1{{count} csoport} other{{count} csoport}}",
   "marineLife_groupBadge": "Csoport",
   "marineLife_speciesPage_groupsTitle": "Csoportok",
   "marineLife_speciesPage_groupsNote": "Nem számítanak fajnak",

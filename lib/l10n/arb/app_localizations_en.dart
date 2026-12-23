@@ -21082,7 +21082,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count groups',
-      one: '1 group',
+      one: '$count group',
     );
     return '$_temp0';
   }

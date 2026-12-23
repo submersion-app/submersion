@@ -12970,7 +12970,7 @@
       }
     }
   },
-  "marineLife_groupsCount": "{count, plural, =1{1 group} other{{count} groups}}",
+  "marineLife_groupsCount": "{count, plural, =1{{count} group} other{{count} groups}}",
   "@marineLife_groupsCount": {
     "description": "How many groups of animals a list holds (issue #5692). A group is an entry such as Turtle that names no single species.",
     "placeholders": {

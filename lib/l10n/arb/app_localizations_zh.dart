@@ -20319,7 +20319,7 @@ class AppLocalizationsZh extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count 个类群',
-      one: '1 个类群',
+      one: '$count 个类群',
     );
     return '$_temp0';
   }

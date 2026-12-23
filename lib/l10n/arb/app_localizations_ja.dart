@@ -20597,7 +20597,7 @@ class AppLocalizationsJa extends AppLocalizations {
       count,
       locale: localeName,
       other: '$countグループ',
-      one: '1グループ',
+      one: '$countグループ',
     );
     return '$_temp0';
   }

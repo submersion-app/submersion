@@ -6491,7 +6491,7 @@
   "marineLife_speciesPage_sort_firstSeen": "首次见到",
   "marineLife_speciesPage_sort_name": "名称",
   "marineLife_speciesPage_speciesCount": "{count, plural, =1{1 个物种} other{{count} 个物种}}",
-  "marineLife_groupsCount": "{count, plural, =1{1 个类群} other{{count} 个类群}}",
+  "marineLife_groupsCount": "{count, plural, =1{{count} 个类群} other{{count} 个类群}}",
   "marineLife_groupBadge": "类群",
   "marineLife_speciesPage_groupsTitle": "类群",
   "marineLife_speciesPage_groupsNote": "不计入物种数",

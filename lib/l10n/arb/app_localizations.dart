@@ -33659,7 +33659,7 @@ abstract class AppLocalizations {
   /// How many groups of animals a list holds (issue #5692). A group is an entry such as Turtle that names no single species.
   ///
   /// In en, this message translates to:
-  /// **'{count, plural, =1{1 group} other{{count} groups}}'**
+  /// **'{count, plural, =1{{count} group} other{{count} groups}}'**
   String marineLife_groupsCount(int count);
 
   /// Badge on an entry that is a group of animals, such as Turtle, not a species (issue #5692).

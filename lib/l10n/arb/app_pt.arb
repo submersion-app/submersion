@@ -6347,7 +6347,7 @@
   "marineLife_speciesPage_sort_firstSeen": "Primeiro avistamento",
   "marineLife_speciesPage_sort_name": "Nome",
   "marineLife_speciesPage_speciesCount": "{count, plural, =1{{count} espécie} other{{count} espécies}}",
-  "marineLife_groupsCount": "{count, plural, =1{1 grupo} other{{count} grupos}}",
+  "marineLife_groupsCount": "{count, plural, =1{{count} grupo} other{{count} grupos}}",
   "marineLife_groupBadge": "Grupo",
   "marineLife_speciesPage_groupsTitle": "Grupos",
   "marineLife_speciesPage_groupsNote": "Não contam como espécies",

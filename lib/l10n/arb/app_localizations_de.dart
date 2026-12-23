@@ -21363,7 +21363,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count Gruppen',
-      one: '1 Gruppe',
+      one: '$count Gruppe',
     );
     return '$_temp0';
   }

@@ -21265,7 +21265,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count groepen',
-      one: '1 groep',
+      one: '$count groep',
     );
     return '$_temp0';
   }

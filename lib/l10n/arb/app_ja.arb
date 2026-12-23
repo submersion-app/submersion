@@ -6149,7 +6149,7 @@
   "marineLife_speciesPage_sort_firstSeen": "初めて見た順",
   "marineLife_speciesPage_sort_name": "名前",
   "marineLife_speciesPage_speciesCount": "{count, plural, =1{1種} other{{count}種}}",
-  "marineLife_groupsCount": "{count, plural, =1{1グループ} other{{count}グループ}}",
+  "marineLife_groupsCount": "{count, plural, =1{{count}グループ} other{{count}グループ}}",
   "marineLife_groupBadge": "グループ",
   "marineLife_speciesPage_groupsTitle": "グループ",
   "marineLife_speciesPage_groupsNote": "種数には含まれません",
