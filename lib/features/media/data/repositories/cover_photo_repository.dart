@@ -14,6 +14,7 @@ import 'package:submersion/features/media/data/repositories/media_row_mapper.dar
 import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/domain/cover_ranking.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 
 /// The photo or video a diver chose to stand for a site, a dive or a trip
@@ -58,15 +59,20 @@ class CoverPhotoRepository {
       'm.file_type NOT IN '
       "(${kNonBrowsableFileTypes.map((type) => "'$type'").join(', ')})";
 
-  /// Whether the media store holds a copy of the row `m` to draw, so one
-  /// whose original is gone still shows. Any copy counts, as `storeConfirmed`
-  /// counts them for a tile: a poster is all a video needs. Drawing such a
-  /// copy anywhere else, as in the photo grid, flags the row as missing, so
-  /// the flag alone does not say there is nothing to show.
-  static const _inMediaStore =
-      '(m.content_hash IS NOT NULL AND (m.remote_uploaded_at IS NOT NULL '
+  /// Whether the media store holds a copy of the row `m` that a cover can
+  /// draw, so one whose original is gone still shows. As `storeConfirmed`
+  /// asks for the header's request: a video draws only its poster, the stored
+  /// thumbnail, and a photo only its original or the smaller upload, save a
+  /// connected service's, whose thumbnail stands in. Drawing such a copy
+  /// anywhere else, as in the photo grid, flags the row as missing, so the
+  /// flag alone does not say there is nothing to show.
+  static final _inMediaStore =
+      '(m.content_hash IS NOT NULL AND CASE '
+      "WHEN m.file_type = 'video' THEN m.remote_thumb_uploaded_at IS NOT NULL "
+      'ELSE m.remote_uploaded_at IS NOT NULL '
       'OR m.remote_compressed_uploaded_at IS NOT NULL '
-      'OR m.remote_thumb_uploaded_at IS NOT NULL))';
+      "OR (m.source_type = '${MediaSourceType.serviceConnector.name}' "
+      'AND m.remote_thumb_uploaded_at IS NOT NULL) END)';
 
   /// The rule for [owner] as SQL over the media row `m`, with [ownerId] the
   /// SQL expression naming the owner: a numbered parameter such as `?2`, or

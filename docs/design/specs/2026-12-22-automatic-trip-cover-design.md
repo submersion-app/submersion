@@ -51,7 +51,8 @@ Proposed here, for approval:
 4. **Which photos count:** those the diver could choose by hand today
    (`CoverPhotoRepository`): on the trip, its dives or its side trips, and
    visible to the current profile. Photos known to be missing are left out,
-   unless cloud storage holds a copy.
+   unless cloud storage holds a copy the header can draw: a photo's original
+   or smaller upload, or a video's poster.
 5. **A photo this device cannot draw** is passed over for the next in rank.
    After three failures the header shows no photo, as today, even if other
    photos have joined the shortlist since. The header

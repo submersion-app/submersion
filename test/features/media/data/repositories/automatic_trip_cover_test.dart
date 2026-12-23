@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 
 import '../../../../helpers/test_database.dart';
 
@@ -50,6 +51,7 @@ void main() {
     String? diveId,
     String? tripId,
     String type = 'photo',
+    MediaSourceType source = MediaSourceType.platformGallery,
     bool favorite = false,
     bool orphaned = false,
     int? uploadedAt,
@@ -65,6 +67,7 @@ void main() {
           legacyTripId: Value(tripId),
           filePath: '/$id.jpg',
           fileType: Value(type),
+          sourceType: Value(source.name),
           isFavorite: Value(favorite),
           isOrphaned: Value(orphaned),
           contentHash: Value(
@@ -174,6 +177,44 @@ void main() {
     );
     await media('nowhere', diveId: 'd1', orphaned: true, favorite: true);
     expect(await automatic('t1'), ['original', 'smaller', 'poster']);
+  });
+
+  // The header asks for a photo's original and a video's poster. A copy it
+  // cannot draw would use up one of its three tries.
+  test('a photo or video whose original is gone is left out when the media '
+      'store holds only a copy the header cannot draw', () async {
+    await media(
+      'thumbOnly',
+      diveId: 'd1',
+      orphaned: true,
+      favorite: true,
+      thumbAt: 1,
+    );
+    await media(
+      'noPoster',
+      diveId: 'd1',
+      type: 'video',
+      orphaned: true,
+      favorite: true,
+      uploadedAt: 1,
+      compressedAt: 1,
+    );
+    await media('here', diveId: 'd1');
+    expect(await automatic('t1'), ['here']);
+  });
+
+  // A connected service's row only ever stores a thumbnail, which the photo
+  // view draws in place of the original.
+  test('a connected service\'s photo stays with only its thumbnail '
+      'stored', () async {
+    await media(
+      'service',
+      diveId: 'd1',
+      source: MediaSourceType.serviceConnector,
+      orphaned: true,
+      thumbAt: 1,
+    );
+    expect(await automatic('t1'), ['service']);
   });
 
   test("another trip's photos are not picked", () async {
