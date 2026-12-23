@@ -70,7 +70,7 @@ Live Activity on the Lock Screen, and the medium widget:
 Dynamic Island, compact, and the watch Smart Stack:
 
 ```
- (clock) 2:14   [camera]   21:45 (plane)
+ (clock) 2:14:28   [camera]   21:45:32 (plane)
 ```
 
 | Place | Content |
@@ -83,8 +83,15 @@ Dynamic Island, compact, and the watch Smart Stack:
 | Dynamic Island, expanded | As the Live Activity |
 | Dynamic Island, minimal | The no-fly icon and time |
 
-Hours and minutes where iOS can hide the seconds (iOS 18 and later); with
-seconds before that.
+Every number is `h:mm:ss`. Without the seconds iOS spells a running time out
+("1 hour, 2 minutes"), which is too long for the Dynamic Island.
+In the first hour iOS leaves the hours out (`4:15`); the ticking seconds and the
+"Since" line tell it from 4 h 15 min.
+
+A label that does not fit whole in the Lock Screen rectangle or on the watch
+gives way to its short form, then to its icon alone, never to a cut-off word;
+VoiceOver always reads the full label. Text grows with the diver's text size up
+to the largest at which every language still fits.
 
 **States**
 

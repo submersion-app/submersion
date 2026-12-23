@@ -143,6 +143,41 @@ simply prefer margin.
   it. The countdown ticks while the page is open.
 - **The Dashboard:** the **No-fly** chip shows the time remaining, or
   "No-fly 0:00" when you are clear. See [The Dashboard](dashboard.md).
+- **Outside the app, on iPhone and iPad:** see the next section.
+
+Dive times are kept as the clock showed them at the dive site. Submersion reads
+them in the time zone of the dive's own position, or of its site, so the
+countdown stays right when you travel to another zone. A dive with no position
+is read in your device's current zone, so give it a site with a position before
+you fly across time zones.
+
+### On the Lock Screen, Home Screen and Apple Watch
+
+An iPhone or iPad can show your surface interval and your no-fly time without
+opening Submersion. Both tick by themselves, and a tap opens the no-fly page.
+
+**The widget** needs iOS or iPadOS 16.2. Add **Surface interval and no-fly** to
+the Home Screen or Lock Screen as you would any other widget, then open
+Submersion once so that it has something to show. It covers the whole no-fly
+window, then shows your surface interval until 48 hours after the dive. While a
+dive you started in the app is still open, it says **Dive in progress**.
+
+**The Live Activity** appears after a dive on the Lock Screen, in the Dynamic
+Island and, on an Apple Watch paired with an iPhone on iOS 18 or later, in the
+Smart Stack. It is off until you turn on **Live Activity after a dive** under
+**Flying after diving** in **Settings > Safety**. An iPad needs iPadOS 17.
+
+- It starts when the app is open and holds a dive that ended recently, for
+  example right after a download. iOS does not let an app start one in the
+  background.
+- iOS ends it after 8 hours and can leave it on the Lock Screen for up to 4 hours
+  more. The widget carries on for the rest of the no-fly window.
+- Swipe it away and it stays away for that dive. iOS does not tell Submersion
+  that you did, so it can return once if you next open the app more than 8 hours
+  after it started.
+
+Both show what Submersion last knew. A dive logged on another device appears
+once this one has opened the app and synced.
 
 > [!WARNING]
 > **This is a guideline clock, not a tissue model.** Submersion deliberately does
@@ -316,6 +351,7 @@ report stays private: an exported check-in never mentions the near-miss.
 | Safety review settings, rules, analysing every dive | Settings > Safety |
 | No-fly guideline choice | Settings > Safety > Flying after diving |
 | No-fly countdown | Planning > Flying after diving, and the Dashboard's No-fly light |
+| Live Activity after a dive (iPhone and iPad) | Settings > Safety > Flying after diving |
 | Findings for one dive | The dive's details > Safety review |
 | Emergency card | The Dashboard's quick actions (tap **+**), or Settings > Diver Profile > Emergency card |
 | Emergency tag and printed card | Emergency card > the NFC button |
