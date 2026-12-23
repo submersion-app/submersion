@@ -22,12 +22,13 @@ class PaperLines {
 /// [remove] is set, takes them out of it.
 ///
 /// A line is long, thin and straight, across or down the photo, tilted up
-/// to 10 degrees and gently bowed as paper is. It is the paper's when its
-/// tint is not the ink's (a black rule under a blue stamp, a red margin, a
+/// to 10 degrees and gently bowed as paper is. It is the paper's when it is
+/// printed in another ink (a black rule under a blue stamp, a red margin, a
 /// grey printed frame round a coloured stamp), or, in the ink's own tint,
-/// when at least three run the photo's whole width side by side, as on
-/// ruled or squared paper. A single line or a frame in the ink's tint, even
-/// a lighter or darker shade of it, is taken for the stamp's own.
+/// when at least three run unbroken off both edges of the photo side by
+/// side, as on ruled or squared paper. A single line or a frame in the ink's
+/// tint, even a lighter or darker shade of it, is taken for the stamp's own,
+/// and so is a frame cropped close or a row of small letters.
 ///
 /// Where the stamp's ink lies on both sides of a line, the stamp crosses it
 /// there and the line's pixels stay, so a line never cuts a stroke in two.
@@ -62,13 +63,12 @@ PaperLines findPaperLines(
   for (final lines in found) {
     for (final line in lines) {
       line.colour = colours.median(line.pixels);
-
-      line.differs = _tintApart(line.colour, ink) > _maxTintApart;
+      line.differs = _isOtherInk(line.colour, ink);
       line.markBand(bands);
     }
-    final ruled = lines.where((l) => l.fullSpan && !l.differs).length;
+    final ruled = lines.where((l) => l.looksRuled && !l.differs).length;
     for (final line in lines) {
-      if (line.differs || (line.fullSpan && ruled >= _minRuled)) {
+      if (line.differs || (line.looksRuled && ruled >= _minRuled)) {
         paperLines.add(line);
       }
     }
@@ -88,8 +88,23 @@ PaperLines findPaperLines(
 /// inks. A lighter or darker shade of one ink is the same ink.
 const double _maxTintApart = 0.06;
 
+/// A colour this close, in RGB levels, to the stamp's ink mixed with white is
+/// that ink. A stroke only a few pixels wide is blurred into the paper on
+/// both sides, which washes it out and so changes its tint.
+const double _maxFromThinnedInk = 25;
+
 /// Lines in the ink's colour count as ruled paper from this many.
 const int _minRuled = 3;
+
+/// How near the photo's edges, as a share of its length, a ruled line must
+/// come. Real rules run off the photo; a stamp's frame, however close the
+/// crop, stops short of it.
+const double _edgeShare = 0.01;
+
+/// How much of its stretch over bare paper a ruled line must cover. The
+/// bottoms of a row of letters line up as a line does, but with the gaps
+/// between the letters in it.
+const double _minUnbroken = 0.8;
 
 /// The steepest tilt a line is looked for at.
 final double _maxSlope = math.tan(10 * math.pi / 180);
@@ -357,6 +372,11 @@ List<_Line> _detect(_Axis axis, List<List<_Run>> runs, int maxThick) {
   if (bestFound < 0.2 * length || bestFound < 0.3 * span) {
     return (line: null, near: near);
   }
+  var gaps = 0;
+  for (var u = bestFrom; u <= bestTo; u++) {
+    if (matched[u] == null && !axis.at(u, expected(u).round())) gaps++;
+  }
+  final edge = math.max(2, (_edgeShare * length).round());
   final thicknesses = [
     for (var u = bestFrom; u <= bestTo; u++)
       if (matched[u] != null) matched[u]!.length,
@@ -379,7 +399,10 @@ List<_Line> _detect(_Axis axis, List<List<_Run>> runs, int maxThick) {
         for (var u = bestFrom; u <= bestTo; u++) expected(u),
       ]),
       thickness: thicknesses[thicknesses.length ~/ 2].toDouble(),
-      fullSpan: span >= 0.9 * length,
+      looksRuled:
+          bestFrom <= edge &&
+          bestTo >= length - 1 - edge &&
+          bestFound >= _minUnbroken * (bestFound + gaps),
       pixels: bare.isNotEmpty ? bare : pixelsOf(inInk: true),
     ),
     near: near,
@@ -394,7 +417,7 @@ class _Line {
     required this.to,
     required this.centres,
     required this.thickness,
-    required this.fullSpan,
+    required this.looksRuled,
     required this.pixels,
   });
 
@@ -406,8 +429,9 @@ class _Line {
   final Float64List centres;
   final double thickness;
 
-  /// Whether the line runs (nearly) the whole length of the photo.
-  final bool fullSpan;
+  /// Whether the line runs off both edges of the photo and is unbroken where
+  /// it lies on bare paper, as a line ruled on the page does.
+  final bool looksRuled;
 
   /// Pixels of the line where it lies on bare paper, or, when it never
   /// does, where it runs under the stamp.
@@ -415,6 +439,7 @@ class _Line {
 
   List<int> colour = const [0, 0, 0];
 
+  /// Whether the line is printed in another ink than the stamp's.
   bool differs = false;
 
   ({int lo, int hi}) _band(int u) {
@@ -526,6 +551,31 @@ double _tintApart(List<int> a, List<int> b) {
   final ta = _tint(a), tb = _tint(b);
   final dr = ta[0] - tb[0], dg = ta[1] - tb[1], db = ta[2] - tb[2];
   return math.sqrt(dr * dr + dg * dg + db * db);
+}
+
+/// Whether a line of colour [line] is printed in another ink than the stamp's
+/// [ink]: its tint is another, and not because the stamp's own ink is thinned
+/// by the paper around it.
+bool _isOtherInk(List<int> line, List<int> ink) =>
+    _tintApart(line, ink) > _maxTintApart &&
+    _fromThinnedInk(line, ink) > _maxFromThinnedInk;
+
+/// How far, in RGB levels, [colour] lies from the nearest mix of [ink] and
+/// white.
+double _fromThinnedInk(List<int> colour, List<int> ink) {
+  var along = 0.0, whole = 0.0;
+  for (var k = 0; k < 3; k++) {
+    final toWhite = 255 - ink[k];
+    along += (colour[k] - ink[k]) * toWhite;
+    whole += toWhite * toWhite;
+  }
+  final share = whole == 0 ? 0.0 : (along / whole).clamp(0.0, 1.0);
+  var sum = 0.0;
+  for (var k = 0; k < 3; k++) {
+    final off = colour[k] - (ink[k] + share * (255 - ink[k]));
+    sum += off * off;
+  }
+  return math.sqrt(sum);
 }
 
 /// Up to about 20,000 of the ink pixels of [mask] outside [skip], from the

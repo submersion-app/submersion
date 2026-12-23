@@ -90,6 +90,29 @@ void main() {
     expect(vectorizeStampSync(png(paper(300))), isA<StampNoInk>());
   });
 
+  test('ruled paper with no stamp is no stamp, and its lines are counted', () {
+    final image = paper(400);
+    for (var y = 25; y < 400; y += 50) {
+      img.fillRect(
+        image,
+        x1: 0,
+        y1: y,
+        x2: 399,
+        y2: y + 2,
+        color: img.ColorRgb8(60, 60, 60),
+      );
+    }
+
+    final outcome = vectorizeStampSync(png(image));
+
+    expect(outcome, isA<StampNoInk>());
+    expect(outcome.paperLines, 8);
+    expect(
+      vectorizeStampSync(png(image), removePaperLines: false),
+      isA<StampVectorized>(),
+    );
+  });
+
   test('bytes that are not an image are unreadable', () {
     expect(
       vectorizeStampSync(Uint8List.fromList([1, 2, 3])),

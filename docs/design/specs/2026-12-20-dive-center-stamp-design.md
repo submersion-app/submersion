@@ -45,7 +45,10 @@ code in the app turns a photo into vector paths.
 - Rendering an SVG the app did not write. A stamp can arrive by sync, restore
   or a hand-edited database, so every read path validates the document against
   the subset the vectorizer emits before drawing it, in the app and in the PDF.
-- Freezing the UI. Vectorizing a 1600 px photo runs off the UI isolate.
+- Freezing the UI. Vectorizing a 1600 px photo runs off the UI isolate. A
+  browser has none, so there the page stands still for the seconds a trace
+  takes; the editor draws its busy sign first. The compute worker
+  (`docs/developer/web.md`) would remove that wait.
 - A stamp that is unreadable in dark mode. The stamp is drawn on a fixed light
   paper surface, as it would appear on paper, whatever the theme.
 
@@ -76,9 +79,10 @@ demo seal and the camera permission message are already there), with:
 
 - a new `encodeSpec` parameter, default `ImageEncodeSpec.avatar`, so callers
   keep today's output;
-- a new `ImageEncodeSpec.stampSource`: square, at most 1600 px, JPEG quality
-  92. The square crop is fine for round and rectangular stamps alike because
-  the vectorizer trims the result to the ink.
+- a new `ImageEncodeSpec.stampSource`: at most 1600 px, scaled down by
+  averaging, JPEG quality 92. It is not forced square, and for such a spec the
+  crop can zoom out until the whole photo shows, so a wide stamp that fills its
+  photo is kept whole. The vectorizer trims the result to the ink.
 
 ### Vectorizing
 
@@ -99,7 +103,9 @@ on the `image` package, run through `compute`:
    lighter and grey, does not count.
 4. Threshold with Otsu's method; the diver's adjustment shifts it.
 5. Find and remove paper lines (see below).
-6. Remove specks smaller than a set area (connected components).
+6. Remove specks smaller than a set area (connected components). A smaller
+   mark stays when it is as dark as the ink and next to larger ink: the full
+   stops and i-dots of small lettering.
 7. Ink colour: the median RGB of the stronger half of the ink pixels, each
    channel divided by the paper's, leaving out pixels on paper lines.
 8. Trace closed outlines with marching squares on a one-pixel padded mask, and
@@ -130,11 +136,14 @@ printed box. Traced as ink, they would cross the stamp.
   line needs candidates on a fifth of the photo's length and on 30 % of its
   own stretch. Bare-paper gaps longer than 4 % of the length end a stretch;
   ink hiding the line, at the ends too, does not.
-- **Whose line:** the paper's when its tint is not the ink's (a black rule
+- **Whose line:** the paper's when it is printed in another ink (a black rule
   under a blue stamp, a red margin, a grey box round a coloured stamp), or,
-  in the ink's own tint, when at least three run the full width side by side.
-  A lighter or darker shade of the ink is the same tint, so a single line or
-  a frame in the ink's tint is taken for the stamp's own.
+  in the ink's own tint, when at least three run off both edges of the photo
+  side by side, each unbroken over bare paper. A lighter or darker shade of the
+  ink is the same tint, and so is the ink mixed with white: a thin stroke is
+  blurred into the paper beside it, which changes its tint. A single line, a
+  frame however close the crop, or a row of small letters in the ink's tint is
+  taken for the stamp's own.
 - **Removal:** per column the ink is followed out of the line's band. Ink
   running on 2 px or more on both sides is a stroke crossing the line and
   stays; on one side, the band's paper half goes and the half against the
@@ -142,19 +151,22 @@ printed box. Traced as ink, they would cross the stamp.
   go. Ink areas left almost entirely beside the cleared band are dropped.
 
 The editor shows a **Remove paper lines** switch, on by default, whenever
-lines were found; the count comes back from every trace, removed or not, so
-the switch stays while the diver keeps them. Known limits: a printed box in
-the same tint as the stamp (black on black) is kept, and a stamp's own
-frame in a tint other than its core ink would be removed; the switch undoes
-that.
+any trace of the photo found lines. The count comes back from failed traces
+too and the switch then stays, so a diver who keeps the lines and gets too much
+detail can take them out again. Known limits: a printed box in the same tint as
+the stamp (black on black) is kept; a stamp's own frame in another ink than its
+core would be removed, and a rule running along the feet of small letters takes
+part of them with it. The switch undoes both.
 
 ### Validation
 
 `StampSvg.parse(String)` accepts only the vectorizer's subset: one `<svg>`
 with a numeric `viewBox`, `<path>` children with `d`, `fill` as `#rrggbb` and
-`fill-rule`, nothing else (no scripts, no `href`, no styles, no entities). It is
-used before saving and on every read before drawing. An invalid stamp draws as
-absent and logs a warning.
+`fill-rule`, nothing else (no scripts, no `href`, no styles, no entities). Path
+data must be well-formed moves, lines and closes with coordinates within
+100,000 of zero: the `pdf` package throws on anything else, and a bad stamp
+must cost its box, not the export. It is used before saving and on every read
+before drawing. An invalid stamp draws as absent and logs a warning.
 
 ### Screens
 
@@ -164,7 +176,8 @@ absent and logs a warning.
 - **Stamp editor sheet** (after the crop): photo and vector side by side
   (stacked on a phone), an "Ink" slider (lighter to bolder), the Remove paper
   lines switch when the photo has them, a colour choice (the detected ink,
-  black, blue, red, purple), Save and Cancel. Live re-trace is debounced.
+  black, blue, red, purple), Save and Cancel. Live re-trace is debounced;
+  Save waits from the slider's first move until the new trace is shown.
 - Colours: the paper surface is a fixed light colour, declared as a data colour
   in `AppColors` with a comment on why it ignores the theme; the preset ink
   colours likewise. Everything else uses theme roles, `Spacing` and `Radii`.
@@ -175,13 +188,15 @@ absent and logs a warning.
 ### PDF
 
 `_buildDivePage` passes the dive's center stamp to `buildStampArea`, which gains
-an optional `svg` drawn with `pw.SvgImage` inside the box, fitted and centred,
-after the same validation. No stamp keeps the empty box.
+an optional `PdfStamp` drawn inside the box, fitted and centred, after the same
+validation. `PdfStamp` writes the outlines into the file once, as a form
+XObject, and each page refers to it. No stamp keeps the empty box.
 
 ## Range of divers
 
 - 0, 1 and hundreds of dive centers; a PDF of 15,000 dives where most share a
-  few centers: the SVG is parsed once per center per export, not per dive.
+  few centers: the stamp is checked, drawn and stored once per center per
+  export, not per dive.
 - Stamps: a small round club stamp, a wide rectangular shop stamp with fine
   text, a faint or smudged stamp, a light coloured stamp washed out by glare,
   a photo in uneven light or falling off towards an edge, a photo with no
@@ -196,10 +211,12 @@ after the same validation. No stamp keeps the empty box.
   gradient, speckle noise, blank paper, a nearly black photo, a huge detailed
   pattern hitting the size cap, a faint tinted ink, glare, paper darkening
   steeply towards an edge).
-- Paper lines: ruled lines straight and tilted, in another colour and in
-  the ink's, a grid, a margin line, a printed frame, a stamp's own frame and
-  a single line in the ink's colour (both kept), thick bars (kept), the
-  switch off, and a crop of a real light blue stamp on a ruled logbook page
+- Paper lines: on blank paper, photographed thin and close-cropped frames and
+  rows of small letters lose nothing. Ruled lines straight and tilted, in
+  another colour and in the ink's, a grid, a margin line, a printed frame, a
+  stamp's own frame and a single line in the ink's colour (both kept), thick
+  bars (kept), the switch off, and a crop of a real light blue stamp on a ruled
+  logbook page
   (`test/fixtures/stamps/ruled_paper_wing.jpg`).
 - `StampSvg.parse`: accepts vectorizer output, rejects scripts, `href`,
   foreign elements, malformed numbers, oversize documents.
@@ -207,5 +224,6 @@ after the same validation. No stamp keeps the empty box.
   conflict catalogue entry, agent write keeps the stamp.
 - Widgets: section empty and filled, editor sheet in light and dark at phone
   and desktop width.
-- PDF: a dive with a stamped center gets an `SvgImage` in the box; without,
-  the box is empty.
+- PDF: a dive with a stamped center gets the stamp in the box, without the box
+  is empty; many dives at one center hold its outlines once; a malformed stamp
+  leaves an empty box.

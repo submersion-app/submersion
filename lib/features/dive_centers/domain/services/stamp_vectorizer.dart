@@ -19,7 +19,12 @@ const List<double> _tolerances = [0.6, 1.0, 1.5, 2.5, 4];
 
 /// What turning a stamp photo into an SVG came to.
 sealed class StampVectorOutcome {
-  const StampVectorOutcome();
+  const StampVectorOutcome({this.paperLines = 0});
+
+  /// How many lines printed on the paper the photo shows under the stamp,
+  /// whether or not they were taken out. Counted for a failed trace too, so
+  /// the diver can still choose what happens to them.
+  final int paperLines;
 }
 
 /// A stamp, drawn in [StampSvg.inkColor], and the ink colour read from the
@@ -28,25 +33,21 @@ class StampVectorized extends StampVectorOutcome {
   const StampVectorized({
     required this.stamp,
     required this.detectedInk,
-    this.paperLines = 0,
+    super.paperLines,
   });
 
   final StampSvg stamp;
   final int detectedInk;
-
-  /// How many lines printed on the paper the photo shows under the stamp,
-  /// whether or not they were taken out.
-  final int paperLines;
 }
 
 /// The photo shows no ink on paper.
 class StampNoInk extends StampVectorOutcome {
-  const StampNoInk();
+  const StampNoInk({super.paperLines});
 }
 
 /// The stamp has too much detail to fit [StampSvg.maxBytes].
 class StampTooComplex extends StampVectorOutcome {
-  const StampTooComplex();
+  const StampTooComplex({super.paperLines});
 }
 
 /// The bytes are not an image this app can read.
@@ -119,7 +120,7 @@ StampVectorOutcome vectorizeStampSync(
   final ink = inkOverride ?? detectedInk;
 
   final rings = traceOutlines(mask);
-  if (rings.isEmpty) return const StampNoInk();
+  if (rings.isEmpty) return StampNoInk(paperLines: found.paperLines);
 
   var minX = mask.width, minY = mask.height, maxX = 0, maxY = 0;
   for (final ring in rings) {
@@ -157,5 +158,5 @@ StampVectorOutcome vectorizeStampSync(
       );
     }
   }
-  return const StampTooComplex();
+  return StampTooComplex(paperLines: found.paperLines);
 }

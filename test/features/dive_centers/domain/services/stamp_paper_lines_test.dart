@@ -103,6 +103,25 @@ void frame(
   );
 }
 
+/// [image] as a phone would take it: a little soft, grainy and saved as JPEG,
+/// so thin ink is mixed with the paper beside it.
+img.Image photographed(img.Image image) {
+  final random = math.Random(1);
+  final soft = img.gaussianBlur(image, radius: 1);
+  for (final pixel in soft) {
+    final grain = random.nextInt(13) - 6;
+    int level(num v) => (v + grain).round().clamp(0, 255);
+    pixel.setRgb(level(pixel.r), level(pixel.g), level(pixel.b));
+  }
+  return img.decodeJpg(img.encodeJpg(soft, quality: 92))!;
+}
+
+/// The share of the ink in [photo] that taking the paper lines out removes.
+double inkLost(img.Image photo) {
+  final kept = readInk(photo, removePaperLines: false)!.mask.inkCount;
+  return 1 - readInk(photo)!.mask.inkCount / kept;
+}
+
 int channel(int colour, int shift) => (colour >> shift) & 0xFF;
 
 void main() {
@@ -221,6 +240,67 @@ void main() {
     expect(ink.paperLines, 0);
     expect(ink.mask.at(51, 200), isTrue);
     expect(ink.mask.at(200, 51), isTrue);
+  });
+
+  group('a photographed stamp on blank paper keeps all its ink', () {
+    test('a thin frame, washed out by the paper beside it', () {
+      final image = paper(1000);
+      frame(image, inset: 40, colour: _blueInk, thickness: 4);
+      ring(image, r: 200);
+
+      final photo = photographed(image);
+
+      expect(readInk(photo)!.paperLines, 0);
+      expect(inkLost(photo), 0);
+    });
+
+    test('a frame with a divider, cropped close', () {
+      final image = paper(1000);
+      final black = img.ColorRgb8(35, 35, 38);
+      frame(image, inset: 12, colour: black, thickness: 6);
+      img.fillRect(image, x1: 12, y1: 700, x2: 987, y2: 705, color: black);
+      ring(image, ink: black, r: 150);
+
+      final photo = photographed(image);
+
+      expect(readInk(photo)!.paperLines, 0);
+      expect(inkLost(photo), 0);
+    });
+
+    test('rows of small letters', () {
+      final image = paper(800);
+      for (final (row, text) in [
+        'www.bluereef.example  open',
+        'info@bluereef.example  sun',
+        'marina road seven  dahab',
+        'south sinai  reef and wreck',
+      ].indexed) {
+        img.drawString(
+          image,
+          text,
+          font: img.arial48,
+          x: 20,
+          y: 120 + row * 130,
+          color: _blueInk,
+        );
+      }
+
+      final photo = photographed(image);
+
+      expect(readInk(photo)!.paperLines, 0);
+      expect(inkLost(photo), 0);
+    });
+  });
+
+  test('pale printed lines go too, though the photo washes them out', () {
+    final image = paper(1000);
+    ring(image, r: 300);
+    ruled(image, colour: img.ColorRgb8(140, 140, 140), spacing: 100);
+
+    final ink = readInk(photographed(image))!;
+
+    expect(ink.paperLines, greaterThanOrEqualTo(9));
+    expect(ink.mask.at(20, 151), isFalse);
   });
 
   test('a single line across the photo in the ink colour stays', () {

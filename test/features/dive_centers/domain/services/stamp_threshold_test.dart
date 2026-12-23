@@ -125,6 +125,41 @@ void main() {
     },
   );
 
+  group('a mark the size of a full stop in small print', () {
+    img.Image lettering() {
+      final image = paper(1000);
+      final ink = img.ColorRgb8(30, 60, 160);
+      ring(image, ink: ink, r: 200);
+      img.fillRect(image, x1: 40, y1: 900, x2: 100, y2: 930, color: ink);
+      return image;
+    }
+
+    void mark(img.Image image, int x, int y, img.Color colour) =>
+        img.fillRect(image, x1: x, y1: y, x2: x + 3, y2: y + 3, color: colour);
+
+    test('stays when it is as dark as the ink and beside lettering', () {
+      final image = lettering();
+      mark(image, 106, 927, img.ColorRgb8(30, 60, 160));
+
+      expect(readInk(image)!.mask.at(107, 928), isTrue);
+    });
+
+    test('goes when it is alone on the paper', () {
+      final image = lettering();
+      mark(image, 500, 900, img.ColorRgb8(30, 60, 160));
+
+      expect(readInk(image)!.mask.at(501, 901), isFalse);
+    });
+
+    test('goes when it is paler than the ink, as dirt is', () {
+      final image = lettering();
+      mark(image, 106, 927, img.ColorRgb8(120, 130, 160));
+
+      final bold = readInk(image, inkAdjust: 1)!.mask;
+      expect(bold.at(107, 928), isFalse);
+    });
+  });
+
   test('a bolder setting takes in more ink, a lighter one less', () {
     final image = paper(200);
     img.fillRect(

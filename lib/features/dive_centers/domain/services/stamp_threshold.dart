@@ -21,6 +21,12 @@ const double _minContrast = 0.12;
 const double _minInkShare = 0.0005;
 const double _maxInkShare = 0.6;
 
+/// How far from the split between ink and paper toward the ink's own darkness
+/// a mark must go to be a printed dot rather than a speck on the paper. A
+/// full stop is ink through and through; dirt and grain barely pass the
+/// split.
+const double _dotDepth = 0.75;
+
 /// The ink found in a stamp photo.
 class StampInk {
   const StampInk({
@@ -41,7 +47,8 @@ class StampInk {
   final int paperLines;
 }
 
-/// The ink in [image], or null when it holds no stamp.
+/// The ink in [image], or null when it holds no stamp. When taking the paper
+/// lines out leaves nothing, the mask is empty and the lines are counted.
 ///
 /// Each pixel is measured against the paper's colour around it
 /// ([paperColour], [paperLikeness]), which takes out uneven and tinted
@@ -50,8 +57,8 @@ class StampInk {
 /// follows the ink rather than sensor noise. Otsu's method splits ink from
 /// paper; [inkAdjust], from -1 (lighter) to 1 (bolder), moves that split.
 /// Lines printed on the paper are found, and taken out unless
-/// [removePaperLines] is off. Specks smaller than the area limit are then
-/// dropped and pinholes of that size filled.
+/// [removePaperLines] is off. Specks are then dropped and pinholes filled
+/// ([_despeckle]).
 StampInk? readInk(
   img.Image image, {
   double inkAdjust = 0,
@@ -103,8 +110,15 @@ StampInk? readInk(
     norm: norm,
     remove: removePaperLines,
   );
-  _despeckle(mask, math.max(6, w * h ~/ 50000));
-  if (mask.inkCount == 0) return null;
+  _despeckle(
+    mask,
+    smooth,
+    minArea: math.max(6, w * h ~/ 50000),
+    dark: level - _dotDepth * (level - _medianBelow(smooth, level)),
+  );
+  // Nothing left but paper lines were found: the caller hears of them, so
+  // the diver can have them back.
+  if (mask.inkCount == 0 && lines.count == 0) return null;
   return StampInk(
     mask: mask,
     colour: _inkColour(
@@ -211,11 +225,41 @@ int? _otsu(List<int> histogram, int total) {
   return split;
 }
 
+/// The median of the [values] below [level], or [level] when there are none.
+double _medianBelow(Float32List values, double level) {
+  final histogram = List<int>.filled(256, 0);
+  var total = 0;
+  for (final v in values) {
+    if (v >= level) continue;
+    histogram[(v * 255).round()]++;
+    total++;
+  }
+  var seen = 0;
+  for (var i = 0; i < 256; i++) {
+    seen += histogram[i];
+    if (total > 0 && seen * 2 >= total) return i / 255;
+  }
+  return level;
+}
+
 /// Drops ink areas smaller than [minArea] and fills paper areas of that size
 /// that do not reach the edge. Areas are 4-connected, as the tracer's rings
 /// are.
-void _despeckle(StampMask mask, int minArea) {
+///
+/// A full stop, or the dot of an i, in small lettering is smaller than that
+/// too. An ink area down to an eighth of [minArea] stays when it holds a
+/// pixel of [smooth] at or below [dark] and lies next to a larger area, as a
+/// dot does to its letters.
+void _despeckle(
+  StampMask mask,
+  Float32List smooth, {
+  required int minArea,
+  required double dark,
+}) {
   final w = mask.width, h = mask.height;
+  final minDot = math.max(6, minArea ~/ 8);
+  final dots = <List<int>>[];
+  final large = Uint8List(w * h);
   final seen = Uint8List(w * h);
   for (var start = 0; start < w * h; start++) {
     if (seen[start] != 0) continue;
@@ -237,8 +281,19 @@ void _despeckle(StampMask mask, int minArea) {
         queue.add(j);
       }
     }
-    if (area.length >= minArea) continue;
+    if (area.length >= minArea) {
+      if (ink) {
+        for (final i in area) {
+          large[i] = 1;
+        }
+      }
+      continue;
+    }
     if (ink) {
+      if (area.length >= minDot && area.any((i) => smooth[i] <= dark)) {
+        dots.add(area);
+        continue;
+      }
       for (final i in area) {
         mask.clear(i % w, i ~/ w);
       }
@@ -248,4 +303,40 @@ void _despeckle(StampMask mask, int minArea) {
       }
     }
   }
+
+  // A hundredth of the photo: wider than the gap between a dot and its
+  // letters in any lettering small enough to have dots this size.
+  final reach = math.max(4, math.max(w, h) ~/ 100);
+  for (final dot in dots) {
+    if (_isNear(large, dot, w, h, reach)) continue;
+    for (final i in dot) {
+      mask.clear(i % w, i ~/ w);
+    }
+  }
+}
+
+/// Whether any pixel set in [large] lies within [reach] of the box around
+/// [area].
+bool _isNear(Uint8List large, List<int> area, int w, int h, int reach) {
+  var left = w, top = h, right = 0, bottom = 0;
+  for (final i in area) {
+    left = math.min(left, i % w);
+    right = math.max(right, i % w);
+    top = math.min(top, i ~/ w);
+    bottom = math.max(bottom, i ~/ w);
+  }
+  for (
+    var y = math.max(0, top - reach);
+    y <= math.min(h - 1, bottom + reach);
+    y++
+  ) {
+    for (
+      var x = math.max(0, left - reach);
+      x <= math.min(w - 1, right + reach);
+      x++
+    ) {
+      if (large[y * w + x] != 0) return true;
+    }
+  }
+  return false;
 }
