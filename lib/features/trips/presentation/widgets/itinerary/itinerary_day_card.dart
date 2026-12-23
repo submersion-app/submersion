@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/trips/domain/entities/itinerary_day.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/trips/domain/entities/trip_course.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story_day.dart';
 import 'package:submersion/features/trips/domain/services/day_conditions.dart';
 import 'package:submersion/features/trips/domain/services/day_plan_progress.dart';
 import 'package:submersion/features/trips/domain/services/trip_dive_days.dart';
 import 'package:submersion/features/trips/presentation/helpers/day_type_l10n.dart';
+import 'package:submersion/features/trips/presentation/widgets/courses/day_course_chips.dart';
 import 'package:submersion/features/trips/presentation/widgets/day/day_conditions_line.dart';
 import 'package:submersion/features/trips/presentation/widgets/day/day_format.dart';
 import 'package:submersion/features/trips/presentation/widgets/day/day_plan_line.dart';
@@ -52,6 +55,11 @@ class ItineraryDayCard extends ConsumerWidget {
   /// nothing.
   final ValueChanged<ItineraryDay>? hold;
 
+  /// The courses on the day (issue #5913), and what takes the ids of those
+  /// chosen for it in the day sheet; null leaves them out of the sheet.
+  final List<TripCourse> courses;
+  final ValueChanged<List<String>>? holdCourses;
+
   const ItineraryDayCard({
     super.key,
     required this.day,
@@ -63,6 +71,8 @@ class ItineraryDayCard extends ConsumerWidget {
     this.storedWeather,
     this.bottomGap = 8,
     this.hold,
+    this.courses = const [],
+    this.holdCourses,
   });
 
   @override
@@ -106,6 +116,8 @@ class ItineraryDayCard extends ConsumerWidget {
               day: day,
               isLiveaboard: isLiveaboard,
               hold: hold,
+              courses: courses,
+              holdCourses: holdCourses,
             ),
           },
           borderRadius: BorderRadius.circular(12),
@@ -240,6 +252,14 @@ class ItineraryDayCard extends ConsumerWidget {
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
+                  ),
+                ],
+
+                if (courses.isNotEmpty) ...[
+                  const SizedBox(height: Spacing.s8),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 48),
+                    child: DayCourseChips(courses: courses),
                   ),
                 ],
 

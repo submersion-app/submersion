@@ -721,6 +721,9 @@ Future<TripPageHarness> pumpTripPage(
           tripCourses ?? FakeTripCourses(),
         ),
         allCoursesProvider.overrideWith((ref) async => courses),
+        courseListNotifierProvider.overrideWith(
+          (ref) => FakeCourseList(courses),
+        ),
         itemSharesRepositoryProvider.overrideWithValue(itemShares),
         hasSideTripsProvider(
           shown.id,

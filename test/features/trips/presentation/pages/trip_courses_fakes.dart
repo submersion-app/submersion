@@ -1,4 +1,6 @@
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/trips/data/repositories/trip_course_repository.dart';
 import 'package:submersion/features/trips/domain/entities/trip_course.dart';
 import 'package:submersion/features/trips/domain/entities/trip_course_link.dart';
@@ -62,6 +64,15 @@ class FakeTripCourses implements TripCourseRepository {
     links = current;
     return true;
   }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// The course list the course checklist reads, without a database.
+class FakeCourseList extends StateNotifier<AsyncValue<List<Course>>>
+    implements CourseListNotifier {
+  FakeCourseList(List<Course> courses) : super(AsyncValue.data(courses));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);

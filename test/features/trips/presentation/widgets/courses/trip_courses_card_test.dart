@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 
 import 'package:submersion/features/trips/presentation/widgets/overview/trip_prepare_overview.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_story_trip_page.dart';
@@ -87,30 +86,11 @@ void main() {
   });
 
   testWidgets('a tap opens the course', (tester) async {
-    late final GoRouter router;
-    var built = false;
-    addTearDown(() => router.dispose());
     await pumpTripCourses(
       tester,
       courses: [fakeCourse('rescue', 'Rescue Diver')],
       stored: FakeTripCourses(links: [fakeLink('rescue')]),
-      wrap: (page) {
-        if (!built) {
-          built = true;
-          router = GoRouter(
-            routes: [
-              GoRoute(path: '/', builder: (_, _) => page),
-              GoRoute(
-                path: '/courses/:id',
-                builder: (_, state) => Scaffold(
-                  body: Text('course ${state.pathParameters['id']}'),
-                ),
-              ),
-            ],
-          );
-        }
-        return Router.withConfig(config: router);
-      },
+      wrap: withCourseRoutes(),
     );
 
     await tester.tap(row('rescue'));

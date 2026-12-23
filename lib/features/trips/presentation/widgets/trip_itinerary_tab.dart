@@ -1,5 +1,7 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -8,18 +10,23 @@ import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_day_weather.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story_day.dart';
 import 'package:submersion/features/trips/domain/services/itinerary_day_numbers.dart';
+import 'package:submersion/features/trips/domain/services/trip_course_merge.dart';
 import 'package:submersion/features/trips/domain/services/trip_dive_days.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_courses_sitting.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_itinerary_sitting.dart';
 import 'package:submersion/features/trips/presentation/providers/liveaboard_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_day_weather_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_story_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/courses/trip_courses_builder.dart';
 import 'package:submersion/features/trips/presentation/widgets/day/today_anchored_scroll_view.dart';
 import 'package:submersion/features/trips/presentation/widgets/itinerary/itinerary_day_card.dart';
 import 'package:submersion/features/trips/presentation/widgets/itinerary/trip_itinerary_generate_button.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+
+const _uuid = Uuid();
 
 /// Itinerary tab showing the day-by-day timeline of a trip, any type
 /// (#2845): Generate fills the dates, each day opens its edit sheet.
@@ -107,8 +114,33 @@ class TripItineraryTab extends ConsumerWidget {
           onGenerate: (missing) =>
               list.set(session, withDaysAdded(held, missing)),
           onEditDay: (day) => list.set(session, withDayEdited(held, day)),
+          onEditCourses: (day, courseIds) =>
+              _holdDayCourses(ref, session, day, courseIds),
         );
       },
+    );
+  }
+
+  /// Puts exactly [courseIds] on [day] in the sitting's list of courses.
+  void _holdDayCourses(
+    WidgetRef ref,
+    EditSession<Trip> session,
+    DateTime day,
+    List<String> courseIds,
+  ) {
+    final list = tripCoursesList(ref.read);
+    final links = list.current(session);
+    if (links == null) return;
+    list.set(
+      session,
+      withDayCourses(
+        links,
+        day,
+        courseIds,
+        tripId: tripId,
+        newId: _uuid.v4,
+        now: clock.now(),
+      ),
     );
   }
 
@@ -120,6 +152,7 @@ class TripItineraryTab extends ConsumerWidget {
     Trip? trip, {
     ValueChanged<List<ItineraryDay>>? onGenerate,
     ValueChanged<ItineraryDay>? onEditDay,
+    void Function(DateTime day, List<String> courseIds)? onEditCourses,
   }) {
     if (days.isEmpty) {
       return Center(
@@ -202,16 +235,29 @@ class TripItineraryTab extends ConsumerWidget {
       final day = days[index];
       final dayDives = sortedDivesByDate[_dateKey(day.date)] ?? [];
       final storyDay = storyDays[tripDay(day.date)];
-      return ItineraryDayCard(
-        day: day,
-        dives: dayDives,
-        isLiveaboard: trip?.isLiveaboard ?? false,
-        kind: tripDayKind(day.date, now),
-        photoCount: storyDay?.photoCount ?? 0,
-        sightings: storyDay?.sightings ?? const [],
-        storedWeather: storedWeather[tripDayMillis(day.date)]?.toStoryWeather(),
-        bottomGap: bottomGap,
-        hold: onEditDay,
+      // The sheet offers the courses once the sitting has read them.
+      final session = TripCardSlotsScope.maybeOf(context)?.session;
+      return TripCoursesBuilder(
+        tripId: tripId,
+        builder: (_, courses, _) => ItineraryDayCard(
+          day: day,
+          dives: dayDives,
+          isLiveaboard: trip?.isLiveaboard ?? false,
+          kind: tripDayKind(day.date, now),
+          photoCount: storyDay?.photoCount ?? 0,
+          sightings: storyDay?.sightings ?? const [],
+          storedWeather: storedWeather[tripDayMillis(day.date)]
+              ?.toStoryWeather(),
+          bottomGap: bottomGap,
+          hold: onEditDay,
+          courses: coursesOnDay(courses, day.date),
+          holdCourses:
+              onEditCourses == null ||
+                  session == null ||
+                  tripCoursesList(ref.read).current(session) == null
+              ? null
+              : (ids) => onEditCourses(day.date, ids),
+        ),
       );
     }
 
