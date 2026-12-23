@@ -1,6 +1,7 @@
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/weather/domain/entities/forecast_series.dart';
 import 'package:submersion/features/weather/domain/entities/site_forecast.dart';
+import 'package:submersion/features/weather/domain/services/site_water.dart';
 
 /// How many days the forecast shows.
 const kForecastDays = 5;
@@ -15,7 +16,7 @@ const _hour = Duration(hours: 1);
 ///
 /// The marine service answers for the nearest water it knows, so whether [sea]
 /// is about this site goes by [waterType] and whether the site is [enclosed];
-/// see [_isSiteWater].
+/// see [isSiteWater].
 SiteForecast summarizeForecast({
   required ForecastSeries<WeatherHour> weather,
   ForecastSeries<SeaHour>? sea,
@@ -28,7 +29,7 @@ SiteForecast summarizeForecast({
   // them. Sea hours are read on the weather's clock.
   final seaShift = weather.utcOffset - (sea?.utcOffset ?? Duration.zero);
   final usesSea =
-      sea != null && _isSiteWater(sea, waterType, enclosed: enclosed);
+      sea != null && isSiteWater(sea, waterType, enclosed: enclosed);
   final seaHours = [
     if (usesSea)
       for (final hour in sea.hours) (time: hour.time.add(seaShift), hour: hour),
@@ -62,28 +63,6 @@ SiteForecast summarizeForecast({
         ),
     ],
   );
-}
-
-/// Whether [sea] is about the site's own water.
-///
-/// A point the wave model counts as land has no waves, but may still carry the
-/// nearest sea's temperature: right for a sheltered bay, wrong for a quarry.
-/// The wave model covers the Great Lakes too, and those waves come without a
-/// temperature. At a fresh-water site, waves with one are the sea's nearby. An
-/// [enclosed] site is given those of the sea or lake beside it, never its own.
-bool _isSiteWater(
-  ForecastSeries<SeaHour> sea,
-  WaterType? waterType, {
-  required bool enclosed,
-}) {
-  if (enclosed) return false;
-  final hasWaves = sea.hours.any((hour) => hour.waveHeight != null);
-  return switch (waterType) {
-    WaterType.salt || WaterType.brackish => true,
-    WaterType.fresh =>
-      hasWaves && sea.hours.every((hour) => hour.waterTemp == null),
-    null => hasWaves,
-  };
 }
 
 ForecastDay _day(

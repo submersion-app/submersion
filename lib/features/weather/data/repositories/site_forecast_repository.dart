@@ -3,12 +3,14 @@ import 'dart:developer' as developer;
 import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/reef/domain/services/reef_coordinate_key.dart';
 import 'package:submersion/features/weather/data/repositories/forecast_cache_dao.dart';
 import 'package:submersion/features/weather/data/services/forecast_parser.dart';
 import 'package:submersion/features/weather/data/services/forecast_service.dart';
 import 'package:submersion/features/weather/domain/entities/forecast_series.dart';
+import 'package:submersion/features/weather/domain/services/site_water.dart';
 
 /// A forecast and the instant it was fetched.
 class ForecastReading<T> extends Equatable {
@@ -100,24 +102,32 @@ class SiteForecastRepository {
   /// The weather and the sea come from different servers, so each is given as
   /// it lands and a slow one does not hold back the other.
   ///
-  /// [atSea] asks for the weather over the water. It is saved apart from that
-  /// on land, so a site whose water type changes never shows the other's.
+  /// Whether the weather is that over the water goes by [isOverWater]. Where
+  /// only the sea's answer can tell, the first look shows the weather on land
+  /// until that answer is in, then asks for the one over the water. The two
+  /// are saved apart; the one on land stands in while there is no other.
   Stream<SiteForecastSnapshot> watch(
     GeoPoint location, {
-    bool atSea = false,
+    WaterType? waterType,
+    bool enclosed = false,
   }) async* {
-    final weatherSource = atSea
+    bool overWater(ForecastReading<SeaHour>? sea) =>
+        isOverWater(sea?.series, waterType, enclosed: enclosed);
+
+    final sea = await _saved(ForecastSource.sea, location, parseSeaSeries);
+    final startsOverWater = overWater(sea);
+    final weatherSource = startsOverWater
         ? ForecastSource.weatherAtSea
         : ForecastSource.weather;
-    final (weather, sea) = await (
-      _saved(weatherSource, location, parseWeatherSeries),
-      _saved(ForecastSource.sea, location, parseSeaSeries),
-    ).wait;
+    final weather = await _saved(weatherSource, location, parseWeatherSeries);
+    final standIn = weather == null && startsOverWater
+        ? await _saved(ForecastSource.weather, location, parseWeatherSeries)
+        : null;
 
     final weatherDue = _isDue(weather);
     final seaDue = _isDue(sea);
     var snapshot = SiteForecastSnapshot(
-      weather: weather,
+      weather: weather ?? standIn,
       sea: sea,
       refreshing: weatherDue || seaDue,
       weatherFailed:
@@ -131,11 +141,17 @@ class SiteForecastRepository {
       if (seaDue) _newSea(location),
     ];
     var left = requests.length;
+    var foundWater = false;
     await for (final update in Stream.fromFutures(requests)) {
       left--;
-      snapshot = update(snapshot).copyWith(refreshing: left > 0);
+      snapshot = update(snapshot);
+      foundWater = !startsOverWater && overWater(snapshot.sea);
+      snapshot = snapshot.copyWith(refreshing: left > 0 || foundWater);
       yield snapshot;
     }
+    if (!foundWater) return;
+    final update = await _newWeather(ForecastSource.weatherAtSea, location);
+    yield update(snapshot).copyWith(refreshing: false);
   }
 
   Future<_Update> _newWeather(ForecastSource source, GeoPoint location) async {

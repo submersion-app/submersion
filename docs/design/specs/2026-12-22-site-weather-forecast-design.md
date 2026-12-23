@@ -93,10 +93,16 @@ list layout, sends nothing.
   temperature, wind speed, gusts, direction, weather code and chance of rain.
   By default the service answers for a point on land, where the wind is often
   weaker than on the water: of 270 daytime forecasts at 90 built-in sites, 42
-  differed by more than 5 km/h that way. A site that is neither fresh water nor
-  a lake, quarry, cenote or pool is therefore asked for over the water, without
-  the service's correction for height, which is wrong there. The two are saved
-  apart.
+  differed by more than 5 km/h that way. A site in the sea or on a Great Lake is
+  therefore asked for over the water, without the service's correction for
+  height, which is wrong there. Salt or brackish water says so by itself, unless
+  the site is a lake, quarry, cenote or pool. For any other site the marine
+  service's answer tells: a fresh-water site is asked for over the water when it
+  shows waves, and one with no water type when the answer holds any figure. A
+  mountain lake has none, and asked for over the water would get the nearest
+  cell, which may be a mountainside. The first look at such a site shows the
+  weather on land until the marine answer is in. The two are saved apart, and
+  the one on land stands in while there is none over the water.
 - **Sea:** Open-Meteo Marine API (`marine-api.open-meteo.com`), hourly wave
   height, wave period and sea surface temperature. Requested for every site,
   because the service also forecasts waves on the Great Lakes. It answers those

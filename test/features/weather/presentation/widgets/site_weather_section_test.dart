@@ -455,26 +455,20 @@ void main() {
     });
   }
 
-  for (final (waterType, enclosed, atSea) in [
-    (WaterType.salt, false, true),
-    (WaterType.brackish, false, true),
-    // Most built-in sites carry no water type.
-    (null, false, true),
-    (WaterType.fresh, false, false),
-    (WaterType.brackish, true, false),
-  ]) {
-    testWidgets('asks for the wind over the water: $waterType water, '
-        'enclosed $enclosed', (tester) async {
-      await pump(
-        tester,
-        waterType: waterType,
-        enclosed: enclosed,
-        snapshot: _full(),
-      );
+  testWidgets('asks for the place with what is known of its water', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      waterType: WaterType.brackish,
+      enclosed: true,
+      snapshot: _full(),
+    );
 
-      expect(asked, [(location: _place, atSea: atSea)]);
-    });
-  }
+    expect(asked, [
+      (location: _place, waterType: WaterType.brackish, enclosed: true),
+    ]);
+  });
 
   testWidgets('another location opens on its first day', (tester) async {
     await pump(tester, snapshot: _full());

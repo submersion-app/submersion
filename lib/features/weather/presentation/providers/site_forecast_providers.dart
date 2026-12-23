@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -25,8 +26,13 @@ final siteForecastRepositoryProvider = Provider<SiteForecastRepository>((ref) {
   );
 });
 
-/// A place to forecast for, and whether it is in the sea.
-typedef SiteForecastPlace = ({GeoPoint location, bool atSea});
+/// A place to forecast for, and what is known of its water: its type, null
+/// when not known, and whether it is cut off from any sea or lake beside it.
+typedef SiteForecastPlace = ({
+  GeoPoint location,
+  WaterType? waterType,
+  bool enclosed,
+});
 
 /// The forecast for a place, kept current for as long as something watches it.
 // no-tick: forecasts come from a REMOTE service, saved on this device by
@@ -49,5 +55,9 @@ final siteForecastProvider = StreamProvider.autoDispose
       ref.onDispose(lifecycle.dispose);
       return ref
           .watch(siteForecastRepositoryProvider)
-          .watch(place.location, atSea: place.atSea);
+          .watch(
+            place.location,
+            waterType: place.waterType,
+            enclosed: place.enclosed,
+          );
     });

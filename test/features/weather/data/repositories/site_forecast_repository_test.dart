@@ -6,6 +6,7 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/weather/data/repositories/forecast_cache_dao.dart';
@@ -32,17 +33,28 @@ String _sea(double? height) => jsonEncode({
   },
 });
 
-/// Answers each host in turn and counts what it was asked.
+/// Answers each request by its source and records what was asked.
 class _Hosts {
   Future<http.Response> Function() weather = () async =>
       http.Response(_weather(30), 200);
+  Future<http.Response> Function() weatherAtSea = () async =>
+      http.Response(_weather(27), 200);
   Future<http.Response> Function() sea = () async =>
       http.Response(_sea(0.7), 200);
-  final asked = <String>[];
+  final asked = <ForecastSource>[];
 
   late final client = MockClient((request) {
-    asked.add(request.url.host);
-    return request.url.host.startsWith('marine') ? sea() : weather();
+    final source = request.url.host.startsWith('marine')
+        ? ForecastSource.sea
+        : request.url.queryParameters['cell_selection'] == 'sea'
+        ? ForecastSource.weatherAtSea
+        : ForecastSource.weather;
+    asked.add(source);
+    return switch (source) {
+      ForecastSource.weather => weather(),
+      ForecastSource.weatherAtSea => weatherAtSea(),
+      ForecastSource.sea => sea(),
+    };
   });
 }
 
@@ -77,14 +89,19 @@ void main() {
     () => cache.write(source, at, body),
   );
 
-  Future<List<SiteForecastSnapshot>> watch({ForecastCacheDao? from}) =>
-      withClock(
-        Clock.fixed(_now),
-        () => SiteForecastRepository(
-          cache: from ?? cache,
-          service: ForecastService(client: hosts.client),
-        ).watch(_place).toList(),
-      );
+  /// Looks at [_place], as a quarry unless told otherwise: its weather is
+  /// that on land, whatever the sea's answer.
+  Future<List<SiteForecastSnapshot>> watch({
+    ForecastCacheDao? from,
+    WaterType? waterType,
+    bool enclosed = true,
+  }) => withClock(
+    Clock.fixed(_now),
+    () => SiteForecastRepository(
+      cache: from ?? cache,
+      service: ForecastService(client: hosts.client),
+    ).watch(_place, waterType: waterType, enclosed: enclosed).toList(),
+  );
 
   double? temp(SiteForecastSnapshot snapshot) =>
       snapshot.weather?.series.hours.first.airTemp;
@@ -154,8 +171,10 @@ void main() {
       cache: cache,
       service: ForecastService(client: hosts.client),
     );
-    Future<List<SiteForecastSnapshot>> look(GeoPoint at) =>
-        withClock(Clock.fixed(_now), () => repository.watch(at).toList());
+    Future<List<SiteForecastSnapshot>> look(GeoPoint at) => withClock(
+      Clock.fixed(_now),
+      () => repository.watch(at, enclosed: true).toList(),
+    );
 
     expect((await look(_place)).first.weatherFailed, isFalse);
     final again = (await look(_place)).first;
@@ -203,7 +222,7 @@ void main() {
       cache: cache,
       service: ForecastService(client: hosts.client),
     );
-    final done = repository.watch(_place).forEach((s) {
+    final done = repository.watch(_place, enclosed: true).forEach((s) {
       seen.add(s);
       if (s.weather != null && !weatherSeen.isCompleted) weatherSeen.complete();
     });
@@ -237,36 +256,99 @@ void main() {
     );
   });
 
-  test('weather at sea and on land are saved apart', () async {
-    final repository = SiteForecastRepository(
-      cache: cache,
-      service: ForecastService(client: hosts.client),
-    );
-    Future<SiteForecastSnapshot> look({required bool atSea}) => withClock(
-      Clock.fixed(_now),
-      () => repository.watch(_place, atSea: atSea).last,
-    );
-    expect(temp(await look(atSea: true)), 30);
+  test('weather over water and on land are saved apart', () async {
+    final salt = await watch(waterType: WaterType.salt, enclosed: false);
+    expect(temp(salt.last), 27);
 
-    // Its water type changed to fresh: the other forecast is another place's.
-    hosts.weather = () async => http.Response(_weather(24), 200);
-    expect(temp(await look(atSea: false)), 24);
-    expect(temp(await look(atSea: true)), 30);
+    // Its type changed to quarry: the other forecast is another place's.
+    expect(temp((await watch()).last), 30);
+    hosts.asked.clear();
+    final again = await watch(waterType: WaterType.salt, enclosed: false);
+    expect(temp(again.single), 27);
+    expect(hosts.asked, isEmpty);
   });
 
-  test('at sea a failure to update is remembered', () async {
-    hosts.weather = _refused;
+  test('over water a failure to update is remembered', () async {
+    hosts.weatherAtSea = _refused;
     final repository = SiteForecastRepository(
       cache: cache,
       service: ForecastService(client: hosts.client),
     );
     Future<SiteForecastSnapshot> first() => withClock(
       Clock.fixed(_now),
-      () async => (await repository.watch(_place, atSea: true).toList()).first,
+      () async =>
+          (await repository.watch(_place, waterType: WaterType.salt).toList())
+              .first,
     );
 
     expect((await first()).weatherFailed, isFalse);
     expect((await first()).weatherFailed, isTrue);
+  });
+
+  group('a site whose own type does not say what water it is in', () {
+    Future<List<SiteForecastSnapshot>> look({WaterType? waterType}) =>
+        watch(waterType: waterType, enclosed: false);
+
+    test('a great lake gets the weather over it', () async {
+      final seen = await look(waterType: WaterType.fresh);
+
+      expect(temp(seen.last), 27);
+      expect(seen.last.sea?.series.hours.single.waveHeight, 0.7);
+      expect(seen.last.refreshing, isFalse);
+      // Until it is there, more is on its way.
+      expect(
+        seen.where((s) => temp(s) != 27).map((s) => s.refreshing),
+        everyElement(isTrue),
+      );
+    });
+
+    test('a mountain lake keeps the weather on land', () async {
+      hosts.sea = () async => http.Response(_sea(null), 200);
+
+      final seen = await look();
+
+      expect(temp(seen.last), 30);
+      expect(seen.last.refreshing, isFalse);
+      expect(hosts.asked, isNot(contains(ForecastSource.weatherAtSea)));
+    });
+
+    test('the last answer tells, so only the first look asks twice', () async {
+      await save(ForecastSource.sea, _sea(1.1), age: const Duration(hours: 5));
+
+      final seen = await look();
+
+      expect(temp(seen.last), 27);
+      expect(hosts.asked, isNot(contains(ForecastSource.weather)));
+    });
+
+    test('a silent sea does not hold back the weather', () async {
+      hosts.sea = () => Completer<http.Response>().future;
+      final repository = SiteForecastRepository(
+        cache: cache,
+        service: ForecastService(client: hosts.client),
+      );
+
+      final shown = await repository
+          .watch(_place)
+          .firstWhere((s) => s.weather != null);
+
+      expect(temp(shown), 30);
+      expect(shown.refreshing, isTrue);
+    });
+
+    test('with no signal the weather on land stands in', () async {
+      hosts.weatherAtSea = _refused;
+      final first = (await look()).last;
+      expect(temp(first), 30);
+      expect(first.weatherFailed, isTrue);
+
+      // The sea has told by now, and that forecast must not be lost for it.
+      hosts.weather = _refused;
+      final later = await look();
+      expect(temp(later.first), 30);
+      expect(temp(later.last), 30);
+      expect(later.last.weatherFailed, isTrue);
+    });
   });
 
   test('an unreadable saved row is fetched again', () async {
@@ -327,7 +409,7 @@ void main() {
     );
     Future<List<SiteForecastSnapshot>> look(Duration later) => withClock(
       Clock.fixed(_now.add(later)),
-      () => repository.watch(_place).toList(),
+      () => repository.watch(_place, enclosed: true).toList(),
     );
     await look(Duration.zero);
     hosts.asked.clear();

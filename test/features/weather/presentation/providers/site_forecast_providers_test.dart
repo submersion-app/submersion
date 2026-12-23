@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/weather/data/repositories/forecast_cache_dao.dart';
@@ -13,7 +14,11 @@ import 'package:submersion/features/weather/data/repositories/site_forecast_repo
 import 'package:submersion/features/weather/data/services/forecast_service.dart';
 import 'package:submersion/features/weather/presentation/providers/site_forecast_providers.dart';
 
-const _site = (location: GeoPoint(12.083, -68.283), atSea: true);
+const _site = (
+  location: GeoPoint(12.083, -68.283),
+  waterType: WaterType.salt,
+  enclosed: false,
+);
 
 final _body = jsonEncode({
   'utc_offset_seconds': 0,

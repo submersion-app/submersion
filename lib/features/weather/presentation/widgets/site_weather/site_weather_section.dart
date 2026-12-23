@@ -41,11 +41,10 @@ class SiteWeatherSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // A site not known to be in fresh water counts as in the sea: most have no
-    // water type, and inland the two forecasts are nearly the same.
     final place = (
       location: location,
-      atSea: waterType != WaterType.fresh && !enclosed,
+      waterType: waterType,
+      enclosed: enclosed,
     );
     final state = ref.watch(siteForecastProvider(place));
     final snapshot = state.value;
