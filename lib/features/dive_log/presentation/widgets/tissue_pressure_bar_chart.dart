@@ -3,8 +3,7 @@ import 'package:intl/intl.dart';
 
 import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
-import 'package:submersion/core/theme/chart_tooltip_colors.dart';
-import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/chart_tooltip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/loading_severity_color.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_tooltip_text.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -137,16 +136,6 @@ class _TissuePressureBarChartState extends State<TissuePressureBarChart> {
       fontSize: 11,
       color: colorScheme.onSurfaceVariant,
     );
-    // The heat map beside this chart shows the same text in its own bubble.
-    // Material's default is near-white in a dark theme (#6068).
-    final tooltipDecoration = BoxDecoration(
-      color: ChartTooltipColors.background,
-      border: Border.all(color: ChartTooltipColors.outline),
-      borderRadius: BorderRadius.circular(Radii.r6),
-    );
-    final tooltipStyle = textTheme.bodySmall?.copyWith(
-      color: ChartTooltipColors.text,
-    );
     final isDark = colorScheme.brightness == Brightness.dark;
     final outlineColor = colorScheme.onSurface.withValues(
       alpha: isDark ? 1.0 : 0.8,
@@ -204,10 +193,8 @@ class _TissuePressureBarChartState extends State<TissuePressureBarChart> {
                                 onTapDown: hover == null
                                     ? null
                                     : (_) => hover(entry.key),
-                                child: Tooltip(
+                                child: ChartTooltip(
                                   message: tooltips[entry.key],
-                                  decoration: tooltipDecoration,
-                                  textStyle: tooltipStyle,
                                   child: _CompartmentBar(
                                     comp: entry.value,
                                     chartHeight: chartHeight,
