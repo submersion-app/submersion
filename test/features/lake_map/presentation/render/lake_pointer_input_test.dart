@@ -222,6 +222,40 @@ void main() {
       });
     }
 
+    testWidgets('a modifier touched while flying leaves the page open', (
+      tester,
+    ) async {
+      final (camera, back) = await showPage(tester);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyW);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      for (var i = 0; i < 3; i++) {
+        await tester.sendKeyRepeatEvent(LogicalKeyboardKey.keyW);
+      }
+      expect(back(), 0);
+      final before = camera.position;
+      camera.update(0.1);
+      expect((camera.position - before).length, greaterThan(0));
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyW);
+      // Pressed anew, it is the shortcut.
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyW);
+      expect(back(), 1);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyW);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    });
+
+    testWidgets('a key held while the focus left no longer counts as flying', (
+      tester,
+    ) async {
+      final (camera, back) = await showPage(tester);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyW);
+      camera.releaseInput();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyRepeatEvent(LogicalKeyboardKey.keyW);
+      expect(back(), 1);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyW);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+    });
+
     testWidgets('a click on the map brings the flying keys back', (
       tester,
     ) async {

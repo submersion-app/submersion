@@ -1,4 +1,5 @@
 import 'package:flutter/widgets.dart';
+import 'package:flutter_scene/scene.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
@@ -53,6 +54,68 @@ void main() {
       expect(camera.position, start);
     });
   }
+
+  group('a view that changed its shape', () {
+    // About 28 km from west to east, 7 km from south to north.
+    const box = LakeBbox(west: 8.8, south: 47, east: 9.168, north: 47.063);
+    const wide = Size(800, 330), upright = Size(390, 700);
+    final frame = LocalFrame(8.984, 47.0315);
+
+    LakeCameraController opened(Size size) {
+      final camera = lakeStartCamera(frame, box, aspect: size.aspectRatio);
+      Node(name: 'camera').addComponent(camera);
+      return camera
+        ..viewportSize = size
+        ..update(1 / 60);
+    }
+
+    void turnTo(LakeCameraController camera, Size size) {
+      camera.viewportSize = size;
+      refitLakeStart(camera, frame, box, aspect: size.aspectRatio);
+      camera.update(1 / 60);
+    }
+
+    void expectWholeLake(LakeCameraController camera, Size size) {
+      final screen = Offset.zero & size;
+      for (final lon in [box.west, box.east]) {
+        final (x, z) = frame.toLocal(lon, 47.0315);
+        final at = camera.project(vm.Vector3(x, 0, z))!;
+        expect(screen.contains(at), isTrue, reason: '$lon at $at');
+      }
+    }
+
+    test('moves a camera still on its start pose', () {
+      final camera = opened(wide);
+      turnTo(camera, upright);
+      expectWholeLake(camera, upright);
+    });
+
+    test('leaves a camera the diver moved, and goes home to the new pose', () {
+      final camera = opened(wide)..position = vm.Vector3(500, 900, 0);
+      turnTo(camera, upright);
+      expect(camera.position.x, closeTo(500, 1e-3));
+      expect(camera.position.y, closeTo(900, 1e-3));
+      camera
+        ..goHome()
+        ..update(1 / 60);
+      expectWholeLake(camera, upright);
+    });
+
+    test('leaves a camera the diver only turned', () {
+      final camera = opened(wide)..look(const Offset(200, 0));
+      final before = camera.position;
+      turnTo(camera, upright);
+      expect((camera.position - before).length, lessThan(1e-3));
+    });
+
+    test('does not pull a camera in that stood farther out', () {
+      final camera = opened(upright);
+      final far = camera.position + vm.Vector3(0, 100, -200);
+      camera.position = far;
+      turnTo(camera, wide);
+      expect((camera.position - far).length, lessThan(1e-2));
+    });
+  });
 
   test('a lake too long to fit stays within the drawing distance', () {
     const box = LakeBbox(west: 6.1, south: 46.2, east: 7, north: 46.6);

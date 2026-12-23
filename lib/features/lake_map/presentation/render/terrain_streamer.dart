@@ -106,8 +106,9 @@ class TerrainStreamer {
     this.pool,
     this.maxInFlight = 6,
     this.applyBudget = 4,
-    this.maxDropped = 120,
-  }) : _tiles = ArchiveTileDecoder(
+    int maxDropped = 120,
+  }) : _maxDropped = maxDropped,
+       _tiles = ArchiveTileDecoder(
          readTile: readTile,
          rejectTile: rejectTile,
          maxZoom: selector.maxZoom,
@@ -131,7 +132,9 @@ class TerrainStreamer {
   final TileMeshPool? pool;
   final int maxInFlight;
   final int applyBudget;
-  final int maxDropped;
+
+  /// How many dropped tiles are kept for re-use; see [releaseKept].
+  int _maxDropped;
 
   final stats = TerrainStats();
   final Map<TileId, _Live> _live = {};
@@ -285,31 +288,37 @@ class TerrainStreamer {
       }
       final material = await loadFmatMaterial(lakeTerrainMaterialPath);
       if (_disposed) return;
-      _failed.remove(id);
       _waiting.add(id);
       _ready.add(_Ready(id, mesh, material));
     } on Object catch (e) {
       // A tile that fails stays absent and is asked for again later; the
       // coarser stand-in keeps the view covered meanwhile.
-      stats.failed++;
-      final failures = (_failed[id]?.failures ?? 0) + 1;
-      final wait = Duration(seconds: 1 << (failures - 1).clamp(0, 6));
-      _failed[id] = (
-        retryAt: DateTime.now().add(
-          wait > const Duration(seconds: 60)
-              ? const Duration(seconds: 60)
-              : wait,
-        ),
-        failures: failures,
-      );
-      // One line per tile, not one per retry.
-      if (failures == 1) _log.warning('Lake tile $id failed', error: e);
+      _noteFailure(id, e);
     } finally {
       _inFlight.remove(id);
     }
   }
 
+  /// Puts tile [id] off until its next try, later after every failure.
+  void _noteFailure(TileId id, Object error) {
+    stats.failed++;
+    final failures = (_failed[id]?.failures ?? 0) + 1;
+    final wait = Duration(seconds: 1 << (failures - 1).clamp(0, 6));
+    _failed[id] = (
+      retryAt: DateTime.now().add(
+        wait > const Duration(seconds: 60) ? const Duration(seconds: 60) : wait,
+      ),
+      failures: failures,
+    );
+    // One line per tile, not one per retry.
+    if (failures == 1) _log.warning('Lake tile $id failed', error: error);
+  }
+
   /// Uploads up to [applyBudget] meshes to the GPU. Call once per frame.
+  ///
+  /// An upload that fails (no graphics memory left) counts as a failed tile.
+  /// Thrown on, it would leave the scene view's ticker, which then never
+  /// ticks again: the map stood still for good.
   void applyReady() {
     var applied = 0;
     while (!_disposed && _ready.isNotEmpty && applied < applyBudget) {
@@ -317,7 +326,12 @@ class TerrainStreamer {
       _waiting.remove(r.id);
       if (_live.containsKey(r.id)) continue;
       applied++;
-      _upload(r);
+      try {
+        _upload(r);
+        _failed.remove(r.id);
+      } on Object catch (e) {
+        _noteFailure(r.id, e);
+      }
     }
   }
 
@@ -402,9 +416,17 @@ class TerrainStreamer {
       stats.triangles -= live.triangles;
     }
     _dropped[id] = live;
-    while (_dropped.length > maxDropped) {
+    while (_dropped.length > _maxDropped) {
       _dropped.remove(_dropped.keys.first);
     }
+  }
+
+  /// Lets go of every tile kept for re-use and keeps none from now on: the
+  /// system is short of memory.
+  void releaseKept() {
+    _maxDropped = 0;
+    _dropped.clear();
+    _tiles.clear();
   }
 
   void _attach(TileId id, _Live live) {

@@ -106,6 +106,34 @@ void main() {
     expect(b.value, 578);
   });
 
+  test('a memory warning shrinks it at once and for good', () {
+    // iOS gives no ceiling to compare with, only the warning.
+    final b = warm(TileBudget(start: 1000, min: 250, max: 2500));
+    expect(b.memoryWarning(), isTrue);
+    final after = b.value;
+    expect(after, 700);
+    expect(b.reason, TileBudgetReason.memory);
+    for (var i = 0; i < 10; i++) {
+      second(b, 8.3);
+    }
+    expect(b.value, after, reason: 'no growth past the warning');
+    // Frames may still shrink it, and it may grow back to that point.
+    second(b, 40);
+    expect(b.value, lessThan(after));
+    for (var i = 0; i < 10; i++) {
+      second(b, 8.3);
+    }
+    expect(b.value, after);
+  });
+
+  test('memory warnings stop at the minimum', () {
+    final b = TileBudget(start: 300, min: 250, max: 2500);
+    expect(b.memoryWarning(), isTrue);
+    expect(b.value, 250);
+    expect(b.memoryWarning(), isFalse);
+    expect(b.value, 250);
+  });
+
   test('stays within min and max', () {
     final low = warm(TileBudget(start: 260, min: 250, max: 1500));
     second(low, 40);

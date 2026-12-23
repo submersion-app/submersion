@@ -166,6 +166,27 @@ void main() {
       expect(credit.bottom, lessThanOrEqualTo(760));
     });
 
+    testWidgets('the legend and the credit let touches through', (
+      tester,
+    ) async {
+      await show(tester);
+      view(tester).onStatus!(LakeViewStatus.ready);
+      await tester.pump();
+      for (final key in ['lakeMapLegend', 'lakeMapAttribution']) {
+        final overlay = find.byKey(ValueKey(key));
+        final hits = tester
+            .hitTestOnBinding(tester.getCenter(overlay))
+            .path
+            .map((entry) => entry.target);
+        expect(
+          hits,
+          isNot(contains(tester.renderObject(overlay))),
+          reason: key,
+        );
+      }
+      expect(find.text('Depth data: Survey A, Survey B'), findsOneWidget);
+    });
+
     testWidgets('a short credit is no wider than its text', (tester) async {
       await show(tester);
       view(tester).onStatus!(LakeViewStatus.ready);

@@ -94,6 +94,35 @@ void main() {
       c.update(1 / 60);
       expect(c.position.y, closeTo(-900, 1e-3));
     });
+
+    test('beside the survey it stops above the water level', () {
+      // Nothing is drawn there, so nothing would show the way back up.
+      final c = camera(at: vm.Vector3(0, 100, 0))
+        ..speed = 400
+        ..groundAt = (x, z) => null;
+      c.handleKeyEvent(down(LogicalKeyboardKey.keyQ, PhysicalKeyboardKey.keyQ));
+      for (var i = 0; i < 120; i++) {
+        c.update(1 / 60);
+      }
+      expect(c.position.y, closeTo(3, 1e-3));
+      expect(c.node.localTransform.getTranslation().y, closeTo(3, 1e-3));
+    });
+
+    test('a gap in the bed neither lifts it nor lets it sink', () {
+      double? bed = -70;
+      final c = camera(at: vm.Vector3(0, -60, 0))
+        ..speed = 400
+        ..groundAt = (x, z) => bed;
+      c.update(1 / 60);
+      bed = null;
+      c.constrain();
+      expect(c.position.y, closeTo(-60, 1e-3));
+      c.handleKeyEvent(down(LogicalKeyboardKey.keyQ, PhysicalKeyboardKey.keyQ));
+      for (var i = 0; i < 60; i++) {
+        c.update(1 / 60);
+      }
+      expect(c.position.y, closeTo(-60, 1e-3));
+    });
   });
 
   test('turning the map holds a spot tens of kilometres away', () {

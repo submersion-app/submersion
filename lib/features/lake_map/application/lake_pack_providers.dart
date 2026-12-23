@@ -65,8 +65,9 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
   DateTime? _refusedAt;
   Future<void>? _running;
 
-  /// Whether the last check found the release absent or half replaced.
-  bool _absent = false;
+  /// When the checks began to find the release absent or half replaced;
+  /// null while they do not.
+  DateTime? _absentSince;
 
   /// What this notifier last made the process-wide coverage.
   LakeLocator? _published;
@@ -143,7 +144,7 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
         return;
       }
       _answeredAt = DateTime.now();
-      _absent = false;
+      _absentSince = null;
       final locator = _locatorOf(release);
       _publish(locator);
       try {
@@ -183,18 +184,22 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
 
   /// The release is absent, or its outlines are missing or do not match:
   /// what a release answers for a few minutes while the pack re-uploads it
-  /// in place. The first time, the known coverage stays and the release is
-  /// asked for again after [lakePackRetryIntervalProvider]; when the next
-  /// check answers the same, the pack is gone and is forgotten.
+  /// in place. The known coverage stays and the release is asked for again
+  /// after [lakePackRetryIntervalProvider]; when a check that much later
+  /// answers the same, the pack is gone and is forgotten. A diver who taps
+  /// retry asks sooner, which says nothing new.
   Future<void> _absentOnce(String why) async {
-    if (!_absent) {
-      _absent = true;
-      _failedAt = DateTime.now();
+    if (!ref.mounted) return;
+    final now = DateTime.now();
+    final since = _absentSince ??= now;
+    if (identical(since, now) ||
+        now.difference(since) < ref.read(lakePackRetryIntervalProvider)) {
+      _failedAt = now;
       _log.info('Lake pack $why; asking again later');
       return;
     }
-    _absent = false;
-    _answeredAt = DateTime.now();
+    _absentSince = null;
+    _answeredAt = now;
     await _forget(why);
   }
 

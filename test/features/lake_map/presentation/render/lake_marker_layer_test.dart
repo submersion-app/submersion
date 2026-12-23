@@ -42,4 +42,66 @@ void main() {
       const Offset(300, 250),
     );
   });
+
+  test('a spot far outside the view has no marker', () {
+    const view = Size(400, 300);
+    expect(
+      LakeMarkerLayer.onScreen(const [
+        Offset(200, 150),
+        null, // behind the eye
+        Offset(-40, 150), // half of its label still shows
+        Offset(200, 340), // below the view, its label in it
+        Offset(-900, 150),
+        Offset(200, 5000),
+        Offset(double.infinity, 150),
+      ], view),
+      const [
+        Offset(200, 150),
+        null,
+        Offset(-40, 150),
+        Offset(200, 340),
+        null,
+        null,
+        null,
+      ],
+    );
+  });
+
+  testWidgets('a marker stays itself when one before it leaves', (
+    tester,
+  ) async {
+    const markers = [
+      LakeMarker(id: 'a', label: 'A', longitude: 9, latitude: 47),
+      LakeMarker(id: 'b', label: 'B', longitude: 9, latitude: 47),
+    ];
+    final positions = ValueNotifier<List<Offset?>>(const [
+      Offset(100, 200),
+      Offset(300, 250),
+    ]);
+    addTearDown(positions.dispose);
+    final tapped = <String>[];
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: LakeMarkerLayer(
+          markers: markers,
+          positions: positions,
+          builder: (_, m) => GestureDetector(
+            onTap: () => tapped.add(m.id),
+            child: Container(
+              width: 40,
+              height: 20,
+              color: const Color(0xFF000000),
+            ),
+          ),
+        ),
+      ),
+    );
+    // A finger on B, while A leaves the view.
+    final finger = await tester.startGesture(const Offset(300, 240));
+    positions.value = const [null, Offset(300, 250)];
+    await tester.pump();
+    await finger.up();
+    expect(tapped, ['b']);
+  });
 }

@@ -387,6 +387,26 @@ void main() {
       expect(knownWater(c), 'ch-new');
     });
 
+    test('quick retries of the diver do not end the wait', () async {
+      // Two misses seconds apart say no more than one: the release is found
+      // missing for as long as the upload takes.
+      final publishing = _publishing('ch-new');
+      var uploading = true;
+      final c = container(
+        (req) async => uploading ? http.Response('', 404) : publishing(req),
+      );
+      await c.read(lakeLocatorProvider.future);
+      final notifier = c.read(lakeLocatorProvider.notifier);
+      for (var i = 0; i < 3; i++) {
+        await notifier.refresh(retryNow: true);
+        expect(notifier.lastFetchFailed, isTrue, reason: 'retry $i');
+      }
+      uploading = false;
+      await notifier.refresh(retryNow: true);
+      expect(knownWater(c), 'ch-new');
+      expect(notifier.lastFetchFailed, isFalse);
+    });
+
     test('a release in between starts the count again', () async {
       await keep('ch-kept');
       Future<http.Response> absent(http.Request req) async =>

@@ -30,6 +30,21 @@ class LakeMarkerLayer extends StatelessWidget {
   final ValueListenable<List<Offset?>> positions;
   final Widget Function(BuildContext context, LakeMarker marker) builder;
 
+  /// How far outside the view a spot may lie while its marker still reaches
+  /// into it: half a label sideways, a pin with a large-text label above it.
+  static const double _reach = 100;
+
+  /// The [positions] of [spots], screen points of the markers (null behind
+  /// the eye): none for a spot whose marker is off the [view], so a lake
+  /// full of sites builds only the ones on screen.
+  static List<Offset?> onScreen(Iterable<Offset?> spots, Size view) {
+    final area = (Offset.zero & view).inflate(_reach);
+    return [
+      for (final spot in spots)
+        spot != null && area.contains(spot) ? spot : null,
+    ];
+  }
+
   @override
   Widget build(BuildContext context) => ValueListenableBuilder<List<Offset?>>(
     valueListenable: positions,
@@ -38,6 +53,9 @@ class LakeMarkerLayer extends StatelessWidget {
         for (var i = 0; i < positions.length; i++)
           if (i < markers.length && positions[i] != null)
             Positioned(
+              // By site, not by place in the list: a marker leaving the view
+              // must not hand a finger on the next one to another site.
+              key: ValueKey('lakeMarker_${markers[i].id}'),
               left: positions[i]!.dx,
               top: positions[i]!.dy,
               child: FractionalTranslation(

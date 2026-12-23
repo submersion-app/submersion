@@ -1,5 +1,6 @@
 import 'dart:io' show ProcessInfo;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_scene/scene.dart';
 import 'package:vector_math/vector_math.dart' as vm;
@@ -68,7 +69,8 @@ class LakeTerrainView extends StatefulWidget {
   State<LakeTerrainView> createState() => _LakeTerrainViewState();
 }
 
-class _LakeTerrainViewState extends State<LakeTerrainView> {
+class _LakeTerrainViewState extends State<LakeTerrainView>
+    with WidgetsBindingObserver {
   /// Created only once Flutter GPU is known to work: on a device without it
   /// the constructor already throws.
   Scene? _scene;
@@ -84,7 +86,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
   late final TileBudget _budget;
   TerrainStreamer? _terrain;
   LakeViewStatus _status = LakeViewStatus.starting;
-  Size _viewport = const Size(1, 1);
+  Size _viewport = Size.zero;
+
+  /// Shape of the view the start pose was made for.
+  double _startAspect = 1;
 
   /// Screen positions of the markers, refreshed every frame without a
   /// rebuild of the scene.
@@ -108,6 +113,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
         : TileBudget(start: 1200, min: 600, max: 2500);
     _placeMarkers();
     widget.homeRequests?.addListener(_goHome);
+    WidgetsBinding.instance.addObserver(this);
     // A new view starts over, whatever the page saw from an earlier one.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _status == LakeViewStatus.starting) {
@@ -150,10 +156,18 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       return;
     }
     scene.fog.enabled = false; // only tinted the distance in the spike
+    // Asked for before the tiles' budget is read below, which a memory
+    // warning may lower meanwhile.
+    final pool = await widget.pool;
+    if (!mounted) {
+      scene.dispose();
+      return;
+    }
+    _startAspect = _aspect();
     final camera = lakeStartCamera(
       _frame,
       widget.water.bbox,
-      aspect: _aspect(),
+      aspect: _startAspect,
     );
     _camera = camera;
     _applyControls();
@@ -180,14 +194,9 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       readTile: widget.readTile,
       rejectTile: widget.rejectTile,
       waterLevel: water.waterLevelM,
-      pool: await widget.pool,
+      pool: pool,
       maxDropped: HostPlatform.isMobile ? 60 : 120,
     );
-    if (!mounted) {
-      terrain.dispose();
-      scene.dispose();
-      return;
-    }
     camera.groundAt = terrain.groundAt;
     _budget.vsyncMs = TileBudget.periodFor(
       View.of(context).display.refreshRate,
@@ -210,6 +219,21 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     return size.isEmpty ? 1 : size.aspectRatio;
   }
 
+  /// Fits the start pose to a view that was turned or resized since.
+  void _refitStart(LakeCameraController camera) {
+    if (_viewport.isEmpty || _viewport.aspectRatio == _startAspect) return;
+    _startAspect = _viewport.aspectRatio;
+    refitLakeStart(camera, _frame, widget.water.bbox, aspect: _startAspect);
+  }
+
+  @override
+  void didHaveMemoryPressure() {
+    _budget.memoryWarning();
+    _terrain
+      ?..selector.maxLive = _budget.value
+      ..releaseKept();
+  }
+
   void _setStatus(LakeViewStatus status) {
     if (!mounted || _status == status) return;
     setState(() => _status = status);
@@ -229,6 +253,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     widget.homeRequests?.removeListener(_goHome);
     _terrain?.dispose();
     // The scene view below is gone by now, so nothing renders it any more.
@@ -241,6 +266,7 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     final t = _terrain;
     final camera = _camera;
     if (t == null || camera == null) return;
+    _refitStart(camera);
     // The camera first, so the tiles, the markers and the drawn frame all
     // use the same pose.
     camera.update(dt);
@@ -270,9 +296,14 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       t.selector.maxLive = _budget.value;
     }
     if (_markerPoints.isNotEmpty) {
-      _markerPositions.value = [
-        for (final point in _markerPoints) camera.project(point),
-      ];
+      final positions = LakeMarkerLayer.onScreen(
+        _markerPoints.map(camera.project),
+        _viewport,
+      );
+      // A new list alone would rebuild every marker while nothing moves.
+      if (!listEquals(positions, _markerPositions.value)) {
+        _markerPositions.value = positions;
+      }
     }
   }
 

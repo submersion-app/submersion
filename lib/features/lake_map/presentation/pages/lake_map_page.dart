@@ -165,11 +165,13 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
               _status = LakeViewStatus.starting;
             }),
           ),
+        // Both let touches and the wheel through to the terrain: there is
+        // nothing to tap on them, and a drag may well start there.
         if (_status == LakeViewStatus.ready) ...[
           const Positioned(
             right: Spacing.s8,
             top: Spacing.s8,
-            child: SafeArea(child: LakeMapLegend()),
+            child: IgnorePointer(child: SafeArea(child: LakeMapLegend())),
           ),
           // Bound on both sides, so a long credit wraps instead of running
           // off the screen.
@@ -177,11 +179,13 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
             left: Spacing.s8,
             right: Spacing.s8,
             bottom: Spacing.s8,
-            child: SafeArea(
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                heightFactor: 1,
-                child: LakeMapAttribution(sources: sources),
+            child: IgnorePointer(
+              child: SafeArea(
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  heightFactor: 1,
+                  child: LakeMapAttribution(sources: sources),
+                ),
               ),
             ),
           ),
