@@ -100,19 +100,34 @@ MediaPersonTag? nameAt(List<MediaPersonTag> trackTags, int ms) {
 }
 
 /// The ids of [tracks] a dismissal hides (issue #5887): one made at a
-/// moment of the video hides the track whose box there overlaps it at an
-/// IoU of [diverMatchOverlap] or more. A photo's dismissal (no moment)
+/// moment of the video hides the one track whose box there overlaps it
+/// most, at an IoU of [diverMatchOverlap] or more, as a tag names one; a
+/// diver beside the dismissed one stays. A photo's dismissal (no moment)
 /// hides no track.
 Set<String> dismissedTracks(
   List<DiverTrack> tracks,
   List<DiverDismissal> dismissals,
-) => {
-  for (final d in dismissals)
-    if (d.videoPosition case final at?)
-      for (final track in tracks)
-        if (pathBoxAt(track.path, at.inMilliseconds) case final there?)
-          if (there.iou(d.box) >= diverMatchOverlap - 1e-9) track.id,
-};
+) {
+  final hidden = <String>{};
+  for (final d in dismissals) {
+    final at = d.videoPosition;
+    if (at == null) continue;
+    String? best;
+    var bestOverlap = -1.0;
+    for (final track in tracks) {
+      final there = pathBoxAt(track.path, at.inMilliseconds);
+      if (there == null) continue;
+      final overlap = there.iou(d.box);
+      if (overlap < diverMatchOverlap - 1e-9) continue;
+      if (overlap > bestOverlap) {
+        best = track.id;
+        bestOverlap = overlap;
+      }
+    }
+    if (best != null) hidden.add(best);
+  }
+  return hidden;
+}
 
 /// One diver to draw at one moment of a video (issue #5887): where the
 /// track is, smoothed as the fish labels are, and the tag that names it,

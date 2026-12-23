@@ -136,6 +136,16 @@ void main() {
       });
     });
 
+    test('a dismissal hides only the diver it matches best', () {
+      // Two divers side by side, a quarter of a box apart: IoU 0.6, both
+      // over the threshold. Dismissing one by its own box keeps the other.
+      const box = IdentificationBox(x: 0.14, y: 0.2, width: 0.2, height: 0.5);
+      final beside = _track('beside', x: 0.15);
+      expect(dismissedTracks([track, beside], [_dismissal(box, atMs: 2000)]), {
+        't',
+      });
+    });
+
     test('a photo dismissal hides no track', () {
       const box = IdentificationBox(x: 0.14, y: 0.2, width: 0.2, height: 0.5);
       expect(dismissedTracks([track], [_dismissal(box)]), isEmpty);
