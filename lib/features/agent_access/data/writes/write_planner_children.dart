@@ -235,16 +235,26 @@ extension _ChildRules on _Pass {
   ) async {
     final names = <String, String>{};
     for (final MapEntry(:key, :value) in fields.entries) {
-      final codec = entry.fields[key];
-      if (codec is! ReferenceCodec) continue;
-      for (final id in {value.oldValue, value.newValue}.whereType<String>()) {
+      final (refEntity, ids) = switch (entry.fields[key]) {
+        ReferenceCodec(:final refEntity) => (
+          refEntity,
+          {value.oldValue, value.newValue},
+        ),
+        ReferenceListCodec(:final refEntity) => (
+          refEntity,
+          {..._listed(value.oldValue), ..._listed(value.newValue)},
+        ),
+        _ => (null, const <Object?>{}),
+      };
+      if (refEntity == null) continue;
+      for (final id in ids.whereType<String>()) {
         final document = await _readDocument(
-          records.named(codec.refEntity),
+          records.named(refEntity),
           id,
           ownerId ?? await resolveDiver(null),
         );
         final name =
-            writes.named(codec.refEntity)?.titleOf(document) ??
+            writes.named(refEntity)?.titleOf(document) ??
             document['name'] as String? ??
             document['common_name'] as String?;
         if (name != null) names[id] = name;
@@ -316,10 +326,12 @@ extension _ChildRules on _Pass {
   }
 
   /// The references a change sets, other than a child's parent, which is
-  /// checked when its owner is worked out.
+  /// checked when its owner is worked out. An id a list in [document]
+  /// already holds is no new reference, so it may stay.
   Iterable<({String key, String refEntity, String id})> _fieldRefs(
     WritableEntry entry,
     Map<String, Object?> values,
+    Map<String, Object?> document,
   ) sync* {
     for (final MapEntry(:key, :value) in values.entries) {
       final codec = entry.fields[key];
@@ -327,17 +339,28 @@ extension _ChildRules on _Pass {
           value is String &&
           key != entry.parent?.field) {
         yield (key: key, refEntity: codec.refEntity, id: value);
+      } else if (codec is ReferenceListCodec) {
+        final held = _listed(document[key]).toSet();
+        for (final id in _listed(codec.wire(value))) {
+          if (id is String && !held.contains(id)) {
+            yield (key: key, refEntity: codec.refEntity, id: id);
+          }
+        }
       }
     }
   }
+
+  static List<Object?> _listed(Object? value) =>
+      value is List ? value : const [];
 
   /// Checks each reference a change sets, as a relation's links are checked.
   Future<PlanBlock?> _checkFieldRefs(
     WritableEntry entry,
     Map<String, Object?> values,
-    String? ownerId,
-  ) async {
-    for (final ref in _fieldRefs(entry, values)) {
+    String? ownerId, {
+    Map<String, Object?> document = const {},
+  }) async {
+    for (final ref in _fieldRefs(entry, values, document)) {
       final block = await _checkRefs(ref.key, ref.refEntity, {ref.id}, ownerId);
       if (block != null) return block;
     }
@@ -346,9 +369,10 @@ extension _ChildRules on _Pass {
 
   Future<void> _markFieldRefs(
     WritableEntry entry,
-    Map<String, Object?> values,
-  ) async {
-    for (final ref in _fieldRefs(entry, values)) {
+    Map<String, Object?> values, {
+    Map<String, Object?> document = const {},
+  }) async {
+    for (final ref in _fieldRefs(entry, values, document)) {
       await _markReference(records.named(ref.refEntity).table, ref.id);
     }
   }

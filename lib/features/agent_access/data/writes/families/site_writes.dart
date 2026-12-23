@@ -20,6 +20,7 @@ import 'package:submersion/features/agent_access/data/writes/writable_entity.dar
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/services/site_country_code.dart';
+import 'package:submersion/features/dive_sites/domain/site_dive_type_ids_codec.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart'
     show DocumentOwner, DocumentOwnerKind;
 
@@ -88,6 +89,12 @@ class SiteWrites extends WritableEntry {
     'exit_methods': FieldCodec.enumSet(EntryMethod.values),
     // From sea level up, as the site editor takes it.
     'altitude_m': const FieldCodec.number(min: 0, max: 6000, nullable: true),
+    // The dive types this site adds to a dive (issue #2026): null follows
+    // the site's types, a list, even an empty one, replaces them.
+    'dive_type_ids': const FieldCodec.referenceList(
+      'dive_types',
+      nullable: true,
+    ),
     'is_shared': const FieldCodec.flag(),
   };
 
@@ -515,6 +522,12 @@ class SiteWrites extends WritableEntry {
       clearWebsite: clears('website'),
       entryMethods: _methodsOf(v['entry_methods']),
       exitMethods: _methodsOf(v['exit_methods']),
+      diveTypeIds: switch (v['dive_type_ids']) {
+        final String json => decodeSiteDiveTypeIds(json),
+        final List<Object?> ids => ids.cast<String>(),
+        _ => null,
+      },
+      clearDiveTypeIds: clears('dive_type_ids'),
       altitude: value<double>('altitude_m'),
       clearAltitude: clears('altitude_m'),
       openingHours: _openingHoursOf(v['opening_hours']),

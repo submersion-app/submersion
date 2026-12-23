@@ -107,6 +107,7 @@ void main() {
       'altitude_m': 12.0,
       'entry_methods': ['shore', 'boat'],
       'exit_methods': ['boat'],
+      'dive_type_ids': ['wreck'],
       'is_shared': true,
     };
     expect(samples.keys.toSet(), writes.fields.keys.toSet());

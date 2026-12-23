@@ -325,7 +325,12 @@ class _Pass {
         links.block ??
         _rewrittenFirst(entry, op.id, row.parentId) ??
         _fixed(entry, parsed) ??
-        await _checkFieldRefs(entry, parsed.values, row.ownerId) ??
+        await _checkFieldRefs(
+          entry,
+          parsed.values,
+          row.ownerId,
+          document: document,
+        ) ??
         await entry.refuse(check) ??
         _claimUnique(op, entry, check);
     final update = RecordUpdate(
@@ -376,7 +381,7 @@ class _Pass {
         ),
       );
       await _markReferences(entry, links.deltas);
-      await _markFieldRefs(entry, parsed.values);
+      await _markFieldRefs(entry, parsed.values, document: document);
       _recordSoFar(
         op,
         entry,

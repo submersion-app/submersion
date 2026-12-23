@@ -1,18 +1,21 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 
 import '../../../../helpers/test_database.dart';
+import '../records/record_harness.dart';
 import 'child_write_harness.dart';
 
 /// The details of the place itself that dives take from their site (issue
-/// #5778): the ways in and out, and the altitude.
+/// #5778): the ways in and out, the altitude and the site's own dive types.
 void main() {
+  late AppDatabase db;
   late ChildWriteHarness h;
   late String site;
 
   setUp(() async {
-    final db = await setUpTestDatabase();
+    db = await setUpTestDatabase();
     addTearDown(SyncCoordinator.reset);
     h = ChildWriteHarness(db);
     await h.seed();
@@ -127,5 +130,85 @@ void main() {
     expect(doc['entry_methods'], ['shore']);
     expect(doc['exit_methods'], ['ladder']);
     expect(doc['altitude_m'], 100);
+  });
+
+  group('dive_type_ids', () {
+    Future<String> diveType(String name, String diver) async => (await h.run([
+      createOp('dive_types', {'name': name}, diver: diver),
+    ])).created.single.id;
+
+    test('a list, an empty list and null are three answers', () async {
+      await h.run([
+        updateOp('sites', site, {
+          'dive_type_ids': ['wreck', 'deep'],
+        }),
+      ]);
+      expect((await read())['dive_type_ids'], ['wreck', 'deep']);
+
+      await h.run([
+        updateOp('sites', site, {'dive_type_ids': <String>[]}),
+      ]);
+      expect((await read())['dive_type_ids'], isEmpty);
+
+      await h.run([
+        updateOp('sites', site, {'dive_type_ids': null}),
+      ]);
+      expect((await read())['dive_type_ids'], isNull);
+    });
+
+    test('an id nothing has is refused', () async {
+      final block = await blockOf({
+        'dive_type_ids': ['wreck', 'no-such-type'],
+      });
+      expect(block?.reason, BlockReason.unknownReference);
+      expect(block?.detail, contains('no-such-type'));
+    });
+
+    test('another profile\'s own type is refused', () async {
+      final theirs = await diveType('Muck', kDiverB);
+      final block = await blockOf({
+        'dive_type_ids': [theirs],
+      });
+      expect(block?.reason, BlockReason.otherProfileReference);
+    });
+
+    // The editor keeps an id this profile cannot see, such as another
+    // library member's own type.
+    test('a type already on the site may stay unseen', () async {
+      final theirs = await diveType('Muck', kDiverB);
+      await db.customStatement(
+        'UPDATE dive_sites SET dive_type_ids = ? WHERE id = ?',
+        ['["$theirs"]', site],
+      );
+
+      await h.run([
+        updateOp('sites', site, {
+          'dive_type_ids': [theirs, 'wreck'],
+        }),
+      ]);
+
+      expect((await read())['dive_type_ids'], [theirs, 'wreck']);
+    });
+
+    test('a plan names the types it adds', () async {
+      final mine = await diveType('Night muck', kDiverA);
+      final plan = await h.preview([
+        updateOp('sites', site, {
+          'dive_type_ids': [mine],
+        }),
+      ]);
+      expect(plan.items.single.names[mine], 'Night muck');
+    });
+
+    test('a type the same set deletes is refused', () async {
+      final mine = await diveType('Night muck', kDiverA);
+      final plan = await h.preview([
+        updateOp('sites', site, {
+          'dive_type_ids': [mine],
+        }),
+        deleteOp('dive_types', mine),
+      ]);
+      expect(plan.items.first.block?.reason, BlockReason.referenceDeleted);
+    });
   });
 }
