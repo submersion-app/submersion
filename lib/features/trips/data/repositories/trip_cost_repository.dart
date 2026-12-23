@@ -8,6 +8,8 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
+import 'package:submersion/features/trips/data/trip_cost_dive_links.dart';
+import 'package:submersion/features/trips/data/trip_cost_dive_sql.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
 
 /// A trip's cost lines (issue #5286), planned and paid. Each line is the
@@ -19,8 +21,18 @@ class TripCostRepository {
   final _uuid = const Uuid();
   final _log = LoggerService.forClass(TripCostRepository);
 
-  Stream<void> watchChanges() =>
-      _db.tableUpdates(TableUpdateQuery.onTable(_db.tripCosts));
+  TripCostDiveLinks get _links => TripCostDiveLinks(_db, _syncRepository);
+
+  /// Ticks when the lines or the dives they count change: a dive that moves
+  /// to another trip, or a side trip that is detached, changes both.
+  Stream<void> watchChanges() => _db.tableUpdates(
+    TableUpdateQuery.onAllTables([
+      _db.tripCosts,
+      _db.tripCostDives,
+      _db.dives,
+      _db.trips,
+    ]),
+  );
 
   /// [diverId]'s lines on [tripId] in list order. With [includeSideTrips]
   /// the lines on its valid side trips come too, as the trip's other
@@ -41,14 +53,56 @@ class TripCostRepository {
           readsFrom: {_db.tripCosts, _db.trips},
         )
         .get();
-    return [for (final r in rows) fromRow(_db.tripCosts.map(r.data))];
+    return _withDives(rows);
   }
 
   Future<TripCost?> getById(String id) async {
-    final row = await (_db.select(
-      _db.tripCosts,
-    )..where((t) => t.id.equals(id))).getSingleOrNull();
-    return row == null ? null : fromRow(row);
+    final rows = await _db
+        .customSelect(
+          'SELECT * FROM trip_costs WHERE id = ?',
+          variables: [Variable<String>(id)],
+          readsFrom: {_db.tripCosts},
+        )
+        .get();
+    return (await _withDives(rows)).firstOrNull;
+  }
+
+  /// The line [diveId] counts on, if any (issue #5959).
+  Future<TripCost?> getForDive(String diveId) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT tc.* FROM trip_cost_dives tcd '
+          'JOIN trip_costs tc ON tc.id = tcd.trip_cost_id '
+          'JOIN dives d ON d.id = tcd.dive_id '
+          'WHERE d.id = ? '
+          "AND ${countedTripCostDiveSql(cost: 'tc', dive: 'd')}",
+          variables: [Variable<String>(diveId)],
+          readsFrom: {_db.tripCostDives, _db.tripCosts, _db.dives, _db.trips},
+        )
+        .get();
+    return (await _withDives(rows)).firstOrNull;
+  }
+
+  /// The lines that pay for [courseId], on any trip: a deposit and its
+  /// balance may sit on different ones (issue #5959).
+  Future<List<TripCost>> getForCourse(String courseId) async {
+    final rows = await _db
+        .customSelect(
+          'SELECT tc.* FROM trip_costs tc WHERE tc.course_id = ? '
+          "AND tc.kind = 'course' ORDER BY tc.created_at, tc.id",
+          variables: [Variable<String>(courseId)],
+          readsFrom: {_db.tripCosts},
+        )
+        .get();
+    return _withDives(rows);
+  }
+
+  Future<List<TripCost>> _withDives(List<QueryRow> rows) async {
+    final costs = [for (final r in rows) fromRow(_db.tripCosts.map(r.data))];
+    final dives = await _links.diveIdsFor([for (final c in costs) c.id]);
+    return [
+      for (final c in costs) c.copyWith(diveIds: dives[c.id] ?? const []),
+    ];
   }
 
   /// Insert [cost]; an empty id is replaced with a fresh uuid.
@@ -56,18 +110,24 @@ class TripCostRepository {
     try {
       final id = cost.id.isEmpty ? _uuid.v4() : cost.id;
       final now = DateTime.now().millisecondsSinceEpoch;
-      await _db
-          .into(_db.tripCosts)
-          .insert(
-            _companion(cost).copyWith(
-              id: Value(id),
-              tripId: Value(cost.tripId),
-              diverId: Value(cost.diverId),
-              createdAt: Value(now),
-              updatedAt: Value(now),
-            ),
-          );
-      await _markPending(id, now);
+      await _db.transaction(() async {
+        await _db
+            .into(_db.tripCosts)
+            .insert(
+              _companion(cost).copyWith(
+                id: Value(id),
+                tripId: Value(cost.tripId),
+                diverId: Value(cost.diverId),
+                createdAt: Value(now),
+                updatedAt: Value(now),
+              ),
+            );
+        await _markPending(id, now);
+        if (cost.divesCovered > 0) {
+          await _links.setDives(id, cost.diveIds, now: now);
+        }
+      });
+      SyncEventBus.notifyLocalChange();
       return (await getById(id))!;
     } catch (e, stackTrace) {
       _log.error(
@@ -79,12 +139,30 @@ class TripCostRepository {
     }
   }
 
+  /// Saves [cost] and the dives on it. A change to its dives alone does not
+  /// touch the line, so an edit to the line made elsewhere still lands. A
+  /// line that covers no dives lets go of all of them.
   Future<void> update(TripCost cost) async {
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
-      await (_db.update(_db.tripCosts)..where((t) => t.id.equals(cost.id)))
-          .write(_companion(cost).copyWith(updatedAt: Value(now)));
-      await _markPending(cost.id, now);
+      await _db.transaction(() async {
+        final before = await (_db.select(
+          _db.tripCosts,
+        )..where((t) => t.id.equals(cost.id))).getSingleOrNull();
+        if (before == null) return;
+        final columns = _companion(cost);
+        if (_companion(fromRow(before)) != columns) {
+          await (_db.update(_db.tripCosts)..where((t) => t.id.equals(cost.id)))
+              .write(columns.copyWith(updatedAt: Value(now)));
+          await _markPending(cost.id, now);
+        }
+        if (cost.divesCovered > 0) {
+          await _links.setDives(cost.id, cost.diveIds, now: now);
+        } else {
+          await _links.releaseAll([cost.id]);
+        }
+      });
+      SyncEventBus.notifyLocalChange();
     } catch (e, stackTrace) {
       _log.error(
         'Failed to update cost line ${cost.id}',
@@ -98,6 +176,7 @@ class TripCostRepository {
   Future<void> delete(String id) async {
     try {
       await _db.transaction(() async {
+        await _links.releaseAll([id]);
         await (_db.delete(_db.tripCosts)..where((t) => t.id.equals(id))).go();
         await _syncRepository.logDeletion(
           entityType: 'tripCosts',
@@ -122,6 +201,7 @@ class TripCostRepository {
       _db.tripCosts,
     )..where((t) => t.tripId.equals(tripId))).get();
     if (rows.isEmpty) return;
+    await _links.releaseAll([for (final row in rows) row.id]);
     await (_db.delete(
       _db.tripCosts,
     )..where((t) => t.tripId.equals(tripId))).go();
@@ -134,14 +214,12 @@ class TripCostRepository {
     _log.info('Deleted ${rows.length} cost lines for trip: $tripId');
   }
 
-  Future<void> _markPending(String id, int now) async {
-    await _syncRepository.markRecordPending(
-      entityType: 'tripCosts',
-      recordId: id,
-      localUpdatedAt: now,
-    );
-    SyncEventBus.notifyLocalChange();
-  }
+  Future<void> _markPending(String id, int now) =>
+      _syncRepository.markRecordPending(
+        entityType: 'tripCosts',
+        recordId: id,
+        localUpdatedAt: now,
+      );
 
   /// The diver-editable columns of [cost].
   static TripCostsCompanion _companion(TripCost cost) => TripCostsCompanion(
@@ -156,6 +234,8 @@ class TripCostRepository {
     paidOn: Value(cost.isPaid ? cost.paidOn?.millisecondsSinceEpoch : null),
     notes: Value(cost.notes.trim()),
     sortOrder: Value(cost.sortOrder),
+    divesEach: Value(cost.divesEach),
+    courseId: Value(cost.courseId),
   );
 
   static String? _codeOrNull(String? code) {
@@ -181,6 +261,8 @@ class TripCostRepository {
     paidOn: row.paidOn == null ? null : _utc(row.paidOn!),
     notes: row.notes,
     sortOrder: row.sortOrder,
+    divesEach: row.divesEach,
+    courseId: row.courseId,
     createdAt: _utc(row.createdAt),
     updatedAt: _utc(row.updatedAt),
   );
