@@ -4,7 +4,9 @@ import 'package:flutter/foundation.dart';
 import 'package:universal_ble/universal_ble.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/services/nearby/ble/ble_advertising_pass.dart';
 import 'package:submersion/core/services/nearby/ble/ble_chunker.dart';
+import 'package:submersion/core/services/nearby/ble/ble_link_ledger.dart';
 import 'package:submersion/core/services/nearby/ble/ble_outbox.dart';
 import 'package:submersion/core/services/nearby/ble/nearby_gatt.dart';
 import 'package:submersion/core/services/nearby/nearby_carrier.dart';
@@ -13,8 +15,9 @@ import 'package:submersion/core/services/nearby/nearby_carrier.dart';
 ///
 /// As a central (every platform) it scans for the Submersion service,
 /// connects, writes its bytes to the inbox and reads the peer's bytes from
-/// the outbox. As a peripheral (all but Linux) it hosts the service and
-/// turns each central that subscribes or writes into an incoming endpoint.
+/// the outbox. As a peripheral (every platform but the web) it hosts the
+/// service and turns each central that subscribes or writes into an
+/// incoming endpoint.
 ///
 /// Both directions are flow-controlled by the link itself: writes with
 /// response one way, reads the other. A one-byte notification on the
@@ -28,6 +31,7 @@ class BleNearbyCarrier implements NearbyCarrier {
     this.writeWithoutResponse = false,
     this.peripheralPoll = const Duration(milliseconds: 50),
     this.peripheralPatience = const Duration(seconds: 5),
+    this.sharedConnection = false,
     bool? canAdvertise,
     bool? needsPermission,
     Future<AvailabilityState> Function()? readAvailability,
@@ -54,6 +58,15 @@ class BleNearbyCarrier implements NearbyCarrier {
   /// dropped when a platform's buffer is full; a lost chunk ends the
   /// session (the frame or the cipher fails) and a full copy resumes.
   final bool writeWithoutResponse;
+
+  /// Links to a device, dialled and incoming, share one Bluetooth
+  /// connection, as on Linux: hanging up on one would end the other. So
+  /// the connection stays up until the last link over it closes, and the
+  /// advertisement is withdrawn while any link is open. A device that saw it
+  /// would dial back, not knowing whom it is already linked to, and on
+  /// closing the spare link could drop the connection in use.
+  final bool sharedConnection;
+  final _ledger = BleLinkLedger();
 
   static final _log = LoggerService.forClass(BleNearbyCarrier);
 
@@ -208,6 +221,26 @@ class BleNearbyCarrier implements NearbyCarrier {
 
   @override
   Future<NearbyEndpoint> connect(String transportId) async {
+    // A dial counts as a link from its start: it takes seconds, in which
+    // the other device could see this one and dial back.
+    _linkOpened(transportId);
+    _ledger.releaseHold(transportId);
+    if (sharedConnection) await _matchAdvertisingQuietly();
+    var open = true;
+    void gone() {
+      if (!open) return;
+      open = false;
+      _linkClosed(transportId);
+    }
+
+    var hungUp = false;
+    Future<void> hangUp() async {
+      gone();
+      if (sharedConnection && hungUp) return;
+      hungUp = true;
+      await _hangUp(transportId);
+    }
+
     _CentralEnd? end;
     try {
       await UniversalBle.connect(
@@ -217,13 +250,15 @@ class BleNearbyCarrier implements NearbyCarrier {
       final mtu = await UniversalBle.requestMtu(transportId, 517);
       final services = await UniversalBle.discoverServices(transportId);
       if (!services.any((s) => s.uuid == nearbyServiceUuid)) {
-        await UniversalBle.disconnect(transportId);
+        await hangUp();
         throw NearbyConnectFailed('$transportId has no Submersion service');
       }
       end = _CentralEnd(
         transportId,
         mtu: mtu,
         withoutResponse: writeWithoutResponse,
+        onDropped: gone,
+        hangUp: hangUp,
       );
       await UniversalBle.subscribeNotifications(
         transportId,
@@ -236,12 +271,63 @@ class BleNearbyCarrier implements NearbyCarrier {
     } on Object catch (e) {
       // Its poll and listeners would otherwise outlive the failed connect.
       end?._drop();
-      try {
-        await UniversalBle.disconnect(transportId);
-      } on Object {
-        // Already gone.
-      }
+      await hangUp();
       throw NearbyConnectFailed('$e');
+    }
+  }
+
+  /// Ends the connection a dialled link used, unless another link to the
+  /// same device still needs it. Unsubscribing then keeps a later dial over
+  /// the same connection recognisable as a new session.
+  Future<void> _hangUp(String transportId) async {
+    try {
+      if (sharedConnection && _ledger.hasLink(transportId)) {
+        _ledger.holdDisconnect(transportId);
+        await UniversalBle.unsubscribe(
+          transportId,
+          nearbyServiceUuid,
+          nearbyDoorbellUuid,
+        );
+      } else {
+        await UniversalBle.disconnect(transportId);
+      }
+    } on Object {
+      // Already gone.
+    }
+  }
+
+  // -------------------------------------------------------------------
+  // Links sharing a connection. None of this runs without
+  // [sharedConnection].
+
+  void _linkOpened(String deviceId) {
+    if (!sharedConnection) return;
+    _ledger.opened(deviceId);
+    unawaited(_matchAdvertisingQuietly());
+  }
+
+  void _linkClosed(String deviceId) {
+    if (!sharedConnection) return;
+    _ledger.closed(deviceId);
+    if (_ledger.takeHeldDisconnect(deviceId)) unawaited(_hangUp(deviceId));
+    unawaited(_matchAdvertisingQuietly());
+  }
+
+  /// The link layer wants this device to be found.
+  bool _advertisingWanted = false;
+  late final _advertisingPass = BleAdvertisingPass(
+    isDue: () => _advertisingWanted && _ledger.isEmpty,
+    advertise: _advertise,
+    withdraw: _withdrawAdvertising,
+  );
+
+  /// For a link opening or closing: the next refresh asks again, and
+  /// [isFindable] already says what a failure means.
+  Future<void> _matchAdvertisingQuietly() async {
+    try {
+      await _advertisingPass.run();
+    } on Object catch (e) {
+      _log.info('Nearby advertising did not come back: $e');
     }
   }
 
@@ -253,6 +339,11 @@ class BleNearbyCarrier implements NearbyCarrier {
     if (!canAdvertise) {
       throw UnsupportedError('This platform cannot host the nearby service');
     }
+    _advertisingWanted = true;
+    await (sharedConnection ? _advertisingPass.run() : _advertise());
+  }
+
+  Future<void> _advertise() async {
     try {
       await _hostAndAdvertise();
       _setFindable(true);
@@ -321,6 +412,7 @@ class BleNearbyCarrier implements NearbyCarrier {
             _forgetEnded(e.deviceId);
             return;
           }
+          _ledger.releaseHold(e.deviceId);
           _peripheralEnds.remove(e.deviceId)?.drop();
           _forgetEnded(e.deviceId);
           _mtuByCentral.remove(e.deviceId);
@@ -343,6 +435,13 @@ class BleNearbyCarrier implements NearbyCarrier {
 
   @override
   Future<void> stopAdvertising() async {
+    _advertisingWanted = false;
+    await (sharedConnection
+        ? _matchAdvertisingQuietly()
+        : _withdrawAdvertising());
+  }
+
+  Future<void> _withdrawAdvertising() async {
     if (!canAdvertise || !_peripheralWired) return;
     try {
       await UniversalBlePeripheral.stopAdvertising();
@@ -414,6 +513,7 @@ class BleNearbyCarrier implements NearbyCarrier {
   /// Stops listening to Bluetooth. The service stays hosted until the next
   /// carrier replaces it and takes the request handlers over.
   Future<void> dispose() async {
+    _advertisingPass.stop();
     await _scanSub?.cancel();
     _scanSub = null;
     for (final sub in _peripheralSubs) {
@@ -454,8 +554,10 @@ class BleNearbyCarrier implements NearbyCarrier {
       onClosed: () {
         if (_peripheralEnds[deviceId] != null) _endedCentrals.add(deviceId);
         _peripheralEnds.remove(deviceId);
+        _linkClosed(deviceId);
       },
     );
+    _linkOpened(deviceId);
     final mtu = _mtuByCentral[deviceId];
     if (mtu != null) end.readLength = _readLengthFor(mtu);
     _peripheralEnds[deviceId] = end;
@@ -478,7 +580,10 @@ class _CentralEnd implements NearbyEndpoint {
     this.transportId, {
     required this.mtu,
     required this.withoutResponse,
-  }) {
+    required void Function() onDropped,
+    required Future<void> Function() hangUp,
+  }) : _onDropped = onDropped,
+       _hangUp = hangUp {
     _doorbellSub = UniversalBle.characteristicValueStream(
       transportId,
       nearbyDoorbellUuid,
@@ -493,6 +598,12 @@ class _CentralEnd implements NearbyEndpoint {
   final String transportId;
   final int mtu;
   final bool withoutResponse;
+
+  /// The link ended, whichever side ended it; may run more than once.
+  final void Function() _onDropped;
+
+  /// Lets go of the Bluetooth connection. Never throws.
+  final Future<void> Function() _hangUp;
   final _inbound = StreamController<Uint8List>();
   late final StreamSubscription<Uint8List> _doorbellSub;
   late final StreamSubscription<bool> _connectionSub;
@@ -562,16 +673,13 @@ class _CentralEnd implements NearbyEndpoint {
     _doorbellSub.cancel();
     _connectionSub.cancel();
     _inbound.close();
+    _onDropped();
   }
 
   @override
   Future<void> close() async {
     _drop();
-    try {
-      await UniversalBle.disconnect(transportId);
-    } on Object {
-      // Already gone.
-    }
+    await _hangUp();
   }
 }
 

@@ -1,0 +1,323 @@
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/services/nearby/ble/ble_nearby_carrier.dart';
+import 'package:submersion/core/services/nearby/ble/nearby_gatt.dart';
+import 'package:submersion/core/services/nearby/nearby_carrier.dart';
+import 'package:universal_ble/universal_ble.dart';
+
+import '../../../../support/fake_ble_radio.dart';
+
+/// Two links over one Bluetooth connection, as on Linux (issue #3732).
+class _Central extends FakeAppleCentral {
+  _Central(this.log) : super(serviceUuid: nearbyServiceUuid);
+
+  final List<String> log;
+
+  /// The next subscription fails, as a dial that gets halfway does.
+  bool failSubscribe = false;
+
+  @override
+  Future<void> connect(
+    String deviceId, {
+    Duration? connectionTimeout,
+    bool autoConnect = false,
+    ConnectionPlatformConfig? platformConfig,
+  }) {
+    log.add('connect $deviceId');
+    return super.connect(deviceId);
+  }
+
+  @override
+  Future<void> disconnect(String deviceId) {
+    log.add('disconnect $deviceId');
+    return super.disconnect(deviceId);
+  }
+
+  @override
+  Future<void> setNotifiable(
+    String deviceId,
+    String service,
+    String characteristic,
+    BleInputProperty bleInputProperty,
+  ) async {
+    final off = bleInputProperty == BleInputProperty.disabled;
+    log.add('${off ? 'unsubscribe' : 'subscribe'} $deviceId');
+    if (!off && failSubscribe) throw StateError('subscription failed');
+  }
+}
+
+class _Peripheral extends FakeApplePeripheralManager {
+  _Peripheral(this.log) {
+    powerOn();
+  }
+
+  final List<String> log;
+  OnPeripheralWriteRequest? _onWrite;
+
+  void write(String deviceId, List<int> value) =>
+      _onWrite!(deviceId, nearbyInboxUuid, 0, Uint8List.fromList(value));
+
+  @override
+  void setWriteRequestHandler(OnPeripheralWriteRequest? handler) =>
+      _onWrite = handler;
+
+  @override
+  Future<void> startAdvertising({
+    required List<String> services,
+    String? localName,
+    Duration? timeout,
+    ManufacturerData? manufacturerData,
+    PeripheralPlatformConfig? platformConfig,
+  }) {
+    log.add('advertise');
+    return super.startAdvertising(services: services);
+  }
+
+  @override
+  Future<void> stopAdvertising() {
+    log.add('withdraw');
+    return super.stopAdvertising();
+  }
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  const peer = 'aa:aa:aa:aa:aa:aa';
+  const other = 'bb:bb:bb:bb:bb:bb';
+
+  late List<String> log;
+  late _Central central;
+  late _Peripheral peripheral;
+  late BleNearbyCarrier carrier;
+  late List<NearbyEndpoint> incoming;
+
+  void build({bool sharedConnection = true}) {
+    log = [];
+    central = _Central(log);
+    peripheral = _Peripheral(log);
+    useFakeBleRadio(central: central, peripheral: peripheral);
+    carrier = BleNearbyCarrier(
+      canAdvertise: true,
+      needsPermission: false,
+      sharedConnection: sharedConnection,
+    );
+    addTearDown(carrier.dispose);
+    incoming = [];
+    final sub = carrier.incoming.listen(incoming.add);
+    addTearDown(sub.cancel);
+  }
+
+  setUp(build);
+
+  /// [id] dials this device.
+  Future<NearbyEndpoint> linkedInBy(String id) async {
+    peripheral.write(id, const [0]);
+    await pumpEventQueue();
+    return incoming.last;
+  }
+
+  /// Bytes [end] delivers from now on.
+  List<int> receivedBy(NearbyEndpoint end) {
+    final received = <int>[];
+    final sub = end.inbound.listen(received.addAll);
+    addTearDown(sub.cancel);
+    return received;
+  }
+
+  Iterable<String> of(String action) => log.where((l) => l.startsWith(action));
+
+  group('the disconnect', () {
+    setUp(() => carrier.startAdvertising());
+
+    test('is held back while the same device is linked in, and made once '
+        'that link closes', () async {
+      final dialled = await carrier.connect(peer);
+      final linked = await linkedInBy(peer);
+      final received = receivedBy(linked);
+
+      await dialled.close();
+      expect(of('disconnect'), isEmpty);
+      expect(of('unsubscribe'), ['unsubscribe $peer']);
+      peripheral.write(peer, const [7]);
+      await pumpEventQueue();
+      expect(received, [0, 7]);
+
+      await linked.close();
+      await pumpEventQueue();
+      expect(of('disconnect'), ['disconnect $peer']);
+    });
+
+    test('is made at once by the only link', () async {
+      final dialled = await carrier.connect(peer);
+      await dialled.close();
+      expect(of('disconnect'), ['disconnect $peer']);
+      expect(of('unsubscribe'), isEmpty);
+    });
+
+    test('is not held back by a link to another device', () async {
+      final dialled = await carrier.connect(peer);
+      await linkedInBy(other);
+      await dialled.close();
+      expect(of('disconnect'), ['disconnect $peer']);
+    });
+
+    test('is held back when a dial fails while the same device is linked '
+        'in', () async {
+      final linked = await linkedInBy(peer);
+      final received = receivedBy(linked);
+      central.failSubscribe = true;
+
+      await expectLater(
+        carrier.connect(peer),
+        throwsA(isA<NearbyConnectFailed>()),
+      );
+      expect(of('disconnect'), isEmpty);
+      peripheral.write(peer, const [7]);
+      await pumpEventQueue();
+      expect(received, [0, 7]);
+    });
+
+    test('is not made twice when a second dial used the held '
+        'connection', () async {
+      final first = await carrier.connect(peer);
+      final linked = await linkedInBy(peer);
+      await first.close();
+
+      final second = await carrier.connect(peer);
+      expect(of('subscribe'), ['subscribe $peer', 'subscribe $peer']);
+
+      await linked.close();
+      await pumpEventQueue();
+      expect(of('disconnect'), isEmpty, reason: 'the second dial is open');
+      await second.close();
+      await pumpEventQueue();
+      expect(of('disconnect'), ['disconnect $peer']);
+    });
+
+    test('is not made when the connection dropped by itself', () async {
+      final dialled = await carrier.connect(peer);
+      await linkedInBy(peer);
+      await dialled.close();
+      peripheral.updateConnectionState(
+        BlePeripheralConnectionStateChanged(peer, false),
+      );
+      await pumpEventQueue();
+      expect(of('disconnect'), isEmpty);
+    });
+  });
+
+  group('the advertisement', () {
+    setUp(() async {
+      await carrier.startAdvertising();
+      expect(peripheral.advertising, isTrue);
+      log.clear();
+    });
+
+    test('is withdrawn before a dial reaches the radio, and returns when '
+        'the link closes', () async {
+      final dialled = await carrier.connect(peer);
+      expect(log.take(2), ['withdraw', 'connect $peer']);
+      expect(peripheral.advertising, isFalse);
+
+      await dialled.close();
+      await pumpEventQueue();
+      expect(peripheral.advertising, isTrue);
+    });
+
+    test('returns when a dial fails', () async {
+      central.failSubscribe = true;
+      await expectLater(
+        carrier.connect(peer),
+        throwsA(isA<NearbyConnectFailed>()),
+      );
+      await pumpEventQueue();
+      expect(peripheral.advertising, isTrue);
+    });
+
+    test('is withdrawn while a device is linked in, and returns when it '
+        'walks away', () async {
+      await linkedInBy(peer);
+      expect(peripheral.advertising, isFalse);
+
+      peripheral.updateConnectionState(
+        BlePeripheralConnectionStateChanged(peer, false),
+      );
+      await pumpEventQueue();
+      expect(peripheral.advertising, isTrue);
+    });
+
+    test('returns only after the last of several links', () async {
+      final dialled = await carrier.connect(peer);
+      final linked = await linkedInBy(other);
+      await dialled.close();
+      await pumpEventQueue();
+      expect(peripheral.advertising, isFalse);
+
+      await linked.close();
+      await pumpEventQueue();
+      expect(peripheral.advertising, isTrue);
+    });
+
+    test('asked for while linked waits for the last link to close', () async {
+      final dialled = await carrier.connect(peer);
+      log.clear();
+      await carrier.startAdvertising();
+      expect(of('advertise'), isEmpty);
+
+      await dialled.close();
+      await pumpEventQueue();
+      expect(of('advertise'), hasLength(1));
+    });
+
+    test('stopped while linked does not return', () async {
+      final dialled = await carrier.connect(peer);
+      await carrier.stopAdvertising();
+      await dialled.close();
+      await pumpEventQueue();
+      expect(peripheral.advertising, isFalse);
+      expect(of('advertise'), isEmpty);
+    });
+
+    test('that fails to return says this computer cannot be found', () async {
+      final dialled = await carrier.connect(peer);
+      peripheral.failStart = const NearbyNotFindable('refused');
+      await dialled.close();
+      await pumpEventQueue();
+      expect(carrier.isFindable, isFalse);
+    });
+
+    test('is asked for again on every refresh: the system may have dropped '
+        'it', () async {
+      await carrier.startAdvertising();
+      expect(of('advertise'), hasLength(1));
+    });
+
+    test('a carrier disposed while linked leaves it to the next one', () async {
+      await carrier.connect(peer);
+      await linkedInBy(other);
+      log.clear();
+      await carrier.dispose();
+      await pumpEventQueue();
+      expect(of('advertise'), isEmpty);
+      expect(of('withdraw'), isEmpty);
+    });
+  });
+
+  test('platforms with a connection per link keep hanging up at once and '
+      'advertising throughout', () async {
+    build(sharedConnection: false);
+    await carrier.startAdvertising();
+    final dialled = await carrier.connect(peer);
+    await linkedInBy(peer);
+    await dialled.close();
+    await pumpEventQueue();
+    expect(log, [
+      'advertise',
+      'connect $peer',
+      'subscribe $peer',
+      'disconnect $peer',
+    ]);
+  });
+}
