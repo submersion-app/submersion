@@ -1,4 +1,5 @@
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/trips/data/repositories/trip_course_repository.dart';
@@ -20,26 +21,66 @@ final tripCourseRepositoryProvider = Provider<TripCourseRepository>(
   (ref) => TripCourseRepository(),
 );
 
+/// What a trip's courses are worked out from: the active diver's courses,
+/// and the links and dive days of the trip and its side trips.
+typedef TripCourseInputs = ({
+  List<Course> courses,
+  List<TripCourseLink> links,
+  List<CourseDiveDay> dives,
+});
+
+/// The stored [TripCourseInputs] of a trip. Its own provider because an
+/// unlocked page puts the sitting's links in place of the stored ones. Empty
+/// without an active diver.
+final tripCourseInputsProvider =
+    FutureProvider.family<TripCourseInputs, String>((ref, tripId) async {
+      final repository = ref.watch(tripCourseRepositoryProvider);
+      ref
+        ..invalidateSelfWhen(repository.watchChanges())
+        ..invalidateSelfWhen(repository.watchDiveCourseChanges());
+      final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
+      if (diverId == null) {
+        return const (
+          courses: <Course>[],
+          links: <TripCourseLink>[],
+          dives: <CourseDiveDay>[],
+        );
+      }
+      return (
+        courses: await ref.watch(allCoursesProvider.future),
+        links: await repository.getWithSideTrips(tripId, diverId: diverId),
+        dives: await repository.diveDaysForTrip(tripId, diverId: diverId),
+      );
+    });
+
 /// The active diver's courses on a trip and its side trips, chosen or dived,
-/// as `mergeTripCourses` orders them. None without an active diver.
+/// as `mergeTripCourses` orders them.
 final tripCoursesProvider = FutureProvider.family<List<TripCourse>, String>((
   ref,
   tripId,
 ) async {
-  final repository = ref.watch(tripCourseRepositoryProvider);
-  ref
-    ..invalidateSelfWhen(repository.watchChanges())
-    ..invalidateSelfWhen(repository.watchDiveCourseChanges());
-  final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
-  if (diverId == null) return const [];
-  final courses = await ref.watch(allCoursesProvider.future);
-  return mergeTripCourses(
-    tripId: tripId,
-    courses: courses,
-    links: await repository.getWithSideTrips(tripId, diverId: diverId),
-    dives: await repository.diveDaysForTrip(tripId, diverId: diverId),
-  );
+  final inputs = await ref.watch(tripCourseInputsProvider(tripId).future);
+  return tripCoursesWith(tripId, inputs);
 });
+
+/// Pure. The courses of [tripId] from [inputs]; with [own], the trip's own
+/// links are those instead of the stored ones, as its sitting holds them.
+List<TripCourse> tripCoursesWith(
+  String tripId,
+  TripCourseInputs inputs, {
+  List<TripCourseLink>? own,
+}) => mergeTripCourses(
+  tripId: tripId,
+  courses: inputs.courses,
+  links: own == null
+      ? inputs.links
+      : [
+          ...own,
+          for (final l in inputs.links)
+            if (l.tripId != tripId) l,
+        ],
+  dives: inputs.dives,
+);
 
 /// The days a trip's own pages show, which its courses' days are numbered
 /// from. Null for a trip with no dates and no dives.

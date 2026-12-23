@@ -1,0 +1,254 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_edit_fields.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
+import 'package:submersion/shared/widgets/record_editing/add_strip.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
+
+import '../../pages/trip_courses_fakes.dart';
+import '../../pages/trip_detail_page_unlock_harness.dart';
+import 'trip_courses_harness.dart';
+
+/// The Courses card open on an unlocked trip (issue #5913).
+void main() {
+  final l = AppLocalizationsEn();
+  final rescue = fakeCourse('rescue', 'Rescue Diver');
+  final nitrox = fakeCourse('nitrox', 'Nitrox');
+  Finder chip(String id, int day) =>
+      find.byKey(Key('trip-course-day-$id-$day'));
+  Finder remove(String id) => find.byKey(Key('trip-course-remove-$id'));
+  FilterChip chipOf(WidgetTester tester, String id, int day) =>
+      tester.widget<FilterChip>(chip(id, day));
+
+  testWidgets('a chip per day of the trip, and a tapped day is saved', (
+    tester,
+  ) async {
+    final stored = FakeTripCourses(
+      links: [
+        fakeLink('rescue', days: [redSeaDay(2)]),
+      ],
+    );
+    final harness = await pumpTripCourses(
+      tester,
+      courses: [rescue],
+      stored: stored,
+    );
+    await unlockTrip(tester);
+    await openCourses(tester);
+
+    expect(chip('rescue', 8), findsOneWidget);
+    expect(chip('rescue', 9), findsNothing);
+    expect(chipOf(tester, 'rescue', 2).selected, isTrue);
+    expect(chipOf(tester, 'rescue', 3).selected, isFalse);
+
+    await tester.tap(chip('rescue', 3));
+    await tester.pumpAndSettle();
+    expect(chipOf(tester, 'rescue', 3).selected, isTrue);
+    expect(stored.saves, isEmpty, reason: 'held until Save');
+
+    await saveTrip(tester);
+    expect(harness.save.calls.single.cards, {'courses'});
+    expect(stored.saves.single.current.single.days, [
+      redSeaDay(2),
+      redSeaDay(3),
+    ]);
+  });
+
+  testWidgets('a day with a dive logged is on and cannot be turned off', (
+    tester,
+  ) async {
+    await pumpTripCourses(
+      tester,
+      courses: [rescue],
+      stored: FakeTripCourses(
+        links: [fakeLink('rescue')],
+        dives: [(courseId: 'rescue', tripId: 't1', day: redSeaDay(4))],
+      ),
+    );
+    await unlockTrip(tester);
+    await openCourses(tester);
+
+    expect(chipOf(tester, 'rescue', 4).selected, isTrue);
+    expect(chipOf(tester, 'rescue', 4).onSelected, isNull);
+    expect(chipOf(tester, 'rescue', 4).tooltip, l.trips_courses_loggedDay);
+  });
+
+  testWidgets('a course from dives or on a side trip is not changed here', (
+    tester,
+  ) async {
+    await pumpTripCourses(
+      tester,
+      courses: [rescue, nitrox, fakeCourse('wreck', 'Wreck Diver')],
+      sideTrips: [redSea.copyWith(id: 'side', name: 'Dahab')],
+      stored: FakeTripCourses(
+        links: [
+          fakeLink('rescue'),
+          fakeLink('wreck', tripId: 'side'),
+        ],
+        dives: [(courseId: 'nitrox', tripId: 't1', day: redSeaDay(3))],
+      ),
+    );
+    await unlockTrip(tester);
+    await openCourses(tester);
+
+    expect(remove('rescue'), findsOneWidget);
+    for (final id in ['nitrox', 'wreck']) {
+      expect(remove(id), findsNothing, reason: id);
+      expect(chip(id, 1), findsNothing, reason: id);
+    }
+    expect(find.text('Nitrox'), findsOneWidget);
+    expect(find.text('Wreck Diver'), findsOneWidget);
+  });
+
+  testWidgets('Remove takes the course off the trip at Save', (tester) async {
+    final stored = FakeTripCourses(
+      links: [fakeLink('rescue'), fakeLink('nitrox')],
+    );
+    await pumpTripCourses(tester, courses: [rescue, nitrox], stored: stored);
+    await unlockTrip(tester);
+    await openCourses(tester);
+    await tester.tap(remove('rescue'));
+    await tester.pumpAndSettle();
+    await saveTrip(tester);
+
+    expect(stored.saves.single.current.map((l) => l.courseId), ['nitrox']);
+  });
+
+  testWidgets("from the strip, Add course ticks the trip's own courses and "
+      'keeps the days of one unticked and ticked again', (tester) async {
+    final stored = FakeTripCourses(
+      links: [
+        fakeLink('rescue', days: [redSeaDay(2)]),
+      ],
+    );
+    await pumpTripCourses(tester, courses: [rescue, nitrox], stored: stored);
+    await unlockTrip(tester);
+    await openCourses(tester);
+    await tester.tap(find.byKey(const Key('trip-courses-add')));
+    await tester.pumpAndSettle();
+
+    Finder tick(String name) => find.widgetWithText(CheckboxListTile, name);
+    expect(tester.widget<CheckboxListTile>(tick('Rescue Diver')).value, isTrue);
+    expect(tester.widget<CheckboxListTile>(tick('Nitrox')).value, isFalse);
+
+    for (final name in ['Nitrox', 'Rescue Diver', 'Rescue Diver']) {
+      await tester.tap(tick(name));
+      await tester.pumpAndSettle();
+    }
+    await tester.tap(find.text(l.common_action_done).last);
+    await tester.pumpAndSettle();
+    await saveTrip(tester);
+
+    final saved = {
+      for (final l in stored.saves.single.current) l.courseId: l.days,
+    };
+    expect(saved, {
+      'rescue': [redSeaDay(2)],
+      'nitrox': <DateTime>[],
+    });
+  });
+
+  testWidgets('with none yet, the strip opens the card on Add course', (
+    tester,
+  ) async {
+    await pumpTripCourses(tester, courses: [rescue], stored: FakeTripCourses());
+    await unlockTrip(tester);
+    await tester.tap(
+      find.descendant(
+        of: find.byType(AddStrip),
+        matching: find.text(l.nav_courses),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('trip-courses-add')), findsOneWidget);
+  });
+
+  testWidgets('a trip with no dates has no day chips, dives or not', (
+    tester,
+  ) async {
+    await pumpTripCourses(
+      tester,
+      trip: redSea.copyWith(startDate: null, endDate: null),
+      courses: [rescue],
+      stored: FakeTripCourses(links: [fakeLink('rescue')]),
+      // Its dives give it days, but not days to plan on.
+      dives: [Dive(id: 'x', dateTime: redSeaDay(3))],
+    );
+    await unlockTrip(tester);
+    await openCourses(tester);
+
+    expect(remove('rescue'), findsOneWidget);
+    expect(find.byType(FilterChip), findsNothing);
+  });
+
+  testWidgets('dates cleared and put back leave the days as they were', (
+    tester,
+  ) async {
+    final stored = FakeTripCourses(
+      links: [
+        fakeLink('rescue', days: [redSeaDay(2)]),
+      ],
+    );
+    await pumpTripCourses(tester, courses: [rescue], stored: stored);
+    await unlockTrip(tester);
+    await openCourses(tester);
+    final session = RecordEditScope.maybeOf<Trip>(
+      tester.element(find.byKey(const Key('trip-courses-add'))),
+    )!.session!;
+
+    session.set(tripDatesField, null);
+    await tester.pumpAndSettle();
+    expect(find.byType(FilterChip), findsNothing);
+
+    session.set(tripDatesField, tripDatesOf(redSea));
+    await tester.pumpAndSettle();
+    expect(chipOf(tester, 'rescue', 2).selected, isTrue);
+  });
+
+  for (final width in [360.0, 1100.0]) {
+    testWidgets('the days of a month wrap at $width', (tester) async {
+      await pumpTripCourses(
+        tester,
+        width: width,
+        trip: redSea.copyWith(endDate: DateTime(2030, 6, 30)),
+        courses: [
+          fakeCourse('rescue', 'Rescue ${'with a very long name ' * 3}'),
+        ],
+        stored: FakeTripCourses(links: [fakeLink('rescue')]),
+      );
+      await unlockTrip(tester);
+      await openCourses(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(chip('rescue', 30), findsOneWidget);
+      expect(
+        tester.getTopLeft(chip('rescue', 30)).dy,
+        greaterThan(tester.getTopLeft(chip('rescue', 1)).dy),
+      );
+      expect(tester.getTopRight(chip('rescue', 30)).dx, lessThan(width));
+    });
+  }
+
+  testWidgets('courses that cannot be read say so, and Retry reads them', (
+    tester,
+  ) async {
+    final stored = FakeTripCourses(links: [fakeLink('rescue')]);
+    await pumpTripCourses(tester, courses: [rescue], stored: stored);
+    stored.failRead = true;
+    await unlockTrip(tester);
+    await openCourses(tester);
+    expect(find.text(l.trips_courses_errorLoading), findsOneWidget);
+    expect(find.byKey(const Key('trip-courses-add')), findsNothing);
+
+    stored.failRead = false;
+    await tester.tap(find.text(l.common_action_retry));
+    await tester.pumpAndSettle();
+
+    expect(find.text(l.trips_courses_errorLoading), findsNothing);
+    expect(chip('rescue', 1), findsOneWidget);
+  });
+}

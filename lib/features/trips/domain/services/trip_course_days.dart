@@ -82,6 +82,12 @@ List<({int from, int to})> courseDayRanges(
   return ranges;
 }
 
+/// Pure. Every calendar day of [span], first to last.
+List<DateTime> calendarDaysIn(DaySpan span) => [
+  for (var i = 0; i <= calendarDaysBetween(span.start, span.end); i++)
+    DateTime(span.start.year, span.start.month, span.start.day + i),
+];
+
 String _iso(DateTime day) =>
     '${day.year.toString().padLeft(4, '0')}-'
     '${day.month.toString().padLeft(2, '0')}-'
