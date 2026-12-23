@@ -215,4 +215,66 @@ void main() {
     expect(s.ancestorShown(child, {child}), isFalse);
     expect(s.ancestorShown(r, {r}), isFalse);
   });
+
+  test('under water, detail follows the lake bed, not the surface', () {
+    // 150 m deep, just above the bed, with the budget forcing a coarser
+    // error: measured to the surface, the bed below looked 150 m away.
+    const eye = Vec3(0, -150, 0);
+    int finest(TerrainLodSelector s, [TileHeights? bed]) => s
+        .select(
+          eye: eye,
+          viewportHeight: 1000,
+          fovY: 1.0,
+          stateOf: (_) => TileState.absent,
+          heightsOf: (_) => bed,
+        )
+        .load
+        .map((t) => t.z)
+        .reduce((a, b) => a > b ? a : b);
+
+    final s = selector(maxLive: 100000, pixelError: 20);
+    expect(finest(s, (min: -155.0, max: -140.0)), s.detailZoom);
+    expect(
+      finest(selector(maxLive: 100000, pixelError: 20)),
+      lessThan(s.detailZoom),
+    );
+  });
+
+  group('a tile with data too thin to draw', () {
+    const eye = Vec3(0, 2000, 0);
+
+    test('keeps its drawable children on screen while one is missing', () {
+      final s = selector(maxLive: 100000);
+      final root = s.roots.first;
+      final kids = root.children;
+      final sel = pick(s, eye, {
+        root: TileState.thin,
+        for (final k in kids.take(3)) k: TileState.loaded,
+      });
+      expect(sel.load.containsAll(kids), isTrue);
+      expect(sel.render, unorderedEquals(kids.take(3)));
+    });
+
+    test('is never drawn itself', () {
+      final s = selector();
+      final root = s.roots.first;
+      expect(pick(s, eye, {root: TileState.thin}).render, isEmpty);
+      // Too far to subdivide: nothing to show, and nothing more to load.
+      final far = pick(s, const Vec3(0, 5000000, 0), {root: TileState.thin});
+      expect(far.render, isEmpty);
+      expect(far.load, {root});
+    });
+
+    test('does not hold back its siblings when nothing finer is wanted', () {
+      final s = selector(maxLive: 5); // the budget allows one split
+      final root = s.roots.first;
+      final kids = root.children;
+      final sel = pick(s, eye, {
+        root: TileState.loaded,
+        kids.first: TileState.thin,
+        for (final k in kids.skip(1)) k: TileState.loaded,
+      });
+      expect(sel.render, unorderedEquals(kids.skip(1)));
+    });
+  });
 }

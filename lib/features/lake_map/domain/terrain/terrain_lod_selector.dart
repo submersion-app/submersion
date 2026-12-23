@@ -14,6 +14,10 @@ enum TileState {
 
   /// Loaded, but the archive has no data there: covered, nothing to draw.
   empty,
+
+  /// Loaded with data too thin for a single triangle at this level: never
+  /// drawn and no stand-in for its children, which may be able to draw it.
+  thin,
 }
 
 /// Where the pixels of a (possibly virtual) tile come from.
@@ -250,7 +254,8 @@ class TerrainLodSelector {
         render.add(node);
         return true;
       }
-      return false;
+      // A thin tile has nothing to show at the level asked for.
+      return state == TileState.thin;
     }
     final childRender = <TileId>[];
     var allReady = true;

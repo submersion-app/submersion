@@ -74931,6 +74931,56 @@ class AppLocalizationsIt extends AppLocalizations {
       'Cosa aiuterebbe la prossima volta';
 
   @override
+  String get lakeMap_title => 'Mappa 3D del lago';
+
+  @override
+  String get lakeMap_action_open => 'Mappa 3D del lago';
+
+  @override
+  String get lakeMap_lakes_title => 'Laghi in 3D';
+
+  @override
+  String get lakeMap_action_home => 'Torna alla vista iniziale';
+
+  @override
+  String get lakeMap_controls_title => 'Comandi';
+
+  @override
+  String get lakeMap_controls_help =>
+      'Un dito guarda intorno, il pizzico fa zoom verso le dita, due dita trascinano la mappa e ruotare due dita la ruota. Con il mouse, il tasto sinistro guarda intorno, la rotella fa zoom e il tasto centrale trascina la mappa; W, A, S, D, Q ed E fanno volare.';
+
+  @override
+  String get lakeMap_controls_invertX => 'Inverti sinistra e destra guardando';
+
+  @override
+  String get lakeMap_controls_invertY => 'Inverti alto e basso guardando';
+
+  @override
+  String get lakeMap_controls_invertGrab =>
+      'Inverti il trascinamento della mappa';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return 'Dati di profondità: $sources';
+  }
+
+  @override
+  String get lakeMap_error_load =>
+      'Impossibile caricare il lago. Controlla la connessione e riprova.';
+
+  @override
+  String get lakeMap_error_noPack => 'Nessun dato del lago disponibile.';
+
+  @override
+  String get lakeMap_error_unsupported =>
+      'Questo dispositivo non può mostrare la mappa 3D del lago.';
+
+  @override
   String get buddies_list_groupBy_none => 'Nessuno';
 
   @override
