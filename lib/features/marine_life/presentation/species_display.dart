@@ -119,20 +119,49 @@ List<T> inSpeciesNameOrder<T>(
   groupOf: groupOf,
 );
 
+/// [items] with the groups of animals after the species (issue #5692), each
+/// side in the order it came. With [runOf], within each run of consecutive
+/// items of an equal key, so a list by dive or category stays one.
+List<T> groupsLast<T>(
+  Iterable<T> items, {
+  required bool Function(T item) isGroup,
+  Object? Function(T item)? runOf,
+}) {
+  final result = <T>[];
+  var groups = <T>[];
+  Object? run;
+  for (final item in items) {
+    final itemRun = runOf?.call(item);
+    if (itemRun != run) {
+      result.addAll(groups);
+      groups = [];
+      run = itemRun;
+    }
+    (isGroup(item) ? groups : result).add(item);
+  }
+  return result..addAll(groups);
+}
+
 /// [sightings] re-sorted by the localized species name within each run of
-/// one dive and one category, the runs the repository reads them in.
+/// one dive and one category, the runs the repository reads them in, with a
+/// dive's groups after all of its species (issue #5692).
 List<Sighting> sightingsInDisplayOrder(
   Iterable<Sighting> sightings,
   AppLocalizations l10n,
-) => inSpeciesNameOrder(
-  sightings,
-  l10n,
-  idOf: (s) => s.speciesId,
-  nameOf: (s) => s.speciesName,
-  groupOf: (s) => (s.diveId, s.speciesCategory),
+) => groupsLast(
+  inSpeciesNameOrder(
+    sightings,
+    l10n,
+    idOf: (s) => s.speciesId,
+    nameOf: (s) => s.speciesName,
+    groupOf: (s) => (s.diveId, s.speciesCategory),
+  ),
+  isGroup: (s) => s.isGroup,
+  runOf: (s) => s.diveId,
 );
 
-/// A site's expected species by category, then by the localized name.
+/// A site's expected species by category, then by the localized name, each
+/// category's groups after its species (issue #5692).
 ///
 /// Categories order by their stored name, as the repository's
 /// `ORDER BY category` does, so a list it read keeps its order. An editor
@@ -144,12 +173,16 @@ List<SiteSpeciesEntry> expectedSpeciesInDisplayOrder(
 ) {
   // A stable sort, so each category keeps the order it came in.
   final byCategory = sortedByText(entries, (e) => e.category.name);
-  return inSpeciesNameOrder(
-    byCategory,
-    l10n,
-    idOf: (e) => e.speciesId,
-    nameOf: (e) => e.speciesName,
-    groupOf: (e) => e.category,
+  return groupsLast(
+    inSpeciesNameOrder(
+      byCategory,
+      l10n,
+      idOf: (e) => e.speciesId,
+      nameOf: (e) => e.speciesName,
+      groupOf: (e) => e.category,
+    ),
+    isGroup: (e) => e.isGroup,
+    runOf: (e) => e.category,
   );
 }
 

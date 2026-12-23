@@ -8331,11 +8331,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_soloDive => 'ソロダイブ、またはバディの記録なし';
 
   @override
-  String diveLog_detail_speciesCount(Object count) {
-    return '$count種';
-  }
-
-  @override
   String get diveLog_detail_stat_bottomTime => 'ボトムタイム';
 
   @override
@@ -8941,17 +8936,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_edit_summary_notes => 'メモ';
-
-  @override
-  String diveLog_edit_summary_species(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count種',
-      one: '1種',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveLog_edit_tankCard_done => '完了';
@@ -20602,6 +20586,22 @@ class AppLocalizationsJa extends AppLocalizations {
       one: '1種',
     );
     return '$_temp0';
+  }
+
+  @override
+  String marineLife_groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countグループ',
+      one: '1グループ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_speciesAndGroups(String species, String groups) {
+    return '$species、$groups';
   }
 
   @override

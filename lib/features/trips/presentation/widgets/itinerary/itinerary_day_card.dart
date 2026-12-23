@@ -6,6 +6,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/trips/domain/entities/itinerary_day.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/marine_life/presentation/species_tally_label.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story_day.dart';
 import 'package:submersion/features/trips/domain/services/day_conditions.dart';
 import 'package:submersion/features/trips/domain/services/day_plan_progress.dart';
@@ -324,14 +325,22 @@ class ItineraryDayCard extends ConsumerWidget {
     ].join(' · ');
   }
 
-  /// "12 photos · 5 species", or null when the day has neither. Species are
-  /// counted by id, so a turtle seen on two dives counts once.
+  /// "12 photos · 5 species, 1 group", or null when the day has neither.
+  /// Both are counted by id, so a turtle seen on two dives counts once.
   String? _mediaLine(BuildContext context) {
     final l10n = context.l10n;
-    final speciesCount = sightings.map((s) => s.speciesId).toSet().length;
+    int distinct(bool groups) => {
+      for (final s in sightings)
+        if (s.isGroup == groups) s.speciesId,
+    }.length;
     final parts = [
       if (photoCount > 0) l10n.trips_day_photoCount(photoCount),
-      if (speciesCount > 0) l10n.trips_day_speciesCount(speciesCount),
+      if (sightings.isNotEmpty)
+        speciesTallyLabel(
+          l10n,
+          species: distinct(false),
+          groups: distinct(true),
+        ),
     ];
     return parts.isEmpty ? null : parts.join(' · ');
   }

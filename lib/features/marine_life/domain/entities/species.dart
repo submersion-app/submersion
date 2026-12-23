@@ -89,6 +89,9 @@ class SiteSpeciesSummary extends Equatable {
   final int animalCount;
   final int diveCount; // Number of dives where spotted
 
+  /// Whether the entry is a group of animals, not a species (issue #5692).
+  final bool isGroup;
+
   const SiteSpeciesSummary({
     required this.speciesId,
     required this.speciesName,
@@ -96,6 +99,7 @@ class SiteSpeciesSummary extends Equatable {
     required this.sightingCount,
     required this.animalCount,
     required this.diveCount,
+    this.isGroup = false,
   });
 
   @override
@@ -106,6 +110,7 @@ class SiteSpeciesSummary extends Equatable {
     sightingCount,
     animalCount,
     diveCount,
+    isGroup,
   ];
 }
 
@@ -119,6 +124,9 @@ class SiteSpeciesEntry extends Equatable {
   final String notes;
   final DateTime createdAt;
 
+  /// Whether the entry is a group of animals, not a species (issue #5692).
+  final bool isGroup;
+
   const SiteSpeciesEntry({
     required this.id,
     required this.siteId,
@@ -127,6 +135,7 @@ class SiteSpeciesEntry extends Equatable {
     required this.category,
     this.notes = '',
     required this.createdAt,
+    this.isGroup = false,
   });
 
   @override
@@ -138,6 +147,7 @@ class SiteSpeciesEntry extends Equatable {
     category,
     notes,
     createdAt,
+    isGroup,
   ];
 }
 
@@ -148,6 +158,10 @@ class Sighting extends Equatable {
   final String speciesId;
   final String speciesName; // Denormalized for easy display
   final SpeciesCategory? speciesCategory;
+
+  /// Whether what was seen is a group of animals, not a species (issue
+  /// #5692). Read with the name, from the species entry.
+  final bool isGroup;
 
   /// How many animals the sighting records: Seen (the default for a new
   /// sighting), a REEF group, or [SightingAbundance.exact] with the number
@@ -174,6 +188,7 @@ class Sighting extends Equatable {
     required this.speciesId,
     required this.speciesName,
     this.speciesCategory,
+    this.isGroup = false,
     this.abundance = SightingAbundance.seen,
     this.count = 1,
     this.notes = '',
@@ -192,6 +207,7 @@ class Sighting extends Equatable {
     String? speciesId,
     String? speciesName,
     SpeciesCategory? speciesCategory,
+    bool? isGroup,
     SightingAbundance? abundance,
     int? count,
     String? notes,
@@ -205,6 +221,7 @@ class Sighting extends Equatable {
       speciesId: speciesId ?? this.speciesId,
       speciesName: speciesName ?? this.speciesName,
       speciesCategory: speciesCategory ?? this.speciesCategory,
+      isGroup: isGroup ?? this.isGroup,
       abundance: abundance ?? this.abundance,
       count: count ?? this.count,
       notes: notes ?? this.notes,
@@ -220,6 +237,7 @@ class Sighting extends Equatable {
     speciesId,
     speciesName,
     speciesCategory,
+    isGroup,
     abundance,
     count,
     notes,

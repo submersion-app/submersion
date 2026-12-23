@@ -8612,11 +8612,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Soloduik of geen buddy\'s geregistreerd';
 
   @override
-  String diveLog_detail_speciesCount(Object count) {
-    return '$count soorten';
-  }
-
-  @override
   String get diveLog_detail_stat_bottomTime => 'Bodemtijd';
 
   @override
@@ -9243,17 +9238,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_edit_summary_notes => 'notities';
-
-  @override
-  String diveLog_edit_summary_species(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count soorten',
-      one: '1 soort',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveLog_edit_tankCard_done => 'Klaar';
@@ -21270,6 +21254,22 @@ class AppLocalizationsNl extends AppLocalizations {
       one: '1 soort',
     );
     return '$_temp0';
+  }
+
+  @override
+  String marineLife_groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groepen',
+      one: '1 groep',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_speciesAndGroups(String species, String groups) {
+    return '$species, $groups';
   }
 
   @override

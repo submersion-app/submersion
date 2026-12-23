@@ -8209,11 +8209,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_soloDive => '单人潜水或未记录潜伴';
 
   @override
-  String diveLog_detail_speciesCount(Object count) {
-    return '$count 种物种';
-  }
-
-  @override
   String get diveLog_detail_stat_bottomTime => '底部时间';
 
   @override
@@ -8813,17 +8808,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_edit_summary_notes => '笔记';
-
-  @override
-  String diveLog_edit_summary_species(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个物种',
-      one: '1 个物种',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveLog_edit_tankCard_done => '完成';
@@ -20324,6 +20308,22 @@ class AppLocalizationsZh extends AppLocalizations {
       one: '1 个物种',
     );
     return '$_temp0';
+  }
+
+  @override
+  String marineLife_groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个类群',
+      one: '1 个类群',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_speciesAndGroups(String species, String groups) {
+    return '$species、$groups';
   }
 
   @override

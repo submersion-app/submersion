@@ -5207,7 +5207,6 @@
   "diveLog_detail_weight_fromEquipment": "From equipment",
   "diveLog_detail_signatureDescription": "Tap to add instructor verification for this training dive",
   "diveLog_detail_soloDive": "Solo dive or no buddies recorded",
-  "diveLog_detail_speciesCount": "{count} species",
   "diveLog_detail_stat_bottomTime": "Bottom Time",
   "diveLog_detail_stat_maxDepth": "Max Depth",
   "diveLog_detail_stat_runtime": "Runtime",
@@ -5606,15 +5605,6 @@
   "diveLog_edit_summary_notes": "notes",
   "@diveLog_edit_summary_notes": {
     "description": "Collapsed summary fragment indicating notes exist"
-  },
-  "diveLog_edit_summary_species": "{count, plural, one{1 species} other{{count} species}}",
-  "@diveLog_edit_summary_species": {
-    "description": "Collapsed summary fragment: sighting species count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "diveLog_edit_tankCard_done": "Done",
   "@diveLog_edit_tankCard_done": {
@@ -12980,6 +12970,27 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "marineLife_groupsCount": "{count, plural, =1{1 group} other{{count} groups}}",
+  "@marineLife_groupsCount": {
+    "description": "How many groups of animals a list holds (issue #5692). A group is an entry such as Turtle that names no single species.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "marineLife_speciesAndGroups": "{species}, {groups}",
+  "@marineLife_speciesAndGroups": {
+    "description": "One line summing up a list of species and groups of animals, for example: 3 species, 1 group. Both parts are already worded with their number (issue #5692).",
+    "placeholders": {
+      "species": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "String"
       }
     }
   },

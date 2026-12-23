@@ -13420,12 +13420,6 @@ abstract class AppLocalizations {
   /// **'Solo dive or no buddies recorded'**
   String get diveLog_detail_soloDive;
 
-  /// No description provided for @diveLog_detail_speciesCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} species'**
-  String diveLog_detail_speciesCount(Object count);
-
   /// No description provided for @diveLog_detail_stat_bottomTime.
   ///
   /// In en, this message translates to:
@@ -14427,12 +14421,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'notes'**
   String get diveLog_edit_summary_notes;
-
-  /// Collapsed summary fragment: sighting species count
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{1 species} other{{count} species}}'**
-  String diveLog_edit_summary_species(int count);
 
   /// Collapse the tank editor back to the card
   ///
@@ -33661,6 +33649,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 species} other{{count} species}}'**
   String marineLife_speciesPage_speciesCount(int count);
+
+  /// How many groups of animals a list holds (issue #5692). A group is an entry such as Turtle that names no single species.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 group} other{{count} groups}}'**
+  String marineLife_groupsCount(int count);
+
+  /// One line summing up a list of species and groups of animals, for example: 3 species, 1 group. Both parts are already worded with their number (issue #5692).
+  ///
+  /// In en, this message translates to:
+  /// **'{species}, {groups}'**
+  String marineLife_speciesAndGroups(String species, String groups);
 
   /// No description provided for @marineLife_speciesPage_sightingsCount.
   ///

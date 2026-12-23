@@ -8662,11 +8662,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Immersione in solitaria o nessun compagno registrato';
 
   @override
-  String diveLog_detail_speciesCount(Object count) {
-    return '$count specie';
-  }
-
-  @override
   String get diveLog_detail_stat_bottomTime => 'Tempo di fondo';
 
   @override
@@ -9294,17 +9289,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveLog_edit_summary_notes => 'note';
-
-  @override
-  String diveLog_edit_summary_species(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count specie',
-      one: '1 specie',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveLog_edit_tankCard_done => 'Fine';
@@ -21404,6 +21388,22 @@ class AppLocalizationsIt extends AppLocalizations {
       one: '1 specie',
     );
     return '$_temp0';
+  }
+
+  @override
+  String marineLife_groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gruppi',
+      one: '1 gruppo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_speciesAndGroups(String species, String groups) {
+    return '$species, $groups';
   }
 
   @override

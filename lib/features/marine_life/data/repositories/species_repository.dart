@@ -281,6 +281,7 @@ class SpeciesRepository {
       speciesId: speciesId,
       speciesName: species?.commonName ?? 'Unknown',
       speciesCategory: species?.category,
+      isGroup: species?.isGroup ?? false,
       abundance: abundance,
       count: stored,
       notes: notes,
@@ -308,7 +309,7 @@ class SpeciesRepository {
     final results = await _db
         .customSelect(
           '''
-      SELECT s.*, sp.common_name, sp.category
+      SELECT s.*, sp.common_name, sp.category, sp.is_group
       FROM sightings s
       JOIN species sp ON s.species_id = sp.id
       WHERE s.dive_id = ?
@@ -329,7 +330,7 @@ class SpeciesRepository {
   Future<domain.Sighting?> getSightingById(String id) async {
     final row = await _db
         .customSelect(
-          'SELECT s.*, sp.common_name, sp.category '
+          'SELECT s.*, sp.common_name, sp.category, sp.is_group '
           'FROM sightings s '
           'JOIN species sp ON s.species_id = sp.id '
           'WHERE s.id = ?',
@@ -348,6 +349,7 @@ class SpeciesRepository {
       (c) => c.name == row.data['category'],
       orElse: () => SpeciesCategory.other,
     ),
+    isGroup: row.data['is_group'] == 1,
     abundance: SightingAbundance.fromStorage(row.data['abundance'] as String?),
     count: row.data['count'] as int,
     notes: (row.data['notes'] as String?) ?? '',
@@ -376,7 +378,7 @@ class SpeciesRepository {
       final results = await _db
           .customSelect(
             '''
-      SELECT s.*, sp.common_name, sp.category
+      SELECT s.*, sp.common_name, sp.category, sp.is_group
       FROM sightings s
       JOIN species sp ON s.species_id = sp.id
       WHERE s.dive_id IN ($placeholders)
@@ -391,22 +393,7 @@ class SpeciesRepository {
         (r) => r.data['common_name'] as String,
         groupOf: (r) => r.data['category'],
       )) {
-        final sighting = domain.Sighting(
-          id: row.data['id'] as String,
-          diveId: row.data['dive_id'] as String,
-          speciesId: row.data['species_id'] as String,
-          speciesName: row.data['common_name'] as String,
-          speciesCategory: SpeciesCategory.values.firstWhere(
-            (c) => c.name == row.data['category'],
-            orElse: () => SpeciesCategory.other,
-          ),
-          abundance: SightingAbundance.fromStorage(
-            row.data['abundance'] as String?,
-          ),
-          count: row.data['count'] as int,
-          notes: (row.data['notes'] as String?) ?? '',
-          seenAtSeconds: row.data['seen_at_seconds'] as int?,
-        );
+        final sighting = _sightingFromRow(row);
         byDive.putIfAbsent(sighting.diveId, () => []).add(sighting);
       }
     }
@@ -1074,6 +1061,7 @@ class SpeciesRepository {
         sp.id as species_id,
         sp.common_name,
         sp.category,
+        sp.is_group,
         COUNT(*) as sighting_count,
         COALESCE(SUM(CASE s.abundance
           WHEN 'few' THEN 2
@@ -1108,6 +1096,7 @@ class SpeciesRepository {
         sightingCount: row.data['sighting_count'] as int,
         animalCount: row.data['animal_count'] as int,
         diveCount: row.data['dive_count'] as int,
+        isGroup: row.data['is_group'] == 1,
       );
     }).toList();
   }
@@ -1119,7 +1108,7 @@ class SpeciesRepository {
     final results = await _db
         .customSelect(
           '''
-      SELECT ss.*, sp.common_name, sp.category
+      SELECT ss.*, sp.common_name, sp.category, sp.is_group
       FROM site_species ss
       JOIN species sp ON ss.species_id = sp.id
       WHERE ss.site_id = ?
@@ -1147,6 +1136,7 @@ class SpeciesRepository {
         createdAt: DateTime.fromMillisecondsSinceEpoch(
           row.data['created_at'] as int,
         ),
+        isGroup: row.data['is_group'] == 1,
       );
     }).toList();
   }
@@ -1203,6 +1193,7 @@ class SpeciesRepository {
       category: species?.category ?? SpeciesCategory.other,
       notes: notes,
       createdAt: DateTime.fromMillisecondsSinceEpoch(now),
+      isGroup: species?.isGroup ?? false,
     );
   }
 

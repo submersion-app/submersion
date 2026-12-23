@@ -8641,11 +8641,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Szóló merülés vagy nincs rögzített búvártárs';
 
   @override
-  String diveLog_detail_speciesCount(Object count) {
-    return '$count faj';
-  }
-
-  @override
   String get diveLog_detail_stat_bottomTime => 'Fenékidő';
 
   @override
@@ -9269,17 +9264,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_edit_summary_notes => 'jegyzetek';
-
-  @override
-  String diveLog_edit_summary_species(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count faj',
-      one: '1 faj',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveLog_edit_tankCard_done => 'Kész';
@@ -21326,6 +21310,22 @@ class AppLocalizationsHu extends AppLocalizations {
       one: '1 faj',
     );
     return '$_temp0';
+  }
+
+  @override
+  String marineLife_groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count csoport',
+      one: '1 csoport',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_speciesAndGroups(String species, String groups) {
+    return '$species, $groups';
   }
 
   @override

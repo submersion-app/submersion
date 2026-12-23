@@ -291,6 +291,65 @@ void main() {
       ]);
     });
 
+    test('groups follow every species of the dive (issue #5692)', () {
+      Sighting seen(
+        String dive,
+        String id,
+        SpeciesCategory category, {
+        bool isGroup = false,
+      }) => Sighting(
+        id: '$dive-$id',
+        diveId: dive,
+        speciesId: id,
+        speciesName: id,
+        speciesCategory: category,
+        isGroup: isGroup,
+      );
+      final sightings = [
+        seen('d1', 'anemone', SpeciesCategory.coral, isGroup: true),
+        seen('d1', 'brain coral', SpeciesCategory.coral),
+        seen('d1', 'butterflyfish', SpeciesCategory.fish, isGroup: true),
+        seen('d1', 'grouper', SpeciesCategory.fish),
+        seen('d2', 'moray', SpeciesCategory.fish, isGroup: true),
+        seen('d2', 'snapper', SpeciesCategory.fish),
+      ];
+
+      expect(sightingsInDisplayOrder(sightings, en).map((s) => s.id), [
+        'd1-brain coral',
+        'd1-grouper',
+        'd1-anemone',
+        'd1-butterflyfish',
+        'd2-snapper',
+        'd2-moray',
+      ]);
+    });
+
+    test('expected groups follow the species of their category', () {
+      SiteSpeciesEntry expected(
+        String id,
+        SpeciesCategory category, {
+        bool isGroup = false,
+      }) => SiteSpeciesEntry(
+        id: 'e-$id',
+        siteId: 's1',
+        speciesId: id,
+        speciesName: id,
+        category: category,
+        isGroup: isGroup,
+        createdAt: DateTime(2026),
+      );
+      final entries = [
+        expected('butterflyfish', SpeciesCategory.fish, isGroup: true),
+        expected('grouper', SpeciesCategory.fish),
+        expected('hawksbill', SpeciesCategory.turtle),
+      ];
+
+      expect(
+        expectedSpeciesInDisplayOrder(entries, en).map((e) => e.speciesId),
+        ['grouper', 'butterflyfish', 'hawksbill'],
+      );
+    });
+
     test('expected species sort within each category', () {
       SiteSpeciesEntry expected(String id, String name) => SiteSpeciesEntry(
         id: 'e-$id',

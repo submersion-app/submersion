@@ -8827,11 +8827,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_soloDive => 'غوصة منفردة أو لم يتم تسجيل زملاء غوص';
 
   @override
-  String diveLog_detail_speciesCount(Object count) {
-    return '$count أنواع';
-  }
-
-  @override
   String get diveLog_detail_stat_bottomTime => 'وقت القاع';
 
   @override
@@ -9467,20 +9462,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_edit_summary_notes => 'ملاحظات';
-
-  @override
-  String diveLog_edit_summary_species(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count نوع',
-      many: '$count نوعًا',
-      few: '$count أنواع',
-      two: 'نوعان',
-      one: 'نوع واحد',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveLog_edit_tankCard_done => 'تم';
@@ -21763,6 +21744,25 @@ class AppLocalizationsAr extends AppLocalizations {
       one: 'نوع واحد',
     );
     return '$_temp0';
+  }
+
+  @override
+  String marineLife_groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مجموعة',
+      many: '$count مجموعة',
+      few: '$count مجموعات',
+      two: 'مجموعتان',
+      one: 'مجموعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_speciesAndGroups(String species, String groups) {
+    return '$species، $groups';
   }
 
   @override
