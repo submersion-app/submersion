@@ -285,7 +285,14 @@ enum EquipmentStatus {
   /// with isActive=false like Sold and kept out of every owned-gear surface:
   /// the active list, pickers, sets, service clocks, statistics and totals.
   /// "Mark as purchased" turns it into active gear.
-  wanted('Wanted');
+  wanted('Wanted'),
+
+  /// Gear the diver used but does not own: rented, borrowed or tried
+  /// (#3326). Stored with isActive=false like Wanted and kept out of every
+  /// owned-gear surface, but unlike Wanted it is on dives, so whatever shows
+  /// what happened on a dive still counts it. "Add to my gear" turns it into
+  /// active gear.
+  notOwned('Not Owned');
 
   final String displayName;
   const EquipmentStatus(this.displayName);

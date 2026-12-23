@@ -14792,6 +14792,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_equipmentStatus_wanted => '想要';
 
   @override
+  String get enum_equipmentStatus_notOwned => '非自有';
+
+  @override
   String get enum_equipmentType_backplate => '背板';
 
   @override
@@ -16045,6 +16048,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String gearPassport_scan_wishlist(String name) {
     return '$name 的状态为想要';
+  }
+
+  @override
+  String gearPassport_scan_notOwned(String name) {
+    return '$name 的状态为非自有';
   }
 
   @override

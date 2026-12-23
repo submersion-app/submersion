@@ -64,4 +64,13 @@ void main() {
       EquipmentStatus.wanted,
     );
   });
+
+  test('gear not owned is badged as such, never as Retired (#3326)', () {
+    for (final isActive in [false, true]) {
+      expect(
+        departedStatusOf(item(EquipmentStatus.notOwned, isActive: isActive)),
+        EquipmentStatus.notOwned,
+      );
+    }
+  });
 }

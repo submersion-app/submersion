@@ -15239,6 +15239,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_equipmentStatus_wanted => 'רצוי';
 
   @override
+  String get enum_equipmentStatus_notOwned => 'לא שלי';
+
+  @override
   String get enum_equipmentType_backplate => 'פלטת גב';
 
   @override
@@ -16515,6 +16518,11 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String gearPassport_scan_wishlist(String name) {
     return 'הסטטוס של $name: רצוי';
+  }
+
+  @override
+  String gearPassport_scan_notOwned(String name) {
+    return 'הסטטוס של $name: לא שלי';
   }
 
   @override

@@ -24406,6 +24406,12 @@ abstract class AppLocalizations {
   /// **'Wanted'**
   String get enum_equipmentStatus_wanted;
 
+  /// Status of gear the diver used but does not own: rented, borrowed or tried. Also the title of its section in the dive gear picker.
+  ///
+  /// In en, this message translates to:
+  /// **'Not owned'**
+  String get enum_equipmentStatus_notOwned;
+
   /// No description provided for @enum_equipmentType_backplate.
   ///
   /// In en, this message translates to:
@@ -26673,6 +26679,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{name} is marked Wanted'**
   String gearPassport_scan_wishlist(String name);
+
+  /// Said when a scanned item has the Not owned status, so it is not in the diver's kit.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is marked Not owned'**
+  String gearPassport_scan_notOwned(String name);
 
   /// Said when a scanned item is retired (or switched inactive, which the app shows as Retired), so it is not added to a dive or trip.
   ///

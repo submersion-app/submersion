@@ -387,16 +387,18 @@ final gearNotesField = EditField<EquipmentItem, String>(
 bool gearNameValid(String name) => name.trim().isNotEmpty;
 
 /// Whether gear of [status] is in the kit. Retired, sold and wanted gear is
-/// not, so it leaves the active pickers (#636, #2025).
+/// not, so it leaves the active pickers (#636, #2025), and gear the diver
+/// does not own never joined it (#3326).
 bool gearIsActive(EquipmentStatus status) =>
     status != EquipmentStatus.retired &&
     status != EquipmentStatus.sold &&
-    status != EquipmentStatus.wanted;
+    status != EquipmentStatus.wanted &&
+    status != EquipmentStatus.notOwned;
 
 /// The status the item is shown with: a legacy row out of the kit with a
 /// status that does not say so shows as Retired, so saving it does not
-/// bring it back (#636). Sold, lost and wanted keep their own, as on the
-/// item page ([EquipmentItem.effectiveStatus]), so an inactive Lost row's
+/// bring it back (#636). Sold, lost, wanted and not owned keep their own, as
+/// on the item page ([EquipmentItem.effectiveStatus]), so an inactive Lost row's
 /// date reads Lost on in both places (issue #5588).
 EquipmentStatus gearShownStatus(EquipmentItem item) => item.effectiveStatus;
 

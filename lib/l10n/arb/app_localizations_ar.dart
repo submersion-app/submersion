@@ -15852,6 +15852,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_equipmentStatus_wanted => 'مرغوب';
 
   @override
+  String get enum_equipmentStatus_notOwned => 'ليست ملكي';
+
+  @override
   String get enum_equipmentType_backplate => 'لوحة ظهر';
 
   @override
@@ -17154,6 +17157,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String gearPassport_scan_wishlist(String name) {
     return 'حالة $name: مرغوب';
+  }
+
+  @override
+  String gearPassport_scan_notOwned(String name) {
+    return 'حالة $name: ليست ملكي';
   }
 
   @override

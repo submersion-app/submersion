@@ -9619,6 +9619,10 @@
   "enum_equipmentStatus_sold": "Sold",
   "enum_equipmentStatus_spare": "Spare",
   "enum_equipmentStatus_wanted": "Wanted",
+  "enum_equipmentStatus_notOwned": "Not owned",
+  "@enum_equipmentStatus_notOwned": {
+    "description": "Status of gear the diver used but does not own: rented, borrowed or tried. Also the title of its section in the dive gear picker."
+  },
   "enum_equipmentType_backplate": "Backplate",
   "enum_equipmentType_bcd": "BCD",
   "enum_equipmentType_boots": "Boots",
@@ -10257,6 +10261,15 @@
   "gearPassport_scan_notYours": "Not in your gear",
   "gearPassport_scan_view": "View",
   "gearPassport_scan_wishlist": "{name} is marked Wanted",
+  "gearPassport_scan_notOwned": "{name} is marked Not owned",
+  "@gearPassport_scan_notOwned": {
+    "description": "Said when a scanned item has the Not owned status, so it is not in the diver's kit.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "@gearPassport_scan_retired": {
     "description": "Said when a scanned item is retired (or switched inactive, which the app shows as Retired), so it is not added to a dive or trip.",
     "placeholders": {

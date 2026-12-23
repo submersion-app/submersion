@@ -160,22 +160,31 @@ class EquipmentItem extends Equatable {
   /// Still in service: active, and not carrying a terminal status. Older
   /// rows can be retired or sold with isActive left true, and the
   /// repository's own active-gear queries treat both statuses as gone.
-  /// Wanted gear (#2025) is not owned yet, so it is never fitted either,
+  /// Gear that is not the diver's ([isOutsideKit]) is never fitted either,
   /// even on a row whose isActive was left true.
   bool get isFitted =>
       isActive &&
       status != EquipmentStatus.retired &&
       status != EquipmentStatus.sold &&
-      status != EquipmentStatus.wanted;
+      !isOutsideKit;
 
   /// On the diver's wishlist rather than in the kit (#2025).
   bool get isWanted => status == EquipmentStatus.wanted;
 
+  /// Rented, borrowed or tried gear: on the diver's dives, never in their
+  /// kit (#3326).
+  bool get isNotOwned => status == EquipmentStatus.notOwned;
+
+  /// Not the diver's gear: wanted, or used without being owned. What every
+  /// surface about the diver's own kit leaves out. One about what happened
+  /// on a dive leaves out [isWanted] alone.
+  bool get isOutsideKit => isWanted || isNotOwned;
+
   /// Owned once, out of the active list now: retired, sold, or lost and
   /// marked inactive (`departedStatusOf` names which). Still worth offering
   /// on a past dive's pickers, since it was really used there (#3210).
-  /// Wishlist gear never joined the kit, so it has not left it.
-  bool get hasLeftKit => !isFitted && !isWanted;
+  /// Gear outside the kit never joined it, so it has not left it.
+  bool get hasLeftKit => !isFitted && !isOutsideKit;
 
   /// The status the diver reads: the stored one, except a legacy row
   /// retired by is_active alone, whose stored status still says Active or
@@ -200,6 +209,7 @@ class EquipmentItem extends Equatable {
     EquipmentStatus.sold,
     EquipmentStatus.lost,
     EquipmentStatus.wanted,
+    EquipmentStatus.notOwned,
   };
 
   /// Wing/BCD rated lift capacity in kg (curated attribute; see the BCD entry

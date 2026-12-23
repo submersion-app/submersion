@@ -15600,6 +15600,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enum_equipmentStatus_wanted => 'Souhaité';
 
   @override
+  String get enum_equipmentStatus_notOwned => 'Pas à moi';
+
+  @override
   String get enum_equipmentType_backplate => 'Plaque dorsale';
 
   @override
@@ -16907,6 +16910,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String gearPassport_scan_wishlist(String name) {
     return '$name a le statut Souhaité';
+  }
+
+  @override
+  String gearPassport_scan_notOwned(String name) {
+    return '$name a le statut Pas à moi';
   }
 
   @override

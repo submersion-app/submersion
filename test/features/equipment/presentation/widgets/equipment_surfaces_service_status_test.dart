@@ -156,4 +156,24 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('InstalledInRow names a host the diver does not own (#3326)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      wrap(
+        InstalledInRow(
+          part: part,
+          host: host.copyWith(
+            status: EquipmentStatus.notOwned,
+            isActive: false,
+          ),
+          units: const UnitFormatter(AppSettings()),
+        ),
+        map: const {},
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('${host.name} (Not owned)'), findsOneWidget);
+  });
 }

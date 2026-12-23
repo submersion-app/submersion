@@ -15532,6 +15532,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_equipmentStatus_wanted => 'Kívánt';
 
   @override
+  String get enum_equipmentStatus_notOwned => 'Nem saját';
+
+  @override
   String get enum_equipmentType_backplate => 'Hátlemez';
 
   @override
@@ -16825,6 +16828,11 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String gearPassport_scan_wishlist(String name) {
     return '$name állapota: Kívánt';
+  }
+
+  @override
+  String gearPassport_scan_notOwned(String name) {
+    return '$name állapota: Nem saját';
   }
 
   @override

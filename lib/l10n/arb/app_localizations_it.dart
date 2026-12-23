@@ -15567,6 +15567,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_equipmentStatus_wanted => 'Desiderato';
 
   @override
+  String get enum_equipmentStatus_notOwned => 'Non mio';
+
+  @override
   String get enum_equipmentType_backplate => 'Piastra dorsale';
 
   @override
@@ -16869,6 +16872,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String gearPassport_scan_wishlist(String name) {
     return '$name ha lo stato Desiderato';
+  }
+
+  @override
+  String gearPassport_scan_notOwned(String name) {
+    return '$name ha lo stato Non mio';
   }
 
   @override
