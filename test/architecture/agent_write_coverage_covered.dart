@@ -6,6 +6,8 @@ part of 'agent_write_coverage_test.dart';
 /// checks each call is still made, so a writer that stops calling it, or
 /// calls another, fails here.
 final reachedThrough = <String, String>{
+  // A course's delete takes its links on trips (issue #5913).
+  '$trips/trip_course_repository.dart:deleteByCourseId': 'deleteCourse',
   // An agent changes a sighting's species through the sightings writer's
   // own update of the same row (issue #5884).
   'lib/features/marine_life/data/repositories/species_repository.dart:setSightingSpecies':
