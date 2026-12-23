@@ -58275,6 +58275,286 @@ class AppLocalizationsAr extends AppLocalizations {
       'سمكة شفنين شبيهة بالقرش ذات رأس عريض مستدير، وحواف شوكية فوق العينين وعلى طول الظهر، وبقع بيضاء على خلفية رمادية، ترقد على الرمال قرب الشعاب في غرب المحيطين الهندي والهادئ.';
 
   @override
+  String get species_group_angelfish_name => 'سمكة الملاك';
+
+  @override
+  String get species_group_angelfish_desc =>
+      'سمكة شعاب عالية الجسم، زاهية النقوش غالبًا، ذات فم صغير وشوكة على كل خد.';
+
+  @override
+  String get species_group_barracuda_name => 'الباراكودا';
+
+  @override
+  String get species_group_barracuda_desc =>
+      'سمكة صيادة طويلة فضية ذات فك سفلي بارز وأسنان كبيرة، تُرى منفردة أو في أسراب.';
+
+  @override
+  String get species_group_butterflyfish_name => 'سمكة الفراشة';
+
+  @override
+  String get species_group_butterflyfish_desc =>
+      'سمكة شعاب صغيرة رفيعة قرصية الشكل ذات خطم مدبب، تسبح غالبًا في أزواج.';
+
+  @override
+  String get species_group_clownfish_name => 'أسماك المهرج';
+
+  @override
+  String get species_group_clownfish_desc =>
+      'سمكة شعاب صغيرة زاهية بأشرطة فاتحة، تعيش بين مجسات شقائق النعمان.';
+
+  @override
+  String get species_group_frogfish_name => 'سمكة الضفدع';
+
+  @override
+  String get species_group_frogfish_desc =>
+      'سمكة مكتلة جيدة التمويه، تمشي على زعانفها وتجذب الفرائس بصنارة صغيرة على رأسها.';
+
+  @override
+  String get species_group_goby_name => 'سمكة القوبيون';
+
+  @override
+  String get species_group_goby_desc =>
+      'سمكة قاعية صغيرة تستقر على الرمل أو المرجان أو الإسفنج وتندفع إلى المخبأ عند الاقتراب منها.';
+
+  @override
+  String get species_group_grouper_name => 'الهامور';
+
+  @override
+  String get species_group_grouper_desc =>
+      'سمكة ضخمة البنية واسعة الفم تنتظر قرب الحواف والكهوف وقد يكبر حجمها كثيرًا.';
+
+  @override
+  String get species_group_lionfish_name => 'سمكة الأسد';
+
+  @override
+  String get species_group_lionfish_desc =>
+      'سمكة مخططة ذات زعانف طويلة مروحية وأشواك سامة، تحوم غالبًا قرب الحواف.';
+
+  @override
+  String get species_group_moray_eel_name => 'ثعبان البحر المورَي';
+
+  @override
+  String get species_group_moray_eel_desc =>
+      'ثعبان بحر عضلي بلا زعانف جانبية، يُرى عادةً ورأسه خارج جحر يفتح فمه ويغلقه.';
+
+  @override
+  String get species_group_parrotfish_name => 'سمكة الببغاء';
+
+  @override
+  String get species_group_parrotfish_desc =>
+      'سمكة شعاب ملونة ذات منقار تكشط به الطحالب عن المرجان والصخور، ويُسمع صوتها غالبًا.';
+
+  @override
+  String get species_group_pufferfish_name => 'سمكة المنفاخ';
+
+  @override
+  String get species_group_pufferfish_desc =>
+      'سمكة مستديرة بطيئة السباحة ذات فم يشبه المنقار، تنتفخ عند الخطر.';
+
+  @override
+  String get species_group_scorpionfish_name => 'السمكة العقربية';
+
+  @override
+  String get species_group_scorpionfish_desc =>
+      'سمكة قاعية مرقطة ذات أشواك ظهرية سامة، تبقى ساكنة ويسهل ألا تُلاحظ.';
+
+  @override
+  String get species_group_seahorse_name => 'حصان البحر';
+
+  @override
+  String get species_group_seahorse_desc =>
+      'سمكة تسبح منتصبة ذات رأس يشبه رأس الحصان، تتشبث بذيلها بالأعشاب أو المرجان أو الحبال.';
+
+  @override
+  String get species_group_triggerfish_name => 'سمكة الزناد';
+
+  @override
+  String get species_group_triggerfish_desc =>
+      'سمكة عالية الجسم ذات فم صغير قوي وشوكة ظهرية يمكنها تثبيتها قائمة، وبعضها يدافع عن عشه.';
+
+  @override
+  String get species_group_wrasse_name => 'الحريد';
+
+  @override
+  String get species_group_wrasse_desc =>
+      'سمكة شعاب نشيطة ملونة غالبًا، تسبح بزعانفها الجانبية أساسًا، وبعضها ينظف الأسماك الأخرى.';
+
+  @override
+  String get species_group_shark_name => 'القرش';
+
+  @override
+  String get species_group_shark_desc =>
+      'سمكة انسيابية ذات هيكل غضروفي وخمس فتحات خيشومية أو أكثر على كل جانب وذيل قوي.';
+
+  @override
+  String get species_group_ray_name => 'الشفنين';
+
+  @override
+  String get species_group_ray_desc =>
+      'قريب مسطح لأسماك القرش ذو زعانف عريضة كالأجنحة، يستقر على القاع أو ينزلق فوقه.';
+
+  @override
+  String get species_group_stingray_name => 'الشفنين اللاسع';
+
+  @override
+  String get species_group_stingray_desc =>
+      'شفنين مسطح قرصي الشكل ذو ذيل كالسوط يحمل شوكة سامة، وغالبًا ما يكون نصف مدفون في الرمل.';
+
+  @override
+  String get species_group_manta_ray_name => 'شفنين المانتا';
+
+  @override
+  String get species_group_manta_ray_desc =>
+      'شفنين كبير جدًا ذو أجنحة مدببة وزعنفتين رأسيتين، يرشح العوالق في المياه المفتوحة.';
+
+  @override
+  String get species_group_turtle_name => 'السلحفاة البحرية';
+
+  @override
+  String get species_group_turtle_desc =>
+      'زاحف بحري يتنفس الهواء، له درع وزعانف كالمجاديف، ويتغذى أو يستريح غالبًا على الشعاب.';
+
+  @override
+  String get species_group_dolphin_name => 'الدلفين';
+
+  @override
+  String get species_group_dolphin_desc =>
+      'ثديي بحري سريع واجتماعي ذو منقار أو رأس مستدير، يصعد إلى السطح ليتنفس.';
+
+  @override
+  String get species_group_whale_name => 'الحوت';
+
+  @override
+  String get species_group_whale_desc =>
+      'ثديي بحري كبير جدًا يصعد ليتنفس بنفثة مرئية، ويُسمع أحيانًا تحت الماء.';
+
+  @override
+  String get species_group_seal_or_sea_lion_name => 'الفقمة أو أسد البحر';
+
+  @override
+  String get species_group_seal_or_sea_lion_desc =>
+      'ثديي بحري مرح ذو زعانف وشوارب، يصطاد تحت الماء ويستريح على الشاطئ.';
+
+  @override
+  String get species_group_anemone_name => 'شقائق النعمان';
+
+  @override
+  String get species_group_anemone_desc =>
+      'حيوان لين مثبت بالقاع، تحيط به مجسات لاسعة، ويؤوي غالبًا أسماكًا صغيرة أو روبيانًا.';
+
+  @override
+  String get species_group_crab_name => 'سرطان البحر';
+
+  @override
+  String get species_group_crab_desc =>
+      'حيوان صلب القشرة بعشر أرجل، الزوج الأمامي منها كلّابات عادةً، ويمشي غالبًا جانبيًا.';
+
+  @override
+  String get species_group_cuttlefish_name => 'السبيدج';
+
+  @override
+  String get species_group_cuttlefish_desc =>
+      'قريب للحبّار عريض الجسم تحيط به زعنفة، يغيّر لونه ونقشه في لحظة.';
+
+  @override
+  String get species_group_jellyfish_name => 'قنديل البحر';
+
+  @override
+  String get species_group_jellyfish_desc =>
+      'حيوان طافٍ جرسي الشكل ذو مجسات متدلية قد تلسع.';
+
+  @override
+  String get species_group_lobster_name => 'الكركند';
+
+  @override
+  String get species_group_lobster_desc =>
+      'حيوان طويل الجسم صلب القشرة ذو قرون استشعار طويلة، يختبئ في الشقوق نهارًا.';
+
+  @override
+  String get species_group_nudibranch_name => 'رخوية عارية الخياشيم';
+
+  @override
+  String get species_group_nudibranch_desc =>
+      'بزاقة بحرية صغيرة بلا صدفة، زاهية الألوان غالبًا، ذات خياشيم ريشية أو زوائد كالأصابع على ظهرها.';
+
+  @override
+  String get species_group_octopus_name => 'الأخطبوط';
+
+  @override
+  String get species_group_octopus_desc =>
+      'حيوان لين الجسم ذو ثماني أذرع عليها ممصات، يعيش في الجحور ويغيّر لونه ليختبئ.';
+
+  @override
+  String get species_group_sea_cucumber_name => 'خيار البحر';
+
+  @override
+  String get species_group_sea_cucumber_desc =>
+      'حيوان لين يشبه النقانق، يزحف على القاع ويتغذى على ما ينخله من الرمل.';
+
+  @override
+  String get species_group_sea_star_name => 'نجم البحر';
+
+  @override
+  String get species_group_sea_star_desc =>
+      'حيوان نجمي الشكل، له عادةً خمس أذرع، يتحرك على أقدام أنبوبية دقيقة كثيرة.';
+
+  @override
+  String get species_group_sea_urchin_name => 'قنفذ البحر';
+
+  @override
+  String get species_group_sea_urchin_desc =>
+      'حيوان مستدير مغطى بأشواك متحركة، يرعى الطحالب ويحتمي في الشقوق.';
+
+  @override
+  String get species_group_shrimp_name => 'الروبيان';
+
+  @override
+  String get species_group_shrimp_desc =>
+      'حيوان صغير طويل الجسم بعشر أرجل وقرون استشعار طويلة، يوجد غالبًا في شقائق النعمان أو ينظف الأسماك.';
+
+  @override
+  String get species_group_squid_name => 'الحبّار';
+
+  @override
+  String get species_group_squid_desc =>
+      'سبّاح على شكل طوربيد ذو عشر أذرع وعينين كبيرتين، يحوم غالبًا في مجموعات صغيرة فوق الشعاب.';
+
+  @override
+  String get species_group_hard_coral_name => 'المرجان الصلب';
+
+  @override
+  String get species_group_hard_coral_desc =>
+      'مرجان ذو هيكل كلسي صلب بأشكال متفرعة أو صفائحية أو كتلية أو دماغية، يبني الشعاب.';
+
+  @override
+  String get species_group_soft_coral_name => 'المرجان اللين';
+
+  @override
+  String get species_group_soft_coral_desc =>
+      'مرجان مرن بلا هيكل صلب يتمايل مع التيار، ويكون غالبًا شجري الشكل أو جلدي الملمس.';
+
+  @override
+  String get species_group_kelp_name => 'عشب البحر البني';
+
+  @override
+  String get species_group_kelp_desc =>
+      'طحلب بني كبير يشكّل غابات عالية تحت الماء في المياه الباردة.';
+
+  @override
+  String get species_group_seagrass_name => 'الأعشاب البحرية';
+
+  @override
+  String get species_group_seagrass_desc =>
+      'نبات زهري بأوراق تشبه العشب، يكوّن مروجًا على القيعان الرملية ويؤوي صغار الحيوانات.';
+
+  @override
+  String get species_group_sea_snake_name => 'ثعبان البحر';
+
+  @override
+  String get species_group_sea_snake_desc =>
+      'ثعبان يتنفس الهواء ذو ذيل مسطح كالمجداف، معظمه سام لكنه نادرًا ما يعض الغواصين.';
+
+  @override
   String get common_action_done => 'تم';
 
   @override

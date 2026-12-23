@@ -53914,6 +53914,250 @@ class AppLocalizationsZh extends AppLocalizations {
       '外形似鲨的鳐类，头部宽圆，眼上方和背部有带刺的棱脊，灰色体表布满白色斑点，常伏在印度-西太平洋珊瑚礁附近的沙地上。';
 
   @override
+  String get species_group_angelfish_name => '海水神仙鱼';
+
+  @override
+  String get species_group_angelfish_desc => '体高、常有鲜艳花纹的珊瑚礁鱼类，嘴小，两颊各有一根棘。';
+
+  @override
+  String get species_group_barracuda_name => '梭鱼';
+
+  @override
+  String get species_group_barracuda_desc => '体形细长、银色的掠食鱼类，下颌突出，牙齿粗大，单独或成群出现。';
+
+  @override
+  String get species_group_butterflyfish_name => '蝴蝶鱼';
+
+  @override
+  String get species_group_butterflyfish_desc => '体小而薄、呈盘形的珊瑚礁鱼类，吻部尖，常成对游动。';
+
+  @override
+  String get species_group_clownfish_name => '小丑鱼';
+
+  @override
+  String get species_group_clownfish_desc => '体小色艳、带浅色条纹的珊瑚礁鱼类，生活在海葵触手之间。';
+
+  @override
+  String get species_group_frogfish_name => '躄鱼';
+
+  @override
+  String get species_group_frogfish_desc => '体形臃肿、善于伪装的鱼类，用鳍行走，并以头上的小钓竿引诱猎物。';
+
+  @override
+  String get species_group_goby_name => '虾虎鱼';
+
+  @override
+  String get species_group_goby_desc => '体小的底栖鱼类，停在沙地、珊瑚或海绵上，受惊时迅速躲藏。';
+
+  @override
+  String get species_group_grouper_name => '石斑鱼';
+
+  @override
+  String get species_group_grouper_desc => '体格粗壮、口大的鱼类，常守在礁檐和洞穴附近，可长得很大。';
+
+  @override
+  String get species_group_lionfish_name => '狮子鱼';
+
+  @override
+  String get species_group_lionfish_desc => '带条纹的鱼类，鳍长如扇，棘有毒，常悬停在礁檐附近。';
+
+  @override
+  String get species_group_moray_eel_name => '海鳝';
+
+  @override
+  String get species_group_moray_eel_desc => '肌肉发达、没有胸鳍的鳗类，常从洞中探出头，嘴一张一合。';
+
+  @override
+  String get species_group_parrotfish_name => '鹦嘴鱼';
+
+  @override
+  String get species_group_parrotfish_desc =>
+      '色彩鲜艳的珊瑚礁鱼类，用喙状牙齿刮食珊瑚和岩石上的藻类，常能听见声响。';
+
+  @override
+  String get species_group_pufferfish_name => '河鲀';
+
+  @override
+  String get species_group_pufferfish_desc => '体圆、游动缓慢的鱼类，嘴呈喙状，受威胁时能鼓气膨胀。';
+
+  @override
+  String get species_group_scorpionfish_name => '鲉鱼';
+
+  @override
+  String get species_group_scorpionfish_desc => '斑驳的底栖鱼类，背棘有毒，静伏不动，容易被忽略。';
+
+  @override
+  String get species_group_seahorse_name => '海马';
+
+  @override
+  String get species_group_seahorse_desc => '直立游动、头似马的鱼类，用尾巴缠住海草、珊瑚或绳索。';
+
+  @override
+  String get species_group_triggerfish_name => '炮弹鱼';
+
+  @override
+  String get species_group_triggerfish_desc => '体高、嘴小而有力的鱼类，背棘可竖起锁定，有些会护巢。';
+
+  @override
+  String get species_group_wrasse_name => '隆头鱼';
+
+  @override
+  String get species_group_wrasse_desc => '活跃、常色彩鲜艳的珊瑚礁鱼类，主要靠胸鳍游动，有些会为其他鱼清洁。';
+
+  @override
+  String get species_group_shark_name => '鲨鱼';
+
+  @override
+  String get species_group_shark_desc => '体形流线、骨骼为软骨的鱼类，两侧各有五个或更多鳃裂，尾部有力。';
+
+  @override
+  String get species_group_ray_name => '鳐鱼';
+
+  @override
+  String get species_group_ray_desc => '鲨鱼的近亲，体扁，鳍宽如翼，或伏于海底，或在其上滑翔。';
+
+  @override
+  String get species_group_stingray_name => '魟鱼';
+
+  @override
+  String get species_group_stingray_desc => '体扁呈盘形的鳐类，尾如鞭、带毒刺，常半埋在沙中。';
+
+  @override
+  String get species_group_manta_ray_name => '蝠鲼';
+
+  @override
+  String get species_group_manta_ray_desc => '体型极大的鳐类，翼尖，头部有一对头鳍，在开阔水域滤食浮游生物。';
+
+  @override
+  String get species_group_turtle_name => '海龟';
+
+  @override
+  String get species_group_turtle_desc => '用肺呼吸的海洋爬行动物，有背甲和桨状鳍肢，常在珊瑚礁觅食或休息。';
+
+  @override
+  String get species_group_dolphin_name => '海豚';
+
+  @override
+  String get species_group_dolphin_desc => '游速快、喜群居的海洋哺乳动物，有吻突或圆头，需浮出水面呼吸。';
+
+  @override
+  String get species_group_whale_name => '鲸鱼';
+
+  @override
+  String get species_group_whale_desc =>
+      '体型巨大的海洋哺乳动物，浮出水面呼吸时喷出可见水雾，有时在水下可听到其声音。';
+
+  @override
+  String get species_group_seal_or_sea_lion_name => '海豹或海狮';
+
+  @override
+  String get species_group_seal_or_sea_lion_desc =>
+      '活泼的海洋哺乳动物，有鳍肢和胡须，在水下捕食，在岸上休息。';
+
+  @override
+  String get species_group_anemone_name => '海葵';
+
+  @override
+  String get species_group_anemone_desc => '固着在海底的软体动物，有一圈带刺细胞的触手，常有小鱼或小虾栖居。';
+
+  @override
+  String get species_group_crab_name => '螃蟹';
+
+  @override
+  String get species_group_crab_desc => '有硬壳和十条腿的动物，前一对通常为螯，常横着行走。';
+
+  @override
+  String get species_group_cuttlefish_name => '乌贼';
+
+  @override
+  String get species_group_cuttlefish_desc => '鱿鱼的近亲，体宽，周缘有鳍，能瞬间改变颜色和花纹。';
+
+  @override
+  String get species_group_jellyfish_name => '水母';
+
+  @override
+  String get species_group_jellyfish_desc => '随波漂浮的钟形动物，拖着可能蜇人的触手。';
+
+  @override
+  String get species_group_lobster_name => '龙虾';
+
+  @override
+  String get species_group_lobster_desc => '体长、有硬壳的动物，触角很长，白天藏在缝隙中。';
+
+  @override
+  String get species_group_nudibranch_name => '海蛞蝓';
+
+  @override
+  String get species_group_nudibranch_desc => '体小、常色彩鲜艳的无壳海螺类，背上有羽状鳃或指状突起。';
+
+  @override
+  String get species_group_octopus_name => '章鱼';
+
+  @override
+  String get species_group_octopus_desc => '体软、有八条带吸盘腕足的动物，栖于洞穴，能变色隐藏。';
+
+  @override
+  String get species_group_sea_cucumber_name => '海参';
+
+  @override
+  String get species_group_sea_cucumber_desc => '柔软、形似香肠的动物，在海底缓慢爬行，从沙中滤食。';
+
+  @override
+  String get species_group_sea_star_name => '海星';
+
+  @override
+  String get species_group_sea_star_desc => '星形动物，通常有五条腕，靠许多微小的管足移动。';
+
+  @override
+  String get species_group_sea_urchin_name => '海胆';
+
+  @override
+  String get species_group_sea_urchin_desc => '圆形、布满可动棘刺的动物，啃食藻类，藏身于缝隙中。';
+
+  @override
+  String get species_group_shrimp_name => '虾';
+
+  @override
+  String get species_group_shrimp_desc => '体小而长、有十条腿和长触角的动物，常见于海葵中或为鱼清洁。';
+
+  @override
+  String get species_group_squid_name => '鱿鱼';
+
+  @override
+  String get species_group_squid_desc => '体如鱼雷，有十条腕和大眼睛，常成小群悬停在礁石上方。';
+
+  @override
+  String get species_group_hard_coral_name => '硬珊瑚';
+
+  @override
+  String get species_group_hard_coral_desc =>
+      '具有坚硬石灰质骨骼的珊瑚，呈枝状、板状、块状或脑状，能构筑礁石。';
+
+  @override
+  String get species_group_soft_coral_name => '软珊瑚';
+
+  @override
+  String get species_group_soft_coral_desc => '没有坚硬骨骼的柔韧珊瑚，随水流摇曳，常呈树状或皮革状。';
+
+  @override
+  String get species_group_kelp_name => '海带';
+
+  @override
+  String get species_group_kelp_desc => '大型褐藻，在冷凉水域形成高大的水下森林。';
+
+  @override
+  String get species_group_seagrass_name => '海草';
+
+  @override
+  String get species_group_seagrass_desc => '叶如草的开花植物，在沙质海底形成草床，为幼小动物提供庇护。';
+
+  @override
+  String get species_group_sea_snake_name => '海蛇';
+
+  @override
+  String get species_group_sea_snake_desc => '用肺呼吸的蛇类，尾扁如桨，多数有毒，但很少咬潜水员。';
+
+  @override
   String get common_action_done => '完成';
 
   @override

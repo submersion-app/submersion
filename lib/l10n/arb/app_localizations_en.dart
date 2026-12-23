@@ -56603,6 +56603,286 @@ class AppLocalizationsEn extends AppLocalizations {
       'Shark-like ray with a broad rounded head, thorny ridges over the eyes and along the back, and white spots on grey, resting on sand near Indo-West Pacific reefs.';
 
   @override
+  String get species_group_angelfish_name => 'Angelfish';
+
+  @override
+  String get species_group_angelfish_desc =>
+      'Deep-bodied, often brightly patterned reef fish with a small mouth and a spine on each cheek.';
+
+  @override
+  String get species_group_barracuda_name => 'Barracuda';
+
+  @override
+  String get species_group_barracuda_desc =>
+      'Long, silvery hunting fish with a jutting lower jaw and large teeth, seen alone or in schools.';
+
+  @override
+  String get species_group_butterflyfish_name => 'Butterflyfish';
+
+  @override
+  String get species_group_butterflyfish_desc =>
+      'Small, thin, disc-shaped reef fish with a pointed snout, often swimming in pairs.';
+
+  @override
+  String get species_group_clownfish_name => 'Clownfish';
+
+  @override
+  String get species_group_clownfish_desc =>
+      'Small, bright reef fish with pale bars that lives among the tentacles of an anemone.';
+
+  @override
+  String get species_group_frogfish_name => 'Frogfish';
+
+  @override
+  String get species_group_frogfish_desc =>
+      'Lumpy, well-camouflaged fish that walks on its fins and lures prey with a tiny rod on its head.';
+
+  @override
+  String get species_group_goby_name => 'Goby';
+
+  @override
+  String get species_group_goby_desc =>
+      'Small bottom-dwelling fish that rests on sand, coral or sponge and darts into cover when approached.';
+
+  @override
+  String get species_group_grouper_name => 'Grouper';
+
+  @override
+  String get species_group_grouper_desc =>
+      'Stout, large-mouthed fish that waits near ledges and caves and can grow very large.';
+
+  @override
+  String get species_group_lionfish_name => 'Lionfish';
+
+  @override
+  String get species_group_lionfish_desc =>
+      'Striped fish with long, fan-like fins and venomous spines, often hovering near ledges.';
+
+  @override
+  String get species_group_moray_eel_name => 'Moray Eel';
+
+  @override
+  String get species_group_moray_eel_desc =>
+      'Muscular eel without side fins, usually seen with its head out of a hole, opening and closing its mouth.';
+
+  @override
+  String get species_group_parrotfish_name => 'Parrotfish';
+
+  @override
+  String get species_group_parrotfish_desc =>
+      'Colorful reef fish with a beak that scrapes algae from coral and rock, often audibly.';
+
+  @override
+  String get species_group_pufferfish_name => 'Pufferfish';
+
+  @override
+  String get species_group_pufferfish_desc =>
+      'Round, slow-swimming fish with a beak-like mouth that can inflate itself when threatened.';
+
+  @override
+  String get species_group_scorpionfish_name => 'Scorpionfish';
+
+  @override
+  String get species_group_scorpionfish_desc =>
+      'Mottled bottom-dwelling fish with venomous back spines that lies still and is easily overlooked.';
+
+  @override
+  String get species_group_seahorse_name => 'Seahorse';
+
+  @override
+  String get species_group_seahorse_desc =>
+      'Upright-swimming fish with a horse-like head that grips grass, coral or rope with its tail.';
+
+  @override
+  String get species_group_triggerfish_name => 'Triggerfish';
+
+  @override
+  String get species_group_triggerfish_desc =>
+      'Deep-bodied fish with a small, strong mouth and a back spine it can lock upright; some guard their nests.';
+
+  @override
+  String get species_group_wrasse_name => 'Wrasse';
+
+  @override
+  String get species_group_wrasse_desc =>
+      'Active, often colorful reef fish that swims mainly with its side fins; some clean other fish.';
+
+  @override
+  String get species_group_shark_name => 'Shark';
+
+  @override
+  String get species_group_shark_desc =>
+      'Streamlined fish with a cartilage skeleton, five or more gill slits on each side and a strong tail.';
+
+  @override
+  String get species_group_ray_name => 'Ray';
+
+  @override
+  String get species_group_ray_desc =>
+      'Flat-bodied relative of the sharks with wide, wing-like fins, resting on the bottom or gliding above it.';
+
+  @override
+  String get species_group_stingray_name => 'Stingray';
+
+  @override
+  String get species_group_stingray_desc =>
+      'Flat, disc-shaped ray with a whip-like tail that carries a venomous spine, often half buried in sand.';
+
+  @override
+  String get species_group_manta_ray_name => 'Manta Ray';
+
+  @override
+  String get species_group_manta_ray_desc =>
+      'Very large ray with pointed wings and two head fins that filters plankton in open water.';
+
+  @override
+  String get species_group_turtle_name => 'Turtle';
+
+  @override
+  String get species_group_turtle_desc =>
+      'Air-breathing marine reptile with a shell and paddle-like flippers, often feeding or resting on reefs.';
+
+  @override
+  String get species_group_dolphin_name => 'Dolphin';
+
+  @override
+  String get species_group_dolphin_desc =>
+      'Fast, social marine mammal with a beak or rounded head that surfaces to breathe.';
+
+  @override
+  String get species_group_whale_name => 'Whale';
+
+  @override
+  String get species_group_whale_desc =>
+      'Very large marine mammal that surfaces to breathe with a visible blow, sometimes heard underwater.';
+
+  @override
+  String get species_group_seal_or_sea_lion_name => 'Seal or Sea Lion';
+
+  @override
+  String get species_group_seal_or_sea_lion_desc =>
+      'Playful marine mammal with flippers and whiskers that hunts underwater and rests on shore.';
+
+  @override
+  String get species_group_anemone_name => 'Anemone';
+
+  @override
+  String get species_group_anemone_desc =>
+      'Soft animal fixed to the bottom with a ring of stinging tentacles, often home to small fish or shrimp.';
+
+  @override
+  String get species_group_crab_name => 'Crab';
+
+  @override
+  String get species_group_crab_desc =>
+      'Hard-shelled animal with ten legs, the front pair usually claws, that often walks sideways.';
+
+  @override
+  String get species_group_cuttlefish_name => 'Cuttlefish';
+
+  @override
+  String get species_group_cuttlefish_desc =>
+      'Broad-bodied relative of the squid with a fin around its edge that changes color and pattern in an instant.';
+
+  @override
+  String get species_group_jellyfish_name => 'Jellyfish';
+
+  @override
+  String get species_group_jellyfish_desc =>
+      'Drifting, bell-shaped animal with trailing tentacles that can sting.';
+
+  @override
+  String get species_group_lobster_name => 'Lobster';
+
+  @override
+  String get species_group_lobster_desc =>
+      'Long-bodied, hard-shelled animal with long antennae that hides in crevices by day.';
+
+  @override
+  String get species_group_nudibranch_name => 'Nudibranch';
+
+  @override
+  String get species_group_nudibranch_desc =>
+      'Small, often vividly colored sea slug without a shell, with feathery gills or finger-like growths on its back.';
+
+  @override
+  String get species_group_octopus_name => 'Octopus';
+
+  @override
+  String get species_group_octopus_desc =>
+      'Soft-bodied animal with eight arms lined with suckers that lives in dens and changes color to hide.';
+
+  @override
+  String get species_group_sea_cucumber_name => 'Sea Cucumber';
+
+  @override
+  String get species_group_sea_cucumber_desc =>
+      'Soft, sausage-shaped animal that creeps over the bottom and feeds on what it sifts from the sand.';
+
+  @override
+  String get species_group_sea_star_name => 'Sea Star';
+
+  @override
+  String get species_group_sea_star_desc =>
+      'Star-shaped animal, usually with five arms, that moves on many tiny tube feet.';
+
+  @override
+  String get species_group_sea_urchin_name => 'Sea Urchin';
+
+  @override
+  String get species_group_sea_urchin_desc =>
+      'Round animal covered in movable spines that grazes on algae and shelters in crevices.';
+
+  @override
+  String get species_group_shrimp_name => 'Shrimp';
+
+  @override
+  String get species_group_shrimp_desc =>
+      'Small, long-bodied animal with ten legs and long antennae, often found in anemones or cleaning fish.';
+
+  @override
+  String get species_group_squid_name => 'Squid';
+
+  @override
+  String get species_group_squid_desc =>
+      'Torpedo-shaped swimmer with ten arms and large eyes, often hovering in small groups over the reef.';
+
+  @override
+  String get species_group_hard_coral_name => 'Hard Coral';
+
+  @override
+  String get species_group_hard_coral_desc =>
+      'Coral with a rigid limestone skeleton, in branching, plate, boulder or brain shapes, that builds reefs.';
+
+  @override
+  String get species_group_soft_coral_name => 'Soft Coral';
+
+  @override
+  String get species_group_soft_coral_desc =>
+      'Flexible coral without a hard skeleton that sways in the current, often tree-shaped or leathery.';
+
+  @override
+  String get species_group_kelp_name => 'Kelp';
+
+  @override
+  String get species_group_kelp_desc =>
+      'Large brown seaweed that forms tall underwater forests in cool water.';
+
+  @override
+  String get species_group_seagrass_name => 'Seagrass';
+
+  @override
+  String get species_group_seagrass_desc =>
+      'Flowering plant with grass-like leaves that forms meadows on sandy bottoms and shelters young animals.';
+
+  @override
+  String get species_group_sea_snake_name => 'Sea Snake';
+
+  @override
+  String get species_group_sea_snake_desc =>
+      'Air-breathing snake with a flattened, paddle-like tail; most are venomous but rarely bite divers.';
+
+  @override
   String get common_action_done => 'Done';
 
   @override

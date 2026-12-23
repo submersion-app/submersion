@@ -57319,6 +57319,286 @@ class AppLocalizationsDe extends AppLocalizations {
       'Haiähnlicher Rochen mit breitem, abgerundetem Kopf, dornigen Kämmen über den Augen und auf dem Rücken und weißen Punkten auf grauem Grund, der auf Sand nahe den Riffen des westlichen Indopazifiks ruht.';
 
   @override
+  String get species_group_angelfish_name => 'Kaiserfisch';
+
+  @override
+  String get species_group_angelfish_desc =>
+      'Hochrückiger, oft leuchtend gemusterter Rifffisch mit kleinem Maul und einem Stachel an jeder Wange.';
+
+  @override
+  String get species_group_barracuda_name => 'Barrakuda';
+
+  @override
+  String get species_group_barracuda_desc =>
+      'Langer, silbriger Raubfisch mit vorstehendem Unterkiefer und großen Zähnen, einzeln oder im Schwarm.';
+
+  @override
+  String get species_group_butterflyfish_name => 'Falterfisch';
+
+  @override
+  String get species_group_butterflyfish_desc =>
+      'Kleiner, flacher, scheibenförmiger Rifffisch mit spitzer Schnauze, oft paarweise unterwegs.';
+
+  @override
+  String get species_group_clownfish_name => 'Anemonenfisch';
+
+  @override
+  String get species_group_clownfish_desc =>
+      'Kleiner, bunter Rifffisch mit hellen Streifen, der zwischen den Tentakeln einer Anemone lebt.';
+
+  @override
+  String get species_group_frogfish_name => 'Anglerfisch';
+
+  @override
+  String get species_group_frogfish_desc =>
+      'Klumpiger, gut getarnter Fisch, der auf seinen Flossen läuft und Beute mit einer kleinen Angel am Kopf anlockt.';
+
+  @override
+  String get species_group_goby_name => 'Grundel';
+
+  @override
+  String get species_group_goby_desc =>
+      'Kleiner Bodenfisch, der auf Sand, Korallen oder Schwämmen ruht und bei Annäherung in Deckung huscht.';
+
+  @override
+  String get species_group_grouper_name => 'Zackenbarsch';
+
+  @override
+  String get species_group_grouper_desc =>
+      'Kräftiger Fisch mit großem Maul, der an Überhängen und Höhlen lauert und sehr groß werden kann.';
+
+  @override
+  String get species_group_lionfish_name => 'Feuerfisch';
+
+  @override
+  String get species_group_lionfish_desc =>
+      'Gestreifter Fisch mit langen, fächerartigen Flossen und giftigen Stacheln, oft schwebend an Überhängen.';
+
+  @override
+  String get species_group_moray_eel_name => 'Muräne';
+
+  @override
+  String get species_group_moray_eel_desc =>
+      'Muskulöser Aal ohne Brustflossen, meist mit dem Kopf aus einem Loch schauend, das Maul öffnend und schließend.';
+
+  @override
+  String get species_group_parrotfish_name => 'Papageifisch';
+
+  @override
+  String get species_group_parrotfish_desc =>
+      'Bunter Rifffisch mit einem Schnabel, der oft hörbar Algen von Korallen und Fels schabt.';
+
+  @override
+  String get species_group_pufferfish_name => 'Kugelfisch';
+
+  @override
+  String get species_group_pufferfish_desc =>
+      'Rundlicher, langsam schwimmender Fisch mit schnabelartigem Maul, der sich bei Gefahr aufblasen kann.';
+
+  @override
+  String get species_group_scorpionfish_name => 'Drachenkopf';
+
+  @override
+  String get species_group_scorpionfish_desc =>
+      'Marmorierter Bodenfisch mit giftigen Rückenstacheln, der still liegt und leicht übersehen wird.';
+
+  @override
+  String get species_group_seahorse_name => 'Seepferdchen';
+
+  @override
+  String get species_group_seahorse_desc =>
+      'Aufrecht schwimmender Fisch mit pferdeähnlichem Kopf, der sich mit dem Schwanz an Gras, Korallen oder Seilen festhält.';
+
+  @override
+  String get species_group_triggerfish_name => 'Drückerfisch';
+
+  @override
+  String get species_group_triggerfish_desc =>
+      'Hochrückiger Fisch mit kleinem, kräftigem Maul und einem aufstellbaren Rückenstachel; manche verteidigen ihr Nest.';
+
+  @override
+  String get species_group_wrasse_name => 'Lippfisch';
+
+  @override
+  String get species_group_wrasse_desc =>
+      'Lebhafter, oft bunter Rifffisch, der vor allem mit den Brustflossen schwimmt; manche putzen andere Fische.';
+
+  @override
+  String get species_group_shark_name => 'Hai';
+
+  @override
+  String get species_group_shark_desc =>
+      'Stromlinienförmiger Fisch mit Knorpelskelett, fünf oder mehr Kiemenspalten je Seite und kräftigem Schwanz.';
+
+  @override
+  String get species_group_ray_name => 'Rochen';
+
+  @override
+  String get species_group_ray_desc =>
+      'Flacher Verwandter der Haie mit breiten, flügelartigen Flossen, der am Grund ruht oder darüber gleitet.';
+
+  @override
+  String get species_group_stingray_name => 'Stechrochen';
+
+  @override
+  String get species_group_stingray_desc =>
+      'Flacher, scheibenförmiger Rochen mit peitschenartigem Schwanz und Giftstachel, oft halb im Sand vergraben.';
+
+  @override
+  String get species_group_manta_ray_name => 'Manta';
+
+  @override
+  String get species_group_manta_ray_desc =>
+      'Sehr großer Rochen mit spitzen Flügeln und zwei Kopfflossen, der im Freiwasser Plankton filtert.';
+
+  @override
+  String get species_group_turtle_name => 'Meeresschildkröte';
+
+  @override
+  String get species_group_turtle_desc =>
+      'Luftatmendes Meeresreptil mit Panzer und paddelartigen Flossen, oft fressend oder ruhend am Riff.';
+
+  @override
+  String get species_group_dolphin_name => 'Delfin';
+
+  @override
+  String get species_group_dolphin_desc =>
+      'Schneller, geselliger Meeressäuger mit Schnabel oder rundem Kopf, der zum Atmen auftaucht.';
+
+  @override
+  String get species_group_whale_name => 'Wal';
+
+  @override
+  String get species_group_whale_desc =>
+      'Sehr großer Meeressäuger, der zum Atmen mit sichtbarem Blas auftaucht und manchmal unter Wasser zu hören ist.';
+
+  @override
+  String get species_group_seal_or_sea_lion_name => 'Robbe';
+
+  @override
+  String get species_group_seal_or_sea_lion_desc =>
+      'Verspielter Meeressäuger mit Flossen und Barthaaren, der unter Wasser jagt und an Land ruht.';
+
+  @override
+  String get species_group_anemone_name => 'Seeanemone';
+
+  @override
+  String get species_group_anemone_desc =>
+      'Weiches, festsitzendes Tier mit einem Kranz nesselnder Tentakel, oft Heim kleiner Fische oder Garnelen.';
+
+  @override
+  String get species_group_crab_name => 'Krabbe';
+
+  @override
+  String get species_group_crab_desc =>
+      'Tier mit hartem Panzer und zehn Beinen, das vordere Paar meist Scheren, das oft seitwärts läuft.';
+
+  @override
+  String get species_group_cuttlefish_name => 'Sepia';
+
+  @override
+  String get species_group_cuttlefish_desc =>
+      'Breiter Verwandter der Kalmare mit umlaufendem Flossensaum, der Farbe und Muster blitzschnell wechselt.';
+
+  @override
+  String get species_group_jellyfish_name => 'Qualle';
+
+  @override
+  String get species_group_jellyfish_desc =>
+      'Treibendes, glockenförmiges Tier mit herabhängenden Tentakeln, die nesseln können.';
+
+  @override
+  String get species_group_lobster_name => 'Hummer oder Languste';
+
+  @override
+  String get species_group_lobster_desc =>
+      'Langgestrecktes Krebstier mit hartem Panzer und langen Antennen, das sich tagsüber in Spalten versteckt.';
+
+  @override
+  String get species_group_nudibranch_name => 'Nacktschnecke';
+
+  @override
+  String get species_group_nudibranch_desc =>
+      'Kleine, oft leuchtend bunte Meeresschnecke ohne Gehäuse, mit federartigen Kiemen oder fingerförmigen Anhängen auf dem Rücken.';
+
+  @override
+  String get species_group_octopus_name => 'Krake';
+
+  @override
+  String get species_group_octopus_desc =>
+      'Weichtier mit acht saugnapfbesetzten Armen, das in Höhlen lebt und zur Tarnung die Farbe wechselt.';
+
+  @override
+  String get species_group_sea_cucumber_name => 'Seegurke';
+
+  @override
+  String get species_group_sea_cucumber_desc =>
+      'Weiches, wurstförmiges Tier, das über den Grund kriecht und frisst, was es aus dem Sand siebt.';
+
+  @override
+  String get species_group_sea_star_name => 'Seestern';
+
+  @override
+  String get species_group_sea_star_desc =>
+      'Sternförmiges Tier, meist mit fünf Armen, das sich auf vielen winzigen Saugfüßchen bewegt.';
+
+  @override
+  String get species_group_sea_urchin_name => 'Seeigel';
+
+  @override
+  String get species_group_sea_urchin_desc =>
+      'Rundes Tier voller beweglicher Stacheln, das Algen abweidet und in Spalten Schutz sucht.';
+
+  @override
+  String get species_group_shrimp_name => 'Garnele';
+
+  @override
+  String get species_group_shrimp_desc =>
+      'Kleines, langgestrecktes Tier mit zehn Beinen und langen Antennen, oft in Anemonen oder beim Putzen von Fischen.';
+
+  @override
+  String get species_group_squid_name => 'Kalmar';
+
+  @override
+  String get species_group_squid_desc =>
+      'Torpedoförmiger Schwimmer mit zehn Armen und großen Augen, oft in kleinen Gruppen über dem Riff schwebend.';
+
+  @override
+  String get species_group_hard_coral_name => 'Steinkoralle';
+
+  @override
+  String get species_group_hard_coral_desc =>
+      'Koralle mit starrem Kalkskelett in Ast-, Platten-, Block- oder Hirnform, die Riffe aufbaut.';
+
+  @override
+  String get species_group_soft_coral_name => 'Weichkoralle';
+
+  @override
+  String get species_group_soft_coral_desc =>
+      'Biegsame Koralle ohne hartes Skelett, die sich in der Strömung wiegt, oft baumförmig oder lederartig.';
+
+  @override
+  String get species_group_kelp_name => 'Kelp';
+
+  @override
+  String get species_group_kelp_desc =>
+      'Große Braunalge, die in kühlem Wasser hohe Unterwasserwälder bildet.';
+
+  @override
+  String get species_group_seagrass_name => 'Seegras';
+
+  @override
+  String get species_group_seagrass_desc =>
+      'Blütenpflanze mit grasartigen Blättern, die auf Sandboden Wiesen bildet und Jungtieren Schutz bietet.';
+
+  @override
+  String get species_group_sea_snake_name => 'Seeschlange';
+
+  @override
+  String get species_group_sea_snake_desc =>
+      'Luftatmende Schlange mit abgeflachtem Ruderschwanz; die meisten sind giftig, beißen Taucher aber selten.';
+
+  @override
   String get common_action_done => 'Fertig';
 
   @override
