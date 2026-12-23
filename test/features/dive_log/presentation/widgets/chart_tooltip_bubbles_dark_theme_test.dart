@@ -1,12 +1,17 @@
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/deco/buhlmann_algorithm.dart';
 import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
+import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart'
     show TooltipRow;
 import 'package:submersion/features/dive_log/presentation/widgets/profile_cursor_tooltip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/sac_time_overlays.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tissue_area_chart.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tissue_color_schemes.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tissue_heat_map.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_pressure_bar_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_tooltip_bubble.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -21,6 +26,17 @@ void main() {
     supportedLocales: AppLocalizations.supportedLocales,
     home: Scaffold(body: Center(child: child)),
   );
+
+  DecoStatus bottomStatus() {
+    final algorithm = BuhlmannAlgorithm()
+      ..calculateSegment(
+        depthMeters: 30,
+        durationSeconds: 20 * 60,
+        fN2: airN2Fraction,
+        fHe: 0.0,
+      );
+    return algorithm.getDecoStatus(currentDepth: 30);
+  }
 
   testWidgets('the SAC chart bubble is dark with light text', (tester) async {
     await tester.pumpWidget(host(const SacChartTooltip(text: '14 L/min')));
@@ -96,19 +112,8 @@ void main() {
 
   testWidgets('the tissue bar chart popup matches the heat map bubble, not '
       'the near-white Material default', (tester) async {
-    final algorithm = BuhlmannAlgorithm()
-      ..calculateSegment(
-        depthMeters: 30,
-        durationSeconds: 20 * 60,
-        fN2: airN2Fraction,
-        fHe: 0.0,
-      );
     await tester.pumpWidget(
-      host(
-        TissuePressureBarChart(
-          status: algorithm.getDecoStatus(currentDepth: 30),
-        ),
-      ),
+      host(TissuePressureBarChart(status: bottomStatus())),
     );
     await tester.pumpAndSettle();
 
@@ -124,4 +129,38 @@ void main() {
       expect(tooltip.textStyle?.color, ChartTooltipColors.text);
     }
   });
+
+  final status = bottomStatus();
+  final tissueCharts = <String, Widget>{
+    'area chart': TissueAreaChart(
+      decoStatuses: [status, status],
+      colorFn: thermalColor,
+    ),
+    'heat map': TissueHeatMapStrip(
+      decoStatuses: [status, status],
+      colorFn: thermalColor,
+    ),
+  };
+  for (final MapEntry(key: name, value: chart) in tissueCharts.entries) {
+    testWidgets('hovering the tissue $name opens the dark bubble, and leaving '
+        'closes it', (tester) async {
+      await tester.pumpWidget(host(chart));
+      expect(find.byType(TissueTooltipBubble), findsNothing);
+
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      await mouse.addPointer(location: Offset.zero);
+      addTearDown(mouse.removePointer);
+      await mouse.moveTo(tester.getCenter(find.byWidget(chart)));
+      await tester.pump();
+
+      final bubble = tester.widget<TissueTooltipBubble>(
+        find.byType(TissueTooltipBubble),
+      );
+      expect(bubble.message, isNotEmpty);
+
+      await mouse.moveTo(Offset.zero);
+      await tester.pump();
+      expect(find.byType(TissueTooltipBubble), findsNothing);
+    });
+  }
 }
