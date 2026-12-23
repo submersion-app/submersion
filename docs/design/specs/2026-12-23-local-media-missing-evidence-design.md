@@ -47,6 +47,9 @@ failure says what it is, writes nothing, and leaves the cached thumbnail up.
   (errors 53 and 67), so the exception type is not evidence. The code is.
 - An unmounted share can leave its mount folder behind, empty. That is normal
   on Linux (`/mnt/nas`), and the volume probe then reads the share as mounted.
+- In the macOS sandbox a deleted file still opens with errno 2, and a present
+  one without a grant with errno 1, so the two are distinguishable. Tried with
+  an equivalent sandbox profile, not the shipped app.
 - The tile and `verify` disagree today about a file that is present but will
   not open: the tile marks it missing, `verify` does not.
 
@@ -86,8 +89,10 @@ file" is a connection problem, not a missing file.
 - **On the system drive:** the error code is enough, as today.
 - **On a share or external drive:** all three must hold.
   1. The nearest folder above the file that still exists answers. If that is
-     the volume's own root, the root must also have something in it, which
-     rules out an empty leftover mount folder.
+     the volume's own root, the volume must also be known to be mounted: the
+     root has something in it, or macOS lists the volume as mounted. That
+     rules out an empty leftover mount folder. (A sandboxed Mac app may look a
+     folder up but not list it, so there the system's own answer is needed.)
   2. The volume probe says the volume is mounted.
   3. Opening the file a second time gives "no such file" again.
 
@@ -102,7 +107,8 @@ Native code reports facts and Dart decides.
 
 - **macOS and iOS:** a failed bookmark read adds the error's domain and code,
   the underlying POSIX code, and the path, volume path and whether the volume
-  is internal and local, taken from the bookmark's stored values. The message
+  is internal and local, taken from the bookmark's stored values. macOS also
+  says whether that volume is mounted now. The message
   and `refreshedBookmark` stay as they are.
 - **Android:** `FileNotFoundException` gets a code of its own. It counts as
   "no such file" only from the device's own storage (the media library,
@@ -134,6 +140,12 @@ Videos with a cached poster follow the same rules.
 One new string, "No access to this file", in every language. Today a file that
 was refused would say "No photo library access", which is about a different
 permission. The photo library's own tiles keep that text.
+
+### Rows linked on another device
+
+They keep today's answer. Any failure that is not "offline" or "still loading"
+reads "From another device", which is also what lets the tile ask the media
+store for the photo.
 
 ## Limits, stated plainly
 
