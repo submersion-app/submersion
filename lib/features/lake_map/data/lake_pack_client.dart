@@ -2,9 +2,9 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:crypto/crypto.dart';
 import 'package:http/http.dart' as http;
 
+import 'package:submersion/features/lake_map/data/lake_outlines_reader.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_outline.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 
@@ -84,6 +84,9 @@ class LakePackRelease {
   final List<int> outlinesSource;
 }
 
+/// An outlines file as published, and the outlines read from it.
+typedef _OutlinesFile = ({List<int> bytes, List<LakeOutline> outlines});
+
 /// Fetches the lake pack's manifest and the outlines file it links.
 class LakePackClient {
   LakePackClient({
@@ -111,10 +114,8 @@ class LakePackClient {
 
   /// The outlines of [manifest], verified against its size and checksum;
   /// empty when the release has none.
-  Future<List<LakeOutline>> fetchOutlines(LakePackManifest manifest) async {
-    final bytes = await _outlinesBytes(manifest);
-    return bytes == null ? const [] : _parseOutlines(bytes);
-  }
+  Future<List<LakeOutline>> fetchOutlines(LakePackManifest manifest) async =>
+      (await _outlinesOf(manifest)).outlines;
 
   /// The published release: the manifest and its verified outlines, with the
   /// bytes they were read from, so they can be kept on the device. Null when
@@ -130,9 +131,9 @@ class LakePackClient {
     if (bytes == null) return null;
     var source = _manifestText(bytes);
     var manifest = _parseManifest(source);
-    List<int>? outlines;
+    _OutlinesFile file;
     try {
-      outlines = await _outlinesBytes(manifest);
+      file = await _outlinesOf(manifest);
     } on LakePackException catch (e) {
       if (e.reason != LakePackFailure.missing &&
           e.reason != LakePackFailure.checksumMismatch) {
@@ -145,13 +146,13 @@ class LakePackClient {
       if (replaced == manifest) rethrow;
       source = againSource;
       manifest = replaced;
-      outlines = await _outlinesBytes(manifest);
+      file = await _outlinesOf(manifest);
     }
     return LakePackRelease(
       manifest: manifest,
-      outlines: outlines == null ? const [] : _parseOutlines(outlines),
+      outlines: file.outlines,
       manifestSource: source,
-      outlinesSource: outlines ?? const [],
+      outlinesSource: file.bytes,
     );
   }
 
@@ -173,10 +174,13 @@ class LakePackClient {
     }
   }
 
-  /// The verified bytes of [manifest]'s outlines, or null when it has none.
-  Future<List<int>?> _outlinesBytes(LakePackManifest manifest) async {
+  /// The verified outlines of [manifest] and the bytes they were read from;
+  /// both empty when it has none.
+  Future<_OutlinesFile> _outlinesOf(LakePackManifest manifest) async {
     final asset = manifest.outlines;
-    if (asset == null) return null;
+    if (asset == null) {
+      return (bytes: const <int>[], outlines: const <LakeOutline>[]);
+    }
     if (asset.size > kLakePackOutlinesMaxBytes) {
       throw LakePackException(
         LakePackFailure.tooLarge,
@@ -202,24 +206,21 @@ class LakePackClient {
         'outlines: HTTP 404',
       );
     }
-    if (bytes.length != asset.size ||
-        sha256.convert(bytes).toString() != asset.sha256) {
-      throw LakePackException(
-        LakePackFailure.checksumMismatch,
-        'outlines: ${bytes.length} bytes',
-      );
-    }
-    return bytes;
-  }
-
-  static List<LakeOutline> _parseOutlines(List<int> bytes) {
+    final List<LakeOutline>? outlines;
     try {
-      return LakeOutline.parseCollection(utf8.decode(bytes));
+      outlines = await readLakeOutlines(bytes, asset);
     } on LakeOutlineException catch (e) {
       throw LakePackException(LakePackFailure.malformed, e.detail);
     } on FormatException catch (e) {
       throw LakePackException(LakePackFailure.malformed, e.message);
     }
+    if (outlines == null) {
+      throw LakePackException(
+        LakePackFailure.checksumMismatch,
+        'outlines: ${bytes.length} bytes',
+      );
+    }
+    return (bytes: bytes, outlines: outlines);
   }
 
   /// The body, or null on HTTP 404. A body over [maxBytes] is refused by its

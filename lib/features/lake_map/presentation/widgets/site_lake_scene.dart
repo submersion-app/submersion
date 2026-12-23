@@ -170,7 +170,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     final paths = [...overlay.paths, ?active];
     final manifest = ref.watch(lakePackManifestProvider).value;
     final water = widget.water;
-    final read = copy.value ?? water;
+    final read = copy.value?.waters.single ?? water;
     final staticMarkers = _markers(overlay, paths);
 
     return Stack(
@@ -244,9 +244,11 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
                   Align(
                     alignment: Alignment.centerLeft,
                     child: LakeMapAttribution(
-                      sources: manifest == null
-                          ? const <LakeSource>[]
-                          : lakeSourcesOf(manifest, water),
+                      sources: lakeCreditOf(
+                        water,
+                        published: manifest,
+                        copy: copy.value,
+                      ),
                     ),
                   ),
                 ],

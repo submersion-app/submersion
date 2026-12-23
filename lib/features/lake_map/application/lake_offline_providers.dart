@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
@@ -52,11 +50,12 @@ final lakeOfflineLakesProvider = FutureProvider<Map<String, LakeOfflineState>>((
   if (manifest == null || store == null) return const {};
   // Settled by now: the list waits for it.
   final pack = ref.watch(lakePackManifestProvider).value;
-  // Copies of lakes the pack no longer has would have no row to be removed
-  // from: they go here, before the rows are listed. Only against the pack
-  // itself: the lakes on the device are not a list of what is published.
+  // Copies of lakes the pack no longer has, and stopped downloads of replaced
+  // revisions, would have no row to be removed from: they go here, before the
+  // rows are listed. Only against the pack itself: the lakes on the device
+  // are not a list of what is published.
   if (pack != null && pack.waters.isNotEmpty) {
-    await store.removeUnknown({for (final w in pack.waters) w.id});
+    await store.removeUnknown(pack.waters);
   }
   final here = await store.lakesHere();
   final states = <String, LakeOfflineState>{};
@@ -64,7 +63,7 @@ final lakeOfflineLakesProvider = FutureProvider<Map<String, LakeOfflineState>>((
     if (!here.contains(water.id)) continue;
     if (await store.fileFor(water) != null) {
       states[water.id] = LakeOfflineState.current;
-    } else if (await store.anyFileFor(water) != null) {
+    } else if (await store.hasArchive(water)) {
       states[water.id] = LakeOfflineState.outdated;
     }
   }
@@ -127,12 +126,12 @@ class LakeDownloadsNotifier
   /// failed ([LakeDownloadFailure.cancelled] after [cancel]).
   Future<LakeDownloadFailure?> download(LakeWater water) async {
     if (state.containsKey(water.id)) return null; // already running
-    final store = await ref.read(lakeOfflineStoreProvider.future);
-    if (store == null) return LakeDownloadFailure.storage;
     _cancelled.remove(water.id);
     _set(water.id, LakeDownloadProgress(0, water.asset.size));
     try {
       try {
+        final store = await openLakeOfflineStore(ref);
+        if (store == null) return LakeDownloadFailure.storage;
         // The manifest the water was listed from: its entry is kept beside
         // the archive, so the lake opens on a cold start offline.
         final manifest = await ref.read(lakePackManifestProvider.future);
@@ -150,6 +149,8 @@ class LakeDownloadsNotifier
           },
           cancelled: () => _cancelled.contains(water.id),
         );
+        await _useNewCopy(water, store);
+        return null;
       } on LakeDownloadException catch (e) {
         return e.reason;
       } on LakePackException {
@@ -161,8 +162,6 @@ class LakeDownloadsNotifier
         _log.warning('Lake download failed', error: e);
         return LakeDownloadFailure.storage;
       }
-      await _useNewCopy(water, store);
-      return null;
     } finally {
       _cancelled.remove(water.id);
       state = {
@@ -191,7 +190,7 @@ class LakeDownloadsNotifier
   Future<bool> remove(LakeWater water) async {
     var removed = true;
     try {
-      final store = await ref.read(lakeOfflineStoreProvider.future);
+      final store = await openLakeOfflineStore(ref);
       if (store != null) {
         // No reader may hold the file while it goes: a file in use cannot be
         // deleted on Windows.
@@ -240,13 +239,14 @@ class LakeDownloadsNotifier
     return repository.whileClosed(water, change);
   }
 
-  /// Drops cached bathymetry grids of lake revisions no longer current: a
-  /// grid read from an outdated offline copy is cached under that copy's
-  /// revision, and once the current archive is on the device, or the copy
-  /// is gone, the next view reads the lake afresh (review on #5739). Best
-  /// effort: the sweep on the next coverage change catches what this
-  /// misses. Against the coverage known on the device, which is the newest
-  /// release this device fetched, as the repository's own sweep is.
+  /// Drops cached bathymetry grids of lake revisions no longer current, the
+  /// rows and what is held in memory: a grid read from an outdated offline
+  /// copy is cached under that copy's revision, and once the current archive
+  /// is on the device, or the copy is gone, every view reads the lake afresh
+  /// (review on #5739). Best effort: the sweep on the next coverage change
+  /// catches what this misses. Against the coverage known on the device,
+  /// which is the newest release this device fetched, as the repository's own
+  /// sweep is.
   Future<void> _dropStaleGrids() async {
     try {
       final manifest = await ref.read(lakePackManifestProvider.future);
@@ -255,19 +255,26 @@ class LakeDownloadsNotifier
       await grids.clearStaleLakePackRows(
         LakePackSource.gridSourceIds(manifest),
       );
+      // After the rows, or a view would read its old grid back from them.
+      ref
+        ..invalidate(bathymetryGridProvider)
+        ..invalidate(mapBathymetryGridProvider)
+        ..invalidate(bathymetryPatchGridProvider);
     } on Object catch (e) {
       _log.warning('Could not drop stale lake grids', error: e);
     }
   }
 
   /// Removes every tile cached while viewing lakes. False when some could
-  /// not be removed (in use); what is left stays counted.
+  /// not be removed (in use, or no storage folder); what is left stays
+  /// counted.
   Future<bool> clearCache() async {
     try {
-      final cache = await ref.read(lakeTileCacheProvider.future);
+      final cache = await openLakeTileCache(ref);
       await cache?.clear();
       return true;
-    } on FileSystemException {
+    } on Object catch (e) {
+      _log.warning('Could not clear the lake tile cache', error: e);
       return false;
     } finally {
       ref.invalidate(lakeStorageUsageProvider);

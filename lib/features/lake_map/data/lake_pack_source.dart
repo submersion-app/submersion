@@ -155,14 +155,17 @@ class LakePackSource implements BathymetrySource {
         half / (_metresPerDegree * math.cos(center.latitude * math.pi / 180));
     final south = center.latitude - dLat, north = center.latitude + dLat;
     final west = center.longitude - dLon, east = center.longitude + dLon;
-    var zoom = zoomFor(spanMeters, center.latitude, water);
+    // The archive read may be an older offline copy, which lacks the zooms a
+    // newer release added: what it has decides.
+    final served = await repo.servedAs(water);
+    var zoom = zoomFor(spanMeters, center.latitude, served);
     int count(int z) {
       final n = 1 << z;
       return (_tileX(east, n) - _tileX(west, n) + 1) *
           (_tileY(south, n) - _tileY(north, n) + 1);
     }
 
-    while (zoom > water.minZoom && count(zoom) > maxTiles) {
+    while (zoom > served.minZoom && count(zoom) > maxTiles) {
       zoom--;
     }
     if (count(zoom) > maxTiles) {
@@ -175,18 +178,18 @@ class LakePackSource implements BathymetrySource {
     // Taken before the reads: a tile dropped from here on is read afresh.
     final started = _fetches++;
     final tiles = <int, Uint8List>{};
-    // The revision each tile came from: an outdated offline copy of the
-    // lake serves older ones.
+    // The revision that answered for each tile, those it does not have
+    // included: an outdated offline copy of the lake serves older ones.
     final revisions = <String>{};
     try {
       await Future.wait([
         for (var y = y0; y <= y1; y++)
           for (var x = x0; x <= x1; x++)
             repo.tileWithRevision(water, zoom, x, y).then((read) {
+              revisions.add(read.revision);
               final bytes = read.bytes;
               if (bytes != null) {
                 tiles[(y - y0) * (x1 - x0 + 1) + (x - x0)] = bytes;
-                revisions.add(read.revision);
               }
             }),
       ]);
@@ -196,7 +199,20 @@ class LakePackSource implements BathymetrySource {
       _log.warning('Lake archive unreadable', error: e);
       throw BathymetryNoDataException('lake archive unreadable: $e');
     }
+    final current = water.asset.revision;
+    final archive = revisions.firstWhere(
+      (r) => r != current,
+      orElse: () => current,
+    );
     if (tiles.isEmpty) {
+      if (archive != current) {
+        // Only the current archive says for good that a place has no data: as
+        // that, a coarser source would be cached here and outlast the update
+        // of the copy.
+        throw const BathymetryFetchException(
+          'no tiles in the span in an outdated offline copy',
+        );
+      }
       throw const BathymetryNoDataException('no lake tiles in the span');
     }
 
@@ -263,12 +279,11 @@ class LakePackSource implements BathymetrySource {
     // Labelled with the archive that supplied the tiles (review on #5739):
     // a grid that read an outdated offline copy, even in part, carries that
     // copy's revision, so the stale sweep drops it once the current archive
-    // is read instead, rather than keeping it as current for good.
-    final current = water.asset.revision;
-    final archive = revisions.firstWhere(
-      (r) => r != current,
-      orElse: () => current,
-    );
+    // is read instead, rather than keeping it as current for good. The
+    // survey it credits is that copy's too.
+    final credited = archive == served.asset.revision
+        ? water.copyWith(sourceId: served.sourceId)
+        : water;
     return BathymetryGrid(
       originLat: grid.originLat,
       originLon: grid.originLon,
@@ -278,7 +293,7 @@ class LakePackSource implements BathymetrySource {
       cols: grid.cols,
       depthsMeters: grid.depths,
       sourceId: gridSourceId(
-        water,
+        credited,
         archive: archive == current ? null : archive,
       ),
       resolutionMeters: grid.cellLat * _metresPerDegree,

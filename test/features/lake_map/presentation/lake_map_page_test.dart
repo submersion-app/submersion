@@ -35,7 +35,7 @@ void main() {
     bool pack = true,
     LakePackManifest? manifest,
     Future<LakeTileRepository> Function()? repository,
-    Future<LakeWater?> Function()? copy,
+    Future<LakePackManifest?> Function()? copy,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -113,7 +113,7 @@ void main() {
       String? focusSiteId,
       String overlayWaterId = 'ch-test',
       Future<LakeTileRepository> Function()? repository,
-      Future<LakeWater?> Function()? copy,
+      Future<LakePackManifest?> Function()? copy,
     }) async {
       final router = GoRouter(
         routes: [
@@ -167,17 +167,22 @@ void main() {
           sha256: 'b' * 64,
         ),
       );
-      final answer = Completer<LakeWater?>();
+      final answer = Completer<LakePackManifest?>();
       await pumpPage(tester, copy: () => answer.future);
       expect(
         find.byType(LakeTerrainView),
         findsNothing,
         reason: 'which archive to read is not known yet',
       );
-      answer.complete(copy);
+      answer.complete(lakeCopy(copy, attribution: 'Old survey'));
       await settle(tester);
       expect(view(tester).water, copy);
       expect('${view(tester).key}', contains('b' * 64));
+      // Its licence asks for its own credit, not the published release's.
+      view(tester).onStatus!(LakeViewStatus.ready);
+      await tester.pump();
+      expect(find.textContaining('Old survey'), findsOneWidget);
+      expect(find.textContaining('Survey A'), findsNothing);
     });
 
     testWidgets('a copy that cannot be looked up leaves the published lake', (

@@ -105,6 +105,21 @@ class LakeTileRepository {
     return (bytes: bytes, revision: open.revision);
   }
 
+  /// [water] as its tiles are read: the older offline copy where that still
+  /// serves the lake, with its own zoom range, else [water] itself.
+  Future<LakeWater> servedAs(LakeWater water) async {
+    final paused = _paused[water.id];
+    if (paused != null) await paused;
+    return await _copyFor(water) ?? water;
+  }
+
+  /// The water whose offline copy serves [water]. An older revision still
+  /// beats the network: it is there without a connection, and the settings
+  /// offer the update. None during a removal: the copy being deleted must not
+  /// be opened again.
+  Future<LakeWater?> _copyFor(LakeWater water) async =>
+      _removing.containsKey(water.id) ? null : await offline?.copyFor(water);
+
   /// Drops [water]'s cached tile at z/x/y, one that would not decode, so
   /// the next read fetches it again instead of serving the bad bytes.
   Future<void> forget(LakeWater water, int z, int x, int y) =>
@@ -283,12 +298,8 @@ class LakeTileRepository {
   }
 
   Future<_Open> _openReader(LakeWater water) async {
-    // An older offline revision still beats the network: it is there without
-    // a connection, and the settings offer the update. Not during a removal:
-    // the copy being deleted must not be opened again.
-    final File? file = _removing.containsKey(water.id)
-        ? null
-        : await offline?.anyFileFor(water);
+    final copy = await _copyFor(water);
+    final file = copy == null ? null : await offline?.fileFor(copy);
     final source = file != null
         ? FileRangeSource(file)
         : _remote(water.asset.url);
@@ -296,9 +307,7 @@ class LakeTileRepository {
       return _Open(
         await PmTilesReader.open(source),
         local: file != null,
-        revision:
-            (file == null ? null : LakeOfflineStore.revisionOf(water, file)) ??
-            water.asset.revision,
+        revision: (file == null ? water : copy ?? water).asset.revision,
       );
     } on Object {
       await source.close(); // its HTTP client, or its file handle

@@ -95,12 +95,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
       if (w == null || r == null) {
         return LakeMapMessage(text: l10n.lakeMap_error_noPack);
       }
-      return _body(
-        context,
-        w,
-        r,
-        manifest == null ? const <LakeSource>[] : lakeSourcesOf(manifest, w),
-      );
+      return _body(context, w, r, manifest);
     }
     // A retry keeps the old error while it runs: that is the spinner's turn.
     bool failed(AsyncValue<Object?> v) => v.hasError && !v.isLoading;
@@ -128,7 +123,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     BuildContext context,
     LakeWater water,
     LakeTileRepository repository,
-    List<LakeSource> sources,
+    LakePackManifest? manifest,
   ) {
     // A copy downloaded for offline use is read instead of the published
     // archive, whatever its revision, and drawn with its own box, zoom range
@@ -138,7 +133,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     if (!copy.hasSettled) {
       return const Center(child: CircularProgressIndicator());
     }
-    final read = copy.value ?? water;
+    final read = copy.value?.waters.single ?? water;
     final controls = ref.watch(lakeMapControlsNotifierProvider);
     final focusSiteId = widget.focusSiteId;
     LakeSiteOverlay? focus;
@@ -257,7 +252,13 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
                 child: Align(
                   alignment: Alignment.bottomLeft,
                   heightFactor: 1,
-                  child: LakeMapAttribution(sources: sources),
+                  child: LakeMapAttribution(
+                    sources: lakeCreditOf(
+                      water,
+                      published: manifest,
+                      copy: copy.value,
+                    ),
+                  ),
                 ),
               ),
             ),

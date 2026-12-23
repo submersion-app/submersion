@@ -86,7 +86,7 @@ void main() {
     ValueNotifier<double>? scrub,
     Future<LakeSiteOverlay?> Function()? load,
     Future<LakeTileCache?> Function()? openCache,
-    LakeWater? copy,
+    LakePackManifest? copy,
     bool insideScrollingPage = false,
   }) async {
     SharedPreferences.setMockInitialValues({});
@@ -222,9 +222,18 @@ void main() {
   testWidgets('an outdated offline copy is drawn with its own data', (
     tester,
   ) async {
-    final copy = overlay.water.copyWith(maxZoom: 16, waterLevelM: 399);
-    await pumpScene(tester, copy: copy);
+    final copy = overlay.water.copyWith(
+      maxZoom: 16,
+      waterLevelM: 399,
+      asset: overlay.water.asset.copyWith(sha256: 'b' * 64),
+    );
+    await pumpScene(tester, copy: lakeCopy(copy, attribution: 'Old survey'));
     expect(view(tester).water, copy);
+    // Its licence asks for its own credit, not the published release's.
+    view(tester).onStatus!(LakeViewStatus.ready);
+    await tester.pump();
+    expect(find.textContaining('Old survey'), findsOneWidget);
+    expect(find.textContaining('Survey A'), findsNothing);
   });
 
   testWidgets('legend and credit keep clear of a notch in landscape, but '

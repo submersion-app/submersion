@@ -57,6 +57,13 @@ LakePackManifest lakeManifest({List<LakeWater>? waters}) => LakePackManifest(
       ],
 );
 
+/// The entry kept beside an offline copy of [water], crediting
+/// [attribution].
+LakePackManifest lakeCopy(LakeWater water, {String attribution = 'Survey A'}) =>
+    lakeManifest(
+      waters: [water],
+    ).copyWith(sources: [lakeSource(water.sourceId, attribution)]);
+
 LakeLocator lakeLocator(LakePackManifest manifest, {String name = 'Testsee'}) =>
     LakeLocator(
       manifest: manifest,

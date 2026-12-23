@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'package:submersion/features/lake_map/data/lake_outlines_reader.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 
 final _manifestUrl = Uri.parse('https://example.org/v0/manifest.json');
@@ -224,6 +225,30 @@ void main() {
     });
     final m = await client.fetchManifest();
     expect(client.fetchOutlines(m!), _fails(LakePackFailure.checksumMismatch));
+  });
+
+  test('outlines that match but are no outlines file are malformed, whatever '
+      'their size', () async {
+    // The larger one is read on a background isolate.
+    for (final size in [2, kLakeOutlinesInlineMaxBytes + 1]) {
+      final file = utf8.encode('{}'.padRight(size));
+      final client = _client((req) async {
+        if (req.url == _outlinesUrl) return http.Response.bytes(file, 200);
+        return http.Response.bytes(
+          utf8.encode(
+            _manifest(
+              outlinesSize: file.length,
+              outlinesSha: sha256.convert(file).toString(),
+            ),
+          ),
+          200,
+        );
+      });
+      await expectLater(
+        client.fetchRelease(),
+        _fails(LakePackFailure.malformed),
+      );
+    }
   });
 
   test('a missing outlines file is missing, not a status error', () async {

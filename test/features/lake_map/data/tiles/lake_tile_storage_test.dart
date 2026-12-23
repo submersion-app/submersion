@@ -677,7 +677,7 @@ void main() {
     await part.writeAsBytes([1, 2]);
     expect(await store.partialBytes(water), 2);
 
-    await store.removeUnknown({water.id});
+    await store.removeUnknown([water]);
     expect(await kept.exists(), isTrue);
     expect(await part.exists(), isTrue, reason: 'resume data of a known lake');
     expect(await dropped.exists(), isFalse);
@@ -868,15 +868,12 @@ void main() {
     test('tiles name the revision of the archive they came from', () async {
       final water = _water();
       // An offline copy of this revision, kept while a newer one is out.
-      final file = File(
-        p.join(
-          temp.path,
-          'offline',
-          '${water.id}-${water.asset.revision}.pmtiles',
-        ),
+      final server = _Server(_archive);
+      final store = LakeOfflineStore(
+        Directory(p.join(temp.path, 'offline')),
+        client: MockClient.streaming((req, _) => server.handle(req)),
       );
-      await file.parent.create(recursive: true);
-      await file.writeAsBytes(_archive);
+      await store.download(water, manifest: _manifestFor(water));
       final newer = water.copyWith(
         asset: water.asset.copyWith(
           sha256: sha256.convert([1, 2, 3]).toString(),
@@ -884,7 +881,7 @@ void main() {
       );
       final repo = LakeTileRepository(
         cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
-        offline: LakeOfflineStore(Directory(p.join(temp.path, 'offline'))),
+        offline: store,
         remote: (url) => throw StateError('no network'),
       );
       final current = await repo.tileWithRevision(water, 1, 1, 0);

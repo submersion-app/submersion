@@ -321,8 +321,9 @@ void main() {
   test('the copy a view draws follows its download and removal', () async {
     final water = _water();
     final notifier = container.read(lakeDownloadsProvider.notifier);
-    Future<LakeWater?> copy() =>
-        container.read(offlineLakeCopyProvider(water.id).future);
+    Future<LakeWater?> copy() async => (await container.read(
+      offlineLakeCopyProvider(water.id).future,
+    ))?.waters.single;
     expect(await copy(), isNull);
     await notifier.download(water);
     expect(await copy(), water);
@@ -350,7 +351,7 @@ void main() {
   });
 
   test(
-    'an older offline revision still serves the lake, as outdated',
+    'an older offline revision is listed as outdated until it is updated',
     () async {
       final water = _water();
       // A finished archive of an earlier release of the same lake.
@@ -367,7 +368,6 @@ void main() {
       expect(await container.read(lakeOfflineLakesProvider.future), {
         water.id: LakeOfflineState.outdated,
       });
-      expect((await store.anyFileFor(water))?.path, older.path);
       expect(await store.fileFor(water), isNull);
 
       // Updating replaces it with the current revision.
@@ -379,6 +379,122 @@ void main() {
       });
     },
   );
+
+  test('an update and a removal drop the grids held in memory', () async {
+    final water = _water();
+    var base = 0, map = 0, patch = 0;
+    final holding = ProviderContainer(
+      overrides: [
+        bathymetryRepositoryProvider.overrideWithValue(grids),
+        lakePackManifestProvider.overrideWith(
+          (ref) async => lakeManifest(waters: [water]),
+        ),
+        lakeOfflineStoreProvider.overrideWith((ref) async => store),
+        lakeTileRepositoryProvider.overrideWith((ref) async => null),
+        bathymetryGridProvider.overrideWith((ref, cell) async {
+          base++;
+          return null;
+        }),
+        mapBathymetryGridProvider.overrideWith((ref, cell) async {
+          map++;
+          return null;
+        }),
+        bathymetryPatchGridProvider.overrideWith((ref, request) async {
+          patch++;
+          return null;
+        }),
+      ],
+    );
+    addTearDown(holding.dispose);
+    const cell = (lat: 47.05, lon: 9.05);
+    const square = (lat: 47.05, lon: 9.05, spanMeters: 500.0, maxDim: 256);
+    // What an open depth map and an open seascape hold.
+    holding
+      ..listen(bathymetryGridProvider(cell), (_, _) {})
+      ..listen(mapBathymetryGridProvider(cell), (_, _) {})
+      ..listen(bathymetryPatchGridProvider(square), (_, _) {});
+    Future<(int, int, int)> builds() async {
+      await holding.read(bathymetryGridProvider(cell).future);
+      await holding.read(mapBathymetryGridProvider(cell).future);
+      await holding.read(bathymetryPatchGridProvider(square).future);
+      return (base, map, patch);
+    }
+
+    expect(await builds(), (1, 1, 1));
+    final notifier = holding.read(lakeDownloadsProvider.notifier);
+    expect(await notifier.download(water), isNull);
+    expect(await builds(), (2, 2, 2));
+    expect(await notifier.remove(water), isTrue);
+    expect(await builds(), (3, 3, 3));
+  });
+
+  group('after a storage folder lookup that failed once', () {
+    ProviderContainer failingOnce({bool forGood = false}) {
+      var stores = 0, caches = 0;
+      final c = ProviderContainer(
+        overrides: [
+          bathymetryRepositoryProvider.overrideWithValue(grids),
+          lakePackManifestProvider.overrideWith(
+            (ref) async => lakeManifest(waters: [_water()]),
+          ),
+          lakeOfflineStoreProvider.overrideWith((ref) async {
+            if (forGood || stores++ == 0) throw Exception('no folder');
+            return store;
+          }),
+          lakeTileCacheProvider.overrideWith((ref) async {
+            if (forGood || caches++ == 0) throw Exception('no folder');
+            return cache;
+          }),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    test('a download opens the store again', () async {
+      final c = failingOnce();
+      await expectLater(
+        c.read(lakeOfflineStoreProvider.future),
+        throwsA(anything),
+      );
+      expect(
+        await c.read(lakeDownloadsProvider.notifier).download(_water()),
+        isNull,
+      );
+      expect(await store.fileFor(_water()), isNotNull);
+    });
+
+    test('a download says when there is still no folder', () async {
+      final c = failingOnce(forGood: true);
+      expect(
+        await c.read(lakeDownloadsProvider.notifier).download(_water()),
+        LakeDownloadFailure.storage,
+      );
+      expect(c.read(lakeDownloadsProvider), isEmpty);
+    });
+
+    test('the tile cache can be cleared again', () async {
+      final c = failingOnce();
+      final notifier = c.read(lakeDownloadsProvider.notifier);
+      expect(await notifier.clearCache(), isFalse);
+      expect(await notifier.clearCache(), isTrue);
+    });
+
+    test('a depth grid opens the tiles again', () async {
+      final c = failingOnce();
+      final reader = Provider(
+        (ref) =>
+            () => openLakeTileRepository(ref),
+      );
+      await expectLater(c.read(reader)(), throwsA(anything));
+      // The cache answers now, the store fails for the first time.
+      await expectLater(c.read(reader)(), throwsA(anything));
+      final repository = await c.read(reader)();
+      expect(repository, isNotNull);
+      // An open repository is kept, not opened anew by each read.
+      expect(await c.read(reader)(), same(repository));
+    });
+  });
 
   test('a cache that cannot be cleared reports it', () async {
     final failing = ProviderContainer(
