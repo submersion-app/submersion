@@ -556,20 +556,32 @@ class _GasTimelines {
       : {
           tank.computerId,
           ...?tank.sharedComputerIds,
-          for (final sw in _ctx.gasSwitches)
-            if (sw.tankId == tank.id) ?sw.computerId,
+          for (final computer in _switchComputers)
+            if (_switchedTo(computer, tank)) computer,
         };
 
+  /// Whether one of [computer]'s own switches names [tank].
+  bool _switchedTo(String computer, DiveTank tank) => _ctx.gasSwitches.any(
+    (sw) => sw.computerId == computer && sw.tankId == tank.id,
+  );
+
   /// [computer]'s timeline, from its own switches and those that apply to
-  /// every computer, or for null the latter alone. A suit inflation bottle
-  /// stays in the list whoever owns it, so that a switch to one is moved
-  /// onto a breathing cylinder [computer] uses, or dropped (issue #4243).
+  /// every computer, or for null the latter alone. Its cylinders are the
+  /// ones it is known to use, then any other it switched to: that order keeps
+  /// its own back gas the one it starts on. A suit inflation bottle stays in
+  /// the list whoever owns it, so that a switch to one is moved onto a
+  /// breathing cylinder [computer] uses, or dropped (issue #4243).
   _GasTimeline? _build(String? computer) => _GasTimeline.from(
     tanks: computer == null
         ? _ctx.tanks
         : [
             for (final t in _ctx.tanks)
               if (t.isUsedBy(computer) || !t.role.isBreathingGas) t,
+            for (final t in _ctx.tanks)
+              if (!t.isUsedBy(computer) &&
+                  t.role.isBreathingGas &&
+                  _switchedTo(computer, t))
+                t,
           ],
     switches: [
       for (final sw in _ctx.gasSwitches)

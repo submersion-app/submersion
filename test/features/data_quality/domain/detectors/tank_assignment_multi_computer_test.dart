@@ -377,4 +377,54 @@ void main() {
     );
     expect(det.detect(ctx).single.params['tankId'], 'bg');
   });
+
+  test('a computer\'s return logged on its suit bottle lands on a cylinder it '
+      'switched to, even where sharing was not recorded', () {
+    // The air stage is the Teric's row and nothing lists the Ratio as sharing
+    // it, but the Ratio switched to it at 1000 s. It went back to its nitrox
+    // at 1500 s and to the stage at 1604 s, logged on the air suit bottle:
+    // the stage is the only air the Ratio breathes.
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          _tank(id: 'bgR', order: 0, o2: 32, computerId: ratio),
+          _tank(id: 'st', order: 1, role: TankRole.stage, computerId: teric),
+          _tank(
+            id: 'suit',
+            order: 2,
+            role: TankRole.suitInflation,
+            computerId: ratio,
+          ),
+        ],
+      ),
+      pressures: {
+        'st': [..._ramp(0, 1600, 200, 200), ..._ramp(1610, 3000, 200, 150)],
+      },
+      gasSwitches: [
+        _sw(id: 'g1', t: 1000, tankId: 'st', computerId: ratio),
+        _sw(id: 'g2', t: 1500, tankId: 'bgR', computerId: ratio),
+        _sw(id: 'g3', t: 1604, tankId: 'suit', computerId: ratio),
+      ],
+    );
+    expect(det.detect(ctx), isEmpty);
+  });
+
+  test('a computer that later switches to another\'s back gas still starts on '
+      'its own', () {
+    // The Teric's back gas sorts first and the Ratio switches to it at
+    // 2000 s, with no sharing recorded. The Ratio breathed its own until then.
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          _tank(id: 'bgT', order: 0, computerId: teric),
+          _tank(id: 'bgR', order: 1, computerId: ratio),
+        ],
+      ),
+      pressures: {
+        'bgR': [..._ramp(0, 1990, 200, 120), ..._ramp(2000, 3000, 120, 120)],
+      },
+      gasSwitches: [_sw(id: 'gR', t: 2000, tankId: 'bgT', computerId: ratio)],
+    );
+    expect(det.detect(ctx), isEmpty);
+  });
 }
