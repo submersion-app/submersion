@@ -113,7 +113,7 @@ class _PhotosMapLayer extends ConsumerWidget {
           shape: MapMarkShape.square,
           color: MapDataColors.photos,
           size: _markSize,
-          label: '$count',
+          label: mapMarkCount(l10n, count),
           semanticsLabel: semantics(
             count,
             l10n.insights_map_semantics_area(keys.length),
@@ -142,7 +142,7 @@ class _PhotoMark extends ConsumerWidget {
     shape: MapMarkShape.square,
     color: MapDataColors.photos,
     size: _markSize,
-    label: '$count',
+    label: mapMarkCount(context.l10n, count),
     selected: ref.watch(isMapItemSelected(kPhotosLayerId, spotKey)),
     semanticsLabel: semanticsLabel,
     onTap: () => toggleMapSelection(ref, kPhotosLayerId, spotKey),

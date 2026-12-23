@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -167,5 +169,41 @@ void main() {
   testWidgets('with no tracks the legend says none', (tester) async {
     await pumpMapLayer(tester, layer, overrides: data(const [], const {}));
     expect(find.text('None in this view'), findsOneWidget);
+  });
+
+  testWidgets('frame points are not known until every line has loaded or '
+      'failed', (tester) async {
+    final gate = Completer<List<GpsTrackPoint>>();
+    final overrides = [
+      mapTracksProvider.overrideWith(
+        (ref) async => MapTracks([track('a'), track('b')], 2),
+      ),
+      gpsTrackGeometryProvider.overrideWith(
+        (ref, key) => key.$1 == 'a' ? Future.value(lineA) : gate.future,
+      ),
+    ];
+    // One line in, one still loading: not an empty layer, a loading one.
+    expect(await readFramePoints(tester, layer, overrides: overrides), isNull);
+    gate.completeError(StateError('unreadable'));
+    await tester.pump();
+    await tester.pump();
+    // A line that cannot load does not hold the others back.
+    expect(
+      await readFramePoints(
+        tester,
+        layer,
+        overrides: [
+          mapTracksProvider.overrideWith(
+            (ref) async => MapTracks([track('a'), track('b')], 2),
+          ),
+          gpsTrackGeometryProvider.overrideWith(
+            (ref, key) => key.$1 == 'a'
+                ? Future.value(lineA)
+                : Future<List<GpsTrackPoint>>.error(StateError('unreadable')),
+          ),
+        ],
+      ),
+      [const LatLng(12.10, -68.30)],
+    );
   });
 }

@@ -130,7 +130,7 @@ class _SightingsMapLayer extends ConsumerWidget {
           shape: MapMarkShape.diamond,
           color: MapDataColors.sightings,
           size: sizeOf(sightings),
-          label: '$sightings',
+          label: mapMarkCount(l10n, sightings),
           semanticsLabel: semantics(
             l10n.insights_map_semantics_area(keys.length),
             sightings,

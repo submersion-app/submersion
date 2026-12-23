@@ -409,11 +409,17 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                 ),
               ),
             if (card != null)
+              // Bounded by the map's own height, so a card with more rows
+              // than fit (a flag holding every record, on a phone on its
+              // side) scrolls inside the map and never runs off its top.
+              // The slot takes no taps itself: the map stays draggable
+              // around the card.
               Positioned(
                 left: Spacing.s16,
                 right: Spacing.s16,
+                top: Spacing.s16,
                 bottom: Spacing.s16 + bottomInset,
-                child: Center(child: card),
+                child: Align(alignment: Alignment.bottomCenter, child: card),
               )
             else
               Positioned(

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,6 +73,8 @@ void main() {
     List<SiteMapAggregate>? sites,
     List<MapDiveFix>? fixes,
     List<MapPhotoSpot>? photos,
+    List<MapRecordEntry>? records,
+    Future<List<GpsTrackPoint>> Function()? geometry,
   }) async => [
     ...await getBaseOverrides(),
     siteMapAggregatesProvider.overrideWith(
@@ -93,16 +97,18 @@ void main() {
       ),
     ),
     mapRecordEntriesProvider.overrideWith(
-      (ref) async => [
-        MapRecordEntry(
-          kind: MapRecordKind.deepest,
-          diveId: 'd1',
-          date: _date,
-          siteName: 'Site a',
-          position: _home,
-          value: 40,
-        ),
-      ],
+      (ref) async =>
+          records ??
+          [
+            MapRecordEntry(
+              kind: MapRecordKind.deepest,
+              diveId: 'd1',
+              date: _date,
+              siteName: 'Site a',
+              position: _home,
+              value: 40,
+            ),
+          ],
     ),
     mapPlannedSitesProvider.overrideWith(
       (ref) async => MapPlannedSites([
@@ -120,10 +126,12 @@ void main() {
           MapTracks([MapTrackRef(id: 'g1', start: _date, end: _date)], 1),
     ),
     gpsTrackGeometryProvider.overrideWith(
-      (ref, key) async => const [
-        GpsTrackPoint(timestamp: 0, latitude: 12.4, longitude: -68.6),
-        GpsTrackPoint(timestamp: 1, latitude: 12.41, longitude: -68.61),
-      ],
+      (ref, key) =>
+          geometry?.call() ??
+          Future.value(const [
+            GpsTrackPoint(timestamp: 0, latitude: 12.4, longitude: -68.6),
+            GpsTrackPoint(timestamp: 1, latitude: 12.41, longitude: -68.61),
+          ]),
     ),
     mapRoutesProvider.overrideWith(
       (ref) async => MapRoutes(
@@ -200,6 +208,7 @@ void main() {
     List<SiteMapAggregate>? sites,
     List<MapDiveFix>? fixes,
     List<MapPhotoSpot>? photos,
+    List<MapRecordEntry>? records,
     bool embedded = true,
   }) async {
     tester.view.physicalSize = size;
@@ -209,7 +218,12 @@ void main() {
       testApp(
         locale: const Locale('en'),
         overrides: [
-          ...await overrides(sites: sites, fixes: fixes, photos: photos),
+          ...await overrides(
+            sites: sites,
+            fixes: fixes,
+            photos: photos,
+            records: records,
+          ),
           if (enabled != null)
             enabledInsightsMapLayersProvider.overrideWith((ref) => enabled),
         ],
@@ -492,6 +506,83 @@ void main() {
       enabled: const {'photoDensity'},
       sites: const [],
     );
+    expect(find.text('No dives on the map yet'), findsNothing);
+  });
+
+  testWidgets('a flag holding every record opens a card that stays inside '
+      'a short map, with its rows reachable by scrolling', (tester) async {
+    // A new diver at one site: every record is the same place. A phone on
+    // its side leaves the map little height.
+    await pumpAt(
+      tester,
+      const Size(740, 360),
+      enabled: const {'records'},
+      records: [
+        for (final kind in MapRecordKind.values)
+          if (kind != MapRecordKind.northernmost &&
+              kind != MapRecordKind.southernmost)
+            MapRecordEntry(
+              kind: kind,
+              diveId: 'd1',
+              diveNumber: 1,
+              date: _date,
+              siteName: 'Site a',
+              position: _home,
+              value: 12,
+            ),
+      ],
+    );
+    await tester.tap(find.byType(MapLabelMark).first);
+    await settle(tester);
+    expect(tester.takeException(), isNull);
+
+    final card = find.byKey(const ValueKey('map_record_card'));
+    final map = tester.getRect(find.byType(FlutterMap));
+    final rect = tester.getRect(card);
+    expect(rect.top, greaterThanOrEqualTo(map.top));
+    expect(rect.bottom, lessThanOrEqualTo(map.bottom));
+    expect(
+      find.byKey(const ValueKey('map_record_card_title')).hitTestable(),
+      findsOneWidget,
+    );
+    final last = find.byKey(const ValueKey('record_row_highestAltitude'));
+    await tester.dragUntilVisible(
+      last,
+      find.descendant(of: card, matching: find.byType(Scrollable)),
+      const Offset(0, -60),
+    );
+    expect(last.hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('with only GPS tracks on, the map is not called empty while '
+      'their lines load', (tester) async {
+    final gate = Completer<List<GpsTrackPoint>>();
+    addTearDown(() {
+      if (!gate.isCompleted) gate.complete(const []);
+    });
+    tester.view.physicalSize = desktop;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...await overrides(sites: const [], geometry: () => gate.future),
+          enabledInsightsMapLayersProvider.overrideWith(
+            (ref) => const {'gpsTracks'},
+          ),
+        ],
+        child: const Scaffold(body: InsightsMapPage(embedded: true)),
+      ),
+    );
+    await settle(tester);
+    expect(find.text('No dives on the map yet'), findsNothing);
+
+    gate.complete(const [
+      GpsTrackPoint(timestamp: 0, latitude: 12.4, longitude: -68.6),
+      GpsTrackPoint(timestamp: 1, latitude: 12.41, longitude: -68.61),
+    ]);
+    await settle(tester);
     expect(find.text('No dives on the map yet'), findsNothing);
   });
 }

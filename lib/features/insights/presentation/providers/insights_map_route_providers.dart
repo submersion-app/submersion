@@ -48,6 +48,22 @@ final mapTrackLinesProvider = Provider.autoDispose<Map<String, MapLine>>((ref) {
   return lines;
 });
 
+/// Whether a line of [mapTracksProvider]'s tracks is still loading for the
+/// first time: until none is, the layer's extent is not known.
+final mapTrackLinesPendingProvider = Provider.autoDispose<bool>((ref) {
+  final tracks = ref.watch(mapTracksProvider).value?.tracks ?? const [];
+  var pending = false;
+  // Every track is watched, not only the first one found loading, so this
+  // answers again whichever line arrives.
+  for (final track in tracks) {
+    final geometry = ref.watch(
+      gpsTrackGeometryProvider((track.id, TrackLod.thumbnail)),
+    );
+    if (!geometry.hasValue && !geometry.hasError) pending = true;
+  }
+  return pending;
+});
+
 /// The underwater tracks to draw under the Insights filter.
 final mapRoutesProvider = FutureProvider<MapRoutes>((ref) async {
   final repository = ref.watch(insightsRepositoryProvider);
@@ -73,11 +89,22 @@ final mapRouteLinesProvider = Provider.autoDispose<Map<String, MapLine>>((ref) {
   final routes = ref.watch(mapRoutesProvider).value?.routes ?? const [];
   final lines = <String, MapLine>{};
   for (final route in routes) {
-    final track = ref.watch(navTrackByIdProvider(route.id)).value;
-    if (track == null) continue;
-    lines[route.id] = navTrackDrawnPoints(track);
+    final line = ref.watch(_mapRouteLineProvider(route.id));
+    if (line != null) lines[route.id] = line;
   }
   return lines;
+});
+
+/// One underwater track's drawn line, or null until the track has loaded.
+/// Its own provider so the corrections are applied once per track: the map
+/// above is rebuilt each time one more track arrives, and would otherwise
+/// correct every earlier track's samples again.
+final _mapRouteLineProvider = Provider.autoDispose.family<MapLine?, String>((
+  ref,
+  id,
+) {
+  final track = ref.watch(navTrackByIdProvider(id)).value;
+  return track == null ? null : navTrackDrawnPoints(track);
 });
 
 /// The trips to draw under the Insights filter.

@@ -106,7 +106,7 @@ class _PlannedMapLayer extends ConsumerWidget {
           shape: MapMarkShape.ring,
           color: MapDataColors.planned,
           size: _ringSize,
-          label: '$count',
+          label: mapMarkCount(l10n, count),
           semanticsLabel: semantics(
             l10n.insights_map_semantics_area(keys.length),
             count,
@@ -135,7 +135,7 @@ class _PlannedMark extends ConsumerWidget {
     shape: MapMarkShape.ring,
     color: MapDataColors.planned,
     size: _ringSize,
-    label: count > 1 ? '$count' : null,
+    label: count > 1 ? mapMarkCount(context.l10n, count) : null,
     selected: ref.watch(isMapItemSelected(kPlannedLayerId, siteId)),
     semanticsLabel: semanticsLabel,
     onTap: () => toggleMapSelection(ref, kPlannedLayerId, siteId),

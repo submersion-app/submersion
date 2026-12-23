@@ -65,13 +65,18 @@ class GpsTracksLayer extends InsightsMapLayer {
   Widget buildSelectionCard(BuildContext context, String key) =>
       _TrackCard(trackId: key);
 
+  /// The start of each line. A track's position is in its line, so this is
+  /// not known until every line has loaded or failed: an empty list in the
+  /// meantime would have the page call a map of tracks empty.
   @override
   List<LatLng>? watchFramePoints(WidgetRef ref) {
+    final tracks = ref.watch(mapTracksProvider);
+    if (!tracks.hasValue) return framePointsOf(tracks, (_) => const []);
     final lines = ref.watch(mapTrackLinesProvider);
-    return framePointsOf(
-      ref.watch(mapTracksProvider),
-      (data) => [for (final track in data.tracks) ?lines[track.id]?.first],
-    );
+    if (ref.watch(mapTrackLinesPendingProvider)) return null;
+    return [
+      for (final track in tracks.requireValue.tracks) ?lines[track.id]?.first,
+    ];
   }
 }
 

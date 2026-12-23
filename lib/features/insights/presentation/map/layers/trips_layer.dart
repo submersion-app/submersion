@@ -256,7 +256,9 @@ class _TripsLegend extends ConsumerWidget {
               ),
               l10n.insights_map_legend_tripName,
             ),
-            (const _RouteSwatch(), l10n.insights_map_legend_tripRoute),
+            // Only when a route is drawn: a single stop is a point.
+            if (data.trips.any((t) => t.routeStops.length >= 2))
+              (const _RouteSwatch(), l10n.insights_map_legend_tripRoute),
           ],
         ],
         notes: [

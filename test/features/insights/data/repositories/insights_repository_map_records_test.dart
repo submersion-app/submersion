@@ -303,6 +303,18 @@ void main() {
       expect(bySite[stale]!.next, isNull);
     });
 
+    test('a dive planned for earlier today is still next: it is not dived '
+        'yet', () async {
+      final site = await seed.site();
+      await seed.dive(siteId: site, at: day(10), planned: true);
+      await seed.dive(siteId: site, at: day(20), planned: true);
+
+      final result = await repository.getMapPlannedSites(
+        now: day(10).add(const Duration(hours: 5)),
+      );
+      expect(result.sites.single.next, day(10));
+    });
+
     test('a logged dive and a draft are left out', () async {
       final site = await seed.site();
       await seed.dive(siteId: site);

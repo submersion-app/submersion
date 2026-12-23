@@ -153,7 +153,13 @@ void main() {
 
   testWidgets('the legend shows the name and route marks, and counts trips '
       'it cannot place only above zero', (tester) async {
-    await pumpMapLayer(tester, layer, overrides: data([trip('t')]));
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([
+        trip('t', stops: const [hurghada, brothers]),
+      ]),
+    );
     expect(find.text('Trips'), findsOneWidget);
     expect(find.text('Trip'), findsOneWidget);
     expect(find.text('Liveaboard route'), findsOneWidget);
@@ -170,5 +176,20 @@ void main() {
   testWidgets('with no trips the legend says none', (tester) async {
     await pumpMapLayer(tester, layer, overrides: data(const []));
     expect(find.text('None in this view'), findsOneWidget);
+  });
+
+  testWidgets('the legend leaves the route mark out when no trip has a '
+      'route to draw', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([
+        trip('a'),
+        // One stop is a point, not a route.
+        trip('b', stops: const [hurghada]),
+      ]),
+    );
+    expect(find.text('Trip'), findsOneWidget);
+    expect(find.text('Liveaboard route'), findsNothing);
   });
 }

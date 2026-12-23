@@ -173,8 +173,8 @@ class MapPlannedSite {
   /// How many dives are planned there.
   final int count;
 
-  /// The earliest planned date among them from now on; null when every
-  /// plan there is in the past.
+  /// The earliest planned date among them from today on; null when every
+  /// plan there is before today.
   final DateTime? next;
 }
 

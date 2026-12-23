@@ -124,7 +124,7 @@ class _EntryExitMapLayer extends ConsumerWidget {
             shape: MapMarkShape.triangleDown,
             color: MapDataColors.entryExit,
             size: _markSize,
-            label: '${keys.length}',
+            label: mapMarkCount(l10n, keys.length),
             semanticsLabel: l10n.insights_map_semantics_mark(
               l10n.insights_map_layer_entryExit,
               l10n.insights_map_semantics_area(keys.length),

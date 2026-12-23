@@ -7,7 +7,9 @@ const double _maxCardWidth = 420;
 
 /// A tapped record's card on the Insights map (issue #6086): the frame the
 /// site card has, for every other layer. A title cut to one line, a line of
-/// facts, whatever the layer adds under them, and its actions.
+/// facts, whatever the layer adds under them, and its actions. Given less
+/// height than it needs, it keeps its title and actions and scrolls the
+/// part between.
 class MapRecordCard extends StatelessWidget {
   const MapRecordCard({
     super.key,
@@ -59,13 +61,17 @@ class MapRecordCard extends StatelessWidget {
                   ),
                 ),
               ],
+              // The part that gives way when the map is shorter than the
+              // card: the title and the actions stay put and this scrolls.
               if (body != null)
-                Padding(
-                  padding: const EdgeInsets.only(
-                    top: Spacing.s4,
-                    right: Spacing.s8,
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.only(
+                      top: Spacing.s4,
+                      right: Spacing.s8,
+                    ),
+                    child: body,
                   ),
-                  child: body,
                 ),
               if (actions.isNotEmpty)
                 Wrap(alignment: WrapAlignment.end, children: actions)

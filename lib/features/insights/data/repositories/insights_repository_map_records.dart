@@ -207,9 +207,9 @@ extension InsightsRepositoryMapRecords on InsightsRepository {
   /// The sites with a dive planned and not yet dived under [filter], and
   /// the number of such dives the map cannot place.
   ///
-  /// A site's `next` is its earliest planned date from [now] on, in the
-  /// dives' own convention (the wall clock as UTC); null when every plan
-  /// there is in the past. [now] defaults to the present.
+  /// A site's `next` is its earliest planned date from the day of [now]
+  /// on, in the dives' own convention (the wall clock as UTC); null when
+  /// every plan there is before today. [now] defaults to the present.
   Future<MapPlannedSites> getMapPlannedSites({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -218,8 +218,14 @@ extension InsightsRepositoryMapRecords on InsightsRepository {
     try {
       final scope = _plannedScope(diverId, filter);
       final variables = [for (final p in scope.params) Variable(p)];
-      final from =
-          (now ?? asWallClockUtc(DateTime.now())).millisecondsSinceEpoch;
+      // From the start of today: a dive planned for this morning is still
+      // the next one until it is dived.
+      final moment = now ?? asWallClockUtc(DateTime.now());
+      final from = DateTime.utc(
+        moment.year,
+        moment.month,
+        moment.day,
+      ).millisecondsSinceEpoch;
       final rows = await _db
           .customSelect(
             '''

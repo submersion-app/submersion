@@ -384,8 +384,8 @@ when their data or language changes.
   more than one. Hollow because nothing has happened there yet; it sits
   around a site bubble when the site also has logged dives.
 - **Tap:** the site name, how many dives are planned and the next date:
-  the earliest plan from today on. A site whose plans are all in the past
-  shows its count and no date.
+  the earliest plan from the start of today on. A site whose plans are
+  all before today shows its count and no date.
   Actions: View dives (those planned dives), Open site.
 - **Legend.** The ring, and "N planned dives aren't on the map" when N is
   above zero.
@@ -690,3 +690,14 @@ Settled in review:
   is not called empty and fit-all frames it.
 - The drawn lines are released when no layer draws them, rather than
   kept for the app's life.
+- A card is never taller than the map: its title and actions stay put and
+  the part between scrolls. A flag can hold every record (a new diver at
+  one site), which is more rows than a phone on its side has room for.
+- A count on a mark is written in the language's short form (12K, 60K,
+  1.2M) wherever that is shorter than the number; a screen reader hears
+  the whole number. German writes thousands whole and Arabic's short form
+  is a word, so those keep the digits.
+- "Today on" for a planned site's next date means from the start of
+  today, so a dive planned for this morning is still next this afternoon.
+- The Trips legend shows the route mark only when a route is drawn, and
+  Photo density's legend says "None in this view" when it has no photo.

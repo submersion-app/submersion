@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -52,4 +54,53 @@ void main() {
       expect(container.exists(mapTrackLinesProvider), isFalse);
     },
   );
+
+  test('a track\'s drawn line is worked out once, not again each time '
+      'another track arrives', () async {
+    NavTrack track(String id) => NavTrack(
+      id: id,
+      source: NavTrackSource.seacraftEnc,
+      startTime: start.millisecondsSinceEpoch,
+      endTime: start.add(const Duration(minutes: 40)).millisecondsSinceEpoch,
+      pointCount: 0,
+      createdAt: start,
+      updatedAt: start,
+    );
+    final late = Completer<NavTrack?>();
+    final container = ProviderContainer(
+      overrides: [
+        mapRoutesProvider.overrideWith(
+          (ref) async => MapRoutes(
+            [
+              for (final id in ['a', 'b'])
+                MapRouteRef(
+                  id: id,
+                  start: start,
+                  anchor: const LatLng(12, -68),
+                ),
+            ],
+            2,
+            0,
+          ),
+        ),
+        navTrackByIdProvider.overrideWith(
+          (ref, id) => id == 'a' ? Future.value(track('a')) : late.future,
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final lines = container.listen(mapRouteLinesProvider, (_, _) {});
+    await container.read(mapRoutesProvider.future);
+    await Future<void>.delayed(Duration.zero);
+    final first = lines.read();
+    expect(first.keys, ['a']);
+
+    late.complete(track('b'));
+    await Future<void>.delayed(Duration.zero);
+    final second = lines.read();
+    expect(second.keys, ['a', 'b']);
+    // The same list object: the first track was not corrected again.
+    expect(identical(second['a'], first['a']), isTrue);
+  });
 }

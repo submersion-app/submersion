@@ -1,3 +1,5 @@
+import 'package:intl/intl.dart';
+
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -78,4 +80,23 @@ String mapListJoin(AppLocalizations l10n, Iterable<String> parts) {
   final list = parts.toList();
   if (list.isEmpty) return '';
   return list.reduce((a, b) => l10n.insights_map_semantics_mark(a, b));
+}
+
+/// A count as a mark on the map writes it: whole under a thousand, and
+/// past that in the language's short form (1.2K, 60K), because the full
+/// number of a busy spot or a merged mark would have to shrink past
+/// reading to fit. What a screen reader says keeps the whole number. A
+/// language whose short form is no shorter keeps the number.
+String mapMarkCount(AppLocalizations l10n, int count) {
+  if (count < 1000) return '$count';
+  // As many digits as lead the number (12 of 12,400, 124 of 124,000), and
+  // one decimal only when a single digit leads (1.2K): the short form's
+  // default of three would write 12.4K, no shorter than the number.
+  final leading = ('$count'.length - 1) % 3 + 1;
+  final format = NumberFormat.compact(locale: l10n.localeName)
+    ..maximumSignificantDigits = leading == 1 ? 2 : leading;
+  final short = format.format(count);
+  // Only when it is shorter: German writes thousands whole, and Arabic's
+  // short form is a word longer than the digits.
+  return short.length < '$count'.length ? short : '$count';
 }

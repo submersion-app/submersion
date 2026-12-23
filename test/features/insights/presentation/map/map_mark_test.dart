@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/theme/map_data_colors.dart';
+import 'package:submersion/features/insights/presentation/formatters/map_record_labels.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/test_app.dart';
 
@@ -344,6 +346,116 @@ void main() {
         MapRecordCard(title: 'A very long site name ' * 8, facts: const []),
       );
       expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('in less height than it needs, the card keeps its title '
+        'and actions and its body scrolls', (tester) async {
+      await pump(
+        tester,
+        Center(
+          child: SizedBox(
+            height: 220,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: MapRecordCard(
+                title: 'Salt Pier',
+                body: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    for (var i = 0; i < 8; i++)
+                      SizedBox(height: 48, child: Text('row $i')),
+                  ],
+                ),
+                actions: [
+                  TextButton(onPressed: () {}, child: const Text('Open')),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      final card = find.byKey(const ValueKey('map_record_card'));
+      expect(tester.getSize(card).height, lessThanOrEqualTo(220));
+      expect(find.text('Salt Pier').hitTestable(), findsOneWidget);
+      expect(find.text('Open').hitTestable(), findsOneWidget);
+      // The last row is below the fold until the body is scrolled to it.
+      expect(find.text('row 7').hitTestable(), findsNothing);
+      await tester.dragUntilVisible(
+        find.text('row 7'),
+        find.descendant(of: card, matching: find.byType(Scrollable)),
+        const Offset(0, -80),
+      );
+      expect(find.text('row 7').hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('with room to spare the card is only as tall as its '
+        'content', (tester) async {
+      await pump(
+        tester,
+        const Center(
+          child: SizedBox(
+            height: 500,
+            child: Align(
+              alignment: Alignment.bottomCenter,
+              child: MapRecordCard(title: 'Salt Pier', body: Text('body')),
+            ),
+          ),
+        ),
+      );
+      final card = find.byKey(const ValueKey('map_record_card'));
+      expect(tester.getSize(card).height, lessThan(120));
+    });
+  });
+
+  group('mapMarkCount', () {
+    final en = lookupAppLocalizations(const Locale('en'));
+
+    test('a count under a thousand is written out', () {
+      expect(mapMarkCount(en, 7), '7');
+      expect(mapMarkCount(en, 999), '999');
+    });
+
+    test('a larger count is shortened, so it still fits a mark', () {
+      expect(mapMarkCount(en, 1000), '1K');
+      // Four digits already fit as well as "1.2K" would.
+      expect(mapMarkCount(en, 1200), '1200');
+      expect(mapMarkCount(en, 12400), '12K');
+      expect(mapMarkCount(en, 60000), '60K');
+      expect(mapMarkCount(en, 124000), '124K');
+      expect(mapMarkCount(en, 1240000), '1.2M');
+      // Never longer than four characters in English.
+      for (final n in [1000, 9999, 12400, 99999, 124000, 999999, 1240000]) {
+        expect(mapMarkCount(en, n).length, lessThanOrEqualTo(4), reason: '$n');
+      }
+    });
+
+    test('in every language the app ships a large count is never longer '
+        'than the number itself', () {
+      for (final locale in AppLocalizations.supportedLocales) {
+        final l10n = lookupAppLocalizations(locale);
+        for (final n in [1000, 15000, 124000, 1500000]) {
+          final text = mapMarkCount(l10n, n);
+          expect(text, isNotEmpty, reason: '$locale $n');
+          expect(
+            text.length,
+            lessThanOrEqualTo('$n'.length),
+            reason: '$locale $n gave $text',
+          );
+        }
+      }
+    });
+
+    test('a language whose short form is no shorter keeps the number', () {
+      // German writes thousands whole, and Arabic's short form is a word.
+      expect(
+        mapMarkCount(lookupAppLocalizations(const Locale('de')), 15000),
+        '15000',
+      );
+      expect(
+        mapMarkCount(lookupAppLocalizations(const Locale('ar')), 15000),
+        '15000',
+      );
     });
   });
 }

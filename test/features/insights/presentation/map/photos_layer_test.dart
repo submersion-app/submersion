@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/features/insights/domain/map/map_life_records.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
+import 'package:submersion/features/insights/presentation/map/layers/heat_legend_strip.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/layers/photo_density_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/photos_layer.dart';
@@ -239,5 +240,44 @@ void main() {
       ),
       [saltPier, karpata],
     );
+  });
+
+  testWidgets('photo density says so when there is no photo to draw, and '
+      'shows its strip when there is', (tester) async {
+    await pumpMapLayer(
+      tester,
+      const PhotoDensityLayer(),
+      overrides: data(const []),
+    );
+    expect(find.text('Photo density'), findsOneWidget);
+    expect(find.text('None in this view'), findsOneWidget);
+    expect(find.byType(HeatLegendStrip), findsNothing);
+
+    await pumpMapLayer(
+      tester,
+      const PhotoDensityLayer(),
+      overrides: data([spot(saltPier, 48)]),
+    );
+    expect(find.byType(HeatLegendStrip), findsOneWidget);
+    expect(find.text('None in this view'), findsNothing);
+  });
+
+  testWidgets('a spot of thousands of photos shows a short count', (
+    tester,
+  ) async {
+    await pumpMapLayer(
+      tester,
+      const PhotosLayer(),
+      overrides: data([spot(saltPier, 12400)]),
+      center: saltPier,
+      zoom: 12,
+    );
+    final big = spot(saltPier, 12400);
+    final mark = tester.widget<MapMark>(
+      find.byKey(ValueKey('photo_mark_${big.key}')),
+    );
+    expect(mark.label, '12K');
+    // A screen reader still hears the whole number.
+    expect(mark.semanticsLabel, contains('12400'));
   });
 }

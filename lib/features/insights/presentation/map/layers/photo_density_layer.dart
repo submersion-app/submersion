@@ -2,9 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/insights/domain/map/map_life_records.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame_points.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/heat_legend_strip.dart';
+import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_life_providers.dart';
 import 'package:submersion/features/maps/domain/entities/heat_map_point.dart';
 import 'package:submersion/features/maps/presentation/widgets/heat_map_layer.dart';
@@ -72,16 +74,34 @@ class _PhotoDensityMapLayer extends ConsumerWidget {
   }
 }
 
-class _PhotoDensityLegend extends StatelessWidget {
+/// The strip when there are photos to draw; otherwise what the Photos
+/// layer's block says of the same data (none in this view, the photos with
+/// no position, or the failure with a retry), so a diver who switched the
+/// layer on is not left wondering whether it worked.
+class _PhotoDensityLegend extends ConsumerWidget {
   const _PhotoDensityLegend();
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    return HeatLegendStrip(
-      title: l10n.insights_map_layer_photoDensity,
-      low: l10n.insights_map_legend_photoDensityLow,
-      high: l10n.insights_map_legend_photoDensityHigh,
+    final title = l10n.insights_map_layer_photoDensity;
+    final photos = ref.watch(mapPhotosProvider);
+    if (photos.value?.spots.isNotEmpty ?? false) {
+      return HeatLegendStrip(
+        title: title,
+        low: l10n.insights_map_legend_photoDensityLow,
+        high: l10n.insights_map_legend_photoDensityHigh,
+      );
+    }
+    return MapLegendBlock.async<MapPhotos>(
+      title: title,
+      value: photos,
+      isEmpty: (data) => data.unplaced == 0,
+      onRetry: () => ref.invalidate(mapPhotosProvider),
+      data: (data) => MapLegendBlock(
+        title: title,
+        notes: [l10n.insights_map_legend_photosOffMap(data.unplaced)],
+      ),
     );
   }
 }
