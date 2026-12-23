@@ -92,4 +92,25 @@ void main() {
       ]);
     });
   });
+
+  group('offeredCourseDays', () {
+    final dates = (start: DateTime(2030, 6, 1), end: DateTime(2030, 6, 8));
+    List<DateTime> offered(DaySpan span, [List<DateTime> days = const []]) =>
+        offeredCourseDays(span, dates: dates, days: days);
+
+    test('is every day shown, those outside the dates among them', () {
+      final span = (start: DateTime(2030, 5, 30), end: DateTime(2030, 6, 9));
+      expect(offered(span), calendarDaysIn(span));
+    });
+
+    test('keeps to the dates and the days of the course once a day years off '
+        'stretches the span', () {
+      final span = (start: DateTime(1970), end: dates.end);
+      expect(offered(span), calendarDaysIn(dates));
+      expect(offered(span, [DateTime(1970), DateTime(2030, 6, 2)]), [
+        DateTime(1970),
+        ...calendarDaysIn(dates),
+      ]);
+    });
+  });
 }

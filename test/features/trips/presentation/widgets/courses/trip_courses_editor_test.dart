@@ -228,6 +228,61 @@ void main() {
     expect(chipOf(tester, 'rescue', 2).selected, isTrue);
   });
 
+  testWidgets('courses stay where they are while days are chosen, and one '
+      'added goes last', (tester) async {
+    final deep = fakeCourse('deep', 'Deep Diver');
+    final advanced = fakeCourse('advanced', 'Advanced');
+    await pumpTripCourses(
+      tester,
+      courses: [advanced, deep, nitrox],
+      stored: FakeTripCourses(links: [fakeLink('deep'), fakeLink('nitrox')]),
+    );
+    await unlockTrip(tester);
+    await openCourses(tester);
+    double top(String id) => tester.getTopLeft(remove(id)).dy;
+    expect(top('deep'), lessThan(top('nitrox')));
+
+    // Sorted by first day, Nitrox would now jump above Deep Diver, under
+    // the finger reaching for its next day.
+    await tester.tap(chip('nitrox', 2));
+    await tester.pumpAndSettle();
+    expect(chipOf(tester, 'nitrox', 2).selected, isTrue);
+    expect(top('deep'), lessThan(top('nitrox')));
+
+    await tester.tap(find.byKey(const Key('trip-courses-add')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Advanced'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.common_action_done).last);
+    await tester.pumpAndSettle();
+    expect(top('nitrox'), lessThan(top('advanced')));
+  });
+
+  testWidgets('a dive dated years off does not add a chip per day between', (
+    tester,
+  ) async {
+    // As a dive computer whose clock was reset logs one.
+    final misdated = DateTime(2027, 1, 1);
+    await pumpTripCourses(
+      tester,
+      courses: [rescue],
+      stored: FakeTripCourses(
+        links: [fakeLink('rescue')],
+        dives: [(courseId: 'rescue', tripId: 't1', day: misdated)],
+      ),
+      dives: [Dive(id: 'x', dateTime: misdated)],
+    );
+    await unlockTrip(tester);
+    await openCourses(tester);
+
+    // The trip's eight days and the dive's own, numbered as the trip's
+    // pages number them.
+    expect(find.byType(FilterChip), findsNWidgets(9));
+    expect(chipOf(tester, 'rescue', 1).selected, isTrue);
+    final first = redSeaDay(1).difference(misdated).inHours / 24;
+    expect(chip('rescue', first.round() + 1), findsOneWidget);
+  });
+
   for (final width in [360.0, 1100.0]) {
     testWidgets('the days of a month wrap at $width', (tester) async {
       await pumpTripCourses(

@@ -258,7 +258,7 @@ class ItineraryDayCard extends ConsumerWidget {
                 if (courses.isNotEmpty) ...[
                   const SizedBox(height: Spacing.s8),
                   Padding(
-                    padding: const EdgeInsets.only(left: 48),
+                    padding: const EdgeInsets.only(left: Spacing.s48),
                     child: DayCourseChips(courses: courses),
                   ),
                 ],

@@ -36,7 +36,20 @@ class TripCoursesEditor extends ConsumerStatefulWidget {
 class _TripCoursesEditorState extends ConsumerState<TripCoursesEditor> {
   late final _list = tripCoursesList(ref.read);
 
+  /// The courses in the order they were first drawn. The card orders them by
+  /// first day; while it is open they stay put, or choosing a day would move
+  /// its course from under the finger reaching for the next.
+  final List<String> _order = [];
+
   EditSession<Trip> get _session => widget.session;
+
+  List<TripCourse> _inOrder(List<TripCourse> courses) {
+    for (final c in courses) {
+      if (!_order.contains(c.course.id)) _order.add(c.course.id);
+    }
+    final byId = {for (final c in courses) c.course.id: c};
+    return [for (final id in _order) ?byId[id]];
+  }
 
   @override
   void initState() {
@@ -96,7 +109,8 @@ class _TripCoursesEditorState extends ConsumerState<TripCoursesEditor> {
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          for (final course in courses) _course(context, course, span),
+          for (final course in _inOrder(courses))
+            _course(context, course, span),
           TextButton.icon(
             key: const Key('trip-courses-add'),
             onPressed: _add,
@@ -170,12 +184,27 @@ class _TripCoursesEditorState extends ConsumerState<TripCoursesEditor> {
   Widget _days(TripCourse course, DaySpan span) {
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
+    final working = _session.working;
+    final start = working.startDate, end = working.endDate;
+    if (start == null || end == null) return const SizedBox.shrink();
+    final offered = offeredCourseDays(
+      span,
+      dates: (start: start, end: end),
+      days: course.days,
+    );
     return Wrap(
       spacing: Spacing.s6,
       runSpacing: Spacing.s4,
       children: [
-        for (final (index, day) in calendarDaysIn(span).indexed)
-          _day(l10n, units.formatMonthDay(day), course, index + 1, day),
+        for (final day in offered)
+          _day(
+            l10n,
+            units.formatMonthDay(day),
+            course,
+            // Counted from the span's start, as the itinerary counts.
+            calendarDaysBetween(span.start, day) + 1,
+            day,
+          ),
       ],
     );
   }

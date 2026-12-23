@@ -88,6 +88,26 @@ List<DateTime> calendarDaysIn(DaySpan span) => [
     DateTime(span.start.year, span.start.month, span.start.day + i),
 ];
 
+/// The most days offered one by one: a year, the longest a trip is likely to
+/// be.
+const _mostDaysOffered = 366;
+
+/// Pure. The days a course can be put on, of a trip showing [span] whose own
+/// dates are [dates]: all of [span]. One dive dated years off, as a computer
+/// whose clock was reset logs it, stretches [span] to cover it; past a year,
+/// only the trip's own dates and the [days] the course has are offered, not
+/// the thousands between.
+List<DateTime> offeredCourseDays(
+  DaySpan span, {
+  required DaySpan dates,
+  required Iterable<DateTime> days,
+}) => calendarDaysBetween(span.start, span.end) < _mostDaysOffered
+    ? calendarDaysIn(span)
+    : normalizedCourseDays([
+        ...calendarDaysIn(dates),
+        ...shownCourseDays(days, span),
+      ]);
+
 String _iso(DateTime day) =>
     '${day.year.toString().padLeft(4, '0')}-'
     '${day.month.toString().padLeft(2, '0')}-'
