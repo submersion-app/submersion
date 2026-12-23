@@ -155,6 +155,51 @@ void main() {
     });
   });
 
+  test('a warm-up whose script died is replaced in the same init', () {
+    fakeAsync((async) {
+      final (:signIn, :created) = standIn([_Plugin(loaded: false), _Plugin()]);
+      signIn.warmUp();
+      async.elapse(const Duration(minutes: 1));
+
+      var ready = false;
+      signIn.init(params).then((_) => ready = true);
+      async.elapse(const Duration(seconds: 1));
+      expect(ready, isTrue);
+      expect(created, hasLength(2));
+      expect(created.last.calls, ['init id']);
+    });
+  });
+
+  test('a warm-up that loaded long ago is used as it is', () {
+    fakeAsync((async) {
+      final (:signIn, :created) = standIn([_Plugin()]);
+      signIn.warmUp();
+      async.elapse(const Duration(minutes: 1));
+
+      var ready = false;
+      signIn.init(params).then((_) => ready = true);
+      async.elapse(const Duration(minutes: 1));
+      expect(ready, isTrue);
+      expect(created.single.calls, ['init id']);
+    });
+  });
+
+  test('a warm-up still within its time is waited for', () {
+    fakeAsync((async) {
+      final (:signIn, :created) = standIn([_Plugin(loaded: false)]);
+      signIn.warmUp();
+      async.elapse(const Duration(seconds: 5));
+
+      var ready = false;
+      signIn.init(params).then((_) => ready = true);
+      async.elapse(const Duration(seconds: 10));
+      created.single.script.complete();
+      async.flushMicrotasks();
+      expect(ready, isTrue);
+      expect(created, hasLength(1));
+    });
+  });
+
   test('signing out before any sign-in does nothing', () async {
     final (:signIn, :created) = standIn([_Plugin()]);
     await signIn.signOut(const SignOutParams());

@@ -8,6 +8,7 @@ environment:
   flutter: ">=3.10.0"
 
 dependencies:
+  clock: ^1.1.2
   flutter:
     sdk: flutter
   flutter_web_plugins:

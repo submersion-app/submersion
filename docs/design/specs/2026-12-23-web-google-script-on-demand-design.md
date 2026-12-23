@@ -75,6 +75,8 @@ What the official site does while the script loads:
   - `warmUp()` creates the real plugin, which starts the script. It never throws.
   - `init()` creates it if needed and waits for it. Past the limit it drops that
     plugin object and throws, so the next `init()` starts a fresh one.
+    A warm-up older than the limit whose script is still missing is replaced
+    within the same `init()`, since it may have failed before the network returned.
   - Before a successful `init()`, `signOut()` and `clearAuthorizationToken()` do
     nothing (there is no Google session in the page), and the calls that need one
     throw. The real plugin waits forever in all of these cases.

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
 
 /// Google's sign-in script did not load in time: the network is down or slow,
@@ -39,11 +40,16 @@ class DeferredGoogleSignIn extends GoogleSignInPlatform {
 
   bool _ready = false;
 
+  /// How long ago [warmUp] asked for the script, until an [init] uses it.
+  Stopwatch? _sinceWarmUp;
+
   /// Starts loading the script. Never throws: the sign-in that follows tries
   /// again, and reports it.
   void warmUp() {
+    if (_plugin != null) return;
     try {
-      _plugin ??= _create();
+      _plugin = _create();
+      _sinceWarmUp = clock.stopwatch()..start();
     } catch (_) {
       // Left for init to report.
     }
@@ -64,13 +70,21 @@ class DeferredGoogleSignIn extends GoogleSignInPlatform {
     GoogleSignInPlatform plugin,
     InitParameters params,
   ) async {
+    final warmedFor = _sinceWarmUp?.elapsed ?? Duration.zero;
+    _sinceWarmUp = null;
     try {
-      await plugin
-          .init(params)
-          .timeout(
-            _loadLimit,
-            onTimeout: () => throw const GoogleScriptNotLoaded(),
-          );
+      // A warm-up can have failed unseen, with the network back since. One
+      // that has had its whole time either is there by now, and answers at
+      // once, or gives way to a new load.
+      if (warmedFor < _loadLimit) {
+        await _load(plugin, params, _loadLimit);
+      } else {
+        try {
+          await _load(plugin, params, const Duration(seconds: 1));
+        } on GoogleScriptNotLoaded {
+          await _load(_plugin = _create(), params, _loadLimit);
+        }
+      }
       _ready = true;
     } catch (_) {
       // A plugin loads the script once and accepts one init, so another try
@@ -79,6 +93,14 @@ class DeferredGoogleSignIn extends GoogleSignInPlatform {
       rethrow;
     }
   }
+
+  Future<void> _load(
+    GoogleSignInPlatform plugin,
+    InitParameters params,
+    Duration limit,
+  ) => plugin
+      .init(params)
+      .timeout(limit, onTimeout: () => throw const GoogleScriptNotLoaded());
 
   /// The plugin after a successful [init]. Before one, the real plugin's calls
   /// would wait forever.
