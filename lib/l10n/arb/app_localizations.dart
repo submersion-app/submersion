@@ -117058,6 +117058,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This dive is no longer in your log.'**
   String get diveDay_debrief_gone;
+
+  /// Button on the GPS recording card of the Tracks page: opens the Dive day page
+  ///
+  /// In en, this message translates to:
+  /// **'Open dive day'**
+  String get diveDay_open;
+
+  /// Subtitle of the Dive day row in the Add dive sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Big buttons for marking dives and logging conditions at the site'**
+  String get diveDay_addSheet_subtitle;
 }
 
 class _AppLocalizationsDelegate

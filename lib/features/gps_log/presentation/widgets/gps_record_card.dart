@@ -1,8 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/router/dive_day_location.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_day/presentation/dive_day_availability.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/gps_log/data/services/gps_track_recorder.dart';
 import 'package:submersion/features/gps_log/presentation/gps_recording_actions.dart';
@@ -123,6 +127,16 @@ class GpsRecordCard extends ConsumerWidget {
                   onPressed: () => _enterWater(context, ref, diverId),
                 ),
               ],
+            ],
+            // The same marks on one big-button screen (issue #6052), on
+            // the devices that record.
+            if (diveDayAvailable(ref.watch(deviceCapabilitiesProvider))) ...[
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                icon: const Icon(Icons.sailing),
+                label: Text(l10n.diveDay_open),
+                onPressed: () => context.push(kDiveDayLocation),
+              ),
             ],
           ],
         ),

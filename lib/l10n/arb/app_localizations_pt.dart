@@ -75386,4 +75386,11 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveDay_debrief_gone => 'This dive is no longer in your log.';
+
+  @override
+  String get diveDay_open => 'Open dive day';
+
+  @override
+  String get diveDay_addSheet_subtitle =>
+      'Big buttons for marking dives and logging conditions at the site';
 }

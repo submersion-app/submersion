@@ -43504,5 +43504,9 @@
   "diveDay_debrief_stars": "{count, plural, one{{count} star} other{{count} stars}}",
   "@diveDay_debrief_stars": {"description": "Screen reader label of a rating star in the debrief", "placeholders": {"count": {"type": "int"}}},
   "diveDay_debrief_gone": "This dive is no longer in your log.",
-  "@diveDay_debrief_gone": {"description": "Message when a debrief is opened for a dive that was deleted meanwhile"}
+  "@diveDay_debrief_gone": {"description": "Message when a debrief is opened for a dive that was deleted meanwhile"},
+  "diveDay_open": "Open dive day",
+  "@diveDay_open": {"description": "Button on the GPS recording card of the Tracks page: opens the Dive day page"},
+  "diveDay_addSheet_subtitle": "Big buttons for marking dives and logging conditions at the site",
+  "@diveDay_addSheet_subtitle": {"description": "Subtitle of the Dive day row in the Add dive sheet"}
 }

@@ -328,6 +328,16 @@ GoRoute(
 | `/dive-computers/:computerId` | computerDetail | DeviceDetailPage |
 | `/dive-computers/:computerId/download` | computerDownload | DeviceDownloadPage |
 
+### Dive Day
+
+Outside the shell, like onboarding: a full screen with no navigation bar.
+Offered in the installed iOS and Android apps; on a desktop app the route
+redirects to `/tracks`, and in a browser to the unavailable page.
+
+| Path | Name | Screen |
+|------|------|--------|
+| `/dive-day` | diveDay | DiveDayPage |
+
 ### Onboarding
 
 | Path | Name | Screen |

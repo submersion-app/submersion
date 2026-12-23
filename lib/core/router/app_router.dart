@@ -277,7 +277,10 @@ import 'package:submersion/features/certification_agencies/presentation/pages/ce
 import 'package:submersion/features/demo_mode/presentation/demo_sealed_routes.dart';
 import 'package:submersion/features/demo_mode/presentation/pages/demo_unavailable_page.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/router/dive_day_location.dart';
 import 'package:submersion/core/router/web_unavailable_routes.dart';
+import 'package:submersion/features/dive_day/presentation/dive_day_availability.dart';
+import 'package:submersion/features/dive_day/presentation/pages/dive_day_page.dart';
 import 'package:submersion/shared/widgets/web_unavailable_page.dart';
 import 'package:submersion/features/species_id/presentation/pages/marine_life_identification_page.dart';
 import 'package:submersion/features/species_id/presentation/pages/species_review_page.dart';
@@ -352,6 +355,17 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         name: 'welcome',
         builder: (context, state) =>
             const SetupWizardPage(mode: SetupWizardMode.firstRun),
+      ),
+      // Dive day (issue #6052): one full screen for the day at the site.
+      // Outside the shell, so neither the navigation bar nor the recording
+      // strip (with its own small mark button) shows on it. A direct child
+      // of the shell could not ask for the root navigator.
+      GoRoute(
+        path: kDiveDayLocation,
+        name: 'diveDay',
+        redirect: (context, state) =>
+            diveDayRedirect(ref.read(deviceCapabilitiesProvider)),
+        builder: (context, state) => const DiveDayPage(),
       ),
       ShellRoute(
         builder: (context, state, child) => CallbackShortcuts(
