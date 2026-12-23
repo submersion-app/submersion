@@ -283,6 +283,20 @@ void main() {
     await tester.pump(const Duration(minutes: 1));
   });
 
+  testWidgets('the legend and the credit let touches through', (tester) async {
+    await pumpScene(tester);
+    view(tester).onStatus!(LakeViewStatus.ready);
+    await tester.pump();
+    for (final key in ['lakeMapLegend', 'lakeMapAttribution']) {
+      final overlay = find.byKey(ValueKey(key));
+      final hits = tester
+          .hitTestOnBinding(tester.getCenter(overlay))
+          .path
+          .map((entry) => entry.target);
+      expect(hits, isNot(contains(tester.renderObject(overlay))), reason: key);
+    }
+  });
+
   testWidgets('switched off overlays leave their markers out', (tester) async {
     await pumpScene(tester, visible: const {});
     expect(view(tester).markers, isEmpty);

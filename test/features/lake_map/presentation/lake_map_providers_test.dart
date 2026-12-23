@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/legacy.dart';
@@ -10,6 +11,7 @@ import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
@@ -109,6 +111,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+          lakeOfflineStoreProvider.overrideWith((ref) async => null),
           lakePackClientProvider.overrideWithValue(
             LakePackClient(
               client: MockClient((_) async {
@@ -140,6 +143,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+          lakeOfflineStoreProvider.overrideWith((ref) async => null),
           lakePackClientProvider.overrideWithValue(
             LakePackClient(
               client: MockClient((_) async => http.Response('', 403)),
@@ -163,6 +167,7 @@ void main() {
       final container = ProviderContainer(
         overrides: [
           lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+          lakeOfflineStoreProvider.overrideWith((ref) async => null),
           lakePackClientProvider.overrideWithValue(
             LakePackClient(
               client: MockClient(
@@ -184,6 +189,38 @@ void main() {
         isA<LakePackException>(),
       );
     });
+
+    test(
+      'an offline store that cannot be opened leaves that failure',
+      () async {
+        final container = ProviderContainer(
+          overrides: [
+            lakePackCoverageStoreProvider.overrideWith((ref) async => null),
+            lakeOfflineStoreProvider.overrideWith(
+              (ref) async => throw const FileSystemException('denied'),
+            ),
+            lakePackClientProvider.overrideWithValue(
+              LakePackClient(
+                client: MockClient(
+                  (_) async => throw http.ClientException('offline'),
+                ),
+                url: Uri.parse('https://example.org/manifest.json'),
+              ),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        final error = Completer<Object>();
+        final sub = container.listen(lakeWaterProvider('ch-alpha'), (_, next) {
+          if (next.hasError && !error.isCompleted) error.complete(next.error!);
+        }, fireImmediately: true);
+        addTearDown(sub.close);
+        expect(
+          await error.future.timeout(const Duration(seconds: 5)),
+          isA<LakePackException>(),
+        );
+      },
+    );
 
     test('finds a water by id, null for an unknown one or no pack', () async {
       final container = ProviderContainer(

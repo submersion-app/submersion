@@ -104,6 +104,58 @@ void main() {
       expectWholeLake(camera, upright);
     });
 
+    /// Runs the flight under way to its end.
+    void land(LakeCameraController camera) {
+      for (var i = 0; i < 300 && camera.advanceFlight(1 / 60); i++) {
+        camera.update(1 / 60);
+      }
+      camera.update(1 / 60);
+      expect(camera.flying, isFalse);
+    }
+
+    test('sends a camera on its way home to the new pose', () {
+      final camera = opened(wide)..position = vm.Vector3(500, 900, 0);
+      camera.flyHome();
+      for (var i = 0; i < 30; i++) {
+        camera
+          ..advanceFlight(1 / 60)
+          ..update(1 / 60);
+      }
+      turnTo(camera, upright);
+      expect(camera.flying, isTrue, reason: 'it flies on, without a jump');
+      land(camera);
+      expect(camera.atHome, isTrue);
+      expectWholeLake(camera, upright);
+      // At home again, so the next change of shape moves it along.
+      turnTo(camera, wide);
+      expect(camera.atHome, isTrue);
+    });
+
+    test('lets a flight to a site go on', () {
+      final camera = opened(wide)..flyTo(vm.Vector3(2000, 0, 500));
+      camera
+        ..advanceFlight(1 / 60)
+        ..update(1 / 60);
+      turnTo(camera, upright);
+      expect(camera.flying, isTrue);
+      land(camera);
+      expect(camera.atHome, isFalse);
+      expect(camera.position.y, closeTo(160, 1));
+    });
+
+    test('leaves a camera whose flight home the diver stopped', () {
+      final camera = opened(wide)..position = vm.Vector3(500, 900, 0);
+      camera
+        ..flyHome()
+        ..advanceFlight(1 / 60)
+        ..update(1 / 60)
+        ..stopFlight();
+      final before = camera.position;
+      turnTo(camera, upright);
+      expect(camera.flying, isFalse);
+      expect((camera.position - before).length, lessThan(1e-3));
+    });
+
     test('leaves a camera the diver only turned', () {
       final camera = opened(wide)..look(const Offset(200, 0));
       final before = camera.position;

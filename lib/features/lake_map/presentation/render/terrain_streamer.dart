@@ -9,6 +9,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/lake_map/domain/terrain/first_view.dart';
 import 'package:submersion/features/lake_map/domain/terrain/ground_height.dart';
+import 'package:submersion/features/lake_map/domain/terrain/imagery_patience.dart';
 import 'package:submersion/features/lake_map/domain/terrain/imagery_tile.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
@@ -180,6 +181,7 @@ class TerrainStreamer {
     _generation++;
     _imageryTextures.clear();
     _imageryRetryAt.clear();
+    _patience.reset();
     for (final live in [..._live.values, ..._dropped.values]) {
       live.hasImagery = false;
       _applyImageryMode(live);
@@ -394,14 +396,21 @@ class TerrainStreamer {
   /// from an offline lake) must not wait for the map.
   static const _imageryWait = Duration(milliseconds: 800);
 
+  /// Ends that wait for all tiles while map tiles keep missing it.
+  final ImageryPatience _patience = ImageryPatience(_imageryWait);
+
   /// The imagery for a new terrain tile if it arrives within
   /// [_imageryWait]. One still on its way is picked up by [_requestImagery]
-  /// once the tile is drawn; one that failed waits for the retry.
-  Future<_Imagery?> _imageryAtOnce(TileId id) {
+  /// once the tile is drawn, as is one not waited for (see [_patience]);
+  /// one that failed waits for the retry.
+  Future<_Imagery?> _imageryAtOnce(TileId id) async {
+    if (!_patience.waits) return null;
     final generation = _generation;
     final result = Completer<_Imagery?>();
     final timer = Timer(_imageryWait, () {
-      if (!result.isCompleted) result.complete(null);
+      if (result.isCompleted) return;
+      if (generation == _generation) _patience.missed();
+      result.complete(null);
     });
     _imageryFor(id).then((imagery) {
       timer.cancel();
@@ -450,11 +459,13 @@ class TerrainStreamer {
     LakeImagerySource source,
     TileId tile,
   ) async {
+    final watch = Stopwatch()..start();
     try {
       final bytes = await source.read(tile.z, tile.x, tile.y);
       if (bytes == null || _disposed) return null;
       final decoded = await decodeWithPlatformCodec(bytes);
       if (decoded == null || _disposed) return null;
+      if (source == _imagery) _patience.loaded(watch.elapsed);
       return Texture2D.fromPixels(
         decoded.rgba,
         decoded.size,

@@ -56,8 +56,13 @@ class LakeCameraController extends FlyCameraController {
   /// The pose the last flight step set, to turn by the difference only.
   LakePose? _flightPose;
 
-  /// Whether a [flyTo] flight is under way.
+  /// Whether a flight ([flyTo] or [flyHome]) is under way.
   bool get flying => _flight != null;
+
+  /// Whether the flight under way goes [home]. It ends on the pose [home]
+  /// had when it started: call [flyHome] again after changing that.
+  bool get flyingHome => _flyingHome;
+  bool _flyingHome = false;
 
   /// Flies to look at local point [target] from [distance] metres back along
   /// the current heading and [height] metres above the water surface. Any
@@ -81,6 +86,7 @@ class LakeCameraController extends FlyCameraController {
     final h = home;
     if (h == null) return;
     _fly((position: h.clone(), yaw: homeYaw, pitch: homePitch));
+    _flyingHome = true;
   }
 
   /// The camera's pose, with the direction [look] steers towards: a flight
@@ -89,6 +95,7 @@ class LakeCameraController extends FlyCameraController {
 
   void _fly(LakePose to) {
     final from = _pose();
+    _flyingHome = false;
     _flightPose = from;
     _flight = LakeFlight(from: from, to: to);
   }
@@ -116,6 +123,7 @@ class LakeCameraController extends FlyCameraController {
   void stopFlight() {
     _flight = null;
     _flightPose = null;
+    _flyingHome = false;
   }
 
   @override
