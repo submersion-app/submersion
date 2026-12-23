@@ -1,5 +1,3 @@
-import 'dart:convert';
-
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
@@ -9,6 +7,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/equipment/domain/entities/overdue_service_entry.dart';
+import 'package:submersion/features/pre_dive/data/repositories/overdue_services_codec.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_checklist_template.dart'
     as domain;
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.dart'
@@ -137,7 +136,7 @@ class PreDiveSessionRepository {
                   completedAt: Value(item.completedAt?.millisecondsSinceEpoch),
                   equipmentId: Value(item.equipmentId),
                   overdueServices: Value(
-                    _encodeOverdueServices(item.overdueServices),
+                    encodeOverdueServices(item.overdueServices),
                   ),
                   sourceItemId: Value(item.sourceItemId),
                   sourceValueNumber: Value(item.sourceValueNumber),
@@ -485,9 +484,7 @@ class PreDiveSessionRepository {
               overdueServices: isNoteEdit
                   ? const Value.absent()
                   : Value(
-                      isPending
-                          ? null
-                          : _encodeOverdueServices(overdueServices),
+                      isPending ? null : encodeOverdueServices(overdueServices),
                     ),
               // Frozen alongside overdueServices and cleared by the same
               // rule: a reset returns the item to pending, where a stale
@@ -777,7 +774,7 @@ class PreDiveSessionRepository {
             ? null
             : DateTime.fromMillisecondsSinceEpoch(row.completedAt!),
         equipmentId: row.equipmentId,
-        overdueServices: _decodeOverdueServices(row.overdueServices),
+        overdueServices: decodeOverdueServices(row.overdueServices),
         sourceItemId: row.sourceItemId,
         sourceValueNumber: row.sourceValueNumber,
         reconfirmedAt: row.reconfirmedAt == null
@@ -789,20 +786,4 @@ class PreDiveSessionRepository {
         createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
         updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
       );
-
-  /// Null in, null out: "no frozen snapshot" (pending, or not passed by the
-  /// caller) stays represented as a SQL NULL rather than an empty JSON array,
-  /// so it stays distinguishable from "resolved with nothing overdue".
-  String? _encodeOverdueServices(List<OverdueServiceEntry>? entries) =>
-      entries == null
-      ? null
-      : jsonEncode(entries.map((e) => e.toJson()).toList());
-
-  List<OverdueServiceEntry>? _decodeOverdueServices(String? raw) {
-    if (raw == null) return null;
-    final decoded = jsonDecode(raw) as List;
-    return decoded
-        .map((e) => OverdueServiceEntry.fromJson(e as Map<String, dynamic>))
-        .toList();
-  }
 }
