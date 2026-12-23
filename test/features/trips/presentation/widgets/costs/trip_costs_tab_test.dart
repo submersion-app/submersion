@@ -319,6 +319,13 @@ void main() {
     ),
   );
 
+  testWidgets('the estimate fits a narrow phone', (tester) async {
+    await pump(tester, estimateButton(), size: const Size(360, 900));
+    await openEstimate(tester);
+    expect(find.byKey(const ValueKey('estimate-add')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a price with no currency combines with the default one', (
     tester,
   ) async {
