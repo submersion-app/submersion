@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -91,10 +92,17 @@ class EquipmentFindingsRepository {
   /// drops it.
   Future<List<FindingSummary>> getUndismissedSummaries() async {
     final t = _db.equipmentFindings;
+    // A rental's findings (issue #5838) are from before it was one: kept,
+    // and not shown while it is not the diver's to maintain.
+    final rentals = _db.selectOnly(_db.equipment)
+      ..addColumns([_db.equipment.id])
+      ..where(_db.equipment.status.equals(EquipmentStatus.rental.name));
     final rows =
         await (_db.selectOnly(t)
               ..addColumns([t.equipmentId, t.ruleId, t.severity])
-              ..where(t.dismissedAt.isNull()))
+              ..where(
+                t.dismissedAt.isNull() & t.equipmentId.isNotInQuery(rentals),
+              ))
             .get();
     final summaries = <FindingSummary>[];
     for (final row in rows) {
