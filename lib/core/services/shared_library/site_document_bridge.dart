@@ -2,7 +2,6 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/features/dive_sites/domain/site_dive_type_ids_codec.dart';
-import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/shared_library/shared_library_store.dart';
