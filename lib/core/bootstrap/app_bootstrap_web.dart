@@ -14,6 +14,7 @@ import 'package:submersion/core/services/log_environment.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
 import 'package:submersion/core/services/web_library_paths.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/demo_mode/data/demo_paths.dart';
 import 'package:submersion/features/media/data/streaming/media_stream_worker_host.dart';
 
@@ -61,6 +62,8 @@ Future<void> bootstrapWeb({
 
   final prefs = await loadPreferences();
   applyStartupPreferences(prefs);
+  // Before the database opens and before the first frame (issue #4165).
+  ViewOnlyMode.instance.load(prefs);
 
   final appSupportDir = await supportDirectory();
   final logFileService = await attachFileLogging(

@@ -27,6 +27,7 @@ import 'global_state_scanner.dart';
 /// * `QualityScanScheduler.enabled`, `SensorSummaryScheduler.enabled`,
 ///   `DerivedMetricsScheduler.enabled`, `debugCanShareFiles`, `GoogleFonts.config.allowRuntimeFetching` or
 ///   `DemoModeGate.instance.debugActive`,
+///   `ViewOnlyMode.instance.debugActive`,
 ///   `OnnxVisionEngine.debugLibraryLoadsOverride` or
 ///   `debugLinuxFfmpegProbeOverride`: call
 ///   `applyGlobalTestDefaults()` from
