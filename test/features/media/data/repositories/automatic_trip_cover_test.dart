@@ -52,6 +52,9 @@ void main() {
     String type = 'photo',
     bool favorite = false,
     bool orphaned = false,
+    int? uploadedAt,
+    int? compressedAt,
+    int? thumbAt,
     int takenAt = 5000,
   }) => db
       .into(db.media)
@@ -64,6 +67,12 @@ void main() {
           fileType: Value(type),
           isFavorite: Value(favorite),
           isOrphaned: Value(orphaned),
+          contentHash: Value(
+            (uploadedAt ?? compressedAt ?? thumbAt) == null ? null : 'h-$id',
+          ),
+          remoteUploadedAt: Value(uploadedAt),
+          remoteCompressedUploadedAt: Value(compressedAt),
+          remoteThumbUploadedAt: Value(thumbAt),
           takenAt: Value(takenAt),
           createdAt: 0,
           updatedAt: 0,
@@ -147,6 +156,24 @@ void main() {
     await media('lost', diveId: 'd1', favorite: true, orphaned: true);
     await media('clip', diveId: 'd1', type: 'video');
     expect(await automatic('t1'), ['clip']);
+  });
+
+  // Drawing a photo from the cloud flags its missing original. Left out for
+  // that, the photo on show would give way to the next, and that one to the
+  // next, through the whole trip.
+  test('a photo whose original is gone stays while the media store holds '
+      'it', () async {
+    await media('original', diveId: 'd1', orphaned: true, uploadedAt: 1);
+    await media('smaller', diveId: 'd1', orphaned: true, compressedAt: 1);
+    await media(
+      'poster',
+      diveId: 'd1',
+      type: 'video',
+      orphaned: true,
+      thumbAt: 1,
+    );
+    await media('nowhere', diveId: 'd1', orphaned: true, favorite: true);
+    expect(await automatic('t1'), ['original', 'smaller', 'poster']);
   });
 
   test("another trip's photos are not picked", () async {

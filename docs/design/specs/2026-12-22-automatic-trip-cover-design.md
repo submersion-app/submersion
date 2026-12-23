@@ -50,7 +50,8 @@ Proposed here, for approval:
    pick changes only when the trip's photos, favourites or tags do.
 4. **Which photos count:** those the diver could choose by hand today
    (`CoverPhotoRepository`): on the trip, its dives or its side trips, and
-   visible to the current profile. Photos known to be missing are left out.
+   visible to the current profile. Photos known to be missing are left out,
+   unless cloud storage holds a copy.
 5. **A photo this device cannot draw** is passed over for the next in rank.
    After three failures the header shows no photo, as today, even if other
    photos have joined the shortlist since. The header
@@ -58,7 +59,9 @@ Proposed here, for approval:
    a dive card may still have the thumbnail of a photo whose original failed.
    A cover chosen by hand keeps today's behaviour.
    A photo held only in cloud storage loads its original, as a chosen cover
-   does, so it is sharp; the stored thumbnail is only 512 px wide.
+   does, so it is sharp; the stored thumbnail is only 512 px wide. While a
+   slow download runs the header keeps its loading tile, for up to about three
+   minutes, and then the photo counts as one this device cannot draw.
 6. **The unlocked header** shows the automatic photo with the caption "Picked
    automatically" and the Choose button, without Remove. Removing a chosen
    cover brings the automatic one back while the setting is on.

@@ -114,6 +114,20 @@ class MediaItemView extends ConsumerStatefulWidget {
   /// picked itself: looking at one must not queue a sync (issue #6062).
   final bool recordsMissing;
 
+  /// Whether a photo still downloading when the wait for it runs out keeps
+  /// its loading tile and is asked for again, joining the same download, in
+  /// place of the placeholder that waits for a tap. After
+  /// [maxSlowFetchRetries] it counts as failed ([onImageFailed]). For a photo
+  /// the app picked itself, behind which nobody waits (issue #6062).
+  final bool waitsForSlowFetch;
+
+  /// How long [waitsForSlowFetch] pauses before it asks again, on top of the
+  /// wait each request already makes.
+  static const slowFetchRetryDelay = Duration(seconds: 1);
+
+  /// How often [waitsForSlowFetch] asks again: about three minutes in all.
+  static const maxSlowFetchRetries = 5;
+
   /// Where the image sits in its box when [fit] crops it.
   final Alignment alignment;
 
@@ -128,6 +142,7 @@ class MediaItemView extends ConsumerStatefulWidget {
     this.onImageReady,
     this.onImageFailed,
     this.recordsMissing = true,
+    this.waitsForSlowFetch = false,
     this.alignment = Alignment.center,
   });
 
@@ -207,8 +222,24 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
     if (first || widget.thumbnail) _future = _resolve();
   }
 
+  /// The next try of [MediaItemView.waitsForSlowFetch], and how many this
+  /// item has had.
+  Timer? _slowFetchTimer;
+  int _slowFetchRetries = 0;
+
+  void _waitLonger(String itemId) {
+    if (!widget.waitsForSlowFetch || widget.item.id != itemId) return;
+    if (_slowFetchRetries == MediaItemView.maxSlowFetchRetries) {
+      return _reportFailed(itemId);
+    }
+    _slowFetchRetries++;
+    _slowFetchTimer?.cancel();
+    _slowFetchTimer = Timer(MediaItemView.slowFetchRetryDelay, _retry);
+  }
+
   @override
   void dispose() {
+    _slowFetchTimer?.cancel();
     _stopSizeWatch();
     super.dispose();
   }
@@ -284,6 +315,8 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
   void didUpdateWidget(covariant MediaItemView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (_inputsChanged(oldWidget)) {
+      _slowFetchTimer?.cancel();
+      _slowFetchRetries = 0;
       _future = _resolve();
     }
   }
@@ -335,8 +368,10 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
     // no one is watching this resolution.
     if (!mounted) return resolution;
     final data = resolution.data;
-    if (data is UnavailableData && data.kind != UnavailableKind.stillFetching) {
-      _reportFailed(forId);
+    if (data is UnavailableData) {
+      data.kind == UnavailableKind.stillFetching
+          ? _waitLonger(forId)
+          : _reportFailed(forId);
     }
     ref
         .read(mediaServingRecorderProvider)
@@ -722,6 +757,9 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
             ),
             resolved: true,
           ),
+          UnavailableData(kind: UnavailableKind.stillFetching)
+              when widget.waitsForSlowFetch =>
+            _loading(),
           UnavailableData(kind: UnavailableKind.stillFetching) =>
             GestureDetector(
               onTap: _retry,
@@ -752,29 +790,4 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
       },
     );
   }
-}
-
-final _imageErrorLog = LoggerService.forClass(MediaItemView);
-
-/// Graceful fallback when image bytes fail to decode (corrupt/unsupported), so
-/// the raw "Invalid image data" exception never reaches the UI. Shows a
-/// broken-image tile rather than the "file not found" placeholder: the file is
-/// present, it just couldn't be rendered.
-///
-/// The underlying error is logged: `errorBuilder` suppresses the framework's
-/// own console report, so without this a load/decode failure (sandbox denial,
-/// truncated bytes, unsupported codec) leaves no trace anywhere.
-Widget _imageError(BuildContext context, Object error, StackTrace? stack) {
-  _imageErrorLog.warning(
-    'Image failed to load/decode',
-    error: error,
-    stackTrace: stack,
-  );
-  final scheme = Theme.of(context).colorScheme;
-  return ColoredBox(
-    color: scheme.surfaceContainerHighest,
-    child: Center(
-      child: Icon(Icons.broken_image_outlined, color: scheme.onSurfaceVariant),
-    ),
-  );
 }

@@ -14,6 +14,8 @@ import 'package:submersion/features/media/presentation/providers/cover_photo_pro
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/cover_band.dart';
+import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
+import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_header_card_editor.dart';
@@ -26,14 +28,19 @@ import '../../../media_store/support/fake_local_file_resolver.dart';
 
 /// Serves a picture for every photo but those in [broken].
 class _SomeBroken extends FakeLocalFileResolver {
-  _SomeBroken(this.broken) : super(BytesData(bytes: onePixelPng()));
+  _SomeBroken(this.broken, this.slow) : super(BytesData(bytes: onePixelPng()));
 
   final Set<String> broken;
+
+  /// Photos still on their way from cloud storage.
+  final Set<String> slow;
 
   @override
   Future<MediaSourceData> resolve(MediaItem item) async =>
       broken.contains(item.id)
       ? const UnavailableData(kind: UnavailableKind.notFound)
+      : slow.contains(item.id)
+      ? const UnavailableData(kind: UnavailableKind.stillFetching)
       : data;
 
   @override
@@ -71,8 +78,9 @@ void main() {
     Map<String, List<MediaItem>> othersSee = const {},
     bool on = true,
     Set<String> broken = const {},
+    Set<String> slow = const {},
   }) async {
-    final resolver = _SomeBroken(broken);
+    final resolver = _SomeBroken(broken, slow);
     // Not mediaTestApp: it installs a registry of its own, whose resolver
     // serves every photo alike.
     await tester.pumpWidget(
@@ -187,6 +195,34 @@ void main() {
   ) async {
     await pump(tester, automatic: three, broken: {'a'});
     expect(shown(tester), 'b');
+  });
+
+  testWidgets('a slow download never shows the placeholder, and draws once '
+      'it is here', (tester) async {
+    final slow = {'a'};
+    await pump(tester, automatic: three, slow: slow);
+    expect(shown(tester), 'a');
+    expect(find.byType(UnavailableMediaPlaceholder), findsNothing);
+    expect(find.byType(Image), findsNothing);
+
+    slow.clear();
+    await tester.pump(MediaItemView.slowFetchRetryDelay);
+    await tester.pumpAndSettle();
+    expect(shown(tester), 'a');
+    expect(find.byType(Image), findsOneWidget);
+  });
+
+  testWidgets('a chosen cover still downloading keeps its placeholder', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      chosenId: 'mine',
+      chosen: Future.value(photo('mine')),
+      slow: {'mine'},
+    );
+    expect(shown(tester), 'mine');
+    expect(find.byType(UnavailableMediaPlaceholder), findsOneWidget);
   });
 
   testWidgets('after three failures the header has no band and no gap', (

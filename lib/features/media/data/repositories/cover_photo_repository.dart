@@ -58,6 +58,16 @@ class CoverPhotoRepository {
       'm.file_type NOT IN '
       "(${kNonBrowsableFileTypes.map((type) => "'$type'").join(', ')})";
 
+  /// Whether the media store holds a copy of the row `m` to draw, so one
+  /// whose original is gone still shows. Any copy counts, as `storeConfirmed`
+  /// counts them for a tile: a poster is all a video needs. Drawing such a
+  /// copy anywhere else, as in the photo grid, flags the row as missing, so
+  /// the flag alone does not say there is nothing to show.
+  static const _inMediaStore =
+      '(m.content_hash IS NOT NULL AND (m.remote_uploaded_at IS NOT NULL '
+      'OR m.remote_compressed_uploaded_at IS NOT NULL '
+      'OR m.remote_thumb_uploaded_at IS NOT NULL))';
+
   /// The rule for [owner] as SQL over the media row `m`, with [ownerId] the
   /// SQL expression naming the owner: a numbered parameter such as `?2`, or
   /// a column of the owner row. The trip rule names it more than once.
@@ -183,8 +193,8 @@ class CoverPhotoRepository {
   /// The photos and videos a trip with no chosen cover may show (issue
   /// #6062), best first as [rankCovers] orders them, at most [limit]: one is
   /// shown, and the rest are there for when it cannot be drawn. The same
-  /// ones a diver could choose, less those known to be missing. Nothing is
-  /// stored, so a pick never syncs.
+  /// ones a diver could choose, less those known to be missing with no copy
+  /// in the media store. Nothing is stored, so a pick never syncs.
   Future<List<MediaItem>> automaticTripCovers(
     String tripId, {
     String? viewerId,
@@ -209,7 +219,7 @@ class CoverPhotoRepository {
           'UNION SELECT dl.media_id FROM dives d '
           'JOIN media_owner_links dl ON dl.dive_id = d.id '
           'WHERE ${tripDivesScopeSql('d', '?1')}) '
-          'AND m.is_orphaned = 0 AND $rule',
+          'AND (m.is_orphaned = 0 OR $_inMediaStore) AND $rule',
           variables: [
             Variable(tripId),
             if (viewerId != null) Variable(viewerId),
