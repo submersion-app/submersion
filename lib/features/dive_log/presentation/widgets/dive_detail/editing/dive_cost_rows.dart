@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
+import 'package:submersion/features/dive_centers/presentation/price_labels.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/services/dive_cost_suggestion.dart';
@@ -18,7 +20,8 @@ import 'package:submersion/shared/widgets/record_editing/record_number_row.dart'
 /// The Details card's Cost rows (issue #5286): what the diver paid for the
 /// dive on its own, and its currency. While the dive has no cost, its
 /// centre's single-dive price is offered as a one-tap fill; nothing is
-/// stored unless the diver takes it.
+/// stored unless the diver takes it. When a trip cost line sets the dive's
+/// cost, the row says so and what is typed is kept but not counted.
 class DiveCostRows extends ConsumerWidget {
   const DiveCostRows({super.key, required this.session});
 
@@ -49,17 +52,18 @@ class DiveCostRows extends ConsumerWidget {
         : suggestedDivePrice(
             currentCost: cost,
             centerPrices: prices,
-            tripHasPaidPackageFromCenter:
-                tripLines?.any(
-                  (l) =>
-                      l.isPaid &&
-                      l.kind == PriceKind.divePackage &&
-                      l.diveCenterId == centerId,
-                ) ??
-                false,
+            mayBelongToPackage: mayBelongToPackage(
+              diveId: dive.id,
+              centerId: centerId,
+              tripLines: tripLines ?? const [],
+            ),
             defaultCurrency: fallback,
           );
     final offerCurrency = offer?.currency ?? fallback;
+    // The paid line that sets this dive's cost, if one does (issue #5959).
+    final setBy = tripLines
+        ?.where((l) => l.setsDiveCost && l.diveIds.contains(dive.id))
+        .firstOrNull;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
@@ -83,6 +87,24 @@ class DiveCostRows extends ConsumerWidget {
                   },
                 ),
         ),
+        if (setBy != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s16,
+              Spacing.s4,
+              Spacing.s16,
+              Spacing.s8,
+            ),
+            child: Text(
+              l10n.diveLog_edit_costSetByPackage(
+                tripCostTitle(l10n, setBy),
+                formatMoney(setBy.diveShare!, setBy.currency ?? fallback),
+              ),
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
         FormRow.custom(
           label: l10n.diveLog_edit_row_costCurrency,
           child: Align(

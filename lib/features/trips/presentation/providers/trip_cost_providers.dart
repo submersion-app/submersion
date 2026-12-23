@@ -26,6 +26,17 @@ final tripCostsProvider = FutureProvider.family<List<TripCost>, String>((
   return repository.getForTrip(tripId, diverId: diverId);
 });
 
+/// The cost line a dive is on, when it counts there (issue #5959): what the
+/// dive's page shows as its cost.
+final diveTripCostProvider = FutureProvider.family<TripCost?, String>((
+  ref,
+  diveId,
+) async {
+  final repository = ref.watch(tripCostRepositoryProvider);
+  ref.invalidateSelfWhen(repository.watchChanges());
+  return repository.getForDive(diveId);
+});
+
 /// Everything a trip's Costs list reads besides the diver's own lines
 /// (issue #5286): the cylinder fills of the trip and its side trips, the
 /// active diver's logged dives on them, the side trips' names for their

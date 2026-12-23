@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
@@ -175,5 +176,69 @@ void main() {
   ) async {
     await pump(tester, tripLinesPending: true);
     expect(find.byTooltip(l.diveLog_edit_costFromPriceList), findsNothing);
+  });
+
+  group('a dive on a cost line (issue #5959)', () {
+    TripCost boats(TripCostStatus status, List<String> dives) => TripCost(
+      id: 'k',
+      tripId: 't1',
+      diverId: 'd1',
+      diveCenterId: 'c1',
+      kind: PriceKind.divePackage,
+      description: '2-Tank Boat Dive',
+      quantity: 4,
+      unitAmount: 121.8,
+      currency: 'EUR',
+      status: status,
+      divesEach: 2,
+      diveIds: dives,
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+    final dive = createTestDiveWithBottomTime().copyWith(
+      diveCenter: _center,
+      tripId: 't1',
+    );
+    final note = l.diveLog_edit_costSetByPackage(
+      '2-Tank Boat Dive',
+      formatMoney(60.9, 'EUR'),
+    );
+
+    testWidgets('says a paid line sets its cost, and offers no price', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        dive: dive,
+        tripLines: [
+          boats(TripCostStatus.paid, [dive.id]),
+        ],
+      );
+      expect(find.text(note), findsOneWidget);
+      expect(find.byKey(const ValueKey('dive-cost')), findsOneWidget);
+      expect(find.byTooltip(l.diveLog_edit_costFromPriceList), findsNothing);
+    });
+
+    testWidgets('says nothing while the line is only planned', (tester) async {
+      await pump(
+        tester,
+        dive: dive,
+        tripLines: [
+          boats(TripCostStatus.planned, [dive.id]),
+        ],
+      );
+      expect(find.text(note), findsNothing);
+    });
+
+    testWidgets('a ninth dive is offered the single price', (tester) async {
+      await pump(
+        tester,
+        dive: dive,
+        tripLines: [
+          boats(TripCostStatus.paid, [for (var i = 0; i < 8; i++) 'x$i']),
+        ],
+      );
+      expect(find.byTooltip(l.diveLog_edit_costFromPriceList), findsOneWidget);
+    });
   });
 }
