@@ -1,0 +1,248 @@
+import 'dart:io';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/problem_report/data/problem_report_store.dart';
+import 'package:submersion/features/problem_report/data/report_relay_client.dart';
+import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
+import 'package:submersion/features/problem_report/domain/sent_report.dart';
+import 'package:submersion/features/problem_report/presentation/providers/problem_report_notifier.dart';
+import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
+
+import '../../support/fake_report_relay.dart';
+
+void main() {
+  late Directory root;
+  late FakeReportRelay relay;
+  late ProviderContainer container;
+
+  setUp(() async {
+    root = Directory.systemTemp.createTempSync('problem_report_notifier');
+    addTearDown(() => root.deleteSync(recursive: true));
+    relay = FakeReportRelay();
+    container = ProviderContainer(
+      overrides: [
+        problemReportStoreProvider.overrideWithValue(
+          ProblemReportStore(directory: root.path),
+        ),
+        reportRelayClientProvider.overrideWithValue(relay),
+        reportEnvironmentProvider.overrideWith((ref) async => fakeEnvironment),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(problemReportNotifierProvider.future);
+  });
+
+  ProblemReportNotifier notifier() =>
+      container.read(problemReportNotifierProvider.notifier);
+  ProblemReportState state() =>
+      container.read(problemReportNotifierProvider).requireValue;
+  Future<ProblemReportData> stored() =>
+      ProblemReportStore(directory: root.path).load();
+
+  final draft = ProblemReportDraft.create().copyWith(
+    title: 'Chart is empty',
+    description: 'It stays blank.',
+  );
+
+  Future<void> failSend(RelayException error) async {
+    relay.onSend = (_) => throw error;
+    await notifier().send(const TargetUndecided());
+  }
+
+  test('saves an edit after a pause, and at once on flush', () async {
+    notifier().edit(draft);
+    expect((await stored()).draft, isNull);
+
+    await notifier().flush();
+    expect((await stored()).draft?.title, 'Chart is empty');
+
+    notifier().edit(draft.copyWith(title: 'Later'));
+    await Future<void>.delayed(const Duration(milliseconds: 700));
+    expect((await stored()).draft?.title, 'Later');
+  });
+
+  test('discard forgets the draft for good', () async {
+    notifier().edit(draft);
+    await notifier().discard();
+
+    expect(state().data.draft, isNull);
+    await Future<void>.delayed(const Duration(milliseconds: 600));
+    expect((await stored()).draft, isNull);
+  });
+
+  test('a published report replaces the draft and comes first', () async {
+    notifier().edit(draft);
+    await notifier().send(const TargetUndecided());
+    final second = ProblemReportDraft.create().copyWith(title: 'Second');
+    notifier().edit(second);
+    await notifier().send(const TargetUndecided());
+
+    expect(state().phase, SendPhase.published);
+    expect(state().published?.title, 'Second');
+    expect(state().data.draft, isNull);
+    final back = await stored();
+    expect(back.draft, isNull);
+    expect([for (final r in back.sent) r.title], ['Second', 'Chart is empty']);
+  });
+
+  for (final error in RelayError.values) {
+    test('keeps the draft after ${error.name}', () async {
+      notifier().edit(draft);
+      await failSend(RelayException(error));
+
+      expect(state().error?.error, error);
+      expect(state().phase, isNot(SendPhase.sending));
+      expect(state().data.draft?.title, 'Chart is empty');
+      expect((await stored()).draft?.title, 'Chart is empty');
+    });
+  }
+
+  test('two quick sends make one request', () async {
+    notifier().edit(draft);
+
+    await Future.wait([
+      notifier().send(const TargetUndecided()),
+      notifier().send(const TargetUndecided()),
+    ]);
+
+    expect(relay.sends, hasLength(1));
+    expect(state().data.sent, hasLength(1));
+  });
+
+  test('stores that a send is under way before making it', () async {
+    notifier().edit(draft);
+    bool? unconfirmedDuringSend;
+    relay.onSend = (_) async {
+      unconfirmedDuringSend = (await stored()).draft?.sendUnconfirmed;
+      throw const RelayException(RelayError.rateLimited);
+    };
+
+    await notifier().send(const TargetUndecided());
+
+    expect(unconfirmedDuringSend, isTrue);
+    expect(state().data.draft?.sendUnconfirmed, isFalse);
+  });
+
+  group('after an answer was lost', () {
+    setUp(() async {
+      notifier().edit(draft);
+      await failSend(
+        const RelayException(RelayError.offline, resultUnknown: true),
+      );
+      expect(state().data.draft?.sendUnconfirmed, isTrue);
+      relay
+        ..onSend = null
+        ..sends.clear();
+      notifier().edit(state().data.draft!.copyWith(title: 'Edited since'));
+    });
+
+    test('a report that did arrive is not sent again', () async {
+      relay.found = fakePublished(6071);
+
+      await notifier().send(const TargetUndecided());
+
+      expect(relay.sends, isEmpty);
+      expect(state().phase, SendPhase.published);
+      expect(state().data.sent.single.issueNumber, 6071);
+      expect(state().data.draft, isNull);
+    });
+
+    test('a report that did not arrive is sent', () async {
+      await notifier().send(const TargetUndecided());
+
+      expect(relay.sends.single.title, 'Edited since');
+    });
+
+    test('nothing is sent while the first result stays unknown', () async {
+      relay.onFind = () =>
+          throw const RelayException(RelayError.offline, resultUnknown: true);
+
+      await notifier().send(const TargetUndecided());
+
+      expect(relay.sends, isEmpty);
+      expect(state().error?.error, RelayError.offline);
+      expect(state().data.draft?.sendUnconfirmed, isTrue);
+    });
+  });
+
+  group('similar issues', () {
+    setUp(() async {
+      notifier().edit(draft);
+      relay.onSend = (_) async =>
+          SendNeedsChoice([fakeSimilar(1), fakeSimilar(2)]);
+      await notifier().send(const TargetUndecided());
+    });
+
+    test('are offered without publishing', () {
+      expect(state().phase, SendPhase.choosing);
+      expect([for (final i in state().similar) i.number], [1, 2]);
+      expect(state().data.sent, isEmpty);
+      expect(state().data.draft?.sendUnconfirmed, isFalse);
+    });
+
+    test('drop one that was closed in the meantime', () async {
+      relay.onSend = (_) => throw const RelayException(RelayError.targetClosed);
+      await notifier().send(const TargetComment(1));
+
+      expect(state().phase, SendPhase.choosing);
+      expect([for (final i in state().similar) i.number], [2]);
+      expect(state().error?.error, RelayError.targetClosed);
+    });
+
+    test('stay on offer when the choice could not be sent', () async {
+      await failSend(const RelayException(RelayError.rateLimited));
+
+      expect(state().phase, SendPhase.choosing);
+      expect(state().similar, hasLength(2));
+    });
+
+    test('are forgotten when the text changes', () {
+      notifier().edit(draft.copyWith(title: 'Something else'));
+
+      expect(state().phase, SendPhase.idle);
+      expect(state().similar, isEmpty);
+    });
+  });
+
+  group('sent reports', () {
+    late SentReport report;
+    setUp(() async {
+      notifier().edit(draft);
+      await notifier().send(const TargetUndecided());
+      report = state().data.sent.single;
+    });
+
+    test('take the state the relay gives', () async {
+      relay.states = {report.token: SentReportState.closed};
+
+      expect(await notifier().refreshStatuses(), isTrue);
+
+      expect(state().data.sent.single.state, SentReportState.closed);
+      expect((await stored()).sent.single.state, SentReportState.closed);
+    });
+
+    test('keep their last state when the relay cannot be asked', () async {
+      relay.states = {report.token: SentReportState.closed};
+      await notifier().refreshStatuses();
+      relay.states = {};
+      await notifier().refreshStatuses();
+      expect(state().data.sent.single.state, SentReportState.closed);
+
+      relay.offline = true;
+      expect(await notifier().refreshStatuses(), isFalse);
+      expect(state().data.sent.single.state, SentReportState.closed);
+    });
+
+    test('go only after the relay has forgotten them', () async {
+      relay.offline = true;
+      expect(await notifier().remove(report.reportId), isFalse);
+      expect(state().data.sent, hasLength(1));
+
+      relay.offline = false;
+      expect(await notifier().remove(report.reportId), isTrue);
+      expect(relay.deleted, [report.token]);
+      expect((await stored()).sent, isEmpty);
+    });
+  });
+}
