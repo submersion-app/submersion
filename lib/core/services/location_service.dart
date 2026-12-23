@@ -187,8 +187,10 @@ class LocationService {
 
   /// Process-wide spacing for every Nominatim request. Tests replace it with
   /// a zero-gap instance so lookups do not wait a real second each.
-  @visibleForTesting
   static NominatimThrottle throttle = NominatimThrottle();
+
+  /// How the app names itself to Nominatim, as its usage policy asks.
+  static const String userAgent = 'Submersion Dive Log App';
 
   static final _log = LoggerService.forClass(LocationService);
   static LocationService? _instance;
@@ -533,7 +535,7 @@ class LocationService {
   ) async {
     await throttle.wait();
     final client = HttpClient()..connectionTimeout = requestTimeout;
-    client.userAgent = 'Submersion Dive Log App';
+    client.userAgent = userAgent;
     var answered = false;
     try {
       final request = await client.getUrl(url);
@@ -568,7 +570,7 @@ class LocationService {
 
       await throttle.wait();
       final client = HttpClient();
-      client.userAgent = 'Submersion Dive Log App';
+      client.userAgent = userAgent;
 
       // Close in a finally so the client's sockets are released even when
       // the response body or JSON decode throws.
