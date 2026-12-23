@@ -371,6 +371,13 @@ another diver (merging two of your own diver profiles keeps the workouts). Only 
 recorded stays in Health. To remove one saved dive and keep it in your log,
 delete its workout in the Health app; editing the dive later saves it again.
 
+### Use with Apple Watch
+
+On an iPhone with an Apple Watch paired, **Use with Apple Watch** turns on
+Submersion's watch app: surface interval, no-fly time, dive marks and a
+compass on your wrist. Like the switches above, it belongs to the diver who
+turned it on. See [Apple Watch](apple-watch.md).
+
 ## About
 
 | Item | What it does |
