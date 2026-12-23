@@ -4,23 +4,35 @@ import 'package:submersion/features/weather/domain/entities/forecast_series.dart
 import 'package:submersion/features/weather/domain/entities/site_forecast.dart';
 import 'package:submersion/features/weather/domain/services/forecast_summary.dart';
 
-/// Midnight of the first forecast day, on the site's clock.
+/// Midnight of the first forecast day, on a clock that shows UTC.
 final _start = DateTime.utc(2026, 12, 21);
 
 /// Six days of hours from [_start], each built by [hour].
-ForecastSeries<T> _series<T>(
-  T Function(DateTime time) hour, {
-  Duration offset = Duration.zero,
-}) => ForecastSeries(
-  utcOffset: offset,
+ForecastSeries<T> _series<T>(T Function(DateTime time) hour) => ForecastSeries(
   hours: [
     for (var i = 0; i < 6 * 24; i++) hour(_start.add(Duration(hours: i))),
   ],
 );
 
-ForecastSeries<WeatherHour> _calm({Duration offset = Duration.zero}) => _series(
+ForecastSeries<WeatherHour> _calm() => _series(
   (time) => WeatherHour(time: time, airTemp: 26, windSpeed: 3, weatherCode: 1),
-  offset: offset,
+);
+
+/// The summary for a site whose clock is [ahead] of UTC all year.
+SiteForecast _summarize({
+  required ForecastSeries<WeatherHour> weather,
+  ForecastSeries<SeaHour>? sea,
+  WaterType? waterType,
+  bool enclosed = false,
+  required DateTime now,
+  Duration ahead = Duration.zero,
+}) => summarizeForecast(
+  weather: weather,
+  sea: sea,
+  waterType: waterType,
+  enclosed: enclosed,
+  now: now,
+  siteClock: (instant) => instant.toUtc().add(ahead),
 );
 
 ForecastSeries<WeatherHour> _wind(double? Function(DateTime time) speed) =>
@@ -29,7 +41,7 @@ ForecastSeries<WeatherHour> _wind(double? Function(DateTime time) speed) =>
 void main() {
   test('five days from today, parts split at 11 and 15', () {
     // Each hour's wind is its own hour of the day.
-    final forecast = summarizeForecast(
+    final forecast = _summarize(
       weather: _wind((time) => time.hour.toDouble()),
       now: DateTime.utc(2026, 12, 21, 5),
     );
@@ -43,7 +55,7 @@ void main() {
   });
 
   test("a windy night does not raise the day's wind", () {
-    final forecast = summarizeForecast(
+    final forecast = _summarize(
       weather: _wind((time) => time.hour == 2 || time.hour == 22 ? 20 : 5),
       now: DateTime.utc(2026, 12, 21, 1),
     );
@@ -52,7 +64,7 @@ void main() {
   });
 
   test('today counts only the hours ahead', () {
-    final forecast = summarizeForecast(
+    final forecast = _summarize(
       weather: _wind((time) => time.hour == 8 ? 15 : 6),
       now: DateTime.utc(2026, 12, 21, 14, 40),
     );
@@ -67,7 +79,7 @@ void main() {
   });
 
   test('high and low cover the whole date, hours past included', () {
-    final forecast = summarizeForecast(
+    final forecast = _summarize(
       weather: _series(
         (time) => WeatherHour(time: time, airTemp: 20.0 + time.hour),
       ),
@@ -79,7 +91,7 @@ void main() {
   });
 
   test('the strip turns over at 19:00 and keeps five days', () {
-    SiteForecast at(int hour, int minute) => summarizeForecast(
+    SiteForecast at(int hour, int minute) => _summarize(
       weather: _calm(),
       now: DateTime.utc(2026, 12, 21, hour, minute),
     );
@@ -91,9 +103,10 @@ void main() {
   });
 
   test("the site's day is used, not the device's", () {
-    final forecast = summarizeForecast(
-      weather: _calm(offset: const Duration(hours: 10)),
+    final forecast = _summarize(
+      weather: _calm(),
       now: DateTime.utc(2026, 12, 21, 23, 30),
+      ahead: const Duration(hours: 10),
     );
 
     expect(forecast.siteNow, DateTime.utc(2026, 12, 22, 9, 30));
@@ -103,15 +116,12 @@ void main() {
   test('a device-local now is read as the instant it is', () {
     final now = DateTime.utc(2026, 12, 21, 12);
 
-    expect(
-      summarizeForecast(weather: _calm(), now: now.toLocal()).siteNow,
-      now,
-    );
+    expect(_summarize(weather: _calm(), now: now.toLocal()).siteNow, now);
   });
 
   test('now is the nearest hour', () {
     final weather = _wind((time) => time.hour.toDouble());
-    WeatherHour? at(int minute) => summarizeForecast(
+    WeatherHour? at(int minute) => _summarize(
       weather: weather,
       now: DateTime.utc(2026, 12, 21, 14, minute),
     ).now;
@@ -121,7 +131,7 @@ void main() {
   });
 
   test('an old series keeps only the days ahead', () {
-    final forecast = summarizeForecast(
+    final forecast = _summarize(
       weather: _wind((time) => time.day.toDouble()),
       now: DateTime.utc(2026, 12, 24, 9),
     );
@@ -131,7 +141,7 @@ void main() {
   });
 
   test('a series wholly in the past has no days and no now', () {
-    final forecast = summarizeForecast(
+    final forecast = _summarize(
       weather: _calm(),
       now: DateTime.utc(2026, 12, 30),
     );
@@ -141,7 +151,7 @@ void main() {
   });
 
   test('nulls are skipped, and a day of nulls gives null, not 0', () {
-    final forecast = summarizeForecast(
+    final forecast = _summarize(
       weather: _wind((time) => time.day == 22 || time.hour == 12 ? null : 4),
       now: DateTime.utc(2026, 12, 21, 1),
     );
@@ -153,7 +163,7 @@ void main() {
   });
 
   test('no sea series leaves every wave null', () {
-    final forecast = summarizeForecast(
+    final forecast = _summarize(
       weather: _calm(),
       now: DateTime.utc(2026, 12, 21, 1),
     );
@@ -163,7 +173,7 @@ void main() {
   });
 
   test('direction and period come from the hour that set the maximum', () {
-    final forecast = summarizeForecast(
+    final forecast = _summarize(
       weather: _series(
         (time) => WeatherHour(
           time: time,
@@ -193,26 +203,55 @@ void main() {
     expect(forecast.days.first.waveHeight, 1.4);
   });
 
-  test('sea hours saved on another offset land on the right hour', () {
-    // The two answers are saved apart, so a clock change can fall between
-    // them: the same hour is then 12:00 in one and 13:00 in the other.
-    final forecast = summarizeForecast(
-      weather: _calm(offset: const Duration(hours: 1)),
-      sea: _series(
-        (time) => SeaHour(time: time, waveHeight: time.hour / 10),
-        offset: const Duration(hours: 2),
-      ),
-      now: DateTime.utc(2026, 12, 21, 11),
+  test('a day the forecast ends in the middle of is left out', () {
+    // The last hour ends at 10:00 on the 27th at the site.
+    final forecast = _summarize(
+      weather: _calm(),
+      now: DateTime.utc(2026, 12, 24),
+      ahead: const Duration(hours: 10),
     );
 
-    expect(forecast.siteNow.hour, 12);
-    expect(forecast.seaNow?.waveHeight, 1.3);
+    expect(forecast.days.map((d) => d.date.day), [24, 25, 26]);
+  });
+
+  test('the sea is read on the same clock as the weather', () {
+    final forecast = _summarize(
+      weather: _wind((time) => time.hour.toDouble()),
+      sea: _series((time) => SeaHour(time: time, waveHeight: time.hour / 10)),
+      now: DateTime.utc(2026, 12, 21, 12),
+      ahead: const Duration(hours: -5),
+    );
+
+    // From 06:00 to 11:00 at the site is 11:00 to 16:00 UTC.
+    final morning = forecast.days.first.parts.first;
+    expect(morning.windSpeed, 15);
+    expect(morning.waveHeight, 1.5);
+    expect(forecast.now?.windSpeed, 12);
+    expect(forecast.seaNow?.waveHeight, 1.2);
+  });
+
+  test('a clock change moves the hours of the days after it', () {
+    // Clocks at the site go forward an hour at 07:00 UTC on the 23rd.
+    final forecast = summarizeForecast(
+      weather: _wind((time) => time.hour.toDouble()),
+      now: DateTime.utc(2026, 12, 21, 1),
+      siteClock: (instant) => instant.toUtc().add(
+        instant.isBefore(DateTime.utc(2026, 12, 23, 7))
+            ? Duration.zero
+            : const Duration(hours: 1),
+      ),
+    );
+
+    expect(
+      [for (final day in forecast.days) day.parts.first.windSpeed],
+      [10, 10, 9, 9, 9],
+    );
   });
 
   test('sea temperature without any waves is other water, and left out', () {
     // What the marine service answers for a quarry a few kilometres inland:
     // the nearest sea cell's temperature, and null for every wave.
-    final forecast = summarizeForecast(
+    final forecast = _summarize(
       weather: _calm(),
       sea: _series((time) => SeaHour(time: time, waterTemp: 4.7)),
       now: DateTime.utc(2026, 12, 21, 12),
@@ -223,7 +262,7 @@ void main() {
 
   test('at a site known to be in the sea it is kept without waves', () {
     // A sheltered bay the wave model counts as land.
-    final forecast = summarizeForecast(
+    final forecast = _summarize(
       weather: _calm(),
       sea: _series((time) => SeaHour(time: time, waterTemp: 27)),
       waterType: WaterType.salt,
@@ -235,7 +274,7 @@ void main() {
 
   test('fresh water keeps waves that come without a sea temperature', () {
     // What the marine service answers for the Great Lakes.
-    final forecast = summarizeForecast(
+    final forecast = _summarize(
       weather: _calm(),
       sea: _series((time) => SeaHour(time: time, waveHeight: 1.7)),
       waterType: WaterType.fresh,
@@ -250,7 +289,7 @@ void main() {
   test('fresh water leaves out waves that come with a sea temperature', () {
     // A cenote a few kilometres from the coast: these are the sea's waves.
     // One hour with a temperature is enough to tell.
-    final forecast = summarizeForecast(
+    final forecast = _summarize(
       weather: _calm(),
       sea: _series(
         (time) => SeaHour(
@@ -270,7 +309,7 @@ void main() {
 
   test('a quarry on the shore of a great lake leaves out its waves', () {
     // The marine service answers it with the nearest cell of the lake.
-    final forecast = summarizeForecast(
+    final forecast = _summarize(
       weather: _calm(),
       sea: _series((time) => SeaHour(time: time, waveHeight: 0.9)),
       waterType: WaterType.fresh,
@@ -285,7 +324,7 @@ void main() {
 
   test('a brackish cenote by the coast leaves out the sea', () {
     // Casa Cenote is brackish, and is answered with the open sea's figures.
-    final forecast = summarizeForecast(
+    final forecast = _summarize(
       weather: _calm(),
       sea: _series(
         (time) => SeaHour(time: time, waveHeight: 1.4, waterTemp: 28),
@@ -301,21 +340,18 @@ void main() {
   });
 
   test('only an answer can say there is no sea', () {
-    bool noSea(ForecastSeries<SeaHour>? sea) => summarizeForecast(
+    bool noSea(ForecastSeries<SeaHour>? sea) => _summarize(
       weather: _calm(),
       sea: sea,
       now: DateTime.utc(2026, 12, 21, 12),
     ).noSeaHere;
 
     expect(noSea(null), isFalse);
-    expect(
-      noSea(const ForecastSeries(utcOffset: Duration.zero, hours: [])),
-      isTrue,
-    );
+    expect(noSea(const ForecastSeries(hours: [])), isTrue);
   });
 
   test('one hour without waves keeps its sea temperature', () {
-    final forecast = summarizeForecast(
+    final forecast = _summarize(
       weather: _calm(),
       sea: _series(
         (time) => SeaHour(
@@ -331,7 +367,7 @@ void main() {
   });
 
   test('the sky is the highest code of the daytime', () {
-    final forecast = summarizeForecast(
+    final forecast = _summarize(
       weather: _series(
         (time) => WeatherHour(
           time: time,

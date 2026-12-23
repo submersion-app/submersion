@@ -62,18 +62,19 @@ ForecastSeries<T>? _parse<T>(
   final offset = root['utc_offset_seconds'];
   final hourly = root['hourly'];
   if (offset is! num || hourly is! Map) return null;
+  // How far the labels' clock is ahead of UTC, the same for every hour.
+  final ahead = Duration(seconds: offset.toInt());
   final times = hourly['time'];
   if (times is! List) return null;
   if (required.any((name) => hourly[name] is! List)) return null;
 
   final hours = <T>[];
   for (final (index, label) in times.indexed) {
-    // The label is the site's clock without a zone. The Z keeps its digits
-    // as they are; parsed as device time, an hour that a clock change skips
-    // on the device would move.
+    // The label names no zone. The Z keeps its digits as they are; parsed as
+    // device time, an hour that a clock change skips on the device would move.
     final time = label is String ? DateTime.tryParse('${label}Z') : null;
     if (time == null) continue;
-    final hour = build(time, (name) {
+    final hour = build(time.subtract(ahead), (name) {
       final values = hourly[name];
       if (values is! List || index >= values.length) return null;
       final value = values[index];
@@ -81,8 +82,5 @@ ForecastSeries<T>? _parse<T>(
     });
     if (!isEmpty(hour)) hours.add(hour);
   }
-  return ForecastSeries(
-    utcOffset: Duration(seconds: offset.toInt()),
-    hours: List.unmodifiable(hours),
-  );
+  return ForecastSeries(hours: List.unmodifiable(hours));
 }

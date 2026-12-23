@@ -6,7 +6,6 @@ import 'package:submersion/features/weather/domain/services/site_water.dart';
 /// What the marine service answers: one hour with these figures, or no hours
 /// when it has none.
 ForecastSeries<SeaHour> _sea({double? waves, double? temp}) => ForecastSeries(
-  utcOffset: Duration.zero,
   hours: [
     if (waves != null || temp != null)
       SeaHour(

@@ -22,13 +22,13 @@ String _weatherBody({
 
 void main() {
   group('parseWeatherSeries', () {
-    test('reads hours, units and offset', () {
+    test('reads units, and each hour as the instant it is', () {
       final series = parseWeatherSeries(_weatherBody())!;
 
-      expect(series.utcOffset, const Duration(hours: -5));
       expect(series.hours, hasLength(2));
       final first = series.hours.first;
-      expect(first.time, DateTime.utc(2026, 12, 21, 17));
+      // 17:00 on a clock five hours behind UTC.
+      expect(first.time, DateTime.utc(2026, 12, 21, 22));
       expect(first.airTemp, 26.4);
       expect(first.windSpeed, 2.5);
       expect(first.windGust, 6.4);
@@ -59,7 +59,7 @@ void main() {
         _weatherBody(times: ['soon', '2026-12-21T18:00']),
       )!;
 
-      expect(series.hours.single.time, DateTime.utc(2026, 12, 21, 18));
+      expect(series.hours.single.time, DateTime.utc(2026, 12, 21, 23));
       expect(series.hours.single.airTemp, 25.9);
     });
 
@@ -95,8 +95,7 @@ void main() {
     test('reads the hours that carry a value and drops the empty ones', () {
       final series = parseSeaSeries(seaBody([0.7, null], [null, null]))!;
 
-      expect(series.utcOffset, const Duration(hours: 1));
-      expect(series.hours.single.time, DateTime.utc(2026, 12, 21, 17));
+      expect(series.hours.single.time, DateTime.utc(2026, 12, 21, 16));
       expect(series.hours.single.waveHeight, 0.7);
       expect(series.hours.single.waterTemp, isNull);
     });

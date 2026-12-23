@@ -69,7 +69,10 @@ Waves are an offshore estimate. Weather data by Open-Meteo.com
 - **Wind, waves and sky in the strip cover 06:00 to 19:00**, so a windy night
   does not make a calm day look bad, and the strip agrees with its parts. Today
   counts only the hours still to come. From 19:00 the strip starts tomorrow.
-- All times and days are the site's own, using the UTC offset in the response.
+- All times and days are the site's own, read on the same clock as Tides. The
+  forecast is asked for in UTC: the time zone the service picks has no daylight
+  saving time offshore, and it gives every hour the same offset, which is wrong
+  for the days after a clock change.
 - Units follow the active diver: temperature, wind (km/h or knots) and wave
   height (metres or feet).
 - On a narrow screen or with large text, the strip scrolls sideways instead of

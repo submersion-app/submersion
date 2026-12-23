@@ -6,6 +6,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/util/site_time_zone.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/weather/data/repositories/site_forecast_repository.dart';
@@ -57,6 +58,10 @@ class SiteWeatherSection extends ConsumerWidget {
             waterType: waterType,
             enclosed: enclosed,
             now: clock.now(),
+            siteClock: SiteTimeZone.wallClockConverterFor(
+              location.latitude,
+              location.longitude,
+            ),
           );
 
     if (snapshot != null && forecast != null && forecast.days.isNotEmpty) {

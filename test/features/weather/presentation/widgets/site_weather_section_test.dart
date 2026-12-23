@@ -24,9 +24,10 @@ import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/recording_url_launcher.dart';
 
-const _place = GeoPoint(12.083, -68.283);
+/// Silfra in Iceland, where the clocks show UTC all year.
+const _place = GeoPoint(64.255, -21.117);
 
-/// A Monday, 09:00 at the site, whose clock is UTC here.
+/// A Monday, 09:00 at the site.
 final _now = DateTime.utc(2026, 12, 21, 9);
 
 /// Metres per second that read as whole km/h.
@@ -34,17 +35,19 @@ double _kmh(num speed) => speed / 3.6;
 
 /// Six days in which day n blows 10 + n km/h, with 0.5 + n/10 m waves.
 ForecastReading<WeatherHour> _weather({
+  DateTime? start,
   DateTime? fetchedAt,
   double Function(DateTime time)? wind,
   double Function(DateTime time)? temp,
 }) => ForecastReading(
   fetchedAt: fetchedAt ?? _now,
   series: ForecastSeries(
-    utcOffset: Duration.zero,
     hours: [
       for (var i = 0; i < 6 * 24; i++)
         () {
-          final time = DateTime.utc(2026, 12, 21).add(Duration(hours: i));
+          final time = (start ?? DateTime.utc(2026, 12, 21)).add(
+            Duration(hours: i),
+          );
           return WeatherHour(
             time: time,
             airTemp: temp?.call(time) ?? 26,
@@ -63,7 +66,6 @@ ForecastReading<SeaHour> _sea({DateTime? fetchedAt, double? waterTemp = 28}) =>
     ForecastReading(
       fetchedAt: fetchedAt ?? _now,
       series: ForecastSeries(
-        utcOffset: Duration.zero,
         hours: [
           for (var i = 0; i < 6 * 24; i++)
             () {
@@ -179,6 +181,45 @@ void main() {
     expect(find.text('Waves are an offshore estimate.'), findsOneWidget);
     expect(find.text('Weather data by Open-Meteo.com'), findsOneWidget);
   });
+
+  // Bendickson Reef, 30 km off Florida's west coast. The hours are given in
+  // UTC, and each blows as many km/h as its own hour in UTC.
+  for (final (name, now, day, winds) in [
+    // On daylight saving time, as ashore: 06:00 is 10:00 UTC.
+    ('in summer', DateTime.utc(2027, 7, 5, 13), '2027-07-06', [14, 18, 22]),
+    // Seen on the Friday before the clocks go forward on Sunday.
+    ('before', DateTime.utc(2027, 3, 12, 14), '2027-03-13', [15, 19, 23]),
+    ('after', DateTime.utc(2027, 3, 12, 14), '2027-03-14', [14, 18, 22]),
+  ]) {
+    testWidgets("a day's parts go by the clocks at the site, $name", (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        location: const GeoPoint(28.529, -82.978),
+        now: now,
+        snapshot: SiteForecastSnapshot(
+          weather: _weather(
+            start: DateTime.utc(now.year, now.month, now.day - 1),
+            fetchedAt: now,
+            wind: (time) => _kmh(time.hour),
+          ),
+        ),
+      );
+
+      await withClock(Clock.fixed(now), () async {
+        await tester.tap(find.byKey(ValueKey('siteWeatherDay-$day')));
+        await tester.pump();
+      });
+
+      final shown = [
+        for (final text in tester.widgetList<Text>(find.textContaining('Wind')))
+          text.data,
+      ];
+      // The first is the wind now.
+      expect(shown.skip(1), [for (final wind in winds) 'Wind $wind km/h NE']);
+    });
+  }
 
   testWidgets('tapping a day shows its parts', (tester) async {
     final handle = tester.ensureSemantics();
@@ -318,7 +359,7 @@ void main() {
           // Older than the weather, and not on show, so not what the card
           // is dated by.
           fetchedAt: _now.subtract(const Duration(minutes: 40)),
-          series: const ForecastSeries(utcOffset: Duration.zero, hours: []),
+          series: const ForecastSeries(hours: []),
         ),
       ),
     );
@@ -457,7 +498,7 @@ void main() {
         weather: _weather(),
         sea: ForecastReading(
           fetchedAt: _now.subtract(const Duration(days: 1)),
-          series: const ForecastSeries(utcOffset: Duration.zero, hours: []),
+          series: const ForecastSeries(hours: []),
         ),
         seaFailed: true,
       ),
@@ -482,10 +523,7 @@ void main() {
           weather: _weather(),
           sea: ForecastReading(
             fetchedAt: _now,
-            series: ForecastSeries(
-              utcOffset: Duration.zero,
-              hours: [SeaHour(time: _now, waterTemp: 27)],
-            ),
+            series: ForecastSeries(hours: [SeaHour(time: _now, waterTemp: 27)]),
           ),
         ),
       );

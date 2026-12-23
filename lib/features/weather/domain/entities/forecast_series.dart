@@ -2,7 +2,7 @@ import 'package:equatable/equatable.dart';
 
 /// One forecast hour of weather. A value the source left out is null.
 class WeatherHour extends Equatable {
-  /// The start of the hour on the site's own clock, as a UTC-flagged value.
+  /// The start of the hour, as an instant in UTC.
   final DateTime time;
 
   /// Celsius.
@@ -56,7 +56,7 @@ class WeatherHour extends Equatable {
 
 /// One forecast hour of sea conditions. A value the source left out is null.
 class SeaHour extends Equatable {
-  /// The start of the hour on the site's own clock, as a UTC-flagged value.
+  /// The start of the hour, as an instant in UTC.
   final DateTime time;
 
   /// Metres.
@@ -84,13 +84,12 @@ class SeaHour extends Equatable {
   List<Object?> get props => [time, waveHeight, wavePeriod, waterTemp];
 }
 
-/// Hours of [T] in time order, on the clock [utcOffset] ahead of UTC.
+/// Hours of [T] in time order.
 class ForecastSeries<T> extends Equatable {
-  final Duration utcOffset;
   final List<T> hours;
 
-  const ForecastSeries({required this.utcOffset, required this.hours});
+  const ForecastSeries({required this.hours});
 
   @override
-  List<Object?> get props => [utcOffset, hours];
+  List<Object?> get props => [hours];
 }

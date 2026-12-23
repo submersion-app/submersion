@@ -58,10 +58,14 @@ class ForecastService {
       'latitude': '${place.latitude}',
       'longitude': '${place.longitude}',
       ...source._query,
-      // One more than is shown: from the evening the forecast starts
-      // tomorrow.
-      'forecast_days': '6',
-      'timezone': 'auto',
+      // In UTC, and read on the site's clock here: a zone picked by the
+      // service has no daylight saving time offshore, and is wrong for the
+      // days after a clock change. The site's day may start on the date before
+      // or after, and from the evening the forecast starts tomorrow, hence
+      // more days than are shown.
+      'past_days': '1',
+      'forecast_days': '7',
+      'timezone': 'GMT',
     });
     try {
       final response = await _client.get(uri).timeout(forecastRequestTimeout);

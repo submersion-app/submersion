@@ -8,11 +8,20 @@ const kForecastDays = 5;
 
 const _hour = Duration(hours: 1);
 
+/// A forecast hour with its start on the site's clock, and whether any of it
+/// is still ahead.
+typedef _SiteHour<T> = ({DateTime time, bool ahead, T hour});
+
 /// What [weather] and [sea] say at [now], an instant, for the days ahead.
+///
+/// Days and their parts go by [siteClock], which gives what the site's clocks
+/// show at an instant. It is asked for each hour, since a clock change may
+/// fall within the forecast.
 ///
 /// An hour counts until it has ended, so at 14:40 the 14:00 hour still does.
 /// A day is left out once its daytime is over, so the forecast starts
-/// tomorrow from 19:00.
+/// tomorrow from 19:00. One that the forecast ends in the middle of is left
+/// out too.
 ///
 /// The marine service answers for the nearest water it knows, so whether [sea]
 /// is about this site goes by [waterType] and whether the site is [enclosed];
@@ -23,43 +32,48 @@ SiteForecast summarizeForecast({
   WaterType? waterType,
   bool enclosed = false,
   required DateTime now,
+  required DateTime Function(DateTime instant) siteClock,
 }) {
-  final siteNow = now.toUtc().add(weather.utcOffset);
-  // The two are saved apart, so a clock change at the site may fall between
-  // them. Sea hours are read on the weather's clock.
-  final seaShift = weather.utcOffset - (sea?.utcOffset ?? Duration.zero);
+  _SiteHour<T> onSite<T>(DateTime start, T hour) => (
+    time: siteClock(start),
+    ahead: start.add(_hour).isAfter(now),
+    hour: hour,
+  );
+
   final usesSea =
       sea != null && isSiteWater(sea, waterType, enclosed: enclosed);
   final seaHours = [
     if (usesSea)
-      for (final hour in sea.hours) (time: hour.time.add(seaShift), hour: hour),
+      for (final hour in sea.hours) onSite(hour.time, hour),
   ];
   final weatherHours = [
-    for (final hour in weather.hours) (time: hour.time, hour: hour),
+    for (final hour in weather.hours) onSite(hour.time, hour),
   ];
 
-  bool ahead(DateTime time) => time.add(_hour).isAfter(siteNow);
-
   final dates = <DateTime>{
-    for (final (:time, hour: _) in weatherHours)
-      if (_partOf(time) != null && ahead(time)) _dateOf(time),
+    for (final (:time, :ahead, hour: _) in weatherHours)
+      if (ahead && _partOf(time) != null) _dateOf(time),
   }.toList()..sort();
+  if (dates.isNotEmpty) {
+    final end = siteClock(weather.hours.last.time.add(_hour));
+    if (_dateOf(end) == dates.last) dates.removeLast();
+  }
 
   return SiteForecast(
-    siteNow: siteNow,
-    now: _nearest(weatherHours, siteNow),
-    seaNow: _nearest(seaHours, siteNow),
+    siteNow: siteClock(now),
+    now: _nearest(weather.hours, (hour) => hour.time, now),
+    seaNow: usesSea ? _nearest(sea.hours, (hour) => hour.time, now) : null,
     noSeaHere: sea != null && !usesSea,
     days: [
       for (final date in dates.take(kForecastDays))
         _day(
           date,
           allDay: [
-            for (final (:time, :hour) in weatherHours)
+            for (final (:time, ahead: _, :hour) in weatherHours)
               if (_dateOf(time) == date) hour,
           ],
-          weather: _byPart(weatherHours, date, ahead),
-          sea: _byPart(seaHours, date, ahead),
+          weather: _byPart(weatherHours, date),
+          sea: _byPart(seaHours, date),
         ),
     ],
   );
@@ -118,25 +132,23 @@ T? _peak<T>(Iterable<T> hours, num? Function(T hour) value) {
 
 /// The hours of [date] still ahead, under the part of the day they fall in.
 /// A part with none has no entry.
-Map<DayPart, List<T>> _byPart<T>(
-  List<({DateTime time, T hour})> hours,
-  DateTime date,
-  bool Function(DateTime time) ahead,
-) {
+Map<DayPart, List<T>> _byPart<T>(List<_SiteHour<T>> hours, DateTime date) {
   final byPart = <DayPart, List<T>>{};
-  for (final (:time, :hour) in hours) {
+  for (final (:time, :ahead, :hour) in hours) {
     final part = _partOf(time);
-    if (part == null || _dateOf(time) != date || !ahead(time)) continue;
+    if (part == null || !ahead || _dateOf(time) != date) continue;
     byPart.putIfAbsent(part, () => []).add(hour);
   }
   return byPart;
 }
 
-T? _nearest<T>(List<({DateTime time, T hour})> hours, DateTime siteNow) {
+/// The one of [hours] that starts nearest [now], or null when none does
+/// within an hour of it.
+T? _nearest<T>(List<T> hours, DateTime Function(T hour) startOf, DateTime now) {
   T? best;
   var closest = _hour;
-  for (final (:time, :hour) in hours) {
-    final distance = time.difference(siteNow).abs();
+  for (final hour in hours) {
+    final distance = startOf(hour).difference(now).abs();
     if (distance >= closest) continue;
     best = hour;
     closest = distance;

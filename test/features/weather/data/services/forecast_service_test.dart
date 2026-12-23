@@ -35,8 +35,9 @@ void main() {
           'temperature_2m,wind_speed_10m,wind_gusts_10m,wind_direction_10m,'
           'weather_code,precipitation_probability',
       'wind_speed_unit': 'ms',
-      'forecast_days': '6',
-      'timezone': 'auto',
+      'past_days': '1',
+      'forecast_days': '7',
+      'timezone': 'GMT',
     });
   });
 
@@ -61,8 +62,9 @@ void main() {
       'latitude': '12.083',
       'longitude': '-68.284',
       'hourly': 'wave_height,wave_period,sea_surface_temperature',
-      'forecast_days': '6',
-      'timezone': 'auto',
+      'past_days': '1',
+      'forecast_days': '7',
+      'timezone': 'GMT',
     });
   });
 
