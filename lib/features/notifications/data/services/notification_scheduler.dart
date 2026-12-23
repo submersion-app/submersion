@@ -636,8 +636,8 @@ class NotificationScheduler {
   /// Reminders for [diverId]'s drafts out of the water and waiting for a
   /// download (issue #637): one per draft, three days after its exit at the
   /// reminder time, while that is still ahead. A pending reminder whose
-  /// draft was filled, completed or deleted is cancelled. With no diver (a
-  /// background refresh) the reminders are left as they are.
+  /// draft was filled, completed or deleted is cancelled. With no diver
+  /// the reminders are left as they are.
   Future<void> updateDraftReminders({
     required AppSettings settings,
     String? diverId,
