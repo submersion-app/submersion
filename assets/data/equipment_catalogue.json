@@ -1,6 +1,6 @@
 {
   "format": 1,
-  "generatedAt": "2026-12-13T23:50:13Z",
+  "generatedAt": "2026-12-18T06:01:00Z",
   "records": [
     {
       "id": "aeris-500-ai",
@@ -2286,6 +2286,37 @@
       ]
     },
     {
+      "id": "apeks-tech-dive-short-3mm",
+      "manufacturer": "Apeks",
+      "model": "Tech Dive Short 3mm",
+      "aliases": [
+        "Tech Shorts"
+      ],
+      "equipmentType": "shorts",
+      "attributes": {
+        "thickness_mm": "3",
+        "shorts_type": "tech"
+      },
+      "links": {
+        "product": "https://www.apeksdiving.com/en/product/tech-dive-short-3mm-722008"
+      },
+      "sources": [
+        {
+          "url": "https://www.apeksdiving.com/en/product/tech-dive-short-3mm-722008",
+          "publisher": "manufacturer",
+          "checked": "2026-12-17",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.thickness_mm",
+            "attributes.shorts_type",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
       "id": "apeks-tek-pressure-gauge",
       "manufacturer": "Apeks",
       "model": "TEK Pressure Gauge",
@@ -3453,6 +3484,34 @@
           "checked": "2026-11-28",
           "fields": [
             "links.support"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "apeks-xtx200",
+      "manufacturer": "Apeks",
+      "model": "XTX200",
+      "equipmentType": "regulator",
+      "attributes": {
+        "cold_water_rated": true,
+        "environmentally_sealed": true,
+        "lp_ports": 4,
+        "hp_ports": 2
+      },
+      "sources": [
+        {
+          "url": "https://web.archive.org/web/20210804123236/https://www.apeksdiving.com/products/diving-regulators/product/xtx200-regulator.html",
+          "publisher": "manufacturer",
+          "checked": "2026-12-17",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.cold_water_rated",
+            "attributes.environmentally_sealed",
+            "attributes.lp_ports",
+            "attributes.hp_ports"
           ]
         }
       ]
@@ -5577,6 +5636,30 @@
           "checked": "2026-11-28",
           "fields": [
             "links.support"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aqua-lung-impulse-2-flex",
+      "manufacturer": "Aqua Lung",
+      "model": "Impulse 2 Flex",
+      "equipmentType": "snorkel",
+      "attributes": {
+        "snorkel_type": "semi_dry",
+        "purge_valve": true
+      },
+      "sources": [
+        {
+          "url": "https://web.archive.org/web/20230201120518/https://us.aqualung.com/en/dive/snorkels/impulse-2-SN270.html",
+          "publisher": "manufacturer",
+          "checked": "2026-12-17",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.snorkel_type",
+            "attributes.purge_valve"
           ]
         }
       ]
@@ -7986,6 +8069,9 @@
     {
       "id": "atomic-aquatics-b2",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "B2",
       "equipmentType": "regulator",
       "attributes": {
@@ -8023,6 +8109,9 @@
     {
       "id": "atomic-aquatics-b2-octo",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "B2 Octo",
       "equipmentType": "secondStage",
       "links": {
@@ -8045,6 +8134,9 @@
     {
       "id": "atomic-aquatics-b2x",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "B2x",
       "equipmentType": "regulator",
       "attributes": {
@@ -8082,6 +8174,9 @@
     {
       "id": "atomic-aquatics-bladefin",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "BladeFin",
       "equipmentType": "fins",
       "attributes": {
@@ -8108,6 +8203,9 @@
     {
       "id": "atomic-aquatics-cobalt",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "Cobalt",
       "equipmentType": "computer",
       "attributes": {
@@ -8130,6 +8228,9 @@
     {
       "id": "atomic-aquatics-cobalt-2",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "Cobalt 2",
       "equipmentType": "computer",
       "attributes": {
@@ -8152,6 +8253,9 @@
     {
       "id": "atomic-aquatics-frameless-2-mask",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "Frameless 2 Mask",
       "aliases": [
         "Frameless 2"
@@ -8181,6 +8285,9 @@
     {
       "id": "atomic-aquatics-frameless-mask",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "Frameless Mask",
       "aliases": [
         "Frameless"
@@ -8210,6 +8317,9 @@
     {
       "id": "atomic-aquatics-full-foot-splitfin",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "Full Foot SplitFin",
       "equipmentType": "fins",
       "attributes": {
@@ -8238,6 +8348,9 @@
     {
       "id": "atomic-aquatics-m1",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "M1",
       "equipmentType": "regulator",
       "attributes": {
@@ -8279,6 +8392,9 @@
     {
       "id": "atomic-aquatics-m1-octo",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "M1 Octo",
       "equipmentType": "secondStage",
       "attributes": {
@@ -8305,6 +8421,9 @@
     {
       "id": "atomic-aquatics-open-heel-hec-splitfins-with-spring-straps",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "Open Heel HEC SplitFins with Spring Straps",
       "aliases": [
         "HEC SplitFins"
@@ -8336,6 +8455,9 @@
     {
       "id": "atomic-aquatics-open-heel-splitfin",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "Open Heel SplitFin",
       "equipmentType": "fins",
       "attributes": {
@@ -8364,6 +8486,9 @@
     {
       "id": "atomic-aquatics-ss1",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "SS1",
       "equipmentType": "secondStage",
       "links": {
@@ -8395,6 +8520,9 @@
     {
       "id": "atomic-aquatics-st1",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "ST1",
       "equipmentType": "regulator",
       "attributes": {
@@ -8436,6 +8564,9 @@
     {
       "id": "atomic-aquatics-subframe",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "SubFrame",
       "equipmentType": "mask",
       "attributes": {
@@ -8462,6 +8593,9 @@
     {
       "id": "atomic-aquatics-subframe-arc",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "SubFrame Arc",
       "aliases": [
         "SubFrame ARC"
@@ -8491,6 +8625,9 @@
     {
       "id": "atomic-aquatics-sv1-contour-snorkel",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "SV1 Contour Snorkel",
       "aliases": [
         "SV1"
@@ -8520,6 +8657,9 @@
     {
       "id": "atomic-aquatics-sv1-flex-snorkel",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "SV1 Flex Snorkel",
       "aliases": [
         "SV1 Flex"
@@ -8549,6 +8689,9 @@
     {
       "id": "atomic-aquatics-sv2-snorkel",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "SV2 Snorkel",
       "aliases": [
         "SV2"
@@ -8580,6 +8723,9 @@
     {
       "id": "atomic-aquatics-t25-limited-edition-regulator",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "T25 Limited Edition Regulator",
       "aliases": [
         "T25"
@@ -8615,6 +8761,9 @@
     {
       "id": "atomic-aquatics-t3",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "T3",
       "equipmentType": "regulator",
       "attributes": {
@@ -8656,6 +8805,9 @@
     {
       "id": "atomic-aquatics-tfx",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "TFX",
       "equipmentType": "regulator",
       "attributes": {
@@ -8697,6 +8849,9 @@
     {
       "id": "atomic-aquatics-ti2-octo",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "Ti2 Octo",
       "equipmentType": "secondStage",
       "links": {
@@ -8719,6 +8874,9 @@
     {
       "id": "atomic-aquatics-venom",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "Venom",
       "equipmentType": "mask",
       "attributes": {
@@ -8745,6 +8903,9 @@
     {
       "id": "atomic-aquatics-venom-arc",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "Venom ARC",
       "aliases": [
         "Venom Arc"
@@ -8774,6 +8935,9 @@
     {
       "id": "atomic-aquatics-venom-frameless",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "Venom Frameless",
       "equipmentType": "mask",
       "attributes": {
@@ -8800,6 +8964,9 @@
     {
       "id": "atomic-aquatics-x1-bladefin",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "X1 BladeFin",
       "equipmentType": "fins",
       "attributes": {
@@ -8826,6 +8993,9 @@
     {
       "id": "atomic-aquatics-z2",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "Z2",
       "equipmentType": "regulator",
       "attributes": {
@@ -8854,6 +9024,9 @@
     {
       "id": "atomic-aquatics-z2-octo",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "Z2 Octo",
       "equipmentType": "secondStage",
       "links": {
@@ -8876,6 +9049,9 @@
     {
       "id": "atomic-aquatics-z3",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "Z3",
       "equipmentType": "regulator",
       "attributes": {
@@ -8913,6 +9089,9 @@
     {
       "id": "atomic-aquatics-z3-octo",
       "manufacturer": "Atomic Aquatics",
+      "manufacturerAliases": [
+        "Atomic"
+      ],
       "model": "Z3 Octo",
       "equipmentType": "secondStage",
       "links": {
@@ -22266,6 +22445,120 @@
             "model",
             "equipmentType",
             "attributes.connectivity"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dgx-gears-600-button-video",
+      "manufacturer": "DGX Gears",
+      "manufacturerAliases": [
+        "DGX"
+      ],
+      "model": "600 Button Video",
+      "aliases": [
+        "600 Button Video Handheld Light",
+        "600 Video"
+      ],
+      "equipmentType": "videoLight",
+      "attributes": {
+        "lumens": 600,
+        "depth_rating_m": 100,
+        "dry_weight_kg": 0.249
+      },
+      "links": {
+        "product": "https://www.divegearexpress.com/dgx-600-button-video-handheld-light-kit"
+      },
+      "sources": [
+        {
+          "url": "https://www.divegearexpress.com/dgx-600-button-video-handheld-light-kit",
+          "publisher": "manufacturer",
+          "checked": "2026-12-17",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.depth_rating_m",
+            "attributes.dry_weight_kg",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dgx-gears-700-twist",
+      "manufacturer": "DGX Gears",
+      "manufacturerAliases": [
+        "DGX"
+      ],
+      "model": "700 Twist",
+      "aliases": [
+        "700",
+        "700 Twist Handheld Light"
+      ],
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 700,
+        "burn_time_h": 1.5,
+        "depth_rating_m": 200,
+        "dry_weight_kg": 0.249
+      },
+      "links": {
+        "product": "https://www.divegearexpress.com/dgx-gears-700-twist-handheld-light"
+      },
+      "sources": [
+        {
+          "url": "https://www.divegearexpress.com/dgx-gears-700-twist-handheld-light",
+          "publisher": "manufacturer",
+          "checked": "2026-12-17",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.burn_time_h",
+            "attributes.depth_rating_m",
+            "attributes.dry_weight_kg",
+            "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dgx-gears-800",
+      "manufacturer": "DGX Gears",
+      "manufacturerAliases": [
+        "DGX"
+      ],
+      "model": "800",
+      "aliases": [
+        "800 Handheld Light"
+      ],
+      "equipmentType": "light",
+      "attributes": {
+        "lumens": 800,
+        "burn_time_h": 1.5,
+        "depth_rating_m": 200,
+        "dry_weight_kg": 0.354
+      },
+      "links": {
+        "product": "https://www.divegearexpress.com/dgx-800-handheld-light"
+      },
+      "sources": [
+        {
+          "url": "https://www.divegearexpress.com/dgx-800-handheld-light",
+          "publisher": "manufacturer",
+          "checked": "2026-12-17",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.lumens",
+            "attributes.burn_time_h",
+            "attributes.depth_rating_m",
+            "attributes.dry_weight_kg",
+            "links.product"
           ]
         }
       ]
@@ -59438,6 +59731,31 @@
       ]
     },
     {
+      "id": "oceanic-neo-classic",
+      "manufacturer": "Oceanic",
+      "model": "Neo Classic",
+      "aliases": [
+        "Neo Classic Boot"
+      ],
+      "equipmentType": "boots",
+      "attributes": {
+        "sole_type": "hard"
+      },
+      "sources": [
+        {
+          "url": "https://web.archive.org/web/20120404035232/http://www.oceanicworldwide.com/us/neo-classic-boot/",
+          "publisher": "manufacturer",
+          "checked": "2026-12-17",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.sole_type"
+          ]
+        }
+      ]
+    },
+    {
       "id": "oceanic-oc1",
       "manufacturer": "Oceanic",
       "model": "OC1",
@@ -60207,6 +60525,31 @@
             "attributes.heel_type",
             "attributes.blade_style",
             "links.product"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oceanic-vortex-v-16",
+      "manufacturer": "Oceanic",
+      "model": "Vortex V-16",
+      "aliases": [
+        "V-16"
+      ],
+      "equipmentType": "fins",
+      "attributes": {
+        "heel_type": "open_heel"
+      },
+      "sources": [
+        {
+          "url": "https://web.archive.org/web/20141225185254/http://www.oceanicworldwide.com/us/fins/vortex-v-386/",
+          "publisher": "manufacturer",
+          "checked": "2026-12-17",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.heel_type"
           ]
         }
       ]
@@ -69137,6 +69480,35 @@
             "model",
             "equipmentType",
             "attributes.thickness_mm"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scubapro-go-sport",
+      "manufacturer": "Scubapro",
+      "model": "GO Sport",
+      "aliases": [
+        "GO Sport Fin"
+      ],
+      "equipmentType": "fins",
+      "attributes": {
+        "heel_type": "open_heel"
+      },
+      "links": {
+        "product": "https://scubapro.johnsonoutdoors.com/us/shop/fins/go-sport-fin"
+      },
+      "sources": [
+        {
+          "url": "https://scubapro.johnsonoutdoors.com/us/shop/fins/go-sport-fin",
+          "publisher": "manufacturer",
+          "checked": "2026-12-17",
+          "fields": [
+            "manufacturer",
+            "model",
+            "equipmentType",
+            "attributes.heel_type",
+            "links.product"
           ]
         }
       ]

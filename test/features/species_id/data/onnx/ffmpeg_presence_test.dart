@@ -10,6 +10,17 @@ import 'ffmpeg_test_fakes.dart';
 
 const _ok = FfmpegRunResult(exitCode: 0, stdout: 'ffmpeg version 7.1');
 
+/// A line of `ffmpeg -decoders` per name in [names], under its real header.
+FfmpegRunResult _decoders(List<String> names) => FfmpegRunResult(
+  exitCode: 0,
+  stdout: [
+    'Decoders:',
+    ' V..... = Video',
+    ' ------',
+    for (final name in names) ' VFS..D $name    $name (codec h264)',
+  ].join('\n'),
+);
+
 void main() {
   setUp(() => addTearDown(resetLinuxFfmpegFound));
 
@@ -81,6 +92,67 @@ void main() {
     await refreshLinuxFfmpeg(launcher: launcher);
     expect(await refreshLinuxFfmpeg(launcher: launcher), isFalse);
     expect(linuxFfmpegFound, isTrue);
+  });
+
+  test('an ffmpeg with the camera decoders is not limited', () async {
+    await refreshLinuxFfmpeg(
+      launcher: FakeFfmpegLauncher(
+        runs: {
+          'ffmpeg': _decoders(['av1', 'h264', 'hevc']),
+          'ffprobe': _ok,
+        },
+      ),
+    );
+    expect(linuxFfmpegFound, isTrue);
+    expect(linuxFfmpegLimited, isFalse);
+  });
+
+  test('an ffmpeg without them still scans, but is limited', () async {
+    // Fedora's ffmpeg-free: AV1 and the like, H.264 only through OpenH264.
+    final changed = await refreshLinuxFfmpeg(
+      launcher: FakeFfmpegLauncher(
+        runs: {
+          'ffmpeg': _decoders(['av1', 'libopenh264', 'vp9']),
+          'ffprobe': _ok,
+        },
+      ),
+    );
+    expect(changed, isTrue);
+    expect(linuxFfmpegFound, isTrue);
+    expect(linuxFfmpegLimited, isTrue);
+  });
+
+  test('one of the two decoders is not enough', () async {
+    await refreshLinuxFfmpeg(
+      launcher: FakeFfmpegLauncher(
+        runs: {
+          'ffmpeg': _decoders(['h264']),
+          'ffprobe': _ok,
+        },
+      ),
+    );
+    expect(linuxFfmpegLimited, isTrue);
+  });
+
+  test('swapping a limited ffmpeg for the full one is a change', () async {
+    linuxFfmpegFound = true;
+    linuxFfmpegLimited = true;
+    final changed = await refreshLinuxFfmpeg(
+      launcher: FakeFfmpegLauncher(
+        runs: {
+          'ffmpeg': _decoders(['h264', 'hevc']),
+          'ffprobe': _ok,
+        },
+      ),
+    );
+    expect(changed, isTrue);
+    expect(linuxFfmpegLimited, isFalse);
+  });
+
+  test('a missing ffmpeg is not a limited one', () async {
+    linuxFfmpegLimited = true;
+    await refreshLinuxFfmpeg(launcher: FakeFfmpegLauncher());
+    expect(linuxFfmpegLimited, isFalse);
   });
 
   test('ffmpeg removed since the last look turns scanning off', () async {

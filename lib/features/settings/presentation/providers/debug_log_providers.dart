@@ -16,6 +16,7 @@ import 'package:submersion/core/services/log_file_service.dart';
 import 'package:submersion/core/services/log_redactor.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/export/shared/file_export_utils.dart';
+import 'package:submersion/core/services/export/shared/save_files_to_folder.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// Provider for the LogFileService singleton.
@@ -204,7 +205,11 @@ Future<void> _downloadBrowserLogs(
 /// [mediaReport] is the media health report as text; when given, it travels
 /// as a second file so a photo-sync report carries the row facts alongside
 /// the log lines.
-Future<void> shareLogFile(
+///
+/// Where the share sheet takes no files (Linux) both are saved to a folder
+/// the user picks instead (issue #3606). True only when that happened, for
+/// the caller to say so; a folder that cannot be written throws.
+Future<bool> shareLogFile(
   LogFileService service,
   AppLocalizations l10n, {
   LogEnvironment? environment,
@@ -212,10 +217,11 @@ Future<void> shareLogFile(
   String? mediaReport,
 }) async {
   if (HostPlatform.isWeb) {
-    return _downloadBrowserLogs(service, environment, mediaReport);
+    await _downloadBrowserLogs(service, environment, mediaReport);
+    return false;
   }
   final file = File(service.logFilePath);
-  if (!file.existsSync()) return;
+  if (!file.existsSync()) return false;
 
   final header = await _exportHeader(environment);
 
@@ -225,22 +231,52 @@ Future<void> shareLogFile(
   // lets the export carry the header at all. Reusing one name bounds the temp
   // directory to a single file across repeated shares.
   final tempDir = await getTemporaryDirectory();
-  final export = File(p.join(tempDir.path, _exportFileName));
-  await export.writeAsBytes(await buildLogExportBytes(file, header));
-  final files = [XFile(export.path, mimeType: 'text/plain')];
-  if (mediaReport != null) {
-    final report = File(p.join(tempDir.path, _mediaReportFileName));
-    await report.writeAsString(mediaReport);
-    files.add(XFile(report.path, mimeType: 'text/plain'));
+  if (!canShareFiles) {
+    // A folder of its own, deleted once saved: the picker does not block the
+    // app, so another export can be made while this one waits on it.
+    final own = await tempDir.createTemp('submersion-logs-');
+    try {
+      return await saveFilesToFolder(
+        await _writeLogExport(own, file, header, mediaReport),
+        dialogTitle: l10n.settings_debugLog_saveDialogTitle,
+        // Not logbook data, so demo mode lets it out as the share sheet does.
+        seal: null,
+      );
+    } finally {
+      try {
+        await own.delete(recursive: true);
+      } on FileSystemException {
+        // Left in the temp folder; the export itself is what matters.
+      }
+    }
   }
-
   await SharePlus.instance.share(
     ShareParams(
-      files: files,
+      files: await _writeLogExport(tempDir, file, header, mediaReport),
       subject: l10n.settings_debugLog_shareSubject,
       sharePositionOrigin: sharePositionOrigin,
     ),
   );
+  return false;
+}
+
+/// Writes the log [file] behind [header], and [mediaReport] when given, into
+/// [folder].
+Future<List<XFile>> _writeLogExport(
+  Directory folder,
+  File file,
+  String header,
+  String? mediaReport,
+) async {
+  final export = File(p.join(folder.path, _exportFileName));
+  await export.writeAsBytes(await buildLogExportBytes(file, header));
+  final files = [XFile(export.path, mimeType: 'text/plain')];
+  if (mediaReport != null) {
+    final report = File(p.join(folder.path, _mediaReportFileName));
+    await report.writeAsString(mediaReport);
+    files.add(XFile(report.path, mimeType: 'text/plain'));
+  }
+  return files;
 }
 
 /// Copy the filtered log entries to clipboard, behind the export header.
