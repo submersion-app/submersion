@@ -204,7 +204,10 @@ left.
 - `ComputerGearDiveHeal`, which would put a computer back on dives it was
   removed from;
 - `clearTransmitterLabelTankNames`, which could clear a cylinder name the diver
-  chose.
+  chose;
+- `clearSiteCopiedDiveValues`, which could clear an altitude or water type the
+  diver saved on a dive to hold if the site changes. The copies it is for went
+  at v398, and each sync still clears those it brings.
 
 **Changed so it can run:** `fillDiveWaterTempsFromSources` fills every empty
 water temperature, including one the diver cleared by hand. It will skip dives
@@ -220,6 +223,9 @@ diver edited, or change only a value with one right answer.
   the app writes between them. The headless isolate has its own connection, so
   each repair also runs in a transaction. Foreign keys are off only around the pass, because one of
   its rebuilds needs that, and are always switched back on.
+- The backup waits for a running download, import or sync to finish, and is made
+  again if one begins during it, so it holds every dive the repair sees. It is
+  made without holding the database, since it can upload a copy.
 - The page cannot be left, and shows which step is running.
 - The change log records the corrections as one "Database repair" entry, so the
   diver can see what changed and revert it, dive start times included, which

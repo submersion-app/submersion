@@ -74,15 +74,18 @@ class PeerRowRepairResult {
 /// transmitter's label. Only a sync can tell those from a name the diver
 /// chose, so without it no name is touched.
 ///
-/// [logStartTimes] leaves the start time corrections in the change log, for a
-/// repair the diver asked for and can undo. A sync's stay out of it.
+/// [onRequest] is for a repair the diver asked for. Its start time
+/// corrections stay in the change log, where they can be undone; a sync's do
+/// not. And it leaves the altitude and water type of dives alone: the copies
+/// of a site's values went when this library passed v398, and each sync
+/// clears those it brings, so one still equal to its site's is the diver's.
 Future<PeerRowRepairResult> runPeerRowRepairs(
   AppDatabase db,
   SyncRepository sync, {
   Iterable<String>? diveIds,
   Iterable<String>? switchDiveIds,
   Future<int> Function()? clearTankLabels,
-  bool logStartTimes = false,
+  bool onRequest = false,
 }) async {
   final repairs = <(String, List<TableInfo>, Future<int> Function())>[
     ('weather times', [db.dives], () => repairWeatherFetchedAtSeconds(db)),
@@ -94,7 +97,7 @@ Future<PeerRowRepairResult> runPeerRowRepairs(
     (
       'dive start times',
       [db.dives],
-      () => logStartTimes
+      () => onRequest
           ? repairDiveStartTimes(db, diveIds: diveIds)
           : repairDiveStartTimesUnlogged(db, diveIds: diveIds),
     ),
@@ -108,11 +111,12 @@ Future<PeerRowRepairResult> runPeerRowRepairs(
       [db.dives],
       () => fillDiveWaterTempsFromSources(db, diveIds: diveIds),
     ),
-    (
-      'site values on dives',
-      [db.dives],
-      () => clearSiteCopiedDiveValues(db, diveIds: diveIds),
-    ),
+    if (!onRequest)
+      (
+        'site values on dives',
+        [db.dives],
+        () => clearSiteCopiedDiveValues(db, diveIds: diveIds),
+      ),
     (
       'merge slots',
       [db.diveDataSources],

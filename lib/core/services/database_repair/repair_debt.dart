@@ -38,11 +38,24 @@ class RepairDebt {
   /// Marks [db] before the first row arrives. Never throws: rows must arrive
   /// whether or not the mark could be written.
   static Future<RepairDebt> begin(AppDatabase db) async {
-    final debt = RepairDebt._(db);
+    final debt = RepairDebt.open(db);
+    await debt.mark();
+    return debt;
+  }
+
+  /// A debt with nothing owed yet, for a holder that has work to do before
+  /// its first change. It calls [mark] ahead of that change.
+  factory RepairDebt.open(AppDatabase db) {
     _open[db] = (_open[db] ?? 0) + 1;
     _begun[db] = (_begun[db] ?? 0) + 1;
+    return RepairDebt._(db);
+  }
+
+  /// Marks the database, so that the next open repairs if this never closes.
+  /// Never throws.
+  Future<void> mark() async {
     try {
-      await OpenCheckStore.setRepairsOwed(db, true);
+      await OpenCheckStore.setRepairsOwed(database, true);
     } catch (error, stackTrace) {
       _log.warning(
         'Could not mark repairs as owed',
@@ -50,7 +63,6 @@ class RepairDebt {
         stackTrace: stackTrace,
       );
     }
-    return debt;
   }
 
   /// Runs the data repairs, then closes this debt. Never throws.
@@ -84,23 +96,31 @@ class RepairDebt {
   /// the holder of another may be half way through a dive (see [settle]). One
   /// that begins after that has to wait for [body] before its first write.
   /// Calls [onWait] each time it has to wait for another debt to close.
-  Future<void> runAlone(
+  ///
+  /// [prepare] runs just before, also with no other debt open but without
+  /// holding the database, which its work may take too long for. If one began
+  /// since, whose rows [prepare] may have missed, it runs again. When it
+  /// returns false, [body] does not run and this returns false too.
+  Future<bool> runAlone(
     Future<void> Function() body, {
+    Future<bool> Function()? prepare,
     void Function()? onWait,
   }) async {
-    var ran = false;
-    while (!ran) {
+    while (true) {
       while (_open[database] != 1) {
         onWait?.call();
         await (_closing[database] ??= Completer<void>()).future;
       }
-      ran = await database.exclusively(() async {
-        // Another can have begun while this waited for the database.
-        if (_open[database] != 1) return false;
-        _covered = _begun[database];
+      final begun = _begun[database];
+      if (prepare != null && !await prepare()) return false;
+      final ran = await database.exclusively(() async {
+        // Another can have begun during [prepare] or this wait.
+        if (_open[database] != 1 || _begun[database] != begun) return false;
+        _covered = begun;
         await body();
         return true;
       });
+      if (ran) return true;
     }
   }
 

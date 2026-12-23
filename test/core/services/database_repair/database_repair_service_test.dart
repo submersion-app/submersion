@@ -113,17 +113,46 @@ void main() {
 
     final running = service().run(onProgress: (r) => latest = r);
     await Future<void>.delayed(const Duration(milliseconds: 300));
-    expect(states(latest)[RepairStep.backup], RepairStepState.done);
-    // Shown as running, since the diver cannot leave the page meanwhile.
-    expect(states(latest)[RepairStep.structure], RepairStepState.running);
+    // Shown as running, since the diver cannot leave the page meanwhile, but
+    // a backup made now would miss the dives still to come.
+    expect(states(latest)[RepairStep.backup], RepairStepState.running);
+    expect(backups, 0);
+    expect(states(latest)[RepairStep.structure], RepairStepState.waiting);
     expect(await value(combinedOtu), 10);
 
     // It leaves its own rows to the repair, which is the last debt open.
     await download.settle();
     final report = await running;
+    expect(backups, 1);
     expect(states(report).values.toSet(), {RepairStepState.done});
     expect(corrected(report)[RepairStep.diveDetails], greaterThan(0));
     expect((await OpenCheckStore.read(db)).repairsOwed, isFalse);
+  });
+
+  test('dives that arrive during the backup are backed up too', () async {
+    final divesInBackups = <Object?>[];
+    final report = await service(
+      backup: () async {
+        divesInBackups.add(await value('SELECT count(*) FROM dives'));
+        if (divesInBackups.length > 1) return;
+        final download = await RepairDebt.begin(db);
+        await insertWrongDiveDetails(db);
+        await download.settle();
+      },
+    ).run();
+
+    expect(divesInBackups, [0, 3]);
+    expect(states(report).values.toSet(), {RepairStepState.done});
+    expect(await value(combinedOtu), 30);
+    expect((await OpenCheckStore.read(db)).repairsOwed, isFalse);
+  });
+
+  test('a failed backup leaves repairs that were owed as they were', () async {
+    await OpenCheckStore.setRepairsOwed(db, true);
+    await service(
+      backup: () async => throw const FileSystemException('disk full'),
+    ).run();
+    expect((await OpenCheckStore.read(db)).repairsOwed, isTrue);
   });
 
   test('damage stops it before the backup', () async {
@@ -380,6 +409,22 @@ void main() {
     },
   );
 
+  test('a profile the repair demotes comes back with the undo', () async {
+    await insertComputer('Teric');
+    await insertComputer('Perdix');
+    await insertDuplicateProfile(db, own: 'Teric', other: 'Perdix');
+    await clearChangeLog();
+
+    await service().run();
+    expect(await value(duplicateIsShown), 0);
+
+    await ChangeLogSettler(db).settle();
+    final repair = (await db.select(db.changeLogOperations).get()).single;
+    final revert = ChangeLogRevertService(afterDiveWrites: (_) {});
+    await revert.execute(await revert.planOperation(repair.id));
+    expect(await value(duplicateIsShown), 1);
+  });
+
   test('a missing profile history row counts as a correction', () async {
     await insertProfileWithoutHistory(db);
 
@@ -405,6 +450,15 @@ void main() {
   });
 
   test('what the diver chose stays', () async {
+    // The site's own values, saved on the dive to hold if the site changes.
+    await db.customStatement(
+      'INSERT INTO dive_sites (id, name, altitude, water_type, created_at, '
+      "updated_at) VALUES ('lake', 'Lake', 1500, 'fresh', 1, 1)",
+    );
+    await db.customStatement(
+      'INSERT INTO dives (id, dive_date_time, site_id, altitude, water_type, '
+      "created_at, updated_at) VALUES ('own', 1, 'lake', 1500, 'fresh', 1, 1)",
+    );
     await insertLabelNamedTank(db);
     await insertComputer('Teric');
     await service().run(); // gives the computer its gear item
@@ -423,6 +477,11 @@ void main() {
     await service().run();
 
     expect(await value(nameOfLabelledTank), 'Left');
+    expect(await value("SELECT altitude FROM dives WHERE id = 'own'"), 1500);
+    expect(
+      await value("SELECT water_type FROM dives WHERE id = 'own'"),
+      'fresh',
+    );
     expect(
       await value("SELECT count(*) FROM dive_equipment WHERE dive_id = 'off'"),
       0,

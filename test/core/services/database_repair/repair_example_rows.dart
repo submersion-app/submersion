@@ -12,6 +12,8 @@ const durationOfSource =
     "SELECT duration FROM dive_data_sources WHERE id = 's-short'";
 const lastServiceDate =
     "SELECT last_service_date FROM equipment WHERE id = 'reg'";
+const duplicateIsShown =
+    "SELECT is_primary FROM dive_profile_series WHERE id = 'other'";
 const nameOfLabelledTank =
     "SELECT tank_name FROM dive_tanks WHERE id = 'labelled'";
 
@@ -76,6 +78,29 @@ Future<void> insertProfileWithoutHistory(AppDatabase db) async {
         'start_timestamp, end_timestamp, max_depth, first_depth, last_depth, '
         'codec_version, samples, created_at, updated_at) '
         "VALUES ('p', 'd', 0, 0, 0, 0, 0, 0, 0, 1, x'00', 1, 1)",
+  ]) {
+    await db.customStatement(sql);
+  }
+}
+
+/// A download of [own] with its profile, and the same minutes again under
+/// [other], a computer the dive has no data source of.
+Future<void> insertDuplicateProfile(
+  AppDatabase db, {
+  required String own,
+  required String other,
+}) async {
+  String series(String id, String computer) =>
+      'INSERT INTO dive_profile_series (id, dive_id, computer_id, source_id, '
+      'is_primary, sample_count, start_timestamp, end_timestamp, max_depth, '
+      'first_depth, last_depth, codec_version, samples, created_at, '
+      "updated_at) VALUES ('$id', 'twice', '$computer', 's-twice', 1, 2, 0, "
+      "600, 10, 0, 0, 1, x'00', 1, 1)";
+  for (final sql in [
+    _dive('twice', 'computer_id', "'$own'"),
+    _source('s-twice', 'twice', 'is_primary, computer_id', "1, '$own'"),
+    series('own', own),
+    series('other', other),
   ]) {
     await db.customStatement(sql);
   }

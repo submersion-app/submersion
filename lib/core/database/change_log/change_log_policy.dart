@@ -737,6 +737,10 @@ bool changeLogOptsInMachineRows({
 /// reverting the undo needs them as well. Other merges (tags, sites,
 /// divers, gear, computers) share the label; a computer merge rewrites the
 /// computer of series rows, which its revert then puts back too.
+///
+/// And `ChangeLogLabels.databaseRepair`: a repair demotes a profile that
+/// repeats another and links series to the source it adds, and undoing it
+/// must show the profile again (issue #6053).
 const Set<String> changeLogSeriesUpdateLabels = {
   'remove_source',
   'remove_duplicate_cylinders',
@@ -746,6 +750,7 @@ const Set<String> changeLogSeriesUpdateLabels = {
   'split_dive',
   'merge',
   'undo_merge',
+  'database_repair',
 };
 
 /// The operation sources that record updates to [changeLogOptInUpdateTables]

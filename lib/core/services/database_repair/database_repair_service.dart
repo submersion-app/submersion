@@ -87,7 +87,8 @@ class RepairReport {
 ///
 /// Left out, since they would undo a choice the diver made:
 /// `ComputerGearDiveHeal`, which puts a computer back on dives it was taken
-/// off, and the clear of cylinder names equal to a transmitter's label.
+/// off, and the clears of cylinder names equal to a transmitter's label and of
+/// dive values equal to the site's.
 class DatabaseRepairService {
   DatabaseRepairService({
     required AppDatabase db,
@@ -116,31 +117,39 @@ class DatabaseRepairService {
     if (!await progress.run(RepairStep.file, _checkFile)) {
       return progress.stop();
     }
-    if (!await progress.run(RepairStep.backup, () async {
-      await _backup();
-      return 0;
-    })) {
-      return progress.stop();
-    }
 
-    final debt = await RepairDebt.begin(_db);
+    final debt = RepairDebt.open(_db);
     try {
       // Nothing else in the app writes between the steps: foreign keys are
       // off during the pass, and an import or download must not be half way
       // through a dive. The background isolate has its own connection,
       // which is why every repair also runs in a transaction.
-      await debt.runAlone(
-        () => ChangeLogScope.run(
-          _db,
-          source: ChangeLogSource.system,
-          label: ChangeLogLabels.databaseRepair,
-          lease: kChangeLogLongLease,
-          body: () => _repair(progress),
-        ),
+      final backedUp = await debt.runAlone(
+        () async {
+          await debt.mark();
+          await ChangeLogScope.run(
+            _db,
+            source: ChangeLogSource.system,
+            label: ChangeLogLabels.databaseRepair,
+            lease: kChangeLogLongLease,
+            body: () => _repair(progress),
+          );
+        },
+        // Once the dives of a running download are in, and again if more
+        // arrive meanwhile: restoring it must not lose them. It can upload a
+        // copy, too long to keep the database from everything else.
+        prepare: () => progress.run(RepairStep.backup, () async {
+          await _backup();
+          return 0;
+        }),
         // A sync or an import can take long to end, and the page cannot be
         // left meanwhile, so it has to show a step that is running.
-        onWait: () => progress.start(RepairStep.structure),
+        onWait: () => progress.start(RepairStep.backup),
       );
+      if (!backedUp) {
+        debt.abandon();
+        return progress.stop();
+      }
     } catch (error, stackTrace) {
       _log.error(
         'Repair database could not finish',
@@ -199,7 +208,7 @@ class DatabaseRepairService {
     });
 
     await progress.run(RepairStep.diveDetails, () async {
-      final result = await runPeerRowRepairs(_db, _sync, logStartTimes: true);
+      final result = await runPeerRowRepairs(_db, _sync, onRequest: true);
       final corrected = pass.dives + pass.internal + result.corrected;
       if (result.failures.isNotEmpty) {
         throw _PartlyDone(corrected, result.failures.first);
