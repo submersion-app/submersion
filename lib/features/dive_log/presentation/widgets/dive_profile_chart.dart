@@ -5458,6 +5458,11 @@ class _DiveProfileChartState extends ConsumerState<DiveProfileChart> {
                         TooltipPresentation.nativeBubble
                     ? (_) => ChartTooltipColors.background
                     : (_) => Colors.transparent,
+                tooltipBorder:
+                    widget.tooltipPresentation ==
+                        TooltipPresentation.nativeBubble
+                    ? const BorderSide(color: ChartTooltipColors.outline)
+                    : BorderSide.none,
                 getTooltipItems: (touchedSpots) {
                   if (widget.tooltipPresentation !=
                       TooltipPresentation.nativeBubble) {

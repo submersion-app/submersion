@@ -59,6 +59,7 @@ void main() {
     final tooltip = data.lineTouchData.touchTooltipData;
 
     expect(tooltip.getTooltipColor(spot), ChartTooltipColors.background);
+    expect(tooltip.tooltipBorder.color, ChartTooltipColors.outline);
     final item = tooltip.getTooltipItems([spot]).single!;
     // The height reads at full strength, the time and date a step quieter.
     expect(item.children![0].style?.color, ChartTooltipColors.text);

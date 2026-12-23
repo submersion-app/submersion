@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/chart_tooltip_colors.dart';
+import 'package:submersion/core/theme/spacing.dart';
 
 /// The hover bubble the tissue area chart and heat map show over a
 /// compartment, holding the text from `tissueCompartmentTooltip`.
@@ -16,7 +17,10 @@ class TissueTooltipBubble extends StatelessWidget {
   Widget build(BuildContext context) {
     return Material(
       elevation: 4,
-      borderRadius: BorderRadius.circular(6),
+      shape: RoundedRectangleBorder(
+        side: const BorderSide(color: ChartTooltipColors.outline),
+        borderRadius: BorderRadius.circular(Radii.r6),
+      ),
       color: ChartTooltipColors.background,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),

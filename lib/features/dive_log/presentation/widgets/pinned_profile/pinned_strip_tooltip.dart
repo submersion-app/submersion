@@ -69,6 +69,7 @@ class PinnedStripTooltip extends StatelessWidget {
       key: const ValueKey('pinnedTooltipBox'),
       decoration: BoxDecoration(
         color: ChartTooltipColors.background,
+        border: Border.all(color: ChartTooltipColors.outline),
         borderRadius: BorderRadius.circular(_radius),
       ),
       child: Padding(

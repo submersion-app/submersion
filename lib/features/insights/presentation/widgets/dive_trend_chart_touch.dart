@@ -63,6 +63,7 @@ extension _DiveTrendChartTouch on _DiveTrendChartState {
         // this is only a cap, matching the dive profile chart.
         maxContentWidth: 320,
         getTooltipColor: (_) => ChartTooltipColors.background,
+        tooltipBorder: const BorderSide(color: ChartTooltipColors.outline),
         // Above the plot rather than over it: the bubble used to land on the
         // very point it was describing.
         showOnTopOfTheChartBoxArea: true,

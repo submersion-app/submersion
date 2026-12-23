@@ -512,6 +512,7 @@ class TooltipCard extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           color: ChartTooltipColors.background,
+          border: Border.all(color: ChartTooltipColors.outline),
           borderRadius: BorderRadius.circular(6),
         ),
         // FittedBox, not relying on the manually computed font-size scale

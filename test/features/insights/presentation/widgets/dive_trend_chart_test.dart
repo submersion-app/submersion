@@ -44,6 +44,7 @@ void main() {
     final tooltip = data.lineTouchData.touchTooltipData;
 
     expect(tooltip.getTooltipColor(spot), ChartTooltipColors.background);
+    expect(tooltip.tooltipBorder.color, ChartTooltipColors.outline);
     final item = tooltip.getTooltipItems([spot]).first!;
     expect(item.textStyle.color, ChartTooltipColors.text);
   });

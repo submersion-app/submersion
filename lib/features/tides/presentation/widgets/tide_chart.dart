@@ -512,6 +512,9 @@ class _TideChartState extends State<TideChart> {
                             fitInsideVertically: true,
                             getTooltipColor: (spot) =>
                                 ChartTooltipColors.background,
+                            tooltipBorder: const BorderSide(
+                              color: ChartTooltipColors.outline,
+                            ),
                             getTooltipItems: (touchedSpots) {
                               return touchedSpots.map((spot) {
                                 if (spot.barIndex != 0) return null;

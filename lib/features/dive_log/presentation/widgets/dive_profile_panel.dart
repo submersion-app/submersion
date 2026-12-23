@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
 import 'package:submersion/core/theme/chart_tooltip_colors.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_title.dart';
 import 'package:submersion/features/dive_log/presentation/utils/chart_drag_crossing.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
@@ -189,7 +190,10 @@ class _DiveProfilePanelContentState
         child: IgnorePointer(
           child: Material(
             elevation: 8,
-            borderRadius: BorderRadius.circular(8),
+            shape: RoundedRectangleBorder(
+              side: const BorderSide(color: ChartTooltipColors.outline),
+              borderRadius: BorderRadius.circular(Radii.r8),
+            ),
             color: ChartTooltipColors.background,
             child: Padding(
               padding: const EdgeInsets.all(8),

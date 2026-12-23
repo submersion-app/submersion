@@ -136,6 +136,7 @@ class SacChartTooltip extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: ChartTooltipColors.background,
+        border: Border.all(color: ChartTooltipColors.outline),
         borderRadius: BorderRadius.circular(6),
       ),
       child: Padding(

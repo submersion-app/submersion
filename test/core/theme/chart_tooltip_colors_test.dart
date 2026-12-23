@@ -9,6 +9,16 @@ void main() {
     expect(ChartTooltipColors.background.computeLuminance(), lessThan(0.05));
   });
 
+  test(
+    'the outline is lighter than the fill, so a dark card shows an edge',
+    () {
+      expect(
+        ChartTooltipColors.outline.computeLuminance(),
+        greaterThan(ChartTooltipColors.background.computeLuminance()),
+      );
+    },
+  );
+
   test('the text reaches 4.5:1 against the background', () {
     expect(
       contrastRatio(ChartTooltipColors.text, ChartTooltipColors.background),

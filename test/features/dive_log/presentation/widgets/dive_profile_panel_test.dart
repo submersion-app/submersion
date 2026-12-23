@@ -435,6 +435,10 @@ void main() {
         find.ancestor(of: value, matching: find.byType(Material)).first,
       );
       expect(bubble.color, ChartTooltipColors.background);
+      expect(
+        (bubble.shape! as RoundedRectangleBorder).side.color,
+        ChartTooltipColors.outline,
+      );
 
       tester
           .widget<DiveProfileChart>(find.byType(DiveProfileChart))

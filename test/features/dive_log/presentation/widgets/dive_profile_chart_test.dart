@@ -2712,6 +2712,7 @@ void main() {
       final barData = LineChartBarData(spots: const [FlSpot(0, 0)]);
       final barSpot = LineBarSpot(barData, 0, const FlSpot(0, 0));
       expect(tooltip.getTooltipColor(barSpot), Colors.transparent);
+      expect(tooltip.tooltipBorder, BorderSide.none);
       expect(tooltip.getTooltipItems([barSpot]), [null]);
     });
 
@@ -2726,6 +2727,7 @@ void main() {
       final depthSpot = LineBarSpot(depthBar, 0, depthBar.spots[3]);
 
       expect(tooltip.getTooltipColor(depthSpot), ChartTooltipColors.background);
+      expect(tooltip.tooltipBorder.color, ChartTooltipColors.outline);
       final item = tooltip.getTooltipItems([depthSpot]).single!;
       expect(item.textStyle.color, ChartTooltipColors.text);
       final rowColors = item.children!

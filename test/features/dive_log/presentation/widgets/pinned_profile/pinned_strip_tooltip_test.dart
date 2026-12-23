@@ -73,9 +73,11 @@ void main() {
     final box = tester.widget<DecoratedBox>(
       find.byKey(const ValueKey('pinnedTooltipBox')),
     );
+    final decoration = box.decoration as BoxDecoration;
+    expect(decoration.color, ChartTooltipColors.background);
     expect(
-      (box.decoration as BoxDecoration).color,
-      ChartTooltipColors.background,
+      (decoration.border! as Border).top.color,
+      ChartTooltipColors.outline,
     );
   });
 }
