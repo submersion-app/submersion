@@ -18655,7 +18655,7 @@
   "transmitters_field_gear": "בלון מהציוד",
   "transmitters_field_gear_subtitle": "הבלון שעבורו משדר זה מדווח על הלחץ",
   "transmitters_field_onRentalCylinders": "בשימוש על בלונים מושכרים",
-  "transmitters_field_onRentalCylinders_subtitle": "למשדר שמועבר בין בלונים שכורים. הוא נחשב מוגדר.",
+  "transmitters_field_onRentalCylinders_subtitle": "למשדר שמועבר בין בלונים מושכרים. הוא נחשב מוגדר.",
   "transmitters_field_material": "חומר",
   "transmitters_gear_none": "ללא",
   "transmitters_hint_missingSize": "לבלון זה אין גודל או לחץ רשומים, לכן הגודל יישאר ריק בצלילה",

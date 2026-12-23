@@ -63326,7 +63326,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get transmitters_field_onRentalCylinders_subtitle =>
-      'למשדר שמועבר בין בלונים שכורים. הוא נחשב מוגדר.';
+      'למשדר שמועבר בין בלונים מושכרים. הוא נחשב מוגדר.';
 
   @override
   String get transmitters_field_material => 'חומר';
