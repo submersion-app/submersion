@@ -9765,6 +9765,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_fetchConditions_noneNeededSelected => '所选潜水均不缺少环境条件。';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      '缺少环境条件的潜水既没有潜水点坐标也没有 GPS 定位。';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       '所选缺少环境条件的潜水既没有潜水点坐标也没有 GPS 定位。';
 

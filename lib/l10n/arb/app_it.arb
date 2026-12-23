@@ -3226,6 +3226,7 @@
   "diveLog_fetchConditions_confirmBodySelected": "{count, plural, =1{A {count} delle {total} immersioni selezionate mancano le condizioni.} other{A {count} delle {total} immersioni selezionate mancano le condizioni.}} Vengono compilati solo i campi vuoti: nulla di quanto hai già inserito verrà modificato.",
   "diveLog_fetchConditions_skippedNoLocation": "{count, plural, =1{{count} immersione non ha né coordinate del sito né posizione GPS e verrà saltata.} other{{count} immersioni non hanno né coordinate del sito né posizione GPS e verranno saltate.}}",
   "diveLog_fetchConditions_noneNeededSelected": "A nessuna delle immersioni selezionate mancano le condizioni.",
+  "diveLog_fetchConditions_noneLocated": "Le immersioni prive di condizioni non hanno né coordinate del sito né posizione GPS.",
   "diveLog_fetchConditions_noneLocatedSelected": "Le immersioni selezionate prive di condizioni non hanno né coordinate del sito né posizione GPS.",
   "diveLog_fetchConditions_summaryCancelled": "{count, plural, =1{Interrotto in anticipo; 1 immersione è stata elaborata.} other{Interrotto in anticipo; {count} immersioni sono state elaborate.}}",
   "diveLog_scrubber_unrated": "Non valutato",

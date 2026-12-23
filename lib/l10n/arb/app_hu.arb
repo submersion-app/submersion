@@ -3226,6 +3226,7 @@
   "diveLog_fetchConditions_confirmBodySelected": "{count, plural, =1{A kiválasztott {total} merülésből {count} esetében hiányoznak a körülmények.} other{A kiválasztott {total} merülésből {count} esetében hiányoznak a körülmények.}} Csak az üres mezők töltődnek ki, a már megadott adatok nem változnak.",
   "diveLog_fetchConditions_skippedNoLocation": "{count, plural, =1{{count} merülésnek nincs helyszínkoordinátája vagy GPS-pozíciója, ezért kimarad.} other{{count} merülésnek nincs helyszínkoordinátája vagy GPS-pozíciója, ezért kimaradnak.}}",
   "diveLog_fetchConditions_noneNeededSelected": "A kiválasztott merülések egyikéből sem hiányoznak a körülmények.",
+  "diveLog_fetchConditions_noneLocated": "A körülmények nélküli merüléseknek nincs helyszínkoordinátája vagy GPS-pozíciója.",
   "diveLog_fetchConditions_noneLocatedSelected": "A kiválasztott, körülmények nélküli merüléseknek nincs helyszínkoordinátája vagy GPS-pozíciója.",
   "diveLog_fetchConditions_summaryCancelled": "{count, plural, =1{Korán leállt; 1 merülés lett feldolgozva.} other{Korán leállt; {count} merülés lett feldolgozva.}}",
   "diveLog_scrubber_unrated": "Nem értékelt",

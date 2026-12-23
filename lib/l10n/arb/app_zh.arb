@@ -3621,6 +3621,7 @@
   "diveLog_fetchConditions_confirmBodySelected": "{count, plural, other{所选 {total} 次潜水中有 {count} 次缺少环境条件。}}仅填充空白字段，您已填写的内容不会改变。",
   "diveLog_fetchConditions_skippedNoLocation": "{count, plural, other{{count} 次潜水既没有潜水点坐标也没有 GPS 定位，将被跳过。}}",
   "diveLog_fetchConditions_noneNeededSelected": "所选潜水均不缺少环境条件。",
+  "diveLog_fetchConditions_noneLocated": "缺少环境条件的潜水既没有潜水点坐标也没有 GPS 定位。",
   "diveLog_fetchConditions_noneLocatedSelected": "所选缺少环境条件的潜水既没有潜水点坐标也没有 GPS 定位。",
   "diveLog_fetchConditions_summaryCancelled": "{count, plural, other{提前停止；已处理 {count} 次潜水。}}",
   "diveLog_scrubber_unrated": "未评分",

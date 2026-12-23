@@ -10078,6 +10078,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא חסרים תנאים באף אחת מהצלילות שנבחרו.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'לצלילות שחסרים בהן תנאים אין קואורדינטות אתר או מיקום GPS.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'לצלילות שנבחרו וחסרים בהן תנאים אין קואורדינטות אתר או מיקום GPS.';
 

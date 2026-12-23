@@ -6022,6 +6022,8 @@
   "@diveLog_fetchConditions_skippedNoLocation": {"description": "Added to the confirm text when some checked dives have no location to fetch conditions for (issue #4329)", "placeholders": {"count": {"type": "int"}}},
   "diveLog_fetchConditions_noneNeededSelected": "None of the selected dives are missing conditions.",
   "@diveLog_fetchConditions_noneNeededSelected": {"description": "Snackbar when no checked dive is missing conditions (issue #4329)"},
+  "diveLog_fetchConditions_noneLocated": "The dives that are missing conditions have no site location or GPS fix.",
+  "@diveLog_fetchConditions_noneLocated": {"description": "Snackbar when the dives missing conditions across the logbook, or among imported dives, all lack a location"},
   "diveLog_fetchConditions_noneLocatedSelected": "The selected dives that are missing conditions have no site location or GPS fix.",
   "@diveLog_fetchConditions_noneLocatedSelected": {"description": "Snackbar when the checked dives missing conditions all lack a location (issue #4329)"},
   "diveLog_fetchConditions_summaryCancelled": "{count, plural, =1{Stopped early; 1 dive was processed.} other{Stopped early; {count} dives were processed.}}",

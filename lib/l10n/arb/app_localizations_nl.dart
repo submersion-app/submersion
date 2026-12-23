@@ -10249,6 +10249,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Bij geen van de geselecteerde duiken ontbreken omstandigheden.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'De duiken zonder omstandigheden hebben geen duikstekcoördinaten of GPS-positie.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'De geselecteerde duiken zonder omstandigheden hebben geen duikstekcoördinaten of GPS-positie.';
 

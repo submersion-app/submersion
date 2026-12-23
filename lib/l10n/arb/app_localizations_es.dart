@@ -10308,6 +10308,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'A ninguna de las inmersiones seleccionadas le faltan condiciones.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'Las inmersiones a las que les faltan condiciones no tienen coordenadas del sitio ni posición GPS.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'Las inmersiones seleccionadas a las que les faltan condiciones no tienen coordenadas del sitio ni posición GPS.';
 
