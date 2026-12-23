@@ -388,7 +388,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 469;
+  static const int currentSchemaVersion = 471;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2214,11 +2214,11 @@ class AppDatabase extends _$AppDatabase {
     // move. Numbered 465: open #6014, #6043, #6045 and #6048 claim 463 and
     // #6018 464.
     465,
-    // v469: pre_dive_session_items.reconfirmed_at and recheck_failed_at,
+    // v471: pre_dive_session_items.reconfirmed_at and recheck_failed_at,
     // and diver_settings.checklist_recheck_minutes (issue #6075). Additive,
-    // so the floor does not move. Numbered 469: open #6064 claims 466,
-    // #6065 and #6070 467 and #6066 468.
-    469,
+    // so the floor does not move. Numbered 471: open #6064 claims 466,
+    // #6065 and #6070 467, #6066 468, #6076 469 and #6014 470.
+    471,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -1353,7 +1353,7 @@ void main() {
         expect(after['sectionId'], sections.single.id);
       });
 
-      // v469 (issue #6075): the same peer knows neither re-check time.
+      // v471 (issue #6075): the same peer knows neither re-check time.
       Future<pre_dive_session.PreDiveSessionItem> afterPeerEdit(
         Map<String, dynamic> Function(Map<String, dynamic> row) edit,
       ) async {
@@ -1402,17 +1402,17 @@ void main() {
           ..['hlc'] = Hlc(
             Hlc.parse(row['hlc'] as String).physicalTime + 60000,
             0,
-            'peer-pre469',
+            'peer-pre471',
           ).toString()
           ..['updatedAt'] = (row['updatedAt'] as int) + 60000;
         final data = SyncData(preDiveSessionItems: [peerRow]);
         await seedPeerBaseFromPayload(
           cloud,
-          'peer-pre469',
+          'peer-pre471',
           SyncPayload(
             version: syncFormatVersion,
             exportedAt: 9000,
-            deviceId: 'peer-pre469',
+            deviceId: 'peer-pre471',
             checksum: sha256
                 .convert(utf8.encode(jsonEncode(data.toJson())))
                 .toString(),

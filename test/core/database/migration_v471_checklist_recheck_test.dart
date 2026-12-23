@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v469: pre_dive_session_items gains reconfirmed_at and
+/// Schema v471: pre_dive_session_items gains reconfirmed_at and
 /// recheck_failed_at, the diver's two answers at a pause re-check, and
 /// diver_settings gains checklist_recheck_minutes, how long a pause must be
 /// (issue #6075). The two times are nullable with no backfill; the setting is
@@ -80,21 +80,21 @@ void main() {
               .getSingle())
           .read<int>('checklist_recheck_minutes');
 
-  test('v469 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(469));
-    expect(AppDatabase.migrationVersions, contains(469));
+  test('v471 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(471));
+    expect(AppDatabase.migrationVersions, contains(471));
     expect(
-      AppDatabase.migrationStepCount(468),
-      AppDatabase.migrationStepCount(469) + 1,
+      AppDatabase.migrationStepCount(470),
+      AppDatabase.migrationStepCount(471) + 1,
     );
   });
 
   test('the columns are additive and did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(469));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(471));
   });
 
-  test('upgrade from 468 adds all three columns and keeps the row', () async {
-    final db = AppDatabase(dbAt(468));
+  test('upgrade from 470 adds all three columns and keeps the row', () async {
+    final db = AppDatabase(dbAt(470));
     addTearDown(db.close);
     expect(await item(db), {
       'title': 'Cell check',
@@ -105,8 +105,8 @@ void main() {
     expect(await pauseMinutes(db), 10);
   });
 
-  test('beforeOpen heals a database already at v469 that lacks them', () async {
-    final db = AppDatabase(dbAt(469));
+  test('beforeOpen heals a database already at v471 that lacks them', () async {
+    final db = AppDatabase(dbAt(471));
     addTearDown(db.close);
     final row = await item(db);
     expect(row['reconfirmed_at'], isNull);
@@ -114,7 +114,7 @@ void main() {
     expect(await pauseMinutes(db), 10);
   });
 
-  for (final version in [468, 469]) {
+  for (final version in [470, 471]) {
     test('the asserts are idempotent at v$version', () async {
       final db = AppDatabase(dbAt(version, withColumns: true));
       addTearDown(db.close);
@@ -126,7 +126,7 @@ void main() {
   }
 
   test('a database with no session items table still upgrades', () async {
-    final db = AppDatabase(dbAt(468, withItems: false));
+    final db = AppDatabase(dbAt(470, withItems: false));
     addTearDown(db.close);
     expect(await pauseMinutes(db), 10);
   });

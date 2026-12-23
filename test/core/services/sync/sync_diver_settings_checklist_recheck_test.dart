@@ -5,7 +5,7 @@ import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 
 import '../../../helpers/test_database.dart';
 
-/// A peer from before v469 exports no checklist_recheck_minutes. The column
+/// A peer from before v471 exports no checklist_recheck_minutes. The column
 /// is NOT NULL, so an unseeded import would throw in DiverSetting.fromJson.
 void main() {
   late SyncDataSerializer serializer;
@@ -20,7 +20,7 @@ void main() {
     await tearDownTestDatabase();
   });
 
-  test('applies a pre-v469 payload missing the checklist pause', () async {
+  test('applies a pre-v471 payload missing the checklist pause', () async {
     await db.customStatement('PRAGMA foreign_keys = OFF');
     final now = DateTime.now().millisecondsSinceEpoch;
     await db
