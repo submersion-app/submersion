@@ -36,6 +36,18 @@ class _FakeRunner implements TranscoderProcessRunner {
   }
 }
 
+/// A line of `ffmpeg -encoders` per name in [names], under its real header.
+ProcessRunResult _encoders(List<String> names) => ProcessRunResult(
+  exitCode: 0,
+  stdout: [
+    'Encoders:',
+    ' V..... = Video',
+    ' ------',
+    for (final name in names) ' V....D $name    $name H.264 (codec h264)',
+  ].join('\n'),
+  stderr: '',
+);
+
 void main() {
   late _FakeRunner runner;
   late LinuxFfmpegEngine engine;
@@ -43,6 +55,7 @@ void main() {
 
   setUp(() async {
     runner = _FakeRunner();
+    runner.runResults['ffmpeg'] = _encoders(['libx264', 'libx264rgb']);
     engine = LinuxFfmpegEngine(runner: runner);
     dir = await Directory.systemTemp.createTemp('lfe_test');
   });
@@ -57,6 +70,24 @@ void main() {
   test('isAvailable requires both ffmpeg and ffprobe', () async {
     expect(await engine.isAvailable(), isTrue);
     runner.runResults['ffprobe'] = const ProcessRunResult(
+      exitCode: 127,
+      stdout: '',
+      stderr: 'not found',
+    );
+    expect(await engine.isAvailable(), isFalse);
+  });
+
+  test('isAvailable needs the encoder transcode asks for', () async {
+    // Fedora's ffmpeg-free: H.264 only through OpenH264 or hardware.
+    runner.runResults['ffmpeg'] = _encoders(['libopenh264', 'h264_vaapi']);
+    expect(await engine.isAvailable(), isFalse);
+    // A longer name is another encoder.
+    runner.runResults['ffmpeg'] = _encoders(['libx264rgb']);
+    expect(await engine.isAvailable(), isFalse);
+  });
+
+  test('isAvailable is false when ffmpeg is not installed', () async {
+    runner.runResults['ffmpeg'] = const ProcessRunResult(
       exitCode: 127,
       stdout: '',
       stderr: 'not found',

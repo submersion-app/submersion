@@ -43,6 +43,16 @@ Future<PopOutLaunch?> readPopOutLaunch() async {
   return createPopOutWindows().currentLaunch();
 }
 
+/// Shows this engine's window when it is a pop-out that failed before
+/// [runPopOutApp] could: it was created hidden, and the main window counts it
+/// as open until the diver sees it and closes it.
+Future<void> showFailedPopOut() async {
+  if (await readPopOutLaunch() == null) return;
+  await windowManager.ensureInitialized();
+  await windowManager.show();
+  await windowManager.focus();
+}
+
 /// Runs the profile pop-out window: in-memory prefs copied from the main
 /// window, the main window's databases joined read-only, the window placed,
 /// then the viewer. Nothing the main window's startup does (setup, sync,

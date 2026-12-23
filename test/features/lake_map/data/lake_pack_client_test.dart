@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'package:submersion/features/lake_map/data/lake_outlines_reader.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 
 final _manifestUrl = Uri.parse('https://example.org/v0/manifest.json');
@@ -227,6 +228,30 @@ void main() {
     expect(client.fetchOutlines(m!), _fails(LakePackFailure.checksumMismatch));
   });
 
+  test('outlines that match but are no outlines file are malformed, whatever '
+      'their size', () async {
+    // The larger one is read on a background isolate.
+    for (final size in [2, kLakeOutlinesInlineMaxBytes + 1]) {
+      final file = utf8.encode('{}'.padRight(size));
+      final client = _client((req) async {
+        if (req.url == _outlinesUrl) return http.Response.bytes(file, 200);
+        return http.Response.bytes(
+          utf8.encode(
+            _manifest(
+              outlinesSize: file.length,
+              outlinesSha: sha256.convert(file).toString(),
+            ),
+          ),
+          200,
+        );
+      });
+      await expectLater(
+        client.fetchRelease(),
+        _fails(LakePackFailure.malformed),
+      );
+    }
+  });
+
   test('a missing outlines file is missing, not a status error', () async {
     final client = _client((req) async {
       if (req.url == _outlinesUrl) return http.Response('', 404);
@@ -309,29 +334,18 @@ void main() {
       );
     });
 
-    test('a manifest of the size the full pack has is read', () async {
-      // The published manifest passed 1 MiB with about 1,950 waters
-      // (issue #6029), so the limit must leave room well beyond that.
-      final base = jsonDecode(_manifest()) as Map<String, Object?>;
-      final water = (base['waters']! as List).first as Map<String, Object?>;
-      base['waters'] = [
-        for (var i = 0; i < 4000; i++)
-          {
-            ...water,
-            'id': 'ch-lake-$i',
-            'name': 'Lake number $i',
-            'asset': {
-              ...(water['asset']! as Map<String, Object?>),
-              'url': 'https://example.org/v0/ch-lake-$i-r1.pmtiles',
-            },
-          },
+    test('a manifest of a pack with thousands of lakes is read', () async {
+      // The published manifest passed 1 MiB with 1,954 lakes. Each lake here
+      // takes about 330 bytes, less than there.
+      final one = jsonDecode(_manifest()) as Map<String, dynamic>;
+      final water = (one['waters'] as List).single as Map<String, dynamic>;
+      one['waters'] = [
+        for (var i = 0; i < 6000; i++) {...water, 'id': 'ch-lake-$i'},
       ];
-      final bytes = utf8.encode(jsonEncode(base));
-      expect(bytes.length, greaterThan(1024 * 1024));
-      expect(bytes.length, lessThanOrEqualTo(kLakePackManifestMaxBytes));
+      final bytes = utf8.encode(jsonEncode(one));
+      expect(bytes.length, greaterThan(1500000));
       final client = _client((req) async => http.Response.bytes(bytes, 200));
-      final manifest = await client.fetchManifest();
-      expect(manifest!.waters, hasLength(4000));
+      expect((await client.fetchManifest())!.waters, hasLength(6000));
     });
 
     test('a manifest over the limit is rejected', () async {

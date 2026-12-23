@@ -48,6 +48,21 @@ void main() {
       expect(framer.add(ascii.encode('\n')), ['.END']);
     });
 
+    test('reads a UTF-8 line whose umlaut is split across chunks (#6035)', () {
+      final framer = EncLineFramer();
+      final input = utf8.encode('@Mühle\r\n');
+      final lines = <String>[];
+      for (final byte in input) {
+        lines.addAll(framer.add(Uint8List.fromList([byte])));
+      }
+      expect(lines, ['@Mühle']);
+    });
+
+    test('still reads a line the console sent as Latin-1 (#6035)', () {
+      final framer = EncLineFramer();
+      expect(framer.add(latin1.encode('@Mühle\r\n')), ['@Mühle']);
+    });
+
     test('reset drops a partial line', () {
       final framer = EncLineFramer();
       framer.add(ascii.encode('garb'));

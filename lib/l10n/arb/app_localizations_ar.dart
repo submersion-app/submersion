@@ -27054,6 +27054,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'المعالم المحددة على خريطة الموقع';
 
   @override
+  String get siteDetailSection_weather_description =>
+      'الطقس الحالي وتوقعات خمسة أيام';
+
+  @override
   String get siteDetailSection_tide_description =>
       'رسم بياني لدورة المد والجزر والتوقيت';
 
@@ -32907,7 +32911,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'ثبّت ffmpeg لتحديد الأنواع في مقاطع الفيديو أيضًا.';
+      'ثبّت النسخة الكاملة من ffmpeg (على Fedora من RPM Fusion) لتحديد الأنواع في جميع مقاطع الفيديو.';
 
   @override
   String get settings_speciesId_model => 'النموذج';
@@ -51508,7 +51512,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'ثبّت ffmpeg لتمكين ضغط الفيديو. حتى ذلك الحين يتم رفع النسخ الأصلية.';
+      'ثبّت النسخة الكاملة من ffmpeg (على Fedora من RPM Fusion) لتمكين ضغط الفيديو. حتى ذلك الحين يتم رفع النسخ الأصلية.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -75295,6 +75299,110 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_siteDiveTypeIds => 'أنواع الغوص هنا';
 
   @override
+  String get siteWeather_title => 'الطقس';
+
+  @override
+  String get siteWeather_now => 'الآن';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'الرياح $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'الرياح $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'الهبات $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'الأمواج $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'الأمواج $height، $seconds ث';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'البحر $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return 'العظمى $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'الصغرى $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'المطر $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => 'الصباح';
+
+  @override
+  String get siteWeather_midday => 'الظهيرة';
+
+  @override
+  String get siteWeather_afternoon => 'بعد الظهر';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'آخر تحديث $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'تعذر التحديث';
+
+  @override
+  String get siteWeather_unavailable => 'التوقعات غير متاحة';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'بيانات الأمواج غير متاحة';
+
+  @override
+  String get siteWeather_offshoreEstimate => 'الأمواج تقدير لعرض البحر.';
+
+  @override
+  String get siteWeather_credit => 'بيانات الطقس من Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'شمال';
+
+  @override
+  String get siteWeather_dir_ne => 'شمال شرق';
+
+  @override
+  String get siteWeather_dir_e => 'شرق';
+
+  @override
+  String get siteWeather_dir_se => 'جنوب شرق';
+
+  @override
+  String get siteWeather_dir_s => 'جنوب';
+
+  @override
+  String get siteWeather_dir_sw => 'جنوب غرب';
+
+  @override
+  String get siteWeather_dir_w => 'غرب';
+
+  @override
+  String get siteWeather_dir_nw => 'شمال غرب';
+
+  @override
   String siteTypes_addsDiveTypes(String names) {
     return 'يضيف $names';
   }
@@ -76149,6 +76257,137 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'ما الذي سيساعد في المرة القادمة';
+
+  @override
+  String get lakeMap_title => 'خريطة البحيرة ثلاثية الأبعاد';
+
+  @override
+  String get lakeMap_action_open => 'خريطة البحيرة ثلاثية الأبعاد';
+
+  @override
+  String get lakeMap_lakes_title => 'البحيرات ثلاثية الأبعاد';
+
+  @override
+  String get lakeMap_action_home => 'العودة إلى العرض الأولي';
+
+  @override
+  String get lakeMap_controls_title => 'عناصر التحكم';
+
+  @override
+  String get lakeMap_controls_help =>
+      'إصبع واحد للنظر حولك، والقرص للتكبير نحو الأصابع، وإصبعان لسحب الخريطة، وتدوير إصبعين لتدويرها. بالفأرة: الزر الأيسر للنظر حولك، والعجلة للتكبير، والزر الأوسط لسحب الخريطة؛ والمفاتيح W وA وS وD وQ وE للطيران.';
+
+  @override
+  String get lakeMap_controls_invertX => 'عكس اليسار واليمين عند النظر';
+
+  @override
+  String get lakeMap_controls_invertY => 'عكس الأعلى والأسفل عند النظر';
+
+  @override
+  String get lakeMap_controls_invertGrab => 'عكس سحب الخريطة';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return 'بيانات العمق: $sources';
+  }
+
+  @override
+  String get lakeMap_error_load =>
+      'تعذّر تحميل البحيرة. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get lakeMap_error_noPack => 'لا تتوفر بيانات للبحيرة.';
+
+  @override
+  String get lakeMap_error_unsupported =>
+      'لا يمكن لهذا الجهاز عرض خريطة البحيرة ثلاثية الأبعاد.';
+
+  @override
+  String get lakeMap_offline_section => 'خريطة البحيرات ثلاثية الأبعاد';
+
+  @override
+  String get lakeMap_offline_cache_title => 'مربعات البحيرات المعروضة';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size على هذا الجهاز';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear => 'حذف مربعات البحيرات المعروضة';
+
+  @override
+  String get lakeMap_offline_cache_cleared => 'تم حذف مربعات البحيرات المعروضة';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'نزّل بحيرة لعرضها ثلاثية الأبعاد دون اتصال.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'دون اتصال · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received من $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'تنزيل للاستخدام دون اتصال';
+
+  @override
+  String get lakeMap_offline_cancel => 'إيقاف التنزيل';
+
+  @override
+  String get lakeMap_offline_remove => 'إزالة النسخة دون اتصال';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return 'إزالة $lake؟';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'تُحذف النسخة دون اتصال. ستُحمّل البحيرة عبر الشبكة مرة أخرى.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return 'تعذّر تنزيل $lake. تحقق من الاتصال والمساحة المتاحة ثم حاول مجددًا.';
+  }
+
+  @override
+  String get lakeMap_action_openFull => 'فتح في خريطة البحيرات ثلاثية الأبعاد';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'نسخة دون اتصال أقدم · تحديث: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'تحديث النسخة دون اتصال';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'بعض مربعات البحيرات قيد الاستخدام ولم تُحذف. أغلق خريطة البحيرات وحاول مجددًا.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake قيد الاستخدام ولم تتم إزالتها بالكامل. أغلق خريطة البحيرات وحاول مجددًا.';
+  }
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake ثلاثي الأبعاد';
+  }
+
+  @override
+  String get lakeMap_action_sites => 'الانتقال إلى موقع غوص';
 
   @override
   String get buddies_list_groupBy_none => 'بلا';

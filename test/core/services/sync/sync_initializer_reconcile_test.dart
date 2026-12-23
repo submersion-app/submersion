@@ -1,8 +1,13 @@
+import 'dart:io';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/library_epoch.dart';
 import 'package:submersion/core/services/sync/library_epoch_store.dart';
@@ -21,6 +26,16 @@ class _ThrowingSyncRepository extends SyncRepository {
   Future<String> getDeviceId() async {
     throw StateError('boom');
   }
+}
+
+/// Answers for the documents folder only, where the default library lives.
+class _Documents extends PathProviderPlatform {
+  _Documents(this.path);
+
+  final String path;
+
+  @override
+  Future<String?> getApplicationDocumentsPath() async => path;
 }
 
 /// Tests for the launch-time device-identity reconciliation that recovers a
@@ -66,6 +81,75 @@ void main() {
         expect(prefs.getKeys(), isEmpty);
       },
     );
+
+    test('gives a library copied from another install its own identity and '
+        'a clean transport position', () async {
+      await repository.getOrCreateMetadata();
+      await repository.updateLastSyncTime(
+        DateTime.fromMillisecondsSinceEpoch(5000),
+      );
+      final copied = await repository.getDeviceId();
+      await prefs.setBool('sync_fresh_identity_pending', true);
+      final initializer = SyncInitializer(
+        syncRepository: repository,
+        prefs: prefs,
+        isDefaultLibraryOpen: () async => true,
+      );
+
+      expect(
+        await initializer.reconcileDeviceIdentity(),
+        DeviceIdentityStatus.copied,
+      );
+
+      final own = await repository.getDeviceId();
+      expect(own, isNot(copied));
+      expect(await repository.getLastSyncTime(), isNull);
+      expect(prefs.containsKey('sync_fresh_identity_pending'), isFalse);
+
+      // Once only: the next launch keeps the identity.
+      expect(
+        await initializer.reconcileDeviceIdentity(),
+        DeviceIdentityStatus.unchanged,
+      );
+      expect(await repository.getDeviceId(), own);
+    });
+
+    test('a copy waiting for its identity leaves another library that is '
+        'opened first alone', () async {
+      final documents = await Directory.systemTemp.createTemp('reconcile_');
+      final previousPaths = PathProviderPlatform.instance;
+      PathProviderPlatform.instance = _Documents(documents.path);
+      addTearDown(() async {
+        PathProviderPlatform.instance = previousPaths;
+        await documents.delete(recursive: true);
+      });
+      await repository.getOrCreateMetadata();
+      await repository.updateLastSyncTime(
+        DateTime.fromMillisecondsSinceEpoch(5000),
+      );
+      final other = await repository.getDeviceId();
+      await prefs.setBool('sync_fresh_identity_pending', true);
+
+      DatabaseService.instance.setCurrentPathForTesting(
+        p.join(documents.path, 'elsewhere', 'submersion.db'),
+      );
+      expect(
+        await initializer.reconcileDeviceIdentity(),
+        DeviceIdentityStatus.seeded,
+      );
+      expect(await repository.getDeviceId(), other);
+      expect(await repository.getLastSyncTime(), isNotNull);
+      expect(prefs.getBool('sync_fresh_identity_pending'), isTrue);
+
+      // The copy itself, at the default path, still gets its own.
+      DatabaseService.instance.setCurrentPathForTesting(
+        await DatabaseLocationService(prefs).getDefaultDatabasePath(),
+      );
+      expect(
+        await initializer.reconcileDeviceIdentity(),
+        DeviceIdentityStatus.copied,
+      );
+    });
 
     test(
       'seeds the sentinel on first run without touching the baseline',

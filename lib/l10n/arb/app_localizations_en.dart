@@ -26198,6 +26198,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Features marked on the site map';
 
   @override
+  String get siteDetailSection_weather_description =>
+      'Current weather and a five-day forecast';
+
+  @override
   String get siteDetailSection_tide_description =>
       'Tide cycle graph and timing';
 
@@ -31993,7 +31997,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Install ffmpeg to identify species in your videos too.';
+      'Install the full ffmpeg (on Fedora, from RPM Fusion) to identify species in all your videos.';
 
   @override
   String get settings_speciesId_model => 'Model';
@@ -49884,7 +49888,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Install ffmpeg to enable video compression. Originals are uploaded until then.';
+      'Install the full ffmpeg (on Fedora, from RPM Fusion) to enable video compression. Originals are uploaded until then.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -72944,6 +72948,110 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_siteDiveTypeIds => 'Dive types here';
 
   @override
+  String get siteWeather_title => 'Weather';
+
+  @override
+  String get siteWeather_now => 'Now';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'Wind $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'Wind $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'Gusts $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'Waves $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'Waves $height, $seconds s';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'Sea $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return 'High $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'Low $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'Rain $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => 'Morning';
+
+  @override
+  String get siteWeather_midday => 'Midday';
+
+  @override
+  String get siteWeather_afternoon => 'Afternoon';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'Could not update';
+
+  @override
+  String get siteWeather_unavailable => 'Forecast unavailable';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'Waves unavailable';
+
+  @override
+  String get siteWeather_offshoreEstimate => 'Waves are an offshore estimate.';
+
+  @override
+  String get siteWeather_credit => 'Weather data by Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'N';
+
+  @override
+  String get siteWeather_dir_ne => 'NE';
+
+  @override
+  String get siteWeather_dir_e => 'E';
+
+  @override
+  String get siteWeather_dir_se => 'SE';
+
+  @override
+  String get siteWeather_dir_s => 'S';
+
+  @override
+  String get siteWeather_dir_sw => 'SW';
+
+  @override
+  String get siteWeather_dir_w => 'W';
+
+  @override
+  String get siteWeather_dir_nw => 'NW';
+
+  @override
   String siteTypes_addsDiveTypes(String names) {
     return 'Adds $names';
   }
@@ -73791,6 +73899,137 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'What would help next time';
+
+  @override
+  String get lakeMap_title => '3D lake map';
+
+  @override
+  String get lakeMap_action_open => '3D lake map';
+
+  @override
+  String get lakeMap_lakes_title => 'Lakes in 3D';
+
+  @override
+  String get lakeMap_action_home => 'Back to the start view';
+
+  @override
+  String get lakeMap_controls_title => 'Controls';
+
+  @override
+  String get lakeMap_controls_help =>
+      'One finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms and the middle button drags the map; W, A, S, D, Q and E fly.';
+
+  @override
+  String get lakeMap_controls_invertX => 'Reverse left and right when looking';
+
+  @override
+  String get lakeMap_controls_invertY => 'Reverse up and down when looking';
+
+  @override
+  String get lakeMap_controls_invertGrab => 'Reverse dragging the map';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return 'Depth data: $sources';
+  }
+
+  @override
+  String get lakeMap_error_load =>
+      'The lake could not be loaded. Check the connection and try again.';
+
+  @override
+  String get lakeMap_error_noPack => 'No lake data is available.';
+
+  @override
+  String get lakeMap_error_unsupported =>
+      'This device cannot draw the 3D lake map.';
+
+  @override
+  String get lakeMap_offline_section => '3D lake map';
+
+  @override
+  String get lakeMap_offline_cache_title => 'Viewed lake tiles';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size on this device';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear => 'Delete viewed lake tiles';
+
+  @override
+  String get lakeMap_offline_cache_cleared => 'Viewed lake tiles deleted';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'Download a lake to view it in 3D without a connection.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'Offline · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received of $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'Download for offline use';
+
+  @override
+  String get lakeMap_offline_cancel => 'Stop download';
+
+  @override
+  String get lakeMap_offline_remove => 'Remove offline copy';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return 'Remove $lake?';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'The offline copy is deleted. The lake loads over the network again.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return '$lake could not be downloaded. Check the connection and the free space and try again.';
+  }
+
+  @override
+  String get lakeMap_action_openFull => 'Open in the 3D lake map';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'Older offline copy · update: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'Update offline copy';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'Some lake tiles are in use and were not deleted. Close the lake map and try again.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake is in use and could not be fully removed. Close the lake map and try again.';
+  }
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake in 3D';
+  }
+
+  @override
+  String get lakeMap_action_sites => 'Go to a dive site';
 
   @override
   String get buddies_list_groupBy_none => 'None';

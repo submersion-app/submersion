@@ -83,6 +83,23 @@ class SecurityScopedBookmarkService {
     }
   }
 
+  /// The folder [bookmarkData] leads to now, or null when it leads nowhere.
+  ///
+  /// Only looks: unlike [resolveBookmark] it starts no access, ends none that
+  /// is running and mounts no network volume. macOS only.
+  static Future<String?> locateBookmark(Uint8List bookmarkData) async {
+    if (!(debugSupportedOverride ?? HostPlatform.isMacOS)) return null;
+
+    try {
+      return await _channel.invokeMethod<String>('locateBookmark', {
+        'bookmarkData': bookmarkData,
+      });
+    } on PlatformException catch (e) {
+      debugPrint('Failed to locate bookmark: ${e.message}');
+      return null;
+    }
+  }
+
   /// Manually starts accessing a security-scoped resource.
   ///
   /// This is typically called automatically by [resolveBookmark], but can
