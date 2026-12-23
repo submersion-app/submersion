@@ -70904,4 +70904,80 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => '美国';
+
+  @override
+  String get voiceActions_lastDive_today => '今天';
+
+  @override
+  String get voiceActions_lastDive_yesterday => '昨天';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return '$date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when，$site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text，$detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 分钟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text。';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你今年记录了 $count 次潜水。',
+      zero: '你今年还没有记录潜水。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => '你还没有记录任何潜水。';
+
+  @override
+  String get voiceActions_locked => 'Submersion 已锁定。请打开应用查看你的潜水记录。';
+
+  @override
+  String get voiceActions_demoMode => 'Submersion 正在显示示例日志。请打开应用查看你的潜水记录。';
+
+  @override
+  String get voiceActions_unreadable => 'Submersion 现在无法读取你的日志。请打开应用后重试。';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'Siri 无法读取保存在你所选文件夹中的日志。请打开应用查看你的潜水记录。';
+
+  @override
+  String get voiceActions_upgradePending => '请先打开一次 Submersion 完成更新，然后再问一次。';
 }

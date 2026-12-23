@@ -117412,6 +117412,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'US'**
   String get training_flags_beachPurple_where;
+
+  /// No description provided for @voiceActions_lastDive_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get voiceActions_lastDive_today;
+
+  /// No description provided for @voiceActions_lastDive_yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get voiceActions_lastDive_yesterday;
+
+  /// No description provided for @voiceActions_lastDive_daysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
+  String voiceActions_lastDive_daysAgo(int count);
+
+  /// No description provided for @voiceActions_lastDive_onDate.
+  ///
+  /// In en, this message translates to:
+  /// **'On {date}'**
+  String voiceActions_lastDive_onDate(String date);
+
+  /// Spoken by a voice assistant. when is a phrase such as '3 days ago'; site is a dive site name
+  ///
+  /// In en, this message translates to:
+  /// **'{when} at {site}'**
+  String voiceActions_lastDive_atSite(String when, String site);
+
+  /// Adds a depth or a runtime to the sentence so far, with this language's comma
+  ///
+  /// In en, this message translates to:
+  /// **'{text}, {detail}'**
+  String voiceActions_lastDive_withDetail(String text, String detail);
+
+  /// No description provided for @voiceActions_lastDive_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String voiceActions_lastDive_minutes(int count);
+
+  /// Closes a spoken sentence with this language's full stop
+  ///
+  /// In en, this message translates to:
+  /// **'{text}.'**
+  String voiceActions_lastDive_sentence(String text);
+
+  /// No description provided for @voiceActions_yearCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{You haven\'t logged any dives this year.} =1{You\'ve logged 1 dive this year.} other{You\'ve logged {count} dives this year.}}'**
+  String voiceActions_yearCount(int count);
+
+  /// No description provided for @voiceActions_noDives.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t logged any dives yet.'**
+  String get voiceActions_noDives;
+
+  /// No description provided for @voiceActions_locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion is locked. Open the app to see your dives.'**
+  String get voiceActions_locked;
+
+  /// No description provided for @voiceActions_demoMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion is showing the sample logbook. Open the app to see your dives.'**
+  String get voiceActions_demoMode;
+
+  /// No description provided for @voiceActions_unreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion can\'t read your logbook right now. Open the app and try again.'**
+  String get voiceActions_unreadable;
+
+  /// Spoken by Siri on iPhone only
+  ///
+  /// In en, this message translates to:
+  /// **'Siri can\'t read a logbook kept in a folder you chose. Open the app to see your dives.'**
+  String get voiceActions_folderUnreachable;
+
+  /// No description provided for @voiceActions_upgradePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Submersion once to finish updating, then ask again.'**
+  String get voiceActions_upgradePending;
 }
 
 class _AppLocalizationsDelegate

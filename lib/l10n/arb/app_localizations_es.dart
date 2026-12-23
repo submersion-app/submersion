@@ -75684,4 +75684,88 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'EE. UU.';
+
+  @override
+  String get voiceActions_lastDive_today => 'Hoy';
+
+  @override
+  String get voiceActions_lastDive_yesterday => 'Ayer';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hace $count días',
+      one: 'Hace $count día',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return 'El $date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when en $site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text, $detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutos',
+      one: '$count minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text.';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Has registrado $count inmersiones este año.',
+      one: 'Has registrado $count inmersión este año.',
+      zero: 'No has registrado ninguna inmersión este año.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives =>
+      'Todavía no has registrado ninguna inmersión.';
+
+  @override
+  String get voiceActions_locked =>
+      'Submersion está bloqueada. Abre la app para ver tus inmersiones.';
+
+  @override
+  String get voiceActions_demoMode =>
+      'Submersion está mostrando el diario de ejemplo. Abre la app para ver tus inmersiones.';
+
+  @override
+  String get voiceActions_unreadable =>
+      'Submersion no puede leer tu diario en este momento. Abre la app e inténtalo de nuevo.';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'Siri no puede leer un diario guardado en una carpeta que elegiste. Abre la app para ver tus inmersiones.';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'Abre Submersion una vez para terminar la actualización y vuelve a preguntar.';
 }

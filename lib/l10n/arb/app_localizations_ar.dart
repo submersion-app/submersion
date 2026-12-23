@@ -76886,4 +76886,96 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'الولايات المتحدة';
+
+  @override
+  String get voiceActions_lastDive_today => 'اليوم';
+
+  @override
+  String get voiceActions_lastDive_yesterday => 'أمس';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count يوم',
+      many: 'منذ $count يومًا',
+      few: 'منذ $count أيام',
+      two: 'منذ يومين',
+      one: 'منذ يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return 'في $date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when في $site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text، $detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text.';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سجّلت $count غطسة هذا العام.',
+      many: 'سجّلت $count غطسة هذا العام.',
+      few: 'سجّلت $count غطسات هذا العام.',
+      two: 'سجّلت غطستين هذا العام.',
+      one: 'سجّلت غطسة واحدة هذا العام.',
+      zero: 'لم تسجّل أي غطسات هذا العام.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => 'لم تسجّل أي غطسات بعد.';
+
+  @override
+  String get voiceActions_locked =>
+      'Submersion مقفل. افتح التطبيق لرؤية غطساتك.';
+
+  @override
+  String get voiceActions_demoMode =>
+      'يعرض Submersion السجل التجريبي. افتح التطبيق لرؤية غطساتك.';
+
+  @override
+  String get voiceActions_unreadable =>
+      'لا يستطيع Submersion قراءة سجلك الآن. افتح التطبيق وحاول مرة أخرى.';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'لا يستطيع Siri قراءة سجل محفوظ في مجلد اخترته. افتح التطبيق لرؤية غطساتك.';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'افتح Submersion مرة واحدة لإكمال التحديث، ثم اسأل مجددًا.';
 }

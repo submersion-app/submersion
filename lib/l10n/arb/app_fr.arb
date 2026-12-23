@@ -21628,5 +21628,20 @@
   "training_flags_beachChequered_where": "Royaume-Uni et autres pays",
   "training_flags_beachPurple_name": "Violet",
   "training_flags_beachPurple_means": "Faune marine dangereuse, comme les méduses ou les raies ; pas destiné à signaler les requins",
-  "training_flags_beachPurple_where": "États-Unis"
+  "training_flags_beachPurple_where": "États-Unis",
+  "voiceActions_lastDive_today": "Aujourd'hui",
+  "voiceActions_lastDive_yesterday": "Hier",
+  "voiceActions_lastDive_daysAgo": "{count, plural, =1{Il y a {count} jour} other{Il y a {count} jours}}",
+  "voiceActions_lastDive_onDate": "Le {date}",
+  "voiceActions_lastDive_atSite": "{when} à {site}",
+  "voiceActions_lastDive_withDetail": "{text}, {detail}",
+  "voiceActions_lastDive_minutes": "{count, plural, =1{{count} minute} other{{count} minutes}}",
+  "voiceActions_lastDive_sentence": "{text}.",
+  "voiceActions_yearCount": "{count, plural, =0{Vous n'avez enregistré aucune plongée cette année.} =1{Vous avez enregistré {count} plongée cette année.} other{Vous avez enregistré {count} plongées cette année.}}",
+  "voiceActions_noDives": "Vous n'avez encore enregistré aucune plongée.",
+  "voiceActions_locked": "Submersion est verrouillée. Ouvrez l'app pour voir vos plongées.",
+  "voiceActions_demoMode": "Submersion affiche le carnet d'exemple. Ouvrez l'app pour voir vos plongées.",
+  "voiceActions_unreadable": "Submersion ne peut pas lire votre carnet pour le moment. Ouvrez l'app et réessayez.",
+  "voiceActions_folderUnreachable": "Siri ne peut pas lire un carnet conservé dans un dossier que vous avez choisi. Ouvrez l'app pour voir vos plongées.",
+  "voiceActions_upgradePending": "Ouvrez Submersion une fois pour terminer la mise à jour, puis reposez la question."
 }

@@ -21753,5 +21753,20 @@
   "training_flags_beachChequered_where": "Großbritannien und andere",
   "training_flags_beachPurple_name": "Violett",
   "training_flags_beachPurple_means": "Gefährliche Meerestiere wie Quallen oder Stachelrochen; nicht als Haiwarnung gedacht",
-  "training_flags_beachPurple_where": "USA"
+  "training_flags_beachPurple_where": "USA",
+  "voiceActions_lastDive_today": "Heute",
+  "voiceActions_lastDive_yesterday": "Gestern",
+  "voiceActions_lastDive_daysAgo": "{count, plural, =1{Vor {count} Tag} other{Vor {count} Tagen}}",
+  "voiceActions_lastDive_onDate": "Am {date}",
+  "voiceActions_lastDive_atSite": "{when} bei {site}",
+  "voiceActions_lastDive_withDetail": "{text}, {detail}",
+  "voiceActions_lastDive_minutes": "{count, plural, =1{{count} Minute} other{{count} Minuten}}",
+  "voiceActions_lastDive_sentence": "{text}.",
+  "voiceActions_yearCount": "{count, plural, =0{Du hast dieses Jahr noch keine Tauchgänge erfasst.} =1{Du hast dieses Jahr {count} Tauchgang erfasst.} other{Du hast dieses Jahr {count} Tauchgänge erfasst.}}",
+  "voiceActions_noDives": "Du hast noch keine Tauchgänge erfasst.",
+  "voiceActions_locked": "Submersion ist gesperrt. Öffne die App, um deine Tauchgänge zu sehen.",
+  "voiceActions_demoMode": "Submersion zeigt gerade das Beispiel-Logbuch. Öffne die App, um deine Tauchgänge zu sehen.",
+  "voiceActions_unreadable": "Submersion kann dein Logbuch gerade nicht lesen. Öffne die App und versuche es erneut.",
+  "voiceActions_folderUnreachable": "Siri kann kein Logbuch lesen, das in einem von dir gewählten Ordner liegt. Öffne die App, um deine Tauchgänge zu sehen.",
+  "voiceActions_upgradePending": "Öffne Submersion einmal, um die Aktualisierung abzuschließen, und frag dann noch einmal."
 }
