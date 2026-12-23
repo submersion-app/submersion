@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
@@ -157,6 +158,11 @@ void main() {
     await tester.enterText(find.byKey(each), '1');
     await tester.pumpAndSettle();
     expect(find.text(l.trips_costs_divesOver(3, 2)), findsOneWidget);
+    // What each dive's page shows: the 243.60 over all three.
+    expect(
+      find.text(l.trips_costs_divesInAll(2, formatMoney(81.2, 'USD'))),
+      findsOneWidget,
+    );
     await save(tester);
     expect(edit!.cost.diveIds, hasLength(3));
   });

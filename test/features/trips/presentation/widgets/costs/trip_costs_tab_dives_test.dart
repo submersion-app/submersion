@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,6 +19,7 @@ import 'package:submersion/features/trips/domain/entities/trip_cylinder_event.da
 import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/costs/trip_cost_estimate_sheet.dart';
 import 'package:submersion/features/trips/presentation/widgets/costs/trip_costs_tab.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -111,8 +114,10 @@ void main() {
     List<TripCost> lines, {
     List<TripCostDive> dives = const [],
     List<TripCost> parentLines = const [],
+    String? parentTripName = 'Caribbean',
     List<TripCylinderEvent> fills = const [],
     List<DiveCenter> centers = const [],
+    Future<TripCostInputs> Function()? readInputs,
   }) async {
     tester.view.physicalSize = const Size(390, 1400);
     tester.view.devicePixelRatio = 1;
@@ -137,13 +142,15 @@ void main() {
           validatedCurrentDiverIdProvider.overrideWith((ref) async => 'd1'),
           tripCostRepositoryProvider.overrideWithValue(costs),
           tripCostInputsProvider('t1').overrideWith(
-            (ref) async => (
-              fills: fills,
-              dives: dives,
-              sideTripNames: const <String, String>{},
-              parentLines: parentLines,
-              parentTripName: parentLines.isEmpty ? null : 'Caribbean',
-            ),
+            (ref) =>
+                readInputs?.call() ??
+                Future.value((
+                  fills: fills,
+                  dives: dives,
+                  sideTripNames: const <String, String>{},
+                  parentLines: parentLines,
+                  parentTripName: parentLines.isEmpty ? null : parentTripName,
+                )),
           ),
           allDiveCentersProvider.overrideWith((ref) async => centers),
           diveCenterPricesProvider('c1').overrideWith((ref) async => const []),
@@ -250,6 +257,24 @@ void main() {
     expect(find.text('dive dv1'), findsOneWidget);
   });
 
+  testWidgets('a line on a larger trip the diver cannot see is named '
+      'alone', (tester) async {
+    await pump(
+      tester,
+      const [],
+      dives: [costDive(1, cost: 45)],
+      parentLines: [
+        costLine(dives: ['dv1']),
+      ],
+      parentTripName: null,
+    );
+    expect(
+      find.text(l.trips_costs_onOtherLine('2-Tank Boat Dive')),
+      findsOneWidget,
+    );
+    expect(find.textContaining(r'$'), findsNothing);
+  });
+
   testWidgets("a dive moved here off the larger trip's line reads as on its "
       'new line', (tester) async {
     await pump(
@@ -279,6 +304,53 @@ void main() {
 
   EditSession<Trip> sessionOf(WidgetTester tester) =>
       tester.state<_PageState>(find.byType(_Page)).session!;
+
+  // A failed read is tried again for a while, and its future waits for that.
+  for (final (how, read) in [
+    ('failed', () => Future<TripCostInputs>.error(StateError('unreadable'))),
+    ('are being tried again', () => Future<TripCostInputs>.error(Exception())),
+    ('never come', () => Completer<TripCostInputs>().future),
+  ]) {
+    group('while the dives $how', () {
+      Future<void> tapAndWait(WidgetTester tester, Key key) async {
+        await tester.tap(find.byKey(key));
+        await tester.pump(const Duration(seconds: 2));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('a line still opens, and keeps its dives', (tester) async {
+        final costs = await pump(tester, [
+          costLine(dives: five),
+        ], readInputs: read);
+        await tapAndWait(tester, const Key('trip-cost-boats'));
+        expect(find.text(l.diveLog_error_loadingDives), findsOneWidget);
+        final row = tester.widget<ListTile>(
+          find.byKey(const ValueKey('cost-dives-row')),
+        );
+        expect(row.onTap, isNull);
+        await tester.enterText(find.byKey(const ValueKey('cost-amount')), '99');
+        await tester.tap(find.byKey(const ValueKey('cost-save')));
+        await tester.pumpAndSettle();
+        await sessionOf(tester).runHeldWrites();
+        final line = costs.updated.single;
+        expect((line.unitAmount, line.diveIds), (99.0, five));
+      });
+
+      testWidgets('a line can be added and the costs estimated', (
+        tester,
+      ) async {
+        await pump(tester, const [], readInputs: read);
+        await tapAndWait(tester, const Key('trip-costs-add'));
+        expect(find.byKey(const ValueKey('cost-save')), findsOneWidget);
+        Navigator.of(
+          tester.element(find.byKey(const ValueKey('cost-save'))),
+        ).pop();
+        await tester.pumpAndSettle();
+        await tapAndWait(tester, const Key('trip-costs-estimate'));
+        expect(find.byType(TripCostEstimateSheet), findsOneWidget);
+      });
+    });
+  }
 
   testWidgets('a line added to an empty tab is written at Save', (
     tester,

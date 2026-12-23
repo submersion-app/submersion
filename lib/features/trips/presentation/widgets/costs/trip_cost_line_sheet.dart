@@ -33,14 +33,15 @@ typedef TripCostEdit = ({TripCost cost, bool removed});
 /// its sitting, or null when cancelled; nothing is written here.
 ///
 /// [dives] are the trip's logged dives, for a line that covers some, and
-/// [otherLines] the lines they may be on already (issue #5959).
+/// [otherLines] the lines they may be on already (issue #5959). Null dives
+/// could not be read: the line keeps those it has, and none can be chosen.
 Future<TripCostEdit?> showTripCostLineSheet(
   BuildContext context, {
   required Trip trip,
   required String diverId,
   TripCost? editing,
   required String currency,
-  List<TripCostDive> dives = const [],
+  List<TripCostDive>? dives = const [],
   List<TripCost> otherLines = const [],
 }) => showModalBottomSheet<TripCostEdit>(
   context: context,
@@ -73,7 +74,7 @@ class TripCostLineSheet extends ConsumerStatefulWidget {
   final String diverId;
   final TripCost? editing;
   final String currency;
-  final List<TripCostDive> dives;
+  final List<TripCostDive>? dives;
   final List<TripCost> otherLines;
 
   @override
@@ -243,13 +244,14 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
 
   Future<void> _chooseDives() async {
     final draft = _draft();
-    if (draft == null) return;
+    final dives = widget.dives;
+    if (draft == null || dives == null) return;
     final l10n = context.l10n;
     final chosen = await showTripCostDivesSheet(
       context,
       line: draft,
       lineTitle: tripCostTitle(l10n, draft),
-      dives: assignableDives(draft, widget.dives, tabTripId: widget.trip.id),
+      dives: assignableDives(draft, dives, tabTripId: widget.trip.id),
       otherLines: widget.otherLines,
       titleOf: (cost) => tripCostTitle(l10n, cost),
     );
@@ -462,7 +464,7 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
               line: _draft(),
               currency: _currency,
               onChanged: () => setState(() => _divesEachError = null),
-              onChoose: _chooseDives,
+              onChoose: widget.dives == null ? null : _chooseDives,
             ),
             if (_status == TripCostStatus.paid) ...[
               const SizedBox(height: Spacing.s12),

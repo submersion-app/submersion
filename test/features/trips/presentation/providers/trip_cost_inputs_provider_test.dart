@@ -43,8 +43,7 @@ void main() {
     expect(inputs.parentTripName, isNull);
   });
 
-  test("a side trip reads the active diver's lines on its larger "
-      'trip', () async {
+  Future<TripCostInputs> sideTripInputs({List<String> extra = const []}) async {
     final db = DatabaseService.instance.database;
     for (final sql in [
       for (final d in ['d1', 'd2'])
@@ -53,12 +52,13 @@ void main() {
       for (final (id, parent) in [('big', 'NULL'), ('side', "'big'")])
         "INSERT INTO trips (id, name, start_date, end_date, created_at, "
             "updated_at, diver_id, parent_trip_id, is_shared) "
-            "VALUES ('$id', '$id', 0, 0, 0, 0, 'd1', $parent, 1)",
+            "VALUES ('$id', '$id', 0, 0, 0, 0, 'd2', $parent, 1)",
       for (final (id, diver) in [('mine', 'd1'), ('theirs', 'd2')])
         "INSERT INTO trip_costs (id, trip_id, diver_id, kind, unit_amount, "
             "status, dives_each, created_at, updated_at) "
             "VALUES ('$id', 'big', '$diver', 'divePackage', 400, 'paid', 10, "
             "0, 0)",
+      ...extra,
     ]) {
       await db.customStatement(sql);
     }
@@ -69,8 +69,26 @@ void main() {
       ],
     );
     addTearDown(container.dispose);
-    final inputs = await container.read(tripCostInputsProvider('side').future);
+    return container.read(tripCostInputsProvider('side').future);
+  }
+
+  test("a side trip reads the active diver's lines on its larger "
+      'trip', () async {
+    final inputs = await sideTripInputs();
     expect(inputs.parentLines.map((l) => l.id), ['mine']);
     expect(inputs.parentTripName, 'big');
+  });
+
+  // Their package there still pays for their dives here.
+  test('and keeps reading them, unnamed, once the diver cannot see that '
+      'trip', () async {
+    final inputs = await sideTripInputs(
+      extra: [
+        "INSERT INTO trip_hides (id, trip_id, diver_id, created_at) "
+            "VALUES ('h', 'big', 'd1', 0)",
+      ],
+    );
+    expect(inputs.parentLines.map((l) => l.id), ['mine']);
+    expect(inputs.parentTripName, isNull);
   });
 }

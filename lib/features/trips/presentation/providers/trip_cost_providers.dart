@@ -41,7 +41,8 @@ final diveTripCostProvider = FutureProvider.family<TripCost?, String>((
 /// (issue #5286): the cylinder fills of the trip and its side trips, the
 /// active diver's logged dives on them, the side trips' names for their
 /// lines, and for a side trip the lines on its larger trip, which may cover
-/// its dives (issue #5959).
+/// its dives (issue #5959). That trip has no name when the diver cannot see
+/// it.
 typedef TripCostInputs = ({
   List<TripCylinderEvent> fills,
   List<TripCostDive> dives,
@@ -62,9 +63,10 @@ final tripCostInputsProvider = FutureProvider.family<TripCostInputs, String>((
       .watch(sideTripRepositoryProvider)
       .getSideTrips(tripId, diverId: diverId);
   final parent = await ref.watch(parentTripProvider(tripId).future);
-  final parentLines = parent == null
+  final parentId = await ref.watch(parentTripIdProvider(tripId).future);
+  final parentLines = parentId == null
       ? const <TripCost>[]
-      : await ref.watch(tripCostsProvider(parent.id).future);
+      : await ref.watch(tripCostsProvider(parentId).future);
   final fills = <TripCylinderEvent>[];
   for (final id in [tripId, for (final t in sideTrips) t.id]) {
     final bySlot = await cylinders.getEventsForTrip(id);
@@ -95,7 +97,7 @@ final tripCostInputsProvider = FutureProvider.family<TripCostInputs, String>((
     parentLines: [
       // Those on the larger trip itself, not on its side trips.
       for (final line in parentLines)
-        if (line.tripId == parent!.id) line,
+        if (line.tripId == parentId) line,
     ],
     parentTripName: parent?.name,
   );

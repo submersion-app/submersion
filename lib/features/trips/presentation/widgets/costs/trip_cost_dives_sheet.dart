@@ -27,12 +27,17 @@ Future<List<String>?> showTripCostDivesSheet(
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: true,
-  builder: (_) => TripCostDivesSheet(
-    line: line,
-    lineTitle: lineTitle,
-    dives: dives,
-    otherLines: otherLines,
-    titleOf: titleOf,
+  // The route leaves the bottom inset to the sheet, whose buttons stay in
+  // place there and have to clear the system navigation bar.
+  builder: (_) => SafeArea(
+    top: false,
+    child: TripCostDivesSheet(
+      line: line,
+      lineTitle: lineTitle,
+      dives: dives,
+      otherLines: otherLines,
+      titleOf: titleOf,
+    ),
   ),
 );
 

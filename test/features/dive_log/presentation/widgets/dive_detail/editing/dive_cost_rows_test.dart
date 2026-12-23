@@ -12,6 +12,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
+import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
@@ -45,6 +46,8 @@ void main() {
     Dive? dive,
     List<TripCost> tripLines = const [],
     bool tripLinesPending = false,
+    List<TripCost> sideTripLines = const [],
+    String? sideTripParent = 't1',
   }) async {
     final shown =
         dive ??
@@ -67,8 +70,11 @@ void main() {
                 ? Completer<List<TripCost>>().future
                 : Future.value(tripLines),
           ),
-          // A side trip of t1 with no lines of its own.
-          tripCostsProvider('s1').overrideWith((ref) async => const []),
+          tripCostsProvider('s1').overrideWith((ref) async => sideTripLines),
+          parentTripIdProvider('t1').overrideWith((ref) async => null),
+          parentTripIdProvider(
+            's1',
+          ).overrideWith((ref) async => sideTripParent),
         ].cast(),
         child: MaterialApp(
           locale: const Locale('en'),
@@ -228,6 +234,33 @@ void main() {
         ],
       );
       expect(find.text(note), findsNothing);
+    });
+
+    // After a sync merge the stored larger trip may itself be a side trip.
+    testWidgets("reads the dive's own trip when its larger trip does not "
+        'hold', (tester) async {
+      final onSide = dive.copyWith(
+        tripId: 's1',
+        trip: Trip(
+          id: 's1',
+          name: 'Day trip',
+          startDate: DateTime(2026, 11, 4),
+          endDate: DateTime(2026, 11, 4),
+          parentTripId: 't1',
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        ),
+      );
+      await pump(
+        tester,
+        dive: onSide,
+        sideTripParent: null,
+        sideTripLines: [
+          boats(TripCostStatus.paid, [dive.id]).copyWith(tripId: 's1'),
+        ],
+      );
+      expect(find.text(note), findsOneWidget);
+      expect(find.byTooltip(l.diveLog_edit_costFromPriceList), findsNothing);
     });
 
     testWidgets('a ninth dive is offered the single price', (tester) async {

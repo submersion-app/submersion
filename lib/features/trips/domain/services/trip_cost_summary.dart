@@ -50,8 +50,8 @@ class TripCostCoveredDiveEntry extends TripCostEntry {
   final int? diveNumber;
   final TripCost line;
 
-  /// The larger trip.
-  final String tripName;
+  /// The larger trip, or null when the diver cannot see it.
+  final String? tripName;
 
   const TripCostCoveredDiveEntry({
     required this.diveId,
@@ -232,7 +232,7 @@ TripCostSummary buildTripCostSummary({
             diveId: dive.id,
             diveNumber: dive.number,
             line: line,
-            tripName: parentTripName ?? '',
+            tripName: parentTripName,
           ),
     ],
     packageDivesLeft: lines

@@ -40,8 +40,8 @@ class TripCostDivesField extends StatelessWidget {
   /// The count changed, by typing or by taking [priceCount].
   final VoidCallback onChanged;
 
-  /// Opens the choice of dives.
-  final VoidCallback onChoose;
+  /// Opens the choice of dives, or null when they could not be read.
+  final VoidCallback? onChoose;
 
   @override
   Widget build(BuildContext context) {
@@ -85,7 +85,7 @@ class TripCostDivesField extends StatelessWidget {
           Text(
             l10n.trips_costs_divesInAll(
               line.divesCovered,
-              formatMoney(line.total / line.divesCovered, currency),
+              formatMoney(line.diveShare!, currency),
             ),
             style: muted,
           ),
@@ -107,9 +107,16 @@ class TripCostDivesField extends StatelessWidget {
                       formatMoney(line.diveShare! * line.divesLeft, currency),
                     ),
             ),
-            trailing: const Icon(Icons.chevron_right),
+            trailing: onChoose == null ? null : const Icon(Icons.chevron_right),
             onTap: onChoose,
           ),
+          if (onChoose == null)
+            Text(
+              l10n.diveLog_error_loadingDives,
+              style: theme.textTheme.bodyMedium?.copyWith(
+                color: theme.colorScheme.error,
+              ),
+            ),
         ] else if (line != null && line.diveIds.isNotEmpty) ...[
           const SizedBox(height: Spacing.s8),
           Text(

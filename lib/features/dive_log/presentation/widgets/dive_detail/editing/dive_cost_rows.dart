@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_log/domain/services/dive_cost_suggestio
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/currency_picker.dart';
+import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/form_row.dart';
@@ -37,13 +38,16 @@ class DiveCostRows extends ConsumerWidget {
     final centerId = dive.diveCenter?.id;
     // The top trip's lines, which hold its side trips' too: a package paid
     // on the parent covers a dive logged on one of its side trips.
-    final tripId = dive.trip?.parentTripId ?? dive.tripId ?? dive.trip?.id;
+    final tripId = dive.tripId ?? dive.trip?.id;
+    final parent = tripId == null
+        ? null
+        : ref.watch(parentTripIdProvider(tripId));
     final prices = centerId == null
         ? const <DiveCenterPrice>[]
         : ref.watch(diveCenterPricesProvider(centerId)).value ?? const [];
-    final tripLines = tripId == null
+    final tripLines = tripId == null || !parent!.hasValue
         ? null
-        : ref.watch(tripCostsProvider(tripId)).value;
+        : ref.watch(tripCostsProvider(parent.value ?? tripId)).value;
     // While the trip's lines are still being read, a paid package cannot
     // be ruled out, so nothing is offered yet.
     final tripLinesUnknown = tripId != null && tripLines == null;

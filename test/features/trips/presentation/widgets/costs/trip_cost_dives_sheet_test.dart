@@ -66,6 +66,21 @@ void main() {
     expect(chosen, ['dv2', 'dv4']);
   });
 
+  for (final n in [2, 40]) {
+    testWidgets('its buttons clear the system navigation bar with $n '
+        'dives', (tester) async {
+      const bar = FakeViewPadding(bottom: 48);
+      tester.view
+        ..padding = bar
+        ..viewPadding = bar;
+      await open(tester, two, [
+        for (var i = 1; i <= n; i++) costDive(i),
+      ], size: const Size(390, 844));
+      final button = find.byKey(const ValueKey('cost-dives-confirm'));
+      expect(tester.getRect(button).bottom, lessThanOrEqualTo(844 - 48));
+    });
+  }
+
   testWidgets('later opens with what is assigned, and offers the rest', (
     tester,
   ) async {

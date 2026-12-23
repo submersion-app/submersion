@@ -227,13 +227,14 @@ void main() {
       List<TripCost> lines,
       List<TripCostDive> dives, {
       List<TripCost> parentLines = const [],
+      String? parentTripName = 'Red Sea',
       String tabTripId = 't1',
     }) => buildTripCostSummary(
       lines: lines,
       fills: const [],
       dives: dives,
       parentLines: parentLines,
-      parentTripName: 'Red Sea',
+      parentTripName: parentTripName,
       tabTripId: tabTripId,
       defaultCurrency: 'EUR',
     );
@@ -282,6 +283,19 @@ void main() {
       expect(covered.tripName, 'Red Sea');
       expect(s.totals.single.paid, 45);
       expect(s.packageDivesLeft, 0);
+    });
+
+    test('on a larger trip the diver cannot see has no trip to name', () {
+      final s = summary(
+        const [],
+        [_dive('a', cost: 60.9, tripId: 'side')],
+        parentLines: [boats()],
+        parentTripName: null,
+        tabTripId: 'side',
+      );
+      final covered = s.entries.whereType<TripCostCoveredDiveEntry>().single;
+      expect(covered.tripName, isNull);
+      expect(s.totals, isEmpty);
     });
 
     test("a planned line on the larger trip does not cover the side trip's "

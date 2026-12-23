@@ -200,10 +200,14 @@ class TripCostsTab extends ConsumerWidget {
                         : l10n.trips_costs_diveName(diveNumber),
                   ),
                   subtitle: Text(
-                    l10n.trips_costs_diveOnParentLine(
-                      tripCostTitle(l10n, line),
-                      tripName,
-                    ),
+                    tripName == null
+                        ? l10n.trips_costs_onOtherLine(
+                            tripCostTitle(l10n, line),
+                          )
+                        : l10n.trips_costs_diveOnParentLine(
+                            tripCostTitle(l10n, line),
+                            tripName,
+                          ),
                   ),
                   onTap: () => context.push('/dives/$diveId'),
                 ),
@@ -240,6 +244,20 @@ class TripCostsTab extends ConsumerWidget {
     );
   }
 
+  /// What the sheets read besides the lines, or null when it is not to be
+  /// had: a failed read is tried again for a while, and a sheet opens without
+  /// it rather than wait for that.
+  Future<TripCostInputs?> _inputs(WidgetRef ref) async {
+    final provider = tripCostInputsProvider(trip.id);
+    final read = ref.read(provider);
+    if (read.hasError) return read.value;
+    try {
+      return await ref.read(provider.future).timeout(_inputsWait);
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Opens the line sheet for [cost] of [lines], a new line when null, and
   /// holds what it returns in the sitting.
   Future<void> _edit(
@@ -250,7 +268,7 @@ class TripCostsTab extends ConsumerWidget {
   ) async {
     final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
     if (diverId == null || !context.mounted) return;
-    final inputs = await ref.read(tripCostInputsProvider(trip.id).future);
+    final inputs = await _inputs(ref);
     if (!context.mounted) return;
     final edit = await showTripCostLineSheet(
       context,
@@ -258,11 +276,11 @@ class TripCostsTab extends ConsumerWidget {
       diverId: diverId,
       editing: cost,
       currency: cost?.currency ?? ref.read(defaultCurrencyProvider),
-      dives: inputs.dives,
+      dives: inputs?.dives,
       // The lines held here come last: they say where a dive is now, and the
       // larger trip's are as stored.
       otherLines: [
-        for (final other in [...inputs.parentLines, ...lines])
+        for (final other in [...?inputs?.parentLines, ...lines])
           if (other.id != cost?.id) other,
       ],
     );
@@ -284,13 +302,13 @@ class TripCostsTab extends ConsumerWidget {
   ) async {
     final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
     if (diverId == null || !context.mounted) return;
-    final inputs = await ref.read(tripCostInputsProvider(trip.id).future);
+    final inputs = await _inputs(ref);
     if (!context.mounted) return;
     final added = await showTripCostEstimateSheet(
       context,
       trip: trip,
       diverId: diverId,
-      loggedDives: inputs.dives.length,
+      loggedDives: inputs?.dives.length ?? 0,
       tripCenterIds: {for (final l in lines) ?l.diveCenterId},
     );
     if (added == null || added.isEmpty || !context.mounted) return;
@@ -314,3 +332,6 @@ class TripCostsTab extends ConsumerWidget {
     list.set(session, change(current));
   }
 }
+
+/// How long a tap waits for the trip's dives and fills on their first read.
+const Duration _inputsWait = Duration(seconds: 2);
