@@ -106,4 +106,17 @@ class SurfacePayloadTests: XCTestCase {
     XCTAssertEqual(SurfacePayload.load(from: url), payload)
     XCTAssertNil(SurfacePayload.load(from: url.appendingPathExtension("missing")))
   }
+
+  func testAFileItCannotReadIsNotAMissingOne() throws {
+    let url = FileManager.default.temporaryDirectory
+      .appendingPathComponent(UUID().uuidString + ".json")
+    XCTAssertFalse(SurfacePayload.isUnreadable(at: url))
+
+    try Data("{".utf8).write(to: url)
+    defer { try? FileManager.default.removeItem(at: url) }
+    XCTAssertTrue(SurfacePayload.isUnreadable(at: url))
+
+    try SurfacePayload(json: json()).save(to: url)
+    XCTAssertFalse(SurfacePayload.isUnreadable(at: url))
+  }
 }

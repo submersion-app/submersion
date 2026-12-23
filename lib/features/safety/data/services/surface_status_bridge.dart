@@ -37,7 +37,7 @@ abstract interface class SurfaceStatusBridge {
 /// [SurfaceStatusBridge] over the app's own channel
 /// (`SurfaceStatusHandler.swift`). Makes no call off iOS.
 class MethodChannelSurfaceStatusBridge implements SurfaceStatusBridge {
-  const MethodChannelSurfaceStatusBridge({bool? isPlatformSupported})
+  MethodChannelSurfaceStatusBridge({bool? isPlatformSupported})
     : _isPlatformSupported = isPlatformSupported;
 
   static const String channelName = 'app.submersion/surface_status';
@@ -45,6 +45,10 @@ class MethodChannelSurfaceStatusBridge implements SurfaceStatusBridge {
   static final _log = LoggerService.forClass(MethodChannelSurfaceStatusBridge);
 
   final bool? _isPlatformSupported;
+
+  /// The calls that failed last time. They are made again at every check, and
+  /// logged only the first time in a row.
+  final _failing = <String>{};
 
   @override
   Future<bool> publish(String payload) async =>
@@ -81,14 +85,18 @@ class MethodChannelSurfaceStatusBridge implements SurfaceStatusBridge {
   Future<T?> _call<T>(String method, [Map<String, Object?>? arguments]) async {
     if (!(_isPlatformSupported ?? HostPlatform.isIOS)) return null;
     try {
-      return await _channel.invokeMethod<T>(method, arguments);
+      final answer = await _channel.invokeMethod<T>(method, arguments);
+      _failing.remove(method);
+      return answer;
     } on PlatformException catch (e, stackTrace) {
+      if (!_failing.add(method)) return null;
       _log.warning(
         'iOS refused $method for the surface status',
         error: e,
         stackTrace: stackTrace,
       );
     } on MissingPluginException catch (e) {
+      if (!_failing.add(method)) return null;
       _log.warning('No handler for the surface status', error: e);
     }
     return null;

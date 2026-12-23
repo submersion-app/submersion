@@ -38,7 +38,9 @@ struct SurfaceTimeline: TimelineProvider {
     let now = Date.now
     let entries = (payload?.timelineDates(from: now) ?? [now])
       .map { SurfaceEntry(date: $0, payload: payload) }
-    completion(Timeline(entries: entries, policy: .never))
+    let retry = payload == nil && SurfacePayload.isUnreadable
+    completion(
+      Timeline(entries: entries, policy: retry ? .after(now + 15 * 60) : .never))
   }
 }
 

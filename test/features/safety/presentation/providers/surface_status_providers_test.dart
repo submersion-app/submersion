@@ -115,9 +115,29 @@ void main() {
     expect(status.noFly, isNull);
   });
 
-  test('ignores a dive that ends later than now, and one past 48 h', () async {
+  test('counts a dive whose clock runs ahead, as the page does', () async {
+    // A computer some minutes fast, or still on home time east of the site.
+    final ahead = now.add(const Duration(hours: 6));
+    final container = containerWith([_dive(ahead)]);
+
+    final status = await read(container);
+    final page = await withClock(
+      Clock.fixed(now),
+      () => container.read(noFlyStatusProvider.future),
+    );
+
+    expect(status!.lastDiveEnd, ahead);
+    expect(status.noFly!.until, ahead.add(const Duration(hours: 12)));
+    expect(status.noFly, page);
+    expect(status.phaseAt(now), SurfacePhase.noFly);
+  });
+
+  test('ignores a dive no clock could date, and one past 48 h', () async {
     final status = await read(
-      containerWith([_dive(now.add(const Duration(hours: 1))), _dive(ago(49))]),
+      containerWith([
+        _dive(now.add(const Duration(hours: 27))),
+        _dive(ago(49)),
+      ]),
     );
 
     expect(status, SurfaceStatus.empty);

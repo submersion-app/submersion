@@ -438,6 +438,35 @@ void main() {
       expect((input.latitude, input.longitude), (10, 20));
     });
 
+    test('is its site when the entry position is no fix', () async {
+      await insertSite('site', lat: 10, lng: 20);
+      for (final (index, (lat, lng)) in [(0.0, 0.0), (95.0, 20.0)].indexed) {
+        await insertDive(
+          'dive-$index',
+          exitTime: exit,
+          siteId: 'site',
+          entryLatitude: lat,
+          entryLongitude: lng,
+        );
+      }
+
+      final inputs = await repository.getNoFlyDiveInputs(since: since);
+
+      expect(inputs.map((input) => (input.latitude, input.longitude)), [
+        (10, 20),
+        (10, 20),
+      ]);
+    });
+
+    test('is unknown at a site stored as 0,0', () async {
+      await insertSite('site', lat: 0, lng: 0);
+      await insertDive('dive', exitTime: exit, siteId: 'site');
+
+      final input = (await repository.getNoFlyDiveInputs(since: since)).single;
+
+      expect((input.latitude, input.longitude), (null, null));
+    });
+
     test('is unknown with neither', () async {
       await insertDive('dive', exitTime: exit);
 

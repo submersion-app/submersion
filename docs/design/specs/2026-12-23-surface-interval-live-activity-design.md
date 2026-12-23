@@ -85,8 +85,9 @@ Dynamic Island, compact, and the watch Smart Stack:
 
 Every number is `h:mm:ss`. Without the seconds iOS spells a running time out
 ("1 hour, 2 minutes"), which is too long for the Dynamic Island.
-In the first hour iOS leaves the hours out (`4:15`); the ticking seconds and the
-"Since" line tell it from 4 h 15 min.
+In the first hour iOS leaves the hours out (`4:15`), as its own timers do; the
+stopwatch format of iOS 18 does too. The ticking seconds tell it from 4 h 15 min,
+and so does the "Since" line where there is one.
 
 A label that does not fit whole in the Lock Screen rectangle or on the watch
 gives way to its short form, then to its icon alone, never to a cut-off word;
@@ -142,7 +143,8 @@ west adds time or, if the shift is larger than the time since surfacing, puts th
 dive in the future and drops the restriction.
 
 - Read the digits in the zone of the dive's entry position, else its site, else
-  the phone's zone. `DiveWorkoutMapper` already does this for Apple Health, with
+  the phone's zone. A stored 0,0 (or a pair off the globe) is no position.
+  `DiveWorkoutMapper` already does this for Apple Health, with
   `SiteTimeZone`.
 - The fix sits in `activeNoFlyStatus`, so the no-fly page, the home screen, the
   trip flight check and the widget all get it and agree.
@@ -150,6 +152,9 @@ dive in the future and drops the restriction.
   not for the difference between two zones (up to 26 h). It is padded further; the
   exact 48 h lookback still applies afterwards.
 - A draft still in the water ends at the true "now", whatever its zone.
+- A dive that seems to end up to 26 h from now still counts, from the end it
+  recorded: its computer ran fast or was on another zone's time. Leaving it out
+  showed no restriction at all. This holds on the no-fly page too.
 - **Known limit.** A dive with no position still shifts, as it does today.
 
 ### Dart
@@ -207,7 +212,7 @@ iOS ends an activity after 8 hours and clears it from the Lock Screen up to
 | Moment | What happens |
 | --- | --- |
 | Switch on, no-fly window open, app in front | Start, if none is running and this dive was not dismissed |
-| Dive saved, edited, deleted, downloaded or synced | Update in place. A draft counts as a deco dive, so its countdown may shorten once the computer is downloaded |
+| Dive saved, edited, deleted, downloaded or synced | Update in place, also with the app in the background. A draft counts as a deco dive, so its countdown may shorten once the computer is downloaded |
 | A new dive ends | Start, or update the running one with the new numbers |
 | Entered water | End at once |
 | No-fly deadline passes | The stale date is set to the deadline, so it changes to "No flying restriction" without the app |

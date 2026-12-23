@@ -4,8 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:libdivecomputer_plugin/libdivecomputer_plugin.dart' as pigeon;
 
 import 'package:submersion/core/profile/event_depth_at_time.dart';
-import 'package:submersion/features/dive_computer/data/services/parsed_dive_mapper.dart'
-    show parsedGpsFix;
+import 'package:submersion/core/util/gps_fix.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/surface_pressure_limits.dart';

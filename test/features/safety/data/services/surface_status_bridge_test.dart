@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/safety/data/services/surface_status_bridge.dart';
 import 'package:submersion/features/safety/domain/services/live_activity_decision.dart';
 
@@ -23,7 +24,10 @@ void main() {
   setUp(() => calls = []);
   tearDown(() => messenger.setMockMethodCallHandler(channel, null));
 
-  const bridge = MethodChannelSurfaceStatusBridge(isPlatformSupported: true);
+  late MethodChannelSurfaceStatusBridge bridge;
+  setUp(
+    () => bridge = MethodChannelSurfaceStatusBridge(isPlatformSupported: true),
+  );
 
   test('sends each call with its arguments', () async {
     answer((call) => true);
@@ -76,12 +80,34 @@ void main() {
     await expectNothingThere(bridge);
   });
 
+  test('logs a call that keeps failing once, until it works again', () async {
+    final warnings = <String>[];
+    final subscription = LoggerService.logStream.listen(
+      (entry) => warnings.add(entry.message),
+    );
+    addTearDown(subscription.cancel);
+    var fails = true;
+    answer((call) => fails ? throw PlatformException(code: 'no') : true);
+
+    await bridge.publish('p');
+    await bridge.publish('p');
+    await pumpEventQueue();
+    expect(warnings, hasLength(1));
+
+    fails = false;
+    await bridge.publish('p');
+    fails = true;
+    await bridge.publish('p');
+    await pumpEventQueue();
+    expect(warnings, hasLength(2));
+  });
+
   test('contains a missing handler', () => expectNothingThere(bridge));
 
   test('makes no call off iOS', () async {
     answer((call) => true);
     await expectNothingThere(
-      const MethodChannelSurfaceStatusBridge(isPlatformSupported: false),
+      MethodChannelSurfaceStatusBridge(isPlatformSupported: false),
     );
     expect(calls, isEmpty);
   });

@@ -140,6 +140,14 @@ extension SurfacePayload {
     return try? decoder.decode(Self.self, from: data)
   }
 
+  /// Whether there is a file, but not one that can be read now: iOS keeps it
+  /// closed from a restart until the phone is first unlocked.
+  static var isUnreadable: Bool { sharedFile.map(isUnreadable(at:)) ?? false }
+
+  static func isUnreadable(at url: URL) -> Bool {
+    FileManager.default.fileExists(atPath: url.path) && load(from: url) == nil
+  }
+
   func save() throws {
     guard let url = Self.sharedFile else { throw StorageError.noAppGroup }
     try save(to: url)

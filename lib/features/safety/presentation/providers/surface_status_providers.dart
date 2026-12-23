@@ -46,14 +46,12 @@ SurfaceStatus _surfaceStatus(
   required NoFlyPreset preset,
   required DateTime now,
 }) {
-  final windowStart = now.subtract(NoFlyService.lookback);
   final inWaterSince = _latest(dives.map((dive) => dive.inWaterSince));
   return SurfaceStatus(
     lastDiveEnd: _latest([
       for (final dive in dives)
         if (dive.inWaterSince == null &&
-            dive.endTime.isAfter(windowStart) &&
-            !dive.endTime.isAfter(now))
+            NoFlyService.isRecent(dive.endTime, now: now))
           dive.endTime,
     ]),
     noFly: inWaterSince != null
@@ -64,7 +62,7 @@ SurfaceStatus _surfaceStatus(
 }
 
 final surfaceStatusBridgeProvider = Provider<SurfaceStatusBridge>(
-  (ref) => const MethodChannelSurfaceStatusBridge(),
+  (ref) => MethodChannelSurfaceStatusBridge(),
 );
 
 /// Whether this device can show Live Activities. Read again on every resume,

@@ -13,6 +13,7 @@ import 'package:submersion/features/safety/data/services/surface_status_bridge.d
 import 'package:submersion/features/safety/domain/entities/surface_status.dart';
 import 'package:submersion/features/safety/domain/services/live_activity_decision.dart';
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
+import 'package:submersion/features/safety/presentation/providers/no_fly_providers.dart';
 import 'package:submersion/features/safety/presentation/providers/surface_status_providers.dart';
 import 'package:submersion/features/safety/presentation/surface_status_coordinator.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -26,6 +27,10 @@ class _FakeBridge implements SurfaceStatusBridge {
   LiveActivityPresence shown = LiveActivityPresence.none;
   bool publishes = true;
   bool starts = true;
+  LiveActivitySupport supported = LiveActivitySupport.on;
+
+  /// Runs once, inside the next [presence].
+  Future<void> Function()? onPresence;
 
   /// Holds [start] open until completed.
   Completer<void>? startGate;
@@ -37,10 +42,15 @@ class _FakeBridge implements SurfaceStatusBridge {
   }
 
   @override
-  Future<LiveActivitySupport> support() async => LiveActivitySupport.on;
+  Future<LiveActivitySupport> support() async => supported;
 
   @override
-  Future<LiveActivityPresence> presence() async => shown;
+  Future<LiveActivityPresence> presence() async {
+    final hook = onPresence;
+    onPresence = null;
+    await hook?.call();
+    return shown;
+  }
 
   @override
   Future<bool> start(String payload, {DateTime? staleAt}) async {
@@ -254,6 +264,27 @@ void main() {
       expect(bridge.log, ['start', 'end']);
     });
 
+    test('is updated with the app in the background', () async {
+      // A download can finish there, with a longer restriction.
+      await store.setEnabled(true);
+      await settled(coordinator.start);
+      resumed = false;
+      await change(() async => restricted(later: const Duration(minutes: 1)));
+
+      expect(bridge.log, ['start', 'update']);
+    });
+
+    test('is not asked for while off in iOS Settings', () async {
+      await store.setEnabled(true);
+      bridge.supported = LiveActivitySupport.offInSettings;
+      await settled(coordinator.start);
+      expect(bridge.log, isEmpty);
+
+      bridge.supported = LiveActivitySupport.on;
+      await settled(() => unawaited(coordinator.check()));
+      expect(bridge.log, ['start']);
+    });
+
     test('swiped away stays away until switched off and on', () async {
       await store.setEnabled(true);
       await settled(coordinator.start);
@@ -267,6 +298,40 @@ void main() {
       await switchTo(true);
       expect(bridge.log, ['start', 'start']);
     });
+  });
+
+  test('a change during a pass that fails is not lost', () async {
+    bridge.onPresence = () async {
+      await container.read(liveActivityEnabledProvider.notifier).set(true);
+      throw StateError('broken');
+    };
+    await settled(coordinator.start);
+
+    expect(bridge.log, ['start']);
+  });
+
+  test('a check reads the no-fly page again too', () async {
+    var reads = 0;
+    final page = ProviderContainer(
+      parent: container,
+      overrides: [
+        noFlyStatusProvider.overrideWith((ref) async {
+          reads++;
+          return null;
+        }),
+      ],
+    );
+    addTearDown(page.dispose);
+    page.listen(noFlyStatusProvider, (_, _) {});
+    final own = SurfaceStatusCoordinator(
+      container: page,
+      locale: () => locale,
+      isResumed: () => resumed,
+    );
+    addTearDown(own.dispose);
+    await settled(() => unawaited(own.check()));
+
+    expect(reads, 2);
   });
 
   test('does nothing more once disposed', () async {

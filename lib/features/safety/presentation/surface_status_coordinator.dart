@@ -10,6 +10,7 @@ import 'package:submersion/features/safety/data/services/live_activity_store.dar
 import 'package:submersion/features/safety/data/services/surface_status_bridge.dart';
 import 'package:submersion/features/safety/domain/entities/surface_status.dart';
 import 'package:submersion/features/safety/domain/services/live_activity_decision.dart';
+import 'package:submersion/features/safety/presentation/providers/no_fly_providers.dart';
 import 'package:submersion/features/safety/presentation/providers/surface_status_providers.dart';
 import 'package:submersion/features/safety/presentation/surface_status_payload.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -63,11 +64,13 @@ class SurfaceStatusCoordinator {
 
   /// Reads the dives again, for what changes without a write to them: the
   /// time, the phone's time zone and language, and what the diver did with
-  /// the activity.
+  /// the activity. The no-fly page follows, so that both read the dives in
+  /// the same zone.
   Future<void> check() {
     if (_disposed) return Future<void>.value();
     _container
       ..invalidate(surfaceStatusProvider)
+      ..invalidate(noFlyStatusProvider)
       ..invalidate(liveActivitySupportProvider);
     return _request();
   }
@@ -89,20 +92,19 @@ class SurfaceStatusCoordinator {
   Future<void> _drain() async {
     // Leaves the caller first: [_running] must be set before it is cleared.
     await null;
-    try {
-      while (_again && !_disposed) {
-        _again = false;
+    while (_again && !_disposed) {
+      _again = false;
+      try {
         await _pass();
+      } catch (e, stackTrace) {
+        _log.warning(
+          'Could not show the surface status outside the app',
+          error: e,
+          stackTrace: stackTrace,
+        );
       }
-    } catch (e, stackTrace) {
-      _log.warning(
-        'Could not show the surface status outside the app',
-        error: e,
-        stackTrace: stackTrace,
-      );
-    } finally {
-      _running = null;
     }
+    _running = null;
   }
 
   Future<void> _pass() async {
@@ -150,12 +152,13 @@ class SurfaceStatusCoordinator {
       case LiveActivityAction.nothing:
         break;
       case LiveActivityAction.start:
-        if (!_isResumed() || !await bridge.start(payload, staleAt: staleAt)) {
+        if (!_isResumed() ||
+            await bridge.support() != LiveActivitySupport.on ||
+            !await bridge.start(payload, staleAt: staleAt)) {
           return;
         }
         _shown = payload;
       case LiveActivityAction.update:
-        if (!_isResumed()) return;
         if (payload != _shown) {
           await bridge.update(payload, staleAt: staleAt);
           _shown = payload;

@@ -20,6 +20,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_source_stamp.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
 import 'package:submersion/core/database/existing_row_ids.dart';
+import 'package:submersion/core/util/gps_fix.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/courses/data/dive_course_links.dart';
@@ -7276,13 +7277,13 @@ class DiveRepository {
   }
 
   static NoFlyDiveInput _noFlyDiveInput(QueryRow row) {
-    ({double latitude, double longitude})? position(String lat, String lng) {
-      final latitude = row.readNullable<double>(lat);
-      final longitude = row.readNullable<double>(lng);
-      return latitude == null || longitude == null
-          ? null
-          : (latitude: latitude, longitude: longitude);
-    }
+    // A stored 0,0 is no place: read as one, it puts the dive on UTC and can
+    // hide a restriction.
+    ({double latitude, double longitude})? position(String lat, String lng) =>
+        parsedGpsFix(
+          row.readNullable<double>(lat),
+          row.readNullable<double>(lng),
+        );
 
     final place =
         position('entry_latitude', 'entry_longitude') ??
