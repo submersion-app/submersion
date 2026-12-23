@@ -84,7 +84,7 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
   maxPrefix: l10n.pdf_slateMax,
   noEligibleBailoutGas: l10n.plannerCanvas_issue_noEligibleBailoutGas,
   profile: l10n.plannerMission_profile_title,
-  plannerSettings: l10n.plannerCanvas_rates_title,
+  plannerSettings: l10n.insights_gas_tankConfig_configurationHeading,
   overhead: PlanSlateOverheadLabels(
     team: l10n.plannerOverhead_team_title,
     diver: l10n.plannerOverhead_col_diver,

@@ -271,11 +271,6 @@ class PlanSlatePdfService {
           ],
           _sectionTitle(labels.cylinders),
           _cylinderTable(plan, outcome, units, labels),
-          if (settings.isNotEmpty) ...[
-            pw.SizedBox(height: 10),
-            _sectionTitle(labels.plannerSettings),
-            _settingsTable(settings),
-          ],
           pw.SizedBox(height: 10),
           _sectionTitle(labels.runtimeTable),
           _runtimeTable(outcome, units, labels),
@@ -336,6 +331,11 @@ class PlanSlatePdfService {
             pw.SizedBox(height: 10),
             _sectionTitle(labels.rangeTable),
             _rangeGrid(rangeTable, units, labels),
+          ],
+          if (settings.isNotEmpty) ...[
+            pw.SizedBox(height: 10),
+            _sectionTitle(labels.plannerSettings),
+            _settingsTable(settings),
           ],
         ],
       ),
@@ -494,79 +494,195 @@ class PlanSlatePdfService {
     UnitFormatter units,
   ) {
     const width = 510.0;
-    const height = 132.0;
-    const left = 28.0;
-    const right = 8.0;
-    const top = 8.0;
-    const bottom = 18.0;
-    final maxTime = profile.last.timeSeconds <= 0
-        ? 1
-        : profile.last.timeSeconds;
+    const height = 170.0;
+    const left = 44.0;
+    const right = 12.0;
+    const top = 12.0;
+    const bottom = 30.0;
+    final maxTime = profile.fold<double>(
+      0,
+      (max, point) => point.timeSeconds > max ? point.timeSeconds : max,
+    );
     final maxDepth = profile.fold<double>(
       0,
       (max, point) => point.depthMeters > max ? point.depthMeters : max,
     );
+    final paddedMaxTime = maxTime > 0 ? maxTime * 1.05 : 600.0;
+    final paddedMaxDepth = maxDepth > 0 ? maxDepth * 1.1 : 10.0;
     const chartWidth = width - left - right;
     const chartHeight = height - top - bottom;
-    double x(double seconds) => left + chartWidth * seconds / maxTime;
-    double y(double depth) =>
-        top + chartHeight * depth / (maxDepth == 0 ? 1 : maxDepth);
+    final depthUnitScale = units.convertDepth(1);
+    final depthStep =
+        _niceInterval(paddedMaxDepth * depthUnitScale) / depthUnitScale;
+    final timeStep = _niceInterval(paddedMaxTime / 60) * 60;
+    double x(double seconds) => left + chartWidth * seconds / paddedMaxTime;
+    // Match PlanChartGeometry: the surface is at the top and depth increases
+    // down the page.
+    double plotY(double depth) => top + chartHeight * depth / paddedMaxDepth;
+    // PdfGraphics has its origin at the bottom-left; the overlay widgets use
+    // the top-left origin used by the UI chart.
+    double canvasY(double depth) => height - plotY(depth);
+    final meanDepth = _meanDepth(profile);
+    const plotRight = width - right;
+    const plotBottom = height - bottom;
+    const textStyle = pw.TextStyle(fontSize: 7, color: PdfColors.grey700);
 
-    return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      children: [
-        pw.SizedBox(
-          width: width,
-          height: height,
-          child: pw.CustomPaint(
+    return pw.SizedBox(
+      width: width,
+      height: height,
+      child: pw.Stack(
+        children: [
+          pw.CustomPaint(
             size: const PdfPoint(width, height),
             painter: (canvas, size) {
               canvas
-                ..setStrokeColor(PdfColors.grey400)
-                ..setLineWidth(0.5);
-              for (final fraction in [0.0, 0.5, 1.0]) {
-                final yy = y(maxDepth * fraction);
+                ..setStrokeColor(PdfColors.grey300)
+                ..setLineWidth(0.55);
+              for (
+                var depth = depthStep;
+                depth < paddedMaxDepth;
+                depth += depthStep
+              ) {
+                final yy = canvasY(depth);
                 canvas
                   ..moveTo(left, yy)
-                  ..lineTo(width - right, yy)
+                  ..lineTo(plotRight, yy)
                   ..strokePath();
               }
+              for (
+                var seconds = timeStep;
+                seconds < paddedMaxTime;
+                seconds += timeStep
+              ) {
+                final xx = x(seconds);
+                canvas
+                  ..moveTo(xx, canvasY(0))
+                  ..lineTo(xx, canvasY(paddedMaxDepth))
+                  ..strokePath();
+              }
+
+              final fill = canvas
+                ..setFillColor(PdfColor.fromHex('#DDEBFF'))
+                ..moveTo(x(profile.first.timeSeconds), canvasY(0));
+              for (final point in profile) {
+                fill.lineTo(x(point.timeSeconds), canvasY(point.depthMeters));
+              }
+              fill
+                ..lineTo(x(profile.last.timeSeconds), canvasY(0))
+                ..closePath()
+                ..fillPath();
+
+              if (meanDepth > 0) {
+                canvas
+                  ..setStrokeColor(PdfColors.grey500)
+                  ..setLineWidth(0.8)
+                  ..setLineDashPattern([6, 4])
+                  ..moveTo(left, canvasY(meanDepth))
+                  ..lineTo(plotRight, canvasY(meanDepth))
+                  ..strokePath()
+                  ..setLineDashPattern();
+              }
+
               canvas
-                ..setStrokeColor(PdfColors.black)
-                ..setLineWidth(1.5)
+                ..setStrokeColor(PdfColor.fromHex('#1565C0'))
+                ..setLineWidth(2.4)
                 ..moveTo(
                   x(profile.first.timeSeconds),
-                  y(profile.first.depthMeters),
+                  canvasY(profile.first.depthMeters),
                 );
               for (final point in profile.skip(1)) {
-                canvas.lineTo(x(point.timeSeconds), y(point.depthMeters));
+                canvas.lineTo(x(point.timeSeconds), canvasY(point.depthMeters));
               }
               canvas.strokePath();
-              canvas
-                ..setLineWidth(0.7)
-                ..moveTo(left, top)
-                ..lineTo(left, height - bottom)
-                ..lineTo(width - right, height - bottom)
-                ..strokePath();
             },
           ),
-        ),
-        pw.Row(
-          mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-          children: [
-            pw.Text('0 min', style: const pw.TextStyle(fontSize: 7)),
-            pw.Text(
-              '${(maxTime / 60).round()} min',
-              style: const pw.TextStyle(fontSize: 7),
+          pw.Positioned(
+            left: 0,
+            top: top - 3,
+            child: pw.Text(units.depthSymbol, style: textStyle),
+          ),
+          for (
+            var depth = depthStep;
+            depth < paddedMaxDepth;
+            depth += depthStep
+          )
+            pw.Positioned(
+              left: 0,
+              top: plotY(depth) - 4,
+              child: pw.SizedBox(
+                width: left - 7,
+                child: pw.Text(
+                  units.formatDepth(depth, decimals: 0),
+                  textAlign: pw.TextAlign.right,
+                  style: textStyle,
+                ),
+              ),
             ),
-            pw.Text(
-              units.formatDepth(maxDepth),
-              style: const pw.TextStyle(fontSize: 7),
+          pw.Positioned(
+            left: left - 8,
+            top: plotBottom + 4,
+            child: pw.Text('0', style: textStyle),
+          ),
+          for (
+            var seconds = timeStep;
+            seconds < paddedMaxTime;
+            seconds += timeStep
+          )
+            pw.Positioned(
+              left: x(seconds) - 8,
+              top: plotBottom + 4,
+              child: pw.SizedBox(
+                width: 16,
+                child: pw.Text(
+                  (seconds / 60).round().toString(),
+                  textAlign: pw.TextAlign.center,
+                  style: textStyle,
+                ),
+              ),
             ),
-          ],
-        ),
-      ],
+          pw.Positioned(
+            right: 0,
+            top: plotBottom + 4,
+            child: pw.Text('min', style: textStyle),
+          ),
+          if (meanDepth > 0)
+            pw.Positioned(
+              right: 4,
+              top: plotY(meanDepth) - 11,
+              child: pw.Text(
+                'mean ${units.formatDepth(meanDepth)}',
+                style: textStyle,
+              ),
+            ),
+        ],
+      ),
     );
+  }
+
+  static double _niceInterval(double maxValue) {
+    if (maxValue <= 0) return 5;
+    if (maxValue <= 10) return 2;
+    if (maxValue <= 20) return 5;
+    if (maxValue <= 50) return 10;
+    if (maxValue <= 100) return 20;
+    return 30;
+  }
+
+  static double _meanDepth(List<PlanSlateProfilePoint> profile) {
+    if (profile.length < 2) return 0;
+    var weightedDepth = 0.0;
+    var duration = 0.0;
+    for (var i = 1; i < profile.length; i++) {
+      final segmentDuration =
+          profile[i].timeSeconds - profile[i - 1].timeSeconds;
+      if (segmentDuration <= 0) continue;
+      weightedDepth +=
+          segmentDuration *
+          (profile[i - 1].depthMeters + profile[i].depthMeters) /
+          2;
+      duration += segmentDuration;
+    }
+    return duration == 0 ? 0 : weightedDepth / duration;
   }
 
   pw.Widget _subTitle(String text) => pw.Padding(
