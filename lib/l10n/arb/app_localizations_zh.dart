@@ -30604,7 +30604,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_speciesId_introPhotos => '为照片中的生物建议物种。在此设备上运行，照片绝不会离开设备。';
 
   @override
-  String get settings_speciesId_linuxFfmpegHint => '安装 ffmpeg 即可同时识别视频中的物种。';
+  String get settings_speciesId_linuxFfmpegHint =>
+      '安装完整版 ffmpeg（在 Fedora 上从 RPM Fusion 安装）即可识别所有视频中的物种。';
 
   @override
   String get settings_speciesId_model => '模型';
@@ -47671,7 +47672,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      '安装 ffmpeg 以启用视频压缩。在此之前将上传原始文件。';
+      '安装完整版 ffmpeg（在 Fedora 上从 RPM Fusion 安装）以启用视频压缩。在此之前将上传原始文件。';
 
   @override
   String get settings_mediaStorage_quality_saveFailed => '无法保存上传质量。请重试。';

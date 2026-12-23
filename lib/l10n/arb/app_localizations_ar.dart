@@ -32907,7 +32907,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'ثبّت ffmpeg لتحديد الأنواع في مقاطع الفيديو أيضًا.';
+      'ثبّت النسخة الكاملة من ffmpeg (على Fedora من RPM Fusion) لتحديد الأنواع في جميع مقاطع الفيديو.';
 
   @override
   String get settings_speciesId_model => 'النموذج';
@@ -51508,7 +51508,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'ثبّت ffmpeg لتمكين ضغط الفيديو. حتى ذلك الحين يتم رفع النسخ الأصلية.';
+      'ثبّت النسخة الكاملة من ffmpeg (على Fedora من RPM Fusion) لتمكين ضغط الفيديو. حتى ذلك الحين يتم رفع النسخ الأصلية.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>

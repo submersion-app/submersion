@@ -51286,10 +51286,10 @@ abstract class AppLocalizations {
   /// **'Suggests the species in your photos. Runs on this device. Your photos never leave it.'**
   String get settings_speciesId_introPhotos;
 
-  /// Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg.
+  /// Under the species identification intro on Linux when ffmpeg is not installed, or lacks the H.264 or HEVC decoder most camera videos need, as Fedora's own ffmpeg-free does.
   ///
   /// In en, this message translates to:
-  /// **'Install ffmpeg to identify species in your videos too.'**
+  /// **'Install the full ffmpeg (on Fedora, from RPM Fusion) to identify species in all your videos.'**
   String get settings_speciesId_linuxFfmpegHint;
 
   /// No description provided for @settings_speciesId_model.
@@ -78603,7 +78603,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_mediaStorage_quality_linuxFfmpegHint.
   ///
   /// In en, this message translates to:
-  /// **'Install ffmpeg to enable video compression. Originals are uploaded until then.'**
+  /// **'Install the full ffmpeg (on Fedora, from RPM Fusion) to enable video compression. Originals are uploaded until then.'**
   String get settings_mediaStorage_quality_linuxFfmpegHint;
 
   /// No description provided for @settings_mediaStorage_quality_saveFailed.

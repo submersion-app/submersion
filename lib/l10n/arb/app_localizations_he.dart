@@ -31723,7 +31723,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'התקן ffmpeg כדי לזהות מינים גם בסרטונים שלך.';
+      'התקן את הגרסה המלאה של ffmpeg (ב-Fedora, מ-RPM Fusion) כדי לזהות מינים בכל הסרטונים שלך.';
 
   @override
   String get settings_speciesId_model => 'מודל';
@@ -49492,7 +49492,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'התקן ffmpeg כדי לאפשר דחיסת וידאו. עד אז מועלים קבצי המקור.';
+      'התקן את הגרסה המלאה של ffmpeg (ב-Fedora, מ-RPM Fusion) כדי לאפשר דחיסת וידאו. עד אז מועלים קבצי המקור.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>

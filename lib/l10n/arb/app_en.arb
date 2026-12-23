@@ -19233,9 +19233,9 @@
   "@settings_speciesId_introPhotos": {
     "description": "The settings page introduction on Linux, where only photos are looked at."
   },
-  "settings_speciesId_linuxFfmpegHint": "Install ffmpeg to identify species in your videos too.",
+  "settings_speciesId_linuxFfmpegHint": "Install the full ffmpeg (on Fedora, from RPM Fusion) to identify species in all your videos.",
   "@settings_speciesId_linuxFfmpegHint": {
-    "description": "Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg."
+    "description": "Under the species identification intro on Linux when ffmpeg is not installed, or lacks the H.264 or HEVC decoder most camera videos need, as Fedora's own ffmpeg-free does."
   },
   "settings_speciesId_model": "Model",
   "settings_speciesId_diverModel": "Find divers in photos",
@@ -31446,7 +31446,7 @@
     }
   },
   "settings_mediaStorage_quality_downgradeConfirm": "Replace",
-  "settings_mediaStorage_quality_linuxFfmpegHint": "Install ffmpeg to enable video compression. Originals are uploaded until then.",
+  "settings_mediaStorage_quality_linuxFfmpegHint": "Install the full ffmpeg (on Fedora, from RPM Fusion) to enable video compression. Originals are uploaded until then.",
   "settings_mediaStorage_quality_saveFailed": "Could not save the upload quality. Try again.",
   "settings_mediaStorage_quality_noTranscoderHint": "This device cannot compress video. Originals are uploaded from it.",
   "reef_section_title": "Ecosystem",
