@@ -117,7 +117,9 @@ Native code reports facts and Dart decides.
   exception when it is offline, and so does a removed SD card, so those are
   "couldn't check". The media library says it of a card's photos too, and its
   links do not name the card, so it is not believed while a card seen lately is
-  out. The photo library search still runs first.
+  out. Android remembers a card for about a week; before Android 11 it does not
+  list one that was taken out, so there the media library is never believed. The
+  photo library search still runs first.
 - **All three:** a new light check that opens the bookmark or content URI and
   closes it without reading. On Apple platforms it never mounts a share. On
   Android it skips cloud providers, where opening a file downloads it.

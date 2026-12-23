@@ -170,24 +170,19 @@ class LocalMediaHandler(
         return isDeviceStorage(uri.authority, documentId, isCardOut())
     }
 
-    /**
-     * Whether a memory card or USB drive the device has had lately is not
-     * mounted now. Before Android 11 only the volumes there now are listed,
-     * which still names one that is in and unmounted.
-     */
+    /** Whether a memory card or USB drive may be out: see [mayCardBeOut]. */
     private fun isCardOut(): Boolean {
-        val storage = context.getSystemService(StorageManager::class.java) ?: return false
+        val storage = context.getSystemService(StorageManager::class.java)
         val volumes =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            if (storage != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                 storage.recentStorageVolumes
             } else {
-                storage.storageVolumes
+                emptyList()
             }
-        return volumes.any {
-            it.isRemovable &&
-                it.state != Environment.MEDIA_MOUNTED &&
-                it.state != Environment.MEDIA_MOUNTED_READ_ONLY
-        }
+        return mayCardBeOut(
+            Build.VERSION.SDK_INT,
+            volumes.filter { it.isRemovable }.map { it.state },
+        )
     }
 
     companion object {
@@ -203,6 +198,18 @@ private val MEDIA_PROVIDERS = setOf(
     "com.android.providers.media.documents",
     "com.android.providers.downloads.documents",
 )
+
+/**
+ * Whether a memory card or USB drive may be out of the device, given the
+ * [cardStates] of those it has now or had lately. Android remembers one for
+ * about a week. Before Android 11 it does not list one that was taken out at
+ * all, so there it always may be.
+ */
+internal fun mayCardBeOut(sdk: Int, cardStates: List<String>): Boolean =
+    sdk < Build.VERSION_CODES.R ||
+        cardStates.any {
+            it != Environment.MEDIA_MOUNTED && it != Environment.MEDIA_MOUNTED_READ_ONLY
+        }
 
 /** Whether a provider reads files on this device, so that opening one is cheap. */
 internal fun isLocalProvider(authority: String?): Boolean =

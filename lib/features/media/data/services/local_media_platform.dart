@@ -258,8 +258,8 @@ class LocalMediaPlatform {
 
   /// Android only. Completes when the content URI is there and may be read,
   /// and throws as [readUriBytes] does when not. Opens and closes it without
-  /// reading, and only on the device's own storage: opening a cloud
-  /// provider's document would download it.
+  /// reading, and fails for a provider that may not be local: opening a cloud
+  /// document would download it.
   Future<void> checkUri(String uri) async {
     if (!HostPlatform.isAndroid) {
       throw UnsupportedError('checkUri is only supported on Android');

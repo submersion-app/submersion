@@ -35,6 +35,21 @@ class DeviceStorageTest {
         )
     }
 
+    @Test
+    fun aCardThatIsNotMountedIsOut() {
+        assertTrue(mayCardBeOut(sdk = 30, cardStates = listOf("mounted", "removed")))
+        assertTrue(mayCardBeOut(sdk = 30, cardStates = listOf("unmounted")))
+        assertFalse(mayCardBeOut(sdk = 30, cardStates = listOf("mounted", "mounted_ro")))
+        assertFalse(mayCardBeOut(sdk = 30, cardStates = emptyList()))
+    }
+
+    // Before Android 11 a card that was taken out is not listed at all.
+    @Test
+    fun aCardMayAlwaysBeOutWhereARemovedOneIsNotListed() {
+        assertTrue(mayCardBeOut(sdk = 29, cardStates = emptyList()))
+        assertTrue(mayCardBeOut(sdk = 29, cardStates = listOf("mounted")))
+    }
+
     // "home:" is the Documents folder, on primary storage.
     @Test
     fun primaryStorageIsBelievedWhetherOrNotACardIsOut() {
