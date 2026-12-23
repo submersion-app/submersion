@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/safety/data/services/live_activity_store.dart';
 import 'package:submersion/features/safety/data/services/surface_status_bridge.dart';
 import 'package:submersion/features/safety/domain/entities/surface_status.dart';
@@ -108,6 +109,10 @@ class SurfaceStatusCoordinator {
   }
 
   Future<void> _pass() async {
+    // The sample logbook's dives are not the diver's: what the widget and the
+    // activity show stays until the diver's own logbook is back.
+    if (DemoModeGate.instance.isActive) return;
+
     // The value now, never its future: a query that keeps failing would hold
     // up every later pass. The listener brings the next value here.
     final current = _container.read(surfaceStatusProvider);

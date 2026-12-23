@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/safety/data/services/live_activity_store.dart';
 import 'package:submersion/features/safety/data/services/surface_status_bridge.dart';
 import 'package:submersion/features/safety/domain/entities/surface_status.dart';
@@ -18,6 +19,7 @@ import 'package:submersion/features/safety/presentation/providers/surface_status
 import 'package:submersion/features/safety/presentation/surface_status_coordinator.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../../helpers/global_test_defaults.dart';
 import '../../../helpers/mock_providers.dart';
 
 class _FakeBridge implements SurfaceStatusBridge {
@@ -332,6 +334,21 @@ void main() {
     await settled(() => unawaited(own.check()));
 
     expect(reads, 2);
+  });
+
+  // Demo mode closes its gate while this root still runs, then opens the
+  // sample logbook, whose dives are not the diver's.
+  test('leaves all as it is while the sample logbook is open', () async {
+    await store.setEnabled(true);
+    await settled(coordinator.start);
+
+    DemoModeGate.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await change(() async => SurfaceStatus.empty);
+    await settled(() => unawaited(coordinator.check()));
+
+    expect(bridge.published, hasLength(1));
+    expect(bridge.log, ['start']);
   });
 
   test('does nothing more once disposed', () async {

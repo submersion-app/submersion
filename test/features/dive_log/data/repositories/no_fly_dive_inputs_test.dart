@@ -509,6 +509,38 @@ void main() {
   });
 
   group('the change tick', () {
+    // Sync applies a dive's profile after the dive itself. Without a tick for
+    // it, a deco dive kept the shorter wait of a no-deco one.
+    test('fires when a profile arrives after its dive', () async {
+      await insertDive('dive', exitTime: now);
+      await pumpEventQueue();
+      final tick = repository.watchNoFlyInputChanges().first;
+
+      await insertProfilePoint('dive', decoType: 2);
+
+      await tick.timeout(const Duration(seconds: 5));
+    });
+
+    test('fires when a deco stop event arrives after its dive', () async {
+      await insertDive('dive', exitTime: now);
+      await pumpEventQueue();
+      final tick = repository.watchNoFlyInputChanges().first;
+
+      await db
+          .into(db.diveProfileEvents)
+          .insert(
+            DiveProfileEventsCompanion.insert(
+              id: 'event',
+              diveId: 'dive',
+              timestamp: 600,
+              eventType: 'decoStopStart',
+              createdAt: now.millisecondsSinceEpoch,
+            ),
+          );
+
+      await tick.timeout(const Duration(seconds: 5));
+    });
+
     test('fires when a dive site gains its position', () async {
       await db
           .into(db.diveSites)

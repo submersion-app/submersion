@@ -576,11 +576,13 @@ void main() {
 
   /// The app's router in small: tabs in a shell, a page over them, and the
   /// two places the no-fly page opens at.
-  GoRouter noFlyRouter() {
+  GoRouter noFlyRouter({String initialLocation = '/'}) {
     Widget page(String name) => Scaffold(body: Text(name));
     return GoRouter(
       navigatorKey: rootNavigatorKey,
+      initialLocation: initialLocation,
       routes: [
+        GoRoute(path: '/welcome', builder: (context, state) => page('wizard')),
         ShellRoute(
           builder: (context, state, child) => child,
           routes: [
@@ -646,6 +648,23 @@ void main() {
     router.pop();
     await tester.pumpAndSettle();
     expect(find.text('editing'), findsOneWidget);
+  });
+
+  testWidgets('a tap on the widget during setup opens the no-fly page over the '
+      'first tab, not over setup (#5255)', (tester) async {
+    final router = noFlyRouter(initialLocation: '/welcome');
+    final links = await pumpNoFlyApp(tester, router);
+    links.controller.add(kNoFlyLink);
+    await tester.pumpAndSettle();
+    expect(find.text('wizard'), findsOneWidget);
+
+    router.go('/');
+    await tester.pumpAndSettle();
+    expect(find.text('no-fly'), findsOneWidget);
+
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.text('tab'), findsOneWidget);
   });
 
   testWidgets('a tap on the widget stays on the no-fly page already open from '

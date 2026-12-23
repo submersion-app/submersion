@@ -173,7 +173,8 @@ dive in the future and drops the restriction.
   provider loads or fails, while there is no active diver yet, or unless
   `awaitCurrentDiverSettings` says the diver's settings loaded (after a failed
   load the default preset stands in, which could show a shorter window), what is
-  already on screen stays.
+  already on screen stays. So it does in demo mode, whose dives are not the
+  diver's.
 - **The decision is a pure function**: the current status, the switch, what the
   system reports about the activity and what we remember in, one action out
   (start, update, end, nothing).

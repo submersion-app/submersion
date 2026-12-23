@@ -272,6 +272,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     // over, and one arriving with the app closed waits for the navigator.
     _linkRouter = ref.read(appRouterProvider);
     _linkRouter.routeInformationProvider.addListener(_updateNavigationReady);
+    _linkRouter.routerDelegate.addListener(_updateNavigationReady);
     // The SQL count, not the profile list: this listener lives all session,
     // and keeping the list alive would re-hydrate every profile on each
     // divers-table write.
@@ -394,6 +395,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     _healthExports?.unfollow();
     ChangeLogSettleScheduler.instance.stop();
     _linkRouter.routeInformationProvider.removeListener(_updateNavigationReady);
+    _linkRouter.routerDelegate.removeListener(_updateNavigationReady);
     _shares.release();
     unawaited(_passportLinks.dispose());
     unawaited(_buddyCardLinks.dispose());
@@ -900,7 +902,10 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     if (!mounted) return;
     final settled =
         _hasDivers &&
-        _linkRouter.routeInformationProvider.value.uri.path != '/welcome';
+        _linkRouter.routeInformationProvider.value.uri.path != '/welcome' &&
+        // The delegate leaves setup a moment later, and a page pushed before
+        // it has would lie on top of setup.
+        _linkRouter.routerDelegate.currentConfiguration.uri.path != '/welcome';
     final navigatorBuilt = rootNavigatorKey.currentContext != null;
     final ready = settled && navigatorBuilt;
     _passportLinks.setReady(ready);

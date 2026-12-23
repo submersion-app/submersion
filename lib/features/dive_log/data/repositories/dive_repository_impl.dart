@@ -295,11 +295,16 @@ class DiveRepository {
       .tableUpdates(TableUpdateQuery.onTable(_db.dives))
       .debounce(changeTickDebounce);
 
-  /// Change-tick for what [getNoFlyDiveInputs] reads: a dive, or a dive site
-  /// whose position says what zone the dive's times are in.
-  Stream<void> watchNoFlyInputChanges() => _db
-      .tableUpdates(TableUpdateQuery.onAllTables([_db.dives, _db.diveSites]))
-      .debounce(changeTickDebounce);
+  /// Change-tick for what [getNoFlyDiveInputs] reads: a dive, a dive site,
+  /// whose position says what zone the dive's times are in, and the profile
+  /// that says whether it was a deco dive. A sync pull writes the profile
+  /// after the dive, and without its tick the shorter wait would stay.
+  Stream<void> watchNoFlyInputChanges() => watchTables(const {
+    'dives',
+    'dive_sites',
+    'dive_profile_series',
+    'dive_profile_events',
+  });
 
   /// Change-tick for the dive LIST: fires when a table the list renders from
   /// is written.
