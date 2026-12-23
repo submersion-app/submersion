@@ -32315,7 +32315,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Installeer ffmpeg om ook de soorten in je video\'s te herkennen.';
+      'Installeer de volledige ffmpeg (op Fedora via RPM Fusion) om de soorten in al je video\'s te herkennen.';
 
   @override
   String get settings_speciesId_model => 'Model';
@@ -50366,7 +50366,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Installeer ffmpeg om videocompressie in te schakelen. Tot die tijd worden originelen geüpload.';
+      'Installeer de volledige ffmpeg (op Fedora via RPM Fusion) om videocompressie in te schakelen. Tot die tijd worden originelen geüpload.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -74518,6 +74518,85 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get lakeMap_error_unsupported =>
       'Dit apparaat kan de 3D-meerkaart niet weergeven.';
+
+  @override
+  String get lakeMap_offline_section => '3D-merenkaart';
+
+  @override
+  String get lakeMap_offline_cache_title => 'Bekeken meertegels';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size op dit apparaat';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear => 'Bekeken meertegels verwijderen';
+
+  @override
+  String get lakeMap_offline_cache_cleared => 'Bekeken meertegels verwijderd';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'Download een meer om het zonder verbinding in 3D te bekijken.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'Offline · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received van $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'Downloaden voor offline gebruik';
+
+  @override
+  String get lakeMap_offline_cancel => 'Download stoppen';
+
+  @override
+  String get lakeMap_offline_remove => 'Offline kopie verwijderen';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return '$lake verwijderen?';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'De offline kopie wordt verwijderd. Het meer wordt weer via het netwerk geladen.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return '$lake kon niet worden gedownload. Controleer de verbinding en de vrije ruimte en probeer het opnieuw.';
+  }
+
+  @override
+  String get lakeMap_action_openFull => 'Openen in de 3D-merenkaart';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'Oudere offline kopie · update: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'Offline kopie bijwerken';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'Sommige meertegels zijn in gebruik en zijn niet verwijderd. Sluit de merenkaart en probeer het opnieuw.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake is in gebruik en kon niet volledig worden verwijderd. Sluit de merenkaart en probeer het opnieuw.';
+  }
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake in 3D bekijken';
+  }
 
   @override
   String get buddies_list_groupBy_none => 'Geen';

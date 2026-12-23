@@ -32907,7 +32907,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'ثبّت ffmpeg لتحديد الأنواع في مقاطع الفيديو أيضًا.';
+      'ثبّت النسخة الكاملة من ffmpeg (على Fedora من RPM Fusion) لتحديد الأنواع في جميع مقاطع الفيديو.';
 
   @override
   String get settings_speciesId_model => 'النموذج';
@@ -51508,7 +51508,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'ثبّت ffmpeg لتمكين ضغط الفيديو. حتى ذلك الحين يتم رفع النسخ الأصلية.';
+      'ثبّت النسخة الكاملة من ffmpeg (على Fedora من RPM Fusion) لتمكين ضغط الفيديو. حتى ذلك الحين يتم رفع النسخ الأصلية.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -76198,6 +76198,85 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get lakeMap_error_unsupported =>
       'لا يمكن لهذا الجهاز عرض خريطة البحيرة ثلاثية الأبعاد.';
+
+  @override
+  String get lakeMap_offline_section => 'خريطة البحيرات ثلاثية الأبعاد';
+
+  @override
+  String get lakeMap_offline_cache_title => 'مربعات البحيرات المعروضة';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size على هذا الجهاز';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear => 'حذف مربعات البحيرات المعروضة';
+
+  @override
+  String get lakeMap_offline_cache_cleared => 'تم حذف مربعات البحيرات المعروضة';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'نزّل بحيرة لعرضها ثلاثية الأبعاد دون اتصال.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'دون اتصال · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received من $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'تنزيل للاستخدام دون اتصال';
+
+  @override
+  String get lakeMap_offline_cancel => 'إيقاف التنزيل';
+
+  @override
+  String get lakeMap_offline_remove => 'إزالة النسخة دون اتصال';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return 'إزالة $lake؟';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'تُحذف النسخة دون اتصال. ستُحمّل البحيرة عبر الشبكة مرة أخرى.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return 'تعذّر تنزيل $lake. تحقق من الاتصال والمساحة المتاحة ثم حاول مجددًا.';
+  }
+
+  @override
+  String get lakeMap_action_openFull => 'فتح في خريطة البحيرات ثلاثية الأبعاد';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'نسخة دون اتصال أقدم · تحديث: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'تحديث النسخة دون اتصال';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'بعض مربعات البحيرات قيد الاستخدام ولم تُحذف. أغلق خريطة البحيرات وحاول مجددًا.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake قيد الاستخدام ولم تتم إزالتها بالكامل. أغلق خريطة البحيرات وحاول مجددًا.';
+  }
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake ثلاثي الأبعاد';
+  }
 
   @override
   String get buddies_list_groupBy_none => 'بلا';

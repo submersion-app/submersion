@@ -13,6 +13,31 @@ material {
     // Normal y (cosine of the slope) where the blend starts and ends.
     { type: float, name: steep_from, default: 0.75 },
     { type: float, name: steep_to, default: 0.45 },
+    // Contours: 0 hides them. Automatic mode draws a line every
+    // contour_major and a fainter one every contour_minor metres; with both
+    // 0 only the custom levels below are drawn.
+    { type: float, name: contour_strength, default: 1 },
+    { type: float, name: contour_major, default: 25 },
+    { type: float, name: contour_minor, default: 5 },
+    // Up to eight custom contour depths in metres (negative: unused), each
+    // with its colour (alpha 0: the standard ink).
+    { type: vec4, name: levels_a, default: [-1, -1, -1, -1] },
+    { type: vec4, name: levels_b, default: [-1, -1, -1, -1] },
+    { type: vec4, name: level_color_0, default: [0, 0, 0, 0] },
+    { type: vec4, name: level_color_1, default: [0, 0, 0, 0] },
+    { type: vec4, name: level_color_2, default: [0, 0, 0, 0] },
+    { type: vec4, name: level_color_3, default: [0, 0, 0, 0] },
+    { type: vec4, name: level_color_4, default: [0, 0, 0, 0] },
+    { type: vec4, name: level_color_5, default: [0, 0, 0, 0] },
+    { type: vec4, name: level_color_6, default: [0, 0, 0, 0] },
+    { type: vec4, name: level_color_7, default: [0, 0, 0, 0] },
+    // Steep walls: ground steeper than wall_angle degrees is tinted red;
+    // 0 turns the highlight off.
+    { type: float, name: wall_angle, default: 0 },
+    // Depth ramp: ramp_max is the depth of the deepest colour (0: the
+    // baked ramp on gentle ground); ramp_bands > 0 steps it into bands.
+    { type: float, name: ramp_max, default: 0 },
+    { type: float, name: ramp_bands, default: 0 },
   ],
 }
 
@@ -47,12 +72,38 @@ fragment {
     return line * (1.0 - smoothstep(0.15, 0.35, w));
   }
 
+  // Coverage of a single contour at depth `level`, about one pixel wide.
+  float Level(float depth, float level) {
+    float w = max(fwidth(depth), 1e-5);
+    float dist = abs(depth - level) / w;
+    return 1.0 - clamp(dist - 0.5, 0.0, 1.0);
+  }
+
+  // Draws a custom level: its own colour, or the standard ink (darkening).
+  vec3 InkLevel(vec3 color, float depth, float level, vec4 ink, float fade) {
+    if (level < 0.0) return color;
+    float line = Level(depth, level) * fade;
+    if (ink.a > 0.0) return mix(color, SRGBToLinear(ink.rgb), line * ink.a);
+    return color * (1.0 - 0.5 * line);
+  }
+
+  // The ramp colour for `depth` with a custom deepest depth and bands.
+  vec3 RampSrgb(float depth) {
+    if (depth < 0.0 || material_params.ramp_max <= 0.0) return DepthSrgb(depth);
+    float t = clamp(depth / material_params.ramp_max, 0.0, 1.0);
+    if (material_params.ramp_bands > 0.0) {
+      float n = material_params.ramp_bands;
+      t = (min(floor(t * n), n - 1.0) + 0.5) / n;
+    }
+    return DepthSrgb(t * 250.0);
+  }
+
   void Surface(inout MaterialInputs material) {
     vec3 n = normalize(GetWorldNormal());
     vec4 tex = texture(tile_texture, GetUV0());
     float depth = -GetWorldPosition().y / material_params.exaggeration;
 
-    vec3 steep = SRGBToLinear(DepthSrgb(depth));
+    vec3 steep = SRGBToLinear(RampSrgb(depth));
     // Same hillshade as the baked texture (light from the north-west, 45
     // degrees up; +X east, +Z north), from the geometric normal, so steep
     // and gentle ground match in brightness.
@@ -62,17 +113,44 @@ fragment {
 
     float w = 1.0 - smoothstep(material_params.steep_to, material_params.steep_from, n.y);
     if (tex.a < 0.5) w = 1.0; // texel without data at a tile edge
+    // A custom ramp is not in the baked texture: per pixel everywhere then.
+    if (material_params.ramp_max > 0.0 && depth > 0.0) w = 1.0;
     vec3 color = mix(SRGBToLinear(tex.rgb), steep, w);
 
     // Contour lines for the whole lake bed, here rather than in the texture:
     // the same depths at every level of detail, so no seam where a near,
     // fine tile meets a coarser one. Faded out on practically flat ground
     // (gradient under 1 to 3 %), where they would trace noise.
-    if (depth > 0.0) {
+    if (depth > 0.0 && material_params.contour_strength > 0.0) {
       float gradient = sqrt(max(1.0 - n.y * n.y, 0.0)) / max(n.y, 1e-3);
-      float flatFade = smoothstep(0.01, 0.03, gradient);
-      float line = max(0.45 * Contour(depth, 25.0), 0.22 * Contour(depth, 5.0));
+      float flatFade = smoothstep(0.01, 0.03, gradient) * material_params.contour_strength;
+      float line = 0.0;
+      if (material_params.contour_major > 0.0) {
+        line = max(line, 0.45 * Contour(depth, material_params.contour_major));
+      }
+      if (material_params.contour_minor > 0.0) {
+        line = max(line, 0.22 * Contour(depth, material_params.contour_minor));
+      }
       color *= 1.0 - flatFade * line;
+      vec4 la = material_params.levels_a;
+      vec4 lb = material_params.levels_b;
+      color = InkLevel(color, depth, la.x, material_params.level_color_0, flatFade);
+      color = InkLevel(color, depth, la.y, material_params.level_color_1, flatFade);
+      color = InkLevel(color, depth, la.z, material_params.level_color_2, flatFade);
+      color = InkLevel(color, depth, la.w, material_params.level_color_3, flatFade);
+      color = InkLevel(color, depth, lb.x, material_params.level_color_4, flatFade);
+      color = InkLevel(color, depth, lb.y, material_params.level_color_5, flatFade);
+      color = InkLevel(color, depth, lb.z, material_params.level_color_6, flatFade);
+      color = InkLevel(color, depth, lb.w, material_params.level_color_7, flatFade);
+    }
+
+    // Steep walls under water, tinted like the seascape's wall highlight.
+    if (depth > 0.0 && material_params.wall_angle > 0.0) {
+      // The true slope: the mesh is stretched by the exaggeration.
+      float steepness = sqrt(max(1.0 - n.y * n.y, 0.0)) / max(n.y, 1e-3);
+      float slope = degrees(atan(steepness / material_params.exaggeration));
+      float wall = smoothstep(material_params.wall_angle - 1.0, material_params.wall_angle + 1.0, slope);
+      color = mix(color, SRGBToLinear(vec3(0.937, 0.267, 0.267)), 0.45 * wall);
     }
     material.base_color = vec4(color, 1.0);
     material.metallic = 0.0;

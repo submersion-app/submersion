@@ -31993,7 +31993,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Install ffmpeg to identify species in your videos too.';
+      'Install the full ffmpeg (on Fedora, from RPM Fusion) to identify species in all your videos.';
 
   @override
   String get settings_speciesId_model => 'Model';
@@ -49884,7 +49884,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Install ffmpeg to enable video compression. Originals are uploaded until then.';
+      'Install the full ffmpeg (on Fedora, from RPM Fusion) to enable video compression. Originals are uploaded until then.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -73840,6 +73840,85 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get lakeMap_error_unsupported =>
       'This device cannot draw the 3D lake map.';
+
+  @override
+  String get lakeMap_offline_section => '3D lake map';
+
+  @override
+  String get lakeMap_offline_cache_title => 'Viewed lake tiles';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size on this device';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear => 'Delete viewed lake tiles';
+
+  @override
+  String get lakeMap_offline_cache_cleared => 'Viewed lake tiles deleted';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'Download a lake to view it in 3D without a connection.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'Offline · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received of $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'Download for offline use';
+
+  @override
+  String get lakeMap_offline_cancel => 'Stop download';
+
+  @override
+  String get lakeMap_offline_remove => 'Remove offline copy';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return 'Remove $lake?';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'The offline copy is deleted. The lake loads over the network again.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return '$lake could not be downloaded. Check the connection and the free space and try again.';
+  }
+
+  @override
+  String get lakeMap_action_openFull => 'Open in the 3D lake map';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'Older offline copy · update: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'Update offline copy';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'Some lake tiles are in use and were not deleted. Close the lake map and try again.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake is in use and could not be fully removed. Close the lake map and try again.';
+  }
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake in 3D';
+  }
 
   @override
   String get buddies_list_groupBy_none => 'None';

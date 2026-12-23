@@ -51286,10 +51286,10 @@ abstract class AppLocalizations {
   /// **'Suggests the species in your photos. Runs on this device. Your photos never leave it.'**
   String get settings_speciesId_introPhotos;
 
-  /// Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg.
+  /// Under the species identification intro on Linux when ffmpeg is not installed, or lacks the H.264 or HEVC decoder most camera videos need, as Fedora's own ffmpeg-free does.
   ///
   /// In en, this message translates to:
-  /// **'Install ffmpeg to identify species in your videos too.'**
+  /// **'Install the full ffmpeg (on Fedora, from RPM Fusion) to identify species in all your videos.'**
   String get settings_speciesId_linuxFfmpegHint;
 
   /// No description provided for @settings_speciesId_model.
@@ -78603,7 +78603,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_mediaStorage_quality_linuxFfmpegHint.
   ///
   /// In en, this message translates to:
-  /// **'Install ffmpeg to enable video compression. Originals are uploaded until then.'**
+  /// **'Install the full ffmpeg (on Fedora, from RPM Fusion) to enable video compression. Originals are uploaded until then.'**
   String get settings_mediaStorage_quality_linuxFfmpegHint;
 
   /// No description provided for @settings_mediaStorage_quality_saveFailed.
@@ -116344,6 +116344,126 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'This device cannot draw the 3D lake map.'**
   String get lakeMap_error_unsupported;
+
+  /// Offline maps page: header of the 3D lake map section
+  ///
+  /// In en, this message translates to:
+  /// **'3D lake map'**
+  String get lakeMap_offline_section;
+
+  /// Offline maps page, 3D lake map section: title of the row for the lake tiles cached while viewing
+  ///
+  /// In en, this message translates to:
+  /// **'Viewed lake tiles'**
+  String get lakeMap_offline_cache_title;
+
+  /// Offline maps page, 3D lake map section: size of the cached lake tiles on this device
+  ///
+  /// In en, this message translates to:
+  /// **'{size} on this device'**
+  String lakeMap_offline_cache_subtitle(String size);
+
+  /// Offline maps page, 3D lake map section: tooltip of the button deleting the cached lake tiles
+  ///
+  /// In en, this message translates to:
+  /// **'Delete viewed lake tiles'**
+  String get lakeMap_offline_cache_clear;
+
+  /// Offline maps page, 3D lake map section: confirmation after the cached lake tiles were deleted
+  ///
+  /// In en, this message translates to:
+  /// **'Viewed lake tiles deleted'**
+  String get lakeMap_offline_cache_cleared;
+
+  /// Offline maps page, 3D lake map section: explanation above the list of lakes to download
+  ///
+  /// In en, this message translates to:
+  /// **'Download a lake to view it in 3D without a connection.'**
+  String get lakeMap_offline_hint;
+
+  /// Offline maps page, 3D lake map section: subtitle of a lake downloaded for offline use, with its size
+  ///
+  /// In en, this message translates to:
+  /// **'Offline · {size}'**
+  String lakeMap_offline_saved(String size);
+
+  /// Offline maps page, 3D lake map section: progress of a running lake download
+  ///
+  /// In en, this message translates to:
+  /// **'{received} of {total}'**
+  String lakeMap_offline_progress(String received, String total);
+
+  /// Offline maps page, 3D lake map section: tooltip of the button downloading a lake for offline use
+  ///
+  /// In en, this message translates to:
+  /// **'Download for offline use'**
+  String get lakeMap_offline_download;
+
+  /// Offline maps page, 3D lake map section: tooltip of the button stopping a running lake download
+  ///
+  /// In en, this message translates to:
+  /// **'Stop download'**
+  String get lakeMap_offline_cancel;
+
+  /// Offline maps page, 3D lake map section: tooltip and confirm button removing a lake's offline copy
+  ///
+  /// In en, this message translates to:
+  /// **'Remove offline copy'**
+  String get lakeMap_offline_remove;
+
+  /// Offline maps page, 3D lake map section: title of the dialog confirming the removal of a lake's offline copy
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {lake}?'**
+  String lakeMap_offline_removeTitle(String lake);
+
+  /// Offline maps page, 3D lake map section: message of the dialog confirming the removal of a lake's offline copy
+  ///
+  /// In en, this message translates to:
+  /// **'The offline copy is deleted. The lake loads over the network again.'**
+  String get lakeMap_offline_removeMessage;
+
+  /// Offline maps page, 3D lake map section: a lake download failed
+  ///
+  /// In en, this message translates to:
+  /// **'{lake} could not be downloaded. Check the connection and the free space and try again.'**
+  String lakeMap_offline_failed(String lake);
+
+  /// Dive site 3D view of a site in a pack lake: tooltip of the button opening the full-screen 3D lake map at the site
+  ///
+  /// In en, this message translates to:
+  /// **'Open in the 3D lake map'**
+  String get lakeMap_action_openFull;
+
+  /// Offline maps page, 3D lake map section: subtitle of a lake whose offline copy is an older release; it still works offline and the newer release has the given size
+  ///
+  /// In en, this message translates to:
+  /// **'Older offline copy · update: {size}'**
+  String lakeMap_offline_outdated(String size);
+
+  /// Offline maps page, 3D lake map section: tooltip of the button downloading the newer release of a lake kept offline
+  ///
+  /// In en, this message translates to:
+  /// **'Update offline copy'**
+  String get lakeMap_offline_update;
+
+  /// Offline maps page, 3D lake map section: some cached lake tiles could not be deleted because they are in use
+  ///
+  /// In en, this message translates to:
+  /// **'Some lake tiles are in use and were not deleted. Close the lake map and try again.'**
+  String get lakeMap_offline_cache_clearFailed;
+
+  /// Offline maps page, 3D lake map section: removing a lake's offline copy left files behind because one is in use
+  ///
+  /// In en, this message translates to:
+  /// **'{lake} is in use and could not be fully removed. Close the lake map and try again.'**
+  String lakeMap_offline_removeFailed(String lake);
+
+  /// Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map
+  ///
+  /// In en, this message translates to:
+  /// **'{lake} in 3D'**
+  String lakeMap_overlay_open(String lake);
 
   /// Buddies list grouping option: no grouping
   ///

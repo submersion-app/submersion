@@ -32499,7 +32499,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Instale o ffmpeg para identificar as espécies também nos seus vídeos.';
+      'Instale a versão completa do ffmpeg (no Fedora, pelo RPM Fusion) para identificar as espécies em todos os seus vídeos.';
 
   @override
   String get settings_speciesId_model => 'Modelo';
@@ -50662,7 +50662,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Instale o ffmpeg para ativar a compressão de vídeo. Até lá, os originais são enviados.';
+      'Instale a versão completa do ffmpeg (no Fedora, pelo RPM Fusion) para ativar a compressão de vídeo. Até lá, os originais são enviados.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -74938,6 +74938,87 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get lakeMap_error_unsupported =>
       'Este dispositivo não consegue mostrar o mapa 3D do lago.';
+
+  @override
+  String get lakeMap_offline_section => 'Mapa 3D de lagos';
+
+  @override
+  String get lakeMap_offline_cache_title => 'Blocos de lagos visualizados';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size neste dispositivo';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear =>
+      'Eliminar os blocos de lagos visualizados';
+
+  @override
+  String get lakeMap_offline_cache_cleared =>
+      'Blocos de lagos visualizados eliminados';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'Transfira um lago para o ver em 3D sem ligação.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'Offline · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received de $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'Transferir para utilização offline';
+
+  @override
+  String get lakeMap_offline_cancel => 'Parar a transferência';
+
+  @override
+  String get lakeMap_offline_remove => 'Remover a cópia offline';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return 'Remover $lake?';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'A cópia offline é eliminada. O lago volta a ser carregado pela rede.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return 'Não foi possível transferir $lake. Verifique a ligação e o espaço livre e tente novamente.';
+  }
+
+  @override
+  String get lakeMap_action_openFull => 'Abrir no mapa 3D de lagos';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'Cópia offline antiga · atualização: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'Atualizar a cópia offline';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'Alguns blocos de lagos estão em uso e não foram eliminados. Feche o mapa de lagos e tente novamente.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake está em uso e não foi possível removê-lo por completo. Feche o mapa de lagos e tente novamente.';
+  }
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake em 3D';
+  }
 
   @override
   String get buddies_list_groupBy_none => 'Nenhum';

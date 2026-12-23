@@ -2,11 +2,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
@@ -14,15 +19,20 @@ import 'package:submersion/features/lake_map/presentation/widgets/lake_map_contr
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The 3D lake map of one lake pack water (issue #5327): free flight over
 /// its bed and shore, the diver's own dive sites in it, the depth legend and
-/// the data credit.
+/// the data credit, in the diver's seascape appearance.
+///
+/// Opened from a dive site ([focusSiteId]), it starts at that site and adds
+/// the site's dive paths.
 class LakeMapPage extends ConsumerStatefulWidget {
-  const LakeMapPage({super.key, required this.waterId});
+  const LakeMapPage({super.key, required this.waterId, this.focusSiteId});
 
   final String waterId;
+  final String? focusSiteId;
 
   @override
   ConsumerState<LakeMapPage> createState() => _LakeMapPageState();
@@ -85,12 +95,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
       if (w == null || r == null) {
         return LakeMapMessage(text: l10n.lakeMap_error_noPack);
       }
-      return _body(
-        context,
-        w,
-        r,
-        manifest == null ? const <LakeSource>[] : lakeSourcesOf(manifest, w),
-      );
+      return _body(context, w, r, manifest);
     }
     // A retry keeps the old error while it runs: that is the spinner's turn.
     bool failed(AsyncValue<Object?> v) => v.hasError && !v.isLoading;
@@ -118,9 +123,32 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     BuildContext context,
     LakeWater water,
     LakeTileRepository repository,
-    List<LakeSource> sources,
+    LakePackManifest? manifest,
   ) {
+    // A copy downloaded for offline use is read instead of the published
+    // archive, whatever its revision, and drawn with its own box, zoom range
+    // and water level. Waited for: the view would read over the network
+    // first, or start over and lose the camera once the copy is known.
+    final copy = ref.watch(offlineLakeCopyProvider(water.id));
+    if (!copy.hasSettled) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final read = copy.value?.waters.single ?? water;
     final controls = ref.watch(lakeMapControlsNotifierProvider);
+    final focusSiteId = widget.focusSiteId;
+    LakeSiteOverlay? focus;
+    if (focusSiteId != null) {
+      final focusAsync = ref.watch(
+        lakeSiteOverlayProvider((siteId: focusSiteId, isolatePaths: false)),
+      );
+      // The camera starts at the site: wait for it. A site that turns out
+      // not to be in this lake opens the whole lake.
+      if (!focusAsync.hasValue && !focusAsync.hasError) {
+        return const Center(child: CircularProgressIndicator());
+      }
+      final overlay = focusAsync.value;
+      if (overlay?.water.id == water.id) focus = overlay;
+    }
     final sites = ref.watch(lakeSitesProvider(water.id)).value ?? const [];
     final markers = [
       for (final site in sites)
@@ -130,25 +158,58 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
             label: site.name,
             longitude: location.longitude,
             latitude: location.latitude,
+            highlighted: site.id == focusSiteId,
           ),
     ];
+    final appearance = ref.watch(
+      settingsProvider.select((s) => s.seascapeAppearance),
+    );
+    final feet = ref.watch(
+      settingsProvider.select((s) => s.depthUnit == DepthUnit.feet),
+    );
+    final override = focusSiteId == null
+        ? null
+        : ref.watch(
+            settingsProvider.select(
+              (s) => s.seascapeVerticalExaggerationOverrides[focusSiteId],
+            ),
+          );
+    final exaggeration = lakeExaggerationOf(override);
+    final look = LakeTerrainLook.from(
+      appearance,
+      contours: true,
+      walls: false,
+      feet: feet,
+    );
+    final center = focus?.center;
     return Stack(
       fit: StackFit.expand,
       children: [
         LakeTerrainView(
           key: ValueKey(
-            'lakeTerrain_${water.id}_${water.asset.sha256}_$_attempt',
+            'lakeTerrain_${water.id}_${read.asset.sha256}_${exaggeration}_'
+            '$_attempt',
           ),
-          water: water,
-          readTile: (z, x, y) => repository.tile(water, z, x, y),
-          rejectTile: (z, x, y) => repository.forget(water, z, x, y),
+          water: read,
+          readTile: (z, x, y) => repository.tile(read, z, x, y),
+          rejectTile: (z, x, y) => repository.forget(read, z, x, y),
           pool: ref.read(lakeMeshPoolProvider.future),
           controls: controls,
           markers: markers,
+          paths: focus?.paths ?? const [],
+          look: look,
+          exaggeration: exaggeration,
+          focus: center == null
+              ? null
+              : LakeOverlayPoint(
+                  longitude: center.longitude,
+                  latitude: center.latitude,
+                ),
           homeRequests: _home,
           onStatus: (s) => setState(() => _status = s),
           markerBuilder: (context, marker) => LakeSiteMarker(
             label: marker.label,
+            highlighted: marker.highlighted,
             onTap: () => context.push('/sites/${marker.id}'),
           ),
         ),
@@ -168,10 +229,17 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
         // Both let touches and the wheel through to the terrain: there is
         // nothing to tap on them, and a drag may well start there.
         if (_status == LakeViewStatus.ready) ...[
-          const Positioned(
+          Positioned(
             right: Spacing.s8,
             top: Spacing.s8,
-            child: IgnorePointer(child: SafeArea(child: LakeMapLegend())),
+            child: IgnorePointer(
+              // Clear of a notch in landscape, as the credit below is.
+              child: SafeArea(
+                left: false,
+                bottom: false,
+                child: LakeMapLegend(deepestMeters: look.legendDeepestMeters),
+              ),
+            ),
           ),
           // Bound on both sides, so a long credit wraps instead of running
           // off the screen.
@@ -184,7 +252,13 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
                 child: Align(
                   alignment: Alignment.bottomLeft,
                   heightFactor: 1,
-                  child: LakeMapAttribution(sources: sources),
+                  child: LakeMapAttribution(
+                    sources: lakeCreditOf(
+                      water,
+                      published: manifest,
+                      copy: copy.value,
+                    ),
+                  ),
                 ),
               ),
             ),

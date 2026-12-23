@@ -315,6 +315,16 @@ class LakeCameraController extends FlyCameraController {
     look(Offset(d / lookSensitivity, 0));
   }
 
+  /// Whether the wheel zooms on its own. Off inside a scrolling page, where
+  /// the wheel scrolls the page and zooms only with Ctrl or Cmd held.
+  bool scrollZooms = true;
+
+  /// Ctrl or Cmd held right now.
+  static bool zoomModifierHeld() {
+    final keyboard = HardwareKeyboard.instance;
+    return keyboard.isControlPressed || keyboard.isMetaPressed;
+  }
+
   /// Where the Home key and the start view button put the camera back:
   /// this position, facing [homeYaw] and [homePitch].
   vm.Vector3? home;
@@ -435,12 +445,8 @@ class LakeCameraController extends FlyCameraController {
 
   /// A key pressed with one of these is a shortcut of the app or the system
   /// (Ctrl+W goes back), not a flying key.
-  static bool get _shortcutModifierHeld {
-    final keyboard = HardwareKeyboard.instance;
-    return keyboard.isControlPressed ||
-        keyboard.isMetaPressed ||
-        keyboard.isAltPressed;
-  }
+  static bool get _shortcutModifierHeld =>
+      zoomModifierHeld() || HardwareKeyboard.instance.isAltPressed;
 
   @override
   bool handleKeyEvent(KeyEvent event) {
@@ -449,6 +455,13 @@ class LakeCameraController extends FlyCameraController {
     // repeats of a key that flies already become a shortcut: a modifier
     // touched while flying forward would close the page (Ctrl+W).
     final flies = event is KeyRepeatEvent && _flying.contains(key);
+    if (event is! KeyUpEvent && HardwareKeyboard.instance.isMetaPressed) {
+      // While Cmd is held macOS reports no key's release: a key held before
+      // it would keep the camera flying. It stays in [_flying], so its
+      // repeats still do not become a shortcut.
+      super.releaseInput();
+      return flies;
+    }
     if (event is! KeyUpEvent && !flies && _shortcutModifierHeld) return false;
     if (event is KeyDownEvent &&
         key == LogicalKeyboardKey.home &&
@@ -466,6 +479,8 @@ class LakeCameraController extends FlyCameraController {
   }
 
   @override
-  void handleScroll(double scrollDelta) =>
-      _zoomBy(-scrollDelta / 100 * _grabDistance() * 0.3);
+  void handleScroll(double scrollDelta) {
+    if (!scrollZooms && !zoomModifierHeld()) return;
+    _zoomBy(-scrollDelta / 100 * _grabDistance() * 0.3);
+  }
 }
