@@ -3975,6 +3975,10 @@
   "courses_field_courseNameHint": "e.g. Open Water Diver",
   "courses_field_instructorName": "Instructor Name",
   "courses_field_instructorNumber": "Instructor Number",
+  "courses_field_instructorRole": "Role",
+  "courses_instructorRole_instructor": "Instructor",
+  "courses_instructorRole_assistantInstructor": "Assistant instructor",
+  "courses_instructorRole_diveMaster": "Divemaster",
   "courses_field_linkCertificationsHint": "Link the certifications earned from this course",
   "@courses_field_linkCertificationsHint": {
     "description": "Hint under the Earned Certifications header in the course editor"

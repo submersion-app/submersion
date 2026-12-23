@@ -6421,6 +6421,18 @@ class AppLocalizationsHe extends AppLocalizations {
   String get courses_field_instructorNumber => 'מספר מדריך';
 
   @override
+  String get courses_field_instructorRole => 'תפקיד';
+
+  @override
+  String get courses_instructorRole_instructor => 'מדריך';
+
+  @override
+  String get courses_instructorRole_assistantInstructor => 'עוזר מדריך';
+
+  @override
+  String get courses_instructorRole_diveMaster => 'דייבמאסטר';
+
+  @override
   String get courses_field_linkCertificationsHint =>
       'קשר את ההסמכות שהושגו מקורס זה';
 

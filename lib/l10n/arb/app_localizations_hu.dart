@@ -6556,6 +6556,18 @@ class AppLocalizationsHu extends AppLocalizations {
   String get courses_field_instructorNumber => 'Oktató száma';
 
   @override
+  String get courses_field_instructorRole => 'Szerep';
+
+  @override
+  String get courses_instructorRole_instructor => 'Oktató';
+
+  @override
+  String get courses_instructorRole_assistantInstructor => 'Oktatóasszisztens';
+
+  @override
+  String get courses_instructorRole_diveMaster => 'Divemaster';
+
+  @override
   String get courses_field_linkCertificationsHint =>
       'Csatold a tanfolyamból szerzett képesítéseket';
 

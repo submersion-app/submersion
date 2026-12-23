@@ -6692,6 +6692,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get courses_field_instructorNumber => 'رقم المدرب';
 
   @override
+  String get courses_field_instructorRole => 'الدور';
+
+  @override
+  String get courses_instructorRole_instructor => 'المدرب';
+
+  @override
+  String get courses_instructorRole_assistantInstructor => 'مساعد مدرب';
+
+  @override
+  String get courses_instructorRole_diveMaster => 'دايف ماستر';
+
+  @override
   String get courses_field_linkCertificationsHint =>
       'ربط الاعتمادات المكتسبة من هذه الدورة';
 

@@ -6574,6 +6574,19 @@ class AppLocalizationsIt extends AppLocalizations {
   String get courses_field_instructorNumber => 'Numero Istruttore';
 
   @override
+  String get courses_field_instructorRole => 'Ruolo';
+
+  @override
+  String get courses_instructorRole_instructor => 'Istruttore';
+
+  @override
+  String get courses_instructorRole_assistantInstructor =>
+      'Assistente istruttore';
+
+  @override
+  String get courses_instructorRole_diveMaster => 'Divemaster';
+
+  @override
   String get courses_field_linkCertificationsHint =>
       'Collega le certificazioni ottenute da questo corso';
 

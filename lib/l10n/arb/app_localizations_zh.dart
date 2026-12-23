@@ -6204,6 +6204,18 @@ class AppLocalizationsZh extends AppLocalizations {
   String get courses_field_instructorNumber => '教练编号';
 
   @override
+  String get courses_field_instructorRole => '角色';
+
+  @override
+  String get courses_instructorRole_instructor => '教练';
+
+  @override
+  String get courses_instructorRole_assistantInstructor => '助理教练';
+
+  @override
+  String get courses_instructorRole_diveMaster => '潜水长';
+
+  @override
   String get courses_field_linkCertificationsHint => '关联此课程获得的证书';
 
   @override

@@ -47,6 +47,9 @@ const _linkTables = {
 /// Rows a parent's document carries inside it.
 const _foldedTables = {
   'checklist_template_items',
+  // A course's instructors, read as the course document's instructors[]
+  // (issue #5728).
+  'course_instructors',
   'checklist_template_sections',
   'cylinder_config_items',
   'dive_data_sources',

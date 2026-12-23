@@ -115,6 +115,7 @@ void main() {
     'media_enrichment': 'mediaEnrichment',
     'media_smart_albums': 'mediaSmartAlbums',
     'course_requirements': 'courseRequirements',
+    'course_instructors': 'courseInstructors',
     'course_requirement_dives': 'courseRequirementDives',
     'emergency_chambers': 'emergencyChambers',
     'media_stores': 'mediaStores',
