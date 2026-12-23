@@ -112,6 +112,19 @@ void main() {
     expect(find.byKey(sheetRow), findsOneWidget);
   });
 
+  testWidgets('a day left after a shortened trip does not take the row from '
+      'the last day', (tester) async {
+    final kept = row('d11', DateTime(2026, 3, 11), 6).copyWith(notes: 'Kept');
+    await pumpTab(
+      tester,
+      trip: flying(null),
+      days: [...rows, kept],
+      inSitting: true,
+    );
+    await openDay(tester, 'Day 5');
+    expect(find.byKey(sheetRow), findsOneWidget);
+  });
+
   testWidgets('the line fits a 360px phone with large text', (tester) async {
     tester.platformDispatcher.textScaleFactorTestValue = 1.5;
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

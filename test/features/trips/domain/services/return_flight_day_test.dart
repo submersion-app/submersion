@@ -34,6 +34,27 @@ void main() {
       expect(returnFlightDay(days.reversed.toList(), null)!.id, 'd8');
     });
 
+    test('is the last day of a trip that ends before its last row', () {
+      final end = DateTime(2026, 3, 7);
+      expect(returnFlightDay(days, null, tripEnd: end)!.id, 'd7');
+      expect(
+        returnFlightDay(days, DateTime.utc(2026, 3, 9), tripEnd: end)!.id,
+        'd7',
+      );
+      // Still the flight's own day, where it has a row past the trip.
+      expect(
+        returnFlightDay(days, DateTime.utc(2026, 3, 8, 9), tripEnd: end)!.id,
+        'd8',
+      );
+    });
+
+    test('is the last row when every row is after the trip', () {
+      expect(
+        returnFlightDay(days, null, tripEnd: DateTime(2026, 3, 1))!.id,
+        'd8',
+      );
+    });
+
     test('is one row when two share the date', () {
       final twins = [...days, _row('d7-twin', 7)];
       expect(returnFlightDay(twins, DateTime.utc(2026, 3, 7, 9))!.id, 'd7');

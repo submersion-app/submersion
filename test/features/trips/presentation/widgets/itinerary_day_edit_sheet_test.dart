@@ -103,9 +103,24 @@ void main() {
     final flight = DateTime.utc(2026, 3, 9, 10);
     final held = await openSheet(tester, flight: flight);
     expect(find.textContaining('2026'), findsOneWidget);
-    await pickOfferedTime(tester);
+    await tester.tap(find.byKey(row));
+    await tester.pumpAndSettle();
+    // The dial opens on AM; PM moves 10:00 to 22:00.
+    await tester.tap(find.text('PM'));
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
     await tapSave(tester);
-    expect(held, [flight]);
+    expect(held, [DateTime.utc(2026, 3, 9, 22)]);
+  });
+
+  testWidgets('saving with the flight untouched hands none back, so one that '
+      'changed underneath stands', (tester) async {
+    final held = await openSheet(
+      tester,
+      flight: DateTime.utc(2026, 3, 8, 14, 30),
+    );
+    await tapSave(tester);
+    expect(held, isEmpty);
   });
 
   testWidgets('clearing the flight holds none', (tester) async {
@@ -136,12 +151,9 @@ void main() {
     tester.view.devicePixelRatio = 1.0;
     tester.view.viewInsets = const FakeViewPadding(bottom: 280);
     addTearDown(tester.view.reset);
-    final held = await openSheet(
-      tester,
-      flight: DateTime.utc(2026, 3, 8, 14, 30),
-    );
+    await openSheet(tester, flight: DateTime.utc(2026, 3, 8, 14, 30));
     expect(tester.takeException(), isNull);
     await tapSave(tester);
-    expect(held, [DateTime.utc(2026, 3, 8, 14, 30)]);
+    expect(find.byKey(row), findsNothing);
   });
 }

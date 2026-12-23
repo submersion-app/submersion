@@ -42,9 +42,10 @@ departure, so the gap between the two looks like an assumption the app made.
 **Day sheet.** A Return Flight row, under the day type, with the same look and
 the same clear button as the row in the trip header.
 
-- It appears on one day only: the day the flight falls on, or the itinerary's
-  last day when no flight is set or the flight falls on a date with no row. The
-  day type does not matter, because one and two day trips have no Travel day.
+- It appears on one day only: the day the flight falls on, or the trip's last
+  day when no flight is set or the flight falls on a date with no row. A day the
+  itinerary kept from before the trip was shortened does not count as the last.
+  The day type does not matter, because one and two day trips have no Travel day.
 - Tapping it asks for a time only, starting from the stored time, or 12:00. A
   new flight takes the day's date. An existing one keeps its own date.
 - It reads as a time when the flight is on that day, and as a date and time

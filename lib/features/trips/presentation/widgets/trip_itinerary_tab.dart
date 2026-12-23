@@ -203,7 +203,11 @@ class TripItineraryTab extends ConsumerWidget {
             ),
           );
 
-    final flightDay = returnFlightDay(days, trip?.returnFlightAt);
+    final flightDay = returnFlightDay(
+      days,
+      trip?.returnFlightAt,
+      tripEnd: trip?.endDate,
+    );
 
     Widget card(int index, {double bottomGap = 8}) {
       final day = days[index];

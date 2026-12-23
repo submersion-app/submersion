@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/trips/domain/entities/itinerary_day.dart';
 import 'package:submersion/features/trips/domain/services/return_flight_day.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_edit_fields.dart';
@@ -18,7 +19,7 @@ import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.da
 ///
 /// On the day that carries the trip's return flight (issue #5837),
 /// [holdReturnFlight] offers a row to set, change or clear [returnFlight],
-/// and Save hands the flight to it; null offers no row.
+/// and Save hands a changed flight to it; null offers no row.
 Future<void> showItineraryDayEditSheet({
   required BuildContext context,
   required ItineraryDay day,
@@ -167,7 +168,11 @@ class _ItineraryDayEditSheetState extends State<_ItineraryDayEditSheet> {
         plannedDives: dayType == DayType.rest ? 0 : plannedDives,
       ),
     );
-    widget.holdReturnFlight?.call(_returnFlight);
+    // Untouched, it stays out of the sitting: one that changed underneath
+    // while the sheet was open stands.
+    if (_returnFlight != widget.returnFlight) {
+      widget.holdReturnFlight?.call(_returnFlight);
+    }
     Navigator.of(context).pop();
   }
 
@@ -255,7 +260,7 @@ class _ItineraryDayEditSheetState extends State<_ItineraryDayEditSheet> {
                   onTap: _pickReturnFlight,
                   onClear: () => setState(() => _returnFlight = null),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: Spacing.s16),
               ],
 
               // Port name text field

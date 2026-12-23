@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/trips/domain/entities/itinerary_day.dart';
@@ -241,16 +242,16 @@ class ItineraryDayCard extends ConsumerWidget {
 
                 if (returnFlight case final flight?
                     when isReturnFlightOn(flight, day.date)) ...[
-                  const SizedBox(height: 8),
+                  const SizedBox(height: Spacing.s8),
                   Row(
                     children: [
-                      const SizedBox(width: 48),
+                      const SizedBox(width: Spacing.s48),
                       Icon(
                         Icons.flight_takeoff,
                         size: 14,
                         color: colorScheme.onSurfaceVariant,
                       ),
-                      const SizedBox(width: 4),
+                      const SizedBox(width: Spacing.s4),
                       Expanded(
                         child: Text(
                           context.l10n.flightWindow_departs(
