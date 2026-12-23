@@ -7,14 +7,18 @@ import 'package:web/web.dart' as web;
 import 'package:submersion/core/platform/compute/opfs_files.dart';
 
 /// [OpfsFiles] over the origin private file system's synchronous access
-/// handles, which only a worker may open. Every file lives in the
-/// `submersion-sync-tmp` directory.
+/// handles, which only a worker may open. Every file lives in [directory].
 ///
 /// A sync access handle locks its file, so files are written through one
 /// handle kept open from [create] to [close], and read through a handle
 /// opened and closed around each call.
 class WebOpfsFiles implements OpfsFiles {
-  WebOpfsFiles({web.StorageManager? storage}) : _storage = storage;
+  WebOpfsFiles({
+    web.StorageManager? storage,
+    this.directory = OpfsFiles.directory,
+  }) : _storage = storage;
+
+  final String directory;
 
   final web.StorageManager? _storage;
   web.FileSystemDirectoryHandle? _directory;
@@ -29,7 +33,7 @@ class WebOpfsFiles implements OpfsFiles {
     final root = await storage.getDirectory().toDart;
     return _directory = await root
         .getDirectoryHandle(
-          OpfsFiles.directory,
+          directory,
           web.FileSystemGetDirectoryOptions(create: true),
         )
         .toDart;

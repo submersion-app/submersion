@@ -27,12 +27,17 @@ import 'package:submersion/core/utils/concat_bytes.dart';
 class ComputeJobHandler {
   ComputeJobHandler({
     required this.files,
+    this.downloads = const UnavailableOpfsFiles(),
     this.parseBatchSize = kBaseApplyBatchRows,
     this.parseBatchBytes = kBaseApplyBatchBytes,
     this.readChunkBytes = 1 << 20,
   });
 
   final OpfsFiles files;
+
+  /// Where media being downloaded is put together (issue #4169). Never one
+  /// that falls back to memory: a video may be larger than memory is.
+  final OpfsFiles downloads;
 
   /// Rows per `baseParseNext` reply; the isolate worker's bound.
   final int parseBatchSize;
@@ -176,6 +181,14 @@ class ComputeJobHandler {
           }
         }
         return removed;
+      case ComputeJob.downloadCreate:
+        return downloads.create(_string(args, 'name'));
+      case ComputeJob.downloadAppend:
+        await downloads.append(_int(args, 'handle'), _bytes(args, 'bytes'));
+        return null;
+      case ComputeJob.downloadClose:
+        await downloads.close(_int(args, 'handle'));
+        return null;
       case ComputeJob.baseParseScalars:
         return _scalarsAndDeletions(_string(args, 'path'), onProgress);
       case ComputeJob.baseParseStart:
