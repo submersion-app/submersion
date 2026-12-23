@@ -19,6 +19,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import '../../../../helpers/test_database.dart';
 import '../../../../helpers/marine_life_id_off.dart';
 import '../../../../helpers/system_ui_calls.dart';
+import '../support/media_widget_harness.dart' show ThumbnailOnlyResolver;
 
 class _UnavailableResolver implements MediaSourceResolver {
   _UnavailableResolver(this.sourceType);
@@ -86,6 +87,7 @@ void main() {
     required List<MediaItem> mediaList,
     required String initialMediaId,
     bool showGoToDive = false,
+    MediaSourceResolver? resolver,
   }) async {
     await tester.runAsync(() async {
       await tester.pumpWidget(
@@ -94,9 +96,9 @@ void main() {
             sharedPreferencesProvider.overrideWithValue(prefs),
             mediaSourceResolverRegistryProvider.overrideWithValue(
               MediaSourceResolverRegistry({
-                MediaSourceType.platformGallery: _UnavailableResolver(
-                  MediaSourceType.platformGallery,
-                ),
+                MediaSourceType.platformGallery:
+                    resolver ??
+                    _UnavailableResolver(MediaSourceType.platformGallery),
               }),
             ),
           ],
@@ -188,6 +190,18 @@ void main() {
         )
         .map((v) => v.item.id);
     expect(ids, containsAll(['a', 'b', 'c']));
+  });
+
+  // Issue #3338: a photo not ready yet left the page black.
+  testWidgets('a photo still loading shows its thumbnail', (tester) async {
+    await pump(
+      tester,
+      mediaList: [item('a')],
+      initialMediaId: 'a',
+      resolver: ThumbnailOnlyResolver(),
+    );
+
+    expect(find.byKey(const ValueKey('viewer_stand_in')), findsOneWidget);
   });
 
   testWidgets('a single item gets no arrows', (tester) async {

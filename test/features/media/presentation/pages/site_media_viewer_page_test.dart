@@ -11,6 +11,7 @@ import 'package:photo_view/photo_view_gallery.dart';
 import 'package:riverpod/src/framework.dart' as riverpod show Override;
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
 import 'package:submersion/features/media/presentation/pages/site_media_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
@@ -117,9 +118,11 @@ void main() {
     List<MediaItem>? items,
     SiteViewerScope scope = SiteViewerScope.attachments,
     List<riverpod.Override> extraOverrides = const [],
+    MediaSourceResolver? resolver,
   }) async {
     await tester.pumpWidget(
       await mediaTestApp(
+        resolver: resolver,
         overrides: [
           mediaForSiteProvider(
             'site-1',
@@ -193,7 +196,10 @@ void main() {
   testWidgets('the pager offers limited-access actions', (tester) async {
     await pumpViewer(tester);
 
-    final views = tester.widgetList<MediaItemView>(find.byType(MediaItemView));
+    // The full image, not the thumbnail standing in for it.
+    final views = tester.widgetList<MediaItemView>(
+      find.byKey(const ValueKey('viewer_full_image')),
+    );
     expect(views, isNotEmpty);
     expect(views.every((v) => v.showAccessActions), isTrue);
   });
@@ -228,7 +234,9 @@ void main() {
     // window resize.
     final display = tester.view.display;
     expect(video.targetSize, display.size / display.devicePixelRatio);
-    final photo = views.singleWhere((v) => v.item.id == 'm2');
+    final photo = views.singleWhere(
+      (v) => v.item.id == 'm2' && v.key == const ValueKey('viewer_full_image'),
+    );
     expect(
       photo.thumbnail,
       isFalse,
@@ -249,6 +257,34 @@ void main() {
         )
         .map((v) => v.item.id);
     expect(ids, containsAll(['m1', 'm2']));
+  });
+
+  // Issue #3338.
+  testWidgets('a photo still loading shows its thumbnail', (tester) async {
+    await pumpViewer(tester, resolver: ThumbnailOnlyResolver());
+
+    expect(find.byKey(const ValueKey('viewer_stand_in')), findsOneWidget);
+  });
+
+  testWidgets('a video keeps its poster and gets no stand-in', (tester) async {
+    final clip = testMediaItem(
+      id: 'v1',
+      siteId: 'site-1',
+      mediaType: MediaType.video,
+      originalFilename: 'clip.mov',
+    );
+    await pumpViewer(
+      tester,
+      initialMediaId: 'v1',
+      items: [clip],
+      resolver: ThumbnailOnlyResolver(),
+    );
+
+    expect(find.byKey(const ValueKey('viewer_stand_in')), findsNothing);
+    expect(
+      tester.widget<MediaItemView>(find.byType(MediaItemView)).thumbnail,
+      isTrue,
+    );
   });
 
   testWidgets('initialMediaId selects that item rather than the first', (
