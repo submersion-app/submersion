@@ -49,11 +49,7 @@ static const dc_descriptor_t g_descriptors[] = {
 
   test('a computer is found by the name another app stored', () {
     expect(DiveComputerDescriptorIndex.bundled.resolve('Shearwater Teric'), [
-      const DiveComputerModel(
-        vendor: 'Shearwater',
-        product: 'Teric',
-        model: 8,
-      ),
+      const DiveComputerModel(vendor: 'Shearwater', product: 'Teric', model: 8),
     ]);
   });
 

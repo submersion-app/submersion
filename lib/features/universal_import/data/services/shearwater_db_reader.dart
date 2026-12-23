@@ -1,9 +1,9 @@
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:sqlite3/common.dart';
 
+import 'package:submersion/core/platform/zlib/platform_zlib.dart';
 import 'package:submersion/features/universal_import/data/services/sqlite_temp_copy.dart';
 
 /// One GF99 reading from `dive_log_records`, in seconds from the start of
@@ -440,15 +440,19 @@ ORDER BY currentTime
     return int.tryParse(value.toString());
   }
 
+  /// The largest unpacked dive log the reader accepts. A long technical dive
+  /// is a few hundred KB, so only a damaged file reaches it.
+  static const rawLogCeilingBytes = 64 * 1024 * 1024;
+
   /// Decompresses data_bytes_1: skip 4-byte length prefix, then decompress.
   ///
   /// Shearwater Cloud stores binary dive data as:
   ///   [4-byte LE decompressed size] [gzip stream]
   ///
   /// Some Shearwater Cloud databases produce gzip streams with zeroed-out
-  /// CRC32/ISIZE trailers, which Dart's strict [GZipCodec] rejects. We
-  /// try [GZipCodec] first, then fall back to raw deflate decompression
-  /// (skipping the 10-byte gzip header) which ignores the trailer.
+  /// CRC32/ISIZE trailers, which a gzip decoder rejects. We try gzip first,
+  /// then fall back to raw deflate decompression (skipping the gzip header)
+  /// which ignores the trailer.
   static Uint8List? _decompressDataBytes1(dynamic value) {
     if (value == null) return null;
     final Uint8List raw;
@@ -463,21 +467,26 @@ ORDER BY currentTime
 
     final gzipBytes = raw.sublist(4);
 
-    // Fast path: standard GZipCodec (works when CRC/trailer are valid).
+    // Fast path: works when the CRC and length trailer are valid.
     try {
-      return Uint8List.fromList(GZipCodec().decode(gzipBytes));
+      return PlatformZlib.inflateBounded(
+        gzipBytes,
+        maxBytes: rawLogCeilingBytes,
+        framing: ZlibFraming.gzip,
+      );
     } catch (_) {
       // Fall through to raw deflate.
     }
 
-    // Fallback: skip gzip header and decompress as raw deflate.
-    // This handles streams with zeroed-out CRC32/ISIZE trailers.
+    // Fallback for streams with zeroed-out CRC32/ISIZE trailers.
     try {
       final deflateStart = _gzipHeaderLength(gzipBytes);
       if (deflateStart == null) return null;
-      final deflateData = gzipBytes.sublist(deflateStart);
-      final decoded = ZLibDecoder(raw: true).convert(deflateData);
-      return Uint8List.fromList(decoded);
+      return PlatformZlib.inflateBounded(
+        gzipBytes.sublist(deflateStart),
+        maxBytes: rawLogCeilingBytes,
+        framing: ZlibFraming.raw,
+      );
     } catch (_) {
       return null;
     }

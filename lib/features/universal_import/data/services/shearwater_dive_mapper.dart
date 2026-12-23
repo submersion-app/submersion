@@ -519,7 +519,13 @@ class ShearwaterDiveMapper {
     // Look up the libdivecomputer model number. For now, pass 0 as a
     // placeholder -- the native side resolves by vendor + product name.
     final api = pigeon.DiveComputerHostApi();
-    return api.parseRawDiveData(vendor, product, 0, data);
+    try {
+      return await api.parseRawDiveData(vendor, product, 0, data);
+    } on UnsupportedError catch (e) {
+      // A browser has no decoder to call, and its message codec cannot write
+      // the model number either, which fails first and says so this way.
+      throw MissingPluginException(e.message);
+    }
   }
 
   /// Merges parsed profile and deco data into the base metadata map.
