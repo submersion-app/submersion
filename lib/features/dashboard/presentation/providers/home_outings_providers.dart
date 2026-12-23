@@ -8,6 +8,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/features/media/data/repositories/outing_cover_repository.dart';
+import 'package:submersion/features/media/domain/cover_ranking.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/outing_cover_providers.dart';
@@ -88,7 +89,9 @@ Future<List<MediaItem?>> _coversFor(
       final i = outingOf[c.diveId];
       if (i != null) byOuting[i].add(c);
     }
-    final chosen = [for (final c in byOuting) chooseOutingCover(c)];
+    final chosen = [
+      for (final c in byOuting) rankCovers(c).firstOrNull?.mediaId,
+    ];
     final items = {
       for (final item in await covers.getMediaByIds(chosen.nonNulls.toList()))
         item.id: item,
