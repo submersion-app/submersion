@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,7 +19,6 @@ import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
-import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 import '../../../../helpers/mock_providers.dart';
@@ -279,51 +280,101 @@ void main() {
       ]);
     });
 
-    testWidgets('moves it when the diver comes back from a buddy\'s page', (
-      tester,
-    ) async {
-      final notifier = FakeBuddyListNotifier();
-      final router = GoRouter(
-        routes: [
-          GoRoute(path: '/', builder: (_, _) => const BuddyListContent()),
-          GoRoute(
-            path: '/buddies/:id',
-            builder: (_, _) => const Scaffold(body: Text('page')),
+    // Every way back to a list that another page covered: the page closed, a
+    // tap on Buddies in the navigation bar, and a page the list did not open
+    // itself, such as one from a search.
+    for (final (way, open, back)
+        in <
+          (
+            String,
+            Future<void> Function(WidgetTester, GoRouter),
+            void Function(GoRouter),
+          )
+        >[
+          (
+            'closing their page',
+            (tester, _) => tester.tap(find.text('Dee')),
+            (router) => router.pop(),
           ),
-        ],
-      );
-      addTearDown(router.dispose);
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: await overrides(notifier),
-          child: MaterialApp.router(
-            routerConfig: router,
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
+          (
+            'the navigation bar',
+            (tester, _) => tester.tap(find.text('Dee')),
+            (router) => router.go('/buddies'),
           ),
+          (
+            'a page opened from elsewhere',
+            (_, router) async => unawaited(router.push('/buddies/Dee')),
+            (router) => router.pop(),
+          ),
+        ]) {
+      testWidgets('moves it when the diver comes back by $way', (tester) async {
+        final notifier = FakeBuddyListNotifier();
+        final router = GoRouter(
+          initialLocation: '/buddies',
+          routes: [
+            GoRoute(
+              path: '/buddies',
+              builder: (_, _) => const BuddyListContent(),
+              routes: [
+                GoRoute(
+                  path: ':id',
+                  builder: (_, _) => const Scaffold(body: Text('page')),
+                ),
+              ],
+            ),
+          ],
+        );
+        addTearDown(router.dispose);
+        await tester.pumpWidget(
+          testAppRouter(router: router, overrides: await overrides(notifier)),
+        );
+        await tester.pumpAndSettle();
+        final container = containerOf(tester);
+        await open(tester, router);
+        await tester.pumpAndSettle();
+        expect(find.text('page'), findsOneWidget);
+        container.read(buddiesProvider.notifier).state = [
+          buddy('Ann', favorite: true),
+          buddy('Bo'),
+          buddy('Cy'),
+          buddy('Dee', favorite: true),
+        ];
+        back(router);
+        await tester.pumpAndSettle();
+
+        expect(find.text('page'), findsNothing);
+        expect(layout(tester), [
+          '# Favorites',
+          'Ann',
+          'Dee',
+          '# All',
+          'Bo',
+          'Cy',
+        ]);
+      });
+    }
+
+    testWidgets('leaves it under a dialog', (tester) async {
+      await pumpList(tester);
+      unawaited(
+        showDialog<void>(
+          context: tester.element(find.byType(BuddyListContent)),
+          builder: (_) => const Dialog(child: Text('dialog')),
         ),
       );
       await tester.pumpAndSettle();
-      final container = containerOf(tester);
-      await tester.tap(find.text('Dee'));
+      setFavorites(tester, {'Ann', 'Dee'});
       await tester.pumpAndSettle();
-      expect(find.text('page'), findsOneWidget);
-      container.read(buddiesProvider.notifier).state = [
-        buddy('Ann', favorite: true),
-        buddy('Bo'),
-        buddy('Cy'),
-        buddy('Dee', favorite: true),
-      ];
-      router.pop();
+      Navigator.of(tester.element(find.text('dialog'))).pop();
       await tester.pumpAndSettle();
 
       expect(layout(tester), [
         '# Favorites',
         'Ann',
-        'Dee',
         '# All',
         'Bo',
         'Cy',
+        'Dee',
       ]);
     });
   });

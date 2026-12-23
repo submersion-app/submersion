@@ -167,8 +167,11 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
         placedFirst: _placement.isPlacedFirst,
       );
 
-  /// Places every buddy by the favourite it has now: the diver came back to
-  /// the list, or asked for it again.
+  /// Whether the list shows, rather than sitting under another page.
+  bool _showing = true;
+
+  /// Places every buddy by the favourite it has now, as the diver asked for
+  /// the list again.
   void _placeAfresh() {
     if (mounted) setState(() => _placement = const BuddyFavoritePlacement());
   }
@@ -177,6 +180,18 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
   void initState() {
     super.initState();
     _positionRestorer.start(ref, filteredBuddiesWithDiveCountProvider);
+  }
+
+  /// Places everyone afresh when the diver comes back to a list that another
+  /// page covered. An overlay builds a covered page with its tickers off, so
+  /// this holds for any page and any way back: the push's own future ends
+  /// only on a pop, not on a tap in the navigation bar.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final showing = TickerMode.valuesOf(context).enabled;
+    if (showing && !_showing) _placement = const BuddyFavoritePlacement();
+    _showing = showing;
   }
 
   @override
@@ -268,7 +283,7 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
       _selectionFromList = true;
       widget.onItemSelected!(buddy.id);
     } else {
-      context.push('/buddies/${buddy.id}').whenComplete(_placeAfresh);
+      context.push('/buddies/${buddy.id}');
     }
   }
 
