@@ -82,20 +82,45 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# The first registry's reference to the base image, pinned to its digest so
-# the image checked and the image pushed are built on the same nginx.
-find_base() {
-  local registry attempt digest
+# base_from REGISTRY: prints its reference to the base image, pinned to the
+# digest so the image checked and the image pushed are built on the same nginx.
+base_from() {
+  local attempt digest
+  for attempt in 1 2 3; do
+    if digest=$("$DOCKER" buildx imagetools inspect "$1/$BASE_IMAGE" \
+      --format '{{.Manifest.Digest}}') && [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
+      echo "$1/$BASE_IMAGE@$digest"
+      return 0
+    fi
+    echo "$1 did not answer for $BASE_IMAGE (attempt $attempt)" >&2
+    [ "$attempt" -eq 3 ] || "$SLEEP" $((10 * attempt))
+  done
+  return 1
+}
+
+# build BASE ARG...: builds the bundle on that base image.
+build() {
+  local base=$1
+  shift
+  "$DOCKER" buildx build --builder "$BUILDER" \
+    --build-context "$BASE_IMAGE=docker-image://$base" "$@" "$BUNDLE"
+}
+
+# Builds the release image for every platform and sets BASE to the base image
+# used. The build is what falls back, not only the lookup: ECR Public answers
+# for an image and then refuses its layers once an address is over its data
+# cap (issue #3424). Exported rather than only built, so the index and its
+# annotations are put together as they are for a push; the builder keeps the
+# layers, so the later builds read nothing more from the registry.
+build_all_platforms() {
+  local registry
   for registry in "${BASE_REGISTRIES[@]}"; do
-    for attempt in 1 2 3; do
-      if digest=$("$DOCKER" buildx imagetools inspect "$registry/$BASE_IMAGE" \
-        --format '{{.Manifest.Digest}}') && [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]; then
-        echo "$registry/$BASE_IMAGE@$digest"
-        return 0
-      fi
-      echo "$registry did not answer for $BASE_IMAGE (attempt $attempt)" >&2
-      [ "$attempt" -eq 3 ] || "$SLEEP" $((10 * attempt))
-    done
+    BASE=$(base_from "$registry") || continue
+    echo "Building on $BASE"
+    if build "$BASE" "${RELEASE[@]}" --output "type=oci,dest=$TMP/image.tar"; then
+      return 0
+    fi
+    echo "the build on $registry's $BASE_IMAGE failed" >&2
   done
   return 1
 }
@@ -157,28 +182,9 @@ check_image() {
   done
 }
 
-echo "Finding $BASE_IMAGE"
-BASE=$(find_base) || { error "No registry could serve $BASE_IMAGE."; exit 1; }
-echo "Building on $BASE"
-create_builder || { error "Could not start a builder."; exit 1; }
-
-BUILD=(
-  "$DOCKER" buildx build --builder "$BUILDER"
-  --build-context "$BASE_IMAGE=docker-image://$BASE"
-)
-
-"${BUILD[@]}" --load -t "$CHECK_TAG" "$BUNDLE"
-CONTAINER=$("$DOCKER" run -d -p 127.0.0.1::80 "$CHECK_TAG")
-BASE_URL="http://$("$DOCKER" port "$CONTAINER" 80/tcp | head -n 1)"
-if ! check_image; then
-  "$DOCKER" logs "$CONTAINER" 2>&1 || true
-  exit 1
-fi
-echo "The image serves the app as it should."
-
 # GitHub's package page reads these: from the index for an image of several
 # machine types, from the labels in each one.
-RELEASE=("${BUILD[@]}" --platform "$PLATFORMS" --provenance=false)
+RELEASE=(--platform "$PLATFORMS" --provenance=false)
 for entry in "source=$SOURCE_URL" "version=${VERSION:-check}" \
   "description=The Submersion dive logging application for your own web server"; do
   RELEASE+=(
@@ -187,10 +193,20 @@ for entry in "source=$SOURCE_URL" "version=${VERSION:-check}" \
   )
 done
 
+create_builder || { error "Could not start a builder."; exit 1; }
+BASE=
+build_all_platforms || { error "The image could not be built from any registry's $BASE_IMAGE."; exit 1; }
+
+build "$BASE" --load -t "$CHECK_TAG"
+CONTAINER=$("$DOCKER" run -d -p 127.0.0.1::80 "$CHECK_TAG")
+BASE_URL="http://$("$DOCKER" port "$CONTAINER" 80/tcp | head -n 1)"
+if ! check_image; then
+  "$DOCKER" logs "$CONTAINER" 2>&1 || true
+  exit 1
+fi
+echo "The image serves the app as it should."
+
 if [ -z "$IMAGE" ]; then
-  # Exported rather than only built, so the index and its annotations are
-  # put together as they are for a push.
-  "${RELEASE[@]}" --output "type=oci,dest=$TMP/image.tar" "$BUNDLE"
   echo "Built for $PLATFORMS; nothing was pushed."
   exit 0
 fi
@@ -198,7 +214,7 @@ fi
 for tag in "${TAGS[@]}"; do
   RELEASE+=(-t "$IMAGE:$tag")
 done
-"${RELEASE[@]}" --push "$BUNDLE"
+build "$BASE" "${RELEASE[@]}" --push
 echo "Pushed $IMAGE: ${TAGS[*]}"
 
 # GitHub hands out an anonymous pull token only for a public package.

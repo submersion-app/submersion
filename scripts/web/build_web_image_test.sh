@@ -83,7 +83,8 @@ for _ in $(seq 100); do [ -f "$WORK/port" ] && break; sleep 0.1; done
 [ -f "$WORK/port" ] || { echo "FAIL: the test server did not start"; exit 1; }
 
 # $WORK/down lists words; a call naming one of them fails, as a registry that
-# is down or over its limit does.
+# is down or over its limit does. $WORK/no-layers lists registries that
+# answer for the image but refuse its layers.
 cat > "$WORK/docker" <<'STUB'
 #!/usr/bin/env bash
 echo "$*" >> "$WORK/calls"
@@ -95,6 +96,9 @@ case "$1 $2" in
     [ "$2" = create ] || echo "$DIGEST"
     ;;
   "buildx build")
+    while read -r word; do
+      case "$*" in *"docker-image://$word"*) echo "toomanyrequests" >&2; exit 1 ;; esac
+    done < "$WORK/no-layers"
     case "$*" in *--push*) [ ! -f "$WORK/push-fails" ] || exit 1 ;; esac
     ;;
   "run "*) echo container-1 ;;
@@ -116,13 +120,14 @@ STUB
 chmod +x "$WORK/docker" "$WORK/curl" "$WORK/sleep"
 
 # run ARG...: runs the script, leaving its exit code in STATUS and its
-# combined output in OUT. FAULT, DOWN, TOKEN_STATUS and PUSH_FAILS set the
-# stubs up for one run.
+# combined output in OUT. FAULT, DOWN, NO_LAYERS, TOKEN_STATUS and
+# PUSH_FAILS set the stubs up for one run.
 run() {
   : > "$WORK/calls"
   : > "$WORK/token-calls"
   echo "${FAULT:-}" > "$WORK/fault"
   printf '%s' "${DOWN:+$DOWN$'\n'}" > "$WORK/down"
+  printf '%s' "${NO_LAYERS:+$NO_LAYERS$'\n'}" > "$WORK/no-layers"
   echo "${TOKEN_STATUS:-200}" > "$WORK/token-status"
   rm -f "$WORK/push-fails"
   [ -z "${PUSH_FAILS:-}" ] || touch "$WORK/push-fails"
@@ -186,6 +191,15 @@ expect_status 0 "first registry down"
 [ "$(grep -c 'imagetools inspect public.ecr.aws' "$WORK/calls")" -eq 3 ] || fail "first registry down: expected three tries"
 grep -q -- "docker-image://mirror.gcr.io/library/nginx:alpine@$DIGEST .*--push" "$WORK/calls" \
   || fail "first registry down: the next one was not used"
+# Answering for the image is not serving it: ECR Public caps the data an
+# anonymous client pulls (issue #3424), which only shows when layers are read.
+NO_LAYERS=public.ecr.aws run "${PUSH_ARGS[@]}"
+expect_status 0 "first registry refuses layers"
+grep -q -- "docker-image://mirror.gcr.io/library/nginx:alpine@$DIGEST .*--push" "$WORK/calls" \
+  || fail "first registry refuses layers: the next one was not used"
+NO_LAYERS=$'public.ecr.aws\nmirror.gcr.io\ndocker.io' run "${PUSH_ARGS[@]}"
+expect_status 1 "every registry refuses layers"
+called '--push' && fail "every registry refuses layers: something was pushed"
 DOWN=nginx:alpine run "${PUSH_ARGS[@]}"
 expect_status 1 "every registry down"
 called '^buildx build' && fail "every registry down: built without a base image"
