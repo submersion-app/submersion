@@ -100,7 +100,8 @@ class _SpeciesPracticePageState extends ConsumerState<SpeciesPracticePage> {
   ) {
     final eligible = [
       for (final entry in pool.entries)
-        if (entry.value.isNotEmpty && bySpecies.containsKey(entry.key))
+        if (entry.value.isNotEmpty &&
+            bySpecies[entry.key]?.species.isGroup == false)
           entry.key,
     ];
     if (eligible.length < kPracticeMinSpecies) return null;

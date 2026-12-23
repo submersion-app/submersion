@@ -4,6 +4,7 @@ import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/features/marine_life/data/species_group_sql.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_map_pins.dart';
 
 /// Read-only queries behind the species map (issue #4358).
@@ -26,13 +27,15 @@ class SpeciesMapRepository {
       'AND ds.longitude BETWEEN -180 AND 180';
 
   /// Every site where the diver logged at least one placed sighting, with
-  /// the number of distinct species and the summed sighting count.
+  /// the number of distinct species and the summed sighting count. A site
+  /// with only groups (issue #5692) has a pin with no species.
   Future<List<SiteSpeciesPin>> getSitePins({String? diverId}) async {
     final rows = await _db
         .customSelect(
           '''
       SELECT ds.id, ds.name, ds.latitude, ds.longitude,
-             COUNT(DISTINCT s.species_id) AS species_count,
+             COUNT(DISTINCT CASE WHEN ${notGroupSql('s.species_id')}
+                                 THEN s.species_id END) AS species_count,
              SUM(s.count) AS sighting_count
       FROM sightings s
       JOIN dives d ON d.id = s.dive_id
