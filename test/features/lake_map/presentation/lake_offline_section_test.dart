@@ -31,7 +31,7 @@ void main() {
   Widget page(List<Object> overrides) => testApp(
     locale: english,
     overrides: overrides,
-    child: const SingleChildScrollView(child: LakeOfflineSection()),
+    child: const CustomScrollView(slivers: [LakeOfflineSection()]),
   );
 
   testWidgets('lists the lakes by name with the cache size', (tester) async {
@@ -79,6 +79,71 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('lakeOfflineRemove_ch-test')));
     await tester.pumpAndSettle();
     expect(find.text('Remove Testsee?'), findsOneWidget);
+  });
+
+  testWidgets('a pack of thousands of lakes builds only the rows on '
+      'screen', (tester) async {
+    await tester.pumpWidget(
+      page([
+        lakePackManifestProvider.overrideWith(
+          (ref) async => lakeManifest(
+            waters: [
+              for (var i = 0; i < 2000; i++)
+                lakeWater(
+                  id: 'ch-lake-$i',
+                  name: 'Lake ${'$i'.padLeft(4, '0')}',
+                ),
+            ],
+          ),
+        ),
+        lakeOfflineLakesProvider.overrideWith(
+          (ref) async => const <String, LakeOfflineState>{},
+        ),
+        lakePartialDownloadsProvider.overrideWith(
+          (ref) async => const <String, int>{},
+        ),
+        lakeStorageUsageProvider.overrideWith(
+          (ref) async => (cacheBytes: 0, offlineBytes: 0),
+        ),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Lake 0000'), findsOneWidget);
+    expect(
+      find.byType(ListTile, skipOffstage: false).evaluate().length,
+      lessThan(40),
+    );
+    final scroll = tester.state<ScrollableState>(find.byType(Scrollable).first);
+    // The end is an estimate until its rows are laid out.
+    for (var i = 0; i < 5; i++) {
+      scroll.position.jumpTo(scroll.position.maxScrollExtent);
+      await tester.pump();
+    }
+    expect(find.text('Lake 1999'), findsOneWidget);
+    expect(find.text('Lake 0000', skipOffstage: false), findsNothing);
+  });
+
+  testWidgets('a pack that could not be reached can be asked for again', (
+    tester,
+  ) async {
+    final coverage = _Retried();
+    await tester.pumpWidget(
+      page([
+        lakeLocatorProvider.overrideWith(() => coverage),
+        lakePackManifestProvider.overrideWith(
+          (ref) async => throw StateError('offline'),
+        ),
+        lakeOfflineStoreProvider.overrideWith((ref) async => null),
+        lakeStorageUsageProvider.overrideWith(
+          (ref) async => (cacheBytes: 0, offlineBytes: 0),
+        ),
+      ]),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('No lake data is available.'), findsNothing);
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(coverage.retries, 1);
   });
 
   testWidgets('without a pack the section says so', (tester) async {
@@ -299,4 +364,14 @@ class _Downloads extends LakeDownloadsNotifier {
     calls.add('clear');
     return clearOk;
   }
+}
+
+/// Counts the checks of the published release a diver asked for.
+class _Retried extends FixedLakeCoverage {
+  _Retried() : super(null);
+
+  int retries = 0;
+
+  @override
+  Future<void> retry() async => retries++;
 }

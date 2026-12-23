@@ -18,11 +18,14 @@ const String kLakePackManifestUrl = String.fromEnvironment(
       'https://github.com/submersion-app/submersion-bathymetry-pack/releases/download/v0/manifest.json',
 );
 
-/// The most bytes the app reads for a manifest; the v0 manifest has 27 KB.
-const int kLakePackManifestMaxBytes = 1024 * 1024;
+/// The most bytes the app reads for a manifest. The v0 manifest had 27 KB with
+/// its first lakes and 1.35 MB with 1,954 of them (December 2026), about
+/// 700 bytes a lake: a manifest over the limit counts as an unusable pack, so
+/// the limit leaves room for tens of thousands.
+const int kLakePackManifestMaxBytes = 32 * 1024 * 1024;
 
 /// The most bytes the app reads for an outlines file, whatever the manifest
-/// declares; outlines-r3 has 1.1 MB. A wrong file at the URL (a lake's
+/// declares; outlines-r7 has 13.7 MB. A wrong file at the URL (a lake's
 /// PMTiles archive runs to hundreds of MB) is cut off there, or at the size
 /// the manifest declares, before it fills memory.
 const int kLakePackOutlinesMaxBytes = 32 * 1024 * 1024;

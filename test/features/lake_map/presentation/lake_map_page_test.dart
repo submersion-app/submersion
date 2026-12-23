@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,7 @@ import 'package:submersion/features/lake_map/application/lake_pack_providers.dar
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/pages/lake_map_page.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
@@ -29,6 +31,7 @@ void main() {
   Future<List<Object>> overrides({
     bool pack = true,
     Future<LakeTileRepository> Function()? repository,
+    Future<LakeWater?> Function()? copy,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -46,6 +49,10 @@ void main() {
             ),
       ),
       lakeMeshPoolProvider.overrideWith((ref) async => null),
+      // The real offline store would reach the device's cache folder.
+      offlineLakeCopyProvider.overrideWith(
+        (ref, id) async => await copy?.call(),
+      ),
     ];
   }
 
@@ -101,6 +108,7 @@ void main() {
       String? focusSiteId,
       String overlayWaterId = 'ch-test',
       Future<LakeTileRepository> Function()? repository,
+      Future<LakeWater?> Function()? copy,
     }) async {
       final router = GoRouter(
         routes: [
@@ -122,7 +130,7 @@ void main() {
           router: router,
           locale: english,
           overrides: [
-            ...await overrides(repository: repository),
+            ...await overrides(repository: repository, copy: copy),
             settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
             lakeSitesProvider.overrideWith((ref, id) async => sites),
             lakeSiteOverlayProvider.overrideWith(
@@ -161,6 +169,54 @@ void main() {
       await tester.tap(home);
       requests.removeListener(count);
       expect(asked, 1);
+    });
+
+    testWidgets('an outdated offline copy is drawn with its own data', (
+      tester,
+    ) async {
+      final copy = lakeWater().copyWith(
+        maxZoom: 16,
+        waterLevelM: 399,
+        asset: LakePackAsset(
+          url: Uri.parse('https://example.org/ch-test-old.pmtiles'),
+          size: 1,
+          sha256: 'b' * 64,
+        ),
+      );
+      final answer = Completer<LakeWater?>();
+      await pumpPage(tester, copy: () => answer.future);
+      expect(
+        find.byType(LakeTerrainView),
+        findsNothing,
+        reason: 'which archive to read is not known yet',
+      );
+      answer.complete(copy);
+      await settle(tester);
+      expect(view(tester).water, copy);
+      expect('${view(tester).key}', contains('b' * 64));
+    });
+
+    testWidgets('a copy that cannot be looked up leaves the published lake', (
+      tester,
+    ) async {
+      await pumpPage(tester, copy: () async => throw StateError('disk'));
+      expect(view(tester).water.asset.sha256, 'a' * 64);
+    });
+
+    testWidgets('the legend keeps clear of a notch in landscape', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(852, 393);
+      tester.view.devicePixelRatio = 1;
+      tester.view.padding = const FakeViewPadding(left: 59, right: 59);
+      addTearDown(tester.view.reset);
+      await pumpPage(tester);
+      view(tester).onStatus!(LakeViewStatus.ready);
+      await tester.pump();
+      final legend = tester.getRect(
+        find.byKey(const ValueKey('lakeMapLegend')),
+      );
+      expect(legend.right, lessThanOrEqualTo(852 - 59));
     });
 
     testWidgets('a retry after missing terrain starts a new view', (

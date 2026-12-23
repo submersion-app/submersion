@@ -16,6 +16,7 @@ import 'package:submersion/features/lake_map/application/lake_tile_providers.dar
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
@@ -85,6 +86,8 @@ void main() {
     ValueNotifier<double>? scrub,
     Future<LakeSiteOverlay?> Function()? load,
     Future<LakeTileCache?> Function()? openCache,
+    LakeWater? copy,
+    bool insideScrollingPage = false,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -104,6 +107,7 @@ void main() {
               scrub: position,
               activePath: activePath,
               onStatus: reported.add,
+              insideScrollingPage: insideScrollingPage,
             ),
           ),
         ),
@@ -168,6 +172,7 @@ void main() {
             lakeOfflineStoreProvider.overrideWith((ref) async => null),
           ],
           lakeMeshPoolProvider.overrideWith((ref) async => null),
+          offlineLakeCopyProvider.overrideWith((ref, id) async => copy),
         ],
       ),
     );
@@ -212,6 +217,35 @@ void main() {
       isNull,
       reason: 'no recorded depth: on the bed, not on the surface',
     );
+  });
+
+  testWidgets('an outdated offline copy is drawn with its own data', (
+    tester,
+  ) async {
+    final copy = overlay.water.copyWith(maxZoom: 16, waterLevelM: 399);
+    await pumpScene(tester, copy: copy);
+    expect(view(tester).water, copy);
+  });
+
+  testWidgets('legend and credit keep clear of a notch in landscape, but '
+      'not in the card of a page', (tester) async {
+    tester.view.physicalSize = const Size(852, 393);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(left: 59, right: 59);
+    addTearDown(tester.view.reset);
+    Future<Rect> legend({required bool insideScrollingPage}) async {
+      await pumpScene(tester, insideScrollingPage: insideScrollingPage);
+      view(tester).onStatus!(LakeViewStatus.ready);
+      await tester.pump();
+      return tester.getRect(find.byKey(const ValueKey('lakeMapLegend')));
+    }
+
+    expect(
+      (await legend(insideScrollingPage: false)).right,
+      lessThanOrEqualTo(852 - 59),
+    );
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect((await legend(insideScrollingPage: true)).right, 852 - 8);
   });
 
   testWidgets('switched off overlays leave their markers out', (tester) async {

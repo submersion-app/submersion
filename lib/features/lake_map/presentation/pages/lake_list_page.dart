@@ -21,7 +21,7 @@ class LakeListPage extends ConsumerWidget {
         loading: () => const Center(child: CircularProgressIndicator()),
         error: (_, _) => LakeMapMessage(
           text: l10n.lakeMap_error_load,
-          onRetry: () => ref.invalidate(lakePackManifestProvider),
+          onRetry: () => retryLakePackManifest(ref),
         ),
         data: (manifest) {
           if (manifest == null || manifest.waters.isEmpty) {

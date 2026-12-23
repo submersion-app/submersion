@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
@@ -108,7 +109,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           // Reload what failed, down to its source: the repository waits on
           // the cache and the offline store, and an error there would come
           // back unchanged otherwise.
-          if (water.hasError) ref.invalidate(lakePackManifestProvider);
+          if (water.hasError) retryLakePackManifest(ref);
           if (repository.hasError) {
             ref
               ..invalidate(lakeTileCacheProvider)
@@ -127,6 +128,15 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     LakeTileRepository repository,
     List<LakeSource> sources,
   ) {
+    // A copy downloaded for offline use is read instead of the published
+    // archive, whatever its revision, and drawn with its own box, zoom range
+    // and water level. Waited for: the view would read over the network
+    // first, or start over and lose the camera once the copy is known.
+    final copy = ref.watch(offlineLakeCopyProvider(water.id));
+    if (!copy.hasSettled) {
+      return const Center(child: CircularProgressIndicator());
+    }
+    final read = copy.value ?? water;
     final controls = ref.watch(lakeMapControlsNotifierProvider);
     final focusSiteId = widget.focusSiteId;
     LakeSiteOverlay? focus;
@@ -180,12 +190,12 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
       children: [
         LakeTerrainView(
           key: ValueKey(
-            'lakeTerrain_${water.id}_${water.asset.sha256}_${exaggeration}_'
+            'lakeTerrain_${water.id}_${read.asset.sha256}_${exaggeration}_'
             '$_attempt',
           ),
-          water: water,
-          readTile: (z, x, y) => repository.tile(water, z, x, y),
-          forgetTile: (z, x, y) => repository.forget(water, z, x, y),
+          water: read,
+          readTile: (z, x, y) => repository.tile(read, z, x, y),
+          forgetTile: (z, x, y) => repository.forget(read, z, x, y),
           pool: ref.read(lakeMeshPoolProvider.future),
           controls: controls,
           markers: markers,
@@ -224,7 +234,12 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           Positioned(
             right: Spacing.s8,
             top: Spacing.s8,
-            child: LakeMapLegend(deepestMeters: look.legendDeepestMeters),
+            // Clear of a notch in landscape, as the credit below is.
+            child: SafeArea(
+              left: false,
+              bottom: false,
+              child: LakeMapLegend(deepestMeters: look.legendDeepestMeters),
+            ),
           ),
           // Bounded on both sides, so a long credit wraps on a phone
           // instead of running past the screen edge.

@@ -6,6 +6,7 @@ import 'package:vector_math/vector_math.dart' as vm;
 
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_path_lines.dart';
 
 /// Dive paths in the lake scene (issue #5327): one camera-facing line per
 /// path, yellow near the surface to orange at the path's deepest point, as
@@ -28,8 +29,13 @@ class LakePathLayer {
   static const double width = 3;
   static const double activeWidth = 5;
 
+  /// How far a line may leave out a point of its path, metres in the scene:
+  /// below what a dive's recorded position is good for.
+  static const double tolerance = 0.2;
+
   List<LakeOverlayPath> _paths = const [];
   final List<(Node, PolylineGeometry)> _lines = [];
+  final LakeLineRefresh _refresh = LakeLineRefresh();
   bool _visible = true;
 
   /// Replaces the drawn paths; the same list again changes nothing.
@@ -46,6 +52,7 @@ class LakePathLayer {
       final line = _line(path);
       if (line != null) _lines.add(line);
     }
+    _refresh.reset();
   }
 
   bool _sameAs(List<LakeOverlayPath> paths) {
@@ -65,16 +72,20 @@ class LakePathLayer {
   }
 
   (Node, PolylineGeometry)? _line(LakeOverlayPath path) {
+    final all = <vm.Vector3>[];
+    for (final p in path.points) {
+      final (x, z) = frame.toLocal(p.longitude, p.latitude);
+      all.add(vm.Vector3(x, -p.depthMeters * exaggeration, z));
+    }
     final points = <vm.Vector3>[];
     final depths = <double>[];
     vm.Vector3? last;
-    for (final p in path.points) {
-      final (x, z) = frame.toLocal(p.longitude, p.latitude);
-      final v = vm.Vector3(x, -p.depthMeters * exaggeration, z);
+    for (final i in thinnedPathIndices(all, tolerance)) {
+      final v = all[i];
       // Repeated points make a degenerate strip segment.
       if (last != null && last.distanceToSquared(v) < 1e-6) continue;
       points.add(v);
-      depths.add(p.depthMeters);
+      depths.add(path.points[i].depthMeters);
       last = v;
     }
     if (points.length < 2) return null;
@@ -98,9 +109,11 @@ class LakePathLayer {
   static vm.Vector4 _lerp(vm.Vector4 a, vm.Vector4 b, double t) =>
       a + (b - a) * t.clamp(0.0, 1.0);
 
-  /// Turns the lines towards [camera]; call every frame before drawing.
+  /// Turns the lines towards [camera]; call every frame before drawing. Does
+  /// nothing while the view stands still.
   void update(Camera camera, ui.Size viewport) {
-    if (!_visible) return;
+    if (!_visible || _lines.isEmpty) return;
+    if (!_refresh.due(viewport, camera.getViewTransform)) return;
     for (final (_, geometry) in _lines) {
       geometry.updateForCamera(camera, viewport);
     }

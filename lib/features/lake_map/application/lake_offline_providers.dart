@@ -25,32 +25,43 @@ enum LakeOfflineState {
 }
 
 /// The lakes the offline section lists: the lake pack's, or, while this
-/// device knows no coverage (a release this build cannot read, a withdrawn
-/// pack), the lakes downloaded here, read from the entries kept beside their
-/// archives, so their space can still be given back (review on #5739).
+/// device knows no coverage (a release this build cannot read or reach, a
+/// withdrawn pack), the lakes downloaded here, read from the entries kept
+/// beside their archives, so their space can still be given back (review on
+/// #5739). Fails only when the release could not be reached and there are
+/// none.
 final lakeOfflineListProvider = FutureProvider<LakePackManifest?>((ref) async {
-  final pack = await ref.watch(lakePackManifestProvider.future);
-  if (pack != null) return pack;
+  try {
+    final pack = await ref.watch(lakePackManifestProvider.future);
+    if (pack != null) return pack;
+  } on Object {
+    final here = await ref.watch(offlineLakesProvider.future);
+    if (here == null) rethrow;
+    return here;
+  }
   return ref.watch(offlineLakesProvider.future);
-});
+}, retry: noLakePackRetry);
 
 /// The lakes kept for offline use, by id; lakes without a copy are absent.
 /// Empty without a manifest or an offline store.
 final lakeOfflineLakesProvider = FutureProvider<Map<String, LakeOfflineState>>((
   ref,
 ) async {
-  final pack = await ref.watch(lakePackManifestProvider.future);
   final manifest = await ref.watch(lakeOfflineListProvider.future);
   final store = await ref.watch(lakeOfflineStoreProvider.future);
   if (manifest == null || store == null) return const {};
+  // Settled by now: the list waits for it.
+  final pack = ref.watch(lakePackManifestProvider).value;
   // Copies of lakes the pack no longer has would have no row to be removed
   // from: they go here, before the rows are listed. Only against the pack
   // itself: the lakes on the device are not a list of what is published.
   if (pack != null && pack.waters.isNotEmpty) {
     await store.removeUnknown({for (final w in pack.waters) w.id});
   }
+  final here = await store.lakesHere();
   final states = <String, LakeOfflineState>{};
   for (final water in manifest.waters) {
+    if (!here.contains(water.id)) continue;
     if (await store.fileFor(water) != null) {
       states[water.id] = LakeOfflineState.current;
     } else if (await store.anyFileFor(water) != null) {
@@ -58,7 +69,7 @@ final lakeOfflineLakesProvider = FutureProvider<Map<String, LakeOfflineState>>((
     }
   }
   return states;
-});
+}, retry: noLakePackRetry);
 
 /// Bytes of each lake's unfinished download, by id, so the settings can
 /// resume it or remove it; lakes without one are absent.
@@ -68,12 +79,14 @@ final lakePartialDownloadsProvider = FutureProvider<Map<String, int>>((
   final manifest = await ref.watch(lakeOfflineListProvider.future);
   final store = await ref.watch(lakeOfflineStoreProvider.future);
   if (manifest == null || store == null) return const {};
+  final here = await store.lakesHere();
   return {
     for (final water in manifest.waters)
-      if (await store.partialBytes(water) case final bytes when bytes > 0)
-        water.id: bytes,
+      if (here.contains(water.id))
+        if (await store.partialBytes(water) case final bytes when bytes > 0)
+          water.id: bytes,
   };
-});
+}, retry: noLakePackRetry);
 
 /// Bytes the lake map keeps on this device: tiles cached while viewing, and
 /// whole lakes downloaded for offline use (partial downloads included).
@@ -160,6 +173,7 @@ class LakeDownloadsNotifier
         ..invalidate(lakeOfflineLakesProvider)
         ..invalidate(lakePartialDownloadsProvider)
         ..invalidate(lakeStorageUsageProvider)
+        ..invalidate(offlineLakeCopyProvider)
         ..invalidate(offlineLakesProvider);
     }
   }
@@ -193,6 +207,7 @@ class LakeDownloadsNotifier
       ..invalidate(lakeOfflineLakesProvider)
       ..invalidate(lakePartialDownloadsProvider)
       ..invalidate(lakeStorageUsageProvider)
+      ..invalidate(offlineLakeCopyProvider)
       ..invalidate(offlineLakesProvider);
     return removed;
   }

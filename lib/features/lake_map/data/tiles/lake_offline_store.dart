@@ -134,6 +134,17 @@ class LakeOfflineStore {
   static String? revisionOf(LakeWater water, File file) =>
       _ours(water, finishedOnly: true).firstMatch(p.basename(file.path))?[1];
 
+  /// The ids of the lakes with an archive here, finished or partial. The
+  /// folder is listed once, so a screen with every lake of the pack asks the
+  /// store about these few only, not about two thousand one by one.
+  Future<Set<String>> lakesHere() async {
+    if (!await root.exists()) return const {};
+    return {
+      await for (final e in root.list())
+        if (e is File) ?_anyArchive.firstMatch(p.basename(e.path))?[1],
+    };
+  }
+
   /// Bytes of [water]'s unfinished download of its current revision, kept
   /// so a new download resumes; 0 without one.
   Future<int> partialBytes(LakeWater water) async {
@@ -184,10 +195,36 @@ class LakeOfflineStore {
   /// Waters of different releases are listed together under the first one's
   /// release name.
   Future<LakePackManifest?> offlineManifest() async {
-    if (!await root.exists()) return null;
+    final entries = (await _entries(_metadataName)).values.toList()
+      ..sort((a, b) => a.waters.single.id.compareTo(b.waters.single.id));
+    if (entries.isEmpty) return null;
+    return LakePackManifest(
+      schemaVersion: entries.first.schemaVersion,
+      release: entries.first.release,
+      prototype: entries.any((m) => m.prototype),
+      sources: {
+        for (final m in entries)
+          for (final s in m.sources) s.id: s,
+      }.values.toList(),
+      waters: [for (final m in entries) m.waters.single],
+    );
+  }
+
+  /// Lake [waterId] as downloaded here, or null without a copy of it. Only
+  /// that lake's archive is checked (see [fileFor]): opening one lake must
+  /// not wait until every other downloaded lake has been read through.
+  Future<LakeWater?> copyOf(String waterId) async {
+    final own = RegExp('^${RegExp.escape(waterId)}-[0-9a-f]{12}\\.json\$');
+    return (await _entries(own))[waterId]?.waters.single;
+  }
+
+  /// The newest kept entry of each lake whose file name matches [names] and
+  /// whose archive is there, by lake id.
+  Future<Map<String, LakePackManifest>> _entries(RegExp names) async {
+    if (!await root.exists()) return const {};
     final found = <String, (LakePackManifest, DateTime)>{};
     await for (final e in root.list()) {
-      if (e is! File || !_metadataName.hasMatch(p.basename(e.path))) continue;
+      if (e is! File || !names.hasMatch(p.basename(e.path))) continue;
       final LakePackManifest entry;
       final DateTime written;
       try {
@@ -208,19 +245,7 @@ class LakeOfflineStore {
         found[water.id] = (entry, written);
       }
     }
-    if (found.isEmpty) return null;
-    final entries = [for (final (entry, _) in found.values) entry]
-      ..sort((a, b) => a.waters.single.id.compareTo(b.waters.single.id));
-    return LakePackManifest(
-      schemaVersion: entries.first.schemaVersion,
-      release: entries.first.release,
-      prototype: entries.any((m) => m.prototype),
-      sources: {
-        for (final m in entries)
-          for (final s in m.sources) s.id: s,
-      }.values.toList(),
-      waters: [for (final m in entries) m.waters.single],
-    );
+    return {for (final e in found.entries) e.key: e.value.$1};
   }
 
   /// Downloads [water], a water of [manifest], and returns the verified

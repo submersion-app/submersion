@@ -13,6 +13,7 @@ import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/lake_map/application/lake_offline_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
@@ -283,6 +284,50 @@ void main() {
       water.id: LakeOfflineState.current,
     });
     expect(await other.exists(), isTrue);
+  });
+
+  test('an unreachable pack still lists the lakes on the device', () async {
+    final water = _water();
+    ProviderContainer unreachable() {
+      final c = ProviderContainer(
+        overrides: [
+          lakePackManifestProvider.overrideWith(
+            (ref) async =>
+                throw const LakePackException(LakePackFailure.network, 'x'),
+          ),
+          lakeOfflineStoreProvider.overrideWith((ref) async => store),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    // With nothing downloaded the failure shows, so the page offers Retry.
+    await expectLater(
+      unreachable().read(lakeOfflineListProvider.future),
+      throwsA(anything),
+    );
+    await container.read(lakeDownloadsProvider.notifier).download(water);
+    final offline = unreachable();
+    expect((await offline.read(lakeOfflineListProvider.future))?.waters, [
+      water,
+    ]);
+    expect(await offline.read(lakeOfflineLakesProvider.future), {
+      water.id: LakeOfflineState.current,
+    });
+    expect(await offline.read(lakePartialDownloadsProvider.future), isEmpty);
+  });
+
+  test('the copy a view draws follows its download and removal', () async {
+    final water = _water();
+    final notifier = container.read(lakeDownloadsProvider.notifier);
+    Future<LakeWater?> copy() =>
+        container.read(offlineLakeCopyProvider(water.id).future);
+    expect(await copy(), isNull);
+    await notifier.download(water);
+    expect(await copy(), water);
+    await notifier.remove(water);
+    expect(await copy(), isNull);
   });
 
   test('clearing the cache empties it', () async {

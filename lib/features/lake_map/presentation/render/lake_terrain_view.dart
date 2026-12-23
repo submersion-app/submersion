@@ -25,6 +25,7 @@ import 'package:submersion/features/lake_map/presentation/providers/lake_map_pro
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_path_layer.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_start_view.dart';
 import 'package:submersion/features/lake_map/presentation/render/terrain_streamer.dart';
 import 'package:submersion/features/lake_map/presentation/render/terrain_tile_reader.dart';
 import 'package:submersion/features/lake_map/presentation/render/two_finger_turn.dart';
@@ -186,12 +187,9 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     final vm.Vector3 start;
     final double pitch;
     if (focus == null) {
-      start = vm.Vector3(
-        0,
-        math.max(2000.0, reach * 0.6),
-        -(halfZ + reach * 0.6),
-      );
-      pitch = -0.45;
+      final view = lakeStartView(halfX: halfX, halfZ: halfZ);
+      start = view.position;
+      pitch = view.pitch;
     } else {
       // Close enough to see the site's surroundings, far enough to see the
       // lake bed around it.
@@ -349,12 +347,9 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     final t = _terrain;
     if (t == null) return;
     // Keep the camera over the lake and above the terrain.
-    _camera.clampToBounds();
-    final p = _camera.position;
-    final ground = t.groundAt(p.x, p.z);
-    if (ground != null && p.y < ground + 3) {
-      _camera.position = vm.Vector3(p.x, ground + 3, p.z);
-    }
+    _camera
+      ..clampToBounds()
+      ..keepAboveGround();
     t.update(
       eye: _camera.position,
       viewportHeight: _viewport.height,

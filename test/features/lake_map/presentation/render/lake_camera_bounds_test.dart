@@ -54,6 +54,108 @@ void main() {
     });
   });
 
+  group('a fly key', () {
+    KeyDownEvent down(LogicalKeyboardKey key) => KeyDownEvent(
+      physicalKey: PhysicalKeyboardKey.keyW,
+      logicalKey: key,
+      timeStamp: Duration.zero,
+    );
+    const up = KeyUpEvent(
+      physicalKey: PhysicalKeyboardKey.keyW,
+      logicalKey: LogicalKeyboardKey.keyW,
+      timeStamp: Duration.zero,
+    );
+
+    double flown(LakeCameraController c) {
+      final from = c.position.clone();
+      for (var i = 0; i < 60; i++) {
+        c.update(1 / 60);
+      }
+      return (c.position - from).length;
+    }
+
+    testWidgets('flies on its own', (tester) async {
+      final c = camera(at: vm.Vector3(0, 100, 0));
+      expect(c.handleKeyEvent(down(LogicalKeyboardKey.keyW)), isTrue);
+      expect(flown(c), greaterThan(0));
+    });
+
+    for (final modifier in [
+      LogicalKeyboardKey.metaLeft,
+      LogicalKeyboardKey.controlLeft,
+      LogicalKeyboardKey.altLeft,
+    ]) {
+      testWidgets('with ${modifier.keyLabel} held is a shortcut, left to the '
+          'app', (tester) async {
+        final c = camera(at: vm.Vector3(0, 100, 0));
+        await tester.sendKeyDownEvent(modifier);
+        expect(c.handleKeyEvent(down(LogicalKeyboardKey.keyW)), isFalse);
+        await tester.sendKeyUpEvent(modifier);
+        expect(flown(c), 0);
+      });
+    }
+
+    testWidgets('held before Cmd goes down stops: macOS reports no release '
+        'of it', (tester) async {
+      final c = camera(at: vm.Vector3(0, 100, 0))
+        ..handleKeyEvent(down(LogicalKeyboardKey.keyW));
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      expect(c.handleKeyEvent(down(LogicalKeyboardKey.metaLeft)), isFalse);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
+      expect(flown(c), 0);
+    });
+
+    testWidgets('released with Ctrl held still ends its movement', (
+      tester,
+    ) async {
+      final c = camera(at: vm.Vector3(0, 100, 0))
+        ..handleKeyEvent(down(LogicalKeyboardKey.keyW));
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      expect(c.handleKeyEvent(up), isTrue);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      expect(flown(c), 0);
+    });
+  });
+
+  group('keepAboveGround', () {
+    const clear = LakeCameraController.clearance;
+
+    double heldAt(LakeCameraController c, double y) {
+      c.position = vm.Vector3(c.position.x, y, c.position.z);
+      c.keepAboveGround();
+      return c.position.y;
+    }
+
+    test('stays above known ground, under water too', () {
+      final c = camera()..groundAt = (_, _) => -40;
+      expect(heldAt(c, -20), -20);
+      expect(heldAt(c, -60), -40 + clear);
+    });
+
+    test('stays above the water where no ground is known', () {
+      final c = camera()..groundAt = (_, _) => null;
+      expect(heldAt(c, 200), 200);
+      expect(heldAt(c, -900), clear);
+      expect(heldAt(c, -900), clear, reason: 'and does not creep down');
+    });
+
+    test('under water it sinks no further once the ground is unknown', () {
+      double? ground = -80;
+      final c = camera()..groundAt = (_, _) => ground;
+      expect(heldAt(c, -50), -50);
+      ground = null; // over the edge of the surveyed area
+      expect(heldAt(c, -50), -50, reason: 'not lifted out of the water');
+      expect(heldAt(c, -400), -50);
+      expect(heldAt(c, -10), -10, reason: 'up is always free');
+      expect(heldAt(c, 100), 100);
+      expect(heldAt(c, -400), clear);
+    });
+
+    test('a camera without a ground to ask still stays up', () {
+      expect(heldAt(camera(), -5), clear);
+    });
+  });
+
   test('the Home key puts the camera back', () {
     final c = camera(at: vm.Vector3(50, 60, 70))..home = vm.Vector3(0, 100, 0);
     final handled = c.handleKeyEvent(

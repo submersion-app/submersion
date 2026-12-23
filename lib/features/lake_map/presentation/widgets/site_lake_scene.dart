@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
@@ -135,7 +136,12 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
         },
       );
     }
-    if (overlay == null || repository == null) {
+    // A copy downloaded for offline use is read instead of the published
+    // archive, whatever its revision, and drawn with its own box, zoom range
+    // and water level. Waited for: the view would read over the network
+    // first, or start over and lose the camera once the copy is known.
+    final copy = ref.watch(offlineLakeCopyProvider(widget.water.id));
+    if (overlay == null || repository == null || !copy.hasSettled) {
       return const Center(child: CircularProgressIndicator());
     }
 
@@ -164,6 +170,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     final paths = [...overlay.paths, ?active];
     final manifest = ref.watch(lakePackManifestProvider).value;
     final water = widget.water;
+    final read = copy.value ?? water;
     final staticMarkers = _markers(overlay, paths);
 
     return Stack(
@@ -175,11 +182,11 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
             final diver = active?.pointAt(scrub);
             return LakeTerrainView(
               key: ValueKey(
-                'siteLake_${water.id}_${water.asset.sha256}_$exaggeration',
+                'siteLake_${water.id}_${read.asset.sha256}_$exaggeration',
               ),
-              water: water,
-              readTile: (z, x, y) => repository.tile(water, z, x, y),
-              forgetTile: (z, x, y) => repository.forget(water, z, x, y),
+              water: read,
+              readTile: (z, x, y) => repository.tile(read, z, x, y),
+              forgetTile: (z, x, y) => repository.forget(read, z, x, y),
               pool: ref.read(lakeMeshPoolProvider.future),
               controls: ref.watch(lakeMapControlsNotifierProvider),
               focus: LakeOverlayPoint(
@@ -221,21 +228,29 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
             left: Spacing.s8,
             right: Spacing.s8,
             bottom: Spacing.s8,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                LakeMapLegend(deepestMeters: look.legendDeepestMeters),
-                const SizedBox(height: Spacing.s4),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: LakeMapAttribution(
-                    sources: manifest == null
-                        ? const <LakeSource>[]
-                        : lakeSourcesOf(manifest, water),
+            // Clear of a notch in landscape where the view fills the screen;
+            // the card of a scrolling page is not at its edges.
+            child: SafeArea(
+              left: !widget.insideScrollingPage,
+              right: !widget.insideScrollingPage,
+              top: false,
+              bottom: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  LakeMapLegend(deepestMeters: look.legendDeepestMeters),
+                  const SizedBox(height: Spacing.s4),
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: LakeMapAttribution(
+                      sources: manifest == null
+                          ? const <LakeSource>[]
+                          : lakeSourcesOf(manifest, water),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
       ],

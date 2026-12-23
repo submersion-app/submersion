@@ -51,6 +51,7 @@ void main() {
             LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
       ),
       lakeMeshPoolProvider.overrideWith((ref) async => null),
+      offlineLakeCopyProvider.overrideWith((ref, id) async => null),
     ];
   }
 

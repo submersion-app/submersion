@@ -35,21 +35,24 @@ class OfflineMapsPage extends ConsumerWidget {
               ..invalidate(lakePartialDownloadsProvider);
           }
         }),
-        // Not a lazy ListView: each section holds state that must outlive
-        // being scrolled out of view (the terrain section's busy flags for an
-        // action still running, the tile section's once-per-open store sweep),
-        // and a lazy list disposes children far enough off screen.
-        child: SingleChildScrollView(
+        child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const OfflineMapTilesSection(),
-              const TerrainDataSection(),
-              if (lakeMapOffered) const LakeOfflineSection(),
-            ],
-          ),
+          slivers: [
+            // One box, not a lazy list: each section holds state that must
+            // outlive being scrolled out of view (the terrain section's busy
+            // flags for an action still running, the tile section's
+            // once-per-open store sweep), and a lazy list disposes children
+            // far enough off screen.
+            const SliverToBoxAdapter(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [OfflineMapTilesSection(), TerrainDataSection()],
+              ),
+            ),
+            // Lazy: a row for each of the pack's lakes, about two thousand.
+            if (lakeMapOffered) const LakeOfflineSection(),
+            const SliverPadding(padding: EdgeInsets.only(bottom: 32)),
+          ],
         ),
       ),
     );

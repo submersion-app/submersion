@@ -14,6 +14,11 @@ enum TileState {
 
   /// Loaded, but the archive has no data there: covered, nothing to draw.
   empty,
+
+  /// Loaded with data, but too little for a mesh at this level (a pond a
+  /// few pixels wide in a coarse tile): nothing to draw here, while its
+  /// finer tiles may well have something.
+  sparse,
 }
 
 /// Where the pixels of a (possibly virtual) tile come from.
@@ -182,11 +187,20 @@ class TerrainLodSelector {
 
   /// Whether nothing can ever be drawn with the roots as they stand: each
   /// holds no data, or [failing] says its fetch keeps failing. The roots are
-  /// the coarsest level, and every finer tile waits behind them.
+  /// the coarsest level, and every finer tile waits behind them. A sparse
+  /// tile leaves the answer to its children.
   bool unreachable(
     TileState Function(TileId) stateOf,
     bool Function(TileId) failing,
-  ) => roots.every((id) => stateOf(id) == TileState.empty || failing(id));
+  ) {
+    bool hopeless(TileId id) => switch (stateOf(id)) {
+      TileState.empty => true,
+      TileState.loaded => false,
+      TileState.absent => failing(id),
+      TileState.sparse => id.z >= detailZoom || id.children.every(hopeless),
+    };
+    return roots.every(hopeless);
+  }
 
   /// Whether a coarser tile covering [id] is among [render], so its own
   /// water surface already covers [id].
@@ -258,7 +272,11 @@ class TerrainLodSelector {
         render.add(node);
         return true;
       }
-      return false;
+      // A sparse tile has nothing to draw from here: a coarser tile that
+      // has a mesh keeps drawing in its place. Not at the finest level,
+      // where nothing better will ever come: waiting there would keep the
+      // three tiles beside it coarse for good.
+      return state == TileState.sparse && node.z >= detailZoom;
     }
     final childRender = <TileId>[];
     var allReady = true;

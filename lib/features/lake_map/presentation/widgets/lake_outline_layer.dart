@@ -6,7 +6,6 @@ import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/theme/map_track_colors.dart';
-import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -36,15 +35,19 @@ class LakeOutlineLayer extends ConsumerStatefulWidget {
 class _LakeOutlineLayerState extends ConsumerState<LakeOutlineLayer> {
   final LayerHitNotifier<String> _hit = ValueNotifier(null);
 
-  /// The polygons of the last locator, rebuilt only when it changes: the
-  /// layer rebuilds on every camera move, and the outlines hold thousands of
-  /// points. The first list draws the light halo, the second the lakes.
-  ({
-    LakeLocator locator,
-    List<Polygon<String>> halo,
-    List<Polygon<String>> lakes,
-  })?
-  _built;
+  /// The outlines of the last locator as map layers, rebuilt only when it
+  /// changes: this layer rebuilds on every camera move, and the pack's
+  /// outlines hold hundreds of thousands of points. The layers themselves are
+  /// kept, not just their polygons: a [PolygonLayer] follows the camera on its
+  /// own, but projects and simplifies every outline again for each new widget
+  /// it is given.
+  ({LakeLocator locator, Widget halo, Widget lakes})? _built;
+
+  /// The button for a tapped lake sits below the row of controls the map
+  /// pages lay over the top right corner, and clear of the buttons under it:
+  /// both cover this layer.
+  static const double _belowControls = 72;
+  static const double _besideControls = 64;
 
   @override
   void didChangeDependencies() {
@@ -66,13 +69,11 @@ class _LakeOutlineLayerState extends ConsumerState<LakeOutlineLayer> {
     super.dispose();
   }
 
-  ({List<Polygon<String>> halo, List<Polygon<String>> lakes}) _polygons(
+  ({LakeLocator locator, Widget halo, Widget lakes}) _layersOf(
     LakeLocator locator,
   ) {
     final built = _built;
-    if (built != null && identical(built.locator, locator)) {
-      return (halo: built.halo, lakes: built.lakes);
-    }
+    if (built != null && identical(built.locator, locator)) return built;
     final halo = <Polygon<String>>[];
     final lakes = <Polygon<String>>[];
     for (final outline in locator.outlines) {
@@ -105,8 +106,16 @@ class _LakeOutlineLayerState extends ConsumerState<LakeOutlineLayer> {
         );
       }
     }
-    _built = (locator: locator, halo: halo, lakes: lakes);
-    return (halo: halo, lakes: lakes);
+    return _built = (
+      locator: locator,
+      halo: IgnorePointer(child: PolygonLayer<String>(polygons: halo)),
+      lakes: MouseRegion(
+        // Only over a lake: the rest of the map keeps its own cursor.
+        hitTestBehavior: HitTestBehavior.deferToChild,
+        cursor: SystemMouseCursors.click,
+        child: PolygonLayer<String>(polygons: lakes, hitNotifier: _hit),
+      ),
+    );
   }
 
   /// The lake the last tap landed on, offered as a button; null after a tap
@@ -151,7 +160,7 @@ class _LakeOutlineLayerState extends ConsumerState<LakeOutlineLayer> {
       _picked = null;
       return const SizedBox.shrink();
     }
-    final polygons = _polygons(locator);
+    final layers = _layersOf(locator);
     final picked = _picked;
     return Listener(
       key: const ValueKey('lakeOutlineLayer'),
@@ -161,26 +170,26 @@ class _LakeOutlineLayerState extends ConsumerState<LakeOutlineLayer> {
       onPointerCancel: (_) => _downAt = null,
       child: Stack(
         children: [
-          IgnorePointer(child: PolygonLayer<String>(polygons: polygons.halo)),
-          MouseRegion(
-            // Only over a lake: the rest of the map keeps its own cursor.
-            hitTestBehavior: HitTestBehavior.deferToChild,
-            cursor: SystemMouseCursors.click,
-            child: PolygonLayer<String>(
-              polygons: polygons.lakes,
-              hitNotifier: _hit,
-            ),
-          ),
+          layers.halo,
+          layers.lakes,
           if (picked != null)
             Align(
               alignment: Alignment.topCenter,
               child: SafeArea(
                 child: Padding(
-                  padding: const EdgeInsets.only(top: Spacing.s12),
+                  padding: const EdgeInsets.fromLTRB(
+                    _besideControls,
+                    _belowControls,
+                    _besideControls,
+                    0,
+                  ),
                   child: FilledButton.tonalIcon(
                     key: const ValueKey('lakeOutlineOpen'),
                     icon: const Icon(Icons.view_in_ar),
-                    label: Text(context.l10n.lakeMap_overlay_open(picked.name)),
+                    label: Text(
+                      context.l10n.lakeMap_overlay_open(picked.name),
+                      overflow: TextOverflow.ellipsis,
+                    ),
                     onPressed: () => _open(picked.id),
                   ),
                 ),

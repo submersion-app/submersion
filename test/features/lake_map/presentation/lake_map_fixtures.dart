@@ -56,26 +56,27 @@ LakePackManifest lakeManifest({List<LakeWater>? waters}) => LakePackManifest(
       ],
 );
 
-LakeLocator lakeLocator(LakePackManifest manifest) => LakeLocator(
-  manifest: manifest,
-  outlines: [
-    LakeOutline(
-      waterId: 'ch-test',
-      name: 'Testsee',
-      polygons: [
-        LakePolygon(
-          outer: const [
-            GeoPoint(47.0, 9.0),
-            GeoPoint(47.0, 9.1),
-            GeoPoint(47.1, 9.1),
-            GeoPoint(47.1, 9.0),
-            GeoPoint(47.0, 9.0),
+LakeLocator lakeLocator(LakePackManifest manifest, {String name = 'Testsee'}) =>
+    LakeLocator(
+      manifest: manifest,
+      outlines: [
+        LakeOutline(
+          waterId: 'ch-test',
+          name: name,
+          polygons: [
+            LakePolygon(
+              outer: const [
+                GeoPoint(47.0, 9.0),
+                GeoPoint(47.0, 9.1),
+                GeoPoint(47.1, 9.1),
+                GeoPoint(47.1, 9.0),
+                GeoPoint(47.0, 9.0),
+              ],
+            ),
           ],
         ),
       ],
-    ),
-  ],
-);
+    );
 
 /// Lake pack coverage fixed at [locator] (null: none known), for
 /// `lakeLocatorProvider.overrideWith`: it never fetches the published
@@ -93,6 +94,9 @@ class FixedLakeCoverage extends LakeCoverageNotifier {
 
   @override
   Future<void> refresh() async {}
+
+  @override
+  Future<void> retry() async {}
 }
 
 /// Makes the lake renderer fail at once, as on a device without Flutter

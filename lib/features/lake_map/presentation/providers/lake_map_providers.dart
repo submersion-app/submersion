@@ -23,6 +23,7 @@ final lakeWaterProvider = FutureProvider.autoDispose.family<LakeWater?, String>(
     }
     return null;
   },
+  retry: noLakePackRetry,
 );
 
 /// The diver's own dive sites in a water: inside its outline or within the

@@ -18,6 +18,7 @@ void main() {
     LatLng center = const LatLng(47.05, 9.05), // inside the fixture lake
     FixedLakeCoverage? coverage,
     MapController? controller,
+    String name = 'Testsee',
   }) async {
     final opened = <String>[];
     final mapTaps = <LatLng>[];
@@ -28,7 +29,9 @@ void main() {
         locale: const Locale('en'),
         overrides: [
           lakeLocatorProvider.overrideWith(
-            () => coverage ?? FixedLakeCoverage(lakeLocator(manifest)),
+            () =>
+                coverage ??
+                FixedLakeCoverage(lakeLocator(manifest, name: name)),
           ),
         ],
         child: SizedBox(
@@ -102,6 +105,49 @@ void main() {
     controller.move(const LatLng(47.06, 9.05), LakeOutlineLayer.minZoom);
     await tester.pumpAndSettle();
     expect(coverage.asked, greaterThan(asked));
+  });
+
+  testWidgets('moving the map keeps the outline layers, which project every '
+      'lake again for a new widget', (tester) async {
+    final controller = MapController();
+    addTearDown(controller.dispose);
+    await pumpMap(tester, 11, controller: controller);
+    List<Widget> layers() =>
+        tester.widgetList(find.byType(PolygonLayer<String>)).toList();
+    Offset west() => MapCamera.of(
+      tester.element(find.byType(PolygonLayer<String>).first),
+    ).latLngToScreenOffset(const LatLng(47.05, 9.0));
+    final before = layers();
+    final edge = west();
+    controller.move(const LatLng(47.05, 9.06), 11);
+    await tester.pumpAndSettle();
+    expect(layers()[0], same(before[0]));
+    expect(layers()[1], same(before[1]));
+    expect(west().dx, lessThan(edge.dx), reason: 'they follow the camera');
+  });
+
+  testWidgets('the button stays clear of the controls laid over the top '
+      'corners, whatever the name', (tester) async {
+    await pumpMap(
+      tester,
+      11,
+      name: 'Lago di Lugano, Ceresio, bacino settentrionale e meridionale',
+    );
+    final map = tester.getRect(find.byType(FlutterMap));
+    await tester.tapAt(map.center);
+    // The map takes a single tap once the double-tap window has passed.
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    final button = tester.getRect(
+      find.byKey(const ValueKey('lakeOutlineOpen')),
+    );
+    // The pages' control card: 8 from the top, 48 dp buttons, padding 2 and
+    // a card margin of 4 on both sides.
+    expect(button.top - map.top, greaterThanOrEqualTo(8 + 48 + 2 * 2 + 2 * 4));
+    // The round buttons under it: 8 from the edge, 48 wide.
+    expect(map.right - button.right, greaterThanOrEqualTo(8 + 48));
+    expect(button.left - map.left, greaterThanOrEqualTo(8 + 48));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('zoomed out, the lakes are not marked', (tester) async {

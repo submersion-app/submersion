@@ -33,6 +33,23 @@ DecodedTile? decodeTileImage(Uint8List bytes) {
   return DecodedTile(Uint8List.fromList(rgba), image.width);
 }
 
+/// Whether a decoded [size] x [size] tile ([rgba], four bytes a pixel) has
+/// data of its own. [pad] is the width of the border it borrowed from its
+/// neighbours (see `cutTile`), which does not count: a tile beside the data
+/// has none itself. A transparent pixel is no data, as for the mesh.
+bool terrariumHasData(Uint8List rgba, int size, {int pad = 0}) {
+  for (var y = pad; y < size - pad; y++) {
+    for (var x = pad; x < size - pad; x++) {
+      final i = (y * size + x) * 4;
+      if (rgba[i + 3] != 0 &&
+          !terrariumElevation(rgba[i], rgba[i + 1], rgba[i + 2]).isNaN) {
+        return true;
+      }
+    }
+  }
+  return false;
+}
+
 /// Elevation in metres for one Terrarium pixel, or NaN where the tile has no
 /// data (the pack writes the lowest value there).
 double terrariumElevation(int r, int g, int b) {

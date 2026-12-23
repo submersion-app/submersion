@@ -308,6 +308,20 @@ void main() {
       );
     });
 
+    test('a manifest of a pack with thousands of lakes is read', () async {
+      // The published manifest passed 1 MiB with 1,954 lakes. Each lake here
+      // takes about 330 bytes, less than there.
+      final one = jsonDecode(_manifest()) as Map<String, dynamic>;
+      final water = (one['waters'] as List).single as Map<String, dynamic>;
+      one['waters'] = [
+        for (var i = 0; i < 6000; i++) {...water, 'id': 'ch-lake-$i'},
+      ];
+      final bytes = utf8.encode(jsonEncode(one));
+      expect(bytes.length, greaterThan(1500000));
+      final client = _client((req) async => http.Response.bytes(bytes, 200));
+      expect((await client.fetchManifest())!.waters, hasLength(6000));
+    });
+
     test('a manifest over the limit is rejected', () async {
       final client = _client(
         (req) async => http.Response.bytes(

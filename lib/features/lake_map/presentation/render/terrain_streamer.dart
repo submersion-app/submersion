@@ -45,10 +45,27 @@ class _Live {
     this.size = 0,
     this.water,
     this.material,
-  ]);
+    this.range,
+  ]) : sparse = false;
 
-  /// Null for a tile without data.
+  /// A tile without a mesh: no data there, or none that a mesh at its level
+  /// catches.
+  _Live.empty({this.sparse = false})
+    : node = null,
+      vertices = 0,
+      triangles = 0,
+      heights = null,
+      size = 0,
+      water = null,
+      material = null,
+      range = null;
+
+  /// Null for a tile without a mesh.
   final Node? node;
+
+  /// True when the tile has data but too little for a mesh at its level, so
+  /// its finer tiles are still worth asking for.
+  final bool sparse;
 
   /// The tile's terrain material, to restyle it in place.
   final PreprocessedMaterial? material;
@@ -61,6 +78,9 @@ class _Live {
   final int triangles;
   final Float32List? heights;
   final int size;
+
+  /// The mesh's lowest and highest point, for the detail selection.
+  final TileHeights? range;
 }
 
 class _Ready {
@@ -192,6 +212,7 @@ class TerrainStreamer {
       viewportHeight: viewportHeight,
       fovY: fovY,
       stateOf: _stateOf,
+      heightsOf: _heightsOf,
     );
     _limiting = selection.limiting;
     _render = selection.render.toSet();
@@ -207,7 +228,13 @@ class TerrainStreamer {
 
     if (_live.length >= selector.maxLive) return;
     final now = DateTime.now();
-    for (final id in selector.missing(selection, at, _stateOf)) {
+    final missing = selector.missing(
+      selection,
+      at,
+      _stateOf,
+      heightsOf: _heightsOf,
+    );
+    for (final id in missing) {
       if (_inFlight.contains(id) || _waiting.contains(id)) continue;
       final failed = _failed[id];
       if (failed != null && now.isBefore(failed.retryAt)) continue;
@@ -224,8 +251,14 @@ class TerrainStreamer {
   TileState _stateOf(TileId id) {
     final live = _live[id];
     if (live == null) return TileState.absent;
-    return live.node == null ? TileState.empty : TileState.loaded;
+    if (live.node != null) return TileState.loaded;
+    return live.sparse ? TileState.sparse : TileState.empty;
   }
+
+  /// The heights a live tile covers, so the selector measures distances to
+  /// the terrain rather than to the water surface: close above high shore
+  /// ground or deep in the lake, the tiles there would stay coarse.
+  TileHeights? _heightsOf(TileId id) => _live[id]?.range;
 
   /// A live tile at the water zoom carries the surface unless a coarser
   /// stand-in above it already does; coarser tiles only when drawn.
@@ -271,7 +304,8 @@ class TerrainStreamer {
       final decoded = await _decode(source.archiveTile);
       if (_disposed) return;
       if (decoded == null) {
-        _live[id] = _Live(null, 0, 0);
+        _failed.remove(id);
+        _live[id] = _Live.empty();
         return;
       }
       var rgba = decoded.rgba;
@@ -297,7 +331,11 @@ class TerrainStreamer {
       if (_disposed) return;
       stats.fetched++;
       if (mesh.isEmpty) {
-        _live[id] = _Live(null, 0, 0);
+        // Nothing to draw at this level. A tile with data all the same, a
+        // pond a few pixels wide in a coarse tile, is sparse: its finer
+        // tiles may draw it.
+        _failed.remove(id);
+        _live[id] = _Live.empty(sparse: terrariumHasData(rgba, size, pad: pad));
         return;
       }
       final material = await loadFmatMaterial(lakeTerrainMaterialPath);
@@ -402,6 +440,7 @@ class TerrainStreamer {
       r.mesh.gridSize,
       waterNode,
       material,
+      (min: r.mesh.minY, max: r.mesh.maxY),
     );
   }
 

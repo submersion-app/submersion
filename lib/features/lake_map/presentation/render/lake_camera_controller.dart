@@ -359,8 +359,41 @@ class LakeCameraController extends FlyCameraController {
     if (c != p) position = c;
   }
 
+  /// Height kept above the terrain, and above the water surface where no
+  /// terrain is known, metres.
+  static const double clearance = 3;
+
+  /// The camera's height when [keepAboveGround] last let it be.
+  double? _heldHeight;
+
+  /// Keeps the camera above the terrain. Where none is known (beside the
+  /// surveyed area, or its tile is still loading) nothing else would hold it
+  /// up, and a pinch, the wheel or a key could take it hundreds of metres
+  /// below the lake: there it stays above the water surface, or, already
+  /// under water, no lower than it was.
+  void keepAboveGround() {
+    final p = position;
+    final ground = groundAt?.call(p.x, p.z);
+    final floor = ground != null
+        ? ground + clearance
+        : math.min(_heldHeight ?? clearance, clearance);
+    if (p.y < floor) position = vm.Vector3(p.x, floor, p.z);
+    _heldHeight = math.max(p.y, floor);
+  }
+
+  /// Whether a key pressed now belongs to a shortcut of the app or the
+  /// system rather than to the flight.
+  static bool _shortcutHeld() =>
+      zoomModifierHeld() || HardwareKeyboard.instance.isAltPressed;
+
   @override
   bool handleKeyEvent(KeyEvent event) {
+    if (event is! KeyUpEvent && _shortcutHeld()) {
+      // While Cmd is held macOS reports no key's release: a key held before
+      // it would keep the camera flying.
+      if (HardwareKeyboard.instance.isMetaPressed) releaseInput();
+      return false;
+    }
     if (event is KeyDownEvent &&
         event.logicalKey == LogicalKeyboardKey.home &&
         home != null) {

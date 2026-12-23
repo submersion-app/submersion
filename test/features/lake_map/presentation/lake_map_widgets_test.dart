@@ -135,10 +135,12 @@ void main() {
 
     testWidgets('offers a retry when the manifest fails', (tester) async {
       var calls = 0;
+      final coverage = _Retried();
       await tester.pumpWidget(
         testApp(
           locale: english,
           overrides: [
+            lakeLocatorProvider.overrideWith(() => coverage),
             lakePackManifestProvider.overrideWith((ref) async {
               calls++;
               throw Exception('offline');
@@ -152,6 +154,7 @@ void main() {
       await tester.tap(find.text('Retry'));
       await tester.pumpAndSettle();
       expect(calls, greaterThan(1));
+      expect(coverage.retries, 1, reason: 'the release is asked again now');
     });
   });
 
@@ -160,4 +163,14 @@ void main() {
     expect(c.copyWith(invertY: false).invertY, isFalse);
     expect(c.copyWith(invertY: false).invertX, isTrue);
   });
+}
+
+/// Counts the checks of the published release a diver asked for.
+class _Retried extends FixedLakeCoverage {
+  _Retried() : super(null);
+
+  int retries = 0;
+
+  @override
+  Future<void> retry() async => retries++;
 }

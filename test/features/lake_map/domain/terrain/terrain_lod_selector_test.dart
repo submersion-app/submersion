@@ -216,6 +216,91 @@ void main() {
     expect(s.ancestorShown(r, {r}), isFalse);
   });
 
+  test('a sparse tile draws nothing but lets a close camera look finer', () {
+    // A pond too small for the root's mesh: the root has data, just none
+    // that a mesh at that level catches, so its children must be asked for.
+    final s = selector();
+    final r = s.roots.first;
+    final close = pick(s, const Vec3(0, 20, 0), {r: TileState.sparse});
+    expect(close.render, isEmpty);
+    expect(close.load, containsAll(r.children));
+
+    final loaded = {
+      r: TileState.sparse,
+      for (final c in r.children) c: TileState.loaded,
+    };
+    final sel = pick(s, const Vec3(0, 20, 0), loaded);
+    expect(sel.render, isNot(contains(r)));
+    expect(sel.render, isNotEmpty);
+  });
+
+  test('a sparse tile at the finest level does not hold back the tiles '
+      'beside it', () {
+    // A single data pixel at the shore: no mesh, and no finer level that
+    // could ever bring one.
+    final s = selector(maxLive: 100000);
+    const eye = Vec3(0, 5, 0);
+    final known = <TileId, TileState>{};
+    LodSelection sel = pick(s, eye, known);
+    for (var round = 0; round < 12; round++) {
+      for (final id in sel.load) {
+        known.putIfAbsent(id, () => TileState.loaded);
+      }
+      sel = pick(s, eye, known);
+    }
+    final finest = sel.render.firstWhere((t) => t.z == s.detailZoom);
+    final parent = TileId(finest.z - 1, finest.x >> 1, finest.y >> 1);
+    known[finest] = TileState.sparse;
+    final after = pick(s, eye, known).render;
+    expect(after, isNot(contains(parent)));
+    expect(
+      after,
+      containsAll(parent.children.where((child) => child != finest)),
+    );
+  });
+
+  test('a far sparse tile draws nothing and asks for no children', () {
+    final s = selector();
+    final r = s.roots.first;
+    final sel = pick(s, const Vec3(0, 1e7, 0), {r: TileState.sparse});
+    expect(sel.render, isEmpty);
+    expect(sel.load, {r});
+  });
+
+  test('a sparse root is unreachable only once its finer tiles are', () {
+    final s = selector();
+    final r = s.roots.first;
+    final kids = r.children;
+    TileState Function(TileId) states(Map<TileId, TileState> known) =>
+        (id) => known[id] ?? TileState.absent;
+    // Its children are still to come: a pond may show up in one of them.
+    expect(s.unreachable(states({r: TileState.sparse}), (_) => false), isFalse);
+    // All of them without data, or failing.
+    final gone = {
+      r: TileState.sparse,
+      for (final c in kids) c: TileState.empty,
+    };
+    expect(s.unreachable(states(gone), (_) => false), isTrue);
+    final one = {...gone, kids.first: TileState.absent};
+    expect(s.unreachable(states(one), (_) => false), isFalse);
+    expect(s.unreachable(states(one), (id) => id == kids.first), isTrue);
+    // One child that draws is terrain.
+    final drawn = {...gone, kids.first: TileState.loaded};
+    expect(s.unreachable(states(drawn), (_) => false), isFalse);
+    // Sparse down to the finest level: nothing finer can come.
+    final finest = TerrainLodSelector(
+      frame: LocalFrame(8.3, 47.0),
+      roots: [r],
+      maxZoom: r.z,
+    );
+    if (finest.detailZoom == r.z) {
+      expect(
+        finest.unreachable(states({r: TileState.sparse}), (_) => false),
+        isTrue,
+      );
+    }
+  });
+
   test('the terrain is unreachable only when every root is out of reach', () {
     final frame = LocalFrame(8.3, 47.0);
     final (a, _, _) = frame.tileAt(0, 0, 10);

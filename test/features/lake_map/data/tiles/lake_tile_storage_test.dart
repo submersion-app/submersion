@@ -389,6 +389,24 @@ void main() {
       expect(await store.fileFor(ober), isNotNull);
       final left = await store.offlineManifest();
       expect(left!.waters, [ober]);
+      expect(await store.copyOf('ch-see'), isNull);
+      expect(await store.copyOf('ch-see-ober'), ober);
+    });
+
+    test('names the lakes with an archive here, finished or not', () async {
+      final root = Directory(p.join(temp.path, 'offline'));
+      final store = LakeOfflineStore(root);
+      expect(await store.lakesHere(), isEmpty, reason: 'no folder yet');
+      root.createSync();
+      for (final name in [
+        'ch-see-${'a' * 12}.pmtiles',
+        'ch-see-ober-${'b' * 12}.pmtiles.part',
+        'ch-listed-only-${'c' * 12}.json',
+        'something else',
+      ]) {
+        File(p.join(root.path, name)).writeAsBytesSync([1]);
+      }
+      expect(await store.lakesHere(), {'ch-see', 'ch-see-ober'});
     });
 
     test('removing a lake stops its running download', () async {
