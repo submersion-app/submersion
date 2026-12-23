@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v466 (issue #5959): how many dives one of a trip cost line covers,
+/// Schema v467 (issue #5959): how many dives one of a trip cost line covers,
 /// the course a line pays for, and trip_cost_dives, the dives that used a
 /// line. A new synced table and two nullable columns, so the floor holds.
 void main() {
@@ -12,13 +12,13 @@ void main() {
           .map((c) => c.read<String>('name'))
           .toList();
 
-  test('v466 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(466));
-    expect(AppDatabase.migrationVersions, contains(466));
+  test('v467 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(467));
+    expect(AppDatabase.migrationVersions, contains(467));
   });
 
   test('this rung did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(466));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(467));
   });
 
   test('a fresh database has the table and the columns', () async {

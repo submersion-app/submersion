@@ -12468,7 +12468,7 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
-  /// The dives on trip cost lines (v466, issue #5959) go with a changed
+  /// The dives on trip cost lines (v467, issue #5959) go with a changed
   /// line; a changed link also goes on its own (see [_withPendingChildren]).
   Future<List<Map<String, dynamic>>> _exportTripCostDives(
     String? hlcSince,

@@ -171,7 +171,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v397 backstop: who sold a gear item (issue #5140; idempotent).
     await _assertEquipmentSellerColumns();
 
-    // v375 backstop: the marine life identification tables (issue #4668;
+    // v375 backstop: the marine life identification tables (issue #4678;
     // local, idempotent).
     await _assertMediaIdentificationTables();
 
@@ -224,7 +224,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // idempotent). _beforeOpen asserts the tag scope columns earlier.
     await _assertDiveCenterPricesSchema();
 
-    // v466 backstop: a cost line's dives and course (synced, idempotent,
+    // v467 backstop: a cost line's dives and course (synced, idempotent,
     // issue #5959). After the v414 backstop, which makes trip_costs.
     await _assertTripCostDivesSchema();
 
