@@ -73279,6 +73279,9 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get trips_costs_diveUnnumbered => 'Egy merülés';
+
+  @override
   String trips_costs_divesUsedShort(int used, int covered, int left) {
     return '$covered merülésből $used felhasználva, $left maradt';
   }

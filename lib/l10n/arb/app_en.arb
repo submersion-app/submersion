@@ -42791,6 +42791,8 @@
   "@trips_costs_errorLoading": {"description": "Trip Costs tab: the costs could not be read"},
   "trips_costs_diveName": "Dive {number}",
   "@trips_costs_diveName": {"description": "Trip Costs tab and its dives sheet: a dive by its number", "placeholders": {"number": {"type": "int"}}},
+  "trips_costs_diveUnnumbered": "A dive",
+  "@trips_costs_diveUnnumbered": {"description": "Trip Costs tab: a dive with no number"},
   "trips_costs_divesUsedShort": "{used} of {covered} dives used, {left} left",
   "@trips_costs_divesUsedShort": {"description": "Trip Costs tab: how many of the dives a line covers have been used", "placeholders": {"used": {"type": "int"}, "covered": {"type": "int"}, "left": {"type": "int"}}},
   "trips_costs_divesOver": "{used, plural, =1{{used} dive} other{{used} dives}} on a package of {covered}",

@@ -21152,6 +21152,7 @@
   "trips_costs_onSideTrip": "{name}で",
   "trips_costs_errorLoading": "費用を読み込めませんでした",
   "trips_costs_diveName": "ダイブ {number}",
+  "trips_costs_diveUnnumbered": "ダイブ",
   "trips_costs_divesUsedShort": "{covered}ダイブ中{used}使用、残り{left}",
   "trips_costs_divesOver": "{covered}ダイブのパッケージに{used}ダイブ",
   "trips_costs_moreAtCenter": "このセンターであと{count}ダイブ",

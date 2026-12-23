@@ -21153,6 +21153,7 @@
   "trips_costs_onSideTrip": "ב{name}",
   "trips_costs_errorLoading": "לא ניתן לטעון את העלויות",
   "trips_costs_diveName": "צלילה {number}",
+  "trips_costs_diveUnnumbered": "צלילה",
   "trips_costs_divesUsedShort": "נוצלו {used} מתוך {covered} צלילות, נותרו {left}",
   "trips_costs_divesOver": "{used, plural, =1{צלילה אחת} other{{used} צלילות}} בחבילה של {covered}",
   "trips_costs_moreAtCenter": "{count, plural, =1{עוד צלילה אחת} other{עוד {count} צלילות}} במרכז הזה",

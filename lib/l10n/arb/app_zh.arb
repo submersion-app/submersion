@@ -21153,6 +21153,7 @@
   "trips_costs_onSideTrip": "在 {name}",
   "trips_costs_errorLoading": "无法加载费用",
   "trips_costs_diveName": "潜水 {number}",
+  "trips_costs_diveUnnumbered": "一次潜水",
   "trips_costs_divesUsedShort": "已用 {used}/{covered} 次潜水，剩余 {left}",
   "trips_costs_divesOver": "{covered} 潜套餐用了 {used} 次",
   "trips_costs_moreAtCenter": "该中心还有 {count} 次潜水",

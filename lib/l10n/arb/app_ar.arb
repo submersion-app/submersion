@@ -21153,6 +21153,7 @@
   "trips_costs_onSideTrip": "في {name}",
   "trips_costs_errorLoading": "تعذّر تحميل التكاليف",
   "trips_costs_diveName": "الغطسة {number}",
+  "trips_costs_diveUnnumbered": "غطسة",
   "trips_costs_divesUsedShort": "استُخدمت {used} من {covered} غطسات، المتبقي {left}",
   "trips_costs_divesOver": "{used, plural, one{غطسة واحدة} two{غطستان} few{{used} غطسات} many{{used} غطسة} other{{used} غطسة}} على باقة من {covered}",
   "trips_costs_moreAtCenter": "{count, plural, one{غطسة واحدة} two{غطستان} few{{count} غطسات} many{{count} غطسة} other{{count} غطسة}} أخرى مع هذا المركز",

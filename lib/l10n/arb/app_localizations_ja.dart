@@ -70647,6 +70647,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get trips_costs_diveUnnumbered => 'ダイブ';
+
+  @override
   String trips_costs_divesUsedShort(int used, int covered, int left) {
     return '$coveredダイブ中$used使用、残り$left';
   }

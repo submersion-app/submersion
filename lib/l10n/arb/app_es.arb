@@ -21153,6 +21153,7 @@
   "trips_costs_onSideTrip": "En {name}",
   "trips_costs_errorLoading": "No se pudieron cargar los gastos",
   "trips_costs_diveName": "Inmersión {number}",
+  "trips_costs_diveUnnumbered": "Una inmersión",
   "trips_costs_divesUsedShort": "{used} de {covered} inmersiones usadas, quedan {left}",
   "trips_costs_divesOver": "{used, plural, =1{{used} inmersión} other{{used} inmersiones}} en un paquete de {covered}",
   "trips_costs_moreAtCenter": "{count, plural, =1{{count} inmersión más} other{{count} inmersiones más}} en este centro",

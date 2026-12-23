@@ -21278,6 +21278,7 @@
   "trips_costs_onSideTrip": "Auf {name}",
   "trips_costs_errorLoading": "Die Kosten konnten nicht geladen werden",
   "trips_costs_diveName": "Tauchgang {number}",
+  "trips_costs_diveUnnumbered": "Ein Tauchgang",
   "trips_costs_divesUsedShort": "{used} von {covered} Tauchgängen genutzt, {left} übrig",
   "trips_costs_divesOver": "{used, plural, =1{{used} Tauchgang} other{{used} Tauchgänge}} bei einem Paket mit {covered}",
   "trips_costs_moreAtCenter": "{count, plural, =1{{count} weiterer Tauchgang} other{{count} weitere Tauchgänge}} bei dieser Basis",

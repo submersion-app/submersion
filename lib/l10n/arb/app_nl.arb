@@ -21153,6 +21153,7 @@
   "trips_costs_onSideTrip": "Op {name}",
   "trips_costs_errorLoading": "De kosten konden niet worden geladen",
   "trips_costs_diveName": "Duik {number}",
+  "trips_costs_diveUnnumbered": "Een duik",
   "trips_costs_divesUsedShort": "{used} van {covered} duiken gebruikt, {left} over",
   "trips_costs_divesOver": "{used, plural, =1{{used} duik} other{{used} duiken}} op een pakket van {covered}",
   "trips_costs_moreAtCenter": "Nog {count, plural, =1{{count} duik} other{{count} duiken}} bij dit duikcentrum",

@@ -21153,6 +21153,7 @@
   "trips_costs_onSideTrip": "{name} úton",
   "trips_costs_errorLoading": "A költségek nem tölthetők be",
   "trips_costs_diveName": "{number}. merülés",
+  "trips_costs_diveUnnumbered": "Egy merülés",
   "trips_costs_divesUsedShort": "{covered} merülésből {used} felhasználva, {left} maradt",
   "trips_costs_divesOver": "{used} merülés egy {covered} merüléses csomagon",
   "trips_costs_moreAtCenter": "Még {count} merülés ennél a központnál",

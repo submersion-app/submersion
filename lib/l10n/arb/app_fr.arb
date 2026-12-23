@@ -21153,6 +21153,7 @@
   "trips_costs_onSideTrip": "Sur {name}",
   "trips_costs_errorLoading": "Impossible de charger les coûts",
   "trips_costs_diveName": "Plongée {number}",
+  "trips_costs_diveUnnumbered": "Une plongée",
   "trips_costs_divesUsedShort": "{used} plongées utilisées sur {covered}, reste {left}",
   "trips_costs_divesOver": "{used, plural, =1{{used} plongée} other{{used} plongées}} sur un forfait de {covered}",
   "trips_costs_moreAtCenter": "{count, plural, =1{{count} autre plongée} other{{count} autres plongées}} avec ce centre",

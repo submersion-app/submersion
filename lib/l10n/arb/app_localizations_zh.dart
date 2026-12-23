@@ -69096,6 +69096,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get trips_costs_diveUnnumbered => '一次潜水';
+
+  @override
   String trips_costs_divesUsedShort(int used, int covered, int left) {
     return '已用 $used/$covered 次潜水，剩余 $left';
   }

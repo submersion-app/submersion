@@ -21153,6 +21153,7 @@
   "trips_costs_onSideTrip": "Em {name}",
   "trips_costs_errorLoading": "Não foi possível carregar os custos",
   "trips_costs_diveName": "Mergulho {number}",
+  "trips_costs_diveUnnumbered": "Um mergulho",
   "trips_costs_divesUsedShort": "{used} de {covered} mergulhos usados, restam {left}",
   "trips_costs_divesOver": "{used, plural, =1{{used} mergulho} other{{used} mergulhos}} em um pacote de {covered}",
   "trips_costs_moreAtCenter": "Mais {count, plural, =1{{count} mergulho} other{{count} mergulhos}} neste centro",

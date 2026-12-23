@@ -1,0 +1,235 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/trips/data/repositories/trip_cost_repository.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
+import 'package:submersion/features/trips/domain/entities/trip_cost_dive.dart';
+import 'package:submersion/features/trips/domain/entities/trip_cylinder_event.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/costs/trip_costs_tab.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+
+import '../../../../../helpers/mock_providers.dart';
+import '../../../../../helpers/test_app.dart';
+import 'trip_cost_sheet_harness.dart';
+
+/// The lines as stored, and what was written.
+class _Costs implements TripCostRepository {
+  _Costs(this.lines);
+
+  final List<TripCost> lines;
+  final updated = <TripCost>[];
+
+  @override
+  Future<List<TripCost>> getForTrip(
+    String tripId, {
+    required String diverId,
+    bool includeSideTrips = true,
+  }) async => lines;
+
+  @override
+  Future<void> update(TripCost cost) async => updated.add(cost);
+
+  @override
+  Stream<void> watchChanges() => const Stream.empty();
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A trip page around the tab: locked until the tab unlocks it.
+class _Page extends StatefulWidget {
+  const _Page();
+
+  @override
+  State<_Page> createState() => _PageState();
+}
+
+class _PageState extends State<_Page> {
+  EditSession<Trip>? session;
+
+  @override
+  void dispose() {
+    session?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: TripCardSlotsScope(
+      slots: TripCardSlots(
+        shown: costTrip,
+        layout: costTrip,
+        session: session,
+        frame: (_, child) => child,
+        dayPlanFrame: (_, child) => child,
+        showsWhileEmpty: (_) => false,
+        openCard: (_) {},
+        unlockAt: (_) {
+          setState(() => session = EditSession<Trip>(costTrip));
+          return session;
+        },
+        isOpen: (_) => false,
+      ),
+      child: TripCostsTab(trip: costTrip),
+    ),
+  );
+}
+
+/// What a trip's Costs tab says about the dives its lines cover (issue
+/// #5959).
+void main() {
+  final l = AppLocalizationsEn();
+  final five = [for (var i = 1; i <= 5; i++) 'dv$i'];
+
+  Future<_Costs> pump(
+    WidgetTester tester,
+    List<TripCost> lines, {
+    List<TripCostDive> dives = const [],
+    List<TripCost> parentLines = const [],
+  }) async {
+    tester.view.physicalSize = const Size(390, 1400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final costs = _Costs(lines);
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      testAppRouter(
+        locale: const Locale('en'),
+        router: GoRouter(
+          routes: [
+            GoRoute(path: '/', builder: (_, _) => const _Page()),
+            GoRoute(
+              path: '/dives/:id',
+              builder: (_, state) =>
+                  Scaffold(body: Text('dive ${state.pathParameters['id']}')),
+            ),
+          ],
+        ),
+        overrides: [
+          ...overrides,
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => 'd1'),
+          tripCostRepositoryProvider.overrideWithValue(costs),
+          tripCostInputsProvider('t1').overrideWith(
+            (ref) async => (
+              fills: const <TripCylinderEvent>[],
+              dives: dives,
+              sideTripNames: const <String, String>{},
+              parentLines: parentLines,
+              parentTripName: parentLines.isEmpty ? null : 'Caribbean',
+            ),
+          ),
+          allDiveCentersProvider.overrideWith(
+            (ref) async => const <DiveCenter>[],
+          ),
+          allCoursesProvider.overrideWith((ref) async => const []),
+        ],
+      ),
+    );
+    await tester.pumpAndSettle();
+    return costs;
+  }
+
+  testWidgets('a line says how many dives are used, left and could be added', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      [costLine(dives: five)],
+      dives: [for (var i = 1; i <= 7; i++) costDive(i)],
+    );
+    expect(
+      find.textContaining(l.trips_costs_divesUsedShort(5, 8, 3)),
+      findsOneWidget,
+    );
+    expect(find.textContaining(l.trips_costs_moreAtCenter(2)), findsOneWidget);
+    expect(find.text(l.trips_costs_packageDivesLeft(3)), findsOneWidget);
+  });
+
+  testWidgets('a used-up line leaves nothing to add up', (tester) async {
+    await pump(
+      tester,
+      [
+        costLine(quantity: 1, dives: ['dv1', 'dv2', 'dv3']),
+      ],
+      dives: [for (var i = 1; i <= 4; i++) costDive(i)],
+    );
+    expect(find.textContaining(l.trips_costs_divesOver(3, 2)), findsOneWidget);
+    expect(find.textContaining('at this center'), findsNothing);
+    expect(find.textContaining('left'), findsNothing);
+  });
+
+  testWidgets('a line that covers no dives says nothing of them', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      [
+        costLine(divesEach: null),
+        costLine(id: 'park', kind: PriceKind.parkFee, divesEach: null),
+      ],
+      dives: [costDive(1)],
+    );
+    expect(find.textContaining('used'), findsNothing);
+    expect(find.textContaining('left'), findsNothing);
+  });
+
+  testWidgets('choosing dives unlocks the page and waits for Save', (
+    tester,
+  ) async {
+    final costs = await pump(
+      tester,
+      [costLine(quantity: 1)],
+      dives: [costDive(1), costDive(2)],
+    );
+    await tester.tap(find.byKey(const Key('trip-cost-boats')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('cost-dives-row')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('cost-dives-confirm')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('cost-save')));
+    await tester.pumpAndSettle();
+
+    final session = tester.state<_PageState>(find.byType(_Page)).session!;
+    expect(session.heldChangeCardIds, {'costs'});
+    expect(
+      find.textContaining(l.trips_costs_divesUsedShort(2, 2, 0)),
+      findsOneWidget,
+    );
+    expect(costs.updated, isEmpty);
+    await session.runHeldWrites();
+    expect(costs.updated.single.diveIds, ['dv1', 'dv2']);
+  });
+
+  testWidgets("a side trip's dive on its larger trip's line links to the "
+      'dive', (tester) async {
+    await pump(
+      tester,
+      const [],
+      dives: [costDive(1, cost: 45)],
+      parentLines: [
+        costLine(dives: ['dv1']),
+      ],
+    );
+    expect(
+      find.text(
+        l.trips_costs_diveOnParentLine('2-Tank Boat Dive', 'Caribbean'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.textContaining(r'$'), findsNothing);
+    await tester.tap(find.text(l.trips_costs_diveName(1)));
+    await tester.pumpAndSettle();
+    expect(find.text('dive dv1'), findsOneWidget);
+  });
+}

@@ -72608,6 +72608,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get trips_costs_diveUnnumbered => 'A dive';
+
+  @override
   String trips_costs_divesUsedShort(int used, int covered, int left) {
     return '$used of $covered dives used, $left left';
   }

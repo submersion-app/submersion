@@ -73688,6 +73688,9 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get trips_costs_diveUnnumbered => 'Um mergulho';
+
+  @override
   String trips_costs_divesUsedShort(int used, int covered, int left) {
     return '$used de $covered mergulhos usados, restam $left';
   }

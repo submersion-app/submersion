@@ -114533,6 +114533,12 @@ abstract class AppLocalizations {
   /// **'Dive {number}'**
   String trips_costs_diveName(int number);
 
+  /// Trip Costs tab: a dive with no number
+  ///
+  /// In en, this message translates to:
+  /// **'A dive'**
+  String get trips_costs_diveUnnumbered;
+
   /// Trip Costs tab: how many of the dives a line covers have been used
   ///
   /// In en, this message translates to:
