@@ -178,6 +178,27 @@ void main() {
     },
   );
 
+  test(
+    'while the diver model is off nothing counts as needing divers',
+    () async {
+      await fishOnly('m1');
+      expect(await service.diversNeeded([photo('m1')]), {'m1'});
+      engine.peopleReply = const PeopleAnalysis(
+        imageWidth: 4000,
+        imageHeight: 3000,
+        peopleFailure: 'the model broke',
+      );
+
+      await service.request(photo('m1'));
+
+      // A run would do nothing for it until the models load again, so it is
+      // not offered as work meanwhile.
+      expect(await service.diversNeeded([photo('m1')]), isEmpty);
+      await service.packChanged();
+      expect(await service.diversNeeded([photo('m1')]), {'m1'});
+    },
+  );
+
   test('an empty people list stores a check with no marks', () async {
     await fishOnly('m1');
     engine.peopleReply = const PeopleAnalysis(

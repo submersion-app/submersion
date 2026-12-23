@@ -89,8 +89,10 @@ extension Readiness on MediaIdentificationService {
   /// The photos and videos among [items] that need finding divers (issue
   /// #5887): a photo without a check made with the installed diver model
   /// ([needsDiverCheck]), a video whose divers are not current
-  /// ([needsVideoDiverScan]). Empty with no diver model installed. Apart
-  /// from [upToDate], which says nothing of divers.
+  /// ([needsVideoDiverScan]). Empty with no diver model installed, and
+  /// while the diver model is off after failing ([_peopleIsOff]): a run
+  /// would do nothing for divers until the models load again. Apart from
+  /// [upToDate], which says nothing of divers.
   Future<Set<String>> diversNeeded(List<MediaItem> items) async {
     if (items.isEmpty) return const {};
     final pack = _pack ??= await _loadPack();
@@ -98,7 +100,7 @@ extension Readiness on MediaIdentificationService {
     final id = _peopleDetectorId(pack);
     final marks = _divers;
     final tracks = _diverTracks;
-    if (id == null || marks == null) return const {};
+    if (id == null || marks == null || _peopleIsOff) return const {};
     // Read in batches: a library of thousands takes a few queries.
     final photoChecks = await marks.detectorIdsFor([
       for (final item in items)
