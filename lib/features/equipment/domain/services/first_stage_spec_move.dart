@@ -16,6 +16,16 @@ List<String> firstStageSpecConflicts(EquipmentItem set, EquipmentItem stage) =>
             own.key,
     ];
 
+/// The first-stage fields on which [next] differs from [stage], in field
+/// order. Empty when there is nothing to write.
+List<String> changedFirstStageSpecs(EquipmentItem stage, EquipmentItem next) =>
+    [
+      for (final key in kFirstStageSpecKeys)
+        if (catalogueComparableValue(stage.attr(key)) !=
+            catalogueComparableValue(next.attr(key)))
+          key,
+    ];
+
 /// [stage] once [set]'s own first-stage values have moved to it: its blank
 /// fields filled, and its value replaced for each key in [takeFromSet]. A
 /// value the result has no use for, such as a DIN thread beside the yoke

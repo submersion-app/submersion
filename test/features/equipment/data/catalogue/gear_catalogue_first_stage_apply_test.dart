@@ -121,6 +121,27 @@ void main() {
     expect(operations.map((row) => row.data['label']), ['bulk_edit']);
   });
 
+  test('Apply leaves a stage it takes nothing for unwritten', () async {
+    await storeAssembly(set, [dst]);
+    final pair = await pairOf('set');
+    await db.customStatement(
+      "UPDATE equipment SET updated_at = 1 WHERE id IN ('set', 'dst')",
+    );
+
+    await service.apply(catalogue: _catalogue, [(pair: pair, ticked: {})]);
+
+    final stamps = {
+      for (final row
+          in await db
+              .customSelect('SELECT id, updated_at FROM equipment')
+              .get())
+        row.read<String>('id'): row.read<int>('updated_at'),
+    };
+    expect((await stored('set')).catalogueId, _xtx.id);
+    expect(stamps['dst'], 1);
+    expect(stamps['set'], isNot(1));
+  });
+
   test('a stage value changed since the list was built stays', () async {
     await storeAssembly(set, [dst]);
     final pair = await pairOf('set');

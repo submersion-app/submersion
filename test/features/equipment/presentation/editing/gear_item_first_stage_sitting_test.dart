@@ -12,6 +12,7 @@ import 'package:submersion/features/equipment/data/services/gear_item_edit_save_
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_card_ids.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_components_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_first_stage_sitting.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
@@ -21,6 +22,13 @@ import 'package:submersion/shared/widgets/record_editing/record_sitting_refusal.
 
 import '../../../../helpers/first_stage_fixtures.dart';
 import '../../../../helpers/test_database.dart';
+
+/// A repository whose items cannot be read.
+class _UnreadableEquipment extends EquipmentRepository {
+  @override
+  Future<List<EquipmentItem>> getEquipmentByIds(List<String> ids) async =>
+      throw StateError('unreadable');
+}
 
 /// A regulator set's sitting holds changes to its first stage and writes
 /// them with its own Save (issue #5807).
@@ -250,6 +258,27 @@ void main() {
     await save();
 
     expect(curatedValues(await stored('mk25')), {'lp_ports': 4, 'hp_ports': 2});
+  });
+
+  test('stages that cannot be read again are the parts\' own copies', () async {
+    holdFirstStageSpecs(
+      session,
+      shown: await stored('dst'),
+      next: gearWith('dst', EquipmentType.firstStage, attrs: {'lp_ports': 3}),
+    );
+    gearItemComponentsList
+      ..loadNone(session)
+      ..set(session, partsOf('set', [await stored('dst')]));
+    equipment = _UnreadableEquipment();
+
+    final stages = await firstStagesInSitting(
+      session,
+      read,
+      as: EquipmentType.regulator,
+    );
+
+    expect(stages.map((s) => s.id), ['dst']);
+    expect(curatedValues(stages.single), {'lp_ports': 3});
   });
 
   test('a change that changes nothing holds nothing', () async {

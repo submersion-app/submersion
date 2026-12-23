@@ -45,16 +45,11 @@ Future<void> pickGearFromCatalogue(
     words: working.model,
   );
   if (record == null || !context.mounted || session.isDisposed) return;
-  final List<EquipmentItem> firstStages;
-  try {
-    firstStages = await firstStagesInSitting(
-      session,
-      ref.read,
-      as: record.type,
-    );
-  } catch (_) {
-    return;
-  }
+  final firstStages = await firstStagesInSitting(
+    session,
+    ref.read,
+    as: record.type,
+  );
   if (!context.mounted || session.isDisposed) return;
   await reviewPickedCatalogueRecord(
     context,

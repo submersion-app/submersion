@@ -12,6 +12,7 @@ import 'package:submersion/features/equipment/domain/catalogue/equipment_catalog
 import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_apply.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_pairing.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/services/first_stage_spec_move.dart';
 import 'package:submersion/features/equipment/domain/services/first_stage_specs.dart';
 
 /// One Apply request from the review list: a pairing and the fields the
@@ -87,7 +88,10 @@ class GearCatalogueApplyService {
               : splitFirstStageSpecs(applied, set: stored, stage: stage);
           final next = split?.set ?? applied;
           if (!catalogueNamesRecord(next, pair.record, catalogue)) continue;
-          if (split != null) {
+          // Untouched when nothing on it changes: a write alone would stamp
+          // it for sync, over an edit made on another device.
+          if (split != null &&
+              changedFirstStageSpecs(stage!, split.stage).isNotEmpty) {
             await _repository.updateEquipment(split.stage, notify: false);
           }
           await _repository.updateEquipment(next, notify: false);

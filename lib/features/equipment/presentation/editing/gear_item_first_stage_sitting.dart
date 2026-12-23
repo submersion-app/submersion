@@ -1,6 +1,6 @@
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
-import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/services/first_stage_spec_move.dart';
@@ -46,10 +46,7 @@ void holdFirstStageSpecs(
 }) {
   if (session.isFrozen || session.isDisposed) return;
   final changed = {
-    for (final key in kFirstStageSpecKeys)
-      if (catalogueComparableValue(shown.attr(key)) !=
-          catalogueComparableValue(next.attr(key)))
-        key: next.attr(key),
+    for (final key in changedFirstStageSpecs(shown, next)) key: next.attr(key),
   };
   if (changed.isEmpty) return;
   final held = _changes(session);
@@ -73,7 +70,8 @@ EquipmentItem firstStageInSitting(
 
 /// The first stages the sitting's item is assembled from now, as stored
 /// now and with what the sitting holds for them. [as] is the type the item
-/// is about to take. None when its parts cannot be read.
+/// is about to take. None when its parts cannot be read; a first stage that
+/// cannot be read again is the copy that came with the parts.
 Future<List<EquipmentItem>> firstStagesInSitting(
   EditSession<EquipmentItem> session,
   ProviderRead read, {
@@ -84,12 +82,22 @@ Future<List<EquipmentItem>> firstStagesInSitting(
   if (parts == null || session.isDisposed) return const [];
   final repository = read(equipmentRepositoryProvider);
   final stages = firstStagesOf(session.working.copyWith(type: as), parts);
-  final stored = {
-    for (final item in await repository.getEquipmentByIds([
-      for (final stage in stages) stage.id,
-    ]))
-      item.id: item,
-  };
+  var stored = const <String, EquipmentItem>{};
+  try {
+    stored = {
+      for (final item in await repository.getEquipmentByIds([
+        for (final stage in stages) stage.id,
+      ]))
+        item.id: item,
+    };
+  } catch (e, st) {
+    // Save reads each first stage again before it writes.
+    const LoggerService('firstStagesInSitting').warning(
+      'First stages compared as they came with the parts',
+      error: e,
+      stackTrace: st,
+    );
+  }
   if (session.isDisposed) return const [];
   return [
     for (final stage in stages)
