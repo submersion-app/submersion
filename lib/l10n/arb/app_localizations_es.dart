@@ -69424,6 +69424,70 @@ class AppLocalizationsEs extends AppLocalizations {
       'El modo demo mantiene el diario de ejemplo separado de tus datos, así que no se puede importar, exportar, respaldar ni sincronizar nada.';
 
   @override
+  String get viewOnly_title => 'Solo ver';
+
+  @override
+  String get viewOnly_page_body =>
+      'Este navegador muestra tu cuaderno de buceo y no puede cambiarlo. Para editar aquí, olvida este dispositivo en Ajustes y vuelve a conectarlo.';
+
+  @override
+  String get viewOnly_refused =>
+      'Este navegador es de solo lectura. No se ha cambiado nada.';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return 'Última actualización: $time';
+  }
+
+  @override
+  String get viewOnly_bar_never => 'Aún sin actualizar';
+
+  @override
+  String get viewOnly_bar_updating => 'Actualizando';
+
+  @override
+  String get viewOnly_bar_behind => 'No está del todo al día';
+
+  @override
+  String get viewOnly_bar_refresh => 'Actualizar ahora';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      'No se pudieron leer algunos cambios de tus otros dispositivos, así que pueden faltar en tu cuaderno. La próxima actualización lo volverá a intentar.';
+
+  @override
+  String get viewOnly_behind_newer =>
+      'Tu cuaderno se guardó con una versión más reciente de Submersion. Recarga esta página para obtener la última versión.';
+
+  @override
+  String get viewOnly_choice_question => '¿Qué puede hacer este navegador?';
+
+  @override
+  String get viewOnly_choice_edit => 'Ver y editar';
+
+  @override
+  String get viewOnly_choice_editDetail =>
+      'Añade y cambia inmersiones. Se sincronizan con tus otros dispositivos.';
+
+  @override
+  String get viewOnly_choice_viewDetail => 'Lee tu cuaderno. Nunca lo cambia.';
+
+  @override
+  String get viewOnly_useViewOnly => 'Usar solo ver';
+
+  @override
+  String get viewOnly_cannotWrite =>
+      'Esta conexión puede leer tus archivos, pero no cambiarlos. Para solo ver no hace falta más.';
+
+  @override
+  String get viewOnly_noLogbook =>
+      'Aquí todavía no hay ningún cuaderno, así que no hay nada que ver. No se ha conectado nada.';
+
+  @override
+  String get viewOnly_settings_note =>
+      'Las unidades, el idioma y el tema se aplican solo a este navegador. Los demás ajustes siguen los de tu cuaderno.';
+
+  @override
   String get web_unavailable_title => 'No disponible en un navegador';
 
   @override

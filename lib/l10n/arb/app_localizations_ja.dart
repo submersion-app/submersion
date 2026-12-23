@@ -66478,6 +66478,67 @@ class AppLocalizationsJa extends AppLocalizations {
       'デモモードではサンプルのログブックをあなたのデータと分けて扱うため、インポート、エクスポート、バックアップ、同期はできません。';
 
   @override
+  String get viewOnly_title => '閲覧のみ';
+
+  @override
+  String get viewOnly_page_body =>
+      'このブラウザはログブックを表示するだけで、変更はできません。ここで編集するには、設定でこのデバイスを登録解除してから接続し直してください。';
+
+  @override
+  String get viewOnly_refused => 'このブラウザは閲覧のみです。何も変更されていません。';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return '最終更新: $time';
+  }
+
+  @override
+  String get viewOnly_bar_never => 'まだ更新されていません';
+
+  @override
+  String get viewOnly_bar_updating => '更新中';
+
+  @override
+  String get viewOnly_bar_behind => '完全には最新ではありません';
+
+  @override
+  String get viewOnly_bar_refresh => '今すぐ更新';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      'ほかのデバイスの変更の一部を読み取れなかったため、ログブックに反映されていない可能性があります。次回の更新で再試行します。';
+
+  @override
+  String get viewOnly_behind_newer =>
+      'ログブックは新しいバージョンのSubmersionで保存されています。このページを再読み込みして最新版にしてください。';
+
+  @override
+  String get viewOnly_choice_question => 'このブラウザでできること';
+
+  @override
+  String get viewOnly_choice_edit => '閲覧と編集';
+
+  @override
+  String get viewOnly_choice_editDetail => 'ダイブの追加と変更ができ、ほかのデバイスと同期されます。';
+
+  @override
+  String get viewOnly_choice_viewDetail => 'ログブックを読み取ります。変更することはありません。';
+
+  @override
+  String get viewOnly_useViewOnly => '閲覧のみで使う';
+
+  @override
+  String get viewOnly_cannotWrite =>
+      'この接続ではファイルの読み取りはできますが、変更はできません。閲覧のみであればこれで十分です。';
+
+  @override
+  String get viewOnly_noLogbook => 'ここにはまだログブックがないため、表示するものがありません。何も接続されていません。';
+
+  @override
+  String get viewOnly_settings_note =>
+      '単位、言語、テーマはこのブラウザにのみ適用されます。その他の設定はログブックに従います。';
+
+  @override
   String get web_unavailable_title => 'ブラウザでは利用できません';
 
   @override

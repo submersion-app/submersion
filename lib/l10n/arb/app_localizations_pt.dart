@@ -69353,6 +69353,70 @@ class AppLocalizationsPt extends AppLocalizations {
       'O modo de demonstração mantém o diário de exemplo separado dos seus dados, por isso nada pode ser importado, exportado, copiado ou sincronizado.';
 
   @override
+  String get viewOnly_title => 'Só ver';
+
+  @override
+  String get viewOnly_page_body =>
+      'Este navegador mostra o seu registo de mergulhos e não o pode alterar. Para editar aqui, esqueça este dispositivo nas Configurações e volte a ligá-lo.';
+
+  @override
+  String get viewOnly_refused =>
+      'Este navegador é só para ver. Nada foi alterado.';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return 'Última atualização: $time';
+  }
+
+  @override
+  String get viewOnly_bar_never => 'Ainda não atualizado';
+
+  @override
+  String get viewOnly_bar_updating => 'A atualizar';
+
+  @override
+  String get viewOnly_bar_behind => 'Não está totalmente atualizado';
+
+  @override
+  String get viewOnly_bar_refresh => 'Atualizar agora';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      'Algumas alterações dos seus outros dispositivos não puderam ser lidas e podem faltar no seu registo. A próxima atualização tenta de novo.';
+
+  @override
+  String get viewOnly_behind_newer =>
+      'O seu registo foi guardado por uma versão mais recente do Submersion. Recarregue esta página para obter a versão mais recente.';
+
+  @override
+  String get viewOnly_choice_question => 'O que pode este navegador fazer?';
+
+  @override
+  String get viewOnly_choice_edit => 'Ver e editar';
+
+  @override
+  String get viewOnly_choice_editDetail =>
+      'Adicione e altere mergulhos. São sincronizados com os seus outros dispositivos.';
+
+  @override
+  String get viewOnly_choice_viewDetail => 'Lê o seu registo. Nunca o altera.';
+
+  @override
+  String get viewOnly_useViewOnly => 'Usar só ver';
+
+  @override
+  String get viewOnly_cannotWrite =>
+      'Esta ligação pode ler os seus ficheiros, mas não alterá-los. Para só ver não é preciso mais nada.';
+
+  @override
+  String get viewOnly_noLogbook =>
+      'Ainda não há nenhum registo aqui, por isso não há nada para ver. Nada foi ligado.';
+
+  @override
+  String get viewOnly_settings_note =>
+      'As unidades, o idioma e o tema aplicam-se só a este navegador. Todas as outras configurações seguem o seu registo.';
+
+  @override
   String get web_unavailable_title => 'Indisponível num navegador';
 
   @override

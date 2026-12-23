@@ -67943,6 +67943,70 @@ class AppLocalizationsHe extends AppLocalizations {
       'מצב ההדגמה שומר את יומן הדוגמה בנפרד מהנתונים שלכם, ולכן אי אפשר לייבא, לייצא, לגבות או לסנכרן דבר.';
 
   @override
+  String get viewOnly_title => 'צפייה בלבד';
+
+  @override
+  String get viewOnly_page_body =>
+      'הדפדפן הזה מציג את יומן הצלילות שלך ואינו יכול לשנות אותו. כדי לערוך כאן, יש לשכוח את המכשיר הזה בהגדרות ולחבר אותו מחדש.';
+
+  @override
+  String get viewOnly_refused => 'הדפדפן הזה מיועד לצפייה בלבד. דבר לא השתנה.';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return 'עודכן לאחרונה: $time';
+  }
+
+  @override
+  String get viewOnly_bar_never => 'עדיין לא עודכן';
+
+  @override
+  String get viewOnly_bar_updating => 'מתעדכן';
+
+  @override
+  String get viewOnly_bar_behind => 'לא מעודכן במלואו';
+
+  @override
+  String get viewOnly_bar_refresh => 'עדכון עכשיו';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      'לא ניתן היה לקרוא חלק מהשינויים מהמכשירים האחרים שלך, וייתכן שהם חסרים ביומן. העדכון הבא ינסה שוב.';
+
+  @override
+  String get viewOnly_behind_newer =>
+      'היומן שלך נשמר בגרסה חדשה יותר של Submersion. יש לטעון מחדש את הדף כדי לקבל את הגרסה העדכנית.';
+
+  @override
+  String get viewOnly_choice_question => 'מה הדפדפן הזה יכול לעשות?';
+
+  @override
+  String get viewOnly_choice_edit => 'צפייה ועריכה';
+
+  @override
+  String get viewOnly_choice_editDetail =>
+      'הוספה ושינוי של צלילות. הן מסתנכרנות עם המכשירים האחרים שלך.';
+
+  @override
+  String get viewOnly_choice_viewDetail =>
+      'קורא את היומן שלך. לעולם לא משנה אותו.';
+
+  @override
+  String get viewOnly_useViewOnly => 'שימוש בצפייה בלבד';
+
+  @override
+  String get viewOnly_cannotWrite =>
+      'החיבור הזה יכול לקרוא את הקבצים שלך אך לא לשנות אותם. לצפייה בלבד זה מספיק.';
+
+  @override
+  String get viewOnly_noLogbook =>
+      'עדיין אין כאן יומן, ולכן אין במה לצפות. דבר לא חובר.';
+
+  @override
+  String get viewOnly_settings_note =>
+      'היחידות, השפה וערכת הנושא חלות על הדפדפן הזה בלבד. כל שאר ההגדרות תואמות את היומן שלך.';
+
+  @override
   String get web_unavailable_title => 'לא זמין בדפדפן';
 
   @override

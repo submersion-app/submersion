@@ -68951,6 +68951,71 @@ class AppLocalizationsNl extends AppLocalizations {
       'De demomodus houdt het voorbeeldlogboek gescheiden van je gegevens, dus er kan niets worden geïmporteerd, geëxporteerd, geback-upt of gesynchroniseerd.';
 
   @override
+  String get viewOnly_title => 'Alleen bekijken';
+
+  @override
+  String get viewOnly_page_body =>
+      'Deze browser toont je logboek en kan het niet wijzigen. Wil je hier bewerken, vergeet dit apparaat dan bij Instellingen en verbind het opnieuw.';
+
+  @override
+  String get viewOnly_refused =>
+      'In deze browser kun je alleen bekijken. Er is niets gewijzigd.';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return 'Laatst bijgewerkt: $time';
+  }
+
+  @override
+  String get viewOnly_bar_never => 'Nog niet bijgewerkt';
+
+  @override
+  String get viewOnly_bar_updating => 'Bezig met bijwerken';
+
+  @override
+  String get viewOnly_bar_behind => 'Niet helemaal bijgewerkt';
+
+  @override
+  String get viewOnly_bar_refresh => 'Nu bijwerken';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      'Sommige wijzigingen van je andere apparaten konden niet worden gelezen en ontbreken misschien in je logboek. De volgende keer wordt het opnieuw geprobeerd.';
+
+  @override
+  String get viewOnly_behind_newer =>
+      'Je logboek is opgeslagen door een nieuwere versie van Submersion. Laad deze pagina opnieuw voor de nieuwste versie.';
+
+  @override
+  String get viewOnly_choice_question => 'Wat mag deze browser?';
+
+  @override
+  String get viewOnly_choice_edit => 'Bekijken en bewerken';
+
+  @override
+  String get viewOnly_choice_editDetail =>
+      'Duiken toevoegen en wijzigen. Ze worden gesynchroniseerd met je andere apparaten.';
+
+  @override
+  String get viewOnly_choice_viewDetail =>
+      'Leest je logboek. Wijzigt het nooit.';
+
+  @override
+  String get viewOnly_useViewOnly => 'Alleen bekijken gebruiken';
+
+  @override
+  String get viewOnly_cannotWrite =>
+      'Deze verbinding kan je bestanden lezen, maar niet wijzigen. Voor alleen bekijken is dat genoeg.';
+
+  @override
+  String get viewOnly_noLogbook =>
+      'Hier staat nog geen logboek, dus er valt niets te bekijken. Er is niets verbonden.';
+
+  @override
+  String get viewOnly_settings_note =>
+      'Eenheden, taal en thema gelden alleen voor deze browser. Alle andere instellingen volgen je logboek.';
+
+  @override
   String get web_unavailable_title => 'Niet beschikbaar in een browser';
 
   @override
