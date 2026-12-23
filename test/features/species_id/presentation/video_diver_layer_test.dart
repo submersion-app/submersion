@@ -205,6 +205,30 @@ void main() {
     expect(box.x, closeTo(0.14, 1e-6));
   });
 
+  testWidgets('a tap still opens the picker when the pause lands past the '
+      'track', (tester) async {
+    await pump(tester, ms: 3900);
+    final dotAt = tester.getCenter(dot('a'));
+    // The player reports a position past the track's last sample once
+    // paused, as it can lag or lead the frame shown.
+    final layer = tester.widget<VideoDiverLayer>(find.byType(VideoDiverLayer));
+    expect(layer.item.id, 'v1');
+    playback.addListener(() {
+      if (!playback.value.isPlaying &&
+          playback.value.position != const Duration(milliseconds: 4200)) {
+        playback.value = playback.value.copyWith(
+          position: const Duration(milliseconds: 4200),
+        );
+      }
+    });
+
+    await tester.tapAt(dotAt);
+    await tester.pump();
+
+    expect(tapped, hasLength(1));
+    expect(tapped.single.$2.x, closeTo(0.22, 0.02));
+  });
+
   testWidgets('a dismissed track shows nothing', (tester) async {
     await pump(
       tester,

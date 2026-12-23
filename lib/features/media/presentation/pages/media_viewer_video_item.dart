@@ -509,7 +509,12 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
                 sitting: widget.people.sitting,
                 editable: widget.identificationsEditable,
                 bottomInset: controlsInset,
-                pause: controller.pause,
+                // Paused by a dot as by a tap on the video: the controls
+                // come back.
+                pause: () async {
+                  await controller.pause();
+                  if (mounted) widget.onSetOverlay(true);
+                },
                 onTapDot: (track, box, at) => widget.people.onNameDiver?.call(
                   widget.item,
                   FaceBox(

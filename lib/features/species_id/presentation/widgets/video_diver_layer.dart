@@ -94,33 +94,44 @@ class VideoDiverLayer extends ConsumerWidget {
               b.width * picture.width,
               b.height * picture.height,
             );
+            // Each diver's widgets keyed by its track, so a diver coming
+            // or going mid-tap leaves the others' taps where they are.
             return Stack(
               children: [
                 for (final label in labels)
-                  if (rectOf(label.box).center.dy < floor)
-                    if (label.tag case final tag?)
-                      ..._named(
-                        label,
-                        rectOf(label.box),
-                        picture,
-                        floor,
-                        tag.isMe
-                            ? l10n.media_people_me
-                            : (shown.chips[tag.id]?.buddyName ?? ''),
-                      )
-                    else
-                      Positioned.fromRect(
-                        rect: touchTarget(rectOf(label.box).center),
-                        child: _dot(
-                          key: ValueKey('video_diver_dot_${label.trackId}'),
-                          label: canTap
-                              ? l10n.media_species_unnamedDiver
-                              : l10n.media_species_unnamedDiverLocked,
-                          onTap: canTap
-                              ? () => _tapped(shown.tracks[label.trackId]!)
-                              : null,
+                  if (label.tag case final tag?)
+                    // The pill stays above the controls by itself.
+                    Positioned.fill(
+                      key: ValueKey('video_diver_named_${label.trackId}'),
+                      child: Stack(
+                        children: _named(
+                          label,
+                          rectOf(label.box),
+                          picture,
+                          floor,
+                          tag.isMe
+                              ? l10n.media_people_me
+                              : (shown.chips[tag.id]?.buddyName ?? ''),
                         ),
                       ),
+                    )
+                  else if (rectOf(label.box).center.dy < floor)
+                    Positioned.fromRect(
+                      key: ValueKey('video_diver_spot_${label.trackId}'),
+                      rect: touchTarget(rectOf(label.box).center),
+                      child: _dot(
+                        key: ValueKey('video_diver_dot_${label.trackId}'),
+                        label: canTap
+                            ? l10n.media_species_unnamedDiver
+                            : l10n.media_species_unnamedDiverLocked,
+                        onTap: canTap
+                            ? () => _tapped(
+                                shown.tracks[label.trackId]!,
+                                label.box,
+                              )
+                            : null,
+                      ),
+                    ),
               ],
             );
           },
@@ -146,14 +157,13 @@ class VideoDiverLayer extends ConsumerWidget {
     markerKey: ValueKey('video_diver_marker_${label.trackId}'),
   );
 
-  /// Pauses a playing video, then asks who [track] is at the paused frame.
-  Future<void> _tapped(DiverTrack track) async {
+  /// Pauses a playing video, then asks who [track] is at the paused frame;
+  /// where the player's position falls outside the track (it can lag or
+  /// lead the frame shown), at the box [drawn] when the dot was tapped.
+  Future<void> _tapped(DiverTrack track, IdentificationBox drawn) async {
     if (playback.value.isPlaying) await pause();
     final at = playback.value.position;
-    final box =
-        pathBoxAt(track.path, at.inMilliseconds) ??
-        smoothedPathBoxAt(track.path, at.inMilliseconds);
-    if (box == null) return;
+    final box = pathBoxAt(track.path, at.inMilliseconds) ?? drawn;
     onTapDot(track, box, at);
   }
 
