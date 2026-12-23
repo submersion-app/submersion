@@ -116842,6 +116842,138 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'US'**
   String get training_flags_beachPurple_where;
+
+  /// Title of the Dive day page: one big-button screen for marking dives at the site
+  ///
+  /// In en, this message translates to:
+  /// **'Dive day'**
+  String get diveDay_title;
+
+  /// Big button on the Dive day page: starts the GPS recording for the day
+  ///
+  /// In en, this message translates to:
+  /// **'Start dive day'**
+  String get diveDay_start;
+
+  /// Button on the Dive day page: stops the GPS recording
+  ///
+  /// In en, this message translates to:
+  /// **'End dive day'**
+  String get diveDay_end;
+
+  /// Status line on the Dive day page when no GPS track is being recorded
+  ///
+  /// In en, this message translates to:
+  /// **'Not recording'**
+  String get diveDay_status_notRecording;
+
+  /// Under the timer while a dive is open: the clock time the diver entered the water
+  ///
+  /// In en, this message translates to:
+  /// **'In since {time}'**
+  String diveDay_inSince(String time);
+
+  /// Caption under Entered water: how long since the diver last surfaced today, e.g. Up for 47min
+  ///
+  /// In en, this message translates to:
+  /// **'Up for {duration}'**
+  String diveDay_surfaceInterval(String duration);
+
+  /// Shown on the Dive day page when no diver is selected, so Entered water is disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a diver to mark dives.'**
+  String get diveDay_chooseDiver;
+
+  /// Notice on the Dive day page when the device's location service is switched off
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off, so dives are marked with their times only, without positions.'**
+  String get diveDay_locationOff;
+
+  /// Notice on the Dive day page when location permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion may not use your location, so dives are marked with their times only, without positions. Allow it in system settings.'**
+  String get diveDay_locationDenied;
+
+  /// Message when marking a dive or saving a debrief answer fails
+  ///
+  /// In en, this message translates to:
+  /// **'That could not be saved. Try again.'**
+  String get diveDay_saveFailed;
+
+  /// A dive in the day's list, numbered within the day: Dive 1, Dive 2
+  ///
+  /// In en, this message translates to:
+  /// **'Dive {number}'**
+  String diveDay_diveNumber(int number);
+
+  /// A dive in the day's list that has not surfaced yet
+  ///
+  /// In en, this message translates to:
+  /// **'In the water'**
+  String get diveDay_dive_inWater;
+
+  /// A dive in the day's list whose entry GPS position was captured
+  ///
+  /// In en, this message translates to:
+  /// **'Position saved'**
+  String get diveDay_dive_position;
+
+  /// A dive in the day's list with no entry GPS position
+  ///
+  /// In en, this message translates to:
+  /// **'No position'**
+  String get diveDay_dive_noPosition;
+
+  /// How many of the debrief questions a dive has answers to
+  ///
+  /// In en, this message translates to:
+  /// **'Debrief {answered} of {total}'**
+  String diveDay_dive_debriefProgress(int answered, int total);
+
+  /// Tooltip of the button on a dive in the day's list that opens the dive's page
+  ///
+  /// In en, this message translates to:
+  /// **'Open dive'**
+  String get diveDay_dive_open;
+
+  /// Day summary on the Dive day page: number of dives today
+  ///
+  /// In en, this message translates to:
+  /// **'Dives'**
+  String get diveDay_summary_dives;
+
+  /// Day summary on the Dive day page: number of today's dives with a GPS position
+  ///
+  /// In en, this message translates to:
+  /// **'With position'**
+  String get diveDay_summary_withPosition;
+
+  /// Day summary on the Dive day page: number of today's dives still waiting for dive computer data
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting download'**
+  String get diveDay_summary_awaitingDownload;
+
+  /// Button under the day summary: opens the dive computer download
+  ///
+  /// In en, this message translates to:
+  /// **'Download from dive computer'**
+  String get diveDay_downloadFromComputer;
+
+  /// Button on the Dive day page: opens a new dive site with the current GPS position filled in
+  ///
+  /// In en, this message translates to:
+  /// **'Save this spot as a site'**
+  String get diveDay_saveSpot;
+
+  /// Message when Save this spot as a site is tapped and the device has no GPS position
+  ///
+  /// In en, this message translates to:
+  /// **'No position yet. Check that location is on, with a clear view of the sky.'**
+  String get diveDay_noFix;
 }
 
 class _AppLocalizationsDelegate

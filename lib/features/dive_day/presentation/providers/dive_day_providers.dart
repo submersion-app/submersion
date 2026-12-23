@@ -1,9 +1,12 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_day/domain/dive_day_dives.dart';
+import 'package:submersion/features/dive_day/domain/dive_day_step.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/gps_log/presentation/providers/gps_log_providers.dart';
 
 /// The time now as dive times are stored: the device's wall clock flagged
 /// UTC, so it compares with a dive's entry and exit as they are.
@@ -54,3 +57,48 @@ final diveDayDivesProvider = FutureProvider.autoDispose<List<Dive>>((
   );
   return diveDayDives(dives, today: today);
 });
+
+/// The dive whose debrief the page is showing, or null. Held in memory
+/// only: a debrief is a few taps, not something to come back to after a
+/// restart.
+class OpenDebrief extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  void open(String diveId) => state = diveId;
+
+  void close() => state = null;
+}
+
+// no-tick: page state; it reads no table.
+final openDebriefProvider = NotifierProvider<OpenDebrief, String?>(
+  OpenDebrief.new,
+);
+
+/// The dives whose debrief has opened by itself this app session, so each
+/// does so once. Not auto-disposed: leaving the page and coming back must
+/// not offer the same dive again.
+class OfferedDebriefs extends Notifier<Set<String>> {
+  @override
+  Set<String> build() => const {};
+
+  void add(String diveId) {
+    if (!state.contains(diveId)) state = {...state, diveId};
+  }
+}
+
+// no-tick: page state; it reads no table.
+final offeredDebriefsProvider = NotifierProvider<OfferedDebriefs, Set<String>>(
+  OfferedDebriefs.new,
+);
+
+/// The step the page shows (see [diveDayStep]), from the draft open on this
+/// device, the debrief in hand and the recorder.
+// no-tick: derived from providers that follow their own tables.
+final diveDayStepProvider = Provider.autoDispose<DiveDayStep>(
+  (ref) => diveDayStep(
+    draftOpen: ref.watch(markingDraftProvider).value != null,
+    debriefOpen: ref.watch(openDebriefProvider) != null,
+    recording: ref.watch(activeGpsRecordingProvider) != null,
+  ),
+);

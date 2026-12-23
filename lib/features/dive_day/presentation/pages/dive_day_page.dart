@@ -1,0 +1,223 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_day/domain/dive_day_dives.dart';
+import 'package:submersion/features/dive_day/domain/dive_day_step.dart';
+import 'package:submersion/features/dive_day/presentation/debrief/debrief_answers.dart';
+import 'package:submersion/features/dive_day/presentation/providers/dive_day_providers.dart';
+import 'package:submersion/features/dive_day/presentation/widgets/dive_day_dives_list.dart';
+import 'package:submersion/features/dive_day/presentation/widgets/dive_day_step_views.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/gps_log/presentation/gps_recording_actions.dart';
+import 'package:submersion/features/gps_log/presentation/providers/gps_log_providers.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// The widest the page's content grows: on a tablet or a phone on its side
+/// the big buttons stay a reachable size, centred (issue #6052).
+const double kDiveDayMaxContentWidth = 560;
+
+/// Dive day (issue #6052): one screen for the day at the site, with one big
+/// button for the next thing to do.
+///
+/// The page stores nothing. Its step comes from the recorder, the draft
+/// open on this device and the debrief in hand ([diveDayStepProvider]), so
+/// a mark made on the lock screen, the Tracks page or another device shows
+/// here as if made here.
+class DiveDayPage extends ConsumerStatefulWidget {
+  const DiveDayPage({super.key});
+
+  @override
+  ConsumerState<DiveDayPage> createState() => _DiveDayPageState();
+}
+
+class _DiveDayPageState extends ConsumerState<DiveDayPage> {
+  final _log = LoggerService.forClass(DiveDayPage);
+
+  /// Why the recording did not start, shown until a start works.
+  GpsStartOutcome? _startProblem;
+
+  @override
+  void initState() {
+    super.initState();
+    // Both feed the same question, and either may settle last: the dives
+    // table ticks both at once after a lock screen Surfaced.
+    ref.listenManual(
+      diveDayDivesProvider,
+      (_, _) => _afterBuild(_openOwedDebrief),
+      fireImmediately: true,
+    );
+    ref.listenManual(markingDraftProvider, (_, next) {
+      // While it re-reads, the provider still carries the draft it had: the
+      // one Surfaced just closed. Only a settled answer says who is in.
+      if (next.isLoading) return;
+      _afterBuild(() {
+        if (next.value != null) {
+          // Someone went in (a lock screen tap, say) while a debrief was
+          // showing: the dive in the water comes first.
+          ref.read(openDebriefProvider.notifier).close();
+        } else {
+          _openOwedDebrief();
+        }
+      });
+    }, fireImmediately: true);
+  }
+
+  /// Runs [change] outside the build it may have been raised in: a provider
+  /// cannot be changed while the tree is building.
+  void _afterBuild(VoidCallback change) {
+    Future<void>.microtask(() {
+      if (mounted) change();
+    });
+  }
+
+  /// Opens the debrief of the dive that is owed one, if there is one, and
+  /// notes that it was offered.
+  void _openOwedDebrief() {
+    final draft = ref.read(markingDraftProvider);
+    if (!draft.hasValue || draft.value != null) return;
+    if (ref.read(openDebriefProvider) != null) return;
+    final dives = ref.read(diveDayDivesProvider).value;
+    if (dives == null) return;
+    final owed = diveOwedDebrief(
+      dives,
+      offered: ref.read(offeredDebriefsProvider),
+    );
+    if (owed == null) return;
+    _openDebrief(owed.id);
+  }
+
+  void _openDebrief(String diveId) {
+    ref.read(offeredDebriefsProvider.notifier).add(diveId);
+    ref.read(openDebriefProvider.notifier).open(diveId);
+  }
+
+  void _saveFailed(ScaffoldMessengerState messenger, String message) {
+    messenger.showSnackBar(SnackBar(content: Text(message)));
+  }
+
+  void _noteStart(GpsStartOutcome outcome) {
+    if (!mounted) return;
+    setState(() {
+      _startProblem = outcome == GpsStartOutcome.started ? null : outcome;
+    });
+  }
+
+  Future<void> _start() async =>
+      _noteStart(await startGpsRecording(ref, context.l10n));
+
+  /// "Entered water" with nothing recording: the recording is tried first,
+  /// and the dive is marked either way.
+  Future<void> _enterWaterFromReady(String diverId) async =>
+      _noteStart(await enterWaterStartingRecording(ref, context.l10n, diverId));
+
+  Future<void> _enterWater(String diverId) async {
+    final failed = context.l10n.diveDay_saveFailed;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await ref.read(diveMarkServiceProvider).enteredWater(diverId: diverId);
+    } catch (e, stackTrace) {
+      _log.error('Failed to mark a dive', error: e, stackTrace: stackTrace);
+      _saveFailed(messenger, failed);
+    }
+    ref.invalidate(markingDraftProvider);
+  }
+
+  Future<void> _surfaced() async {
+    final failed = context.l10n.diveDay_saveFailed;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      final dive = await ref.read(diveMarkServiceProvider).surfaced();
+      if (dive != null && mounted) _openDebrief(dive.id);
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to mark a dive surfaced',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      _saveFailed(messenger, failed);
+    }
+    ref.invalidate(markingDraftProvider);
+  }
+
+  Widget Function({required bool scrollable})? _listBuilder(List<Dive> dives) {
+    if (dives.isEmpty) return null;
+    return ({required bool scrollable}) => DiveDayDivesList(
+      dives: dives,
+      scrollable: scrollable,
+      onDebrief: (dive) => _openDebrief(dive.id),
+      onOpenDive: (dive) => context.push('/dives/${dive.id}'),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final step = ref.watch(diveDayStepProvider);
+    final diverId = ref.watch(currentDiverIdProvider);
+    final dives = ref.watch(diveDayDivesProvider).value ?? const <Dive>[];
+
+    final Widget body = switch (step) {
+      DiveDayStep.inWater => DiveDayInWaterView(
+        entry: ref.watch(markingDraftProvider).value!.effectiveEntryTime,
+        onSurfaced: _surfaced,
+      ),
+      DiveDayStep.debrief => const SizedBox.shrink(),
+      DiveDayStep.betweenDives => DiveDayStepLayout(
+        controls: DiveDayBetweenDivesControls.build(
+          context,
+          onEnterWater: diverId == null ? null : () => _enterWater(diverId),
+          onEnd: () => stopGpsRecording(context, ref),
+          lastSurfacedAt: lastSurfaced(dives)?.exitTime,
+        ),
+        list: _listBuilder(dives),
+      ),
+      DiveDayStep.ready => DiveDayStepLayout(
+        controls: DiveDayReadyControls.build(
+          context,
+          onStart: _start,
+          onEnterWater: diverId == null
+              ? null
+              : () => _enterWaterFromReady(diverId),
+          notice: switch (_startProblem) {
+            GpsStartOutcome.locationOff => l10n.diveDay_locationOff,
+            GpsStartOutcome.permissionDenied => l10n.diveDay_locationDenied,
+            GpsStartOutcome.started || null => null,
+          },
+          summary: dives.isEmpty
+              ? null
+              : DiveDaySummaryCard(
+                  summary: DiveDaySummary.of(dives),
+                  onDownload:
+                      ref.watch(deviceCapabilitiesProvider).diveComputerDownload
+                      ? () => context.push('/dive-computers')
+                      : null,
+                ),
+        ),
+        list: _listBuilder(dives),
+      ),
+    };
+
+    return Scaffold(
+      appBar: AppBar(title: Text(l10n.diveDay_title)),
+      body: SafeArea(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: kDiveDayMaxContentWidth,
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
+              child: body,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
