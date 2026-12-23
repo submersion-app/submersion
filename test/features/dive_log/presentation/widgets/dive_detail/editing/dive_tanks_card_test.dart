@@ -23,6 +23,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_mode_selector.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/gas_switches_editor.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/edit_sections/tank_row.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
@@ -249,6 +250,135 @@ void main() {
     expect(c.session!.isDirty, isFalse);
   });
 
+  group('gas order (issue #5806)', () {
+    // Stored with the deco cylinder first.
+    const richFirst = DiveTank(
+      id: 'rich',
+      name: 'Rich',
+      volume: 7,
+      startPressure: 200,
+      endPressure: 140,
+      gasMix: GasMix(o2: 50),
+      role: TankRole.deco,
+    );
+    const leanSecond = DiveTank(
+      id: 'lean',
+      name: 'Lean',
+      volume: 12,
+      startPressure: 200,
+      endPressure: 60,
+      order: 1,
+    );
+    final dive = twoGas.copyWith(tanks: const [richFirst, leanSecond]);
+
+    /// The rows from the top, each cylinder's id with its number.
+    List<(String, int)> rows(WidgetTester tester) => [
+      for (final row in tester.widgetList<TankRow>(find.byType(TankRow)))
+        (row.tank.id, row.tankNumber),
+    ];
+
+    void change(WidgetTester tester, DiveTank updated) => tester
+        .widget<TankRow>(
+          find.byWidgetPredicate(
+            (w) => w is TankRow && w.tank.id == updated.id,
+          ),
+        )
+        .onChanged(updated);
+
+    testWidgets('the editor opens in gas order', (tester) async {
+      await pumpEditor(tester, dive);
+
+      expect(rows(tester), [('lean', 1), ('rich', 2)]);
+    });
+
+    testWidgets('changing a mix leaves every row where it was', (tester) async {
+      await pumpEditor(tester, dive);
+
+      change(tester, leanSecond.copyWith(gasMix: const GasMix(o2: 100)));
+      await tester.pumpAndSettle();
+
+      expect(rows(tester), [('lean', 1), ('rich', 2)]);
+    });
+
+    testWidgets('an added cylinder goes last, whatever its gas', (
+      tester,
+    ) async {
+      final c = await pumpEditor(tester, dive);
+
+      await tester.tap(find.text(l.diveLog_edit_addTank));
+      await tester.pumpAndSettle();
+      final added = c.session!.working.tanks.last;
+      change(tester, added.copyWith(gasMix: const GasMix(o2: 10, he: 70)));
+      await tester.pumpAndSettle();
+
+      expect(rows(tester), [('lean', 1), ('rich', 2), (added.id, 3)]);
+    });
+
+    testWidgets('a cylinder that comes underneath goes last and moves no '
+        'other', (tester) async {
+      final c = await pumpEditor(tester, dive);
+
+      setTanks(c.session!, [
+        const DiveTank(id: 'new', gasMix: GasMix(o2: 10, he: 70)),
+        ...c.session!.working.tanks,
+      ]);
+      await tester.pumpAndSettle();
+
+      expect(rows(tester), [('lean', 1), ('rich', 2), ('new', 3)]);
+    });
+
+    testWidgets('a removed cylinder leaves the others in place', (
+      tester,
+    ) async {
+      final c = await pumpEditor(tester, dive);
+
+      removeSittingTank(c.session!, 'lean');
+      await tester.pumpAndSettle();
+
+      expect(rows(tester), [('rich', 1)]);
+    });
+
+    testWidgets('the gas switches number the cylinders as the rows do', (
+      tester,
+    ) async {
+      await pumpEditor(
+        tester,
+        dive,
+        switches: [
+          GasSwitch(
+            id: 's',
+            diveId: 'dive',
+            timestamp: 600,
+            tankId: 'rich',
+            createdAt: t0,
+          ),
+        ],
+      );
+
+      final editor = tester.widget<GasSwitchesEditor>(
+        find.byType(GasSwitchesEditor),
+      );
+      expect(editor.tanks.map((t) => t.id), ['lean', 'rich']);
+      expect(
+        gasSwitchTankLabel(l, editor.tanks, richFirst),
+        startsWith(l.diveLog_edit_tankCard_title(2)),
+      );
+    });
+
+    testWidgets('the sitting keeps the stored order, so a save renumbers '
+        'nothing', (tester) async {
+      final c = await pumpEditor(tester, dive);
+
+      change(tester, leanSecond.copyWith(endPressure: 70));
+      await tester.pumpAndSettle();
+
+      expect(
+        [for (final t in c.session!.working.tanks) (t.id, t.order)],
+        [('rich', 0), ('lean', 1)],
+      );
+    });
+  });
+
   testWidgets('remove is not offered for the only cylinder', (tester) async {
     await pumpEditor(tester, oc);
 
@@ -307,6 +437,32 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(c.session!.isDirty, isFalse);
+    });
+
+    testWidgets('names the cylinder it overwrites by the number on its row '
+        '(issue #5806)', (tester) async {
+      // The back gas is stored second and listed first.
+      await pumpEditor(
+        tester,
+        twoGas.copyWith(
+          tanks: [deco.copyWith(order: 0), back.copyWith(order: 1)],
+        ),
+        configs: [twin()],
+      );
+
+      await apply(tester);
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text(
+            l.cylinderConfigs_overwriteTank(
+              1,
+              TankRole.backGas.localizedName(l),
+            ),
+          ),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('replaced, the cylinder takes its size', (tester) async {

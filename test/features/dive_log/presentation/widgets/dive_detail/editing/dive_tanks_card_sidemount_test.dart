@@ -137,6 +137,35 @@ void main() {
       expect(c.session!.changedCardIds, {'tanks'});
     });
 
+    testWidgets('the sheet numbers the pair as the rows do (issue #5806)', (
+      tester,
+    ) async {
+      // The leaner cylinder is stored second and listed first.
+      final c = await pumpEditor(
+        tester,
+        oc.copyWith(
+          tanks: [standIn.copyWith(order: 0), air.copyWith(order: 1)],
+        ),
+      );
+
+      await tester.ensureVisible(find.byKey(pairKey));
+      await tester.tap(find.byKey(pairKey));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byKey(const ValueKey('sidemount_real_gas')),
+          matching: find.text(l.diveLog_edit_tankCard_title(1)),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.diveLog_tank_sidemountApply));
+      await tester.pumpAndSettle();
+
+      // Cylinder 1 is the air one.
+      final tanks = c.session!.valueOf(diveTanksField);
+      expect(tanks.map((t) => t.gasMix.o2), [21.0, 21.0]);
+    });
+
     testWidgets('choosing Cylinder 2 as the real gas copies its mix', (
       tester,
     ) async {
