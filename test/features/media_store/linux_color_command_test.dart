@@ -50,6 +50,7 @@ void main() {
       info: source,
       tables: tables,
       size: linuxStoredSize(source, shortSide: shortSide),
+      frameTimes: const ['-fps_mode', 'passthrough'],
       hdr10: hdr10,
       location: location,
       overlay: overlay,
@@ -98,9 +99,22 @@ void main() {
     expect(args, contains('-copyts'));
     expect(value(args, '-enc_time_base'), '1:30000');
     expect(value(args, '-video_track_timescale'), '30000');
-    for (final option in ['-r', '-vsync', '-fps_mode']) {
-      expect(args, isNot(contains(option)));
-    }
+    expect(value(args, '-fps_mode'), 'passthrough');
+    expect(args, isNot(contains('-r')));
+  });
+
+  test('the option for that goes by the name the ffmpeg there has', () {
+    const old =
+        'Advanced options:\n'
+        '-vsync              video sync method\n';
+    const now =
+        'Advanced Video options:\n'
+        '-fps_mode[:<stream_spec>]  set framerate mode\n';
+    // 5.1 and 6 know both, and warn about the old one.
+    const both = '-vsync  deprecated, use -fps_mode\n$now';
+    expect(linuxFrameTimesArguments(old), ['-vsync', 'passthrough']);
+    expect(linuxFrameTimesArguments(now), ['-fps_mode', 'passthrough']);
+    expect(linuxFrameTimesArguments(both), ['-fps_mode', 'passthrough']);
   });
 
   test('the video is picked by its index, and read in its own range', () {

@@ -67,6 +67,10 @@ class LinuxFfmpegColorEncoder implements ColorEncoder {
           ? await _or(cancel, _hdr10(source, info))
           : (masterDisplay: null, maxCll: null);
       await _or(cancel, _checkEncoder(info));
+      final help = await _or(
+        cancel,
+        _runner.run('ffmpeg', const ['-hide_banner', '-h', 'long']),
+      );
 
       work = await Directory.systemTemp.createTemp('colour_encode');
       final size = linuxStoredSize(info, shortSide: outputShortSide);
@@ -90,6 +94,7 @@ class LinuxFfmpegColorEncoder implements ColorEncoder {
           info: info,
           tables: tables,
           size: size,
+          frameTimes: linuxFrameTimesArguments(help.stdout),
           hdr10: hdr10,
           location: recording.location,
           overlay: area == null

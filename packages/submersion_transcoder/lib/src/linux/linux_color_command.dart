@@ -36,13 +36,22 @@ int linuxCopyBitrate(LinuxSourceInfo info, ({int width, int height}) size) {
   return math.min(rate, math.max(rate * to ~/ from, floor));
 }
 
+/// The options that write every frame at its own time, for the ffmpeg whose
+/// `-h long` is [longHelp]. Left out, ffmpeg before 7 resamples an MP4 to a
+/// constant rate, doubling and dropping frames. 5.1 renamed the option, and
+/// later releases no longer take the old name.
+List<String> linuxFrameTimesArguments(String longHelp) =>
+    RegExp(r'^\s*-fps_mode\b', multiLine: true).hasMatch(longHelp)
+    ? const ['-fps_mode', 'passthrough']
+    : const ['-vsync', 'passthrough'];
+
 /// The ffmpeg command that writes the corrected copy of [source] to
 /// [output] (issue #3606). Run in the folder holding the [tables], whose
 /// files it names bare: no path goes through ffmpeg's filter syntax.
 ///
-/// Every option here exists from ffmpeg 4.4 on. Frame times are the
-/// source's own: `-copyts` keeps them, late start included, and `-r`,
-/// `-vsync` and `-fps_mode`, which resample them, are left alone. The frame
+/// Every option here exists from ffmpeg 4.4 on, but for [frameTimes], which
+/// come from [linuxFrameTimesArguments]. With them and `-copyts` the frame
+/// times are the source's own, late start included. The frame
 /// stays as it is stored; [turn] (the a, b, c, d of the track's matrix) only
 /// places the overlay, which is laid out on the displayed one.
 List<String> linuxColorArguments({
@@ -51,6 +60,7 @@ List<String> linuxColorArguments({
   required LinuxSourceInfo info,
   required LinuxColorTables tables,
   required ({int width, int height}) size,
+  required List<String> frameTimes,
   Hdr10Metadata hdr10 = (masterDisplay: null, maxCll: null),
   String? location,
   LinuxOverlayInput? overlay,
@@ -100,6 +110,7 @@ List<String> linuxColorArguments({
     ...['-colorspace', info.matrix],
     ...['-color_range', 'tv'],
     ...['-enc_time_base', '1:${info.timescale}'],
+    ...frameTimes,
     ...['-video_track_timescale', '${info.timescale}'],
     for (final (i, track) in info.audio.indexed)
       if (track.copy) ...[

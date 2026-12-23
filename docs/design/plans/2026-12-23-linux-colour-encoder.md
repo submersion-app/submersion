@@ -18,8 +18,10 @@ Built inline in one session, test first, one commit per task.
 
 ## Global constraints
 
-- Options and filters must exist in ffmpeg 4.4 and still work in 9.1: no
-  `-fps_mode`, no `-vsync`.
+- Options and filters must exist in ffmpeg 4.4 and still work in 9.1. The
+  one exception is the option that keeps frame times, `-vsync` before 5.1 and
+  `-fps_mode` since: without it 4.4 and 6.1 make an MP4 constant-rate, so the
+  encoder asks the installed ffmpeg which it has.
 - Errors: `TranscodeCancelledException`, `TranscodeUnsupportedException`,
   `TranscodeException`, and nothing else. Never a `.tmp` left behind.
 - `color_math.dart` is the reference; signal error at most 0.02 (0.03 for
