@@ -15782,7 +15782,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_tankRole_diluent => 'מדלל';
 
   @override
-  String get enum_tankRole_oxygenSupply => 'אספקת O₂';
+  String get enum_tankRole_oxygenSupply => 'אספקת O2';
 
   @override
   String get enum_tankRole_pony => 'בלון פוני';

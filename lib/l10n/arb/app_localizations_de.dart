@@ -16115,7 +16115,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_tankRole_diluent => 'Diluent';
 
   @override
-  String get enum_tankRole_oxygenSupply => 'O₂-Versorgung';
+  String get enum_tankRole_oxygenSupply => 'O2-Versorgung';
 
   @override
   String get enum_tankRole_pony => 'Ponyflasche';

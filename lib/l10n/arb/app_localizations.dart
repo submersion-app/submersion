@@ -25495,7 +25495,7 @@ abstract class AppLocalizations {
   /// No description provided for @enum_tankRole_oxygenSupply.
   ///
   /// In en, this message translates to:
-  /// **'O₂ Supply'**
+  /// **'O2 Supply'**
   String get enum_tankRole_oxygenSupply;
 
   /// No description provided for @enum_tankRole_pony.

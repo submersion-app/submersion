@@ -83,6 +83,12 @@ PlanSlateLabels planSlateLabels(AppLocalizations l10n) => PlanSlateLabels(
   minutes: l10n.pdf_minutes,
   maxPrefix: l10n.pdf_slateMax,
   noEligibleBailoutGas: l10n.plannerCanvas_issue_noEligibleBailoutGas,
+  usedReading: l10n.plannerCanvas_gas_usedReading,
+  endReading: l10n.plannerCanvas_gas_endReading,
+  problemSolvingReading: l10n.plannerCanvas_gas_problemSolvingReading,
+  cylinderStart: l10n.diveLog_cylinders_figureStart('').trim(),
+  cylinderUsed: l10n.diveLog_cylinders_figureUsed('').trim(),
+  cylinderEnd: l10n.diveLog_cylinders_figureEnd('').trim(),
   profile: l10n.plannerMission_profile_title,
   plannerSettings: l10n.insights_gas_tankConfig_configurationHeading,
   overhead: PlanSlateOverheadLabels(

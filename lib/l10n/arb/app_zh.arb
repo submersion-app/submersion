@@ -5159,7 +5159,7 @@
   "enum_tankRole_bailout": "应急气瓶",
   "enum_tankRole_deco": "减压",
   "enum_tankRole_diluent": "稀释气",
-  "enum_tankRole_oxygenSupply": "O₂ 供气",
+  "enum_tankRole_oxygenSupply": "O2 供气",
   "enum_tankRole_pony": "备用小瓶",
   "enum_tankRole_sidemountLeft": "左侧挂",
   "enum_tankRole_sidemountRight": "右侧挂",

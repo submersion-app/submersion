@@ -5031,7 +5031,7 @@
   "enum_tankRole_bailout": "Bailout",
   "enum_tankRole_deco": "Deco",
   "enum_tankRole_diluent": "Diluent",
-  "enum_tankRole_oxygenSupply": "O₂-toevoer",
+  "enum_tankRole_oxygenSupply": "O2-toevoer",
   "enum_tankRole_pony": "Ponyfles",
   "enum_tankRole_sidemountLeft": "Sidemount links",
   "enum_tankRole_sidemountRight": "Sidemount rechts",

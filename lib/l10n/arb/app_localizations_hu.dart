@@ -16085,7 +16085,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_tankRole_diluent => 'Hígítógáz';
 
   @override
-  String get enum_tankRole_oxygenSupply => 'O₂ ellátás';
+  String get enum_tankRole_oxygenSupply => 'O2 ellátás';
 
   @override
   String get enum_tankRole_pony => 'Pony palack';

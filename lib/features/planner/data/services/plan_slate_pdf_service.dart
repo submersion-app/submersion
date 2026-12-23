@@ -76,6 +76,14 @@ class PlanSlateLabels {
   /// mix designations do not. Defaults to the English [GasMix.name].
   final String Function(GasMix gas) gasName;
 
+  /// Reading labels matching the planner's per-cylinder gas rows.
+  final String Function(String reading) usedReading;
+  final String Function(String reading) endReading;
+  final String Function(String reading) problemSolvingReading;
+  final String cylinderStart;
+  final String cylinderUsed;
+  final String cylinderEnd;
+
   const PlanSlateLabels({
     required this.runtimeTable,
     required this.gasPlan,
@@ -104,6 +112,12 @@ class PlanSlateLabels {
     this.plannerSettings = 'Planner settings',
     this.overhead,
     this.gasName = planSlateEnglishGasName,
+    this.usedReading = _planSlateEnglishUsedReading,
+    this.endReading = _planSlateEnglishEndReading,
+    this.problemSolvingReading = _planSlateEnglishProblemSolvingReading,
+    this.cylinderStart = 'Start',
+    this.cylinderUsed = 'Used',
+    this.cylinderEnd = 'End',
   });
 }
 
@@ -130,6 +144,13 @@ class PlanSlateProfilePoint {
 
 /// [gas]'s English name, for a slate built without the app's language.
 String planSlateEnglishGasName(GasMix gas) => gas.name;
+
+String _planSlateEnglishUsedReading(String reading) => 'used: $reading';
+
+String _planSlateEnglishEndReading(String reading) => 'end: $reading';
+
+String _planSlateEnglishProblemSolvingReading(String reading) =>
+    'problem solving: $reading';
 
 /// The embedded PDF fonts do not consistently contain the Unicode subscript
 /// used by the app's localized oxygen role, so keep this one safety-critical
@@ -310,7 +331,15 @@ class PlanSlatePdfService {
             pw.SizedBox(height: 10),
             section(
               labels.cylinders,
-              _cylinderTable(plan, outcome, units, labels, graphic: graphic),
+              graphic
+                  ? _graphicCylinderCards(plan, outcome, units, labels)
+                  : _cylinderTable(
+                      plan,
+                      outcome,
+                      units,
+                      labels,
+                      graphic: false,
+                    ),
             ),
             pw.SizedBox(height: 10),
             section(
@@ -330,9 +359,12 @@ class PlanSlatePdfService {
               ),
             ],
             pw.SizedBox(height: 10),
+            pw.NewPage(freeSpace: 210),
             section(
               labels.gasPlan,
-              _gasTable(plan, outcome, units, labels, graphic: graphic),
+              graphic
+                  ? _graphicGasConsumption(plan, outcome, units, labels)
+                  : _gasTable(plan, outcome, units, labels, graphic: false),
             ),
             if (outcome.overhead case final overhead?)
               if (labels.overhead case final overheadLabels?) ...[
@@ -368,6 +400,7 @@ class PlanSlatePdfService {
             ],
             if (deviations.isNotEmpty || lostGas.isNotEmpty) ...[
               pw.SizedBox(height: 10),
+              pw.NewPage(freeSpace: 500),
               section(
                 labels.contingencies,
                 pw.Column(
@@ -460,8 +493,24 @@ class PlanSlatePdfService {
       _profileChart(profile, units),
       pw.SizedBox(height: 10),
     ],
-    _sectionTitle(labels.cylinders),
-    _cylinderTable(plan, outcome, units, labels, graphic: false),
+    if (bailout != null) ...[
+      _printablePair(
+        _printableSection(
+          labels.cylinders,
+          _cylinderTable(plan, outcome, units, labels, graphic: false),
+        ),
+        _printableSection(
+          labels.bailout,
+          pw.Text(
+            planSlateBailoutLine(bailout, units, labels),
+            style: const pw.TextStyle(fontSize: 8),
+          ),
+        ),
+      ),
+    ] else ...[
+      _sectionTitle(labels.cylinders),
+      _cylinderTable(plan, outcome, units, labels, graphic: false),
+    ],
     pw.SizedBox(height: 10),
     _sectionTitle(labels.runtimeTable),
     _runtimeTable(outcome, units, labels, graphic: false),
@@ -484,18 +533,6 @@ class PlanSlatePdfService {
           issues: outcome.issues,
         ),
       ],
-    if (bailout != null) ...[
-      pw.SizedBox(height: 10),
-      _sectionTitle(labels.bailout),
-      pw.Text(
-        planSlateBailoutLine(bailout, units, labels),
-        style: pw.TextStyle(
-          fontSize: 10,
-          fontWeight: bailout.gasGap == null ? null : pw.FontWeight.bold,
-          color: bailout.gasGap == null ? null : PdfColors.red900,
-        ),
-      ),
-    ],
     if (deviations.isNotEmpty || lostGas.isNotEmpty) ...[
       pw.SizedBox(height: 10),
       _sectionTitle(labels.contingencies),
@@ -529,6 +566,318 @@ class PlanSlatePdfService {
       _settingsTable(settings, graphic: false),
     ],
   ];
+
+  pw.Widget _printableSection(String title, pw.Widget body) => pw.Column(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [_sectionTitle(title), body],
+  );
+
+  pw.Widget _printablePair(pw.Widget left, pw.Widget right) => pw.Row(
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    children: [
+      pw.Expanded(flex: 7, child: left),
+      pw.SizedBox(width: 8),
+      pw.Expanded(flex: 3, child: right),
+    ],
+  );
+
+  pw.Widget _graphicCylinderCards(
+    domain.DivePlan plan,
+    PlanOutcome outcome,
+    UnitFormatter units,
+    PlanSlateLabels labels,
+  ) {
+    final usageByTank = {
+      for (final usage in outcome.tankUsages) usage.tankId: usage,
+    };
+
+    return pw.Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        for (final tank in plan.tanks)
+          pw.Container(
+            width: 251,
+            padding: const pw.EdgeInsets.all(8),
+            decoration: pw.BoxDecoration(
+              color: PdfColors.white,
+              border: pw.Border.all(color: PdfColor.fromHex('#D5E3F0')),
+              borderRadius: pw.BorderRadius.circular(6),
+            ),
+            child: pw.Row(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                _cylinderGauge(usageByTank[tank.id]),
+                pw.SizedBox(width: 8),
+                pw.Expanded(
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.Text(
+                        tank.name ?? labels.gasName(tank.gasMix),
+                        style: const pw.TextStyle(
+                          fontSize: 10,
+                          fontWeight: pw.FontWeight.bold,
+                        ),
+                      ),
+                      pw.SizedBox(height: 2),
+                      pw.Text(
+                        '${planSlateTankRoleName(tank.role)} · ${labels.gasName(tank.gasMix)}',
+                        style: const pw.TextStyle(
+                          fontSize: 8,
+                          color: PdfColors.grey700,
+                        ),
+                      ),
+                      pw.SizedBox(height: 6),
+                      _graphicCylinderStat(
+                        labels.cylinderStart,
+                        units.formatPressure(tank.startPressure),
+                      ),
+                      _graphicCylinderStat(
+                        labels.cylinderUsed,
+                        usageByTank[tank.id] == null
+                            ? '--'
+                            : units.formatPressure(
+                                usageByTank[tank.id]!.usedPressure,
+                              ),
+                      ),
+                      _graphicCylinderStat(
+                        labels.cylinderEnd,
+                        usageByTank[tank.id] == null
+                            ? '--'
+                            : units.formatPressure(
+                                usageByTank[tank.id]!.remainingPressure,
+                              ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+
+  pw.Widget _graphicCylinderStat(String label, String value) => pw.Row(
+    mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+    children: [
+      pw.Text(
+        label,
+        style: const pw.TextStyle(fontSize: 7, color: PdfColors.grey700),
+      ),
+      pw.Text(value, style: const pw.TextStyle(fontSize: 8)),
+    ],
+  );
+
+  pw.Widget _cylinderGauge(PlanTankUsage? usage) {
+    final start = usage?.startPressure;
+    final remaining = usage?.remainingPressure;
+    final fraction = start == null || remaining == null || start <= 0
+        ? 1.0
+        : (remaining / start).clamp(0.0, 1.0);
+    final fillColor = usage?.reserveViolation == true
+        ? PdfColors.red600
+        : PdfColor.fromHex('#1976D2');
+    const bodyHeight = 68.0;
+
+    return pw.SizedBox(
+      width: 28,
+      height: 80,
+      child: pw.Column(
+        children: [
+          pw.Container(
+            width: 10,
+            height: 5,
+            decoration: pw.BoxDecoration(
+              color: PdfColor.fromHex('#90A4AE'),
+              borderRadius: const pw.BorderRadius.vertical(
+                top: pw.Radius.circular(2),
+              ),
+            ),
+          ),
+          pw.Container(
+            width: 25,
+            height: bodyHeight,
+            decoration: pw.BoxDecoration(
+              border: pw.Border.all(color: PdfColor.fromHex('#78909C')),
+              borderRadius: pw.BorderRadius.circular(4),
+              color: PdfColor.fromHex('#ECEFF1'),
+            ),
+            child: pw.Align(
+              alignment: pw.Alignment.bottomCenter,
+              child: pw.Container(
+                width: 25,
+                height: bodyHeight * fraction,
+                decoration: pw.BoxDecoration(
+                  color: fillColor,
+                  borderRadius: pw.BorderRadius.circular(3),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  pw.Widget _graphicGasConsumption(
+    domain.DivePlan plan,
+    PlanOutcome outcome,
+    UnitFormatter units,
+    PlanSlateLabels labels,
+  ) {
+    String tankLabel(String tankId) {
+      final tank = plan.tanks.where((t) => t.id == tankId).firstOrNull;
+      if (tank == null) return '--';
+      return tank.name ?? labels.gasName(tank.gasMix);
+    }
+
+    String reading(double? liters, double? bar) {
+      final volume = liters == null
+          ? '--'
+          : '${units.convertVolume(liters).round()}${units.volumeSymbol}';
+      final pressure = bar == null
+          ? '--'
+          : '${units.convertPressure(bar).round()}${units.pressureSymbol}';
+      return '$volume/$pressure';
+    }
+
+    pw.Widget bar(PlanTankUsage usage) {
+      final total = usage.totalLiters;
+      final overBudget = total != null && usage.litersUsed > total;
+      final filled = overBudget
+          ? ((total / usage.litersUsed) * 1000).round().clamp(1, 999)
+          : (usage.percentUsed * 10).round().clamp(1, 999);
+      final fillColor = usage.reserveViolation
+          ? PdfColors.red600
+          : PdfColor.fromHex('#1976D2');
+      return pw.ClipRRect(
+        horizontalRadius: 3,
+        verticalRadius: 3,
+        child: pw.SizedBox(
+          height: 7,
+          child: pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+            children: [
+              pw.Expanded(
+                flex: filled,
+                child: pw.Container(color: fillColor),
+              ),
+              pw.Expanded(
+                flex: 1000 - filled,
+                child: pw.Container(
+                  color: overBudget
+                      ? PdfColors.red100
+                      : PdfColor.fromHex('#E3EDF7'),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    }
+
+    pw.Widget limitText(PlanTankUsage usage) {
+      final parts = <String>[
+        if (usage.turnPressureBar != null)
+          '${labels.turnAt}: ${units.formatPressure(usage.turnPressureBar)}',
+        if (usage.minGasBar != null)
+          '${labels.minGas}: ${units.formatPressure(usage.minGasBar)}',
+        if (usage.turnPressureBar == null && usage.turnPressureGap != null)
+          planSlateGasLimitCell(null, usage.turnPressureGap, units, labels),
+        if (usage.minGasBar == null && usage.minGasGap != null)
+          planSlateGasLimitCell(null, usage.minGasGap, units, labels),
+      ];
+      return pw.Text(
+        parts.join(' · '),
+        style: const pw.TextStyle(fontSize: 7, color: PdfColors.grey700),
+      );
+    }
+
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: [
+        for (final usage in outcome.tankUsages)
+          pw.Container(
+            margin: const pw.EdgeInsets.only(bottom: 8),
+            padding: const pw.EdgeInsets.fromLTRB(8, 7, 8, 7),
+            decoration: pw.BoxDecoration(
+              color: PdfColors.white,
+              border: pw.Border.all(color: PdfColor.fromHex('#D5E3F0')),
+              borderRadius: pw.BorderRadius.circular(6),
+            ),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+              children: [
+                pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Text(
+                      tankLabel(usage.tankId),
+                      style: const pw.TextStyle(
+                        fontSize: 10,
+                        fontWeight: pw.FontWeight.bold,
+                      ),
+                    ),
+                    pw.Text(
+                      labels.gasName(
+                        plan.tanks
+                                .where((tank) => tank.id == usage.tankId)
+                                .firstOrNull
+                                ?.gasMix ??
+                            const GasMix(o2: 21),
+                      ),
+                      style: const pw.TextStyle(
+                        fontSize: 8,
+                        color: PdfColors.grey700,
+                      ),
+                    ),
+                  ],
+                ),
+                pw.SizedBox(height: 5),
+                bar(usage),
+                pw.SizedBox(height: 4),
+                pw.Wrap(
+                  spacing: 12,
+                  runSpacing: 2,
+                  children: [
+                    pw.Text(
+                      labels.usedReading(
+                        reading(usage.litersUsed, usage.usedPressure),
+                      ),
+                      style: const pw.TextStyle(fontSize: 8),
+                    ),
+                    pw.Text(
+                      labels.endReading(
+                        reading(usage.remainingLiters, usage.remainingPressure),
+                      ),
+                      style: pw.TextStyle(
+                        fontSize: 8,
+                        fontWeight: pw.FontWeight.bold,
+                        color: usage.reserveViolation ? PdfColors.red900 : null,
+                      ),
+                    ),
+                    if (usage.problemSolvingLiters > 0)
+                      pw.Text(
+                        labels.problemSolvingReading(
+                          reading(
+                            usage.problemSolvingLiters,
+                            usage.problemSolvingPressure,
+                          ),
+                        ),
+                        style: const pw.TextStyle(fontSize: 8),
+                      ),
+                  ],
+                ),
+                pw.SizedBox(height: 3),
+                limitText(usage),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
 
   String _deviationLabel(
     DeviationOutcome deviation,
@@ -614,17 +963,24 @@ class PlanSlatePdfService {
         children: [_sectionTitle(title), body],
       );
     }
-    return pw.Container(
-      padding: const pw.EdgeInsets.fromLTRB(10, 8, 10, 10),
-      decoration: pw.BoxDecoration(
-        color: PdfColor.fromHex('#F4F8FC'),
-        border: pw.Border.all(color: PdfColor.fromHex('#C9DDF0'), width: 0.7),
-        borderRadius: pw.BorderRadius.circular(8),
-      ),
-      child: pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          pw.Text(
+    // Keep the heading decorative but let the body flow naturally across
+    // pages. Wrapping a long results section in one bordered container makes
+    // MultiPage reserve the whole section and leaves a large empty card when
+    // the rows continue on the next page.
+    return pw.Column(
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+      children: [
+        pw.Container(
+          padding: const pw.EdgeInsets.fromLTRB(10, 7, 10, 7),
+          decoration: pw.BoxDecoration(
+            color: PdfColor.fromHex('#F4F8FC'),
+            border: pw.Border.all(
+              color: PdfColor.fromHex('#C9DDF0'),
+              width: 0.7,
+            ),
+            borderRadius: pw.BorderRadius.circular(8),
+          ),
+          child: pw.Text(
             title.toUpperCase(),
             style: const pw.TextStyle(
               fontSize: 11,
@@ -632,10 +988,10 @@ class PlanSlatePdfService {
               color: PdfColor.fromInt(0xff1565c0),
             ),
           ),
-          pw.SizedBox(height: 6),
-          body,
-        ],
-      ),
+        ),
+        pw.SizedBox(height: 6),
+        body,
+      ],
     );
   }
 
@@ -653,8 +1009,14 @@ class PlanSlatePdfService {
   }) {
     pw.Widget cell(String text) => pw.Container(
       color: graphic ? PdfColors.white : null,
-      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-      child: pw.Text(text, style: const pw.TextStyle(fontSize: 9)),
+      padding: pw.EdgeInsets.symmetric(
+        horizontal: graphic ? 4 : 2,
+        vertical: graphic ? 2 : 1,
+      ),
+      child: pw.Text(
+        text,
+        style: pw.TextStyle(fontSize: graphic ? 9 : 7.5),
+      ),
     );
 
     return pw.Table(
@@ -680,11 +1042,14 @@ class PlanSlatePdfService {
 
     pw.Widget cell(String text, {bool header = false}) => pw.Container(
       color: graphic && header ? PdfColor.fromHex('#1565C0') : null,
-      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      padding: pw.EdgeInsets.symmetric(
+        horizontal: graphic ? 4 : 2,
+        vertical: graphic ? 2 : 1,
+      ),
       child: pw.Text(
         text,
         style: pw.TextStyle(
-          fontSize: 8,
+          fontSize: graphic ? 8 : 7.2,
           fontWeight: header ? pw.FontWeight.bold : null,
           color: graphic && header ? PdfColors.white : null,
         ),
@@ -694,13 +1059,13 @@ class PlanSlatePdfService {
     return pw.Table(
       border: pw.TableBorder.all(width: 0.4),
       columnWidths: const {
-        0: pw.FlexColumnWidth(1.5),
-        1: pw.FlexColumnWidth(1.1),
-        2: pw.FlexColumnWidth(1.1),
-        3: pw.FlexColumnWidth(1.1),
-        4: pw.FlexColumnWidth(1.1),
-        5: pw.FlexColumnWidth(1.1),
-        6: pw.FlexColumnWidth(1.1),
+        0: pw.FlexColumnWidth(1.4),
+        1: pw.FlexColumnWidth(1.2),
+        2: pw.FlexColumnWidth(1.0),
+        3: pw.FlexColumnWidth(1.0),
+        4: pw.FlexColumnWidth(0.9),
+        5: pw.FlexColumnWidth(0.9),
+        6: pw.FlexColumnWidth(0.9),
       },
       children: [
         pw.TableRow(
@@ -952,11 +1317,14 @@ class PlanSlatePdfService {
   }) {
     pw.Widget cell(String text, {bool header = false}) => pw.Container(
       color: graphic && header ? PdfColor.fromHex('#1565C0') : null,
-      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      padding: pw.EdgeInsets.symmetric(
+        horizontal: graphic ? 4 : 2,
+        vertical: graphic ? 2 : 1,
+      ),
       child: pw.Text(
         text,
         style: pw.TextStyle(
-          fontSize: 9,
+          fontSize: graphic ? 9 : 7.5,
           fontWeight: header ? pw.FontWeight.bold : null,
           color: graphic && header ? PdfColors.white : null,
         ),
@@ -966,10 +1334,10 @@ class PlanSlatePdfService {
     return pw.Table(
       border: pw.TableBorder.all(width: 0.4),
       columnWidths: const {
-        0: pw.FlexColumnWidth(1.2),
-        1: pw.FlexColumnWidth(1),
-        2: pw.FlexColumnWidth(1),
-        3: pw.FlexColumnWidth(1.4),
+        0: pw.FlexColumnWidth(1.0),
+        1: pw.FlexColumnWidth(0.75),
+        2: pw.FlexColumnWidth(0.75),
+        3: pw.FlexColumnWidth(1.25),
       },
       children: [
         pw.TableRow(
@@ -1003,11 +1371,14 @@ class PlanSlatePdfService {
   }) {
     pw.Widget cell(String text, {bool header = false}) => pw.Container(
       color: graphic && header ? PdfColor.fromHex('#1565C0') : null,
-      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      padding: pw.EdgeInsets.symmetric(
+        horizontal: graphic ? 4 : 2,
+        vertical: graphic ? 2 : 1,
+      ),
       child: pw.Text(
         text,
         style: pw.TextStyle(
-          fontSize: 9,
+          fontSize: graphic ? 9 : 7.5,
           fontWeight: header ? pw.FontWeight.bold : null,
           color: graphic && header ? PdfColors.white : null,
         ),
@@ -1017,9 +1388,9 @@ class PlanSlatePdfService {
     return pw.Table(
       border: pw.TableBorder.all(width: 0.4),
       columnWidths: const {
-        0: pw.FlexColumnWidth(1),
-        1: pw.FlexColumnWidth(1),
-        2: pw.FlexColumnWidth(4),
+        0: pw.FlexColumnWidth(0.7),
+        1: pw.FlexColumnWidth(0.7),
+        2: pw.FlexColumnWidth(4.0),
       },
       children: [
         pw.TableRow(
@@ -1064,11 +1435,14 @@ class PlanSlatePdfService {
 
     pw.Widget cell(String text, {bool header = false}) => pw.Container(
       color: graphic && header ? PdfColor.fromHex('#1565C0') : null,
-      padding: const pw.EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+      padding: pw.EdgeInsets.symmetric(
+        horizontal: graphic ? 4 : 2,
+        vertical: graphic ? 2 : 1,
+      ),
       child: pw.Text(
         text,
         style: pw.TextStyle(
-          fontSize: 9,
+          fontSize: graphic ? 9 : 7.5,
           fontWeight: header ? pw.FontWeight.bold : null,
           color: graphic && header ? PdfColors.white : null,
         ),
@@ -1119,6 +1493,14 @@ class PlanSlatePdfService {
             ],
           ),
       ],
+      columnWidths: const {
+        0: pw.FlexColumnWidth(1.3),
+        1: pw.FlexColumnWidth(0.55),
+        2: pw.FlexColumnWidth(0.45),
+        3: pw.FlexColumnWidth(1.35),
+        4: pw.FlexColumnWidth(0.85),
+        5: pw.FlexColumnWidth(0.85),
+      },
     );
   }
 
