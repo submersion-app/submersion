@@ -189,13 +189,25 @@ void main() {
     test('moves past photos that could not be drawn, then gives up', () async {
       repository.automatic = [photo('a'), photo('b'), photo('c')];
       final sub = await pick();
-      final failed = container.read(failedCardPhotosProvider.notifier);
+      final failed = container.read(failedAutomaticCoversProvider.notifier);
       failed.markFailed('a');
       expect(sub.read()?.id, 'b');
       failed
         ..markFailed('b')
         ..markFailed('c');
       expect(sub.read(), isNull);
+    });
+
+    // The header draws the original, a dive card a thumbnail that may be on
+    // this device when the original is not.
+    test('its failures and the dive cards\' are kept apart', () async {
+      repository.automatic = [photo('a'), photo('b')];
+      final sub = await pick();
+      container.read(failedCardPhotosProvider.notifier).markFailed('a');
+      expect(sub.read()?.id, 'a');
+
+      container.read(failedAutomaticCoversProvider.notifier).markFailed('b');
+      expect(container.read(failedCardPhotosProvider), {'a'});
     });
 
     test('follows a change to the trip\'s photos', () async {

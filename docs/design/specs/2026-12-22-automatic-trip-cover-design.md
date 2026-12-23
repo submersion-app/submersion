@@ -51,9 +51,12 @@ Proposed here, for approval:
    (`CoverPhotoRepository`): on the trip, its dives or its side trips, and
    visible to the current profile. Photos known to be missing are left out.
 5. **A photo this device cannot draw** is passed over for the next in rank.
-   After three failures the header shows no photo, as today. This reuses the
-   list cards' record of failed photos, which lasts until the app restarts.
+   After three failures the header shows no photo, as today. The header
+   keeps its own record of failed photos, which lasts until the app restarts:
+   a dive card may still have the thumbnail of a photo whose original failed.
    A cover chosen by hand keeps today's behaviour.
+   A photo held only in cloud storage loads its original, as a chosen cover
+   does, so it is sharp; the stored thumbnail is only 512 px wide.
 6. **The unlocked header** shows the automatic photo with the caption "Picked
    automatically" and the Choose button, without Remove. Removing a chosen
    cover brings the automatic one back while the setting is on.

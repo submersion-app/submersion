@@ -71,13 +71,21 @@ final automaticTripCoversProvider = FutureProvider.autoDispose
       }
     });
 
+/// The automatic photos a trip's header could not draw this session. Its own
+/// list, not the dive cards' [failedCardPhotosProvider]: the header draws the
+/// original, and a card's thumbnail may be here when the original is not.
+final failedAutomaticCoversProvider =
+    StateNotifierProvider<FailedCardPhotosNotifier, Set<String>>(
+      (ref) => FailedCardPhotosNotifier(),
+    );
+
 /// The first of [automaticTripCoversProvider]'s photos this device has not
 /// failed to draw this session, or null for none (also while loading).
 final automaticTripCoverProvider = Provider.autoDispose
     .family<MediaItem?, String>((ref, tripId) {
       final photos = ref.watch(automaticTripCoversProvider(tripId)).value;
       if (photos == null || photos.isEmpty) return null;
-      final failed = ref.watch(failedCardPhotosProvider);
+      final failed = ref.watch(failedAutomaticCoversProvider);
       return photos.where((photo) => !failed.contains(photo.id)).firstOrNull;
     });
 

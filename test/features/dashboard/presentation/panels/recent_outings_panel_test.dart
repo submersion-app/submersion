@@ -291,13 +291,31 @@ void main() {
       updatedAt: DateTime(2026),
     );
 
-    Future<void> pumpCard(WidgetTester tester, Set<String> broken) async {
+    // Decoding runs outside the fake clock.
+    Future<void> settle(WidgetTester tester) async {
+      for (var i = 0; i < 10; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 20)),
+        );
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+    }
+
+    void readAgain(WidgetTester tester) => ProviderScope.containerOf(
+      tester.element(find.byType(RecentOutingsPanel)),
+    ).invalidate(homeRecentOutingsProvider);
+
+    Future<void> pumpCard(
+      WidgetTester tester,
+      Set<String> broken, {
+      MediaItem Function()? best,
+    }) async {
       await _pump(
         tester,
         outings: () async => [
           HomeOuting(
             outing: _outing('o', tripId: 't'),
-            cover: photo('a'),
+            cover: best?.call() ?? photo('a'),
             nextCovers: [photo('b')],
           ),
         ],
@@ -309,13 +327,7 @@ void main() {
           ),
         ],
       );
-      // Decoding runs outside the fake clock.
-      for (var i = 0; i < 10; i++) {
-        await tester.runAsync(
-          () => Future<void>.delayed(const Duration(milliseconds: 20)),
-        );
-        await tester.pump(const Duration(milliseconds: 50));
-      }
+      await settle(tester);
     }
 
     testWidgets('gives way to the next', (tester) async {
@@ -325,6 +337,35 @@ void main() {
         'b',
       );
       expect(find.byType(OutingSkyline), findsNothing);
+    });
+
+    testWidgets('keeps the photo that stood in when the outings are read '
+        'again', (tester) async {
+      await pumpCard(tester, {'a'});
+      readAgain(tester);
+      for (var i = 0; i < 4; i++) {
+        await tester.pump();
+        expect(
+          tester.widget<MediaItemView>(find.byType(MediaItemView)).item.id,
+          'b',
+        );
+        expect(find.byType(OutingSkyline), findsNothing);
+      }
+    });
+
+    testWidgets('is tried again once its own record changed', (tester) async {
+      final broken = {'a'};
+      var best = photo('a');
+      await pumpCard(tester, broken, best: () => best);
+
+      broken.clear();
+      best = best.copyWith(updatedAt: DateTime(2027));
+      readAgain(tester);
+      await settle(tester);
+      expect(
+        tester.widget<MediaItemView>(find.byType(MediaItemView)).item.id,
+        'a',
+      );
     });
 
     testWidgets('leaves the skyline once every one failed', (tester) async {

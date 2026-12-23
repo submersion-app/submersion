@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
-import 'package:submersion/features/dive_log/presentation/providers/card_photo_providers.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/pages/media_viewer_launcher.dart';
@@ -58,7 +57,7 @@ MediaItem? watchShownCover<T>(
 /// photo is tried (issue #6062). For a cover nobody chose: a chosen one
 /// keeps its place and its placeholder.
 void markCoverFailed(WidgetRef ref, MediaItem item) =>
-    ref.read(failedCardPhotosProvider.notifier).markFailed(item.id);
+    ref.read(failedAutomaticCoversProvider.notifier).markFailed(item.id);
 
 /// Opens the cover photo in the viewer.
 void openCoverPhoto(BuildContext context, MediaItem item) =>

@@ -7,6 +7,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_outings_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/outing_sites_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -14,8 +15,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 
 /// One postcard on Home's Recent outings panel: a cover, then the outing's
 /// name, dates and numbers. The cover is the outing's photo or video, or the
-/// next of them when one cannot be drawn; without one that can, a map of the sites dived, or the
-/// depth skyline when no site has a position.
+/// next of them when one cannot be drawn; without one that can, a map of the
+/// sites dived, or the depth skyline when no site has a position.
 class OutingCard extends ConsumerStatefulWidget {
   final HomeOuting outing;
 
@@ -36,25 +37,42 @@ class OutingCard extends ConsumerStatefulWidget {
 }
 
 class _OutingCardState extends ConsumerState<OutingCard> {
-  /// How many of the outing's covers could not be drawn: the next one is
-  /// shown, and none once they run out.
-  int _failedCovers = 0;
+  /// The outing's covers that could not be drawn, by photo id: the first of
+  /// the others is shown, and none once they run out.
+  Set<String> _failedCovers = const {};
   bool _coverReady = false;
 
   @override
   void didUpdateWidget(OutingCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.outing.cover?.id != widget.outing.cover?.id) {
-      _failedCovers = 0;
-      _coverReady = false;
-    } else if (_failedCovers > 0 &&
-        !identical(oldWidget.outing, widget.outing)) {
-      // Fresh data after a media or dive change: try a failed cover again
-      // (a file back on its drive, a photo a sync delivered).
-      _failedCovers = 0;
-      _coverReady = false;
+    if (identical(oldWidget.outing, widget.outing)) return;
+    final before = _coverOf(oldWidget.outing);
+    // Fresh data after a media or dive change. With nothing to show, every
+    // failed cover is tried again (a file back on its drive). With another
+    // photo in its place only one whose own row changed is (a photo a sync
+    // delivered), so a refresh does not blink the photo on show away.
+    if (before == null) {
+      _failedCovers = const {};
+    } else {
+      final held = _coversOf(oldWidget.outing).toSet();
+      _failedCovers = {
+        for (final cover in _coversOf(widget.outing))
+          if (_failedCovers.contains(cover.id) && held.contains(cover))
+            cover.id,
+      };
     }
+    if (_coverOf(widget.outing)?.id != before?.id) _coverReady = false;
   }
+
+  static List<MediaItem> _coversOf(HomeOuting outing) => [
+    ?outing.cover,
+    ...outing.nextCovers,
+  ];
+
+  /// What the card shows of [outing], or null for its map or skyline.
+  MediaItem? _coverOf(HomeOuting outing) => _coversOf(
+    outing,
+  ).where((cover) => !_failedCovers.contains(cover.id)).firstOrNull;
 
   @override
   Widget build(BuildContext context) {
@@ -66,10 +84,7 @@ class _OutingCardState extends ConsumerState<OutingCard> {
     final fill = backdropColorOf(context);
     final units = ref.watch(unitFormatterProvider);
     final outing = widget.outing.outing;
-    final cover = [
-      ?widget.outing.cover,
-      ...widget.outing.nextCovers,
-    ].elementAtOrNull(_failedCovers);
+    final cover = _coverOf(widget.outing);
     final name = outing.name ?? l10n.dashboard_outings_unnamed;
     final dates = outingDates(units, l10n, outing.firstDay, outing.lastDay);
     final stats = [
@@ -163,7 +178,10 @@ class _OutingCardState extends ConsumerState<OutingCard> {
                               onImageFailed: () {
                                 if (mounted) {
                                   setState(() {
-                                    _failedCovers++;
+                                    _failedCovers = {
+                                      ..._failedCovers,
+                                      cover.id,
+                                    };
                                     _coverReady = false;
                                   });
                                 }
