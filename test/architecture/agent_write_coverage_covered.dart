@@ -758,6 +758,10 @@ final covered = <String, String>{
     'lib/features/media/data/repositories/smart_album_tag_repoint.dart:'
             '$method':
         'tags',
+  // The photo that stands for a record (issue #5778).
+  '$media/cover_photo_repository.dart:setCover': 'sites',
+  'lib/features/equipment/data/repositories/gear_photo_repository.dart:setCover':
+      'equipment',
   for (final (file, method) in const [
     ('media_repository.dart', 'setManualElapsedSeconds'),
     ('media_repository.dart', 'reassignMediaToDive'),

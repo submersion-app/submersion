@@ -65,7 +65,8 @@ An agent changes your records, not the app or this device. These are only
 done in the app:
 
 - **Adding photos and files.** An agent edits a photo's moment, people,
-  species and colour, and deletes it, but never attaches one. Document pages
+  species and colour, chooses one already there as the cover of a site, dive,
+  trip or gear item, and deletes it, but never attaches one. Document pages
   are added in the app too.
 - **Deleting or merging diver profiles.** The app offers to move a profile's
   dives first.
