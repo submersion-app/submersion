@@ -189,8 +189,18 @@ Did you complete this step?
   it becomes the next step again.
 
 Either answer moves the reference time to now, so the re-check is not asked
-again until another full pause passes. No in-memory state is needed, and the
-rule holds across an app restart and across devices.
+again until another full pause passes. The answers are stored, so the rule
+holds across an app restart and across devices.
+
+Resetting the step a re-check would ask about settles the pause too: the
+diver has just said that step is not done, and the older step before it must
+not be asked about in its place. A reset stores no time, so the run screen
+remembers this only while it is open.
+
+The run is judged from the database at the moment of each action, before and
+after the question, and Complete checks there that no required step is
+pending. A tick that needs no question is written even if the diver leaves
+the screen before those reads finish.
 
 **The trace.** Each outcome shows as a line under the step's title, in an
 in-progress run and in a locked one:

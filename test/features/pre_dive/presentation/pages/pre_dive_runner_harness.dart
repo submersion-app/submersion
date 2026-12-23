@@ -46,6 +46,17 @@ class FakeRunStore implements PreDiveSessionRepository {
   /// write has landed and the page's providers have not caught up yet.
   bool announceChanges = true;
 
+  /// How long each read of the run takes, as when a sync holds the database.
+  Duration readDelay = Duration.zero;
+
+  Future<T> _read<T>(T Function() value) async {
+    if (readDelay > Duration.zero) await Future<void>.delayed(readDelay);
+    return value();
+  }
+
+  bool _isDone(String id) =>
+      items.any((i) => i.id == id && i.state == PreDiveItemState.done);
+
   final _changes = StreamController<void>.broadcast();
 
   void _announce() {
@@ -68,16 +79,19 @@ class FakeRunStore implements PreDiveSessionRepository {
   Stream<void> watchSessionsChanges() => _changes.stream;
 
   @override
-  Future<PreDiveSession?> getSessionById(String id) async => lockedElsewhere
-      ? session.copyWith(status: PreDiveSessionStatus.completed)
-      : session;
+  Future<PreDiveSession?> getSessionById(String id) => _read(
+    () => lockedElsewhere
+        ? session.copyWith(status: PreDiveSessionStatus.completed)
+        : session,
+  );
 
   @override
-  Future<List<PreDiveSessionItem>> getItemsForSession(String id) async => items;
+  Future<List<PreDiveSessionItem>> getItemsForSession(String id) =>
+      _read(() => items);
 
   @override
-  Future<List<PreDiveSessionSection>> getSectionsForSession(String id) async =>
-      sections;
+  Future<List<PreDiveSessionSection>> getSectionsForSession(String id) =>
+      _read(() => sections);
 
   @override
   Future<void> updateItemState({
@@ -116,6 +130,7 @@ class FakeRunStore implements PreDiveSessionRepository {
     required String itemId,
   }) async {
     _refuseIfLocked();
+    if (!_isDone(itemId)) return;
     reconfirmed.add(itemId);
     _replace(itemId, (i) => i.copyWith(reconfirmedAt: clock.now()));
   }
@@ -126,6 +141,7 @@ class FakeRunStore implements PreDiveSessionRepository {
     required String itemId,
   }) async {
     _refuseIfLocked();
+    if (!_isDone(itemId)) return;
     failed.add(itemId);
     _replace(
       itemId,

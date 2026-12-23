@@ -78,16 +78,23 @@ class ChecklistSessionEngine {
 
   /// Whether the diver must confirm the last ticked step before going on.
   /// Only a strict-order run in progress asks. A null [pause] is Off.
+  /// [settledAt] is a moment the diver was known to be at the run without a
+  /// stored time to show for it; the pause is not measured from before it.
   static bool isRecheckDue({
     required PreDiveSession session,
     required List<PreDiveSessionItem> items,
     required Duration? pause,
     required DateTime now,
+    DateTime? settledAt,
   }) {
     if (session.isLocked || !session.strictOrder || pause == null) {
       return false;
     }
-    final reference = recheckReference(items);
-    return reference != null && now.difference(reference) > pause;
+    var reference = recheckReference(items);
+    if (reference == null) return false;
+    if (settledAt != null && settledAt.isAfter(reference)) {
+      reference = settledAt;
+    }
+    return now.difference(reference) > pause;
   }
 }

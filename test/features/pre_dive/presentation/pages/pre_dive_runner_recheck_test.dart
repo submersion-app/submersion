@@ -447,4 +447,97 @@ void main() {
     expect(find.text('Sync conflict'), findsOneWidget);
     expect(find.text(_title), findsNothing);
   });
+
+  Future<void> reset(WidgetTester tester, int row) async {
+    await tester.tap(find.byType(PopupMenuButton<String>).at(row));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reset to pending'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('undoing the last tick does not ask about the step before', (
+    tester,
+  ) async {
+    final store = await pumpRun(
+      tester,
+      items: [step(0, minutesAgo: 12), step(1, minutesAgo: 1), step(2)],
+    );
+    await reset(tester, 1);
+    await tester.tap(find.text('Step 1'));
+    await tester.pumpAndSettle();
+    expect(find.text(_title), findsNothing);
+    expect(store.writes.map((w) => w.state), [
+      PreDiveItemState.pending,
+      PreDiveItemState.done,
+    ]);
+  });
+
+  testWidgets('undoing two ticks in a row does not ask either', (tester) async {
+    await pumpRun(
+      tester,
+      items: [
+        step(0, minutesAgo: 40),
+        step(1, minutesAgo: 25),
+        step(2, minutesAgo: 1),
+      ],
+    );
+    await reset(tester, 2);
+    await reset(tester, 1);
+    await tester.tap(find.text('Step 1'));
+    await tester.pumpAndSettle();
+    expect(find.text(_title), findsNothing);
+  });
+
+  testWidgets('a pause after an undo still asks', (tester) async {
+    await pumpRun(
+      tester,
+      items: [step(0, minutesAgo: 12), step(1, minutesAgo: 1), step(2)],
+    );
+    await reset(tester, 1);
+    await tester.pump(const Duration(minutes: 11));
+    await tester.tap(find.text('Step 1'));
+    await tester.pumpAndSettle();
+    expect(find.text(_title), findsOneWidget);
+  });
+
+  testWidgets('resetting an earlier step does not settle a pause', (
+    tester,
+  ) async {
+    await pumpRun(
+      tester,
+      items: [step(0, minutesAgo: 3), step(1, minutesAgo: 2), step(2)],
+    );
+    await tester.pump(const Duration(minutes: 20));
+    await reset(tester, 0);
+    await tester.tap(find.text('Step 0'));
+    await tester.pumpAndSettle();
+    expect(find.text(_title), findsOneWidget);
+  });
+
+  group('a Yes about a step that changed meanwhile', () {
+    testWidgets('does not let the waiting reading through', (tester) async {
+      final store = await pumpRun(
+        tester,
+        items: [
+          step(0, minutesAgo: 2),
+          step(1, type: PreDiveItemType.value),
+        ],
+      );
+      await tester.tap(find.text('Step 1'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), '11');
+      await tester.pump(const Duration(minutes: 20));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.text(_title), findsOneWidget);
+
+      // Reset on another device while the question stands.
+      store.announceChanges = false;
+      store.items = [step(0), store.items.last];
+      await tester.tap(find.text(_yes));
+      await tester.pumpAndSettle();
+      expect(store.reconfirmed, isEmpty);
+      expect(store.writes, isEmpty);
+    });
+  });
 }

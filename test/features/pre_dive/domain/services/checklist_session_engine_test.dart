@@ -255,6 +255,28 @@ void main() {
       expect(due(items, now: no.add(const Duration(minutes: 11))), isTrue);
     });
 
+    test('a settled moment restarts the pause, an older one does not', () {
+      final items = [done(0, t0), pending(1)];
+      final settled = t0.add(const Duration(minutes: 20));
+      bool dueAt(DateTime now, DateTime settledAt) =>
+          ChecklistSessionEngine.isRecheckDue(
+            session: session(strict: true),
+            items: items,
+            pause: tenMinutes,
+            now: now,
+            settledAt: settledAt,
+          );
+      expect(dueAt(settled.add(const Duration(minutes: 5)), settled), isFalse);
+      expect(dueAt(settled.add(const Duration(minutes: 11)), settled), isTrue);
+      expect(
+        dueAt(
+          t0.add(const Duration(minutes: 11)),
+          t0.subtract(const Duration(hours: 1)),
+        ),
+        isTrue,
+      );
+    });
+
     test('a clock that moved back is never due', () {
       expect(
         due([

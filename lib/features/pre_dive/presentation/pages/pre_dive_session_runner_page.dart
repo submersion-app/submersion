@@ -16,6 +16,7 @@ import 'package:submersion/features/pre_dive/presentation/widgets/recheck_dialog
 import 'package:submersion/features/pre_dive/presentation/widgets/session_item_tile.dart';
 import 'package:submersion/features/pre_dive/presentation/widgets/session_progress_row.dart';
 import 'package:submersion/features/pre_dive/presentation/widgets/session_section_header.dart';
+import 'package:submersion/features/pre_dive/presentation/widgets/step_note_dialog.dart';
 import 'package:submersion/features/pre_dive/presentation/widgets/value_entry_dialog.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -25,9 +26,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// and per-item completedAt stamped at tap time is honest audit evidence.
 ///
 /// A strict-order run that sat for longer than the diver's pause asks whether
-/// the last ticked step was really done before it goes on (issue #6075). What
-/// was asked and answered lives in the steps' stored times, not here, so it
-/// holds across a restart and on the diver's other devices.
+/// the last ticked step was really done before it goes on (issue #6075). The
+/// answers live in the steps' stored times, not here, so they hold across a
+/// restart and on the diver's other devices.
 class PreDiveSessionRunnerPage extends ConsumerStatefulWidget {
   final String sessionId;
 
@@ -54,6 +55,10 @@ class _PreDiveSessionRunnerPageState
     extends ConsumerState<PreDiveSessionRunnerPage> {
   late final AppLifecycleListener _lifecycle;
 
+  /// Outlives the page, unlike `ref`. A tick is judged against the store
+  /// before it is written, and a diver who leaves meanwhile must not lose it.
+  late final ProviderContainer _container;
+
   /// Any dialog this page opened. Coming back to the app does not stack a
   /// re-check on top of one; the write behind that dialog asks instead.
   bool _dialogOpen = false;
@@ -62,6 +67,11 @@ class _PreDiveSessionRunnerPageState
   /// The step to bring into view once its reset reaches the list.
   String? _scrollToStep;
   final _stepKeys = <String, GlobalKey>{};
+
+  /// When the diver last took back the step a re-check would ask about. That
+  /// answers it as a "No" does, but a plain reset stores no time. Lost when
+  /// the page closes, which only makes the run ask once more.
+  DateTime? _settledAt;
 
   /// A strict-order run in progress keeps the screen on, within a bound.
   final _screenHold = LapsingScreenHold();
@@ -72,6 +82,7 @@ class _PreDiveSessionRunnerPageState
   @override
   void initState() {
     super.initState();
+    _container = ProviderScope.containerOf(context, listen: false);
     _lifecycle = AppLifecycleListener(onResume: _onResume);
   }
 
@@ -118,10 +129,11 @@ class _PreDiveSessionRunnerPageState
     wanted ? _touchScreenHold() : _screenHold.release();
   }
 
-  /// Opens a dialog, or returns null as if cancelled when one is open already:
-  /// taps can queue while the settings load, and two must not stack.
+  /// Opens a dialog, or returns null as if cancelled when the page is gone or
+  /// a dialog is open already: taps can queue while the settings load, and two
+  /// must not stack.
   Future<T?> _whileDialogOpen<T>(Future<T?> Function() open) async {
-    if (_dialogOpen) return null;
+    if (_dialogOpen || !mounted) return null;
     _dialogOpen = true;
     try {
       return await open();
@@ -131,47 +143,67 @@ class _PreDiveSessionRunnerPageState
     }
   }
 
-  /// Asks about the last ticked step when a pause makes that due, and records
-  /// the answer. With [acting], also holds the diver back from a step that is
-  /// no longer theirs to take.
-  ///
-  /// Judged from the store, not from what the page has drawn: a run can change
-  /// on another device, and an answer takes a moment to reach the list. Read
-  /// from the page, that would ask about the wrong step, or ask twice.
-  Future<_Recheck> _recheck({PreDiveSessionItem? acting}) async {
-    if (_dialogOpen) return _Recheck.held;
-    final drawn = ref.read(preDiveSessionProvider(sessionId)).value;
-    if (drawn == null) return _Recheck.held;
-    if (drawn.isLocked || !drawn.strictOrder) return _Recheck.notDue;
-    // Before the settings load the pause reads as the default, which would
-    // ask a diver who chose Off. A failed load leaves the default standing.
-    try {
-      await ref.read(settingsProvider.notifier).settingsLoaded;
-    } catch (_) {}
-    if (!mounted) return _Recheck.held;
-    final repository = ref.read(preDiveSessionRepositoryProvider);
+  /// The run as the store holds it now, its steps in drawn order, or null when
+  /// it is gone. A run can change on another device, and an answer takes a
+  /// moment to reach the list; judged from the page, that would ask about the
+  /// wrong step, ask twice, or finish a run that is not finished.
+  Future<({PreDiveSession session, List<PreDiveSessionItem> steps})?>
+  _storedRun() async {
+    final repository = _container.read(preDiveSessionRepositoryProvider);
     final (session, items, sections) = await (
       repository.getSessionById(sessionId),
       repository.getItemsForSession(sessionId),
       repository.getSectionsForSession(sessionId),
     ).wait;
-    if (!mounted || _dialogOpen || session == null) return _Recheck.held;
-    final ordered = _displayOrder(items, sections);
+    if (session == null) return null;
+    return (session: session, steps: _displayOrder(items, sections));
+  }
+
+  /// Asks about the last ticked step when a pause makes that due, and records
+  /// the answer. With [acting], also holds the diver back from a step that is
+  /// no longer theirs to take.
+  Future<_Recheck> _recheck({PreDiveSessionItem? acting}) async {
+    if (_dialogOpen) return _Recheck.held;
+    final drawn = _container.read(preDiveSessionProvider(sessionId)).value;
+    if (drawn == null) return _Recheck.held;
+    if (drawn.isLocked || !drawn.strictOrder) return _Recheck.notDue;
+    // Before the settings load the pause reads as the default, which would
+    // ask a diver who chose Off. A failed load leaves the default standing.
+    try {
+      await _container.read(settingsProvider.notifier).settingsLoaded;
+    } catch (_) {}
+    var run = await _storedRun();
+    if (_dialogOpen || run == null) return _Recheck.held;
     final due = ChecklistSessionEngine.isRecheckDue(
-      session: session,
-      items: ordered,
-      pause: ref.read(checklistRecheckPauseProvider).duration,
+      session: run.session,
+      items: run.steps,
+      pause: _container.read(checklistRecheckPauseProvider).duration,
       now: clock.now(),
+      settledAt: _settledAt,
     );
     if (due) {
-      final step = ChecklistSessionEngine.recheckCandidate(ordered)!;
+      final step = ChecklistSessionEngine.recheckCandidate(run.steps)!;
+      // Null too when the page has closed: nobody is there to ask, so nothing
+      // that needs the answer may go on.
       final done = await _whileDialogOpen(() => _askAndRecord(step));
-      if (!mounted || done != true) return _Recheck.held;
+      if (done != true) return _Recheck.held;
+      // The question can stand for hours. What the "Yes" confirmed, and what
+      // comes next, are read again.
+      run = await _storedRun();
+      if (run == null) return _Recheck.held;
+      final confirmed = run.steps.any(
+        (i) => i.id == step.id && i.state == PreDiveItemState.done,
+      );
+      if (!confirmed) return _Recheck.held;
     }
     if (acting != null) {
-      final current = ordered.where((i) => i.id == acting.id).firstOrNull;
+      final current = run.steps.where((i) => i.id == acting.id).firstOrNull;
       if (current == null ||
-          !ChecklistSessionEngine.isItemActionable(session, ordered, current)) {
+          !ChecklistSessionEngine.isItemActionable(
+            run.session,
+            run.steps,
+            current,
+          )) {
         return _Recheck.held;
       }
     }
@@ -182,8 +214,8 @@ class _PreDiveSessionRunnerPageState
   /// none, or nowhere to store it.
   Future<bool?> _askAndRecord(PreDiveSessionItem step) async {
     final done = await showRecheckDialog(context, step: step);
-    if (!mounted || done == null) return null;
-    final repository = ref.read(preDiveSessionRepositoryProvider);
+    if (done == null) return null;
+    final repository = _container.read(preDiveSessionRepositoryProvider);
     try {
       if (done) {
         await repository.recordReconfirmed(
@@ -209,21 +241,32 @@ class _PreDiveSessionRunnerPageState
   }
 
   /// Runs [action] unless a re-check is due. When one is, the diver answers it
-  /// and then acts again.
+  /// and then acts again. The action goes on even if the page has closed.
   Future<void> _act(
     Future<void> Function() action, {
     PreDiveSessionItem? on,
   }) async {
     _touchScreenHold();
-    if (await _recheck(acting: on) == _Recheck.notDue && mounted) {
-      await action();
-    }
+    if (await _recheck(acting: on) == _Recheck.notDue) await action();
   }
 
   /// Whether a write may follow a dialog the diver may have walked away from.
   /// Here a "Yes" is enough to go on, so what they typed is not lost.
   Future<bool> _mayWrite({PreDiveSessionItem? on}) async =>
-      await _recheck(acting: on) != _Recheck.held && mounted;
+      await _recheck(acting: on) != _Recheck.held;
+
+  /// Takes a step back to pending. Taking back the step a re-check would ask
+  /// about settles the pause: the diver has just said it is not done, and the
+  /// older step before it must not be asked about in its place.
+  Future<void> _reset(
+    List<PreDiveSessionItem> steps,
+    PreDiveSessionItem item,
+  ) async {
+    if (ChecklistSessionEngine.recheckCandidate(steps)?.id == item.id) {
+      _settledAt = clock.now();
+    }
+    await _setState(item, PreDiveItemState.pending);
+  }
 
   /// Brings the step a "No" sent the diver back to into view, once the list
   /// shows it as pending.
@@ -282,7 +325,7 @@ class _PreDiveSessionRunnerPageState
     bool freezeOverdueServices = false,
     double? sourceValueNumber,
   }) {
-    return ref
+    return _container
         .read(preDiveSessionRepositoryProvider)
         .updateItemState(
           sessionId: sessionId,
@@ -343,7 +386,7 @@ class _PreDiveSessionRunnerPageState
     if (equipmentId == null) return null;
     // The same batched evaluation the rows display, so freezing a row never
     // brings back a provider per row.
-    final clocks = await ref.read(
+    final clocks = await _container.read(
       sessionServiceClocksProvider(sessionId).future,
     );
     final statuses = clocks[equipmentId] ?? const [];
@@ -376,7 +419,7 @@ class _PreDiveSessionRunnerPageState
           ),
         ),
       );
-      if (entry == null || !mounted) return;
+      if (entry == null) return;
       final probe = item.copyWith(
         valueNumber: entry.value,
         sourceValueNumber: sourceValue,
@@ -387,8 +430,10 @@ class _PreDiveSessionRunnerPageState
         final keep = await _whileDialogOpen(
           () => showOutOfRangeDialog(context, probe: probe),
         );
-        if (!mounted) return;
-        if (keep != true) continue;
+        if (keep != true) {
+          if (!mounted) return;
+          continue;
+        }
         state = PreDiveItemState.flagged;
       }
       if (!await _mayWrite(on: item)) return;
@@ -438,7 +483,7 @@ class _PreDiveSessionRunnerPageState
     final note = await _whileDialogOpen(
       () => showDialog<String>(
         context: context,
-        builder: (context) => _NoteDialog(item: item),
+        builder: (context) => StepNoteDialog(item: item),
       ),
     );
     if (note == null || !mounted) return;
@@ -451,7 +496,7 @@ class _PreDiveSessionRunnerPageState
     final note = await _whileDialogOpen(
       () => showDialog<String>(
         context: context,
-        builder: (context) => _NoteDialog(item: item),
+        builder: (context) => StepNoteDialog(item: item),
       ),
     );
     // Flagging without a note is allowed; dialog cancel aborts.
@@ -459,18 +504,33 @@ class _PreDiveSessionRunnerPageState
     await _resolve(item, PreDiveItemState.flagged, note: note);
   }
 
-  Future<void> _complete(List<PreDiveSessionItem> items) async {
-    final l10n = context.l10n;
-    final flagged = ChecklistSessionEngine.flaggedCount(items);
+  /// Completes the run if it is still ready to be: a required step may have
+  /// been reset since the button was drawn, here by a "No" or elsewhere, and a
+  /// completed run is locked for good.
+  Future<void> _complete() async {
+    var run = await _storedRun();
+    if (run == null || !_isReady(run.session, run.steps)) return;
+    final flagged = ChecklistSessionEngine.flaggedCount(run.steps);
     if (flagged > 0) {
+      if (!mounted) return;
+      final l10n = context.l10n;
       final confirmed = await _confirm(
         message: l10n.preDive_runner_completeFlagged(flagged),
         action: l10n.preDive_runner_complete,
       );
       if (!confirmed || !await _mayWrite()) return;
+      run = await _storedRun();
+      if (run == null || !_isReady(run.session, run.steps)) return;
     }
-    await ref.read(preDiveSessionRepositoryProvider).completeSession(sessionId);
+    await _container
+        .read(preDiveSessionRepositoryProvider)
+        .completeSession(sessionId);
   }
+
+  static bool _isReady(
+    PreDiveSession session,
+    List<PreDiveSessionItem> steps,
+  ) => !session.isLocked && ChecklistSessionEngine.canComplete(steps);
 
   Future<void> _abort() async {
     final l10n = context.l10n;
@@ -667,8 +727,7 @@ class _PreDiveSessionRunnerPageState
                               _act(() => _editValue(items, item), on: item),
                           staleSourceValue: _staleSourceValue(items, item),
                           onAddNote: () => _addNote(item),
-                          onReset: () =>
-                              _setState(item, PreDiveItemState.pending),
+                          onReset: () => _reset(displayOrdered, item),
                         ),
                   ],
                   if (hideDone && items.isNotEmpty && resolved == items.length)
@@ -695,63 +754,11 @@ class _PreDiveSessionRunnerPageState
                   style: FilledButton.styleFrom(
                     minimumSize: const Size.fromHeight(52),
                   ),
-                  onPressed: canComplete
-                      ? () => _act(() => _complete(items))
-                      : null,
+                  onPressed: canComplete ? () => _act(_complete) : null,
                   child: Text(l10n.preDive_runner_complete),
                 ),
               ),
             ),
-    );
-  }
-}
-
-/// Free-text note entry, used for Add note and for Flag.
-class _NoteDialog extends StatefulWidget {
-  final PreDiveSessionItem item;
-
-  const _NoteDialog({required this.item});
-
-  @override
-  State<_NoteDialog> createState() => _NoteDialogState();
-}
-
-class _NoteDialogState extends State<_NoteDialog> {
-  late final TextEditingController _noteController;
-
-  @override
-  void initState() {
-    super.initState();
-    _noteController = TextEditingController(text: widget.item.note);
-  }
-
-  @override
-  void dispose() {
-    _noteController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    return AlertDialog(
-      title: Text(widget.item.title),
-      content: TextField(
-        controller: _noteController,
-        autofocus: true,
-        decoration: InputDecoration(labelText: l10n.preDive_runner_addNote),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.common_action_cancel),
-        ),
-        FilledButton(
-          onPressed: () =>
-              Navigator.of(context).pop(_noteController.text.trim()),
-          child: Text(l10n.common_action_ok),
-        ),
-      ],
     );
   }
 }
