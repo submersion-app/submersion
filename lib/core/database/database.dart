@@ -241,6 +241,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     RuleRunChanges,
     // Training courses (v1.5)
     Courses,
+    // Everyone who taught a course (v475, issue #5728)
+    CourseInstructors,
     // Course requirement tracker (v121)
     CourseRequirements,
     CourseRequirementDives,
@@ -388,7 +390,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 465;
+  static const int currentSchemaVersion = 475;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2214,6 +2216,10 @@ class AppDatabase extends _$AppDatabase {
     // move. Numbered 465: open #6014, #6043, #6045 and #6048 claim 463 and
     // #6018 464.
     465,
+    // v475: course_instructors, everyone who taught a course (issue #5728).
+    // A new synced table, seeded from each course's single instructor; the
+    // floor does not move. Numbered 475: open PRs claim 466 to 474.
+    475,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
