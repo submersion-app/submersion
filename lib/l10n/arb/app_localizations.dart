@@ -74819,6 +74819,78 @@ abstract class AppLocalizations {
   /// **'After a decompression dive: {hours} h guideline'**
   String safetyHub_noFly_category_deco(int hours);
 
+  /// No description provided for @surfaceStatus_noFly.
+  ///
+  /// In en, this message translates to:
+  /// **'No-fly'**
+  String get surfaceStatus_noFly;
+
+  /// Abbreviation of "surface interval", on the smallest Lock Screen widget
+  ///
+  /// In en, this message translates to:
+  /// **'SI'**
+  String get surfaceStatus_surfaceIntervalShort;
+
+  /// No description provided for @surfaceStatus_since.
+  ///
+  /// In en, this message translates to:
+  /// **'Since {time}'**
+  String surfaceStatus_since(String time);
+
+  /// No description provided for @surfaceStatus_guideline_single.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h guideline, single dive'**
+  String surfaceStatus_guideline_single(int hours);
+
+  /// No description provided for @surfaceStatus_guideline_repetitive.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h guideline, repetitive dives'**
+  String surfaceStatus_guideline_repetitive(int hours);
+
+  /// No description provided for @surfaceStatus_guideline_deco.
+  ///
+  /// In en, this message translates to:
+  /// **'{hours} h guideline, decompression dive'**
+  String surfaceStatus_guideline_deco(int hours);
+
+  /// No description provided for @surfaceStatus_noRecentDives.
+  ///
+  /// In en, this message translates to:
+  /// **'No recent dives'**
+  String get surfaceStatus_noRecentDives;
+
+  /// No description provided for @surfaceStatus_inWater.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive in progress'**
+  String get surfaceStatus_inWater;
+
+  /// No description provided for @surfaceStatus_didYouSurface.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you surface? Open Submersion'**
+  String get surfaceStatus_didYouSurface;
+
+  /// No description provided for @surfaceStatus_switch_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Activity after a dive'**
+  String get surfaceStatus_switch_title;
+
+  /// No description provided for @surfaceStatus_switch_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface interval and no-fly time on the Lock Screen, in the Dynamic Island and on Apple Watch'**
+  String get surfaceStatus_switch_subtitle;
+
+  /// No description provided for @surfaceStatus_switch_offInSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Live Activities are off for Submersion in iOS Settings'**
+  String get surfaceStatus_switch_offInSettings;
+
   /// No description provided for @safetyHub_noFly_disclaimer.
   ///
   /// In en, this message translates to:

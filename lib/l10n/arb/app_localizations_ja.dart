@@ -45876,6 +45876,52 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get surfaceStatus_noFly => '飛行機搭乗制限';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => '水面休息';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return '$timeから';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return '目安$hours h、ダイブ1本';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return '目安$hours h、反復ダイブ';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return '目安$hours h、減圧ダイブ';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => '最近のダイブはありません';
+
+  @override
+  String get surfaceStatus_inWater => 'ダイブ中';
+
+  @override
+  String get surfaceStatus_didYouSurface => '浮上しましたか？Submersionを開いてください';
+
+  @override
+  String get surfaceStatus_switch_title => 'ダイブ後のライブアクティビティ';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      '水面休息時間と飛行機搭乗制限を、ロック画面、Dynamic Island、Apple Watchに表示します';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'iOSの設定でSubmersionのライブアクティビティがオフになっています';
+
+  @override
   String get safetyHub_noFly_disclaimer =>
       '前回のダイブからのDAN/UHMSガイドラインによる間隔です。ダイブコンピューターの飛行機搭乗禁止時間に代わるものではありません。';
 

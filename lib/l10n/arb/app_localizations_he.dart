@@ -46827,6 +46827,52 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get surfaceStatus_noFly => 'איסור טיסה';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => 'מרווח';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return 'מאז $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return 'הנחיה של $hours שעות, צלילה בודדת';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return 'הנחיה של $hours שעות, צלילות חוזרות';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return 'הנחיה של $hours שעות, צלילת דקומפרסיה';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => 'אין צלילות אחרונות';
+
+  @override
+  String get surfaceStatus_inWater => 'צלילה מתבצעת';
+
+  @override
+  String get surfaceStatus_didYouSurface => 'יצאתם מהמים? פתחו את Submersion';
+
+  @override
+  String get surfaceStatus_switch_title => 'פעילות בזמן אמת אחרי צלילה';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      'מרווח השטח וזמן איסור הטיסה במסך הנעילה, ב-Dynamic Island וב-Apple Watch';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'הפעילויות בזמן אמת כבויות עבור Submersion בהגדרות iOS';
+
+  @override
   String get safetyHub_noFly_disclaimer =>
       'הנחיות DAN/UHMS מאז הצלילה האחרונה. אינו תחליף לזמן איסור הטיסה של מחשב הצלילה שלך.';
 

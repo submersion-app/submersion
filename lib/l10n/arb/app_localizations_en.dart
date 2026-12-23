@@ -47201,6 +47201,52 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get surfaceStatus_noFly => 'No-fly';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => 'SI';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return 'Since $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return '$hours h guideline, single dive';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return '$hours h guideline, repetitive dives';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return '$hours h guideline, decompression dive';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => 'No recent dives';
+
+  @override
+  String get surfaceStatus_inWater => 'Dive in progress';
+
+  @override
+  String get surfaceStatus_didYouSurface => 'Did you surface? Open Submersion';
+
+  @override
+  String get surfaceStatus_switch_title => 'Live Activity after a dive';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      'Surface interval and no-fly time on the Lock Screen, in the Dynamic Island and on Apple Watch';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'Live Activities are off for Submersion in iOS Settings';
+
+  @override
   String get safetyHub_noFly_disclaimer =>
       'DAN/UHMS guideline intervals from your last dive. Not a substitute for your dive computer\'s no-fly time.';
 

@@ -48095,6 +48095,54 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get surfaceStatus_noFly => 'Interdiction de vol';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => 'IS';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return 'Depuis $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return 'Recommandation de $hours h, plongée unique';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return 'Recommandation de $hours h, plongées successives';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return 'Recommandation de $hours h, plongée avec décompression';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => 'Aucune plongée récente';
+
+  @override
+  String get surfaceStatus_inWater => 'Plongée en cours';
+
+  @override
+  String get surfaceStatus_didYouSurface =>
+      'Êtes-vous sorti de l\'eau ? Ouvrez Submersion';
+
+  @override
+  String get surfaceStatus_switch_title =>
+      'Activité en direct après une plongée';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      'Intervalle de surface et interdiction de vol sur l\'écran verrouillé, dans la Dynamic Island et sur l\'Apple Watch';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'Les activités en direct sont désactivées pour Submersion dans les réglages iOS';
+
+  @override
   String get safetyHub_noFly_disclaimer =>
       'Recommandations DAN/UHMS depuis votre dernière plongée. Ne remplace pas le temps d\'interdiction de vol de votre ordinateur de plongée.';
 

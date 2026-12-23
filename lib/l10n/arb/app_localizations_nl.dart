@@ -47661,6 +47661,53 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get surfaceStatus_noFly => 'Vliegverbod';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => 'OI';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return 'Sinds $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return 'Richtlijn van $hours u, enkele duik';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return 'Richtlijn van $hours u, herhalingsduiken';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return 'Richtlijn van $hours u, decompressieduik';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => 'Geen recente duiken';
+
+  @override
+  String get surfaceStatus_inWater => 'Duik bezig';
+
+  @override
+  String get surfaceStatus_didYouSurface =>
+      'Ben je boven gekomen? Open Submersion';
+
+  @override
+  String get surfaceStatus_switch_title => 'Live activiteit na een duik';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      'Oppervlakte-interval en vliegverbod op het toegangsscherm, in het Dynamic Island en op de Apple Watch';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'Live activiteiten staan uit voor Submersion in de iOS-instellingen';
+
+  @override
   String get safetyHub_noFly_disclaimer =>
       'DAN/UHMS-richtlijnen vanaf je laatste duik. Geen vervanging voor de no-fly-tijd van je duikcomputer.';
 

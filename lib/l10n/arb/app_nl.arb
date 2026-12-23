@@ -13785,6 +13785,18 @@
       }
     }
   },
+  "surfaceStatus_noFly": "Vliegverbod",
+  "surfaceStatus_surfaceIntervalShort": "OI",
+  "surfaceStatus_since": "Sinds {time}",
+  "surfaceStatus_guideline_single": "Richtlijn van {hours} u, enkele duik",
+  "surfaceStatus_guideline_repetitive": "Richtlijn van {hours} u, herhalingsduiken",
+  "surfaceStatus_guideline_deco": "Richtlijn van {hours} u, decompressieduik",
+  "surfaceStatus_noRecentDives": "Geen recente duiken",
+  "surfaceStatus_inWater": "Duik bezig",
+  "surfaceStatus_didYouSurface": "Ben je boven gekomen? Open Submersion",
+  "surfaceStatus_switch_title": "Live activiteit na een duik",
+  "surfaceStatus_switch_subtitle": "Oppervlakte-interval en vliegverbod op het toegangsscherm, in het Dynamic Island en op de Apple Watch",
+  "surfaceStatus_switch_offInSettings": "Live activiteiten staan uit voor Submersion in de iOS-instellingen",
   "safetyHub_noFly_disclaimer": "DAN/UHMS-richtlijnen vanaf je laatste duik. Geen vervanging voor de no-fly-tijd van je duikcomputer.",
   "diveLog_detail_altitudeMismatch_title": "Duikstek ligt op hoogte",
   "diveLog_detail_altitudeMismatch_subtitle": "Deze stek heeft een hoogte geregistreerd maar de duik niet, dus de deco-analyse ging uit van zeeniveau. Stel de hoogte van de duik in om dit te corrigeren.",

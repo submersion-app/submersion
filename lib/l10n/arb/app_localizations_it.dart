@@ -47990,6 +47990,53 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get surfaceStatus_noFly => 'No-fly';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => 'IS';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return 'Da $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return 'Linea guida di $hours h, singola immersione';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return 'Linea guida di $hours h, immersioni ripetitive';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return 'Linea guida di $hours h, immersione con decompressione';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => 'Nessuna immersione recente';
+
+  @override
+  String get surfaceStatus_inWater => 'Immersione in corso';
+
+  @override
+  String get surfaceStatus_didYouSurface => 'Sei riemerso? Apri Submersion';
+
+  @override
+  String get surfaceStatus_switch_title =>
+      'Attività in tempo reale dopo un\'immersione';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      'Intervallo di superficie e tempo no-fly sulla schermata di blocco, nella Dynamic Island e su Apple Watch';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'Le attività in tempo reale sono disattivate per Submersion nelle impostazioni di iOS';
+
+  @override
   String get safetyHub_noFly_disclaimer =>
       'Linee guida DAN/UHMS dall\'ultima immersione. Non sostituisce il tempo no-fly del tuo computer subacqueo.';
 

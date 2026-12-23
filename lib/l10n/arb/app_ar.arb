@@ -13785,6 +13785,18 @@
       }
     }
   },
+  "surfaceStatus_noFly": "حظر الطيران",
+  "surfaceStatus_surfaceIntervalShort": "فترة السطح",
+  "surfaceStatus_since": "منذ {time}",
+  "surfaceStatus_guideline_single": "إرشاد {hours} ساعة، غطسة واحدة",
+  "surfaceStatus_guideline_repetitive": "إرشاد {hours} ساعة، غطسات متكررة",
+  "surfaceStatus_guideline_deco": "إرشاد {hours} ساعة، غطسة بتخفيف الضغط",
+  "surfaceStatus_noRecentDives": "لا توجد غطسات حديثة",
+  "surfaceStatus_inWater": "غطسة جارية",
+  "surfaceStatus_didYouSurface": "هل صعدت؟ افتح Submersion",
+  "surfaceStatus_switch_title": "نشاط مباشر بعد الغطسة",
+  "surfaceStatus_switch_subtitle": "الفاصل السطحي ووقت حظر الطيران على شاشة القفل وفي Dynamic Island وعلى Apple Watch",
+  "surfaceStatus_switch_offInSettings": "الأنشطة المباشرة متوقفة لتطبيق Submersion في إعدادات iOS",
   "safetyHub_noFly_disclaimer": "إرشادات DAN/UHMS منذ آخر غطسة. ليست بديلاً عن وقت حظر الطيران في حاسوب الغوص الخاص بك.",
   "diveLog_detail_altitudeMismatch_title": "موقع الغوص على ارتفاع",
   "diveLog_detail_altitudeMismatch_subtitle": "هذا الموقع مسجل له ارتفاع لكن الغطسة بلا ارتفاع، لذا افترض تحليل تخفيف الضغط مستوى سطح البحر. عيّن ارتفاع الغطسة للتصحيح.",

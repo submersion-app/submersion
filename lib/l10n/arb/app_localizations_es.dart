@@ -48007,6 +48007,54 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get surfaceStatus_noFly => 'No volar';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => 'IS';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return 'Desde $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return 'Pauta de $hours h, una única inmersión';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return 'Pauta de $hours h, inmersiones sucesivas';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return 'Pauta de $hours h, inmersión con descompresión';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => 'No hay inmersiones recientes';
+
+  @override
+  String get surfaceStatus_inWater => 'Inmersión en curso';
+
+  @override
+  String get surfaceStatus_didYouSurface =>
+      '¿Saliste a la superficie? Abre Submersion';
+
+  @override
+  String get surfaceStatus_switch_title =>
+      'Actividad en directo tras una inmersión';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      'Intervalo en superficie y tiempo de no volar en la pantalla de bloqueo, la Dynamic Island y el Apple Watch';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'Las actividades en directo están desactivadas para Submersion en los Ajustes de iOS';
+
+  @override
   String get safetyHub_noFly_disclaimer =>
       'Pautas DAN/UHMS desde tu última inmersión. No sustituye el tiempo de no volar de tu ordenador de buceo.';
 

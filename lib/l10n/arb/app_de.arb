@@ -13968,6 +13968,18 @@
       }
     }
   },
+  "surfaceStatus_noFly": "Flugverbot",
+  "surfaceStatus_surfaceIntervalShort": "OFP",
+  "surfaceStatus_since": "Seit {time}",
+  "surfaceStatus_guideline_single": "{hours} h Richtwert, einzelner Tauchgang",
+  "surfaceStatus_guideline_repetitive": "{hours} h Richtwert, Wiederholungstauchgänge",
+  "surfaceStatus_guideline_deco": "{hours} h Richtwert, Deko-Tauchgang",
+  "surfaceStatus_noRecentDives": "Keine Tauchgänge in letzter Zeit",
+  "surfaceStatus_inWater": "Tauchgang läuft",
+  "surfaceStatus_didYouSurface": "Bist du aufgetaucht? Submersion öffnen",
+  "surfaceStatus_switch_title": "Live-Aktivität nach einem Tauchgang",
+  "surfaceStatus_switch_subtitle": "Oberflächenpause und Flugverbot auf dem Sperrbildschirm, in der Dynamic Island und auf der Apple Watch",
+  "surfaceStatus_switch_offInSettings": "Live-Aktivitäten sind für Submersion in den iOS-Einstellungen ausgeschaltet",
   "safetyHub_noFly_disclaimer": "DAN/UHMS-Richtwerte ab dem letzten Tauchgang. Kein Ersatz für die Flugverbotszeit deines Tauchcomputers.",
   "diveLog_detail_altitudeMismatch_title": "Tauchplatz liegt in Höhenlage",
   "diveLog_detail_altitudeMismatch_subtitle": "Für diesen Platz ist eine Höhe hinterlegt, der Tauchgang hat jedoch keine, daher ging die Deko-Analyse von Meereshöhe aus. Höhe des Tauchgangs setzen, um dies zu korrigieren.",

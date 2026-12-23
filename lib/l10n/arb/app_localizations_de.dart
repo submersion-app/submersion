@@ -47871,6 +47871,54 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get surfaceStatus_noFly => 'Flugverbot';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => 'OFP';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return 'Seit $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return '$hours h Richtwert, einzelner Tauchgang';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return '$hours h Richtwert, Wiederholungstauchgänge';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return '$hours h Richtwert, Deko-Tauchgang';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => 'Keine Tauchgänge in letzter Zeit';
+
+  @override
+  String get surfaceStatus_inWater => 'Tauchgang läuft';
+
+  @override
+  String get surfaceStatus_didYouSurface =>
+      'Bist du aufgetaucht? Submersion öffnen';
+
+  @override
+  String get surfaceStatus_switch_title =>
+      'Live-Aktivität nach einem Tauchgang';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      'Oberflächenpause und Flugverbot auf dem Sperrbildschirm, in der Dynamic Island und auf der Apple Watch';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'Live-Aktivitäten sind für Submersion in den iOS-Einstellungen ausgeschaltet';
+
+  @override
   String get safetyHub_noFly_disclaimer =>
       'DAN/UHMS-Richtwerte ab dem letzten Tauchgang. Kein Ersatz für die Flugverbotszeit deines Tauchcomputers.';
 

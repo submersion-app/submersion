@@ -29199,6 +29199,49 @@
       }
     }
   },
+  "surfaceStatus_noFly": "No-fly",
+  "surfaceStatus_surfaceIntervalShort": "SI",
+  "@surfaceStatus_surfaceIntervalShort": {
+    "description": "Abbreviation of \"surface interval\", on the smallest Lock Screen widget"
+  },
+  "surfaceStatus_since": "Since {time}",
+  "@surfaceStatus_since": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "surfaceStatus_guideline_single": "{hours} h guideline, single dive",
+  "@surfaceStatus_guideline_single": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "surfaceStatus_guideline_repetitive": "{hours} h guideline, repetitive dives",
+  "@surfaceStatus_guideline_repetitive": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "surfaceStatus_guideline_deco": "{hours} h guideline, decompression dive",
+  "@surfaceStatus_guideline_deco": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "surfaceStatus_noRecentDives": "No recent dives",
+  "surfaceStatus_inWater": "Dive in progress",
+  "surfaceStatus_didYouSurface": "Did you surface? Open Submersion",
+  "surfaceStatus_switch_title": "Live Activity after a dive",
+  "surfaceStatus_switch_subtitle": "Surface interval and no-fly time on the Lock Screen, in the Dynamic Island and on Apple Watch",
+  "surfaceStatus_switch_offInSettings": "Live Activities are off for Submersion in iOS Settings",
   "safetyHub_noFly_disclaimer": "DAN/UHMS guideline intervals from your last dive. Not a substitute for your dive computer's no-fly time.",
   "diveLog_detail_altitudeMismatch_title": "Site is at altitude",
   "diveLog_detail_altitudeMismatch_subtitle": "This site records an altitude but the dive has none set, so decompression analysis assumed sea level. Set the dive's altitude to correct it.",
