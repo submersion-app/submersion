@@ -177,7 +177,7 @@ class TripHeaderRows extends ConsumerWidget {
             title: trip.name,
             onTap: () => openCoverPhoto(context, cover),
             onImageFailed: shown.isAutomatic
-                ? () => markCoverFailed(ref, cover)
+                ? () => markTripCoverFailed(ref, trip.id, cover)
                 : null,
           ),
           if (showRows)

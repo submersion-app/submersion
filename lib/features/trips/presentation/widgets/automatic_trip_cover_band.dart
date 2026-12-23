@@ -24,7 +24,7 @@ class AutomaticTripCoverBand extends ConsumerWidget {
       children: [
         HeaderCoverBand(
           item: item,
-          onImageFailed: () => markCoverFailed(ref, item),
+          onImageFailed: () => markTripCoverFailed(ref, tripId, item),
         ),
         const SizedBox(height: Spacing.s4),
         Text(

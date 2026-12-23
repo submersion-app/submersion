@@ -1,6 +1,7 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/domain/card_photo/card_photo.dart';
+import 'package:submersion/features/dive_log/domain/card_photo/card_photo_tuning.dart';
 import 'package:submersion/features/dive_log/presentation/providers/card_photo_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
@@ -71,21 +72,28 @@ final automaticTripCoversProvider = FutureProvider.autoDispose
       }
     });
 
-/// The automatic photos a trip's header could not draw this session. Its own
-/// list, not the dive cards' [failedCardPhotosProvider]: the header draws the
-/// original, and a card's thumbnail may be here when the original is not.
+/// The automatic photos each trip's header could not draw this session, by
+/// trip. A list of its own, not the dive cards' [failedCardPhotosProvider]:
+/// the header draws the original, and a card's thumbnail may be here when the
+/// original is not.
 final failedAutomaticCoversProvider =
-    StateNotifierProvider<FailedCardPhotosNotifier, Set<String>>(
-      (ref) => FailedCardPhotosNotifier(),
+    StateNotifierProvider.family<FailedCardPhotosNotifier, Set<String>, String>(
+      (ref, tripId) => FailedCardPhotosNotifier(),
     );
 
 /// The first of [automaticTripCoversProvider]'s photos this device has not
 /// failed to draw this session, or null for none (also while loading).
+///
+/// None either once [CardPhotoTuning.maxPhotoAttempts] of the trip's failed.
+/// Counted over the session, not in the list: a photo found missing is flagged
+/// so, and the list read again without it brings in another, so a trip whose
+/// files are all gone would otherwise try every one.
 final automaticTripCoverProvider = Provider.autoDispose
     .family<MediaItem?, String>((ref, tripId) {
       final photos = ref.watch(automaticTripCoversProvider(tripId)).value;
       if (photos == null || photos.isEmpty) return null;
-      final failed = ref.watch(failedAutomaticCoversProvider);
+      final failed = ref.watch(failedAutomaticCoversProvider(tripId));
+      if (failed.length >= CardPhotoTuning.maxPhotoAttempts) return null;
       return photos.where((photo) => !failed.contains(photo.id)).firstOrNull;
     });
 

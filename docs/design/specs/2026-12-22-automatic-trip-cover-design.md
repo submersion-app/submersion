@@ -51,7 +51,8 @@ Proposed here, for approval:
    (`CoverPhotoRepository`): on the trip, its dives or its side trips, and
    visible to the current profile. Photos known to be missing are left out.
 5. **A photo this device cannot draw** is passed over for the next in rank.
-   After three failures the header shows no photo, as today. The header
+   After three failures the header shows no photo, as today, even if other
+   photos have joined the shortlist since. The header
    keeps its own record of failed photos, which lasts until the app restarts:
    a dive card may still have the thumbnail of a photo whose original failed.
    A cover chosen by hand keeps today's behaviour.

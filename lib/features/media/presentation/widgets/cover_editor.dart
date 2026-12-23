@@ -53,12 +53,6 @@ MediaItem? watchShownCover<T>(
   field: field,
 ).value;
 
-/// Passes over [item] for the rest of the session, so the next automatic
-/// photo is tried (issue #6062). For a cover nobody chose: a chosen one
-/// keeps its place and its placeholder.
-void markCoverFailed(WidgetRef ref, MediaItem item) =>
-    ref.read(failedAutomaticCoversProvider.notifier).markFailed(item.id);
-
 /// Opens the cover photo in the viewer.
 void openCoverPhoto(BuildContext context, MediaItem item) =>
     openMediaViewer(context, [item], item.id);

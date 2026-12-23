@@ -189,13 +189,47 @@ void main() {
     test('moves past photos that could not be drawn, then gives up', () async {
       repository.automatic = [photo('a'), photo('b'), photo('c')];
       final sub = await pick();
-      final failed = container.read(failedAutomaticCoversProvider.notifier);
+      final failed = container.read(
+        failedAutomaticCoversProvider('t1').notifier,
+      );
       failed.markFailed('a');
       expect(sub.read()?.id, 'b');
       failed
         ..markFailed('b')
         ..markFailed('c');
       expect(sub.read(), isNull);
+    });
+
+    // A photo found missing is flagged so in the database, and the list read
+    // again leaves it out and brings in the next.
+    test('gives up after three failures though the list is read again with '
+        'others', () async {
+      repository.automatic = [photo('a'), photo('b'), photo('c')];
+      final sub = await pick();
+      final failed = container.read(
+        failedAutomaticCoversProvider('t1').notifier,
+      );
+      for (final id in ['a', 'b', 'c']) {
+        failed.markFailed(id);
+      }
+      repository.automatic = [photo('d'), photo('e'), photo('f')];
+      repository.changes.add(null);
+      await Future<void>.delayed(Duration.zero);
+      final read = await container.read(
+        automaticTripCoversProvider('t1').future,
+      );
+      expect(read.first.id, 'd');
+      expect(sub.read(), isNull);
+    });
+
+    test('one trip\'s failures leave another\'s photos alone', () async {
+      repository.automatic = [photo('d')];
+      for (final id in ['a', 'b', 'c']) {
+        container
+            .read(failedAutomaticCoversProvider('t2').notifier)
+            .markFailed(id);
+      }
+      expect((await pick()).read()?.id, 'd');
     });
 
     // The header draws the original, a dive card a thumbnail that may be on
@@ -206,7 +240,9 @@ void main() {
       container.read(failedCardPhotosProvider.notifier).markFailed('a');
       expect(sub.read()?.id, 'a');
 
-      container.read(failedAutomaticCoversProvider.notifier).markFailed('b');
+      container
+          .read(failedAutomaticCoversProvider('t1').notifier)
+          .markFailed('b');
       expect(container.read(failedCardPhotosProvider), {'a'});
     });
 
