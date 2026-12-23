@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/nearby/ble/linux/bluez_peripheral_platform.dart';
 import 'package:universal_ble/universal_ble.dart';
@@ -15,3 +16,8 @@ bool installBluezPeripheral() {
   }
   return true;
 }
+
+/// Has the next [installBluezPeripheral] install again, for a test that
+/// replaces the plugin's instance.
+@visibleForTesting
+void forgetBluezPeripheral() => _installed = false;

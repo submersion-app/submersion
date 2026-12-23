@@ -294,6 +294,19 @@ void main() {
       expect(of('advertise'), hasLength(1));
     });
 
+    test('is withdrawn when the link manager stops it just after the carrier '
+        'was disposed, the order its providers go in', () async {
+      await carrier.dispose();
+      await carrier.stopAdvertising();
+      expect(peripheral.advertising, isFalse);
+    });
+
+    test('does not come back once the carrier is disposed', () async {
+      await carrier.dispose();
+      await carrier.startAdvertising();
+      expect(of('advertise'), isEmpty);
+    });
+
     test('a carrier disposed while linked leaves it to the next one', () async {
       await carrier.connect(peer);
       await linkedInBy(other);

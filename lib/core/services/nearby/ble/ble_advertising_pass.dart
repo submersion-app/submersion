@@ -30,18 +30,20 @@ class BleAdvertisingPass {
     return _running ??= _run();
   }
 
-  /// Leaves the radio as it is from now on.
+  /// Starts nothing from now on. What is on the air is still withdrawn when
+  /// [run] finds it no longer due: a link being shut down may say so late.
   void stop() => _stopped = true;
 
   Future<void> _run() async {
     // Never done before the assignment in [run] has kept it.
     await null;
     (Object, StackTrace)? failure;
-    while (_again && !_stopped) {
+    while (_again) {
       _again = false;
       failure = null;
       try {
         if (_isDue()) {
+          if (_stopped) continue;
           _asked = true;
           await _advertise();
         } else if (_asked) {
