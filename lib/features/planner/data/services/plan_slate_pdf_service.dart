@@ -512,16 +512,21 @@ class PlanSlatePdfService {
       _cylinderTable(plan, outcome, units, labels, graphic: false),
     ],
     pw.SizedBox(height: 10),
-    _sectionTitle(labels.runtimeTable),
-    _runtimeTable(outcome, units, labels, graphic: false),
+    _printablePair(
+      _printableSection(
+        labels.runtimeTable,
+        _runtimeTable(outcome, units, labels, graphic: false),
+      ),
+      _printableSection(
+        labels.gasPlan,
+        _gasTable(plan, outcome, units, labels, graphic: false),
+      ),
+    ),
     if (plan.annotations.isNotEmpty) ...[
       pw.SizedBox(height: 10),
       _sectionTitle(labels.notes),
       _annotationTable(plan.annotations, units, labels, graphic: false),
     ],
-    pw.SizedBox(height: 10),
-    _sectionTitle(labels.gasPlan),
-    _gasTable(plan, outcome, units, labels, graphic: false),
     if (outcome.overhead case final overhead?)
       if (labels.overhead case final overheadLabels?) ...[
         pw.SizedBox(height: 10),
@@ -575,9 +580,9 @@ class PlanSlatePdfService {
   pw.Widget _printablePair(pw.Widget left, pw.Widget right) => pw.Row(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
-      pw.Expanded(flex: 7, child: left),
-      pw.SizedBox(width: 8),
-      pw.Expanded(flex: 3, child: right),
+      pw.Flexible(fit: pw.FlexFit.loose, child: left),
+      pw.SizedBox(width: 12),
+      pw.Flexible(fit: pw.FlexFit.loose, child: right),
     ],
   );
 
@@ -1018,7 +1023,10 @@ class PlanSlatePdfService {
 
     return pw.Table(
       border: pw.TableBorder.all(width: 0.4),
-      columnWidths: const {0: pw.FlexColumnWidth(2), 1: pw.FlexColumnWidth(3)},
+      columnWidths: graphic
+          ? const {0: pw.FlexColumnWidth(2), 1: pw.FlexColumnWidth(3)}
+          : null,
+      tableWidth: graphic ? pw.TableWidth.max : pw.TableWidth.min,
       children: [
         for (final setting in settings)
           pw.TableRow(children: [cell(setting.label), cell(setting.value)]),
@@ -1055,15 +1063,18 @@ class PlanSlatePdfService {
 
     return pw.Table(
       border: pw.TableBorder.all(width: 0.4),
-      columnWidths: const {
-        0: pw.FlexColumnWidth(1.4),
-        1: pw.FlexColumnWidth(1.2),
-        2: pw.FlexColumnWidth(1.0),
-        3: pw.FlexColumnWidth(1.0),
-        4: pw.FlexColumnWidth(0.9),
-        5: pw.FlexColumnWidth(0.9),
-        6: pw.FlexColumnWidth(0.9),
-      },
+      columnWidths: graphic
+          ? const {
+              0: pw.FlexColumnWidth(1.4),
+              1: pw.FlexColumnWidth(1.2),
+              2: pw.FlexColumnWidth(1.0),
+              3: pw.FlexColumnWidth(1.0),
+              4: pw.FlexColumnWidth(0.9),
+              5: pw.FlexColumnWidth(0.9),
+              6: pw.FlexColumnWidth(0.9),
+            }
+          : null,
+      tableWidth: graphic ? pw.TableWidth.max : pw.TableWidth.min,
       children: [
         pw.TableRow(
           children: [
@@ -1330,12 +1341,15 @@ class PlanSlatePdfService {
 
     return pw.Table(
       border: pw.TableBorder.all(width: 0.4),
-      columnWidths: const {
-        0: pw.FlexColumnWidth(1.0),
-        1: pw.FlexColumnWidth(0.75),
-        2: pw.FlexColumnWidth(0.75),
-        3: pw.FlexColumnWidth(1.25),
-      },
+      columnWidths: graphic
+          ? const {
+              0: pw.FlexColumnWidth(1.0),
+              1: pw.FlexColumnWidth(0.75),
+              2: pw.FlexColumnWidth(0.75),
+              3: pw.FlexColumnWidth(1.25),
+            }
+          : null,
+      tableWidth: graphic ? pw.TableWidth.max : pw.TableWidth.min,
       children: [
         pw.TableRow(
           children: [
@@ -1384,11 +1398,14 @@ class PlanSlatePdfService {
 
     return pw.Table(
       border: pw.TableBorder.all(width: 0.4),
-      columnWidths: const {
-        0: pw.FlexColumnWidth(0.7),
-        1: pw.FlexColumnWidth(0.7),
-        2: pw.FlexColumnWidth(4.0),
-      },
+      columnWidths: graphic
+          ? const {
+              0: pw.FlexColumnWidth(0.7),
+              1: pw.FlexColumnWidth(0.7),
+              2: pw.FlexColumnWidth(4.0),
+            }
+          : null,
+      tableWidth: graphic ? pw.TableWidth.max : pw.TableWidth.min,
       children: [
         pw.TableRow(
           children: [
@@ -1448,6 +1465,7 @@ class PlanSlatePdfService {
 
     return pw.Table(
       border: pw.TableBorder.all(width: 0.4),
+      tableWidth: graphic ? pw.TableWidth.max : pw.TableWidth.min,
       children: [
         pw.TableRow(
           children: [
@@ -1490,14 +1508,16 @@ class PlanSlatePdfService {
             ],
           ),
       ],
-      columnWidths: const {
-        0: pw.FlexColumnWidth(1.3),
-        1: pw.FlexColumnWidth(0.55),
-        2: pw.FlexColumnWidth(0.45),
-        3: pw.FlexColumnWidth(1.35),
-        4: pw.FlexColumnWidth(0.85),
-        5: pw.FlexColumnWidth(0.85),
-      },
+      columnWidths: graphic
+          ? const {
+              0: pw.FlexColumnWidth(1.3),
+              1: pw.FlexColumnWidth(0.55),
+              2: pw.FlexColumnWidth(0.45),
+              3: pw.FlexColumnWidth(1.35),
+              4: pw.FlexColumnWidth(0.85),
+              5: pw.FlexColumnWidth(0.85),
+            }
+          : null,
     );
   }
 
@@ -1534,6 +1554,7 @@ class PlanSlatePdfService {
 
     return pw.Table(
       border: pw.TableBorder.all(width: 0.4),
+      tableWidth: graphic ? pw.TableWidth.max : pw.TableWidth.min,
       children: [
         pw.TableRow(
           children: [
