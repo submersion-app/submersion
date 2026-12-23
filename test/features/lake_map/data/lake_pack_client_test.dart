@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -349,12 +350,33 @@ void main() {
 
     test('a manifest over the limit is rejected', () async {
       final client = _client(
-        (req) async => http.Response.bytes(
-          List<int>.filled(kLakePackManifestMaxBytes + 1, 0x20),
-          200,
-        ),
+        (req) async =>
+            http.Response.bytes(Uint8List(kLakePackManifestMaxBytes + 1), 200),
       );
       await expectLater(
+        client.fetchManifest(),
+        _fails(LakePackFailure.tooLarge),
+      );
+    });
+
+    test('a manifest that outgrows the limit while streaming is cut off', () {
+      // No Content-Length to refuse it up front: reading stops at the limit.
+      final chunk = Uint8List(1024 * 1024);
+      final client = LakePackClient(
+        client: MockClient.streaming(
+          (req, _) async => http.StreamedResponse(
+            Stream.fromIterable(
+              List.generate(
+                kLakePackManifestMaxBytes ~/ chunk.length + 1,
+                (_) => chunk,
+              ),
+            ),
+            200,
+          ),
+        ),
+        url: _manifestUrl,
+      );
+      return expectLater(
         client.fetchManifest(),
         _fails(LakePackFailure.tooLarge),
       );
