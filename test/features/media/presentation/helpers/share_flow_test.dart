@@ -378,8 +378,9 @@ void main() {
       expect(platform.calls, isEmpty);
       expect(picker.lastDirectoryDialogTitle, 'Save to a folder');
       expect(find.text('Saved'), findsOneWidget);
-      // Nothing reads the prepared copy after the save.
+      // Nothing reads the temp copies after the save, corrected or not.
       expect(copy.existsSync(), isFalse);
+      expect(photo.existsSync(), isFalse);
     });
 
     testWidgets('cancelling the folder picker shows no message', (

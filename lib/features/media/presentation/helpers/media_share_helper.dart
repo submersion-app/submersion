@@ -67,6 +67,8 @@ Future<bool> shareMediaItems(
 /// the "couldn't apply the colour correction" question when a video failed
 /// (Share original adds [originals] of the failed videos), or the message that the app going into the background
 /// stopped it.
+///
+/// Every file to share is a copy in the temp folder, which a save deletes.
 Future<bool> runShareFlow(
   BuildContext context, {
   required bool showVideoProgress,
@@ -163,11 +165,17 @@ Future<bool> runShareFlow(
           return false;
         }
         if (!canShareFiles) {
+          // Photos and videos with nothing to correct are temp copies too,
+          // though only the corrected ones are listed as such.
+          final copies = {
+            for (final file in correctedCopies) file.path,
+            for (final file in toShare) file.path,
+          }.map(File.new).toList();
           if (!context.mounted) {
-            await deleteShareCopies(correctedCopies);
+            await deleteShareCopies(copies);
             return false;
           }
-          return await _saveInstead(context, toShare, correctedCopies);
+          return await _saveInstead(context, toShare, copies);
         }
         await SharePlus.instance.share(
           ShareParams(files: toShare, sharePositionOrigin: sharePositionOrigin),
@@ -187,7 +195,8 @@ Future<bool> runShareFlow(
 }
 
 /// Saves [files] to a folder the diver picks, where the share sheet takes no
-/// files (issue #3606). Returns whether they were saved.
+/// files (issue #3606), then deletes the temp [copies]. Returns whether they
+/// were saved.
 Future<bool> _saveInstead(
   BuildContext context,
   List<XFile> files,
