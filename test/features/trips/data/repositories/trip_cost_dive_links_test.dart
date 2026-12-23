@@ -5,6 +5,7 @@ import 'package:submersion/features/dive_centers/domain/entities/dive_center_pri
 import 'package:submersion/features/trips/data/repositories/trip_cost_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_costs_sitting.dart';
 
 import '../../../../helpers/test_database.dart';
 
@@ -163,6 +164,61 @@ void main() {
     await repository.update(a);
     expect(await divesOf('a'), ['early', 'late']);
     expect(await tombstones('early'), 0);
+  });
+
+  group('a trip edit opened before the dives changed elsewhere', () {
+    late TripCost opened;
+    late TripCost other;
+
+    setUp(() async {
+      await dive('third', at: 4000);
+      opened = await repository.create(line(dives: ['early', 'late']));
+      other = await repository.create(line(id: 'b'));
+    });
+
+    /// Saves the edit: the lines as it read them, with [edited] in place.
+    Future<void> save(TripCost edited) async {
+      final trip = (await TripRepository().getTripById('t1'))!;
+      await tripCostsList(
+        repository: repository,
+        viewer: () async => 'd1',
+      ).write!(trip, [opened, other], [edited, other]);
+    }
+
+    test('keeps a dive added since', () async {
+      await repository.update(
+        opened.copyWith(diveIds: ['early', 'late', 'third']),
+      );
+      await save(opened.copyWith(notes: 'half price'));
+      expect(await divesOf('a'), ['early', 'late', 'third']);
+      expect(await tombstones('third'), 0);
+    });
+
+    test('leaves a dive moved since on its new line', () async {
+      await repository.update(other.copyWith(diveIds: ['early']));
+      await save(opened.copyWith(notes: 'half price'));
+      expect(await divesOf('a'), ['late']);
+      expect(await divesOf('b'), ['early']);
+    });
+
+    test('saves without a dive deleted since', () async {
+      await run("DELETE FROM dives WHERE id = 'early'");
+      await save(opened.copyWith(notes: 'half price'));
+      expect((await repository.getById('a'))!.notes, 'half price');
+      expect(await divesOf('a'), ['late']);
+    });
+
+    test('saves without a dive chosen in it and deleted since', () async {
+      await run("DELETE FROM dives WHERE id = 'third'");
+      await save(opened.copyWith(diveIds: ['early', 'late', 'third']));
+      expect(await divesOf('a'), ['early', 'late']);
+    });
+
+    test('still writes the dives it adds and takes off', () async {
+      await save(opened.copyWith(diveIds: ['late', 'third']));
+      expect(await divesOf('a'), ['late', 'third']);
+      expect(await tombstones('early'), 1);
+    });
   });
 
   test('a line that stops covering dives releases them all', () async {

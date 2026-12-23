@@ -33,7 +33,7 @@ SittingList<Trip, TripCost> tripCostsList({
         await repository.create(placed);
         changed = true;
       } else if (placed != before) {
-        await repository.update(placed);
+        await repository.update(placed, loaded: before);
         changed = true;
       }
     }

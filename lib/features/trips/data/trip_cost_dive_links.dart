@@ -50,19 +50,30 @@ class TripCostDiveLinks {
   }
 
   /// Makes [diveIds] the dives that count on [costId], taking each from any
-  /// line it was on. A link that does not count right now is left alone.
+  /// line it was on. A link that does not count right now is left alone, and
+  /// a dive that no longer exists is left out.
+  ///
+  /// [loaded] is the dives the change to [diveIds] was made from, when that
+  /// was read earlier: only what differs between the two is written, so a
+  /// dive put on or taken off the line since stays that way. Without it the
+  /// change is made from the dives on the line now.
   Future<void> setDives(
     String costId,
     List<String> diveIds, {
+    List<String>? loaded,
     required int now,
   }) async {
-    final held = (await diveIdsFor([costId]))[costId] ?? const <String>[];
+    final held = {
+      ...?(await diveIdsFor([costId]))[costId],
+    };
+    final from = loaded?.toSet() ?? held;
     final wanted = diveIds.toSet();
     await _release([
-      for (final diveId in held)
-        if (!wanted.contains(diveId)) tripCostDiveId(diveId),
+      for (final diveId in held.intersection(from).difference(wanted))
+        tripCostDiveId(diveId),
     ]);
-    for (final diveId in wanted.difference(held.toSet())) {
+    final added = wanted.difference(from).difference(held);
+    for (final diveId in await _existing(added.toList())) {
       final id = tripCostDiveId(diveId);
       await _db
           .into(_db.tripCostDives)
@@ -84,6 +95,21 @@ class TripCostDiveLinks {
         localUpdatedAt: now,
       );
     }
+  }
+
+  /// Those of [diveIds] that are still stored.
+  Future<List<String>> _existing(List<String> diveIds) async {
+    final found = <String>[];
+    for (var i = 0; i < diveIds.length; i += _chunkSize) {
+      final chunk = diveIds.skip(i).take(_chunkSize).toList();
+      final query = _db.selectOnly(_db.dives)
+        ..addColumns([_db.dives.id])
+        ..where(_db.dives.id.isIn(chunk));
+      found.addAll([
+        for (final row in await query.get()) row.read(_db.dives.id)!,
+      ]);
+    }
+    return found;
   }
 
   /// Takes every dive off [costIds], counted or not, logging each deletion.

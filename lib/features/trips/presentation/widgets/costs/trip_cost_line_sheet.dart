@@ -257,11 +257,14 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
   }
 
   /// Pays for [course], giving the line its name while it has none of the
-  /// diver's own.
-  void _pickCourse(Course? course) => setState(() {
+  /// diver's own. The name of the course it replaces, one of [courses], is
+  /// not the diver's own either, on a line saved with it.
+  void _pickCourse(Course? course, List<Course> courses) => setState(() {
+    final replaced = courses.where((c) => c.id == _courseId).firstOrNull;
     _courseId = course?.id;
     final name = _description.text.trim();
-    if (name.isNotEmpty && name != _filledName) return;
+    final filled = {'', ?_filledName?.trim(), ?replaced?.name.trim()};
+    if (!filled.contains(name)) return;
     _description.text = course?.name ?? '';
     _filledName = course?.name;
   });
@@ -377,8 +380,10 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
                       child: Text(c.name, overflow: TextOverflow.ellipsis),
                     ),
                 ],
-                onChanged: (id) =>
-                    _pickCourse(courses.where((c) => c.id == id).firstOrNull),
+                onChanged: (id) => _pickCourse(
+                  courses.where((c) => c.id == id).firstOrNull,
+                  courses,
+                ),
               ),
             ],
             const SizedBox(height: Spacing.s12),

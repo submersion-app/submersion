@@ -36,7 +36,8 @@ class _Costs implements TripCostRepository {
   }) async => lines;
 
   @override
-  Future<void> update(TripCost cost) async => updated.add(cost);
+  Future<void> update(TripCost cost, {TripCost? loaded}) async =>
+      updated.add(cost);
 
   @override
   Stream<void> watchChanges() => const Stream.empty();
@@ -230,5 +231,32 @@ void main() {
     await tester.tap(find.text(l.trips_costs_diveName(1)));
     await tester.pumpAndSettle();
     expect(find.text('dive dv1'), findsOneWidget);
+  });
+
+  testWidgets("a dive moved here off the larger trip's line reads as on its "
+      'new line', (tester) async {
+    await pump(
+      tester,
+      [
+        costLine(id: 'b', description: 'Night boat', dives: ['dv1']),
+        costLine(id: 'c', description: 'House reef'),
+      ],
+      dives: [costDive(1), costDive(2)],
+      parentLines: [
+        costLine(id: 'p', description: 'Liveaboard', dives: ['dv1']),
+      ],
+    );
+    await tester.tap(find.byKey(const Key('trip-cost-c')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('cost-dives-row')));
+    await tester.pumpAndSettle();
+    expect(
+      find.textContaining(l.trips_costs_onOtherLine('Night boat')),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(l.trips_costs_onOtherLine('Liveaboard')),
+      findsNothing,
+    );
   });
 }

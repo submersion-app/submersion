@@ -259,8 +259,10 @@ class TripCostsTab extends ConsumerWidget {
       editing: cost,
       currency: cost?.currency ?? ref.read(defaultCurrencyProvider),
       dives: inputs.dives,
+      // The lines held here come last: they say where a dive is now, and the
+      // larger trip's are as stored.
       otherLines: [
-        for (final other in [...lines, ...inputs.parentLines])
+        for (final other in [...inputs.parentLines, ...lines])
           if (other.id != cost?.id) other,
       ],
     );

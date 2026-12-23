@@ -207,6 +207,31 @@ void main() {
       expect(edit!.cost.description, 'Rescue');
     });
 
+    testWidgets('a saved line named after its course takes the new name', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        line(description: 'Advanced Open Water', courseId: 'aow'),
+        courses: courses,
+      );
+      await pick(tester, 'Rescue');
+      await save(tester);
+      expect(edit!.cost.courseId, 'rescue');
+      expect(edit!.cost.description, 'Rescue');
+    });
+
+    testWidgets('a saved line keeps a name of its own', (tester) async {
+      await open(
+        tester,
+        line(description: 'Balance', courseId: 'aow'),
+        courses: courses,
+      );
+      await pick(tester, 'Rescue');
+      await save(tester);
+      expect(edit!.cost.description, 'Balance');
+    });
+
     testWidgets('keeps the name the diver typed', (tester) async {
       await open(tester, line(description: 'Balance'), courses: courses);
       await pick(tester, 'Rescue');

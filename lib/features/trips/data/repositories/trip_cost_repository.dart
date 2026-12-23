@@ -171,7 +171,10 @@ class TripCostRepository {
   /// Saves [cost] and the dives on it. A change to its dives alone does not
   /// touch the line, so an edit to the line made elsewhere still lands. A
   /// line that covers no dives lets go of all of them.
-  Future<void> update(TripCost cost) async {
+  ///
+  /// [loaded] is the line as an edit read it when it opened: dives put on or
+  /// taken off the line since then keep their place.
+  Future<void> update(TripCost cost, {TripCost? loaded}) async {
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
       await _db.transaction(() async {
@@ -186,7 +189,12 @@ class TripCostRepository {
           await _markPending(cost.id, now);
         }
         if (cost.divesCovered > 0) {
-          await _links.setDives(cost.id, cost.diveIds, now: now);
+          await _links.setDives(
+            cost.id,
+            cost.diveIds,
+            loaded: loaded?.diveIds,
+            now: now,
+          );
         } else {
           await _links.releaseAll([cost.id]);
         }
