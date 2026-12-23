@@ -7,6 +7,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/profile/event_depth_at_time.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/database_repair/repair_debt.dart';
+import 'package:submersion/core/services/database_repair/unlinked_dives.dart';
 import 'package:submersion/features/dive_log/data/services/orphaned_source_relinker.dart';
 import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
@@ -450,6 +451,10 @@ class DiveComputerRepository {
             'UPDATE dive_computers SET equipment_id = ? WHERE id = ?',
             [twinId, id],
           );
+        } else {
+          // The computer is saved without its item, and only the data
+          // repairs mint one later (issue #6053).
+          await RepairDebt.leaveToNextOpen(_db);
         }
         // Bound to an item the diver added by hand ("Connect and download",
         // issue #3676): the item is the one entry, so the computer takes its
@@ -662,6 +667,12 @@ class DiveComputerRepository {
       // Clear FK references that would block the delete. dives.computer_id
       // has no ON DELETE action, so leaving it set fails the delete with
       // SqliteException(787) on any computer that a dive references (#823).
+      final detachedDiveIds =
+          await (_db.selectOnly(_db.dives)
+                ..addColumns([_db.dives.id])
+                ..where(_db.dives.computerId.equals(id)))
+              .map((r) => r.read(_db.dives.id)!)
+              .get();
       await _db.customStatement(
         'UPDATE dives SET computer_id = NULL WHERE computer_id = ?',
         [id],
@@ -688,6 +699,8 @@ class DiveComputerRepository {
           localUpdatedAt: detachedAt,
         );
       }
+      // Another computer that recorded one of them takes its place.
+      await leaveUnlinkedDivesToNextOpen(_db, detachedDiveIds);
       // The v183 rung drops dive_profiles only once its rows have actually
       // moved into the series table, so a device whose pack threw still
       // carries it, and its computer_id FK has no ON DELETE action either.

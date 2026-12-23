@@ -231,14 +231,21 @@ const Map<String, Map<String, ColumnShape>> kRawTables = {
   },
 };
 
+/// The sample tables the packed series replaced. The pass drops each one once
+/// a series covers its rows. It keeps one whose rows no series can take, such
+/// as the readings of a deleted cylinder, since they are the only copy.
+const Set<String> kLegacySampleTables = {
+  'dive_profiles',
+  'tank_pressure_profiles',
+};
+
 /// Retired tables, and `table.column` for retired columns, that the full open
 /// pass moves the data out of and drops. An old file or a restore can bring
 /// one back, and nothing else would notice it.
 const Set<String> kLeftoverStructure = {
   'backup_info',
   'buddy_roles',
-  'dive_profiles',
-  'tank_pressure_profiles',
+  ...kLegacySampleTables,
   'diver_settings.default_ceiling_source',
   'trip_checklist_sections.trip_id',
   'trip_checklist_items.trip_id',

@@ -83,10 +83,15 @@ class RepairDebt {
   /// Runs [body] with the database to itself, once this is the only debt open:
   /// the holder of another may be half way through a dive (see [settle]). One
   /// that begins after that has to wait for [body] before its first write.
-  Future<void> runAlone(Future<void> Function() body) async {
+  /// Calls [onWait] each time it has to wait for another debt to close.
+  Future<void> runAlone(
+    Future<void> Function() body, {
+    void Function()? onWait,
+  }) async {
     var ran = false;
     while (!ran) {
       while (_open[database] != 1) {
+        onWait?.call();
         await (_closing[database] ??= Completer<void>()).future;
       }
       ran = await database.exclusively(() async {

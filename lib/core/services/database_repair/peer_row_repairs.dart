@@ -34,7 +34,8 @@ class PeerRowRepairResult {
 /// Runs the data rungs again over rows this database did not have when it ran
 /// them: a sync's, just applied, or, for Repair database, all of them.
 ///
-/// Each reads only rows still in the old shape, so it is a cheap no-op once
+/// Each is one transaction, and one that fails does not stop the rest. Each
+/// reads only rows still in the old shape, so it is a cheap no-op once
 /// every peer is current, and each leaves the sync stamp alone, as its rung
 /// does: the sending peer makes the same change when it upgrades. The two
 /// that write what a peer cannot derive, dates for a trip and folded species,
@@ -171,7 +172,9 @@ Future<PeerRowRepairResult> runPeerRowRepairs(
   final failures = <Object>[];
   for (final (name, tables, repair) in repairs) {
     try {
-      final count = await repair();
+      // One that fails or is cut short leaves nothing half done, such as a
+      // trip whose new dates are not marked for sync.
+      final count = await db.transaction(repair);
       if (count == 0) continue;
       corrected += count;
       // Raw SQL, which Drift's streams do not see; tell open screens.

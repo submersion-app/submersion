@@ -3,6 +3,7 @@ import 'package:drift/drift.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/data_repairs.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/open_check/expected_structure.dart';
 import 'package:submersion/core/database/open_check/open_check_store.dart';
 import 'package:submersion/core/database/open_check/structure_check.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
@@ -136,6 +137,9 @@ class DatabaseRepairService {
           lease: kChangeLogLongLease,
           body: () => _repair(progress),
         ),
+        // A sync or an import can take long to end, and the page cannot be
+        // left meanwhile, so it has to show a step that is running.
+        onWait: () => progress.start(RepairStep.structure),
       );
     } catch (error, stackTrace) {
       _log.error(
@@ -179,13 +183,19 @@ class DatabaseRepairService {
       }
       final left = await findStructureDifferences(_db);
       final corrected = before - left.length;
-      if (left.isNotEmpty) {
+      // An old sample table still here is kept on purpose, and no repair can
+      // change that.
+      final unresolved = [
+        for (final difference in left)
+          if (!kLegacySampleTables.contains(difference.name)) difference,
+      ];
+      if (unresolved.isNotEmpty) {
         throw _PartlyDone(
           corrected < 0 ? 0 : corrected,
-          'Still different: ${left.take(20).join(', ')}',
+          'Still different: ${unresolved.take(20).join(', ')}',
         );
       }
-      return corrected;
+      return corrected < 0 ? 0 : corrected;
     });
 
     await progress.run(RepairStep.diveDetails, () async {
@@ -245,10 +255,14 @@ class _Progress {
   final void Function(RepairReport progress)? _onProgress;
   RepairReport report = RepairReport.waiting();
 
+  /// Shows [step] as running, ahead of the [run] that does it.
+  void start(RepairStep step) =>
+      _set(RepairStepResult(step, state: RepairStepState.running));
+
   /// Runs [body], which returns how many things it corrected, as [step];
   /// true when it did all of it.
   Future<bool> run(RepairStep step, Future<int> Function() body) async {
-    _set(RepairStepResult(step, state: RepairStepState.running));
+    start(step);
     try {
       final corrected = await body();
       _set(

@@ -1113,6 +1113,12 @@ class SyncService {
         _log.warning('Peer sync snapshot write failed (non-fatal): $e');
       }
 
+      // Before the publish, which then carries what the repairs write. Left
+      // until after it, this debt would keep an import that ends meanwhile
+      // from repairing its own dives, and Repair database waiting, for as
+      // long as the upload takes.
+      await _settleArrivals();
+
       // ---- Upload: publish our delta ----
       _reportProgress(
         SyncPhase.uploading,
@@ -1209,10 +1215,6 @@ class SyncService {
           _log.warning('Keyslot self-heal failed (non-fatal): $e');
         }
       }
-
-      // What the pull brought is repaired before the publish and the
-      // tombstone GC below, for the same reason as the gear items next.
-      await _settleArrivals();
 
       // A peer's computer or transmitter may have arrived without its
       // Equipment item, or an older peer may have deleted one as "unlink

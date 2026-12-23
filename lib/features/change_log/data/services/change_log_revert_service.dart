@@ -9,6 +9,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/lone_download_source_repair.dart';
 import 'package:submersion/core/database/source_duration_repair.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
@@ -479,6 +480,16 @@ class ChangeLogRevertService {
             _db.notifyUpdates({TableUpdate.onTable(_db.dives)});
           }
           await clearRevertedReviews(_db, _sync, applying);
+          // A record an older build logged returns in the shape it had then;
+          // the data repairs bring it up to date (issue #6053).
+          if (!undoesRepair &&
+              applying.any(
+                (item) =>
+                    item.restoresRecord &&
+                    item.event.schemaVersion < _db.schemaVersion,
+              )) {
+            await RepairDebt.leaveToNextOpen(_db);
+          }
         });
         await _evictTrackGeometryOf(applying);
         await recordRevertedIncidentsShown(_db, applying);

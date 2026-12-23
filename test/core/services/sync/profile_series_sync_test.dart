@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/open_check/open_check_store.dart';
+import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
@@ -20,6 +21,21 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart'
 
 import '../../../helpers/fake_cloud_storage_provider.dart';
 import '../../../helpers/test_database.dart';
+
+/// Runs [beforeUpload] ahead of each upload.
+class _WatchedCloud extends FakeCloudStorageProvider {
+  Future<void> Function()? beforeUpload;
+
+  @override
+  Future<UploadResult> uploadFile(
+    Uint8List data,
+    String filename, {
+    String? folderId,
+  }) async {
+    await beforeUpload?.call();
+    return super.uploadFile(data, filename, folderId: folderId);
+  }
+}
 
 /// Registers `diveProfileSeries` and `tankPressureSeries` in the sync
 /// serializer and service (plan 2d, task 1). Before this, the series tables
@@ -182,6 +198,27 @@ void main() {
       ['d1'],
     );
     expect((await OpenCheckStore.read(dbB!)).repairsOwed, isFalse);
+  });
+
+  test('what arrives is repaired before this device uploads', () async {
+    final watched = _WatchedCloud();
+    cloud = watched;
+    dbB = await setUpTestDatabase();
+    dbA = await setUpTestDatabase();
+    switchTo(dbA);
+    await seedBareDive(dbA, 'd1');
+    expect((await buildService().performSync()).isSuccess, isTrue);
+
+    switchTo(dbB!);
+    // Something of its own to upload.
+    await seedBareDive(dbB!, 'd2');
+    final owed = <bool>[];
+    watched.beforeUpload = () async =>
+        owed.add((await OpenCheckStore.read(dbB!)).repairsOwed);
+    expect((await buildService().performSync()).isSuccess, isTrue);
+
+    expect(owed, isNotEmpty);
+    expect(owed, everyElement(isFalse));
   });
 
   test('an edit made on A stays live on B through a primary swap '

@@ -3038,8 +3038,12 @@ class DiveRepository {
             ],
             now: now,
           );
-          // Its data source is the caller's to write. One that writes none
-          // leaves it to the data repairs (issue #6053).
+        }
+        // Its data source, and the link to a computer it only names, are the
+        // caller's to write. One that writes neither leaves them to the data
+        // repairs (issue #6053).
+        if (dive.profile.isNotEmpty ||
+            (dive.diveComputerModel?.trim().isNotEmpty ?? false)) {
           await RepairDebt.leaveToNextOpen(_db);
         }
 
@@ -8144,6 +8148,11 @@ class DiveRepository {
     await (_db.update(_db.dives)..where((t) => t.id.isIn(diveIds))).write(
       partial.copyWith(updatedAt: Value(now)),
     );
+    // A computer named here is only text until the data repairs link the
+    // dive to it, which the computer filter reads (issue #6053).
+    if (partial.diveComputerModel.value?.trim().isNotEmpty ?? false) {
+      await RepairDebt.leaveToNextOpen(_db);
+    }
     for (final diveId in diveIds) {
       await _syncRepository.markRecordPending(
         entityType: 'dives',

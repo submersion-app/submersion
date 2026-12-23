@@ -114,7 +114,9 @@ void main() {
     final running = service().run(onProgress: (r) => latest = r);
     await Future<void>.delayed(const Duration(milliseconds: 300));
     expect(states(latest)[RepairStep.backup], RepairStepState.done);
-    expect(states(latest)[RepairStep.structure], RepairStepState.waiting);
+    // Shown as running, since the diver cannot leave the page meanwhile.
+    expect(states(latest)[RepairStep.structure], RepairStepState.running);
+    expect(await value(combinedOtu), 10);
 
     // It leaves its own rows to the repair, which is the last debt open.
     await download.settle();
@@ -193,6 +195,27 @@ void main() {
     ));
 
     expect((await service().run()).foundNothing, isTrue);
+  });
+
+  test('old readings kept on purpose are not a repair that failed', () async {
+    // Their cylinder is gone, so no series can take them, and the pass keeps
+    // the table for as long as it holds the only copy.
+    for (final sql in [
+      'INSERT INTO dives (id, dive_date_time, created_at, updated_at) '
+          "VALUES ('old', 1, 1, 1)",
+      'CREATE TABLE tank_pressure_profiles (id TEXT NOT NULL PRIMARY KEY, '
+          'dive_id TEXT NOT NULL, tank_id TEXT NOT NULL, '
+          'timestamp INTEGER NOT NULL, pressure REAL NOT NULL)',
+      "INSERT INTO tank_pressure_profiles VALUES ('p', 'old', 'gone', 0, 200)",
+    ]) {
+      await db.customStatement(sql);
+    }
+
+    final report = await service().run();
+
+    expect(states(report).values.toSet(), {RepairStepState.done});
+    expect(corrected(report)[RepairStep.structure], 0);
+    expect(await value('SELECT count(*) FROM tank_pressure_profiles'), 1);
   });
 
   test('a structure no repair can put right is said to be so', () async {
