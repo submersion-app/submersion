@@ -97,6 +97,19 @@ class TripCostRepository {
     return _withDives(rows);
   }
 
+  /// Every line that pays for a course, for the course list. Their dives are
+  /// not read: a course line covers none.
+  Future<List<TripCost>> getCourseLines() async {
+    final rows = await _db
+        .customSelect(
+          'SELECT tc.* FROM trip_costs tc WHERE tc.course_id IS NOT NULL '
+          "AND tc.kind = 'course' ORDER BY tc.created_at, tc.id",
+          readsFrom: {_db.tripCosts},
+        )
+        .get();
+    return [for (final r in rows) fromRow(_db.tripCosts.map(r.data))];
+  }
+
   Future<List<TripCost>> _withDives(List<QueryRow> rows) async {
     final costs = [for (final r in rows) fromRow(_db.tripCosts.map(r.data))];
     final dives = await _links.diveIdsFor([for (final c in costs) c.id]);
