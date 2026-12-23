@@ -21228,6 +21228,7 @@
   "equipment_typePicker_searchHint": "Nach Name oder Begriff suchen",
   "equipment_typePicker_noMatches": "Kein passender Typ",
   "equipment_typePicker_anyType": "Alle Typen",
+  "settings_conflict_field_affiliationNumbers": "Verbandsnummern",
   "settings_conflict_field_pricesAsOf": "Preise Stand",
   "settings_conflict_field_priceKind": "Preisart",
   "settings_conflict_field_priceUnit": "Berechnet pro",

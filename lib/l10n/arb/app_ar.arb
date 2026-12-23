@@ -21103,6 +21103,7 @@
   "equipment_typePicker_searchHint": "البحث بالاسم أو المصطلح",
   "equipment_typePicker_noMatches": "لا يوجد نوع مطابق",
   "equipment_typePicker_anyType": "أي نوع",
+  "settings_conflict_field_affiliationNumbers": "أرقام الانتماءات",
   "settings_conflict_field_pricesAsOf": "الأسعار بتاريخ",
   "settings_conflict_field_priceKind": "نوع السعر",
   "settings_conflict_field_priceUnit": "يُحتسب لكل",

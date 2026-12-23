@@ -114233,6 +114233,12 @@ abstract class AppLocalizations {
   /// **'Any type'**
   String get equipment_typePicker_anyType;
 
+  /// Sync conflict field: the numbers agencies give a dive center, one for each of its affiliations
+  ///
+  /// In en, this message translates to:
+  /// **'Affiliation numbers'**
+  String get settings_conflict_field_affiliationNumbers;
+
   /// Sync conflict field: the date a dive center's price list was last checked
   ///
   /// In en, this message translates to:

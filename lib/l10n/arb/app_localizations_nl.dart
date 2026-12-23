@@ -73055,6 +73055,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_typePicker_anyType => 'Elk type';
 
   @override
+  String get settings_conflict_field_affiliationNumbers =>
+      'Aansluitingsnummers';
+
+  @override
   String get settings_conflict_field_pricesAsOf => 'Prijzen per';
 
   @override

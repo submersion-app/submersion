@@ -21102,6 +21102,7 @@
   "equipment_typePicker_searchHint": "名前や用語で検索",
   "equipment_typePicker_noMatches": "一致する種類がありません",
   "equipment_typePicker_anyType": "すべての種類",
+  "settings_conflict_field_affiliationNumbers": "加盟番号",
   "settings_conflict_field_pricesAsOf": "価格の基準日",
   "settings_conflict_field_priceKind": "料金の種類",
   "settings_conflict_field_priceUnit": "課金単位",

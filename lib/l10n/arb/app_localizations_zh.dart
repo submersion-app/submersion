@@ -68888,6 +68888,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_typePicker_anyType => '任意类型';
 
   @override
+  String get settings_conflict_field_affiliationNumbers => '机构编号';
+
+  @override
   String get settings_conflict_field_pricesAsOf => '价格截至';
 
   @override

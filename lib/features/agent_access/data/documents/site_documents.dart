@@ -93,6 +93,7 @@ Map<String, Object?> centerDocument(DiveCenter c) => {
   'email': c.email,
   'website': c.website,
   'affiliations': c.affiliations,
+  'affiliation_numbers': c.affiliationNumbers,
   'rating': c.rating,
   'notes': c.notes,
   'fill_opens_at_min': c.fillOpensAt,

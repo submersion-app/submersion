@@ -42695,6 +42695,8 @@
   "@equipment_typePicker_noMatches": {"description": "Shown in the equipment type picker when the search matches no type"},
   "equipment_typePicker_anyType": "Any type",
   "@equipment_typePicker_anyType": {"description": "Service type editor: shown in the Applies to field when no equipment type is chosen, meaning the service type applies to every type"},
+  "settings_conflict_field_affiliationNumbers": "Affiliation numbers",
+  "@settings_conflict_field_affiliationNumbers": {"description": "Sync conflict field: the numbers agencies give a dive center, one for each of its affiliations"},
   "settings_conflict_field_pricesAsOf": "Prices as of",
   "@settings_conflict_field_pricesAsOf": {"description": "Sync conflict field: the date a dive center's price list was last checked"},
   "settings_conflict_field_priceKind": "Price type",

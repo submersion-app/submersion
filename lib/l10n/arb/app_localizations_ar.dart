@@ -74701,6 +74701,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_typePicker_anyType => 'أي نوع';
 
   @override
+  String get settings_conflict_field_affiliationNumbers => 'أرقام الانتماءات';
+
+  @override
   String get settings_conflict_field_pricesAsOf => 'الأسعار بتاريخ';
 
   @override

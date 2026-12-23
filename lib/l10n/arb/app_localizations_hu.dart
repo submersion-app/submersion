@@ -73073,6 +73073,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_typePicker_anyType => 'Bármely típus';
 
   @override
+  String get settings_conflict_field_affiliationNumbers => 'Tagsági számok';
+
+  @override
   String get settings_conflict_field_pricesAsOf => 'Árak dátuma';
 
   @override

@@ -59,6 +59,30 @@ void main() {
     expect(await h.one('dives', 'd1'), isNotNull);
   });
 
+  // Issue #5661.
+  test(
+    'an agent reads affiliation numbers, and an update keeps them',
+    () async {
+      final id = await center({
+        'name': 'Reef Divers',
+        'affiliations': ['SSI'],
+      });
+      await (db.update(db.diveCenters)..where((c) => c.id.equals(id))).write(
+        const DiveCentersCompanion(
+          affiliationNumbers: Value('{"SSI":"810100"}'),
+        ),
+      );
+
+      await h.run([
+        updateOp('centers', id, {'city': 'Sharm'}),
+      ]);
+
+      final doc = (await h.one('centers', id))!;
+      expect(doc['city'], 'Sharm');
+      expect(doc['affiliation_numbers'], {'SSI': '810100'});
+    },
+  );
+
   test('an agent update keeps the center logo', () async {
     final id = await center({'name': 'Reef Divers', 'city': 'Dahab'});
     await (db.update(db.diveCenters)..where((c) => c.id.equals(id))).write(

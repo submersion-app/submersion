@@ -73471,6 +73471,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_typePicker_anyType => 'Qualquer tipo';
 
   @override
+  String get settings_conflict_field_affiliationNumbers =>
+      'Números de afiliação';
+
+  @override
   String get settings_conflict_field_pricesAsOf => 'Preços em';
 
   @override

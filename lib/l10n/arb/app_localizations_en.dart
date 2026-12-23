@@ -72388,6 +72388,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_typePicker_anyType => 'Any type';
 
   @override
+  String get settings_conflict_field_affiliationNumbers =>
+      'Affiliation numbers';
+
+  @override
   String get settings_conflict_field_pricesAsOf => 'Prices as of';
 
   @override

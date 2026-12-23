@@ -21103,6 +21103,7 @@
   "equipment_typePicker_searchHint": "Keresés név vagy kifejezés alapján",
   "equipment_typePicker_noMatches": "Nincs egyező típus",
   "equipment_typePicker_anyType": "Bármely típus",
+  "settings_conflict_field_affiliationNumbers": "Tagsági számok",
   "settings_conflict_field_pricesAsOf": "Árak dátuma",
   "settings_conflict_field_priceKind": "Ár típusa",
   "settings_conflict_field_priceUnit": "Elszámolás egysége",

@@ -21103,6 +21103,7 @@
   "equipment_typePicker_searchHint": "Cerca per nome o termine",
   "equipment_typePicker_noMatches": "Nessun tipo corrisponde",
   "equipment_typePicker_anyType": "Qualsiasi tipo",
+  "settings_conflict_field_affiliationNumbers": "Numeri di affiliazione",
   "settings_conflict_field_pricesAsOf": "Prezzi aggiornati al",
   "settings_conflict_field_priceKind": "Tipo di prezzo",
   "settings_conflict_field_priceUnit": "Addebitato per",

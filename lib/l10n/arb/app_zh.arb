@@ -21103,6 +21103,7 @@
   "equipment_typePicker_searchHint": "按名称或术语搜索",
   "equipment_typePicker_noMatches": "没有匹配的类型",
   "equipment_typePicker_anyType": "任意类型",
+  "settings_conflict_field_affiliationNumbers": "机构编号",
   "settings_conflict_field_pricesAsOf": "价格截至",
   "settings_conflict_field_priceKind": "价格类型",
   "settings_conflict_field_priceUnit": "计费单位",

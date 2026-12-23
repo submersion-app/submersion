@@ -70439,6 +70439,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_typePicker_anyType => 'すべての種類';
 
   @override
+  String get settings_conflict_field_affiliationNumbers => '加盟番号';
+
+  @override
   String get settings_conflict_field_pricesAsOf => '価格の基準日';
 
   @override

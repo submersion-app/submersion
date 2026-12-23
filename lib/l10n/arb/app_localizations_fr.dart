@@ -73639,6 +73639,10 @@ class AppLocalizationsFr extends AppLocalizations {
   String get equipment_typePicker_anyType => 'Tous les types';
 
   @override
+  String get settings_conflict_field_affiliationNumbers =>
+      'Numéros d\'affiliation';
+
+  @override
   String get settings_conflict_field_pricesAsOf => 'Prix à jour au';
 
   @override

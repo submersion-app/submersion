@@ -1,8 +1,8 @@
 import 'dart:convert';
 
-/// The number an agency gives a dive center, by affiliation (issue #5661):
-/// `{'SSI': '810100'}` for "SSI Dive Center #810100". A key is spelled as in
-/// the center's affiliations.
+// The number an agency gives a dive center, by affiliation (issue #5661):
+// `{'SSI': '810100'}` for "SSI Dive Center #810100". A key is spelled as in
+// the center's affiliations.
 
 /// The numbers in [stored], the JSON object [encodeAffiliationNumbers]
 /// writes. Anything that is not such an object reads as no numbers, so a

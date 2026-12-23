@@ -21103,6 +21103,7 @@
   "equipment_typePicker_searchHint": "Zoeken op naam of term",
   "equipment_typePicker_noMatches": "Geen type gevonden",
   "equipment_typePicker_anyType": "Elk type",
+  "settings_conflict_field_affiliationNumbers": "Aansluitingsnummers",
   "settings_conflict_field_pricesAsOf": "Prijzen per",
   "settings_conflict_field_priceKind": "Prijssoort",
   "settings_conflict_field_priceUnit": "Berekend per",

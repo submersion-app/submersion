@@ -73508,6 +73508,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get equipment_typePicker_anyType => 'Qualsiasi tipo';
 
   @override
+  String get settings_conflict_field_affiliationNumbers =>
+      'Numeri di affiliazione';
+
+  @override
   String get settings_conflict_field_pricesAsOf => 'Prezzi aggiornati al';
 
   @override

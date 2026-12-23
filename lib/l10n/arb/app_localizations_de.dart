@@ -73346,6 +73346,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get equipment_typePicker_anyType => 'Alle Typen';
 
   @override
+  String get settings_conflict_field_affiliationNumbers => 'Verbandsnummern';
+
+  @override
   String get settings_conflict_field_pricesAsOf => 'Preise Stand';
 
   @override

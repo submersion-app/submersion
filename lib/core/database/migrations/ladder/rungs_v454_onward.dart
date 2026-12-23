@@ -81,5 +81,12 @@ extension RungsFromV454 on AppDatabase {
     // #6045 and #6048 claim 463 and #6018 464.
     if (from < 465) await _assertOpenCheckSchema();
     if (from < 465) await reportProgress();
+
+    // v474 (issue #5661): dive_centers.affiliation_numbers, the number each
+    // agency gives a center. Nullable, no backfill, re-asserted in
+    // beforeOpen. The floor does not move. Numbered 474: open PRs claim up
+    // to 473 (#6048).
+    if (from < 474) await _assertAffiliationNumbersColumn();
+    if (from < 474) await reportProgress();
   }
 }

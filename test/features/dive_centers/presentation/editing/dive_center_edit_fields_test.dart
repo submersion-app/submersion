@@ -59,6 +59,14 @@ void main() {
     expect(session.isDirty, isFalse);
   });
 
+  // Issue #5661.
+  test('a change to another value keeps the affiliation numbers', () {
+    final session = EditSession(
+      centre().copyWith(affiliationNumbers: const {'SSI': '810100'}),
+    )..set(diveCenterNameField, 'Reef');
+    expect(session.working.affiliationNumbers, {'SSI': '810100'});
+  });
+
   test('coordinates are one change of Map', () {
     final session = EditSession(centre())
       ..set(diveCenterCoordinatesField, (latitude: 1.0, longitude: 2.0));

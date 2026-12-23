@@ -66,6 +66,29 @@ void main() {
     expect(after.logo, [4, 5, 6]);
   });
 
+  // Issue #5661.
+  test('editing a cell keeps the affiliation numbers', () async {
+    await seed('c1');
+    await repo.updateDiveCenter(
+      (await repo.getDiveCenterById('c1'))!.copyWith(
+        affiliations: const ['SSI'],
+        affiliationNumbers: const {'SSI': '810100'},
+      ),
+    );
+    final e = CenterTableEditorEntity(repo: repo);
+
+    await e.save(
+      {
+        'c1': [draft('c1', DiveCenterField.phone, '123', '456')],
+      },
+      {'c1': await row('c1')},
+    );
+
+    final after = (await repo.getDiveCenterById('c1'))!;
+    expect(after.phone, '456');
+    expect(after.affiliationNumbers, {'SSI': '810100'});
+  });
+
   test('save clears a coordinate when the draft is null', () async {
     await seed('c1');
     final e = CenterTableEditorEntity(repo: repo);

@@ -21103,6 +21103,7 @@
   "equipment_typePicker_searchHint": "חיפוש לפי שם או מונח",
   "equipment_typePicker_noMatches": "אין סוג תואם",
   "equipment_typePicker_anyType": "כל סוג",
+  "settings_conflict_field_affiliationNumbers": "מספרי השתייכות",
   "settings_conflict_field_pricesAsOf": "מחירים נכון ל",
   "settings_conflict_field_priceKind": "סוג מחיר",
   "settings_conflict_field_priceUnit": "מחויב לפי",
