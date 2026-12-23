@@ -4,8 +4,9 @@ import 'package:submersion/core/services/change_log/change_log_scope.dart';
 
 /// [repairDiveStartTimes] with the change log silenced (issue #5702), for
 /// the callers that repair what the diver did not change: an inbound sync
-/// apply, inside the sync's own scope, and an import. The other places it
-/// runs are listed on [repairDiveStartTimes].
+/// apply, inside the sync's own scope, and an import. Repair database, which
+/// the diver starts and can undo, logs it. The other places it runs are listed
+/// on [repairDiveStartTimes].
 ///
 /// The diver changed nothing, so the repair is no edit of theirs to list or
 /// undo, and every device makes it alike. It runs in one transaction, so no

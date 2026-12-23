@@ -75,10 +75,18 @@ extension RungsFromV454 on AppDatabase {
     if (from < 462) await _assertMediaDiverDismissalSchema();
     if (from < 462) await reportProgress();
 
-    // v463 (issue #5677): a course may be planned before its start date is
+    // v465 (issue #6053): the device-local open_check table, what launch
+    // remembers about the last full check. Never synced; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 465: open #6014, #6043,
+    // #6045 and #6048 were still queued when main took this rung.
+    if (from < 465) await _assertOpenCheckSchema();
+    if (from < 465) await reportProgress();
+
+    // v471 (issue #5677): a course may be planned before its start date is
     // known. Existing dates are preserved; the nullable schema is reasserted
-    // in beforeOpen for databases that skipped this numbered rung.
-    if (from < 463) await _assertUndatedCoursesSchema();
-    if (from < 463) await reportProgress();
+    // in beforeOpen for databases that skipped this numbered rung. Numbered
+    // 471 after the currently reserved v466-v470 rungs.
+    if (from < 471) await _assertUndatedCoursesSchema();
+    if (from < 471) await reportProgress();
   }
 }

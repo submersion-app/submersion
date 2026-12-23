@@ -71,6 +71,14 @@ void main() {
         'cichlid in species_oscar_name',
         keys: {'training_flags_oscar_name'},
       ),
+      'fusion': _Homograph(
+        'RPM Fusion, the name of a Fedora package repository, and the noun '
+        'fusión',
+        keys: {
+          'settings_speciesId_linuxFfmpegHint',
+          'settings_mediaStorage_quality_linuxFfmpegHint',
+        },
+      ),
       'fallo': _Homograph(
         'the noun fallo, and the past tense falló',
         keys: {

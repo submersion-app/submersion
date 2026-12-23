@@ -34,12 +34,15 @@ final _outlines = utf8.encode(
   }),
 );
 
-String _manifest({bool withOutlines = true}) => jsonEncode({
+String _manifest({
+  bool withOutlines = true,
+  String host = 'https://example.org',
+}) => jsonEncode({
   'schemaVersion': 0,
   'release': 'v0',
   if (withOutlines)
     'outlines': {
-      'url': 'https://example.org/v0/outlines.geojson',
+      'url': '$host/v0/outlines.geojson',
       'size': _outlines.length,
       'sha256': sha256.convert(_outlines).toString(),
     },
@@ -63,7 +66,7 @@ String _manifest({bool withOutlines = true}) => jsonEncode({
       'minZoom': 10,
       'maxZoom': 17,
       'asset': {
-        'url': 'https://example.org/v0/ch-see.pmtiles',
+        'url': '$host/v0/ch-see.pmtiles',
         'size': 1,
         'sha256': sha256.convert([1]).toString(),
       },
@@ -71,10 +74,13 @@ String _manifest({bool withOutlines = true}) => jsonEncode({
   ],
 });
 
-LakePackRelease _release({bool withOutlines = true}) {
-  final source = _manifest(withOutlines: withOutlines);
+LakePackRelease _release({
+  bool withOutlines = true,
+  String host = 'https://example.org',
+}) {
+  final source = _manifest(withOutlines: withOutlines, host: host);
   return LakePackRelease(
-    manifest: LakePackManifest.parse(source),
+    manifest: LakePackManifest.parse(source, allowLoopbackHttp: true),
     outlines: withOutlines
         ? LakeOutline.parseCollection(utf8.decode(_outlines))
         : const [],
@@ -127,6 +133,16 @@ void main() {
       p.join(store.root.path, 'manifest.json'),
     ).writeAsString('<html>');
     expect(await store.load(), isNull);
+  });
+
+  test('a loopback test pack reads back in a debug build', () async {
+    // What a debug build fetched from the pipeline's local test server.
+    await store.save(_release(host: 'http://127.0.0.1:8765'));
+    final kept = await store.load();
+    expect(
+      kept?.manifest.waters.single.asset.url,
+      Uri.parse('http://127.0.0.1:8765/v0/ch-see.pmtiles'),
+    );
   });
 
   test('clear forgets the kept release', () async {

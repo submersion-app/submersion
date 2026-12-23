@@ -278,6 +278,45 @@ void main() {
     expect(result.swept, 0);
   });
 
+  // Issue #6050: a dive can take minutes to analyse, or never settle, and the
+  // restore barrier's Skip button and leaving the settings page both cancel
+  // through isCancelled.
+  for (final recompute in [false, true]) {
+    test('cancelling does not wait for the dive being analysed '
+        '(recompute: $recompute)', () async {
+      final started = Completer<void>();
+      final gate = Completer<void>();
+      final repo = _RecordingRepo();
+      final container = makeContainer(
+        repo,
+        onAnalyzeD1: () {
+          if (!started.isCompleted) started.complete();
+          return gate.future;
+        },
+      );
+      var cancelled = false;
+
+      final sweep = container
+          .read(safetyReviewSweepProvider)
+          .run(recompute: recompute, isCancelled: () => cancelled);
+      await started.future;
+      cancelled = true;
+
+      final result = await sweep.timeout(const Duration(seconds: 5));
+      expect(result.cancelled, isTrue);
+      expect(result.swept, 0, reason: 'd1 never finished');
+      expect(result.failed, 0);
+
+      // The dive left behind settles without anyone waiting for it. A review
+      // that was only being filled in is still saved; one of "Analyze all
+      // dives" is dropped with the sweep that asked for it.
+      await pumpEventQueue();
+      gate.complete();
+      await pumpEventQueue();
+      expect(repo.saved, recompute ? isEmpty : ['d1']);
+    });
+  }
+
   test('an empty logbook sweeps nothing and reports a zero total', () async {
     await db.delete(db.dives).go();
     final repo = _RecordingRepo();

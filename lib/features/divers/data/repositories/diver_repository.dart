@@ -5,6 +5,8 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
+import 'package:submersion/core/services/database_repair/unlinked_dives.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
@@ -867,6 +869,10 @@ class DiverRepository {
             localUpdatedAt: clearedAt,
           );
         }
+        await leaveUnlinkedDivesToNextOpen(_db, {
+          ...foreignDiveIds,
+          ...sourceParentIds,
+        });
         // The v183 rung drops dive_profiles only once its rows have actually
         // moved into the series table, so a device whose pack threw still
         // carries it, and its computer_id FK has no ON DELETE action. A
@@ -967,6 +973,22 @@ class DiverRepository {
           await _idsOf('SELECT id FROM equipment WHERE diver_id = ?', [id]),
           now: DateTime.now().millisecondsSinceEpoch,
         );
+        // Gear transferred to this diver without its dive computer or
+        // transmitter: the delete clears that device's link, and only the
+        // data repairs give it an item again (issue #6053).
+        final devicesLosingItem = await _idsOf(
+          'SELECT id FROM dive_computers '
+          'WHERE (diver_id IS NULL OR diver_id != ?1) AND equipment_id IN '
+          '(SELECT id FROM equipment WHERE diver_id = ?1) '
+          'UNION ALL SELECT id FROM transmitters '
+          'WHERE (diver_id IS NULL OR diver_id != ?1) '
+          'AND transmitter_equipment_id IN '
+          '(SELECT id FROM equipment WHERE diver_id = ?1)',
+          [id],
+        );
+        if (devicesLosingItem.isNotEmpty) {
+          await RepairDebt.leaveToNextOpen(_db);
+        }
         await deleteDiverRows(_db, _syncRepository, id, diverGearSteps);
         // Fills on other divers' trips made at this diver's centers: the
         // centers go with the library below, so clear and stage those links

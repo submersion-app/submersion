@@ -191,6 +191,30 @@ void main() {
     expect(result.bytes, equals(Uint8List.fromList(bytes)));
   });
 
+  // Windows and Linux have no photo library: every photo added there is a
+  // linked file with no asset id, which the library cannot find (#3606).
+  test('a linked file is shared and exported from the file', () async {
+    resolver.data = BytesData(bytes: Uint8List.fromList([7, 8, 9]));
+    final photo = MediaItem(
+      id: 'p-1',
+      diveId: 'd-1',
+      mediaType: MediaType.photo,
+      sourceType: MediaSourceType.localFile,
+      originalFilename: 'reef.jpg',
+      takenAt: DateTime(2026, 8, 12),
+      createdAt: DateTime(2026, 8, 12),
+      updatedAt: DateTime(2026, 8, 12),
+    );
+    final c = container();
+
+    expect((await c.read(exportBytesProvider(photo).future)).bytes, [7, 8, 9]);
+    expect((await c.read(exportPreviewBytesProvider(photo).future)).bytes, [
+      7,
+      8,
+      9,
+    ]);
+  });
+
   group('originals', () {
     final rendition = Uint8List.fromList([1, 1, 1]);
     final full = Uint8List.fromList([2, 2, 2, 2]);
@@ -248,6 +272,11 @@ void main() {
         (await c.read(mediaOriginalBytesProvider(photo).future)).bytes,
         rendition,
       );
+    });
+
+    test('sharing a connector photo takes its original', () async {
+      final c = withOriginal(BytesData(bytes: full));
+      expect((await c.read(exportBytesProvider(photo).future)).bytes, full);
     });
 
     test('a resolver without originals gives the zoom nothing', () async {
