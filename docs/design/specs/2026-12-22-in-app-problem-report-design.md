@@ -87,7 +87,8 @@ The draft, the report tokens and the installation ID live in their own
 device-local store: a file on native platforms, browser storage on the web. They
 are not in the dive database, not synced and not in the app's own backups. The
 file is added to both Android backup exclusion lists, because ordinary
-preferences are copied to a new phone there.
+preferences are copied to a new phone there, and its folder is marked to stay out
+of iCloud and Time Machine backups.
 
 ### Preview and send
 
@@ -179,8 +180,9 @@ returns `invalid` for that field and publishes nothing. (Call)
 
 ### Stored data and retention
 
-Per report: report ID, token hash, installation ID hash, issue or comment number,
-time and state. Never the text. Records are deleted 30 days after the issue
+Per report: report ID, token hash, installation ID hash, a hash of the published
+text (so the app can tell which version is public), issue or comment number, time
+and state. Never the text. Records are deleted 30 days after the issue
 closes; reopening within that time cancels it. The app then keeps showing the
 last known status. "Remove" deletes the token hash at once and the rest after 30
 days at most, so sending abuse and tapping Remove does not avoid a block. (Call)

@@ -49,8 +49,14 @@ class ProblemReportData {
 /// neither the dive database, sync nor the app's backups.
 class ProblemReportStore {
   /// [directory] replaces the application support directory in tests.
-  ProblemReportStore({String? directory})
-    : _storage = ProblemReportStorage(directory: directory);
+  /// [keepOutOfBackup] marks a folder for the system's own device backups.
+  ProblemReportStore({
+    String? directory,
+    Future<void> Function(String folder)? keepOutOfBackup,
+  }) : _storage = ProblemReportStorage(
+         directory: directory,
+         keepOutOfBackup: keepOutOfBackup,
+       );
 
   final ProblemReportStorage _storage;
   Future<void> _lastWrite = Future.value();

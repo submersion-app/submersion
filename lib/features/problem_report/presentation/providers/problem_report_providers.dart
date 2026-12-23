@@ -1,5 +1,6 @@
 import 'package:submersion/core/network/platform_http_client.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/storage/device_storage_service.dart';
 import 'package:submersion/features/problem_report/data/problem_report_store.dart';
 import 'package:submersion/features/problem_report/data/report_environment_loader.dart';
 import 'package:submersion/features/problem_report/data/report_relay_client.dart';
@@ -14,7 +15,9 @@ final reportRelayUriProvider = Provider<Uri?>(
 );
 
 final problemReportStoreProvider = Provider<ProblemReportStore>(
-  (ref) => ProblemReportStore(),
+  (ref) => ProblemReportStore(
+    keepOutOfBackup: ref.read(deviceStorageServiceProvider).excludeFromBackup,
+  ),
 );
 
 /// Read only once a report is being sent or looked up, which cannot happen

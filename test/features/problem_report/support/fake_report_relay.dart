@@ -12,11 +12,14 @@ const fakeEnvironment = ReportEnvironment(
 Uri _issueUrl(int number) =>
     Uri.parse('https://github.com/submersion-app/submersion/issues/$number');
 
-SendPublished fakePublished(int number) => SendPublished(
-  issueNumber: number,
-  issueUrl: _issueUrl(number),
-  isComment: false,
-);
+/// [text] is the draft the relay published; without one it is unknown text.
+SendPublished fakePublished(int number, {ProblemReportDraft? text}) =>
+    SendPublished(
+      issueNumber: number,
+      issueUrl: _issueUrl(number),
+      isComment: false,
+      textHash: text == null ? '' : formatReport(text, fakeEnvironment).hash,
+    );
 
 SimilarIssue fakeSimilar(int number) => SimilarIssue(
   number: number,
@@ -59,7 +62,7 @@ class FakeReportRelay implements ReportRelayClient {
     _connect();
     sends.add(draft);
     targets.add(target);
-    return onSend == null ? fakePublished(6071) : onSend!(draft);
+    return onSend == null ? fakePublished(6071, text: draft) : onSend!(draft);
   }
 
   @override

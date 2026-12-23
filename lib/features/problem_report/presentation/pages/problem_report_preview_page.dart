@@ -54,8 +54,9 @@ class _ProblemReportPreviewPageState
     final state = await ref.read(problemReportNotifierProvider.future);
     if (!mounted || state.phase == SendPhase.sending) return;
     ref.read(problemReportNotifierProvider.notifier).startPreview();
-    // Reached by a typed address: there is nothing to preview yet.
-    if (state.data.draft == null) {
+    // Reached by a typed address, past the checks of the form.
+    final draft = state.data.draft;
+    if (draft == null || validateDraft(draft).isNotEmpty) {
       context.canPop() ? context.pop() : context.go(ProblemReportPaths.form);
     }
   }

@@ -1,10 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/problem_report/data/report_relay_client.dart';
 import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
 import 'package:submersion/features/problem_report/presentation/pages/problem_report_page.dart';
 import 'package:submersion/features/problem_report/presentation/pages/problem_report_preview_page.dart';
+import 'package:submersion/features/problem_report/presentation/providers/problem_report_notifier.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
 import 'package:submersion/features/settings/presentation/about_links.dart';
 
@@ -12,6 +16,11 @@ import '../../support/problem_report_harness.dart';
 
 void main() {
   Finder field(String label) => find.widgetWithText(TextField, label);
+
+  ProblemReportNotifier notifierOf(WidgetTester tester) =>
+      ProviderScope.containerOf(
+        tester.element(find.byType(ProblemReportPage)),
+      ).read(problemReportNotifierProvider.notifier);
 
   final draft = ProblemReportDraft.create().copyWith(
     title: 'Chart is empty',
@@ -199,7 +208,9 @@ void main() {
   ) async {
     await ProblemReportHarness(
       store: MemoryReportStore(
-        draft: draft.withUnconfirmed((title: 'Sent', fingerprint: 'abc')),
+        draft: draft.withUnconfirmed([
+          (title: 'Sent', fingerprint: 'abc', textHash: 'def'),
+        ]),
       ),
     ).pump(tester);
 
@@ -209,6 +220,64 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.textContaining('may already be public'), findsOneWidget);
+  });
+
+  testWidgets('warns the same way right after a lost answer', (tester) async {
+    final harness = ProblemReportHarness(
+      store: MemoryReportStore(draft: draft),
+    );
+    await harness.pump(tester);
+    harness.relay.offline = true;
+    await notifierOf(tester).send(const TargetUndecided());
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard draft'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('may already be public'), findsOneWidget);
+  });
+
+  // A browser's Back button can leave the form open under a running send.
+  testWidgets('offers no Discard while the report is sent', (tester) async {
+    final harness = ProblemReportHarness(
+      store: MemoryReportStore(draft: draft),
+    );
+    await harness.pump(tester);
+    final answer = Completer<SendResult>();
+    harness.relay.onSend = (_) => answer.future;
+    unawaited(notifierOf(tester).send(const TargetUndecided()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+    await tester.pumpAndSettle();
+    expect(find.text('Open GitHub instead'), findsOneWidget);
+    expect(find.text('Discard draft'), findsNothing);
+
+    answer.completeError(const RelayException(RelayError.rateLimited));
+    await tester.pumpAndSettle();
+  });
+
+  // Back in a browser restores the address without popping the preview.
+  testWidgets('opens the preview again after a browser went back', (
+    tester,
+  ) async {
+    await ProblemReportHarness(
+      store: MemoryReportStore(draft: draft),
+    ).pump(tester);
+    final router = GoRouter.of(tester.element(find.byType(ProblemReportPage)));
+    final form = router.routerDelegate.currentConfiguration;
+    await tester.tap(find.text('Preview'));
+    await tester.pumpAndSettle();
+    router.restore(form);
+    await tester.pumpAndSettle();
+    expect(find.byType(ProblemReportPreviewPage), findsNothing);
+
+    await tester.tap(find.text('Preview'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ProblemReportPreviewPage), findsOneWidget);
   });
 
   testWidgets('discards only after asking', (tester) async {

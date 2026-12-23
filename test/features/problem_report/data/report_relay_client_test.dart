@@ -72,6 +72,7 @@ void main() {
     'issueNumber': 6071,
     'issueUrl': _issue,
     'isComment': false,
+    'textHash': 'abc',
   };
 
   group('send', () {
@@ -126,11 +127,9 @@ void main() {
       expect(body['textHash'], formatReport(rebuilt, _env).hash);
     });
 
-    test('says when an earlier send had already published', () async {
-      final result = await send(
-        client((_) => json({...published, 'repeated': true})),
-      );
-      expect((result as SendPublished).isRepeated, isTrue);
+    test('says which text was published', () async {
+      final result = await send(client((_) => json(published)));
+      expect((result as SendPublished).textHash, 'abc');
     });
 
     test('keeps hidden bug fields out of a change request', () async {
@@ -249,6 +248,7 @@ void main() {
     'issueNumber': 6071,
     'issueUrl': _issue,
     'isComment': false,
+    'textHash': 'abc',
     'state': state,
   };
 
@@ -295,6 +295,7 @@ void main() {
     ).find('a');
 
     expect(found?.issueNumber, 6071);
+    expect(found?.textHash, 'abc');
     expect(missing, isNull);
   });
 

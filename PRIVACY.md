@@ -239,8 +239,8 @@ What the service receives and does not publish:
 
 What the service keeps, for as long as it keeps it:
 
-- For each report: its ID, hashes of the key and of the installation ID, the
-  issue or comment number, the time and whether the issue is open. It never
+- For each report: its ID, hashes of the key, of the installation ID and of the
+  published text, the issue or comment number, the time and whether the issue is open. It never
   stores your text. This record is deleted 30 days after the issue is closed.
 - If an installation is blocked for abuse: the hash of its installation ID and
   the number of the issue or comment that led to the block, until the block is

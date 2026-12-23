@@ -118,7 +118,9 @@ void main() {
   testWidgets('keeps text that was edited after a lost answer', (tester) async {
     harness = ProblemReportHarness(
       store: MemoryReportStore(
-        draft: draft.withUnconfirmed((title: 'First', fingerprint: 'other')),
+        draft: draft.withUnconfirmed([
+          (title: 'First', fingerprint: 'other', textHash: 'first'),
+        ]),
       ),
     );
     harness.relay.found = fakePublished(6071);
@@ -136,6 +138,16 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Report a problem'), findsOneWidget);
     expect(find.text('Chart is empty'), findsOneWidget);
+  });
+
+  testWidgets('leads back when the report is not complete', (tester) async {
+    harness = ProblemReportHarness(
+      store: MemoryReportStore(draft: draft.copyWith(title: ' ')),
+    );
+    await open(tester);
+
+    expect(find.text('Home'), findsOneWidget);
+    expect(harness.relay.sends, isEmpty);
   });
 
   testWidgets('leads back when there is nothing to preview', (tester) async {

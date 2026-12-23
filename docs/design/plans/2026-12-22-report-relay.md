@@ -42,9 +42,9 @@
 
 `target.type` is `undecided`, `new`, or `comment` with `issueNumber`.
 
-- `200 {"result":"published","issueNumber":1,"issueUrl":"","isComment":false,"repeated":false}`. `repeated` is true when an earlier send of the same report ID had already published, so the text of this one was not used. The app then keeps an edited text as a new draft.
+- `200 {"result":"published","issueNumber":1,"issueUrl":"","isComment":false,"textHash":"64 hex"}`. `textHash` is the hash of the text that is public. When an earlier send of the same report ID had already published, that is the earlier text, and the app keeps an edited one as a new draft.
 - `200 {"result":"similar","issues":[{"number":1,"title":"","url":""}]}`
-- `POST /v1/reports/status {"tokens":[]}` returns `{"reports":[{"token":"","issueNumber":1,"issueUrl":"","isComment":false,"state":"open"}]}`; unknown tokens and reports that are still pending are left out.
+- `POST /v1/reports/status {"tokens":[]}` returns `{"reports":[{"token":"","issueNumber":1,"issueUrl":"","isComment":false,"textHash":"64 hex","state":"open"}]}`; unknown tokens and reports that are still pending are left out.
 - `POST /v1/reports/delete {"token":""}` returns `204`, also for an unknown token.
 - A step counts as empty when only spaces, tabs, line breaks and control characters are in it. Other blank characters, such as U+3000, count as text.
 - Errors: `{"error":"invalid","field":"title"}` with 400 `invalid`, 403 `blocked`, 409 `text_mismatch` or `target_closed`, 429 `rate_limited`, 503 `github_unavailable`.
@@ -56,7 +56,7 @@
 **Files:** `package.json`, `wrangler.toml`, `migrations/0001_init.sql`, `src/index.ts`, `src/http.ts`, `.github/workflows/ci.yml`, `README.md`, `LICENSE` (as the app's), `test/routing.test.ts`
 
 **Produces:** `interface Env`; `json(status, body)`; `class RelayError(code, field?)`. Tables:
-- `reports(report_id PK, token_hash UNIQUE NULL, installation_hash, kind, issue_number NULL, comment_id NULL, status, created_at, updated_at, issue_state, checked_at, closed_at NULL, removed_at NULL)`
+- `reports(report_id PK, token_hash UNIQUE NULL, installation_hash, text_hash, kind, issue_number NULL, comment_id NULL, status, created_at, updated_at, issue_state, checked_at, closed_at NULL, removed_at NULL)`
 - `blocks(installation_hash, issue_number NULL, comment_id NULL, created_at)`
 - `rate_counts(bucket, key_hash, count, expires_at, PRIMARY KEY(bucket, key_hash))`
 
@@ -89,7 +89,7 @@ App JWT signed with WebCrypto RS256; the installation token is reused in memory 
 
 **Produces:** `handleSend(request, env)`; `hmac(env, purpose, value)`; `checkLimits(env, installationHash, ipHash)`
 
-Order: validate, compare hash, request cap, block, existing report ID, publish limits, username, similar issues when `undecided`, insert as `pending`, post, mark `published`. An existing ID needs the same token, otherwise `invalid`. A `pending` row under 60 seconds old returns `github_unavailable`; an older one goes through `findByReference` before posting.
+Order: validate, compare hash, request cap, block, existing report ID, publish limits, username, similar issues when `undecided`, insert as `pending`, post, mark `published`. An existing ID needs the same token, otherwise `invalid`. A `pending` row under 60 seconds old returns `github_unavailable`; an older one goes through `findByReference` before posting; if that finds the report, `text_hash` stays that of the earlier send, otherwise it becomes the new one.
 
 - [ ] **Step 1: Failing tests:** the Review Focus cases marked Task 4; the sixth report in a day is `rate_limited` and a `similar` answer does not count; `comment` on a closed issue is `target_closed`; an unknown username is `invalid` with field `githubUsername`; the database holds none of the sent text, token, IP address or installation ID.
 - [ ] **Step 2:** Fail. **Step 3:** Implement. **Step 4:** Pass. **Step 5:** Commit.

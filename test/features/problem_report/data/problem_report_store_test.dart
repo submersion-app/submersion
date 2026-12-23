@@ -63,6 +63,20 @@ void main() {
     expect((await open().load()).draft, isNull);
   });
 
+  test('keeps its folder out of device backups', () async {
+    final excluded = <String>[];
+    final store = ProblemReportStore(
+      directory: root.path,
+      keepOutOfBackup: (folder) async {
+        expect(Directory(folder).existsSync(), isTrue);
+        excluded.add(folder);
+      },
+    );
+    await store.save(await store.load());
+
+    expect(excluded, [file.parent.path]);
+  });
+
   test('a damaged file is set aside and the form starts empty', () async {
     file.createSync(recursive: true);
     file.writeAsStringSync('{"installationId": "abc", "dra');

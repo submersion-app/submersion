@@ -8,11 +8,17 @@ import 'package:submersion/core/platform/app_directories.dart';
 ///
 /// Not a preference: Android copies those to a new phone, and two phones would
 /// then share an installation ID. The folder is excluded in
-/// `backup_rules.xml` and `data_extraction_rules.xml`.
+/// `backup_rules.xml` and `data_extraction_rules.xml`; Apple devices are told
+/// through `keepOutOfBackup`.
 class ProblemReportStorage {
-  ProblemReportStorage({String? directory}) : _directory = directory;
+  ProblemReportStorage({
+    String? directory,
+    Future<void> Function(String folder)? keepOutOfBackup,
+  }) : _directory = directory,
+       _keepOutOfBackup = keepOutOfBackup;
 
   final String? _directory;
+  Future<void> Function(String folder)? _keepOutOfBackup;
 
   Future<File> _file() async => File(
     p.join(
@@ -32,6 +38,10 @@ class ProblemReportStorage {
   Future<void> write(String text) async {
     final file = await _file();
     await file.parent.create(recursive: true);
+    // The folder keeps the mark, so once is enough.
+    final keepOutOfBackup = _keepOutOfBackup;
+    _keepOutOfBackup = null;
+    await keepOutOfBackup?.call(file.parent.path);
     final partial = File('${file.path}.tmp');
     await partial.writeAsString(text, flush: true);
     await partial.rename(file.path);

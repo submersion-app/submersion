@@ -91,7 +91,9 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     }
   }
 
+  /// Deletes the draft. One on its way can no longer be taken back.
   Future<void> discard() async {
+    if (state.requireValue.phase == SendPhase.sending) return;
     state = AsyncData(
       ProblemReportState(data: state.requireValue.data.withDraft(null)),
     );
@@ -119,29 +121,28 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
       ),
     );
 
-    final sending = (
-      title: draft.title.trim(),
-      fingerprint: draftFingerprint(draft),
-    );
     final earlier = draft.unconfirmed;
-    // An earlier send of other words: the text now in the form is not public.
-    final isEdited =
-        earlier != null && earlier.fingerprint != sending.fingerprint;
-    // Until the send itself is answered, an open question stays open.
-    var unconfirmed = earlier;
+    var sends = earlier;
     try {
       final relay = ref.read(reportRelayClientProvider);
-      if (earlier != null) {
+      if (earlier.isNotEmpty) {
         final found = await relay.find(draft.token);
-        if (found != null) {
-          return await _published(draft, found, isEdited ? earlier : null);
-        }
+        if (found != null) return await _published(draft, found, earlier);
       }
       final environment = await ref.read(reportEnvironmentProvider.future);
+      final textHash = formatReport(draft, environment).hash;
       // On disk before the request, so a crash in between cannot lead to a
       // second report either.
-      unconfirmed = sending;
-      await _replaceDraft(draft.withUnconfirmed(sending));
+      sends = [
+        for (final send in earlier)
+          if (send.textHash != textHash) send,
+        (
+          title: draft.title.trim(),
+          fingerprint: draftFingerprint(draft),
+          textHash: textHash,
+        ),
+      ];
+      await _replaceDraft(draft.withUnconfirmed(sends));
       final result = await relay.send(
         draft: draft,
         environment: environment,
@@ -150,13 +151,9 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
       );
       switch (result) {
         case SendPublished():
-          await _published(
-            draft,
-            result,
-            result.isRepeated && isEdited ? earlier : null,
-          );
+          await _published(draft, result, sends);
         case SendNeedsChoice(:final issues):
-          await _replaceDraft(draft.withUnconfirmed(null));
+          await _replaceDraft(draft.withUnconfirmed(const []));
           state = AsyncData(
             ProblemReportState(
               data: state.requireValue.data,
@@ -172,10 +169,10 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
       final error = e is RelayException
           ? e
           : const RelayException(RelayError.unexpected, resultUnknown: true);
-      final isAnswered =
-          identical(unconfirmed, sending) && !error.resultUnknown;
+      // A refusal settles this send only: the relay limits and blocks before
+      // it looks at what became of an earlier one.
       await _replaceDraft(
-        draft.withUnconfirmed(isAnswered ? null : unconfirmed),
+        draft.withUnconfirmed(error.resultUnknown ? sends : earlier),
       );
       state = AsyncData(
         ProblemReportState(
@@ -235,17 +232,26 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     return true;
   }
 
-  /// Records what became public. [earlier] is given when that was not the
-  /// text of [draft], which then stays as a report of its own.
+  /// Records what became public, which is the text of one of [sends]. If
+  /// [draft] says something else by now, it stays as a report of its own; so
+  /// it does when the text cannot be told, because a kept draft can be
+  /// discarded and a lost one cannot be brought back.
   Future<void> _published(
     ProblemReportDraft draft,
     SendPublished result,
-    UnconfirmedSend? earlier,
+    List<UnconfirmedSend> sends,
   ) {
+    final fingerprint = draftFingerprint(draft);
+    final sent = sends
+        .where((send) => send.textHash == result.textHash)
+        .firstOrNull;
+    final isCurrent = sent == null
+        ? sends.every((send) => send.fingerprint == fingerprint)
+        : sent.fingerprint == fingerprint;
     final report = SentReport(
       reportId: draft.reportId,
       token: draft.token,
-      title: earlier?.title ?? draft.title.trim(),
+      title: (sent ?? sends.first).title,
       issueNumber: result.issueNumber,
       issueUrl: result.issueUrl,
       sentAt: DateTime.now().toUtc(),
@@ -255,7 +261,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     state = AsyncData(
       ProblemReportState(
         data: data
-            .withDraft(earlier == null ? null : draft.asNewReport())
+            .withDraft(isCurrent ? null : draft.asNewReport())
             .copyWith(sent: [report, ...data.sent]),
         phase: SendPhase.published,
         published: report,

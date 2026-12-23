@@ -22,8 +22,8 @@ abstract final class ReportLimits {
 }
 
 /// A send whose answer never came, by the text that went out. The diver may
-/// have changed the draft since.
-typedef UnconfirmedSend = ({String title, String fingerprint});
+/// have changed the draft since. [textHash] is what the relay knows it by.
+typedef UnconfirmedSend = ({String title, String fingerprint, String textHash});
 
 /// A problem report being written.
 ///
@@ -40,7 +40,7 @@ class ProblemReportDraft {
     this.steps = const [],
     this.expected = '',
     this.githubUsername = '',
-    this.unconfirmed,
+    this.unconfirmed = const [],
   });
 
   factory ProblemReportDraft.create({Random? random}) {
@@ -64,14 +64,14 @@ class ProblemReportDraft {
         steps: List.unmodifiable((json['steps'] as List).cast<String>()),
         expected: json['expected'] as String,
         githubUsername: json['githubUsername'] as String,
-        unconfirmed: switch (json['unconfirmed']) {
-          {
-            'title': final String title,
-            'fingerprint': final String fingerprint,
-          } =>
-            (title: title, fingerprint: fingerprint),
-          _ => null,
-        },
+        unconfirmed: List.unmodifiable([
+          for (final send in json['unconfirmed'] as List? ?? const [])
+            (
+              title: send['title'] as String,
+              fingerprint: send['fingerprint'] as String,
+              textHash: send['textHash'] as String,
+            ),
+        ]),
       );
 
   final String reportId;
@@ -86,8 +86,9 @@ class ProblemReportDraft {
   final String expected;
   final String githubUsername;
 
-  /// Set while a send went out and no answer has said what became of it.
-  final UnconfirmedSend? unconfirmed;
+  /// The sends no answer has settled, oldest first. At most one of them was
+  /// published, because they share [reportId].
+  final List<UnconfirmedSend> unconfirmed;
 
   /// Whether the diver has written nothing yet. The IDs do not count.
   bool get isEmpty => [
@@ -117,8 +118,12 @@ class ProblemReportDraft {
     unconfirmed: unconfirmed,
   );
 
-  ProblemReportDraft withUnconfirmed(UnconfirmedSend? unconfirmed) =>
-      _with(reportId: reportId, token: token, unconfirmed: unconfirmed);
+  ProblemReportDraft withUnconfirmed(List<UnconfirmedSend> unconfirmed) =>
+      _with(
+        reportId: reportId,
+        token: token,
+        unconfirmed: List.unmodifiable(unconfirmed),
+      );
 
   /// The same text as a report of its own.
   ProblemReportDraft asNewReport() {
@@ -129,7 +134,7 @@ class ProblemReportDraft {
   ProblemReportDraft _with({
     required String reportId,
     required String token,
-    UnconfirmedSend? unconfirmed,
+    List<UnconfirmedSend> unconfirmed = const [],
   }) => ProblemReportDraft(
     reportId: reportId,
     token: token,
@@ -151,13 +156,14 @@ class ProblemReportDraft {
     'steps': steps,
     'expected': expected,
     'githubUsername': githubUsername,
-    'unconfirmed': switch (unconfirmed) {
-      null => null,
-      (:final title, :final fingerprint) => {
-        'title': title,
-        'fingerprint': fingerprint,
-      },
-    },
+    'unconfirmed': [
+      for (final send in unconfirmed)
+        {
+          'title': send.title,
+          'fingerprint': send.fingerprint,
+          'textHash': send.textHash,
+        },
+    ],
   };
 }
 

@@ -268,7 +268,7 @@
     "input": {
       "kind": "bug",
       "title": "  Two\r\nlines\there ",
-      "description": "\r\nOne\r\nTwo\rThree\u0000\u001b \t\n\n",
+      "description": "\r\nOne\r\nTwo\rThree\u0000\u001b\u0085 \t\n\n",
       "steps": [],
       "expected": "",
       "githubUsername": "",

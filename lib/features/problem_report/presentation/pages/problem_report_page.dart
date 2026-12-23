@@ -69,6 +69,9 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
 
   /// Errors appear only once the diver has asked for the preview.
   bool _showErrors = false;
+
+  /// Set until this page is the top one again. Waiting for the push to end
+  /// would not do: a browser's Back button never ends it.
   bool _isOpeningPreview = false;
 
   @override
@@ -76,6 +79,12 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
     super.initState();
     _notifier = ref.read(problemReportNotifierProvider.notifier);
     _lifecycle = AppLifecycleListener(onInactive: _notifier.flush);
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.isCurrentOf(context) ?? true) _isOpeningPreview = false;
   }
 
   @override
@@ -137,13 +146,9 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
       return _reveal(problems.keys.toSet());
     }
     _isOpeningPreview = true;
-    try {
-      await _notifier.flush();
-      if (!mounted) return;
-      await context.push(ProblemReportPaths.preview);
-    } finally {
-      _isOpeningPreview = false;
-    }
+    await _notifier.flush();
+    if (!mounted) return;
+    await context.push(ProblemReportPaths.preview);
     if (!mounted) return;
     final state = ref.read(problemReportNotifierProvider).value;
     // The report is out, so there is nothing left to edit here.
@@ -156,12 +161,14 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
 
   Future<void> _discard() async {
     final l10n = context.l10n;
+    // A send changes the stored draft, not this page's copy.
+    final stored = ref.read(problemReportNotifierProvider).value?.data.draft;
     final discard = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.problemReport_discardTitle),
         content: Text(
-          _draft.unconfirmed == null
+          stored == null || stored.unconfirmed.isEmpty
               ? l10n.problemReport_discardBody
               : l10n.problemReport_discardUnconfirmed,
         ),
@@ -217,7 +224,7 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
                       launchReportIssue(context, launch: widget.launch),
                   child: Text(l10n.problemReport_useGithub),
                 ),
-                if (!_draft.isEmpty)
+                if (!_draft.isEmpty && !isSending)
                   PopupMenuItem(
                     value: _discard,
                     child: Text(l10n.problemReport_discard),
