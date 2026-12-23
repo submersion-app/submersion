@@ -34992,6 +34992,324 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get insights_map_group_routesAndTrips => 'Tracks and trips';
+
+  @override
+  String get insights_map_group_lifeAndPhotos => 'Life and photos';
+
+  @override
+  String get insights_map_layer_entryExit => 'Entry and exit points';
+
+  @override
+  String get insights_map_layer_records => 'Records and extremes';
+
+  @override
+  String get insights_map_layer_planned => 'Planned dives';
+
+  @override
+  String get insights_map_layer_gpsTracks => 'GPS tracks';
+
+  @override
+  String get insights_map_layer_routes => 'Underwater tracks';
+
+  @override
+  String get insights_map_layer_coverage => 'Underwater coverage';
+
+  @override
+  String get insights_map_layer_trips => 'Trips';
+
+  @override
+  String get insights_map_layer_sightings => 'Species sightings';
+
+  @override
+  String get insights_map_layer_photos => 'Photos';
+
+  @override
+  String get insights_map_layer_photoDensity => 'Photo density';
+
+  @override
+  String get insights_map_legend_none => 'None in this view';
+
+  @override
+  String get insights_map_legend_loadFailed => 'Couldn\'t load this layer';
+
+  @override
+  String insights_map_legend_capped(int shown, int total) {
+    return 'Showing the newest $shown of $total';
+  }
+
+  @override
+  String insights_map_semantics_mark(String layer, String detail) {
+    return '$layer, $detail';
+  }
+
+  @override
+  String insights_map_semantics_area(int count) {
+    return '$count in this area';
+  }
+
+  @override
+  String get insights_map_legend_entry => 'Entry';
+
+  @override
+  String get insights_map_legend_exit => 'Exit';
+
+  @override
+  String get insights_map_legend_drift => 'Drift from entry to exit';
+
+  @override
+  String insights_map_legend_fixCount(int fixed, int total) {
+    return '$fixed of $total dives have a GPS fix';
+  }
+
+  @override
+  String insights_map_card_drift(String distance, int bearing) {
+    return 'Drift: $distance at $bearing°';
+  }
+
+  @override
+  String get insights_map_card_openDive => 'Open dive';
+
+  @override
+  String get insights_map_record_northernmost => 'Northernmost dive';
+
+  @override
+  String get insights_map_record_southernmost => 'Southernmost dive';
+
+  @override
+  String get insights_map_record_highestAltitude => 'Highest altitude';
+
+  @override
+  String get insights_map_record_short_deepest => 'Deepest';
+
+  @override
+  String get insights_map_record_short_longest => 'Longest';
+
+  @override
+  String get insights_map_record_short_coldest => 'Coldest';
+
+  @override
+  String get insights_map_record_short_warmest => 'Warmest';
+
+  @override
+  String get insights_map_record_short_shallowest => 'Shallowest';
+
+  @override
+  String get insights_map_record_short_first => 'First dive';
+
+  @override
+  String get insights_map_record_short_last => 'Latest dive';
+
+  @override
+  String get insights_map_record_short_northernmost => 'Northernmost';
+
+  @override
+  String get insights_map_record_short_southernmost => 'Southernmost';
+
+  @override
+  String get insights_map_record_short_highestAltitude => 'Highest';
+
+  @override
+  String insights_map_record_flag(String record, String value) {
+    return '$record $value';
+  }
+
+  @override
+  String insights_map_record_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String insights_map_cluster_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '$count record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_recordsOffMap(String names) {
+    return 'Not on the map: $names';
+  }
+
+  @override
+  String insights_map_card_planned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count planned dives',
+      one: '$count planned dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_nextPlanned(String date) {
+    return 'Next: $date';
+  }
+
+  @override
+  String insights_map_legend_plannedOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count planned dives aren\'t on the map',
+      one: '$count planned dive isn\'t on the map',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_trackStart => 'Start of a track';
+
+  @override
+  String get insights_map_card_openTrack => 'Open track';
+
+  @override
+  String insights_map_legend_unplacedTracks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count underwater tracks aren\'t placed on the map',
+      one: '$count underwater track isn\'t placed on the map',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_distance(String distance) {
+    return 'Distance: $distance';
+  }
+
+  @override
+  String insights_map_card_deepest(String depth) {
+    return 'Deepest: $depth';
+  }
+
+  @override
+  String get insights_map_legend_coverageOnce => 'Passed once';
+
+  @override
+  String get insights_map_legend_coverageMore => 'Passed more than once';
+
+  @override
+  String insights_map_legend_coverageWidth(String width) {
+    return 'Within $width of each track';
+  }
+
+  @override
+  String get insights_map_legend_coverageZoom => 'Zoom in to a site to see it';
+
+  @override
+  String get insights_map_legend_tripName => 'Trip';
+
+  @override
+  String get insights_map_legend_tripRoute => 'Liveaboard route';
+
+  @override
+  String insights_map_legend_tripsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips aren\'t on the map',
+      one: '$count trip isn\'t on the map',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_trips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count trips',
+      one: '$count trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_card_openTrip => 'Open trip';
+
+  @override
+  String get insights_map_sightings_species => 'Species';
+
+  @override
+  String get insights_map_sightings_all => 'All species';
+
+  @override
+  String insights_map_card_sightings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sightings',
+      one: '$count sighting',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_seenOnDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Seen on $count dives',
+      one: 'Seen on $count dive',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_moreSpecies(int count) {
+    return 'and $count more';
+  }
+
+  @override
+  String insights_map_legend_sightingsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sightings aren\'t on the map',
+      one: '$count sighting isn\'t on the map',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_photos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos',
+      one: '$count photo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoSpot => 'Photos taken here';
+
+  @override
+  String insights_map_legend_photosOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count photos have no position',
+      one: '$count photo has no position',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoDensityLow => 'Fewer photos';
+
+  @override
+  String get insights_map_legend_photoDensityHigh => 'More photos';
+
+  @override
   String get insights_category_marineLife_subtitle => 'Species sightings';
 
   @override

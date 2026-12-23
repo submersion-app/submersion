@@ -33957,6 +33957,313 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get insights_map_group_routesAndTrips => 'トラックとトリップ';
+
+  @override
+  String get insights_map_group_lifeAndPhotos => '生物と写真';
+
+  @override
+  String get insights_map_layer_entryExit => 'エントリーとエキジットの地点';
+
+  @override
+  String get insights_map_layer_records => '記録と極値';
+
+  @override
+  String get insights_map_layer_planned => '予定のダイブ';
+
+  @override
+  String get insights_map_layer_gpsTracks => 'GPSトラック';
+
+  @override
+  String get insights_map_layer_routes => '水中トラック';
+
+  @override
+  String get insights_map_layer_coverage => '水中のカバー範囲';
+
+  @override
+  String get insights_map_layer_trips => 'トリップ';
+
+  @override
+  String get insights_map_layer_sightings => '生物の観察記録';
+
+  @override
+  String get insights_map_layer_photos => '写真';
+
+  @override
+  String get insights_map_layer_photoDensity => '写真の密度';
+
+  @override
+  String get insights_map_legend_none => 'この表示にはありません';
+
+  @override
+  String get insights_map_legend_loadFailed => 'このレイヤーを読み込めませんでした';
+
+  @override
+  String insights_map_legend_capped(int shown, int total) {
+    return '$total件中、最新の$shown件を表示';
+  }
+
+  @override
+  String insights_map_semantics_mark(String layer, String detail) {
+    return '$layer、$detail';
+  }
+
+  @override
+  String insights_map_semantics_area(int count) {
+    return 'このエリアに$count件';
+  }
+
+  @override
+  String get insights_map_legend_entry => 'エントリー';
+
+  @override
+  String get insights_map_legend_exit => 'エキジット';
+
+  @override
+  String get insights_map_legend_drift => 'エントリーからエキジットまでのドリフト';
+
+  @override
+  String insights_map_legend_fixCount(int fixed, int total) {
+    return '$total本中$fixed本にGPS位置があります';
+  }
+
+  @override
+  String insights_map_card_drift(String distance, int bearing) {
+    return 'ドリフト: $distance、方位$bearing°';
+  }
+
+  @override
+  String get insights_map_card_openDive => 'ダイブを開く';
+
+  @override
+  String get insights_map_record_northernmost => '最も北のダイブ';
+
+  @override
+  String get insights_map_record_southernmost => '最も南のダイブ';
+
+  @override
+  String get insights_map_record_highestAltitude => '最も高い標高';
+
+  @override
+  String get insights_map_record_short_deepest => '最深';
+
+  @override
+  String get insights_map_record_short_longest => '最長';
+
+  @override
+  String get insights_map_record_short_coldest => '最低水温';
+
+  @override
+  String get insights_map_record_short_warmest => '最高水温';
+
+  @override
+  String get insights_map_record_short_shallowest => '最浅';
+
+  @override
+  String get insights_map_record_short_first => '最初のダイブ';
+
+  @override
+  String get insights_map_record_short_last => '最新のダイブ';
+
+  @override
+  String get insights_map_record_short_northernmost => '最北';
+
+  @override
+  String get insights_map_record_short_southernmost => '最南';
+
+  @override
+  String get insights_map_record_short_highestAltitude => '最高標高';
+
+  @override
+  String insights_map_record_flag(String record, String value) {
+    return '$record $value';
+  }
+
+  @override
+  String insights_map_record_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String insights_map_cluster_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の記録',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_recordsOffMap(String names) {
+    return '地図上にありません: $names';
+  }
+
+  @override
+  String insights_map_card_planned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '予定のダイブ$count本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_nextPlanned(String date) {
+    return '次回: $date';
+  }
+
+  @override
+  String insights_map_legend_plannedOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '予定のダイブ$count本が地図上にありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_trackStart => 'トラックの始点';
+
+  @override
+  String get insights_map_card_openTrack => 'トラックを開く';
+
+  @override
+  String insights_map_legend_unplacedTracks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '水中トラック$count件が地図上に配置されていません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_distance(String distance) {
+    return '距離: $distance';
+  }
+
+  @override
+  String insights_map_card_deepest(String depth) {
+    return '最大深度: $depth';
+  }
+
+  @override
+  String get insights_map_legend_coverageOnce => '1回通過';
+
+  @override
+  String get insights_map_legend_coverageMore => '複数回通過';
+
+  @override
+  String insights_map_legend_coverageWidth(String width) {
+    return '各トラックから$width以内';
+  }
+
+  @override
+  String get insights_map_legend_coverageZoom => 'サイトまで拡大すると表示されます';
+
+  @override
+  String get insights_map_legend_tripName => 'トリップ';
+
+  @override
+  String get insights_map_legend_tripRoute => 'クルーズの航路';
+
+  @override
+  String insights_map_legend_tripsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'トリップ$count件が地図上にありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_trips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'トリップ$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_card_openTrip => 'トリップを開く';
+
+  @override
+  String get insights_map_sightings_species => '生物';
+
+  @override
+  String get insights_map_sightings_all => 'すべての生物';
+
+  @override
+  String insights_map_card_sightings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '観察記録$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_seenOnDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブで観察',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_moreSpecies(int count) {
+    return 'ほか$count種';
+  }
+
+  @override
+  String insights_map_legend_sightingsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '観察記録$count件が地図上にありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_photos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '写真$count枚',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoSpot => 'ここで撮影した写真';
+
+  @override
+  String insights_map_legend_photosOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '写真$count枚に位置がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoDensityLow => '写真が少ない';
+
+  @override
+  String get insights_map_legend_photoDensityHigh => '写真が多い';
+
+  @override
   String get insights_category_marineLife_subtitle => '種の観察記録';
 
   @override
