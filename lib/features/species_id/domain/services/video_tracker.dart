@@ -489,7 +489,11 @@ class VideoTracker {
 
   /// The open tracks in doubt in [frame] ([unsureMargin]): those whose
   /// link, or a rival's for the same box, has a rival link scoring within
-  /// the margin. Empty without a margin.
+  /// the margin, and those left unlinked because their links were too
+  /// alike to choose (issue #5887): a box two tracks could continue (two
+  /// divers merged into one detection), or a track two boxes could
+  /// continue. Kept open, such a track could take the wrong diver when they
+  /// show apart again. Empty without a margin.
   Set<int> _unsure(
     List<({int from, int to})> pairs,
     FrameDetections frame,
@@ -498,15 +502,36 @@ class VideoTracker {
   ) {
     final margin = unsureMargin;
     if (margin == null) return const {};
+    double? live(int t, int b) =>
+        isLost(t) ? null : link.score(last(t), frame.boxes[b].box);
     // A lost track's link needs no check: [matchLinks] hands it a box only
     // when neither has another candidate.
-    return unsureLinks(
+    final ending = unsureLinks(
       pairs,
       _open.length,
       frame.boxes.length,
-      (t, b) => isLost(t) ? null : link.score(last(t), frame.boxes[b].box),
+      live,
       margin,
     );
+    final linkedTracks = {for (final p in pairs) p.from};
+    final linkedBoxes = {for (final p in pairs) p.to};
+    for (var b = 0; b < frame.boxes.length; b++) {
+      if (linkedBoxes.contains(b)) continue;
+      final rivals = [
+        for (var t = 0; t < _open.length; t++)
+          if (!linkedTracks.contains(t) && live(t, b) != null) t,
+      ];
+      if (rivals.length > 1) ending.addAll(rivals);
+    }
+    for (var t = 0; t < _open.length; t++) {
+      if (linkedTracks.contains(t)) continue;
+      var candidates = 0;
+      for (var b = 0; b < frame.boxes.length; b++) {
+        if (!linkedBoxes.contains(b) && live(t, b) != null) candidates++;
+      }
+      if (candidates > 1) ending.add(t);
+    }
+    return ending;
   }
 
   /// Continues [animal] as an open track, last matched [missed] frames ago:

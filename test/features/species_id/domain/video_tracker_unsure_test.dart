@@ -68,6 +68,33 @@ void main() {
       expect(tracker.openTracks.single.points, hasLength(1));
     });
 
+    test('a merge both tracks are rejected from ends both tracks', () {
+      // Two divers 0.15 wide at 0.20 and 0.40 merge into one detection at
+      // 0.30 at 750 ms, then show apart again. Either could be either on
+      // the far side, so no track runs through the merge.
+      IdentificationBox narrow(double x) =>
+          IdentificationBox(x: x, y: 0.3, width: 0.15, height: 0.4);
+      final frames = [
+        for (var k = 0; k < 3; k++)
+          _frame(k * 250, [narrow(0.20), narrow(0.40)]),
+        _frame(750, [narrow(0.30)]),
+        for (var k = 4; k < 8; k++)
+          _frame(k * 250, [narrow(0.20), narrow(0.40)]),
+      ];
+      final tracks = _all(
+        VideoTracker(unsureMargin: diverUnsureMargin),
+        frames,
+      );
+
+      for (final t in tracks) {
+        expect(
+          t.startMs < 750 && t.endMs > 750,
+          isFalse,
+          reason: 'a track from ${t.startMs} to ${t.endMs}',
+        );
+      }
+    });
+
     test('fish tracking is unchanged', () {
       List<List<int>> spans(VideoTracker tracker) => [
         for (final t in _all(tracker, _crossing())) [t.startMs, t.endMs],
