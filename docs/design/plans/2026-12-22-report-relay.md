@@ -44,7 +44,7 @@
 
 - `200 {"result":"published","issueNumber":1,"issueUrl":"","isComment":false,"textHash":"64 hex"}`. `textHash` is the hash of the text that is public. When an earlier send of the same report ID had already published, that is the earlier text, and the app keeps an edited one as a new draft.
 - `200 {"result":"similar","issues":[{"number":1,"title":"","url":""}]}`
-- `POST /v1/reports/status {"tokens":[]}` returns `{"reports":[{"token":"","issueNumber":1,"issueUrl":"","isComment":false,"textHash":"64 hex","state":"open"}]}`; unknown tokens and reports that are still pending are left out.
+- `POST /v1/reports/status {"tokens":[]}` returns `{"reports":[{"token":"","issueNumber":1,"issueUrl":"","isComment":false,"textHash":"64 hex","state":"open"}]}`; unknown tokens and reports that are still pending are left out. The app shows a sent report that is left out as Closed, so a lookup that fails must be an error, never a shorter list.
 - `POST /v1/reports/delete {"token":""}` returns `204`, also for an unknown token.
 - A step counts as empty when only spaces, tabs, line breaks and control characters are in it. Other blank characters, such as U+3000, count as text.
 - Errors: `{"error":"invalid","field":"title"}` with 400 `invalid`, 403 `blocked`, 409 `text_mismatch` or `target_closed`, 429 `rate_limited`, 503 `github_unavailable`.

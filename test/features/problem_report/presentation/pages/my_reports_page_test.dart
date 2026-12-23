@@ -22,6 +22,7 @@ void main() {
         ],
       ),
     );
+    harness.relay.states = {'token-3': SentReportState.open};
     await open(tester, harness);
 
     expect(

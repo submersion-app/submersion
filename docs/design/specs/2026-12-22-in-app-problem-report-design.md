@@ -118,7 +118,8 @@ an edited version; if it was published, the app shows the link instead.
 The confirmation shows the issue link with Open and Copy. "My reports" lists
 title, date, issue number and Open/Closed, newest first, stored on the device
 with each report's token. Opening the list refreshes the status in one request;
-offline it shows the last known status. "Remove" (with confirmation) deletes the
+offline it shows the last known status, and a report the relay no longer knows
+counts as Closed. "Remove" (with confirmation) deletes the
 entry and its token at once. It says the public issue stays, with the contact
 address for removing its text, and that the relay keeps the link between issue
 and installation for up to 30 more days to stop abuse.
@@ -183,8 +184,8 @@ returns `invalid` for that field and publishes nothing. (Call)
 Per report: report ID, token hash, installation ID hash, a hash of the published
 text (so the app can tell which version is public), issue or comment number, time
 and state. Never the text. Records are deleted 30 days after the issue
-closes; reopening within that time cancels it. The app then keeps showing the
-last known status. "Remove" deletes the token hash at once and the rest after 30
+closes; reopening within that time cancels it. The app then shows the report as
+Closed. "Remove" deletes the token hash at once and the rest after 30
 days at most, so sending abuse and tapping Remove does not avoid a block. (Call)
 
 A block keeps the installation hash and the issue or comment number that caused

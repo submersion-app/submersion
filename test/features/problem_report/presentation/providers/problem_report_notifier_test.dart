@@ -349,15 +349,36 @@ void main() {
     });
 
     test('keep their last state when the relay cannot be asked', () async {
-      relay.states = {report.token: SentReportState.closed};
-      await notifier().refreshStatuses();
-      relay.states = {};
-      await notifier().refreshStatuses();
-      expect(state().data.sent.single.state, SentReportState.closed);
-
       relay.offline = true;
       expect(await notifier().refreshStatuses(), isFalse);
+      expect(state().data.sent.single.state, SentReportState.open);
+    });
+
+    // The relay deletes its record 30 days after the issue is closed.
+    test('count as closed once the relay no longer knows them', () async {
+      expect(await notifier().refreshStatuses(), isTrue);
+
       expect(state().data.sent.single.state, SentReportState.closed);
+      expect((await stored()).sent.single.state, SentReportState.closed);
+    });
+
+    test('stay open when sent while the others are checked', () async {
+      relay
+        ..states = {report.token: SentReportState.open}
+        ..onStatus = () async {
+          notifier().edit(ProblemReportDraft.create().copyWith(title: 'New'));
+          await notifier().send(const TargetUndecided());
+        };
+
+      expect(await notifier().refreshStatuses(), isTrue);
+
+      expect(
+        [for (final r in state().data.sent) (r.title, r.state)],
+        [
+          ('New', SentReportState.open),
+          ('Chart is empty', SentReportState.open),
+        ],
+      );
     });
 
     test('go only after the relay has forgotten them', () async {

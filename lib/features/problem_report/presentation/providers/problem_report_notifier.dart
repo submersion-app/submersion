@@ -219,18 +219,23 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
   }
 
   /// Asks the relay where each sent report stands. False when it could not be
-  /// asked; the last known states then stay.
+  /// asked; the last known states then stay. The relay forgets a report 30 days
+  /// after its issue is closed, so one it no longer knows counts as closed.
   Future<bool> refreshStatuses() async {
     final sent = state.requireValue.data.sent;
     if (sent.isEmpty) return true;
-    final Map<String, SentReportState> states;
+    final tokens = [for (final report in sent) report.token];
+    final Map<String, SentReportState> known;
     try {
-      states = await ref.read(reportRelayClientProvider).status([
-        for (final report in sent) report.token,
-      ]);
+      known = await ref.read(reportRelayClientProvider).status(tokens);
     } on RelayException {
       return false;
     }
+    // Only for reports that were asked about: one sent in the meantime is
+    // missing from the answer as well.
+    final states = {
+      for (final token in tokens) token: known[token] ?? SentReportState.closed,
+    };
     await _replaceSent([
       for (final report in state.requireValue.data.sent)
         report.copyWith(state: states[report.token]),
