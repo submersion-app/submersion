@@ -115,7 +115,7 @@ equivalent for the queries that need it.
 | Service schedules | Creating an item as a rental attaches no schedules. Existing schedules and service records of an item that becomes a rental are kept and ignored. They count again when the status changes. Mark as serviced and the service record dialog are not offered. |
 | Notifications | No service or usage reminder is scheduled. Reminders already pending for an item when it becomes a rental are cancelled, the way they are for an item that is retired; the scheduling pass only visits the gear it schedules for, so leaving the item out of the pass is not enough on its own. |
 | Location | No Location card on the item page or in the editor, no location line on list tiles, no move, lend or return flow, not listed on location pages or in "gear left here" on a dive center or buddy page, not moved by the import location linker. Location history is kept and ignored. |
-| Purchase and value | The purchase block (date, price, seller, SKU, retailer, link, owned for) and the value estimate are not shown on the item page, and the purchase fields are not shown in the editor. Stored values are kept. |
+| Purchase | The purchase block (date, price, seller, SKU, retailer, link, owned for) is not shown on the item page, and the purchase fields are not shown in the editor. Stored values are kept. The catalogue's estimates of a spec value such as buoyancy are unaffected: they describe the item, not owning it. |
 | Reports | Left out of the inventory, cost of ownership, idle gear and service reports and the insights built on them. |
 | Condition | No condition findings are raised and the Condition section is not shown. Check-ins (observations) stay: they are records the diver writes. |
 | Passport pages | The same cards are left off there: on the gear passport page the service clocks, recent service and location cards; on a cylinder passport the Hydro, VIP and O2 clean card with its "Track O2 clean" action. A fill of a rental cylinder never raises the "O2 clean untracked" warning, since the fix it points to is not offered. |
@@ -204,7 +204,8 @@ the existing findings.
 In the transmitter key editor, between Role and "Cylinder from gear":
 
 - A switch labelled "Used on rental cylinders" with the caption "For a
-  transmitter you move between rented tanks. It counts as set up."
+  transmitter you move between rented cylinders. It counts as set up."
+  (English copy says cylinder, never tank: issue #5106.)
 - While it is on, the "Cylinder from gear" row and its note are hidden and
   the linked cylinder is cleared on save. Turning the switch off shows the
   row again, empty.

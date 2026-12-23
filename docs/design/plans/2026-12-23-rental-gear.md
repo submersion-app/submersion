@@ -322,7 +322,7 @@ test('withSetup carries the switch and clears the cylinder', () {
 
 **Interfaces:**
 - Consumes: `Transmitter.onRentalCylinders`, `withSetup` (Task 7).
-- Produces: `TransmitterKeyDraft` gains `bool onRentalCylinders` (false in `blankTransmitterKeyDraft`); `TransmitterCylinderFields` in the new file, a widget that draws the switch, its caption and, while the switch is off, the existing note and "Cylinder from gear" tile, with callbacks `onRentalChanged(bool)`, `onPickGear()`, `onClearGear()`; l10n keys `transmitters_field_onRentalCylinders_subtitle` ("For a transmitter you move between rented tanks. It counts as set up.") and `transmitters_onRentalCylinders` ("On rental cylinders").
+- Produces: `TransmitterKeyDraft` gains `bool onRentalCylinders` (false in `blankTransmitterKeyDraft`); `TransmitterCylinderFields` in the new file, a widget that draws the switch, its caption and, while the switch is off, the existing note and "Cylinder from gear" tile, with callbacks `onRentalChanged(bool)`, `onPickGear()`, `onClearGear()`; l10n keys `transmitters_field_onRentalCylinders_subtitle` ("For a transmitter you move between rented cylinders. It counts as set up.") and `transmitters_onRentalCylinders` ("On rental cylinders").
 
 - [ ] **Step 1: Failing draft tests.** A draft with the switch on builds a transmitter with `onRentalCylinders` true and a null `equipmentId` even when `cylinderId` is set; toggling the switch counts as a change; a draft seeded from a stored entry carries its value.
 
