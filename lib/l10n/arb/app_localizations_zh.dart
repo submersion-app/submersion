@@ -7244,7 +7244,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      '拍下此潜水中心盖在你日志上的印章。使用“详细”模板并开启“包含验证区域”导出时，它会打印在 PDF 日志中。';
+      '拍下此潜水中心盖在你日志上的印章。使用“详细”模板并开启“包含验证区域”和“打印潜水中心印章”导出时，它会打印在 PDF 日志中。';
 
   @override
   String get diveCenters_map_addCoordinatesHint => '为您的潜水中心添加坐标以在地图上显示';
@@ -37060,6 +37060,12 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get transfer_pdfExport_includeVerificationAreasSubtitle =>
       '添加机构验证所需的印章和签名框';
+
+  @override
+  String get transfer_pdfExport_printCenterStamps => '打印潜水中心印章';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle => '用潜水中心已保存的印章填充印章框';
 
   @override
   String get transfer_pdfExport_languageHeader => '语言';

@@ -7659,7 +7659,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'Fotografía el sello que este centro de buceo pone en tu bitácora. Se imprime en la bitácora en PDF al exportar con la plantilla Detallado y activar Incluir áreas de verificación.';
+      'Fotografía el sello que este centro de buceo pone en tu bitácora. Se imprime en la bitácora en PDF al exportar con la plantilla Detallado y activar Incluir áreas de verificación e Imprimir sellos de los centros de buceo.';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>
@@ -39459,6 +39459,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get transfer_pdfExport_includeVerificationAreasSubtitle =>
       'Añadir casillas de sello y firma para la verificación';
+
+  @override
+  String get transfer_pdfExport_printCenterStamps =>
+      'Imprimir sellos de los centros de buceo';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'Rellenar la casilla de sello con el sello guardado del centro de buceo';
 
   @override
   String get transfer_pdfExport_languageHeader => 'Idioma';

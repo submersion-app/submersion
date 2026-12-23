@@ -13,7 +13,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import '../../../helpers/pdf_text.dart';
 
 /// The detailed logbook prints a dive's center stamp in its Official Stamp
-/// box (issue #6013).
+/// box when the diver asks for it (issue #6013).
 void main() {
   const stamp =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">'
@@ -40,6 +40,7 @@ void main() {
   Future<List<int>> render(
     List<Dive> dives, {
     bool verification = true,
+    bool stamps = true,
     PdfTemplateDetailed? template,
   }) => (template ?? PdfTemplateDetailed()).buildPdf(
     dives: dives,
@@ -47,6 +48,7 @@ void main() {
     dates: dates,
     units: units,
     includeVerificationAreas: verification,
+    printCenterStamps: stamps,
   );
 
   /// The even-odd fill operator: only a stamp's paths draw with it.
@@ -65,6 +67,24 @@ void main() {
     expect(evenOddFills(bytes), greaterThan(0));
     expect(stampsShown(bytes), 1);
     expect(pdfVisibleText(bytes), contains('Official Stamp'));
+  });
+
+  test('the box stays empty unless the stamps are asked for', () async {
+    final dives = [dive('d1', center('c1', stampSvg: stamp))];
+    final off = await render(dives, stamps: false);
+    final byDefault = await PdfTemplateDetailed().buildPdf(
+      dives: dives,
+      pageSize: PdfPageSize.a4,
+      dates: dates,
+      units: units,
+      includeVerificationAreas: true,
+    );
+
+    for (final bytes in [off, byDefault]) {
+      expect(evenOddFills(bytes), 0);
+      expect(stampsShown(bytes), 0);
+      expect(pdfVisibleText(bytes), contains('Official Stamp'));
+    }
   });
 
   test('each page lists the stamp it draws under a valid PDF name', () async {

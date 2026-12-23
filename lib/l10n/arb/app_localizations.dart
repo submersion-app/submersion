@@ -11886,7 +11886,7 @@ abstract class AppLocalizations {
   /// No description provided for @diveCenters_stamp_emptyHint.
   ///
   /// In en, this message translates to:
-  /// **'Photograph the stamp this dive center puts in your logbook. The PDF logbook prints it when you export with the Detailed template and turn on Include Verification Areas.'**
+  /// **'Photograph the stamp this dive center puts in your logbook. The PDF logbook can print it: export with the Detailed template and turn on Include Verification Areas and Print Dive Center Stamps.'**
   String get diveCenters_stamp_emptyHint;
 
   /// No description provided for @diveCenters_map_addCoordinatesHint.
@@ -61774,6 +61774,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Add stamp and signature boxes for agency verification'**
   String get transfer_pdfExport_includeVerificationAreasSubtitle;
+
+  /// No description provided for @transfer_pdfExport_printCenterStamps.
+  ///
+  /// In en, this message translates to:
+  /// **'Print Dive Center Stamps'**
+  String get transfer_pdfExport_printCenterStamps;
+
+  /// No description provided for @transfer_pdfExport_printCenterStampsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the stamp box with the dive center\'s saved stamp'**
+  String get transfer_pdfExport_printCenterStampsSubtitle;
 
   /// No description provided for @transfer_pdfExport_languageHeader.
   ///

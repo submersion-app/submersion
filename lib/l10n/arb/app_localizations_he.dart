@@ -7492,7 +7492,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'צלמו את החותמת שמרכז הצלילה הזה מטביע ביומן שלכם. היא מודפסת ביומן ה-PDF כשמייצאים בתבנית \"מפורט\" ומפעילים את \"כלול אזורי אימות\".';
+      'צלמו את החותמת שמרכז הצלילה הזה מטביע ביומן שלכם. היא מודפסת ביומן ה-PDF כשמייצאים בתבנית \"מפורט\" ומפעילים את \"כלול אזורי אימות\" ואת \"הדפס חותמות של מרכזי צלילה\".';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>
@@ -38479,6 +38479,14 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get transfer_pdfExport_includeVerificationAreasSubtitle =>
       'הוסף תיבות חותמת וחתימה לאימות';
+
+  @override
+  String get transfer_pdfExport_printCenterStamps =>
+      'הדפס חותמות של מרכזי צלילה';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'מלא את תיבת החותמת בחותמת השמורה של מרכז הצלילה';
 
   @override
   String get transfer_pdfExport_languageHeader => 'שפה';

@@ -69,6 +69,7 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
     Map<String, PdfProfileSeries>? profiles,
     Uint8List? diverPhoto,
     bool includeVerificationAreas = false,
+    bool printCenterStamps = false,
     EquipmentArrangement gearArrangement = EquipmentArrangement.defaults,
     Map<String, DiveTypeEntity> diveTypesById = const {},
     Map<String, DiveRole> diveRolesById = const {},
@@ -153,11 +154,12 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
     }
 
     // Each center's stamp, checked and drawn once per export however many of
-    // its dives there are (issue #6013).
+    // its dives there are, and only when the diver asked for them (#6013).
+    final printsStamps = includeVerificationAreas && printCenterStamps;
     final stamps = <String, PdfStamp?>{};
     PdfStamp? stampFor(Dive dive) {
       final center = dive.diveCenter;
-      if (center == null || !includeVerificationAreas) return null;
+      if (center == null || !printsStamps) return null;
       return stamps.putIfAbsent(
         center.id,
         () => PdfStamp.tryParse(center.stampSvg),

@@ -7357,7 +7357,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'このダイブセンターがログブックに押すスタンプを撮影してください。「詳細」テンプレートで「確認欄を含める」をオンにして書き出すと、PDF ログブックに印刷されます。';
+      'このダイブセンターがログブックに押すスタンプを撮影してください。「詳細」テンプレートで「確認欄を含める」と「ダイブセンターのスタンプを印刷」をオンにして書き出すと、PDF ログブックに印刷されます。';
 
   @override
   String get diveCenters_map_addCoordinatesHint => 'ダイブセンターに座標を追加するとマップに表示されます';
@@ -37638,6 +37638,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get transfer_pdfExport_includeVerificationAreasSubtitle =>
       '指導団体の確認用にスタンプ欄と署名欄を追加';
+
+  @override
+  String get transfer_pdfExport_printCenterStamps => 'ダイブセンターのスタンプを印刷';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'スタンプ欄に、保存したダイブセンターのスタンプを印刷';
 
   @override
   String get transfer_pdfExport_languageHeader => '言語';

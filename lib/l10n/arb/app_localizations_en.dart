@@ -7545,7 +7545,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'Photograph the stamp this dive center puts in your logbook. The PDF logbook prints it when you export with the Detailed template and turn on Include Verification Areas.';
+      'Photograph the stamp this dive center puts in your logbook. The PDF logbook can print it: export with the Detailed template and turn on Include Verification Areas and Print Dive Center Stamps.';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>
@@ -38802,6 +38802,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transfer_pdfExport_includeVerificationAreasSubtitle =>
       'Add stamp and signature boxes for agency verification';
+
+  @override
+  String get transfer_pdfExport_printCenterStamps => 'Print Dive Center Stamps';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'Fill the stamp box with the dive center\'s saved stamp';
 
   @override
   String get transfer_pdfExport_languageHeader => 'Language';

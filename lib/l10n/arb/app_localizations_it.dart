@@ -7660,7 +7660,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'Fotografa il timbro che questo diving mette sul tuo logbook. Viene stampato nel logbook PDF se esporti con il modello Dettagliato e attivi Includi aree di verifica.';
+      'Fotografa il timbro che questo diving mette sul tuo logbook. Viene stampato nel logbook PDF se esporti con il modello Dettagliato e attivi Includi aree di verifica e Stampa i timbri dei diving.';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>
@@ -39460,6 +39460,14 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get transfer_pdfExport_includeVerificationAreasSubtitle =>
       'Aggiungi caselle timbro e firma per la verifica';
+
+  @override
+  String get transfer_pdfExport_printCenterStamps =>
+      'Stampa i timbri dei diving';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'Riempi la casella timbro con il timbro salvato del diving';
 
   @override
   String get transfer_pdfExport_languageHeader => 'Lingua';

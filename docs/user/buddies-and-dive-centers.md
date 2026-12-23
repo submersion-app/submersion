@@ -148,7 +148,7 @@ Many dive centers stamp your paper logbook to confirm a dive. You can keep that 
 
 A center has one stamp. **Replace stamp** swaps it for a new one and **Remove stamp** takes it away. Only the traced stamp is kept, not the photo. The stamp is always shown on a light, paper-coloured background, also in dark mode, so its ink stays readable.
 
-The stamp is also printed in your PDF logbook. When you export with the **Detailed** template and turn on **Include Verification Areas**, the **Official Stamp** box of each dive at this center holds its stamp. A dive at a center without a stamp, or with no dive center, keeps an empty box to stamp by hand.
+The stamp can also be printed in your PDF logbook. Export with the **Detailed** template and turn on **Include Verification Areas**, then **Print Dive Center Stamps**: the **Official Stamp** box of each dive at this center then holds its stamp. The second switch is off unless you turn it on, so the boxes stay empty to stamp by hand. So does the box of a dive at a center without a stamp, or with no dive center.
 
 > [!TIP]
 > Photograph the stamp flat, in even daylight, and fill most of the frame with it. Leave a little paper around it: the app tells ink from paper by comparing the two. If the app says it found no stamp, try more light or crop closer; if it says the stamp has too much detail, crop closer.

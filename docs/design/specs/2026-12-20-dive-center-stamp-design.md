@@ -25,9 +25,11 @@ code in the app turns a photo into vector paths.
   it.
 - The stamp travels with its dive center through sync, backup and restore, and
   a sync conflict on it is resolvable like the logo.
-- The detailed PDF logbook, with verification areas on, prints the stamp of
-  each dive's dive center in that dive's Official Stamp box. A dive with no
-  center, or a center with no stamp, keeps the empty box for a hand stamp.
+- The detailed PDF logbook, with verification areas and Print Dive Center
+  Stamps both on, prints the stamp of each dive's dive center in that dive's
+  Official Stamp box. The second option is off unless the diver turns it on. A
+  dive with no center, or a center with no stamp, keeps the empty box for a
+  hand stamp.
 
 ## Non-goals
 
@@ -38,7 +40,8 @@ code in the app turns a photo into vector paths.
 - Agents setting a stamp. Like the logo, an agent edit keeps the stamp the
   diver picked (`center_writes.dart`).
 - Applying the stamp to a dive automatically as proof the center confirmed it.
-  It is the diver's own copy of the stamp, not a signature by the center.
+  It is the diver's own copy of the stamp, not a signature by the center, so
+  an export fills the stamp boxes only when the diver asks for it.
 
 ## Anti-goals
 
@@ -208,6 +211,10 @@ an optional `PdfStamp` drawn inside the box, fitted and centred, after the same
 validation. `PdfStamp` writes the outlines into the file once, as a form
 XObject, and each page refers to it. No stamp keeps the empty box.
 
+The export sheet has a Print Dive Center Stamps switch
+(`PdfExportOptions.printCenterStamps`), off on every export. It shows with the
+Detailed template and is greyed out until Include Verification Areas is on.
+
 Each dive's stamp is shifted by up to 6 pt and tilted by up to 4 degrees
 (`StampPlacement`, derived from the dive's id). It is sized by its own
 proportions so that it stays inside the border at the furthest shift and tilt,
@@ -246,6 +253,6 @@ and so prints at one size on every dive.
   conflict catalogue entry, agent write keeps the stamp.
 - Widgets: section empty and filled, editor sheet in light and dark at phone
   and desktop width.
-- PDF: a dive with a stamped center gets the stamp in the box, without the box
-  is empty; many dives at one center hold its outlines once; a malformed stamp
+- PDF: a dive with a stamped center gets the stamp in the box when the option
+  is on; with it off, or without a stamp, the box is empty; many dives at one center hold its outlines once; a malformed stamp
   leaves an empty box.

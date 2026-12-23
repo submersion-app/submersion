@@ -7656,7 +7656,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'Fotografiere den Stempel, den dieses Tauchcenter in dein Logbuch setzt. Er wird im PDF-Logbuch gedruckt, wenn du mit der Vorlage „Detailliert“ exportierst und „Bestätigungsfelder einfügen“ einschaltest.';
+      'Fotografiere den Stempel, den dieses Tauchcenter in dein Logbuch setzt. Er wird im PDF-Logbuch gedruckt, wenn du mit der Vorlage „Detailliert“ exportierst und dabei „Bestätigungsfelder einfügen“ und „Stempel der Tauchcenter drucken“ einschaltest.';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>
@@ -39350,6 +39350,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get transfer_pdfExport_includeVerificationAreasSubtitle =>
       'Stempel- und Unterschriftsfelder für die Verbandsprüfung';
+
+  @override
+  String get transfer_pdfExport_printCenterStamps =>
+      'Stempel der Tauchcenter drucken';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'Das Stempelfeld mit dem gespeicherten Stempel des Tauchcenters füllen';
 
   @override
   String get transfer_pdfExport_languageHeader => 'Sprache';

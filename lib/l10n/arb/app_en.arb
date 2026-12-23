@@ -4611,7 +4611,7 @@
   "diveCenters_stamp_add": "Add stamp",
   "diveCenters_stamp_replace": "Replace stamp",
   "diveCenters_stamp_remove": "Remove stamp",
-  "diveCenters_stamp_emptyHint": "Photograph the stamp this dive center puts in your logbook. The PDF logbook prints it when you export with the Detailed template and turn on Include Verification Areas.",
+  "diveCenters_stamp_emptyHint": "Photograph the stamp this dive center puts in your logbook. The PDF logbook can print it: export with the Detailed template and turn on Include Verification Areas and Print Dive Center Stamps.",
   "@diveCenters_field_logo": {
     "description": "Label for a dive center's logo: the edit page avatar's accessible name and the logo picker sheet title"
   },
@@ -22989,6 +22989,8 @@
   "transfer_pdfExport_includeCertCardsSubtitle": "Add scanned certification card images to the PDF",
   "transfer_pdfExport_includeVerificationAreas": "Include Verification Areas",
   "transfer_pdfExport_includeVerificationAreasSubtitle": "Add stamp and signature boxes for agency verification",
+  "transfer_pdfExport_printCenterStamps": "Print Dive Center Stamps",
+  "transfer_pdfExport_printCenterStampsSubtitle": "Fill the stamp box with the dive center's saved stamp",
   "transfer_pdfExport_languageHeader": "Language",
   "transfer_pdfExport_pageSizeHeader": "Page Size",
   "transfer_pdfExport_templateDetailed": "Detailed",

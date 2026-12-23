@@ -7614,7 +7614,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'Fotografeer de stempel die dit duikcentrum in je logboek zet. Hij wordt in het PDF-logboek afgedrukt als je exporteert met de sjabloon Gedetailleerd en Verificatievelden toevoegen aanzet.';
+      'Fotografeer de stempel die dit duikcentrum in je logboek zet. Hij wordt in het PDF-logboek afgedrukt als je exporteert met de sjabloon Gedetailleerd en Verificatievelden toevoegen en Stempels van duikcentra afdrukken aanzet.';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>
@@ -39179,6 +39179,14 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get transfer_pdfExport_includeVerificationAreasSubtitle =>
       'Stempel- en handtekeningvakken voor verificatie toevoegen';
+
+  @override
+  String get transfer_pdfExport_printCenterStamps =>
+      'Stempels van duikcentra afdrukken';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'Vul het stempelvak met de opgeslagen stempel van het duikcentrum';
 
   @override
   String get transfer_pdfExport_languageHeader => 'Taal';

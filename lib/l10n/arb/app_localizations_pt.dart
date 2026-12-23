@@ -7661,7 +7661,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'Fotografe o carimbo que este centro de mergulho coloca no seu logbook. Ele é impresso no logbook em PDF ao exportar com o modelo Detalhado e ativar Incluir áreas de verificação.';
+      'Fotografe o carimbo que este centro de mergulho coloca no seu logbook. Ele é impresso no logbook em PDF ao exportar com o modelo Detalhado e ativar Incluir áreas de verificação e Imprimir carimbos dos centros de mergulho.';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>
@@ -39422,6 +39422,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get transfer_pdfExport_includeVerificationAreasSubtitle =>
       'Adicionar caixas de carimbo e assinatura para verificação';
+
+  @override
+  String get transfer_pdfExport_printCenterStamps =>
+      'Imprimir carimbos dos centros de mergulho';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'Preencher a caixa de carimbo com o carimbo salvo do centro de mergulho';
 
   @override
   String get transfer_pdfExport_languageHeader => 'Idioma';

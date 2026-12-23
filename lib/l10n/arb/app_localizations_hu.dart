@@ -7639,7 +7639,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'Fényképezd le a pecsétet, amelyet ez a merülőközpont a merülési naplódba tesz. A PDF-naplóba akkor kerül be, ha a Részletes sablonnal exportálsz, és bekapcsolod a Hitelesítési mezők hozzáadása beállítást.';
+      'Fényképezd le a pecsétet, amelyet ez a merülőközpont a merülési naplódba tesz. A PDF-naplóba akkor kerül be, ha a Részletes sablonnal exportálsz, és bekapcsolod a Hitelesítési mezők hozzáadása és a Merülőközpontok pecsétjeinek nyomtatása beállítást.';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>
@@ -39231,6 +39231,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get transfer_pdfExport_includeVerificationAreasSubtitle =>
       'Bélyegző- és aláírásmezők a hitelesítéshez';
+
+  @override
+  String get transfer_pdfExport_printCenterStamps =>
+      'Merülőközpontok pecsétjeinek nyomtatása';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'A bélyegzőmező kitöltése a merülőközpont mentett pecsétjével';
 
   @override
   String get transfer_pdfExport_languageHeader => 'Nyelv';

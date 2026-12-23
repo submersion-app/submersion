@@ -7806,7 +7806,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveCenters_stamp_emptyHint =>
-      'صوّر الختم الذي يضعه مركز الغوص هذا في سجلك. يُطبع في سجل PDF عند التصدير بقالب «مفصل» مع تفعيل «تضمين مناطق التحقق».';
+      'صوّر الختم الذي يضعه مركز الغوص هذا في سجلك. يُطبع في سجل PDF عند التصدير بقالب «مفصل» مع تفعيل «تضمين مناطق التحقق» و«طباعة أختام مراكز الغوص».';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>
@@ -39964,6 +39964,13 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get transfer_pdfExport_includeVerificationAreasSubtitle =>
       'إضافة مربعات الختم والتوقيع للتحقق';
+
+  @override
+  String get transfer_pdfExport_printCenterStamps => 'طباعة أختام مراكز الغوص';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'ملء مربع الختم بالختم المحفوظ لمركز الغوص';
 
   @override
   String get transfer_pdfExport_languageHeader => 'اللغة';
