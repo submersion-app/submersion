@@ -305,7 +305,6 @@
   "equipment_components_totalFromParts": "{total, plural, one{לפי {count} מתוך {total} רכיבים} other{לפי {count} מתוך {total} רכיבים}}",
   "equipment_firstStage_gone": "השלב הראשון שאליו עוברים הפרטים כבר לא קיים. בטלו ונסו שוב.",
   "equipment_firstStage_from": "מהשלב הראשון: {name}",
-  "equipment_firstStage_open": "פתיחה",
   "equipment_firstStage_empty": "עדיין לא הוזנו פרטים",
   "equipment_firstStage_ownDetails": "הרגולטור הזה עדיין שומר פרטי שלב ראשון משלו: {details}",
   "equipment_firstStage_move": "העברה לשלב הראשון",

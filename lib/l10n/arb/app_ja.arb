@@ -438,7 +438,6 @@
   "equipment_components_totalFromParts": "{total, plural, one{構成部品{total}個中{count}個から集計} other{構成部品{total}個中{count}個から集計}}",
   "equipment_firstStage_gone": "これらの詳細の移動先のファーストステージはもう存在しません。キャンセルしてやり直してください。",
   "equipment_firstStage_from": "ファーストステージから: {name}",
-  "equipment_firstStage_open": "開く",
   "equipment_firstStage_empty": "詳細はまだ入力されていません",
   "equipment_firstStage_ownDetails": "このレギュレーターには独自のファーストステージの詳細が残っています: {details}",
   "equipment_firstStage_move": "ファーストステージに移動",

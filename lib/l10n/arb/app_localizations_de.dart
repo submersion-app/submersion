@@ -1558,9 +1558,6 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
-  String get equipment_firstStage_open => 'Öffnen';
-
-  @override
   String get equipment_firstStage_empty => 'Noch keine Angaben eingetragen';
 
   @override

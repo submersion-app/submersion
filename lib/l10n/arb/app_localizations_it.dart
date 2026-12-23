@@ -1561,9 +1561,6 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get equipment_firstStage_open => 'Apri';
-
-  @override
   String get equipment_firstStage_empty => 'Nessun dettaglio inserito';
 
   @override

@@ -317,7 +317,6 @@
   "equipment_components_totalFromParts": "{total, plural, one{Aus {count} von {total} Komponente} other{Aus {count} von {total} Komponenten}}",
   "equipment_firstStage_gone": "Die erste Stufe, zu der diese Angaben verschoben werden, gibt es nicht mehr. Brich ab und versuche es erneut.",
   "equipment_firstStage_from": "Von der ersten Stufe: {name}",
-  "equipment_firstStage_open": "Öffnen",
   "equipment_firstStage_empty": "Noch keine Angaben eingetragen",
   "equipment_firstStage_ownDetails": "Dieser Atemregler hat noch eigene Angaben zur ersten Stufe: {details}",
   "equipment_firstStage_move": "Zur ersten Stufe verschieben",

@@ -305,7 +305,6 @@
   "equipment_components_totalFromParts": "{total, plural, other{基于 {total} 个组件中的 {count} 个}}",
   "equipment_firstStage_gone": "这些详情要移至的一级头已不存在。请取消后重试。",
   "equipment_firstStage_from": "来自一级头：{name}",
-  "equipment_firstStage_open": "打开",
   "equipment_firstStage_empty": "尚未填写详情",
   "equipment_firstStage_ownDetails": "此调节器仍保存着自己的一级头详情：{details}",
   "equipment_firstStage_move": "移至一级头",

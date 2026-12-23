@@ -1558,9 +1558,6 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
-  String get equipment_firstStage_open => 'Megnyitás';
-
-  @override
   String get equipment_firstStage_empty => 'Még nincsenek adatok';
 
   @override

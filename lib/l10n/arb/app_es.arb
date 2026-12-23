@@ -305,7 +305,6 @@
   "equipment_components_totalFromParts": "{total, plural, one{De {count} de {total} componente} other{De {count} de {total} componentes}}",
   "equipment_firstStage_gone": "La primera etapa a la que pasan estos datos ya no existe. Cancela e inténtalo de nuevo.",
   "equipment_firstStage_from": "De la primera etapa: {name}",
-  "equipment_firstStage_open": "Abrir",
   "equipment_firstStage_empty": "Aún no hay datos",
   "equipment_firstStage_ownDetails": "Este regulador todavía guarda sus propios datos de primera etapa: {details}",
   "equipment_firstStage_move": "Mover a la primera etapa",

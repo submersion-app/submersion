@@ -1552,9 +1552,6 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
-  String get equipment_firstStage_open => 'Openen';
-
-  @override
   String get equipment_firstStage_empty => 'Nog geen gegevens ingevuld';
 
   @override

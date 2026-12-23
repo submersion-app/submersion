@@ -805,7 +805,6 @@
       }
     }
   },
-  "equipment_firstStage_open": "Open",
   "equipment_firstStage_empty": "No details entered yet",
   "equipment_firstStage_ownDetails": "This set still holds its own first-stage details: {details}",
   "@equipment_firstStage_ownDetails": {

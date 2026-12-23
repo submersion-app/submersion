@@ -1503,9 +1503,6 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get equipment_firstStage_open => '開く';
-
-  @override
   String get equipment_firstStage_empty => '詳細はまだ入力されていません';
 
   @override

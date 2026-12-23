@@ -1557,9 +1557,6 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
-  String get equipment_firstStage_open => 'Abrir';
-
-  @override
   String get equipment_firstStage_empty => 'Ainda sem dados';
 
   @override

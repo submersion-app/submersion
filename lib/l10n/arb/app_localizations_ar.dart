@@ -1604,9 +1604,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get equipment_firstStage_open => 'فتح';
-
-  @override
   String get equipment_firstStage_empty => 'لم تُدخل أي تفاصيل بعد';
 
   @override

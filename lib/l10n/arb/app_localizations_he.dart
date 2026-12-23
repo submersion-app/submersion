@@ -1534,9 +1534,6 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get equipment_firstStage_open => 'פתיחה';
-
-  @override
   String get equipment_firstStage_empty => 'עדיין לא הוזנו פרטים';
 
   @override

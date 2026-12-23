@@ -1556,9 +1556,6 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get equipment_firstStage_open => 'Abrir';
-
-  @override
   String get equipment_firstStage_empty => 'Aún no hay datos';
 
   @override

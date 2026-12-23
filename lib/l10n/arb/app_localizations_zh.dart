@@ -1485,9 +1485,6 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get equipment_firstStage_open => '打开';
-
-  @override
   String get equipment_firstStage_empty => '尚未填写详情';
 
   @override

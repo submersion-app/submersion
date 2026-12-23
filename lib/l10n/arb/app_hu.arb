@@ -305,7 +305,6 @@
   "equipment_components_totalFromParts": "{total, plural, one{{count}/{total} alkatrész alapján} other{{count}/{total} alkatrész alapján}}",
   "equipment_firstStage_gone": "Az első fokozat, amelyhez ezek az adatok kerülnének, már nem létezik. Lépj vissza a Mégse gombbal, és próbáld újra.",
   "equipment_firstStage_from": "Az első fokozatból: {name}",
-  "equipment_firstStage_open": "Megnyitás",
   "equipment_firstStage_empty": "Még nincsenek adatok",
   "equipment_firstStage_ownDetails": "Ez az automata még saját adatokat tárol az első fokozatról: {details}",
   "equipment_firstStage_move": "Áthelyezés az első fokozathoz",

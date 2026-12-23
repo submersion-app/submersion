@@ -2416,12 +2416,6 @@ abstract class AppLocalizations {
   /// **'From first stage: {name}'**
   String equipment_firstStage_from(String name);
 
-  /// No description provided for @equipment_firstStage_open.
-  ///
-  /// In en, this message translates to:
-  /// **'Open'**
-  String get equipment_firstStage_open;
-
   /// No description provided for @equipment_firstStage_empty.
   ///
   /// In en, this message translates to:

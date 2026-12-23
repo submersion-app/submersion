@@ -305,7 +305,6 @@
   "equipment_components_totalFromParts": "{total, plural, one{Uit {count} van {total} onderdeel} other{Uit {count} van {total} onderdelen}}",
   "equipment_firstStage_gone": "De eerste trap waar deze gegevens naartoe gaan bestaat niet meer. Annuleer en probeer het opnieuw.",
   "equipment_firstStage_from": "Van de eerste trap: {name}",
-  "equipment_firstStage_open": "Openen",
   "equipment_firstStage_empty": "Nog geen gegevens ingevuld",
   "equipment_firstStage_ownDetails": "Deze ademautomaat heeft nog eigen gegevens van de eerste trap: {details}",
   "equipment_firstStage_move": "Naar eerste trap verplaatsen",
