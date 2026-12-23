@@ -77,6 +77,7 @@ The itinerary has one entry per day. If a trip has none yet, **Generate itinerar
 - **Day Type**: **Dive Day**, **Travel**, **Rest**, **Sea Day**, **Port Day**, **Embark**, or **Disembark**.
 - **Planned dives**: how many dives you plan that day.
 - **Location** or **Port / Anchorage**, and **Notes**.
+- **Courses**: the courses you take that day. See [Courses on a trip](#courses-on-a-trip).
 
 ### Gear
 
@@ -117,6 +118,20 @@ Check or uncheck dives, then tap **Add**. **Find matching dives** runs the same 
 You can also put a dive on a trip from the dive's own page: unlock it (**Unlock to edit**) and set **Trip** on its **Details** card. When a trip's dates cover the dive, Submersion suggests it; tap **Use** to accept. To move many dives at once, select them in the dive list and use **Edit Selected**. See [Dive Logging](dive-logging.md).
 
 Imported dives that have no trip of their own join the trip whose dates cover them (see [Import & Export](import-export.md)).
+
+## Courses on a trip
+
+Plan the training a trip is for by putting its courses on it, before or after you know the dates.
+
+Unlock the trip and tap **Courses** in the row of cards you can add, then **Add course** to pick from your courses or create one. Under each course, tick the days it runs. A course needs no days: leave them out until the schedule is settled, or when the trip has no dates yet. **Done**, then **Save**, keeps it all.
+
+The course then shows on the **Overview**, on its days in the **Itinerary** and on those days of the trip's story. Tap it to open the course. You can also choose a day's courses from the day itself, under **Courses** in **Edit Day**.
+
+A course joins the trip by itself once you log one of its training dives there. It is marked **From your dives**, and leaves again if you take the dive off the course or the trip.
+
+Days are calendar dates. If you move the trip, the course keeps its dates, and the card tells you when some of them fall outside the trip.
+
+You can add a trip from the course's page too: see [Trips a course is taken on](certifications-and-courses.md#trips-a-course-is-taken-on).
 
 ## Trip statistics and map
 
