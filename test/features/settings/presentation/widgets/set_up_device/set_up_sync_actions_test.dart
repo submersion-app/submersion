@@ -4,9 +4,16 @@ import 'package:flutter_riverpod/legacy.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
+import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
+import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/set_up_sync_actions.dart';
+
+import '../../../../../helpers/test_database.dart';
+import '../../../../../helpers/view_only_database.dart';
 
 /// A sync that ends in [after].
 class _FakeSync extends StateNotifier<SyncState> implements SyncNotifier {
@@ -110,5 +117,53 @@ void main() {
 
     expect(await firstSync(keepInStep: true), SetUpFirstSync.failed);
     expect(behavior().autoSyncEnabled, before.autoSyncEnabled);
+  });
+
+  group('in a view-only browser (#4165)', () {
+    setUp(() async {
+      await setUpViewOnlyTestDatabase();
+      addTearDown(tearDownTestDatabase);
+      ViewOnlyMode.instance.debugActive = true;
+      addTearDown(() => ViewOnlyMode.instance.debugActive = false);
+    });
+
+    testWidgets('a download that brings no diver is no logbook', (
+      tester,
+    ) async {
+      await pump(tester, const SyncState(status: SyncStatus.success));
+      final before = behavior();
+
+      expect(await firstSync(keepInStep: true), SetUpFirstSync.noLogbook);
+      expect(behavior().autoSyncEnabled, before.autoSyncEnabled);
+    });
+
+    testWidgets('nor is one that is still incomplete a success', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const SyncState(
+          status: SyncStatus.idle,
+          behind: ViewOnlyBehind.incomplete,
+          message: 'wait',
+        ),
+      );
+      expect(await firstSync(keepInStep: true), SetUpFirstSync.failed);
+    });
+
+    testWidgets('one that brings a diver is', (tester) async {
+      ViewOnlyMode.instance.debugActive = false;
+      final now = DateTime(2026);
+      await tester.runAsync(
+        () => DiverRepository().createDiver(
+          Diver(id: 'me', name: 'Alex', createdAt: now, updatedAt: now),
+        ),
+      );
+      ViewOnlyMode.instance.debugActive = true;
+      await pump(tester, const SyncState(status: SyncStatus.success));
+
+      expect(await firstSync(keepInStep: true), SetUpFirstSync.synced);
+      expect(behavior().autoSyncEnabled, isTrue);
+    });
   });
 }

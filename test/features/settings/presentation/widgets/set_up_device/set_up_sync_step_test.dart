@@ -15,6 +15,7 @@ import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/core/services/sync/crypto/sync_encryption_service.dart';
 import 'package:submersion/core/services/sync/library_epoch.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/settings/presentation/pages/replace_join_page.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/set_up_flow_provider.dart';
@@ -90,6 +91,9 @@ class _Actions extends SetUpSyncActions {
     firstSyncArgs = (keepInStep: keepInStep, realignDiver: realignDiver);
     return firstSyncAnswer;
   }
+
+  @override
+  Future<void> disconnect(WidgetRef ref) async => calls.add('disconnect');
 
   @override
   Future<void> unlock(WidgetRef ref, String secret) async {
@@ -539,5 +543,73 @@ void main() {
     await tester.tap(find.text('Not now'));
 
     expect(nav, ['back', 'notNow']);
+  });
+
+  group('in a view-only browser (#4165)', () {
+    setUp(() => ViewOnlyMode.instance.debugActive = true);
+    tearDown(() => ViewOnlyMode.instance.debugActive = false);
+
+    testWidgets('an empty store connects nothing and offers no new logbook', (
+      tester,
+    ) async {
+      await pump(tester, const NoLibrary(0), offerNewLogbook: true);
+
+      expect(actions.calls, ['connect Google Drive', 'disconnect']);
+      expect(find.textContaining('There is no logbook here yet'), findsOne);
+      expect(find.text('Start a new logbook'), findsNothing);
+      expect(find.text('Not now'), findsNothing);
+
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      expect(actions.calls, [
+        'connect Google Drive',
+        'disconnect',
+        'connect Google Drive',
+        'disconnect',
+      ], reason: 'checking again reads the store again');
+    });
+
+    testWidgets('a logbook downloads and is kept up to date, without asking', (
+      tester,
+    ) async {
+      await pump(tester, const LibraryFound(localDives: 0));
+
+      expect(find.byType(SwitchListTile), findsNothing);
+      expect(find.text('Not now'), findsNothing);
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+
+      expect(actions.firstSyncArgs, (keepInStep: true, realignDiver: true));
+      expect(nav, ['next']);
+    });
+
+    testWidgets('dives left by an earlier start are not combined or replaced', (
+      tester,
+    ) async {
+      await pump(tester, const LibraryFound(localDives: 7));
+
+      expect(find.byType(RadioListTile<Object>), findsNothing);
+      expect(find.text('Combine them'), findsNothing);
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      expect(actions.firstSyncArgs, (keepInStep: true, realignDiver: true));
+      expect(actions.replacedCount, isNull);
+    });
+
+    testWidgets('files with no diver among them are not a logbook', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        const LibraryFound(localDives: 0),
+        withActions: _Actions(firstSyncAnswer: SetUpFirstSync.noLogbook),
+      );
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+
+      expect(nav, isEmpty);
+      expect(find.textContaining('There is no logbook here yet'), findsOne);
+      expect(actions.calls.last, 'disconnect');
+    });
   });
 }
