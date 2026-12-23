@@ -85,7 +85,8 @@ String localizedSpeciesName(
     : storedName;
 
 /// [species] in the order a list shows them: by the name on screen within
-/// each run of one category.
+/// each run of one category, its groups of animals first (issue #5692) so a
+/// diver unsure of the species finds them at once.
 ///
 /// The repository orders built-ins by their stored English name, so once the
 /// names render translated a German list read as no order at all ("Walhai"
@@ -95,10 +96,14 @@ String localizedSpeciesName(
 List<Species> speciesInDisplayOrder(
   Iterable<Species> species,
   AppLocalizations l10n,
-) => sortedByText(
-  species,
-  (s) => s.localizedCommonName(l10n),
-  groupOf: (s) => s.category,
+) => groupsFirst(
+  sortedByText(
+    species,
+    (s) => s.localizedCommonName(l10n),
+    groupOf: (s) => s.category,
+  ),
+  isGroup: (s) => s.isGroup,
+  runOf: (s) => s.category,
 );
 
 /// [items] that name a species by id and stored name (sightings, expected
@@ -118,6 +123,13 @@ List<T> inSpeciesNameOrder<T>(
   (item) => localizedSpeciesName(l10n, idOf(item), nameOf(item)),
   groupOf: groupOf,
 );
+
+/// [groupsLast] the other way round, for a list to pick from.
+List<T> groupsFirst<T>(
+  Iterable<T> items, {
+  required bool Function(T item) isGroup,
+  Object? Function(T item)? runOf,
+}) => groupsLast(items, isGroup: (item) => !isGroup(item), runOf: runOf);
 
 /// [items] with the groups of animals after the species (issue #5692), each
 /// side in the order it came. With [runOf], within each run of consecutive
@@ -238,7 +250,7 @@ String localizedCatalogSpeciesName(
 /// species. Folding the localized matches in keeps search consistent with
 /// what is on screen.
 ///
-/// Ordered by category then localized name so the grouped sections keep the
+/// Ordered by category, groups first, then localized name so the grouped sections keep the
 /// shape `searchSpecies` produced (`ORDER BY category, common_name`).
 List<Species> withLocalizedSpeciesMatches({
   required List<Species> results,
@@ -261,6 +273,7 @@ List<Species> withLocalizedSpeciesMatches({
   merged.sort((a, b) {
     final byCategory = a.category.index.compareTo(b.category.index);
     if (byCategory != 0) return byCategory;
+    if (a.isGroup != b.isGroup) return a.isGroup ? -1 : 1;
     return compareTextForSort(
       a.localizedCommonName(l10n),
       b.localizedCommonName(l10n),

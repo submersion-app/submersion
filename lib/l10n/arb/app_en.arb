@@ -7190,13 +7190,6 @@
       }
     }
   },
-  "@diveLog_detail_speciesCount": {
-    "placeholders": {
-      "count": {
-        "type": "Object"
-      }
-    }
-  },
   "@diveLog_detail_tagCount": {
     "placeholders": {
       "count": {
@@ -12840,6 +12833,10 @@
   "marineLife_lookup_searchHint": "Common or scientific name",
   "marineLife_lookup_search": "Look up",
   "marineLife_lookup_createWithout": "Create without lookup",
+  "marineLife_lookup_createGroup": "Create as a group",
+  "@marineLife_lookup_createGroup": {
+    "description": "Button that adds the typed name as a group of animals, not a species (issue #5692)."
+  },
   "marineLife_lookup_attribution": "Species data and photos from iNaturalist",
   "marineLife_lookup_idle": "Type a name and tap Look up.",
   "marineLife_lookup_empty": "No species found for \"{query}\"",
@@ -12981,6 +12978,10 @@
         "type": "int"
       }
     }
+  },
+  "marineLife_groupBadge": "Group",
+  "@marineLife_groupBadge": {
+    "description": "Badge on an entry that is a group of animals, such as Turtle, not a species (issue #5692)."
   },
   "marineLife_speciesAndGroups": "{species}, {groups}",
   "@marineLife_speciesAndGroups": {

@@ -291,6 +291,32 @@ void main() {
       ]);
     });
 
+    test('groups lead their category when picking (issue #5692)', () {
+      Species entry(String id, String name, {bool isGroup = false}) => Species(
+        id: id,
+        commonName: name,
+        category: SpeciesCategory.turtle,
+        isGroup: isGroup,
+      );
+      final catalog = [
+        entry('green', 'Green Sea Turtle'),
+        entry('hawksbill', 'Hawksbill Turtle'),
+        entry('any', 'Turtle', isGroup: true),
+      ];
+      const expected = ['any', 'green', 'hawksbill'];
+
+      expect(speciesInDisplayOrder(catalog, en).map((s) => s.id), expected);
+      expect(
+        withLocalizedSpeciesMatches(
+          results: catalog.take(1).toList(),
+          catalog: catalog,
+          query: 'turtle',
+          l10n: en,
+        ).map((s) => s.id),
+        expected,
+      );
+    });
+
     test('groups follow every species of the dive (issue #5692)', () {
       Sighting seen(
         String dive,

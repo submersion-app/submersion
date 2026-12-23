@@ -33392,6 +33392,12 @@ abstract class AppLocalizations {
   /// **'Create without lookup'**
   String get marineLife_lookup_createWithout;
 
+  /// Button that adds the typed name as a group of animals, not a species (issue #5692).
+  ///
+  /// In en, this message translates to:
+  /// **'Create as a group'**
+  String get marineLife_lookup_createGroup;
+
   /// No description provided for @marineLife_lookup_attribution.
   ///
   /// In en, this message translates to:
@@ -33655,6 +33661,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 group} other{{count} groups}}'**
   String marineLife_groupsCount(int count);
+
+  /// Badge on an entry that is a group of animals, such as Turtle, not a species (issue #5692).
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get marineLife_groupBadge;
 
   /// One line summing up a list of species and groups of animals, for example: 3 species, 1 group. Both parts are already worded with their number (issue #5692).
   ///

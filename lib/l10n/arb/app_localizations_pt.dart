@@ -21196,6 +21196,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get marineLife_lookup_createWithout => 'Criar sem pesquisar';
 
   @override
+  String get marineLife_lookup_createGroup => 'Criar como grupo';
+
+  @override
   String get marineLife_lookup_attribution =>
       'Dados e fotos de espécies do iNaturalist';
 
@@ -21394,6 +21397,9 @@ class AppLocalizationsPt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get marineLife_groupBadge => 'Grupo';
 
   @override
   String marineLife_speciesAndGroups(String species, String groups) {

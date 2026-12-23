@@ -21123,6 +21123,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get marineLife_lookup_createWithout => 'Létrehozás keresés nélkül';
 
   @override
+  String get marineLife_lookup_createGroup => 'Létrehozás csoportként';
+
+  @override
   String get marineLife_lookup_attribution =>
       'Fajadatok és fotók az iNaturalisttól';
 
@@ -21322,6 +21325,9 @@ class AppLocalizationsHu extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get marineLife_groupBadge => 'Csoport';
 
   @override
   String marineLife_speciesAndGroups(String species, String groups) {

@@ -48,6 +48,7 @@ class _RecordingRepository extends Fake implements SpeciesRepository {
 
   final Species? existing;
   final List<Map<String, Object?>> created = [];
+  final List<Species> groups = [];
   int nameOnlyCreations = 0;
 
   @override
@@ -77,6 +78,21 @@ class _RecordingRepository extends Fake implements SpeciesRepository {
       category: category,
       taxonomyClass: taxonomyClass,
     );
+  }
+
+  @override
+  Future<Species> getOrCreateGroup({
+    required String commonName,
+    required SpeciesCategory category,
+  }) async {
+    final group = Species(
+      id: 'group-1',
+      commonName: commonName,
+      category: category,
+      isGroup: true,
+    );
+    groups.add(group);
+    return group;
   }
 
   @override
@@ -311,6 +327,34 @@ void main() {
     expect(repository.nameOnlyCreations, 1);
     expect(repository.created, isEmpty);
     expect(find.byType(AlertDialog), findsOneWidget);
+  });
+
+  testWidgets('Create as a group adds a group and offers the sighting '
+      '(issue #5692)', (tester) async {
+    final repository = _RecordingRepository();
+    await _pump(tester, repository: repository);
+
+    await tester.enterText(find.byType(TextField).first, 'Spanish Lobster');
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Spanish Lobster').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Create as a group'));
+    await tester.pumpAndSettle();
+
+    expect(repository.groups.single.commonName, 'Spanish Lobster');
+    expect(repository.groups.single.category, SpeciesCategory.other);
+    expect(repository.created, isEmpty);
+    expect(repository.nameOnlyCreations, 0);
+    expect(find.byType(AlertDialog), findsOneWidget);
+  });
+
+  testWidgets('with no typed name there is no group to create', (tester) async {
+    await _pump(tester, repository: _RecordingRepository(), catalog: _catalog);
+    await tester.tap(find.byKey(_lookupFooter));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('lookup_search')), findsOneWidget);
+    expect(find.byKey(const ValueKey('lookup_create_group')), findsNothing);
   });
 
   testWidgets('the online lookup is offered even when the catalog matches '

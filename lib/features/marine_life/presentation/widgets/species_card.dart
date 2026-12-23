@@ -5,6 +5,7 @@ import 'package:submersion/features/marine_life/domain/entities/seen_species.dar
 import 'package:submersion/features/marine_life/domain/entities/species_crop.dart';
 import 'package:submersion/features/marine_life/domain/species_rarity.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_group_badge.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_picture_view.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -21,6 +22,9 @@ String rarityLabel(AppLocalizations l10n, SpeciesRarity rarity) =>
 /// The widest a tile grows before a grid adds a column: three columns on a
 /// phone and four in the list pane at its default width (issue #5905).
 const kSpeciesCardMaxWidth = 128.0;
+
+/// A badge's distance from the picture's edges.
+const _badgeInset = Spacing.s4;
 
 /// One species as a compact tile (issue #5905): its picture, square, with
 /// its name under it. Small enough that a screen holds a dozen, so the
@@ -146,12 +150,15 @@ class SpeciesCard extends StatelessWidget {
                           ),
                           if (badgeLabel != null)
                             PositionedDirectional(
-                              top: _Badge.inset,
-                              start: _Badge.inset,
-                              end: _Badge.inset,
+                              top: _badgeInset,
+                              start: _badgeInset,
+                              end: _badgeInset,
                               child: Align(
                                 alignment: AlignmentDirectional.topStart,
-                                child: _Badge(label: badgeLabel),
+                                child: SpeciesLabelBadge(
+                                  key: const ValueKey('species_tile_badge'),
+                                  label: badgeLabel,
+                                ),
                               ),
                             ),
                           if (selected)
@@ -207,42 +214,6 @@ class SpeciesCard extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _Badge extends StatelessWidget {
-  const _Badge({required this.label});
-
-  final String label;
-
-  /// The badge's distance from the picture's edges.
-  static const inset = Spacing.s4;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
-    return DecoratedBox(
-      key: const ValueKey('species_tile_badge'),
-      decoration: BoxDecoration(
-        color: scheme.secondaryContainer,
-        borderRadius: BorderRadius.circular(Radii.r8),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: Spacing.s6,
-          vertical: Spacing.s2,
-        ),
-        child: Text(
-          label,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.labelSmall?.copyWith(
-            color: scheme.onSecondaryContainer,
-          ),
         ),
       ),
     );

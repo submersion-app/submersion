@@ -20135,6 +20135,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_lookup_createWithout => '不查找直接创建';
 
   @override
+  String get marineLife_lookup_createGroup => '创建为类群';
+
+  @override
   String get marineLife_lookup_attribution => '物种数据和照片来自 iNaturalist';
 
   @override
@@ -20320,6 +20323,9 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get marineLife_groupBadge => '类群';
 
   @override
   String marineLife_speciesAndGroups(String species, String groups) {

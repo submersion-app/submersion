@@ -181,8 +181,9 @@ class SpeciesRepository {
   }
 
   /// The species whose scientific name equals [scientificName], ignoring
-  /// case, or null. Never a group (issue #5692), which has no scientific name. Lets a lookup select an existing row (built-in or
-  /// custom) instead of creating a twin.
+  /// case, or null. Never a group (issue #5692), which has no scientific
+  /// name. Lets a lookup select an existing row (built-in or custom) instead
+  /// of creating a twin.
   Future<domain.Species?> findSpeciesByScientificName(
     String scientificName,
   ) async {

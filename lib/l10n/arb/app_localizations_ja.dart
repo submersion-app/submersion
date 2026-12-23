@@ -20410,6 +20410,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_lookup_createWithout => '検索せずに作成';
 
   @override
+  String get marineLife_lookup_createGroup => 'グループとして作成';
+
+  @override
   String get marineLife_lookup_attribution => '種のデータと写真はiNaturalistより';
 
   @override
@@ -20598,6 +20601,9 @@ class AppLocalizationsJa extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get marineLife_groupBadge => 'グループ';
 
   @override
   String marineLife_speciesAndGroups(String species, String groups) {

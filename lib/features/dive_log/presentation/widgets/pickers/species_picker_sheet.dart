@@ -11,6 +11,7 @@ import 'package:submersion/features/marine_life/presentation/providers/species_p
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/marine_life/presentation/utils/species_category_color.dart';
 import 'package:submersion/features/marine_life/presentation/utils/species_category_icon.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_group_badge.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_lookup_sheet.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -210,7 +211,9 @@ class _SpeciesPickerSheetState extends ConsumerState<SpeciesPickerSheet> {
                       ),
                     ),
                     title: Text(species.localizedCommonName(context.l10n)),
-                    subtitle: species.scientificName != null
+                    subtitle: species.isGroup
+                        ? const SpeciesGroupBadge()
+                        : species.scientificName != null
                         ? Text(
                             species.scientificName!,
                             style: const TextStyle(fontStyle: FontStyle.italic),
@@ -262,20 +265,22 @@ class _SpeciesPickerSheetState extends ConsumerState<SpeciesPickerSheet> {
   /// The always-available online path. Unlike the empty state, the diver has
   /// not committed to creating anything, so a dismissed sheet must create
   /// nothing; with no query typed there is also no name to fall back on, so
-  /// the sheet's "create without lookup" escape is withheld.
+  /// the sheet's "create without lookup" and "create as a group" are
+  /// withheld.
   Future<void> _lookUpOnline() async {
     final query = _searchQuery.trim();
     final outcome = await showSpeciesLookupSheet(
       context,
       initialQuery: query,
       allowCreateWithout: query.isNotEmpty,
+      allowCreateGroup: query.isNotEmpty,
     );
     if (!mounted || outcome == null) return;
     await _createFromOutcome(outcome, fallbackName: query);
   }
 
   /// Turns a lookup outcome into a species and opens the sighting dialog.
-  /// [fallbackName] is what a "create without lookup" is named.
+  /// [fallbackName] is what a "create without lookup" or a group is named.
   Future<void> _createFromOutcome(
     SpeciesLookupOutcome outcome, {
     required String fallbackName,
@@ -287,6 +292,10 @@ class _SpeciesPickerSheetState extends ConsumerState<SpeciesPickerSheet> {
         result,
       ),
       SpeciesLookupCreateWithout() => await repository.getOrCreateSpecies(
+        commonName: fallbackName,
+        category: SpeciesCategory.other,
+      ),
+      SpeciesLookupCreateGroup() => await repository.getOrCreateGroup(
         commonName: fallbackName,
         category: SpeciesCategory.other,
       ),
@@ -379,7 +388,11 @@ class _SpeciesPickerSheetState extends ConsumerState<SpeciesPickerSheet> {
   /// lookup" (or a dismissed sheet) keeps the old name-only creation, so an
   /// offline diver loses nothing.
   Future<void> _addCustomSpecies(String name) async {
-    final outcome = await showSpeciesLookupSheet(context, initialQuery: name);
+    final outcome = await showSpeciesLookupSheet(
+      context,
+      initialQuery: name,
+      allowCreateGroup: true,
+    );
     if (!mounted) return;
     // The diver already tapped "Add <name>", so dismissing the lookup is not
     // a reason to abandon the species they asked for.
