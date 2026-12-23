@@ -208,6 +208,11 @@ an optional `PdfStamp` drawn inside the box, fitted and centred, after the same
 validation. `PdfStamp` writes the outlines into the file once, as a form
 XObject, and each page refers to it. No stamp keeps the empty box.
 
+Each dive's stamp is shifted by up to 6 pt and tilted by up to 4 degrees
+(`StampPlacement`, derived from the dive's id). It is sized by its own
+proportions so that it stays inside the border at the furthest shift and tilt,
+and so prints at one size on every dive.
+
 ## Range of divers
 
 - 0, 1 and hundreds of dive centers; a PDF of 15,000 dives where most share a

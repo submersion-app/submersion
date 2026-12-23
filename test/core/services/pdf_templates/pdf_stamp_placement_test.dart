@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:submersion/core/services/pdf_templates/pdf_shared_components.dart';
@@ -122,6 +124,85 @@ void main() {
 
       expect(clockwise, isNot(counter));
     });
+  });
+
+  group('the whole stamp stays inside its box', () {
+    const boxSide = 100.0, borderWidth = 1.5;
+
+    /// The corners of a [width] x [height] stamp as printed at [placement],
+    /// in points on the page.
+    Future<List<(double, double)>> corners(
+      StampPlacement placement, {
+      required double width,
+      required double height,
+    }) async {
+      final doc = pw.Document()
+        ..addPage(
+          pw.Page(
+            build: (_) => PdfSharedComponents.buildStampArea(
+              label: 'Official Stamp',
+              stamp: PdfStamp.tryParse(
+                '<svg xmlns="http://www.w3.org/2000/svg" '
+                'viewBox="0 0 $width $height"><path d="M0 0L$width 0'
+                'L$width ${height}L0 ${height}Z" fill="#2a3f9c"/></svg>',
+              ),
+              placement: placement,
+            ),
+          ),
+        );
+      final m = pdfFormMatrices(await doc.save()).single;
+      // The form is a square of 1000 with the stamp fitted and centred in it.
+      final long = math.max(width, height);
+      final halfW = 500 * width / long, halfH = 500 * height / long;
+      return [
+        for (final (x, y) in [
+          (500 - halfW, 500 - halfH),
+          (500 + halfW, 500 - halfH),
+          (500 + halfW, 500 + halfH),
+          (500 - halfW, 500 + halfH),
+        ])
+          (m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]),
+      ];
+    }
+
+    for (final (shape, width, height) in [
+      ('square', 20.0, 20.0),
+      ('wide', 60.0, 20.0),
+      ('tall', 20.0, 60.0),
+    ]) {
+      test('a $shape one, at the furthest shift and tilt', () async {
+        final straight = await corners(
+          StampPlacement.centred,
+          width: width,
+          height: height,
+        );
+        // Drawn straight and centred, so its middle is the box's.
+        final boxX = (straight[0].$1 + straight[2].$1) / 2;
+        final boxY = (straight[0].$2 + straight[2].$2) / 2;
+
+        const shift = StampPlacement.maxShift, tilt = StampPlacement.maxTilt;
+        var furthest = 0.0;
+        for (final placement in const [
+          StampPlacement(shift, shift, tilt),
+          StampPlacement(shift, -shift, -tilt),
+          StampPlacement(-shift, shift, -tilt),
+          StampPlacement(-shift, -shift, tilt),
+        ]) {
+          for (final (x, y) in await corners(
+            placement,
+            width: width,
+            height: height,
+          )) {
+            furthest = math.max(furthest, (x - boxX).abs());
+            furthest = math.max(furthest, (y - boxY).abs());
+          }
+        }
+
+        expect(furthest, lessThanOrEqualTo(boxSide / 2 - borderWidth + 0.01));
+        // And no smaller than that asks for.
+        expect(furthest, greaterThan(boxSide / 2 - borderWidth - 0.5));
+      });
+    }
   });
 
   test('centred is no shift at all', () {

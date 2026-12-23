@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 /// Where a dive center's stamp lands in a dive's Official Stamp box: a
 /// shift in PDF points from the centre and a slight tilt (issue #6013).
 ///
@@ -10,8 +12,8 @@ class StampPlacement {
   const StampPlacement(this.dx, this.dy, [this.tilt = 0]);
 
   /// The furthest a stamp moves from the centre, in each direction, in PDF
-  /// points (about 2 mm). Enough to read as hand-pressed in a 100 pt box,
-  /// small enough that the stamp at most just touches the border.
+  /// points (about 2 mm). Enough to read as hand-pressed in a 100 pt box;
+  /// [sideWithin] sizes the stamp so that it still stays inside.
   static const double maxShift = 6;
 
   /// The furthest a stamp turns either way, in degrees.
@@ -32,6 +34,25 @@ class StampPlacement {
       _spread(hash >>> 16, maxShift),
       _spread(tiltBits, maxTilt),
     );
+  }
+
+  /// The longer side of a stamp of [width] by [height], in any unit, that
+  /// stays within a square of [room] points wherever it lands.
+  ///
+  /// It is measured at the furthest shift and tilt rather than at each dive's
+  /// own, so a center's stamp is the same size on every dive.
+  static double sideWithin(
+    double room, {
+    required double width,
+    required double height,
+  }) {
+    const angle = maxTilt * math.pi / 180;
+    final cos = math.cos(angle), sin = math.sin(angle);
+    final across = width * cos + height * sin;
+    final down = width * sin + height * cos;
+    return (room - 2 * maxShift) *
+        math.max(width, height) /
+        math.max(across, down);
   }
 
   /// Horizontal shift in PDF points; positive moves right.

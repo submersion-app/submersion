@@ -32,6 +32,10 @@ class PdfStamp {
 
   _StampForm? _form;
 
+  /// The stamp's proportions, in units of its own.
+  double get width => _stamp.viewBox.width;
+  double get height => _stamp.viewBox.height;
+
   /// The stamp, fitted and centred in the space it is given.
   pw.Widget widget() => _StampImage(this);
 

@@ -182,6 +182,43 @@ String _unescape(String raw) =>
 /// a page draws rather than on its text, such as a vector image's fill.
 Iterable<String> pdfContentStreams(List<int> bytes) => _streamPayloads(bytes);
 
+/// Where each form (`/X1 Do`) of [bytes] is drawn: the six numbers of the
+/// matrix that maps the form's own coordinates to points on the page.
+List<List<double>> pdfFormMatrices(List<int> bytes) {
+  final result = <List<double>>[];
+  for (final stream in _streamPayloads(bytes)) {
+    var current = <double>[1, 0, 0, 1, 0, 0];
+    final stack = <List<double>>[];
+    for (final op in _formOp.allMatches(stream)) {
+      if (op.group(1) case final operands?) {
+        final [a, b, c, d, e, f] = [
+          for (final n in operands.trim().split(RegExp(r'\s+')))
+            double.parse(n),
+        ];
+        final m = current;
+        current = [
+          a * m[0] + b * m[2],
+          a * m[1] + b * m[3],
+          c * m[0] + d * m[2],
+          c * m[1] + d * m[3],
+          e * m[0] + f * m[2] + m[4],
+          e * m[1] + f * m[3] + m[5],
+        ];
+      } else if (op.group(0) == 'q') {
+        stack.add(current);
+      } else if (op.group(0) == 'Q') {
+        if (stack.isNotEmpty) current = stack.removeLast();
+      } else {
+        result.add(current);
+      }
+    }
+  }
+  return result;
+}
+
+/// `cm` with its six operands, a form's `Do`, or a bare `q` or `Q`.
+final _formOp = RegExp(r'((?:-?[\d.]+\s+){6})cm|/\w+\s+Do\b|\b(?:q|Q)\b');
+
 /// Inflates every `stream ... endstream` object, skipping the ones that are not
 /// zlib-compressed (images, embedded fonts) rather than failing on them.
 Iterable<String> _streamPayloads(List<int> bytes) sync* {
