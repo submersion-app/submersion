@@ -7,6 +7,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
+import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 import 'package:submersion/features/trips/data/trip_cost_dive_links.dart';
 import 'package:submersion/features/trips/data/trip_cost_dive_sql.dart';
@@ -68,19 +69,34 @@ class TripCostRepository {
   }
 
   /// The line [diveId] counts on, if any (issue #5959).
-  Future<TripCost?> getForDive(String diveId) async {
-    final rows = await _db
-        .customSelect(
-          'SELECT tc.* FROM trip_cost_dives tcd '
-          'JOIN trip_costs tc ON tc.id = tcd.trip_cost_id '
-          'JOIN dives d ON d.id = tcd.dive_id '
-          'WHERE d.id = ? '
-          "AND ${countedTripCostDiveSql(cost: 'tc', dive: 'd')}",
-          variables: [Variable<String>(diveId)],
-          readsFrom: {_db.tripCostDives, _db.tripCosts, _db.dives, _db.trips},
-        )
-        .get();
-    return (await _withDives(rows)).firstOrNull;
+  Future<TripCost?> getForDive(String diveId) async =>
+      (await getForDives([diveId]))[diveId];
+
+  /// The line each of [diveIds] counts on, by dive id; a dive on none has no
+  /// entry.
+  Future<Map<String, TripCost>> getForDives(List<String> diveIds) async {
+    final result = <String, TripCost>{};
+    for (final chunk in seriesIdChunks(diveIds)) {
+      final marks = List.filled(chunk.length, '?').join(', ');
+      final rows = await _db
+          .customSelect(
+            'SELECT DISTINCT tc.* FROM trip_cost_dives tcd '
+            'JOIN trip_costs tc ON tc.id = tcd.trip_cost_id '
+            'JOIN dives d ON d.id = tcd.dive_id '
+            'WHERE d.id IN ($marks) '
+            "AND ${countedTripCostDiveSql(cost: 'tc', dive: 'd')}",
+            variables: [for (final id in chunk) Variable<String>(id)],
+            readsFrom: {_db.tripCostDives, _db.tripCosts, _db.dives, _db.trips},
+          )
+          .get();
+      final asked = chunk.toSet();
+      for (final line in await _withDives(rows)) {
+        for (final id in line.diveIds) {
+          if (asked.contains(id)) result[id] = line;
+        }
+      }
+    }
+    return result;
   }
 
   /// The lines that pay for [courseId], on any trip: a deposit and its

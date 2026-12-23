@@ -22,10 +22,19 @@ String tripCostDivesCoveredSql(String cost) =>
 /// True when the dive [dive] (a `dives` alias) counts on the line [cost],
 /// given a `trip_cost_dives` row linking the two.
 String countedTripCostDiveSql({required String cost, required String dive}) =>
-    '($dive.diver_id = $cost.diver_id '
-    'AND $dive.is_planned = 0 AND $dive.is_draft = 0 '
-    'AND ${tripDivesScopeSql(dive, '$cost.trip_id')} '
+    '(${loggedTripDiveSql(dive: dive, diver: '$cost.diver_id', trip: '$cost.trip_id')} '
     'AND ${tripCostDivesCoveredSql(cost)} >= 1)';
+
+/// True when the dive [dive] (a `dives` alias) is a logged dive of [diver] on
+/// [trip] or one of its valid side trips; both are SQL expressions.
+String loggedTripDiveSql({
+  required String dive,
+  required String diver,
+  required String trip,
+}) =>
+    '($dive.diver_id = $diver '
+    'AND $dive.is_planned = 0 AND $dive.is_draft = 0 '
+    'AND ${tripDivesScopeSql(dive, trip)})';
 
 /// True when a paid line covers the dive [dive] (a `dives` alias): the line
 /// then sets its cost, and a cost typed on the dive is not counted.
