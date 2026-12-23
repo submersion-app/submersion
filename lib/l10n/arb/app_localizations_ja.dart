@@ -37524,10 +37524,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'ファイルインポートでは、ファイル形式と作成元のアプリを自動で判別します。CSV、UDDF、Subsurface XML、Garmin FIT のほか、MacDive・Diving Log・DiveMate・Shearwater Cloud のログブックデータベースにも対応しています。';
 
   @override
-  String get transfer_import_aboutContentWeb =>
-      'ファイルインポートでは、ファイル形式と作成元のアプリを自動で判別します。CSV、UDDF、Subsurface XML、Garmin FIT などに対応しています。';
-
-  @override
   String get transfer_import_aboutTitle => 'インポートについて';
 
   @override
@@ -37536,10 +37532,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get transfer_import_fileImportSubtitle =>
       'CSV、UDDF、Subsurface XML、Garmin FIT、および MacDive・Diving Log・DiveMate・Shearwater Cloud のログブック';
-
-  @override
-  String get transfer_import_fileImportSubtitleWeb =>
-      'CSV、UDDF、Subsurface XML、Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'ファイルインポート';
@@ -37624,9 +37616,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transfer_section_importSubtitle => 'CSV、UDDF、他のアプリのログブック';
-
-  @override
-  String get transfer_section_importSubtitleWeb => 'CSV、UDDFファイル';
 
   @override
   String get transfer_section_importTitle => 'ファイルインポート';
@@ -39427,7 +39416,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody =>
-      'このデバイスではファイル内のダイブコンピューターのデータをデコードできなかったため、これらのダイブは水深プロファイルなしでインポートされました。';
+      'このデバイスではファイル内のダイブコンピューターのデータをデコードできなかったため、これらのダイブは水深プロファイルなしでインポートされました。データは保存されています。プロファイルを追加するには、スマートフォンまたはパソコンの Submersion で「設定 > データ > データツール > ダイブを再解析」を開いてください。';
 
   @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
@@ -39710,10 +39699,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get universalImport_description_supportedFormats =>
       'インポートするダイブログファイルを選択してください。CSV、UDDF、Subsurface XML、Garmin FIT のほか、MacDive・Diving Log・DiveMate・Shearwater Cloud のログブックデータベースにも対応しています。';
-
-  @override
-  String get universalImport_description_supportedFormatsWeb =>
-      'インポートするダイブログファイルを選択してください。CSV、UDDF、Subsurface XML、Garmin FIT などに対応しています。';
 
   @override
   String get universalImport_error_unsupportedFormat =>

@@ -22953,11 +22953,9 @@
   "transfer_export_uddfSubtitle": "Universal Dive Data Format",
   "transfer_export_uddfTitle": "UDDF Export",
   "transfer_import_aboutContent": "File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.",
-  "transfer_import_aboutContentWeb": "File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.",
   "transfer_import_aboutTitle": "About Import",
   "transfer_import_fileImportSemanticLabel": "Import dive data from file",
   "transfer_import_fileImportSubtitle": "CSV, UDDF, Subsurface XML, Garmin FIT, and logbooks from MacDive, Diving Log, DiveMate and Shearwater Cloud",
-  "transfer_import_fileImportSubtitleWeb": "CSV, UDDF, Subsurface XML, Garmin FIT",
   "transfer_import_fileImportTitle": "File Import",
   "transfer_import_sectionHeader": "Import Data",
   "transfer_pdfExport_cancelButton": "Cancel",
@@ -22984,7 +22982,6 @@
   "transfer_section_exportSubtitle": "CSV, UDDF, PDF logbook",
   "transfer_section_exportTitle": "File Export",
   "transfer_section_importSubtitle": "CSV, UDDF, and logbooks from other apps",
-  "transfer_section_importSubtitleWeb": "CSV, UDDF files",
   "transfer_section_importTitle": "File Import",
   "transfer_summary_description": "Import and export dive data",
   "transfer_summary_selectSection": "Select a section from the list",
@@ -24112,7 +24109,7 @@
   "universalImport_summary_noticeMacdiveProfileUndecodableTitle": "MacDive profiles not decoded",
   "universalImport_summary_noticeMacdiveProfileUndecodableBody": "MacDive stored these profiles in a form Submersion cannot read. To import them, export from MacDive as XML (File > Export > MacDive XML) and import that file instead.",
   "universalImport_summary_noticeProfileUndecodableOnPlatformTitle": "Profiles not decoded on this device",
-  "universalImport_summary_noticeProfileUndecodableOnPlatformBody": "This device could not decode the dive computer data in the file, so these dives were imported without depth profiles.",
+  "universalImport_summary_noticeProfileUndecodableOnPlatformBody": "This device could not decode the dive computer data in the file, so these dives were imported without depth profiles. The data was kept: to add the profiles, open Settings > Data > Data tools > Re-parse dives in Submersion on a phone or computer.",
   "universalImport_summary_noticeColumnsNotImportedTitle": "Some columns were not imported",
   "universalImport_summary_noticeColumnsNotImportedBody": "These columns matched a field that another column already fills, so they were left out: {names}. To use one of them instead, import the file again and choose it on the Map Fields step.",
   "@universalImport_summary_noticeColumnsNotImportedBody": {
@@ -24277,7 +24274,6 @@
   "universalImport_bulk_skipAll": "Skip all ({count})",
   "universalImport_bulk_replaceSourceAll": "Replace all ({count})",
   "universalImport_description_supportedFormats": "Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.",
-  "universalImport_description_supportedFormatsWeb": "Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.",
   "universalImport_error_unsupportedFormat": "This format is not yet supported. Please export as UDDF or CSV.",
   "universalImport_fillDraft_ambiguous": "{count, plural, =1{Another dive fits this draft too. Choose the draft it fills.} other{Fits {count} drafts. Choose the one it fills.}}",
   "@universalImport_fillDraft_ambiguous": {
@@ -24731,18 +24727,6 @@
   },
   "@universalImport_description_supportedFormats": {
     "description": "Description text on the file selection step listing supported formats"
-  },
-  "@transfer_import_fileImportSubtitleWeb": {
-    "description": "Subtitle of the File Import row on the Transfer page in the web app, which reads no logbook databases"
-  },
-  "@transfer_import_aboutContentWeb": {
-    "description": "About File Import text on the Transfer page in the web app, which reads no logbook databases"
-  },
-  "@universalImport_description_supportedFormatsWeb": {
-    "description": "Supported formats on the file selection step in the web app, which reads no logbook databases"
-  },
-  "@transfer_section_importSubtitleWeb": {
-    "description": "Subtitle of the Import row in the Transfer list in the web app, which reads no logbook databases"
   },
   "@universalImport_detected_unknown": {
     "description": "Source confirmation step: the file's format was not recognized."

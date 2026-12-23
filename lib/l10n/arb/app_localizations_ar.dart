@@ -39848,10 +39848,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'يكتشف \"استيراد البيانات\" تلقائيًا صيغة الملف والتطبيق المصدر. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT، إضافة إلى قواعد بيانات السجلات من MacDive وDiving Log وDiveMate وShearwater Cloud.';
 
   @override
-  String get transfer_import_aboutContentWeb =>
-      'يكتشف \"استيراد البيانات\" تلقائيًا صيغة الملف والتطبيق المصدر. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT.';
-
-  @override
   String get transfer_import_aboutTitle => 'حول الاستيراد';
 
   @override
@@ -39861,10 +39857,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get transfer_import_fileImportSubtitle =>
       'CSV وUDDF وSubsurface XML وGarmin FIT وسجلات MacDive وDiving Log وDiveMate وShearwater Cloud';
-
-  @override
-  String get transfer_import_fileImportSubtitleWeb =>
-      'CSV وUDDF وSubsurface XML وGarmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'استيراد البيانات';
@@ -39953,9 +39945,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get transfer_section_importSubtitle =>
       'CSV وUDDF وسجلات من تطبيقات أخرى';
-
-  @override
-  String get transfer_section_importSubtitleWeb => 'ملفات CSV، UDDF';
 
   @override
   String get transfer_section_importTitle => 'استيراد ملف';
@@ -41939,7 +41928,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody =>
-      'تعذّر على هذا الجهاز فك ترميز بيانات حاسوب الغوص في الملف، لذا تم استيراد هذه الغطسات بدون ملفات العمق.';
+      'تعذّر على هذا الجهاز فك ترميز بيانات حاسوب الغوص في الملف، لذا تم استيراد هذه الغطسات بدون ملفات العمق. تم الاحتفاظ بالبيانات: لإضافة ملفات العمق، افتح الإعدادات > البيانات > أدوات البيانات > إعادة تحليل الغطسات في Submersion على هاتف أو حاسوب.';
 
   @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
@@ -42266,10 +42255,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get universalImport_description_supportedFormats =>
       'اختر ملف سجل غوص للاستيراد. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT، إضافة إلى قواعد بيانات السجلات من MacDive وDiving Log وDiveMate وShearwater Cloud.';
-
-  @override
-  String get universalImport_description_supportedFormatsWeb =>
-      'اختر ملف سجل غوص للاستيراد. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>

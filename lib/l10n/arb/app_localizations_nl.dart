@@ -39062,10 +39062,6 @@ class AppLocalizationsNl extends AppLocalizations {
       '\"Gegevens importeren\" herkent automatisch het bestandsformaat en de bronapp. Ondersteund worden onder meer CSV, UDDF, Subsurface XML en Garmin FIT, en de logboekdatabases van MacDive, Diving Log, DiveMate en Shearwater Cloud.';
 
   @override
-  String get transfer_import_aboutContentWeb =>
-      '\"Gegevens importeren\" herkent automatisch het bestandsformaat en de bronapp. Ondersteund worden onder meer CSV, UDDF, Subsurface XML en Garmin FIT.';
-
-  @override
   String get transfer_import_aboutTitle => 'Over importeren';
 
   @override
@@ -39075,10 +39071,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get transfer_import_fileImportSubtitle =>
       'CSV, UDDF, Subsurface XML, Garmin FIT en logboeken uit MacDive, Diving Log, DiveMate en Shearwater Cloud';
-
-  @override
-  String get transfer_import_fileImportSubtitleWeb =>
-      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'Gegevens importeren';
@@ -39168,9 +39160,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get transfer_section_importSubtitle =>
       'CSV, UDDF en logboeken uit andere apps';
-
-  @override
-  String get transfer_section_importSubtitleWeb => 'CSV, UDDF-bestanden';
 
   @override
   String get transfer_section_importTitle => 'Bestandsimport';
@@ -41014,7 +41003,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody =>
-      'Dit apparaat kon de duikcomputergegevens in het bestand niet decoderen, dus deze duiken zijn zonder diepteprofiel geïmporteerd.';
+      'Dit apparaat kon de duikcomputergegevens in het bestand niet decoderen, dus deze duiken zijn zonder diepteprofiel geïmporteerd. De gegevens zijn bewaard: open Instellingen > Gegevens > Gegevenshulpmiddelen > Duiken opnieuw verwerken in Submersion op een telefoon of computer om de profielen toe te voegen.';
 
   @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
@@ -41304,10 +41293,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get universalImport_description_supportedFormats =>
       'Selecteer een duiklogboekbestand om te importeren. Ondersteund worden onder meer CSV, UDDF, Subsurface XML en Garmin FIT, en de logboekdatabases van MacDive, Diving Log, DiveMate en Shearwater Cloud.';
-
-  @override
-  String get universalImport_description_supportedFormatsWeb =>
-      'Selecteer een duiklogboekbestand om te importeren. Ondersteund worden onder meer CSV, UDDF, Subsurface XML en Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>

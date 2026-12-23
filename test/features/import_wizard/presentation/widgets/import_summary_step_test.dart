@@ -1759,7 +1759,9 @@ void main() {
           count: 5,
         ),
         title: 'Profiles not decoded on this device',
-        bodyFragment: 'imported without depth profiles',
+        bodyFragment:
+            'open Settings > Data > Data tools > Re-parse dives in Submersion '
+            'on a phone or computer',
         countLine: 'Affects 5 dives',
       );
     });
