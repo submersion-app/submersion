@@ -70,7 +70,8 @@ class TripPackedItemRow extends ConsumerWidget {
     final detail = label?.subtitle;
     final subtitleText = Text(subtitle, style: TextStyle(color: tint));
     final subtitleBody = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      // Stretched, so the state line takes a tap across its whole width.
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
         if (detail != null) Text(detail),

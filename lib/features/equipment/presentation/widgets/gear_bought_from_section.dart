@@ -113,10 +113,14 @@ class _GearBoughtFromSectionState extends ConsumerState<GearBoughtFromSection> {
   ) {
     final l10n = context.l10n;
     final date = item.purchaseDate;
+    final details = label?.subtitleParts ?? const <String>[];
+    final purchased = date == null
+        ? null
+        : l10n.equipment_rowLabel_purchased(units.formatDate(date));
     final subtitle = [
-      ?label?.subtitle,
-      if (date != null)
-        l10n.equipment_rowLabel_purchased(units.formatDate(date)),
+      ...details,
+      // The label already has the date when only it tells two items apart.
+      if (purchased != null && !details.contains(purchased)) purchased,
       // The status the diver reads: a legacy row retired by is_active alone
       // still stores Active.
       if (_leftKit.contains(item.effectiveStatus))

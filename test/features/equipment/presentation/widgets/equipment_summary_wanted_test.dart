@@ -131,4 +131,30 @@ void main() {
     expect(find.textContaining('7'), findsOneWidget);
     expect(find.textContaining('9'), findsOneWidget);
   });
+
+  testWidgets('recent equipment shows its size when its namesake is not in '
+      'the preview', (tester) async {
+    EquipmentItem boots(String size) => _item(
+      'boots-$size',
+      null,
+      attributes: [
+        EquipmentAttribute(
+          id: 'size-$size',
+          equipmentId: 'boots-$size',
+          key: EquipmentAttrKeys.size,
+          valueText: size,
+        ),
+      ],
+    ).copyWith(name: 'Boots');
+
+    await pumpSummary(tester, [
+      boots('XL'),
+      _item('a', null),
+      _item('b', null),
+      boots('XS'),
+    ]);
+
+    expect(find.textContaining('XL'), findsOneWidget);
+    expect(find.textContaining('XS'), findsNothing);
+  });
 }

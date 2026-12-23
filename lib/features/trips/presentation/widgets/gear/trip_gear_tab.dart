@@ -238,7 +238,19 @@ class TripGearTab extends ConsumerWidget {
         for (final item in loose)
           if (slottedIds.contains(item.id)) item,
     ];
-    final labels = equipmentRowLabelsOf(context, ref, gear);
+    // Compared with the diver's other active gear too, as the picker was: a
+    // packed item whose namesake stayed home still says which one it is.
+    final labels = equipmentRowLabelsOf(
+      context,
+      ref,
+      {
+        for (final item
+            in ref.watch(activeEquipmentProvider).value ??
+                const <EquipmentItem>[])
+          item.id: item,
+        for (final item in gear) item.id: item,
+      }.values,
+    );
 
     VoidCallback? moveAction(EquipmentItem item) {
       if (writes == null || bags.isEmpty || bagsById.containsKey(item.id)) {

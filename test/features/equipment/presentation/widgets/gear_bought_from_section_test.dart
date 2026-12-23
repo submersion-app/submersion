@@ -145,6 +145,18 @@ void main() {
     expect(find.text('9'), findsOneWidget);
   });
 
+  testWidgets('same-named items bought on different days show each date once', (
+    tester,
+  ) async {
+    await pump(tester, [
+      item('boots-a', bought: DateTime(2025, 3, 12)).copyWith(name: 'Boots'),
+      item('boots-b', bought: DateTime(2025, 4, 2)).copyWith(name: 'Boots'),
+    ]);
+
+    expect(find.text('Bought Mar 12, 2025'), findsOneWidget);
+    expect(find.text('Bought Apr 2, 2025'), findsOneWidget);
+  });
+
   testWidgets('many items show five and expand in place', (tester) async {
     await pump(tester, [
       for (var i = 0; i < 80; i++)

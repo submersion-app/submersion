@@ -390,7 +390,9 @@ class EquipmentSummaryWidget extends ConsumerWidget {
     List<EquipmentItem> equipment,
   ) {
     final previewItems = equipment.take(3).toList();
-    final labels = equipmentRowLabelsOf(context, ref, previewItems);
+    // Compared with all the owned gear, not just the rows shown: an item
+    // whose namesake is outside the preview still says which one it is.
+    final labels = equipmentRowLabelsOf(context, ref, equipment);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
