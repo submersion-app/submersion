@@ -246,6 +246,11 @@ lasts about an hour and cannot be kept across visits, so Google asks you
 to sign in to the site on each visit; while the tab is open the app renews
 quietly, and when it cannot, the sync status asks you to sign in again.
 
+The app loads Google's sign-in script only when Google Drive is used, so
+syncing any other way, or not at all, sends nothing to Google's sign-in. If
+the browser blocks Google's sign-in window the first time, choose Google
+Drive again, or allow pop-ups for the site.
+
 ## Encrypted libraries
 
 If your library is [encrypted](encrypted-sync.md), the connect screen asks

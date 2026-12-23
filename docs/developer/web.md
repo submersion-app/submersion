@@ -48,6 +48,18 @@ The connect flow, the credential stores, the CORS diagnoser and the rest
 of the browser-only code live under `lib/core/platform/web/` and the
 `web/` subfolders of the settings feature.
 
+## Google's sign-in script
+
+Only a Google Drive user's browser contacts Google. `google_sign_in_web`
+loads Google's script in its constructor, which Flutter's plugin
+registration runs before `main()`, so `packages/submersion_google_sign_in_web`
+registers in its place and creates the real plugin on first use: when a
+library lists a Google Drive account and the app checks its sign-in, when
+someone chooses Google Drive, or when the client id dialog opens. The
+registration depends on the app naming that package in `pubspec.yaml`
+itself; the browser smoke fails if a page without Drive contacts
+`accounts.google.com`.
+
 ## The two workers
 
 Two scripts under `web/` run beside the app, compiled apart from Flutter
@@ -306,7 +318,8 @@ python3 -m pytest scripts/web/smoke_test.py -v
 
 It opens the page with `?a11y=1`, which the web bootstrap reads to keep
 Flutter's semantics tree on from the first frame; Playwright finds every
-tile, field and button through that tree.
+tile, field and button through that tree. Every page it opens also fails
+if it contacted Google's sign-in.
 
 Chromium is left out unless `SMOKE_BROWSERS` names it
 (`SMOKE_BROWSERS=chromium,firefox,webkit`). CI's runners give it only
