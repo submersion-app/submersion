@@ -8,7 +8,7 @@ import 'package:drift/drift.dart';
 class StatementCounter extends QueryInterceptor {
   StatementCounter({this.failOn});
 
-  final String? failOn;
+  String? failOn;
   final List<String> statements = [];
 
   Future<T> _count<T>(String statement, Future<T> Function() run) {

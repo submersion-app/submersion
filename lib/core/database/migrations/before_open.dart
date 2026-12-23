@@ -18,7 +18,9 @@ extension BeforeOpenBackstops on AppDatabase {
     // dive_profile_series rows. Safe to re-run: INSERT OR IGNORE keeps
     // existing revisions untouched and only fills missing pointer rows.
     await _assertProfileSeriesHistorySchema();
-    await _backfillProfileSeriesHistoryRows();
+    _repaired += DataRepairCounts(
+      internal: await _backfillProfileSeriesHistoryRows(),
+    );
     // v283 backstop: dive_profile_series.activated_at, after the history it
     // backfills from.
     await _assertProfileSeriesActivatedAt();
@@ -407,7 +409,9 @@ extension BeforeOpenBackstops on AppDatabase {
     // v170 backstop: re-assert the diver_settings.sac_unit rename and
     // value map (discussions #354, #803; same restore / sync-adopt
     // self-heal as v160). The layout rewrite deliberately stays rung-only.
-    await _assertGasConsumptionDisplayColumn();
+    _repaired += DataRepairCounts(
+      internal: await _assertGasConsumptionDisplayColumn(),
+    );
     // v171 backstop: re-assert trip_day_weather (same parallel-branch
     // version-collision self-heal). The helper is CREATE TABLE IF NOT
     // EXISTS plus CREATE UNIQUE INDEX IF NOT EXISTS, so it is a no-op on
@@ -764,31 +768,33 @@ extension BeforeOpenBackstops on AppDatabase {
     // subqueries hit idx_dive_profile_series_dive_primary /
     // idx_dive_data_sources_dive_id instead of full-scanning on a
     // fresh/restored DB.
-    await _backfillMissingDataSources();
+    _repaired += DataRepairCounts(dives: await _backfillMissingDataSources());
 
     // Data self-heal (issue #1064): adopt dives.computer_id from the
     // data-source rows for dives downloaded before v1.6 stamped it.
     // Idempotent and local-only (derived from already-synced rows, no HLC
     // bump). Also AFTER ensurePerformanceIndexes, for the same reason as
     // the backfill above.
-    await _backfillDiveComputerIds();
+    _repaired += DataRepairCounts(dives: await _backfillDiveComputerIds());
 
     // Data self-heals (#3106, #4368): downloaded Shearwater serials in hex,
     // then the sources' links and serial copies, before the #1288 pass below
     // matches file imports against them. Local-only, no HLC bump.
-    await _healDownloadedComputerSerials();
+    _repaired += await _healDownloadedComputerSerials();
 
     // Data self-heal (issue #1288): register the computers that
     // file-imported dives name, so they reach the filter at all. AFTER
     // the #1064 heal above, which resolves the same column from the
     // stronger download-derived signal.
-    await _backfillImportedDiveComputers();
+    _repaired += await _backfillImportedDiveComputers();
 
     // Data self-heal (issue #3106): give computers registered before
     // connections existed the connections their data proves. AFTER the
     // #1288 pass, so a computer it just registered gets its file
     // connections too. Local-only, deterministic ids, no HLC bump.
-    await _seedDiveComputerConnections();
+    _repaired += DataRepairCounts(
+      computers: await _seedDiveComputerConnections(),
+    );
     await _healDeviceGear();
 
     // Issue #3343: the v62 view_configs unique index, which a fresh install

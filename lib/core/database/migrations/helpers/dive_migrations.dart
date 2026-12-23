@@ -13,8 +13,11 @@ extension DiveMigrations on AppDatabase {
     // A row the inference cannot read must not fail every open: the pass
     // runs again on the next one, and the column above is what reads need.
     try {
-      await backfillTankSharedComputers(this);
+      _repaired += DataRepairCounts(
+        dives: await backfillTankSharedComputers(this),
+      );
     } catch (e, stackTrace) {
+      _repaired += const DataRepairCounts(failures: 1);
       developer.log(
         'Inferring consolidated cylinders\' sharing failed; continuing',
         name: 'AppDatabase',

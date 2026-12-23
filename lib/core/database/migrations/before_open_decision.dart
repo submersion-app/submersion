@@ -12,8 +12,8 @@ extension BeforeOpenDecision on AppDatabase {
   Future<void> _beforeOpen(OpeningDetails details) async {
     if (await _needsFullPass(details)) {
       ranFullPass = true;
-      await _runFullPass();
-      await _settleFullPass();
+      final repaired = await runFullPass();
+      await _settleFullPass(repaired);
       return;
     }
     // The pass switches this on part way through, after the rebuilds that
@@ -21,6 +21,18 @@ extension BeforeOpenDecision on AppDatabase {
     await customStatement('PRAGMA foreign_keys = ON');
     await _seedBuiltInLists();
     await _assertChangeLog(); // always last
+  }
+
+  /// Everything the open can put right, whatever the state of the file, and
+  /// what its data repairs corrected. For the open itself and for Repair
+  /// database.
+  ///
+  /// Its rebuilds need foreign keys off when it starts and no transaction
+  /// around it; it switches them on part way through.
+  Future<DataRepairCounts> runFullPass() async {
+    _repaired = const DataRepairCounts();
+    await _runFullPass();
+    return _repaired;
   }
 
   Future<bool> _needsFullPass(OpeningDetails details) async {
@@ -46,7 +58,7 @@ extension BeforeOpenDecision on AppDatabase {
 
   /// Remembers the pass that just ran, unless the structure still differs:
   /// then the next open tries again, as every open once did.
-  Future<void> _settleFullPass() async {
+  Future<void> _settleFullPass(DataRepairCounts repaired) async {
     if (headless) return;
     try {
       final left = await findStructureDifferences(this);
@@ -59,7 +71,7 @@ extension BeforeOpenDecision on AppDatabase {
         return;
       }
       await OpenCheckStore.saveStamp(this, openStampFor(this));
-      await OpenCheckStore.setRepairsOwed(this, false);
+      await OpenCheckStore.setRepairsOwed(this, repaired.failures > 0);
     } catch (error, stackTrace) {
       developer.log(
         'Could not remember the full open pass; the next open repeats it',

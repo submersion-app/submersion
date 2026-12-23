@@ -12,8 +12,9 @@ extension BeforeOpenDeviceGear on AppDatabase {
   /// hlc, so the next sync publishes it.
   Future<void> _healDeviceGear() async {
     try {
-      await ensureDeviceGearLinks(this);
+      _repaired += _deviceGearCounts(await ensureDeviceGearLinks(this));
     } catch (e, st) {
+      _repaired += const DataRepairCounts(failures: 1);
       // Never block opening the library over a heal: the next open and the
       // next sync try again.
       developer.log(

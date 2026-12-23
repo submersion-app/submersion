@@ -209,7 +209,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // it, and would otherwise open with every photo and document on no
     // record. A no-op once the columns are empty.
     await _assertOwnerLinkSchema();
-    await foldLegacyOwnerColumns(this);
+    _repaired += DataRepairCounts(dives: await foldLegacyOwnerColumns(this));
 
     // v399 backstop: shared library documents (issue #4713; idempotent,
     // the rebuild is skipped once diver_id is nullable). After the v289

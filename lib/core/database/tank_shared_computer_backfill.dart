@@ -112,8 +112,9 @@ const String _recordedNobody = '[]';
 /// its unrecorded primary cylinders inferred.
 ///
 /// Local-only: deterministic from rows every device holds, so no HLC bump
-/// and nothing marked pending.
-Future<void> backfillTankSharedComputers(DatabaseConnectionUser db) async {
+/// and nothing marked pending. Returns how many cylinders it recorded as
+/// shared.
+Future<int> backfillTankSharedComputers(DatabaseConnectionUser db) async {
   Future<Set<String>> columnsOf(String table) async => {
     for (final c in await db.customSelect("PRAGMA table_info('$table')").get())
       c.read<String>('name'),
@@ -131,7 +132,7 @@ Future<void> backfillTankSharedComputers(DatabaseConnectionUser db) async {
       !(await columnsOf(
         'dive_data_sources',
       )).containsAll(['id', 'computer_id', 'is_primary'])) {
-    return;
+    return 0;
   }
   final hasRole = tankCols.contains('tank_role');
   final seriesCols = await columnsOf('tank_pressure_series');
@@ -169,6 +170,7 @@ Future<void> backfillTankSharedComputers(DatabaseConnectionUser db) async {
     if (row.read<bool>('is_primary')) primaryByDive[diveId] = computerId;
   }
 
+  var recorded = 0;
   for (final entry in primaryByDive.entries) {
     final diveId = entry.key;
     final tankRows = await db
@@ -221,7 +223,7 @@ Future<void> backfillTankSharedComputers(DatabaseConnectionUser db) async {
       loggedOn: loggedOn,
     );
     for (final tank in shared.entries) {
-      await db.customUpdate(
+      recorded += await db.customUpdate(
         'UPDATE dive_tanks SET shared_computer_ids = ? WHERE id = ?',
         variables: [
           Variable<String>(jsonEncode(tank.value)),
@@ -250,4 +252,5 @@ Future<void> backfillTankSharedComputers(DatabaseConnectionUser db) async {
       ],
     );
   }
+  return recorded;
 }

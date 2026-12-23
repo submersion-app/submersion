@@ -33,6 +33,7 @@ import 'package:submersion/core/database/dive_water_temp_fill.dart';
 import 'package:submersion/core/database/site_derived_dive_values.dart';
 import 'package:submersion/core/database/computer_tissue_scalar_move.dart';
 import 'package:submersion/core/database/weather_fetched_at_repair.dart';
+import 'package:submersion/core/database/data_repairs.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_computer_connection_seed.dart';
 import 'package:submersion/core/database/device_gear_heal.dart';
@@ -77,6 +78,7 @@ part 'before_open_decision.dart';
 part 'before_open_device_gear.dart';
 part 'before_open_table_backstops.dart';
 part 'before_open_view_configs.dart';
+part 'data_repairs_run.dart';
 part 'helpers/buddy_card_migrations.dart';
 part 'helpers/buddy_migrations.dart';
 part 'helpers/emergency_tag_migrations.dart';
@@ -271,6 +273,7 @@ class _MigrationOutcome {
   bool droppedLegacySampleTables = false;
   bool recompressedRawBlobs = false;
   int rawBlobsLeftUncompressed = 0;
+  DataRepairCounts repaired = const DataRepairCounts();
 }
 
 final _migrationOutcomes = Expando<_MigrationOutcome>();

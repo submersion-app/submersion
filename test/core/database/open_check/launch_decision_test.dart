@@ -199,6 +199,22 @@ void main() {
       expect(db.ranFullPass, isTrue);
     });
 
+    test('a repair that fails is owed to the next open', () async {
+      edit(['UPDATE open_check SET stamp = NULL']);
+      final counter = StatementCounter(failOn: 't.shared_computer_ids IS NULL');
+
+      final db = await open(counter: counter);
+      expect(await OpenCheckStore.read(db), (
+        stamp: openStampFor(db),
+        repairsOwed: true,
+      ));
+      await close(db);
+
+      final next = await open();
+      expect(next.ranFullPass, isTrue);
+      expect((await OpenCheckStore.read(next)).repairsOwed, isFalse);
+    });
+
     test('a headless open leaves the stamp and the mark to the app', () async {
       edit(["UPDATE open_check SET stamp = 'old', repairs_owed = 1"]);
 
