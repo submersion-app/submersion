@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:google_sign_in_platform_interface/google_sign_in_platform_interface.dart';
 
 import 'package:submersion/core/providers/google_web_client_id_provider.dart';
 import 'package:submersion/core/services/cloud_storage/google_drive/google_web_client_id_store.dart';
 import 'package:submersion/features/settings/presentation/widgets/google_web_client_id_dialog.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion_google_sign_in_web/deferred_google_sign_in.dart';
 
 import '../../../../support/fake_keychain_storage.dart';
 
@@ -63,6 +65,30 @@ void main() {
     await tester.pumpAndSettle();
     return (result: () => result!, keychain: keychain, opened: opened);
   }
+
+  /// Puts a browser's Google sign-in in place, counting how often it starts
+  /// loading Google's script. The load fails, as a content blocker makes it.
+  int Function() installBlockedGoogle() {
+    final original = GoogleSignInPlatform.instance;
+    addTearDown(() => GoogleSignInPlatform.instance = original);
+    var loads = 0;
+    GoogleSignInPlatform.instance = DeferredGoogleSignIn(
+      create: () {
+        loads++;
+        throw StateError('blocked');
+      },
+    );
+    return () => loads;
+  }
+
+  testWidgets("opening it starts loading Google's script, and a load that "
+      'fails does not keep it from opening', (tester) async {
+    final loads = installBlockedGoogle();
+    await pumpDialog(tester);
+    expect(loads(), 1);
+    expect(tester.takeException(), isNull);
+    expect(find.text(en.web_googleClientId_title), findsOneWidget);
+  });
 
   testWidgets('says plainly that an id of your own cannot open the library '
       'the other apps sync', (tester) async {
