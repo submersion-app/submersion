@@ -117,18 +117,17 @@ class _OutingCardState extends ConsumerState<OutingCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // The whole cover is part of the card's tap: a photo still
-              // downloading would otherwise take the tap to retry. The map
-              // takes pointers only over its tile credits, whose info
-              // button has to open; the rest of it is the card's.
+              // The whole cover is part of the card's tap. The map takes
+              // pointers only over its tile credits, whose info button has
+              // to open; the rest of it is the card's.
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, box) => Stack(
                     fit: StackFit.expand,
                     children: [
                       // Shown until the cover has drawn, and for good when
-                      // it cannot: a missing file, a photo still on its
-                      // way, a video with no poster. A map of the sites
+                      // none can: a missing file, a download that never
+                      // ends, a video with no poster. A map of the sites
                       // dived, faded into the text strip, or the depth
                       // skyline when no site has a position. Gone once
                       // the photo has drawn, so a photo card holds no map
@@ -165,6 +164,9 @@ class _OutingCardState extends ConsumerState<OutingCard> {
                               key: ValueKey(cover.id),
                               item: cover,
                               thumbnail: true,
+                              // A tap opens the outing, so no tap can ask
+                              // for a slow download again.
+                              waitsForSlowFetch: true,
                               fit: BoxFit.cover,
                               // In points, at the library's size steps.
                               targetSize: mediaThumbnailDecodeTarget(

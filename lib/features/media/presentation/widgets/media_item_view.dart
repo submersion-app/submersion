@@ -190,6 +190,13 @@ typedef _Resolution = ({
 class _MediaItemViewState extends ConsumerState<MediaItemView> {
   late Future<_Resolution> _future;
 
+  /// Counts the lookups [_resolve] has begun, and whether the latest has
+  /// answered. An earlier one may answer late, or its picture stay on screen
+  /// meanwhile: neither says anything about the item as it is now, which a
+  /// sync can point at another source under the same id.
+  int _lookup = 0;
+  bool _answered = false;
+
   /// The item the last finished resolution was for. Rebuilt for another
   /// item, the FutureBuilder keeps drawing the old answer until the new one
   /// lands; that picture must not be analysed as the new item's colours.
@@ -227,13 +234,12 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
   Timer? _slowFetchTimer;
   int _slowFetchRetries = 0;
 
-  void _waitLonger(String itemId) {
-    if (!widget.waitsForSlowFetch || widget.item.id != itemId) return;
+  void _waitLonger() {
+    if (!widget.waitsForSlowFetch) return;
     if (_slowFetchRetries == MediaItemView.maxSlowFetchRetries) {
-      return _reportFailed(itemId);
+      return _reportFailed();
     }
     _slowFetchRetries++;
-    _slowFetchTimer?.cancel();
     _slowFetchTimer = Timer(MediaItemView.slowFetchRetryDelay, _retry);
   }
 
@@ -251,17 +257,21 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
     _sizeListener = null;
   }
 
-  /// Tells [MediaItemView.onImageFailed] that [itemId] cannot be drawn,
-  /// once, after the frame, and only while the view still shows it.
-  void _reportFailed(String itemId) {
+  /// Tells [MediaItemView.onImageFailed] that the item cannot be drawn,
+  /// once, after the frame, and only if no newer lookup has begun by then.
+  void _reportFailed() {
     final report = widget.onImageFailed;
+    final itemId = widget.item.id;
     if (report == null || _failureReportedFor == itemId) return;
-    _failureReportedFor = itemId;
+    final lookup = _lookup;
     // A frame is asked for: a resolution that lands while nothing else on
     // screen moves would otherwise leave the report waiting.
     WidgetsBinding.instance
       ..addPostFrameCallback((_) {
-        if (mounted && widget.item.id == itemId) report();
+        if (!mounted || lookup != _lookup) return;
+        if (_failureReportedFor == itemId) return;
+        _failureReportedFor = itemId;
+        report();
       })
       ..ensureVisualUpdate();
   }
@@ -303,7 +313,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
       },
       onError: (_, _) {
         _stopSizeWatch();
-        _reportFailed(itemId);
+        _reportFailed();
       },
     );
     _sizeStream = stream;
@@ -315,7 +325,6 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
   void didUpdateWidget(covariant MediaItemView oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (_inputsChanged(oldWidget)) {
-      _slowFetchTimer?.cancel();
       _slowFetchRetries = 0;
       _future = _resolve();
     }
@@ -354,24 +363,22 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
   /// phase: it happens after [_resolveInner] has completed, which is well
   /// past that method's own opening yield.
   Future<_Resolution> _resolve() async {
-    final forId = widget.item.id;
+    final lookup = ++_lookup;
+    _answered = false;
+    _slowFetchTimer?.cancel();
+    _stopSizeWatch();
     final resolution = await _resolveInner();
-    _resolvedFor = forId;
-    // A grid tile can scroll out and be disposed while its resolution is
-    // still in flight. Riverpod's WidgetRef.read asserts the element is still
-    // mounted and throws StateError otherwise (flutter_riverpod
-    // consumer.dart, read -> _assertNotDisposed), and because FutureBuilder
-    // keeps an onError callback registered across dispose, that throw is
-    // silently swallowed rather than surfaced. The observable cost is a
-    // thrown-and-discarded exception per tile on every fast scroll, and a
-    // real error here would be just as invisible. Nothing to record anyway:
-    // no one is watching this resolution.
-    if (!mounted) return resolution;
+    // Nothing to say for a lookup that was replaced, nor for a tile scrolled
+    // away while it ran: [ref] throws once unmounted, and FutureBuilder
+    // would swallow that, along with any real error beside it.
+    if (!mounted || lookup != _lookup) return resolution;
+    _answered = true;
+    _resolvedFor = widget.item.id;
     final data = resolution.data;
     if (data is UnavailableData) {
       data.kind == UnavailableKind.stillFetching
-          ? _waitLonger(forId)
-          : _reportFailed(forId);
+          ? _waitLonger()
+          : _reportFailed();
     }
     ref
         .read(mediaServingRecorderProvider)
@@ -554,7 +561,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
   /// to [MediaItemView.onImageFailed] as no image, so a caller waiting on
   /// one (a card behind a video cover, issue #5767) falls back.
   Widget _videoPlaceholderReportingFailure() {
-    _reportFailed(widget.item.id);
+    if (_answered) _reportFailed();
     return const _VideoThumbnailPlaceholder();
   }
 
@@ -584,9 +591,9 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
   /// draws asks for nothing.
   Widget _correctedImage(ImageProvider provider, {required bool resolved}) {
     final ownPixels = !resolved || _resolvedFor == widget.item.id;
-    // Rebuilt for another item, the old answer is still drawn until the new
-    // one lands: its size, readiness or failure are not this item's.
-    if (ownPixels) _watchSize(provider);
+    // Looked up again, the old answer is still drawn until the new one
+    // lands: its size, readiness or failure are not the item's any more.
+    if (!resolved || _answered) _watchSize(provider);
     return Image(
       image: provider,
       fit: widget.fit,
@@ -631,7 +638,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
           // this item's own resolution has settled: while another item
           // resolves, the snapshot still carries the previous one's error.
           if (snapshot.connectionState == ConnectionState.done) {
-            _reportFailed(widget.item.id);
+            _reportFailed();
           }
           return const UnavailableMediaPlaceholder(
             data: UnavailableData(kind: UnavailableKind.notFound),
@@ -743,7 +750,7 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
             ),
             placeholder: (_, _) => _loading(),
             errorWidget: (_, _, _) {
-              _reportFailed(widget.item.id);
+              if (_answered) _reportFailed();
               return const UnavailableMediaPlaceholder(
                 data: UnavailableData(kind: UnavailableKind.networkError),
               );

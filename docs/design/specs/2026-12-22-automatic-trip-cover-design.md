@@ -72,6 +72,7 @@ Proposed here, for approval:
 8. **Home:** for a trip, Recent outings shows the chosen cover, else the same
    automatic pick. It does so whatever the setting says, because Home already
    picks a photo today. Outings without a trip are unchanged.
+   A slow download is waited out there too, behind the map or skyline.
 
 ## Approaches
 
