@@ -52,9 +52,9 @@ class _ReassignSheet extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
-    final namer = CylinderNamer.watch(context, ref, dive.tanks);
-    // In the dive's own order, as the Cylinders card lists them and the
-    // namer numbers them (#5500): two cylinders can share a sort order.
+    final namer = CylinderNamer.watch(context, ref, dive.tanks, asListed: true);
+    // In the order given: the cylinder editor hands its rows over as it
+    // lists them, and the namer numbers them the same (issue #5806).
     final tanks = dive.tanks;
     final withSeries = tanks
         .where((t) => (tankPressures[t.id] ?? const []).isNotEmpty)

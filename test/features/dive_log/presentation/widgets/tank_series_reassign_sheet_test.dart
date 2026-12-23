@@ -84,6 +84,32 @@ void main() {
     ),
   );
 
+  testWidgets('keeps the order and numbers of the editor that opens it '
+      '(issue #5806)', (tester) async {
+    // No names and one size, so each goes by its number.
+    await tester.pumpWidget(
+      host(
+        shape: (stored) => stored.copyWith(
+          tanks: [
+            for (final (id, o2) in const [('tA', 100.0), ('tB', 21.0)])
+              domain.DiveTank(
+                id: id,
+                presetName: 'al80',
+                gasMix: domain.GasMix(o2: o2),
+              ),
+          ],
+        ),
+      ),
+    );
+    await tester.tap(find.text('OPEN'));
+    await tester.pumpAndSettle();
+
+    final first = find.textContaining('Cylinder 1');
+    final second = find.textContaining('Cylinder 2');
+    expect(tester.widget<Text>(first).data, contains('O2'));
+    expect(tester.getTopLeft(first).dy, lessThan(tester.getTopLeft(second).dy));
+  });
+
   testWidgets('lists each series against its tank', (tester) async {
     await tester.pumpWidget(host());
     await tester.tap(find.text('OPEN'));

@@ -82,6 +82,20 @@ void main() {
     }
   });
 
+  test('an editor that holds its rows still numbers them as it lists them '
+      '(issue #5806)', () {
+    const ean32 = DiveTank(id: 'a', presetName: 'al80', gasMix: GasMix(o2: 32));
+    const air = DiveTank(id: 'b', presetName: 'al80', order: 1);
+    final n = CylinderNamer(
+      l10n: l10n,
+      units: units,
+      tanks: const [ean32, air],
+      asListed: true,
+    );
+    expect(n.title(ean32), 'Cylinder 1');
+    expect(n.title(air), 'Cylinder 2');
+  });
+
   test('a number title another cylinder goes by as its name takes the role, '
       'keeping the number', () {
     const named = DiveTank(id: 'a', name: 'Cylinder 2');

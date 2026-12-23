@@ -37,22 +37,27 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// name a download copied from a transmitter's label was cleared at v430
 /// (`clearTransmitterLabelTankNames`), so a stored name is the diver's own.
 class CylinderNamer {
+  /// [asListed] numbers [tanks] as given instead: for the cylinder editor,
+  /// whose rows hold still while a mix is typed (issue #5806).
   CylinderNamer({
     required this.l10n,
     required this.units,
     required List<DiveTank> tanks,
-  }) : _tanks = tanks.inGasOrder,
+    bool asListed = false,
+  }) : _tanks = asListed ? tanks : tanks.inGasOrder,
        _byId = {for (final tank in tanks) tank.id: tank};
 
   /// The namer for [tanks] in a widget, in the diver's units.
   factory CylinderNamer.watch(
     BuildContext context,
     WidgetRef ref,
-    List<DiveTank> tanks,
-  ) => CylinderNamer(
+    List<DiveTank> tanks, {
+    bool asListed = false,
+  }) => CylinderNamer(
     l10n: context.l10n,
     units: ref.watch(unitFormatterProvider),
     tanks: tanks,
+    asListed: asListed,
   );
 
   /// [CylinderNamer.watch] outside a build, such as in a dialog opened from
@@ -60,11 +65,13 @@ class CylinderNamer {
   factory CylinderNamer.read(
     BuildContext context,
     WidgetRef ref,
-    List<DiveTank> tanks,
-  ) => CylinderNamer(
+    List<DiveTank> tanks, {
+    bool asListed = false,
+  }) => CylinderNamer(
     l10n: context.l10n,
     units: ref.read(unitFormatterProvider),
     tanks: tanks,
+    asListed: asListed,
   );
 
   final AppLocalizations l10n;
