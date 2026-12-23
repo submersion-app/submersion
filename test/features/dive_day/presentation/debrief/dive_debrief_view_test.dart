@@ -9,6 +9,7 @@ import 'package:submersion/core/domain/visibility/visibility_scale.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/debrief_store.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/dive_debrief_view.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_choice_tile.dart';
+import 'package:submersion/features/dive_day/presentation/widgets/dive_day_tap_guard.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
@@ -72,6 +73,7 @@ Future<_Debrief> _pump(
   Dive? dive,
   bool gone = false,
   bool unreadable = false,
+  Future<void>? rulesRead,
   Size size = const Size(390, 844),
   double textScale = 1,
   AppSettings? settings,
@@ -101,6 +103,8 @@ Future<_Debrief> _pump(
           diveId,
         ) async {
           debrief.rulesCaptured++;
+          // The before check, as slow as the test makes it.
+          await rulesRead;
           return () async => debrief.rulesRun++;
         }),
         ...overrides,
@@ -333,6 +337,28 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('a second tap straight after an answer does not answer the '
+      'next question, whose tile is in the same place', (tester) async {
+    final debrief = await _pump(tester);
+    final where = tester.getCenter(_tile('Good'));
+
+    await tester.tapAt(where);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('How strong was the current?'), findsOneWidget);
+    await tester.tapAt(where);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(debrief.store.savedCards, [diveVisibilityField.cardId]);
+    expect(debrief.store.dive!.currentStrength, isNull);
+
+    // A deliberate tap, once the question has settled, answers as usual.
+    await tester.pump(kDiveDayTapGuard);
+    await tester.tapAt(where);
+    await tester.pumpAndSettle();
+    expect(debrief.store.dive!.currentStrength, CurrentStrength.moderate);
+  });
+
   testWidgets('Skip on the last question closes without a save', (
     tester,
   ) async {
@@ -429,6 +455,22 @@ void main() {
     expect(debrief.store.savedCards, hasLength(1));
     expect(debrief.rulesRun, 1);
     expect(debrief.closed, 1);
+  });
+
+  testWidgets('an answer is not saved until the rules have read the dive as '
+      'it stood', (tester) async {
+    final read = Completer<void>();
+    final debrief = await _pump(tester, rulesRead: read.future);
+
+    await tester.tap(_tile('Good'));
+    await tester.pump();
+    expect(debrief.store.savedCards, isEmpty);
+
+    read.complete();
+    await tester.pumpAndSettle();
+
+    expect(debrief.store.savedCards, hasLength(1));
+    expect(find.text('2 of 5'), findsOneWidget);
   });
 
   testWidgets('the rules do not run when nothing was saved', (tester) async {

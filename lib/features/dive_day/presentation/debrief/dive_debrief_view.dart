@@ -13,6 +13,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/debrief_answers.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/debrief_question_pages.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/debrief_store.dart';
+import 'package:submersion/features/dive_day/presentation/widgets/dive_day_tap_guard.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/swell_display.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
@@ -132,6 +133,14 @@ class _DiveDebriefViewState extends ConsumerState<DiveDebriefView> {
     }
   }
 
+  /// Waits for the before check taken when the debrief opened. One that
+  /// failed is logged when the rules are run, not here.
+  Future<void> _beforeCheck() async {
+    try {
+      await _rules;
+    } catch (_) {}
+  }
+
   Future<void> _close() async {
     if (_closed) return;
     // Nothing more to show or tap, whatever the page does with onClose.
@@ -165,13 +174,14 @@ class _DiveDebriefViewState extends ConsumerState<DiveDebriefView> {
     final failed = context.l10n.diveDay_saveFailed;
     final messenger = ScaffoldMessenger.of(context);
     final store = ref.read(debriefStoreProvider);
+    final cardId = debriefCardId(_question);
     setState(() => _saving = true);
     try {
-      final changed = await store.save(
-        widget.diveId,
-        apply,
-        debriefCardId(_question),
-      );
+      // The rules' before check reads the dive as it stands. An answer
+      // written while it is still reading would be taken for how the dive
+      // stood before the debrief, and the rules it calls for would not run.
+      await _beforeCheck();
+      final changed = await store.save(widget.diveId, apply, cardId);
       if (changed) _wroteAnything = true;
       if (_closed) {
         // Closed, or taken down, while this answer was being saved: its
@@ -363,7 +373,12 @@ class _DiveDebriefViewState extends ConsumerState<DiveDebriefView> {
                         const SizedBox(height: Spacing.s16),
                         AbsorbPointer(
                           absorbing: _saving,
-                          child: _questionBody(dive, l10n, units),
+                          // Nor on the next question's tile, drawn where
+                          // the one just tapped was.
+                          child: DiveDayTapGuard(
+                            token: _index,
+                            child: _questionBody(dive, l10n, units),
+                          ),
                         ),
                       ],
                     ),

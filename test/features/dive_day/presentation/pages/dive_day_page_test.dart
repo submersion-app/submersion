@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:submersion/features/dive_day/presentation/providers/dive_day_providers.dart';
+import 'package:submersion/features/dive_day/presentation/widgets/dive_day_tap_guard.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_action_button.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -96,6 +97,20 @@ void main() {
 
       expect(day.marks.calls, ['entered:a']);
       expect(_button('Surfaced'), findsOneWidget);
+    });
+
+    testWidgets('a smaller Entered water that cannot be saved says so', (
+      tester,
+    ) async {
+      final day = await pumpDiveDay(tester);
+      day.marks.fail = true;
+
+      await tester.tap(_button('Entered water'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(day.marks.calls, ['entered:a']);
+      expect(find.text('That could not be saved. Try again.'), findsOneWidget);
     });
 
     testWidgets('with dives today it shows the summary, and the download '
@@ -228,6 +243,30 @@ void main() {
       await tester.tap(find.byTooltip('Open dive'));
       await tester.pumpAndSettle();
       expect(find.text('dive page a'), findsOneWidget);
+    });
+  });
+
+  group('a double tap across a step change', () {
+    testWidgets('a second tap straight after Entered water does not surface '
+        'the dive, though Surfaced is drawn in the same place', (tester) async {
+      final day = await pumpDiveDay(tester, recording: true);
+      final where = tester.getCenter(_button('Entered water'));
+
+      await tester.tapAt(where);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(_button('Surfaced'), findsOneWidget);
+      // The wet finger's second registration, 200 ms after the first.
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tapAt(where);
+      await tester.pump();
+      expect(day.marks.calls, ['entered:a']);
+
+      // A deliberate tap, once the page has settled, surfaces as usual.
+      await tester.pump(kDiveDayTapGuard);
+      await tester.tapAt(where);
+      await tester.pumpAndSettle();
+      expect(day.marks.calls, ['entered:a', 'surfaced']);
     });
   });
 
@@ -437,7 +476,7 @@ void main() {
       );
 
       await tester.tap(_button('Surfaced'));
-      await tester.pumpAndSettle();
+      await settleStep(tester);
       expect(find.text('How was the visibility?'), findsOneWidget);
       expect(find.text('Entered water'), findsNothing);
 
@@ -470,6 +509,28 @@ void main() {
       expect(_button('Entered water'), findsOneWidget);
     });
 
+    testWidgets('a debrief left open when the page is left is not there on '
+        'coming back', (tester) async {
+      final day = await pumpDiveDay(
+        tester,
+        recording: true,
+        dives: [dayDive('owed', entry: wall(9), exit: wall(10))],
+      );
+      expect(find.text('How was the visibility?'), findsOneWidget);
+
+      // As a tap on the navigation bar or the recording strip: the page is
+      // replaced, not covered.
+      day.router.go('/dives/owed');
+      await tester.pumpAndSettle();
+      expect(find.text('dive page owed'), findsOneWidget);
+
+      day.router.go('/');
+      await tester.pumpAndSettle();
+
+      expect(find.text('How was the visibility?'), findsNothing);
+      expect(_button('Entered water'), findsOneWidget);
+    });
+
     testWidgets('each dive gets its own debrief, from the first question', (
       tester,
     ) async {
@@ -483,12 +544,12 @@ void main() {
       );
 
       await tester.tap(find.text('Dive 1'));
-      await tester.pumpAndSettle();
+      await settleStep(tester);
       await tester.tap(find.text('Skip'));
       await tester.pumpAndSettle();
       expect(find.text('2 of 5'), findsOneWidget);
       await tester.tap(find.byTooltip('Close debrief'));
-      await tester.pumpAndSettle();
+      await settleStep(tester);
 
       await tester.tap(find.text('Dive 2'));
       await tester.pumpAndSettle();

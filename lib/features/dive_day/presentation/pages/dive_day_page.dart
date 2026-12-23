@@ -16,6 +16,7 @@ import 'package:submersion/features/dive_day/presentation/providers/dive_day_pro
 import 'package:submersion/features/dive_day/presentation/save_spot_as_site.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_dives_list.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_step_views.dart';
+import 'package:submersion/features/dive_day/presentation/widgets/dive_day_tap_guard.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -192,9 +193,21 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
       _noteStart(await startGpsRecording(ref, context.l10n));
 
   /// "Entered water" with nothing recording: the recording is tried first,
-  /// and the dive is marked either way.
-  Future<void> _enterWaterFromReady(String diverId) async =>
-      _noteStart(await enterWaterStartingRecording(ref, context.l10n, diverId));
+  /// and the dive is marked either way. A mark that fails says so, as it
+  /// does between dives: the page may by then show Between dives, or a
+  /// notice that dives are marked with their times only.
+  Future<void> _enterWaterFromReady(String diverId) async {
+    final failed = context.l10n.diveDay_saveFailed;
+    final messenger = ScaffoldMessenger.of(context);
+    _noteStart(
+      await enterWaterStartingRecording(
+        ref,
+        context.l10n,
+        diverId,
+        onMarkFailed: () => _saveFailed(messenger, failed),
+      ),
+    );
+  }
 
   Future<void> _enterWater(String diverId) async {
     final failed = context.l10n.diveDay_saveFailed;
@@ -307,7 +320,9 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
               ),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
-                child: body,
+                // The second half of a double tap must not land on the
+                // next step's button, drawn where this one was.
+                child: DiveDayTapGuard(token: step, child: body),
               ),
             ),
           ),

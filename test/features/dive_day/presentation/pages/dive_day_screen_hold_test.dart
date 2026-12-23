@@ -54,7 +54,7 @@ void main() {
     expect(ScreenAwake.debugHolders, 1);
 
     await tester.tap(_button('Entered water'));
-    await tester.pumpAndSettle();
+    await settleStep(tester);
     expect(_button('Surfaced'), findsOneWidget);
     expect(ScreenAwake.debugHolders, 0);
 
@@ -67,6 +67,10 @@ void main() {
       'again on a touch', (tester) async {
     await pumpDiveDay(tester, recording: true);
     expect(ScreenAwake.debugHolders, 1);
+    // The five minutes run from the last touch: make one now, so the time
+    // the page took to settle does not count.
+    await tester.tapAt(const Offset(195, 60));
+    await tester.pump();
 
     await tester.pump(kDiveDayScreenHold - const Duration(seconds: 1));
     expect(ScreenAwake.debugHolders, 1);

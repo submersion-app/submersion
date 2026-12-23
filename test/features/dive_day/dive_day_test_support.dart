@@ -10,6 +10,7 @@ import 'package:submersion/core/services/screen_awake.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/debrief_store.dart';
 import 'package:submersion/features/dive_day/presentation/pages/dive_day_page.dart';
 import 'package:submersion/features/dive_day/presentation/providers/dive_day_providers.dart';
+import 'package:submersion/features/dive_day/presentation/widgets/dive_day_tap_guard.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_draft_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_draft_providers.dart';
@@ -348,7 +349,7 @@ Future<DiveDayHarness> pumpDiveDay(
         .read(currentDiverIdProvider.notifier)
         .setCurrentDiver(diverId);
   }
-  await tester.pumpAndSettle();
+  await settleStep(tester);
   return DiveDayHarness(
     open: openDraft,
     marks: marks,
@@ -360,4 +361,13 @@ Future<DiveDayHarness> pumpDiveDay(
     router: router,
     debriefStore: debriefStore,
   );
+}
+
+/// Settles the page and waits out the tap guard that follows a change of
+/// step (see `DiveDayTapGuard`), as a deliberate next tap does. Call it
+/// after a tap that moves the page on, before tapping what appeared.
+Future<void> settleStep(WidgetTester tester) async {
+  await tester.pumpAndSettle();
+  await tester.pump(kDiveDayTapGuard);
+  await tester.pumpAndSettle();
 }

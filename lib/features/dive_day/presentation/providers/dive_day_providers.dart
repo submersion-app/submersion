@@ -61,6 +61,12 @@ final diveDayDivesProvider = FutureProvider.autoDispose<List<Dive>>((
 /// The dive whose debrief the page is showing, or null. Held in memory
 /// only: a debrief is a few taps, not something to come back to after a
 /// restart.
+///
+/// Auto-disposed, so it lasts only while the page is open: a debrief left
+/// open when the page is left (a tap on the navigation bar or the recording
+/// strip) is over. Kept, it would be the first thing shown on coming back,
+/// after other dives had been made, and its answers would go to the wrong
+/// dive.
 class OpenDebrief extends Notifier<String?> {
   @override
   String? build() => null;
@@ -71,7 +77,7 @@ class OpenDebrief extends Notifier<String?> {
 }
 
 // no-tick: page state; it reads no table.
-final openDebriefProvider = NotifierProvider<OpenDebrief, String?>(
+final openDebriefProvider = NotifierProvider.autoDispose<OpenDebrief, String?>(
   OpenDebrief.new,
 );
 

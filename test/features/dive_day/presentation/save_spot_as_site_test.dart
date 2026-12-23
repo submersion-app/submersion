@@ -8,6 +8,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:submersion/features/dive_day/presentation/save_spot_as_site.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_action_button.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/gps_log/data/services/gps_track_recorder.dart';
 
 import '../dive_day_test_support.dart';
 
@@ -63,11 +64,11 @@ void main() {
     final defaultGeolocator = GeolocatorPlatform.instance;
     tearDown(() => GeolocatorPlatform.instance = defaultGeolocator);
 
-    Position live() => Position(
+    Position live({double accuracy = 5}) => Position(
       latitude: 24.95,
       longitude: -80.45,
       timestamp: DateTime.utc(2026, 12, 22, 14, 30),
-      accuracy: 5,
+      accuracy: accuracy,
       altitude: 0,
       altitudeAccuracy: 0,
       heading: 0,
@@ -84,6 +85,17 @@ void main() {
       final fix = await container.read(diveDayOneShotFixProvider)();
 
       expect(fix, const GeoPoint(24.95, -80.45));
+    });
+
+    test('is null when the fix is too coarse for the recorder to keep: the '
+        'site would be saved well off the spot', () async {
+      GeolocatorPlatform.instance = FakeDayGeolocator(
+        position: live(accuracy: GpsTrackRecorder.maxAccuracyMeters + 1),
+      );
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      expect(await container.read(diveDayOneShotFixProvider)(), isNull);
     });
 
     test('is null with location off or permission denied, without asking '

@@ -39,7 +39,8 @@ Future<GeoPoint?> freshestFix(
 const Duration kDiveDayOneShotTimeout = Duration(seconds: 15);
 
 /// A single live position from the device, or null when there is none to be
-/// had (location off, permission denied, no fix in time).
+/// had (location off, permission denied, no fix in time, or only one too
+/// coarse for the recorder to keep).
 ///
 /// Asked of the platform directly rather than through `LocationService`:
 /// that falls back to the device's last known position, which can be hours
@@ -64,6 +65,10 @@ final diveDayOneShotFixProvider = Provider<Future<GeoPoint?> Function()>(
           timeLimit: kDiveDayOneShotTimeout,
         ),
       );
+      // A fix the recorder itself refuses (approximate location only, the
+      // first coarse fix under cover) is no position: the site would be
+      // saved hundreds of metres off, and matched to dives from there.
+      if (here.accuracy > GpsTrackRecorder.maxAccuracyMeters) return null;
       return GeoPoint(here.latitude, here.longitude);
     } catch (e) {
       // No fix in time, or the platform refused: there is no position.
