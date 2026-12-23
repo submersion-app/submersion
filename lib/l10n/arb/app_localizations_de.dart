@@ -69279,6 +69279,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Anmeldedaten und Passphrase in diesem Browser behalten. Ausgeschaltet werden sie vergessen, sobald der Tab geschlossen wird. Dieser Browser behält nach dem Schließen des Tabs keine Tauchgänge, egal ob dies an oder aus ist.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'Dieser Browser konnte deine Anmeldedaten nicht speichern, daher bleiben sie nur bis zum Schließen des Tabs erhalten.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'iCloud erreicht nur die Submersion-App auf einem Apple-Gerät.';
 

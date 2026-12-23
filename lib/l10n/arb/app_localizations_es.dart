@@ -69474,6 +69474,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'Guarda los datos de acceso y la frase de contraseña en este navegador. Desactivado, se olvidan al cerrar la pestaña. Este navegador no conserva inmersiones al cerrar la pestaña, esté activado o no.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'Este navegador no pudo guardar tus datos de acceso, así que solo duran hasta que se cierre la pestaña.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'Solo la app Submersion en un dispositivo Apple puede acceder a iCloud.';
 

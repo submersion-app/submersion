@@ -6,6 +6,7 @@ import 'package:submersion/core/platform/web_database_status.dart';
 import 'package:submersion/core/providers/google_web_client_id_provider.dart';
 import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/web/google_client_id_change.dart';
+import 'package:submersion/features/settings/presentation/widgets/web/remember_switch_action.dart';
 import 'package:submersion/features/settings/presentation/widgets/web/web_forget_device_action.dart';
 import 'package:submersion/features/settings/presentation/widgets/web/web_storage_text.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -46,8 +47,7 @@ class WebSyncRows extends ConsumerWidget {
           title: Text(l10n.web_rememberOnThisDevice_title),
           subtitle: Text(rememberSwitchSubtitle(l10n, status)),
           value: ref.watch(rememberCredentialsProvider),
-          onChanged: (value) =>
-              ref.read(rememberCredentialsProvider.notifier).set(value),
+          onChanged: (value) => setRememberSignIn(context, ref, value),
         ),
         if (googleClientId != null)
           ListTile(

@@ -69564,6 +69564,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Conserve les identifiants et la phrase secrète dans ce navigateur. Désactivé, ils sont oubliés à la fermeture de l\'onglet. Ce navigateur ne conserve aucune plongée après la fermeture de l\'onglet, que ce réglage soit activé ou non.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'Ce navigateur n\'a pas pu enregistrer vos identifiants : ils ne sont conservés que jusqu\'à la fermeture de l\'onglet.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'Seule l\'application Submersion sur un appareil Apple peut accéder à iCloud.';
 

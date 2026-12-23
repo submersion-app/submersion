@@ -69029,6 +69029,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A bejelentkezési adatok és a jelmondat megőrzése ebben a böngészőben. Kikapcsolva a lap bezárásakor elfelejtődnek. Ez a böngésző a lap bezárása után nem őrzi meg a merüléseket, akár be van kapcsolva, akár nincs.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'Ez a böngésző nem tudta tárolni a bejelentkezési adataidat, ezért csak a lap bezárásáig maradnak meg.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'Az iCloudot csak az Apple-eszközökön futó Submersion alkalmazás éri el.';
 

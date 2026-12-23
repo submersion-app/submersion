@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/platform/web/remember_credentials_provider.dart';
 import 'package:submersion/core/platform/web/web_forget_device_service.dart';
 import 'package:submersion/core/providers/google_web_client_id_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/web_forget_device_provider.dart';
@@ -50,7 +51,9 @@ Future<void> confirmAndForgetDevice(BuildContext context, WidgetRef ref) async {
       context,
     ).showSnackBar(SnackBar(content: Text(l10n.web_forgetDevice_failed)));
   } finally {
-    // Without a reload the Sync page stays, and the client id may be gone.
+    // Without a reload the Sync page stays, and the wipe may have removed the
+    // client id and turned remembering off.
     container.invalidate(storedGoogleWebClientIdProvider);
+    container.invalidate(rememberCredentialsProvider);
   }
 }

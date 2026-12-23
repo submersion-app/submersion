@@ -37,8 +37,10 @@ class GoogleWebClientIdStore {
   /// Whether [a] and [b] come from one Google Cloud project, whose number
   /// starts every id. Google keeps each project's Drive folder apart, so only
   /// ids of one project open the same library.
-  static bool sameProject(String a, String b) =>
-      a.split('-').first == b.split('-').first;
+  static bool sameProject(String a, String b) => projectOf(a) == projectOf(b);
+
+  /// The number of the Google Cloud project [id] comes from.
+  static String projectOf(String id) => id.split('-').first;
 
   Future<String?> read() => _storage.read(key: key);
 

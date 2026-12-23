@@ -69403,6 +69403,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Guarda os dados de acesso e a frase-passe neste navegador. Desligado, são esquecidos quando o separador fecha. Este navegador não guarda mergulhos depois de o separador fechar, esteja ligado ou desligado.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'Este navegador não conseguiu guardar os seus dados de acesso, por isso só duram até o separador fechar.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'Só a app Submersion num dispositivo Apple consegue aceder ao iCloud.';
 

@@ -66,6 +66,7 @@ import 'package:submersion/features/species_id/presentation/providers/species_id
 import 'package:submersion/features/settings/domain/data_health/sync_health.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/storage_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/synced_google_project_provider.dart';
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -1030,6 +1031,9 @@ class SyncNotifier extends StateNotifier<SyncState> {
       // Non-fatal: proceed with whatever provider state exists.
     }
     if (!mounted) return;
+    // On every page load, so the project is on record before an id changes.
+    await _settleGoogleProject();
+    if (!mounted) return;
     await refreshState();
     if (!mounted) return;
 
@@ -1269,6 +1273,23 @@ class SyncNotifier extends StateNotifier<SyncState> {
     }
   }
 
+  /// Before anything asks what this device has synced: a browser whose
+  /// Google client id moved to another project has not synced with the
+  /// library there (issue #4167). Never in the sample logbook, whose
+  /// database holds none of these records.
+  Future<void> _settleGoogleProject() async {
+    if (DemoModeGate.instance.isActive) return;
+    try {
+      await _ref.read(syncedGoogleProjectProvider).settle();
+    } catch (e, st) {
+      _log.warning(
+        'Could not check the Google project of the sync records',
+        error: e,
+        stackTrace: st,
+      );
+    }
+  }
+
   /// Non-null when the NEXT sync would be this device's first contact with
   /// existing cloud data while this device already holds dives -- the case
   /// where a sync irreversibly combines two libraries (and duplicates any
@@ -1278,6 +1299,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
     try {
       final provider = _ref.read(cloudStorageProviderProvider);
       if (provider == null) return null;
+      await _settleGoogleProject();
       // An established device is never first-contact: a restore wipes the
       // in-DB cursor (lastSyncTime), but this anchor survives, so the gate
       // must not re-fire for a device that already merged here.
@@ -1820,6 +1842,8 @@ class SyncNotifier extends StateNotifier<SyncState> {
     // the provider wrap watches the session, so a launch-triggered sync
     // must not race the async key load and run unencrypted-eyed.
     await _ref.read(encryptionKeyNotifierProvider.notifier).ensureLoaded();
+    if (!mounted) return false;
+    await _settleGoogleProject();
     if (!mounted) return false;
 
     if (auto) {

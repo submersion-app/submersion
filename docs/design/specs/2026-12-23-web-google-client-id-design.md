@@ -70,6 +70,12 @@ already started with another id, saving is followed by a question:
 After Later, the next Google sign-in on that page asks the same question instead
 of using the old id.
 
+**Another project.** The sync records of the old project's library do not carry
+over. Once a page starts Google with an id of another project, sync treats
+Google Drive as an account it has not met: it asks before joining a library it
+finds there, and uploads this browser's library in full. This is what a switch
+between two accounts of one kind already does.
+
 **Text.** The dialog body and the user guide say the id is kept in this browser
 until the user forgets the device. New strings go in every supported language.
 
@@ -77,6 +83,8 @@ until the user forgets the device. New strings go in every supported language.
 
 - `WebSecureStorageCore` gets a fixed set of always-kept keys holding only this
   id; reads, writes and `setRemember` honour it, and `clearAll` needs no change.
+- `SyncedGoogleProject` keeps the project number the sync records belong to in
+  the preferences, and drops the records when the page's id has another one.
 - `GoogleSignInAuthenticator` records, per page rather than per instance, which
   id the SDK started with. That decides whether a reload is needed.
 - The remember and database facts come from `rememberCredentialsProvider` and

@@ -242,7 +242,8 @@ Choose **Change client id** in the message that follows, or **Google client
 id** in Settings, Cloud Sync. The app may ask to reload the page, since
 Google's sign-in keeps the id it started with until then. An id from another
 Google Cloud project opens a different Drive library, and the app says so
-before you save it.
+before you save it. If that library already has dives, the first sync asks
+before it combines them with the ones in this browser.
 
 A web client id is public by design: it has no secret, and restricting it
 to your site's address is what protects it. One thing to tell whoever

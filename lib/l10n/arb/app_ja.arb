@@ -20056,6 +20056,7 @@
   "web_rememberOnThisDevice_title": "このデバイスでサインイン情報を記憶",
   "web_rememberOnThisDevice_subtitle": "サインイン情報とパスフレーズをこのブラウザに保存します。オフにすると、タブを閉じたときに消去されます。どちらの場合も、このデバイスを登録解除するまでダイブはこのブラウザに残ります。",
   "web_rememberOnThisDevice_subtitleInMemory": "サインイン情報とパスフレーズをこのブラウザに保存します。オフにすると、タブを閉じたときに消去されます。オン・オフにかかわらず、このブラウザはタブを閉じた後にダイブを保持しません。",
+  "web_rememberOnThisDevice_failed": "このブラウザはサインイン情報を保存できなかったため、タブを閉じるまでの間だけ保持されます。",
   "web_unavailable_offer_icloud": "iCloudにアクセスできるのはAppleデバイスのSubmersionアプリだけです。",
   "web_unavailable_offer_git": "GitホストはWebページからのリクエストを受け付けません。",
   "web_googleClientId_title": "GoogleクライアントID",

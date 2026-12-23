@@ -69000,6 +69000,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Bewaar de aanmeldgegevens en wachtwoordzin in deze browser. Uit: ze worden vergeten zodra het tabblad sluit. Deze browser bewaart geen duiken nadat het tabblad sluit, of dit nu aan of uit staat.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'Deze browser kon je aanmeldgegevens niet opslaan, dus ze blijven alleen bewaard tot het tabblad sluit.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'Alleen de Submersion-app op een Apple-apparaat kan bij iCloud.';
 

@@ -24,6 +24,12 @@ class _RecordingRemember extends RememberCredentialsNotifier {
   Future<void> set(bool value) async => state = value;
 }
 
+/// A browser with no room for the sign-in details.
+class _RefusingRemember extends _RecordingRemember {
+  @override
+  Future<void> set(bool value) async => throw StateError('storage is full');
+}
+
 /// The rows a browser adds to the Sync page (issue #4121): which storage the
 /// database landed in, the remember switch, a self-hosted site's Google
 /// client id (issue #4167), and Forget this device behind a confirmation.
@@ -41,6 +47,7 @@ void main() {
     String? clientId,
     String? builtInClientId,
     InMemoryKeychain? keychain,
+    RememberCredentialsNotifier Function() remember = _RecordingRemember.new,
     Size size = const Size(500, 1200),
   }) async {
     if (status != null) WebDatabaseStatusHolder.record(status);
@@ -51,7 +58,7 @@ void main() {
         locale: const Locale('en'),
         overrides: [
           deviceCapabilitiesProvider.overrideWithValue(DeviceCapabilities.web),
-          rememberCredentialsProvider.overrideWith(_RecordingRemember.new),
+          rememberCredentialsProvider.overrideWith(remember),
           googleWebClientIdStoreProvider.overrideWithValue(
             GoogleWebClientIdStore(
               storage: (keychain ?? InMemoryKeychain())
@@ -107,6 +114,32 @@ void main() {
     await tester.tap(toggle);
     await tester.pumpAndSettle();
     expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+  });
+
+  testWidgets('the remember switch says when the browser refuses', (
+    tester,
+  ) async {
+    await pump(tester, remember: _RefusingRemember.new);
+    final toggle = find.byType(SwitchListTile);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
+    expect(find.text(en.web_rememberOnThisDevice_failed), findsOneWidget);
+  });
+
+  testWidgets('the remember switch goes off when Forget this device stops half '
+      'way', (tester) async {
+    await pump(tester, forget: () async => throw StateError('database busy'));
+    final toggle = find.byType(SwitchListTile);
+    await tester.tap(toggle);
+    await tester.pumpAndSettle();
+    expect(tester.widget<SwitchListTile>(toggle).value, isTrue);
+    await tester.tap(find.text(en.web_forgetDevice_title));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(en.web_forgetDevice_confirm));
+    await tester.pumpAndSettle();
+    // The stand-in reads as off again, as the wiped storage does.
+    expect(tester.widget<SwitchListTile>(toggle).value, isFalse);
   });
 
   testWidgets('the remember switch says the dives stay (#4187)', (

@@ -65155,6 +65155,10 @@ class AppLocalizationsZh extends AppLocalizations {
       '将登录信息和密码短语保存在此浏览器中。关闭后，关闭标签页时即被忘记。无论开关与否，此浏览器在关闭标签页后都不会保留任何潜水记录。';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      '此浏览器无法存储您的登录信息，因此它们只会保留到标签页关闭为止。';
+
+  @override
   String get web_unavailable_offer_icloud =>
       '只有 Apple 设备上的 Submersion 应用才能访问 iCloud。';
 
