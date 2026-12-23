@@ -1,4 +1,5 @@
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -172,6 +173,6 @@ int _newestFirst(CourseTrip a, CourseTrip b) {
     return other.compareTo(start);
   }
   if ((start == null) != (other == null)) return start == null ? -1 : 1;
-  final byName = a.trip.name.toLowerCase().compareTo(b.trip.name.toLowerCase());
+  final byName = compareTextForSort(a.trip.name, b.trip.name);
   return byName != 0 ? byName : a.trip.id.compareTo(b.trip.id);
 }

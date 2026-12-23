@@ -74617,6 +74617,9 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other: 'الأيام $days',
+      many: 'الأيام $days',
+      few: 'الأيام $days',
+      two: 'اليومان $days',
       one: 'اليوم $days',
     );
     return '$_temp0';

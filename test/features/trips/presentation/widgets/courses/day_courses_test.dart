@@ -273,6 +273,7 @@ void main() {
         for (var i = 0; i < 8; i++) Dive(id: 'x$i', dateTime: redSeaDay(2)),
       ],
     );
+    addTearDown(tester.view.reset);
     tester.view.physicalSize = const Size(400, 600);
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(TripDayPicker.dayTileKey(2)));
@@ -329,6 +330,7 @@ void main() {
     await showItinerary(tester);
     expect(tester.takeException(), isNull);
 
+    addTearDown(tester.view.reset);
     tester.view.physicalSize = const Size(360, 640);
     await tester.pumpAndSettle();
     await openSheet(tester, 'row-2');

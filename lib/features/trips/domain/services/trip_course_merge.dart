@@ -1,3 +1,4 @@
+import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/trips/domain/entities/trip_course.dart';
 import 'package:submersion/features/trips/domain/entities/trip_course_link.dart';
@@ -52,7 +53,7 @@ List<TripCourse> coursesOnDay(List<TripCourse> courses, DateTime day) {
   ];
 }
 
-/// By first day, those with no day after, then by name without case; the id
+/// By first day, those with no day after, then by name; the id
 /// last, so two courses alike in both keep one order.
 int _byFirstDay(TripCourse a, TripCourse b) {
   final first = _firstDay(a), other = _firstDay(b);
@@ -60,9 +61,7 @@ int _byFirstDay(TripCourse a, TripCourse b) {
     return first.compareTo(other);
   }
   if ((first == null) != (other == null)) return first == null ? 1 : -1;
-  final byName = a.course.name.toLowerCase().compareTo(
-    b.course.name.toLowerCase(),
-  );
+  final byName = compareTextForSort(a.course.name, b.course.name);
   return byName != 0 ? byName : a.course.id.compareTo(b.course.id);
 }
 

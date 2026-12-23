@@ -21078,7 +21078,7 @@
   "trips_siteWishes_remove": "إزالة من القائمة",
   "settings_conflict_field_checkedOffAt": "مؤشَّر عليه",
   "trips_courses_add": "إضافة دورة",
-  "trips_courses_days": "{count, plural, =1{اليوم {days}} other{الأيام {days}}}",
+  "trips_courses_days": "{count, plural, =1{اليوم {days}} two{اليومان {days}} few{الأيام {days}} many{الأيام {days}} other{الأيام {days}}}",
   "trips_courses_dayRange": "{from} إلى {to}",
   "trips_courses_noDays": "لم يتم اختيار أيام",
   "trips_courses_daysOutside": "أيامها خارج تواريخ الرحلة",

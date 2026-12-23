@@ -143,6 +143,15 @@ void main() {
     expect(merge(links: [link('gone')]), isEmpty);
   });
 
+  test('an accented name sorts with its letter', () {
+    final merged = merge(
+      courses: [course('z', 'Zenobie'), course('e', 'Épave')],
+      links: [link('z'), link('e')],
+    );
+
+    expect(merged.map((c) => c.course.id), ['e', 'z']);
+  });
+
   test('ordered by first day, then no days, then name without case', () {
     final merged = merge(
       courses: [
