@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
@@ -9,10 +10,12 @@ import 'package:submersion/features/dive_sites/presentation/editing/site_text_bi
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/enum_multi_picker_row.dart';
+import 'package:submersion/shared/widgets/forms/form_style.dart';
 import 'package:submersion/shared/widgets/forms/suggestion_form_row.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
+import 'package:submersion/shared/widgets/record_editing/record_number_row.dart';
 
 /// The Hazards card's editor (issue #4527, phase 2).
 class SiteHazardsCardEditor extends StatefulWidget {
@@ -141,6 +144,7 @@ class _SiteAccessCardEditorState extends ConsumerState<SiteAccessCardEditor> {
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final theme = Theme.of(context);
     final session = widget.session;
     return ListenableBuilder(
       listenable: session,
@@ -188,6 +192,38 @@ class _SiteAccessCardEditorState extends ConsumerState<SiteAccessCardEditor> {
               controller: _bind(siteMooringNumberField).controller,
               suggestions: const [],
               placeholder: l10n.diveSites_edit_access_mooringNumber_hint,
+            ),
+            RecordNumberRow<DiveSite>(
+              key: const ValueKey('site_access_edit_shoreBearing'),
+              session: session,
+              field: siteShoreBearingField,
+              label: l10n.diveSites_edit_access_shoreBearing_label,
+              suffixText: '°',
+              integer: true,
+              allowNegative: false,
+            ),
+            // Which north the number is read against, and why Save is
+            // refused while it is off the compass.
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                FormStyle.rowInset,
+                0,
+                FormStyle.rowInset,
+                Spacing.s8,
+              ),
+              child: siteShoreBearingIsValid(session)
+                  ? Text(
+                      l10n.diveSites_edit_access_shoreBearing_helper,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    )
+                  : Text(
+                      l10n.diveSites_edit_access_shoreBearing_validation,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.error,
+                      ),
+                    ),
             ),
           ],
         );

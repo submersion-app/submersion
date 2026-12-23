@@ -1,0 +1,40 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/utils/bearing_cardinal.dart';
+import 'package:submersion/l10n/arb/app_localizations_de.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
+
+void main() {
+  test('the compass point wraps at north', () {
+    expect(cardinalIndex(0), 0);
+    expect(cardinalIndex(359.6), 0);
+    expect(cardinalIndex(22.4), 0);
+    expect(cardinalIndex(22.5), 1);
+    expect(cardinalIndex(90), 2);
+    expect(cardinalIndex(180), 4);
+    expect(cardinalIndex(275), 6);
+    expect(cardinalIndex(-90), 6);
+    expect(cardinalIndex(337.5), 0);
+    expect(cardinalIndex(337.4), 7);
+  });
+
+  test('a bearing reads as three digits and its compass point', () {
+    final l = AppLocalizationsEn();
+    expect(formatMagneticBearing(275, l), '275° West');
+    expect(formatMagneticBearing(5, l), '005° North');
+    expect(formatMagneticBearing(45, l), '045° North-East');
+    expect(formatMagneticBearing(180, l), '180° South');
+  });
+
+  test('a bearing that rounds up to 360 reads as north, 000', () {
+    expect(formatMagneticBearing(359.6, AppLocalizationsEn()), '000° North');
+  });
+
+  test('the compass point is in the reader language', () {
+    final de = AppLocalizationsDe();
+    expect(
+      formatMagneticBearing(275, de),
+      '275° ${de.enum_currentDirection_west}',
+    );
+  });
+}

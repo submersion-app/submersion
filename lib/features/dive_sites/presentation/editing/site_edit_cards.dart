@@ -129,6 +129,7 @@ final Map<SiteDetailSectionId, EditCard<DiveSite>> siteEditCards = {
     ),
     // As the page decides whether to show the card.
     isEmpty: (site) => !site.hasAccessInfo,
+    isValid: siteShoreBearingIsValid,
     editorBuilder: (context, session) => SiteAccessCardEditor(session: session),
   ),
   SiteDetailSectionId.contact: EditCard<DiveSite>(

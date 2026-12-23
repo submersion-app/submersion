@@ -6,6 +6,7 @@ import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_edit_fields.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// The site page's header block: a card, though not a section (issue #4527).
 const String siteHeaderCardId = 'header';
@@ -121,6 +122,27 @@ final siteBodyOfWaterField = _text(
   set: (site, v) => site.copyWith(bodyOfWater: v),
   clear: (site) => site.copyWith(clearBodyOfWater: true),
 );
+
+/// The site's bearing to shore, in magnetic degrees, edited on the Access
+/// card. 360 is north again, so it is kept as 0; any other value is kept
+/// as typed, for [siteShoreBearingIsValid] to judge.
+final siteShoreBearingField = EditField<DiveSite, double?>(
+  id: 'shoreBearingDeg',
+  cardId: _card(SiteDetailSectionId.access),
+  read: (site) => site.shoreBearingDeg,
+  write: (site, degrees) => degrees == null
+      ? site.copyWith(clearShoreBearingDeg: true)
+      : site.copyWith(shoreBearingDeg: degrees == 360 ? 0 : degrees),
+);
+
+/// Whether the sitting's bearing to shore can be saved: none, or a
+/// bearing from 0 to 360, which is north twice. One stored off the compass
+/// and unchanged is not the diver's to fix before saving another card.
+bool siteShoreBearingIsValid(EditSession<DiveSite> session) {
+  final bearing = session.valueOf(siteShoreBearingField);
+  if (bearing == null || (bearing >= 0 && bearing <= 360)) return true;
+  return bearing == session.stored.shoreBearingDeg;
+}
 
 /// The site's altitude, in metres, edited on the Altitude card.
 final siteAltitudeField = EditField<DiveSite, double?>(
@@ -283,6 +305,7 @@ final List<EditField<DiveSite, Object?>> siteSittingFields = [
   siteParkingInfoField,
   siteAccessNotesField,
   siteMooringNumberField,
+  siteShoreBearingField,
   siteEntryMethodsField,
   siteExitMethodsField,
   siteLocationField,
