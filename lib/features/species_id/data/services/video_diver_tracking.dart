@@ -122,7 +122,9 @@ class VideoDiverTracking {
 
   /// Every open track closed at [seamMs], where a stretch scanned earlier
   /// starts; each that continues a stored track starting there becomes one
-  /// track under the stored id.
+  /// track under the stored id, unless another track or stored track
+  /// could as well (within [diverUnsureMargin]): then they stay apart, so
+  /// no name crosses to another diver.
   List<TrackedAnimal> _joinSeam(int seamMs) {
     final open = _tracker.closeAll();
     final later = [
@@ -132,18 +134,24 @@ class VideoDiverTracking {
             t.startMs - seamMs <= _liveGapMs)
           t,
     ];
-    final pairs = matchLinks(
+    double? score(int o, int l) =>
+        open[o].points.last.ms + _liveGapMs < later[l].startMs
+        ? null
+        : _tracker.link.score(
+            open[o].points.last.detection.box,
+            later[l].path.first.box,
+          );
+    final pairs = matchLinks(open.length, later.length, score);
+    final unsure = unsureLinks(
+      pairs,
       open.length,
       later.length,
-      (o, l) => open[o].points.last.ms + _liveGapMs < later[l].startMs
-          ? null
-          : _tracker.link.score(
-              open[o].points.last.detection.box,
-              later[l].path.first.box,
-            ),
+      score,
+      diverUnsureMargin,
     );
     final joined = [...open];
     for (final (:from, :to) in pairs) {
+      if (unsure.contains(from)) continue;
       final earlier = open[from];
       final stored = later[to];
       joined[from] = TrackedAnimal(

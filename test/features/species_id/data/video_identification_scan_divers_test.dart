@@ -232,6 +232,29 @@ void main() {
     expect(tracks.single.endMs, 14750);
   });
 
+  test('two divers meeting one at a seam join neither', () async {
+    // Two divers side by side until 10 s; one diver between them from 10 s,
+    // watched first. Either could be that one, so neither track takes it.
+    final before = _seen(5000, 10000, x: 0.14);
+    final beside = _seen(5000, 10000, x: 0.26);
+    engine.videoPeople = {
+      for (final ms in before.keys) ms: [...before[ms]!, ...beside[ms]!],
+      ..._seen(10000, 20000, x: 0.20),
+    };
+    report = const PlayheadReport(ms: 10000, seek: true, sequence: 1);
+    await runAll(await scan());
+
+    final tracks = await divers.tracksFor('v1');
+    expect(tracks, hasLength(3));
+    for (final t in tracks) {
+      expect(
+        t.startMs < 10000 && t.endMs >= 10000,
+        isFalse,
+        reason: 'a track from ${t.startMs} to ${t.endMs}',
+      );
+    }
+  });
+
   test('diver tracks continue across a 3 s gap', () async {
     engine.videoPeople = _seen(0, 9000, skip: (ms) => ms >= 3000 && ms < 5750);
     await runAll(await scan());

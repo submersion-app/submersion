@@ -210,6 +210,41 @@ List<({int from, int to})> matchLinks(
   return pairs;
 }
 
+/// The `from` indexes among [pairs] in doubt by [margin] (issue #5887): a
+/// pair whose link has a rival scoring within [margin] of it by [score],
+/// the same `from` to another `to` or another `from` to the same `to`. The
+/// rival `from`s are in doubt too.
+Set<int> unsureLinks(
+  List<({int from, int to})> pairs,
+  int fromCount,
+  int toCount,
+  double? Function(int from, int to) score,
+  double margin,
+) {
+  final doubted = <int>{};
+  for (final pair in pairs) {
+    final taken = score(pair.from, pair.to);
+    if (taken == null) continue;
+    final rivals = <int>{};
+    var doubt = false;
+    for (var to = 0; to < toCount; to++) {
+      if (to == pair.to) continue;
+      final other = score(pair.from, to);
+      if (other != null && taken - other <= margin) doubt = true;
+    }
+    for (var from = 0; from < fromCount; from++) {
+      if (from == pair.from) continue;
+      final other = score(from, pair.to);
+      if (other != null && taken - other <= margin) {
+        doubt = true;
+        rivals.add(from);
+      }
+    }
+    if (doubt) doubted.addAll({pair.from, ...rivals});
+  }
+  return doubted;
+}
+
 /// [matchLinks] by [live] (a [TrackLink] score, null for none) first, then
 /// among the `from` and `to` indexes left, by [live] or else [lost] (a
 /// [LostTrackLink] score) (issue #5120). An animal in view is always
@@ -463,30 +498,15 @@ class VideoTracker {
   ) {
     final margin = unsureMargin;
     if (margin == null) return const {};
-    double? live(int t, int b) =>
-        isLost(t) ? null : link.score(last(t), frame.boxes[b].box);
-    final ending = <int>{};
-    for (final pair in pairs) {
-      final taken = live(pair.from, pair.to);
-      if (taken == null) continue;
-      final rivals = <int>{};
-      var doubt = false;
-      for (var b = 0; b < frame.boxes.length; b++) {
-        if (b == pair.to) continue;
-        final other = live(pair.from, b);
-        if (other != null && taken - other <= margin) doubt = true;
-      }
-      for (var t = 0; t < _open.length; t++) {
-        if (t == pair.from) continue;
-        final other = live(t, pair.to);
-        if (other != null && taken - other <= margin) {
-          doubt = true;
-          rivals.add(t);
-        }
-      }
-      if (doubt) ending.addAll({pair.from, ...rivals});
-    }
-    return ending;
+    // A lost track's link needs no check: [matchLinks] hands it a box only
+    // when neither has another candidate.
+    return unsureLinks(
+      pairs,
+      _open.length,
+      frame.boxes.length,
+      (t, b) => isLost(t) ? null : link.score(last(t), frame.boxes[b].box),
+      margin,
+    );
   }
 
   /// Continues [animal] as an open track, last matched [missed] frames ago:
