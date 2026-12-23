@@ -1,0 +1,280 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:clock/clock.dart';
+import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/features/safety/data/services/live_activity_store.dart';
+import 'package:submersion/features/safety/data/services/surface_status_bridge.dart';
+import 'package:submersion/features/safety/domain/entities/surface_status.dart';
+import 'package:submersion/features/safety/domain/services/live_activity_decision.dart';
+import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
+import 'package:submersion/features/safety/presentation/providers/surface_status_providers.dart';
+import 'package:submersion/features/safety/presentation/surface_status_coordinator.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+import '../../../helpers/mock_providers.dart';
+
+class _FakeBridge implements SurfaceStatusBridge {
+  final published = <String>[];
+  final log = <String>[];
+  final staleTimes = <DateTime?>[];
+  LiveActivityPresence shown = LiveActivityPresence.none;
+  bool publishes = true;
+  bool starts = true;
+
+  /// Holds [start] open until completed.
+  Completer<void>? startGate;
+
+  @override
+  Future<bool> publish(String payload) async {
+    if (publishes) published.add(payload);
+    return publishes;
+  }
+
+  @override
+  Future<LiveActivitySupport> support() async => LiveActivitySupport.on;
+
+  @override
+  Future<LiveActivityPresence> presence() async => shown;
+
+  @override
+  Future<bool> start(String payload, {DateTime? staleAt}) async {
+    log.add('start');
+    staleTimes.add(staleAt);
+    await startGate?.future;
+    if (starts) shown = LiveActivityPresence.active;
+    return starts;
+  }
+
+  @override
+  Future<void> update(String payload, {DateTime? staleAt}) async {
+    log.add('update');
+    staleTimes.add(staleAt);
+  }
+
+  @override
+  Future<void> end() async {
+    log.add('end');
+    shown = LiveActivityPresence.none;
+  }
+}
+
+void main() {
+  final now = DateTime.utc(2026, 12, 23, 20);
+  final end = DateTime.utc(2026, 12, 23, 19, 20);
+
+  SurfaceStatus restricted({Duration later = Duration.zero}) => SurfaceStatus(
+    lastDiveEnd: end.add(later),
+    noFly: NoFlyStatus(
+      until: end.add(later + const Duration(hours: 24)),
+      category: NoFlyCategory.deco,
+      interval: const Duration(hours: 24),
+    ),
+  );
+
+  late _FakeBridge bridge;
+  late LiveActivityStore store;
+  late ProviderContainer container;
+  late SurfaceStatusCoordinator coordinator;
+  late Future<SurfaceStatus?> Function() status;
+  late Locale locale;
+  late bool resumed;
+
+  setUp(() async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    bridge = _FakeBridge();
+    store = LiveActivityStore(prefs);
+    status = () async => restricted();
+    locale = const Locale('en');
+    resumed = true;
+    container = ProviderContainer(
+      retry: (_, _) => null,
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+        surfaceStatusBridgeProvider.overrideWithValue(bridge),
+        surfaceStatusProvider.overrideWith((ref) => status()),
+      ],
+    );
+    addTearDown(container.dispose);
+    coordinator = SurfaceStatusCoordinator(
+      container: container,
+      locale: () => locale,
+      isResumed: () => resumed,
+    );
+    addTearDown(coordinator.dispose);
+  });
+
+  Future<void> settled(void Function() act) =>
+      withClock(Clock.fixed(now), () async {
+        act();
+        await pumpEventQueue();
+      });
+
+  Future<void> change(Future<SurfaceStatus?> Function() next) => settled(() {
+    status = next;
+    container.invalidate(surfaceStatusProvider);
+  });
+
+  Future<void> switchTo(bool on) => settled(
+    () => container.read(liveActivityEnabledProvider.notifier).set(on),
+  );
+
+  Map<String, dynamic> lastPayload() =>
+      jsonDecode(bridge.published.last) as Map<String, dynamic>;
+
+  group('publishing', () {
+    test('sends the status, and not again while it is the same', () async {
+      await settled(coordinator.start);
+      expect(lastPayload()['lastDiveEnd'], end.millisecondsSinceEpoch);
+
+      await settled(() => unawaited(coordinator.check()));
+      expect(bridge.published, hasLength(1));
+    });
+
+    test('sends nothing while the status is unknown', () async {
+      status = () async => null;
+      await settled(coordinator.start);
+      await change(() => Completer<SurfaceStatus?>().future);
+      expect(bridge.published, isEmpty);
+    });
+
+    test('sends nothing when the status fails, and goes on later', () async {
+      status = () async => throw StateError('closed');
+      await settled(coordinator.start);
+      expect(bridge.published, isEmpty);
+
+      await change(() async => restricted());
+      expect(bridge.published, hasLength(1));
+    });
+
+    test('sends the empty status, which clears the widget', () async {
+      await settled(coordinator.start);
+      await change(() async => SurfaceStatus.empty);
+
+      expect(lastPayload()['lastDiveEnd'], isNull);
+    });
+
+    test('sends it again in another language or clock', () async {
+      await settled(coordinator.start);
+
+      locale = const Locale('de');
+      await settled(() => unawaited(coordinator.check()));
+      expect(lastPayload()['language'], 'de');
+
+      await settled(
+        () => container
+            .read(settingsProvider.notifier)
+            .setTimeFormat(TimeFormat.twentyFourHour),
+      );
+      expect(lastPayload()['use24Hour'], isTrue);
+      expect(bridge.published, hasLength(3));
+    });
+
+    test('tries again after iOS refused it', () async {
+      bridge.publishes = false;
+      await settled(coordinator.start);
+
+      bridge.publishes = true;
+      await settled(() => unawaited(coordinator.check()));
+      expect(bridge.published, hasLength(1));
+    });
+  });
+
+  group('the Live Activity', () {
+    test('stays off until switched on, then starts at once', () async {
+      await settled(coordinator.start);
+      expect(bridge.log, isEmpty);
+
+      await switchTo(true);
+      expect(bridge.log, ['start']);
+      expect(bridge.staleTimes, [end.add(const Duration(hours: 24))]);
+      expect(store.memory.startedAt, now);
+    });
+
+    test('ends at once when switched off', () async {
+      await store.setEnabled(true);
+      await settled(coordinator.start);
+      await switchTo(false);
+
+      expect(bridge.log, ['start', 'end']);
+      expect(store.enabled, isFalse);
+    });
+
+    test('is started once by a burst, and shows the latest', () async {
+      await store.setEnabled(true);
+      bridge.startGate = Completer<void>();
+      await settled(coordinator.start);
+      for (var i = 1; i <= 10; i++) {
+        await change(() async => restricted(later: Duration(minutes: i)));
+      }
+      await settled(bridge.startGate!.complete);
+
+      expect(bridge.log, ['start', 'update']);
+      expect(store.memory.shownDiveEnd, end.add(const Duration(minutes: 10)));
+    });
+
+    test('is not updated with what it already shows', () async {
+      await store.setEnabled(true);
+      await settled(coordinator.start);
+      await settled(() => unawaited(coordinator.check()));
+
+      expect(bridge.log, ['start']);
+    });
+
+    test('that iOS would not start is tried again', () async {
+      await store.setEnabled(true);
+      bridge.starts = false;
+      await settled(coordinator.start);
+      expect(store.memory, const LiveActivityMemory());
+
+      bridge.starts = true;
+      await settled(() => unawaited(coordinator.check()));
+      expect(bridge.log, ['start', 'start']);
+      expect(store.memory.startedAt, now);
+    });
+
+    test('starts only with the app in front, and ends any time', () async {
+      await store.setEnabled(true);
+      resumed = false;
+      await settled(coordinator.start);
+      expect(bridge.log, isEmpty);
+      expect(bridge.published, hasLength(1));
+
+      resumed = true;
+      await settled(() => unawaited(coordinator.check()));
+      resumed = false;
+      await change(() async => SurfaceStatus(inWaterSince: now));
+      expect(bridge.log, ['start', 'end']);
+    });
+
+    test('swiped away stays away until switched off and on', () async {
+      await store.setEnabled(true);
+      await settled(coordinator.start);
+      bridge.shown = LiveActivityPresence.none;
+
+      await settled(() => unawaited(coordinator.check()));
+      expect(bridge.log, ['start']);
+      expect(store.memory.dismissedDiveEnd, end);
+
+      await switchTo(false);
+      await switchTo(true);
+      expect(bridge.log, ['start', 'start']);
+    });
+  });
+
+  test('does nothing more once disposed', () async {
+    await settled(coordinator.start);
+    coordinator.dispose();
+    await change(() async => SurfaceStatus.empty);
+    await settled(() => unawaited(coordinator.check()));
+
+    expect(bridge.published, hasLength(1));
+  });
+}

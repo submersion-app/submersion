@@ -3,6 +3,8 @@ import 'package:clock/clock.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/safety/data/services/live_activity_store.dart';
+import 'package:submersion/features/safety/data/services/surface_status_bridge.dart';
 import 'package:submersion/features/safety/domain/entities/surface_status.dart';
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/features/safety/presentation/providers/no_fly_providers.dart';
@@ -59,6 +61,38 @@ SurfaceStatus _surfaceStatus(
         : const NoFlyService().evaluate(dives: dives, preset: preset, now: now),
     inWaterSince: inWaterSince,
   );
+}
+
+final surfaceStatusBridgeProvider = Provider<SurfaceStatusBridge>(
+  (ref) => const MethodChannelSurfaceStatusBridge(),
+);
+
+/// Whether this device can show Live Activities. Read again on every resume,
+/// because the diver may come back from iOS Settings.
+final liveActivitySupportProvider = FutureProvider<LiveActivitySupport>(
+  (ref) => ref.watch(surfaceStatusBridgeProvider).support(),
+);
+
+final liveActivityStoreProvider = Provider<LiveActivityStore>(
+  (ref) => LiveActivityStore(ref.watch(sharedPreferencesProvider)),
+);
+
+/// The "Live Activity after a dive" switch.
+final liveActivityEnabledProvider =
+    StateNotifierProvider<LiveActivityEnabledNotifier, bool>(
+      (ref) =>
+          LiveActivityEnabledNotifier(ref.watch(liveActivityStoreProvider)),
+    );
+
+class LiveActivityEnabledNotifier extends StateNotifier<bool> {
+  LiveActivityEnabledNotifier(this._store) : super(_store.enabled);
+
+  final LiveActivityStore _store;
+
+  Future<void> set(bool value) async {
+    await _store.setEnabled(value);
+    if (mounted) state = value;
+  }
 }
 
 DateTime? _latest(Iterable<DateTime?> times) => times.nonNulls.fold(
