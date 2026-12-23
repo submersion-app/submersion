@@ -243,8 +243,13 @@ class TripItineraryTab extends ConsumerWidget {
           final day = days[index];
           final dayDives = sortedDivesByDate[_dateKey(day.date)] ?? [];
           final storyDay = storyDays[tripDay(day.date)];
-          // The sheet offers the courses once the sitting has read them.
+          // The sheet offers the courses once the sitting has read them, and
+          // ticks those of the list its Save changes: [courses] come from
+          // another read, which may still be running or have failed.
           final session = TripCardSlotsScope.maybeOf(context)?.session;
+          final links = session == null
+              ? null
+              : tripCoursesList(ref.read).current(session);
           return ItineraryDayCard(
             day: day,
             dives: dayDives,
@@ -257,12 +262,12 @@ class TripItineraryTab extends ConsumerWidget {
             bottomGap: bottomGap,
             hold: onEditDay,
             courses: coursesOnDay(courses, day.date),
-            holdCourses:
-                onEditCourses == null ||
-                    session == null ||
-                    tripCoursesList(ref.read).current(session) == null
+            courseChoice: onEditCourses == null || links == null
                 ? null
-                : (ids) => onEditCourses(day.date, ids),
+                : (
+                    chosen: courseIdsOnDay(links, day.date),
+                    hold: (ids) => onEditCourses(day.date, ids),
+                  ),
           );
         }
 

@@ -19,6 +19,10 @@ class FakeTripCourses implements TripCourseRepository {
   /// The reads throw, as a database that cannot be read does.
   bool failRead = false;
 
+  /// Only the read of a trip with its side trips throws, so the page has the
+  /// trip's own links and not the courses it draws.
+  bool failWithSideTrips = false;
+
   List<T> _read<T>(Iterable<T> rows) {
     if (failRead) throw StateError('the read failed');
     return rows.toList();
@@ -40,7 +44,10 @@ class FakeTripCourses implements TripCourseRepository {
   Future<List<TripCourseLink>> getWithSideTrips(
     String tripId, {
     required String diverId,
-  }) async => _read(links);
+  }) async {
+    if (failWithSideTrips) throw StateError('the read failed');
+    return _read(links);
+  }
 
   @override
   Future<List<TripCourseLink>> getByCourseId(String courseId) async =>

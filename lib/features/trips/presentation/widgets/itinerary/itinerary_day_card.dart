@@ -55,10 +55,11 @@ class ItineraryDayCard extends ConsumerWidget {
   /// nothing.
   final ValueChanged<ItineraryDay>? hold;
 
-  /// The courses on the day (issue #5913), and what takes the ids of those
-  /// chosen for it in the day sheet; null leaves them out of the sheet.
+  /// The courses on the day (issue #5913).
   final List<TripCourse> courses;
-  final ValueChanged<List<String>>? holdCourses;
+
+  /// The choice of them the day sheet offers; null leaves it out.
+  final DayCourseChoice? courseChoice;
 
   const ItineraryDayCard({
     super.key,
@@ -72,7 +73,7 @@ class ItineraryDayCard extends ConsumerWidget {
     this.bottomGap = 8,
     this.hold,
     this.courses = const [],
-    this.holdCourses,
+    this.courseChoice,
   });
 
   @override
@@ -117,7 +118,7 @@ class ItineraryDayCard extends ConsumerWidget {
               isLiveaboard: isLiveaboard,
               hold: hold,
               courses: courses,
-              holdCourses: holdCourses,
+              courseChoice: courseChoice,
             ),
           },
           borderRadius: BorderRadius.circular(12),

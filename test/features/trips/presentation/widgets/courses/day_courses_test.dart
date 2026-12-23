@@ -203,6 +203,34 @@ void main() {
     expect(stored.saves, isEmpty);
   });
 
+  testWidgets('a course the card cannot show stays on the day when another is '
+      'ticked', (tester) async {
+    final stored = FakeTripCourses(
+      links: [
+        fakeLink('rescue', days: [redSeaDay(3)]),
+      ],
+    )..failWithSideTrips = true;
+    await pumpTripCourses(
+      tester,
+      days: rows,
+      courses: [rescue, nitrox],
+      stored: stored,
+    );
+    await unlockTrip(tester);
+    await showItinerary(tester);
+    expect(onRow(3, 'rescue'), findsNothing);
+
+    await openSheet(tester, 'row-3');
+    expect(inSheet('Rescue Diver'), findsOneWidget);
+    await toggle(tester, 'Nitrox');
+    await saveSheet(tester);
+    await saveTrip(tester);
+    expect(saved(stored), {
+      'rescue': [redSeaDay(3)],
+      'nitrox': [redSeaDay(3)],
+    });
+  });
+
   testWidgets('a sheet still open when its page has gone closes on Save', (
     tester,
   ) async {

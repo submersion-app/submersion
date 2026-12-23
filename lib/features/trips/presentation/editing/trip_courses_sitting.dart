@@ -67,6 +67,13 @@ List<TripCourseLink> withCourseDay(
     _newLink(newId(), tripId, courseId, [tripDay(day)], now),
 ];
 
+/// The courses [links] have on the calendar day [day], for a choice of them
+/// that [withDayCourses] then takes.
+Set<String> courseIdsOnDay(List<TripCourseLink> links, DateTime day) => {
+  for (final l in links)
+    if (l.days.contains(tripDay(day))) l.courseId,
+};
+
 /// [links] with exactly the courses [courseIds] on the calendar day [day]. A
 /// course not on the trip yet joins it with that day; one taken off the day
 /// stays on the trip.
