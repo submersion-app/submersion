@@ -51,6 +51,7 @@ domain.DiveSite mapDiveSiteRow(DiveSite row) {
     entryMethods: decodeEntryMethods(row.entryMethod),
     diveTypeIds: decodeSiteDiveTypeIds(row.diveTypeIds),
     exitMethods: decodeEntryMethods(row.exitMethod),
+    shoreBearingDeg: row.shoreBearingDeg,
     isShared: row.isShared,
     sharedLibraryId: row.sharedLibraryId,
     coverMediaId: row.coverMediaId,

@@ -74,6 +74,11 @@ class DiveSites extends Table {
   TextColumn get entryMethod => text().nullable()();
   TextColumn get exitMethod => text().nullable()();
 
+  /// Compass bearing from the water back to shore, magnetic degrees
+  /// 0-359, as read on a diver's compass (v470, issue #5686). Null when
+  /// not set.
+  RealColumn get shoreBearingDeg => real().nullable()();
+
   /// The dive types this site adds to a dive it is assigned to, as a JSON
   /// array of dive type ids (v422, issue #2026). Null follows the site's
   /// types; a list, even empty, replaces them.

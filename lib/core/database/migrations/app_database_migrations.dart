@@ -189,6 +189,7 @@ part 'helpers/service_migrations.dart';
 part 'helpers/service_status_soonest_migrations.dart';
 part 'helpers/service_time_migrations.dart';
 part 'helpers/site_migrations.dart';
+part 'helpers/site_shore_bearing_migrations.dart';
 part 'helpers/species_revamp_migrations.dart';
 part 'helpers/support_migrations.dart';
 part 'helpers/sync_migrations.dart';
