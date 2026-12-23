@@ -1792,6 +1792,170 @@ void main() {
         verifyNever(mockTagRepo.getOrCreateTag(any));
         verifyNever(mockTagRepo.addTagToDive(any, any));
       });
+
+      // Issue #5731: a dive the import merged a download into, or replaced
+      // the source of, takes the import's tags as a created dive does.
+      group('on dives the import merged into or replaced', () {
+        Tag tag(String id, String name) => Tag(
+          id: id,
+          name: name,
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        );
+
+        void stubImport(UnifiedImportResult result) {
+          when(
+            mockAdapter.performImport(
+              any,
+              any,
+              any,
+              retainSourceDiveNumbers: anyNamed('retainSourceDiveNumbers'),
+              onProgress: anyNamed('onProgress'),
+              cancelToken: anyNamed('cancelToken'),
+            ),
+          ).thenAnswer((_) async => result);
+          when(mockTagRepo.addTagToDive(any, any)).thenAnswer((_) async {});
+        }
+
+        void stubOwners(Map<String, String> owners) {
+          when(mockTagRepo.getDiveOwners(any)).thenAnswer((_) async => owners);
+        }
+
+        void stubVacation(String diverId, String tagId) {
+          when(
+            mockTagRepo.getOrCreateTag('Vacation', diverId: diverId),
+          ).thenAnswer((_) async => tag(tagId, 'Vacation'));
+        }
+
+        setUp(() {
+          notifier.setBundle(buildBundle(diveItems: [makeItem('Dive 1')]));
+        });
+
+        test('tags a dive the import merged into when nothing was '
+            'created', () async {
+          notifier.addImportTag(const TagSelection(name: 'Vacation'));
+          stubImport(
+            const UnifiedImportResult(
+              importedCounts: {ImportEntityType.dives: 0},
+              consolidatedCount: 1,
+              skippedCount: 0,
+              mergedOrReplacedDiveIds: ['merged-1'],
+            ),
+          );
+          stubOwners({'merged-1': 'diver-1'});
+          stubVacation('diver-1', 'tag-new');
+
+          await notifier.performImport();
+
+          verify(mockTagRepo.addTagToDive('merged-1', 'tag-new')).called(1);
+        });
+
+        test('tags created and merged dives alike', () async {
+          notifier.addImportTag(const TagSelection(name: 'Vacation'));
+          stubImport(
+            const UnifiedImportResult(
+              importedCounts: {ImportEntityType.dives: 1},
+              consolidatedCount: 1,
+              skippedCount: 0,
+              importedDiveIds: ['dive-1'],
+              mergedOrReplacedDiveIds: ['merged-1'],
+            ),
+          );
+          stubOwners({'merged-1': 'diver-1'});
+          stubVacation('diver-1', 'tag-new');
+
+          await notifier.performImport();
+
+          verify(mockTagRepo.addTagToDive('dive-1', 'tag-new')).called(1);
+          verify(mockTagRepo.addTagToDive('merged-1', 'tag-new')).called(1);
+          // The tag is resolved once per profile, not once per dive.
+          verify(
+            mockTagRepo.getOrCreateTag('Vacation', diverId: 'diver-1'),
+          ).called(1);
+        });
+
+        test('resolves a merged dive in another profile by name', () async {
+          notifier.addImportTag(
+            const TagSelection(existingTagId: 'tag-existing', name: 'Existing'),
+          );
+          stubImport(
+            const UnifiedImportResult(
+              importedCounts: {ImportEntityType.dives: 0},
+              consolidatedCount: 1,
+              skippedCount: 0,
+              mergedOrReplacedDiveIds: ['m2'],
+            ),
+          );
+          stubOwners({'m2': 'diver-2'});
+          when(
+            mockTagRepo.getOrCreateTag('Existing', diverId: 'diver-2'),
+          ).thenAnswer((_) async => tag('e2', 'Existing'));
+
+          await notifier.performImport();
+
+          verify(mockTagRepo.addTagToDive('m2', 'e2')).called(1);
+          verifyNever(mockTagRepo.addTagToDive('m2', 'tag-existing'));
+        });
+
+        test('tags a merged dive whose owner is unknown under the active '
+            'profile', () async {
+          notifier.addImportTag(
+            const TagSelection(existingTagId: 'tag-existing', name: 'Existing'),
+          );
+          stubImport(
+            const UnifiedImportResult(
+              importedCounts: {ImportEntityType.dives: 0},
+              consolidatedCount: 1,
+              skippedCount: 0,
+              mergedOrReplacedDiveIds: ['merged-1'],
+            ),
+          );
+          stubOwners(const {});
+
+          await notifier.performImport();
+
+          verify(
+            mockTagRepo.addTagToDive('merged-1', 'tag-existing'),
+          ).called(1);
+        });
+
+        test('tags a dive in both lists once', () async {
+          notifier.addImportTag(const TagSelection(name: 'Vacation'));
+          stubImport(
+            const UnifiedImportResult(
+              importedCounts: {ImportEntityType.dives: 1},
+              consolidatedCount: 0,
+              skippedCount: 0,
+              importedDiveIds: ['dive-1'],
+              mergedOrReplacedDiveIds: ['dive-1'],
+            ),
+          );
+          stubOwners({'dive-1': 'diver-1'});
+          stubVacation('diver-1', 'tag-new');
+
+          await notifier.performImport();
+
+          verify(mockTagRepo.addTagToDive('dive-1', 'tag-new')).called(1);
+        });
+
+        test('does not look up owners when nothing was merged', () async {
+          notifier.addImportTag(const TagSelection(name: 'Vacation'));
+          stubImport(
+            const UnifiedImportResult(
+              importedCounts: {ImportEntityType.dives: 1},
+              consolidatedCount: 0,
+              skippedCount: 0,
+              importedDiveIds: ['dive-1'],
+            ),
+          );
+          stubVacation('diver-1', 'tag-new');
+
+          await notifier.performImport();
+
+          verify(mockTagRepo.addTagToDive('dive-1', 'tag-new')).called(1);
+          verifyNever(mockTagRepo.getDiveOwners(any));
+        });
+      });
     });
 
     // -------------------------------------------------------------------------

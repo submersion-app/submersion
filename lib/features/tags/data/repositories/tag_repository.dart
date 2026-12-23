@@ -679,8 +679,7 @@ class TagRepository {
               .get();
       return {
         for (final row in rows)
-          if (row.read(_db.dives.diverId) case final diverId?)
-            row.read(_db.dives.id)!: diverId,
+          row.read(_db.dives.id)!: ?row.read(_db.dives.diverId),
       };
     } catch (e, stackTrace) {
       _log.error(

@@ -1250,6 +1250,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
             if (!token.isCancelled &&
                 importTags.isNotEmpty &&
                 (result.importedDiveIds.isNotEmpty ||
+                    result.mergedOrReplacedDiveIds.isNotEmpty ||
                     result.diverOutcomes.any((o) => o.diveIds.isNotEmpty)) &&
                 _tagRepository != null) {
               try {
@@ -1351,12 +1352,32 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     UnifiedImportResult result,
     List<TagSelection> importTags,
   ) async {
-    final divesByDiver = <String?, List<String>>{
+    final createdByDiver = <String?, List<String>>{
       if (result.diverOutcomes.isEmpty)
         _diverId: result.importedDiveIds
       else
         for (final outcome in result.diverOutcomes)
           if (outcome.diveIds.isNotEmpty) outcome.diverId: outcome.diveIds,
+    };
+    // Existing dives the import merged into or replaced the source of take
+    // the tags too (issue #5731), each under the profile that owns it, since
+    // a tag belongs to one profile.
+    final created = {for (final ids in createdByDiver.values) ...ids};
+    final merged = {
+      for (final id in result.mergedOrReplacedDiveIds)
+        if (!created.contains(id)) id,
+    };
+    final owners = merged.isEmpty
+        ? const <String, String>{}
+        : await _tagRepository!.getDiveOwners(merged);
+    String? ownerOf(String diveId) => owners[diveId] ?? _diverId;
+    final divesByDiver = <String?, List<String>>{
+      for (final diverId in {...createdByDiver.keys, ...merged.map(ownerOf)})
+        diverId: [
+          ...?createdByDiver[diverId],
+          for (final id in merged)
+            if (ownerOf(id) == diverId) id,
+        ],
     };
     final total = divesByDiver.values.fold<int>(0, (n, ids) => n + ids.length);
     if (mounted) {
