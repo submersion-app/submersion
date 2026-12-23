@@ -147,20 +147,10 @@ class TankAssignmentDetector extends QualityDetector {
     if (switches.isNotEmpty && breathing.isNotEmpty) {
       // Each computer logs its own switches, and a diver rarely switches two
       // computers in the same second, so a cylinder is judged only by the
-      // timelines of the computers that logged it (issue #6023). One built
-      // from every computer's switches made a stage in use look idle for as
-      // long as the other computer was still on its back gas.
-      final diveStart = ctx.primarySamples.firstOrNull?.t ?? 0;
-      final timelines = <String?, _GasTimeline?>{};
-      _GasTimeline? timelineOf(String? computer) => timelines.putIfAbsent(
-        computer,
-        () => _GasTimeline.of(
-          computer: computer,
-          breathing: breathing,
-          switches: switches,
-          diveStart: diveStart,
-        ),
-      );
+      // timelines of the computers that logged it (issue #6023). On one
+      // timeline built from every computer's switches, a stage in use looked
+      // idle as soon as the other computer switched to its own.
+      final timelines = _GasTimelines(ctx);
 
       for (final tank in ctx.tanks) {
         // A loop cylinder is not on the open-circuit timeline; see below. A
@@ -173,13 +163,10 @@ class TankAssignmentDetector extends QualityDetector {
         }
         final series = ctx.pressuresByTankId[tank.id] ?? const [];
         if (series.length < 2) continue;
-        // A cylinder of the whole dive is read against every switch, as on
-        // a single-computer dive. A computer that logged no switch of its own
-        // says nothing about when its cylinders were breathed, just as a dive
-        // with no switches is not checked at all.
-        final own = [
-          for (final computer in _recordersOf(tank)) ?timelineOf(computer),
-        ];
+        // A computer that logged no switch says nothing about when its
+        // cylinders were breathed, just as a dive with no switches is not
+        // checked at all.
+        final own = timelines.of(tank);
         if (own.isEmpty) continue;
         var total = 0.0;
         var inactive = 0.0;
@@ -529,58 +516,89 @@ class TankAssignmentDetector extends QualityDetector {
   }
 }
 
-/// The computers whose switches describe when [tank] was breathed: its own
-/// and those it is shared with, or the whole dive's (null) for a cylinder no
-/// computer owns.
-List<String?> _recordersOf(DiveTank tank) => tank.computerId == null
-    ? const [null]
-    : [tank.computerId, ...?tank.sharedComputerIds];
+/// A dive's open-circuit gas timelines, one per computer, each built once.
+class _GasTimelines {
+  _GasTimelines(this._ctx);
 
-/// One computer's open-circuit gas timeline: the cylinder it was on at each
-/// moment, from its own switches and those that apply to every computer.
+  final DiveQualityContext _ctx;
+
+  /// Keyed by computer, with null for the switches that name none.
+  final Map<String?, _GasTimeline?> _byComputer = {};
+
+  late final Set<String> _switchComputers = {
+    for (final sw in _ctx.gasSwitches) ?sw.computerId,
+  };
+
+  /// The timelines that say when [tank] was breathed: those of its own
+  /// computer and of the ones it is shared with. A cylinder no computer owns
+  /// (hand-added, or from a file that names no computer) can be on any of
+  /// them, or on the switches that name no computer either.
+  List<_GasTimeline> of(DiveTank tank) => [
+    for (final computer
+        in tank.computerId == null
+            ? [null, ..._switchComputers]
+            : [tank.computerId, ...?tank.sharedComputerIds])
+      ?_byComputer.putIfAbsent(computer, () => _build(computer)),
+  ];
+
+  /// [computer]'s timeline, from its own switches and those that apply to
+  /// every computer, or for null the latter alone. A suit inflation bottle
+  /// stays in the list whoever owns it, so that a switch to one is moved
+  /// onto a breathing cylinder [computer] uses, or dropped (issue #4243).
+  _GasTimeline? _build(String? computer) => _GasTimeline.from(
+    tanks: computer == null
+        ? _ctx.tanks
+        : [
+            for (final t in _ctx.tanks)
+              if (t.isUsedBy(computer) || !t.role.isBreathingGas) t,
+          ],
+    switches: [
+      for (final sw in _ctx.gasSwitches)
+        if (computer == null ? sw.computerId == null : sw.appliesTo(computer))
+          sw,
+    ],
+    diveTanks: _ctx.tanks,
+    diveStart: _ctx.primarySamples.firstOrNull?.t ?? 0,
+  );
+}
+
+/// The cylinder one computer was on at each moment.
 class _GasTimeline {
-  final String startId;
-  final List<GasSwitch> switches;
+  const _GasTimeline._(this._startId, this._switches);
 
-  const _GasTimeline._(this.startId, this.switches);
+  final String _startId;
+  final List<GasSwitch> _switches;
 
-  /// [computer]'s timeline, or the whole dive's when it is null. Null when
-  /// no switch applies to it: nothing then says when its cylinders were
-  /// breathed. The back gas by role starts it, not whichever cylinder sorts
-  /// first (issue #5607), and among [computer]'s own cylinders, so another
-  /// computer's back gas listed first is not where it starts.
-  static _GasTimeline? of({
-    required String? computer,
-    required List<DiveTank> breathing,
+  /// The timeline [switches] describe over [tanks]. Null when there are none:
+  /// nothing then says when a cylinder was breathed. The back gas by role
+  /// starts it, not whichever cylinder sorts first (issue #5607). When
+  /// [tanks] hold only cylinders carried for part of the dive, the back gas
+  /// was logged by another computer, so the start is read from [diveTanks]:
+  /// a stage is not breathed from the surface unless a switch says so.
+  static _GasTimeline? from({
+    required List<DiveTank> tanks,
     required List<GasSwitch> switches,
+    required List<DiveTank> diveTanks,
     required int diveStart,
   }) {
-    final own = computer == null
-        ? switches
-        : [
-            for (final sw in switches)
-              if (sw.appliesTo(computer)) sw,
-          ];
-    final tanks = computer == null
-        ? breathing
-        : [
-            for (final t in breathing)
-              if (t.isUsedBy(computer)) t,
-          ];
-    if (own.isEmpty || tanks.isEmpty) return null;
+    final breathed = breathingRawGasSwitches(switches, tanks);
+    if (breathed.isEmpty) return null;
     final start = startingTankOf(
-      tanks: tanks,
-      switches: own,
+      tanks: tanks.any((t) => t.role.isBottomGas) ? tanks : diveTanks,
+      switches: breathed,
       diveStart: diveStart,
     );
     if (start == null) return null;
-    return _GasTimeline._(start.id, own.sortedBy<num>((sw) => sw.timestamp));
+    return _GasTimeline._(
+      start.id,
+      breathed.sortedBy<num>((sw) => sw.timestamp),
+    );
   }
 
   /// The cylinder breathed at [t] seconds.
   String activeAt(int t) {
-    var id = startId;
-    for (final sw in switches) {
+    var id = _startId;
+    for (final sw in _switches) {
       if (sw.timestamp > t) break;
       id = sw.tankId;
     }

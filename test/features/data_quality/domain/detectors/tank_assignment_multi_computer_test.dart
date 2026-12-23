@@ -126,9 +126,10 @@ void main() {
 
   test('a cylinder shared by two computers is in use when either is on it', () {
     // One stage row, owned by the Ratio and shared with the Teric, whose
-    // transmitter gives its pressure. The Teric switched at 1604 s; the
-    // Ratio only at 2700 s, so its own
-    // switches alone would call most of the drop idle.
+    // transmitter gives its pressure. The Teric switched at 1604 s. The
+    // Ratio logged its back gas at 1650 s and the stage only at 2700 s, so
+    // its own switches, or both computers' in one timeline, would call most
+    // of the drop idle.
     final ctx = makeContext(
       dive: makeTestDive(
         tanks: [
@@ -149,7 +150,8 @@ void main() {
       },
       gasSwitches: [
         _sw(id: 'gT', t: 1604, tankId: 'st', computerId: teric),
-        _sw(id: 'gR', t: 2700, tankId: 'st', computerId: ratio),
+        _sw(id: 'gR1', t: 1650, tankId: 'bgR', computerId: ratio),
+        _sw(id: 'gR2', t: 2700, tankId: 'st', computerId: ratio),
       ],
     );
     expect(det.detect(ctx), isEmpty);
@@ -187,6 +189,125 @@ void main() {
         _sw(id: 'gR', t: 1000, tankId: 'stR', computerId: ratio),
         _sw(id: 'gM', t: 1604, tankId: 'stT'),
       ],
+    );
+    expect(det.detect(ctx), isEmpty);
+  });
+
+  // A file import or a hand-logged dive names no computer, so neither its
+  // cylinders nor its switches do.
+  List<domain.DiveTank> importedAndRatioTanks() => [
+    _tank(id: 'bg', order: 0),
+    _tank(id: 'st', order: 1, role: TankRole.stage, o2: 50),
+    _tank(id: 'bgR', order: 2, computerId: ratio),
+    _tank(id: 'stR', order: 3, role: TankRole.stage, o2: 50, computerId: ratio),
+  ];
+
+  test('a stage no computer owns is not idle once another computer '
+      'switches', () {
+    final ctx = makeContext(
+      dive: makeTestDive(tanks: importedAndRatioTanks()),
+      pressures: {
+        'bg': [..._ramp(0, 1600, 200, 120), ..._ramp(1610, 3000, 120, 120)],
+        'st': [..._ramp(0, 1600, 200, 200), ..._ramp(1610, 3000, 200, 150)],
+      },
+      gasSwitches: [
+        _sw(id: 'g', t: 1604, tankId: 'st'),
+        _sw(id: 'gR', t: 1625, tankId: 'stR', computerId: ratio),
+      ],
+    );
+    expect(det.detect(ctx), isEmpty);
+  });
+
+  test('a stage no computer owns that drains before any switch to it is '
+      'still flagged', () {
+    final ctx = makeContext(
+      dive: makeTestDive(tanks: importedAndRatioTanks()),
+      pressures: {
+        'st': [..._ramp(0, 1000, 200, 200), ..._ramp(1010, 3000, 200, 150)],
+      },
+      gasSwitches: [
+        _sw(id: 'gR', t: 1000, tankId: 'stR', computerId: ratio),
+        _sw(id: 'g', t: 2800, tankId: 'st'),
+      ],
+    );
+    expect(det.detect(ctx).single.params['tankId'], 'st');
+  });
+
+  test('a computer\'s switch to its suit bottle counts against its own '
+      'cylinder', () {
+    // The bottle's air matches both back gases. The Teric's switch to it
+    // must land on the Teric's, not on the Ratio's, which sorts first.
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          _tank(id: 'bgR', order: 0, computerId: ratio),
+          _tank(id: 'bgT', order: 1, computerId: teric),
+          _tank(
+            id: 'suit',
+            order: 2,
+            role: TankRole.suitInflation,
+            computerId: teric,
+          ),
+        ],
+      ),
+      pressures: {'bgT': _ramp(0, 3000, 200, 100)},
+      gasSwitches: [_sw(id: 'gT', t: 300, tankId: 'suit', computerId: teric)],
+    );
+    expect(det.detect(ctx), isEmpty);
+  });
+
+  test('a computer that logged no switches is not judged by another\'s', () {
+    final ctx = makeContext(
+      dive: makeTestDive(tanks: tericAndRatioTanks()),
+      pressures: {
+        'stT': [..._ramp(0, 1600, 200, 200), ..._ramp(1610, 3000, 200, 150)],
+      },
+      gasSwitches: [_sw(id: 'gR', t: 1625, tankId: 'stR', computerId: ratio)],
+    );
+    expect(det.detect(ctx), isEmpty);
+  });
+
+  test('a computer that logged only a stage does not start the dive on it', () {
+    // The shared back gas belongs to the Teric and its sharing was never
+    // recorded, so the stage is the only cylinder the Ratio is known to use.
+    // It drains 500 to 1500 s, before the Ratio switches to it at 1600 s.
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          _tank(id: 'bg', order: 0, computerId: teric),
+          _tank(
+            id: 'stR',
+            order: 1,
+            role: TankRole.stage,
+            o2: 50,
+            computerId: ratio,
+          ),
+        ],
+      ),
+      pressures: {
+        'stR': [..._ramp(0, 500, 200, 200), ..._ramp(510, 1500, 200, 150)],
+      },
+      gasSwitches: [_sw(id: 'gR', t: 1600, tankId: 'stR', computerId: ratio)],
+    );
+    expect(det.detect(ctx).single.params['tankId'], 'stR');
+  });
+
+  test('a computer that names its stage at the start does start on it', () {
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          _tank(id: 'bg', order: 0, computerId: teric),
+          _tank(
+            id: 'stR',
+            order: 1,
+            role: TankRole.stage,
+            o2: 50,
+            computerId: ratio,
+          ),
+        ],
+      ),
+      pressures: {'stR': _ramp(0, 1500, 200, 150)},
+      gasSwitches: [_sw(id: 'gR', t: 10, tankId: 'stR', computerId: ratio)],
     );
     expect(det.detect(ctx), isEmpty);
   });
