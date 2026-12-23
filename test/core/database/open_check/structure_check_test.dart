@@ -2,7 +2,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/change_log/change_log_trigger_sql.dart';
 import 'package:submersion/core/database/database.dart';
-import 'package:submersion/core/database/open_check/expected_structure.dart';
 import 'package:submersion/core/database/open_check/structure_check.dart';
 
 import '../../../helpers/test_database.dart';

@@ -193,6 +193,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'media_subscription_state': ChangeLogClass.excluded,
   'nearby_peers': ChangeLogClass.excluded,
   'network_credential_hosts': ChangeLogClass.excluded,
+  'open_check': ChangeLogClass.excluded,
   'pending_photo_suggestions': ChangeLogClass.excluded,
   'quality_findings': ChangeLogClass.excluded,
   'rule_run_changes': ChangeLogClass.excluded,

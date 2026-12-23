@@ -142,6 +142,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // local, idempotent).
     await _assertHeldMediaSchema();
 
+    // v465 backstop: what launch remembers about the last full check
+    // (issue #6053; local, idempotent).
+    await _assertOpenCheckSchema();
+
     // v326 backstop: the media_people table and its indexes (idempotent).
     await _assertMediaPeopleSchema();
 

@@ -26,6 +26,7 @@ import 'package:submersion/core/database/tables/equipment_tables.dart';
 import 'package:submersion/core/database/tables/identification_tables.dart';
 import 'package:submersion/core/database/tables/marine_life_tables.dart';
 import 'package:submersion/core/database/tables/media_equipment_tables.dart';
+import 'package:submersion/core/database/tables/open_check_tables.dart';
 import 'package:submersion/core/database/tables/owner_link_tables.dart';
 import 'package:submersion/core/database/tables/media_diver_dismissal_tables.dart';
 import 'package:submersion/core/database/tables/media_people_tables.dart';
@@ -77,6 +78,7 @@ export 'package:submersion/core/database/tables/equipment_tables.dart';
 export 'package:submersion/core/database/tables/identification_tables.dart';
 export 'package:submersion/core/database/tables/marine_life_tables.dart';
 export 'package:submersion/core/database/tables/media_equipment_tables.dart';
+export 'package:submersion/core/database/tables/open_check_tables.dart';
 export 'package:submersion/core/database/tables/owner_link_tables.dart';
 export 'package:submersion/core/database/tables/media_diver_dismissal_tables.dart';
 export 'package:submersion/core/database/tables/media_people_tables.dart';
@@ -252,6 +254,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     LocalPublishStates,
     NearbyPeers,
     HeldMedia,
+    // What launch remembers about the last full check (v465, issue #6053)
+    OpenCheck,
     // Maps & Visualization
     CachedRegions,
     // Notifications
@@ -380,7 +384,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 462;
+  static const int currentSchemaVersion = 465;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2201,6 +2205,11 @@ class AppDatabase extends _$AppDatabase {
     // Renumbered from 458 and then 460 as main passed 458 and 459 (#5940,
     // #5735); numbered 462: open #5962 claims 460 and #5975 461.
     462,
+    // v465: the device-local open_check table, what launch remembers about
+    // the last full check (issue #6053). Never synced, so the floor does not
+    // move. Numbered 465: open #6014, #6043, #6045 and #6048 claim 463 and
+    // #6018 464.
+    465,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
