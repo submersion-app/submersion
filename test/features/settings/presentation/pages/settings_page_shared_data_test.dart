@@ -1347,6 +1347,15 @@ void main() {
             name: 'Their mask',
             type: EquipmentType.mask,
           ),
+          // Not shared by Share all, so not in its number (#3326).
+          EquipmentItem(
+            id: 'e4',
+            diverId: 'diver-1',
+            name: 'Rental wing',
+            type: EquipmentType.bcd,
+            status: EquipmentStatus.notOwned,
+            isActive: false,
+          ),
         ];
         fakeAppSettings = _FakeAppSettingsRepository();
         await tester.pumpWidget(

@@ -21,10 +21,10 @@ bool isOwnedNow(EquipmentItem item, String? diverId) =>
 bool isServiceable(EquipmentItem item) =>
     item.isFitted && item.status != EquipmentStatus.lost;
 
-/// Cost of ownership: sold and retired gear still cost that money, and
-/// wishlist gear never did.
+/// Cost of ownership: sold and retired gear still cost that money, and gear
+/// that is not the diver's (wanted, or only used) never did.
 bool isEverOwned(EquipmentItem item, String? diverId) =>
-    isOwnedByDiver(item, diverId) && !item.isWanted;
+    isOwnedByDiver(item, diverId) && !item.isOutsideKit;
 
 /// Idle gear: a spare is meant to sit on the shelf.
 bool isIdleCandidate(EquipmentItem item, String? diverId) =>
@@ -156,7 +156,8 @@ Set<String> withInstalledParts(
 /// The gear a service report covers for [rootIds]: each root whatever its
 /// status, so a past trip keeps what has been retired since, plus the parts
 /// still in service. A retired part has been replaced, and its clock would
-/// print as overdue on gear it is no longer part of. Wishlist gear never counts.
+/// print as overdue on gear it is no longer part of. Gear that is not the
+/// diver's never counts.
 List<EquipmentItem> gearWithParts(
   Set<String> rootIds,
   List<EquipmentItem> all,
@@ -167,7 +168,7 @@ List<EquipmentItem> gearWithParts(
   };
   return [
     for (final item in all)
-      if (!item.isWanted &&
+      if (!item.isOutsideKit &&
           (rootIds.contains(item.id) ||
               (fitted.contains(item.id) && isServiceable(item))))
         item,

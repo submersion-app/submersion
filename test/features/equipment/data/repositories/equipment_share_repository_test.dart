@@ -209,6 +209,27 @@ void main() {
     expect(await repo.getSharesFor('mask'), isEmpty);
   });
 
+  test('shareAllForDiver skips gear not owned; shareMany shares it', () async {
+    // Share all shares the kit; one item picked by hand is the diver's
+    // own choice (#3326).
+    await (db.update(db.equipment)..where((t) => t.id.equals('reg'))).write(
+      const EquipmentCompanion(status: Value('notOwned')),
+    );
+    Future<Set<String>> shared() async => {
+      for (final r in await db.select(db.equipmentShares).get()) r.equipmentId,
+    };
+
+    await repo.shareAllForDiver(ownerId: 'owner', diverIds: ['wife']);
+    expect(await shared(), {'bcd'});
+
+    await repo.shareMany(
+      equipmentIds: ['reg'],
+      diverIds: ['wife'],
+      actingDiverId: 'owner',
+    );
+    expect(await shared(), {'bcd', 'reg'});
+  });
+
   test('a library larger than one id chunk shares every item', () async {
     final t = DateTime.now().millisecondsSinceEpoch;
     final ids = [for (var i = 0; i < 1000; i++) 'item$i'];

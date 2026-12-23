@@ -216,6 +216,27 @@ void main() {
     });
 
     test(
+      'a computer download keeps an item marked Not owned (#3326)',
+      () async {
+        // Marking a rented computer must not grow a second item for it on the
+        // next download.
+        await item('rental', status: 'notOwned');
+        await (db.update(db.equipment)..where((t) => t.id.equals('rental')))
+            .write(const EquipmentCompanion(isActive: Value(false)));
+        await computer('c1');
+
+        await ensureDeviceGearLinks(db);
+
+        expect(await linkOf('c1'), 'rental');
+        final stored = await db.select(db.equipment).getSingle();
+        expect(
+          (stored.id, stored.status, stored.isActive),
+          ('rental', 'notOwned', false),
+        );
+      },
+    );
+
+    test(
       'an item already linked to another computer is not adopted by name',
       () async {
         await item('owned');
@@ -309,6 +330,27 @@ void main() {
   });
 
   group('transmitters', () {
+    test('a transmitter item marked Not owned is kept (#3326)', () async {
+      await item(
+        'rental-tx',
+        type: 'transmitter',
+        serial: '4A21F',
+        status: 'notOwned',
+      );
+      await (db.update(db.equipment)..where((t) => t.id.equals('rental-tx')))
+          .write(const EquipmentCompanion(isActive: Value(false)));
+      await transmitter('tx1', serial: '4A21F');
+
+      await ensureDeviceGearLinks(db);
+
+      expect(await itemOfTransmitter('tx1'), 'rental-tx');
+      final stored = await db.select(db.equipment).getSingle();
+      expect(
+        (stored.id, stored.status, stored.isActive),
+        ('rental-tx', 'notOwned', false),
+      );
+    });
+
     test('a row with no item adopts the one same-serial item, through '
         'normalization', () async {
       await item('tx-gear', type: 'transmitter', serial: ' 4A21F ');

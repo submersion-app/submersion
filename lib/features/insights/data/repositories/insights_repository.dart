@@ -2549,7 +2549,9 @@ class InsightsRepository with InsightsChartDives {
 
   /// Get most used gear
   ///
-  /// A null [limit] returns every item. `value` holds the item's hours.
+  /// A null [limit] returns every item. `value` holds the item's hours. Gear
+  /// the diver does not own (#3326) is left out: the ranking is about their
+  /// kit, and a rental would otherwise lead it.
   ///
   /// An assembly put on a dive brings a row for itself and one per part, so
   /// on a dive where any row hangs beneath it the assembly's own row is left
@@ -2566,7 +2568,12 @@ class InsightsRepository with InsightsChartDives {
     try {
       final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
       final df = _diveFilter(filter, alias: 'd');
-      final params = [?diverId, ...df.params, ?limit];
+      final params = [
+        EquipmentStatus.notOwned.name,
+        ?diverId,
+        ...df.params,
+        ?limit,
+      ];
 
       final results = await _db.customSelect('''
         WITH RECURSIVE up(dive_id, start_id, via_id) AS (
@@ -2589,7 +2596,7 @@ class InsightsRepository with InsightsChartDives {
         FROM equipment e
         JOIN ($distinctDiveGearPairsSql) u ON u.equipment_id = e.id
         JOIN dives d ON d.id = u.dive_id
-        WHERE (NOT EXISTS (
+        WHERE e.status != ? AND (NOT EXISTS (
             SELECT 1 FROM dive_equipment part
             WHERE part.dive_id = u.dive_id
               AND part.via_equipment_id = u.equipment_id
