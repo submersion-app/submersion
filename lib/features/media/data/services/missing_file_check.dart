@@ -3,12 +3,9 @@ import 'dart:io';
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/platform/host_platform.dart';
-import 'package:submersion/features/media/data/services/expiring_memo.dart';
 import 'package:submersion/features/media/data/services/local_failure.dart';
+import 'package:submersion/features/media/data/services/single_flight.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
-
-/// How long a folder's answer is reused, as a volume's is.
-const Duration kFolderCheckTtl = Duration(seconds: 5);
 
 /// Whether "no such file" means the file is gone (issue #5589).
 ///
@@ -21,15 +18,11 @@ class MissingFileCheck {
     required Future<bool> Function(String path) volumeOnline,
     Future<void> Function(String dir)? lookUpFolder,
     Future<bool> Function(String dir)? hasEntries,
-    Duration ttl = kFolderCheckTtl,
-    DateTime Function()? clock,
     bool? isWindows,
   }) : _volumeOnline = volumeOnline,
        _lookUpFolder = lookUpFolder ?? _realPath,
        _hasEntries = hasEntries ?? _listsSomething,
-       _isWindows = isWindows ?? HostPlatform.isWindows,
-       _folders = ExpiringMemo(ttl: ttl, clock: clock),
-       _roots = ExpiringMemo(ttl: ttl, clock: clock);
+       _isWindows = isWindows ?? HostPlatform.isWindows;
 
   final Future<bool> Function(String path) _volumeOnline;
 
@@ -39,8 +32,12 @@ class MissingFileCheck {
   final Future<void> Function(String dir) _lookUpFolder;
   final Future<bool> Function(String dir) _hasEntries;
   final bool _isWindows;
-  final ExpiringMemo<String, _Folder> _folders;
-  final ExpiringMemo<String, bool> _roots;
+
+  /// One lookup per folder at a time, for all the files waiting on it. An
+  /// answer is never kept for the next file: the volume may have gone since,
+  /// and it would then prove a file missing that is only out of reach.
+  final _folders = SingleFlight<_Folder>();
+  final _roots = SingleFlight<bool>();
 
   static Future<void> _realPath(String dir) =>
       Directory(dir).resolveSymbolicLinks();
@@ -88,7 +85,7 @@ class MissingFileCheck {
   ) async {
     final paths = _isWindows ? p.windows : p.posix;
     final folder = paths.dirname(path);
-    final nearest = await _folders.get(
+    final nearest = await _folders.run(
       folder,
       () => _nearest(folder, root, paths),
     );
@@ -98,7 +95,7 @@ class MissingFileCheck {
       // Only the mount folder is left, which an unmounted share leaves
       // behind too.
       _Folder.rootOnly =>
-        rootMounted == true || await _roots.get(root, () => _hasEntries(root)),
+        rootMounted == true || await _roots.run(root, () => _hasEntries(root)),
     };
   }
 

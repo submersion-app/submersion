@@ -14,7 +14,6 @@ class _Share {
   final List<String> lookedUp = [];
   final List<String> listed = [];
   bool online = true;
-  DateTime now = DateTime.utc(2026);
 
   late final MissingFileCheck check = MissingFileCheck(
     volumeOnline: (_) async => online,
@@ -29,7 +28,6 @@ class _Share {
       listed.add(dir);
       return notEmpty.contains(dir);
     },
-    clock: () => now,
     isWindows: false,
   );
 
@@ -179,15 +177,21 @@ void main() {
     expect(share.lookedUp, ['/mnt/nas/trips/2026', '/mnt/nas/trips']);
   });
 
-  test('the folder is asked again once its answer is five seconds '
-      'old', () async {
+  // The drive may have been taken out since the folder last answered.
+  test('a folder that has answered is asked again for the next file', () async {
     share.folders.add('/mnt/nas/trips/2026');
-    await share.confirm(file);
-    share.failing['/mnt/nas/trips/2026'] = 57;
-
-    share.now = share.now.add(const Duration(seconds: 4));
     expect(await share.confirm(file), UnavailableKind.notFound);
-    share.now = share.now.add(const Duration(seconds: 1));
+
+    share.failing['/mnt/nas/trips/2026'] = 57;
+    expect(await share.confirm(file), UnavailableKind.networkError);
+  });
+
+  test('a mount folder that has answered is asked again, too', () async {
+    share.folders.add('/mnt/nas');
+    share.notEmpty.add('/mnt/nas');
+    expect(await share.confirm(file), UnavailableKind.notFound);
+
+    share.notEmpty.clear();
     expect(await share.confirm(file), UnavailableKind.networkError);
   });
 

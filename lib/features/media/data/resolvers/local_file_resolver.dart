@@ -195,8 +195,7 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
 
   /// Settles whether "no such file" means the file is gone (issue #5589).
   late final MissingFileCheck _missingCheck =
-      _injectedMissingCheck ??
-      MissingFileCheck(volumeOnline: _volumeOnline, clock: _clock);
+      _injectedMissingCheck ?? MissingFileCheck(volumeOnline: _volumeOnline);
   final MissingFileCheck? _injectedMissingCheck;
 
   /// Opens and closes the file at a path, throwing the system's own error.

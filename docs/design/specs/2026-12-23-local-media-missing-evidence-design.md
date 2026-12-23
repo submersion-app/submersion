@@ -96,10 +96,11 @@ file" is a connection problem, not a missing file.
   2. The volume probe says the volume is mounted.
   3. Opening the file a second time gives "no such file" again.
 
-The folder's answer is remembered for as long as the volume probe's (5 s), so
-a deleted folder of 60 photos costs one folder check, not 60. All of it runs
-inside the existing gates, so a share that stops answering here gives "Still
-loading", never "missing".
+Photos waiting on the same folder at once share one look at it. Its answer is
+not kept for the next photo: a drive taken out in between would then prove
+photos missing that are only out of reach. All of it runs inside the existing
+gates, so a share that stops answering here gives "Still loading", never
+"missing".
 
 ### What the native side reports
 
@@ -114,9 +115,12 @@ Native code reports facts and Dart decides.
   "no such file" only from the device's own storage (the media library,
   downloads, and primary external storage). A cloud provider throws the same
   exception when it is offline, and so does a removed SD card, so those are
-  "couldn't check". The photo library search still runs first.
+  "couldn't check". The media library says it of a card's photos too, and its
+  links do not name the card, so it is not believed while a card seen lately is
+  out. The photo library search still runs first.
 - **All three:** a new light check that opens the bookmark or content URI and
-  closes it without reading. On Apple platforms it never mounts a share.
+  closes it without reading. On Apple platforms it never mounts a share. On
+  Android it skips cloud providers, where opening a file downloads it.
 
 If the volume facts are absent, the file is treated as being on a share.
 

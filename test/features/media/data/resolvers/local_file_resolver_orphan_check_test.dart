@@ -139,6 +139,7 @@ void main() {
     String? localPath = path,
     String? bookmark,
     String origin = 'me',
+    bool isOrphaned = true,
   }) => MediaItem(
     id: 'm1',
     mediaType: type,
@@ -146,7 +147,7 @@ void main() {
     localPath: localPath,
     bookmarkRef: bookmark,
     originDeviceId: origin,
-    isOrphaned: true,
+    isOrphaned: isOrphaned,
     takenAt: DateTime(2026),
     createdAt: DateTime(2026),
     updatedAt: DateTime(2026),
@@ -313,6 +314,60 @@ void main() {
 
     expect(await tileOf(row(MediaType.video)), isA<BytesData>());
     expect(dropped, ['m1']);
+  });
+
+  group('a row not marked missing is looked at', () {
+    late int opens;
+    setUp(() => opens = 0);
+
+    void failWith(int errno) => openFile = () async {
+      opens++;
+      throw FileSystemException('', path, OSError('', errno));
+    };
+
+    /// Until [done], for a look that runs off the tile's path and stats the
+    /// real file system.
+    Future<void> waitFor(Future<bool> Function() done) async {
+      for (var i = 0; i < 500 && !await done(); i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 10));
+      }
+    }
+
+    test('again once its share has dropped the connection', () async {
+      final item = row(MediaType.photo, isOrphaned: false);
+      failWith(Platform.isWindows ? 64 : 60);
+      final resolver = build();
+
+      await waitFor(() async {
+        await tileOf(item, on: resolver);
+        return opens >= 2;
+      });
+
+      expect(opens, greaterThanOrEqualTo(2));
+      expect(verdicts, isEmpty);
+    });
+
+    test('once when its file is there and refuses to open', () async {
+      final dir = await Directory.systemTemp.createTemp('origin_check');
+      addTearDown(() => dir.delete(recursive: true));
+      final file = File.fromUri(dir.uri.resolve('reef.jpg'))
+        ..writeAsStringSync('x');
+      final item = row(
+        MediaType.photo,
+        localPath: file.path,
+        isOrphaned: false,
+      );
+      failWith(Platform.isWindows ? 5 : 13);
+      final resolver = build();
+
+      await tileOf(item, on: resolver);
+      await waitFor(() async => verdicts.isNotEmpty);
+      await tileOf(item, on: resolver);
+      await pumpEventQueue();
+
+      expect(verdicts, [VerifyResult.transientError]);
+      expect(opens, 1);
+    });
   });
 }
 

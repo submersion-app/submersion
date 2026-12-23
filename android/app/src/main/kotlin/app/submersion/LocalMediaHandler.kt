@@ -3,6 +3,9 @@ package app.submersion
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.os.storage.StorageManager
 import android.provider.DocumentsContract
 import androidx.documentfile.provider.DocumentFile
 import io.flutter.plugin.common.MethodCall
@@ -124,14 +127,14 @@ class LocalMediaHandler(
 
     /**
      * Whether a content URI is there and may be read, without reading it
-     * (issue #5589). A provider that is not the device's own storage is not
-     * asked: opening a cloud document downloads it.
+     * (issue #5589). A provider that may not be local is not asked: opening a
+     * cloud document downloads it.
      */
     private fun checkUri(call: MethodCall, result: MethodChannel.Result) {
         val uriStr = call.argument<String>("uri")
             ?: return result.error("INVALID_ARGS", "uri required", null)
         val uri = Uri.parse(uriStr)
-        if (!isOnDevice(uri)) {
+        if (!isLocalProvider(uri.authority)) {
             return result.error("READ_FAILED", "Only a read can check this provider", null)
         }
         try {
@@ -164,7 +167,27 @@ class LocalMediaHandler(
         } else {
             null
         }
-        return isDeviceStorage(uri.authority, documentId)
+        return isDeviceStorage(uri.authority, documentId, isCardOut())
+    }
+
+    /**
+     * Whether a memory card or USB drive the device has had lately is not
+     * mounted now. Before Android 11 only the volumes there now are listed,
+     * which still names one that is in and unmounted.
+     */
+    private fun isCardOut(): Boolean {
+        val storage = context.getSystemService(StorageManager::class.java) ?: return false
+        val volumes =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                storage.recentStorageVolumes
+            } else {
+                storage.storageVolumes
+            }
+        return volumes.any {
+            it.isRemovable &&
+                it.state != Environment.MEDIA_MOUNTED &&
+                it.state != Environment.MEDIA_MOUNTED_READ_ONLY
+        }
     }
 
     companion object {
@@ -172,19 +195,39 @@ class LocalMediaHandler(
     }
 }
 
+private const val STORAGE_PROVIDER = "com.android.externalstorage.documents"
+
+/** The media library and the providers that serve its files. */
+private val MEDIA_PROVIDERS = setOf(
+    "media",
+    "com.android.providers.media.documents",
+    "com.android.providers.downloads.documents",
+)
+
+/** Whether a provider reads files on this device, so that opening one is cheap. */
+internal fun isLocalProvider(authority: String?): Boolean =
+    authority == STORAGE_PROVIDER || authority in MEDIA_PROVIDERS
+
 /**
- * Whether a provider serves the device's own storage, so that its "no such
- * file" means the file is gone. A cloud provider that is offline and a memory
- * card that has been taken out say the same of files that still exist.
+ * Whether a provider's "no such file" means the file is gone: one that serves
+ * the device's own storage. A cloud provider that is offline and a memory card
+ * that has been taken out say the same of files that still exist.
+ *
+ * The media library hides the files of a card that is out, and its links do
+ * not say which volume they are on, so it is not believed while [cardIsOut].
+ * The storage provider's do: "primary:", or "home:" for the Documents folder
+ * on it.
  */
-internal fun isDeviceStorage(authority: String?, documentId: String?): Boolean =
+internal fun isDeviceStorage(
+    authority: String?,
+    documentId: String?,
+    cardIsOut: Boolean,
+): Boolean =
     when (authority) {
-        "media",
-        "com.android.providers.media.documents",
-        "com.android.providers.downloads.documents",
-        -> true
-        "com.android.externalstorage.documents" ->
-            documentId?.startsWith("primary:") == true
+        in MEDIA_PROVIDERS -> !cardIsOut
+        STORAGE_PROVIDER ->
+            documentId?.startsWith("primary:") == true ||
+                documentId?.startsWith("home:") == true
         else -> false
     }
 
@@ -194,10 +237,13 @@ internal fun isDeviceStorage(authority: String?, documentId: String?): Boolean =
  * A refused or failed open is a FileNotFoundException too, and only its
  * message tells them apart ("open failed: EACCES (Permission denied)"): the
  * provider runs in another process, and the error code it wrapped does not
- * cross over.
+ * cross over. So is a provider that is not running, which says nothing about
+ * the file ("Failed opening content provider: ...").
  */
 internal fun isNoSuchFile(error: Exception): Boolean {
     if (error !is FileNotFoundException) return false
-    val code = Regex("""failed: (E[A-Z0-9]+)""").find(error.message ?: "")
+    val message = error.message ?: ""
+    if (message.contains("content provider", ignoreCase = true)) return false
+    val code = Regex("""failed: (E[A-Z0-9]+)""").find(message)
     return code == null || code.groupValues[1] == "ENOENT"
 }

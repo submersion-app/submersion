@@ -16,6 +16,11 @@ without reading.
 **Spec:** `docs/design/specs/2026-12-23-local-media-missing-evidence-design.md`
 **Issue:** 5589 (the PR says `Refs #5589`).
 
+**Changed in review:** a folder's answer is shared by the files waiting on it and
+never kept (`SingleFlight`, so there is no `expiring_memo.dart`), and Android
+does not believe the media library while a memory card is out. The spec has the
+rules as built.
+
 ## Global Constraints
 
 - "No such file": errno 2 or 20 (macOS, iOS, Linux, Android), 2 or 3 (Windows),

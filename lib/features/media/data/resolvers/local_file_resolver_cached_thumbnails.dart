@@ -286,17 +286,19 @@ extension _CachedThumbnails on LocalFileResolver {
       // inside it, the modification-time stat as well as the probe; what
       // follows writes only to the database and the local cache.
       VerifyResult? found;
+      var isThere = false;
       var isChanged = false;
       var looked = false;
       await _originGate.run(item.id, () async {
         final verdict = found = await probe(item);
-        // A transient error is a file that is there but would not open: the
-        // sandboxed macOS build can stat a linked file by its path, but not
-        // open it without its bookmark. Its modification time still answers.
-        final present =
+        // A transient error can be a file that is there but would not open:
+        // the sandboxed macOS build can stat a linked file by its path, but
+        // not open it without its bookmark. Its modification time still
+        // answers. One that cannot be stat'ed is a connection problem.
+        isThere =
             verdict == VerifyResult.available ||
-            verdict == VerifyResult.transientError;
-        isChanged = present && await changed();
+            (verdict == VerifyResult.transientError && await _isThere(item));
+        isChanged = isThere && await changed();
         looked = true;
         return null;
       });
@@ -310,7 +312,8 @@ extension _CachedThumbnails on LocalFileResolver {
       // Inconclusive, and it writes nothing: let a later render look again,
       // once the share is back. With no modification time in the poster's
       // key, this check is what notices a video replaced in place.
-      if (verdict == VerifyResult.volumeOffline) {
+      if (verdict == VerifyResult.volumeOffline ||
+          (verdict == VerifyResult.transientError && !isThere)) {
         _originChecked.remove(item.id);
         return;
       }
@@ -323,6 +326,12 @@ extension _CachedThumbnails on LocalFileResolver {
     } on Object catch (e) {
       _log.debug('Origin check failed for item ${item.id}', error: e);
     }
+  }
+
+  /// Whether [item]'s file can be stat'ed by its path.
+  Future<bool> _isThere(MediaItem item) async {
+    final path = item.localPath ?? item.filePath;
+    return path != null && path.isNotEmpty && await File(path).exists();
   }
 
   /// Whether [item]'s file was modified after [thumbnail] was written.

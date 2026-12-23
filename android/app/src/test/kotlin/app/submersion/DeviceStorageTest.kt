@@ -13,26 +13,76 @@ import org.junit.Test
 class DeviceStorageTest {
     @Test
     fun theDevicesOwnStorageIsBelieved() {
-        assertTrue(isDeviceStorage("media", null))
-        assertTrue(isDeviceStorage("com.android.providers.media.documents", "image:42"))
-        assertTrue(isDeviceStorage("com.android.providers.downloads.documents", "msf:7"))
+        assertTrue(isDeviceStorage("media", null, cardIsOut = false))
         assertTrue(
-            isDeviceStorage("com.android.externalstorage.documents", "primary:DCIM/a.jpg"),
+            isDeviceStorage("com.android.providers.media.documents", "image:42", cardIsOut = false),
         )
+        assertTrue(
+            isDeviceStorage("com.android.providers.downloads.documents", "msf:7", cardIsOut = false),
+        )
+    }
+
+    // The media provider hides the files of a card that is out, and its links
+    // do not say which volume they are on.
+    @Test
+    fun theMediaProviderIsNotWhileACardIsOut() {
+        assertFalse(isDeviceStorage("media", null, cardIsOut = true))
+        assertFalse(
+            isDeviceStorage("com.android.providers.media.documents", "image:42", cardIsOut = true),
+        )
+        assertFalse(
+            isDeviceStorage("com.android.providers.downloads.documents", "msf:7", cardIsOut = true),
+        )
+    }
+
+    // "home:" is the Documents folder, on primary storage.
+    @Test
+    fun primaryStorageIsBelievedWhetherOrNotACardIsOut() {
+        for (id in listOf("primary:DCIM/a.jpg", "home:dives/a.jpg")) {
+            for (out in listOf(true, false)) {
+                assertTrue(isDeviceStorage("com.android.externalstorage.documents", id, out))
+            }
+        }
     }
 
     @Test
     fun aMemoryCardIsNot() {
-        assertFalse(
-            isDeviceStorage("com.android.externalstorage.documents", "1A2B-3C4D:DCIM/a.jpg"),
-        )
-        assertFalse(isDeviceStorage("com.android.externalstorage.documents", null))
+        for (id in listOf("1A2B-3C4D:DCIM/a.jpg", null)) {
+            assertFalse(
+                isDeviceStorage("com.android.externalstorage.documents", id, cardIsOut = false),
+            )
+        }
     }
 
     @Test
     fun anyOtherProviderIsNot() {
-        assertFalse(isDeviceStorage("com.google.android.apps.docs.storage", "doc=1"))
-        assertFalse(isDeviceStorage(null, null))
+        assertFalse(
+            isDeviceStorage("com.google.android.apps.docs.storage", "doc=1", cardIsOut = false),
+        )
+        assertFalse(isDeviceStorage(null, null, cardIsOut = false))
+    }
+
+    // Opening a cloud document downloads it; one on a memory card does not.
+    @Test
+    fun onlyLocalProvidersAreOpenedForACheck() {
+        assertTrue(isLocalProvider("media"))
+        assertTrue(isLocalProvider("com.android.providers.media.documents"))
+        assertTrue(isLocalProvider("com.android.providers.downloads.documents"))
+        assertTrue(isLocalProvider("com.android.externalstorage.documents"))
+        assertFalse(isLocalProvider("com.google.android.apps.docs.storage"))
+        assertFalse(isLocalProvider(null))
+    }
+
+    // What ContentResolver says when the provider itself is not there.
+    @Test
+    fun aProviderThatIsNotThereIsNotAMissingFile() {
+        for (message in listOf(
+            "No content provider: content://media/external/7",
+            "Failed opening content provider: content://media/external/7",
+            "Dead content provider: content://media/external/7",
+        )) {
+            assertFalse(isNoSuchFile(FileNotFoundException(message)))
+        }
     }
 
     // The media provider runs in another process: only the message of its
