@@ -18,6 +18,7 @@ import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
 import 'package:submersion/features/change_log/data/services/change_log_dependencies.dart';
 import 'package:submersion/features/change_log/data/services/change_log_record_planner.dart';
+import 'package:submersion/features/change_log/data/services/change_log_repair_undo.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_documents.dart';
 import 'package:submersion/features/change_log/data/services/change_log_restored_dive_starts.dart';
 import 'package:submersion/features/change_log/data/services/change_log_restored_starting_switches.dart';
@@ -464,11 +465,17 @@ class ChangeLogRevertService {
             for (final item in applying)
               if (item.removesRecord) item.event,
           ], dependencies);
-          await _repairRestoredSources(applying);
+          // Undoing Repair database would otherwise repeat it here.
+          final undoesRepair = await revertsDatabaseRepair(
+            _repository,
+            plan.operationId,
+          );
+          if (!undoesRepair) await _repairRestoredSources(applying);
           await clearRestoredTankLabels(_db, applying);
           await removeRestoredStartingSwitches(_db, _sync, applying);
           // Raw SQL, which Drift's streams do not see.
-          if (await repairRestoredDiveStarts(_db, applying) > 0) {
+          if (!undoesRepair &&
+              await repairRestoredDiveStarts(_db, applying) > 0) {
             _db.notifyUpdates({TableUpdate.onTable(_db.dives)});
           }
           await clearRevertedReviews(_db, _sync, applying);

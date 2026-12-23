@@ -274,6 +274,7 @@ class _MigrationOutcome {
   bool recompressedRawBlobs = false;
   int rawBlobsLeftUncompressed = 0;
   DataRepairCounts repaired = const DataRepairCounts();
+  bool ranFullPass = false;
 }
 
 final _migrationOutcomes = Expando<_MigrationOutcome>();

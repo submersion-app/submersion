@@ -222,8 +222,9 @@ diver edited, or change only a value with one right answer.
   its rebuilds needs that, and are always switched back on.
 - The page cannot be left, and shows which step is running.
 - The change log records the corrections as one "Database repair" entry, so the
-  diver can see what changed and revert it. The dive start time repair stays
-  unlogged, as everywhere else.
+  diver can see what changed and revert it, dive start times included, which
+  stay unlogged after a sync or an import. Undoing the entry skips the repairs
+  a revert otherwise makes to what it puts back, since they would repeat it.
 - Most corrections stay on this device, as when the same repairs run after a
   sync. Each device makes the same ones, at its next update or from its own
   button, and the page says so when sync is on. The few that already stamp their

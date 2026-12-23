@@ -18,7 +18,7 @@ class DataRepairCounts {
   final int computers;
 
   /// Profile history rows and settings values: bookkeeping no diver would
-  /// recognise as a problem, so it is never shown.
+  /// recognise, so Repair database counts it with the dive details.
   final int internal;
 
   /// Repairs that threw. The others still ran.

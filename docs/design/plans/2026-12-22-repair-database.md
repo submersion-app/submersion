@@ -193,7 +193,7 @@ class DataRepairCounts {
   const DataRepairCounts({this.dives = 0, this.computers = 0, this.internal = 0});
   final int dives;     // sources, computer links, shared cylinders, course links, owner links
   final int computers; // serials, computers registered, connections, gear items
-  final int internal;  // profile history rows and settings values: never shown
+  final int internal;  // profile history rows and settings values
   DataRepairCounts operator +(DataRepairCounts other);
 }
 Future<DataRepairCounts> runDataRepairs(AppDatabase db);

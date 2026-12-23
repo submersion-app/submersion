@@ -189,8 +189,8 @@ class DatabaseRepairService {
     });
 
     await progress.run(RepairStep.diveDetails, () async {
-      final result = await runPeerRowRepairs(_db, _sync);
-      final corrected = pass.dives + result.corrected;
+      final result = await runPeerRowRepairs(_db, _sync, logStartTimes: true);
+      final corrected = pass.dives + pass.internal + result.corrected;
       if (result.failures.isNotEmpty) {
         throw _PartlyDone(corrected, result.failures.first);
       }
@@ -201,7 +201,10 @@ class DatabaseRepairService {
       // Again after the pass: the dive details can bring back a shape these
       // look for, and the pass hides a repair of its own that failed.
       final repaired = await runDataRepairs(_db);
-      progress.addTo(RepairStep.diveDetails, repaired.dives);
+      progress.addTo(
+        RepairStep.diveDetails,
+        repaired.dives + repaired.internal,
+      );
       final corrected = pass.computers + repaired.computers;
       if (repaired.failures > 0) {
         throw _PartlyDone(corrected, '${repaired.failures} repairs failed');

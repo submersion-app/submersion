@@ -1,5 +1,8 @@
 import 'package:submersion/core/database/database.dart';
 
+/// Where dive `moved` starts before it is repaired.
+const kStartOfMovedDive = 1767261000000;
+
 /// The entry of dive `moved`, seven and a half minutes after its start.
 const kEntryOfMovedDive = 1767261450000;
 
@@ -14,11 +17,15 @@ const nameOfLabelledTank =
 
 String _dive(String id, String columns, String values) =>
     'INSERT INTO dives (id, dive_date_time, created_at, updated_at, $columns) '
-    "VALUES ('$id', 1767261000000, 1, 1, $values)";
+    "VALUES ('$id', $kStartOfMovedDive, 1, 1, $values)";
 
 String _source(String id, String diveId, String columns, String values) =>
     'INSERT INTO dive_data_sources (id, dive_id, imported_at, created_at, '
     "$columns) VALUES ('$id', '$diveId', 1, 1, $values)";
+
+/// A filled plan still starting at the plan's time.
+Future<void> insertDiveWithWrongStart(AppDatabase db) =>
+    db.customStatement(_dive('moved', 'entry_time', '$kEntryOfMovedDive'));
 
 /// One row each in four old shapes that older builds left: a combined dive
 /// with its first segment's OTU, a filled plan starting at the plan's time, a
@@ -55,6 +62,20 @@ Future<void> insertWrongDiveDetails(AppDatabase db) async {
     'INSERT INTO service_records (id, equipment_id, service_category, '
         "service_date, created_at, updated_at) VALUES ('sr', 'reg', "
         "'annual', 2000, 1, 1)",
+  ]) {
+    await db.customStatement(sql);
+  }
+}
+
+/// A dive's profile that never got its history row.
+Future<void> insertProfileWithoutHistory(AppDatabase db) async {
+  for (final sql in [
+    'INSERT INTO dives (id, dive_date_time, created_at, updated_at) '
+        "VALUES ('d', 1, 1, 1)",
+    'INSERT INTO dive_profile_series (id, dive_id, is_primary, sample_count, '
+        'start_timestamp, end_timestamp, max_depth, first_depth, last_depth, '
+        'codec_version, samples, created_at, updated_at) '
+        "VALUES ('p', 'd', 0, 0, 0, 0, 0, 0, 0, 1, x'00', 1, 1)",
   ]) {
     await db.customStatement(sql);
   }

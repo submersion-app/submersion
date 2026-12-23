@@ -9,9 +9,12 @@ part of 'app_database_migrations.dart';
 /// the file yet, and when data repairs are owed. Everything a healthy
 /// database needs at every open is below.
 extension BeforeOpenDecision on AppDatabase {
+  /// Whether this connection's open ran the full pass.
+  bool get ranFullPass => _migrationOutcome.ranFullPass;
+
   Future<void> _beforeOpen(OpeningDetails details) async {
     if (await _needsFullPass(details)) {
-      ranFullPass = true;
+      _migrationOutcome.ranFullPass = true;
       final repaired = await runFullPass();
       await _settleFullPass(repaired);
       return;

@@ -6,6 +6,7 @@ import 'package:submersion/core/database/combined_dive_summary_repair.dart';
 import 'package:submersion/core/database/computer_tissue_scalar_move.dart';
 import 'package:submersion/core/database/cylinder_volume_repair.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/dive_start_time_repair.dart';
 import 'package:submersion/core/database/dive_water_temp_fill.dart';
 import 'package:submersion/core/database/duplicate_primary_series_repair.dart';
 import 'package:submersion/core/database/last_service_date_repair.dart';
@@ -71,12 +72,16 @@ class PeerRowRepairResult {
 /// [clearTankLabels] clears the cylinder names an apply changed to a
 /// transmitter's label. Only a sync can tell those from a name the diver
 /// chose, so without it no name is touched.
+///
+/// [logStartTimes] leaves the start time corrections in the change log, for a
+/// repair the diver asked for and can undo. A sync's stay out of it.
 Future<PeerRowRepairResult> runPeerRowRepairs(
   AppDatabase db,
   SyncRepository sync, {
   Iterable<String>? diveIds,
   Iterable<String>? switchDiveIds,
   Future<int> Function()? clearTankLabels,
+  bool logStartTimes = false,
 }) async {
   final repairs = <(String, List<TableInfo>, Future<int> Function())>[
     ('weather times', [db.dives], () => repairWeatherFetchedAtSeconds(db)),
@@ -88,7 +93,9 @@ Future<PeerRowRepairResult> runPeerRowRepairs(
     (
       'dive start times',
       [db.dives],
-      () => repairDiveStartTimesUnlogged(db, diveIds: diveIds),
+      () => logStartTimes
+          ? repairDiveStartTimes(db, diveIds: diveIds)
+          : repairDiveStartTimesUnlogged(db, diveIds: diveIds),
     ),
     (
       'tissue snapshots',

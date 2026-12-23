@@ -67,6 +67,13 @@ void main() {
     "VALUES ('$id', '$id', '$id', 1, 1)",
   );
 
+  Future<void> clearChangeLog() async {
+    await ChangeLogSettler(db).settle();
+    await db.customStatement('DELETE FROM change_log_fields');
+    await db.customStatement('DELETE FROM change_log_events');
+    await db.customStatement('DELETE FROM change_log_operations');
+  }
+
   setUp(() async {
     backups = 0;
     dir = Directory.systemTemp.createTempSync('database_repair');
@@ -188,6 +195,51 @@ void main() {
     expect((await service().run()).foundNothing, isTrue);
   });
 
+  test('a structure no repair can put right is said to be so', () async {
+    await db.customStatement('DROP INDEX idx_dives_diver_datetime');
+    // Nothing brings back a column of the offline map list.
+    await db.customStatement(
+      'ALTER TABLE cached_regions RENAME COLUMN name TO other',
+    );
+
+    final report = await service().run();
+
+    expect(states(report)[RepairStep.structure], RepairStepState.failed);
+    expect(corrected(report)[RepairStep.structure], 1);
+    expect(states(report)[RepairStep.computers], RepairStepState.done);
+    expect((await OpenCheckStore.read(db)).repairsOwed, isTrue);
+  });
+
+  test('what only the second pass could put right is counted too', () async {
+    await insertProfileWithoutHistory(db);
+
+    final report = await service().run(
+      onProgress: (report) {
+        // Another writer gets in the way of the first pass alone.
+        final structure = report.steps[RepairStep.structure]!.state;
+        statements.failOn = structure == RepairStepState.running
+            ? 'INTO dive_profile_series_history'
+            : null;
+      },
+    );
+
+    expect(states(report)[RepairStep.structure], RepairStepState.failed);
+    expect(corrected(report)[RepairStep.diveDetails], 1);
+    expect(await value('SELECT count(*) FROM dive_profile_series_history'), 1);
+  });
+
+  test('a repair the database cannot remember is still a repair', () async {
+    await insertWrongDiveDetails(db);
+    await OpenCheckStore.clearStamp(db);
+    statements.failOn = 'INSERT INTO open_check (id, stamp';
+
+    final report = await service().run();
+
+    expect(states(report).values.toSet(), {RepairStepState.done});
+    expect(await value(combinedOtu), 30);
+    expect((await OpenCheckStore.read(db)).stamp, isNull);
+  });
+
   test('a step that fails does not stop the later ones', () async {
     await insertWrongDiveDetails(db);
     await insertComputer('Teric');
@@ -251,10 +303,7 @@ void main() {
 
   test('the corrections are one change log entry that can be undone', () async {
     await insertWrongDiveDetails(db);
-    await ChangeLogSettler(db).settle();
-    await db.customStatement('DELETE FROM change_log_fields');
-    await db.customStatement('DELETE FROM change_log_events');
-    await db.customStatement('DELETE FROM change_log_operations');
+    await clearChangeLog();
 
     await service().run();
     await ChangeLogSettler(db).settle();
@@ -267,6 +316,56 @@ void main() {
     final revert = ChangeLogRevertService(afterDiveWrites: (_) {});
     await revert.execute(await revert.planOperation(operation.id));
     expect(await value(combinedOtu), 10);
+    expect(await value(startOfMovedDive), kStartOfMovedDive);
+    expect(await value(durationOfSource), 1500);
+    expect(await value(lastServiceDate), 1000);
+  });
+
+  test(
+    'a repair of nothing but a start time can be undone, and the undo too',
+    () async {
+      await insertDiveWithWrongStart(db);
+      await clearChangeLog();
+
+      final report = await service().run();
+      expect(corrected(report)[RepairStep.diveDetails], 1);
+      expect(await value(startOfMovedDive), kEntryOfMovedDive);
+
+      final revert = ChangeLogRevertService(afterDiveWrites: (_) {});
+      Future<void> undo(String operationId) async =>
+          revert.execute(await revert.planOperation(operationId));
+
+      await ChangeLogSettler(db).settle();
+      final repair = (await db.select(db.changeLogOperations).get()).single;
+      var latest = repair.id;
+      // Undoing the repair, the undo, and the undo of that.
+      for (final start in [
+        kStartOfMovedDive,
+        kEntryOfMovedDive,
+        kStartOfMovedDive,
+      ]) {
+        await undo(latest);
+        expect(await value(startOfMovedDive), start);
+        await ChangeLogSettler(db).settle();
+        latest =
+            await value(
+                  "SELECT id FROM change_log_operations WHERE revert_of_id = "
+                  "'$latest'",
+                )
+                as String;
+      }
+    },
+  );
+
+  test('a missing profile history row counts as a correction', () async {
+    await insertProfileWithoutHistory(db);
+
+    final report = await service().run();
+
+    expect(await value('SELECT count(*) FROM dive_profile_series_history'), 1);
+    expect(corrected(report)[RepairStep.diveDetails], 1);
+    expect(report.foundNothing, isFalse);
+    expect((await service().run()).foundNothing, isTrue);
   });
 
   test('a repair that corrects nothing leaves no entry to show', () async {

@@ -128,18 +128,3 @@ BackupOwnership classifyBackupFile({
       ? BackupOwnership.thisDevice
       : BackupOwnership.otherDevice;
 }
-
-DateTime? _lastNameTime;
-
-/// The time to name a backup made at [now] with. Names hold whole seconds, so
-/// a second backup within one would overwrite the first; it takes the next
-/// second no backup of this run has used. A clock set back starts afresh.
-DateTime nextBackupNameTime(DateTime now) {
-  final last = _lastNameTime;
-  final second = now.copyWith(millisecond: 0, microsecond: 0);
-  final taken =
-      last != null &&
-      !second.isAfter(last) &&
-      last.difference(second) < const Duration(minutes: 1);
-  return _lastNameTime = taken ? last.add(const Duration(seconds: 1)) : second;
-}
