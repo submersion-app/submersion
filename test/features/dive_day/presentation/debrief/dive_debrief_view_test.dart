@@ -337,6 +337,32 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('the note keeps its text when the diver goes Back to an earlier '
+      'question and returns', (tester) async {
+    final debrief = await _pump(tester);
+    for (var i = 0; i < 4; i++) {
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+    }
+    await tester.enterText(find.byType(TextField), 'Saw a turtle');
+
+    await tester.tap(find.text('Back'));
+    await tester.pumpAndSettle();
+    expect(find.text('How was the dive?'), findsOneWidget);
+    await tester.tap(find.text('Skip'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Anything to remember?'), findsOneWidget);
+    expect(find.text('Saw a turtle'), findsOneWidget);
+
+    // Past the tap guard that follows a change of question.
+    await tester.pump(kDiveDayTapGuard);
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(debrief.store.dive!.notes, 'Saw a turtle');
+    expect(debrief.closed, 1);
+  });
+
   testWidgets('a second tap straight after an answer does not answer the '
       'next question, whose tile is in the same place', (tester) async {
     final debrief = await _pump(tester);
@@ -357,6 +383,69 @@ void main() {
     await tester.tapAt(where);
     await tester.pumpAndSettle();
     expect(debrief.store.dive!.currentStrength, CurrentStrength.moderate);
+  });
+
+  testWidgets('an answer that was saved is not reported as lost when the '
+      'dive cannot be read back afterwards', (tester) async {
+    final debrief = await _pump(tester);
+    // The debrief has opened; from here every read fails, the save does not.
+    debrief.store.failRead = true;
+
+    await tester.tap(_tile('Good'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(debrief.store.savedCards, [diveVisibilityField.cardId]);
+    expect(find.text('That could not be saved. Try again.'), findsNothing);
+    expect(find.text('How strong was the current?'), findsOneWidget);
+    expect(debrief.closed, 0);
+  });
+
+  testWidgets('a second tap straight after Skip or Back does not move on '
+      'twice: both stay in the same place from one question to the next', (
+    tester,
+  ) async {
+    final debrief = await _pump(tester);
+    final skip = tester.getCenter(find.text('Skip'));
+    final back = tester.getCenter(find.text('Back'));
+
+    await tester.tapAt(skip);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('2 of 5'), findsOneWidget);
+    // The wet finger's second registration.
+    await tester.tapAt(skip);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('2 of 5'), findsOneWidget);
+
+    // A deliberate tap, once the question has settled, skips as usual.
+    await tester.pump(kDiveDayTapGuard);
+    await tester.tapAt(skip);
+    await tester.pump();
+    expect(find.text('3 of 5'), findsOneWidget);
+
+    // Back the same way: from the second question a doubled Back would
+    // close the debrief.
+    await tester.pump(kDiveDayTapGuard);
+    await tester.tapAt(back);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('2 of 5'), findsOneWidget);
+    await tester.tapAt(back);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.text('2 of 5'), findsOneWidget);
+
+    await tester.pump(kDiveDayTapGuard);
+    await tester.tapAt(back);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.text('1 of 5'), findsOneWidget);
+    await tester.tapAt(back);
+    await tester.pumpAndSettle();
+    expect(find.text('1 of 5'), findsOneWidget);
+    expect(debrief.closed, 0);
   });
 
   testWidgets('Skip on the last question closes without a save', (

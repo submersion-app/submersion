@@ -65,6 +65,10 @@ class _DiveDebriefViewState extends ConsumerState<DiveDebriefView> {
   /// Runs the after-edit rules; taken when the debrief opens.
   Future<Future<void> Function()>? _rules;
 
+  /// What is typed for the note. Held here rather than by the note's own
+  /// question, so it is still there after a Back to an earlier question.
+  final _note = TextEditingController();
+
   DebriefQuestion get _question => DebriefQuestion.values[_index];
 
   @override
@@ -84,6 +88,7 @@ class _DiveDebriefViewState extends ConsumerState<DiveDebriefView> {
       _closed = true;
       if (!_saving) unawaited(_runRules());
     }
+    _note.dispose();
     super.dispose();
   }
 
@@ -189,7 +194,19 @@ class _DiveDebriefViewState extends ConsumerState<DiveDebriefView> {
         await _runRules();
         return;
       }
-      final fresh = await store.read(widget.diveId);
+      // The answer is saved. A re-read that fails must not read as a save
+      // that failed: the diver would be told the answer was lost. The dive
+      // as last read stands in until the next answer reads it again.
+      Dive? fresh;
+      try {
+        fresh = await store.read(widget.diveId);
+      } catch (e, stackTrace) {
+        _log.error(
+          'Failed to read a dive back after a debrief answer',
+          error: e,
+          stackTrace: stackTrace,
+        );
+      }
       if (_closed) {
         await _runRules();
         return;
@@ -301,6 +318,7 @@ class _DiveDebriefViewState extends ConsumerState<DiveDebriefView> {
         );
       case DebriefQuestion.note:
         return DebriefNote(
+          controller: _note,
           addsToExisting: dive.notes.trim().isNotEmpty,
           onDone: (text) => _answer((d) => withNoteAdded(d, text)),
         );
@@ -392,24 +410,31 @@ class _DiveDebriefViewState extends ConsumerState<DiveDebriefView> {
                       padding: const EdgeInsets.symmetric(
                         vertical: Spacing.s16,
                       ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: OutlinedButton(
-                              style: navStyle,
-                              onPressed: _saving ? null : _back,
-                              child: Text(l10n.diveDay_debrief_back),
+                      // Back and Skip are in the same place for every
+                      // question too: the second half of a double tap must
+                      // not skip the next one as well, or go back twice and
+                      // close the debrief.
+                      child: DiveDayTapGuard(
+                        token: _index,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: OutlinedButton(
+                                style: navStyle,
+                                onPressed: _saving ? null : _back,
+                                child: Text(l10n.diveDay_debrief_back),
+                              ),
                             ),
-                          ),
-                          const SizedBox(width: Spacing.s12),
-                          Expanded(
-                            child: OutlinedButton(
-                              style: navStyle,
-                              onPressed: _saving ? null : _next,
-                              child: Text(l10n.diveDay_debrief_skip),
+                            const SizedBox(width: Spacing.s12),
+                            Expanded(
+                              child: OutlinedButton(
+                                style: navStyle,
+                                onPressed: _saving ? null : _next,
+                                child: Text(l10n.diveDay_debrief_skip),
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),

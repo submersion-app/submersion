@@ -14,6 +14,7 @@ Dive dive(
   bool isDraft = false,
   bool isPlanned = false,
   GeoPoint? entryLocation,
+  Duration? runtime,
 }) => Dive(
   id: id,
   dateTime: entry,
@@ -22,6 +23,7 @@ Dive dive(
   isDraft: isDraft,
   isPlanned: isPlanned,
   entryLocation: entryLocation,
+  runtime: runtime,
 );
 
 /// The dives of a dive day (#6052).
@@ -46,6 +48,21 @@ void main() {
     test('drops a dive still open from yesterday: it has no exit today', () {
       final open = dive('open', entry: at(21, 23, 40));
       expect(diveDayDives([open], today: today), isEmpty);
+    });
+
+    test('keeps a dive logged by hand late yesterday whose runtime ends '
+        'today, though it has no exit time', () {
+      final night = dive(
+        'night',
+        entry: at(21, 23, 40),
+        runtime: const Duration(minutes: 50),
+      );
+      final evening = dive(
+        'evening',
+        entry: at(21, 20),
+        runtime: const Duration(minutes: 50),
+      );
+      expect(diveDayDives([evening, night], today: today), [night]);
     });
 
     test('drops a plan not yet dived, keeps a draft and a logged dive', () {
@@ -97,6 +114,58 @@ void main() {
     test('is null with no dive surfaced', () {
       expect(lastSurfaced(const []), isNull);
       expect(lastSurfaced([dive('open', entry: at(22, 10))]), isNull);
+    });
+
+    test('counts a dive logged by hand with a runtime and no exit time', () {
+      final marked = dive(
+        'marked',
+        entry: at(22, 8),
+        exit: at(22, 9),
+        isDraft: true,
+      );
+      final byHand = dive(
+        'by hand',
+        entry: at(22, 10),
+        runtime: const Duration(minutes: 45),
+      );
+      expect(lastSurfaced([marked, byHand]), byHand);
+      expect(lastSurfaced([byHand, marked]), byHand);
+    });
+  });
+
+  group('surfacedAt', () {
+    test('is the exit time when the dive has one', () {
+      final marked = dive(
+        'marked',
+        entry: at(22, 8),
+        exit: at(22, 9),
+        runtime: const Duration(minutes: 40),
+      );
+      expect(surfacedAt(marked), at(22, 9));
+    });
+
+    test('is the entry plus the runtime for a logged dive with no exit', () {
+      final byHand = dive(
+        'by hand',
+        entry: at(22, 10),
+        runtime: const Duration(minutes: 45),
+      );
+      expect(surfacedAt(byHand), at(22, 10, 45));
+    });
+
+    test('is null for a draft still in the water, whatever runtime the plan '
+        'it adopted left it', () {
+      final open = dive(
+        'open',
+        entry: at(22, 10),
+        isDraft: true,
+        runtime: const Duration(minutes: 45),
+      );
+      expect(surfacedAt(open), isNull);
+    });
+
+    test('is null for a logged dive with neither an exit nor a runtime', () {
+      expect(surfacedAt(dive('bare', entry: at(22, 10))), isNull);
     });
   });
 

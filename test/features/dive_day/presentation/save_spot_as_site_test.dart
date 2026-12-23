@@ -50,7 +50,7 @@ void main() {
           done = true;
         });
 
-        // Past the pauses between its attempts.
+        // Past the longest a single attempt may wait for a fix.
         async.elapse(const Duration(seconds: 30));
 
         expect(done, isTrue);
@@ -270,6 +270,64 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.textContaining('new site page'), findsNothing);
       expect(_button('Surfaced'), findsOneWidget);
+    });
+
+    testWidgets('a fix that arrives after the diver has opened a dive opens '
+        'nothing over that page, and says nothing over it', (tester) async {
+      for (final arriving in [const GeoPoint(24.95, -80.45), null]) {
+        final fix = Completer<GeoPoint?>();
+        await pumpDiveDay(
+          tester,
+          recording: true,
+          dives: [dayDive('a', entry: wall(9), exit: wall(10), rating: 3)],
+          extraOverrides: [
+            diveDayOneShotFixProvider.overrideWithValue(() => fix.future),
+          ],
+        );
+
+        await tester.tap(_button('Save this spot as a site'));
+        await tester.pump();
+        await tester.tap(find.byTooltip('Open dive'));
+        await tester.pumpAndSettle();
+        expect(find.text('dive page a'), findsOneWidget);
+
+        fix.complete(arriving);
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull);
+        expect(find.textContaining('new site page'), findsNothing);
+        expect(find.textContaining('No position yet'), findsNothing);
+        expect(find.text('dive page a'), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('ending the day while a fix is still awaited leaves Start '
+        'dive day usable, though it is drawn where Save this spot was', (
+      tester,
+    ) async {
+      final fix = Completer<GeoPoint?>();
+      final day = await pumpDiveDay(
+        tester,
+        recording: true,
+        extraOverrides: [
+          diveDayOneShotFixProvider.overrideWithValue(() => fix.future),
+        ],
+      );
+
+      await tester.tap(_button('Save this spot as a site'));
+      await tester.pump();
+      await tester.tap(_button('End dive day'));
+      await settleStep(tester);
+      expect(day.recorder.log, ['stop']);
+
+      await tester.tap(_button('Start dive day'));
+      await tester.pumpAndSettle();
+      expect(day.recorder.log, ['stop', 'start']);
+
+      fix.complete(null);
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     });
 
     testWidgets('it is not offered before the day starts or in the water', (

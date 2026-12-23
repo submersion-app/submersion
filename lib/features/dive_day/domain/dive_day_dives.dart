@@ -3,33 +3,56 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 bool _sameDay(DateTime a, DateTime b) =>
     a.year == b.year && a.month == b.month && a.day == b.day;
 
+/// When [dive] came out of the water, or null when that is not known: its
+/// exit time, else its entry plus how long it took.
+///
+/// A dive logged by hand usually carries a runtime and no exit time, and is
+/// out of the water all the same. A draft with no exit is still in it: its
+/// only window is its two taps, so a runtime left by the plan it adopted
+/// says nothing ([Dive.effectiveRuntime]).
+DateTime? surfacedAt(Dive dive) {
+  final exit = dive.exitTime;
+  if (exit != null) return exit;
+  final took = dive.effectiveRuntime;
+  return took == null ? null : dive.effectiveEntryTime.add(took);
+}
+
 /// The dives of [today]'s dive day (issue #6052), oldest entry first: every
 /// dive of [dives] that went in or came out on [today]'s calendar date,
 /// drafts and logged dives alike. A plan not yet dived is not one of them.
 ///
-/// Counting the exit keeps a dive that crossed midnight, or one left open
-/// from the day before and surfaced today, on the day it ended. [today] and
-/// the dive times are wall clock flagged UTC, compared as they are.
+/// Counting when it came out ([surfacedAt]) keeps a dive that crossed
+/// midnight, or one left open from the day before and surfaced today, on
+/// the day it ended. [today] and the dive times are wall clock flagged UTC,
+/// compared as they are.
 List<Dive> diveDayDives(Iterable<Dive> dives, {required DateTime today}) {
+  bool cameOutToday(Dive dive) {
+    final out = surfacedAt(dive);
+    return out != null && _sameDay(out, today);
+  }
+
   final day = [
     for (final dive in dives)
       if (!dive.isPlanned &&
-          (_sameDay(dive.effectiveEntryTime, today) ||
-              (dive.exitTime != null && _sameDay(dive.exitTime!, today))))
+          (_sameDay(dive.effectiveEntryTime, today) || cameOutToday(dive)))
         dive,
   ];
   day.sort((a, b) => a.effectiveEntryTime.compareTo(b.effectiveEntryTime));
   return day;
 }
 
-/// The dive of [dayDives] that came out of the water last, or null when
-/// none has surfaced.
+/// The dive of [dayDives] that came out of the water last ([surfacedAt]),
+/// or null when none has surfaced.
 Dive? lastSurfaced(List<Dive> dayDives) {
   Dive? last;
+  DateTime? lastOut;
   for (final dive in dayDives) {
-    final exit = dive.exitTime;
-    if (exit == null) continue;
-    if (last == null || exit.isAfter(last.exitTime!)) last = dive;
+    final out = surfacedAt(dive);
+    if (out == null) continue;
+    if (lastOut == null || out.isAfter(lastOut)) {
+      last = dive;
+      lastOut = out;
+    }
   }
   return last;
 }

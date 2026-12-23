@@ -85,6 +85,9 @@ Future<void> saveSpotAsSite(BuildContext context, WidgetRef ref) async {
   final noFix = context.l10n.diveDay_noFix;
   final messenger = ScaffoldMessenger.of(context);
   final router = GoRouter.of(context);
+  // The page's own route, to tell afterwards whether it is still the one in
+  // front.
+  final route = ModalRoute.of(context);
   GeoPoint? fix;
   try {
     fix = await freshestFix(
@@ -94,9 +97,11 @@ Future<void> saveSpotAsSite(BuildContext context, WidgetRef ref) async {
   } catch (e, stackTrace) {
     _log.error('Failed to get a position', error: e, stackTrace: stackTrace);
   }
-  // A fix can take half a minute. A diver who has left the page by then, or
-  // gone in, did not ask for a form or a message over what they see now.
+  // A fix can take half a minute. A diver who has left the page by then,
+  // opened a dive over it, or gone in, did not ask for a form or a message
+  // over what they see now.
   if (!context.mounted) return;
+  if (route != null && !route.isCurrent) return;
   if (ref.read(diveDayStepProvider) != DiveDayStep.betweenDives) return;
   if (fix == null) {
     messenger.showSnackBar(SnackBar(content: Text(noFix)));

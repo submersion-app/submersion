@@ -78,7 +78,11 @@ Future<GpsStartOutcome> enterWaterStartingRecording(
       _log.error('Failed to mark a dive', error: e, stackTrace: stackTrace);
       onMarkFailed?.call();
     }
-    ref.invalidate(markingDraftProvider);
+    // A caller that left the tree while the mark was being saved has no ref
+    // left to ask with: using it would throw from here, in place of how the
+    // start went. The dives table's tick re-reads the draft for whoever is
+    // still watching.
+    if (ref.context.mounted) ref.invalidate(markingDraftProvider);
   }
 }
 

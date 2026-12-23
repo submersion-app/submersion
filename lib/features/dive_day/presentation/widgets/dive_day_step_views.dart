@@ -110,6 +110,15 @@ class DiveDayNotice extends StatelessWidget {
   }
 }
 
+/// The buttons of the plain steps, each under a key of its own.
+///
+/// Two steps' buttons are the same kind of widget in the same slots, so
+/// without a key the framework hands one step's button, with whatever it
+/// was doing, to the button the next step draws there: a Save this spot
+/// still waiting for its fix when the day ends would leave Start dive day
+/// disabled until the fix came or timed out.
+enum _StepButton { start, enterWater, saveSpot, end }
+
 /// Ready: nothing recording. One big button starts the day; a smaller one
 /// marks a dive anyway, with its time only when there is no position to be
 /// had.
@@ -126,12 +135,14 @@ class DiveDayReadyControls {
     final l10n = context.l10n;
     return [
       DiveDayActionButton(
+        key: const ValueKey(_StepButton.start),
         label: l10n.diveDay_start,
         icon: Icons.play_arrow,
         onPressed: onStart,
       ),
       if (notice != null) DiveDayNotice(icon: Icons.location_off, text: notice),
       DiveDayActionButton(
+        key: const ValueKey(_StepButton.enterWater),
         label: l10n.gpsLogger_enteredWater,
         icon: Icons.scuba_diving,
         primary: false,
@@ -164,12 +175,14 @@ class DiveDayBetweenDivesControls {
       if (onEnterWater == null) const _ChooseDiver(),
       if (onSaveSpot != null)
         DiveDayActionButton(
+          key: const ValueKey(_StepButton.saveSpot),
           label: l10n.diveDay_saveSpot,
           icon: Icons.add_location_alt,
           primary: false,
           onPressed: onSaveSpot,
         ),
       DiveDayActionButton(
+        key: const ValueKey(_StepButton.end),
         label: l10n.diveDay_end,
         icon: Icons.stop,
         primary: false,

@@ -15,9 +15,19 @@ class _Dives extends Fake implements DiveRepository {
   var dives = <Dive>[];
   final changes = StreamController<void>.broadcast();
   final reads = <({DateTime start, DateTime end, String? diverId})>[];
+  final draftReads = <String?>[];
 
   @override
   Stream<void> watchDivesChanges() => changes.stream;
+
+  @override
+  Future<List<Dive>> getDraftDives({String? diverId}) async {
+    draftReads.add(diverId);
+    return [
+      for (final dive in dives)
+        if (dive.isDraft) dive,
+    ];
+  }
 
   @override
   Future<List<Dive>> getDivesInRange(
@@ -107,6 +117,51 @@ void main() {
       );
     },
   );
+
+  test('a draft left open for days and surfaced today is one of the dives of '
+      'the day', () async {
+    repo.dives = [
+      Dive(
+        id: 'forgotten',
+        dateTime: DateTime.utc(2026, 12, 19, 16),
+        entryTime: DateTime.utc(2026, 12, 19, 16),
+        exitTime: DateTime.utc(2026, 12, 22, 8, 5),
+        isDraft: true,
+      ),
+      _dive(
+        'today',
+        DateTime.utc(2026, 12, 22, 9),
+        exit: DateTime.utc(2026, 12, 22, 10),
+      ),
+    ];
+    final c = await container();
+    clock.add(DateTime.utc(2026, 12, 22, 14));
+    await pumpEventQueue();
+
+    final dives = await c.read(diveDayDivesProvider.future);
+
+    expect(dives.map((d) => d.id), ['forgotten', 'today']);
+    expect(repo.draftReads.last, 'a');
+  });
+
+  test('a draft read both ways is listed once', () async {
+    repo.dives = [
+      Dive(
+        id: 'draft',
+        dateTime: DateTime.utc(2026, 12, 22, 9),
+        entryTime: DateTime.utc(2026, 12, 22, 9),
+        exitTime: DateTime.utc(2026, 12, 22, 10),
+        isDraft: true,
+      ),
+    ];
+    final c = await container();
+    clock.add(DateTime.utc(2026, 12, 22, 14));
+    await pumpEventQueue();
+
+    final dives = await c.read(diveDayDivesProvider.future);
+
+    expect(dives.map((d) => d.id), ['draft']);
+  });
 
   test('with no current diver the list is empty and nothing is read', () async {
     repo.dives = [_dive('x', DateTime.utc(2026, 12, 22, 9))];

@@ -104,6 +104,27 @@ Future<void> _waitUntil(bool Function() condition) async {
   }
 }
 
+/// Holds every track insert open until [gate] completes, and counts them.
+class _GatedStartRepository extends GpsTrackRepository {
+  final gate = Completer<void>();
+  int starts = 0;
+
+  @override
+  Future<String> startTrack({
+    required int startTimeMs,
+    required int tzOffsetMinutes,
+    String? deviceName,
+  }) async {
+    starts++;
+    await gate.future;
+    return super.startTrack(
+      startTimeMs: startTimeMs,
+      tzOffsetMinutes: tzOffsetMinutes,
+      deviceName: deviceName,
+    );
+  }
+}
+
 void main() {
   late AppDatabase db;
   late GpsTrackRepository repo;
@@ -205,6 +226,65 @@ void main() {
     expect(await repo.getTrack(trackId), isNull);
   });
 
+  test('two starts while the first track insert is pending make one '
+      'recording, which stop then ends', () async {
+    final gated = _GatedStartRepository();
+    final fixes = StreamController<Position>.broadcast();
+    var streams = 0;
+    final r = GpsTrackRecorder(
+      repository: gated,
+      positionStreamFactory: (_) {
+        streams++;
+        return fixes.stream;
+      },
+    );
+
+    // Start dive day and Entered water tapped a moment apart: the second
+    // arrives before the first has its track.
+    final first = r.start(notificationTitle: 't', notificationText: 'x');
+    final second = r.start(notificationTitle: 't', notificationText: 'x');
+    gated.gate.complete();
+    await Future.wait([first, second]);
+
+    expect(gated.starts, 1);
+    expect(streams, 1);
+    expect(r.isRecording, isTrue);
+    final trackId = r.state.trackId!;
+
+    fixes.add(fix(lat: 10, lon: 20));
+    await pumpEventQueue();
+    expect(r.state.pointCount, 1);
+
+    await r.stop();
+    expect(r.isRecording, isFalse);
+    // Nothing is left listening: a fix after the stop is recorded nowhere.
+    expect(fixes.hasListener, isFalse);
+    expect((await gated.getTrack(trackId))?.endTime, isNotNull);
+    await fixes.close();
+  });
+
+  test('a start that fails does not block the next one', () async {
+    var fail = true;
+    final r = GpsTrackRecorder(
+      repository: repo,
+      positionStreamFactory: (_) {
+        if (fail) throw StateError('no location plugin');
+        return controller.stream;
+      },
+    );
+
+    await expectLater(
+      r.start(notificationTitle: 't', notificationText: 'x'),
+      throwsStateError,
+    );
+    fail = false;
+    await r.stop();
+    await r.start(notificationTitle: 't', notificationText: 'x');
+
+    expect(r.isRecording, isTrue);
+    await r.stop();
+  });
+
   test('start while recording is a no-op', () async {
     await recorder.start(notificationTitle: 't', notificationText: 'x');
     final id = recorder.state.trackId;
@@ -243,6 +323,28 @@ void main() {
       expect(last.position, const GeoPoint(10.5, 20.5));
       expect(last.at.isUtc, isTrue);
       expect(last.at.isBefore(before), isFalse);
+    });
+
+    test('a cached position handed over as the stream starts keeps its own '
+        'age, not the moment it arrived', () async {
+      await recorder.start(notificationTitle: 't', notificationText: 'x');
+      // iOS hands a stream its last known position first: where the phone
+      // was an hour ago, at the harbour.
+      final taken = DateTime.now().toUtc().subtract(const Duration(hours: 1));
+      controller.add(fix(lat: 10, lon: 20, time: taken));
+      await pumpEventQueue();
+
+      expect(recorder.lastRealFix!.position, const GeoPoint(10, 20));
+      expect(recorder.lastRealFix!.at, taken);
+    });
+
+    test('a fix stamped ahead of the clock is as old as its arrival', () async {
+      await recorder.start(notificationTitle: 't', notificationText: 'x');
+      final ahead = DateTime.now().toUtc().add(const Duration(hours: 1));
+      controller.add(fix(lat: 10, lon: 20, time: ahead));
+      await pumpEventQueue();
+
+      expect(recorder.lastRealFix!.at.isBefore(ahead), isTrue);
     });
 
     test('ignores a fix too inaccurate to record', () async {

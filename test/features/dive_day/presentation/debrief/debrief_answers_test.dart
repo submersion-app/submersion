@@ -300,6 +300,24 @@ void main() {
       expect(diveOwedDebrief([earlier, answered], offered: const {}), isNull);
     });
 
+    test('nothing is owed while a dive of the day is still in the water: a '
+        'day that shows one has not caught up with its Surfaced', () {
+      final earlier = _dive(id: 'earlier', exit: exit);
+      final inWater = _dive(id: 'open', entry: DateTime.utc(2026, 12, 22, 11));
+      expect(diveOwedDebrief([earlier, inWater], offered: const {}), isNull);
+    });
+
+    test('nothing is owed when a dive logged by hand surfaced after the '
+        'draft, though it carries a runtime and no exit time', () {
+      final earlier = _dive(id: 'earlier', exit: exit);
+      final byHand = _dive(
+        id: 'by hand',
+        entry: DateTime.utc(2026, 12, 22, 11),
+        isDraft: false,
+      ).copyWith(runtime: const Duration(minutes: 40));
+      expect(diveOwedDebrief([earlier, byHand], offered: const {}), isNull);
+    });
+
     test('a draft that kept the notes of its plan is still owed', () {
       final dive = _dive(exit: exit, notes: 'Plan: wall dive');
       expect(diveOwedDebrief([dive], offered: const {}), dive);

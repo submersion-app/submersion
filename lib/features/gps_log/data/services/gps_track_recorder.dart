@@ -96,22 +96,53 @@ class GpsTrackRecorder {
   Stream<GpsRecorderState> get states => _stateController.stream;
   bool get isRecording => _state.status == GpsRecorderStatus.recording;
 
-  /// Where the device last really was, and when that fix arrived (real UTC):
+  /// Where the device last really was, and when it was there (real UTC):
   /// null while idle and before the first usable fix. Unlike
   /// [GpsRecorderState.lastFixAt], a keepalive point does not refresh it, so
   /// its age is the true age of the position (issue #6052).
+  ///
+  /// The time is the fix's own, not the moment it arrived: as a stream
+  /// starts, iOS hands over the last position it knew, which can be hours
+  /// old and miles away, and stamping that with its arrival would pass it
+  /// off as where the device is now. A fix stamped ahead of the clock is no
+  /// newer than its arrival.
   ({GeoPoint position, DateTime at})? get lastRealFix {
     final position = _lastPosition;
-    final at = _lastRealFixAt;
-    if (position == null || at == null) return null;
-    return (position: GeoPoint(position.latitude, position.longitude), at: at);
+    final arrived = _lastRealFixAt;
+    if (position == null || arrived == null) return null;
+    final taken = position.timestamp.toUtc();
+    return (
+      position: GeoPoint(position.latitude, position.longitude),
+      at: taken.isBefore(arrived) ? taken : arrived,
+    );
   }
 
+  /// The start under way, if any: see [start].
+  Future<void>? _starting;
+
+  /// Starts a recording, unless one is running or already starting.
+  ///
+  /// The recording state is set only once the track's row exists, so a
+  /// second call arriving in between (Start dive day and Entered water
+  /// tapped a moment apart, issue #6052) used to pass the [isRecording]
+  /// test too. It made a second track and took over the subscription and
+  /// timers, leaving the first recording running with nothing able to stop
+  /// it. Every caller in that gap now shares the one start.
   Future<void> start({
     required String notificationTitle,
     required String notificationText,
+  }) {
+    if (isRecording) return Future<void>.value();
+    return _starting ??= _start(
+      notificationTitle: notificationTitle,
+      notificationText: notificationText,
+    ).whenComplete(() => _starting = null);
+  }
+
+  Future<void> _start({
+    required String notificationTitle,
+    required String notificationText,
   }) async {
-    if (isRecording) return;
     final now = DateTime.now();
     final trackId = await _repository.startTrack(
       startTimeMs: toWallClockEpochSeconds(now.toUtc()) * 1000,

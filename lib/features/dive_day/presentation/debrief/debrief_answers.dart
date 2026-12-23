@@ -131,7 +131,17 @@ Dive withNoteAdded(Dive dive, String text) {
 /// to surface, when it is still a draft (made by the marks, not yet filled
 /// by a download), has no tap answer and was not [offered] this session.
 /// Earlier dives of the day are reached from the list, never opened.
+///
+/// Nothing is owed while a dive of [dayDives] is still in the water. The
+/// caller asks only once no dive is open on the device, so a day that shows
+/// one has not caught up with its Surfaced yet (the day is re-read on the
+/// dives table's delayed tick, the open dive at once after a tap on the
+/// recording strip). Its last surfaced dive is then the one before the dive
+/// just made, and the answers would go to the wrong dive.
 Dive? diveOwedDebrief(List<Dive> dayDives, {required Set<String> offered}) {
+  if (dayDives.any((dive) => dive.isDraft && dive.exitTime == null)) {
+    return null;
+  }
   final last = lastSurfaced(dayDives);
   if (last == null || !last.isDraft) return null;
   if (offered.contains(last.id) || debriefHasTapAnswer(last)) return null;

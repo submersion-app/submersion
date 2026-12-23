@@ -48,14 +48,22 @@ final diveDayDivesProvider = FutureProvider.autoDispose<List<Dive>>((
   if (diverId == null) return const [];
   // A day either side of today's start: a dive that went in late yesterday
   // and came out today is filed under yesterday's date.
-  final dives = await repository.getDivesInRange(
+  final recent = await repository.getDivesInRange(
     today.subtract(const Duration(days: 1)),
     today
         .add(const Duration(days: 1))
         .subtract(const Duration(milliseconds: 1)),
     diverId: diverId,
   );
-  return diveDayDives(dives, today: today);
+  // And the diver's drafts, whenever they began: one left open for days (a
+  // forgotten Surfaced) and closed today came out today, but is filed under
+  // the date it went in, outside that range.
+  final drafts = await repository.getDraftDives(diverId: diverId);
+  final seen = <String>{};
+  return diveDayDives([
+    for (final dive in [...recent, ...drafts])
+      if (seen.add(dive.id)) dive,
+  ], today: today);
 });
 
 /// The dive whose debrief the page is showing, or null. Held in memory

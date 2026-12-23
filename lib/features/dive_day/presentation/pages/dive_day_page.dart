@@ -157,7 +157,10 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
   void _openOwedDebrief() {
     // While either re-reads it still carries what it had before the mark:
     // the day without the dive that just surfaced would offer the dive
-    // before it. Each calls back here when it settles.
+    // before it. Each calls back here when it settles. A day that has not
+    // begun to re-read yet (the recording strip's button re-reads the open
+    // draft at once) still shows that dive in the water, and
+    // [diveOwedDebrief] offers nothing from it.
     final draft = ref.read(markingDraftProvider);
     if (draft.isLoading || !draft.hasValue || draft.value != null) return;
     if (ref.read(openDebriefProvider) != null) return;
@@ -178,7 +181,8 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
     ref.read(openDebriefProvider.notifier).open(diveId);
   }
 
-  void _saveFailed(ScaffoldMessengerState messenger, String message) {
+  /// Tells the diver that something did not work, in a snack bar.
+  void _say(ScaffoldMessengerState messenger, String message) {
     messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 
@@ -189,8 +193,39 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
     });
   }
 
-  Future<void> _start() async =>
-      _noteStart(await startGpsRecording(ref, context.l10n));
+  /// Starts the day's recording. A start that throws (the track could not
+  /// be written, the location plugin refused) says so: the big button would
+  /// otherwise come back with nothing to show for the tap.
+  Future<void> _start() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      _noteStart(await startGpsRecording(ref, l10n));
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to start the recording',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      _say(messenger, l10n.common_error_tryAgain);
+    }
+  }
+
+  /// Ends the day's recording. A stop that throws says so, as a start does.
+  Future<void> _end() async {
+    final failed = context.l10n.common_error_tryAgain;
+    final messenger = ScaffoldMessenger.of(context);
+    try {
+      await stopGpsRecording(context, ref);
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to stop the recording',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      _say(messenger, failed);
+    }
+  }
 
   /// "Entered water" with nothing recording: the recording is tried first,
   /// and the dive is marked either way. A mark that fails says so, as it
@@ -204,7 +239,7 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
         ref,
         context.l10n,
         diverId,
-        onMarkFailed: () => _saveFailed(messenger, failed),
+        onMarkFailed: () => _say(messenger, failed),
       ),
     );
   }
@@ -216,9 +251,9 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
       await ref.read(diveMarkServiceProvider).enteredWater(diverId: diverId);
     } catch (e, stackTrace) {
       _log.error('Failed to mark a dive', error: e, stackTrace: stackTrace);
-      _saveFailed(messenger, failed);
+      _say(messenger, failed);
     }
-    ref.invalidate(markingDraftProvider);
+    _rereadOpenDraft();
   }
 
   Future<void> _surfaced() async {
@@ -233,9 +268,17 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
         error: e,
         stackTrace: stackTrace,
       );
-      _saveFailed(messenger, failed);
+      _say(messenger, failed);
     }
-    ref.invalidate(markingDraftProvider);
+    _rereadOpenDraft();
+  }
+
+  /// Re-reads the open draft at once after a mark made here, rather than on
+  /// the dives table's next tick. A page left while the mark was being
+  /// saved has no ref left to ask with, and the tick serves whoever is
+  /// still watching.
+  void _rereadOpenDraft() {
+    if (mounted) ref.invalidate(markingDraftProvider);
   }
 
   Widget Function({required bool scrollable})? _listBuilder(List<Dive> dives) {
@@ -254,6 +297,7 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
     final step = ref.watch(diveDayStepProvider);
     final diverId = ref.watch(currentDiverIdProvider);
     final dives = ref.watch(diveDayDivesProvider).value ?? const <Dive>[];
+    final lastOut = lastSurfaced(dives);
 
     final Widget body = switch (step) {
       DiveDayStep.inWater => DiveDayInWaterView(
@@ -271,8 +315,8 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
         controls: DiveDayBetweenDivesControls.build(
           context,
           onEnterWater: diverId == null ? null : () => _enterWater(diverId),
-          onEnd: () => stopGpsRecording(context, ref),
-          lastSurfacedAt: lastSurfaced(dives)?.exitTime,
+          onEnd: _end,
+          lastSurfacedAt: lastOut == null ? null : surfacedAt(lastOut),
           onSaveSpot: () => saveSpotAsSite(context, ref),
         ),
         list: _listBuilder(dives),

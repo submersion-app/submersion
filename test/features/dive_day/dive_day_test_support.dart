@@ -141,6 +141,12 @@ class SpyDayRecorder extends GpsTrackRecorder {
   /// What [lastRealFix] returns.
   ({GeoPoint position, DateTime at})? fix;
 
+  /// Makes start() fail, as a track that cannot be written would.
+  bool failStart = false;
+
+  /// Makes stop() fail, as a track that cannot be finalized would.
+  bool failStop = false;
+
   @override
   GpsRecorderState get state => _current;
 
@@ -160,6 +166,7 @@ class SpyDayRecorder extends GpsTrackRecorder {
     required String notificationTitle,
     required String notificationText,
   }) async {
+    if (failStart) throw StateError('no track');
     log.add('start');
     _set(_recording);
   }
@@ -169,6 +176,7 @@ class SpyDayRecorder extends GpsTrackRecorder {
     // The provider stops the recorder as it is disposed; that is not a
     // stop the test asked about.
     if (_updates.isClosed) return;
+    if (failStop) throw StateError('track not finalized');
     log.add('stop');
     _set(const GpsRecorderState());
   }

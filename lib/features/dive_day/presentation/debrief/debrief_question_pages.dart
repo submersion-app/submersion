@@ -124,29 +124,22 @@ class DebriefRating extends StatelessWidget {
 }
 
 /// A few words to add to the dive's notes, and a big Done.
-class DebriefNote extends StatefulWidget {
+class DebriefNote extends StatelessWidget {
   const DebriefNote({
     super.key,
+    required this.controller,
     required this.addsToExisting,
     required this.onDone,
   });
 
+  /// Holds what is typed. Owned by the debrief, not by this question, so
+  /// the words are still there when the diver goes Back to an earlier
+  /// question and returns.
+  final TextEditingController controller;
+
   /// Whether the dive already has notes, which this adds to.
   final bool addsToExisting;
   final Future<void> Function(String text) onDone;
-
-  @override
-  State<DebriefNote> createState() => _DebriefNoteState();
-}
-
-class _DebriefNoteState extends State<DebriefNote> {
-  final _controller = TextEditingController();
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -156,7 +149,7 @@ class _DebriefNoteState extends State<DebriefNote> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TextField(
-          controller: _controller,
+          controller: controller,
           minLines: 3,
           maxLines: 6,
           textCapitalization: TextCapitalization.sentences,
@@ -165,7 +158,7 @@ class _DebriefNoteState extends State<DebriefNote> {
             border: const OutlineInputBorder(),
           ),
         ),
-        if (widget.addsToExisting) ...[
+        if (addsToExisting) ...[
           const SizedBox(height: Spacing.s8),
           Text(
             l10n.diveDay_debrief_noteAdded,
@@ -179,7 +172,7 @@ class _DebriefNoteState extends State<DebriefNote> {
           label: l10n.diveDay_debrief_done,
           icon: Icons.check,
           primary: false,
-          onPressed: () => widget.onDone(_controller.text),
+          onPressed: () => onDone(controller.text),
         ),
       ],
     );

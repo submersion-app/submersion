@@ -11,11 +11,11 @@ const Duration kDiveDayTapGuard = Duration(milliseconds: 600);
 /// Ignores touches on [child] for [kDiveDayTapGuard] after [token] changes.
 ///
 /// Dive day draws each step's big button in the same place, and each
-/// debrief question's tiles in the same places, so that the next tap needs
-/// no aiming. That also means the second half of a double tap would land on
-/// the control that has just appeared: Surfaced, a moment after Entered
-/// water. Nothing is guarded when the child first appears, only when
-/// [token] moves on.
+/// debrief question's tiles, Back and Skip in the same places, so that the
+/// next tap needs no aiming. That also means the second half of a double
+/// tap would land on the control that has just appeared: Surfaced, a moment
+/// after Entered water. Nothing is guarded when the child first appears,
+/// only when [token] moves on.
 class DiveDayTapGuard extends StatefulWidget {
   const DiveDayTapGuard({super.key, required this.token, required this.child});
 
