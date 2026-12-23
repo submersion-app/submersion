@@ -56,23 +56,26 @@ Future<GpsStartOutcome> startGpsRecording(
 /// "Entered water" with nothing recording (issue #637): the positions come
 /// from the track, so the recording starts first. The draft is made either
 /// way, since its time matters for no-fly even without a position. Returns
-/// how the start went; a mark that fails is logged, never thrown.
+/// how the start went; a mark that fails is logged, never thrown. A start
+/// that throws is thrown on, but only once the dive has been marked.
 Future<GpsStartOutcome> enterWaterStartingRecording(
   WidgetRef ref,
   AppLocalizations l10n,
   String diverId,
 ) async {
   final marks = ref.read(diveMarkServiceProvider);
-  final outcome = await startGpsRecording(ref, l10n);
   try {
-    await marks.enteredWater(diverId: diverId);
-  } catch (e, stackTrace) {
-    // Nothing awaits a button's callback, so a failed write is logged here
-    // rather than left unhandled.
-    _log.error('Failed to mark a dive', error: e, stackTrace: stackTrace);
+    return await startGpsRecording(ref, l10n);
+  } finally {
+    try {
+      await marks.enteredWater(diverId: diverId);
+    } catch (e, stackTrace) {
+      // Nothing awaits a button's callback, so a failed write is logged here
+      // rather than left unhandled.
+      _log.error('Failed to mark a dive', error: e, stackTrace: stackTrace);
+    }
+    ref.invalidate(markingDraftProvider);
   }
-  ref.invalidate(markingDraftProvider);
-  return outcome;
 }
 
 /// Stops the recording, first asking about a draft still open: the app

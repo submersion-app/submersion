@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -39,7 +41,8 @@ class DiveDebriefView extends ConsumerStatefulWidget {
 
   final String diveId;
 
-  /// Called once, however the debrief ends.
+  /// Called once when the debrief ends while it is still on the page. A
+  /// debrief the page takes down itself has no one left to tell.
   final VoidCallback onClose;
 
   @override
@@ -56,6 +59,7 @@ class _DiveDebriefViewState extends ConsumerState<DiveDebriefView> {
   bool _saving = false;
   bool _wroteAnything = false;
   bool _closed = false;
+  bool _rulesRun = false;
 
   /// Runs the after-edit rules; taken when the debrief opens.
   Future<Future<void> Function()>? _rules;
@@ -70,46 +74,73 @@ class _DiveDebriefViewState extends ConsumerState<DiveDebriefView> {
     });
   }
 
+  @override
+  void dispose() {
+    // Taken down without closing (a dive entered from the lock screen, a
+    // tap on another page of the app): the answers already saved still get
+    // their rules. A save still in flight runs them when it lands.
+    if (!_closed) {
+      _closed = true;
+      if (!_saving) unawaited(_runRules());
+    }
+    super.dispose();
+  }
+
   Future<void> _open() async {
     // Before the first write, as the rules compare against the dive as it
     // stands now.
     _rules = ref.read(debriefRulesCaptureProvider)(context, ref, widget.diveId);
     final gone = context.l10n.diveDay_debrief_gone;
+    final unread = context.l10n.common_error_tryAgain;
     final messenger = ScaffoldMessenger.of(context);
     Dive? dive;
+    var readFailed = false;
     try {
       dive = await ref.read(debriefStoreProvider).read(widget.diveId);
     } catch (e, stackTrace) {
+      readFailed = true;
       _log.error('Failed to read a dive', error: e, stackTrace: stackTrace);
     }
     if (!mounted) return;
     if (dive == null) {
-      messenger.showSnackBar(SnackBar(content: Text(gone)));
+      // A read that failed is not a dive that is gone.
+      messenger.showSnackBar(
+        SnackBar(content: Text(readFailed ? unread : gone)),
+      );
       await _close();
       return;
     }
     setState(() => _dive = dive);
   }
 
+  /// Runs the after-edit rules for the answers saved, once. Uses nothing
+  /// of the tree, so it also runs for a debrief that has left it.
+  Future<void> _runRules() async {
+    final rules = _rules;
+    if (_rulesRun || !_wroteAnything || rules == null) return;
+    _rulesRun = true;
+    try {
+      await (await rules)();
+    } catch (e, stackTrace) {
+      // The answers are saved: a rule that fails must not undo that or
+      // keep the debrief open.
+      _log.error(
+        'Failed to run rules after a debrief',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
   Future<void> _close() async {
     if (_closed) return;
     // Nothing more to show or tap, whatever the page does with onClose.
     setState(() => _closed = true);
-    final rules = _rules;
-    if (_wroteAnything && rules != null) {
-      try {
-        await (await rules)();
-      } catch (e, stackTrace) {
-        // The answers are saved: a rule that fails must not undo that or
-        // keep the debrief open.
-        _log.error(
-          'Failed to run rules after a debrief',
-          error: e,
-          stackTrace: stackTrace,
-        );
-      }
-    }
-    widget.onClose();
+    // A save still in flight runs them when it lands, after its own write.
+    if (!_saving) await _runRules();
+    // The page may have taken the debrief down, or gone itself, while the
+    // rules ran.
+    if (mounted) widget.onClose();
   }
 
   void _next() {
@@ -142,8 +173,17 @@ class _DiveDebriefViewState extends ConsumerState<DiveDebriefView> {
         debriefCardId(_question),
       );
       if (changed) _wroteAnything = true;
+      if (_closed) {
+        // Closed, or taken down, while this answer was being saved: its
+        // rules were not run then.
+        await _runRules();
+        return;
+      }
       final fresh = await store.read(widget.diveId);
-      if (!mounted) return;
+      if (_closed) {
+        await _runRules();
+        return;
+      }
       setState(() {
         _dive = fresh ?? _dive;
         _saving = false;
@@ -156,7 +196,13 @@ class _DiveDebriefViewState extends ConsumerState<DiveDebriefView> {
         stackTrace: stackTrace,
       );
       messenger.showSnackBar(SnackBar(content: Text(failed)));
-      if (mounted) setState(() => _saving = false);
+      if (_closed) {
+        // Closed or taken down meanwhile: the earlier answers' rules are
+        // still owed.
+        await _runRules();
+        return;
+      }
+      setState(() => _saving = false);
       await _close();
     }
   }

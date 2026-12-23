@@ -38,11 +38,17 @@ class _SpyRecorder extends GpsTrackRecorder {
 
   final List<String> log;
 
+  /// Makes start() fail, as a track that cannot be written would.
+  bool failStart = false;
+
   @override
   Future<void> start({
     required String notificationTitle,
     required String notificationText,
-  }) async => log.add('start');
+  }) async {
+    if (failStart) throw StateError('no track');
+    log.add('start');
+  }
 
   @override
   Future<void> stop() async => log.add('stop');
@@ -50,9 +56,13 @@ class _SpyRecorder extends GpsTrackRecorder {
 
 /// Two buttons that run the flows and keep what they returned.
 class _Probe extends ConsumerWidget {
-  const _Probe(this.outcomes);
+  const _Probe(this.outcomes, {this.thrown});
 
   final List<GpsStartOutcome> outcomes;
+
+  /// Keeps what "enter" throws, for the test that expects it to throw.
+  /// Null leaves a throw unhandled, which fails any other test.
+  final List<Object>? thrown;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => Column(
@@ -63,9 +73,19 @@ class _Probe extends ConsumerWidget {
         child: const Text('start'),
       ),
       TextButton(
-        onPressed: () async => outcomes.add(
-          await enterWaterStartingRecording(ref, context.l10n, 'a'),
-        ),
+        onPressed: () async {
+          final l10n = context.l10n;
+          final thrown = this.thrown;
+          if (thrown == null) {
+            outcomes.add(await enterWaterStartingRecording(ref, l10n, 'a'));
+            return;
+          }
+          try {
+            outcomes.add(await enterWaterStartingRecording(ref, l10n, 'a'));
+          } catch (e) {
+            thrown.add(e);
+          }
+        },
         child: const Text('enter'),
       ),
     ],
@@ -82,20 +102,28 @@ void main() {
       List<String> recorder,
       FakeDiveMarks marks,
       List<GpsStartOutcome> outcomes,
+      List<Object> thrown,
     })
   >
-  pump(WidgetTester tester, {bool marksFail = false}) async {
+  pump(
+    WidgetTester tester, {
+    bool marksFail = false,
+    bool startFails = false,
+  }) async {
     final log = <String>[];
     final outcomes = <GpsStartOutcome>[];
+    final thrown = <Object>[];
     final marks = FakeDiveMarks()..fail = marksFail;
     await pumpMarks(
       tester,
       harness([
         ...await markOverrides(marks),
-        gpsTrackRecorderProvider.overrideWithValue(_SpyRecorder(log)),
-      ], _Probe(outcomes)),
+        gpsTrackRecorderProvider.overrideWithValue(
+          _SpyRecorder(log)..failStart = startFails,
+        ),
+      ], _Probe(outcomes, thrown: startFails ? thrown : null)),
     );
-    return (recorder: log, marks: marks, outcomes: outcomes);
+    return (recorder: log, marks: marks, outcomes: outcomes, thrown: thrown);
   }
 
   testWidgets('start returns locationOff and does not start the recorder', (
@@ -181,6 +209,21 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(log.outcomes, [GpsStartOutcome.locationOff]);
+    expect(log.recorder, isEmpty);
+    expect(log.marks.calls, ['entered:a']);
+  });
+
+  testWidgets('enter water marks the diver even when the recording cannot '
+      'start', (tester) async {
+    GeolocatorPlatform.instance = _Geolocator();
+    final log = await pump(tester, startFails: true);
+
+    await tester.tap(find.text('enter'));
+    await tester.pumpAndSettle();
+
+    // The start's own failure still reaches the caller.
+    expect(log.thrown.single, isStateError);
+    expect(log.outcomes, isEmpty);
     expect(log.recorder, isEmpty);
     expect(log.marks.calls, ['entered:a']);
   });

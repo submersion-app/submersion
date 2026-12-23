@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/screen_awake.dart';
@@ -94,6 +96,22 @@ void main() {
 
     expect(ScreenAwake.debugHolders, 0);
     expect(toggles, [true, false]);
+  });
+
+  testWidgets('released while a page it opened covers it, and taken again '
+      'on coming back', (tester) async {
+    final day = await pumpDiveDay(tester, recording: true);
+    expect(ScreenAwake.debugHolders, 1);
+
+    unawaited(day.router.push('/dives/a'));
+    await tester.pumpAndSettle();
+    expect(find.text('dive page a'), findsOneWidget);
+    expect(ScreenAwake.debugHolders, 0);
+
+    day.router.pop();
+    await tester.pumpAndSettle();
+    expect(_button('Entered water'), findsOneWidget);
+    expect(ScreenAwake.debugHolders, 1);
   });
 
   testWidgets('released when End dive day returns the page to Ready', (

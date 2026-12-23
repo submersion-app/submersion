@@ -96,6 +96,9 @@ class DebriefRating extends StatelessWidget {
               button: true,
               selected: stars == rated,
               label: l10n.diveDay_debrief_stars(stars),
+              // The star's own tap goes with the semantics excluded below:
+              // without this a screen reader reads a button it cannot press.
+              onTap: () => onRate(stars),
               excludeSemantics: true,
               child: InkResponse(
                 onTap: () => onRate(stars),

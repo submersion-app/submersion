@@ -74,7 +74,9 @@ class _DiveRow extends StatelessWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
-    final surfaced = dive.exitTime != null;
+    // Only a draft is ever still in the water. A dive logged by hand or
+    // imported may carry no exit time, and is long out of it.
+    final surfaced = !(dive.isDraft && dive.exitTime == null);
     final runtime = dive.effectiveRuntime;
     final detail = theme.textTheme.bodyMedium?.copyWith(
       color: scheme.onSurfaceVariant,

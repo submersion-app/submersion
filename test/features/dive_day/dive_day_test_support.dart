@@ -215,6 +215,7 @@ class DiveDayHarness {
     required this.marks,
     required this.recorder,
     required this.dives,
+    required this.divesHold,
     required this.clock,
     required this.container,
     required this.router,
@@ -227,6 +228,10 @@ class DiveDayHarness {
 
   /// The day's dives; set it and call [refreshDives].
   final ValueNotifier<List<Dive>> dives;
+
+  /// Set to a completer to hold the next read of the day's dives open until
+  /// it completes, as a slow query would.
+  final ValueNotifier<Completer<void>?> divesHold;
   final StreamController<DateTime> clock;
   final ProviderContainer container;
   final GoRouter router;
@@ -270,6 +275,7 @@ Future<DiveDayHarness> pumpDiveDay(
   final time = now ?? wall(14, 30);
   final openDraft = ValueNotifier<Dive?>(open);
   final dayDives = ValueNotifier<List<Dive>>(dives);
+  final divesHold = ValueNotifier<Completer<void>?>(null);
   final clock = StreamController<DateTime>.broadcast();
   final marks = FakeDayMarks(openDraft, now: () => time);
   final recorder = SpyDayRecorder(recording: recording);
@@ -312,7 +318,10 @@ Future<DiveDayHarness> pumpDiveDay(
         markingDraftProvider.overrideWith((ref) async => openDraft.value),
         diveDraftRepositoryProvider.overrideWithValue(FakeDayDrafts(openDraft)),
         gpsTrackRecorderProvider.overrideWithValue(recorder),
-        diveDayDivesProvider.overrideWith((ref) async => dayDives.value),
+        diveDayDivesProvider.overrideWith((ref) async {
+          await divesHold.value?.future;
+          return dayDives.value;
+        }),
         diveDayClockProvider.overrideWith((ref) async* {
           yield time;
           yield* clock.stream;
@@ -345,6 +354,7 @@ Future<DiveDayHarness> pumpDiveDay(
     marks: marks,
     recorder: recorder,
     dives: dayDives,
+    divesHold: divesHold,
     clock: clock,
     container: container,
     router: router,

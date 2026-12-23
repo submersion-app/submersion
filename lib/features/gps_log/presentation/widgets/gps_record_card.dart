@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/router/dive_day_location.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_day/presentation/dive_day_availability.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -131,7 +132,7 @@ class GpsRecordCard extends ConsumerWidget {
             // The same marks on one big-button screen (issue #6052), on
             // the devices that record.
             if (diveDayAvailable(ref.watch(deviceCapabilitiesProvider))) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: Spacing.s8),
               OutlinedButton.icon(
                 icon: const Icon(Icons.sailing),
                 label: Text(l10n.diveDay_open),

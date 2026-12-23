@@ -1,6 +1,7 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_edit_save_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -11,6 +12,8 @@ import 'package:submersion/features/rules/presentation/run_rules_after_edit.dart
 /// one answer at a time, through the dive page's own save path.
 class DebriefStore {
   DebriefStore(this._ref);
+
+  static final _log = LoggerService.forClass(DebriefStore);
 
   final Ref _ref;
 
@@ -31,9 +34,20 @@ class DebriefStore {
         .read(diveEditSaveServiceProvider)
         .save(diveId: diveId, apply: apply, changedCardIds: {cardId});
     if (result == null) return false;
-    await _ref
-        .read(paginatedDiveListProvider.notifier)
-        .refreshAfterWrite(before: result.before, after: result.after);
+    // The write is committed. A refresh that fails from here on must not
+    // read as a save that failed: the diver would be told the answer was
+    // not saved, and its rules would not run.
+    try {
+      await _ref
+          .read(paginatedDiveListProvider.notifier)
+          .refreshAfterWrite(before: result.before, after: result.after);
+    } catch (e, stackTrace) {
+      _log.error(
+        'Refresh after a debrief answer on dive $diveId failed',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
     return true;
   }
 }

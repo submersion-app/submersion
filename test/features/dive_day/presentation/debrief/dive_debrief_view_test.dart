@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -27,8 +29,17 @@ class _Store implements DebriefStore {
   final savedCards = <String>[];
   bool fail = false;
 
+  /// Makes every read fail, as a database that cannot be reached would.
+  bool failRead = false;
+
+  /// Holds a save open until completed, to act while it runs.
+  Completer<void>? gate;
+
   @override
-  Future<Dive?> read(String diveId) async => dive;
+  Future<Dive?> read(String diveId) async {
+    if (failRead) throw StateError('read failed');
+    return dive;
+  }
 
   @override
   Future<bool> save(
@@ -36,6 +47,7 @@ class _Store implements DebriefStore {
     Dive Function(Dive stored) apply,
     String cardId,
   ) async {
+    await gate?.future;
     if (fail) throw StateError('write failed');
     final before = dive!;
     final after = apply(before);
@@ -59,6 +71,7 @@ Future<_Debrief> _pump(
   WidgetTester tester, {
   Dive? dive,
   bool gone = false,
+  bool unreadable = false,
   Size size = const Size(390, 844),
   double textScale = 1,
   AppSettings? settings,
@@ -70,7 +83,8 @@ Future<_Debrief> _pump(
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
   final debrief = _Debrief(
-    _Store(gone ? null : dive ?? dayDive('d', entry: wall(9), exit: wall(10))),
+    _Store(gone ? null : dive ?? dayDive('d', entry: wall(9), exit: wall(10)))
+      ..failRead = unreadable,
   );
   await tester.pumpWidget(
     ProviderScope(
@@ -250,6 +264,21 @@ void main() {
     expect(find.text('Anything to remember?'), findsOneWidget);
   });
 
+  testWidgets('a screen reader can tap a star', (tester) async {
+    final handle = tester.ensureSemantics();
+    await _pump(tester);
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.text('Skip'));
+      await tester.pumpAndSettle();
+    }
+
+    expect(
+      tester.getSemantics(find.bySemanticsLabel('4 stars')),
+      isSemantics(label: '4 stars', isButton: true, hasTapAction: true),
+    );
+    handle.dispose();
+  });
+
   testWidgets('Done adds the note to the notes already there, and closes', (
     tester,
   ) async {
@@ -354,6 +383,54 @@ void main() {
     expect(debrief.closed, 1);
   });
 
+  testWidgets('the rules run once when the page takes the debrief down '
+      'after a save', (tester) async {
+    final debrief = await _pump(tester);
+
+    await tester.tap(_tile('Good'));
+    await tester.pumpAndSettle();
+    expect(debrief.rulesRun, 0);
+
+    // As a dive entered from the lock screen, or a tap on another page.
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+
+    expect(debrief.rulesRun, 1);
+    expect(debrief.closed, 0);
+  });
+
+  testWidgets('a debrief taken down with nothing saved runs no rules', (
+    tester,
+  ) async {
+    final debrief = await _pump(tester);
+
+    await tester.pumpWidget(const SizedBox());
+    await tester.pumpAndSettle();
+
+    expect(debrief.rulesRun, 0);
+  });
+
+  testWidgets('an answer still being saved when the debrief is closed gets '
+      'its rules once it lands', (tester) async {
+    final debrief = await _pump(tester);
+    debrief.store.gate = Completer<void>();
+
+    await tester.tap(_tile('Good'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('Close debrief'));
+    await tester.pump();
+    expect(debrief.closed, 1);
+    expect(debrief.rulesRun, 0);
+
+    debrief.store.gate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(debrief.store.savedCards, hasLength(1));
+    expect(debrief.rulesRun, 1);
+    expect(debrief.closed, 1);
+  });
+
   testWidgets('the rules do not run when nothing was saved', (tester) async {
     final debrief = await _pump(tester);
 
@@ -382,6 +459,20 @@ void main() {
     final debrief = await _pump(tester, gone: true);
 
     expect(find.text('This dive is no longer in your log.'), findsOneWidget);
+    expect(debrief.closed, 1);
+  });
+
+  testWidgets('a dive that could not be read is not called gone', (
+    tester,
+  ) async {
+    final debrief = await _pump(tester, unreadable: true);
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('This dive is no longer in your log.'), findsNothing);
+    expect(
+      find.text('Something went wrong. Please try again.'),
+      findsOneWidget,
+    );
     expect(debrief.closed, 1);
   });
 

@@ -59,6 +59,10 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
   Timer? _untouched;
   bool _touchedLately = true;
 
+  /// Whether the page is the one in view, not under a page it opened (a
+  /// dive, the dive computers, the new site).
+  bool _showing = true;
+
   @override
   void initState() {
     super.initState();
@@ -92,6 +96,17 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // A page pushed over this one switches its tickers off: the screen is
+    // held only while this page is the one showing.
+    final showing = TickerMode.valuesOf(context).enabled;
+    if (showing == _showing) return;
+    _showing = showing;
+    _holdScreenFor(ref.read(diveDayStepProvider));
+  }
+
+  @override
   void dispose() {
     _untouched?.cancel();
     _screenHold?.release();
@@ -103,6 +118,7 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
   /// lock that outlives its use is a flat battery.
   void _holdScreenFor(DiveDayStep step) {
     final wanted =
+        _showing &&
         _touchedLately &&
         (step == DiveDayStep.betweenDives || step == DiveDayStep.debrief);
     if (wanted) {
@@ -138,10 +154,15 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
   /// Opens the debrief of the dive that is owed one, if there is one, and
   /// notes that it was offered.
   void _openOwedDebrief() {
+    // While either re-reads it still carries what it had before the mark:
+    // the day without the dive that just surfaced would offer the dive
+    // before it. Each calls back here when it settles.
     final draft = ref.read(markingDraftProvider);
-    if (!draft.hasValue || draft.value != null) return;
+    if (draft.isLoading || !draft.hasValue || draft.value != null) return;
     if (ref.read(openDebriefProvider) != null) return;
-    final dives = ref.read(diveDayDivesProvider).value;
+    final day = ref.read(diveDayDivesProvider);
+    if (day.isLoading) return;
+    final dives = day.value;
     if (dives == null) return;
     final owed = diveOwedDebrief(
       dives,

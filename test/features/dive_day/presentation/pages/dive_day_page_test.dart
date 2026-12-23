@@ -336,6 +336,35 @@ void main() {
       expect(day.container.read(openDebriefProvider), 'lock');
     });
 
+    testWidgets('a lock screen Surfaced offers the dive just made, not the '
+        'one before it, while the day is still being re-read', (tester) async {
+      final one = dayDive('one', entry: wall(9), exit: wall(10));
+      // The page first opens in the water, so the first dive of the day was
+      // never offered.
+      final day = await pumpDiveDay(
+        tester,
+        recording: true,
+        open: dayDive('two', entry: wall(13)),
+        dives: [one],
+      );
+      expect(day.container.read(openDebriefProvider), isNull);
+
+      // The mark ticks both: the open draft settles first, while the day
+      // still shows what it held before the mark.
+      final reading = Completer<void>();
+      day.divesHold.value = reading;
+      day.dives.value = [one, dayDive('two', entry: wall(13), exit: wall(14))];
+      day.open.value = null;
+      day.refreshDives();
+      day.container.invalidate(markingDraftProvider);
+      await tester.pumpAndSettle();
+      expect(day.container.read(openDebriefProvider), isNull);
+
+      reading.complete();
+      await tester.pumpAndSettle();
+      expect(day.container.read(openDebriefProvider), 'two');
+    });
+
     testWidgets('a logged dive, or one with an answer, is not opened', (
       tester,
     ) async {

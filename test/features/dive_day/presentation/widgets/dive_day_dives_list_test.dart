@@ -106,6 +106,23 @@ void main() {
     expect(log.opened, ['a']);
   });
 
+  testWidgets('a logged dive with no exit time is out of the water, and a '
+      'tap asks for its debrief', (tester) async {
+    final log = await _pump(tester, [
+      dayDive(
+        'a',
+        entry: wall(9),
+        isDraft: false,
+      ).copyWith(runtime: const Duration(minutes: 47)),
+    ]);
+
+    expect(find.text('In the water'), findsNothing);
+    expect(find.textContaining('47min'), findsOneWidget);
+    expect(find.text('Debrief 0 of 5'), findsOneWidget);
+    await tester.tap(find.text('Dive 1'));
+    expect(log.debriefs, ['a']);
+  });
+
   testWidgets('eight dives scroll, in order, without overflow', (tester) async {
     await _pump(tester, [
       for (var i = 0; i < 8; i++)

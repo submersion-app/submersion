@@ -1,5 +1,10 @@
+import 'dart:async';
+
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:submersion/features/dive_day/presentation/save_spot_as_site.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_action_button.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -8,8 +13,98 @@ import '../dive_day_test_support.dart';
 
 Finder _button(String label) => find.widgetWithText(DiveDayActionButton, label);
 
+/// A device that gets no live fix but remembers where it last was.
+class _OnlyLastKnown extends FakeDayGeolocator {
+  @override
+  Future<Position?> getLastKnownPosition({
+    bool forceLocationManager = false,
+  }) async => Position(
+    latitude: 24.55,
+    longitude: -81.8,
+    timestamp: DateTime.utc(2026, 12, 22, 7),
+    accuracy: 5,
+    altitude: 0,
+    altitudeAccuracy: 0,
+    heading: 0,
+    headingAccuracy: 0,
+    speed: 0,
+    speedAccuracy: 0,
+  );
+}
+
 /// Save this spot as a site, from the Dive day page (#6052).
 void main() {
+  group('the one-shot fix', () {
+    final defaultGeolocator = GeolocatorPlatform.instance;
+    tearDown(() => GeolocatorPlatform.instance = defaultGeolocator);
+
+    test('is never the last known position: the harbour, hours ago', () {
+      fakeAsync((async) {
+        GeolocatorPlatform.instance = _OnlyLastKnown();
+        final container = ProviderContainer();
+        var done = false;
+        GeoPoint? fix;
+        container.read(diveDayOneShotFixProvider)().then((value) {
+          fix = value;
+          done = true;
+        });
+
+        // Past the pauses between its attempts.
+        async.elapse(const Duration(seconds: 30));
+
+        expect(done, isTrue);
+        expect(fix, isNull);
+        container.dispose();
+      });
+    });
+  });
+
+  group('the one-shot fix, with a live position', () {
+    final defaultGeolocator = GeolocatorPlatform.instance;
+    tearDown(() => GeolocatorPlatform.instance = defaultGeolocator);
+
+    Position live() => Position(
+      latitude: 24.95,
+      longitude: -80.45,
+      timestamp: DateTime.utc(2026, 12, 22, 14, 30),
+      accuracy: 5,
+      altitude: 0,
+      altitudeAccuracy: 0,
+      heading: 0,
+      headingAccuracy: 0,
+      speed: 0,
+      speedAccuracy: 0,
+    );
+
+    test('is that position', () async {
+      GeolocatorPlatform.instance = FakeDayGeolocator(position: live());
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      final fix = await container.read(diveDayOneShotFixProvider)();
+
+      expect(fix, const GeoPoint(24.95, -80.45));
+    });
+
+    test('is null with location off or permission denied, without asking '
+        'for a fix', () async {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      GeolocatorPlatform.instance = FakeDayGeolocator(
+        serviceOn: false,
+        position: live(),
+      );
+      expect(await container.read(diveDayOneShotFixProvider)(), isNull);
+
+      GeolocatorPlatform.instance = FakeDayGeolocator(
+        permission: LocationPermission.deniedForever,
+        position: live(),
+      );
+      expect(await container.read(diveDayOneShotFixProvider)(), isNull);
+    });
+  });
+
   group('freshestFix', () {
     final now = DateTime.utc(2026, 12, 22, 14, 30);
     const boat = GeoPoint(24.95, -80.45);
@@ -138,6 +233,31 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.textContaining('No position yet'), findsOneWidget);
+    });
+
+    testWidgets('a fix that arrives after the diver has gone in opens '
+        'nothing over the page', (tester) async {
+      final fix = Completer<GeoPoint?>();
+      await pumpDiveDay(
+        tester,
+        recording: true,
+        extraOverrides: [
+          diveDayOneShotFixProvider.overrideWithValue(() => fix.future),
+        ],
+      );
+
+      await tester.tap(_button('Save this spot as a site'));
+      await tester.pump();
+      await tester.tap(_button('Entered water'));
+      await tester.pumpAndSettle();
+      expect(_button('Surfaced'), findsOneWidget);
+
+      fix.complete(const GeoPoint(24.95, -80.45));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.textContaining('new site page'), findsNothing);
+      expect(_button('Surfaced'), findsOneWidget);
     });
 
     testWidgets('it is not offered before the day starts or in the water', (
