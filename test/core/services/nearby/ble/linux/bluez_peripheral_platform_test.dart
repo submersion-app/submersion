@@ -440,6 +440,13 @@ void main() {
   });
 
   group('a failure that says nothing about this computer', () {
+    test('no service was added: there is nothing to advertise', () async {
+      final fake = await FakeBluez.start();
+      await expectLater(advertise(platformOn(fake)), throwsStateError);
+      expect(fake.advertisement, isNull);
+      expect(fake.opened, 0);
+    });
+
     test('no daemon', () async {
       final fake = await FakeBluez.start();
       final platform = platformOn(fake);

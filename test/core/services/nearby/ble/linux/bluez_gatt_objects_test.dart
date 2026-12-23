@@ -149,6 +149,28 @@ void main() {
     expect(flags(nearbyDoorbellUuid), ['notify']);
   });
 
+  test('a characteristic that indicates says so, and one property BlueZ has '
+      'no flag for is left out', () {
+    final object = BluezCharacteristicObject(
+      DBusObjectPath('/service/char'),
+      servicePath: DBusObjectPath('/service'),
+      characteristic: PeripheralCharacteristic(
+        uuid: nearbyDoorbellUuid,
+        properties: const [
+          CharacteristicProperty.broadcast,
+          CharacteristicProperty.indicate,
+        ],
+        permissions: const [PeripheralAttributePermission.readable],
+      ),
+      handler: handler,
+    );
+
+    expect(
+      object.interfacesAndProperties[chrc]!['Flags'],
+      DBusArray.string(const ['indicate']),
+    );
+  });
+
   test('a read names the device, its MTU and the offset', () async {
     handler.answer = Uint8List.fromList(const [7, 8, 9]);
 
@@ -218,15 +240,20 @@ void main() {
 
   test('a request that names no device fails: there is no link to give it '
       'to', () async {
-    final response = await call(nearbyOutboxUuid, 'ReadValue', [
-      options(withDevice: false),
-    ]);
-
-    expect(
-      (response as DBusMethodErrorResponse).errorName,
-      'org.bluez.Error.Failed',
-    );
+    for (final response in [
+      await call(nearbyOutboxUuid, 'ReadValue', [options(withDevice: false)]),
+      await call(nearbyInboxUuid, 'WriteValue', [
+        DBusArray.byte(const [1]),
+        options(withDevice: false),
+      ]),
+    ]) {
+      expect(
+        (response as DBusMethodErrorResponse).errorName,
+        'org.bluez.Error.Failed',
+      );
+    }
     expect(handler.reads, isEmpty);
+    expect(handler.writes, isEmpty);
   });
 
   test('subscribing is accepted and reported', () async {

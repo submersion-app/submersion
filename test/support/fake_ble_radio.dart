@@ -191,6 +191,22 @@ class FakeAppleCentral extends UniversalBlePlatform {
 
   int get outstandingReads => _outstanding.length;
 
+  /// What the scan under way looks for; null while none is.
+  ScanFilter? scanningFor;
+
+  @override
+  Future<AvailabilityState> getBluetoothAvailabilityState() async =>
+      AvailabilityState.poweredOn;
+
+  @override
+  Future<void> startScan({
+    ScanFilter? scanFilter,
+    PlatformConfig? platformConfig,
+  }) async => scanningFor = scanFilter;
+
+  @override
+  Future<void> stopScan() async => scanningFor = null;
+
   /// The peer rings: a one-byte notification on whatever is subscribed.
   void peerRings(String deviceId) {
     for (final characteristic in subscribed) {
