@@ -23,7 +23,6 @@ import threading
 import time
 import uuid
 from http import server
-from urllib.parse import unquote
 
 import pytest
 from playwright.sync_api import sync_playwright
@@ -49,8 +48,13 @@ ACCESS_KEY = os.environ.get("MINIO_ACCESS_KEY")
 SECRET_KEY = os.environ.get("MINIO_SECRET_KEY")
 
 
+# What the stand-in store holds: /file/0 downloads under the first name.
+LINKED_NAMES = ["GOPR 0012.MP4", "GOPR0013.MP4", "GOPR0014.MP4"]
+LINKED_FILES = {"/file/%d" % at: name for at, name in enumerate(LINKED_NAMES)}
+
+
 class StoreHandler(server.BaseHTTPRequestHandler):
-    """/file/<name> downloads under that name, /denied/<name> is refused."""
+    """Serves LINKED_FILES, each under its name, and refuses the rest."""
 
     def _open_to_pages(self):
         self.send_header("Access-Control-Allow-Origin", "*")
@@ -62,16 +66,16 @@ class StoreHandler(server.BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):  # noqa: N802 (stdlib name)
-        kind, _, name = self.path.strip("/").partition("/")
+        name = LINKED_FILES.get(self.path)
         # A store is not instant; the pause is what makes links collide.
         time.sleep(0.5)
         body = b"x" * 4096
-        self.send_response(200 if kind == "file" else 403)
+        self.send_response(200 if name else 403)
         self._open_to_pages()
-        if kind == "file":
+        if name:
             self.send_header("Content-Type", "video/mp4")
             self.send_header(
-                "Content-Disposition", 'attachment; filename="%s"' % unquote(name)
+                "Content-Disposition", 'attachment; filename="%s"' % name
             )
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
@@ -140,18 +144,17 @@ def _wait_for_downloads(page, count):
 
 
 def test_checked_links_all_arrive(page, store):
-    names = ["GOPR 0012.MP4", "GOPR0013.MP4", "GOPR0014.MP4"]
-    for name in names:
-        url = "%s/file/%s" % (store, name.replace(" ", "%20"))
+    for path in LINKED_FILES:
+        url = store + path
         assert page.evaluate("(url) => checkLink(url)", url) == 200
         page.evaluate("(url) => followLink(url)", url)
         page.wait_for_timeout(LINK_SPACING_MS)
-    assert _wait_for_downloads(page, len(names)) == names
+    assert _wait_for_downloads(page, len(LINKED_NAMES)) == LINKED_NAMES
     assert page.evaluate("window.marker") == "alive"
 
 
 def test_a_refused_link_is_found_out_first(page, store):
-    status = page.evaluate("(url) => checkLink(url)", store + "/denied/a.mp4")
+    status = page.evaluate("(url) => checkLink(url)", store + "/denied")
     assert status == 403
     assert page.evaluate("window.marker") == "alive"
 
