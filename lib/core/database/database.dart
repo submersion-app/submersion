@@ -27,6 +27,7 @@ import 'package:submersion/core/database/tables/equipment_tables.dart';
 import 'package:submersion/core/database/tables/identification_tables.dart';
 import 'package:submersion/core/database/tables/marine_life_tables.dart';
 import 'package:submersion/core/database/tables/media_equipment_tables.dart';
+import 'package:submersion/core/database/tables/open_check_tables.dart';
 import 'package:submersion/core/database/tables/owner_link_tables.dart';
 import 'package:submersion/core/database/tables/media_diver_dismissal_tables.dart';
 import 'package:submersion/core/database/tables/media_people_tables.dart';
@@ -79,6 +80,7 @@ export 'package:submersion/core/database/tables/equipment_tables.dart';
 export 'package:submersion/core/database/tables/identification_tables.dart';
 export 'package:submersion/core/database/tables/marine_life_tables.dart';
 export 'package:submersion/core/database/tables/media_equipment_tables.dart';
+export 'package:submersion/core/database/tables/open_check_tables.dart';
 export 'package:submersion/core/database/tables/owner_link_tables.dart';
 export 'package:submersion/core/database/tables/media_diver_dismissal_tables.dart';
 export 'package:submersion/core/database/tables/media_people_tables.dart';
@@ -257,6 +259,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     LocalPublishStates,
     NearbyPeers,
     HeldMedia,
+    // What launch remembers about the last full check (v465, issue #6053)
+    OpenCheck,
     // Maps & Visualization
     CachedRegions,
     // Notifications
@@ -381,11 +385,15 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
 class AppDatabase extends _$AppDatabase {
   final void Function(int currentStep, int totalSteps)? onMigrationProgress;
 
-  AppDatabase(super.e, {this.onMigrationProgress});
+  /// Whether this connection serves a background task. Its open repairs a
+  /// structure it cannot read, and leaves everything else to the app.
+  final bool headless;
+
+  AppDatabase(super.e, {this.onMigrationProgress, this.headless = false});
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 463;
+  static const int currentSchemaVersion = 473;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2206,8 +2214,15 @@ class AppDatabase extends _$AppDatabase {
     // Renumbered from 458 and then 460 as main passed 458 and 459 (#5940,
     // #5735); numbered 462: open #5962 claims 460 and #5975 461.
     462,
-    // v463: local active-energy candidates and HealthKit export receipts.
-    463,
+    // v465: the device-local open_check table, what launch remembers about
+    // the last full check (issue #6053). Never synced, so the floor does not
+    // move. Numbered 465: open #6014, #6043, #6045 and #6048 claim 463 and
+    // #6018 464.
+    465,
+    // v473: local active-energy candidates and HealthKit export receipts.
+    // Slots v466-v472 are reserved by the related migration queue; this PR is
+    // third in the requested #6043, #6045, #6048 merge order.
+    473,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
@@ -2220,7 +2235,7 @@ class AppDatabase extends _$AppDatabase {
   int get schemaVersion => currentSchemaVersion;
 
   /// The upgrade ladder, the helpers its rungs call and the backstops
-  /// that run on every open live in `migrations/`, outside this library.
+  /// that run on a full pass live in `migrations/`, outside this library.
   /// drift_dev resolves all of this library while it generates code, so
   /// what is declared here is paid for on every build (issue #2502).
   @override

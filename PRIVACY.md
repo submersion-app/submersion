@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **App:** Submersion
-**Last Updated:** 2026-11-20
+**Last Updated:** 2026-12-22
 
 ## Data Collection
 
@@ -155,6 +155,7 @@ came from.
 | Turn coordinates into a place name, or a place name into coordinates | OpenStreetMap Nominatim |
 | Draw maps and satellite imagery | OpenStreetMap, OpenTopoMap, Esri ArcGIS, swisstopo |
 | Look up the weather on the day of a dive, and a site's elevation | Open-Meteo |
+| Show the weather and sea forecast on a dive site's page | Open-Meteo |
 | Find tide stations near a site | NOAA |
 | Identify and suggest marine species | iNaturalist, GBIF |
 | Show reef health, habitat and marine protected areas | NOAA Coral Reef Watch, PacIOOS, UNEP-WCMC, Esri ArcGIS |

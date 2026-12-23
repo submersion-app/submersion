@@ -75,10 +75,18 @@ extension RungsFromV454 on AppDatabase {
     if (from < 462) await _assertMediaDiverDismissalSchema();
     if (from < 462) await reportProgress();
 
-    // v463: local active-energy candidates and HealthKit export receipts.
+    // v465 (issue #6053): the device-local open_check table, what launch
+    // remembers about the last full check. Never synced; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 465: open #6014, #6043,
+    // #6045 and #6048 claim 463 and #6018 464.
+    if (from < 465) await _assertOpenCheckSchema();
+    if (from < 465) await reportProgress();
+
+    // v473: local active-energy candidates and HealthKit export receipts.
     // These tables are local-only and re-asserted in beforeOpen; the floor
-    // does not move.
-    if (from < 463) await _assertDiveEnergyTables();
-    if (from < 463) await reportProgress();
+    // does not move. Slots v466-v472 are reserved by the related migration
+    // queue; this PR is third in the requested merge order.
+    if (from < 473) await _assertDiveEnergyTables();
+    if (from < 473) await reportProgress();
   }
 }

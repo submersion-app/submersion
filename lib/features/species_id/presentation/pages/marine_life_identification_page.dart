@@ -58,9 +58,10 @@ class _MarineLifeIdentificationPageState
     final count = ref.watch(identificationCountProvider).value;
     final cropBytes = ref.watch(identificationCropBytesProvider).value;
     final credits = controller.credits;
-    // Linux scans videos only with ffmpeg (#5195): looked for on each open,
-    // and the page rebuilds with the answer.
-    final ffmpegMissing =
+    // Linux scans videos only with ffmpeg (#5195), and most cameras' videos
+    // only with the full one: looked for on each open, and the page rebuilds
+    // with the answer.
+    final needsFullFfmpeg =
         ref.watch(linuxFfmpegCheckProvider).value == false &&
         ref.watch(isLinuxPlatformProvider);
 
@@ -77,7 +78,7 @@ class _MarineLifeIdentificationPageState
                   : l10n.settings_speciesId_introPhotos,
             ),
           ),
-          if (ffmpegMissing)
+          if (needsFullFfmpeg)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 Spacing.s16,
