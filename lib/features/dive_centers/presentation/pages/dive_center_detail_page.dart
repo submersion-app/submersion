@@ -314,7 +314,7 @@ class _HeaderSection extends StatelessWidget {
               runSpacing: 8,
               children: center.affiliations.map((affiliation) {
                 return Chip(
-                  label: Text(affiliation),
+                  label: Text(center.affiliationLabel(affiliation)),
                   backgroundColor: Theme.of(
                     context,
                   ).colorScheme.secondaryContainer,
