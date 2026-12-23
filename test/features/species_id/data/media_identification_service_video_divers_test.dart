@@ -55,6 +55,9 @@ void main() {
   late LoadedPack installed;
   var generation = 0;
   var ids = 0;
+  // Reads of a video's species tags: each fish reconcile and crop cap
+  // makes them.
+  var tagReads = 0;
 
   Future<VideoFileReader?> reader(MediaItem item) async =>
       <T>(Future<T> Function(String path) read) =>
@@ -73,6 +76,7 @@ void main() {
     installed = pack(people: true);
     generation = 0;
     ids = 0;
+    tagReads = 0;
     diverDetectionEnabled = true;
     addTearDown(resetDiverDetectionEnabled);
     service = MediaIdentificationService(
@@ -86,7 +90,10 @@ void main() {
       resolveImage: (item) async =>
           IdentificationImage.path('/photos/${item.id}.jpeg'),
       resolveVideo: reader,
-      taggedSpecies: (_) async => const [],
+      taggedSpecies: (_) async {
+        tagReads++;
+        return const [];
+      },
       enabled: () => true,
       databaseGeneration: () => generation,
       now: () => DateTime.utc(2026, 12, 21),
@@ -130,6 +137,27 @@ void main() {
     expect(await identifications.forMedia('v1'), rows);
     expect((await tracks.checkFor('v1'))!.scanned.isComplete(25000), isTrue);
     expect(await tracks.tracksFor('v1'), hasLength(1));
+  });
+
+  test('a divers-only scan reconciles and caps no fish as it goes', () async {
+    // One fish, so the video has fish rows a reconcile or cap would read.
+    engine.videoFrames = _diver(1000, 4000);
+    await fishOnly();
+    expect(await identifications.forMedia('v1'), isNotEmpty);
+    engine.videoPeople = _diver(2000, 6000);
+
+    tagReads = 0;
+    await service.request(video());
+    final scanning = tagReads;
+    expect(engine.videoCalls, isNotEmpty);
+    // The same video opened again, with nothing left to scan: the reads
+    // every opening makes.
+    engine.videoCalls.clear();
+    tagReads = 0;
+    await service.request(video());
+    expect(engine.videoCalls, isEmpty);
+
+    expect(scanning, tagReads);
   });
 
   test('a fresh video finds its fish and divers in one pass', () async {

@@ -247,11 +247,16 @@ extension _VideoScanning on MediaIdentificationService {
               _yields(job);
         }
         // The chip row and sheet agree with the labels, which reconcile in
-        // memory, while the scan is still running (issue #4709).
-        await reconcile(job.item.id);
-        // Then only the clearest crops of each species stay (issue #5032).
-        if (_databaseGeneration() == generation) {
-          await _capper.cap(job.item.id);
+        // memory, while the scan is still running (issue #4709). Then only
+        // the clearest crops of each species stay (issue #5032). A scan for
+        // divers only (issue #5887) changes no fish: it writes no decision
+        // and deletes no crop, which a species tag still syncing could
+        // otherwise undo.
+        if (fishWanted) {
+          await reconcile(job.item.id);
+          if (_databaseGeneration() == generation) {
+            await _capper.cap(job.item.id);
+          }
         }
         _videoProgress = scan.progress;
         _changed();
@@ -278,7 +283,7 @@ extension _VideoScanning on MediaIdentificationService {
     } finally {
       // A finish names and stores the tracks still open, with their crops.
       if (_databaseGeneration() == generation) {
-        await _capper.cap(job.item.id);
+        if (fishWanted) await _capper.cap(job.item.id);
         if (divers != null) await _dropDiversIfGone(job.item.id);
       }
       _armIdleUnload();
