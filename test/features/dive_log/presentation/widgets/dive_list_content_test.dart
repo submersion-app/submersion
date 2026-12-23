@@ -148,6 +148,12 @@ class _MockPaginatedNotifier
         AsyncValue.data(PaginatedDiveListState(dives: dives, hasMore: false)),
       );
 
+  /// How often the list was pulled to refresh.
+  int refreshes = 0;
+
+  @override
+  Future<void> refresh() async => refreshes++;
+
   /// Narrow the visible list, standing in for a filter or search change.
   void showOnly(List<DiveSummary> dives) {
     state = AsyncValue.data(
@@ -223,6 +229,46 @@ Future<List<Override>> _buildPhoneOverrides({
 }
 
 void main() {
+  // Rows that all fit leave nothing to scroll, and the list still has to take
+  // the pull.
+  testWidgets('a few dives that fit the screen can be pulled to refresh', (
+    tester,
+  ) async {
+    final overrides = await _buildPhoneOverrides(
+      dives: [
+        _makeDive(
+          id: 'd1',
+          diveNumber: 1,
+          site: const DiveSite(id: 's1', name: 'Site One'),
+        ),
+        _makeDive(
+          id: 'd2',
+          diveNumber: 2,
+          site: const DiveSite(id: 's2', name: 'Site Two'),
+        ),
+      ],
+      viewMode: ListViewMode.detailed,
+      highlightedDiveId: null,
+    );
+    await tester.pumpWidget(
+      testApp(
+        overrides: overrides,
+        child: const DiveListContent(showAppBar: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final notifier =
+        ProviderScope.containerOf(
+              tester.element(find.byType(DiveListContent)),
+            ).read(paginatedDiveListProvider.notifier)
+            as _MockPaginatedNotifier;
+
+    await tester.fling(find.text('Site One'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+
+    expect(notifier.refreshes, 1);
+  });
+
   group('DiveListContent table mode (via DiveTableView)', () {
     // -----------------------------------------------------------------------
     // Basic table rendering with all default columns

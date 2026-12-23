@@ -1653,6 +1653,8 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
         },
         child: ListView.builder(
           controller: _scrollController,
+          // Lets rows that all fit still be pulled to refresh.
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 80),
           itemCount: rows?.length ?? sites.length,
           itemBuilder: (context, index) {

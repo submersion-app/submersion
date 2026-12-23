@@ -98,6 +98,7 @@ Future<List<Override>> _buildPhoneOverrides({
   List<Diver>? divers,
   AppSettings? settings,
   SiteFilterState? filter,
+  VoidCallback? onSitesRead,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final prefs = await SharedPreferences.getInstance();
@@ -107,7 +108,10 @@ Future<List<Override>> _buildPhoneOverrides({
     if (filter != null) siteFilterProvider.overrideWith((ref) => filter),
     settingsProvider.overrideWith((ref) => MockSettingsNotifier(settings)),
     currentDiverIdProvider.overrideWith((ref) => MockCurrentDiverIdNotifier()),
-    sortedSitesWithCountsProvider.overrideWithValue(AsyncValue.data(sites)),
+    sortedSitesWithCountsProvider.overrideWith((ref) {
+      onSitesRead?.call();
+      return AsyncValue.data(sites);
+    }),
     siteListNotifierProvider.overrideWith((ref) => _MockSiteListNotifier()),
     siteListViewModeProvider.overrideWith((ref) => viewMode),
     highlightedSiteIdProvider.overrideWith((ref) => highlightedSiteId),
@@ -124,6 +128,36 @@ class _MockSiteListNotifier extends StateNotifier<AsyncValue<List<DiveSite>>>
 }
 
 void main() {
+  // Rows that all fit leave nothing to scroll, and the list still has to take
+  // the pull.
+  testWidgets('a few sites that fit the screen can be pulled to refresh', (
+    tester,
+  ) async {
+    final sites = [
+      _makeSite(id: 's1', name: 'Alpha Site'),
+      _makeSite(id: 's2', name: 'Bravo Site'),
+    ];
+    var reads = 0;
+    final overrides = await _buildPhoneOverrides(
+      sites: sites,
+      viewMode: ListViewMode.detailed,
+      onSitesRead: () => reads++,
+    );
+    await tester.pumpWidget(
+      testApp(
+        overrides: overrides,
+        child: const SiteListContent(showAppBar: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final before = reads;
+
+    await tester.fling(find.text('Alpha Site'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+
+    expect(reads, before + 1);
+  });
+
   // A selection made outside the list (the map, a deep link, the detail
   // pane's previous and next) brings its row into view (#3301).
   testWidgets('scrolls to a site selected from outside the list', (

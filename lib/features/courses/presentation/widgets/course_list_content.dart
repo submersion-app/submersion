@@ -732,6 +732,8 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
             _handleRowTap(courses.firstWhere((c) => c.id == id)),
         child: ListView.builder(
           controller: _scrollController,
+          // Lets rows that all fit still be pulled to refresh.
+          physics: const AlwaysScrollableScrollPhysics(),
           // CourseCard carries its own side margin, as the other sections'
           // tiles do; the bottom padding keeps the last card clear of the FAB.
           padding: const EdgeInsets.only(bottom: 80),

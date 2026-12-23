@@ -2505,6 +2505,8 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                     widget.selectedId ?? ref.watch(highlightedDiveIdProvider),
                 child: CustomScrollView(
                   controller: _scrollController,
+                  // Lets rows that all fit still be pulled to refresh.
+                  physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
                     if (ref.watch(diveListGroupingPausedBySortProvider))
                       SliverToBoxAdapter(
