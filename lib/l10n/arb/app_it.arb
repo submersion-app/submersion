@@ -10414,6 +10414,7 @@
   "importWizard_photos_scanning": "Scansione della cartella...",
   "importWizard_photos_matchSummary": "{matched} associate, {byName} solo per nome file, {missing} non trovate",
   "importWizard_photos_skip": "Salta le foto",
+  "importWizard_photos_browserUnsupported": "Un browser non può leggere una cartella di foto sul tuo disco. Per includere le foto, esegui questa importazione nell'app Submersion su un computer. Immersioni e siti vengono importati normalmente.",
   "importWizard_photos_mobileUnsupported": "L'importazione delle foto richiede una cartella sul disco di questo dispositivo. Esegui questa importazione su un computer per includerle. Immersioni e siti vengono importati normalmente.",
   "importWizard_photos_bundledCount": "{count, plural, one{1 foto inclusa nell'archivio} other{{count} foto incluse nell'archivio}}",
   "importWizard_photos_chooseDestination": "Scegli dove salvare le foto...",

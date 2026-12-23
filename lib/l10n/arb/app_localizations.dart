@@ -60223,6 +60223,12 @@ abstract class AppLocalizations {
   /// **'Skip photos'**
   String get importWizard_photos_skip;
 
+  /// Shown in the web app, where a photo folder cannot be picked
+  ///
+  /// In en, this message translates to:
+  /// **'A browser cannot read a photo folder on your disk. To include the photos, run this import in the Submersion app on a computer. Dives and sites import normally.'**
+  String get importWizard_photos_browserUnsupported;
+
   /// Shown on mobile, where a photo folder cannot be picked
   ///
   /// In en, this message translates to:

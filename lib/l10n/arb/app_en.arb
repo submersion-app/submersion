@@ -22493,6 +22493,10 @@
   "@importWizard_photos_skip": {
     "description": "Button to continue the import without photos"
   },
+  "importWizard_photos_browserUnsupported": "A browser cannot read a photo folder on your disk. To include the photos, run this import in the Submersion app on a computer. Dives and sites import normally.",
+  "@importWizard_photos_browserUnsupported": {
+    "description": "Shown in the web app, where a photo folder cannot be picked"
+  },
   "importWizard_photos_mobileUnsupported": "Importing photos needs a folder on this device's disk. Run this import on a computer to include them. Dives and sites import normally.",
   "@importWizard_photos_mobileUnsupported": {
     "description": "Shown on mobile, where a photo folder cannot be picked"

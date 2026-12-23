@@ -10965,6 +10965,7 @@
   "importWizard_photos_scanning": "フォルダーをスキャン中…",
   "importWizard_photos_matchSummary": "一致{matched}、ファイル名のみで一致{byName}、見つからない{missing}",
   "importWizard_photos_skip": "写真をスキップ",
+  "importWizard_photos_browserUnsupported": "ブラウザーはディスク上の写真フォルダーを読み取れません。写真も含めるには、コンピューターの Submersion アプリでこのインポートを実行してください。ダイブとサイトは通常どおりインポートされます。",
   "importWizard_photos_mobileUnsupported": "写真のインポートには、このデバイスのディスク上のフォルダーが必要です。写真も含めるには、コンピューターでこのインポートを実行してください。ダイブとサイトは通常どおりインポートされます。",
   "importWizard_photos_bundledCount": "{count, plural, one{アーカイブに同梱されている写真：1枚} other{アーカイブに同梱されている写真：{count}枚}}",
   "importWizard_photos_chooseDestination": "写真の保存先を選択…",

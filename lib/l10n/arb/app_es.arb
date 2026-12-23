@@ -10701,6 +10701,7 @@
   "importWizard_photos_scanning": "Explorando la carpeta...",
   "importWizard_photos_matchSummary": "{matched} coincidencias, {byName} solo por nombre de archivo, {missing} no encontradas",
   "importWizard_photos_skip": "Omitir fotos",
+  "importWizard_photos_browserUnsupported": "Un navegador no puede leer una carpeta de fotos de tu disco. Para incluir las fotos, ejecuta esta importación en la aplicación Submersion en un ordenador. Las inmersiones y los puntos de buceo se importan con normalidad.",
   "importWizard_photos_mobileUnsupported": "Importar fotos requiere una carpeta en el disco de este dispositivo. Ejecuta esta importación en un ordenador para incluirlas. Las inmersiones y los puntos de buceo se importan con normalidad.",
   "importWizard_photos_bundledCount": "{count, plural, one{1 foto incluida en el archivo} other{{count} fotos incluidas en el archivo}}",
   "importWizard_photos_chooseDestination": "Elegir dónde guardar las fotos...",

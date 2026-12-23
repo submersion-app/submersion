@@ -38121,6 +38121,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get importWizard_photos_skip => 'Foto\'s overslaan';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'Een browser kan geen fotomap op je schijf lezen. Voer deze import uit in de Submersion-app op een computer om de foto\'s mee te nemen. Duiken en duikstekken worden normaal geïmporteerd.';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       'Voor het importeren van foto\'s is een map op de schijf van dit apparaat nodig. Voer deze import uit op een computer om ze mee te nemen. Duiken en duikstekken worden normaal geïmporteerd.';
 

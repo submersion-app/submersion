@@ -10701,6 +10701,7 @@
   "importWizard_photos_scanning": "A analisar a pasta...",
   "importWizard_photos_matchSummary": "{matched} correspondidas, {byName} apenas pelo nome do ficheiro, {missing} não encontradas",
   "importWizard_photos_skip": "Ignorar fotos",
+  "importWizard_photos_browserUnsupported": "Um navegador não consegue ler uma pasta de fotos no seu disco. Para incluir as fotos, execute esta importação no aplicativo Submersion em um computador. Os mergulhos e locais são importados normalmente.",
   "importWizard_photos_mobileUnsupported": "Importar fotos requer uma pasta no disco deste dispositivo. Execute esta importação num computador para as incluir. Os mergulhos e locais são importados normalmente.",
   "importWizard_photos_bundledCount": "{count, plural, one{{count} foto incluída no arquivo} other{{count} fotos incluídas no arquivo}}",
   "importWizard_photos_chooseDestination": "Escolher onde guardar as fotos...",

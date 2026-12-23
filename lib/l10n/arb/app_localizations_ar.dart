@@ -38840,6 +38840,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get importWizard_photos_skip => 'تخطي الصور';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'لا يستطيع المتصفح قراءة مجلد صور على قرصك. لتضمين الصور، شغّل هذا الاستيراد في تطبيق Submersion على جهاز كمبيوتر. تُستورد الغطسات والمواقع بشكل طبيعي.';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       'يتطلب استيراد الصور مجلدًا على قرص هذا الجهاز. شغّل هذا الاستيراد على جهاز كمبيوتر لتضمينها. تُستورد الغطسات والمواقع بشكل طبيعي.';
 

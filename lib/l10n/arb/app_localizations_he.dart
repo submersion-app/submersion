@@ -37434,6 +37434,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get importWizard_photos_skip => 'דלג על התמונות';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'דפדפן אינו יכול לקרוא תיקיית תמונות מהדיסק שלך. כדי לכלול את התמונות, הרץ את הייבוא באפליקציית Submersion במחשב. צלילות ואתרים מיובאים כרגיל.';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       'ייבוא תמונות מחייב תיקייה בדיסק של המכשיר הזה. הרץ את הייבוא במחשב כדי לכלול אותן. צלילות ואתרים מיובאים כרגיל.';
 

@@ -36055,6 +36055,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importWizard_photos_skip => '跳过照片';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      '浏览器无法读取你磁盘上的照片文件夹。要包含照片，请在电脑上的 Submersion 应用中运行此导入。潜水记录和潜点会正常导入。';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       '导入照片需要此设备磁盘上的文件夹。请在电脑上运行此导入以包含照片。潜水记录和潜点会正常导入。';
 

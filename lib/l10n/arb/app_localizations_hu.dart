@@ -38170,6 +38170,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get importWizard_photos_skip => 'Fényképek kihagyása';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'A böngésző nem tud fényképmappát olvasni a lemezedről. A fényképek felvételéhez futtasd ezt az importálást a Submersion alkalmazásban egy számítógépen. A merülések és a merülőhelyek normálisan importálódnak.';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       'A fényképek importálásához az eszköz lemezén lévő mappa szükséges. Futtasd ezt az importálást számítógépen, hogy a fényképek is bekerüljenek. A merülések és a merülőhelyek normálisan importálódnak.';
 

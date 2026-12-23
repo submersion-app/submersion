@@ -38288,6 +38288,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importWizard_photos_skip => 'Fotos überspringen';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'Ein Browser kann keinen Fotoordner auf deiner Festplatte lesen. Um die Fotos einzuschließen, führe diesen Import in der Submersion-App auf einem Computer aus. Tauchgänge und Tauchplätze werden normal importiert.';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       'Für den Fotoimport wird ein Ordner auf dem Speicher dieses Geräts benötigt. Führe diesen Import an einem Computer aus, um Fotos einzuschließen. Tauchgänge und Tauchplätze werden normal importiert.';
 

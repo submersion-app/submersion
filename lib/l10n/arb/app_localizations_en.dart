@@ -37750,6 +37750,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importWizard_photos_skip => 'Skip photos';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'A browser cannot read a photo folder on your disk. To include the photos, run this import in the Submersion app on a computer. Dives and sites import normally.';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       'Importing photos needs a folder on this device\'s disk. Run this import on a computer to include them. Dives and sites import normally.';
 

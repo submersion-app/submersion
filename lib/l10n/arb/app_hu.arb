@@ -10418,6 +10418,7 @@
   "importWizard_photos_scanning": "Mappa vizsgálata...",
   "importWizard_photos_matchSummary": "{matched} párosítva, {byName} csak fájlnév alapján, {missing} nem található",
   "importWizard_photos_skip": "Fényképek kihagyása",
+  "importWizard_photos_browserUnsupported": "A böngésző nem tud fényképmappát olvasni a lemezedről. A fényképek felvételéhez futtasd ezt az importálást a Submersion alkalmazásban egy számítógépen. A merülések és a merülőhelyek normálisan importálódnak.",
   "importWizard_photos_mobileUnsupported": "A fényképek importálásához az eszköz lemezén lévő mappa szükséges. Futtasd ezt az importálást számítógépen, hogy a fényképek is bekerüljenek. A merülések és a merülőhelyek normálisan importálódnak.",
   "importWizard_photos_bundledCount": "{count, plural, one{1 fotó az archívumban} other{{count} fotó az archívumban}}",
   "importWizard_photos_chooseDestination": "Válassza ki, hová mentse a fotókat...",

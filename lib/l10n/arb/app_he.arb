@@ -10701,6 +10701,7 @@
   "importWizard_photos_scanning": "סורק את התיקייה...",
   "importWizard_photos_matchSummary": "{matched} הותאמו, {byName} לפי שם קובץ בלבד, {missing} לא נמצאו",
   "importWizard_photos_skip": "דלג על התמונות",
+  "importWizard_photos_browserUnsupported": "דפדפן אינו יכול לקרוא תיקיית תמונות מהדיסק שלך. כדי לכלול את התמונות, הרץ את הייבוא באפליקציית Submersion במחשב. צלילות ואתרים מיובאים כרגיל.",
   "importWizard_photos_mobileUnsupported": "ייבוא תמונות מחייב תיקייה בדיסק של המכשיר הזה. הרץ את הייבוא במחשב כדי לכלול אותן. צלילות ואתרים מיובאים כרגיל.",
   "importWizard_photos_bundledCount": "{count, plural, one{תמונה אחת כלולה בארכיון} other{{count} תמונות כלולות בארכיון}}",
   "importWizard_photos_chooseDestination": "בחרו היכן לשמור את התמונות...",

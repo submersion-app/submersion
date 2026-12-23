@@ -38394,6 +38394,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get importWizard_photos_skip => 'Omitir fotos';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'Un navegador no puede leer una carpeta de fotos de tu disco. Para incluir las fotos, ejecuta esta importación en la aplicación Submersion en un ordenador. Las inmersiones y los puntos de buceo se importan con normalidad.';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       'Importar fotos requiere una carpeta en el disco de este dispositivo. Ejecuta esta importación en un ordenador para incluirlas. Las inmersiones y los puntos de buceo se importan con normalidad.';
 

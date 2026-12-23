@@ -6304,6 +6304,7 @@
   "importWizard_photos_scanning": "正在扫描文件夹...",
   "importWizard_photos_matchSummary": "已匹配 {matched} 张，仅按文件名匹配 {byName} 张，未找到 {missing} 张",
   "importWizard_photos_skip": "跳过照片",
+  "importWizard_photos_browserUnsupported": "浏览器无法读取你磁盘上的照片文件夹。要包含照片，请在电脑上的 Submersion 应用中运行此导入。潜水记录和潜点会正常导入。",
   "importWizard_photos_mobileUnsupported": "导入照片需要此设备磁盘上的文件夹。请在电脑上运行此导入以包含照片。潜水记录和潜点会正常导入。",
   "importWizard_photos_bundledCount": "{count, plural, one{压缩包中包含 1 张照片} other{压缩包中包含 {count} 张照片}}",
   "importWizard_photos_chooseDestination": "选择照片保存位置...",

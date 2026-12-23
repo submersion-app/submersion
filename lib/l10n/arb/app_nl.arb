@@ -10701,6 +10701,7 @@
   "importWizard_photos_scanning": "Map wordt gescand...",
   "importWizard_photos_matchSummary": "{matched} gekoppeld, {byName} alleen op bestandsnaam, {missing} niet gevonden",
   "importWizard_photos_skip": "Foto's overslaan",
+  "importWizard_photos_browserUnsupported": "Een browser kan geen fotomap op je schijf lezen. Voer deze import uit in de Submersion-app op een computer om de foto's mee te nemen. Duiken en duikstekken worden normaal geïmporteerd.",
   "importWizard_photos_mobileUnsupported": "Voor het importeren van foto's is een map op de schijf van dit apparaat nodig. Voer deze import uit op een computer om ze mee te nemen. Duiken en duikstekken worden normaal geïmporteerd.",
   "importWizard_photos_bundledCount": "{count, plural, one{1 foto in het archief} other{{count} foto's in het archief}}",
   "importWizard_photos_chooseDestination": "Kies waar de foto's worden opgeslagen...",
