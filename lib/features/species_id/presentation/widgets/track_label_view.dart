@@ -145,3 +145,29 @@ class TrackPill extends StatelessWidget {
 /// A [side]-square box around [centre], for a touch target.
 Rect touchTarget(Offset centre, {double side = 44}) =>
     Rect.fromCenter(center: centre, width: side, height: side);
+
+/// Puts a pill centred on [centre], moved in only as far as needed to stay
+/// inside [picture], at most as wide as the picture.
+class TrackPillLayout extends SingleChildLayoutDelegate {
+  const TrackPillLayout({required this.centre, required this.picture});
+
+  final Offset centre;
+  final Rect picture;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints.loose(Size(picture.width, constraints.maxHeight));
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final left = math.min(
+      math.max(centre.dx - childSize.width / 2, picture.left),
+      math.max(picture.left, picture.right - childSize.width),
+    );
+    return Offset(left, centre.dy - childSize.height / 2);
+  }
+
+  @override
+  bool shouldRelayout(TrackPillLayout oldDelegate) =>
+      centre != oldDelegate.centre || picture != oldDelegate.picture;
+}

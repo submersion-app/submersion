@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:video_player/video_player.dart';
@@ -7,12 +9,12 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/presentation/helpers/face_box_geometry.dart';
-import 'package:submersion/features/media/presentation/widgets/people_tags/face_box_layer.dart';
 import 'package:submersion/features/media/presentation/widgets/video_playhead_builder.dart';
 import 'package:submersion/features/species_id/domain/entities/diver_track.dart';
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/services/track_labels.dart';
+import 'package:submersion/features/species_id/domain/services/video_diver_rules.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/video_diver_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
@@ -21,8 +23,8 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// The divers followed through a video (issue #5887), in step with
 /// [playback], playing and paused: a person dot on each one nobody has
-/// named, and the person's name on each one a people tag names, both
-/// following the diver. A dismissed diver shows nothing.
+/// named, and on each one a people tag names a person marker with the
+/// name in a pill, as a named animal is labelled; both follow the diver. A dismissed diver shows nothing.
 ///
 /// A dot takes a tap playing or paused, on an [editable] video with its
 /// [sitting] open: it [pause]s the video first, then [onTapDot] asks who
@@ -99,16 +101,14 @@ class VideoDiverLayer extends ConsumerWidget {
                 for (final label in labels)
                   if (rectOf(label.box).center.dy < floor)
                     if (label.tag case final tag?)
-                      Positioned.fromRect(
-                        key: ValueKey('video_diver_name_${label.trackId}'),
-                        rect: rectOf(label.box),
-                        child: IgnorePointer(
-                          child: FaceBoxFrame(
-                            label: tag.isMe
-                                ? l10n.media_people_me
-                                : (shown.chips[tag.id]?.buddyName ?? ''),
-                          ),
-                        ),
+                      ..._named(
+                        label,
+                        rectOf(label.box),
+                        picture,
+                        floor,
+                        tag.isMe
+                            ? l10n.media_people_me
+                            : (shown.chips[tag.id]?.buddyName ?? ''),
                       )
                     else
                       Positioned.fromRect(
@@ -129,6 +129,51 @@ class VideoDiverLayer extends ConsumerWidget {
         );
       },
     );
+  }
+
+  /// A named diver, drawn as a named animal is (issue #5887): a person
+  /// marker on the diver, and the person's name in a pill above it, joined
+  /// by a thin line. Takes no taps.
+  List<Widget> _named(
+    DiverLabel label,
+    Rect onScreen,
+    Rect picture,
+    double floor,
+    String name,
+  ) {
+    final at = TrackLabelGeometry.of(onScreen, picture, floor: floor);
+    final pillEdge =
+        at.pillCentre.dy +
+        (at.pillBelow ? -1 : 1) * TrackLabelGeometry.pillHeight / 2;
+    return [
+      Positioned(
+        left: at.dot.dx - 0.75,
+        top: math.min(at.dot.dy, pillEdge),
+        height: (at.dot.dy - pillEdge).abs(),
+        child: const IgnorePointer(child: TrackLine()),
+      ),
+      Positioned.fromRect(
+        key: ValueKey('video_diver_marker_${label.trackId}'),
+        rect: Rect.fromCenter(
+          center: at.dot,
+          width: TrackDot.iconSize,
+          height: TrackDot.iconSize,
+        ),
+        child: const IgnorePointer(child: TrackDot(icon: Icons.person)),
+      ),
+      Positioned.fill(
+        key: ValueKey('video_diver_name_${label.trackId}'),
+        child: CustomSingleChildLayout(
+          delegate: TrackPillLayout(centre: at.pillCentre, picture: picture),
+          child: IgnorePointer(
+            child: Semantics(
+              label: name,
+              child: TrackPill(name: name, kind: TrackLabelKind.accepted),
+            ),
+          ),
+        ),
+      ),
+    ];
   }
 
   /// Pauses a playing video, then asks who [track] is at the paused frame.

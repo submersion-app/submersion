@@ -15,7 +15,9 @@ import 'package:submersion/features/species_id/domain/entities/media_identificat
 import 'package:submersion/features/species_id/domain/entities/track_sample.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/video_diver_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
 import 'package:submersion/features/species_id/presentation/widgets/video_diver_layer.dart';
+import 'package:submersion/features/media/presentation/widgets/people_tags/face_box_layer.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 import '../../../helpers/mock_providers.dart';
@@ -157,6 +159,24 @@ void main() {
 
     expect(find.text('Alex'), findsOneWidget);
     expect(dot('a'), findsNothing);
+  });
+
+  testWidgets('a named diver gets a marker and a name pill, not a box', (
+    tester,
+  ) async {
+    await pump(tester, chips: [chip('Alex', x: 0.14, atMs: 2000)]);
+
+    expect(
+      find.descendant(of: find.byType(TrackPill), matching: find.text('Alex')),
+      findsOneWidget,
+    );
+    expect(find.byType(FaceBoxFrame), findsNothing);
+    expect(find.byType(TrackLine), findsOneWidget);
+    // The marker sits on the diver: the middle of its box at 1 s.
+    final marker = find.byKey(const ValueKey('video_diver_marker_a'));
+    expect(tester.getCenter(marker), const Offset(80, 135));
+    // The pill sits above the diver, clear of its box.
+    expect(tester.getCenter(find.byType(TrackPill)).dy, lessThan(60));
   });
 
   testWidgets('tapping a dot while playing pauses and opens the picker', (
