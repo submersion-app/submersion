@@ -7,6 +7,7 @@ import 'package:submersion/features/data_quality/domain/entities/quality_finding
 import 'package:submersion/features/data_quality/domain/quality_thresholds.dart';
 import 'package:submersion/features/data_quality/domain/detectors/quality_detector.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_log/domain/services/ccr_bailout_timeline.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/dive_log/domain/services/breathing_gas_switches.dart';
@@ -24,8 +25,10 @@ class TankAssignmentDetector extends QualityDetector {
   // copied series (#5608).
   // v6: a series copied onto a cylinder with a transmitter of its own is
   // reported too (#5810).
+  // v7: a cylinder's drop is judged only by the switches of the computers
+  // that logged it (#6023).
   @override
-  int get version => 6;
+  int get version => 7;
   @override
   QualityCategory get category => QualityCategory.tank;
 
@@ -142,24 +145,22 @@ class TankAssignmentDetector extends QualityDetector {
     final breathing = breathingTanks(ctx.tanks);
     final switches = breathingRawGasSwitches(ctx.gasSwitches, ctx.tanks);
     if (switches.isNotEmpty && breathing.isNotEmpty) {
-      // The back gas by role starts the timeline, not whichever cylinder
-      // sorts first (issue #5607).
-      final startId = startingTankOf(
-        tanks: breathing,
-        switches: switches,
-        diveStart: ctx.primarySamples.firstOrNull?.t ?? 0,
-      )!.id;
-      String activeAt(int t) {
-        var id = startId;
-        for (final sw in switches) {
-          if (sw.timestamp <= t) {
-            id = sw.tankId;
-          } else {
-            break;
-          }
-        }
-        return id;
-      }
+      // Each computer logs its own switches, and a diver rarely switches two
+      // computers in the same second, so a cylinder is judged only by the
+      // timelines of the computers that logged it (issue #6023). One built
+      // from every computer's switches made a stage in use look idle for as
+      // long as the other computer was still on its back gas.
+      final diveStart = ctx.primarySamples.firstOrNull?.t ?? 0;
+      final timelines = <String?, _GasTimeline?>{};
+      _GasTimeline? timelineOf(String? computer) => timelines.putIfAbsent(
+        computer,
+        () => _GasTimeline.of(
+          computer: computer,
+          breathing: breathing,
+          switches: switches,
+          diveStart: diveStart,
+        ),
+      );
 
       for (final tank in ctx.tanks) {
         // A loop cylinder is not on the open-circuit timeline; see below. A
@@ -172,13 +173,24 @@ class TankAssignmentDetector extends QualityDetector {
         }
         final series = ctx.pressuresByTankId[tank.id] ?? const [];
         if (series.length < 2) continue;
+        // A cylinder of the whole dive is read against every switch, as on
+        // a single-computer dive. A computer that logged no switch of its own
+        // says nothing about when its cylinders were breathed, just as a dive
+        // with no switches is not checked at all.
+        final own = [
+          for (final computer in _recordersOf(tank)) ?timelineOf(computer),
+        ];
+        if (own.isEmpty) continue;
         var total = 0.0;
         var inactive = 0.0;
         for (var i = 1; i < series.length; i++) {
           final d = series[i - 1].bar - series[i].bar;
           if (d <= 0) continue;
           total += d;
-          if (activeAt(series[i].t) != tank.id) inactive += d;
+          final t = series[i].t;
+          if (!own.any((timeline) => timeline.activeAt(t) == tank.id)) {
+            inactive += d;
+          }
         }
         if (total > QualityThresholds.wrongTankMinTotalDropBar &&
             inactive / total >
@@ -514,5 +526,64 @@ class TankAssignmentDetector extends QualityDetector {
     }
     if (n == 0) return null;
     return (samples: n, meanDiffBar: sum / n);
+  }
+}
+
+/// The computers whose switches describe when [tank] was breathed: its own
+/// and those it is shared with, or the whole dive's (null) for a cylinder no
+/// computer owns.
+List<String?> _recordersOf(DiveTank tank) => tank.computerId == null
+    ? const [null]
+    : [tank.computerId, ...?tank.sharedComputerIds];
+
+/// One computer's open-circuit gas timeline: the cylinder it was on at each
+/// moment, from its own switches and those that apply to every computer.
+class _GasTimeline {
+  final String startId;
+  final List<GasSwitch> switches;
+
+  const _GasTimeline._(this.startId, this.switches);
+
+  /// [computer]'s timeline, or the whole dive's when it is null. Null when
+  /// no switch applies to it: nothing then says when its cylinders were
+  /// breathed. The back gas by role starts it, not whichever cylinder sorts
+  /// first (issue #5607), and among [computer]'s own cylinders, so another
+  /// computer's back gas listed first is not where it starts.
+  static _GasTimeline? of({
+    required String? computer,
+    required List<DiveTank> breathing,
+    required List<GasSwitch> switches,
+    required int diveStart,
+  }) {
+    final own = computer == null
+        ? switches
+        : [
+            for (final sw in switches)
+              if (sw.appliesTo(computer)) sw,
+          ];
+    final tanks = computer == null
+        ? breathing
+        : [
+            for (final t in breathing)
+              if (t.isUsedBy(computer)) t,
+          ];
+    if (own.isEmpty || tanks.isEmpty) return null;
+    final start = startingTankOf(
+      tanks: tanks,
+      switches: own,
+      diveStart: diveStart,
+    );
+    if (start == null) return null;
+    return _GasTimeline._(start.id, own.sortedBy<num>((sw) => sw.timestamp));
+  }
+
+  /// The cylinder breathed at [t] seconds.
+  String activeAt(int t) {
+    var id = startId;
+    for (final sw in switches) {
+      if (sw.timestamp > t) break;
+      id = sw.tankId;
+    }
+    return id;
   }
 }
