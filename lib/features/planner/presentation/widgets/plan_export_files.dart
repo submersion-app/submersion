@@ -114,6 +114,7 @@ Future<PlanExportFile?> planSlateExport(
   WidgetRef ref, {
   required PlanSlateLabels labels,
   required PdfLocalization localization,
+  PlanSlatePdfFormat format = PlanSlatePdfFormat.printable,
 }) async {
   // The diver can leave the canvas while the results land, which ends [ref].
   final container = ProviderScope.containerOf(ref.context, listen: false);
@@ -148,6 +149,7 @@ Future<PlanExportFile?> planSlateExport(
         PlanSlateProfilePoint(point.timeSeconds, point.depth),
     ],
     settings: _planSlateSettings(plan, resolved, units),
+    format: format,
   );
   return (
     bytes: bytes,

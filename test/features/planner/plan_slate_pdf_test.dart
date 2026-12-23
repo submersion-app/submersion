@@ -110,6 +110,7 @@ Future<List<int>> _build(
   domain.DivePlan plan, {
   List<PlanSlateProfilePoint> profile = const [],
   List<PlanSlateSetting> settings = const [],
+  PlanSlatePdfFormat format = PlanSlatePdfFormat.printable,
 }) {
   const engine = PlanEngine();
   const contingency = ContingencyService();
@@ -130,6 +131,7 @@ Future<List<int>> _build(
     gfHigh: plan.gfHigh ?? 85,
     profile: profile,
     settings: settings,
+    format: format,
   );
 }
 
@@ -151,6 +153,25 @@ void main() {
     final bytes = await _build(_plan(mode: domain.PlanMode.ccr));
     expect(bytes, isNotEmpty);
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+
+  test('graphic slate renders its UI-like treatment', () async {
+    final bytes = await _build(
+      _plan(mode: domain.PlanMode.ccr),
+      profile: const [
+        PlanSlateProfilePoint(0, 0),
+        PlanSlateProfilePoint(1_200, 45),
+        PlanSlateProfilePoint(2_400, 0),
+      ],
+      format: PlanSlatePdfFormat.graphic,
+    );
+
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    expect(bytes, isNotEmpty);
+  });
+
+  test('the oxygen role is ASCII-safe in the PDF', () {
+    expect(planSlateTankRoleName(TankRole.oxygenSupply), 'O2 Supply');
   });
 
   test(

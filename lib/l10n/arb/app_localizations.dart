@@ -39145,6 +39145,36 @@ abstract class AppLocalizations {
   /// **'Export slate (PDF)'**
   String get plannerCanvas_slate_menu;
 
+  /// No description provided for @plannerCanvas_slate_formatTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose slate format'**
+  String get plannerCanvas_slate_formatTitle;
+
+  /// No description provided for @plannerCanvas_slate_formatPrintable.
+  ///
+  /// In en, this message translates to:
+  /// **'Printable'**
+  String get plannerCanvas_slate_formatPrintable;
+
+  /// No description provided for @plannerCanvas_slate_formatPrintableSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'High-contrast compact layout for printing'**
+  String get plannerCanvas_slate_formatPrintableSubtitle;
+
+  /// No description provided for @plannerCanvas_slate_formatGraphic.
+  ///
+  /// In en, this message translates to:
+  /// **'Graphic'**
+  String get plannerCanvas_slate_formatGraphic;
+
+  /// No description provided for @plannerCanvas_slate_formatGraphicSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Visual layout styled like the planner'**
+  String get plannerCanvas_slate_formatGraphicSubtitle;
+
   /// No description provided for @plannerCanvas_slate_minGas.
   ///
   /// In en, this message translates to:

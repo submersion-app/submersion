@@ -126,17 +126,21 @@ void main() {
     }
   }
 
-  /// Picks [label] from the overflow menu, then [destination] from the
-  /// Save to File / Share sheet it opens.
+  /// Picks [label], then [format], then [destination] from the export sheets.
   Future<void> exportFromOverflow(
     WidgetTester tester,
     String label, {
+    String format = 'Printable',
     String destination = 'Share',
   }) async {
     await tester.tap(find.byType(PopupMenuButton<String>));
     await tester.pumpAndSettle();
     await tester.tap(find.text(label).last);
     await tester.pumpAndSettle();
+    if (label == 'Export slate (PDF)') {
+      await tester.tap(find.text(format).last);
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.text(destination));
     await tester.pumpAndSettle();
     if (destination == 'Share') await settleRealIo(tester);
@@ -201,7 +205,7 @@ void main() {
 
     // The slate shares the delivery path with the plan file but passes the
     // anchor through its own menu handler, so it needs its own coverage.
-    await exportFromOverflow(tester, 'Export slate (PDF)');
+    await exportFromOverflow(tester, 'Export slate (PDF)', format: 'Graphic');
 
     expect(sharePlatform.calls.single.sharePositionOrigin, overflowRect);
   });
@@ -355,6 +359,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(label).last);
       await tester.pumpAndSettle();
+      if (label == 'Export slate (PDF)') {
+        await tester.tap(find.text('Printable').last);
+        await tester.pumpAndSettle();
+      }
 
       expect(find.text('Save to File'), findsOneWidget, reason: label);
       expect(find.text('Share'), findsOneWidget, reason: label);
