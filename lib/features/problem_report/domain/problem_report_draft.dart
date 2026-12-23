@@ -1,0 +1,158 @@
+import 'dart:math';
+
+import 'package:uuid/uuid.dart';
+
+/// What the diver is sending; decides the issue's type and the form's fields.
+enum ReportKind { bug, change }
+
+/// The fields [validateDraft] can complain about.
+enum ReportField { title, description, steps, expected, githubUsername }
+
+/// What is wrong with a field.
+enum FieldProblem { missing, tooLong, badFormat }
+
+/// The most each field may hold, in Unicode code points. The relay enforces
+/// the same numbers.
+abstract final class ReportLimits {
+  static const title = 120;
+  static const description = 10000;
+  static const steps = 20;
+  static const step = 500;
+  static const expected = 2000;
+}
+
+/// A problem report being written.
+///
+/// [reportId] and [token] are made with the draft, not at send time: a send
+/// whose answer was lost is repeated with the same two values, which is how
+/// the relay knows not to publish it twice.
+class ProblemReportDraft {
+  const ProblemReportDraft({
+    required this.reportId,
+    required this.token,
+    this.kind = ReportKind.bug,
+    this.title = '',
+    this.description = '',
+    this.steps = const [],
+    this.expected = '',
+    this.githubUsername = '',
+    this.sendUnconfirmed = false,
+  });
+
+  factory ProblemReportDraft.create({Random? random}) {
+    final source = random ?? Random.secure();
+    return ProblemReportDraft(
+      reportId: const Uuid().v4(),
+      token: [
+        for (var i = 0; i < 32; i++)
+          source.nextInt(256).toRadixString(16).padLeft(2, '0'),
+      ].join(),
+    );
+  }
+
+  factory ProblemReportDraft.fromJson(Map<String, dynamic> json) =>
+      ProblemReportDraft(
+        reportId: json['reportId'] as String,
+        token: json['token'] as String,
+        kind: ReportKind.values.byName(json['kind'] as String),
+        title: json['title'] as String,
+        description: json['description'] as String,
+        steps: List.unmodifiable((json['steps'] as List).cast<String>()),
+        expected: json['expected'] as String,
+        githubUsername: json['githubUsername'] as String,
+        sendUnconfirmed: json['sendUnconfirmed'] as bool,
+      );
+
+  final String reportId;
+
+  /// Proves to the relay that a status or delete request comes from the
+  /// device that sent the report.
+  final String token;
+  final ReportKind kind;
+  final String title;
+  final String description;
+  final List<String> steps;
+  final String expected;
+  final String githubUsername;
+
+  /// Whether a send went out and no answer has said what became of it.
+  final bool sendUnconfirmed;
+
+  /// Whether the diver has written nothing yet. The IDs do not count.
+  bool get isEmpty => [
+    title,
+    description,
+    ...steps,
+    expected,
+    githubUsername,
+  ].every((text) => text.trim().isEmpty);
+
+  ProblemReportDraft copyWith({
+    ReportKind? kind,
+    String? title,
+    String? description,
+    List<String>? steps,
+    String? expected,
+    String? githubUsername,
+    bool? sendUnconfirmed,
+  }) => ProblemReportDraft(
+    reportId: reportId,
+    token: token,
+    kind: kind ?? this.kind,
+    title: title ?? this.title,
+    description: description ?? this.description,
+    steps: steps == null ? this.steps : List.unmodifiable(steps),
+    expected: expected ?? this.expected,
+    githubUsername: githubUsername ?? this.githubUsername,
+    sendUnconfirmed: sendUnconfirmed ?? this.sendUnconfirmed,
+  );
+
+  Map<String, dynamic> toJson() => {
+    'reportId': reportId,
+    'token': token,
+    'kind': kind.name,
+    'title': title,
+    'description': description,
+    'steps': steps,
+    'expected': expected,
+    'githubUsername': githubUsername,
+    'sendUnconfirmed': sendUnconfirmed,
+  };
+}
+
+/// GitHub's rule: up to 39 letters, digits and single inner hyphens.
+final _githubUsername = RegExp(r'^[A-Za-z0-9](?:-?[A-Za-z0-9])*$');
+
+/// [input] without surrounding space or a leading `@`.
+String normalizeGithubUsername(String input) {
+  final trimmed = input.trim();
+  return trimmed.startsWith('@') ? trimmed.substring(1) : trimmed;
+}
+
+/// Everything that keeps [draft] from being sent; empty when it is ready.
+///
+/// A change request hides the steps and the expected result, so they are not
+/// checked for one.
+Map<ReportField, FieldProblem> validateDraft(ProblemReportDraft draft) {
+  final isBug = draft.kind == ReportKind.bug;
+  final username = normalizeGithubUsername(draft.githubUsername);
+  return {
+    if (draft.title.trim().isEmpty)
+      ReportField.title: FieldProblem.missing
+    else if (draft.title.runes.length > ReportLimits.title)
+      ReportField.title: FieldProblem.tooLong,
+    if (draft.description.trim().isEmpty)
+      ReportField.description: FieldProblem.missing
+    else if (draft.description.runes.length > ReportLimits.description)
+      ReportField.description: FieldProblem.tooLong,
+    if (isBug &&
+        (draft.steps.length > ReportLimits.steps ||
+            draft.steps.any((s) => s.runes.length > ReportLimits.step)))
+      ReportField.steps: FieldProblem.tooLong,
+    if (isBug && draft.expected.runes.length > ReportLimits.expected)
+      ReportField.expected: FieldProblem.tooLong,
+    if (draft.githubUsername.trim().isNotEmpty &&
+        (username.length > 39 || !_githubUsername.hasMatch(username)))
+      ReportField.githubUsername: FieldProblem.badFormat,
+  };
+}
