@@ -34122,12 +34122,6 @@ abstract class AppLocalizations {
   /// **'Open site'**
   String get speciesMap_card_openSite;
 
-  /// No description provided for @speciesMap_card_speciesCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{{count} species} other{{count} species}}'**
-  String speciesMap_card_speciesCount(int count);
-
   /// No description provided for @speciesMap_card_sightingRow.
   ///
   /// In en, this message translates to:
@@ -34179,8 +34173,8 @@ abstract class AppLocalizations {
   /// No description provided for @speciesMap_semantics_sitePin.
   ///
   /// In en, this message translates to:
-  /// **'{site}, {count, plural, one{{count} species} other{{count} species}}'**
-  String speciesMap_semantics_sitePin(String site, int count);
+  /// **'{site}, {tally}'**
+  String speciesMap_semantics_sitePin(String site, String tally);
 
   /// No description provided for @speciesMap_semantics_loggedPin.
   ///

@@ -20893,17 +20893,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesMap_card_openSite => 'サイトを開く';
 
   @override
-  String speciesMap_card_speciesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count種',
-      one: '$count種',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String speciesMap_card_sightingRow(String date, String number, int count) {
     return '$date、ダイブ$number、×$count';
   }
@@ -20942,14 +20931,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesMap_attribution => '記録：GBIF.org';
 
   @override
-  String speciesMap_semantics_sitePin(String site, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count種',
-      one: '$count種',
-    );
-    return '$site、$_temp0';
+  String speciesMap_semantics_sitePin(String site, String tally) {
+    return '$site、$tally';
   }
 
   @override

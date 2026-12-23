@@ -21624,17 +21624,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get speciesMap_card_openSite => 'Merülőhely megnyitása';
 
   @override
-  String speciesMap_card_speciesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count faj',
-      one: '$count faj',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String speciesMap_card_sightingRow(String date, String number, int count) {
     return '$date, $number. merülés, ×$count';
   }
@@ -21676,14 +21665,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get speciesMap_attribution => 'Adatok: GBIF.org';
 
   @override
-  String speciesMap_semantics_sitePin(String site, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count faj',
-      one: '$count faj',
-    );
-    return '$site, $_temp0';
+  String speciesMap_semantics_sitePin(String site, String tally) {
+    return '$site, $tally';
   }
 
   @override

@@ -20613,16 +20613,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesMap_card_openSite => '打开潜点';
 
   @override
-  String speciesMap_card_speciesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个物种',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String speciesMap_card_sightingRow(String date, String number, int count) {
     return '$date，第 $number 次潜水，×$count';
   }
@@ -20659,13 +20649,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesMap_attribution => '记录：GBIF.org';
 
   @override
-  String speciesMap_semantics_sitePin(String site, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个物种',
-    );
-    return '$site，$_temp0';
+  String speciesMap_semantics_sitePin(String site, String tally) {
+    return '$site，$tally';
   }
 
   @override

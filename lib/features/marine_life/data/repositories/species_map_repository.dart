@@ -36,6 +36,8 @@ class SpeciesMapRepository {
       SELECT ds.id, ds.name, ds.latitude, ds.longitude,
              COUNT(DISTINCT CASE WHEN ${notGroupSql('s.species_id')}
                                  THEN s.species_id END) AS species_count,
+             COUNT(DISTINCT CASE WHEN ${notGroupSql('s.species_id')}
+                                 THEN NULL ELSE s.species_id END) AS group_count,
              SUM(s.count) AS sighting_count
       FROM sightings s
       JOIN dives d ON d.id = s.dive_id
@@ -55,6 +57,7 @@ class SpeciesMapRepository {
           latitude: row.read<double>('latitude'),
           longitude: row.read<double>('longitude'),
           speciesCount: row.read<int>('species_count'),
+          groupCount: row.read<int>('group_count'),
           sightingCount: row.read<int>('sighting_count'),
         ),
     ];

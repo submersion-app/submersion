@@ -21235,17 +21235,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get speciesMap_card_openSite => 'פתיחת האתר';
 
   @override
-  String speciesMap_card_speciesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count מינים',
-      one: 'מין אחד',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String speciesMap_card_sightingRow(String date, String number, int count) {
     return '$date, צלילה $number, ×$count';
   }
@@ -21285,14 +21274,8 @@ class AppLocalizationsHe extends AppLocalizations {
   String get speciesMap_attribution => 'רשומות: GBIF.org';
 
   @override
-  String speciesMap_semantics_sitePin(String site, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count מינים',
-      one: 'מין אחד',
-    );
-    return '$site, $_temp0';
+  String speciesMap_semantics_sitePin(String site, String tally) {
+    return '$site, $tally';
   }
 
   @override

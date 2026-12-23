@@ -13168,14 +13168,6 @@
   "speciesMap_card_nothingLogged": "Nothing logged here yet",
   "speciesMap_card_close": "Close",
   "speciesMap_card_openSite": "Open site",
-  "speciesMap_card_speciesCount": "{count, plural, one{{count} species} other{{count} species}}",
-  "@speciesMap_card_speciesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "speciesMap_card_sightingRow": "{date}, dive {number}, ×{count}",
   "@speciesMap_card_sightingRow": {
     "placeholders": {
@@ -13214,14 +13206,14 @@
   "speciesMap_error_loading": "Could not load the species map.",
   "speciesMap_suggestPublic": "You have not logged this species at a mapped site. Turn on public records to see where others have.",
   "speciesMap_attribution": "Records: GBIF.org",
-  "speciesMap_semantics_sitePin": "{site}, {count, plural, one{{count} species} other{{count} species}}",
+  "speciesMap_semantics_sitePin": "{site}, {tally}",
   "@speciesMap_semantics_sitePin": {
     "placeholders": {
       "site": {
         "type": "String"
       },
-      "count": {
-        "type": "int"
+      "tally": {
+        "type": "String"
       }
     }
   },

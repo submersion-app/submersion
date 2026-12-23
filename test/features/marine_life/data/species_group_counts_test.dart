@@ -111,9 +111,9 @@ void main() {
     expect(
       {
         for (final pin in await SpeciesMapRepository().getSitePins())
-          pin.siteId: pin.speciesCount,
+          pin.siteId: (pin.speciesCount, pin.groupCount),
       },
-      {'a': 1, 'b': 0},
+      {'a': (1, 1), 'b': (0, 1)},
       reason: 'a site with only a group keeps its pin',
     );
     expect(
