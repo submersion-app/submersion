@@ -525,6 +525,9 @@ class _GasTimelines {
   /// Keyed by computer, with null for the switches that name none.
   final Map<String?, _GasTimeline?> _byComputer = {};
 
+  _GasTimeline? _timelineOf(String? computer) =>
+      _byComputer.putIfAbsent(computer, () => _build(computer));
+
   late final Set<String> _switchComputers = {
     for (final sw in _ctx.gasSwitches) ?sw.computerId,
   };
@@ -535,8 +538,7 @@ class _GasTimelines {
   /// where no other timeline moves.
   List<_GasTimeline> of(DiveTank tank) {
     final all = [
-      for (final computer in _recordersOf(tank))
-        ?_byComputer.putIfAbsent(computer, () => _build(computer)),
+      for (final computer in _recordersOf(tank)) ?_timelineOf(computer),
     ];
     final moving = [
       for (final timeline in all)
@@ -545,19 +547,29 @@ class _GasTimelines {
     return moving.isEmpty ? all : moving;
   }
 
+  /// Whether the switches that name no computer are a recording of their own,
+  /// not ones the diver added to a computer's: a source of the dive names no
+  /// computer, or no switch names one. Read alone, added switches lack the
+  /// computer's, and would leave the diver on one gas between them.
+  late final bool _untaggedStandAlone =
+      _switchComputers.isEmpty ||
+      _ctx.sources.any((source) => source.computerId == null);
+
   /// The computers that logged [tank]: its own, the ones it is shared with,
-  /// and any that switched to it, since the shared list can be missing (a
-  /// dive merged before it was stored) or name a computer entry since merged
-  /// into another. A cylinder no computer owns (hand-added, or from a file
-  /// that names no computer) can be on any computer's timeline, or on the
-  /// switches that name no computer (null).
+  /// and any that started on it or switched to it, since the shared list can
+  /// be missing (a dive merged before it was stored) or name a computer entry
+  /// since merged into another. A cylinder no computer owns (hand-added, or
+  /// from a file that names no computer) can be on any computer's timeline,
+  /// or on the switches that name no computer (null).
   Set<String?> _recordersOf(DiveTank tank) => tank.computerId == null
-      ? {null, ..._switchComputers}
+      ? {if (_untaggedStandAlone) null, ..._switchComputers}
       : {
           tank.computerId,
           ...?tank.sharedComputerIds,
           for (final computer in _switchComputers)
-            if (_switchedTo(computer, tank)) computer,
+            if (_switchedTo(computer, tank) ||
+                _timelineOf(computer)?._startId == tank.id)
+              computer,
         };
 
   /// Whether one of [computer]'s own switches names [tank].
@@ -589,8 +601,21 @@ class _GasTimelines {
           sw,
     ],
     diveTanks: _ctx.tanks,
-    diveStart: _ctx.primarySamples.firstOrNull?.t ?? 0,
+    diveStart: _startOf(computer),
   );
+
+  /// When [computer] began recording, on the dive's clock. One that woke
+  /// later than the primary logs its starting gas then, and read against the
+  /// primary's start that would look like a switch.
+  int _startOf(String? computer) {
+    final primary = _ctx.primarySamples.firstOrNull?.t ?? 0;
+    final starts = [
+      for (final source in _ctx.sources)
+        if (source.computerId == computer)
+          _ctx.sourceSamples[source.id]?.firstOrNull?.t ?? primary,
+    ];
+    return starts.minOrNull ?? primary;
+  }
 }
 
 /// The cylinder one computer was on at each moment.

@@ -4,6 +4,7 @@ import 'package:submersion/features/data_quality/domain/detectors/tank_assignmen
 import 'package:submersion/features/data_quality/domain/entities/dive_quality_context.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
+import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 
 import '../../helpers/quality_test_helpers.dart';
@@ -36,6 +37,19 @@ GasSwitch _sw({
   timestamp: t,
   tankId: tankId,
   computerId: computerId,
+  createdAt: DateTime.utc(2026, 12, 22),
+);
+
+DiveDataSource _source({
+  required String id,
+  String? computerId,
+  bool isPrimary = false,
+}) => DiveDataSource(
+  id: id,
+  diveId: 'd1',
+  computerId: computerId,
+  isPrimary: isPrimary,
+  importedAt: DateTime.utc(2026, 12, 22),
   createdAt: DateTime.utc(2026, 12, 22),
 );
 
@@ -201,11 +215,16 @@ void main() {
     _tank(id: 'bgR', order: 2, computerId: ratio),
     _tank(id: 'stR', order: 3, role: TankRole.stage, o2: 50, computerId: ratio),
   ];
+  final importedAndRatioSources = [
+    _source(id: 'import', isPrimary: true),
+    _source(id: 'download', computerId: ratio),
+  ];
 
   test('a stage no computer owns is not idle once another computer '
       'switches', () {
     final ctx = makeContext(
       dive: makeTestDive(tanks: importedAndRatioTanks()),
+      sources: importedAndRatioSources,
       pressures: {
         'bg': [..._ramp(0, 1600, 200, 120), ..._ramp(1610, 3000, 120, 120)],
         'st': [..._ramp(0, 1600, 200, 200), ..._ramp(1610, 3000, 200, 150)],
@@ -222,6 +241,7 @@ void main() {
       'still flagged', () {
     final ctx = makeContext(
       dive: makeTestDive(tanks: importedAndRatioTanks()),
+      sources: importedAndRatioSources,
       pressures: {
         'st': [..._ramp(0, 1000, 200, 200), ..._ramp(1010, 3000, 200, 150)],
       },
@@ -426,5 +446,115 @@ void main() {
       gasSwitches: [_sw(id: 'gR', t: 2000, tankId: 'bgT', computerId: ratio)],
     );
     expect(det.detect(ctx), isEmpty);
+  });
+
+  test('a computer that started on a cylinder counts even where nothing says '
+      'it shares it', () {
+    // The Ratio logged only its switch to its own stage, so it names the
+    // shared back gas nowhere, but it can have started on nothing else. The
+    // Teric logged only its starting gas, or nothing: neither says the back
+    // gas was left at 1604 s, before it lost its 50 bar.
+    for (final tericSwitches in [
+      [_sw(id: 'gT', t: 0, tankId: 'bg', computerId: teric)],
+      const <GasSwitch>[],
+    ]) {
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            _tank(id: 'bg', order: 0, computerId: teric),
+            _tank(
+              id: 'stR',
+              order: 1,
+              role: TankRole.stage,
+              o2: 50,
+              computerId: ratio,
+            ),
+          ],
+        ),
+        pressures: {
+          'bg': [..._ramp(0, 1600, 200, 200), ..._ramp(1610, 3000, 200, 150)],
+        },
+        gasSwitches: [
+          ...tericSwitches,
+          _sw(id: 'gR', t: 1604, tankId: 'stR', computerId: ratio),
+        ],
+      );
+      expect(det.detect(ctx).map((f) => f.params['tankId']), ['bg']);
+    }
+  });
+
+  test('a computer that began recording late still declares its starting '
+      'gas', () {
+    // The Ratio woke at 90 s and logged the right side it was on, and nothing
+    // after. That is where it started, not a switch, so it does not vouch for
+    // the 50 bar the right side loses once the Teric is on its stage.
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          _tank(
+            id: 'left',
+            order: 0,
+            role: TankRole.sidemountLeft,
+            computerId: teric,
+            sharedComputerIds: const [ratio],
+          ),
+          _tank(
+            id: 'right',
+            order: 1,
+            role: TankRole.sidemountRight,
+            computerId: teric,
+            sharedComputerIds: const [ratio],
+          ),
+          _tank(
+            id: 'stT',
+            order: 2,
+            role: TankRole.stage,
+            o2: 50,
+            computerId: teric,
+          ),
+        ],
+      ),
+      sources: [
+        _source(id: 'sT', computerId: teric, isPrimary: true),
+        _source(id: 'sR', computerId: ratio),
+      ],
+      samples: const [QualitySample(t: 0, depth: 0)],
+      sourceSamples: const {
+        'sR': [QualitySample(t: 90, depth: 3)],
+      },
+      pressures: {
+        'right': [..._ramp(0, 1600, 200, 200), ..._ramp(1610, 3000, 200, 150)],
+      },
+      gasSwitches: [
+        _sw(id: 'gR', t: 90, tankId: 'right', computerId: ratio),
+        _sw(id: 'gT', t: 1604, tankId: 'stT', computerId: teric),
+      ],
+    );
+    expect(det.detect(ctx).single.params['tankId'], 'right');
+  });
+
+  test('a switch the diver adds on a one-computer dive does not hide an idle '
+      'drop', () {
+    // The back gas loses 50 bar while the Teric is on the stage. The switch
+    // added at 2500 s belongs on the Teric's timeline: read alone, it would
+    // put the diver on the back gas until then.
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          _tank(id: 'bg', order: 0),
+          _tank(id: 'st', order: 1, role: TankRole.stage, o2: 50),
+        ],
+      ),
+      sources: [_source(id: 'sT', computerId: teric, isPrimary: true)],
+      pressures: {
+        'bg': [..._ramp(0, 1000, 200, 200), ..._ramp(1010, 1500, 200, 150)],
+      },
+      gasSwitches: [
+        _sw(id: 'g1', t: 1000, tankId: 'st', computerId: teric),
+        _sw(id: 'g2', t: 1500, tankId: 'bg', computerId: teric),
+        _sw(id: 'gM', t: 2500, tankId: 'st'),
+      ],
+    );
+    expect(det.detect(ctx).single.params['tankId'], 'bg');
   });
 }
