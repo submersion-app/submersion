@@ -17,20 +17,6 @@ class ProblemReportData {
     this.sent = const [],
   });
 
-  factory ProblemReportData.fromJson(Map<String, dynamic> json) =>
-      ProblemReportData(
-        installationId: json['installationId'] as String,
-        draft: json['draft'] == null
-            ? null
-            : ProblemReportDraft.fromJson(
-                json['draft'] as Map<String, dynamic>,
-              ),
-        sent: List.unmodifiable([
-          for (final report in json['sent'] as List)
-            SentReport.fromJson(report as Map<String, dynamic>),
-        ]),
-      );
-
   /// A random ID for the relay's limits, unrelated to the device.
   final String installationId;
 
@@ -69,40 +55,86 @@ class ProblemReportStore {
   final ProblemReportStorage _storage;
   Future<void> _lastWrite = Future.value();
 
+  /// Whether the stored text holds something [load] could not read. It is
+  /// then moved aside before the first write rather than replaced.
+  bool _keepStored = false;
+
   /// The stored data. The first call stores a new installation ID.
   Future<ProblemReportData> load() async {
+    final String? text;
     try {
-      final text = await _storage.read();
-      if (text != null) {
-        return ProblemReportData.fromJson(
-          jsonDecode(text) as Map<String, dynamic>,
-        );
-      }
+      text = await _storage.read();
     } on Object catch (e) {
-      // Damaged text must not keep the diver from reporting a problem.
-      _logger.warning('Problem report file is unreadable', error: e);
-      try {
-        await _storage.setAside();
-      } on Object catch (e) {
-        _logger.warning('It could not be set aside either', error: e);
-      }
+      // The file may be fine and only locked, so nothing is written for now.
+      _logger.warning('Problem report file could not be read', error: e);
+      _keepStored = true;
+      return ProblemReportData(installationId: const Uuid().v4());
     }
-    final fresh = ProblemReportData(installationId: const Uuid().v4());
+    final (:data, :isComplete) = _parse(text);
+    if (text != null && isComplete) return data;
+    _keepStored = !isComplete;
     try {
-      await save(fresh);
+      await save(data);
     } on Object catch (e) {
       // A full disk is one of the problems worth reporting.
       _logger.warning('Problem report file could not be written', error: e);
     }
-    return fresh;
+    return data;
+  }
+
+  /// Reads each part on its own: a damaged draft must not cost the diver the
+  /// tokens of the reports they sent.
+  ({ProblemReportData data, bool isComplete}) _parse(String? text) {
+    var isComplete = true;
+    T? read<T>(T Function() part) {
+      try {
+        return part();
+      } on Object catch (e) {
+        _logger.warning('Part of the problem report file is damaged', error: e);
+        isComplete = false;
+        return null;
+      }
+    }
+
+    final json = text == null
+        ? null
+        : read(() => jsonDecode(text) as Map<String, dynamic>);
+    final data = ProblemReportData(
+      installationId:
+          (json == null
+              ? null
+              : read(() => json['installationId'] as String)) ??
+          const Uuid().v4(),
+      draft: json?['draft'] == null
+          ? null
+          : read(
+              () => ProblemReportDraft.fromJson(
+                json!['draft'] as Map<String, dynamic>,
+              ),
+            ),
+      sent: List.unmodifiable([
+        if (json != null)
+          for (final report in read(() => json['sent'] as List) ?? const [])
+            ?read(() => SentReport.fromJson(report as Map<String, dynamic>)),
+      ]),
+    );
+    return (data: data, isComplete: isComplete);
   }
 
   /// Stores [data]. Overlapping calls are written in the order they came.
   Future<void> save(ProblemReportData data) {
     final text = jsonEncode(data.toJson());
-    final write = _lastWrite.then((_) => _storage.write(text));
+    final write = _lastWrite.then((_) => _write(text));
     // A failed write reaches its own caller, not the next one in line.
     _lastWrite = write.then((_) {}, onError: (_) {});
     return write;
+  }
+
+  Future<void> _write(String text) async {
+    if (_keepStored) {
+      await _storage.setAside();
+      _keepStored = false;
+    }
+    await _storage.write(text);
   }
 }

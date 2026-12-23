@@ -11,11 +11,16 @@ class ReportSentView extends StatelessWidget {
   const ReportSentView({
     super.key,
     required this.report,
+    required this.isEarlierVersion,
     required this.onOpen,
     required this.onDone,
   });
 
   final SentReport report;
+
+  /// Whether the diver has changed the text since [report] went out. The new
+  /// text was not sent and is still a draft.
+  final bool isEarlierVersion;
   final VoidCallback onOpen;
   final VoidCallback onDone;
 
@@ -40,14 +45,21 @@ class ReportSentView extends StatelessWidget {
           color: StatusColors.of(context).ok.accent,
         ),
         const SizedBox(height: Spacing.s16),
-        Text(
-          l10n.problemReport_sentTitle,
-          textAlign: TextAlign.center,
-          style: text.titleLarge,
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            isEarlierVersion
+                ? l10n.problemReport_earlierTitle
+                : l10n.problemReport_sentTitle,
+            textAlign: TextAlign.center,
+            style: text.titleLarge,
+          ),
         ),
         const SizedBox(height: Spacing.s8),
         Text(
-          report.isComment
+          isEarlierVersion
+              ? l10n.problemReport_earlierNote(report.issueNumber)
+              : report.isComment
               ? l10n.problemReport_sentComment(report.issueNumber)
               : l10n.problemReport_sentNew(report.issueNumber),
           textAlign: TextAlign.center,

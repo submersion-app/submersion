@@ -322,5 +322,30 @@
     "title": "Chart is empty",
     "body": "### What happened\n<pre>The chart stays blank.</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F\nGitHub user: @octo-cat",
     "hash": "55e18c126871651f28864c142aa7af101f0baad8e71ec1f475ab63e787f63862"
+  },
+  {
+    "name": "a step of only a no-break or full-width space counts",
+    "input": {
+      "kind": "bug",
+      "title": "Chart is empty",
+      "description": "The chart stays blank.",
+      "steps": [
+        "One",
+        " ",
+        " \t",
+        "　"
+      ],
+      "expected": "",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "Chart is empty",
+    "body": "### What happened\n<pre>The chart stays blank.</pre>\n\n### Steps to reproduce\n<pre>1. One\n2.  \n3. 　</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "5b4791a95ed3f96035e42aebcab5f724e398ff11a3a851015b09bc104bae09d2"
   }
 ]

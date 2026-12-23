@@ -16,7 +16,7 @@ void main() {
 
       expect(a.kind, ReportKind.bug);
       expect(a.isEmpty, isTrue);
-      expect(a.sendUnconfirmed, isFalse);
+      expect(a.unconfirmed, isNull);
       expect(a.reportId, matches(RegExp(r'^[0-9a-f-]{36}$')));
       expect(a.token, matches(RegExp(r'^[0-9a-f]{64}$')));
       expect(a.reportId, isNot(b.reportId));
@@ -34,13 +34,14 @@ void main() {
     });
 
     test('survives a JSON round trip with every field', () {
-      final draft = valid.copyWith(
-        kind: ReportKind.change,
-        steps: ['One', 'Two'],
-        expected: 'A chart',
-        githubUsername: 'octo-cat',
-        sendUnconfirmed: true,
-      );
+      final draft = valid
+          .copyWith(
+            kind: ReportKind.change,
+            steps: ['One', 'Two'],
+            expected: 'A chart',
+            githubUsername: 'octo-cat',
+          )
+          .withUnconfirmed((title: 'Sent', fingerprint: 'abc'));
 
       final json = jsonDecode(jsonEncode(draft.toJson()));
       final back = ProblemReportDraft.fromJson(json as Map<String, dynamic>);
@@ -50,7 +51,7 @@ void main() {
       expect(back.steps, ['One', 'Two']);
       expect(back.reportId, draft.reportId);
       expect(back.token, draft.token);
-      expect(back.sendUnconfirmed, isTrue);
+      expect(back.unconfirmed, (title: 'Sent', fingerprint: 'abc'));
     });
   });
 

@@ -115,6 +115,36 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
   });
 
+  testWidgets('keeps text that was edited after a lost answer', (tester) async {
+    harness = ProblemReportHarness(
+      store: MemoryReportStore(
+        draft: draft.withUnconfirmed((title: 'First', fingerprint: 'other')),
+      ),
+    );
+    harness.relay.found = fakePublished(6071);
+    await harness.pump(tester);
+    await tester.tap(find.text('Preview'));
+    await tester.pumpAndSettle();
+    await agreeAndSend(tester);
+
+    expect(find.text('Report sent'), findsNothing);
+    expect(find.text('Earlier version already public'), findsOneWidget);
+    expect(find.textContaining('#6071'), findsOneWidget);
+    expect(harness.relay.sends, isEmpty);
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(find.text('Report a problem'), findsOneWidget);
+    expect(find.text('Chart is empty'), findsOneWidget);
+  });
+
+  testWidgets('leads back when there is nothing to preview', (tester) async {
+    harness = ProblemReportHarness();
+    await open(tester);
+
+    expect(find.text('Home'), findsOneWidget);
+  });
+
   testWidgets('cannot be left while the report is on its way', (tester) async {
     final answer = Completer<SendResult>();
     harness.relay.onSend = (_) => answer.future;
@@ -219,6 +249,38 @@ void main() {
       await agreeAndSend(tester);
 
       expect(find.textContaining('GitHub has no user'), findsOneWidget);
+    });
+
+    testWidgets('is not repeated without agreement', (tester) async {
+      harness.relay.offline = true;
+      await open(tester);
+      await agreeAndSend(tester);
+      harness.relay.offline = false;
+
+      await tester.tap(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Retry'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Tick this box before you send'), findsOneWidget);
+      expect(harness.relay.sends, isEmpty);
+    });
+
+    testWidgets('is forgotten by the next visit', (tester) async {
+      await harness.pump(tester);
+      await tester.tap(find.text('Preview'));
+      await tester.pumpAndSettle();
+      harness.relay.offline = true;
+      await agreeAndSend(tester);
+      expect(find.text('Retry'), findsOneWidget);
+
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Preview'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Retry'), findsNothing);
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
     });
 
     testWidgets('can be repeated', (tester) async {

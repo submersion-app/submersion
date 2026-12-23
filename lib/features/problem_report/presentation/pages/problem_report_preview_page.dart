@@ -10,6 +10,7 @@ import 'package:submersion/features/problem_report/data/report_relay_client.dart
 import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
 import 'package:submersion/features/problem_report/domain/report_text_format.dart';
 import 'package:submersion/features/problem_report/presentation/problem_report_links.dart';
+import 'package:submersion/features/problem_report/presentation/problem_report_paths.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_notifier.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
 import 'package:submersion/features/problem_report/presentation/widgets/public_report_card.dart';
@@ -41,6 +42,23 @@ class _ProblemReportPreviewPageState
   bool _agreed = false;
   bool _askToAgree = false;
   SendTarget _target = const TargetUndecided();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => unawaited(_begin()));
+  }
+
+  Future<void> _begin() async {
+    if (!mounted) return;
+    final state = await ref.read(problemReportNotifierProvider.future);
+    if (!mounted || state.phase == SendPhase.sending) return;
+    ref.read(problemReportNotifierProvider.notifier).startPreview();
+    // Reached by a typed address: there is nothing to preview yet.
+    if (state.data.draft == null) {
+      context.canPop() ? context.pop() : context.go(ProblemReportPaths.form);
+    }
+  }
 
   void _send(SendTarget target) {
     _target = target;
@@ -79,6 +97,7 @@ class _ProblemReportPreviewPageState
               children: [
                 ReportSentView(
                   report: report,
+                  isEarlierVersion: state.data.draft != null,
                   onOpen: () => _open(report.issueUrl),
                   onDone: () => context.pop(),
                 ),
@@ -87,7 +106,7 @@ class _ProblemReportPreviewPageState
           ProblemReportState(phase: SendPhase.sending) => const _Sending(),
           ProblemReportState(phase: SendPhase.choosing) => ReportPageBody(
             children: [
-              ..._error(state),
+              ..._error(state, onRetry: () => _send(_target)),
               SimilarIssuesView(
                 issues: state.similar,
                 onOpen: (issue) => _open(issue.url),
@@ -98,7 +117,10 @@ class _ProblemReportPreviewPageState
           ProblemReportState(data: ProblemReportData(draft: final draft?))
               when environment != null =>
             ReportPageBody(
-              children: [..._error(state), ..._previewOf(draft, environment)],
+              children: [
+                ..._error(state, onRetry: _agreeAndSend),
+                ..._previewOf(draft, environment),
+              ],
             ),
           _ => const Center(child: CircularProgressIndicator()),
         },
@@ -106,11 +128,14 @@ class _ProblemReportPreviewPageState
     );
   }
 
-  List<Widget> _error(ProblemReportState state) => [
+  List<Widget> _error(
+    ProblemReportState state, {
+    required VoidCallback onRetry,
+  }) => [
     if (state.error case final error?)
       ReportErrorCard(
         error: error,
-        onRetry: () => _send(_target),
+        onRetry: onRetry,
         onOpenGithub: () =>
             unawaited(launchReportIssue(context, launch: widget.launch)),
       ),
@@ -150,10 +175,13 @@ class _ProblemReportPreviewPageState
         value: _agreed,
         title: Text(l10n.problemReport_consent),
         subtitle: _askToAgree && !_agreed
-            ? Text(
-                l10n.problemReport_consentNeeded,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.error,
+            ? Semantics(
+                liveRegion: true,
+                child: Text(
+                  l10n.problemReport_consentNeeded,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.error,
+                  ),
                 ),
               )
             : null,
@@ -178,7 +206,10 @@ class _Sending extends StatelessWidget {
       children: [
         const CircularProgressIndicator(),
         const SizedBox(height: Spacing.s16),
-        Text(context.l10n.problemReport_sending),
+        Semantics(
+          liveRegion: true,
+          child: Text(context.l10n.problemReport_sending),
+        ),
       ],
     ),
   );

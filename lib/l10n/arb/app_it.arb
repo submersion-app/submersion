@@ -21599,7 +21599,7 @@
   "problemReport_privateTitle": "Non pubblico",
   "problemReport_privateNote": "Un ID casuale di questa installazione e una forma offuscata del tuo indirizzo IP, per limitare gli abusi. L'indirizzo IP viene eliminato entro 24 ore.",
   "problemReport_privacyPolicy": "Informativa sulla privacy",
-  "problemReport_ageNote": "In alcuni paesi serve il consenso di un genitore per l'invio se hai meno di 13-16 anni.",
+  "problemReport_ageNote": "Se hai meno di 16 anni, per l'invio potrebbe servire il consenso di un genitore. L'età dipende dal tuo paese.",
   "problemReport_consent": "Accetto la pubblicazione di questa segnalazione",
   "problemReport_consentNeeded": "Spunta questa casella prima di inviare",
   "problemReport_send": "Invia segnalazione",
@@ -21630,5 +21630,8 @@
   "problemReport_statusStale": "Impossibile caricare lo stato attuale. Questo è l'ultimo noto.",
   "problemReport_removeTitle": "Rimuovere questa segnalazione?",
   "problemReport_removeBody": "Scompare dal tuo elenco e non potrai più vederne lo stato qui. Il testo pubblico resta su GitHub; per farlo rimuovere, scrivi a {email}. Per evitare abusi, il legame tra la segnalazione e questa installazione viene conservato fino ad altri 30 giorni.",
-  "problemReport_removeFailed": "Impossibile rimuovere la segnalazione. Riprova quando sei online."
+  "problemReport_removeFailed": "Impossibile rimuovere la segnalazione. Riprova quando sei online.",
+  "problemReport_earlierTitle": "Versione precedente già pubblica",
+  "problemReport_earlierNote": "Il primo invio è arrivato ed è pubblico su GitHub con il numero {number}. Le modifiche fatte in seguito non sono state inviate. Restano salvate come nuova bozza.",
+  "problemReport_discardUnconfirmed": "L'ultimo invio non ha avuto risposta, quindi questa segnalazione potrebbe essere già pubblica. Se la elimini, non potrai più seguirla o rimuoverla da qui."
 }

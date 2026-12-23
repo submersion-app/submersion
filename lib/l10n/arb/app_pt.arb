@@ -21599,7 +21599,7 @@
   "problemReport_privateTitle": "Não público",
   "problemReport_privateNote": "Um ID aleatório desta instalação e uma forma embaralhada do seu endereço IP, para limitar abusos. O endereço IP é excluído em até 24 horas.",
   "problemReport_privacyPolicy": "Política de privacidade",
-  "problemReport_ageNote": "Em alguns países, menores de 13 a 16 anos precisam do consentimento de um responsável para enviar.",
+  "problemReport_ageNote": "Se você tem menos de 16 anos, talvez precise do consentimento de um responsável para enviar. A idade depende do seu país.",
   "problemReport_consent": "Concordo com a publicação deste relatório",
   "problemReport_consentNeeded": "Marque esta caixa antes de enviar",
   "problemReport_send": "Enviar relatório",
@@ -21630,5 +21630,8 @@
   "problemReport_statusStale": "Não foi possível carregar o status atual. Este é o último conhecido.",
   "problemReport_removeTitle": "Remover este relatório?",
   "problemReport_removeBody": "Ele sai da sua lista e você não poderá mais ver o status aqui. O texto público permanece no GitHub; para removê-lo, escreva para {email}. Para evitar abusos, o vínculo entre o relato e esta instalação é mantido por até mais 30 dias.",
-  "problemReport_removeFailed": "Não foi possível remover o relatório. Tente novamente quando estiver online."
+  "problemReport_removeFailed": "Não foi possível remover o relatório. Tente novamente quando estiver online.",
+  "problemReport_earlierTitle": "A versão anterior já foi publicada",
+  "problemReport_earlierNote": "Seu primeiro envio chegou e está público no GitHub com o número {number}. As alterações feitas depois não foram enviadas. Elas foram mantidas como um novo rascunho.",
+  "problemReport_discardUnconfirmed": "Seu último envio ficou sem resposta, então este relatório pode já estar público. Se você o descartar, não poderá mais acompanhá-lo nem removê-lo aqui."
 }

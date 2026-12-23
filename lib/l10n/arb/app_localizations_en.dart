@@ -74503,4 +74503,16 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get problemReport_removeFailed =>
       'The report could not be removed. Try again when you are online.';
+
+  @override
+  String get problemReport_earlierTitle => 'Earlier version already public';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return 'Your first send did arrive and is public on GitHub as issue #$number. The changes you made since were not sent. They are kept as a new draft.';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      'Your last send had no answer, so this report may already be public. If you discard it, you can no longer follow or remove it here.';
 }

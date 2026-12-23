@@ -59,11 +59,17 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
   late final _description = TextEditingController(text: _draft.description);
   late final _expected = TextEditingController(text: _draft.expected);
   late final _github = TextEditingController(text: _draft.githubUsername);
+  final _focus = {
+    for (final field in ReportField.values)
+      if (field != ReportField.steps) field: FocusNode(),
+  };
+  var _steps = GlobalKey<ReportStepsFieldState>();
   late final ProblemReportNotifier _notifier;
   late final AppLifecycleListener _lifecycle;
 
   /// Errors appear only once the diver has asked for the preview.
   bool _showErrors = false;
+  bool _isOpeningPreview = false;
 
   @override
   void initState() {
@@ -79,7 +85,40 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
     for (final controller in [_title, _description, _expected, _github]) {
       controller.dispose();
     }
+    for (final node in _focus.values) {
+      node.dispose();
+    }
     super.dispose();
+  }
+
+  /// Empties the form once its report was published or discarded. Typing on
+  /// would otherwise bring the finished report back.
+  void _startOver() => setState(() {
+    _draft = ProblemReportDraft.create();
+    for (final controller in [_title, _description, _expected, _github]) {
+      controller.clear();
+    }
+    _steps = GlobalKey();
+    _showErrors = false;
+  });
+
+  /// Takes the diver to the topmost field with an error, which can be far
+  /// above the button they pressed.
+  void _reveal(Set<ReportField> invalid) {
+    final first = ReportField.values.firstWhere(invalid.contains);
+    final node = first == ReportField.steps
+        ? _steps.currentState?.firstInvalid
+        : _focus[first];
+    final target = node?.context;
+    if (node == null || target == null) return;
+    node.requestFocus();
+    unawaited(
+      Scrollable.ensureVisible(
+        target,
+        alignment: 0.2,
+        duration: const Duration(milliseconds: 200),
+      ),
+    );
   }
 
   /// Applies [change] to the draft as the notifier holds it, which may know
@@ -91,17 +130,28 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
   }
 
   Future<void> _preview() async {
-    if (validateDraft(_draft).isNotEmpty) {
+    if (_isOpeningPreview) return;
+    final problems = validateDraft(_draft);
+    if (problems.isNotEmpty) {
       setState(() => _showErrors = true);
-      return;
+      return _reveal(problems.keys.toSet());
     }
-    await _notifier.flush();
+    _isOpeningPreview = true;
+    try {
+      await _notifier.flush();
+      if (!mounted) return;
+      await context.push(ProblemReportPaths.preview);
+    } finally {
+      _isOpeningPreview = false;
+    }
     if (!mounted) return;
-    await context.push(ProblemReportPaths.preview);
-    if (!mounted) return;
-    final phase = ref.read(problemReportNotifierProvider).value?.phase;
+    final state = ref.read(problemReportNotifierProvider).value;
     // The report is out, so there is nothing left to edit here.
-    if (phase == SendPhase.published && context.canPop()) context.pop();
+    if (state?.phase == SendPhase.published &&
+        state?.data.draft == null &&
+        context.canPop()) {
+      context.pop();
+    }
   }
 
   Future<void> _discard() async {
@@ -110,7 +160,11 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
       context: context,
       builder: (dialogContext) => AlertDialog(
         title: Text(l10n.problemReport_discardTitle),
-        content: Text(l10n.problemReport_discardBody),
+        content: Text(
+          _draft.unconfirmed == null
+              ? l10n.problemReport_discardBody
+              : l10n.problemReport_discardUnconfirmed,
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -130,6 +184,19 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
 
   @override
   Widget build(BuildContext context) {
+    ref.listen(
+      problemReportNotifierProvider.select((state) => state.value?.data.draft),
+      (previous, next) {
+        if (previous != null && next == null) _startOver();
+      },
+    );
+    // A browser's Back button leaves the preview even during a send. Text
+    // typed now would be lost when the send ends.
+    final isSending = ref.watch(
+      problemReportNotifierProvider.select(
+        (state) => state.value?.phase == SendPhase.sending,
+      ),
+    );
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final isBug = _draft.kind == ReportKind.bug;
@@ -159,85 +226,96 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
             ),
           ],
         ),
-        body: ReportPageBody(
-          children: [
-            SegmentedButton<ReportKind>(
-              showSelectedIcon: false,
-              segments: [
-                ButtonSegment(
-                  value: ReportKind.bug,
-                  label: Text(l10n.problemReport_kindBug),
+        body: ExcludeFocus(
+          excluding: isSending,
+          child: IgnorePointer(
+            ignoring: isSending,
+            child: ReportPageBody(
+              children: [
+                SegmentedButton<ReportKind>(
+                  showSelectedIcon: false,
+                  segments: [
+                    ButtonSegment(
+                      value: ReportKind.bug,
+                      label: Text(l10n.problemReport_kindBug),
+                    ),
+                    ButtonSegment(
+                      value: ReportKind.change,
+                      label: Text(l10n.problemReport_kindChange),
+                    ),
+                  ],
+                  selected: {_draft.kind},
+                  onSelectionChanged: (kinds) =>
+                      _edit((draft) => draft.copyWith(kind: kinds.single)),
                 ),
-                ButtonSegment(
-                  value: ReportKind.change,
-                  label: Text(l10n.problemReport_kindChange),
+                const SizedBox(height: Spacing.s16),
+                _Field(
+                  controller: _title,
+                  focusNode: _focus[ReportField.title]!,
+                  label: l10n.problemReport_fieldTitle,
+                  hint: l10n.problemReport_hintTitle,
+                  error: _message(l10n, errors, ReportField.title),
+                  onChanged: (text) =>
+                      _edit((draft) => draft.copyWith(title: text)),
                 ),
+                _Field(
+                  controller: _description,
+                  focusNode: _focus[ReportField.description]!,
+                  label: isBug
+                      ? l10n.problemReport_fieldWhatHappened
+                      : l10n.problemReport_fieldWhatWanted,
+                  helper: l10n.problemReport_hintDescription,
+                  error: _message(l10n, errors, ReportField.description),
+                  lines: 4,
+                  onChanged: (text) =>
+                      _edit((draft) => draft.copyWith(description: text)),
+                ),
+                if (isBug) ...[
+                  ReportStepsField(
+                    key: _steps,
+                    initialSteps: _draft.steps,
+                    showErrors: _showErrors,
+                    onChanged: (steps) =>
+                        _edit((draft) => draft.copyWith(steps: steps)),
+                  ),
+                  const SizedBox(height: Spacing.s16),
+                  _Field(
+                    controller: _expected,
+                    focusNode: _focus[ReportField.expected]!,
+                    label: l10n.problemReport_fieldExpected,
+                    error: _message(l10n, errors, ReportField.expected),
+                    lines: 2,
+                    onChanged: (text) =>
+                        _edit((draft) => draft.copyWith(expected: text)),
+                  ),
+                ],
+                _Field(
+                  controller: _github,
+                  focusNode: _focus[ReportField.githubUsername]!,
+                  label: l10n.problemReport_fieldGithub,
+                  helper: l10n.problemReport_helpGithub,
+                  error: _message(l10n, errors, ReportField.githubUsername),
+                  isName: true,
+                  onChanged: (text) =>
+                      _edit((draft) => draft.copyWith(githubUsername: text)),
+                ),
+                FilledButton(
+                  onPressed: _preview,
+                  child: Text(l10n.problemReport_preview),
+                ),
+                if (!_draft.isEmpty) ...[
+                  const SizedBox(height: Spacing.s8),
+                  Text(
+                    l10n.problemReport_draftSaved,
+                    textAlign: TextAlign.center,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: theme.colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ],
-              selected: {_draft.kind},
-              onSelectionChanged: (kinds) =>
-                  _edit((draft) => draft.copyWith(kind: kinds.single)),
             ),
-            const SizedBox(height: Spacing.s16),
-            _Field(
-              controller: _title,
-              label: l10n.problemReport_fieldTitle,
-              hint: l10n.problemReport_hintTitle,
-              error: _message(l10n, errors, ReportField.title),
-              onChanged: (text) =>
-                  _edit((draft) => draft.copyWith(title: text)),
-            ),
-            _Field(
-              controller: _description,
-              label: isBug
-                  ? l10n.problemReport_fieldWhatHappened
-                  : l10n.problemReport_fieldWhatWanted,
-              helper: l10n.problemReport_hintDescription,
-              error: _message(l10n, errors, ReportField.description),
-              lines: 4,
-              onChanged: (text) =>
-                  _edit((draft) => draft.copyWith(description: text)),
-            ),
-            if (isBug) ...[
-              ReportStepsField(
-                initialSteps: _draft.steps,
-                showErrors: _showErrors,
-                onChanged: (steps) =>
-                    _edit((draft) => draft.copyWith(steps: steps)),
-              ),
-              const SizedBox(height: Spacing.s16),
-              _Field(
-                controller: _expected,
-                label: l10n.problemReport_fieldExpected,
-                error: _message(l10n, errors, ReportField.expected),
-                lines: 2,
-                onChanged: (text) =>
-                    _edit((draft) => draft.copyWith(expected: text)),
-              ),
-            ],
-            _Field(
-              controller: _github,
-              label: l10n.problemReport_fieldGithub,
-              helper: l10n.problemReport_helpGithub,
-              error: _message(l10n, errors, ReportField.githubUsername),
-              isName: true,
-              onChanged: (text) =>
-                  _edit((draft) => draft.copyWith(githubUsername: text)),
-            ),
-            FilledButton(
-              onPressed: _preview,
-              child: Text(l10n.problemReport_preview),
-            ),
-            if (!_draft.isEmpty) ...[
-              const SizedBox(height: Spacing.s8),
-              Text(
-                l10n.problemReport_draftSaved,
-                textAlign: TextAlign.center,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ],
-          ],
+          ),
         ),
       ),
     );
@@ -264,6 +342,7 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
 class _Field extends StatelessWidget {
   const _Field({
     required this.controller,
+    required this.focusNode,
     required this.label,
     required this.onChanged,
     this.hint,
@@ -274,6 +353,7 @@ class _Field extends StatelessWidget {
   });
 
   final TextEditingController controller;
+  final FocusNode focusNode;
   final String label;
   final ValueChanged<String> onChanged;
   final String? hint;
@@ -291,6 +371,7 @@ class _Field extends StatelessWidget {
     padding: const EdgeInsets.only(bottom: Spacing.s16),
     child: TextField(
       controller: controller,
+      focusNode: focusNode,
       minLines: lines,
       maxLines: isName ? 1 : lines + 8,
       autocorrect: !isName,

@@ -21599,7 +21599,7 @@
   "problemReport_privateTitle": "Nem nyilvános",
   "problemReport_privateNote": "A telepítés véletlenszerű azonosítója és az IP-cím felismerhetetlen formája a visszaélések korlátozására. Az IP-cím 24 órán belül törlődik.",
   "problemReport_privacyPolicy": "Adatvédelmi szabályzat",
-  "problemReport_ageNote": "Egyes országokban 13 és 16 év közötti korhatár alatt szülői hozzájárulás kell a küldéshez.",
+  "problemReport_ageNote": "Ha még nincs 16 éves, szülői hozzájárulásra lehet szüksége a küldéshez. A korhatár országonként eltér.",
   "problemReport_consent": "Hozzájárulok a bejelentés közzétételéhez",
   "problemReport_consentNeeded": "Küldés előtt jelölje be ezt a négyzetet",
   "problemReport_send": "Bejelentés küldése",
@@ -21630,5 +21630,8 @@
   "problemReport_statusStale": "Az aktuális állapot nem tölthető be. Ez az utolsó ismert.",
   "problemReport_removeTitle": "Eltávolítja ezt a bejelentést?",
   "problemReport_removeBody": "Eltűnik a listájáról, és itt többé nem követheti az állapotát. A nyilvános szöveg a GitHubon marad; eltávolításához írjon ide: {email}. A visszaélések megelőzésére a bejegyzés és a telepítés kapcsolatát legfeljebb további 30 napig megőrizzük.",
-  "problemReport_removeFailed": "A bejelentést nem sikerült eltávolítani. Próbálja újra, ha van internetkapcsolata."
+  "problemReport_removeFailed": "A bejelentést nem sikerült eltávolítani. Próbálja újra, ha van internetkapcsolata.",
+  "problemReport_earlierTitle": "A korábbi változat már nyilvános",
+  "problemReport_earlierNote": "Az első küldés mégis megérkezett, és a GitHubon nyilvános, száma: {number}. Az azóta végzett módosításokat nem küldtük el. Új piszkozatként megmaradnak.",
+  "problemReport_discardUnconfirmed": "Az utolsó küldésre nem érkezett válasz, ezért a bejelentés már nyilvános lehet. Ha elveti, itt többé nem követheti és nem távolíthatja el."
 }

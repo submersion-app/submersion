@@ -75376,7 +75376,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get problemReport_ageNote =>
-      'In manchen Ländern brauchst du dafür das Einverständnis deiner Eltern, wenn du unter 13 bis 16 Jahre alt bist.';
+      'Wenn du unter 16 bist, brauchst du dafür vielleicht das Einverständnis deiner Eltern. Das Alter hängt von deinem Land ab.';
 
   @override
   String get problemReport_consent =>
@@ -75490,4 +75490,16 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get problemReport_removeFailed =>
       'Der Bericht konnte nicht entfernt werden. Versuche es erneut, wenn du online bist.';
+
+  @override
+  String get problemReport_earlierTitle => 'Frühere Fassung schon öffentlich';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return 'Dein erster Versand ist doch angekommen und auf GitHub öffentlich als Nr. $number. Deine Änderungen seitdem wurden nicht gesendet. Sie bleiben als neuer Entwurf erhalten.';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      'Auf deinen letzten Versand kam keine Antwort, der Bericht ist also vielleicht schon öffentlich. Wenn du ihn verwirfst, kannst du ihn hier nicht mehr verfolgen oder entfernen.';
 }

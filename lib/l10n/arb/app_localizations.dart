@@ -117424,6 +117424,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The report could not be removed. Try again when you are online.'**
   String get problemReport_removeFailed;
+
+  /// No description provided for @problemReport_earlierTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Earlier version already public'**
+  String get problemReport_earlierTitle;
+
+  /// No description provided for @problemReport_earlierNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Your first send did arrive and is public on GitHub as issue #{number}. The changes you made since were not sent. They are kept as a new draft.'**
+  String problemReport_earlierNote(int number);
+
+  /// No description provided for @problemReport_discardUnconfirmed.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last send had no answer, so this report may already be public. If you discard it, you can no longer follow or remove it here.'**
+  String get problemReport_discardUnconfirmed;
 }
 
 class _AppLocalizationsDelegate

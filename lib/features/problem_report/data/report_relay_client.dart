@@ -53,11 +53,16 @@ class SendPublished extends SendResult {
     required this.issueNumber,
     required this.issueUrl,
     required this.isComment,
+    this.isRepeated = false,
   });
 
   final int issueNumber;
   final Uri issueUrl;
   final bool isComment;
+
+  /// Whether an earlier send had already published the report, so the text
+  /// of this one was not used.
+  final bool isRepeated;
 }
 
 /// Nothing was published: the diver has to choose first.
@@ -127,11 +132,7 @@ class ReportRelayClient {
       'kind': draft.kind.name,
       'title': draft.title,
       'description': draft.description,
-      'steps': [
-        if (isBug)
-          for (final step in draft.steps)
-            if (step.trim().isNotEmpty) step,
-      ],
+      'steps': isBug ? filledSteps(draft) : const <String>[],
       'expected': isBug ? draft.expected : '',
       'githubUsername': normalizeGithubUsername(draft.githubUsername),
       'environment': {
@@ -249,6 +250,7 @@ class ReportRelayClient {
     issueNumber: json['issueNumber'] as int,
     issueUrl: _githubUrl(json['issueUrl']),
     isComment: json['isComment'] as bool,
+    isRepeated: json['repeated'] == true,
   );
 
   /// The app offers these links to open, so they must lead to the project.

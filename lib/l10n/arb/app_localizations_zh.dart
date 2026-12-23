@@ -70785,7 +70785,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get problemReport_privacyPolicy => '隐私政策';
 
   @override
-  String get problemReport_ageNote => '在某些国家，未满 13 至 16 岁者需经家长同意才能发送。';
+  String get problemReport_ageNote => '如果您未满 16 岁，发送前可能需要家长同意。具体年龄因国家或地区而异。';
 
   @override
   String get problemReport_consent => '我同意发布此报告';
@@ -70886,4 +70886,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get problemReport_removeFailed => '无法移除报告。请在联网后重试。';
+
+  @override
+  String get problemReport_earlierTitle => '较早的版本已公开';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return '您的首次发送已送达，并已在 GitHub 上公开，编号为 #$number。此后的更改未发送，已保留为新草稿。';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      '上次发送没有收到回复，因此该报告可能已经公开。如果放弃，您将无法再在此跟踪或移除它。';
 }

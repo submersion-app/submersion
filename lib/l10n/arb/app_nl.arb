@@ -21599,7 +21599,7 @@
   "problemReport_privateTitle": "Niet openbaar",
   "problemReport_privateNote": "Een willekeurige ID van deze installatie en een onherkenbare vorm van je IP-adres, om misbruik te beperken. Het IP-adres wordt binnen 24 uur verwijderd.",
   "problemReport_privacyPolicy": "Privacybeleid",
-  "problemReport_ageNote": "In sommige landen heb je toestemming van een ouder nodig als je jonger bent dan 13 tot 16 jaar.",
+  "problemReport_ageNote": "Ben je jonger dan 16, dan heb je misschien toestemming van een ouder nodig. De leeftijd hangt af van je land.",
   "problemReport_consent": "Ik ga akkoord met publicatie van deze melding",
   "problemReport_consentNeeded": "Vink dit vakje aan voordat je verzendt",
   "problemReport_send": "Melding verzenden",
@@ -21630,5 +21630,8 @@
   "problemReport_statusStale": "De huidige status kon niet worden geladen. Dit is de laatst bekende.",
   "problemReport_removeTitle": "Deze melding verwijderen?",
   "problemReport_removeBody": "Hij verdwijnt uit je lijst en je kunt de status hier niet meer bekijken. De openbare tekst blijft op GitHub; schrijf naar {email} om die te laten verwijderen. Om misbruik tegen te gaan, blijft de koppeling tussen de melding en deze installatie nog maximaal 30 dagen bewaard.",
-  "problemReport_removeFailed": "De melding kon niet worden verwijderd. Probeer het opnieuw als je online bent."
+  "problemReport_removeFailed": "De melding kon niet worden verwijderd. Probeer het opnieuw als je online bent.",
+  "problemReport_earlierTitle": "Eerdere versie al openbaar",
+  "problemReport_earlierNote": "Je eerste verzending is toch aangekomen en staat openbaar op GitHub als nummer {number}. Je wijzigingen daarna zijn niet verzonden. Ze blijven bewaard als nieuw concept.",
+  "problemReport_discardUnconfirmed": "Op je laatste verzending kwam geen antwoord, dus deze melding is misschien al openbaar. Als je hem weggooit, kun je hem hier niet meer volgen of verwijderen."
 }

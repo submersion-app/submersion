@@ -20,18 +20,38 @@ class ReportStepsField extends StatefulWidget {
   final bool showErrors;
 
   @override
-  State<ReportStepsField> createState() => _ReportStepsFieldState();
+  State<ReportStepsField> createState() => ReportStepsFieldState();
 }
 
-class _ReportStepsFieldState extends State<ReportStepsField> {
-  late final List<TextEditingController> _rows = [
+/// A step's text and focus, which stay with it when rows above go.
+class _StepRow {
+  _StepRow([String text = '']) : controller = TextEditingController(text: text);
+
+  final TextEditingController controller;
+  final focus = FocusNode();
+
+  String get text => controller.text;
+  bool get isTooLong => text.runes.length > ReportLimits.step;
+
+  void dispose() {
+    controller.dispose();
+    focus.dispose();
+  }
+}
+
+class ReportStepsFieldState extends State<ReportStepsField> {
+  late final List<_StepRow> _rows = [
     for (final step in widget.initialSteps.isEmpty ? [''] : widget.initialSteps)
-      TextEditingController(text: step),
+      _StepRow(step),
   ];
 
   /// Rows taken out while their field is still in the tree for this frame.
-  final _removed = <TextEditingController>[];
-  TextEditingController? _justAdded;
+  final _removed = <_StepRow>[];
+  _StepRow? _justAdded;
+
+  /// The field of the first step that is too long.
+  FocusNode? get firstInvalid =>
+      _rows.where((row) => row.isTooLong).firstOrNull?.focus;
 
   @override
   void dispose() {
@@ -44,11 +64,11 @@ class _ReportStepsFieldState extends State<ReportStepsField> {
   void _notify() => widget.onChanged([for (final row in _rows) row.text]);
 
   void _add() {
-    setState(() => _rows.add(_justAdded = TextEditingController()));
+    setState(() => _rows.add(_justAdded = _StepRow()));
     _notify();
   }
 
-  void _remove(TextEditingController row) {
+  void _remove(_StepRow row) {
     setState(() {
       _rows.remove(row);
       _removed.add(row);
@@ -76,7 +96,8 @@ class _ReportStepsFieldState extends State<ReportStepsField> {
               children: [
                 Expanded(
                   child: TextField(
-                    controller: row,
+                    controller: row.controller,
+                    focusNode: row.focus,
                     autofocus: identical(row, _justAdded),
                     minLines: 1,
                     maxLines: 4,
@@ -84,9 +105,7 @@ class _ReportStepsFieldState extends State<ReportStepsField> {
                     decoration: InputDecoration(
                       labelText: l10n.problemReport_stepLabel(index + 1),
                       border: const OutlineInputBorder(),
-                      errorText:
-                          widget.showErrors &&
-                              row.text.runes.length > ReportLimits.step
+                      errorText: widget.showErrors && row.isTooLong
                           ? l10n.problemReport_errorTooLong(ReportLimits.step)
                           : null,
                       errorMaxLines: 3,

@@ -73979,7 +73979,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get problemReport_ageNote =>
-      'במדינות מסוימות נדרשת הסכמת הורה לשליחה מתחת לגיל 13 עד 16.';
+      'מתחת לגיל 16 ייתכן שנדרשת הסכמת הורה לשליחה. הגיל תלוי במדינה.';
 
   @override
   String get problemReport_consent => 'אני מסכים לפרסום הדיווח הזה';
@@ -74089,4 +74089,16 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get problemReport_removeFailed =>
       'לא ניתן היה להסיר את הדיווח. יש לנסות שוב כשיש חיבור לאינטרנט.';
+
+  @override
+  String get problemReport_earlierTitle => 'הגרסה הקודמת כבר פורסמה';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return 'השליחה הראשונה הגיעה והיא גלויה לכולם ב-GitHub כפנייה מספר $number. השינויים שנעשו מאז לא נשלחו. הם נשמרו כטיוטה חדשה.';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      'לא התקבלה תשובה לשליחה האחרונה, ולכן ייתכן שהדיווח כבר גלוי לכולם. אחרי המחיקה לא יהיה אפשר לעקוב אחריו או להסיר אותו כאן.';
 }

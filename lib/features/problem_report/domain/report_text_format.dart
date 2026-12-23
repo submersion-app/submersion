@@ -57,13 +57,24 @@ class PublicReport {
 String reportReference(String reportId) =>
     'R-${reportId.replaceAll('-', '').substring(0, 12).toUpperCase()}';
 
+/// The steps with something in them, which are the ones published and sent.
+/// Both must agree on what is empty, or the relay builds a different text.
+List<String> filledSteps(ProblemReportDraft draft) => [
+  for (final step in draft.steps)
+    if (_oneLine(step).isNotEmpty) step,
+];
+
+/// Identifies what the diver wrote, whichever build and system it is sent
+/// from.
+String draftFingerprint(ProblemReportDraft draft) => formatReport(
+  draft,
+  const ReportEnvironment(appVersion: '', platform: '', osVersion: ''),
+).hash;
+
 /// Builds the public text of [draft].
 PublicReport formatReport(ProblemReportDraft draft, ReportEnvironment env) {
   final isBug = draft.kind == ReportKind.bug;
-  final steps = [
-    for (final step in draft.steps)
-      if (_oneLine(step) case final text when text.isNotEmpty) text,
-  ];
+  final steps = [for (final step in filledSteps(draft)) _oneLine(step)];
   final expected = _clean(draft.expected);
   final username = normalizeGithubUsername(draft.githubUsername);
 

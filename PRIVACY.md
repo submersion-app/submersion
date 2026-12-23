@@ -227,6 +227,9 @@ What becomes public:
 - A short random reference for the report
 - Your GitHub username, only if you enter it
 
+Before it publishes anything, the service searches GitHub for similar issues
+using your title, and checks that the username exists if you entered one.
+
 What the service receives and does not publish:
 
 - **A random installation ID** and a random key for the report. Neither is
@@ -258,8 +261,8 @@ the link between the issue and the installation ID's hash for up to 30 more
 days. The public text stays on GitHub. To have it removed, write to
 privacy@submersion.app and include the issue number.
 
-**Children.** In some countries, people under an age between 13 and 16 need a
-parent's consent to send a report.
+**Children.** If you are under 16, you may need a parent's consent to send a
+report. The age depends on your country. See also [Children](#children).
 
 ## Health Data
 

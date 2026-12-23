@@ -25,11 +25,7 @@ void main() {
         final env = c['environment'] as Map<String, dynamic>;
 
         final report = formatReport(
-          ProblemReportDraft.fromJson({
-            ...input,
-            'token': '',
-            'sendUnconfirmed': false,
-          }),
+          ProblemReportDraft.fromJson({...input, 'token': ''}),
           ReportEnvironment(
             appVersion: env['appVersion'] as String,
             platform: env['platform'] as String,

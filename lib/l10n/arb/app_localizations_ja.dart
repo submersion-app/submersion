@@ -72362,7 +72362,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get problemReport_privacyPolicy => 'プライバシーポリシー';
 
   @override
-  String get problemReport_ageNote => '国によっては、13 歳から 16 歳未満の方の送信には保護者の同意が必要です。';
+  String get problemReport_ageNote =>
+      '16 歳未満の場合、送信に保護者の同意が必要なことがあります。年齢は国によって異なります。';
 
   @override
   String get problemReport_consent => 'この報告の公開に同意します';
@@ -72467,4 +72468,16 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get problemReport_removeFailed =>
       '報告を削除できませんでした。オンラインのときにもう一度お試しください。';
+
+  @override
+  String get problemReport_earlierTitle => '以前の版はすでに公開されています';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return '最初の送信は届いており、GitHub で Issue #$number として公開されています。その後の変更は送信されていません。新しい下書きとして残っています。';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      '前回の送信に応答がなかったため、この報告はすでに公開されている可能性があります。破棄すると、ここで状況を確認したり削除したりできなくなります。';
 }

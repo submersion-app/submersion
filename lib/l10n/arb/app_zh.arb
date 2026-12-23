@@ -21599,7 +21599,7 @@
   "problemReport_privateTitle": "不公开",
   "problemReport_privateNote": "此安装的随机 ID 和经过混淆的 IP 地址，用于限制滥用。IP 地址会在 24 小时内删除。",
   "problemReport_privacyPolicy": "隐私政策",
-  "problemReport_ageNote": "在某些国家，未满 13 至 16 岁者需经家长同意才能发送。",
+  "problemReport_ageNote": "如果您未满 16 岁，发送前可能需要家长同意。具体年龄因国家或地区而异。",
   "problemReport_consent": "我同意发布此报告",
   "problemReport_consentNeeded": "发送前请勾选此框",
   "problemReport_send": "发送报告",
@@ -21630,5 +21630,8 @@
   "problemReport_statusStale": "无法加载当前状态。这是最后已知的状态。",
   "problemReport_removeTitle": "要移除此报告吗？",
   "problemReport_removeBody": "它将从您的列表中消失，您也无法再在此查看其状态。公开文字仍保留在 GitHub 上；如需删除，请写信至 {email}。为防止滥用，该问题与此安装之间的关联最多再保留 30 天。",
-  "problemReport_removeFailed": "无法移除报告。请在联网后重试。"
+  "problemReport_removeFailed": "无法移除报告。请在联网后重试。",
+  "problemReport_earlierTitle": "较早的版本已公开",
+  "problemReport_earlierNote": "您的首次发送已送达，并已在 GitHub 上公开，编号为 #{number}。此后的更改未发送，已保留为新草稿。",
+  "problemReport_discardUnconfirmed": "上次发送没有收到回复，因此该报告可能已经公开。如果放弃，您将无法再在此跟踪或移除它。"
 }

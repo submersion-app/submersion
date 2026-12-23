@@ -76760,7 +76760,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get problemReport_ageNote =>
-      'في بعض البلدان تحتاج إلى موافقة أحد الوالدين لإرسال هذا إذا كان عمرك أقل من 13 إلى 16 عامًا.';
+      'إذا كان عمرك أقل من 16 عامًا، فقد تحتاج إلى موافقة أحد الوالدين لإرسال هذا. تختلف السن حسب بلدك.';
 
   @override
   String get problemReport_consent => 'أوافق على نشر هذا البلاغ';
@@ -76873,4 +76873,16 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get problemReport_removeFailed =>
       'تعذرت إزالة البلاغ. حاول مجددًا عند الاتصال بالإنترنت.';
+
+  @override
+  String get problemReport_earlierTitle => 'النسخة السابقة منشورة بالفعل';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return 'وصل الإرسال الأول وهو علني على GitHub بالرقم #$number. لم تُرسل التغييرات التي أجريتها بعد ذلك، وهي محفوظة كمسودة جديدة.';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      'لم يصل رد على آخر إرسال، لذا قد يكون هذا البلاغ علنيًا بالفعل. إذا تجاهلته فلن تتمكن من متابعته أو إزالته هنا.';
 }

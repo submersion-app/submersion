@@ -5,6 +5,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/problem_report/data/problem_report_store.dart';
 import 'package:submersion/features/problem_report/data/report_relay_client.dart';
 import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
+import 'package:submersion/features/problem_report/domain/report_text_format.dart';
 import 'package:submersion/features/problem_report/domain/sent_report.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
 
@@ -35,7 +36,9 @@ class ProblemReportState {
   /// Why the last send failed; null once the draft changes or is sent again.
   final RelayException? error;
 
-  /// The report just sent, in [SendPhase.published].
+  /// The report just sent, in [SendPhase.published]. With a draft beside it,
+  /// an earlier version turned out to be public and the draft holds what was
+  /// written since.
   final SentReport? published;
 
   /// The same phase with other [data].
@@ -95,6 +98,14 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     await flush();
   }
 
+  /// Starts a visit to the preview. What an earlier visit left behind, such
+  /// as an error to retry, must not send without the diver agreeing again.
+  void startPreview() {
+    final current = state.requireValue;
+    if (current.phase == SendPhase.sending) return;
+    state = AsyncData(ProblemReportState(data: current.data));
+  }
+
   /// Sends the draft. Every failure keeps it.
   Future<void> send(SendTarget target) async {
     final before = state.requireValue;
@@ -108,16 +119,29 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
       ),
     );
 
-    final relay = ref.read(reportRelayClientProvider);
+    final sending = (
+      title: draft.title.trim(),
+      fingerprint: draftFingerprint(draft),
+    );
+    final earlier = draft.unconfirmed;
+    // An earlier send of other words: the text now in the form is not public.
+    final isEdited =
+        earlier != null && earlier.fingerprint != sending.fingerprint;
+    // Until the send itself is answered, an open question stays open.
+    var unconfirmed = earlier;
     try {
-      if (draft.sendUnconfirmed) {
-        final earlier = await relay.find(draft.token);
-        if (earlier != null) return await _published(draft, earlier);
+      final relay = ref.read(reportRelayClientProvider);
+      if (earlier != null) {
+        final found = await relay.find(draft.token);
+        if (found != null) {
+          return await _published(draft, found, isEdited ? earlier : null);
+        }
       }
       final environment = await ref.read(reportEnvironmentProvider.future);
       // On disk before the request, so a crash in between cannot lead to a
       // second report either.
-      await _replaceDraft(draft.copyWith(sendUnconfirmed: true));
+      unconfirmed = sending;
+      await _replaceDraft(draft.withUnconfirmed(sending));
       final result = await relay.send(
         draft: draft,
         environment: environment,
@@ -126,9 +150,13 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
       );
       switch (result) {
         case SendPublished():
-          await _published(draft, result);
+          await _published(
+            draft,
+            result,
+            result.isRepeated && isEdited ? earlier : null,
+          );
         case SendNeedsChoice(:final issues):
-          await _replaceDraft(draft.copyWith(sendUnconfirmed: false));
+          await _replaceDraft(draft.withUnconfirmed(null));
           state = AsyncData(
             ProblemReportState(
               data: state.requireValue.data,
@@ -137,8 +165,18 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
             ),
           );
       }
-    } on RelayException catch (e) {
-      await _replaceDraft(draft.copyWith(sendUnconfirmed: e.resultUnknown));
+    } on Object catch (e, stackTrace) {
+      if (e is! RelayException) {
+        _logger.error('Sending failed', error: e, stackTrace: stackTrace);
+      }
+      final error = e is RelayException
+          ? e
+          : const RelayException(RelayError.unexpected, resultUnknown: true);
+      final isAnswered =
+          identical(unconfirmed, sending) && !error.resultUnknown;
+      await _replaceDraft(
+        draft.withUnconfirmed(isAnswered ? null : unconfirmed),
+      );
       state = AsyncData(
         ProblemReportState(
           data: state.requireValue.data,
@@ -147,12 +185,12 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
               : SendPhase.idle,
           similar: [
             for (final issue in before.similar)
-              if (e.error != RelayError.targetClosed ||
+              if (error.error != RelayError.targetClosed ||
                   target is! TargetComment ||
                   issue.number != target.issueNumber)
                 issue,
           ],
-          error: e,
+          error: error,
         ),
       );
     }
@@ -197,11 +235,17 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     return true;
   }
 
-  Future<void> _published(ProblemReportDraft draft, SendPublished result) {
+  /// Records what became public. [earlier] is given when that was not the
+  /// text of [draft], which then stays as a report of its own.
+  Future<void> _published(
+    ProblemReportDraft draft,
+    SendPublished result,
+    UnconfirmedSend? earlier,
+  ) {
     final report = SentReport(
       reportId: draft.reportId,
       token: draft.token,
-      title: draft.title.trim(),
+      title: earlier?.title ?? draft.title.trim(),
       issueNumber: result.issueNumber,
       issueUrl: result.issueUrl,
       sentAt: DateTime.now().toUtc(),
@@ -210,7 +254,9 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     final data = state.requireValue.data;
     state = AsyncData(
       ProblemReportState(
-        data: data.withDraft(null).copyWith(sent: [report, ...data.sent]),
+        data: data
+            .withDraft(earlier == null ? null : draft.asNewReport())
+            .copyWith(sent: [report, ...data.sent]),
         phase: SendPhase.published,
         published: report,
       ),

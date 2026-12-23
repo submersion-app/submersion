@@ -75068,7 +75068,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get problemReport_ageNote =>
-      'Egyes országokban 13 és 16 év közötti korhatár alatt szülői hozzájárulás kell a küldéshez.';
+      'Ha még nincs 16 éves, szülői hozzájárulásra lehet szüksége a küldéshez. A korhatár országonként eltér.';
 
   @override
   String get problemReport_consent =>
@@ -75182,4 +75182,16 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get problemReport_removeFailed =>
       'A bejelentést nem sikerült eltávolítani. Próbálja újra, ha van internetkapcsolata.';
+
+  @override
+  String get problemReport_earlierTitle => 'A korábbi változat már nyilvános';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return 'Az első küldés mégis megérkezett, és a GitHubon nyilvános, száma: $number. Az azóta végzett módosításokat nem küldtük el. Új piszkozatként megmaradnak.';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      'Az utolsó küldésre nem érkezett válasz, ezért a bejelentés már nyilvános lehet. Ha elveti, itt többé nem követheti és nem távolíthatja el.';
 }

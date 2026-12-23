@@ -42,10 +42,11 @@
 
 `target.type` is `undecided`, `new`, or `comment` with `issueNumber`.
 
-- `200 {"result":"published","issueNumber":1,"issueUrl":"","isComment":false}`
+- `200 {"result":"published","issueNumber":1,"issueUrl":"","isComment":false,"repeated":false}`. `repeated` is true when an earlier send of the same report ID had already published, so the text of this one was not used. The app then keeps an edited text as a new draft.
 - `200 {"result":"similar","issues":[{"number":1,"title":"","url":""}]}`
-- `POST /v1/reports/status {"tokens":[]}` returns `{"reports":[{"token":"","issueNumber":1,"issueUrl":"","isComment":false,"state":"open"}]}`; unknown tokens are left out.
+- `POST /v1/reports/status {"tokens":[]}` returns `{"reports":[{"token":"","issueNumber":1,"issueUrl":"","isComment":false,"state":"open"}]}`; unknown tokens and reports that are still pending are left out.
 - `POST /v1/reports/delete {"token":""}` returns `204`, also for an unknown token.
+- A step counts as empty when only spaces, tabs, line breaks and control characters are in it. Other blank characters, such as U+3000, count as text.
 - Errors: `{"error":"invalid","field":"title"}` with 400 `invalid`, 403 `blocked`, 409 `text_mismatch` or `target_closed`, 429 `rate_limited`, 503 `github_unavailable`.
 
 ---

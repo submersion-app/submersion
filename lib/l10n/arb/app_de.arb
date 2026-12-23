@@ -21724,7 +21724,7 @@
   "problemReport_privateTitle": "Nicht öffentlich",
   "problemReport_privateNote": "Eine zufällige ID dieser Installation und deine IP-Adresse in unkenntlicher Form, um Missbrauch zu begrenzen. Die IP-Adresse wird innerhalb von 24 Stunden gelöscht.",
   "problemReport_privacyPolicy": "Datenschutzerklärung",
-  "problemReport_ageNote": "In manchen Ländern brauchst du dafür das Einverständnis deiner Eltern, wenn du unter 13 bis 16 Jahre alt bist.",
+  "problemReport_ageNote": "Wenn du unter 16 bist, brauchst du dafür vielleicht das Einverständnis deiner Eltern. Das Alter hängt von deinem Land ab.",
   "problemReport_consent": "Ich bin mit der Veröffentlichung dieses Berichts einverstanden",
   "problemReport_consentNeeded": "Setze hier das Häkchen, bevor du sendest",
   "problemReport_send": "Bericht senden",
@@ -21755,5 +21755,8 @@
   "problemReport_statusStale": "Der aktuelle Stand konnte nicht geladen werden. Du siehst den letzten bekannten.",
   "problemReport_removeTitle": "Diesen Bericht entfernen?",
   "problemReport_removeBody": "Er verschwindet aus deiner Liste und du siehst seinen Stand hier nicht mehr. Der öffentliche Text bleibt auf GitHub; um ihn entfernen zu lassen, schreib an {email}. Zum Schutz vor Missbrauch bleibt die Verbindung zwischen dem Eintrag und dieser Installation noch bis zu 30 Tage gespeichert.",
-  "problemReport_removeFailed": "Der Bericht konnte nicht entfernt werden. Versuche es erneut, wenn du online bist."
+  "problemReport_removeFailed": "Der Bericht konnte nicht entfernt werden. Versuche es erneut, wenn du online bist.",
+  "problemReport_earlierTitle": "Frühere Fassung schon öffentlich",
+  "problemReport_earlierNote": "Dein erster Versand ist doch angekommen und auf GitHub öffentlich als Nr. {number}. Deine Änderungen seitdem wurden nicht gesendet. Sie bleiben als neuer Entwurf erhalten.",
+  "problemReport_discardUnconfirmed": "Auf deinen letzten Versand kam keine Antwort, der Bericht ist also vielleicht schon öffentlich. Wenn du ihn verwirfst, kannst du ihn hier nicht mehr verfolgen oder entfernen."
 }

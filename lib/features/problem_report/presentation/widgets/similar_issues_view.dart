@@ -25,7 +25,10 @@ class SimilarIssuesView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(l10n.problemReport_similarTitle, style: text.titleLarge),
+        Semantics(
+          liveRegion: true,
+          child: Text(l10n.problemReport_similarTitle, style: text.titleLarge),
+        ),
         const SizedBox(height: Spacing.s8),
         Text(l10n.problemReport_similarNote, style: text.bodyMedium),
         const SizedBox(height: Spacing.s16),

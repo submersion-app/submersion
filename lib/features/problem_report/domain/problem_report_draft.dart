@@ -21,6 +21,10 @@ abstract final class ReportLimits {
   static const expected = 2000;
 }
 
+/// A send whose answer never came, by the text that went out. The diver may
+/// have changed the draft since.
+typedef UnconfirmedSend = ({String title, String fingerprint});
+
 /// A problem report being written.
 ///
 /// [reportId] and [token] are made with the draft, not at send time: a send
@@ -36,7 +40,7 @@ class ProblemReportDraft {
     this.steps = const [],
     this.expected = '',
     this.githubUsername = '',
-    this.sendUnconfirmed = false,
+    this.unconfirmed,
   });
 
   factory ProblemReportDraft.create({Random? random}) {
@@ -60,7 +64,14 @@ class ProblemReportDraft {
         steps: List.unmodifiable((json['steps'] as List).cast<String>()),
         expected: json['expected'] as String,
         githubUsername: json['githubUsername'] as String,
-        sendUnconfirmed: json['sendUnconfirmed'] as bool,
+        unconfirmed: switch (json['unconfirmed']) {
+          {
+            'title': final String title,
+            'fingerprint': final String fingerprint,
+          } =>
+            (title: title, fingerprint: fingerprint),
+          _ => null,
+        },
       );
 
   final String reportId;
@@ -75,8 +86,8 @@ class ProblemReportDraft {
   final String expected;
   final String githubUsername;
 
-  /// Whether a send went out and no answer has said what became of it.
-  final bool sendUnconfirmed;
+  /// Set while a send went out and no answer has said what became of it.
+  final UnconfirmedSend? unconfirmed;
 
   /// Whether the diver has written nothing yet. The IDs do not count.
   bool get isEmpty => [
@@ -94,7 +105,6 @@ class ProblemReportDraft {
     List<String>? steps,
     String? expected,
     String? githubUsername,
-    bool? sendUnconfirmed,
   }) => ProblemReportDraft(
     reportId: reportId,
     token: token,
@@ -104,7 +114,32 @@ class ProblemReportDraft {
     steps: steps == null ? this.steps : List.unmodifiable(steps),
     expected: expected ?? this.expected,
     githubUsername: githubUsername ?? this.githubUsername,
-    sendUnconfirmed: sendUnconfirmed ?? this.sendUnconfirmed,
+    unconfirmed: unconfirmed,
+  );
+
+  ProblemReportDraft withUnconfirmed(UnconfirmedSend? unconfirmed) =>
+      _with(reportId: reportId, token: token, unconfirmed: unconfirmed);
+
+  /// The same text as a report of its own.
+  ProblemReportDraft asNewReport() {
+    final fresh = ProblemReportDraft.create();
+    return _with(reportId: fresh.reportId, token: fresh.token);
+  }
+
+  ProblemReportDraft _with({
+    required String reportId,
+    required String token,
+    UnconfirmedSend? unconfirmed,
+  }) => ProblemReportDraft(
+    reportId: reportId,
+    token: token,
+    kind: kind,
+    title: title,
+    description: description,
+    steps: steps,
+    expected: expected,
+    githubUsername: githubUsername,
+    unconfirmed: unconfirmed,
   );
 
   Map<String, dynamic> toJson() => {
@@ -116,7 +151,13 @@ class ProblemReportDraft {
     'steps': steps,
     'expected': expected,
     'githubUsername': githubUsername,
-    'sendUnconfirmed': sendUnconfirmed,
+    'unconfirmed': switch (unconfirmed) {
+      null => null,
+      (:final title, :final fingerprint) => {
+        'title': title,
+        'fingerprint': fingerprint,
+      },
+    },
   };
 }
 

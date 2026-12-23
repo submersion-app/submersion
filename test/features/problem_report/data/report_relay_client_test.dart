@@ -112,6 +112,27 @@ void main() {
       );
     });
 
+    // The relay rebuilds the text from the fields and refuses any difference.
+    test('sends the same steps as the text it vouches for', () async {
+      final report = draft.copyWith(
+        steps: ['One', String.fromCharCode(0xA0), String.fromCharCode(0x3000)],
+      );
+      await send(client((_) => json(published)), report: report);
+
+      final body = jsonDecode(requests.single.body) as Map<String, dynamic>;
+      final rebuilt = report.copyWith(
+        steps: (body['steps'] as List).cast<String>(),
+      );
+      expect(body['textHash'], formatReport(rebuilt, _env).hash);
+    });
+
+    test('says when an earlier send had already published', () async {
+      final result = await send(
+        client((_) => json({...published, 'repeated': true})),
+      );
+      expect((result as SendPublished).isRepeated, isTrue);
+    });
+
     test('keeps hidden bug fields out of a change request', () async {
       await send(
         client((_) => json(published)),

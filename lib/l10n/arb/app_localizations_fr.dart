@@ -75680,7 +75680,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get problemReport_ageNote =>
-      'Dans certains pays, l\'accord d\'un parent est nécessaire si vous avez moins de 13 à 16 ans.';
+      'Si vous avez moins de 16 ans, l\'accord d\'un parent peut être nécessaire. L\'âge dépend de votre pays.';
 
   @override
   String get problemReport_consent => 'J\'accepte la publication de ce rapport';
@@ -75792,4 +75792,16 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get problemReport_removeFailed =>
       'Le rapport n\'a pas pu être retiré. Réessayez lorsque vous serez en ligne.';
+
+  @override
+  String get problemReport_earlierTitle => 'Version précédente déjà publique';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return 'Votre premier envoi est bien arrivé et il est public sur GitHub sous le numéro $number. Vos modifications depuis n\'ont pas été envoyées. Elles sont conservées dans un nouveau brouillon.';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      'Votre dernier envoi est resté sans réponse, ce rapport est donc peut-être déjà public. Si vous le supprimez, vous ne pourrez plus le suivre ni le retirer ici.';
 }

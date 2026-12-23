@@ -21599,7 +21599,7 @@
   "problemReport_privateTitle": "Non public",
   "problemReport_privateNote": "Un identifiant aléatoire de cette installation et une forme brouillée de votre adresse IP, pour limiter les abus. L'adresse IP est supprimée sous 24 heures.",
   "problemReport_privacyPolicy": "Politique de confidentialité",
-  "problemReport_ageNote": "Dans certains pays, l'accord d'un parent est nécessaire si vous avez moins de 13 à 16 ans.",
+  "problemReport_ageNote": "Si vous avez moins de 16 ans, l'accord d'un parent peut être nécessaire. L'âge dépend de votre pays.",
   "problemReport_consent": "J'accepte la publication de ce rapport",
   "problemReport_consentNeeded": "Cochez cette case avant l'envoi",
   "problemReport_send": "Envoyer le rapport",
@@ -21630,5 +21630,8 @@
   "problemReport_statusStale": "L'état actuel n'a pas pu être chargé. Voici le dernier connu.",
   "problemReport_removeTitle": "Retirer ce rapport ?",
   "problemReport_removeBody": "Il disparaît de votre liste et vous ne pourrez plus suivre son état ici. Le texte public reste sur GitHub ; pour le faire supprimer, écrivez à {email}. Pour limiter les abus, le lien entre le ticket et cette installation est conservé jusqu'à 30 jours de plus.",
-  "problemReport_removeFailed": "Le rapport n'a pas pu être retiré. Réessayez lorsque vous serez en ligne."
+  "problemReport_removeFailed": "Le rapport n'a pas pu être retiré. Réessayez lorsque vous serez en ligne.",
+  "problemReport_earlierTitle": "Version précédente déjà publique",
+  "problemReport_earlierNote": "Votre premier envoi est bien arrivé et il est public sur GitHub sous le numéro {number}. Vos modifications depuis n'ont pas été envoyées. Elles sont conservées dans un nouveau brouillon.",
+  "problemReport_discardUnconfirmed": "Votre dernier envoi est resté sans réponse, ce rapport est donc peut-être déjà public. Si vous le supprimez, vous ne pourrez plus le suivre ni le retirer ici."
 }

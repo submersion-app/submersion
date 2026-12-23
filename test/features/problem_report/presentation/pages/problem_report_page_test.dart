@@ -1,7 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/problem_report/data/report_relay_client.dart';
 import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
+import 'package:submersion/features/problem_report/presentation/pages/problem_report_page.dart';
 import 'package:submersion/features/problem_report/presentation/pages/problem_report_preview_page.dart';
+import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
 import 'package:submersion/features/settings/presentation/about_links.dart';
 
 import '../../support/problem_report_harness.dart';
@@ -107,6 +111,104 @@ void main() {
 
     expect(field('Step 20'), findsOneWidget);
     expect(find.text('Add step'), findsNothing);
+  });
+
+  testWidgets('goes to the topmost field with an error', (tester) async {
+    await ProblemReportHarness(
+      store: MemoryReportStore(
+        draft: draft.copyWith(title: '', steps: List.filled(10, 'Look')),
+      ),
+    ).pump(tester, size: const Size(390, 800));
+
+    await tester.scrollUntilVisible(
+      find.text('Preview'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Preview'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fill in this field').hitTestable(), findsOneWidget);
+    expect(
+      tester.widget<TextField>(field('Title')).focusNode!.hasFocus,
+      isTrue,
+    );
+  });
+
+  testWidgets('goes to the step that is too long', (tester) async {
+    await ProblemReportHarness(
+      store: MemoryReportStore(
+        draft: draft.copyWith(
+          steps: [for (var i = 0; i < 20; i++) i == 14 ? 'x' * 501 : 'Look'],
+        ),
+      ),
+    ).pump(tester, size: const Size(390, 800));
+
+    await tester.scrollUntilVisible(
+      find.text('Preview'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.text('Preview'));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<TextField>(field('Step 15')).focusNode!.hasFocus,
+      isTrue,
+    );
+    expect(field('Step 15').hitTestable(), findsOneWidget);
+  });
+
+  testWidgets('two quick taps open one preview', (tester) async {
+    await ProblemReportHarness(
+      store: MemoryReportStore(draft: draft),
+    ).pump(tester);
+
+    await tester.tap(find.text('Preview'));
+    await tester.tap(find.text('Preview'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(BackButton));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(ProblemReportPreviewPage), findsNothing);
+  });
+
+  // A browser's Back button can leave the form open under a finished send.
+  testWidgets('starts a new report once this one is published', (tester) async {
+    final harness = ProblemReportHarness(
+      store: MemoryReportStore(draft: draft),
+    );
+    await harness.pump(tester);
+    await ProviderScope.containerOf(
+          tester.element(find.byType(ProblemReportPage)),
+        )
+        .read(problemReportNotifierProvider.notifier)
+        .send(const TargetUndecided());
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chart is empty'), findsNothing);
+    expect(find.text('Open the dive'), findsNothing);
+    await tester.enterText(field('Title'), 'Second problem');
+    await tester.pumpAndSettle();
+    expect(harness.state(tester).data.draft?.reportId, isNot(draft.reportId));
+    expect(harness.state(tester).data.draft?.description, isEmpty);
+  });
+
+  testWidgets('warns before discarding a report that may be public', (
+    tester,
+  ) async {
+    await ProblemReportHarness(
+      store: MemoryReportStore(
+        draft: draft.withUnconfirmed((title: 'Sent', fingerprint: 'abc')),
+      ),
+    ).pump(tester);
+
+    await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard draft'));
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('may already be public'), findsOneWidget);
   });
 
   testWidgets('discards only after asking', (tester) async {

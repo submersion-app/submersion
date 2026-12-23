@@ -76,6 +76,45 @@ void main() {
     expect((await open().load()).installationId, data.installationId);
   });
 
+  test('a damaged part does not cost the others', () async {
+    final store = open();
+    final first = await store.load();
+    await store.save(
+      first
+          .withDraft(ProblemReportDraft.create())
+          .copyWith(sent: [sent, sent, sent]),
+    );
+    file.writeAsStringSync(
+      file
+          .readAsStringSync()
+          .replaceFirst('"kind":"bug"', '"kind":"question"')
+          .replaceFirst('"issueNumber":6071', '"issueNumber":"many"'),
+    );
+
+    final data = await open().load();
+
+    expect(data.installationId, first.installationId);
+    expect(data.draft, isNull);
+    expect(data.sent, hasLength(2));
+    expect(File('${file.path}.damaged').existsSync(), isTrue);
+    expect((await open().load()).sent, hasLength(2));
+  });
+
+  test('a file that cannot be read is moved aside, never replaced', () async {
+    const unreadable = [0x7B, 0xFF, 0xFE, 0x7D];
+    file.createSync(recursive: true);
+    file.writeAsBytesSync(unreadable);
+
+    final store = open();
+    final data = await store.load();
+    expect(data.draft, isNull);
+    expect(file.readAsBytesSync(), unreadable);
+
+    await store.save(data);
+    expect(File('${file.path}.damaged').readAsBytesSync(), unreadable);
+    expect((await open().load()).installationId, data.installationId);
+  });
+
   test('a folder that cannot be written still gives an empty form', () async {
     File(p.join(root.path, 'problem_report')).writeAsStringSync('in the way');
 

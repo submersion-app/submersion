@@ -114,14 +114,14 @@ void main() {
     notifier().edit(draft);
     bool? unconfirmedDuringSend;
     relay.onSend = (_) async {
-      unconfirmedDuringSend = (await stored()).draft?.sendUnconfirmed;
+      unconfirmedDuringSend = (await stored()).draft?.unconfirmed != null;
       throw const RelayException(RelayError.rateLimited);
     };
 
     await notifier().send(const TargetUndecided());
 
     expect(unconfirmedDuringSend, isTrue);
-    expect(state().data.draft?.sendUnconfirmed, isFalse);
+    expect(state().data.draft?.unconfirmed, isNull);
   });
 
   group('after an answer was lost', () {
@@ -130,7 +130,7 @@ void main() {
       await failSend(
         const RelayException(RelayError.offline, resultUnknown: true),
       );
-      expect(state().data.draft?.sendUnconfirmed, isTrue);
+      expect(state().data.draft?.unconfirmed, isNotNull);
       relay
         ..onSend = null
         ..sends.clear();
@@ -138,6 +138,7 @@ void main() {
     });
 
     test('a report that did arrive is not sent again', () async {
+      notifier().edit(state().data.draft!.copyWith(title: draft.title));
       relay.found = fakePublished(6071);
 
       await notifier().send(const TargetUndecided());
@@ -146,6 +147,50 @@ void main() {
       expect(state().phase, SendPhase.published);
       expect(state().data.sent.single.issueNumber, 6071);
       expect(state().data.draft, isNull);
+    });
+
+    void expectEditedTextKept() {
+      expect(state().phase, SendPhase.published);
+      expect(state().published?.title, 'Chart is empty');
+      expect(state().data.sent.single.token, draft.token);
+      final kept = state().data.draft!;
+      expect(kept.title, 'Edited since');
+      expect(kept.description, draft.description);
+      expect(kept.unconfirmed, isNull);
+      expect(kept.reportId, isNot(draft.reportId));
+      expect(kept.token, isNot(draft.token));
+    }
+
+    test('text edited since stays when the first version arrived', () async {
+      relay.found = fakePublished(6071);
+
+      await notifier().send(const TargetUndecided());
+
+      expect(relay.sends, isEmpty);
+      expectEditedTextKept();
+      expect((await stored()).draft?.title, 'Edited since');
+    });
+
+    test('text edited since stays when the relay repeats its answer', () async {
+      relay.onSend = (_) async => SendPublished(
+        issueNumber: 6071,
+        issueUrl: fakePublished(6071).issueUrl,
+        isComment: false,
+        isRepeated: true,
+      );
+
+      await notifier().send(const TargetUndecided());
+
+      expectEditedTextKept();
+    });
+
+    test('a refused lookup leaves the question open', () async {
+      relay.onFind = () => throw const RelayException(RelayError.rateLimited);
+
+      await notifier().send(const TargetUndecided());
+
+      expect(relay.sends, isEmpty);
+      expect(state().data.draft?.unconfirmed?.title, 'Chart is empty');
     });
 
     test('a report that did not arrive is sent', () async {
@@ -162,8 +207,29 @@ void main() {
 
       expect(relay.sends, isEmpty);
       expect(state().error?.error, RelayError.offline);
-      expect(state().data.draft?.sendUnconfirmed, isTrue);
+      expect(state().data.draft?.unconfirmed, isNotNull);
     });
+  });
+
+  test('an unforeseen failure ends the send and keeps the draft', () async {
+    notifier().edit(draft);
+    relay.onSend = (_) => throw StateError('unforeseen');
+
+    await notifier().send(const TargetUndecided());
+
+    expect(state().phase, SendPhase.idle);
+    expect(state().error?.error, RelayError.unexpected);
+    expect(state().data.draft?.unconfirmed, isNotNull);
+  });
+
+  test('a new visit to the preview starts without an old error', () async {
+    notifier().edit(draft);
+    await failSend(const RelayException(RelayError.offline));
+
+    notifier().startPreview();
+
+    expect(state().error, isNull);
+    expect(state().data.draft?.title, 'Chart is empty');
   });
 
   group('similar issues', () {
@@ -178,7 +244,7 @@ void main() {
       expect(state().phase, SendPhase.choosing);
       expect([for (final i in state().similar) i.number], [1, 2]);
       expect(state().data.sent, isEmpty);
-      expect(state().data.draft?.sendUnconfirmed, isFalse);
+      expect(state().data.draft?.unconfirmed, isNull);
     });
 
     test('drop one that was closed in the meantime', () async {

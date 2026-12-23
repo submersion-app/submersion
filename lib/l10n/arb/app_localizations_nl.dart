@@ -75071,7 +75071,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get problemReport_ageNote =>
-      'In sommige landen heb je toestemming van een ouder nodig als je jonger bent dan 13 tot 16 jaar.';
+      'Ben je jonger dan 16, dan heb je misschien toestemming van een ouder nodig. De leeftijd hangt af van je land.';
 
   @override
   String get problemReport_consent =>
@@ -75185,4 +75185,16 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get problemReport_removeFailed =>
       'De melding kon niet worden verwijderd. Probeer het opnieuw als je online bent.';
+
+  @override
+  String get problemReport_earlierTitle => 'Eerdere versie al openbaar';
+
+  @override
+  String problemReport_earlierNote(int number) {
+    return 'Je eerste verzending is toch aangekomen en staat openbaar op GitHub als nummer $number. Je wijzigingen daarna zijn niet verzonden. Ze blijven bewaard als nieuw concept.';
+  }
+
+  @override
+  String get problemReport_discardUnconfirmed =>
+      'Op je laatste verzending kwam geen antwoord, dus deze melding is misschien al openbaar. Als je hem weggooit, kun je hem hier niet meer volgen of verwijderen.';
 }
