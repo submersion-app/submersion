@@ -44877,6 +44877,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Disponibile al termine della sincronizzazione in corso.';
 
   @override
+  String get settings_repairDatabase_waitForImport =>
+      'Disponibile al termine dell\'importazione in corso.';
+
+  @override
   String get settings_repairDatabase_stepFile => 'File del database';
 
   @override

@@ -6613,6 +6613,10 @@ class SyncService {
         tankNamesBefore: tankNamesBefore,
         tankNamesCoverAll: true,
       );
+      // The data repairs wait for the caller to have cleared the deletion
+      // log. One that settles no debt afterwards, as a replace and join does
+      // not, leaves them to the next open. The mark commits with the rows.
+      await RepairDebt.leaveToNextOpen(DatabaseService.instance.database);
     } finally {
       // The device-local values the table clears remembered belong to this
       // adopt's refill only (issue #2947).

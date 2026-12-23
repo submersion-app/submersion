@@ -12381,6 +12381,7 @@
   "settings_repairDatabase_otherDevices": "La plupart des corrections restent sur cet appareil. Vos autres appareils font les mêmes lors de leur mise à jour, ou lorsque vous lancez cette réparation dessus.",
   "settings_repairDatabase_action": "Vérifier et réparer",
   "settings_repairDatabase_waitForSync": "Disponible une fois la synchronisation en cours terminée.",
+  "settings_repairDatabase_waitForImport": "Disponible une fois l'importation en cours terminée.",
   "settings_repairDatabase_stepFile": "Fichier de la base de données",
   "settings_repairDatabase_stepBackup": "Sauvegarde",
   "settings_repairDatabase_stepStructure": "Tables et index",

@@ -53,6 +53,19 @@ class RepairReport {
   bool get foundNothing =>
       allDone && steps.values.every((step) => step.corrected == 0);
 
+  /// Every step that has not ended has failed.
+  RepairReport failRest() => RepairReport(
+    Map.unmodifiable({
+      for (final MapEntry(:key, :value) in steps.entries)
+        key: switch (value.state) {
+          RepairStepState.waiting || RepairStepState.running => value.copyWith(
+            state: RepairStepState.failed,
+          ),
+          _ => value,
+        },
+    }),
+  );
+
   RepairReport _with(RepairStepResult result) =>
       RepairReport(Map.unmodifiable({...steps, result.step: result}));
 
@@ -112,9 +125,10 @@ class DatabaseRepairService {
     final debt = await RepairDebt.begin(_db);
     try {
       // Nothing else in the app writes between the steps: foreign keys are
-      // off during the pass. The background isolate has its own connection,
+      // off during the pass, and an import or download must not be half way
+      // through a dive. The background isolate has its own connection,
       // which is why every repair also runs in a transaction.
-      await _db.exclusively(
+      await debt.runAlone(
         () => ChangeLogScope.run(
           _db,
           source: ChangeLogSource.system,
@@ -273,12 +287,7 @@ class _Progress {
 
   /// Marks every step that has not ended as failed.
   void failRest() {
-    for (final result in report.steps.values) {
-      if (result.state == RepairStepState.waiting ||
-          result.state == RepairStepState.running) {
-        report = report._with(result.copyWith(state: RepairStepState.failed));
-      }
-    }
+    report = report.failRest();
     _onProgress?.call(report);
   }
 

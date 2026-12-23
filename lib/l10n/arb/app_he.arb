@@ -12381,6 +12381,7 @@
   "settings_repairDatabase_otherDevices": "רוב התיקונים נשארים במכשיר זה. המכשירים האחרים שלך מבצעים את אותם תיקונים כשהם מתעדכנים, או כשמפעילים את התיקון בהם.",
   "settings_repairDatabase_action": "בדיקה ותיקון",
   "settings_repairDatabase_waitForSync": "זמין לאחר סיום הסנכרון הנוכחי.",
+  "settings_repairDatabase_waitForImport": "זמין לאחר סיום הייבוא הנוכחי.",
   "settings_repairDatabase_stepFile": "קובץ מסד הנתונים",
   "settings_repairDatabase_stepBackup": "גיבוי",
   "settings_repairDatabase_stepStructure": "טבלאות ואינדקסים",

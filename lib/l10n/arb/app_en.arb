@@ -27119,6 +27119,8 @@
   "@settings_repairDatabase_action": {"description": "Button that starts the repair (issue #6053)"},
   "settings_repairDatabase_waitForSync": "Available when the current sync has finished.",
   "@settings_repairDatabase_waitForSync": {"description": "Why the button is disabled during a sync (issue #6053)"},
+  "settings_repairDatabase_waitForImport": "Available when the current import has finished.",
+  "@settings_repairDatabase_waitForImport": {"description": "Why the button is disabled during an import (issue #6053)"},
   "settings_repairDatabase_stepFile": "Database file",
   "@settings_repairDatabase_stepFile": {"description": "Repair step: checking the database file for damage (issue #6053)"},
   "settings_repairDatabase_stepBackup": "Backup",

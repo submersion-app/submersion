@@ -43781,6 +43781,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'זמין לאחר סיום הסנכרון הנוכחי.';
 
   @override
+  String get settings_repairDatabase_waitForImport =>
+      'זמין לאחר סיום הייבוא הנוכחי.';
+
+  @override
   String get settings_repairDatabase_stepFile => 'קובץ מסד הנתונים';
 
   @override

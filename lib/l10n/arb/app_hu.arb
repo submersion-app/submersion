@@ -12381,6 +12381,7 @@
   "settings_repairDatabase_otherDevices": "A legtöbb javítás ezen az eszközön marad. A többi eszközöd ugyanezeket elvégzi, amikor frissül, vagy amikor ott is futtatod.",
   "settings_repairDatabase_action": "Ellenőrzés és javítás",
   "settings_repairDatabase_waitForSync": "A folyamatban lévő szinkronizálás befejezése után érhető el.",
+  "settings_repairDatabase_waitForImport": "A folyamatban lévő importálás befejezése után érhető el.",
   "settings_repairDatabase_stepFile": "Adatbázisfájl",
   "settings_repairDatabase_stepBackup": "Biztonsági mentés",
   "settings_repairDatabase_stepStructure": "Táblák és indexek",

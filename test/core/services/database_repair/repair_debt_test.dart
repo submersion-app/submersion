@@ -101,6 +101,49 @@ void main() {
     expect(await owed(db), isFalse);
   });
 
+  test('a job that ends leaves a half-written import alone', () async {
+    final importing = Completer<void>();
+    final import = RepairDebt.guard(db, () async {
+      await arrive(db, 'd1');
+      await importing.future;
+      // The importer's own source row, written after the dive's samples.
+      await db.customStatement(
+        'INSERT INTO dive_data_sources (id, dive_id, is_primary, '
+        "imported_at, created_at) VALUES ('own', 'd1', 1, 1, 1)",
+      );
+    });
+    await RepairDebt.guard(db, () async {});
+    expect(await sources(db), 0);
+    expect(await owed(db), isTrue);
+
+    importing.complete();
+    await import;
+    expect(await sources(db), 1);
+    expect(await owed(db), isFalse);
+  });
+
+  test('repairs already running stop for an import that starts', () async {
+    final settling = (await RepairDebt.begin(db)).settle();
+    final import = await RepairDebt.begin(db);
+    await arrive(db, 'd1');
+    await settling;
+    expect(await sources(db), 0);
+    expect(await owed(db), isTrue);
+
+    await import.settle();
+    expect(await sources(db), 1);
+    expect(await owed(db), isFalse);
+  });
+
+  test('rows of a job that starts and ends during the repairs are repaired '
+      'too', () async {
+    final settling = (await RepairDebt.begin(db)).settle();
+    await RepairDebt.guard(db, () => arrive(db, 'd1'));
+    await settling;
+    expect(await sources(db), 1);
+    expect(await owed(db), isFalse);
+  });
+
   test('an abandoned debt keeps the mark for the next open', () async {
     (await RepairDebt.begin(db)).abandon();
     expect(await owed(db), isTrue);

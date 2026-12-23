@@ -13045,6 +13045,7 @@
   "settings_repairDatabase_otherDevices": "ほとんどの修正はこのデバイスにのみ反映されます。ほかのデバイスでは、更新時またはそのデバイスで実行したときに同じ修正が行われます。",
   "settings_repairDatabase_action": "確認して修復",
   "settings_repairDatabase_waitForSync": "現在の同期が終わると利用できます。",
+  "settings_repairDatabase_waitForImport": "現在のインポートが終わると利用できます。",
   "settings_repairDatabase_stepFile": "データベースファイル",
   "settings_repairDatabase_stepBackup": "バックアップ",
   "settings_repairDatabase_stepStructure": "テーブルとインデックス",

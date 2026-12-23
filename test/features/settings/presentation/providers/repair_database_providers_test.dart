@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/services/database_repair/database_repair_service.dart';
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
@@ -63,6 +64,31 @@ void main() {
     expect(await repair(browser: false), isTrue);
     expect(backups.notes, ['Before Repair database']);
     expect(downloads, 0);
+  });
+
+  test('a repair that throws ends as failed, not still running', () async {
+    final container = ProviderContainer(
+      overrides: [
+        databaseRepairRunnerProvider.overrideWithValue(
+          ({required backupNote, onProgress}) async =>
+              throw StateError('no database'),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+    final watching = container.listen(repairDatabaseProvider, (_, _) {});
+    addTearDown(watching.close);
+
+    await container
+        .read(repairDatabaseProvider.notifier)
+        .run(backupNote: 'Before Repair database');
+
+    final state = container.read(repairDatabaseProvider);
+    expect(state.running, isFalse);
+    expect(
+      state.report!.steps.values.map((step) => step.state),
+      everyElement(RepairStepState.failed),
+    );
   });
 
   test('a browser, which has no backup folder, downloads a copy', () async {

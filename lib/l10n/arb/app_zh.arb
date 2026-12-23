@@ -12381,6 +12381,7 @@
   "settings_repairDatabase_otherDevices": "大多数修复只保留在此设备上。您的其他设备会在更新时，或在该设备上运行此功能时进行相同的修复。",
   "settings_repairDatabase_action": "检查并修复",
   "settings_repairDatabase_waitForSync": "当前同步完成后可用。",
+  "settings_repairDatabase_waitForImport": "当前导入完成后可用。",
   "settings_repairDatabase_stepFile": "数据库文件",
   "settings_repairDatabase_stepBackup": "备份",
   "settings_repairDatabase_stepStructure": "表和索引",

@@ -44758,6 +44758,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Verfügbar, sobald die laufende Synchronisierung abgeschlossen ist.';
 
   @override
+  String get settings_repairDatabase_waitForImport =>
+      'Verfügbar, sobald der laufende Import abgeschlossen ist.';
+
+  @override
   String get settings_repairDatabase_stepFile => 'Datenbankdatei';
 
   @override

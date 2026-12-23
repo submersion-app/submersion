@@ -42131,6 +42131,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_repairDatabase_waitForSync => '当前同步完成后可用。';
 
   @override
+  String get settings_repairDatabase_waitForImport => '当前导入完成后可用。';
+
+  @override
   String get settings_repairDatabase_stepFile => '数据库文件';
 
   @override

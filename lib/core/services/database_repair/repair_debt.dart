@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/open_check/open_check_store.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -17,6 +19,13 @@ class RepairDebt {
   /// How many debts are open on each database of this process.
   static final _open = Expando<int>('open repair debts');
 
+  /// How many debts were ever opened on each database of this process, so
+  /// that a settling debt notices one that came, even if it is gone again.
+  static final _begun = Expando<int>('repair debts begun');
+
+  /// Completed when the next debt on a database closes.
+  static final _closing = Expando<Completer<void>>('repair debt closing');
+
   /// The database the rows go to. Another may be the open one by the time
   /// the debt is settled.
   final AppDatabase database;
@@ -27,6 +36,7 @@ class RepairDebt {
   static Future<RepairDebt> begin(AppDatabase db) async {
     final debt = RepairDebt._(db);
     _open[db] = (_open[db] ?? 0) + 1;
+    _begun[db] = (_begun[db] ?? 0) + 1;
     try {
       await OpenCheckStore.setRepairsOwed(db, true);
     } catch (error, stackTrace) {
@@ -40,19 +50,48 @@ class RepairDebt {
   }
 
   /// Runs the data repairs, then closes this debt. Never throws.
+  ///
+  /// They go over the whole library, so not while another debt is open: its
+  /// holder may be half way through a dive, whose samples are in and whose
+  /// data source is not, and a repair would give that dive a source beside
+  /// the one about to be written. The last debt open repairs for them all.
   Future<void> settle() async {
-    if (_closed) return;
-    var repaired = false;
-    try {
-      repaired = (await runDataRepairs(database)).failures == 0;
-    } catch (error, stackTrace) {
-      _log.warning(
-        'Could not repair the rows that arrived; the next open will',
-        error: error,
-        stackTrace: stackTrace,
-      );
+    while (!_closed && _open[database] == 1) {
+      final begun = _begun[database];
+      bool undisturbed() => _begun[database] == begun;
+      var repaired = false;
+      try {
+        final counts = await runDataRepairs(database, goOn: undisturbed);
+        repaired = counts.failures == 0;
+      } catch (error, stackTrace) {
+        _log.warning(
+          'Could not repair the rows that arrived; the next open will',
+          error: error,
+          stackTrace: stackTrace,
+        );
+      }
+      // One that came and went meanwhile left its rows to this debt.
+      if (undisturbed()) return close(repaired: repaired);
     }
-    await close(repaired: repaired);
+    abandon();
+  }
+
+  /// Runs [body] with the database to itself, once this is the only debt open:
+  /// the holder of another may be half way through a dive (see [settle]). One
+  /// that begins after that has to wait for [body] before its first write.
+  Future<void> runAlone(Future<void> Function() body) async {
+    var ran = false;
+    while (!ran) {
+      while (_open[database] != 1) {
+        await (_closing[database] ??= Completer<void>()).future;
+      }
+      ran = await database.exclusively(() async {
+        // Another can have begun while this waited for the database.
+        if (_open[database] != 1) return false;
+        await body();
+        return true;
+      });
+    }
   }
 
   /// Closes this debt, whose holder ran the data repairs itself. The mark
@@ -78,6 +117,8 @@ class RepairDebt {
     if (_closed) return;
     _closed = true;
     _open[database] = _open[database]! - 1;
+    _closing[database]?.complete();
+    _closing[database] = null;
   }
 
   /// For a single write too small to go over the whole library after, or a

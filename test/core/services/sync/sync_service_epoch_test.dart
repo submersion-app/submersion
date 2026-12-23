@@ -591,6 +591,30 @@ void main() {
       expect((await OpenCheckStore.read(db)).repairsOwed, isFalse);
     });
 
+    test('a joined library is left to the next open to repair', () async {
+      await DiveRepository().createDive(
+        createTestDiveWithBottomTime(id: 'cloud-dive'),
+      );
+      await seedPeerLog(cloud, 'peer');
+      final service = buildService();
+      final step = await service.prepareReplaceJoin();
+      final db = DatabaseService.instance.database;
+
+      // The mark goes with the rows: a join that fails leaves neither.
+      await expectLater(
+        service.applyReplaceJoin(
+          step.prepared!,
+          afterApplyForTest: () => throw StateError('interrupted'),
+        ),
+        throwsStateError,
+      );
+      expect((await OpenCheckStore.read(db)).repairsOwed, isFalse);
+
+      final again = await service.prepareReplaceJoin();
+      await service.applyReplaceJoin(again.prepared!);
+      expect((await OpenCheckStore.read(db)).repairsOwed, isTrue);
+    });
+
     test(
       'adoption records peer cursors so the next sync does not re-pull the base',
       () async {

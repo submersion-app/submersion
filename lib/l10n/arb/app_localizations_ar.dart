@@ -45532,6 +45532,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يتاح بعد انتهاء المزامنة الحالية.';
 
   @override
+  String get settings_repairDatabase_waitForImport =>
+      'يتاح بعد انتهاء الاستيراد الحالي.';
+
+  @override
   String get settings_repairDatabase_stepFile => 'ملف قاعدة البيانات';
 
   @override

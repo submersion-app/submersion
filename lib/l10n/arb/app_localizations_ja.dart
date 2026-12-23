@@ -42864,6 +42864,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_repairDatabase_waitForSync => '現在の同期が終わると利用できます。';
 
   @override
+  String get settings_repairDatabase_waitForImport => '現在のインポートが終わると利用できます。';
+
+  @override
   String get settings_repairDatabase_stepFile => 'データベースファイル';
 
   @override

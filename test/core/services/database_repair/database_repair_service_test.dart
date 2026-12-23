@@ -12,6 +12,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/open_check/open_check_store.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_repair/database_repair_service.dart';
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_service.dart';
 import 'package:submersion/features/change_log/data/services/change_log_settler.dart';
@@ -96,6 +97,24 @@ void main() {
                   .every((s) => r.steps[s]!.state == RepairStepState.waiting),
         ),
     ], everyElement(isTrue));
+  });
+
+  test('it waits for a download that is half way through its dives', () async {
+    final download = await RepairDebt.begin(db);
+    await insertWrongDiveDetails(db);
+    var latest = RepairReport.waiting();
+
+    final running = service().run(onProgress: (r) => latest = r);
+    await Future<void>.delayed(const Duration(milliseconds: 300));
+    expect(states(latest)[RepairStep.backup], RepairStepState.done);
+    expect(states(latest)[RepairStep.structure], RepairStepState.waiting);
+
+    // It leaves its own rows to the repair, which is the last debt open.
+    await download.settle();
+    final report = await running;
+    expect(states(report).values.toSet(), {RepairStepState.done});
+    expect(corrected(report)[RepairStep.diveDetails], greaterThan(0));
+    expect((await OpenCheckStore.read(db)).repairsOwed, isFalse);
   });
 
   test('damage stops it before the backup', () async {

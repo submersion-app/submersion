@@ -12381,6 +12381,7 @@
   "settings_repairDatabase_otherDevices": "La maggior parte delle correzioni resta su questo dispositivo. Gli altri tuoi dispositivi fanno le stesse quando vengono aggiornati, o quando esegui la riparazione lì.",
   "settings_repairDatabase_action": "Controlla e ripara",
   "settings_repairDatabase_waitForSync": "Disponibile al termine della sincronizzazione in corso.",
+  "settings_repairDatabase_waitForImport": "Disponibile al termine dell'importazione in corso.",
   "settings_repairDatabase_stepFile": "File del database",
   "settings_repairDatabase_stepBackup": "Backup",
   "settings_repairDatabase_stepStructure": "Tabelle e indici",

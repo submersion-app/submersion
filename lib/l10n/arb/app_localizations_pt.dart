@@ -44836,6 +44836,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Disponível quando a sincronização atual terminar.';
 
   @override
+  String get settings_repairDatabase_waitForImport =>
+      'Disponível quando a importação atual terminar.';
+
+  @override
   String get settings_repairDatabase_stepFile => 'Arquivo do banco de dados';
 
   @override

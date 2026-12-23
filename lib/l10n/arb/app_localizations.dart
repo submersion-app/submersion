@@ -69708,6 +69708,12 @@ abstract class AppLocalizations {
   /// **'Available when the current sync has finished.'**
   String get settings_repairDatabase_waitForSync;
 
+  /// Why the button is disabled during an import (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Available when the current import has finished.'**
+  String get settings_repairDatabase_waitForImport;
+
   /// Repair step: checking the database file for damage (issue #6053)
   ///
   /// In en, this message translates to:

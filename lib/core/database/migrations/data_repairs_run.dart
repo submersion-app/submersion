@@ -21,7 +21,14 @@ part of 'app_database_migrations.dart';
 /// rest. All are idempotent and local: they derive the same values on every
 /// device, so none marks a row for sync, except that a new gear item goes out
 /// with the next one (see [ensureDeviceGearLinks]).
-Future<DataRepairCounts> runDataRepairs(AppDatabase db) async {
+///
+/// [goOn] is asked before each repair, inside its transaction, where no other
+/// write can come between the answer and the repair; once it says no, the
+/// rest are left out.
+Future<DataRepairCounts> runDataRepairs(
+  AppDatabase db, {
+  bool Function()? goOn,
+}) async {
   final repairs = <String, Future<DataRepairCounts> Function()>{
     'profile history': () async => DataRepairCounts(
       internal: await db._backfillProfileSeriesHistoryRows(),
@@ -50,7 +57,10 @@ Future<DataRepairCounts> runDataRepairs(AppDatabase db) async {
   var total = const DataRepairCounts();
   for (final MapEntry(key: name, value: repair) in repairs.entries) {
     try {
-      total += await db.transaction(repair);
+      total += await db.transaction(
+        () async =>
+            goOn?.call() ?? true ? await repair() : const DataRepairCounts(),
+      );
     } catch (error, stackTrace) {
       total += const DataRepairCounts(failures: 1);
       developer.log(
@@ -89,10 +99,12 @@ Future<DataRepairCounts> runDataRepairs(AppDatabase db) async {
 }
 
 /// A minted item is linked in the same step, so the links count each device
-/// once.
+/// once. A device left without its item is a repair that failed, so the next
+/// open tries it again.
 DataRepairCounts _deviceGearCounts(DeviceGearHealResult healed) =>
     DataRepairCounts(
       computers: healed.computersLinked + healed.transmittersLinked,
+      failures: healed.devicesFailed,
     );
 
 /// The counts of the full pass that is running, or the last one. The repairs

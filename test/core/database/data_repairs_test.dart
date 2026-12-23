@@ -254,6 +254,21 @@ void main() {
     expect(await value('SELECT count(*) FROM dive_data_sources'), 1);
   });
 
+  test('a device whose gear item cannot be made is a failure, and the others '
+      'still get theirs', () async {
+    await run([
+      computer('c8', 'Mares', 'Quad', 'M3'),
+      computer('c9', 'Mares', 'Quad', 'M4'),
+      'CREATE TRIGGER no_item BEFORE INSERT ON equipment '
+          "WHEN NEW.serial_number = 'M3' "
+          "BEGIN SELECT RAISE(ABORT, 'refused'); END",
+    ]);
+
+    final repaired = await runDataRepairs(db);
+    expect(repaired.failures, 1);
+    expect(repaired.computers, 1);
+  });
+
   test('screens watching a repaired table hear of it', () async {
     await run([dive('d1'), series('p1', 'd1', primary: 1)]);
     final heard = db.tableUpdates().first;

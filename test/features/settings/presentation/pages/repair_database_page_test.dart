@@ -7,11 +7,18 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/services/database_repair/database_repair_service.dart';
+import 'package:submersion/features/import_wizard/presentation/providers/import_job_provider.dart';
 import 'package:submersion/features/settings/presentation/pages/repair_database_page.dart';
 import 'package:submersion/features/settings/presentation/providers/repair_database_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+/// An import that runs on after its wizard closed.
+class _RunningImport extends ImportJobNotifier {
+  @override
+  ImportJobState build() => const ImportJobState(isRunning: true);
+}
 
 /// Settings > Data > Data tools > Repair database (issue #6053).
 void main() {
@@ -41,6 +48,7 @@ void main() {
   Future<void> pumpPage(
     WidgetTester tester, {
     bool syncing = false,
+    bool importing = false,
     bool syncOn = false,
     bool browser = false,
     Size size = const Size(400, 900),
@@ -79,6 +87,7 @@ void main() {
           sharedPreferencesProvider.overrideWithValue(prefs),
           isSyncingProvider.overrideWithValue(syncing),
           isSyncEnabledProvider.overrideWithValue(syncOn),
+          if (importing) importJobProvider.overrideWith(_RunningImport.new),
           if (browser)
             deviceCapabilitiesProvider.overrideWithValue(
               DeviceCapabilities.web,
@@ -130,6 +139,15 @@ void main() {
     expect(tester.widget<FilledButton>(button).enabled, isTrue);
     expect(find.text('Dive details'), findsNothing);
     expect(runs, 0);
+  });
+
+  testWidgets('waits for a running import, and says so', (tester) async {
+    await pumpPage(tester, importing: true);
+    expect(tester.widget<FilledButton>(button).enabled, isFalse);
+    expect(
+      find.text('Available when the current import has finished.'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('says that a browser downloads its backup', (tester) async {

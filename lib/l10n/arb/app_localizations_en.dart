@@ -44129,6 +44129,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Available when the current sync has finished.';
 
   @override
+  String get settings_repairDatabase_waitForImport =>
+      'Available when the current import has finished.';
+
+  @override
   String get settings_repairDatabase_stepFile => 'Database file';
 
   @override

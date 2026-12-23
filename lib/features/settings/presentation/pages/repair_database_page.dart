@@ -7,6 +7,7 @@ import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_repair/database_repair_service.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/import_wizard/presentation/providers/import_job_provider.dart';
 import 'package:submersion/features/settings/domain/data_health/feature_health.dart';
 import 'package:submersion/features/settings/presentation/providers/repair_database_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
@@ -33,6 +34,11 @@ class RepairDatabasePage extends ConsumerWidget {
     final textTheme = Theme.of(context).textTheme;
     final repair = ref.watch(repairDatabaseProvider);
     final syncing = ref.watch(isSyncingProvider);
+    // An import can run on after its wizard closed, and a repair would take
+    // the dive it is half way through for a broken one.
+    final importing = ref.watch(
+      importJobProvider.select((job) => job.isRunning),
+    );
     final report = repair.report;
     const gap = SizedBox(height: Spacing.s12);
 
@@ -65,7 +71,7 @@ class RepairDatabasePage extends ConsumerWidget {
                   ],
                   const SizedBox(height: Spacing.s24),
                   FilledButton(
-                    onPressed: repair.running || syncing
+                    onPressed: repair.running || syncing || importing
                         ? null
                         : () => unawaited(
                             ref
@@ -77,10 +83,12 @@ class RepairDatabasePage extends ConsumerWidget {
                           ),
                     child: Text(l10n.settings_repairDatabase_action),
                   ),
-                  if (syncing && !repair.running) ...[
+                  if ((syncing || importing) && !repair.running) ...[
                     const SizedBox(height: Spacing.s8),
                     Text(
-                      l10n.settings_repairDatabase_waitForSync,
+                      importing
+                          ? l10n.settings_repairDatabase_waitForImport
+                          : l10n.settings_repairDatabase_waitForSync,
                       textAlign: TextAlign.center,
                     ),
                   ],

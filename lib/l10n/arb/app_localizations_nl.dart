@@ -44559,6 +44559,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Beschikbaar zodra de huidige synchronisatie klaar is.';
 
   @override
+  String get settings_repairDatabase_waitForImport =>
+      'Beschikbaar zodra de huidige import klaar is.';
+
+  @override
   String get settings_repairDatabase_stepFile => 'Databasebestand';
 
   @override

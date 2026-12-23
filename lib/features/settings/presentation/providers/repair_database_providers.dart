@@ -2,6 +2,7 @@ import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_repair/database_repair_service.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/backup/data/services/browser_backup_download.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
@@ -48,6 +49,8 @@ final repairDatabaseProvider =
     );
 
 class RepairDatabaseNotifier extends Notifier<RepairDatabaseState> {
+  static final _log = LoggerService.forClass(RepairDatabaseNotifier);
+
   @override
   RepairDatabaseState build() => const RepairDatabaseState();
 
@@ -65,6 +68,15 @@ class RepairDatabaseNotifier extends Notifier<RepairDatabaseState> {
       // The backup it made belongs in the list and in the last backup time.
       ref.read(backupSettingsProvider.notifier).refresh();
       ref.invalidate(backupHistoryProvider);
+    } catch (error, stackTrace) {
+      // The page cannot be left while a repair runs, so one that threw must
+      // not go on looking like one.
+      _log.error(
+        'Repair database could not run',
+        error: error,
+        stackTrace: stackTrace,
+      );
+      state = RepairDatabaseState(report: state.report?.failRest());
     } finally {
       link.close();
     }

@@ -12381,6 +12381,7 @@
   "settings_repairDatabase_otherDevices": "De meeste correcties blijven op dit apparaat. Je andere apparaten voeren dezelfde uit wanneer ze worden bijgewerkt, of wanneer je dit daar uitvoert.",
   "settings_repairDatabase_action": "Controleren en repareren",
   "settings_repairDatabase_waitForSync": "Beschikbaar zodra de huidige synchronisatie klaar is.",
+  "settings_repairDatabase_waitForImport": "Beschikbaar zodra de huidige import klaar is.",
   "settings_repairDatabase_stepFile": "Databasebestand",
   "settings_repairDatabase_stepBackup": "Back-up",
   "settings_repairDatabase_stepStructure": "Tabellen en indexen",

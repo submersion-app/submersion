@@ -12544,6 +12544,7 @@
   "settings_repairDatabase_otherDevices": "Die meisten Korrekturen bleiben auf diesem Gerät. Deine anderen Geräte nehmen dieselben vor, wenn sie aktualisiert werden oder wenn du die Reparatur dort ausführst.",
   "settings_repairDatabase_action": "Prüfen und reparieren",
   "settings_repairDatabase_waitForSync": "Verfügbar, sobald die laufende Synchronisierung abgeschlossen ist.",
+  "settings_repairDatabase_waitForImport": "Verfügbar, sobald der laufende Import abgeschlossen ist.",
   "settings_repairDatabase_stepFile": "Datenbankdatei",
   "settings_repairDatabase_stepBackup": "Backup",
   "settings_repairDatabase_stepStructure": "Tabellen und Indizes",

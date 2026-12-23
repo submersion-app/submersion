@@ -44610,6 +44610,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A folyamatban lévő szinkronizálás befejezése után érhető el.';
 
   @override
+  String get settings_repairDatabase_waitForImport =>
+      'A folyamatban lévő importálás befejezése után érhető el.';
+
+  @override
   String get settings_repairDatabase_stepFile => 'Adatbázisfájl';
 
   @override

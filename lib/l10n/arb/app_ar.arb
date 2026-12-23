@@ -12381,6 +12381,7 @@
   "settings_repairDatabase_otherDevices": "تبقى معظم الإصلاحات على هذا الجهاز. تُجري أجهزتك الأخرى الإصلاحات نفسها عند تحديثها أو عند تشغيل هذا الإجراء عليها.",
   "settings_repairDatabase_action": "فحص وإصلاح",
   "settings_repairDatabase_waitForSync": "يتاح بعد انتهاء المزامنة الحالية.",
+  "settings_repairDatabase_waitForImport": "يتاح بعد انتهاء الاستيراد الحالي.",
   "settings_repairDatabase_stepFile": "ملف قاعدة البيانات",
   "settings_repairDatabase_stepBackup": "النسخة الاحتياطية",
   "settings_repairDatabase_stepStructure": "الجداول والفهارس",
