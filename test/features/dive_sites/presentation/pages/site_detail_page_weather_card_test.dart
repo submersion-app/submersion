@@ -155,6 +155,7 @@ void main() {
     (WaterType.fresh, 'quarry', true),
     (WaterType.fresh, 'lake', false),
     (WaterType.brackish, 'cenote', true),
+    (WaterType.salt, 'lake', true),
     (WaterType.salt, 'reef', false),
   ]) {
     testWidgets('a site recorded as ${water.name} water, of type $type', (

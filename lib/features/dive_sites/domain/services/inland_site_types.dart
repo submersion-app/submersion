@@ -23,14 +23,14 @@ WaterType? waterTypeOrInland(WaterType? recorded, Iterable<String> typeIds) =>
 /// The inland types that stay cut off from the sea when their water is salt
 /// or brackish, as a cenote's near the coast often is. A river or a spring
 /// may open into it.
-const _enclosedInSaltWater = {'quarry', 'cenote', 'pool'};
+const _enclosedInSaltWater = {'lake', 'quarry', 'cenote', 'pool'};
 
 /// Whether a site of these types is cut off from any open water beside it. A
-/// lake is not: it may be a great one, with waves of its own.
-bool isEnclosedWater(WaterType? recorded, Iterable<String> typeIds) {
-  final enclosed = switch (recorded) {
-    WaterType.salt || WaterType.brackish => _enclosedInSaltWater,
-    WaterType.fresh || null => kInlandSiteTypeIds,
-  };
-  return typeIds.any(enclosed.contains) && !typeIds.contains('lake');
-}
+/// fresh-water lake is not: it may be a great one, with waves of its own.
+bool isEnclosedWater(WaterType? recorded, Iterable<String> typeIds) =>
+    switch (recorded) {
+      WaterType.salt ||
+      WaterType.brackish => typeIds.any(_enclosedInSaltWater.contains),
+      WaterType.fresh || null =>
+        typeIds.any(kInlandSiteTypeIds.contains) && !typeIds.contains('lake'),
+    };

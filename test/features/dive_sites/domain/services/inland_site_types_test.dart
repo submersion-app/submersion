@@ -30,10 +30,11 @@ void main() {
 
   test('salt water is enclosed where it cannot open into the sea', () {
     for (final water in [WaterType.salt, WaterType.brackish]) {
-      for (final type in ['quarry', 'cenote', 'pool']) {
+      // The Grevelingen is a salt lake behind a dam, beside the North Sea.
+      for (final type in ['lake', 'quarry', 'cenote', 'pool']) {
         expect(isEnclosedWater(water, ['cave', type]), isTrue, reason: type);
       }
-      for (final type in ['river', 'spring', 'lake', 'reef']) {
+      for (final type in ['river', 'spring', 'reef']) {
         expect(isEnclosedWater(water, [type]), isFalse, reason: type);
       }
       expect(isEnclosedWater(water, const []), isFalse);
