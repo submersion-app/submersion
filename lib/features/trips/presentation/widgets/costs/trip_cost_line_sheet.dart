@@ -6,12 +6,20 @@ import 'package:uuid/uuid.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
+import 'package:submersion/features/dive_centers/domain/services/dive_package_optimizer.dart';
 import 'package:submersion/features/dive_centers/presentation/price_labels.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/currency_picker.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
+import 'package:submersion/features/trips/domain/entities/trip_cost_dive.dart';
+import 'package:submersion/features/trips/domain/services/trip_cost_dive_choice.dart';
+import 'package:submersion/features/trips/presentation/widgets/costs/trip_cost_dives_field.dart';
+import 'package:submersion/features/trips/presentation/widgets/costs/trip_cost_dives_sheet.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_date_picker.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
@@ -23,12 +31,17 @@ typedef TripCostEdit = ({TripCost cost, bool removed});
 /// Opens the sheet for one cost line of [trip] (issue #5286): [editing], or
 /// a new paid line when null. Pops with the change for the page to hold in
 /// its sitting, or null when cancelled; nothing is written here.
+///
+/// [dives] are the trip's logged dives, for a line that covers some, and
+/// [otherLines] the lines they may be on already (issue #5959).
 Future<TripCostEdit?> showTripCostLineSheet(
   BuildContext context, {
   required Trip trip,
   required String diverId,
   TripCost? editing,
   required String currency,
+  List<TripCostDive> dives = const [],
+  List<TripCost> otherLines = const [],
 }) => showModalBottomSheet<TripCostEdit>(
   context: context,
   isScrollControlled: true,
@@ -39,6 +52,8 @@ Future<TripCostEdit?> showTripCostLineSheet(
     diverId: diverId,
     editing: editing,
     currency: currency,
+    dives: dives,
+    otherLines: otherLines,
   ),
 );
 
@@ -50,18 +65,24 @@ class TripCostLineSheet extends ConsumerStatefulWidget {
     required this.diverId,
     this.editing,
     required this.currency,
+    this.dives = const [],
+    this.otherLines = const [],
   });
 
   final Trip trip;
   final String diverId;
   final TripCost? editing;
   final String currency;
+  final List<TripCostDive> dives;
+  final List<TripCost> otherLines;
 
   @override
   ConsumerState<TripCostLineSheet> createState() => _TripCostLineSheetState();
 }
 
 class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
+  /// What a new line is saved under.
+  late final String _newId = const Uuid().v4();
   late PriceKind _kind;
   late TripCostStatus _status;
   late String _currency;
@@ -71,7 +92,15 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
   late final TextEditingController _quantity;
   late final TextEditingController _unitAmount;
   late final TextEditingController _notes;
+  late final TextEditingController _divesEach;
+  late List<String> _diveIds;
+  String? _courseId;
+
+  /// The name picking a course filled in, so picking another one may
+  /// replace it; null once there is none.
+  String? _filledName;
   String? _quantityError;
+  String? _divesEachError;
   String? _amountError;
 
   @override
@@ -96,6 +125,9 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
       text: c == null ? '' : formatRoundedForInput(c.unitAmount, 2),
     );
     _notes = TextEditingController(text: c?.notes ?? '');
+    _divesEach = TextEditingController(text: c?.divesEach?.toString() ?? '');
+    _diveIds = c?.diveIds ?? const [];
+    _courseId = c?.courseId;
   }
 
   static DateTime _day(DateTime d) => DateTime.utc(d.year, d.month, d.day);
@@ -106,6 +138,7 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
     _quantity.dispose();
     _unitAmount.dispose();
     _notes.dispose();
+    _divesEach.dispose();
     super.dispose();
   }
 
@@ -119,31 +152,43 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
     if (picked != null) setState(() => _paidOn = _day(picked));
   }
 
-  void _save() {
-    final l10n = context.l10n;
-    final quantity = switch (readNumber(_quantity.text)) {
-      NumberValue(:final value) when value > 0 => value,
-      _ => null,
+  double? get _readQuantity => switch (readNumber(_quantity.text)) {
+    NumberValue(:final value) when value > 0 => value,
+    _ => null,
+  };
+
+  double? get _readAmount => switch (readNumber(_unitAmount.text)) {
+    NumberValue(:final value) when value >= 0 => value,
+    _ => null,
+  };
+
+  /// The dives in each and whether they can be saved: blank is none, and
+  /// only a package has any.
+  ({int? count, bool valid}) get _readDivesEach {
+    if (_kind != PriceKind.divePackage || _divesEach.text.trim().isEmpty) {
+      return (count: null, valid: true);
+    }
+    return switch (readNumber(_divesEach.text, integer: true)) {
+      NumberValue(:final value) when value >= 1 => (
+        count: value.round(),
+        valid: true,
+      ),
+      _ => (count: null, valid: false),
     };
-    final amount = switch (readNumber(_unitAmount.text)) {
-      NumberValue(:final value) when value >= 0 => value,
-      _ => null,
-    };
-    setState(() {
-      _quantityError = quantity == null
-          ? l10n.trips_costs_quantityInvalid
-          : null;
-      _amountError = amount == null
-          ? l10n.diveCenters_prices_amountInvalid
-          : null;
-    });
-    if (quantity == null || amount == null) return;
+  }
+
+  /// The line as the fields read now, with every dive still on it; null
+  /// while a number cannot be read.
+  TripCost? _draft() {
+    final quantity = _readQuantity;
+    final amount = _readAmount;
+    final each = _readDivesEach;
+    if (quantity == null || amount == null || !each.valid) return null;
     final now = clock.now().toUtc();
-    final paid = _status == TripCostStatus.paid;
     final base =
         widget.editing ??
         TripCost(
-          id: const Uuid().v4(),
+          id: _newId,
           tripId: widget.trip.id,
           diverId: widget.diverId,
           kind: _kind,
@@ -152,7 +197,7 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
           createdAt: now,
           updatedAt: now,
         );
-    final cost = base.copyWith(
+    return base.copyWith(
       kind: _kind,
       description: _description.text.trim(),
       diveCenterId: _centerId,
@@ -160,10 +205,79 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
       unitAmount: amount,
       currency: _currency,
       status: _status,
-      paidOn: paid ? (_paidOn ?? _day(now)) : null,
+      paidOn: _status == TripCostStatus.paid ? (_paidOn ?? _day(now)) : null,
       notes: _notes.text.trim(),
+      divesEach: each.count,
+      courseId: _kind == PriceKind.course ? _courseId : null,
+      diveIds: _diveIds,
     );
-    Navigator.of(context).pop((cost: cost, removed: false));
+  }
+
+  void _save() {
+    final l10n = context.l10n;
+    final draft = _draft();
+    final tooMany =
+        draft != null &&
+        draft.kind == PriceKind.divePackage &&
+        draft.divesCovered > maxPackageDives;
+    setState(() {
+      _quantityError = _readQuantity == null
+          ? l10n.trips_costs_quantityInvalid
+          : null;
+      _amountError = _readAmount == null
+          ? l10n.diveCenters_prices_amountInvalid
+          : null;
+      _divesEachError = !_readDivesEach.valid
+          ? l10n.trips_costs_divesEachInvalid
+          : tooMany
+          ? l10n.diveCenters_prices_diveCountTooMany(maxPackageDives)
+          : null;
+    });
+    if (draft == null || tooMany) return;
+    Navigator.of(context).pop((
+      // A line that covers no dives holds none.
+      cost: draft.divesCovered > 0 ? draft : draft.copyWith(diveIds: const []),
+      removed: false,
+    ));
+  }
+
+  Future<void> _chooseDives() async {
+    final draft = _draft();
+    if (draft == null) return;
+    final l10n = context.l10n;
+    final chosen = await showTripCostDivesSheet(
+      context,
+      line: draft,
+      lineTitle: tripCostTitle(l10n, draft),
+      dives: assignableDives(draft, widget.dives, tabTripId: widget.trip.id),
+      otherLines: widget.otherLines,
+      titleOf: (cost) => tripCostTitle(l10n, cost),
+    );
+    if (chosen != null && mounted) setState(() => _diveIds = chosen);
+  }
+
+  /// Pays for [course], giving the line its name while it has none of the
+  /// diver's own.
+  void _pickCourse(Course? course) => setState(() {
+    _courseId = course?.id;
+    final name = _description.text.trim();
+    if (name.isNotEmpty && name != _filledName) return;
+    _description.text = course?.name ?? '';
+    _filledName = course?.name;
+  });
+
+  /// The dives of the centre price the line was made from.
+  int? _priceCount() {
+    final made = widget.editing;
+    final centerId = made?.diveCenterId;
+    if (made?.sourcePriceId == null || centerId == null) return null;
+    final prices =
+        ref.watch(diveCenterPricesProvider(centerId)).value ??
+        const <DiveCenterPrice>[];
+    for (final price in prices) {
+      if (price.id == made!.sourcePriceId) return price.diveCount;
+    }
+    return null;
   }
 
   @override
@@ -172,6 +286,9 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
     final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
     final centers = ref.watch(allDiveCentersProvider).value ?? const [];
+    final courses = _kind == PriceKind.course
+        ? ref.watch(allCoursesProvider).value ?? const <Course>[]
+        : const <Course>[];
     const decimal = TextInputType.numberWithOptions(decimal: true);
     return Padding(
       padding: EdgeInsets.only(
@@ -235,6 +352,35 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
                 if (kind != null) setState(() => _kind = kind);
               },
             ),
+            if (_kind == PriceKind.course) ...[
+              const SizedBox(height: Spacing.s12),
+              DropdownButtonFormField<String?>(
+                // Built again once the courses have loaded, as the centre
+                // field below is.
+                key: courses.isEmpty
+                    ? const ValueKey('cost-course-loading')
+                    : const ValueKey('cost-course'),
+                initialValue: courses.any((c) => c.id == _courseId)
+                    ? _courseId
+                    : null,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: l10n.trips_costs_courseLabel,
+                ),
+                items: [
+                  DropdownMenuItem<String?>(
+                    child: Text(l10n.trips_costs_noCourse),
+                  ),
+                  for (final c in courses)
+                    DropdownMenuItem<String?>(
+                      value: c.id,
+                      child: Text(c.name, overflow: TextOverflow.ellipsis),
+                    ),
+                ],
+                onChanged: (id) =>
+                    _pickCourse(courses.where((c) => c.id == id).firstOrNull),
+              ),
+            ],
             const SizedBox(height: Spacing.s12),
             DropdownButtonFormField<String?>(
               // The field reads its value once: built again once the
@@ -269,6 +415,7 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
                     key: const ValueKey('cost-quantity'),
                     controller: _quantity,
                     keyboardType: decimal,
+                    onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       labelText: l10n.trips_costs_quantityLabel,
                       errorText: _quantityError,
@@ -281,6 +428,7 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
                     key: const ValueKey('cost-amount'),
                     controller: _unitAmount,
                     keyboardType: decimal,
+                    onChanged: (_) => setState(() {}),
                     decoration: InputDecoration(
                       labelText: l10n.trips_costs_unitAmountLabel,
                       errorText: _amountError,
@@ -300,6 +448,16 @@ class _TripCostLineSheetState extends ConsumerState<TripCostLineSheet> {
                   ),
                 ),
               ],
+            ),
+            TripCostDivesField(
+              kind: _kind,
+              divesEach: _divesEach,
+              divesEachError: _divesEachError,
+              priceCount: _priceCount(),
+              line: _draft(),
+              currency: _currency,
+              onChanged: () => setState(() => _divesEachError = null),
+              onChoose: _chooseDives,
             ),
             if (_status == TripCostStatus.paid) ...[
               const SizedBox(height: Spacing.s12),
