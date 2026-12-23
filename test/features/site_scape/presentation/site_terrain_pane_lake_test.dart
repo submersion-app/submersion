@@ -1,6 +1,8 @@
 import 'dart:io';
 
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_scene/scene.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -31,6 +33,28 @@ import '../../lake_map/presentation/lake_map_fixtures.dart';
 import 'site_terrain_pane_test_support.dart';
 
 void main() {
+  // The renderer's start is cached app-wide, and files share an isolate in
+  // CI. Each test here gets one that never ends, so the lake view reports
+  // nothing on its own while the test reports in its place: the start runs
+  // in a zone whose clock nobody turns.
+  setUp(() {
+    final noGpu = UnsupportedError('Flutter GPU is not available');
+    Scene.debugFailNextStaticResourcesLoad(noGpu);
+    FakeAsync().run((_) => Scene.initializeStaticResources().ignore());
+  });
+
+  // Drops that start, and the error that dropping it sets up, for the tests
+  // that come after.
+  tearDown(() async {
+    final noGpu = UnsupportedError('Flutter GPU is not available');
+    Scene.debugFailNextStaticResourcesLoad(noGpu);
+    try {
+      await Scene.initializeStaticResources();
+    } on UnsupportedError {
+      // The error set up above.
+    }
+  });
+
   Future<List<Override>> lakeOverrides({
     required bool inLake,
     Future<LakeSiteOverlay?> Function()? overlay,
@@ -67,6 +91,11 @@ void main() {
 
   testWidgets('a site in a pack lake opens in the lake renderer, and a '
       'device without Flutter GPU falls back to the seascape', (tester) async {
+    // In place of the start that never ends: one that fails as on such a
+    // device.
+    Scene.debugFailNextStaticResourcesLoad(
+      UnsupportedError('Flutter GPU is not available'),
+    );
     await tester.pumpWidget(
       page(readyState(), extraOverrides: await lakeOverrides(inLake: true)),
     );
