@@ -38,9 +38,22 @@ class DiveCenterAffiliationsEditor extends ConsumerWidget {
 
   final EditSession<DiveCenter> session;
 
+  /// Chooses [affiliation] or drops it. The number typed for one dropped is
+  /// no longer a change to save, so it is kept as a note of the sitting and
+  /// put back when the agency is chosen again.
   void _choose(String affiliation, {required bool chosen}) {
     final current = session.valueOf(diveCenterAffiliationsField);
     if (current.contains(affiliation) == chosen) return;
+    final number = diveCenterAffiliationNumberField(affiliation);
+    if (chosen) {
+      final typed = session.recall<String>(number.id);
+      if (typed != null) session.set(number, typed);
+    } else {
+      final typed = session.valueOf(number);
+      final stored = number.read(session.stored);
+      session.remember(number.id, number.same(typed, stored) ? null : typed);
+      session.set(number, stored);
+    }
     session.set(diveCenterAffiliationsField, [
       for (final a in current)
         if (a != affiliation) a,

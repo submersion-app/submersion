@@ -162,8 +162,8 @@ final diveCenterAffiliationsField = EditField<DiveCenter, List<String>>(
 );
 
 /// The number [affiliation]'s agency gives the centre (issue #5661), blank
-/// for none. A field of its own for each agency, so one whose chip is
-/// deselected keeps what was typed until the sitting ends.
+/// for none. A field of its own for each agency, so changing one number
+/// leaves the others following the stored centre.
 EditField<DiveCenter, String> diveCenterAffiliationNumberField(
   String affiliation,
 ) => EditField<DiveCenter, String>(

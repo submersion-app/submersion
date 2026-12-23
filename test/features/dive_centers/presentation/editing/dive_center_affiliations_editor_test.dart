@@ -166,6 +166,45 @@ void main() {
     expect(session.working.affiliationNumbers, {'SSI': '810100'});
   });
 
+  testWidgets('an agency chosen and dropped again leaves nothing to save', (
+    tester,
+  ) async {
+    final session = await pump(tester);
+    await tester.tap(chip('SSI'));
+    await tester.pumpAndSettle();
+    await tester.enterText(number('SSI'), '810100');
+    await tester.pumpAndSettle();
+
+    await tester.tap(chip('SSI'));
+    await tester.pumpAndSettle();
+    expect(session.isDirty, isFalse);
+  });
+
+  testWidgets('a stored number put back by choosing again is no change', (
+    tester,
+  ) async {
+    final session = await pump(
+      tester,
+      affiliations: ['SSI'],
+      numbers: {'SSI': '810100'},
+    );
+    await tester.enterText(number('SSI'), '999');
+    await tester.pumpAndSettle();
+    await tester.tap(chip('SSI'));
+    await tester.pumpAndSettle();
+    await tester.tap(chip('SSI'));
+    await tester.pumpAndSettle();
+    expect(session.working.affiliationNumbers, {'SSI': '999'});
+
+    await tester.enterText(number('SSI'), '810100');
+    await tester.pumpAndSettle();
+    await tester.tap(chip('SSI'));
+    await tester.pumpAndSettle();
+    await tester.tap(chip('SSI'));
+    await tester.pumpAndSettle();
+    expect(session.isDirty, isFalse);
+  });
+
   testWidgets('More agencies adds any agency the app knows', (tester) async {
     final session = await pump(tester, affiliations: ['PADI']);
 
