@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/domain/services/course_trip_cost.dart';
 import 'package:submersion/features/courses/presentation/editing/course_cost_row.dart';
 import 'package:submersion/features/courses/presentation/providers/course_trip_cost_providers.dart';
+import 'package:submersion/features/courses/presentation/widgets/course_trip_cost_row.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
@@ -44,6 +46,42 @@ void main() {
     expect(find.text(typedText), findsNothing);
     expect(find.text(l.courses_costFromTrip('Bonaire')), findsOneWidget);
     expect(find.text(l.courses_label_plannedCost), findsNothing);
+  });
+
+  testWidgets('a trip that pays opens on a tap', (tester) async {
+    await tester.pumpWidget(
+      testAppRouter(
+        locale: const Locale('en'),
+        router: GoRouter(
+          routes: [
+            GoRoute(
+              path: '/',
+              builder: (_, _) => const Scaffold(
+                body: CourseTripCostRow(
+                  label: 'Cost',
+                  part: CourseTripCostPart(
+                    amounts: [(currency: 'EUR', amount: 350)],
+                    trips: [
+                      (id: 't1', name: 'Bonaire'),
+                      (id: 't2', name: 'Red Sea'),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            GoRoute(
+              path: '/trips/:id',
+              builder: (_, state) =>
+                  Scaffold(body: Text('trip ${state.pathParameters['id']}')),
+            ),
+          ],
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(l.courses_costFromTrip('Red Sea')));
+    await tester.pumpAndSettle();
+    expect(find.text('trip t2'), findsOneWidget);
   });
 
   testWidgets('planned lines stand beside the typed cost', (tester) async {

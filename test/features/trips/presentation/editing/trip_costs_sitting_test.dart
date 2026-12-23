@@ -38,4 +38,14 @@ void main() {
       'new': ['1', '3'],
     });
   });
+
+  test('lines that share no dive are left as they are', () {
+    final other = line('a', ['1']);
+    final after = costsWith([other, line('b', [])], line('b', ['2']));
+    expect(after.first, same(other));
+    expect(dives(after), {
+      'a': ['1'],
+      'b': ['2'],
+    });
+  });
 }

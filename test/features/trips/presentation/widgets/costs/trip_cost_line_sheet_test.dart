@@ -251,4 +251,27 @@ void main() {
       expect(edit!.cost.courseId, isNull);
     });
   });
+
+  testWidgets('the dives in all follow the quantity and the price typed', (
+    tester,
+  ) async {
+    await open(tester, costLine());
+    await tester.enterText(find.byKey(const ValueKey('cost-quantity')), '3');
+    await tester.pump();
+    expect(find.text(l.trips_costs_divesInAll(6, r'$60.90')), findsOneWidget);
+    await tester.enterText(find.byKey(const ValueKey('cost-amount')), '100');
+    await tester.pump();
+    expect(find.text(l.trips_costs_divesInAll(6, r'$50.00')), findsOneWidget);
+  });
+
+  testWidgets('a quantity of none or an unreadable amount keeps the sheet '
+      'open', (tester) async {
+    await open(tester, costLine());
+    await tester.enterText(find.byKey(const ValueKey('cost-quantity')), '0');
+    await tester.enterText(find.byKey(const ValueKey('cost-amount')), 'abc');
+    await save(tester);
+    expect(find.text(l.trips_costs_quantityInvalid), findsOneWidget);
+    expect(find.text(l.diveCenters_prices_amountInvalid), findsOneWidget);
+    expect(edit, isNull);
+  });
 }

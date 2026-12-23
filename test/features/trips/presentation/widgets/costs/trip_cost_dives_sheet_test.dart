@@ -170,4 +170,24 @@ void main() {
     ], size: const Size(360, 700));
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a dive with no number and no site goes by its date', (
+    tester,
+  ) async {
+    await open(tester, two, [
+      TripCostDive(
+        id: 'old',
+        number: null,
+        dateTime: DateTime.utc(2026, 11, 3, 9, 15),
+        tripId: 't1',
+      ),
+    ]);
+    final row = find.byKey(const ValueKey('cost-dive-old'));
+    final title = tester.widget<CheckboxListTile>(row).title! as Text;
+    expect(title.data, contains('2026'));
+    await tester.tap(row);
+    await tester.pumpAndSettle();
+    await confirm(tester);
+    expect(chosen, ['old']);
+  });
 }

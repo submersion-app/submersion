@@ -1,10 +1,13 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
+import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_providers.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/trips/data/repositories/trip_cost_repository.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
@@ -13,6 +16,7 @@ import 'package:submersion/features/trips/domain/entities/trip_cost_dive.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder_event.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/costs/trip_costs_tab.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -27,6 +31,8 @@ class _Costs implements TripCostRepository {
 
   final List<TripCost> lines;
   final updated = <TripCost>[];
+  final created = <TripCost>[];
+  final deleted = <String>[];
 
   @override
   Future<List<TripCost>> getForTrip(
@@ -38,6 +44,15 @@ class _Costs implements TripCostRepository {
   @override
   Future<void> update(TripCost cost, {TripCost? loaded}) async =>
       updated.add(cost);
+
+  @override
+  Future<TripCost> create(TripCost cost) async {
+    created.add(cost);
+    return cost;
+  }
+
+  @override
+  Future<void> delete(String id) async => deleted.add(id);
 
   @override
   Stream<void> watchChanges() => const Stream.empty();
@@ -96,6 +111,8 @@ void main() {
     List<TripCost> lines, {
     List<TripCostDive> dives = const [],
     List<TripCost> parentLines = const [],
+    List<TripCylinderEvent> fills = const [],
+    List<DiveCenter> centers = const [],
   }) async {
     tester.view.physicalSize = const Size(390, 1400);
     tester.view.devicePixelRatio = 1;
@@ -121,16 +138,16 @@ void main() {
           tripCostRepositoryProvider.overrideWithValue(costs),
           tripCostInputsProvider('t1').overrideWith(
             (ref) async => (
-              fills: const <TripCylinderEvent>[],
+              fills: fills,
               dives: dives,
               sideTripNames: const <String, String>{},
               parentLines: parentLines,
               parentTripName: parentLines.isEmpty ? null : 'Caribbean',
             ),
           ),
-          allDiveCentersProvider.overrideWith(
-            (ref) async => const <DiveCenter>[],
-          ),
+          allDiveCentersProvider.overrideWith((ref) async => centers),
+          diveCenterPricesProvider('c1').overrideWith((ref) async => const []),
+          divesForTripProvider('t1').overrideWith((ref) async => <Dive>[]),
           allCoursesProvider.overrideWith((ref) async => const []),
         ],
       ),
@@ -257,6 +274,143 @@ void main() {
     expect(
       find.textContaining(l.trips_costs_onOtherLine('Liveaboard')),
       findsNothing,
+    );
+  });
+
+  EditSession<Trip> sessionOf(WidgetTester tester) =>
+      tester.state<_PageState>(find.byType(_Page)).session!;
+
+  testWidgets('a line added to an empty tab is written at Save', (
+    tester,
+  ) async {
+    final costs = await pump(tester, const []);
+    expect(find.text(l.trips_costs_empty), findsOneWidget);
+    await tester.tap(find.byKey(const Key('trip-costs-add')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('cost-description')),
+      'Park fee',
+    );
+    await tester.enterText(find.byKey(const ValueKey('cost-amount')), '25');
+    await tester.tap(find.byKey(const ValueKey('cost-save')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Park fee'), findsOneWidget);
+    expect(find.text(l.trips_costs_empty), findsNothing);
+    expect(costs.created, isEmpty);
+    await sessionOf(tester).runHeldWrites();
+    final line = costs.created.single;
+    expect((line.tripId, line.diverId), ('t1', 'd1'));
+    expect((line.description, line.total), ('Park fee', 25.0));
+    expect(costs.updated, isEmpty);
+  });
+
+  testWidgets('marking one line paid today leaves the others as they are', (
+    tester,
+  ) async {
+    final costs = await pump(tester, [
+      costLine(status: TripCostStatus.planned),
+      costLine(
+        id: 'reef',
+        status: TripCostStatus.planned,
+      ).copyWith(sortOrder: 1),
+    ]);
+    await withClock(Clock.fixed(DateTime(2026, 11, 4, 23, 30)), () async {
+      await tester.tap(find.byKey(const Key('trip-cost-mark-paid-boats')));
+      await tester.pumpAndSettle();
+    });
+    expect(find.byKey(const Key('trip-cost-mark-paid-boats')), findsNothing);
+    expect(find.byKey(const Key('trip-cost-mark-paid-reef')), findsOneWidget);
+    await sessionOf(tester).runHeldWrites();
+    final line = costs.updated.single;
+    expect((line.id, line.status), ('boats', TripCostStatus.paid));
+    expect(line.paidOn, DateTime.utc(2026, 11, 4));
+  });
+
+  testWidgets('a line deleted in the sheet goes at Save', (tester) async {
+    final costs = await pump(tester, [costLine(), costLine(id: 'reef')]);
+    await tester.tap(find.byKey(const Key('trip-cost-boats')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('cost-delete')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('trip-cost-boats')), findsNothing);
+    expect(find.byKey(const Key('trip-cost-reef')), findsOneWidget);
+    await sessionOf(tester).runHeldWrites();
+    expect(costs.deleted, ['boats']);
+    expect(costs.updated, isEmpty);
+  });
+
+  testWidgets('the estimate opens at the dives logged on the trip', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const [],
+      dives: [for (var i = 1; i <= 3; i++) costDive(i)],
+      centers: [
+        DiveCenter(
+          id: 'c1',
+          name: 'Blue Ocean',
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        ),
+      ],
+    );
+    await tester.tap(find.byKey(const Key('trip-costs-estimate')));
+    await tester.pumpAndSettle();
+    final field = tester.widget<TextField>(
+      find.byKey(const ValueKey('estimate-dives')),
+    );
+    expect(field.controller!.text, '3');
+  });
+
+  testWidgets('fills add up on one row, apart from the lines', (tester) async {
+    TripCylinderEvent fill(String id, double cost) => TripCylinderEvent(
+      id: id,
+      tripCylinderId: 'tank',
+      kind: TripCylinderEventKind.fill,
+      occurredAt: DateTime.utc(2026, 11, 3),
+      cost: cost,
+      currency: 'USD',
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+    await pump(tester, const [], fills: [fill('f1', 8), fill('f2', 12.5)]);
+    expect(find.text(l.trips_costs_fillsRow(2)), findsOneWidget);
+    expect(find.text(r'$20.50'), findsOneWidget);
+  });
+
+  testWidgets('a dive with a cost of its own opens the dive', (tester) async {
+    await pump(tester, const [], dives: [costDive(4, cost: 45)]);
+    await tester.tap(find.text(l.trips_costs_diveRow(4)));
+    await tester.pumpAndSettle();
+    expect(find.text('dive dv4'), findsOneWidget);
+  });
+
+  testWidgets("an unnumbered dive on the larger trip's line still shows", (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      const [],
+      dives: [
+        TripCostDive(
+          id: 'old',
+          number: null,
+          dateTime: DateTime.utc(2026, 11, 3),
+          tripId: 't1',
+        ),
+      ],
+      parentLines: [
+        costLine(dives: ['old']),
+      ],
+    );
+    expect(find.text(l.trips_costs_diveUnnumbered), findsOneWidget);
+    expect(
+      find.text(
+        l.trips_costs_diveOnParentLine('2-Tank Boat Dive', 'Caribbean'),
+      ),
+      findsOneWidget,
     );
   });
 }

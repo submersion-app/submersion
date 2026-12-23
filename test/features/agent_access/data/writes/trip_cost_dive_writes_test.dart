@@ -100,6 +100,26 @@ void main() {
     expect((await h.one('trip_costs', line))!['dive_ids'], ['d3']);
   });
 
+  test('deleting a line says which links go and leaves the dives', () async {
+    final line = await package();
+    await h.run([
+      dives(line, add: ['d1', 'd3']),
+    ]);
+    final plan = await h.preview([deleteOp('trip_costs', line)]);
+    expect(plan.items.single.reach.parts, {'trip_cost_dives': 2});
+
+    final deleted = await h.apply(plan);
+    expect(await h.one('trip_costs', line), isNull);
+    final dive = (await h.one('dives', 'd1'))!;
+    expect(dive['package_cost'], isNull);
+
+    await h.revert(deleted);
+    expect(
+      (await h.one('trip_costs', line))!['dive_ids'],
+      unorderedEquals(['d1', 'd3']),
+    );
+  });
+
   test('a dive document names the line and keeps its typed cost', () async {
     final line = await package();
     await h.run([
