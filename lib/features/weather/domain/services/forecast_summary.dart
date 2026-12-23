@@ -9,7 +9,7 @@ const kForecastDays = 5;
 const _hour = Duration(hours: 1);
 
 /// A forecast hour with its start on the site's clock, and whether any of it
-/// is still ahead.
+/// is still ahead in the part of the day it falls in.
 typedef _SiteHour<T> = ({DateTime time, bool ahead, T hour});
 
 /// What [weather] and [sea] say at [now], an instant, for the days ahead.
@@ -19,9 +19,11 @@ typedef _SiteHour<T> = ({DateTime time, bool ahead, T hour});
 /// fall within the forecast.
 ///
 /// An hour counts until it has ended, so at 14:40 the 14:00 hour still does.
-/// A day is left out once its daytime is over, so the forecast starts
-/// tomorrow from 19:00. One that the forecast ends in the middle of is left
-/// out too.
+/// It ends with its part of the day at the latest: where the clock is half an
+/// hour off, the last one runs from 18:30 to 19:30, and the afternoon is over
+/// at 19:00. A day is left out once its daytime is over, so the forecast
+/// starts tomorrow from then. One that the forecast ends in the middle of is
+/// left out too.
 ///
 /// The marine service answers for the nearest water it knows, so whether [sea]
 /// is about this site goes by [waterType] and whether the site is [enclosed];
@@ -34,11 +36,20 @@ SiteForecast summarizeForecast({
   required DateTime now,
   required DateTime Function(DateTime instant) siteClock,
 }) {
-  _SiteHour<T> onSite<T>(DateTime start, T hour) => (
-    time: siteClock(start),
-    ahead: start.add(_hour).isAfter(now),
-    hour: hour,
-  );
+  final siteNow = siteClock(now);
+  _SiteHour<T> onSite<T>(DateTime start, T hour) {
+    final time = siteClock(start);
+    final part = _partOf(time);
+    final partOver =
+        part != null &&
+        _dateOf(time) == _dateOf(siteNow) &&
+        siteNow.hour >= part.endHour;
+    return (
+      time: time,
+      ahead: !partOver && start.add(_hour).isAfter(now),
+      hour: hour,
+    );
+  }
 
   final usesSea =
       sea != null && isSiteWater(sea, waterType, enclosed: enclosed);
@@ -60,7 +71,7 @@ SiteForecast summarizeForecast({
   }
 
   return SiteForecast(
-    siteNow: siteClock(now),
+    siteNow: siteNow,
     now: _nearest(weather.hours, (hour) => hour.time, now),
     seaNow: usesSea ? _nearest(sea.hours, (hour) => hour.time, now) : null,
     noSeaHere: sea != null && !usesSea,

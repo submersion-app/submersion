@@ -89,7 +89,8 @@ Waves are an offshore estimate. Weather data by Open-Meteo.com
 
 Opening a site with the card showing contacts Open-Meteo, as the Ecosystem card
 already contacts its own sources. Hiding the card, or leaving it folded in the
-list layout, sends nothing.
+list layout, sends nothing. Nor does the card until the current diver's settings
+are loaded, at startup and after a change of diver.
 
 ## Data
 

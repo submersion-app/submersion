@@ -121,6 +121,34 @@ void main() {
       );
     });
 
+    test('an answer without a place for every hour gives null', () {
+      const columns = ['wave_height', 'wave_period', 'sea_surface_temperature'];
+      for (final column in columns) {
+        for (final values in [
+          <num?>[],
+          [0.7],
+          [0.7, 0.8, 0.9],
+        ]) {
+          final body = jsonDecode(seaBody([0.7, 0.8], [27, 27])) as Map;
+          (body['hourly'] as Map)[column] = values;
+          expect(
+            parseSeaSeries(jsonEncode(body)),
+            isNull,
+            reason: '$column $values',
+          );
+        }
+      }
+    });
+
+    test('an answer with no hours at all gives null', () {
+      final body = jsonDecode(seaBody([], [])) as Map;
+      final hourly = body['hourly'] as Map;
+      hourly['time'] = <String>[];
+      hourly['wave_period'] = <num?>[];
+
+      expect(parseSeaSeries(jsonEncode(body)), isNull);
+    });
+
     test('an HTML page and an error body each give null', () {
       expect(parseSeaSeries('<html></html>'), isNull);
       expect(parseSeaSeries('{"error":true}'), isNull);

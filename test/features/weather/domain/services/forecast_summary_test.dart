@@ -102,6 +102,30 @@ void main() {
     expect(at(19, 0).days, hasLength(5));
   });
 
+  for (final ahead in const [
+    Duration(hours: 5, minutes: 30),
+    Duration(hours: 5, minutes: 45),
+  ]) {
+    test('parts and days end on time where the clock is $ahead ahead', () {
+      // Hours start at half past or a quarter to on such a clock.
+      SiteForecast at(int hour, int minute) => _summarize(
+        weather: _calm(),
+        now: DateTime.utc(2026, 12, 22, hour, minute).subtract(ahead),
+        ahead: ahead,
+      );
+      List<DayPart> parts(SiteForecast forecast) => [
+        for (final part in forecast.days.first.parts) part.part,
+      ];
+
+      expect(parts(at(10, 59)), DayPart.values);
+      expect(parts(at(11, 0)), [DayPart.midday, DayPart.afternoon]);
+      expect(parts(at(15, 10)), [DayPart.afternoon]);
+      expect(at(18, 59).days.first.date.day, 22);
+      expect(at(19, 0).days.first.date.day, 23);
+      expect(at(19, 10).days.first.date.day, 23);
+    });
+  }
+
   test("the site's day is used, not the device's", () {
     final forecast = _summarize(
       weather: _calm(),

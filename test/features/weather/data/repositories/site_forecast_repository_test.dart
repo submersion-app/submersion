@@ -353,18 +353,27 @@ void main() {
     });
   });
 
-  test('a sea answer without its values keeps the last good one', () async {
-    await save(ForecastSource.sea, _sea(1.1), age: const Duration(hours: 5));
-    hosts.sea = () async => http.Response(
-      '{"utc_offset_seconds":0,"hourly":{"time":["2026-12-21T12:00"]}}',
-      200,
-    );
+  for (final (name, columns) in [
+    ('without its values', ''),
+    (
+      'with empty lists of values',
+      ',"wave_height":[],"wave_period":[],"sea_surface_temperature":[]',
+    ),
+  ]) {
+    test('a sea answer $name keeps the last good one', () async {
+      await save(ForecastSource.sea, _sea(1.1), age: const Duration(hours: 5));
+      hosts.sea = () async => http.Response(
+        '{"utc_offset_seconds":0,'
+        '"hourly":{"time":["2026-12-21T12:00"]$columns}}',
+        200,
+      );
 
-    final last = (await watch()).last;
+      final last = (await watch()).last;
 
-    expect(last.sea?.series.hours.single.waveHeight, 1.1);
-    expect(last.seaFailed, isTrue);
-  });
+      expect(last.sea?.series.hours.single.waveHeight, 1.1);
+      expect(last.seaFailed, isTrue);
+    });
+  }
 
   test('an unreadable saved row is fetched again', () async {
     await save(ForecastSource.weather, 'garbage', age: Duration.zero);

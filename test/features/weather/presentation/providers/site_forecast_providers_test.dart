@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:clock/clock.dart';
@@ -7,12 +8,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/site_detail_sections.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/weather/data/repositories/forecast_cache_dao.dart';
 import 'package:submersion/features/weather/data/repositories/site_forecast_repository.dart';
 import 'package:submersion/features/weather/data/services/forecast_service.dart';
 import 'package:submersion/features/weather/presentation/providers/site_forecast_providers.dart';
+
+import '../../../../helpers/mock_providers.dart';
 
 const _site = (
   location: GeoPoint(12.083, -68.283),
@@ -44,6 +49,29 @@ class _MemoryCache implements ForecastCacheDao {
   }
 }
 
+/// Settings that start on the defaults, which show Weather, and hold the
+/// diver's own once [land] is called.
+class _LoadingSettings extends MockSettingsNotifier {
+  final _loaded = Completer<void>();
+
+  @override
+  Future<void> get settingsLoaded => _loaded.future;
+
+  void land({required bool showsWeather}) {
+    state = AppSettings(
+      siteDetailSections: [
+        for (final section in SiteDetailSectionConfig.defaultSections)
+          section.id == SiteDetailSectionId.weather
+              ? section.copyWith(visible: showsWeather)
+              : section,
+      ],
+    );
+    _loaded.complete();
+  }
+
+  void fail() => _loaded.completeError(StateError('no database'));
+}
+
 /// Leaves the app and comes back to it.
 void _leaveAndReturn() {
   for (final state in [
@@ -65,11 +93,15 @@ void main() {
     void Function(FakeAsync async, ProviderContainer container, List<Uri> sent)
     body, {
     int status = 200,
+    SettingsNotifier Function()? settings,
   }) {
     fakeAsync((async) {
       final sent = <Uri>[];
       final container = ProviderContainer(
         overrides: [
+          settingsProvider.overrideWith(
+            (ref) => settings?.call() ?? MockSettingsNotifier(),
+          ),
           siteForecastRepositoryProvider.overrideWithValue(
             SiteForecastRepository(
               cache: _MemoryCache(),
@@ -163,6 +195,88 @@ void main() {
       async.elapse(const Duration(seconds: 5));
 
       expect(sent, hasLength(1));
+    });
+  });
+
+  group('while the diver\'s settings are still loading', () {
+    test('it asks nothing, then asks if they show Weather', () {
+      // Made inside the fake clock, or its completion would never run there.
+      late _LoadingSettings settings;
+      run(settings: () => settings = _LoadingSettings(), (
+        async,
+        container,
+        sent,
+      ) {
+        container.listen(siteForecastProvider(_site), (_, _) {});
+        async.elapse(const Duration(seconds: 5));
+        expect(sent, isEmpty);
+
+        settings.land(showsWeather: true);
+        async.elapse(const Duration(seconds: 5));
+
+        expect(sent, hasLength(1));
+        final snapshot = container.read(siteForecastProvider(_site)).value;
+        expect(snapshot?.weather, isNotNull);
+      });
+    });
+
+    test('it never asks if they hide Weather', () {
+      late _LoadingSettings settings;
+      run(settings: () => settings = _LoadingSettings(), (
+        async,
+        container,
+        sent,
+      ) {
+        container.listen(siteForecastProvider(_site), (_, _) {});
+        async.elapse(const Duration(seconds: 5));
+
+        settings.land(showsWeather: false);
+        async.elapse(const Duration(minutes: 30));
+
+        expect(sent, isEmpty);
+      });
+    });
+
+    test('it asks nothing and says so if they cannot be read', () {
+      late _LoadingSettings settings;
+      run(settings: () => settings = _LoadingSettings(), (
+        async,
+        container,
+        sent,
+      ) {
+        container.listen(siteForecastProvider(_site), (_, _) {});
+        async.elapse(const Duration(seconds: 5));
+
+        settings.fail();
+        async.elapse(const Duration(seconds: 5));
+
+        expect(sent, isEmpty);
+        final snapshot = container.read(siteForecastProvider(_site)).value;
+        expect(snapshot?.weatherFailed, isTrue);
+        expect(snapshot?.refreshing, isFalse);
+      });
+    });
+
+    test('closed meanwhile, it asks nothing', () {
+      late _LoadingSettings settings;
+      run(settings: () => settings = _LoadingSettings(), (
+        async,
+        container,
+        sent,
+      ) {
+        final watcher = container.listen(
+          siteForecastProvider(_site),
+          (_, _) {},
+        );
+        async.elapse(const Duration(seconds: 5));
+        watcher.close();
+        async.elapse(const Duration(seconds: 5));
+
+        settings.land(showsWeather: true);
+        async.elapse(const Duration(seconds: 5));
+
+        expect(sent, isEmpty);
+      });
     });
   });
 

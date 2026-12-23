@@ -25,10 +25,10 @@ ForecastSeries<WeatherHour>? parseWeatherSeries(String body) {
 }
 
 /// Reads an Open-Meteo marine response, or null when [body] is not one that
-/// carries every value asked for.
+/// has a place for every value asked for, at every hour.
 ///
 /// A point inland is answered with nulls throughout. That is a real answer,
-/// so it reads as a series with no hours. One that lacks a value altogether is
+/// so it reads as a series with no hours. One that lacks values altogether is
 /// not: taken as real, it would replace a good forecast with an empty one, and
 /// waves without a temperature mean a great lake.
 ForecastSeries<SeaHour>? parseSeaSeries(String body) => _parse(
@@ -44,8 +44,9 @@ ForecastSeries<SeaHour>? parseSeaSeries(String body) => _parse(
 );
 
 /// The response keeps one array per value, lined up with `time` by index, so
-/// a missing value has to stay in its place rather than be skipped. Without an
-/// array for each of [required] it is no answer.
+/// a missing value has to stay in its place rather than be skipped. Unless the
+/// array of each of [required] has as many places as there are hours, and
+/// there are any, it is no answer.
 ForecastSeries<T>? _parse<T>(
   String body,
   T Function(DateTime time, double? Function(String name) column) build,
@@ -66,7 +67,12 @@ ForecastSeries<T>? _parse<T>(
   final ahead = Duration(seconds: offset.toInt());
   final times = hourly['time'];
   if (times is! List) return null;
-  if (required.any((name) => hourly[name] is! List)) return null;
+  for (final name in required) {
+    final values = hourly[name];
+    if (times.isEmpty || values is! List || values.length != times.length) {
+      return null;
+    }
+  }
 
   final hours = <T>[];
   for (final (index, label) in times.indexed) {

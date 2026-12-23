@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/core/constants/site_detail_sections.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/services/catalogue_nearby.dart';
@@ -22,6 +21,7 @@ import 'package:submersion/features/reef/presentation/widgets/reef_section.dart'
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tides/presentation/providers/tide_providers.dart';
 import 'package:submersion/features/tides/presentation/widgets/tide_section.dart';
+import 'package:submersion/features/weather/presentation/providers/site_forecast_providers.dart';
 import 'package:submersion/features/weather/presentation/widgets/site_weather/site_weather_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -221,12 +221,7 @@ class _CatalogueSiteContent extends ConsumerWidget {
     // Weather follows the diver's choice for their own sites' pages: hidden
     // there, opening this page must not send the position either.
     final weatherShown = ref.watch(
-      settingsProvider.select(
-        (s) => s.siteDetailSections.any(
-          (section) =>
-              section.id == SiteDetailSectionId.weather && section.visible,
-        ),
-      ),
+      settingsProvider.select((s) => s.showsSiteWeather),
     );
 
     final cards = <Widget>[
