@@ -1175,6 +1175,20 @@ void main() {
       }
     });
 
+    testWidgets('a pause of 26 hours is worded in days and hours', (
+      tester,
+    ) async {
+      await pumpTile(
+        tester,
+        s: session(),
+        it: item(
+          state: PreDiveItemState.done,
+          completedAt: ticked,
+        ).copyWith(reconfirmedAt: ticked.add(const Duration(hours: 26))),
+      );
+      expect(find.textContaining('after a 1d 2h pause'), findsOneWidget);
+    });
+
     testWidgets('a stale re-confirmation shows nothing', (tester) async {
       await pumpTile(
         tester,

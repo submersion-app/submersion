@@ -1,7 +1,7 @@
 # Pre-dive Checklist Run Safety: Design
 
 Date: 2026-12-23
-Status: Approved
+Status: Implemented
 Issue: [#6075](https://github.com/submersion-app/submersion/issues/6075)
 Feature branch: `ericgriffin/chop-checklist-research-2bf6e1`
 

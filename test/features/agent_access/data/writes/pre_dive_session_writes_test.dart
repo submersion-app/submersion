@@ -98,6 +98,44 @@ void main() {
     }
   });
 
+  // Issue #6075: a re-check answer is the diver's own, at the unit.
+  test('neither re-check time can be written', () async {
+    final session = await make('pre_dive_sessions', {
+      'template_id': await template(),
+    });
+    final item = (await items(session)).first;
+    await h.run([state(item, 'done')]);
+    for (final field in ['reconfirmed_at', 'recheck_failed_at']) {
+      final plan = await h.preview([
+        updateOp('pre_dive_session_items', item, {
+          field: '2026-12-13T07:49:00Z',
+        }),
+      ]);
+      expect(
+        plan.items.single.block!.reason,
+        BlockReason.unknownField,
+        reason: field,
+      );
+      expect((await h.one('pre_dive_session_items', item))![field], isNull);
+    }
+  });
+
+  test('a note does not move the tick time', () async {
+    final session = await make('pre_dive_sessions', {
+      'template_id': await template(),
+    });
+    final item = (await items(session)).first;
+    await h.run([state(item, 'done')]);
+    final before = (await h.one('pre_dive_session_items', item))!;
+    await Future<void>.delayed(const Duration(milliseconds: 5));
+    await h.run([
+      updateOp('pre_dive_session_items', item, {'note': 'checked twice'}),
+    ]);
+    final after = (await h.one('pre_dive_session_items', item))!;
+    expect(after['note'], 'checked twice');
+    expect(after['completed_at'], before['completed_at']);
+  });
+
   test('completing with a required item pending is refused', () async {
     final session = await make('pre_dive_sessions', {
       'template_id': await template(),

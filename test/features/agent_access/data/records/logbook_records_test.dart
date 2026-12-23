@@ -660,8 +660,8 @@ void main() {
       await (db.update(
         db.preDiveSessionItems,
       )..where((x) => x.id.equals(id))).write(
-        PreDiveSessionItemsCompanion(
-          state: const Value('done'),
+        const PreDiveSessionItemsCompanion(
+          state: Value('done'),
           completedAt: Value(t),
           reconfirmedAt: Value(t + 60000),
           recheckFailedAt: Value(t - 60000),
