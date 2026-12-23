@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
+import 'package:submersion/features/media/presentation/widgets/first_tap_detector.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Visual placeholder shown when a [MediaItem] cannot be displayed on the
@@ -10,37 +11,47 @@ class UnavailableMediaPlaceholder extends StatelessWidget {
   final UnavailableData data;
   final double iconSize;
 
+  /// Takes a tap on the icon and message, for a full-size viewer, whose own
+  /// tap layer would take it otherwise (see [FirstTapDetector]). The rest of
+  /// the tile stays that layer's.
+  final VoidCallback? onMessageTap;
+
   const UnavailableMediaPlaceholder({
     super.key,
     required this.data,
     this.iconSize = 32,
+    this.onMessageTap,
   });
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
+    final onMessageTap = this.onMessageTap;
+    final message = Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(_iconFor(data), size: iconSize, color: scheme.outline),
+        const SizedBox(height: 4),
+        Text(
+          _messageFor(context, data),
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall?.copyWith(color: scheme.outline),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
+    );
     return Container(
       color: scheme.surfaceContainerHighest,
       alignment: Alignment.center,
       padding: const EdgeInsets.all(8),
       child: FittedBox(
         fit: BoxFit.scaleDown,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(_iconFor(data), size: iconSize, color: scheme.outline),
-            const SizedBox(height: 4),
-            Text(
-              _messageFor(context, data),
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall?.copyWith(color: scheme.outline),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ],
-        ),
+        child: onMessageTap == null
+            ? message
+            : FirstTapDetector(onTap: onMessageTap, child: message),
       ),
     );
   }

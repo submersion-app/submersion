@@ -19,7 +19,9 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import '../../../../helpers/test_database.dart';
 import '../../../../helpers/marine_life_id_off.dart';
 import '../../../../helpers/system_ui_calls.dart';
-import '../support/media_widget_harness.dart' show ThumbnailOnlyResolver;
+import '../../../media_store/support/fake_local_file_resolver.dart';
+import '../support/media_widget_harness.dart'
+    show ThumbnailOnlyResolver, onePixelPng;
 
 class _UnavailableResolver implements MediaSourceResolver {
   _UnavailableResolver(this.sourceType);
@@ -203,6 +205,42 @@ void main() {
 
     expect(find.byKey(const ValueKey('viewer_stand_in')), findsOneWidget);
   });
+
+  // Issue #3338: the layer that shows and hides the controls lies over the
+  // photo and took this tap.
+  for (final (name, thumbnail) in [
+    ('over a thumbnail', BytesData(bytes: onePixelPng())),
+    ('on the grey tile', const UnavailableData(kind: UnavailableKind.notFound)),
+  ]) {
+    testWidgets('a slow photo is asked for again $name', (tester) async {
+      final resolver = FakeLocalFileResolver(
+        const UnavailableData(kind: UnavailableKind.stillFetching),
+      )..thumbnailData = thumbnail;
+      await pump(
+        tester,
+        mediaList: [item('a')],
+        initialMediaId: 'a',
+        resolver: resolver,
+      );
+      final label = find.text('Still loading. Tap to retry.');
+      expect(label, findsOneWidget);
+      final toolbar = find.text('1 / 1');
+      expect(resolver.resolvedFullSize, ['a']);
+
+      await tester.tap(label, warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(resolver.resolvedFullSize, ['a', 'a']);
+      expect(toolbar, findsOneWidget, reason: 'the controls stay');
+
+      // Anywhere else still hides them.
+      await tester.tapAt(const Offset(400, 150));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(resolver.resolvedFullSize, ['a', 'a']);
+      expect(toolbar, findsNothing);
+    });
+  }
 
   testWidgets('a single item gets no arrows', (tester) async {
     await pump(tester, mediaList: [item('a')], initialMediaId: 'a');

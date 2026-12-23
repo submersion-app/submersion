@@ -60,6 +60,13 @@ photo-library originals as files (#4700).
   its image has decoded, so its tile placeholder and errors never show.
 - **Failure:** if the thumbnail cannot be had, the page stays black as today. If
   the full image cannot be had, today's message shows and the stand-in goes.
+- **Slow downloads.** A full image not here after 30 seconds used to cover the
+  page with a grey "Still loading. Tap to retry." tile. The thumbnail now stays,
+  with those words in a small dark label just below it, or over the lower part
+  of a photo that fills the page. A photo with no thumbnail keeps the grey tile.
+  A tap on the words tries again, and they go while it does; a tap anywhere else
+  shows or hides the controls as usual. The viewers' own tap layer used to take
+  every tap, so the tile never did retry there; the words now claim theirs.
 - **Orphaned rows** get no stand-in, matching the gallery's rule: the answer is
   most likely the missing-file message.
 - **Image size and readiness** are still reported by the full image only.
@@ -77,7 +84,9 @@ looked up when not in memory; removed once the full image is ready; no lookup
 when the full image is already in memory; nothing visible while a lookup is
 pending or has failed; the full image's failure message shown alone; no
 stand-in for an orphaned row; size reported from the full image only; both
-viewers use it. Unit tests for the any-size lookup.
+viewers use it. Unit tests for the any-size lookup. For a slow download: the
+thumbnail and label, the tile without a thumbnail, and in both viewers a tap on
+the words that asks again and leaves the controls up.
 
 ## Left to the builder
 

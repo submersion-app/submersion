@@ -28,6 +28,7 @@ import '../support/media_widget_harness.dart';
 class _HeldResolver implements MediaSourceResolver {
   Completer<MediaSourceData> full = Completer();
   Completer<MediaSourceData> thumbnail = Completer();
+  int fullCalls = 0;
   int thumbnailCalls = 0;
 
   @override
@@ -35,7 +36,11 @@ class _HeldResolver implements MediaSourceResolver {
   @override
   bool canResolveOnThisDevice(MediaItem item) => true;
   @override
-  Future<MediaSourceData> resolve(MediaItem item) => full.future;
+  Future<MediaSourceData> resolve(MediaItem item) {
+    fullCalls++;
+    return full.future;
+  }
+
   @override
   Future<MediaSourceData> resolveThumbnail(
     MediaItem item, {
@@ -238,6 +243,135 @@ void main() {
       expect(resolver.thumbnailCalls, 0);
     });
   }
+
+  group('when the full image is slow', () {
+    const slow = UnavailableData(kind: UnavailableKind.stillFetching);
+    final label = find.text('Still loading. Tap to retry.');
+    final greyTile = find.byType(UnavailableMediaPlaceholder);
+
+    testWidgets('the thumbnail stays, with a label below it', (tester) async {
+      final semantics = tester.ensureSemantics();
+      resolver
+        ..thumbnail.complete(_bytes(160, 30))
+        ..full.complete(slow);
+      await show(tester, MediaViewerPhoto(item: testMediaItem()));
+      await settle(tester);
+
+      expect(drawnIn(tester, standIn), hasLength(1));
+      expect(standInOpacity(tester), 1);
+      expect(greyTile, findsNothing);
+      // Drawn 150 high in the middle of a page of 600, so it ends at 375.
+      expect(tester.getRect(label).top, inInclusiveRange(375, 410));
+      expect(tester.getCenter(label).dx, closeTo(400, 20));
+      expect(
+        tester.getSemantics(label),
+        matchesSemantics(
+          label: 'Still loading. Tap to retry.',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+      semantics.dispose();
+    });
+
+    testWidgets('one that was in memory stays too', (tester) async {
+      final item = testMediaItem();
+      resolver.thumbnail.complete(FileData(file: pngFile('t.png', 160, 30)));
+      await show(
+        tester,
+        MediaItemView(
+          item: item,
+          thumbnail: true,
+          targetSize: const Size(200, 200),
+        ),
+      );
+      await settle(tester);
+      resolver.full.complete(slow);
+
+      await show(tester, MediaViewerPhoto(item: item));
+      await settle(tester);
+
+      expect(drawnIn(tester, standIn), hasLength(1));
+      expect(greyTile, findsNothing);
+      expect(tester.getRect(label).top, inInclusiveRange(375, 410));
+    });
+
+    testWidgets('a tall photo has the label over its lower part', (
+      tester,
+    ) async {
+      resolver
+        ..thumbnail.complete(_bytes(30, 90))
+        ..full.complete(slow);
+      await show(tester, MediaViewerPhoto(item: testMediaItem()));
+      await settle(tester);
+
+      expect(greyTile, findsNothing);
+      // Clear of the date and tags the viewers show along the bottom.
+      expect(tester.getRect(label).bottom, inInclusiveRange(300, 450));
+    });
+
+    testWidgets('a narrow page wraps a long label', (tester) async {
+      tester.view
+        ..physicalSize = const Size(320, 568)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      resolver
+        ..thumbnail.complete(_bytes(80, 30))
+        ..full.complete(slow);
+      await show(tester, MediaViewerPhoto(item: testMediaItem()));
+      await settle(tester);
+
+      expect(tester.takeException(), isNull);
+      expect(greyTile, findsNothing);
+      expect(tester.getRect(label).left, greaterThanOrEqualTo(0));
+      expect(tester.getRect(label).right, lessThanOrEqualTo(320));
+    });
+
+    testWidgets('with no thumbnail the grey tile shows', (tester) async {
+      resolver.full.complete(slow);
+      await show(tester, MediaViewerPhoto(item: testMediaItem()));
+      await settle(tester);
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('viewer_full_image')),
+          matching: greyTile,
+        ),
+        findsOneWidget,
+      );
+
+      // One that comes late takes the tile's place.
+      resolver.thumbnail.complete(_bytes(40, 30));
+      await settle(tester);
+
+      expect(greyTile, findsNothing);
+      expect(label, findsOneWidget);
+      expect(standInOpacity(tester), 1);
+    });
+
+    testWidgets('a tap on the label tries again', (tester) async {
+      resolver
+        ..thumbnail.complete(_bytes(40, 30))
+        ..full.complete(slow);
+      await show(tester, MediaViewerPhoto(item: testMediaItem()));
+      await settle(tester);
+      resolver.full = Completer();
+
+      await tester.tap(label);
+      await settle(tester);
+
+      // Gone while it tries, so the tap is seen to have done something.
+      expect(resolver.fullCalls, 2);
+      expect(label, findsNothing);
+      expect(standInOpacity(tester), 1);
+
+      resolver.full.complete(_bytes(120, 90));
+      await settle(tester);
+      expect(standIn, findsNothing);
+      expect(drawnIn(tester, photo).single.image!.width, 120);
+    });
+  });
 
   testWidgets('only the full image reports a size', (tester) async {
     final sizes = <Size>[];

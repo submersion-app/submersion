@@ -2,9 +2,12 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_tile_image_memo.dart';
 import 'package:submersion/features/media/presentation/widgets/color_corrected.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
+import 'package:submersion/features/media/presentation/widgets/media_viewer_still_loading.dart';
+import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
 
 /// The size, in points, a viewer page asks a thumbnail for when none is in
 /// memory. The gallery's middle size: sharp enough scaled up to a screen for
@@ -18,7 +21,8 @@ const Size kViewerStandInTarget = Size(400, 400);
 /// in memory shows on the first frame; otherwise one is asked for as a
 /// gallery tile would, beside the full image and never ahead of it. An
 /// original on a slow share, in iCloud or in the media store can take
-/// seconds, and its thumbnail is often on this device already.
+/// seconds, and its thumbnail is often on this device already. One slow
+/// enough to be given up on keeps the thumbnail, with a label that retries.
 class MediaViewerPhoto extends ConsumerStatefulWidget {
   /// Keyed by the photo: the viewers build pages by index, so when the list
   /// shifts under one (an Unlink, a delete elsewhere) the photo now there
@@ -45,8 +49,8 @@ class _MediaViewerPhotoState extends ConsumerState<MediaViewerPhoto> {
   /// Memory had none, so one is being asked for.
   bool _asked = false;
 
-  /// The thumbnail asked for has decoded.
-  bool _arrived = false;
+  /// The size of the thumbnail asked for, once it has decoded.
+  Size? _arrived;
 
   @override
   void initState() {
@@ -62,7 +66,7 @@ class _MediaViewerPhotoState extends ConsumerState<MediaViewerPhoto> {
     if (_sourceOf(oldWidget.item) == _sourceOf(widget.item)) return;
     _remembered = null;
     _asked = false;
-    _arrived = false;
+    _arrived = null;
     _askUnlessShown();
   }
 
@@ -121,9 +125,39 @@ class _MediaViewerPhotoState extends ConsumerState<MediaViewerPhoto> {
         onImageSize: widget.onImageSize,
         onImageReady: (_, _) => _settle(),
         onImageFailed: _settle,
+        stillFetchingBuilder: _stillLoading,
       ),
     ],
   );
+
+  /// A full image that is slow to download, which [retry] asks for again: a
+  /// label with the thumbnail, or the usual tile when there is none.
+  Widget _stillLoading(VoidCallback retry) {
+    final remembered = _remembered;
+    final picture = !_wantsStandIn
+        ? null
+        : _arrived ?? (remembered == null ? null : _decodedSize(remembered));
+    return picture == null
+        ? UnavailableMediaPlaceholder(
+            data: const UnavailableData(kind: UnavailableKind.stillFetching),
+            onMessageTap: retry,
+          )
+        : MediaViewerStillLoading(picture: picture, onRetry: retry);
+  }
+
+  /// The size of [provider]'s image, which is in memory and so answers at
+  /// once; null if it has just left.
+  static Size? _decodedSize(ImageProvider provider) {
+    Size? size;
+    final listener = ImageStreamListener((info, _) {
+      size = Size(info.image.width.toDouble(), info.image.height.toDouble());
+      info.dispose();
+    }, onError: (_, _) {});
+    provider.resolve(ImageConfiguration.empty)
+      ..addListener(listener)
+      ..removeListener(listener);
+    return size;
+  }
 
   Widget _standIn() {
     if (!_asked) {
@@ -140,15 +174,15 @@ class _MediaViewerPhotoState extends ConsumerState<MediaViewerPhoto> {
     // Unseen until it has decoded, so a tile's placeholder and its failures
     // never show on the viewer's black page.
     return Opacity(
-      opacity: _arrived ? 1 : 0,
+      opacity: _arrived == null ? 0 : 1,
       child: MediaItemView(
         item: widget.item,
         fit: BoxFit.contain,
         thumbnail: true,
         targetSize: kViewerStandInTarget,
         fades: false,
-        onImageReady: (_, _) {
-          if (mounted) setState(() => _arrived = true);
+        onImageReady: (_, size) {
+          if (mounted) setState(() => _arrived = size);
         },
       ),
     );

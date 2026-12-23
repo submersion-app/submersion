@@ -115,6 +115,10 @@ class MediaItemView extends ConsumerStatefulWidget {
   /// #3338).
   final bool fades;
 
+  /// Draws a photo that is slow to arrive in place of the tile that retries
+  /// on a tap, given what tries again. Nothing is drawn while it does.
+  final Widget Function(VoidCallback retry)? stillFetchingBuilder;
+
   /// Where the image sits in its box when [fit] crops it.
   final Alignment alignment;
 
@@ -129,6 +133,7 @@ class MediaItemView extends ConsumerStatefulWidget {
     this.onImageReady,
     this.onImageFailed,
     this.fades = true,
+    this.stillFetchingBuilder,
     this.alignment = Alignment.center,
   });
 
@@ -727,6 +732,11 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
             ),
             resolved: true,
           ),
+          UnavailableData(kind: UnavailableKind.stillFetching)
+              when widget.stillFetchingBuilder != null =>
+            snapshot.connectionState == ConnectionState.done
+                ? widget.stillFetchingBuilder!(_retry)
+                : _loading(),
           UnavailableData(kind: UnavailableKind.stillFetching) =>
             GestureDetector(
               onTap: _retry,

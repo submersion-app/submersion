@@ -12,16 +12,19 @@ import 'package:riverpod/src/framework.dart' as riverpod show Override;
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/pages/site_media_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/site_media_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
+import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/presentation/providers/photo_editing_providers.dart';
 
 import '../../../../helpers/system_ui_calls.dart';
+import '../../../media_store/support/fake_local_file_resolver.dart';
 import '../support/media_widget_harness.dart';
 
 void main() {
@@ -264,6 +267,33 @@ void main() {
     await pumpViewer(tester, resolver: ThumbnailOnlyResolver());
 
     expect(find.byKey(const ValueKey('viewer_stand_in')), findsOneWidget);
+  });
+
+  // Issue #3338: the layer that shows and hides the controls lies over the
+  // photo and took this tap.
+  testWidgets('a slow photo is asked for again from its label', (tester) async {
+    final resolver = FakeLocalFileResolver(
+      const UnavailableData(kind: UnavailableKind.stillFetching),
+    )..thumbnailData = BytesData(bytes: onePixelPng());
+    await pumpViewer(tester, items: [first], resolver: resolver);
+    // The thumbnail decodes in real time.
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 100)),
+    );
+    await tester.pumpAndSettle();
+    final label = find.text('Still loading. Tap to retry.');
+    expect(find.byType(UnavailableMediaPlaceholder), findsNothing);
+
+    // A swipe that starts on it is still a swipe.
+    await tester.drag(label, const Offset(-120, 0));
+    await tester.pumpAndSettle();
+    expect(resolver.resolvedFullSize, ['m1']);
+
+    await tester.tap(label, warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(resolver.resolvedFullSize, ['m1', 'm1']);
+    expect(find.text('1 / 1'), findsOneWidget, reason: 'the controls stay');
   });
 
   testWidgets('a video keeps its poster and gets no stand-in', (tester) async {
