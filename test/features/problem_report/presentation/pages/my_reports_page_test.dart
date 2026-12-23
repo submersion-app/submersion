@@ -90,6 +90,21 @@ void main() {
     expect(find.textContaining('have not sent a report'), findsOneWidget);
   });
 
+  testWidgets('removes nothing when the diver cancels', (tester) async {
+    final harness = ProblemReportHarness(
+      store: MemoryReportStore(sent: [sentReport(3)]),
+    );
+    await open(tester, harness);
+
+    await tester.tap(find.byTooltip('Remove'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(harness.relay.deleted, isEmpty);
+    expect(find.text('Report 3'), findsOneWidget);
+  });
+
   testWidgets('builds only what is on screen of 200 reports', (tester) async {
     await open(
       tester,

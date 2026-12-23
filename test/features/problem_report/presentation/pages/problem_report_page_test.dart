@@ -96,6 +96,43 @@ void main() {
     expect(find.text('A chart'), findsOneWidget);
   });
 
+  testWidgets('keeps the expected behavior and the user name', (tester) async {
+    final harness = ProblemReportHarness();
+    await harness.pump(tester);
+
+    await tester.enterText(field('What did you expect'), 'A chart');
+    await tester.enterText(field('GitHub username (optional)'), 'octo-cat');
+
+    final kept = harness.state(tester).data.draft;
+    expect(kept?.expected, 'A chart');
+    expect(kept?.githubUsername, 'octo-cat');
+  });
+
+  testWidgets('names the limit of each text that is too long', (tester) async {
+    await ProblemReportHarness(
+      store: MemoryReportStore(
+        draft: draft.copyWith(
+          title: 'x' * 121,
+          description: 'x' * 10001,
+          steps: ['x' * 501],
+          expected: 'x' * 2001,
+        ),
+      ),
+    ).pump(tester, size: const Size(400, 200000));
+
+    await tester.tap(find.text('Preview'));
+    await tester.pumpAndSettle();
+
+    for (final limit in [120, 10000, 500, 2000]) {
+      expect(
+        find.text('Too long. The limit is $limit characters.'),
+        findsOneWidget,
+        reason: '$limit',
+      );
+    }
+    expect(find.byType(ProblemReportPreviewPage), findsNothing);
+  });
+
   testWidgets('steps can be added and removed', (tester) async {
     final harness = ProblemReportHarness(
       store: MemoryReportStore(draft: draft),

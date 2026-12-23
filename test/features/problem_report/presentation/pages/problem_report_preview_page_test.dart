@@ -66,6 +66,14 @@ void main() {
     expect(harness.relay.statusCalls, 0);
   });
 
+  testWidgets('links to the privacy policy', (tester) async {
+    await open(tester);
+
+    await tester.tap(find.text('Privacy policy'));
+
+    expect(harness.opened.single.path, endsWith('/PRIVACY.md'));
+  });
+
   testWidgets('asks for agreement before it sends', (tester) async {
     await open(tester);
     expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isFalse);
@@ -215,6 +223,26 @@ void main() {
       await tester.pumpAndSettle();
       expect(harness.relay.targets.last, isA<TargetNewIssue>());
       expect(find.text('Report sent'), findsOneWidget);
+    });
+
+    testWidgets('a report added to one is confirmed as such', (tester) async {
+      await open(tester);
+      await agreeAndSend(tester);
+      harness.relay.onSend = (draft) async {
+        final sent = fakePublished(2, text: draft);
+        return SendPublished(
+          issueNumber: sent.issueNumber,
+          issueUrl: sent.issueUrl,
+          isComment: true,
+          textHash: sent.textHash,
+        );
+      };
+
+      await tester.tap(find.text('This is my problem').last);
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('added to issue #2'), findsOneWidget);
+      expect(harness.store.data.sent.single.isComment, isTrue);
     });
 
     testWidgets('are not called unpublished after a lost answer', (

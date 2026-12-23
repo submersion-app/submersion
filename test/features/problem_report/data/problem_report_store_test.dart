@@ -195,6 +195,23 @@ void main() {
     expect(back.draft?.title, 'New');
   });
 
+  test('a file damaged after it was read is set aside too', () async {
+    final store = open();
+    final data = (await store.load()).copyWith(sent: [sent]);
+    await store.save(data);
+    file.writeAsStringSync('{"installationId": "abc", "dra');
+
+    await store.save(data.withDraft(ProblemReportDraft.create()));
+
+    final back = await open().load();
+    expect(back.sent.single.token, sent.token);
+    expect(back.installationId, data.installationId);
+    expect(
+      File('${file.path}.damaged').readAsStringSync(),
+      startsWith('{"installationId": "abc"'),
+    );
+  });
+
   test('a folder that cannot be written still gives an empty form', () async {
     File(p.join(root.path, 'problem_report')).writeAsStringSync('in the way');
 
