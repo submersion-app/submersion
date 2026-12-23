@@ -44,4 +44,50 @@ class ChecklistSessionEngine {
 
   static int resolvedCount(List<PreDiveSessionItem> items) =>
       items.where((i) => i.isResolved).length;
+
+  /// The step a pause re-check asks about (issue #6075): the resolved item
+  /// with the latest tick, or null when there is none or when that item is
+  /// not done. A skipped or flagged step claims no completion, so there is
+  /// nothing to confirm. Equal ticks pick the later item in the list.
+  static PreDiveSessionItem? recheckCandidate(List<PreDiveSessionItem> items) {
+    PreDiveSessionItem? latest;
+    for (final item in items) {
+      final ticked = item.completedAt;
+      if (!item.isResolved || ticked == null) continue;
+      if (latest == null || !ticked.isBefore(latest.completedAt!)) {
+        latest = item;
+      }
+    }
+    return latest?.state == PreDiveItemState.done ? latest : null;
+  }
+
+  /// The instant a pause is measured from: the latest of the candidate's
+  /// tick, its valid re-confirmation, and any step's found-not-done time.
+  /// The last one lets a "No" settle the return; without it the step before
+  /// the one just reset would be asked about on the very next tap.
+  static DateTime? recheckReference(List<PreDiveSessionItem> items) {
+    final candidate = recheckCandidate(items);
+    if (candidate == null) return null;
+    var reference = candidate.validReconfirmedAt ?? candidate.completedAt!;
+    for (final item in items) {
+      final failed = item.recheckFailedAt;
+      if (failed != null && failed.isAfter(reference)) reference = failed;
+    }
+    return reference;
+  }
+
+  /// Whether the diver must confirm the last ticked step before going on.
+  /// Only a strict-order run in progress asks. A null [pause] is Off.
+  static bool isRecheckDue({
+    required PreDiveSession session,
+    required List<PreDiveSessionItem> items,
+    required Duration? pause,
+    required DateTime now,
+  }) {
+    if (session.isLocked || !session.strictOrder || pause == null) {
+      return false;
+    }
+    final reference = recheckReference(items);
+    return reference != null && now.difference(reference) > pause;
+  }
 }
