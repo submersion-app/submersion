@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -968,6 +969,48 @@ void main() {
         'Submersion media health report',
       );
       expect(picker.lastDirectoryDialogTitle, 'Save Debug Logs');
+    });
+
+    test('an export made while the picker is open does not change the one '
+        'being saved', () async {
+      final firstPick = Completer<void>();
+      final firstTarget = Directory(p.join(tempDir.path, 'first'))
+        ..createSync();
+      picker
+        ..directoryPathResult = firstTarget.path
+        ..directoryPickGate = firstPick.future;
+      final first = shareLogFile(
+        service,
+        _l10n,
+        environment: _environment,
+        mediaReport: 'first report',
+      );
+      while (picker.directoryPicks < 1) {
+        await Future<void>.delayed(const Duration(milliseconds: 5));
+      }
+      await service.writeLine(_entry(message: 'a later line').toLogLine());
+      // Written, then its picker cancelled.
+      picker
+        ..directoryPickGate = null
+        ..directoryPathResult = null;
+      await shareLogFile(
+        service,
+        _l10n,
+        environment: _environment,
+        mediaReport: 'second report',
+      );
+      picker.directoryPathResult = firstTarget.path;
+      firstPick.complete();
+      expect(await first, isTrue);
+
+      final saved = [
+        for (final f in firstTarget.listSync()) File(f.path).readAsStringSync(),
+      ];
+      expect(saved, hasLength(2));
+      expect(saved, contains('first report'));
+      expect(saved.join(), isNot(contains('a later line')));
+      // The snapshots are gone once saved.
+      expect(Directory(p.join(tempDir.path, 'tmp')).listSync(), isEmpty);
     });
 
     test('the log is saved in demo mode too', () async {

@@ -10,6 +10,7 @@ import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/core/services/export/shared/save_files_to_folder.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
+import 'package:submersion/features/media/data/services/taken_share_files.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/helpers/share_preparation.dart';
 import 'package:submersion/features/media/presentation/widgets/video_correction_failed_dialog.dart';
@@ -160,7 +161,12 @@ Future<bool> runShareFlow(
             await deleteShareCopies(correctedCopies);
             return false;
           }
-          toShare = [...files, ...await originals(failedVideos)];
+          try {
+            toShare = [...files, ...await originals(failedVideos)];
+          } on Object {
+            await deleteShareCopies(correctedCopies);
+            rethrow;
+          }
         }
         if (toShare.isEmpty) {
           if (context.mounted) {
@@ -169,20 +175,17 @@ Future<bool> runShareFlow(
           return false;
         }
         if (!canShareFiles) {
-          // Photos and videos with nothing to correct are temp copies too,
-          // though only the corrected ones are listed as such.
-          final copies = {
-            for (final file in correctedCopies) file.path,
-            for (final file in toShare) file.path,
-          }.map(File.new).toList();
           if (!context.mounted) {
-            await deleteShareCopies(copies);
+            await deleteShareCopies([
+              ...correctedCopies,
+              for (final file in toShare) File(file.path),
+            ]);
             return false;
           }
           return await _saveInstead(
             context,
             toShare,
-            copies,
+            correctedCopies,
             leftOut: requested == null ? 0 : requested - toShare.length,
           );
         }
@@ -204,22 +207,30 @@ Future<bool> runShareFlow(
 }
 
 /// Saves [files] to a folder the diver picks, where the share sheet takes no
-/// files (issue #3606), then deletes the temp [copies]. [leftOut] items could
-/// not be had, which the message says. Returns whether all [files] were saved.
+/// files (issue #3606), then deletes them: they are temp copies, corrected or
+/// not. Any of the prepared [copies] not among them goes too. [leftOut] items
+/// could not be had, which the message says. Returns whether all [files] were
+/// saved.
 Future<bool> _saveInstead(
   BuildContext context,
   List<XFile> files,
   List<File> copies, {
   required int leftOut,
 }) async {
+  // First, before anything is awaited: another share of the same items, made
+  // while the picker is open, writes to the paths these files have now.
+  final taken = TakenShareFiles.take(files);
   final l10n = context.l10n;
   // Taken before the picker: it does not block the app, so the page or bar
   // that asked may be gone once it closes.
   final messenger = ScaffoldMessenger.of(context);
   final errorColor = Theme.of(context).colorScheme.error;
   try {
+    final paths = {for (final file in files) file.path};
+    final unused = copies.where((c) => !paths.contains(c.path)).toList();
+    if (unused.isNotEmpty) await deleteShareCopies(unused);
     final saved = await saveFilesToFolder(
-      files,
+      taken.files,
       dialogTitle: l10n.settings_backups_saveToFolder,
     );
     if (saved && messenger.mounted) {
@@ -248,7 +259,7 @@ Future<bool> _saveInstead(
   } finally {
     // Unlike the share sheet, a save is done with the prepared copies (a
     // long clip each) once it returns.
-    await deleteShareCopies(copies);
+    await taken.delete();
   }
 }
 

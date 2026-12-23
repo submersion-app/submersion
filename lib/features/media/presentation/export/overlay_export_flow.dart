@@ -9,6 +9,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
+import 'package:submersion/features/media/data/services/taken_share_files.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
 import 'package:submersion/features/media/presentation/export/overlay_export_prepare.dart';
@@ -142,8 +143,14 @@ Future<bool> exportWithOverlays(
         if (destination == OverlayExportDestination.share) {
           await (share ?? _shareFiles)(files, origin);
         } else {
+          // Before anything is awaited: another export of the same items,
+          // made while a folder picker is open, writes to these paths too.
+          final taken = TakenShareFiles.take(files);
+          final paths = {for (final file in files) file.path};
+          final unused = written.where((c) => !paths.contains(c.path)).toList();
           try {
-            delivered = await (save ?? saveExportedFiles)(files);
+            if (unused.isNotEmpty) await deleteShareCopies(unused);
+            delivered = await (save ?? saveExportedFiles)(taken.files);
           } on Object catch (e, stackTrace) {
             // A refused photo library or an unwritable folder: said plainly,
             // the details only in the log.
@@ -159,7 +166,7 @@ Future<bool> exportWithOverlays(
             // 4K clip each) are not needed: a new Save writes them again.
             // Share keeps them, as the share sheet reads them after this
             // returns.
-            await deleteShareCopies(written);
+            await taken.delete();
           }
         }
         final lines = [

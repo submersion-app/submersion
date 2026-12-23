@@ -109,6 +109,7 @@ void main() {
     Uint8List? connectorOriginal,
     Uint8List? connectorRendition,
     List<String?>? trackPaths,
+    List<String>? bytesReads,
   }) async {
     late WidgetRef widgetRef;
     ResolvedAssetResult resolved(Uint8List bytes) =>
@@ -120,6 +121,11 @@ void main() {
             exportBytesProvider.overrideWith(
               (ref, item) async => resolved(connectorOriginal),
             ),
+          if (bytesReads != null)
+            exportBytesProvider.overrideWith((ref, item) async {
+              bytesReads.add(item.id);
+              return resolved(Uint8List.fromList([1]));
+            }),
           if (connectorRendition != null)
             mediaBytesProvider.overrideWith(
               (ref, item) async => resolved(connectorRendition),
@@ -947,5 +953,56 @@ void main() {
       pathFor: (_) => clip.path,
     );
     expect(File(files.single.path).readAsBytesSync(), [4, 5, 6]);
+  });
+
+  // A full disk, say: a retry from memory would fail the same way, after
+  // holding the whole clip.
+  testWidgets('a linked video that cannot be written to the share folder is '
+      'reported, not read into memory', (tester) async {
+    final v1 = _item('v1', source: MediaSourceType.localFile);
+    final clip = File(p.join(temp.path, 'clip.mov'))
+      ..writeAsBytesSync([4, 5, 6]);
+    // Something that cannot be written over, where the copy goes.
+    Directory(
+      p.join(temp.path, 'share', 'v1', 'v1.mov', 'x'),
+    ).createSync(recursive: true);
+    final reads = <String>[];
+    Object? error;
+    await withRef(
+      tester,
+      (ref) async {
+        try {
+          await prepareShareFiles(
+            ref,
+            [v1],
+            onProgress: (_) {},
+            cancel: ColorEncodeCancel(),
+          );
+        } on Object catch (e) {
+          error = e;
+        }
+        return true;
+      },
+      pathFor: (_) => clip.path,
+      bytesReads: reads,
+    );
+    expect(error, isA<FileSystemException>());
+    expect(reads, isEmpty);
+    expect(clip.existsSync(), isTrue);
+  });
+
+  testWidgets('a linked video whose file is gone still falls back to its '
+      'bytes', (tester) async {
+    final reads = <String>[];
+    final files = await withRef(
+      tester,
+      (ref) => originalShareFiles(ref, [
+        _item('v1', source: MediaSourceType.localFile),
+      ]),
+      pathFor: (_) => p.join(temp.path, 'gone.mov'),
+      bytesReads: reads,
+    );
+    expect(reads, ['v1']);
+    expect(files.single.name, 'v1.mov');
   });
 }

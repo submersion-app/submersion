@@ -319,7 +319,10 @@ Future<XFile?> _originalFile(
 
 /// A copy in the share folder of the linked video [item], made on disk so a
 /// long clip is never held in memory (issue #3606). Null for anything else,
-/// and when the file cannot be reached or copied, where its bytes are tried.
+/// and when the file cannot be read, where its bytes are tried.
+///
+/// Throws when the copy cannot be written (a full disk): the bytes would
+/// have to be written to the same place, with the whole clip in memory.
 Future<File?> _linkedVideoCopy(WidgetRef ref, MediaItem item) async {
   if (!item.isVideo || item.sourceType != MediaSourceType.localFile) {
     return null;
@@ -328,24 +331,47 @@ Future<File?> _linkedVideoCopy(WidgetRef ref, MediaItem item) async {
   final bookmarkRef = item.bookmarkRef;
   if (path == null && (bookmarkRef == null || bookmarkRef.isEmpty)) return null;
   final target = await shareTempFileFor(item, filename: item.shareFilename);
+  (FileSystemException, StackTrace)? unwritten;
+  File? copy;
   try {
-    return await ref.read(videoFileAccessProvider)<File>(
+    copy = await ref.read(videoFileAccessProvider)<File?>(
       path: path,
       bookmarkRef: bookmarkRef,
       read: (source) async {
-        // An earlier share's copy may be read-only, as its source was.
-        if (await target.exists()) await target.delete();
-        return File(source).copy(target.path);
+        try {
+          // An earlier share's copy may be read-only, as its source was.
+          if (await target.exists()) await target.delete();
+          return await File(source).copy(target.path);
+        } on FileSystemException catch (e, stackTrace) {
+          // Asked here, while a bookmarked file is still open to the app.
+          if (!await _isReadable(File(source))) rethrow;
+          unwritten = (e, stackTrace);
+          return null;
+        }
       },
     );
   } on FileSystemException catch (e, stackTrace) {
     _log.warning(
-      'Copying a linked video to share failed',
+      'Reading a linked video to share failed',
       error: e,
       stackTrace: stackTrace,
     );
-    await deleteShareCopies([target]);
-    return null;
+  }
+  if (copy == null) await deleteShareCopies([target]);
+  if (unwritten case (final error, final stackTrace)?) {
+    Error.throwWithStackTrace(error, stackTrace);
+  }
+  return copy;
+}
+
+/// Whether [file] opens for reading.
+Future<bool> _isReadable(File file) async {
+  try {
+    final opened = await file.open();
+    await opened.close();
+    return true;
+  } on FileSystemException {
+    return false;
   }
 }
 

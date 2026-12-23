@@ -231,31 +231,52 @@ Future<bool> shareLogFile(
   // lets the export carry the header at all. Reusing one name bounds the temp
   // directory to a single file across repeated shares.
   final tempDir = await getTemporaryDirectory();
-  final export = File(p.join(tempDir.path, _exportFileName));
-  await export.writeAsBytes(await buildLogExportBytes(file, header));
-  final files = [XFile(export.path, mimeType: 'text/plain')];
-  if (mediaReport != null) {
-    final report = File(p.join(tempDir.path, _mediaReportFileName));
-    await report.writeAsString(mediaReport);
-    files.add(XFile(report.path, mimeType: 'text/plain'));
-  }
-
   if (!canShareFiles) {
-    return saveFilesToFolder(
-      files,
-      dialogTitle: l10n.settings_debugLog_saveDialogTitle,
-      // Not logbook data, so demo mode lets it out as the share sheet does.
-      seal: null,
-    );
+    // A folder of its own, deleted once saved: the picker does not block the
+    // app, so another export can be made while this one waits on it.
+    final own = await tempDir.createTemp('submersion-logs-');
+    try {
+      return await saveFilesToFolder(
+        await _writeLogExport(own, file, header, mediaReport),
+        dialogTitle: l10n.settings_debugLog_saveDialogTitle,
+        // Not logbook data, so demo mode lets it out as the share sheet does.
+        seal: null,
+      );
+    } finally {
+      try {
+        await own.delete(recursive: true);
+      } on FileSystemException {
+        // Left in the temp folder; the export itself is what matters.
+      }
+    }
   }
   await SharePlus.instance.share(
     ShareParams(
-      files: files,
+      files: await _writeLogExport(tempDir, file, header, mediaReport),
       subject: l10n.settings_debugLog_shareSubject,
       sharePositionOrigin: sharePositionOrigin,
     ),
   );
   return false;
+}
+
+/// Writes the log [file] behind [header], and [mediaReport] when given, into
+/// [folder].
+Future<List<XFile>> _writeLogExport(
+  Directory folder,
+  File file,
+  String header,
+  String? mediaReport,
+) async {
+  final export = File(p.join(folder.path, _exportFileName));
+  await export.writeAsBytes(await buildLogExportBytes(file, header));
+  final files = [XFile(export.path, mimeType: 'text/plain')];
+  if (mediaReport != null) {
+    final report = File(p.join(folder.path, _mediaReportFileName));
+    await report.writeAsString(mediaReport);
+    files.add(XFile(report.path, mimeType: 'text/plain'));
+  }
+  return files;
 }
 
 /// Copy the filtered log entries to clipboard, behind the export header.

@@ -386,6 +386,52 @@ void main() {
       expect(photo.existsSync(), isFalse);
     });
 
+    // The picker does not block the app, so the same item can be shared
+    // again, to the same temp path, while one is open.
+    testWidgets('a save is not touched by another of the same item', (
+      tester,
+    ) async {
+      final results = <bool>[];
+      final firstPick = Completer<void>();
+      Future<SharePreparation> prepare(String content) async {
+        final copy = temp('a.mp4')..writeAsStringSync(content);
+        return ShareReady(
+          files: [XFile(copy.path)],
+          failedVideos: [],
+          correctedCopies: [copy],
+        );
+      }
+
+      var content = 'first';
+      await pumpHost(
+        tester,
+        showVideoProgress: false,
+        onResult: results.add,
+        prepare: (_, _, _) => prepare(content),
+      );
+      picker.directoryPickGate = firstPick.future;
+      await settle(tester, () => picker.directoryPicks == 1);
+
+      content = 'second';
+      final secondPick = Completer<void>();
+      picker.directoryPickGate = secondPick.future;
+      await tester.tap(find.text('SHARE'));
+      await settle(tester, () => picker.directoryPicks == 2);
+
+      firstPick.complete();
+      await settle(tester, () => results.length == 1);
+      secondPick.complete();
+      await settle(tester, () => results.length == 2);
+
+      expect(results, [true, true]);
+      expect(
+        {for (final f in target.listSync()) File(f.path).readAsStringSync()},
+        {'first', 'second'},
+      );
+      // Nothing is left of either save.
+      expect(Directory(p.join(dir.path, 'from')).listSync(), isEmpty);
+    });
+
     testWidgets('items that could not be had are counted in the message', (
       tester,
     ) async {

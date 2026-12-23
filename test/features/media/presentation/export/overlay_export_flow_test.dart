@@ -35,6 +35,7 @@ void main() {
     required OverlayExportPreparation outcome,
     bool saveSucceeds = true,
     bool saveThrows = false,
+    void Function(List<XFile> files)? whileSaving,
   }) async {
     final shared = <List<XFile>>[];
     final saved = <List<XFile>>[];
@@ -69,6 +70,7 @@ void main() {
       save: (files) async {
         if (saveThrows) throw StateError('photo library access denied');
         saved.add(files);
+        whileSaving?.call(files);
         return saveSucceeds;
       },
     );
@@ -270,6 +272,32 @@ void main() {
         ),
       );
       expect(await tester.runAsync(written.exists), isFalse);
+    });
+
+    // The folder picker does not block the app on Linux, so the same item can
+    // be exported again, to the same path, while one is being saved.
+    testWidgets('of another export of the same item are left alone', (
+      tester,
+    ) async {
+      final written = await copy(tester);
+      String? saving;
+      await run(
+        tester,
+        destination: OverlayExportDestination.save,
+        whileSaving: (files) {
+          written.writeAsStringSync('another export');
+          saving = File(files.single.path).readAsStringSync();
+        },
+        outcome: OverlayExportReady(
+          files: [XFile(written.path)],
+          written: [written],
+          failed: 0,
+          skipped: 0,
+        ),
+      );
+      expect(saving, 'mp4');
+      expect(written.existsSync(), isTrue);
+      expect(dir.listSync(), hasLength(1));
     });
 
     testWidgets('are deleted when the save is called off', (tester) async {
