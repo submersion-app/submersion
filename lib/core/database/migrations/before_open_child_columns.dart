@@ -154,7 +154,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v402: sightings.seen_at_seconds (issue #5092), for the same reason.
     await _assertSightingSeenAtColumn();
 
-    // v470: species.is_group (issue #5692). Every species read selects the
+    // v475: species.is_group (issue #5692). Every species read selects the
     // whole row, for the same reason.
     await _assertSpeciesGroupColumn();
 

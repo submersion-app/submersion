@@ -13,7 +13,7 @@
 ## Global Constraints
 
 - One new column on `species`: `is_group`, bool, not null, default false. No existing row is rewritten; no existing catalogue entry becomes a group.
-- Schema rung **470**. Before the first push, re-check main and the open PRs' diffs, and renumber if 470 is taken.
+- Schema rung **475**. Before the first push, re-check main and the open PRs' diffs, and renumber if 475 is taken.
 - `minimumCompatibleSchemaVersion` rises from 442 to the same number.
 - `assets/data/species.json` goes to version **6** with the spec's 40 groups. Ids are `sp_group_<slug>` (`sp_group_turtle`, `sp_group_seal_or_sea_lion`).
 - Rule: anything that counts or ranks species leaves groups out; anything that lists what was seen shows them, after the species. The picker is the exception: groups first within a category.
@@ -56,7 +56,7 @@
 **Files:**
 - Create: `lib/core/database/migrations/helpers/species_group_migrations.dart`
 - Modify: `lib/core/database/tables/marine_life_tables.dart`, `lib/core/database/database.dart`, `lib/core/database/migrations/app_database_migrations.dart` (part), `ladder/rungs_v454_onward.dart`, `before_open_child_columns.dart`, `lib/features/marine_life/domain/entities/species.dart`, `species_repository.dart` (mappers, create, update, seed, reset), `seen_species_repository.dart`, `custom_species_twins.dart`, `species_seed_service.dart`, `species_edit_save_service.dart`, `lib/features/media/data/services/scratch_keeper.dart`, `lib/features/settings/presentation/conflicts/catalogue/site_trip_fields.dart`, `sql_column_notes.generated.dart` (run `tool/generate_sql_column_notes.dart`)
-- Test: `test/core/database/migration_v470_species_group_test.dart`, `test/core/services/sync/sync_species_group_test.dart`, `test/core/services/sync/cross_version_roundtrip_test.dart`, `species_repository_test.dart`, `species_seed_service_test.dart`
+- Test: `test/core/database/migration_v475_species_group_test.dart`, `test/core/services/sync/sync_species_group_test.dart`, `test/core/services/sync/cross_version_roundtrip_test.dart`, `species_repository_test.dart`, `species_seed_service_test.dart`
 
 **Interfaces:**
 - Produces: `Species.isGroup` (`bool`, default false, in `copyWith` and `props`); `SpeciesRepository.createSpecies({..., bool isGroup = false})`; `updateSpecies` writes `isGroup`. Both store null scientific name and class when `isGroup` is true. `parseCatalog` reads JSON key `isGroup`, absent meaning false. `AppDatabase._assertSpeciesGroupColumn()`.
@@ -64,14 +64,14 @@
 - [ ] **Step 1: Write the failing tests**
 
 ```dart
-// migration_v470_species_group_test.dart, shaped like migration_v460
-test('v470 is in the ladder and raised the floor', () {
-  expect(AppDatabase.migrationVersions, contains(470));
-  expect(AppDatabase.minimumCompatibleSchemaVersion, greaterThanOrEqualTo(470));
+// migration_v475_species_group_test.dart, shaped like migration_v460
+test('v475 is in the ladder and raised the floor', () {
+  expect(AppDatabase.migrationVersions, contains(475));
+  expect(AppDatabase.minimumCompatibleSchemaVersion, greaterThanOrEqualTo(475));
 });
 test('upgrading from v469 adds the flag as false and keeps the row', ...);   // is_group == 0, common_name kept
 test('a database already carrying the flag keeps its value', ...);           // is_group == 1
-test('beforeOpen adds the column when the rung was passed without it', ...); // user_version 470, no column
+test('beforeOpen adds the column when the rung was passed without it', ...); // user_version 475, no column
 
 // sync_species_group_test.dart, through SyncDataSerializer.upsertRecord
 test('a payload without the flag is a species when new here', ...);  // isGroup false
@@ -92,8 +92,8 @@ test('a group stores no scientific name or class', () async {
 });
 ```
 
-- [ ] **Step 2: Run them.** `flutter test test/core/database/migration_v470_species_group_test.dart test/core/services/sync/sync_species_group_test.dart test/features/marine_life/data/repositories/species_repository_test.dart`. Expected: compile failure on `isGroup`.
-- [ ] **Step 3: Add `BoolColumn get isGroup => boolean().withDefault(const Constant(false))();`**, the helper (`_addColumnIfMissing('species', 'is_group', 'INTEGER NOT NULL DEFAULT 0')`), the rung, the backstop call, version 470, the rung list entry and the floor with a doc paragraph naming #5692. Run `dart run build_runner build --delete-conflicting-outputs`.
+- [ ] **Step 2: Run them.** `flutter test test/core/database/migration_v475_species_group_test.dart test/core/services/sync/sync_species_group_test.dart test/features/marine_life/data/repositories/species_repository_test.dart`. Expected: compile failure on `isGroup`.
+- [ ] **Step 3: Add `BoolColumn get isGroup => boolean().withDefault(const Constant(false))();`**, the helper (`_addColumnIfMissing('species', 'is_group', 'INTEGER NOT NULL DEFAULT 0')`), the rung, the backstop call, version 475, the rung list entry and the floor with a doc paragraph naming #5692. Run `dart run build_runner build --delete-conflicting-outputs`.
 - [ ] **Step 4: Carry the flag** through the entity, both row mappers, `getSeenSpecies`, `_seedRows`, the reset's in-use update, `SpeciesEditSaveService.create` and the scratch keeper, which copies an Identify viewer's custom species into the logbook. `customSpeciesTwins` adds `AND is_group = 0`. The serializer needs no code: `_withLocalForOmitted` and `_withSchemaDefaults` already do both cases, and the tests prove it.
 - [ ] **Step 5: Label the field** `isGroup` in the conflict catalogue with `settings_conflict_field_isGroup` ("Is a group"), and extend the projection and the floor comment in `cross_version_roundtrip_test.dart`.
 - [ ] **Step 6: Run the tests again plus** `cross_version_roundtrip_test.dart`. Expected: PASS.

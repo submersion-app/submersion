@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v470: species.is_group (issue #5692), whether an entry stands for
+/// Schema v475: species.is_group (issue #5692), whether an entry stands for
 /// a kind of animal rather than one species. Not null, default false.
 void main() {
   NativeDatabase dbAt(int version, {bool withColumn = false}) =>
@@ -37,12 +37,12 @@ void main() {
     return row.data;
   }
 
-  test('v470 is in the ladder and raised the floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(470));
-    expect(AppDatabase.migrationVersions, contains(470));
+  test('v475 is in the ladder and raised the floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(475));
+    expect(AppDatabase.migrationVersions, contains(475));
     expect(
       AppDatabase.minimumCompatibleSchemaVersion,
-      greaterThanOrEqualTo(470),
+      greaterThanOrEqualTo(475),
     );
   });
 
@@ -64,7 +64,7 @@ void main() {
   test(
     'beforeOpen adds the column when the rung was passed without it',
     () async {
-      final db = AppDatabase(dbAt(470));
+      final db = AppDatabase(dbAt(475));
       addTearDown(db.close);
       expect(await storedRow(db), {'common_name': 'Turtle', 'is_group': 0});
     },

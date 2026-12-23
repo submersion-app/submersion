@@ -62,7 +62,7 @@
 // peer's plan edit arriving here without the key, is covered through the
 // real merge path by sync_plan_printed_runtime_old_peer_test.dart.
 //
-// The floor moved 442 -> 470 with animal groups (#5692): v470 adds the
+// The floor moved 442 -> 475 with animal groups (#5692): v475 adds the
 // synced column species.is_group. The direction the floor cannot reach, an
 // older peer's edit of a group arriving here without the key, is the last
 // group below: the flag this device holds must survive it.

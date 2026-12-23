@@ -388,7 +388,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 470;
+  static const int currentSchemaVersion = 475;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -630,16 +630,16 @@ class AppDatabase extends _$AppDatabase {
   /// they always carry both dates. The same rung adds the synced
   /// trip_checklist_items.due_offset_days, which older payloads omit.
   ///
-  /// Raised 442 -> 470 by animal groups (#5692): v470 adds the synced column
-  /// species.is_group, where false is one species. A peer below 470 drops
+  /// Raised 442 -> 475 by animal groups (#5692): v475 adds the synced column
+  /// species.is_group, where false is one species. A peer below 475 drops
   /// the flag. Once that peer upgrades, the column is false there, and its
   /// next edit of the entry publishes an explicit false, which the merge
   /// applies as a real value (only an omitted key is refilled from the local
-  /// row), turning the group into a species on every device. Peers below 470
+  /// row), turning the group into a species on every device. Peers below 475
   /// are held until they update. Their own payloads still arrive here and
   /// decode cleanly: a missing flag keeps this device's, or is false for an
   /// entry new here.
-  static const int minimumCompatibleSchemaVersion = 470;
+  static const int minimumCompatibleSchemaVersion = 475;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2224,10 +2224,10 @@ class AppDatabase extends _$AppDatabase {
     // move. Numbered 465: open #6014, #6043, #6045 and #6048 claim 463 and
     // #6018 464.
     465,
-    // v470: species.is_group, whether an entry is a group (issue #5692). A
-    // synced column, and the floor moves to it. Numbered 470: open PRs claim
-    // up to 469.
-    470,
+    // v475: species.is_group, whether an entry is a group (issue #5692). A
+    // synced column, and the floor moves to it. Numbered 475: open PRs claim
+    // up to 474.
+    475,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
