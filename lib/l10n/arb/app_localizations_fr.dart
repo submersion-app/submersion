@@ -5940,6 +5940,46 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get preDive_outOfRange_title => 'Hors de la plage attendue';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label : vous avez saisi $value. Attendu : de $min à $max.';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label : vous avez saisi $value. Attendu : au moins $min.';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label : vous avez saisi $value. Attendu : au plus $max.';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => 'Linéarité';
+
+  @override
+  String get preDive_outOfRange_fix => 'Corriger';
+
+  @override
+  String get preDive_outOfRange_keep => 'Conserver et signaler';
+
+  @override
+  String get preDive_runner_valueRequired => 'Saisissez une mesure';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value %';
+  }
+
+  @override
   String get preDive_runner_locked => 'Cette checklist est verrouillée';
 
   @override

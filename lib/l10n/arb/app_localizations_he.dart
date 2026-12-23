@@ -5790,6 +5790,46 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get preDive_outOfRange_title => 'מחוץ לטווח הצפוי';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label: הזנת $value. צפוי: בין $min ל-$max.';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label: הזנת $value. צפוי: לפחות $min.';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label: הזנת $value. צפוי: לכל היותר $max.';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => 'ליניאריות';
+
+  @override
+  String get preDive_outOfRange_fix => 'תיקון';
+
+  @override
+  String get preDive_outOfRange_keep => 'שמור וסמן בדגל';
+
+  @override
+  String get preDive_runner_valueRequired => 'הזן קריאה';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
+  }
+
+  @override
   String get preDive_runner_locked => 'רשימת הבדיקה הזו נעולה';
 
   @override

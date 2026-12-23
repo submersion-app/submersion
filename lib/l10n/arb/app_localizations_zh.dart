@@ -5560,26 +5560,66 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String preDive_recheck_body(String elapsed) {
-    return '您上次勾选是在 $elapsed前:';
+    return '您上次勾选是在 $elapsed前：';
   }
 
   @override
-  String get preDive_recheck_question => '您完成这一步了吗?';
+  String get preDive_recheck_question => '您完成这一步了吗？';
 
   @override
-  String get preDive_recheck_yes => '是的,已完成';
+  String get preDive_recheck_yes => '是的，已完成';
 
   @override
-  String get preDive_recheck_no => '没有,返回该步骤';
+  String get preDive_recheck_no => '没有，返回该步骤';
 
   @override
   String preDive_runner_reconfirmedLine(String time, String elapsed) {
-    return '$time 重新确认(中断 $elapsed后)';
+    return '$time 重新确认（中断 $elapsed后）';
   }
 
   @override
   String preDive_runner_recheckFailedLine(String time) {
-    return '重新确认时发现未完成,$time';
+    return '重新确认时发现未完成，$time';
+  }
+
+  @override
+  String get preDive_outOfRange_title => '超出预期范围';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label：您输入了 $value。预期为 $min 到 $max。';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label：您输入了 $value。预期至少为 $min。';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label：您输入了 $value。预期最多为 $max。';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => '线性度';
+
+  @override
+  String get preDive_outOfRange_fix => '修正';
+
+  @override
+  String get preDive_outOfRange_keep => '保留并标记';
+
+  @override
+  String get preDive_runner_valueRequired => '请输入读数';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
   }
 
   @override

@@ -2,19 +2,17 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/utils/number_display.dart';
-import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/entities/overdue_service_entry.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.dart';
-import 'package:submersion/features/pre_dive/domain/services/cell_linearity.dart';
 import 'package:submersion/features/pre_dive/domain/services/checklist_session_engine.dart';
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
+import 'package:submersion/features/pre_dive/presentation/widgets/out_of_range_dialog.dart';
 import 'package:submersion/features/pre_dive/presentation/widgets/recheck_dialog.dart';
 import 'package:submersion/features/pre_dive/presentation/widgets/session_item_tile.dart';
+import 'package:submersion/features/pre_dive/presentation/widgets/value_entry_dialog.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
-import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 
 /// Runs (or, once locked, displays) a pre-dive checklist session. Every tap
 /// writes through to the database immediately: crash-safe resume for free,
@@ -278,21 +276,45 @@ class _PreDiveSessionRunnerPageState
     final sourceValue = item.isCellLinearity
         ? _currentSourceValue(items, item)
         : null;
-    final result = await _whileDialogOpen(
-      () => showDialog<({double? value, String? note})>(
-        context: context,
-        builder: (context) =>
-            _ValueEntryDialog(item: item, sourceValue: sourceValue),
-      ),
-    );
-    if (result == null || !await _mayWrite()) return;
-    await _resolve(
-      item,
-      PreDiveItemState.done,
-      valueNumber: result.value,
-      note: result.note,
-      sourceValueNumber: sourceValue,
-    );
+    ReadingEntry? entry;
+    while (true) {
+      final previous = entry;
+      entry = await _whileDialogOpen(
+        () => showDialog<ReadingEntry>(
+          context: context,
+          builder: (context) => ValueEntryDialog(
+            item: item,
+            sourceValue: sourceValue,
+            initialText: previous?.text,
+            initialNote: previous?.note,
+          ),
+        ),
+      );
+      if (entry == null || !mounted) return;
+      final probe = item.copyWith(
+        valueNumber: entry.value,
+        sourceValueNumber: sourceValue,
+      );
+      var state = PreDiveItemState.done;
+      if (probe.valueOutOfRange) {
+        // A reading outside its range is a decision, never a silent save.
+        final keep = await _whileDialogOpen(
+          () => showOutOfRangeDialog(context, probe: probe),
+        );
+        if (!mounted) return;
+        if (keep != true) continue;
+        state = PreDiveItemState.flagged;
+      }
+      if (!await _mayWrite()) return;
+      await _resolve(
+        item,
+        state,
+        valueNumber: entry.value,
+        note: entry.note,
+        sourceValueNumber: sourceValue,
+      );
+      return;
+    }
   }
 
   /// The current value of [item]'s source row, or null when it is unlinked,
@@ -590,155 +612,6 @@ class _PreDiveSessionRunnerPageState
                 ),
               ),
             ),
-    );
-  }
-}
-
-/// Number entry for a `value` item or a `cellLinearity` one.
-///
-/// A linearity item additionally shows the cell's air reading above the
-/// field and a live expected-mV and linearity readout below it, recomputed
-/// on each keystroke so the diver sees the result before committing to it.
-///
-/// Owns its controllers and disposes them in its own [State.dispose] (see
-/// the checklist item dialog for why).
-class _ValueEntryDialog extends StatefulWidget {
-  final PreDiveSessionItem item;
-
-  /// The source item's air reading, for a cell linearity item. Null for a
-  /// plain value item, and for a linearity item whose air reading has not
-  /// been taken yet.
-  final double? sourceValue;
-
-  const _ValueEntryDialog({required this.item, this.sourceValue});
-
-  @override
-  State<_ValueEntryDialog> createState() => _ValueEntryDialogState();
-}
-
-class _ValueEntryDialogState extends State<_ValueEntryDialog> {
-  late final TextEditingController _valueController;
-  final _valueFormKey = GlobalKey<FormState>();
-  late final TextEditingController _noteController;
-
-  @override
-  void initState() {
-    super.initState();
-    final value = widget.item.valueNumber;
-    _valueController = TextEditingController(
-      text: value == null ? '' : formatDecimalForInput(value),
-    );
-    _noteController = TextEditingController(text: widget.item.note);
-  }
-
-  @override
-  void dispose() {
-    _valueController.dispose();
-    _noteController.dispose();
-    super.dispose();
-  }
-
-  /// The live readout, recomputed on every keystroke from the text in the
-  /// field rather than from the stored value, so the diver sees the answer
-  /// before committing to it. Null when there is nothing to compute.
-  String? _readout(BuildContext context) {
-    if (!widget.item.isCellLinearity) return null;
-    final typed = switch (readNumber(_valueController.text)) {
-      NumberValue(:final value) => value,
-      // Nothing to compute yet; an unreadable value shows its own error.
-      NumberBlank() || NumberInvalid() => null,
-    };
-    final expected = CellLinearity.expectedO2Millivolts(widget.sourceValue);
-    final percent = CellLinearity.percent(
-      airMillivolts: widget.sourceValue,
-      o2Millivolts: typed,
-    );
-    if (expected == null || percent == null) return null;
-    return context.l10n.preDive_runner_linearityReadout(
-      formatFixedForDisplay(expected, 1),
-      percent.round().toString(),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = context.l10n;
-    final theme = Theme.of(context);
-    final isLinearity = widget.item.isCellLinearity;
-    final readout = _readout(context);
-    return AlertDialog(
-      title: Text(widget.item.valueLabel ?? widget.item.title),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          if (isLinearity)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Text(
-                widget.sourceValue == null
-                    ? '${l10n.preDive_runner_cellInAir}: '
-                          '${l10n.preDive_runner_cellInAirMissing}'
-                    : '${l10n.preDive_runner_cellInAir}: '
-                              '${formatDecimalForDisplay(widget.sourceValue!)} '
-                              '${widget.item.valueUnit ?? ''}'
-                          .trim(),
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-              ),
-            ),
-          Form(
-            key: _valueFormKey,
-            child: TextFormField(
-              controller: _valueController,
-              autofocus: true,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              validator: numberValidator(context),
-              onChanged: isLinearity ? (_) => setState(() {}) : null,
-              decoration: InputDecoration(
-                labelText: isLinearity
-                    ? l10n.preDive_runner_enterO2Value
-                    : l10n.preDive_runner_enterValue,
-                suffixText: widget.item.valueUnit,
-              ),
-            ),
-          ),
-          if (readout != null)
-            Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Text(readout, style: theme.textTheme.bodyMedium),
-            ),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _noteController,
-            decoration: InputDecoration(labelText: l10n.preDive_runner_addNote),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.of(context).pop(),
-          child: Text(l10n.common_action_cancel),
-        ),
-        FilledButton(
-          onPressed: () {
-            // An unreadable value used to record the item with no value.
-            if (!_valueFormKey.currentState!.validate()) return;
-            Navigator.of(context).pop((
-              value: switch (readNumber(_valueController.text)) {
-                NumberValue(:final value) => value,
-                NumberBlank() => null, // no value recorded, as before
-                NumberInvalid() => null, // unreachable: validated above
-              },
-              note: _noteController.text.trim(),
-            ));
-          },
-          child: Text(l10n.common_action_ok),
-        ),
-      ],
     );
   }
 }

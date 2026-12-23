@@ -5658,11 +5658,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String preDive_recheck_body(String elapsed) {
-    return '最後にチェックしたのは$elapsed前です:';
+    return '最後にチェックしたのは$elapsed前です：';
   }
 
   @override
-  String get preDive_recheck_question => 'この手順は完了しましたか?';
+  String get preDive_recheck_question => 'この手順は完了しましたか？';
 
   @override
   String get preDive_recheck_yes => 'はい、完了しました';
@@ -5672,12 +5672,52 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String preDive_runner_reconfirmedLine(String time, String elapsed) {
-    return '$timeに再確認済み($elapsedの中断後)';
+    return '$timeに再確認済み（$elapsedの中断後）';
   }
 
   @override
   String preDive_runner_recheckFailedLine(String time) {
     return '再確認で未完了と判明、$time';
+  }
+
+  @override
+  String get preDive_outOfRange_title => '想定範囲外です';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label：入力値は$valueです。想定範囲は$minから$maxです。';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label：入力値は$valueです。想定は$min以上です。';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label：入力値は$valueです。想定は$max以下です。';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => '直線性';
+
+  @override
+  String get preDive_outOfRange_fix => '修正する';
+
+  @override
+  String get preDive_outOfRange_keep => '保持してフラグを付ける';
+
+  @override
+  String get preDive_runner_valueRequired => '読み取り値を入力してください';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
   }
 
   @override

@@ -5929,6 +5929,46 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get preDive_outOfRange_title => 'Fuera del rango esperado';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label: has introducido $value. Se esperaba de $min a $max.';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label: has introducido $value. Se esperaba al menos $min.';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label: has introducido $value. Se esperaba como máximo $max.';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => 'Linealidad';
+
+  @override
+  String get preDive_outOfRange_fix => 'Corregir';
+
+  @override
+  String get preDive_outOfRange_keep => 'Conservar y marcar';
+
+  @override
+  String get preDive_runner_valueRequired => 'Introduce una lectura';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value %';
+  }
+
+  @override
   String get preDive_runner_locked =>
       'Esta lista de verificación está bloqueada';
 

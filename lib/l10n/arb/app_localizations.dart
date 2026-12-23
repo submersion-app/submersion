@@ -9103,6 +9103,65 @@ abstract class AppLocalizations {
   /// **'Found not done at re-check, {time}'**
   String preDive_runner_recheckFailedLine(String time);
 
+  /// No description provided for @preDive_outOfRange_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside the expected range'**
+  String get preDive_outOfRange_title;
+
+  /// No description provided for @preDive_outOfRange_between.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: you entered {value}. Expected {min} to {max}.'**
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  );
+
+  /// No description provided for @preDive_outOfRange_atLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: you entered {value}. Expected at least {min}.'**
+  String preDive_outOfRange_atLeast(String label, String value, String min);
+
+  /// No description provided for @preDive_outOfRange_atMost.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: you entered {value}. Expected at most {max}.'**
+  String preDive_outOfRange_atMost(String label, String value, String max);
+
+  /// No description provided for @preDive_outOfRange_linearityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Linearity'**
+  String get preDive_outOfRange_linearityLabel;
+
+  /// No description provided for @preDive_outOfRange_fix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix it'**
+  String get preDive_outOfRange_fix;
+
+  /// No description provided for @preDive_outOfRange_keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep and flag'**
+  String get preDive_outOfRange_keep;
+
+  /// No description provided for @preDive_runner_valueRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reading'**
+  String get preDive_runner_valueRequired;
+
+  /// No description provided for @preDive_outOfRange_percent.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String preDive_outOfRange_percent(String value);
+
   /// No description provided for @preDive_runner_locked.
   ///
   /// In en, this message translates to:

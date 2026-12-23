@@ -5894,6 +5894,46 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get preDive_outOfRange_title => 'Buiten het verwachte bereik';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label: je hebt $value ingevoerd. Verwacht: $min tot $max.';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label: je hebt $value ingevoerd. Verwacht: minstens $min.';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label: je hebt $value ingevoerd. Verwacht: hoogstens $max.';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => 'Lineariteit';
+
+  @override
+  String get preDive_outOfRange_fix => 'Corrigeren';
+
+  @override
+  String get preDive_outOfRange_keep => 'Behouden en markeren';
+
+  @override
+  String get preDive_runner_valueRequired => 'Voer een meting in';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
+  }
+
+  @override
   String get preDive_runner_locked => 'Deze checklist is vergrendeld';
 
   @override

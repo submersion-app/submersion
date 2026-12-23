@@ -6046,6 +6046,46 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get preDive_outOfRange_title => 'خارج النطاق المتوقع';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label: أدخلت $value. المتوقع من $min إلى $max.';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label: أدخلت $value. المتوقع $min على الأقل.';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label: أدخلت $value. المتوقع $max على الأكثر.';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => 'الخطية';
+
+  @override
+  String get preDive_outOfRange_fix => 'تصحيح';
+
+  @override
+  String get preDive_outOfRange_keep => 'الاحتفاظ ووضع علامة';
+
+  @override
+  String get preDive_runner_valueRequired => 'أدخل قراءة';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
+  }
+
+  @override
   String get preDive_runner_locked => 'قائمة التحقق هذه مقفلة';
 
   @override
