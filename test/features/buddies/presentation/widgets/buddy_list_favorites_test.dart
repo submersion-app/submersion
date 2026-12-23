@@ -311,6 +311,24 @@ void main() {
     });
   });
 
+  testWidgets('a heading is read on its own, not as part of the row under it', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpList(tester);
+
+    for (final label in [
+      l.diveLog_filterChip_favorites,
+      l.buddies_picker_allBuddies,
+    ]) {
+      expect(
+        tester.getSemantics(find.text(label)),
+        isSemantics(label: label, isHeader: true, isButton: false),
+      );
+    }
+    semantics.dispose();
+  });
+
   testWidgets('Home brings back the first favourite with its heading', (
     tester,
   ) async {

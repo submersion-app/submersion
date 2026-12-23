@@ -12,7 +12,10 @@ class BuddyListHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    // A node of its own: in the list it is part of the first row under it,
+    // and would otherwise be read as part of that row's button.
     return Semantics(
+      container: true,
       header: true,
       child: Padding(
         padding: const EdgeInsets.fromLTRB(
