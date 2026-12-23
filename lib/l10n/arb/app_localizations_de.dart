@@ -75496,7 +75496,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String problemReport_earlierNote(int number) {
-    return 'Dein erster Versand ist doch angekommen und auf GitHub öffentlich als Nr. $number. Deine Änderungen seitdem wurden nicht gesendet. Sie bleiben als neuer Entwurf erhalten.';
+    return 'Dein erster Versand ist doch angekommen und auf GitHub öffentlich als Nr. $number. Deine Änderungen seitdem wurden nicht gesendet und bleiben als neuer Entwurf erhalten.';
   }
 
   @override
