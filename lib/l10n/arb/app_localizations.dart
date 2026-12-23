@@ -116669,6 +116669,12 @@ abstract class AppLocalizations {
   /// **'Buddies: grouping'**
   String get settings_conflict_field_buddyListGroupBy;
 
+  /// Sync conflict field: the order the Select Buddies sheet lists buddies in
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy picker sort'**
+  String get settings_conflict_field_buddyPickerSort;
+
   /// Sync conflict field: whether a tag is offered on buddies
   ///
   /// In en, this message translates to:

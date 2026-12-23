@@ -427,6 +427,11 @@ final Map<String, ConflictField> diverSettingsFields = {
     FieldKind.enumValue,
     enumLabel: buddyListSortLabeler,
   ),
+  'buddyPickerSort': ConflictField(
+    (l) => l.settings_conflict_field_buddyPickerSort,
+    FieldKind.enumValue,
+    enumLabel: buddyListSortLabeler,
+  ),
   'diveCenterListSort': ConflictField(
     (l) => l.settings_conflict_field_diveCenterListSort,
     FieldKind.enumValue,

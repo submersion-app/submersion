@@ -75187,6 +75187,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Compagni: raggruppamento';
 
   @override
+  String get settings_conflict_field_buddyPickerSort =>
+      'Selezione compagni: ordinamento';
+
+  @override
   String get settings_conflict_field_appliesToBuddies =>
       'Offerto per i compagni';
 

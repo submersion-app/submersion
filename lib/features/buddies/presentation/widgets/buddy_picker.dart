@@ -5,6 +5,8 @@ import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart
 import 'package:submersion/core/built_ins/built_in_catalog.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
+import 'package:submersion/features/settings/presentation/providers/list_arrangement_writes.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/sort_options.dart';
@@ -560,7 +562,9 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
                             field: BuddySortField.diveCount,
                             direction: SortDirection.descending,
                           );
-                    ref.read(buddyPickerSortProvider.notifier).state = next;
+                    ref
+                        .read(settingsProvider.notifier)
+                        .setBuddyPickerSort(next);
                   },
                   icon: Icon(sort.field.icon, size: 18),
                   label: Text(

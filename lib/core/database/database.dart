@@ -380,7 +380,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 462;
+  static const int currentSchemaVersion = 463;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2201,6 +2201,10 @@ class AppDatabase extends _$AppDatabase {
     // Renumbered from 458 and then 460 as main passed 458 and 459 (#5940,
     // #5735); numbered 462: open #5962 claims 460 and #5975 461.
     462,
+    // v463: diver_settings.buddy_picker_sort, the order the diver left the
+    // Select Buddies sheet in (issue #6026). A nullable column an older peer
+    // omits, no backfill; the floor does not move.
+    463,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

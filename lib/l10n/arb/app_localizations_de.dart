@@ -75024,6 +75024,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Tauchpartner: Gruppierung';
 
   @override
+  String get settings_conflict_field_buddyPickerSort =>
+      'Tauchpartner-Auswahl: Sortierung';
+
+  @override
   String get settings_conflict_field_appliesToBuddies =>
       'Für Tauchpartner angeboten';
 

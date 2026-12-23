@@ -74,5 +74,12 @@ extension RungsFromV454 on AppDatabase {
     // never runs it. Numbered 462: open #5962 claims 460 and #5975 461.
     if (from < 462) await _assertMediaDiverDismissalSchema();
     if (from < 462) await reportProgress();
+
+    // v463 (issue #6026): diver_settings.buddy_picker_sort, the order the
+    // diver left the Select Buddies sheet in. Nullable, no backfill (null
+    // reads as the sheet's starting order), re-asserted in beforeOpen with
+    // the other list arrangement columns. The floor does not move.
+    if (from < 463) await _assertListArrangementColumns();
+    if (from < 463) await reportProgress();
   }
 }

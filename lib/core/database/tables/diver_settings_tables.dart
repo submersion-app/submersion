@@ -424,6 +424,10 @@ class DiverSettings extends Table {
   /// Null reads as none.
   TextColumn get buddyListGroupBy => text().nullable()();
 
+  /// v463: the order the Select Buddies sheet lists buddies in (issue
+  /// #6026), apart from the Buddies list's own sort. Null reads as dive count.
+  TextColumn get buddyPickerSort => text().nullable()();
+
   /// v323: the gear arrangement as JSON, moved here from the app-wide
   /// `equipment_arrangement` settings key. Null falls back to that key.
   TextColumn get equipmentArrangement => text().nullable()();

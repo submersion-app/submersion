@@ -74718,6 +74718,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Búvártársak: csoportosítás';
 
   @override
+  String get settings_conflict_field_buddyPickerSort =>
+      'Búvártárs-választó: rendezés';
+
+  @override
   String get settings_conflict_field_appliesToBuddies =>
       'Búvártársaknál elérhető';
 

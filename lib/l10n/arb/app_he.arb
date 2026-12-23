@@ -21505,6 +21505,7 @@
   "buddies_list_groupBy_group": "קבוצת חברי צוללים",
   "buddies_list_groupBy_tag": "תגית",
   "settings_conflict_field_buddyListGroupBy": "חברי צוללים: קיבוץ",
+  "settings_conflict_field_buddyPickerSort": "בחירת חברי צוללים: מיון",
   "settings_conflict_field_appliesToBuddies": "מוצעת לחברי צוללים",
   "settings_conflict_field_groupId": "קבוצת חברי צוללים",
   "tags_manage_scope_buddies": "חברי צוללים",

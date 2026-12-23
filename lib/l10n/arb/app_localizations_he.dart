@@ -73637,6 +73637,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_buddyListGroupBy => 'חברי צוללים: קיבוץ';
 
   @override
+  String get settings_conflict_field_buddyPickerSort =>
+      'בחירת חברי צוללים: מיון';
+
+  @override
   String get settings_conflict_field_appliesToBuddies => 'מוצעת לחברי צוללים';
 
   @override

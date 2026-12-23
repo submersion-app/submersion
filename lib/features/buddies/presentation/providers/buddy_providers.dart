@@ -122,14 +122,22 @@ final buddySearchWithDiveCountProvider =
       );
     });
 
-/// Sort state for the "Add buddy" picker sheet. Defaults to dive count
-/// descending (issue #638): divers with many buddies on file mostly care
-/// about who they dive with often, not the full alphabet.
-final buddyPickerSortProvider = StateProvider<SortState<BuddySortField>>(
-  (ref) => const SortState(
-    field: BuddySortField.diveCount,
-    direction: SortDirection.descending,
-  ),
+/// Sort state for the "Add buddy" picker sheet, as the diver left it (issue
+/// #6026). Starts on dive count descending (issue #638): divers with many
+/// buddies on file mostly care about who they dive with often, not the full
+/// alphabet.
+final buddyPickerSortProvider = Provider<SortState<BuddySortField>>(
+  (ref) =>
+      decodeSortState(
+        ref.watch(
+          settingsProvider.select((s) => s.listArrangements.buddyPickerSort),
+        ),
+        BuddySortField.values,
+      ) ??
+      const SortState(
+        field: BuddySortField.diveCount,
+        direction: SortDirection.descending,
+      ),
 );
 
 /// Apply sorting to a list of buddies with dive counts

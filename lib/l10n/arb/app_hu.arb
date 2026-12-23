@@ -21505,6 +21505,7 @@
   "buddies_list_groupBy_group": "Búvártárs-csoport",
   "buddies_list_groupBy_tag": "Címke",
   "settings_conflict_field_buddyListGroupBy": "Búvártársak: csoportosítás",
+  "settings_conflict_field_buddyPickerSort": "Búvártárs-választó: rendezés",
   "settings_conflict_field_appliesToBuddies": "Búvártársaknál elérhető",
   "settings_conflict_field_groupId": "Búvártárs-csoport",
   "tags_manage_scope_buddies": "Búvártársak",
