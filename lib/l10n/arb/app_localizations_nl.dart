@@ -30648,6 +30648,17 @@ class AppLocalizationsNl extends AppLocalizations {
       'Begint op (tijd in de duik)';
 
   @override
+  String get settings_conflict_field_checklistRecheckMinutes =>
+      'Opnieuw controleren na een pauze';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt =>
+      'Bij hercontrole niet gedaan';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => 'Opnieuw bevestigd';
+
+  @override
   String get settings_conflict_field_startedAt => 'Gestart';
 
   @override
@@ -44110,6 +44121,20 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_appearance_showProfilePanel_subtitle =>
       'Duikprofielgrafiek standaard boven de tabel weergeven';
+
+  @override
+  String get settings_checklistRecheck_off => 'Uit';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minuten',
+      one: '1 minuut',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get settings_appearance_trendGaps =>

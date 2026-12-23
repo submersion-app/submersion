@@ -30077,6 +30077,17 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_startTimestamp => 'מתחיל ב (זמן בצלילה)';
 
   @override
+  String get settings_conflict_field_checklistRecheckMinutes =>
+      'בדיקה חוזרת אחרי הפסקה';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt =>
+      'נמצא שלא בוצע בבדיקה חוזרת';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => 'אושר מחדש';
+
+  @override
   String get settings_conflict_field_startedAt => 'התחיל';
 
   @override
@@ -43345,6 +43356,20 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_appearance_showProfilePanel_subtitle =>
       'הצג תרשים פרופיל צלילה מעל הטבלה כברירת מחדל';
+
+  @override
+  String get settings_checklistRecheck_off => 'כבוי';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count דקות',
+      one: 'דקה אחת',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get settings_appearance_trendGaps => 'כיווץ פערים בתרשימי מגמה';

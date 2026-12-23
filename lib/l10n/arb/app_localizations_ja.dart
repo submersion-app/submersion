@@ -29453,6 +29453,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_startTimestamp => '開始（ダイブ開始からの経過時間）';
 
   @override
+  String get settings_conflict_field_checklistRecheckMinutes => '中断後の再確認';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt => '再確認で未完了と判明';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => '再確認済み';
+
+  @override
   String get settings_conflict_field_startedAt => '開始日時';
 
   @override
@@ -42436,6 +42445,20 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settings_appearance_showProfilePanel_subtitle =>
       'デフォルトで表の上にダイブプロファイルのグラフを表示';
+
+  @override
+  String get settings_checklistRecheck_off => 'オフ';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count分',
+      one: '$count分',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get settings_appearance_trendGaps => '傾向グラフの空白期間を詰める';

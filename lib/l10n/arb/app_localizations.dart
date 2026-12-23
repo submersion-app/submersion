@@ -48430,6 +48430,24 @@ abstract class AppLocalizations {
   /// **'Starts at (time into dive)'**
   String get settings_conflict_field_startTimestamp;
 
+  /// No description provided for @settings_conflict_field_checklistRecheckMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-check after a pause'**
+  String get settings_conflict_field_checklistRecheckMinutes;
+
+  /// No description provided for @settings_conflict_field_recheckFailedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Found not done at re-check'**
+  String get settings_conflict_field_recheckFailedAt;
+
+  /// No description provided for @settings_conflict_field_reconfirmedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-confirmed'**
+  String get settings_conflict_field_reconfirmedAt;
+
   /// No description provided for @settings_conflict_field_startedAt.
   ///
   /// In en, this message translates to:
@@ -69095,6 +69113,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Display dive profile chart above the table by default'**
   String get settings_appearance_showProfilePanel_subtitle;
+
+  /// No description provided for @settings_checklistRecheck_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settings_checklistRecheck_off;
+
+  /// No description provided for @settings_checklistRecheck_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String settings_checklistRecheck_minutes(int count);
 
   /// No description provided for @settings_appearance_trendGaps.
   ///

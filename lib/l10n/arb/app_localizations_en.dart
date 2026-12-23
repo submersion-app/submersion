@@ -30340,6 +30340,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Starts at (time into dive)';
 
   @override
+  String get settings_conflict_field_checklistRecheckMinutes =>
+      'Re-check after a pause';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt =>
+      'Found not done at re-check';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => 'Re-confirmed';
+
+  @override
   String get settings_conflict_field_startedAt => 'Started';
 
   @override
@@ -43690,6 +43701,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_appearance_showProfilePanel_subtitle =>
       'Display dive profile chart above the table by default';
+
+  @override
+  String get settings_checklistRecheck_off => 'Off';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get settings_appearance_trendGaps => 'Collapse gaps in trend charts';

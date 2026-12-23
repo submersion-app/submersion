@@ -30822,6 +30822,17 @@ class AppLocalizationsPt extends AppLocalizations {
       'Começa em (tempo no mergulho)';
 
   @override
+  String get settings_conflict_field_checklistRecheckMinutes =>
+      'Verificar novamente após uma pausa';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt =>
+      'Não estava feito na nova verificação';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => 'Reconfirmado';
+
+  @override
   String get settings_conflict_field_startedAt => 'Iniciado';
 
   @override
@@ -44386,6 +44397,20 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_appearance_showProfilePanel_subtitle =>
       'Exibir gráfico de perfil de mergulho acima da tabela por padrão';
+
+  @override
+  String get settings_checklistRecheck_off => 'Desativado';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutos',
+      one: '$count minuto',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get settings_appearance_trendGaps =>

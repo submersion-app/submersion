@@ -30843,6 +30843,17 @@ class AppLocalizationsEs extends AppLocalizations {
       'Empieza en (tiempo de inmersión)';
 
   @override
+  String get settings_conflict_field_checklistRecheckMinutes =>
+      'Volver a comprobar tras una pausa';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt =>
+      'No estaba hecho al volver a comprobar';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => 'Reconfirmado';
+
+  @override
   String get settings_conflict_field_startedAt => 'Iniciado';
 
   @override
@@ -44436,6 +44447,20 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get settings_appearance_showProfilePanel_subtitle =>
       'Mostrar gráfico de perfil de inmersión sobre la tabla por defecto';
+
+  @override
+  String get settings_checklistRecheck_off => 'Desactivado';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutos',
+      one: '1 minuto',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get settings_appearance_trendGaps =>

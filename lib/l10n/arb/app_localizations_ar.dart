@@ -31224,6 +31224,17 @@ class AppLocalizationsAr extends AppLocalizations {
       'يبدأ عند (الوقت داخل الغوصة)';
 
   @override
+  String get settings_conflict_field_checklistRecheckMinutes =>
+      'إعادة التحقق بعد توقف';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt =>
+      'تبيّن عند إعادة التحقق أنها لم تُنفَّذ';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => 'أُعيد التأكيد';
+
+  @override
   String get settings_conflict_field_startedAt => 'بدأ';
 
   @override
@@ -45069,6 +45080,23 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_appearance_showProfilePanel_subtitle =>
       'عرض مخطط ملف الغوصة فوق الجدول بشكل افتراضي';
+
+  @override
+  String get settings_checklistRecheck_off => 'إيقاف';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get settings_appearance_trendGaps => 'طي الفجوات في مخططات الاتجاه';

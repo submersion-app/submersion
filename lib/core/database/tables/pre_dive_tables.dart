@@ -235,6 +235,15 @@ class PreDiveSessionItems extends Table {
   /// Stamped at tap time — audit evidence, never backfilled.
   IntColumn get completedAt => integer().nullable()();
 
+  /// The latest "Yes, it's done" at a pause re-check (issue #6075). Trusted
+  /// only while the item is done and this is not older than completedAt;
+  /// cleared on reset and on a fresh resolve.
+  IntColumn get reconfirmedAt => integer().nullable()();
+
+  /// The latest "No, take me back" at a pause re-check. History: written by
+  /// that answer and never cleared.
+  IntColumn get recheckFailedAt => integer().nullable()();
+
   /// Set for equipment-expanded rows; navigation only.
   TextColumn get equipmentId => text().nullable().references(
     Equipment,

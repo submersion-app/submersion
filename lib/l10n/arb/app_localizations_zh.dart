@@ -29010,6 +29010,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_startTimestamp => '开始于（潜水内时间）';
 
   @override
+  String get settings_conflict_field_checklistRecheckMinutes => '暂停后重新确认';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt => '重新确认时发现未完成';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => '已重新确认';
+
+  @override
   String get settings_conflict_field_startedAt => '开始时间';
 
   @override
@@ -41712,6 +41721,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_appearance_showProfilePanel_subtitle => '默认在表格上方显示潜水剖面图';
+
+  @override
+  String get settings_checklistRecheck_off => '关闭';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 分钟',
+      one: '1 分钟',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get settings_appearance_trendGaps => '在趋势图中折叠间隔';
