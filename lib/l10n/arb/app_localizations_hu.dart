@@ -39517,14 +39517,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'Válaszd ki, mely mért távolság számít Kiválónak, Jónak, Közepesnek vagy Gyengének az út merülésein. Mentéskor újraértékelheted a címkével már értékelt merüléseket.';
+      'Válaszd ki, mely mért távolság számít Kiválónak, Jónak, Közepesnek vagy Gyengének az út merülésein. Mentéskor újraértékelheted a látótávolság-tartománnyal már értékelt merüléseket.';
 
   @override
   String get trips_visibilityReRate_title => 'Újraértékeled a látótávolságot?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Az út néhány merülését a régi skálán, látótávolság-címkével értékelted. Újraértékeled őket az újon?';
+      'Az út néhány merülését a régi skálán, látótávolság-tartománnyal értékelted. Újraértékeled őket az újon?';
 
   @override
   String trips_visibilityReRate_line(

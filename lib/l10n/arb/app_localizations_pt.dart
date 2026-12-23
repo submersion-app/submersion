@@ -39717,14 +39717,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'Escolha que distâncias medidas contam como Excelente, Boa, Moderada ou Fraca nos mergulhos desta viagem. Ao guardar, pode reavaliar os mergulhos já avaliados com um chip.';
+      'Escolha que distâncias medidas contam como Excelente, Boa, Moderada ou Fraca nos mergulhos desta viagem. Ao guardar, pode reavaliar os mergulhos já avaliados com uma faixa de visibilidade.';
 
   @override
   String get trips_visibilityReRate_title => 'Reavaliar a visibilidade?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Alguns mergulhos desta viagem foram avaliados com um chip de visibilidade na escala antiga. Reavaliá-los na nova?';
+      'Alguns mergulhos desta viagem foram avaliados com uma faixa de visibilidade na escala antiga. Reavaliá-los na nova?';
 
   @override
   String trips_visibilityReRate_line(

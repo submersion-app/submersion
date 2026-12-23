@@ -39088,14 +39088,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip\'s dives. Saving offers to re-rate dives already rated with a chip.';
+      'Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip\'s dives. Saving offers to re-rate dives already rated with a visibility range.';
 
   @override
   String get trips_visibilityReRate_title => 'Re-rate visibility?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?';
+      'Some dives on this trip were rated with a visibility range on the old scale. Re-rate them on the new one?';
 
   @override
   String trips_visibilityReRate_line(

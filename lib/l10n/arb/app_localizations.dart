@@ -62138,10 +62138,10 @@ abstract class AppLocalizations {
   /// Intro at the top of the trip visibility scale picker
   ///
   /// In en, this message translates to:
-  /// **'Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip\'s dives. Saving offers to re-rate dives already rated with a chip.'**
+  /// **'Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip\'s dives. Saving offers to re-rate dives already rated with a visibility range.'**
   String get trips_visibilityScale_intro;
 
-  /// Title of the dialog offered after a trip's visibility scale changes, asking whether to re-rate dives rated with chips on the old scale
+  /// Title of the dialog offered after a trip's visibility scale changes, asking whether to re-rate dives rated with a visibility range on the old scale
   ///
   /// In en, this message translates to:
   /// **'Re-rate visibility?'**
@@ -62150,7 +62150,7 @@ abstract class AppLocalizations {
   /// Body of the dialog offered after a trip's visibility scale changes
   ///
   /// In en, this message translates to:
-  /// **'Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?'**
+  /// **'Some dives on this trip were rated with a visibility range on the old scale. Re-rate them on the new one?'**
   String get trips_visibilityReRate_body;
 
   /// One line of the re-rate dialog: dives rated {band} whose stored range {from} becomes {to} on the trip's new visibility scale

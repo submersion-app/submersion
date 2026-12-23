@@ -39755,14 +39755,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'Scegli quali distanze misurate contano come Ottima, Buona, Moderata o Scarsa per le immersioni di questo viaggio. Al salvataggio puoi rivalutare le immersioni già valutate con un chip.';
+      'Scegli quali distanze misurate contano come Ottima, Buona, Moderata o Scarsa per le immersioni di questo viaggio. Al salvataggio puoi rivalutare le immersioni già valutate con un intervallo di visibilità.';
 
   @override
   String get trips_visibilityReRate_title => 'Rivalutare la visibilità?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Alcune immersioni di questo viaggio sono state valutate con un chip di visibilità sulla scala precedente. Rivalutarle sulla nuova?';
+      'Alcune immersioni di questo viaggio sono state valutate con un intervallo di visibilità sulla scala precedente. Rivalutarle sulla nuova?';
 
   @override
   String trips_visibilityReRate_line(

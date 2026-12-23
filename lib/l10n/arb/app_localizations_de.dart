@@ -39644,14 +39644,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'Wähle, welche gemessenen Sichtweiten bei den Tauchgängen dieser Reise als Ausgezeichnet, Gut, Mäßig oder Schlecht gelten. Beim Speichern kannst du bereits mit einem Chip bewertete Tauchgänge neu bewerten.';
+      'Wähle, welche gemessenen Sichtweiten bei den Tauchgängen dieser Reise als Ausgezeichnet, Gut, Mäßig oder Schlecht gelten. Beim Speichern kannst du bereits mit einem Sichtweiten-Bereich bewertete Tauchgänge neu bewerten.';
 
   @override
   String get trips_visibilityReRate_title => 'Sichtweite neu bewerten?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Einige Tauchgänge dieser Reise wurden mit einem Sichtweiten-Chip auf der alten Skala bewertet. Auf der neuen Skala neu bewerten?';
+      'Einige Tauchgänge dieser Reise wurden mit einem Sichtweiten-Bereich auf der alten Skala bewertet. Auf der neuen Skala neu bewerten?';
 
   @override
   String trips_visibilityReRate_line(
