@@ -935,6 +935,34 @@ void main() {
         isA<KeychainGatedAuthenticator>(),
       );
     });
+
+    test('an isolated macOS run with the desktop client takes the browser '
+        'flow', () {
+      // google_sign_in keeps its account in a keychain item shared with the
+      // release app; the loopback flow's tokens go through the prefixed
+      // secure storage instead.
+      expect(
+        GoogleDriveStorageProvider.authenticatorFor(
+          isLoopbackPlatform: false,
+          isMacOS: true,
+          isIsolatedRun: true,
+          hasDesktopClient: true,
+        ),
+        isA<DesktopOAuthAuthenticator>(),
+      );
+    });
+
+    test('an isolated macOS run without the desktop client keeps the gate', () {
+      // The isolated google_sign_in stand-in then answers, and explains.
+      expect(
+        GoogleDriveStorageProvider.authenticatorFor(
+          isLoopbackPlatform: false,
+          isMacOS: true,
+          isIsolatedRun: true,
+        ),
+        isA<KeychainGatedAuthenticator>(),
+      );
+    });
   });
 }
 
