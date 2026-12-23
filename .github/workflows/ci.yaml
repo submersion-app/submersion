@@ -292,7 +292,9 @@ jobs:
           name: generated-code
           path: generated-code.tar.gz
           if-no-files-found: error
-          retention-days: 1
+          # Failed jobs are often rerun after the original run has finished;
+          # keep the generated sources available for that recovery window.
+          retention-days: 7
 
   analyze:
     name: Analyze & Format
