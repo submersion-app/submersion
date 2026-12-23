@@ -5,7 +5,6 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'package:submersion/core/constants/gas_mix_display.dart';
-import 'package:submersion/features/dive_centers/domain/value_objects/stamp_svg.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/presentation/dive_role_list_display.dart';
 import 'package:submersion/features/dive_types/presentation/dive_type_display.dart';
@@ -26,6 +25,7 @@ import 'package:submersion/core/services/pdf_templates/pdf_front_matter.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_profile_chart.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_profile_series.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_shared_components.dart';
+import 'package:submersion/core/services/pdf_templates/pdf_stamp.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_stamp_placement.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_template_builder.dart';
 import 'package:submersion/core/utils/elapsed_duration_format.dart';
@@ -53,11 +53,6 @@ import 'package:submersion/core/services/pdf_templates/pdf_notes_markdown.dart';
 class PdfTemplateDetailed extends PdfTemplateBuilder {
   @override
   PdfTemplate get templateType => PdfTemplate.detailed;
-
-  /// How many stamps this template has parsed, for the test that holds an
-  /// export to one parse per center.
-  @visibleForTesting
-  int debugStampParses = 0;
 
   @override
   Future<List<int>> buildPdf({
@@ -157,19 +152,16 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
       );
     }
 
-    // Each center's stamp, checked once per export however many of its dives
-    // there are (issue #6013). A stamp can arrive by sync or restore, so
-    // only one that passes StampSvg.parse is printed.
-    final stamps = <String, String?>{};
-    String? stampFor(Dive dive) {
+    // Each center's stamp, checked and drawn once per export however many of
+    // its dives there are (issue #6013).
+    final stamps = <String, PdfStamp?>{};
+    PdfStamp? stampFor(Dive dive) {
       final center = dive.diveCenter;
       if (center == null || !includeVerificationAreas) return null;
-      return stamps.putIfAbsent(center.id, () {
-        final source = center.stampSvg;
-        if (source == null) return null;
-        debugStampParses++;
-        return StampSvg.parse(source)?.source;
-      });
+      return stamps.putIfAbsent(
+        center.id,
+        () => PdfStamp.tryParse(center.stampSvg),
+      );
     }
 
     // One dive per page. A MultiPage rather than a Page so an unusually long
@@ -190,7 +182,7 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
             profile: _seriesFor(dive, profiles),
             signatures: diveSignatures?[dive.id],
             includeVerificationAreas: includeVerificationAreas,
-            stampSvg: stampFor(dive),
+            centerStamp: stampFor(dive),
             gearArrangement: gearArrangement,
             diveTypesById: diveTypesById,
             diveRolesById: diveRolesById,
@@ -229,7 +221,7 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
     PdfProfileSeries? profile,
     List<Signature>? signatures,
     required bool includeVerificationAreas,
-    String? stampSvg,
+    PdfStamp? centerStamp,
     required EquipmentArrangement gearArrangement,
     required Map<String, DiveTypeEntity> diveTypesById,
     required Map<String, DiveRole> diveRolesById,
@@ -287,7 +279,7 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
       if (includeVerificationAreas)
         ..._verificationSection(
           l10n,
-          stampSvg: stampSvg,
+          centerStamp: centerStamp,
           stampPlacement: StampPlacement.forDive(dive.id),
         ),
     ];
@@ -977,7 +969,7 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
 
   List<pw.Widget> _verificationSection(
     AppLocalizations l10n, {
-    String? stampSvg,
+    PdfStamp? centerStamp,
     StampPlacement stampPlacement = StampPlacement.centred,
   }) {
     return [
@@ -996,7 +988,7 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
           pw.SizedBox(width: 24),
           PdfSharedComponents.buildStampArea(
             label: l10n.pdf_officialStamp,
-            stampSvg: stampSvg,
+            stamp: centerStamp,
             placement: stampPlacement,
           ),
         ],

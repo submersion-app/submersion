@@ -33,6 +33,19 @@ void main() {
       expect(stamp!.viewBox.minX, -2.5);
       expect(stamp.viewBox.width, 12.75);
     });
+
+    for (final d in [
+      'M0 0L20 0L20 20L0 20ZM5 5L5 15L15 15L15 5Z',
+      'M0 0 10 0 10 10z',
+      ' M 0,0 L 10 , 0\n10 10 Z ',
+      'm1 1l2-3.5.5 4Z',
+      'M0 0L100000 -100000',
+    ]) {
+      test('the path data "$d"', () {
+        final body = '<path d="$d" fill="#000000"/>';
+        expect(StampSvg.parse(svg(body: body)), isNotNull);
+      });
+    }
   });
 
   group('StampSvg.withInk', () {
@@ -99,11 +112,49 @@ void main() {
       'no viewBox': svg(attrs: ''),
       'a viewBox with three numbers': svg(attrs: 'viewBox="0 0 10"'),
       'a viewBox with zero width': svg(attrs: 'viewBox="0 0 0 10"'),
+      'a viewBox with an exponent': svg(attrs: 'viewBox="0 0 1e+2 10"'),
+      'a viewBox too thin to scale': svg(attrs: 'viewBox="0 0 0.0001 10"'),
+      'a viewBox out of range': svg(attrs: 'viewBox="0 0 10 100001"'),
       'a viewBox with text': svg(attrs: 'viewBox="0 0 ten 10"'),
       'a foreign namespace':
           '<svg xmlns="http://example.invalid" '
           'viewBox="0 0 10 10">$path</svg>',
     };
+
+    // A PDF export throws on each of these, so one such stamp would cost the
+    // diver the whole logbook.
+    for (final d in [
+      ' ',
+      'e',
+      'M',
+      'Z',
+      '1 2 3',
+      'L1 1Z',
+      'M1 1',
+      'M1 1Z',
+      'M1 1L5',
+      'M1 1L5 5 5',
+      'M0 0L1 1ZL2 2',
+      'M0 0L1 1ZZ',
+      'M0 0L1. 1Z',
+      'M0 0L1,,1Z',
+      'M,0 0L1 1Z',
+      'M-..- 1',
+      'M0 0Leee 1Z',
+      'M0 0L1e 1Z',
+      'M0 0L1e55 1Z',
+      'M0 0L1e-99 1Z',
+      'M1e999 0L1 1Z',
+      'M0 0L100001 1Z',
+      'M0 0L${'9' * 400} 1Z',
+      'M0\u00a00L1 1Z',
+    ]) {
+      final shown = d.length > 30 ? '${d.substring(0, 30)}...' : d;
+      test('the malformed path data "$shown"', () {
+        final body = '<path d="$d" fill="#000000"/>';
+        expect(StampSvg.parse(svg(body: body)), isNull);
+      });
+    }
 
     for (final entry in cases.entries) {
       test(entry.key, () {

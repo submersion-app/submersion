@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pdf/widgets.dart' as pw;
 import 'package:submersion/core/services/pdf_templates/pdf_shared_components.dart';
+import 'package:submersion/core/services/pdf_templates/pdf_stamp.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_stamp_placement.dart';
 
 import '../../../helpers/pdf_text.dart';
@@ -17,6 +18,16 @@ void main() {
     expect(a.dx, b.dx);
     expect(a.dy, b.dy);
     expect(a.tilt, b.tilt);
+  });
+
+  test('a dive lands where it does on the web', () {
+    // The same values as in
+    // test/web/js_integers/stamp_placement_web_test.dart.
+    final placement = StampPlacement.forDive('a1');
+
+    expect(placement.dx, closeTo(-1.457, 0.001));
+    expect(placement.dy, closeTo(3.314, 0.001));
+    expect(placement.tilt, closeTo(-2.210, 0.001));
   });
 
   test('the shift stays within the maximum in both directions', () {
@@ -90,7 +101,7 @@ void main() {
           pw.Page(
             build: (_) => PdfSharedComponents.buildStampArea(
               label: 'Official Stamp',
-              stampSvg: stamp,
+              stamp: PdfStamp.tryParse(stamp),
               placement: placement,
             ),
           ),

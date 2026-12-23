@@ -3,9 +3,9 @@
 ///
 /// A stamp pressed by hand never lands dead centre or perfectly straight, so
 /// a printed stamp that sits square in the middle of every box looks
-/// machine-made. Each dive gets a small shift and tilt of its own. It is derived from the dive's id rather
-/// than drawn at random, so exporting the same logbook twice gives the same
-/// pages.
+/// machine-made. Each dive gets a small shift and tilt of its own. It is
+/// derived from the dive's id rather than drawn at random, so exporting the
+/// same logbook twice gives the same pages.
 class StampPlacement {
   const StampPlacement(this.dx, this.dy, [this.tilt = 0]);
 
@@ -48,11 +48,17 @@ class StampPlacement {
 
   /// 32-bit FNV-1a over the UTF-16 code units of [text]. A fixed hash, unlike
   /// `String.hashCode`, which Dart does not promise to keep across runs.
+  ///
+  /// The multiply takes the hash's halves apart: in one go it reaches about
+  /// 2^56, past the 2^53 up to which JavaScript holds integers exactly, and
+  /// the web build would stamp a dive in another spot than a native one.
   static int _fnv1a(String text) {
     var hash = 0x811C9DC5;
     for (final unit in text.codeUnits) {
       hash ^= unit;
-      hash = (hash * 0x01000193) & 0xFFFFFFFF;
+      final low = (hash & 0xFFFF) * 0x01000193;
+      final high = ((hash >>> 16) * 0x01000193) & 0xFFFF;
+      hash = (low + high * 0x10000) & 0xFFFFFFFF;
     }
     // Fold the high half in, so ids that differ only in their last
     // characters still move both coordinates.

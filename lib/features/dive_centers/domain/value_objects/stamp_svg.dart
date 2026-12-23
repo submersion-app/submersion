@@ -32,7 +32,19 @@ class StampSvg {
   /// The ink as an opaque ARGB value.
   final int inkColor;
 
-  static final _pathData = RegExp(r'^[MLZmlz0-9eE.,+\-\s]+$');
+  /// The furthest a coordinate may lie from zero. The vectorizer stays well
+  /// inside it; a PDF cannot hold a number from 1e21 up, and one in a stamp
+  /// would cost the diver the whole export.
+  static const maxCoordinate = 100000.0;
+
+  /// A number every renderer reads the same: digits on both sides of a point
+  /// that has any after it, and at most a one-digit exponent.
+  static final _pathNumber = RegExp(
+    r'[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:[eE][+-]?\d)?(?!\d)',
+  );
+  static final _pathSpace = RegExp(r'[ \t\r\n\f]*');
+  static final _pathSeparator = RegExp(r'[ \t\r\n\f]*,?[ \t\r\n\f]*');
+  static final _plainNumber = RegExp(r'^-?\d+(?:\.\d+)?$');
   static final _hexColour = RegExp(r'^#[0-9a-fA-F]{6}$');
   static const _fillRules = {'evenodd', 'nonzero'};
   static const _rootAttributes = {'xmlns', 'viewBox'};
@@ -70,7 +82,7 @@ class StampSvg {
       if (!_onlyAttributes(node, _pathAttributes)) return null;
 
       final d = node.getAttribute('d');
-      if (d == null || !_pathData.hasMatch(d)) return null;
+      if (d == null || !_isPathData(d)) return null;
       final pathFill = node.getAttribute('fill');
       if (pathFill == null || !_hexColour.hasMatch(pathFill)) return null;
       if (fill != null && pathFill.toLowerCase() != fill) return null;
@@ -100,6 +112,43 @@ class StampSvg {
 
   static final _fillAttribute = RegExp('fill="#[0-9a-fA-F]{6}"');
 
+  /// Whether [d] is well-formed straight-line path data that draws something.
+  ///
+  /// The PDF export throws on malformed data, and one bad stamp would cost
+  /// the diver every page, so the grammar is checked here: each outline opens
+  /// with a move, each move and line has whole pairs of numbers, and nothing
+  /// is drawn after a close until the next move.
+  static bool _isPathData(String d) {
+    var at = _pathSpace.matchAsPrefix(d)!.end;
+    var open = false, draws = false;
+    while (at < d.length) {
+      final command = d[at].toUpperCase();
+      at = _pathSpace.matchAsPrefix(d, at + 1)!.end;
+      if (command == 'Z') {
+        if (!open) return false;
+        open = false;
+        continue;
+      }
+      if (command != 'M' && (command != 'L' || !open)) return false;
+      open = true;
+
+      var numbers = 0;
+      for (
+        var number = _pathNumber.matchAsPrefix(d, at);
+        number != null;
+        number = _pathNumber.matchAsPrefix(d, at)
+      ) {
+        if (double.parse(number[0]!).abs() > maxCoordinate) return false;
+        numbers++;
+        at = _pathSeparator.matchAsPrefix(d, number.end)!.end;
+      }
+      if (numbers == 0 || numbers.isOdd) return false;
+      // Further pairs after a move are lines.
+      if (command == 'L' || numbers > 2) draws = true;
+    }
+    return draws;
+  }
+
   static bool _onlyAttributes(XmlElement element, Set<String> allowed) =>
       element.attributes.every((a) => allowed.contains(a.name.qualified));
 
@@ -108,10 +157,11 @@ class StampSvg {
     if (value == null) return null;
     final parts = value.trim().split(RegExp(r'[\s,]+'));
     if (parts.length != 4) return null;
-    final numbers = parts.map(double.tryParse).toList();
-    if (numbers.any((n) => n == null || !n.isFinite)) return null;
-    final [minX, minY, width, height] = numbers.cast<double>();
-    if (width <= 0 || height <= 0) return null;
+    if (!parts.every(_plainNumber.hasMatch)) return null;
+    final numbers = parts.map(double.parse).toList();
+    if (numbers.any((n) => n.abs() > maxCoordinate)) return null;
+    final [minX, minY, width, height] = numbers;
+    if (width < 1 || height < 1) return null;
     return (minX: minX, minY: minY, width: width, height: height);
   }
 }

@@ -4,6 +4,7 @@ import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
 import 'package:submersion/core/services/pdf_templates/pdf_date_formatter.dart';
+import 'package:submersion/core/services/pdf_templates/pdf_stamp.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_stamp_placement.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -249,14 +250,13 @@ class PdfSharedComponents {
     );
   }
 
-  /// The Official Stamp box: empty for a hand stamp, or holding [stampSvg],
-  /// a dive center's stamp already checked with `StampSvg.parse` (issue
-  /// #6013), fitted inside it and shifted and tilted by [placement] the way
-  /// a hand stamp lands a little off centre and askew.
+  /// The Official Stamp box: empty for a hand stamp, or holding [stamp], a
+  /// dive center's own (issue #6013), fitted inside it and shifted and tilted
+  /// by [placement] the way a hand stamp lands a little off centre and askew.
   static pw.Widget buildStampArea({
     required String label,
     double size = 100,
-    String? stampSvg,
+    PdfStamp? stamp,
     StampPlacement placement = StampPlacement.centred,
   }) {
     return pw.Container(
@@ -281,7 +281,7 @@ class PdfSharedComponents {
               border: pw.Border.all(color: PdfColors.grey400, width: 1.5),
               borderRadius: pw.BorderRadius.circular(4),
             ),
-            child: stampSvg == null
+            child: stamp == null
                 ? pw.Center(
                     child: pw.Text(
                       '',
@@ -299,10 +299,7 @@ class PdfSharedComponents {
                       angle: -placement.tilt * math.pi / 180,
                       child: pw.Padding(
                         padding: const pw.EdgeInsets.all(4),
-                        child: pw.SvgImage(
-                          svg: stampSvg,
-                          fit: pw.BoxFit.contain,
-                        ),
+                        child: stamp.widget(),
                       ),
                     ),
                   ),

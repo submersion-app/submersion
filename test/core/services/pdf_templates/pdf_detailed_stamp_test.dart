@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/pdf_templates.dart';
 import 'package:submersion/core/constants/units.dart';
@@ -52,11 +54,39 @@ void main() {
       .map((s) => RegExp(r'(^|\s)f\*(\s|$)').allMatches(s).length)
       .fold(0, (a, b) => a + b);
 
+  /// The pages' references to a shared drawing; these dives have no other.
+  int stampsShown(List<int> bytes) => pdfContentStreams(bytes)
+      .map((s) => RegExp(r'/X\d+ Do(\s|$)').allMatches(s).length)
+      .fold(0, (a, b) => a + b);
+
   test('a dive at a center with a stamp prints it in the box', () async {
     final bytes = await render([dive('d1', center('c1', stampSvg: stamp))]);
 
     expect(evenOddFills(bytes), greaterThan(0));
+    expect(stampsShown(bytes), 1);
     expect(pdfVisibleText(bytes), contains('Official Stamp'));
+  });
+
+  test('each page lists the stamp it draws under a valid PDF name', () async {
+    final bytes = await render([
+      dive('d1', center('c1', stampSvg: stamp)),
+      dive('d2', center('c2', stampSvg: stamp)),
+    ]);
+
+    final drawn = {
+      for (final content in pdfContentStreams(bytes))
+        for (final m in RegExp(r'/(X\d+) Do(\s|$)').allMatches(content)) m[1]!,
+    };
+    // A name in PDF starts with a slash. Without it the page's dictionary is
+    // malformed, and Apple's reader refuses the whole page.
+    final listed = {
+      for (final dict in RegExp(
+        r'/XObject\s*<<(.*?)>>',
+      ).allMatches(latin1.decode(bytes)))
+        ...dict[1]!.split(RegExp(r'\s*\d+ 0 R\s*')),
+    }..remove('');
+    expect(drawn, hasLength(2));
+    expect(listed, {for (final name in drawn) '/$name'});
   });
 
   test('the stamp is drawn in its own ink', () async {
@@ -101,7 +131,7 @@ void main() {
       final shared = center('c1', stampSvg: stamp);
       List<String> stampStreams(List<int> bytes) => pdfContentStreams(
         bytes,
-      ).where((s) => RegExp(r'(^|\s)f\*(\s|$)').hasMatch(s)).toList();
+      ).where((s) => RegExp(r'/X\d+ Do(\s|$)').hasMatch(s)).toList();
 
       final first = stampStreams(await render([dive('a1', shared)]));
       final again = stampStreams(await render([dive('a1', shared)]));
@@ -113,15 +143,36 @@ void main() {
     },
   );
 
-  test('dives at one center share one parse of its stamp', () async {
+  test('a malformed stamp leaves an empty box, not a failed export', () async {
+    for (final d in ['M', 'M1 1L5', 'M0 0Leee 1Z', 'M1e999 0L1 1Z']) {
+      final bytes = await render([
+        dive('d1', center('c1', stampSvg: stamp.replaceFirst('M0 0', '$d '))),
+      ]);
+
+      expect(evenOddFills(bytes), 0, reason: d);
+      expect(pdfVisibleText(bytes), contains('Official Stamp'), reason: d);
+    }
+  });
+
+  test("a center's stamp is in the file once, shown by each dive", () async {
     final shared = center('c1', stampSvg: stamp);
-    final template = PdfTemplateDetailed();
     final bytes = await render([
       for (var i = 0; i < 30; i++) dive('d$i', shared),
       dive('other', center('c2', stampSvg: stamp)),
-    ], template: template);
+    ]);
 
-    expect(template.debugStampParses, 2);
-    expect(evenOddFills(bytes), greaterThanOrEqualTo(31));
+    expect(evenOddFills(bytes), 2, reason: 'one drawing per center');
+    expect(stampsShown(bytes), 31, reason: 'one stamp per dive');
+  });
+
+  test('two exports from one template each hold the stamp', () async {
+    final template = PdfTemplateDetailed();
+    final dives = [dive('d1', center('c1', stampSvg: stamp))];
+
+    for (var i = 0; i < 2; i++) {
+      final bytes = await render(dives, template: template);
+      expect(evenOddFills(bytes), 1);
+      expect(stampsShown(bytes), 1);
+    }
   });
 }
