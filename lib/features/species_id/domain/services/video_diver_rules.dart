@@ -40,11 +40,13 @@ bool needsVideoDiverScan({
 }
 
 /// The tags among [tags] that name each of [tracks], by track id (issue
-/// #5887). A tag with a box and a moment names the one track it covers
-/// there ([tagCoversDiver]: more than half of the smaller box), the one it
-/// overlaps most by IoU; the track's box at the moment is worked out
-/// between its samples ([pathBoxAt]). A track not in view then, and a tag
-/// with no box or no moment, name nothing.
+/// #5887). A tag with a box and a moment names the track it overlaps most
+/// there, when that overlap is an IoU of [diverMatchOverlap] or more: a
+/// tag made from the diver's dot always does, while a face box inside a
+/// diver, perhaps someone behind them, names nobody and keeps its box. The
+/// track's box at the moment is worked out between its samples
+/// ([pathBoxAt]). A track not in view then, and a tag with no box or no
+/// moment, name nothing.
 Map<String, List<MediaPersonTag>> tagsNamingTracks(
   List<DiverTrack> tracks,
   List<MediaPersonTag> tags,
@@ -64,8 +66,9 @@ Map<String, List<MediaPersonTag>> tagsNamingTracks(
     var bestOverlap = -1.0;
     for (final track in tracks) {
       final there = pathBoxAt(track.path, at.inMilliseconds);
-      if (there == null || !tagCoversDiver(box, there)) continue;
+      if (there == null) continue;
       final overlap = box.iou(there);
+      if (overlap < diverMatchOverlap - 1e-9) continue;
       if (overlap > bestOverlap) {
         best = track.id;
         bestOverlap = overlap;
@@ -136,8 +139,8 @@ class DiverLabel extends Equatable {
 }
 
 /// The divers of [tracks] in view at [ms], playing or paused, but those
-/// [dismissed]: each named by the tag of [names] nearest in time
-/// ([nameAt]).
+/// [dismissed] that no tag names (a name beats a dismissal): each named by
+/// the tag of [names] nearest in time ([nameAt]).
 List<DiverLabel> diverLabelsAt(
   List<DiverTrack> tracks, {
   required Map<String, List<MediaPersonTag>> names,
@@ -145,7 +148,7 @@ List<DiverLabel> diverLabelsAt(
   required int ms,
 }) => [
   for (final track in tracks)
-    if (!dismissed.contains(track.id))
+    if (!dismissed.contains(track.id) || (names[track.id]?.isNotEmpty ?? false))
       if (smoothedPathBoxAt(track.path, ms) case final box?)
         DiverLabel(
           trackId: track.id,

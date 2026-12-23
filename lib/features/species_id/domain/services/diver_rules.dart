@@ -99,11 +99,34 @@ bool _dismissed(DetectedBox mark, List<IdentificationBox> dismissals) =>
 bool fishDotHiddenBy(IdentificationBox fish, List<DetectedBox> marks) =>
     marks.any((m) => m.box.iou(fish) >= diverMatchOverlap - _slack);
 
-/// Whether a tag's box covers a diver's (issue #5887): they share more than
-/// half of the smaller of the two, so a face tag inside a diver's box
-/// counts.
-bool tagCoversDiver(IdentificationBox tag, IdentificationBox mark) =>
-    _covers(tag, mark);
+/// Which tag is each found diver's name pill, by index: mark index to tag
+/// index (issue #5887). Stricter than naming a mark ([diverMarkNames]): a
+/// tag must overlap the diver's box at an IoU of [diverMatchOverlap] or
+/// more, and of several such tags on one diver only the best matching one
+/// counts. A tag made from the diver's dot always qualifies; a face box
+/// inside a diver, which may be someone the detector missed behind them,
+/// does not, and keeps its own box.
+Map<int, int> diverPillTags(List<DetectedBox> marks, List<FaceBox> tags) {
+  final best = <int, ({int tag, double overlap})>{};
+  for (final (t, tag) in tags.indexed) {
+    final box = _boxOf(tag);
+    int? mark;
+    var overlap = -1.0;
+    for (final (m, found) in marks.indexed) {
+      final o = box.iou(found.box);
+      if (o > overlap) {
+        mark = m;
+        overlap = o;
+      }
+    }
+    if (mark == null || overlap < diverMatchOverlap - _slack) continue;
+    final held = best[mark];
+    if (held == null || overlap > held.overlap) {
+      best[mark] = (tag: t, overlap: overlap);
+    }
+  }
+  return {for (final e in best.entries) e.key: e.value.tag};
+}
 
 bool _covers(IdentificationBox tag, IdentificationBox mark) {
   final smaller = tag.area < mark.area ? tag.area : mark.area;

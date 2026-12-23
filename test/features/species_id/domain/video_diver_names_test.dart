@@ -142,6 +142,27 @@ void main() {
     });
   });
 
+  group('strict naming (issue #5887)', () {
+    test('a face tag inside a diver names nothing', () {
+      // A face box well inside the diver's box at 2 s: it covers the
+      // diver's box by most of its own area, but overlaps it by IoU far
+      // under 0.5, so it may be someone the detector missed behind them.
+      final named = tagsNamingTracks(
+        [_track('near')],
+        [_tag('face', x: 0.18, atMs: 2000, width: 0.05)],
+      );
+      expect(named, isEmpty);
+    });
+
+    test('a tag overlapping a diver by half or more names them', () {
+      final named = tagsNamingTracks(
+        [_track('near')],
+        [_tag('t1', x: 0.14 + 0.2 / 3, atMs: 2000)],
+      );
+      expect(named.keys, ['near']);
+    });
+  });
+
   group('diverLabelsAt (issue #5887)', () {
     test('each track in view gets its box and its name, if any', () {
       final near = _track('near');
@@ -169,6 +190,21 @@ void main() {
         ms: 1500,
       );
       expect(labels, isEmpty);
+    });
+  });
+
+  group('a name beats a dismissal (issue #5887)', () {
+    test('a named track that is also dismissed keeps its name', () {
+      final tag = _tag('t1', x: 0.14, atMs: 2000);
+      final labels = diverLabelsAt(
+        [_track('a')],
+        names: {
+          'a': [tag],
+        },
+        dismissed: const {'a'},
+        ms: 1500,
+      );
+      expect(labels.single.tag, tag);
     });
   });
 }

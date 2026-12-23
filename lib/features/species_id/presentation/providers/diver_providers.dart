@@ -77,9 +77,9 @@ List<DiverDismissal> diverDismissalsShown(
   ];
 }
 
-/// The photo's found divers a people tag names (issue #5887), each with
-/// the chip of the tag naming it: drawn with the person's name in a pill,
-/// as a named animal is, in place of the tag's box.
+/// The photo's found divers whose name pill a people tag is (issue #5887,
+/// [diverPillTags]), each with that tag's chip: drawn with the person's
+/// name in a pill, as a named animal is, in place of the tag's box.
 List<({DetectedBox mark, MediaPersonChip chip})> namedDiverMarksShown(
   WidgetRef ref,
   String mediaId,
@@ -91,9 +91,9 @@ List<({DetectedBox mark, MediaPersonChip chip})> namedDiverMarksShown(
     for (final chip in peopleChipsShown(ref, mediaId, sitting))
       if (chip.tag.box != null) chip,
   ];
-  final names = diverMarkNames(marks, [for (final c in chips) c.tag.box!]);
+  final pills = diverPillTags(marks, [for (final c in chips) c.tag.box!]);
   return [
-    for (final MapEntry(key: t, value: m) in names.entries)
+    for (final MapEntry(key: m, value: t) in pills.entries)
       (mark: marks[m], chip: chips[t]),
   ];
 }
