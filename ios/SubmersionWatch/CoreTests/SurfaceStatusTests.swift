@@ -1,0 +1,152 @@
+import XCTest
+
+@testable import SubmersionWatchCore
+
+final class SurfaceStatusTests: XCTestCase {
+    private let t0 = Date(timeIntervalSince1970: 1_798_000_000)
+    private func at(_ minutes: Double) -> Date { t0.addingTimeInterval(minutes * 60) }
+
+    private func state(
+        enabled: Bool = true, computed: Double, inWater: Double? = nil, surfaced: Double? = nil,
+        noFlyUntil: Double? = nil, preset: NoFlyPreset = .standard
+    ) -> PhoneState {
+        PhoneState(
+            enabled: enabled, diverName: "Alex", computedAt: at(computed),
+            inWaterSince: inWater.map(at), lastSurfacedAt: surfaced.map(at),
+            noFlyUntil: noFlyUntil.map(at), noFlyCategory: nil, noFlyPreset: preset,
+            distanceUnit: .kilometers, timeFormat: .h24, sitesHash: "")
+    }
+
+    private func entered(_ minutes: Double) -> Mark {
+        Mark(id: "e\(minutes)", action: .entered, at: at(minutes), enteredId: nil, fix: nil)
+    }
+
+    private func surfaced(_ minutes: Double) -> Mark {
+        Mark(id: "s\(minutes)", action: .surfaced, at: at(minutes), enteredId: "e", fix: nil)
+    }
+
+    private func resolve(
+        _ state: PhoneState?, entered: Mark? = nil, surfaced: Mark? = nil, now: Double
+    ) -> SurfaceStatus {
+        SurfaceStatus.resolve(state: state, lastEntered: entered, lastSurfaced: surfaced, now: at(now))
+    }
+
+    func testNoStateIsNotLinked() {
+        XCTAssertEqual(resolve(nil, now: 0), .notLinked)
+    }
+
+    func testALinkTurnedOffIsNotLinked() {
+        XCTAssertEqual(resolve(state(enabled: false, computed: 0, surfaced: -30), now: 0), .notLinked)
+    }
+
+    func testThePhonesOpenDiveIsInTheWater() {
+        XCTAssertEqual(resolve(state(computed: 0, inWater: -10), now: 5), .inWater(since: at(-10)))
+    }
+
+    func testThePhonesSurfacingAndDeadline() {
+        let status = resolve(state(computed: 0, surfaced: -30, noFlyUntil: 600), now: 5)
+        XCTAssertEqual(
+            status, .surface(since: at(-30), noFly: NoFlyLine(until: at(600), estimated: false)))
+    }
+
+    func testADeadlineThatHasPassedIsOkToFly() {
+        let status = resolve(state(computed: 0, surfaced: -900, noFlyUntil: -1), now: 5)
+        XCTAssertEqual(status, .surface(since: at(-900), noFly: nil))
+    }
+
+    func testNothingInTwoDaysIsIdle() {
+        XCTAssertEqual(resolve(state(computed: 0, surfaced: -49 * 60), now: 5), .idle)
+        XCTAssertEqual(resolve(state(computed: 0), now: 5), .idle)
+    }
+
+    func testARunningDeadlineKeepsAnOldSurfacingOnScreen() {
+        // Strict preset after a deco dive: 48 hours.
+        let status = resolve(state(computed: 0, surfaced: -47 * 60, noFlyUntil: 60), now: 5)
+        XCTAssertEqual(
+            status, .surface(since: at(-47 * 60), noFly: NoFlyLine(until: at(60), estimated: false)))
+    }
+
+    func testTheWatchsOwnEntryIsInTheWaterBeforeThePhoneHears() {
+        // The phone's state is older than the tap.
+        XCTAssertEqual(
+            resolve(state(computed: -60, surfaced: -300), entered: entered(-10), now: 0),
+            .inWater(since: at(-10)))
+    }
+
+    func testAPhoneStateComputedLaterStillHasNotSeenAQueuedEntry() {
+        // The phone pushed for another reason; the mark is still on its way.
+        XCTAssertEqual(
+            resolve(state(computed: -2, surfaced: -300), entered: entered(-10), now: 0),
+            .inWater(since: at(-10)))
+    }
+
+    func testThePhoneClosingTheWatchsDiveEndsIt() {
+        // Surfaced was tapped on the phone, after the watch's entry.
+        let status = resolve(
+            state(computed: 0, surfaced: -1, noFlyUntil: 1439), entered: entered(-40), now: 1)
+        XCTAssertEqual(
+            status, .surface(since: at(-1), noFly: NoFlyLine(until: at(1439), estimated: false)))
+    }
+
+    func testTheWatchsOwnSurfacingCountsFromTheTapWithAnEstimate() {
+        let status = resolve(
+            state(computed: -120), entered: entered(-50), surfaced: surfaced(-5), now: 0)
+        XCTAssertEqual(
+            status,
+            .surface(since: at(-5), noFly: NoFlyLine(until: at(-5 + 24 * 60), estimated: true)))
+    }
+
+    func testTheEstimateUsesTheStrictPreset() {
+        let status = resolve(
+            state(computed: -120, preset: .strict), entered: entered(-50), surfaced: surfaced(-5),
+            now: 0)
+        XCTAssertEqual(
+            status,
+            .surface(since: at(-5), noFly: NoFlyLine(until: at(-5 + 48 * 60), estimated: true)))
+    }
+
+    func testAnEarlierDeadlineFromThePhoneNeverShortensTheEstimate() {
+        // An older deco dive on strict still has longer to run than this one.
+        let status = resolve(
+            state(computed: -120, surfaced: -600, noFlyUntil: 2500), entered: entered(-50),
+            surfaced: surfaced(-5), now: 0)
+        XCTAssertEqual(
+            status, .surface(since: at(-5), noFly: NoFlyLine(until: at(2500), estimated: true)))
+    }
+
+    func testThePhonesAnswerReplacesTheEstimate() {
+        // The phone has the dive: its surfacing matches the tap.
+        let status = resolve(
+            state(computed: 1, surfaced: -5, noFlyUntil: 715), entered: entered(-50),
+            surfaced: surfaced(-5), now: 2)
+        XCTAssertEqual(
+            status, .surface(since: at(-5), noFly: NoFlyLine(until: at(715), estimated: false)))
+    }
+
+    func testAPhoneStateThatHasNotSeenTheSurfacingKeepsTheEstimate() {
+        let status = resolve(
+            state(computed: 1, surfaced: -300, noFlyUntil: 400), entered: entered(-50),
+            surfaced: surfaced(-5), now: 2)
+        XCTAssertEqual(
+            status,
+            .surface(since: at(-5), noFly: NoFlyLine(until: at(-5 + 24 * 60), estimated: true)))
+    }
+
+    func testANewDiveOnThePhoneAfterTheWatchsSurfacingIsInTheWater() {
+        let status = resolve(
+            state(computed: 30, inWater: 20), entered: entered(-50), surfaced: surfaced(-5), now: 31)
+        XCTAssertEqual(status, .inWater(since: at(20)))
+    }
+
+    func testAnOldOwnSurfacingWithItsEstimateRunOutIsIdle() {
+        let status = resolve(
+            state(computed: -4000), entered: entered(-3050), surfaced: surfaced(-3000), now: 0)
+        XCTAssertEqual(status, .idle)
+    }
+
+    func testASecondEntryAfterASurfacingIsInTheWaterAgain() {
+        XCTAssertEqual(
+            resolve(state(computed: -200), entered: entered(-10), surfaced: surfaced(-60), now: 0),
+            .inWater(since: at(-10)))
+    }
+}
