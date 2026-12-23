@@ -297,10 +297,12 @@ class _PlanItemRow extends StatelessWidget {
         ? storedPressure
         : pressureChange.newValue as num?;
     // A reference reads by the name of what it points at, and so does each
-    // one in a list of them.
+    // one in a list of ids. Another list may hold a word that is also an id,
+    // as shore is both an entry method and a dive type.
     String shown(String key, Object? value, num? pressure) => switch (value) {
       final String id when item.names.containsKey(id) => named(id),
-      final List<Object?> ids when ids.any(item.names.containsKey) =>
+      final List<Object?> ids
+          when key.endsWith('_ids') && ids.any(item.names.containsKey) =>
         ids.map((id) => shown(key, id, pressure)).join(', '),
       _ => agentValueText(l, units, key, value, workingPressureBar: pressure),
     };
@@ -388,6 +390,13 @@ String agentValueText(
   num? workingPressureBar,
 }) {
   if (value == null || value is List && value.isEmpty) {
+    // A site's own dive types: null follows its site types, an empty list
+    // adds none, so the two read as the site editor words them.
+    if (key == 'dive_type_ids') {
+      return value == null
+          ? l.diveSites_diveTypesUseDefaults
+          : l.diveSites_diveTypesNoneFromSite;
+    }
     return l.settings_agentAccess_confirm_none;
   }
   // A list written whole, such as a preset's entries: each item reads as it

@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart' show DayType;
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
@@ -10,6 +11,8 @@ import 'package:submersion/features/equipment/data/repositories/equipment_observ
 import 'package:submersion/features/equipment/domain/entities/equipment_observation.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/trips/data/repositories/itinerary_day_repository.dart';
+import 'package:submersion/features/trips/domain/entities/itinerary_day.dart';
 
 import '../../../../helpers/test_database.dart';
 import 'child_write_harness.dart';
@@ -383,6 +386,32 @@ void main() {
       await choose('trips', trip, own);
 
       expect(await rest('trips', trip), before);
+    });
+
+    // The trip save drops an empty day outside the trip's dates, which a
+    // sync can bring; a cover alone never runs that save.
+    test('a cover alone claims no itinerary day', () async {
+      final at = DateTime.utc(2024, 3, 1);
+      await ItineraryDayRepository().saveAll([
+        ItineraryDay(
+          id: 'outside',
+          tripId: trip,
+          dayNumber: 1,
+          date: DateTime.utc(2024, 4, 20),
+          dayType: DayType.diveDay,
+          createdAt: at,
+          updatedAt: at,
+        ),
+      ]);
+      final own = await photo(trip: trip);
+
+      Future<Map<String, int>> parts(Map<String, Object?> fields) async =>
+          (await h.preview([
+            updateOp('trips', trip, fields),
+          ])).items.single.reach.parts;
+
+      expect(await parts({'name': 'Curacao'}), {'trip_itinerary_days': 1});
+      expect(await parts({'cover_media_id': own}), isEmpty);
     });
 
     test('a cover and a new name save together', () async {

@@ -544,8 +544,14 @@ void main() {
                   ['type-1'],
                   ['type-1', 'type-2', 'type-gone'],
                 ),
+                // A built-in dive type has the id shore too.
+                'entry_methods': FieldChange(<String>[], ['shore', 'jetty']),
               },
-              names: {'type-1': 'Wreck', 'type-2': 'Night muck'},
+              names: {
+                'type-1': 'Wreck',
+                'type-2': 'Night muck',
+                'shore': 'Beach day',
+              },
             ),
           ],
         ),
@@ -559,6 +565,7 @@ void main() {
       find.textContaining('Wreck \u2192 Wreck, Night muck, type-gone'),
       findsOneWidget,
     );
+    expect(find.textContaining('\u2192 shore, jetty'), findsOneWidget);
     await _close(tester);
   });
 

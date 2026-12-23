@@ -55,4 +55,16 @@ void main() {
       isNot(altitudeOnly.formatAltitude(1200)),
     );
   });
+
+  // Null follows the site's types; an empty list adds none.
+  test('a site\'s dive types tell the default from no types', () {
+    expect(
+      agentValueText(l, feet, 'dive_type_ids', null),
+      l.diveSites_diveTypesUseDefaults,
+    );
+    expect(
+      agentValueText(l, feet, 'dive_type_ids', const <String>[]),
+      l.diveSites_diveTypesNoneFromSite,
+    );
+  });
 }
