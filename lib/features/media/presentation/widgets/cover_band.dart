@@ -47,6 +47,7 @@ class CoverBand extends StatelessWidget {
     this.actions = const [],
     this.height,
     this.titleMaxLines = 1,
+    this.onImageFailed,
   });
 
   final MediaItem item;
@@ -68,6 +69,10 @@ class CoverBand extends StatelessWidget {
   /// How many lines [title] may take: two where the band is narrowed, as
   /// beside Site Details' map, so a long name still reads (issue #5906).
   final int titleMaxLines;
+
+  /// Told that [item] cannot be drawn here, for a caller that would rather
+  /// show another photo than the placeholder (issue #6062).
+  final VoidCallback? onImageFailed;
 
   /// The band's height at [width].
   static double heightFor(double width) =>
@@ -109,6 +114,7 @@ class CoverBand extends StatelessWidget {
                   thumbnail: item.isVideo,
                   fit: BoxFit.cover,
                   targetSize: Size(decodeWidth, decodeHeight),
+                  onImageFailed: onImageFailed,
                 ),
                 if (title != null)
                   DecoratedBox(

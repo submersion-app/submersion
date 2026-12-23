@@ -21,8 +21,24 @@ class _CountingCovers extends CoverPhotoRepository {
   final viewers = <String?>[];
   final changes = StreamController<void>.broadcast();
 
+  /// What [automaticTripCovers] gives, or null to fail the read.
+  List<MediaItem>? automatic = const [];
+
   @override
   Stream<void> watchChanges() => changes.stream;
+
+  @override
+  Stream<void> watchTripCoverChanges() => changes.stream;
+
+  @override
+  Future<List<MediaItem>> automaticTripCovers(
+    String tripId, {
+    String? viewerId,
+    int limit = 3,
+  }) async {
+    viewers.add(viewerId);
+    return automatic ?? (throw StateError('the read failed'));
+  }
 
   @override
   Future<Map<String, String>> validCovers(
@@ -143,6 +159,59 @@ void main() {
       )).future,
     );
     expect(repository.viewers, ['ann', 'ann']);
+  });
+
+  // The photo a trip shows until a cover is chosen (issue #6062).
+  group('the automatic trip cover', () {
+    MediaItem photo(String id) => MediaItem(
+      id: id,
+      filePath: '/p/$id.jpg',
+      mediaType: MediaType.photo,
+      takenAt: DateTime.utc(2027, 3, 7),
+      createdAt: DateTime.utc(2027, 3, 7),
+      updatedAt: DateTime.utc(2027, 3, 7),
+    );
+
+    Future<ProviderSubscription<MediaItem?>> pick() async {
+      final sub = container.listen(automaticTripCoverProvider('t1'), (_, _) {});
+      await container.read(automaticTripCoversProvider('t1').future);
+      return sub;
+    }
+
+    test('is the best of the trip\'s photos, as the current profile sees '
+        'them', () async {
+      repository.automatic = [photo('a'), photo('b')];
+      final sub = await pick();
+      expect(sub.read()?.id, 'a');
+      expect(repository.viewers, ['ann']);
+    });
+
+    test('moves past photos that could not be drawn, then gives up', () async {
+      repository.automatic = [photo('a'), photo('b'), photo('c')];
+      final sub = await pick();
+      final failed = container.read(failedCardPhotosProvider.notifier);
+      failed.markFailed('a');
+      expect(sub.read()?.id, 'b');
+      failed
+        ..markFailed('b')
+        ..markFailed('c');
+      expect(sub.read(), isNull);
+    });
+
+    test('follows a change to the trip\'s photos', () async {
+      final sub = await pick();
+      expect(sub.read(), isNull);
+      repository.automatic = [photo('new')];
+      repository.changes.add(null);
+      await Future<void>.delayed(Duration.zero);
+      await container.read(automaticTripCoversProvider('t1').future);
+      expect(sub.read()?.id, 'new');
+    });
+
+    test('is none when the read fails', () async {
+      repository.automatic = null;
+      expect((await pick()).read(), isNull);
+    });
   });
 
   test('coverMediaProvider resolves a qualifying id', () async {

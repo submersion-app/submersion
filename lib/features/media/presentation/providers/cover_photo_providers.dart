@@ -1,10 +1,13 @@
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_log/domain/card_photo/card_photo.dart';
 import 'package:submersion/features/dive_log/presentation/providers/card_photo_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+
+final _log = LoggerService.forClass(CoverPhotoRepository);
 
 /// Cover photos for sites, dives and trips (issue #2023).
 final coverPhotoRepositoryProvider = Provider<CoverPhotoRepository>(
@@ -44,6 +47,38 @@ final coverCandidatesProvider = FutureProvider.autoDispose
       ref.invalidateSelfWhen(repository.watchChanges());
       final viewerId = await ref.watch(validatedCurrentDiverIdProvider.future);
       return repository.candidates(key.owner, key.ownerId, viewerId: viewerId);
+    });
+
+/// The few photos a trip with no chosen cover may show, best first (issue
+/// #6062), as the current profile sees them. A failed read is logged and
+/// gives none: the photo is decoration, and the header does without.
+final automaticTripCoversProvider = FutureProvider.autoDispose
+    .family<List<MediaItem>, String>((ref, tripId) async {
+      try {
+        final repository = ref.watch(coverPhotoRepositoryProvider);
+        ref.invalidateSelfWhen(repository.watchTripCoverChanges());
+        final viewerId = await ref.watch(
+          validatedCurrentDiverIdProvider.future,
+        );
+        return await repository.automaticTripCovers(tripId, viewerId: viewerId);
+      } catch (e, stackTrace) {
+        _log.error(
+          'Could not read an automatic cover for trip $tripId',
+          error: e,
+          stackTrace: stackTrace,
+        );
+        return const [];
+      }
+    });
+
+/// The first of [automaticTripCoversProvider]'s photos this device has not
+/// failed to draw this session, or null for none (also while loading).
+final automaticTripCoverProvider = Provider.autoDispose
+    .family<MediaItem?, String>((ref, tripId) {
+      final photos = ref.watch(automaticTripCoversProvider(tripId)).value;
+      if (photos == null || photos.isEmpty) return null;
+      final failed = ref.watch(failedCardPhotosProvider);
+      return photos.where((photo) => !failed.contains(photo.id)).firstOrNull;
     });
 
 /// Every record of a kind with a cover that passes the rule, read in one

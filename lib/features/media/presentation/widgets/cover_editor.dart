@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_log/presentation/providers/card_photo_providers.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/pages/media_viewer_launcher.dart';
@@ -12,11 +13,10 @@ import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
-/// The cover a header shows (issue #2023): the one held in the page's
-/// sitting while the record is unlocked, else [storedId], resolved under
-/// the rule. Null for none, or while the photo loads, so a page with no
-/// cover never draws a band.
-MediaItem? watchShownCover<T>(
+/// The cover a header holds (issue #2023): the one in the page's sitting
+/// while the record is unlocked, else [storedId], resolved under the rule.
+/// Data null for none.
+AsyncValue<MediaItem?> watchHeldCover<T>(
   WidgetRef ref,
   BuildContext context, {
   required CoverOwner owner,
@@ -26,11 +26,39 @@ MediaItem? watchShownCover<T>(
 }) {
   final session = RecordEditScope.maybeOf<T>(context)?.session;
   final id = session == null ? storedId : session.valueOf(field);
-  if (id == null) return null;
-  return ref
-      .watch(coverMediaProvider((owner: owner, ownerId: ownerId, mediaId: id)))
-      .value;
+  if (id == null) return const AsyncData(null);
+  return ref.watch(
+    coverMediaProvider((owner: owner, ownerId: ownerId, mediaId: id)),
+  );
 }
+
+/// Whether [cover] is on its first read: it may yet turn out to qualify.
+bool isReadingCover(AsyncValue<MediaItem?> cover) =>
+    cover.isLoading && !cover.hasValue;
+
+/// [watchHeldCover]'s photo. Null for none, or while the photo loads, so a
+/// page with no cover never draws a band.
+MediaItem? watchShownCover<T>(
+  WidgetRef ref,
+  BuildContext context, {
+  required CoverOwner owner,
+  required String ownerId,
+  required String? storedId,
+  required EditField<T, String?> field,
+}) => watchHeldCover<T>(
+  ref,
+  context,
+  owner: owner,
+  ownerId: ownerId,
+  storedId: storedId,
+  field: field,
+).value;
+
+/// Passes over [item] for the rest of the session, so the next automatic
+/// photo is tried (issue #6062). For a cover nobody chose: a chosen one
+/// keeps its place and its placeholder.
+void markCoverFailed(WidgetRef ref, MediaItem item) =>
+    ref.read(failedCardPhotosProvider.notifier).markFailed(item.id);
 
 /// Opens the cover photo in the viewer.
 void openCoverPhoto(BuildContext context, MediaItem item) =>
@@ -38,10 +66,18 @@ void openCoverPhoto(BuildContext context, MediaItem item) =>
 
 /// A [CoverBand] with the header card's rounded corners.
 class HeaderCoverBand extends StatelessWidget {
-  const HeaderCoverBand({super.key, required this.item, this.title});
+  const HeaderCoverBand({
+    super.key,
+    required this.item,
+    this.title,
+    this.onImageFailed,
+  });
 
   final MediaItem item;
   final String? title;
+
+  /// As [CoverBand.onImageFailed].
+  final VoidCallback? onImageFailed;
 
   @override
   Widget build(BuildContext context) => ClipRRect(
@@ -50,6 +86,7 @@ class HeaderCoverBand extends StatelessWidget {
       item: item,
       title: title,
       onTap: () => openCoverPhoto(context, item),
+      onImageFailed: onImageFailed,
     ),
   );
 }
@@ -65,12 +102,18 @@ class CoverEditor<T> extends ConsumerWidget {
     required this.field,
     required this.owner,
     required this.ownerId,
+    this.automaticBand,
   });
 
   final EditSession<T> session;
   final EditField<T, String?> field;
   final CoverOwner owner;
   final String ownerId;
+
+  /// What stands in while no held cover is shown, with its own spacing
+  /// below: a trip's automatic photo (issue #6062). Null for a record that
+  /// picks none.
+  final Widget? automaticBand;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -87,17 +130,16 @@ class CoverEditor<T> extends ConsumerWidget {
         if (id == null && (candidates == null || candidates.isEmpty)) {
           return const SizedBox.shrink();
         }
-        final item = id == null
-            ? null
-            : ref
-                  .watch(
-                    coverMediaProvider((
-                      owner: owner,
-                      ownerId: ownerId,
-                      mediaId: id,
-                    )),
-                  )
-                  .value;
+        final held = id == null
+            ? const AsyncData<MediaItem?>(null)
+            : ref.watch(
+                coverMediaProvider((
+                  owner: owner,
+                  ownerId: ownerId,
+                  mediaId: id,
+                )),
+              );
+        final item = held.value;
         return Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: Spacing.s12,
@@ -110,7 +152,8 @@ class CoverEditor<T> extends ConsumerWidget {
               if (item != null) ...[
                 HeaderCoverBand(item: item),
                 const SizedBox(height: Spacing.s8),
-              ],
+              ] else if (!isReadingCover(held))
+                ?automaticBand,
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: CoverEditActions(
