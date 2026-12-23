@@ -14,6 +14,11 @@ Finder _button(String label) => find.widgetWithText(DiveDayActionButton, label);
 
 /// The Dive day page and its three plain steps (#6052).
 void main() {
+  // One test swaps the geolocator again part-way through; put the real one
+  // back whatever a test leaves.
+  final defaultGeolocator = GeolocatorPlatform.instance;
+  tearDown(() => GeolocatorPlatform.instance = defaultGeolocator);
+
   group('Ready', () {
     testWidgets('with nothing going on: Start dive day, and a smaller '
         'Entered water', (tester) async {
