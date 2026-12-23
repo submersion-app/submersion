@@ -26011,6 +26011,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'מאפיינים שסומנו במפת האתר';
 
   @override
+  String get siteDetailSection_weather_description =>
+      'מזג האוויר הנוכחי ותחזית לחמישה ימים';
+
+  @override
   String get siteDetailSection_tide_description => 'גרף מחזור גאות ושפל וזמן';
 
   @override
@@ -72548,6 +72552,110 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_siteDiveTypeIds => 'סוגי צלילה כאן';
+
+  @override
+  String get siteWeather_title => 'מזג אוויר';
+
+  @override
+  String get siteWeather_now => 'עכשיו';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'רוח $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'רוח $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'משבים $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'גלים $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'גלים $height, $seconds שנ\'';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'ים $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return 'מקסימום $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'מינימום $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'גשם $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => 'בוקר';
+
+  @override
+  String get siteWeather_midday => 'צהריים';
+
+  @override
+  String get siteWeather_afternoon => 'אחר הצהריים';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'עודכן $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'העדכון נכשל';
+
+  @override
+  String get siteWeather_unavailable => 'התחזית אינה זמינה';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'נתוני הגלים אינם זמינים';
+
+  @override
+  String get siteWeather_offshoreEstimate => 'הגלים הם הערכה לים הפתוח.';
+
+  @override
+  String get siteWeather_credit => 'נתוני מזג האוויר מאת Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'צפון';
+
+  @override
+  String get siteWeather_dir_ne => 'צפון-מזרח';
+
+  @override
+  String get siteWeather_dir_e => 'מזרח';
+
+  @override
+  String get siteWeather_dir_se => 'דרום-מזרח';
+
+  @override
+  String get siteWeather_dir_s => 'דרום';
+
+  @override
+  String get siteWeather_dir_sw => 'דרום-מערב';
+
+  @override
+  String get siteWeather_dir_w => 'מערב';
+
+  @override
+  String get siteWeather_dir_nw => 'צפון-מערב';
 
   @override
   String siteTypes_addsDiveTypes(String names) {

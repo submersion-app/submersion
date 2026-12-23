@@ -27054,6 +27054,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'المعالم المحددة على خريطة الموقع';
 
   @override
+  String get siteDetailSection_weather_description =>
+      'الطقس الحالي وتوقعات خمسة أيام';
+
+  @override
   String get siteDetailSection_tide_description =>
       'رسم بياني لدورة المد والجزر والتوقيت';
 
@@ -75293,6 +75297,110 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_siteDiveTypeIds => 'أنواع الغوص هنا';
+
+  @override
+  String get siteWeather_title => 'الطقس';
+
+  @override
+  String get siteWeather_now => 'الآن';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'الرياح $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'الرياح $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'الهبات $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'الأمواج $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'الأمواج $height، $seconds ث';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'البحر $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return 'العظمى $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'الصغرى $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'المطر $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => 'الصباح';
+
+  @override
+  String get siteWeather_midday => 'الظهيرة';
+
+  @override
+  String get siteWeather_afternoon => 'بعد الظهر';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'آخر تحديث $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'تعذر التحديث';
+
+  @override
+  String get siteWeather_unavailable => 'التوقعات غير متاحة';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'بيانات الأمواج غير متاحة';
+
+  @override
+  String get siteWeather_offshoreEstimate => 'الأمواج تقدير لعرض البحر.';
+
+  @override
+  String get siteWeather_credit => 'بيانات الطقس من Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'شمال';
+
+  @override
+  String get siteWeather_dir_ne => 'شمال شرق';
+
+  @override
+  String get siteWeather_dir_e => 'شرق';
+
+  @override
+  String get siteWeather_dir_se => 'جنوب شرق';
+
+  @override
+  String get siteWeather_dir_s => 'جنوب';
+
+  @override
+  String get siteWeather_dir_sw => 'جنوب غرب';
+
+  @override
+  String get siteWeather_dir_w => 'غرب';
+
+  @override
+  String get siteWeather_dir_nw => 'شمال غرب';
 
   @override
   String siteTypes_addsDiveTypes(String names) {

@@ -26544,6 +26544,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Auf der Tauchplatzkarte markierte Merkmale';
 
   @override
+  String get siteDetailSection_weather_description =>
+      'Aktuelles Wetter und eine Fünf-Tage-Vorhersage';
+
+  @override
   String get siteDetailSection_tide_description =>
       'Gezeitenzyklusdiagramm und Zeiten';
 
@@ -73906,6 +73910,111 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_siteDiveTypeIds => 'Tauchgangsarten hier';
+
+  @override
+  String get siteWeather_title => 'Wetter';
+
+  @override
+  String get siteWeather_now => 'Jetzt';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'Wind $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'Wind $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'Böen $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'Wellen $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'Wellen $height, $seconds s';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'Meer $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return 'Höchstwert $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'Tiefstwert $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'Regen $percent %';
+  }
+
+  @override
+  String get siteWeather_morning => 'Morgens';
+
+  @override
+  String get siteWeather_midday => 'Mittags';
+
+  @override
+  String get siteWeather_afternoon => 'Nachmittags';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'Aktualisiert $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'Aktualisierung fehlgeschlagen';
+
+  @override
+  String get siteWeather_unavailable => 'Vorhersage nicht verfügbar';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'Wellen nicht verfügbar';
+
+  @override
+  String get siteWeather_offshoreEstimate =>
+      'Die Wellen sind eine Schätzung für das offene Meer.';
+
+  @override
+  String get siteWeather_credit => 'Wetterdaten von Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'N';
+
+  @override
+  String get siteWeather_dir_ne => 'NO';
+
+  @override
+  String get siteWeather_dir_e => 'O';
+
+  @override
+  String get siteWeather_dir_se => 'SO';
+
+  @override
+  String get siteWeather_dir_s => 'S';
+
+  @override
+  String get siteWeather_dir_sw => 'SW';
+
+  @override
+  String get siteWeather_dir_w => 'W';
+
+  @override
+  String get siteWeather_dir_nw => 'NW';
 
   @override
   String siteTypes_addsDiveTypes(String names) {

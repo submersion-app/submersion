@@ -17042,6 +17042,7 @@
   "siteDetailSection_depth_description": "Rated depth range and depths reached on dives",
   "siteDetailSection_altitude_description": "Altitude and altitude dive category",
   "siteDetailSection_features_description": "Features marked on the site map",
+  "siteDetailSection_weather_description": "Current weather and a five-day forecast",
   "siteDetailSection_tide_description": "Tide cycle graph and timing",
   "siteDetailSection_reefHealth_description": "Satellite water conditions at the site",
   "siteDetailSection_nearby_description": "Your other sites and built-in sites close by",
@@ -42934,6 +42935,174 @@
   "@diveLog_edit_siteWeatherReplace_replace": {"description": "Dive editor: site weather question, replace the weather with the new site's"},
   "settings_conflict_field_linked": "Linked",
   "settings_conflict_field_siteDiveTypeIds": "Dive types here",
+  "siteWeather_title": "Weather",
+  "@siteWeather_title": {
+    "description": "Heading of the weather card on a dive site page"
+  },
+  "siteWeather_now": "Now",
+  "@siteWeather_now": {
+    "description": "Label before the current weather conditions"
+  },
+  "siteWeather_wind": "Wind {speed}",
+  "@siteWeather_wind": {
+    "description": "Wind speed with its unit",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_windFrom": "Wind {speed} {direction}",
+  "@siteWeather_windFrom": {
+    "description": "Wind speed with its unit, then the short compass direction it blows from",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      },
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_gusts": "Gusts {speed}",
+  "@siteWeather_gusts": {
+    "description": "Strongest wind gust with its unit",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_waves": "Waves {height}",
+  "@siteWeather_waves": {
+    "description": "Wave height with its unit",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_wavesPeriod": "Waves {height}, {seconds} s",
+  "@siteWeather_wavesPeriod": {
+    "description": "Wave height with its unit, then the seconds between waves",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_seaTemp": "Sea {temperature}",
+  "@siteWeather_seaTemp": {
+    "description": "Sea surface temperature with its unit",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_high": "High {temperature}",
+  "@siteWeather_high": {
+    "description": "A day's highest air temperature with its unit, read by a screen reader",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_low": "Low {temperature}",
+  "@siteWeather_low": {
+    "description": "A day's lowest air temperature with its unit, read by a screen reader",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_rainChance": "Rain {percent}%",
+  "@siteWeather_rainChance": {
+    "description": "Chance of rain",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_morning": "Morning",
+  "@siteWeather_morning": {
+    "description": "06:00 to 11:00"
+  },
+  "siteWeather_midday": "Midday",
+  "@siteWeather_midday": {
+    "description": "11:00 to 15:00"
+  },
+  "siteWeather_afternoon": "Afternoon",
+  "@siteWeather_afternoon": {
+    "description": "15:00 to 19:00"
+  },
+  "siteWeather_updated": "Updated {time}",
+  "@siteWeather_updated": {
+    "description": "When the forecast was fetched: a time, with the weekday before it when not today",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_couldNotUpdate": "Could not update",
+  "@siteWeather_couldNotUpdate": {
+    "description": "Shown beside an older forecast when a new one could not be fetched"
+  },
+  "siteWeather_unavailable": "Forecast unavailable",
+  "@siteWeather_unavailable": {
+    "description": "Shown when there is no forecast at all"
+  },
+  "siteWeather_wavesUnavailable": "Waves unavailable",
+  "@siteWeather_wavesUnavailable": {
+    "description": "Shown when the weather is known but the sea forecast could not be fetched"
+  },
+  "siteWeather_offshoreEstimate": "Waves are an offshore estimate.",
+  "@siteWeather_offshoreEstimate": {
+    "description": "Note that waves near shore may differ from the figures"
+  },
+  "siteWeather_credit": "Weather data by Open-Meteo.com",
+  "@siteWeather_credit": {
+    "description": "Credit for the data source; opens its website"
+  },
+  "siteWeather_dir_n": "N",
+  "@siteWeather_dir_n": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_ne": "NE",
+  "@siteWeather_dir_ne": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_e": "E",
+  "@siteWeather_dir_e": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_se": "SE",
+  "@siteWeather_dir_se": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_s": "S",
+  "@siteWeather_dir_s": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_sw": "SW",
+  "@siteWeather_dir_sw": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_w": "W",
+  "@siteWeather_dir_w": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_nw": "NW",
+  "@siteWeather_dir_nw": {
+    "description": "Short compass direction the wind blows from"
+  },
   "siteTypes_addsDiveTypes": "Adds {names}",
   "@siteTypes_addsDiveTypes": {"description": "Site types page: the dive types a site type adds, as a comma-separated list", "placeholders": {"names": {"type": "String"}}},
   "siteTypes_addsNoDiveTypes": "Adds no dive types",

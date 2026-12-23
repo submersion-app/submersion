@@ -25194,6 +25194,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get siteDetailSection_features_description => '在潜水点地图上标记的特征';
 
   @override
+  String get siteDetailSection_weather_description => '当前天气和五天预报';
+
+  @override
   String get siteDetailSection_tide_description => '潮汐周期图和时间';
 
   @override
@@ -69410,6 +69413,110 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_siteDiveTypeIds => '此处的潜水类型';
+
+  @override
+  String get siteWeather_title => '天气';
+
+  @override
+  String get siteWeather_now => '现在';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return '风速 $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return '风速 $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return '阵风 $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return '浪高 $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return '浪高 $height，$seconds 秒';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return '海温 $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return '最高 $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return '最低 $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return '降雨 $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => '上午';
+
+  @override
+  String get siteWeather_midday => '中午';
+
+  @override
+  String get siteWeather_afternoon => '下午';
+
+  @override
+  String siteWeather_updated(String time) {
+    return '更新于 $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => '无法更新';
+
+  @override
+  String get siteWeather_unavailable => '暂无预报';
+
+  @override
+  String get siteWeather_wavesUnavailable => '暂无海浪数据';
+
+  @override
+  String get siteWeather_offshoreEstimate => '海浪为外海估计值。';
+
+  @override
+  String get siteWeather_credit => '天气数据来自 Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => '北';
+
+  @override
+  String get siteWeather_dir_ne => '东北';
+
+  @override
+  String get siteWeather_dir_e => '东';
+
+  @override
+  String get siteWeather_dir_se => '东南';
+
+  @override
+  String get siteWeather_dir_s => '南';
+
+  @override
+  String get siteWeather_dir_sw => '西南';
+
+  @override
+  String get siteWeather_dir_w => '西';
+
+  @override
+  String get siteWeather_dir_nw => '西北';
 
   @override
   String siteTypes_addsDiveTypes(String names) {
