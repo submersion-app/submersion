@@ -67,6 +67,7 @@ void main() {
     List<MediaItem>? items,
     List<MediaItem>? originalsAsked,
     List<XFile>? originals,
+    int? requested,
     ValueChanged<bool>? onResult,
   }) async {
     await tester.pumpWidget(
@@ -82,6 +83,7 @@ void main() {
                   context,
                   showVideoProgress: showVideoProgress,
                   systemStopsEncodes: systemStopsEncodes,
+                  requested: requested,
                   prepare: prepare,
                   originals: (failed) async {
                     originalsAsked?.addAll(failed);
@@ -365,6 +367,7 @@ void main() {
       await pumpHost(
         tester,
         showVideoProgress: false,
+        requested: 2,
         onResult: (r) => result = r,
         prepare: (_, _, _) async => ShareReady(
           files: [XFile(photo.path), XFile(copy.path)],
@@ -381,6 +384,26 @@ void main() {
       // Nothing reads the temp copies after the save, corrected or not.
       expect(copy.existsSync(), isFalse);
       expect(photo.existsSync(), isFalse);
+    });
+
+    testWidgets('items that could not be had are counted in the message', (
+      tester,
+    ) async {
+      bool? result;
+      await pumpHost(
+        tester,
+        showVideoProgress: false,
+        requested: 3,
+        onResult: (r) => result = r,
+        prepare: (_, _, _) async => ShareReady(
+          files: [XFile(temp('a.jpg').path)],
+          failedVideos: [],
+          correctedCopies: [],
+        ),
+      );
+      await settle(tester, () => result != null);
+      expect(result, isTrue);
+      expect(find.text('Saved\nExported: 1. Skipped: 2.'), findsOneWidget);
     });
 
     testWidgets('cancelling the folder picker shows no message', (
@@ -428,6 +451,64 @@ void main() {
       expect(find.text('SHARE'), findsOneWidget);
       expect(copy.existsSync(), isFalse);
     });
+
+    for (final (outcome, folder, message) in [
+      ('a save', 'to', 'Saved'),
+      ('a failed save', 'missing', "Couldn't save: "),
+    ]) {
+      testWidgets('$outcome is said after the page that asked has closed', (
+        tester,
+      ) async {
+        final answered = Completer<void>();
+        final open = ValueNotifier(true);
+        addTearDown(open.dispose);
+        picker
+          ..directoryPickGate = answered.future
+          ..directoryPathResult = p.join(dir.path, folder);
+        final photo = temp('a.jpg');
+        bool? result;
+        await tester.pumpWidget(
+          MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: ValueListenableBuilder(
+                valueListenable: open,
+                builder: (_, shown, _) => !shown
+                    ? const SizedBox.shrink()
+                    : Builder(
+                        builder: (context) => TextButton(
+                          onPressed: () async {
+                            result = await runShareFlow(
+                              context,
+                              showVideoProgress: false,
+                              prepare: (_, _, _) async => ShareReady(
+                                files: [XFile(photo.path)],
+                                failedVideos: [],
+                                correctedCopies: [],
+                              ),
+                              originals: (_) async => [],
+                            );
+                          },
+                          child: const Text('SHARE'),
+                        ),
+                      ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('SHARE'));
+        await settle(tester, () => picker.directoryPicks > 0);
+        open.value = false;
+        await tester.pump();
+        expect(find.text('SHARE'), findsNothing);
+
+        answered.complete();
+        await settle(tester, () => result != null);
+        expect(find.textContaining(message), findsOneWidget);
+      });
+    }
 
     testWidgets('a video that could not be corrected is saved as the original '
         'once the diver agrees', (tester) async {

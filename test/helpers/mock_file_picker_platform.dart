@@ -72,6 +72,10 @@ class MockFilePickerPlatform extends FilePickerPlatform
 
   String? directoryPathResult;
 
+  /// Holds `getDirectoryPath` open until it completes, as a picker the user
+  /// has not answered yet does.
+  Future<void>? directoryPickGate;
+
   /// How many times `getDirectoryPath` was called.
   int directoryPicks = 0;
 
@@ -170,6 +174,7 @@ class MockFilePickerPlatform extends FilePickerPlatform
   }) async {
     directoryPicks++;
     lastDirectoryDialogTitle = dialogTitle;
+    await directoryPickGate;
     return directoryPathResult;
   }
 }

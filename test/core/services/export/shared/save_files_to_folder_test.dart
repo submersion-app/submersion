@@ -4,7 +4,10 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 import 'package:submersion/core/services/export/shared/save_files_to_folder.dart';
+import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
+import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_file_picker_platform.dart';
 
 /// Where the share sheet takes no files, they go to a picked folder (#3606).
@@ -57,5 +60,36 @@ void main() {
       saveFilesToFolder([file('a', 'reef.jpg')]),
       throwsA(isA<FileSystemException>()),
     );
+  });
+
+  test('one file that cannot be copied does not keep the rest out', () async {
+    final gone = XFile(p.join(dir.path, 'gone.jpg'));
+    await expectLater(
+      saveFilesToFolder([file('a', 'one.jpg'), gone, file('a', 'two.jpg')]),
+      throwsA(isA<FileSystemException>()),
+    );
+    expect(target.listSync().map((e) => p.basename(e.path)).toList()..sort(), [
+      'one.jpg',
+      'two.jpg',
+    ]);
+  });
+
+  group('in demo mode', () {
+    setUp(() => DemoModeGate.instance.debugActive = true);
+    tearDown(applyGlobalTestDefaults);
+
+    test('nothing is saved and no folder is asked for', () async {
+      await expectLater(
+        saveFilesToFolder([file('a', 'reef.jpg')]),
+        throwsA(isA<DemoModeSealedException>()),
+      );
+      expect(picker.directoryPicks, 0);
+    });
+
+    test('files that are not logbook data are saved', () async {
+      final log = file('a', 'log.txt');
+      expect(await saveFilesToFolder([log], seal: null), isTrue);
+      expect(target.listSync(), hasLength(1));
+    });
   });
 }

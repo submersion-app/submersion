@@ -59,16 +59,19 @@ Future<bool> shareMediaItems(
     backgroundEntries: backgroundEntries,
   ),
   originals: (failed) => originalShareFiles(ref, failed),
+  requested: items.length,
 );
 
 /// The dialogs around a share (issue #3521): a spinner, or the video
 /// progress dialog with Cancel when [showVideoProgress], while [prepare]
 /// works; then the share sheet (or a folder picker where it takes no files),
 /// the "couldn't apply the colour correction" question when a video failed
-/// (Share original adds [originals] of the failed videos), or the message that the app going into the background
-/// stopped it.
+/// (Share original adds [originals] of the failed videos), or the message that
+/// the app going into the background stopped it.
 ///
 /// Every file to share is a copy in the temp folder, which a save deletes.
+/// [requested] is how many items were asked for, so that a save says how
+/// many it had to leave out; null says nothing of them.
 Future<bool> runShareFlow(
   BuildContext context, {
   required bool showVideoProgress,
@@ -80,6 +83,7 @@ Future<bool> runShareFlow(
   prepare,
   required Future<List<XFile>> Function(List<MediaItem> failed) originals,
   Rect? anchor,
+  int? requested,
   bool systemStopsEncodes = true,
 }) async {
   if (!demoSealGuard(context, DemoSealedFeature.share)) {
@@ -175,7 +179,12 @@ Future<bool> runShareFlow(
             await deleteShareCopies(copies);
             return false;
           }
-          return await _saveInstead(context, toShare, copies);
+          return await _saveInstead(
+            context,
+            toShare,
+            copies,
+            leftOut: requested == null ? 0 : requested - toShare.length,
+          );
         }
         await SharePlus.instance.share(
           ShareParams(files: toShare, sharePositionOrigin: sharePositionOrigin),
@@ -195,23 +204,30 @@ Future<bool> runShareFlow(
 }
 
 /// Saves [files] to a folder the diver picks, where the share sheet takes no
-/// files (issue #3606), then deletes the temp [copies]. Returns whether they
-/// were saved.
+/// files (issue #3606), then deletes the temp [copies]. [leftOut] items could
+/// not be had, which the message says. Returns whether all [files] were saved.
 Future<bool> _saveInstead(
   BuildContext context,
   List<XFile> files,
-  List<File> copies,
-) async {
+  List<File> copies, {
+  required int leftOut,
+}) async {
   final l10n = context.l10n;
+  // Taken before the picker: it does not block the app, so the page or bar
+  // that asked may be gone once it closes.
+  final messenger = ScaffoldMessenger.of(context);
+  final errorColor = Theme.of(context).colorScheme.error;
   try {
     final saved = await saveFilesToFolder(
       files,
       dialogTitle: l10n.settings_backups_saveToFolder,
     );
-    if (saved && context.mounted) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.media_overlayExport_saved)));
+    if (saved && messenger.mounted) {
+      final lines = [
+        l10n.media_overlayExport_saved,
+        if (leftOut > 0) l10n.media_overlayExport_done(files.length, leftOut),
+      ];
+      messenger.showSnackBar(SnackBar(content: Text(lines.join('\n'))));
     }
     return saved;
   } on Object catch (e, stackTrace) {
@@ -220,8 +236,13 @@ Future<bool> _saveInstead(
       error: e,
       stackTrace: stackTrace,
     );
-    if (context.mounted) {
-      _showError(context, l10n.media_siteAttachment_saveError('$e'));
+    if (messenger.mounted) {
+      messenger.showSnackBar(
+        SnackBar(
+          content: Text(l10n.media_siteAttachment_saveError('$e')),
+          backgroundColor: errorColor,
+        ),
+      );
     }
     return false;
   } finally {

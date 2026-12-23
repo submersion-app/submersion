@@ -13,6 +13,7 @@ import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/core/services/log_environment.dart';
 import 'package:submersion/core/services/log_file_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/settings/presentation/providers/debug_log_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -967,6 +968,18 @@ void main() {
         'Submersion media health report',
       );
       expect(picker.lastDirectoryDialogTitle, 'Save Debug Logs');
+    });
+
+    test('the log is saved in demo mode too', () async {
+      DemoModeGate.instance.debugActive = true;
+      picker.directoryPathResult = target.path;
+      final saved = await shareLogFile(
+        service,
+        _l10n,
+        environment: _environment,
+      );
+      expect(saved, isTrue);
+      expect(target.listSync(), hasLength(1));
     });
 
     test('cancelling the folder picker saves nothing', () async {

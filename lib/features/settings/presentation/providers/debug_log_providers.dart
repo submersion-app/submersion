@@ -244,6 +244,8 @@ Future<bool> shareLogFile(
     return saveFilesToFolder(
       files,
       dialogTitle: l10n.settings_debugLog_saveDialogTitle,
+      // Not logbook data, so demo mode lets it out as the share sheet does.
+      seal: null,
     );
   }
   await SharePlus.instance.share(

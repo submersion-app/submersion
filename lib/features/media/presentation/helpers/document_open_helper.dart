@@ -78,6 +78,9 @@ class DocumentOpenHelper {
     final l10n = buttonContext.l10n;
     // Resolved before the awaits below: the button is guaranteed mounted now.
     final anchor = shareAnchorFrom(buttonContext);
+    // The save dialog does not block the app, so the page may be closed
+    // while it is open; how the save went is still said.
+    final messenger = ScaffoldMessenger.of(buttonContext);
     try {
       final resolved = await ref.read(mediaBytesProvider(item).future);
       if (resolved.isUnavailable || resolved.bytes == null) {
@@ -95,8 +98,8 @@ class DocumentOpenHelper {
           dialogTitle: l10n.transfer_export_optionSaveTitle,
           mimeType: item.shareMimeType,
         );
-        if (saved != null && buttonContext.mounted) {
-          ScaffoldMessenger.of(buttonContext).showSnackBar(
+        if (saved != null && messenger.mounted) {
+          messenger.showSnackBar(
             SnackBar(content: Text(l10n.media_overlayExport_saved)),
           );
         }
@@ -110,8 +113,8 @@ class DocumentOpenHelper {
         ),
       );
     } catch (e) {
-      if (buttonContext.mounted) {
-        ScaffoldMessenger.of(buttonContext).showSnackBar(
+      if (canShareFiles ? buttonContext.mounted : messenger.mounted) {
+        messenger.showSnackBar(
           SnackBar(
             content: Text(
               canShareFiles

@@ -148,6 +148,9 @@ class _DebugLogViewerPageState extends ConsumerState<DebugLogViewerPage> {
                     // Resolved before the awaits: the anchor needs a live
                     // context, and the report build can take a moment.
                     final anchor = shareAnchorFrom(buttonContext);
+                    // The folder picker does not block the app, so the page
+                    // may be closed before the save is done.
+                    final messenger = ScaffoldMessenger.of(context);
                     // Null when it cannot be built; the log still ships.
                     final mediaReport = await ref.read(
                       mediaReportBuilderProvider,
@@ -166,10 +169,8 @@ class _DebugLogViewerPageState extends ConsumerState<DebugLogViewerPage> {
                       if (canShareFiles) rethrow;
                       message = l10n.media_siteAttachment_saveError('$e');
                     }
-                    if (!context.mounted) return;
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(message)));
+                    if (!messenger.mounted) return;
+                    messenger.showSnackBar(SnackBar(content: Text(message)));
                   },
                   icon: const Icon(Icons.share, size: 18),
                   label: Text(context.l10n.common_action_share),
