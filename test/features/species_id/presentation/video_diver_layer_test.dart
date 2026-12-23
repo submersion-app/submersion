@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/features/media/domain/entities/diver_dismissal.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
+import 'package:submersion/features/species_id/domain/services/video_diver_rules.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/presentation/providers/media_diver_dismissal_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_people_providers.dart';
@@ -227,6 +228,29 @@ void main() {
 
     expect(tapped, hasLength(1));
     expect(tapped.single.$2.x, closeTo(0.22, 0.02));
+    // Named at the track's nearest moment, so the name follows the diver.
+    final (track, box, at) = tapped.single;
+    expect(at, const Duration(milliseconds: 4000));
+    final named = tagsNamingTracks(
+      [track],
+      [
+        MediaPersonTag(
+          id: 't',
+          mediaId: 'v1',
+          buddyId: 'b',
+          box: FaceBox(
+            x: box.x,
+            y: box.y,
+            width: box.width,
+            height: box.height,
+          ),
+          videoPosition: at,
+          createdAt: DateTime.utc(2026, 12, 23),
+          updatedAt: DateTime.utc(2026, 12, 23),
+        ),
+      ],
+    );
+    expect(named.keys, ['a']);
   });
 
   testWidgets('a dismissed track shows nothing', (tester) async {

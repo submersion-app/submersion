@@ -157,14 +157,27 @@ class VideoDiverLayer extends ConsumerWidget {
     markerKey: ValueKey('video_diver_marker_${label.trackId}'),
   );
 
-  /// Pauses a playing video, then asks who [track] is at the paused frame;
-  /// where the player's position falls outside the track (it can lag or
-  /// lead the frame shown), at the box [drawn] when the dot was tapped.
+  /// Pauses a playing video, then asks who [track] is at the paused frame.
+  /// Where the player's position falls outside the track (it can lag or
+  /// lead the frame shown), at the track's sample nearest it, its moment
+  /// and box: a tag made there names the track, so the name follows the
+  /// diver. [drawn] is the box shown when tapped, for a track with no
+  /// samples.
   Future<void> _tapped(DiverTrack track, IdentificationBox drawn) async {
     if (playback.value.isPlaying) await pause();
     final at = playback.value.position;
-    final box = pathBoxAt(track.path, at.inMilliseconds) ?? drawn;
-    onTapDot(track, box, at);
+    final there = pathBoxAt(track.path, at.inMilliseconds);
+    if (there != null || track.path.isEmpty) {
+      onTapDot(track, there ?? drawn, at);
+      return;
+    }
+    final nearest = track.path.reduce(
+      (a, b) =>
+          (b.ms - at.inMilliseconds).abs() < (a.ms - at.inMilliseconds).abs()
+          ? b
+          : a,
+    );
+    onTapDot(track, nearest.box, Duration(milliseconds: nearest.ms));
   }
 
   /// A dot that is a button while it takes taps, see-through otherwise.
