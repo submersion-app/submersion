@@ -9,7 +9,12 @@ import 'package:submersion/core/data/visibility/shared_item_policy.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/cover_band.dart';
 import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -30,6 +35,7 @@ import 'package:submersion/shared/widgets/shared_items/item_sharing_field.dart';
 
 import '../../../../helpers/shared_items_fixture.dart';
 import '../../../media/presentation/support/media_widget_harness.dart';
+import '../../../media_store/support/fake_local_file_resolver.dart';
 import '../pages/trip_detail_page_unlock_harness.dart';
 
 /// The trip page's header block edited in place (issue #4527, phase 3):
@@ -93,8 +99,21 @@ void main() {
     final photo = testMediaItem(id: 'auto', diveId: 'd1');
     final caption = find.text(l.media_cover_automatic);
 
-    List<Object> covers({bool on = true}) => [
-      mediaResolverOverride(),
+    // Photos in the gallery are gone; local files draw.
+    final gone = testMediaItem(
+      id: 'gone',
+      diveId: 'd1',
+    ).copyWith(sourceType: MediaSourceType.platformGallery);
+
+    List<Object> covers({bool on = true, List<MediaItem>? automatic}) => [
+      mediaSourceResolverRegistryProvider.overrideWithValue(
+        MediaSourceResolverRegistry({
+          MediaSourceType.localFile: FakeLocalFileResolver(
+            BytesData(bytes: onePixelPng()),
+          ),
+          MediaSourceType.platformGallery: FakeLocalFileResolver(),
+        }),
+      ),
       autoTripCoverProvider.overrideWithValue(on),
       coverCandidatesProvider.overrideWith((ref, key) async => [photo]),
       coverMediaProvider.overrideWith(
@@ -102,7 +121,9 @@ void main() {
             ? null
             : testMediaItem(id: key.mediaId!, diveId: 'd1'),
       ),
-      automaticTripCoversProvider.overrideWith((ref, id) async => [photo]),
+      automaticTripCoversProvider.overrideWith(
+        (ref, id) async => automatic ?? [photo],
+      ),
     ];
 
     String bandId(WidgetTester tester) => tester
@@ -138,6 +159,23 @@ void main() {
       expect(bandId(tester), 'mine');
       expect(caption, findsNothing);
 
+      await tester.tap(find.text(l.media_cover_remove));
+      await tester.pumpAndSettle();
+      expect(bandId(tester), 'auto');
+      expect(caption, findsOneWidget);
+    });
+
+    testWidgets('one that cannot be drawn gives way to the next', (
+      tester,
+    ) async {
+      // A chosen cover first, so the editor, not the locked header, is the
+      // one that finds the photo gone.
+      await pumpTripPage(
+        tester,
+        trip: redSea.copyWith(coverMediaId: 'mine'),
+        extraOverrides: covers(automatic: [gone, photo]),
+      );
+      await openHeader(tester);
       await tester.tap(find.text(l.media_cover_remove));
       await tester.pumpAndSettle();
       expect(bandId(tester), 'auto');

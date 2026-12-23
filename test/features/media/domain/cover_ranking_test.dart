@@ -66,11 +66,11 @@ void main() {
     );
   });
 
-  test('a missing time sorts last', () {
-    expect(
-      _best([_media('undated'), _media('dated', at: DateTime(2026, 5, 2))]),
-      'dated',
-    );
+  test('a missing time sorts last, whichever way round they come', () {
+    final undated = _media('undated');
+    final dated = _media('dated', at: DateTime(2026, 5, 2));
+    expect(_best([undated, dated]), 'dated');
+    expect(_best([dated, undated]), 'dated');
   });
 
   test('no candidates give no cover', () {
@@ -101,5 +101,6 @@ void main() {
     final media = _media('m');
     expect(media.copyWith(isFavorite: true).isFavorite, isTrue);
     expect(media.copyWith(isFavorite: true).mediaId, 'm');
+    expect(media.copyWith(hasSpeciesTag: true).isFavorite, isFalse);
   });
 }
