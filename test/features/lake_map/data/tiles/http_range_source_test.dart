@@ -21,6 +21,10 @@ class _Server {
   int failuresLeft = 0;
   bool expired = false;
   bool ignoreRange = false;
+
+  /// Cuts each body to this many bytes, with the Content-Range of the full
+  /// answer: a connection closed early.
+  int? truncateTo;
   int running = 0;
   int maxRunning = 0;
   Completer<void>? gate;
@@ -44,6 +48,15 @@ class _Server {
       if (ignoreRange) return http.Response.bytes(_file, 200);
       final m = RegExp(r'bytes=(\d+)-(\d+)').firstMatch(req.headers['Range']!)!;
       final start = int.parse(m[1]!), end = int.parse(m[2]!) + 1;
+      final cut = truncateTo;
+      if (cut != null) {
+        final last = end.clamp(0, _file.length) - 1;
+        return http.Response.bytes(
+          _file.sublist(start, start + cut),
+          206,
+          headers: {'content-range': 'bytes $start-$last/${_file.length}'},
+        );
+      }
       return http.Response.bytes(
         _file.sublist(start, end.clamp(0, _file.length)),
         206,
@@ -110,6 +123,54 @@ void main() {
     final s = _Server()..failuresLeft = 10;
     await expectLater(
       _source(s).read(0, 4),
+      throwsA(
+        isA<RangeReadException>().having(
+          (e) => e.transient,
+          'transient',
+          isTrue,
+        ),
+      ),
+    );
+  });
+
+  test('a refusal carries its status, so callers can tell it from a file '
+      'that is gone', () async {
+    final s = _Server();
+    final source = _source(s);
+    await source.read(0, 10);
+    s.expired = true;
+    await expectLater(
+      source.read(0, 10),
+      throwsA(
+        isA<RangeReadException>()
+            .having((e) => e.status, 'status', 403)
+            .having((e) => e.unreadable, 'unreadable', isFalse),
+      ),
+    );
+    s
+      ..expired = false
+      ..ignoreRange = true;
+    await expectLater(
+      _source(s).read(0, 10),
+      throwsA(
+        isA<RangeReadException>().having(
+          (e) => e.unreadable,
+          'unreadable',
+          isTrue,
+        ),
+      ),
+    );
+  });
+
+  test('a body cut short before the end of the file is a transient '
+      'failure, not a whole tile', () async {
+    final s = _Server()..truncateTo = 3;
+    await expectLater(
+      HttpRangeSource(
+        _asset,
+        client: MockClient(s.handle),
+        retries: 0,
+      ).read(100, 10),
       throwsA(
         isA<RangeReadException>().having(
           (e) => e.transient,

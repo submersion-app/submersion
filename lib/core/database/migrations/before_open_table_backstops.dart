@@ -142,6 +142,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // local, idempotent).
     await _assertHeldMediaSchema();
 
+    // v465 backstop: what launch remembers about the last full check
+    // (issue #6053; local, idempotent).
+    await _assertOpenCheckSchema();
+
     // v326 backstop: the media_people table and its indexes (idempotent).
     await _assertMediaPeopleSchema();
 
@@ -205,7 +209,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // it, and would otherwise open with every photo and document on no
     // record. A no-op once the columns are empty.
     await _assertOwnerLinkSchema();
-    await foldLegacyOwnerColumns(this);
+    _repaired += DataRepairCounts(dives: await foldLegacyOwnerColumns(this));
 
     // v399 backstop: shared library documents (issue #4713; idempotent,
     // the rebuild is skipped once diver_id is nullable). After the v289
@@ -232,7 +236,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // #5287; idempotent, the rebuild is skipped once both are nullable).
     await _assertUndatedTripsSchema();
 
-    // v463 backstop: normalized Apple Health body measurements (issue #5786).
+    // v472 backstop: normalized Apple Health body measurements (issue #5786).
     await _assertDiverHealthMeasurementsTable();
   }
 }

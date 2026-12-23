@@ -3,6 +3,7 @@ export 'src/color_encoder.dart';
 export 'src/color_math.dart';
 export 'src/color_timeline.dart';
 export 'src/engine_factory.dart';
+export 'src/ffmpeg_codec_list.dart';
 export 'src/mp4_recording_info.dart';
 export 'src/overlay_timeline.dart';
 export 'src/linux_ffmpeg_engine.dart';

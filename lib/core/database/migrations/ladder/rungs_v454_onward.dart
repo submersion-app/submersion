@@ -75,9 +75,17 @@ extension RungsFromV454 on AppDatabase {
     if (from < 462) await _assertMediaDiverDismissalSchema();
     if (from < 462) await reportProgress();
 
-    // v463: normalized Apple Health body measurements (issue #5786). Each
+    // v465 (issue #6053): the device-local open_check table, what launch
+    // remembers about the last full check. Never synced; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 465: open #6014, #6043,
+    // #6045 and #6048 were still queued when main took this rung.
+    if (from < 465) await _assertOpenCheckSchema();
+    if (from < 465) await reportProgress();
+
+    // v472: normalized Apple Health body measurements (issue #5786). Each
     // metric has its own dated row so partial samples remain independent.
-    if (from < 463) await _assertDiverHealthMeasurementsTable();
-    if (from < 463) await reportProgress();
+    // Numbered 472 after #6043's v471 course-date migration.
+    if (from < 472) await _assertDiverHealthMeasurementsTable();
+    if (from < 472) await reportProgress();
   }
 }

@@ -9978,6 +9978,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא חסרים תנאים באף אחת מהצלילות שנבחרו.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'לצלילות שחסרים בהן תנאים אין קואורדינטות אתר או מיקום GPS.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'לצלילות שנבחרו וחסרים בהן תנאים אין קואורדינטות אתר או מיקום GPS.';
 
@@ -26011,6 +26015,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'מאפיינים שסומנו במפת האתר';
 
   @override
+  String get siteDetailSection_weather_description =>
+      'מזג האוויר הנוכחי ותחזית לחמישה ימים';
+
+  @override
   String get siteDetailSection_tide_description => 'גרף מחזור גאות ושפל וזמן';
 
   @override
@@ -31723,7 +31731,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'התקן ffmpeg כדי לזהות מינים גם בסרטונים שלך.';
+      'התקן את הגרסה המלאה של ffmpeg (ב-Fedora, מ-RPM Fusion) כדי לזהות מינים בכל הסרטונים שלך.';
 
   @override
   String get settings_speciesId_model => 'מודל';
@@ -43753,6 +43761,117 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא ניתן לקשר מחדש את מקורות הנתונים. לא בוצע שום שינוי.';
 
   @override
+  String get settings_repairDatabase_title => 'תיקון מסד הנתונים';
+
+  @override
+  String get settings_repairDatabase_subtitle =>
+      'תיקון בעיות שנותרו מגרסאות ישנות, מייבוא או מסנכרון';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      'בודק את יומן הצלילות ומתקן בעיות שנותרו מגרסאות ישנות, מייבוא או מסנכרון. הצלילות, ההערות והתמונות שלך אינן נמחקות.';
+
+  @override
+  String get settings_repairDatabase_backupFirst => 'תחילה נוצר גיבוי.';
+
+  @override
+  String get settings_repairDatabase_downloadFirst => 'תחילה יורד גיבוי.';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      'רוב התיקונים נשארים במכשיר זה. המכשירים האחרים שלך מבצעים את אותם תיקונים כשהם מתעדכנים, או כשמפעילים את התיקון בהם.';
+
+  @override
+  String get settings_repairDatabase_action => 'בדיקה ותיקון';
+
+  @override
+  String get settings_repairDatabase_waitForSync =>
+      'זמין לאחר סיום הסנכרון הנוכחי.';
+
+  @override
+  String get settings_repairDatabase_waitForImport =>
+      'זמין לאחר סיום הייבוא הנוכחי.';
+
+  @override
+  String get settings_repairDatabase_stepFile => 'קובץ מסד הנתונים';
+
+  @override
+  String get settings_repairDatabase_stepBackup => 'גיבוי';
+
+  @override
+  String get settings_repairDatabase_stepStructure => 'טבלאות ואינדקסים';
+
+  @override
+  String get settings_repairDatabase_stepDives => 'פרטי צלילות';
+
+  @override
+  String get settings_repairDatabase_stepComputers => 'מחשבי צלילה';
+
+  @override
+  String get settings_repairDatabase_waiting => 'בהמתנה';
+
+  @override
+  String get settings_repairDatabase_working => 'בתהליך';
+
+  @override
+  String get settings_repairDatabase_notRun => 'לא הופעל';
+
+  @override
+  String get settings_repairDatabase_noDamage => 'לא נמצא נזק';
+
+  @override
+  String get settings_repairDatabase_backupSaved => 'נשמר';
+
+  @override
+  String get settings_repairDatabase_failed => 'לא הושלם';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return 'לא הושלם. $fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'תוקנו $countString בעיות',
+      two: 'תוקנו 2 בעיות',
+      one: 'תוקנה בעיה אחת',
+      zero: 'אין מה לתקן',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean => 'לא נמצאו בעיות.';
+
+  @override
+  String get settings_repairDatabase_resultRepaired => 'מסד הנתונים שלך תוקן.';
+
+  @override
+  String get settings_repairDatabase_resultPartly =>
+      'חלק מהתיקונים לא הושלמו. אפשר לנסות שוב.';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      'קובץ מסד הנתונים לא עבר את הבדיקה, ולכן דבר לא השתנה. אם זה יקרה שוב, יש לשחזר גיבוי.';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup =>
+      'לא ניתן היה לשמור את הגיבוי, ולכן דבר לא השתנה.';
+
+  @override
+  String get settings_repairDatabase_openBackups => 'פתיחת הגיבויים';
+
+  @override
+  String get settings_repairDatabase_backupNote => 'לפני תיקון מסד הנתונים';
+
+  @override
   String get settings_reparseDives_intro =>
       'השתמש בזה אחרי שעדכון של האפליקציה משפר את קריאת נתוני מחשב הצלילה. ההערות, האתרים, השותפים ושאר העריכות נשמרים.';
 
@@ -49492,7 +49611,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'התקן ffmpeg כדי לאפשר דחיסת וידאו. עד אז מועלים קבצי המקור.';
+      'התקן את הגרסה המלאה של ffmpeg (ב-Fedora, מ-RPM Fusion) כדי לאפשר דחיסת וידאו. עד אז מועלים קבצי המקור.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -68245,6 +68364,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => 'תמונות ציוד הוסרו';
 
   @override
+  String get changeLog_label_databaseRepair => 'תיקון מסד הנתונים';
+
+  @override
   String get changeLog_label_visibilityReRate =>
       'הראות דורגה מחדש לפי סולם הטיול';
 
@@ -72550,6 +72672,110 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_conflict_field_siteDiveTypeIds => 'סוגי צלילה כאן';
 
   @override
+  String get siteWeather_title => 'מזג אוויר';
+
+  @override
+  String get siteWeather_now => 'עכשיו';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'רוח $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'רוח $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'משבים $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'גלים $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'גלים $height, $seconds שנ\'';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'ים $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return 'מקסימום $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'מינימום $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'גשם $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => 'בוקר';
+
+  @override
+  String get siteWeather_midday => 'צהריים';
+
+  @override
+  String get siteWeather_afternoon => 'אחר הצהריים';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'עודכן $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'העדכון נכשל';
+
+  @override
+  String get siteWeather_unavailable => 'התחזית אינה זמינה';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'נתוני הגלים אינם זמינים';
+
+  @override
+  String get siteWeather_offshoreEstimate => 'הגלים הם הערכה לים הפתוח.';
+
+  @override
+  String get siteWeather_credit => 'נתוני מזג האוויר מאת Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'צפון';
+
+  @override
+  String get siteWeather_dir_ne => 'צפון-מזרח';
+
+  @override
+  String get siteWeather_dir_e => 'מזרח';
+
+  @override
+  String get siteWeather_dir_se => 'דרום-מזרח';
+
+  @override
+  String get siteWeather_dir_s => 'דרום';
+
+  @override
+  String get siteWeather_dir_sw => 'דרום-מערב';
+
+  @override
+  String get siteWeather_dir_w => 'מערב';
+
+  @override
+  String get siteWeather_dir_nw => 'צפון-מערב';
+
+  @override
   String siteTypes_addsDiveTypes(String names) {
     return 'מוסיף $names';
   }
@@ -73384,6 +73610,137 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'מה יעזור בפעם הבאה';
+
+  @override
+  String get lakeMap_title => 'מפת אגם בתלת־ממד';
+
+  @override
+  String get lakeMap_action_open => 'מפת אגם בתלת־ממד';
+
+  @override
+  String get lakeMap_lakes_title => 'אגמים בתלת־ממד';
+
+  @override
+  String get lakeMap_action_home => 'חזרה לתצוגת הפתיחה';
+
+  @override
+  String get lakeMap_controls_title => 'פקדים';
+
+  @override
+  String get lakeMap_controls_help =>
+      'אצבע אחת מסתכלת סביב, צביטה מתקרבת לכיוון האצבעות, שתי אצבעות גוררות את המפה וסיבוב שתי אצבעות מסובב אותה. בעכבר, הכפתור השמאלי מסתכל סביב, הגלגלת מתקרבת והכפתור האמצעי גורר את המפה; W, A, S, D, Q ו־E טסים.';
+
+  @override
+  String get lakeMap_controls_invertX => 'היפוך שמאל וימין בהסתכלות';
+
+  @override
+  String get lakeMap_controls_invertY => 'היפוך למעלה ולמטה בהסתכלות';
+
+  @override
+  String get lakeMap_controls_invertGrab => 'היפוך גרירת המפה';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return 'נתוני עומק: $sources';
+  }
+
+  @override
+  String get lakeMap_error_load =>
+      'לא ניתן לטעון את האגם. בדקו את החיבור ונסו שוב.';
+
+  @override
+  String get lakeMap_error_noPack => 'אין נתוני אגם זמינים.';
+
+  @override
+  String get lakeMap_error_unsupported =>
+      'מכשיר זה אינו יכול להציג את מפת האגם בתלת־ממד.';
+
+  @override
+  String get lakeMap_offline_section => 'מפת אגמים בתלת-ממד';
+
+  @override
+  String get lakeMap_offline_cache_title => 'אריחי אגמים שנצפו';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size במכשיר זה';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear => 'מחיקת אריחי האגמים שנצפו';
+
+  @override
+  String get lakeMap_offline_cache_cleared => 'אריחי האגמים שנצפו נמחקו';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'הורד אגם כדי לצפות בו בתלת-ממד ללא חיבור.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'לא מקוון · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received מתוך $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'הורדה לשימוש לא מקוון';
+
+  @override
+  String get lakeMap_offline_cancel => 'עצירת ההורדה';
+
+  @override
+  String get lakeMap_offline_remove => 'הסרת העותק הלא מקוון';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return 'להסיר את $lake?';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'העותק הלא מקוון יימחק. האגם ייטען שוב דרך הרשת.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return 'לא ניתן היה להוריד את $lake. בדוק את החיבור ואת המקום הפנוי ונסה שוב.';
+  }
+
+  @override
+  String get lakeMap_action_openFull => 'פתיחה במפת האגמים בתלת-ממד';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'עותק לא מקוון ישן · עדכון: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'עדכון העותק הלא מקוון';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'חלק מאריחי האגמים בשימוש ולא נמחקו. סגור את מפת האגמים ונסה שוב.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake בשימוש ולא הוסר במלואו. סגור את מפת האגמים ונסה שוב.';
+  }
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake בתלת-ממד';
+  }
+
+  @override
+  String get lakeMap_action_sites => 'מעבר לאתר צלילה';
 
   @override
   String get buddies_list_groupBy_none => 'ללא';

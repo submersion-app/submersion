@@ -134,4 +134,26 @@ void main() {
       }
     });
   });
+
+  group('lake outline', () {
+    test('reaches 3:1 on every light tile', () {
+      for (final tile in _lightTiles) {
+        expect(
+          contrastRatio(MapTrackColors.lakeOutline, tile),
+          greaterThanOrEqualTo(3.0),
+          reason: 'lake outline on $tile',
+        );
+      }
+    });
+
+    test('its halo reaches 3:1 on every dark tile', () {
+      for (final tile in _darkTiles) {
+        expect(
+          contrastRatio(MapTrackColors.halo, tile),
+          greaterThanOrEqualTo(3.0),
+          reason: 'halo on $tile',
+        );
+      }
+    });
+  });
 }

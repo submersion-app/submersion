@@ -70,10 +70,13 @@ common_args=(
   --input-type dir
 )
 
-# ffmpeg and gnome-keyring are weak dependencies on purpose. ffmpeg is absent
-# from stock Fedora (it lives in RPM Fusion), so a hard requirement would make
-# the package uninstallable there, and the app already degrades gracefully
-# without it. gnome-keyring supplies the Secret Service that
+# ffmpeg, ffmpegthumbnailer and gnome-keyring are weak dependencies on purpose.
+# ffmpeg is absent from stock Fedora (it lives in RPM Fusion), so a hard
+# requirement would make the package uninstallable there, and the app already
+# degrades gracefully without it. ffmpegthumbnailer makes the thumbnails of
+# local videos (linux/runner/my_application.cc); without it they show a
+# placeholder. Debian, Ubuntu, Fedora and openSUSE all carry it under that name
+# in their own repositories. gnome-keyring supplies the Secret Service that
 # flutter_secure_storage_linux needs, which is present on GNOME and KDE but not
 # on minimal window managers.
 echo "==> Building $DEB_PATH"
@@ -86,6 +89,7 @@ fpm "${common_args[@]}" \
   --architecture amd64 \
   "${deb_depends[@]}" \
   --deb-recommends ffmpeg \
+  --deb-recommends ffmpegthumbnailer \
   --deb-recommends gnome-keyring \
   --package "$DEB_PATH" \
   -C "$STAGING_ROOT/staging-deb" usr
@@ -100,6 +104,7 @@ fpm "${common_args[@]}" \
   --architecture x86_64 \
   "${rpm_depends[@]}" \
   --rpm-tag "Recommends: ffmpeg" \
+  --rpm-tag "Recommends: ffmpegthumbnailer" \
   --rpm-tag "Recommends: gnome-keyring" \
   --package "$RPM_PATH" \
   -C "$STAGING_ROOT/staging-rpm" usr

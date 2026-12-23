@@ -58,9 +58,9 @@ final class ShareReady extends SharePreparation {
   final List<XFile> files;
   final List<MediaItem> failedVideos;
 
-  /// The corrected copies written, and the photo service originals
-  /// downloaded and not replaced by one, to delete if the share is
-  /// abandoned.
+  /// The corrected copies written, the linked videos copied, and the photo
+  /// service originals downloaded and not replaced by one, to delete if the
+  /// share is abandoned.
   final List<File> correctedCopies;
 }
 
@@ -184,7 +184,7 @@ Future<SharePreparation> _prepare(
       path: isConnectorVideo(item) ? null : path,
     );
     if (timeline == null) {
-      final original = await _originalFile(ref, item);
+      final original = await _originalFile(ref, item, downloads: written);
       if (original != null) files.add(original);
       continue;
     }
@@ -278,7 +278,8 @@ bool shareShowsVideoProgress(WidgetRef ref, List<MediaItem> items) => items.any(
 );
 
 /// The share file for [item] as it is. A photo service's video downloads
-/// first: [cancelled] stops that, and the download is added to [downloads].
+/// first: [cancelled] stops that, and the download is added to [downloads],
+/// as is the copy of a linked video.
 Future<XFile?> _originalFile(
   WidgetRef ref,
   MediaItem item, {
@@ -300,11 +301,78 @@ Future<XFile?> _originalFile(
       mimeType: item.shareMimeType,
     );
   }
+  final linked = await _linkedVideoCopy(ref, item);
+  if (linked != null) {
+    downloads?.add(linked);
+    return XFile(
+      linked.path,
+      name: item.shareFilename,
+      mimeType: item.shareMimeType,
+    );
+  }
   final resolved = await ref.read(exportBytesProvider(item).future);
   final original = resolved.bytes;
   if (resolved.isUnavailable || original == null) return null;
   final bytes = await _renditionToCorrect(ref, item, original) ?? original;
   return writeShareFileFor(ref, namedForShareBytes(item, bytes), bytes);
+}
+
+/// A copy in the share folder of the linked video [item], made on disk so a
+/// long clip is never held in memory (issue #3606). Null for anything else,
+/// and when the file cannot be read, where its bytes are tried.
+///
+/// Throws when the copy cannot be written (a full disk): the bytes would
+/// have to be written to the same place, with the whole clip in memory.
+Future<File?> _linkedVideoCopy(WidgetRef ref, MediaItem item) async {
+  if (!item.isVideo || item.sourceType != MediaSourceType.localFile) {
+    return null;
+  }
+  final path = await _filePathFor(ref, item);
+  final bookmarkRef = item.bookmarkRef;
+  if (path == null && (bookmarkRef == null || bookmarkRef.isEmpty)) return null;
+  final target = await shareTempFileFor(item, filename: item.shareFilename);
+  (FileSystemException, StackTrace)? unwritten;
+  File? copy;
+  try {
+    copy = await ref.read(videoFileAccessProvider)<File?>(
+      path: path,
+      bookmarkRef: bookmarkRef,
+      read: (source) async {
+        try {
+          // An earlier share's copy may be read-only, as its source was.
+          if (await target.exists()) await target.delete();
+          return await File(source).copy(target.path);
+        } on FileSystemException catch (e, stackTrace) {
+          // Asked here, while a bookmarked file is still open to the app.
+          if (!await _isReadable(File(source))) rethrow;
+          unwritten = (e, stackTrace);
+          return null;
+        }
+      },
+    );
+  } on FileSystemException catch (e, stackTrace) {
+    _log.warning(
+      'Reading a linked video to share failed',
+      error: e,
+      stackTrace: stackTrace,
+    );
+  }
+  if (copy == null) await deleteShareCopies([target]);
+  if (unwritten case (final error, final stackTrace)?) {
+    Error.throwWithStackTrace(error, stackTrace);
+  }
+  return copy;
+}
+
+/// Whether [file] opens for reading.
+Future<bool> _isReadable(File file) async {
+  try {
+    final opened = await file.open();
+    await opened.close();
+    return true;
+  } on FileSystemException {
+    return false;
+  }
 }
 
 /// A photo service's rendition, to share in place of its [original] when

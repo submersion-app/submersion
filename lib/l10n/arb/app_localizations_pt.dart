@@ -10206,6 +10206,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhum dos mergulhos selecionados está sem condições.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'Os mergulhos sem condições não têm coordenadas do local nem posição GPS.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'Os mergulhos selecionados sem condições não têm coordenadas do local nem posição GPS.';
 
@@ -26575,6 +26579,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Elementos marcados no mapa do ponto';
 
   @override
+  String get siteDetailSection_weather_description =>
+      'Tempo atual e previsão de cinco dias';
+
+  @override
   String get siteDetailSection_tide_description =>
       'Gráfico do ciclo de maré e horários';
 
@@ -32499,7 +32507,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Instale o ffmpeg para identificar as espécies também nos seus vídeos.';
+      'Instale a versão completa do ffmpeg (no Fedora, pelo RPM Fusion) para identificar as espécies em todos os seus vídeos.';
 
   @override
   String get settings_speciesId_model => 'Modelo';
@@ -44806,6 +44814,122 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível vincular as fontes de dados. Nada foi alterado.';
 
   @override
+  String get settings_repairDatabase_title => 'Reparar banco de dados';
+
+  @override
+  String get settings_repairDatabase_subtitle =>
+      'Corrige problemas deixados por versões antigas, importações ou sincronização';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      'Verifica seu registro de mergulho e corrige problemas deixados por versões antigas, importações ou sincronização. Seus mergulhos, notas e fotos não são excluídos.';
+
+  @override
+  String get settings_repairDatabase_backupFirst =>
+      'Um backup é feito primeiro.';
+
+  @override
+  String get settings_repairDatabase_downloadFirst =>
+      'Um backup é baixado primeiro.';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      'A maioria das correções fica neste dispositivo. Seus outros dispositivos fazem as mesmas quando são atualizados, ou quando você executa isto neles.';
+
+  @override
+  String get settings_repairDatabase_action => 'Verificar e reparar';
+
+  @override
+  String get settings_repairDatabase_waitForSync =>
+      'Disponível quando a sincronização atual terminar.';
+
+  @override
+  String get settings_repairDatabase_waitForImport =>
+      'Disponível quando a importação atual terminar.';
+
+  @override
+  String get settings_repairDatabase_stepFile => 'Arquivo do banco de dados';
+
+  @override
+  String get settings_repairDatabase_stepBackup => 'Backup';
+
+  @override
+  String get settings_repairDatabase_stepStructure => 'Tabelas e índices';
+
+  @override
+  String get settings_repairDatabase_stepDives => 'Detalhes dos mergulhos';
+
+  @override
+  String get settings_repairDatabase_stepComputers =>
+      'Computadores de Mergulho';
+
+  @override
+  String get settings_repairDatabase_waiting => 'Aguardando';
+
+  @override
+  String get settings_repairDatabase_working => 'Em andamento';
+
+  @override
+  String get settings_repairDatabase_notRun => 'Não executado';
+
+  @override
+  String get settings_repairDatabase_noDamage => 'Nenhum dano encontrado';
+
+  @override
+  String get settings_repairDatabase_backupSaved => 'Salvo';
+
+  @override
+  String get settings_repairDatabase_failed => 'Não concluído';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return 'Não concluído. $fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString problemas corrigidos',
+      one: '$countString problema corrigido',
+      zero: 'Nada a corrigir',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean =>
+      'Nenhum problema encontrado.';
+
+  @override
+  String get settings_repairDatabase_resultRepaired =>
+      'Seu banco de dados foi reparado.';
+
+  @override
+  String get settings_repairDatabase_resultPartly =>
+      'Alguns reparos não puderam ser concluídos. Você pode tentar novamente.';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      'O arquivo do banco de dados não passou na verificação, por isso nada foi alterado. Se acontecer de novo, restaure um backup.';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup =>
+      'Não foi possível salvar o backup, por isso nada foi alterado.';
+
+  @override
+  String get settings_repairDatabase_openBackups => 'Abrir backups';
+
+  @override
+  String get settings_repairDatabase_backupNote =>
+      'Antes de reparar o banco de dados';
+
+  @override
   String get settings_reparseDives_intro =>
       'Use isto depois que uma atualização do app melhorar a leitura dos dados do computador de mergulho. Suas notas, locais, parceiros e outras edições são preservados.';
 
@@ -50662,7 +50786,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Instale o ffmpeg para ativar a compressão de vídeo. Até lá, os originais são enviados.';
+      'Instale a versão completa do ffmpeg (no Fedora, pelo RPM Fusion) para ativar a compressão de vídeo. Até lá, os originais são enviados.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -69663,6 +69787,9 @@ class AppLocalizationsPt extends AppLocalizations {
       'Fotos do equipamento removidas';
 
   @override
+  String get changeLog_label_databaseRepair => 'Reparo do banco de dados';
+
+  @override
   String get changeLog_label_visibilityReRate =>
       'Visibilidade reavaliada na escala da viagem';
 
@@ -74032,6 +74159,111 @@ class AppLocalizationsPt extends AppLocalizations {
       'Tipos de mergulho aqui';
 
   @override
+  String get siteWeather_title => 'Tempo';
+
+  @override
+  String get siteWeather_now => 'Agora';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'Vento $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'Vento $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'Rajadas $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'Ondas $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'Ondas $height, $seconds s';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'Mar $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return 'Máxima $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'Mínima $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'Chuva $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => 'Manhã';
+
+  @override
+  String get siteWeather_midday => 'Meio-dia';
+
+  @override
+  String get siteWeather_afternoon => 'Tarde';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'Atualizado $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'Não foi possível atualizar';
+
+  @override
+  String get siteWeather_unavailable => 'Previsão indisponível';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'Ondas indisponíveis';
+
+  @override
+  String get siteWeather_offshoreEstimate =>
+      'As ondas são uma estimativa em mar aberto.';
+
+  @override
+  String get siteWeather_credit => 'Dados meteorológicos de Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'N';
+
+  @override
+  String get siteWeather_dir_ne => 'NE';
+
+  @override
+  String get siteWeather_dir_e => 'E';
+
+  @override
+  String get siteWeather_dir_se => 'SE';
+
+  @override
+  String get siteWeather_dir_s => 'S';
+
+  @override
+  String get siteWeather_dir_sw => 'SO';
+
+  @override
+  String get siteWeather_dir_w => 'O';
+
+  @override
+  String get siteWeather_dir_nw => 'NO';
+
+  @override
   String siteTypes_addsDiveTypes(String names) {
     return 'Adiciona $names';
   }
@@ -74889,6 +75121,139 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveIncidents_lessonsLearned => 'O que ajudaria da próxima vez';
+
+  @override
+  String get lakeMap_title => 'Mapa 3D do lago';
+
+  @override
+  String get lakeMap_action_open => 'Mapa 3D do lago';
+
+  @override
+  String get lakeMap_lakes_title => 'Lagos em 3D';
+
+  @override
+  String get lakeMap_action_home => 'Voltar à vista inicial';
+
+  @override
+  String get lakeMap_controls_title => 'Controlos';
+
+  @override
+  String get lakeMap_controls_help =>
+      'Um dedo olha à volta, o gesto de pinça aproxima em direção aos dedos, dois dedos arrastam o mapa e rodar dois dedos roda-o. Com o rato, o botão esquerdo olha à volta, a roda aproxima e o botão do meio arrasta o mapa; W, A, S, D, Q e E voam.';
+
+  @override
+  String get lakeMap_controls_invertX => 'Inverter esquerda e direita ao olhar';
+
+  @override
+  String get lakeMap_controls_invertY => 'Inverter cima e baixo ao olhar';
+
+  @override
+  String get lakeMap_controls_invertGrab => 'Inverter o arrastar do mapa';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return 'Dados de profundidade: $sources';
+  }
+
+  @override
+  String get lakeMap_error_load =>
+      'Não foi possível carregar o lago. Verifique a ligação e tente novamente.';
+
+  @override
+  String get lakeMap_error_noPack => 'Não há dados do lago disponíveis.';
+
+  @override
+  String get lakeMap_error_unsupported =>
+      'Este dispositivo não consegue mostrar o mapa 3D do lago.';
+
+  @override
+  String get lakeMap_offline_section => 'Mapa 3D de lagos';
+
+  @override
+  String get lakeMap_offline_cache_title => 'Blocos de lagos visualizados';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size neste dispositivo';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear =>
+      'Eliminar os blocos de lagos visualizados';
+
+  @override
+  String get lakeMap_offline_cache_cleared =>
+      'Blocos de lagos visualizados eliminados';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'Transfira um lago para o ver em 3D sem ligação.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'Offline · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received de $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'Transferir para utilização offline';
+
+  @override
+  String get lakeMap_offline_cancel => 'Parar a transferência';
+
+  @override
+  String get lakeMap_offline_remove => 'Remover a cópia offline';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return 'Remover $lake?';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'A cópia offline é eliminada. O lago volta a ser carregado pela rede.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return 'Não foi possível transferir $lake. Verifique a ligação e o espaço livre e tente novamente.';
+  }
+
+  @override
+  String get lakeMap_action_openFull => 'Abrir no mapa 3D de lagos';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'Cópia offline antiga · atualização: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'Atualizar a cópia offline';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'Alguns blocos de lagos estão em uso e não foram eliminados. Feche o mapa de lagos e tente novamente.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake está em uso e não foi possível removê-lo por completo. Feche o mapa de lagos e tente novamente.';
+  }
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake em 3D';
+  }
+
+  @override
+  String get lakeMap_action_sites => 'Ir para um local de mergulho';
 
   @override
   String get buddies_list_groupBy_none => 'Nenhum';

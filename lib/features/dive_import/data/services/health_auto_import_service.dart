@@ -2,6 +2,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -205,63 +207,83 @@ class HealthAutoImportService {
     // failed workout's start, so the failure is read and retried however
     // long the app stays closed (within [memory]).
     var watermarkAt = stamp;
-    for (var i = 0; i < fresh.length; i++) {
-      final w = fresh[i];
-      try {
-        switch (routes[i]) {
-          case FillDraft(:final diveId):
-            filled.add(
-              await _filler.fill(
-                targetDiveId: diveId,
-                workout: w,
-                diverId: diverId,
-              ),
-            );
-            handled[w.sourceId] = stamp;
-          case Consolidate(:final diveId):
-            // One transaction, as a fill is: a merge that fails leaves no
-            // watch dive behind to be skipped as imported next time. The
-            // merged dive is the downloaded one, which keeps its altitude.
-            await DatabaseService.instance.database.transaction(() async {
-              final watchDive = await _writer.importAsNew(
-                w,
-                diverId: diverId,
-                enrichAltitude: false,
+    // A watch dive arrives without its data source, and the next launch no
+    // longer looks for one (issue #6053). Only when something is written:
+    // the repairs go over the whole library.
+    final db = DatabaseService.instance.databaseOrNull;
+    final writes = routes.any(
+      (route) =>
+          route is FillDraft || route is Consolidate || route is ImportNew,
+    );
+    final debt = db != null && writes ? await RepairDebt.begin(db) : null;
+    try {
+      for (var i = 0; i < fresh.length; i++) {
+        final w = fresh[i];
+        try {
+          switch (routes[i]) {
+            case FillDraft(:final diveId):
+              filled.add(
+                await _filler.fill(
+                  targetDiveId: diveId,
+                  workout: w,
+                  diverId: diverId,
+                ),
               );
-              await _consolidation.apply(
-                targetDiveId: diveId,
-                secondaryDiveIds: [watchDive.id],
-              );
-            });
-            consolidated.add(diveId);
-            handled[w.sourceId] = stamp;
-          case ImportNew():
-            final dive = await _writer.importAsNew(w, diverId: diverId);
-            newIds.add(dive.id);
-            handled[w.sourceId] = stamp;
-          case FillPlan():
-            if (announced.putIfAbsent(w.sourceId, () => stamp) == stamp) {
-              planReview.add(w.sourceId);
-            }
-          case NeedsReview():
-            if (announced.putIfAbsent(w.sourceId, () => stamp) == stamp) {
-              review.add(w.sourceId);
-            }
+              handled[w.sourceId] = stamp;
+            case Consolidate(:final diveId):
+              // One transaction, as a fill is: a merge that fails leaves no
+              // watch dive behind to be skipped as imported next time. The
+              // merged dive is the downloaded one, which keeps its altitude.
+              await DatabaseService.instance.database.transaction(() async {
+                final watchDive = await _writer.importAsNew(
+                  w,
+                  diverId: diverId,
+                  enrichAltitude: false,
+                );
+                await _consolidation.apply(
+                  targetDiveId: diveId,
+                  secondaryDiveIds: [watchDive.id],
+                );
+              });
+              consolidated.add(diveId);
+              handled[w.sourceId] = stamp;
+            case ImportNew():
+              final dive = await _writer.importAsNew(w, diverId: diverId);
+              newIds.add(dive.id);
+              handled[w.sourceId] = stamp;
+            case FillPlan():
+              if (announced.putIfAbsent(w.sourceId, () => stamp) == stamp) {
+                planReview.add(w.sourceId);
+              }
+            case NeedsReview():
+              if (announced.putIfAbsent(w.sourceId, () => stamp) == stamp) {
+                review.add(w.sourceId);
+              }
+          }
+        } catch (e, stackTrace) {
+          // One workout's failure leaves the others, and the next run retries.
+          final retryFrom =
+              fromWallClockUtc(w.startTime).millisecondsSinceEpoch +
+              overlap.inMilliseconds;
+          final oldest = end.subtract(memory).millisecondsSinceEpoch;
+          watermarkAt = [
+            watermarkAt,
+            retryFrom > oldest ? retryFrom : oldest,
+          ].reduce((a, b) => a < b ? a : b);
+          _log.error(
+            'Automatic Apple Health import of ${w.sourceId} failed',
+            error: e,
+            stackTrace: stackTrace,
+          );
         }
-      } catch (e, stackTrace) {
-        // One workout's failure leaves the others, and the next run retries.
-        final retryFrom =
-            fromWallClockUtc(w.startTime).millisecondsSinceEpoch +
-            overlap.inMilliseconds;
-        final oldest = end.subtract(memory).millisecondsSinceEpoch;
-        watermarkAt = [
-          watermarkAt,
-          retryFrom > oldest ? retryFrom : oldest,
-        ].reduce((a, b) => a < b ? a : b);
-        _log.error(
-          'Automatic Apple Health import of ${w.sourceId} failed',
-          error: e,
-          stackTrace: stackTrace,
+      }
+    } finally {
+      if (debt != null) {
+        await ChangeLogScope.run(
+          debt.database,
+          source: ChangeLogSource.import,
+          lease: kChangeLogLongLease,
+          body: debt.settle,
         );
       }
     }

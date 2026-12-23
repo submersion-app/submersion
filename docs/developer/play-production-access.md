@@ -1039,7 +1039,8 @@ dive site's coordinates to any of these:
 | `nominatim.openstreetmap.org` | Reverse and forward geocoding |
 | `tile.openstreetmap.org`, `tile.opentopomap.org`, `server.arcgisonline.com`, `data.geo.admin.ch` | Map tiles, which imply the viewed area |
 | `archive-api.open-meteo.com` | Historical weather for a dive's date and place |
-| `api.open-meteo.com` | Elevation lookup |
+| `api.open-meteo.com` | Elevation lookup, and the forecast on a dive site's page |
+| `marine-api.open-meteo.com` | Waves and sea temperature on a dive site's page |
 | `api.tidesandcurrents.noaa.gov` | Tide stations near a site |
 | `api.inaturalist.org` | Species lookup |
 | `api.gbif.org` | Nearby species |

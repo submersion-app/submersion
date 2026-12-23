@@ -14,6 +14,9 @@ else in one, run:
    submodules are not initialized in a fresh worktree)
 2. `flutter pub get` (each worktree needs its own `.dart_tool` and native
    platform channel build artifacts)
+3. `dart run build_runner build --delete-conflicting-outputs` (generated
+   `*.g.dart` and `*.mocks.dart` files are gitignored, and without them the
+   pre-push hook's whole-repo analyze fails, even for a docs-only push)
 
 ## Quick Start
 
