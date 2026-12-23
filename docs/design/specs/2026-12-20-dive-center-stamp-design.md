@@ -149,6 +149,9 @@ printed box. Traced as ink, they would cross the stamp.
   line needs candidates on a fifth of the photo's length and on 30 % of its
   own stretch. Bare-paper gaps longer than 4 % of the length end a stretch;
   ink hiding the line, at the ends too, does not.
+  Only candidates on the line itself count towards it and leave the vote with
+  it, so the rules of millimetre paper are each found however close together
+  and however many there are.
 - **Whose line:** the paper's when it is printed in another ink (a black rule
   under a blue stamp, a red margin, a grey box round a coloured stamp), or,
   in the ink's own tint, when at least three run off the photo at both ends

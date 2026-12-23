@@ -288,6 +288,54 @@ void main() {
     });
   });
 
+  group('finely ruled paper', () {
+    // As millimetre paper photographed close: rules nearer to each other than
+    // the thickest line looked for, and more of them than 60.
+    for (final (spacing, count, what) in [
+      (10, 80, 'rules closer than a line may be thick'),
+      (12, 66, 'more than 60 rules'),
+    ]) {
+      for (final degrees in [0.0, 2.0]) {
+        test('loses $what, at $degrees degrees', () {
+          final image = paper(800);
+          ring(image, r: 250);
+          ruled(
+            image,
+            colour: _blueInk,
+            spacing: spacing,
+            degrees: degrees,
+            thickness: 2,
+          );
+
+          final ink = readInk(photographed(image))!;
+
+          expect(ink.paperLines, greaterThanOrEqualTo(count));
+          expect(inkOutside(ink.mask, 256), 0);
+          expect(ink.mask.at(400 - 240, 400), isTrue, reason: 'the ring');
+        });
+      }
+
+      test('loses $what, both ways on squared paper', () {
+        final image = paper(800);
+        ring(image, r: 250);
+        ruled(image, colour: _printGrey, spacing: spacing, thickness: 2);
+        ruled(
+          image,
+          colour: _printGrey,
+          spacing: spacing,
+          thickness: 2,
+          vertical: true,
+        );
+
+        final ink = readInk(photographed(image))!;
+
+        expect(ink.paperLines, greaterThanOrEqualTo(2 * count));
+        expect(inkOutside(ink.mask, 256), 0);
+        expect(ink.mask.at(400 - 240, 400), isTrue, reason: 'the ring');
+      });
+    }
+  });
+
   test('grid paper loses both its across and its down lines', () {
     final image = paper(400);
     final gridBlue = img.ColorRgb8(70, 90, 170);

@@ -22,7 +22,6 @@ List<_Line> _cornerPieces(
   _Axis axis,
   List<List<_Run>> runs,
   List<_Line> paperLines,
-  int maxThick,
 ) {
   final slopes = [
     for (final line in paperLines)
@@ -48,7 +47,7 @@ List<_Line> _cornerPieces(
 
   final pieces = <_Line>[];
   for (final line in candidates) {
-    bool isKnown(_Line other) => other.passes(line, maxThick);
+    bool isKnown(_Line other) => other.passes(line);
     if (!paperLines.any(isKnown) && !pieces.any(isKnown)) pieces.add(line);
   }
   return pieces;
@@ -77,7 +76,7 @@ _Line? _cornerPiece(
     final inward = math.max(0.0, depth - steep * i);
     final v = overTop ? inward : axis.across - 1 - inward;
     _Run? best;
-    var bestGap = 2.5;
+    var bestGap = _onLine;
     for (final run in runs[u]) {
       final gap = (run.centre - v).abs();
       if (gap <= bestGap) {
@@ -115,13 +114,12 @@ _Line? _cornerPiece(
     return overTop ? inward : axis.across - 1 - inward;
   }
 
-  final thicknesses = [for (final run in matched.values) run.length]..sort();
   return _Line(
     axis: axis,
     from: from,
     to: to,
     centres: Float64List.fromList([for (var u = from; u <= to; u++) centre(u)]),
-    thickness: thicknesses[thicknesses.length ~/ 2].toDouble(),
+    thickness: _medianLength(matched.values),
     looksRuled: true,
     pixels: [
       for (final MapEntry(key: u, value: run) in matched.entries)

@@ -74,7 +74,7 @@ PaperLines findPaperLines(
       for (final line in lines)
         if (line.differs || (line.looksRuled && ruled >= _minRuled)) line,
     ];
-    final corners = _cornerPieces(axes[k], runs[k], ofPaper, maxThick);
+    final corners = _cornerPieces(axes[k], runs[k], ofPaper);
     for (final line in corners) {
       line.markBand(bands);
     }
@@ -245,7 +245,9 @@ List<_Line> _detect(_Axis axis, List<List<_Run>> runs, int maxThick) {
   final minVotes = math.max(1, (0.2 * length).round());
   final lines = <_Line>[];
   final used = List<Set<_Run>>.generate(length, (_) => {});
-  while (lines.length < 60) {
+  // Each pass takes at least one run out of the vote, so the search ends on
+  // its own: a page of fine squares has a hundred rules or more each way.
+  while (true) {
     var best = 0, bestK = 0, bestB = 0;
     for (var k = 0; k < slopes; k++) {
       final row = k * bins;
@@ -266,7 +268,7 @@ List<_Line> _detect(_Axis axis, List<List<_Run>> runs, int maxThick) {
     // Nothing left to take the votes from: the next pass would find the same
     // line again.
     if (traced.near.isEmpty) break;
-    // Whatever was near the line votes no more, line or not, so the search
+    // Whatever was on the line votes no more, line or not, so the search
     // moves on to the next one.
     for (final (u, run) in traced.near) {
       used[u].add(run);
@@ -277,6 +279,19 @@ List<_Line> _detect(_Axis axis, List<List<_Run>> runs, int maxThick) {
   }
   return lines;
 }
+
+/// How far, in pixels, a run's centre may lie from a line and be part of it.
+const double _onLine = 2.5;
+
+/// The middle thickness of [runs], or 0 when there are none.
+double _medianLength(Iterable<_Run> runs) {
+  final lengths = [for (final run in runs) run.length]..sort();
+  return lengths.isEmpty ? 0 : lengths[lengths.length ~/ 2].toDouble();
+}
+
+/// How far from the centre of a line [thickness] pixels thick its own runs
+/// can lie: half of it, and the pixel or two the photo's blur moves them.
+double _lineReach(double thickness) => thickness / 2 + 2;
 
 /// The line near `offset + slope * (u - mid)` along [axis], or null when
 /// what is there is not one; and the runs near it, which vote no more.
@@ -329,15 +344,26 @@ List<_Line> _detect(_Axis axis, List<List<_Run>> runs, int maxThick) {
     bow.setAll(0, next);
   }
 
+  // Only what lies on this line: the rules of fine squares can be closer
+  // together than the thickest line looked for, and the next one still has to
+  // be found.
+  final reach = _lineReach(_medianLength(matched.nonNulls));
   final near = <(int, _Run)>[];
+  final followed = <(int, _Run)>[];
   for (var u = 0; u < length; u++) {
     for (final run in runs[u]) {
-      if (!used[u].contains(run) &&
-          (run.centre - expected(u)).abs() <= maxThick) {
+      if (!used[u].contains(run) && (run.centre - expected(u)).abs() <= reach) {
         near.add((u, run));
       }
     }
+    // The wide match only serves to follow a bow. A run beside the line is
+    // not part of it: rows of dots or squares would add up to a rule.
+    if (matched[u] case final run?) {
+      followed.add((u, run));
+      if ((run.centre - expected(u)).abs() > _onLine) matched[u] = null;
+    }
   }
+  if (near.isEmpty) return (line: null, near: followed);
 
   // The stretch the line covers: runs found, or ink hiding it where it
   // passes under the stamp, with no gap of bare paper longer than this.
@@ -399,10 +425,6 @@ List<_Line> _detect(_Axis axis, List<List<_Run>> runs, int maxThick) {
         v >= axis.across - 1 - _borderReach;
   }
 
-  final thicknesses = [
-    for (var u = bestFrom; u <= bestTo; u++)
-      if (matched[u] != null) matched[u]!.length,
-  ]..sort();
   // The line's colour is read where it lies on bare paper; a streak under
   // the stamp is mixed with the ink.
   List<int> pixelsOf({required bool inInk}) => [
@@ -420,7 +442,7 @@ List<_Line> _detect(_Axis axis, List<List<_Run>> runs, int maxThick) {
       centres: Float64List.fromList([
         for (var u = bestFrom; u <= bestTo; u++) expected(u),
       ]),
-      thickness: thicknesses[thicknesses.length ~/ 2].toDouble(),
+      thickness: _medianLength(matched.getRange(bestFrom, bestTo + 1).nonNulls),
       looksRuled:
           leavesAt(bestFrom) &&
           leavesAt(bestTo) &&
@@ -468,12 +490,13 @@ class _Line {
   double get slope =>
       from == to ? 0 : (centres.last - centres.first) / (to - from);
 
-  /// Whether this line passes within [reach] pixels of the middle of [other].
-  bool passes(_Line other, int reach) {
+  /// Whether the middle of [other] lies on this line.
+  bool passes(_Line other) {
     final u = (other.from + other.to) ~/ 2;
     return u >= from &&
         u <= to &&
-        (centres[u - from] - other.centres[u - other.from]).abs() <= reach;
+        (centres[u - from] - other.centres[u - other.from]).abs() <=
+            _lineReach(thickness);
   }
 
   ({int lo, int hi}) _band(int u) {
