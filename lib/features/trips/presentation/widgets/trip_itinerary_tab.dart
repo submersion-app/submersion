@@ -8,8 +8,10 @@ import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_day_weather.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story_day.dart';
 import 'package:submersion/features/trips/domain/services/itinerary_day_numbers.dart';
+import 'package:submersion/features/trips/domain/services/return_flight_day.dart';
 import 'package:submersion/features/trips/domain/services/trip_dive_days.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_edit_fields.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_itinerary_sitting.dart';
 import 'package:submersion/features/trips/presentation/providers/liveaboard_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_day_weather_providers.dart';
@@ -107,6 +109,8 @@ class TripItineraryTab extends ConsumerWidget {
           onGenerate: (missing) =>
               list.set(session, withDaysAdded(held, missing)),
           onEditDay: (day) => list.set(session, withDayEdited(held, day)),
+          onReturnFlight: (flight) =>
+              session.set(tripReturnFlightField, flight),
         );
       },
     );
@@ -120,6 +124,7 @@ class TripItineraryTab extends ConsumerWidget {
     Trip? trip, {
     ValueChanged<List<ItineraryDay>>? onGenerate,
     ValueChanged<ItineraryDay>? onEditDay,
+    ValueChanged<DateTime?>? onReturnFlight,
   }) {
     if (days.isEmpty) {
       return Center(
@@ -198,10 +203,13 @@ class TripItineraryTab extends ConsumerWidget {
             ),
           );
 
+    final flightDay = returnFlightDay(days, trip?.returnFlightAt);
+
     Widget card(int index, {double bottomGap = 8}) {
       final day = days[index];
       final dayDives = sortedDivesByDate[_dateKey(day.date)] ?? [];
       final storyDay = storyDays[tripDay(day.date)];
+      final carriesFlight = day.id == flightDay?.id;
       return ItineraryDayCard(
         day: day,
         dives: dayDives,
@@ -212,6 +220,8 @@ class TripItineraryTab extends ConsumerWidget {
         storedWeather: storedWeather[tripDayMillis(day.date)]?.toStoryWeather(),
         bottomGap: bottomGap,
         hold: onEditDay,
+        returnFlight: carriesFlight ? trip?.returnFlightAt : null,
+        holdReturnFlight: carriesFlight ? onReturnFlight : null,
       );
     }
 

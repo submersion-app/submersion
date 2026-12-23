@@ -9,6 +9,7 @@ import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story_day.dart';
 import 'package:submersion/features/trips/domain/services/day_conditions.dart';
 import 'package:submersion/features/trips/domain/services/day_plan_progress.dart';
+import 'package:submersion/features/trips/domain/services/return_flight_day.dart';
 import 'package:submersion/features/trips/domain/services/trip_dive_days.dart';
 import 'package:submersion/features/trips/presentation/helpers/day_type_l10n.dart';
 import 'package:submersion/features/trips/presentation/widgets/day/day_conditions_line.dart';
@@ -52,6 +53,14 @@ class ItineraryDayCard extends ConsumerWidget {
   /// nothing.
   final ValueChanged<ItineraryDay>? hold;
 
+  /// The trip's return flight on the one day that carries it (issue #5837,
+  /// `returnFlightDay`), null on every other: the card names a departure on
+  /// its own date, and the day sheet hands a change to [holdReturnFlight].
+  final DateTime? returnFlight;
+
+  /// Takes the return flight the day sheet sets; null offers none there.
+  final ValueChanged<DateTime?>? holdReturnFlight;
+
   const ItineraryDayCard({
     super.key,
     required this.day,
@@ -63,6 +72,8 @@ class ItineraryDayCard extends ConsumerWidget {
     this.storedWeather,
     this.bottomGap = 8,
     this.hold,
+    this.returnFlight,
+    this.holdReturnFlight,
   });
 
   @override
@@ -106,6 +117,8 @@ class ItineraryDayCard extends ConsumerWidget {
               day: day,
               isLiveaboard: isLiveaboard,
               hold: hold,
+              returnFlight: returnFlight,
+              holdReturnFlight: holdReturnFlight,
             ),
           },
           borderRadius: BorderRadius.circular(12),
@@ -220,6 +233,32 @@ class ItineraryDayCard extends ConsumerWidget {
                         day.portName!,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+
+                if (returnFlight case final flight?
+                    when isReturnFlightOn(flight, day.date)) ...[
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      const SizedBox(width: 48),
+                      Icon(
+                        Icons.flight_takeoff,
+                        size: 14,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: 4),
+                      Expanded(
+                        child: Text(
+                          context.l10n.flightWindow_departs(
+                            units.formatTime(flight),
+                          ),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ],

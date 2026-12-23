@@ -22,7 +22,7 @@
 
 1. A small phone with the keyboard up: the taller sheet must scroll, not overflow (Task 3).
 2. A flight the day after the trip ends: changing its time must not move its date (Task 3).
-3. A trip whose dates were cleared in this sitting: no row offered, as in the header (Task 4).
+3. A trip whose dates were cleared in this sitting: no row offered, as in the header. Already so: `numberItineraryDays` lists no day for a trip with no dates.
 4. Two rows for one date (sync can leave them): the flight shows on one of them, not both (Tasks 1 and 4).
 5. An early flight such as 00:30: it belongs to its own calendar date in every time zone (Task 1).
 
@@ -111,10 +111,9 @@ expect(isReturnFlightOn(null, DateTime(2026, 3, 7)), isFalse);
   - flight the day after the last row: no line on any card;
   - in a sitting, last day, set noon and Save: `session.valueOf(tripReturnFlightField)` is that day at 12:00 UTC;
   - in a sitting, a day that does not carry it: no `itinerary-return-flight` row;
-  - in a sitting on a trip with no dates that still holds rows: no row on the last day;
   - 360 px wide at text scale 1.5: no overflow.
 - [ ] **Step 2: Run the file.** Expected: fail.
-- [ ] **Step 3: Implement.** The line follows the place line, in its style, with `Icons.flight_takeoff`; its text is `Expanded` so it wraps. The tab works out `returnFlightDay(days, trip.returnFlightAt)` once and passes `holdReturnFlight` only in a sitting, only to that day, and only when `trip.hasDates`.
+- [ ] **Step 3: Implement.** The line follows the place line, in its style, with `Icons.flight_takeoff`; its text is `Expanded` so it wraps. The tab works out `returnFlightDay(days, trip.returnFlightAt)` once and passes `holdReturnFlight` only in a sitting and only to that day.
 - [ ] **Step 4: Run** it plus `itinerary/itinerary_day_card_test.dart` and `trip_itinerary_tab_day_cards_test.dart`. Expected: pass.
 - [ ] **Step 5: Commit** `feat(trips): show the return flight on its itinerary day`.
 
