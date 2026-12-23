@@ -104,6 +104,9 @@ void main() {
       'email': 'dive@bluehole.bz',
       'website': 'bluehole.bz',
       'opening_hours': {'v': 1, 'alwaysOpen': true, 'schedules': <Object?>[]},
+      'altitude_m': 12.0,
+      'entry_methods': ['shore', 'boat'],
+      'exit_methods': ['boat'],
       'is_shared': true,
     };
     expect(samples.keys.toSet(), writes.fields.keys.toSet());

@@ -3,6 +3,7 @@ import 'package:drift/drift.dart' show QueryRow, Variable;
 
 import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/features/agent_access/data/writes/json_object_codec.dart';
+import 'package:submersion/features/dive_sites/domain/entry_method_list.dart';
 import 'package:submersion/features/dive_sites/domain/services/site_contact_rules.dart';
 import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/constants/enums.dart';
@@ -81,6 +82,12 @@ class SiteWrites extends WritableEntry {
       normalize: _openingHoursJson,
       nullable: true,
     ),
+    // What a dive here takes from the site (issue #5778). An empty list of
+    // exits means the same as the entry.
+    'entry_methods': FieldCodec.enumSet(EntryMethod.values),
+    'exit_methods': FieldCodec.enumSet(EntryMethod.values),
+    // From sea level up, as the site editor takes it.
+    'altitude_m': const FieldCodec.number(min: 0, max: 6000, nullable: true),
     'is_shared': const FieldCodec.flag(),
   };
 
@@ -506,6 +513,10 @@ class SiteWrites extends WritableEntry {
       clearEmail: clears('email'),
       website: value<String>('website'),
       clearWebsite: clears('website'),
+      entryMethods: _methodsOf(v['entry_methods']),
+      exitMethods: _methodsOf(v['exit_methods']),
+      altitude: value<double>('altitude_m'),
+      clearAltitude: clears('altitude_m'),
       openingHours: _openingHoursOf(v['opening_hours']),
       clearOpeningHours: clears('opening_hours'),
     );
@@ -540,6 +551,14 @@ Map<String, Object?> _openingHoursJson(Map<String, Object?> raw) {
   }
   return (jsonDecode(encoded) as Map).cast<String, Object?>();
 }
+
+/// Entry or exit methods as sent (a list) or as parsed (names joined with
+/// commas); null when the change leaves them alone.
+List<EntryMethod>? _methodsOf(Object? raw) => switch (raw) {
+  final String joined => decodeEntryMethods(joined),
+  final List<Object?> names => decodeEntryMethods(names.join(',')),
+  _ => null,
+};
 
 /// Opening hours as sent (an object) or as parsed (its JSON text).
 OpeningHours? _openingHoursOf(Object? raw) => switch (raw) {
