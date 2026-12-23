@@ -22,6 +22,15 @@ class LakeCameraController extends FlyCameraController {
     super.movementSmoothing,
   });
 
+  /// Vertical field of view of the lake map, radians.
+  static const double lakeFovY = 60 * math.pi / 180;
+
+  /// How far the view draws, metres; the ground is searched for as far.
+  static const double viewDistance = 80000;
+
+  /// Closest the camera comes to the terrain below it, metres.
+  static const double _groundClearance = 3;
+
   /// Set while the middle mouse button is held: a drag then grabs the map
   /// and moves the camera horizontally instead of turning the view.
   bool grabPan = false;
@@ -92,11 +101,11 @@ class LakeCameraController extends FlyCameraController {
   /// gesture: the grab keeps that spot under the fingers.
   double? _grabPlaneY;
 
-  /// First terrain point along [dir] from the eye: steps outwards, then
-  /// halves the last step a dozen times, so the point lies on the ground
-  /// (a plain 10 % step could land a hundred metres past it, which shifted
-  /// the spot a rotation turns around).
-  vm.Vector3? _hit(vm.Vector3 dir) {
+  /// First terrain point along [dir] from the eye, no farther than [reach]:
+  /// steps outwards, then halves the last step a dozen times, so the point
+  /// lies on the ground (a plain 10 % step could land a hundred metres past
+  /// it, which shifted the spot a rotation turns around).
+  vm.Vector3? _hit(vm.Vector3 dir, {double reach = viewDistance}) {
     final query = groundAt;
     if (query == null) return null;
     bool below(double t) {
@@ -107,7 +116,7 @@ class LakeCameraController extends FlyCameraController {
 
     var lo = 0.0;
     var t = 2.0;
-    while (t < 20000) {
+    while (lo < reach) {
       if (below(t)) {
         var hi = t;
         for (var i = 0; i < 12; i++) {
@@ -189,7 +198,7 @@ class LakeCameraController extends FlyCameraController {
   Offset? zoomFocus;
 
   /// Vertical field of view of the camera, radians.
-  double fovY = 60 * math.pi / 180;
+  double fovY = lakeFovY;
 
   /// Screen point (viewport pixels) of the local point [p], or null when it
   /// lies behind the eye or the viewport has no size. The inverse of
@@ -229,6 +238,39 @@ class LakeCameraController extends FlyCameraController {
     return dir.normalized();
   }
 
+  /// The most of the way to the spot under the fingers one zoom step covers.
+  static const double _zoomShare = 0.5;
+
+  /// Moves the camera [step] metres towards the spot at [zoomFocus], or away
+  /// from it when negative. The step follows the height at the start of the
+  /// gesture, so on the way down it soon outgrows what is left: it stops
+  /// short of the spot, or a quick zoom would run past it by kilometres.
+  void _zoomBy(double step) {
+    final ray = rayThrough(zoomFocus);
+    var length = step;
+    if (step > 0) {
+      final spot = _spotAlong(ray, step / _zoomShare);
+      if (spot != null) length = math.min(step, spot * _zoomShare);
+    }
+    position = position + ray * length;
+  }
+
+  /// Distance along [ray] to the ground, or to the water level where no
+  /// ground is drawn; null when there is none within [reach].
+  double? _spotAlong(vm.Vector3 ray, double reach) {
+    final query = groundAt;
+    if (query == null) return null;
+    final eye = position;
+    final hit = _hit(ray, reach: reach);
+    if (hit != null) return (hit - eye).length;
+    if (eye.y <= 0 || ray.y >= 0) return null;
+    final toWater = eye.y / -ray.y;
+    if (toWater > reach) return null;
+    final at = eye + ray * toWater;
+    // Over drawn ground the ray goes on through the water to the bed.
+    return query(at.x, at.z) == null ? toWater : null;
+  }
+
   /// Set while a two-finger rotation has snapped in: zoom and grab pause
   /// for that gesture, since turning fingers also change their spread and
   /// their centre a little, and all three at once made the map jittery.
@@ -240,8 +282,7 @@ class LakeCameraController extends FlyCameraController {
     if (scaleFactor > 0 && scaleFactor != 1.0) {
       // Spread (factor > 1) moves towards the point between the fingers,
       // pinch moves away from it.
-      final step = math.log(scaleFactor) * _grabDistance() * 2.5;
-      position = position + rayThrough(zoomFocus) * step;
+      _zoomBy(math.log(scaleFactor) * _grabDistance() * 2.5);
     }
     // Moving both fingers together grabs the map, like the middle button.
     if (focalDelta != Offset.zero) _grab(focalDelta);
@@ -284,58 +325,53 @@ class LakeCameraController extends FlyCameraController {
     return keyboard.isControlPressed || keyboard.isMetaPressed;
   }
 
-  /// Where the Home key or button puts the camera back; [setHome] also
-  /// records the view's direction there, which [goHome] restores with it.
+  /// Where the Home key and the start view button put the camera back:
+  /// this position, facing [homeYaw] and [homePitch].
   vm.Vector3? home;
-  double? _homeYaw;
-  double? _homePitch;
+  double homeYaw = 0;
+  double homePitch = 0;
 
-  /// The yaw and pitch the view is turning to. [FlyCameraController] keeps
-  /// its own private, so they are mirrored here from [look], starting from
-  /// the view's direction before the first turn (the two agree until then).
-  double? _yawGoal;
-  double? _pitchGoal;
-
-  void _seedGoals() {
-    if (_yawGoal != null) return;
-    final f = forward;
-    _yawGoal = math.atan2(-f.x, -f.z);
-    _pitchGoal = math.asin(f.y.clamp(-1.0, 1.0));
-  }
+  /// The view direction [look] steers towards. The base class keeps it to
+  /// itself, so it is mirrored here; every turn goes through [look], which
+  /// keeps the mirror exact. Read from [forward] on first use, before any
+  /// turn, when it still shows the start direction.
+  late double _turnYaw = math.atan2(-forward.x, -forward.z);
+  late double _turnPitch = math.asin(forward.y.clamp(-1.0, 1.0));
 
   @override
   void look(Offset delta) {
-    _seedGoals();
-    _yawGoal = _yawGoal! + delta.dx * lookSensitivity;
-    _pitchGoal = (_pitchGoal! - delta.dy * lookSensitivity).clamp(
+    _turnYaw += delta.dx * lookSensitivity;
+    _turnPitch = (_turnPitch - delta.dy * lookSensitivity).clamp(
       -pitchLimit,
       pitchLimit,
     );
     super.look(delta);
   }
 
-  /// Makes the camera's current position and direction its [home].
-  void setHome() {
-    home = position;
-    _seedGoals();
-    _homeYaw = _yawGoal;
-    _homePitch = _pitchGoal;
+  /// Whether the camera stands on its start pose, view direction included.
+  bool get atHome {
+    final h = home;
+    if (h == null) return false;
+    final turn = (homeYaw - _turnYaw) % (2 * math.pi);
+    return (position - h).length < 1 &&
+        math.min(turn, 2 * math.pi - turn) < 1e-3 &&
+        (homePitch - _turnPitch).abs() < 1e-3;
   }
 
-  /// Puts the camera back at [home], facing the way it did there (the
-  /// shorter way round): a diver lost in the lake comes back to the view
-  /// the map opened with, not to its spot facing elsewhere.
+  /// Puts the camera back on its start pose, view direction included: a
+  /// diver who turned away from the lake faces it again (PR review).
   void goHome() {
     final h = home;
     if (h == null) return;
-    position = h;
-    final yaw = _homeYaw, pitch = _homePitch;
-    if (yaw == null || pitch == null || lookSensitivity == 0) return;
-    _seedGoals();
-    var turn = (yaw - _yawGoal!) % (2 * math.pi);
+    position = h.clone();
+    // The short way round: the yaw goal keeps every full turn made.
+    var turn = (homeYaw - _turnYaw) % (2 * math.pi);
     if (turn > math.pi) turn -= 2 * math.pi;
     look(
-      Offset(turn / lookSensitivity, (_pitchGoal! - pitch) / lookSensitivity),
+      Offset(
+        turn / lookSensitivity,
+        (_turnPitch - homePitch) / lookSensitivity,
+      ),
     );
   }
 
@@ -359,55 +395,92 @@ class LakeCameraController extends FlyCameraController {
     if (c != p) position = c;
   }
 
-  /// Height kept above the terrain, and above the water surface where no
-  /// terrain is known, metres.
-  static const double clearance = 3;
-
-  /// The camera's height when [keepAboveGround] last let it be.
-  double? _heldHeight;
-
-  /// Keeps the camera above the terrain. Where none is known (beside the
-  /// surveyed area, or its tile is still loading) nothing else would hold it
-  /// up, and a pinch, the wheel or a key could take it hundreds of metres
-  /// below the lake: there it stays above the water surface, or, already
-  /// under water, no lower than it was.
-  void keepAboveGround() {
-    final p = position;
-    final ground = groundAt?.call(p.x, p.z);
-    final floor = ground != null
-        ? ground + clearance
-        : math.min(_heldHeight ?? clearance, clearance);
-    if (p.y < floor) position = vm.Vector3(p.x, floor, p.z);
-    _heldHeight = math.max(p.y, floor);
+  /// Moves the camera, then keeps it where it may be: a held key would
+  /// otherwise carry it into the lake bed between two frames.
+  @override
+  void update(double deltaSeconds) {
+    super.update(deltaSeconds);
+    constrain();
   }
 
-  /// Whether a key pressed now belongs to a shortcut of the app or the
-  /// system rather than to the flight.
-  static bool _shortcutHeld() =>
+  /// Height the last [constrain] left the camera at.
+  double? _keptY;
+
+  /// Keeps the camera inside [bounds] and above the terrain, the scene node
+  /// it drives included. Call it again when other terrain is drawn.
+  void constrain() {
+    final before = position;
+    clampToBounds();
+    final p = position;
+    final lowest = _lowestAt(p);
+    if (p.y < lowest) position = vm.Vector3(p.x, lowest, p.z);
+    final after = position;
+    _keptY = after.y;
+    if (after != before && isAttached) {
+      node.lookAtFrom(after, after + forward);
+    }
+  }
+
+  /// The lowest the camera may be at [p]. Where no terrain is drawn (beside
+  /// the survey, or not loaded yet) that is just above the water level:
+  /// below it nothing would show the way back up. A camera that is lower
+  /// already, under water over a gap in the bed, is not lifted out of the
+  /// lake, but sinks no further.
+  double _lowestAt(vm.Vector3 p) {
+    final query = groundAt;
+    if (query == null) return double.negativeInfinity;
+    final ground = query(p.x, p.z);
+    if (ground != null) return ground + _groundClearance;
+    return math.min(_groundClearance, _keptY ?? p.y);
+  }
+
+  /// The held keys that fly the camera.
+  final Set<LogicalKeyboardKey> _flying = {};
+
+  @override
+  void releaseInput() {
+    _flying.clear();
+    super.releaseInput();
+  }
+
+  /// A key pressed with one of these is a shortcut of the app or the system
+  /// (Ctrl+W goes back), not a flying key.
+  static bool get _shortcutModifierHeld =>
       zoomModifierHeld() || HardwareKeyboard.instance.isAltPressed;
 
   @override
   bool handleKeyEvent(KeyEvent event) {
-    if (event is! KeyUpEvent && _shortcutHeld()) {
+    final key = event.logicalKey;
+    // Releases still go through, so no key stays held. Neither do the
+    // repeats of a key that flies already become a shortcut: a modifier
+    // touched while flying forward would close the page (Ctrl+W).
+    final flies = event is KeyRepeatEvent && _flying.contains(key);
+    if (event is! KeyUpEvent && HardwareKeyboard.instance.isMetaPressed) {
       // While Cmd is held macOS reports no key's release: a key held before
-      // it would keep the camera flying.
-      if (HardwareKeyboard.instance.isMetaPressed) releaseInput();
-      return false;
+      // it would keep the camera flying. It stays in [_flying], so its
+      // repeats still do not become a shortcut.
+      super.releaseInput();
+      return flies;
     }
+    if (event is! KeyUpEvent && !flies && _shortcutModifierHeld) return false;
     if (event is KeyDownEvent &&
-        event.logicalKey == LogicalKeyboardKey.home &&
+        key == LogicalKeyboardKey.home &&
         home != null) {
       goHome();
       return true;
     }
-    return super.handleKeyEvent(event);
+    final handled = super.handleKeyEvent(event);
+    if (event is KeyUpEvent) {
+      _flying.remove(key);
+    } else if (handled) {
+      _flying.add(key);
+    }
+    return handled;
   }
 
   @override
   void handleScroll(double scrollDelta) {
     if (!scrollZooms && !zoomModifierHeld()) return;
-    position =
-        position +
-        rayThrough(zoomFocus) * (-scrollDelta / 100 * _grabDistance() * 0.3);
+    _zoomBy(-scrollDelta / 100 * _grabDistance() * 0.3);
   }
 }

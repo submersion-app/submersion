@@ -204,6 +204,23 @@ void main() {
     expect(requests, 1);
   });
 
+  test('a retry the diver asked for skips the interval', () async {
+    var calls = 0;
+    final publishing = _publishing('ch-a');
+    final c = container((req) async {
+      if (calls++ == 0) throw http.ClientException('offline');
+      return publishing(req);
+    });
+    await c.read(lakeLocatorProvider.future);
+    final notifier = c.read(lakeLocatorProvider.notifier);
+    expect(notifier.lastFetchFailed, isFalse);
+    await notifier.refresh();
+    expect(notifier.lastFetchFailed, isTrue);
+    await notifier.refresh(retryNow: true);
+    expect(knownWater(c), 'ch-a');
+    expect(notifier.lastFetchFailed, isFalse);
+  });
+
   test('an answered release is not asked for again within a day', () async {
     var manifests = 0;
     final publishing = _publishing('ch-a');
@@ -275,6 +292,23 @@ void main() {
       );
     },
   );
+
+  test('a retry the diver asked for tries again after a refusal', () async {
+    // The proxy that refused may be gone: another network, or signed in.
+    var calls = 0;
+    final publishing = _publishing('ch-a');
+    final c = container((req) async {
+      if (calls++ == 0) return http.Response('', 403);
+      return publishing(req);
+    });
+    await c.read(lakeLocatorProvider.future);
+    final notifier = c.read(lakeLocatorProvider.notifier);
+    await notifier.refresh(retryNow: true);
+    expect(notifier.lastFetchFailed, isTrue);
+    await notifier.refresh(retryNow: true);
+    expect(knownWater(c), 'ch-a');
+    expect(notifier.lastFetchFailed, isFalse);
+  });
 
   test('nothing published twice forgets the kept coverage', () async {
     await keep('ch-kept');
@@ -352,6 +386,26 @@ void main() {
       expect(knownWater(c), 'ch-kept');
       await notifier.refresh();
       expect(knownWater(c), 'ch-new');
+    });
+
+    test('quick retries of the diver do not end the wait', () async {
+      // Two misses seconds apart say no more than one: the release is found
+      // missing for as long as the upload takes.
+      final publishing = _publishing('ch-new');
+      var uploading = true;
+      final c = container(
+        (req) async => uploading ? http.Response('', 404) : publishing(req),
+      );
+      await c.read(lakeLocatorProvider.future);
+      final notifier = c.read(lakeLocatorProvider.notifier);
+      for (var i = 0; i < 3; i++) {
+        await notifier.refresh(retryNow: true);
+        expect(notifier.lastFetchFailed, isTrue, reason: 'retry $i');
+      }
+      uploading = false;
+      await notifier.refresh(retryNow: true);
+      expect(knownWater(c), 'ch-new');
+      expect(notifier.lastFetchFailed, isFalse);
     });
 
     test('a release in between starts the count again', () async {
@@ -439,7 +493,9 @@ void main() {
       );
       expect(calls, 1);
       // What the retry button does.
-      final retried = c.read(lakeLocatorProvider.notifier).retry();
+      final retried = c
+          .read(lakeLocatorProvider.notifier)
+          .refresh(retryNow: true);
       c.invalidate(lakePackManifestProvider);
       expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-a');
       // The release is shown before it is kept: let the save finish before
@@ -461,23 +517,33 @@ void main() {
         c.read(lakePackManifestProvider.future),
         throwsA(isA<LakePackException>()),
       );
-      expect(c.read(lakeLocatorProvider.notifier).lastCheckFailed, isTrue);
-      // A refusal counts as an answer for the daily recheck, so only the
-      // diver's own retry asks again today.
-      final retried = c.read(lakeLocatorProvider.notifier).retry();
+      expect(c.read(lakeLocatorProvider.notifier).lastFetchFailed, isTrue);
+      // A refusal waits for the daily recheck, so only the diver's own retry
+      // asks again today.
+      final retried = c
+          .read(lakeLocatorProvider.notifier)
+          .refresh(retryNow: true);
       c.invalidate(lakePackManifestProvider);
       expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-a');
       await retried;
       expect(calls, greaterThan(1));
-      expect(c.read(lakeLocatorProvider.notifier).lastCheckFailed, isFalse);
+      expect(c.read(lakeLocatorProvider.notifier).lastFetchFailed, isFalse);
     });
 
-    test('nothing published is no error', () async {
-      final c = container((req) async => http.Response('', 404));
+    test('a release found missing is an error first, since it may be '
+        'uploading, and then nothing published', () async {
+      final c = container(
+        (req) async => http.Response('', 404),
+        retryInterval: Duration.zero,
+      );
       final screen = c.listen(lakePackManifestProvider, (_, _) {});
       addTearDown(screen.close);
+      await expectLater(
+        c.read(lakePackManifestProvider.future),
+        throwsA(isA<LakePackException>()),
+      );
+      c.invalidate(lakePackManifestProvider);
       expect(await c.read(lakePackManifestProvider.future), isNull);
-      expect(c.read(lakeLocatorProvider.notifier).lastCheckFailed, isFalse);
     });
   });
 }

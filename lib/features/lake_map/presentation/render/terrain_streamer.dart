@@ -6,14 +6,15 @@ import 'package:flutter_scene/scene.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/lake_map/domain/terrain/first_view.dart';
+import 'package:submersion/features/lake_map/domain/terrain/ground_height.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
-import 'package:submersion/features/lake_map/domain/terrain/terrarium_decoder.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_cut.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart';
-import 'package:submersion/features/lake_map/presentation/render/terrain_tile_reader.dart';
+import 'package:submersion/features/lake_map/presentation/render/archive_tile_decoder.dart';
 
 const _log = LoggerService('lakeTerrain');
 
@@ -44,31 +45,30 @@ class _Live {
     this.heights,
     this.size = 0,
     this.water,
+    this.minY = 0,
+    this.maxY = 0,
     this.material,
-    this.range,
-  ]) : sparse = false;
+  ]) : terminal = true;
 
-  /// A tile without a mesh: no data there, or none that a mesh at its level
-  /// catches.
-  _Live.empty({this.sparse = false})
+  /// A tile without a mesh; see [terminal].
+  _Live.blank({required this.terminal})
     : node = null,
+      water = null,
       vertices = 0,
       triangles = 0,
       heights = null,
       size = 0,
-      water = null,
-      material = null,
-      range = null;
+      minY = 0,
+      maxY = 0,
+      material = null;
 
-  /// Null for a tile without a mesh.
+  /// For a tile without a [node]: true when it has no data at all, so
+  /// nothing below it is loaded either; false when its data is too thin to
+  /// draw at this level, so finer tiles are (PR review).
+  final bool terminal;
+
+  /// Null for a tile without data.
   final Node? node;
-
-  /// True when the tile has data but too little for a mesh at its level, so
-  /// its finer tiles are still worth asking for.
-  final bool sparse;
-
-  /// The tile's terrain material, to restyle it in place.
-  final PreprocessedMaterial? material;
 
   /// Water surface node, only on tiles at the selector's water zoom (or a
   /// coarser stand-in): the surface is flat, so one coarse level covers the
@@ -79,8 +79,12 @@ class _Live {
   final Float32List? heights;
   final int size;
 
-  /// The mesh's lowest and highest point, for the detail selection.
-  final TileHeights? range;
+  /// Terrain height range (local y) of a tile with data.
+  final double minY;
+  final double maxY;
+
+  /// The tile's terrain material, to restyle it in place.
+  final PreprocessedMaterial? material;
 }
 
 class _Ready {
@@ -101,19 +105,34 @@ class TerrainStreamer {
   TerrainStreamer({
     required this.scene,
     required this.selector,
-    required this.tiles,
+    required TileBytesReader readTile,
+    required TileBytesRejected rejectTile,
     required this.waterLevel,
     this.exaggeration = 1.0,
     LakeTerrainLook look = const LakeTerrainLook(),
     this.pool,
     this.maxInFlight = 6,
     this.applyBudget = 4,
-    this.maxDropped = 120,
-  }) : _look = look;
+    int maxDropped = 120,
+  }) : _look = look,
+       _maxDropped = maxDropped,
+       _tiles = ArchiveTileDecoder(
+         readTile: readTile,
+         rejectTile: rejectTile,
+         maxZoom: selector.maxZoom,
+       );
+
+  /// Terrain height range of a tile with a mesh, for the selector's
+  /// distance.
+  TileHeights? _heightsOf(TileId id) {
+    final live = _live[id];
+    if (live == null || live.node == null) return null;
+    return (min: live.minY, max: live.maxY);
+  }
 
   final Scene scene;
   final TerrainLodSelector selector;
-  final TerrainTileReader tiles;
+  final ArchiveTileDecoder _tiles;
 
   /// The lake's reference water level, metres above sea level (y = 0).
   final double waterLevel;
@@ -121,7 +140,9 @@ class TerrainStreamer {
   final TileMeshPool? pool;
   final int maxInFlight;
   final int applyBudget;
-  final int maxDropped;
+
+  /// How many dropped tiles are kept for re-use; see [releaseKept].
+  int _maxDropped;
 
   final stats = TerrainStats();
   final Map<TileId, _Live> _live = {};
@@ -132,12 +153,15 @@ class TerrainStreamer {
   /// fetched again either.
   final Set<TileId> _waiting = {};
 
-  /// Tiles whose last fetch or upload failed, with when to try again and how
-  /// often it failed: an unreachable tile is asked for again after 1, 2,
-  /// 4 ... up to 60 seconds, not every frame.
+  /// Tiles whose last fetch failed, with when to try again and how often it
+  /// failed: an unreachable tile is asked for again after 1, 2, 4 ... up to
+  /// 60 seconds, not every frame.
   final Map<TileId, ({DateTime retryAt, int failures})> _failed = {};
   final List<_Ready> _ready = [];
   Set<TileId> _render = {};
+
+  /// Every tile the camera wants, drawn or not (see [update]).
+  Set<TileId> _wanted = const {};
   bool _limiting = false;
   bool _disposed = false;
 
@@ -184,19 +208,15 @@ class TerrainStreamer {
   /// True until the first tile has been drawn.
   bool get loading => _render.isEmpty;
 
-  /// Failed tries at a root tile after which it counts as out of reach.
-  static const int unreachableAfterFailures = 2;
-
-  /// True when nothing is drawn and nothing can be: every root tile holds no
-  /// data or failed [unreachableAfterFailures] times, so the view would stay
-  /// empty while the fetches retry (no connection, a lake whose tiles are
-  /// out of reach). The host can then show terrain of its own.
-  bool get unavailable =>
-      _render.isEmpty &&
-      selector.unreachable(
-        _stateOf,
-        (id) => (_failed[id]?.failures ?? 0) >= unreachableAfterFailures,
-      );
+  /// Whether the first view is still loading, on screen, or stuck because
+  /// its tiles keep failing (the archive out of reach).
+  FirstViewState get firstView => firstViewState(
+    anyDrawn: _render.isNotEmpty,
+    roots: selector.roots,
+    wanted: _wanted,
+    answered: _live.containsKey,
+    failures: (id) => _failed[id]?.failures ?? 0,
+  );
 
   /// Updates the wanted tile set for the camera at [eye] and starts the
   /// fetches it needs. Call once per frame, before [applyReady].
@@ -215,6 +235,7 @@ class TerrainStreamer {
       heightsOf: _heightsOf,
     );
     _limiting = selection.limiting;
+    _wanted = selection.load;
     _render = selection.render.toSet();
 
     for (final id in _live.keys.toList()) {
@@ -228,13 +249,12 @@ class TerrainStreamer {
 
     if (_live.length >= selector.maxLive) return;
     final now = DateTime.now();
-    final missing = selector.missing(
+    for (final id in selector.missing(
       selection,
       at,
       _stateOf,
       heightsOf: _heightsOf,
-    );
-    for (final id in missing) {
+    )) {
       if (_inFlight.contains(id) || _waiting.contains(id)) continue;
       final failed = _failed[id];
       if (failed != null && now.isBefore(failed.retryAt)) continue;
@@ -243,7 +263,8 @@ class TerrainStreamer {
         _attach(id, cached);
         continue;
       }
-      if (_inFlight.length >= maxInFlight) break;
+      // Only the fetch waits: a kept tile further on needs none.
+      if (_inFlight.length >= maxInFlight) continue;
       unawaited(_fetch(id));
     }
   }
@@ -252,13 +273,8 @@ class TerrainStreamer {
     final live = _live[id];
     if (live == null) return TileState.absent;
     if (live.node != null) return TileState.loaded;
-    return live.sparse ? TileState.sparse : TileState.empty;
+    return live.terminal ? TileState.empty : TileState.thin;
   }
-
-  /// The heights a live tile covers, so the selector measures distances to
-  /// the terrain rather than to the water surface: close above high shore
-  /// ground or deep in the lake, the tiles there would stay coarse.
-  TileHeights? _heightsOf(TileId id) => _live[id]?.range;
 
   /// A live tile at the water zoom carries the surface unless a coarser
   /// stand-in above it already does; coarser tiles only when drawn.
@@ -268,44 +284,15 @@ class TerrainStreamer {
           ? !selector.ancestorShown(id, _render)
           : _render.contains(id));
 
-  /// Decoded archive tiles at the finest zoom, kept so the virtual levels
-  /// below it are cut without fetching and decoding again. Insertion-ordered
-  /// LRU.
-  final Map<TileId, Future<DecodedTile?>> _decoded = {};
-  static const _maxDecoded = 32;
-
-  Future<DecodedTile?> _decode(TileId id) {
-    final cached = _decoded.remove(id);
-    if (cached != null) {
-      _decoded[id] = cached; // most recently used
-      return cached;
-    }
-    final future = tiles.tile(id);
-    if (id.z == selector.maxZoom) {
-      _decoded[id] = future;
-      // A failed read must not stay cached: the tile is tried again later.
-      future.then<void>(
-        (_) {},
-        onError: (Object _) {
-          if (identical(_decoded[id], future)) _decoded.remove(id);
-        },
-      );
-      while (_decoded.length > _maxDecoded) {
-        _decoded.remove(_decoded.keys.first);
-      }
-    }
-    return future;
-  }
-
   Future<void> _fetch(TileId id) async {
     _inFlight.add(id);
     try {
       final source = selector.sourceOf(id);
-      final decoded = await _decode(source.archiveTile);
+      final decoded = await _tiles.decode(source.archiveTile);
       if (_disposed) return;
       if (decoded == null) {
         _failed.remove(id);
-        _live[id] = _Live.empty();
+        _live[id] = _Live.blank(terminal: true);
         return;
       }
       var rgba = decoded.rgba;
@@ -331,11 +318,8 @@ class TerrainStreamer {
       if (_disposed) return;
       stats.fetched++;
       if (mesh.isEmpty) {
-        // Nothing to draw at this level. A tile with data all the same, a
-        // pond a few pixels wide in a coarse tile, is sparse: its finer
-        // tiles may draw it.
         _failed.remove(id);
-        _live[id] = _Live.empty(sparse: terrariumHasData(rgba, size, pad: pad));
+        _live[id] = _Live.blank(terminal: !mesh.hasData);
         return;
       }
       final material = await loadFmatMaterial(lakeTerrainMaterialPath);
@@ -343,14 +327,15 @@ class TerrainStreamer {
       _waiting.add(id);
       _ready.add(_Ready(id, mesh, material));
     } on Object catch (e) {
+      // A tile that fails stays absent and is asked for again later; the
+      // coarser stand-in keeps the view covered meanwhile.
       _noteFailure(id, e);
     } finally {
       _inFlight.remove(id);
     }
   }
 
-  /// A tile that fails stays absent and is asked for again later; the
-  /// coarser stand-in keeps the view covered meanwhile.
+  /// Puts tile [id] off until its next try, later after every failure.
   void _noteFailure(TileId id, Object error) {
     stats.failed++;
     final failures = (_failed[id]?.failures ?? 0) + 1;
@@ -366,6 +351,10 @@ class TerrainStreamer {
   }
 
   /// Uploads up to [applyBudget] meshes to the GPU. Call once per frame.
+  ///
+  /// An upload that fails (no graphics memory left) counts as a failed tile.
+  /// Thrown on, it would leave the scene view's ticker, which then never
+  /// ticks again: the map stood still for good.
   void applyReady() {
     var applied = 0;
     while (!_disposed && _ready.isNotEmpty && applied < applyBudget) {
@@ -375,19 +364,13 @@ class TerrainStreamer {
       applied++;
       try {
         _upload(r);
-        // Only now: a tile that is fetched fine but never fits on the GPU
-        // has to add up its failures too.
         _failed.remove(r.id);
       } on Object catch (e) {
-        // Short of graphics memory. This runs in the scene's tick, and a
-        // ticker whose callback throws schedules no further frame: the view
-        // would stay frozen for good.
         _noteFailure(r.id, e);
       }
     }
   }
 
-  /// Adds nothing to the scene unless all of the tile could be created.
   void _upload(_Ready r) {
     final geometry = MeshGeometry.fromArrays(
       positions: r.mesh.positions,
@@ -425,8 +408,8 @@ class TerrainStreamer {
       waterNode = Node(name: 'water_${r.id}', mesh: Mesh(water, _waterMaterial))
         ..localTransform = vm.Matrix4.translationValues(x, 0, z)
         ..visible = _waterVisible(r.id);
+      scene.add(waterNode);
     }
-    if (waterNode != null) scene.add(waterNode);
     scene.add(node);
     final verts = r.mesh.positions.length ~/ 3;
     final tris = r.mesh.indices.length ~/ 3;
@@ -439,31 +422,27 @@ class TerrainStreamer {
       r.mesh.heightGrid,
       r.mesh.gridSize,
       waterNode,
+      r.mesh.minY,
+      r.mesh.maxY,
       material,
-      (min: r.mesh.minY, max: r.mesh.maxY),
     );
   }
 
-  /// Terrain height (local y) under local point (x, z) from the finest live
-  /// tile there, or null when nothing is loaded or the point has no data.
-  double? groundAt(double x, double z) {
-    for (
-      var zoom = selector.detailZoom;
-      zoom >= selector.roots.first.z;
-      zoom--
-    ) {
-      final (id, u, v) = frame.tileAt(x, z, zoom);
+  /// Terrain height (local y) under local point (x, z) on the terrain drawn
+  /// there, or null when none is.
+  double? groundAt(double x, double z) => drawnGroundAt(
+    frame: frame,
+    x: x,
+    z: z,
+    minZoom: selector.roots.first.z,
+    maxZoom: selector.detailZoom,
+    drawnGrid: (id) {
+      if (!_render.contains(id)) return null;
       final live = _live[id];
-      final h = live?.heights;
-      if (h == null) continue;
-      final n = live!.size;
-      final ix = (u * (n - 1)).round().clamp(0, n - 1);
-      final iz = (v * (n - 1)).round().clamp(0, n - 1);
-      final y = h[iz * n + ix];
-      return y.isNaN ? null : y;
-    }
-    return null;
-  }
+      final heights = live?.heights;
+      return heights == null ? null : (heights: heights, size: live!.size);
+    },
+  );
 
   void _remove(TileId id) {
     final live = _live.remove(id);
@@ -475,14 +454,26 @@ class TerrainStreamer {
       stats.triangles -= live.triangles;
     }
     _dropped[id] = live;
-    while (_dropped.length > maxDropped) {
+    while (_dropped.length > _maxDropped) {
       _dropped.remove(_dropped.keys.first);
     }
   }
 
+  /// Lets go of every tile kept for re-use and keeps none from now on: the
+  /// system is short of memory.
+  void releaseKept() {
+    _maxDropped = 0;
+    _dropped.clear();
+    _tiles.clear();
+  }
+
   void _attach(TileId id, _Live live) {
     _live[id] = live;
-    if (live.water != null) scene.add(live.water!);
+    if (live.water != null) {
+      // The stand-in that hid it may be gone (PR review).
+      live.water!.visible = _waterVisible(id);
+      scene.add(live.water!);
+    }
     if (live.node != null) {
       live.node!.visible = _render.contains(id);
       scene.add(live.node!);
@@ -503,7 +494,7 @@ class TerrainStreamer {
     _ready.clear();
     _waiting.clear();
     _failed.clear();
-    _decoded.clear();
+    _tiles.clear();
   }
 }
 

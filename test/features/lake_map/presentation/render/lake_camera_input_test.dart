@@ -295,6 +295,62 @@ void main() {
       fly.handleScroll(-100); // wheel forward
       expect((fly.position - p0).dot(fly.right), greaterThan(0));
     });
+
+    /// 2 km above the water, looking down 26 degrees at the middle of the
+    /// view, over a bed 50 m deep west of [edge] and nothing east of it.
+    LakeCameraController high({double edge = double.infinity}) {
+      final fly =
+          LakeCameraController(position: vm.Vector3(0, 2000, 0), pitch: -0.45)
+            ..viewportSize = const Size(800, 600)
+            ..zoomFocus = const Offset(400, 300)
+            ..groundAt = (x, z) => x < edge ? -50 : null;
+      Node().addComponent(fly);
+      return fly..update(1 / 60);
+    }
+
+    test('quick wheel notches stop short of the spot', () {
+      final fly = high();
+      final ray = fly.forward;
+      final spot = fly.position + ray * ((-50 - fly.position.y) / ray.y);
+      final first = (spot - fly.position).length;
+      for (var i = 0; i < 12; i++) {
+        fly.handleScroll(-100);
+        fly.update(1 / 60);
+        expect((spot - fly.position).dot(ray), greaterThan(0), reason: '$i');
+      }
+      expect((spot - fly.position).length, lessThan(first / 50));
+      // Down at the bed, more notches glide on a few metres each.
+      for (var i = 0; i < 12; i++) {
+        fly.handleScroll(-100);
+        fly.update(1 / 60);
+      }
+      expect((spot - fly.position).length, lessThan(first / 50));
+    });
+
+    test('one wide pinch does not pass the spot either', () {
+      final fly = high();
+      final ray = fly.forward;
+      final spot = fly.position + ray * ((-50 - fly.position.y) / ray.y);
+      fly.handleScaleUpdate(20, Offset.zero);
+      expect((spot - fly.position).dot(ray), greaterThan(0));
+    });
+
+    test('towards empty ground it stays above the water level', () {
+      final fly = high(edge: -1e9);
+      for (var i = 0; i < 20; i++) {
+        fly.handleScaleUpdate(2, Offset.zero);
+        expect(fly.position.y, greaterThan(0), reason: '$i');
+        fly.update(1 / 60);
+      }
+      expect(fly.position.y, greaterThanOrEqualTo(3 - 1e-3));
+    });
+
+    test('a single notch is as long as before', () {
+      final fly = high();
+      final p0 = fly.position;
+      fly.handleScroll(-100);
+      expect((fly.position - p0).length, closeTo(2050 * 0.3, 1));
+    });
   });
 
   group('map grab in an oblique view', () {

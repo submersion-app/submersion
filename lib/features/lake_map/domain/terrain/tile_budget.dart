@@ -20,7 +20,8 @@ class TileBudget {
     required this.max,
     this.memoryCeilingBytes,
     this.step = 50,
-  }) : value = start.clamp(min, max);
+  }) : value = start.clamp(min, max),
+       _cap = max;
 
   /// Budget for [memoryCeilingBytes] on this platform: a quarter of the
   /// physical memory on Android (read from /proc/meminfo), none elsewhere.
@@ -42,6 +43,9 @@ class TileBudget {
   final int min;
   final int max;
   final int step;
+
+  /// Where growth ends: [max], or less after a [memoryWarning].
+  int _cap;
 
   /// Resident memory the app may reach; null = no memory limit.
   final int? memoryCeilingBytes;
@@ -92,6 +96,20 @@ class TileBudget {
   /// size a little either way, and ending on any rise shrank every second.
   static const memoryGrowthMargin = 0.02;
 
+  /// A frame this long is a pause (another page or app was in front and the
+  /// ticker stood still), not a slow frame.
+  static const double pauseMs = 1000;
+
+  /// The system is short of memory and may end the app: shrinks at once and
+  /// never grows past that again. Where no ceiling is known (iOS) this is
+  /// the only limit memory sets. Returns true when the budget changed.
+  bool memoryWarning() {
+    final before = value;
+    value = _cap = math.max(min, (value * 0.7).round());
+    reason = TileBudgetReason.memory;
+    return value != before;
+  }
+
   /// Records one frame; evaluates once a second and returns true when the
   /// budget changed. [limiting]: the terrain had to coarsen its detail to
   /// stay within the budget, so more tiles would show more. (A gate on "no
@@ -105,6 +123,7 @@ class TileBudget {
     required bool limiting,
     int? availableBytes,
   }) {
+    if (ms >= pauseMs) return false;
     _frames++;
     _sumMs += ms;
     _worstMs = math.max(_worstMs, ms);
@@ -160,7 +179,7 @@ class TileBudget {
         (available == null || available > lowAvailableBytes * 2)) {
       // Grow by a tenth (at least [step]): from 500 to the cap in about
       // half the time of fixed 50-tile steps.
-      value = math.min(max, value + math.max(step, value ~/ 10));
+      value = math.min(_cap, value + math.max(step, value ~/ 10));
       reason = TileBudgetReason.headroom;
     } else {
       reason = TileBudgetReason.hold;

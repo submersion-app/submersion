@@ -8,22 +8,51 @@ import 'package:submersion/features/dive_3d/domain/spatial/vertical_exaggeration
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+
+/// The lake pack manifest the lake screens list and open (issue #5327).
+///
+/// The coverage known on the device answers at once, and a due check for a
+/// newer release starts in the background. While none is known (a first
+/// launch) the published release is fetched now and waited for, bounded by
+/// the client's timeouts, since the diver asked for the lakes. A fetch that
+/// could not reach the pack is an error, so the screen offers a retry rather
+/// than "no lake data"; null means nothing is published (or the web).
+final lakeScreenManifestProvider =
+    FutureProvider.autoDispose<LakePackManifest?>((ref) async {
+      final coverage = ref.read(lakeLocatorProvider.notifier);
+      final known = await ref.watch(lakeLocatorProvider.future);
+      if (known != null) {
+        coverage.refreshIfDue();
+        return known.manifest;
+      }
+      await coverage.refresh(retryNow: true);
+      // Coverage the fetch brought rebuilds this through the watch above.
+      if (!ref.mounted) return null;
+      if (coverage.lastFetchFailed) {
+        throw const LakePackException(
+          LakePackFailure.network,
+          'the lake pack could not be reached',
+        );
+      }
+      return null;
+    }, retry: (_, _) => null);
 
 /// A lake pack water by its id; null when the manifest has no such water
 /// (renamed or dropped in a newer release) or no pack is published.
 final lakeWaterProvider = FutureProvider.autoDispose.family<LakeWater?, String>(
   (ref, id) async {
-    final manifest = await ref.watch(lakePackManifestProvider.future);
+    final manifest = await ref.watch(lakeScreenManifestProvider.future);
     if (manifest == null) return null;
     for (final water in manifest.waters) {
       if (water.id == id) return water;
     }
     return null;
   },
-  retry: noLakePackRetry,
+  retry: (_, _) => null,
 );
 
 /// The diver's own dive sites in a water: inside its outline or within the
@@ -102,23 +131,16 @@ class LakeMapControlsNotifier extends Notifier<LakeMapControls> {
     );
   }
 
-  /// The writes of earlier [update]s, which run one after another.
-  Future<void> _writes = Future.value();
-
-  /// Applies [controls] at once and saves them after the saves before: the
-  /// switches do not await this, and two quick toggles writing in
-  /// parallel could leave the older value on disk for the next launch.
-  Future<void> update(LakeMapControls controls) {
+  /// Issues all three writes at once, in call order: awaited one by one,
+  /// a quick second toggle could interleave with the first (PR review).
+  Future<void> update(LakeMapControls controls) async {
     state = controls;
     final prefs = _prefs;
-    final write = _writes.then((_) async {
-      await prefs.setBool(_invertX, controls.invertX);
-      await prefs.setBool(_invertY, controls.invertY);
-      await prefs.setBool(_invertGrab, controls.invertGrab);
-    });
-    // A failed save must not stop the ones after it.
-    _writes = write.then<void>((_) {}, onError: (Object _) {});
-    return write;
+    await Future.wait([
+      prefs.setBool(_invertX, controls.invertX),
+      prefs.setBool(_invertY, controls.invertY),
+      prefs.setBool(_invertGrab, controls.invertGrab),
+    ]);
   }
 }
 

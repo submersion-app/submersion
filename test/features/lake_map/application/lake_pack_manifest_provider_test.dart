@@ -20,10 +20,10 @@ class _Coverage extends LakeCoverageNotifier {
   Future<LakeLocator?> build() async => kept;
 
   @override
-  void refreshIfDue() => due++;
+  void refreshIfDue({bool retryNow = false}) => due++;
 
   @override
-  Future<void> refresh() async {
+  Future<void> refresh({bool retryNow = false}) async {
     waited++;
     state = AsyncData(fetched);
   }

@@ -163,5 +163,5 @@ class _CountingCoverage extends FixedLakeCoverage {
   int asked = 0;
 
   @override
-  void refreshIfDue() => asked++;
+  void refreshIfDue({bool retryNow = false}) => asked++;
 }

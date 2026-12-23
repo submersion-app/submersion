@@ -77,34 +77,28 @@ class LakeMarkerPlacement {
   ];
 }
 
-/// The markers over the lake scene, [child].
+/// Draws [markers] at their screen [positions] (null = off screen), which
+/// change every frame without rebuilding the scene below.
 ///
-/// Belongs inside the camera controls, not beside them: a stack hands a
-/// pointer only to the topmost child it hits, so a layer laid over the
-/// controls would keep every drag, pinch and wheel turn that starts on a
-/// marker from the camera. In here a tap opens the marker and a drag still
-/// moves the view.
+/// Belongs over the scene inside the camera's input, not beside it: a drag,
+/// a pinch or a wheel turn that starts on a marker still moves the view, and
+/// a tap opens the marker.
 class LakeMarkerLayer extends StatelessWidget {
   const LakeMarkerLayer({
     super.key,
     required this.markers,
     required this.positions,
-    required this.markerBuilder,
+    required this.builder,
     this.onFeatureTap,
-    required this.child,
   });
 
   final List<LakeMarker> markers;
-
-  /// The screen position of each of [markers], refreshed every frame
-  /// without a rebuild of the scene.
   final ValueListenable<List<Offset?>> positions;
-  final LakeMarkerBuilder markerBuilder;
+  final LakeMarkerBuilder builder;
 
   /// Opens the feature nearest to a tap within [touchRadius] of its glyph,
   /// as in the seascape: the glyph alone is too small for a finger.
   final ValueChanged<LakeMarker>? onFeatureTap;
-  final Widget child;
 
   static const double touchRadius = 24;
 
@@ -112,6 +106,21 @@ class LakeMarkerLayer extends StatelessWidget {
   /// glyph (its icon in a ring of 2) is above the spot it stands on.
   static const double featureIconSize = 16;
   static const double _featureRise = featureIconSize / 2 + 2;
+
+  /// How far outside the view a spot may lie while its marker still reaches
+  /// into it: half a label sideways, a pin with a large-text label above it.
+  static const double _reach = 100;
+
+  /// The [positions] of [spots], screen points of the markers (null behind
+  /// the eye): none for a spot whose marker is off the [view], so a lake
+  /// full of sites builds only the ones on screen.
+  static List<Offset?> onScreen(Iterable<Offset?> spots, Size view) {
+    final area = (Offset.zero & view).inflate(_reach);
+    return [
+      for (final spot in spots)
+        spot != null && area.contains(spot) ? spot : null,
+    ];
+  }
 
   LakeMarker? _featureNear(Offset point) {
     final at = positions.value;
@@ -135,7 +144,6 @@ class LakeMarkerLayer extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        child,
         // Under the markers, so a tap right on one still goes to it. Takes
         // part only near a feature: a second recognizer everywhere would
         // make each drag of the camera wait until it is no tap.
@@ -159,12 +167,18 @@ class LakeMarkerLayer extends StatelessWidget {
                 if (i < markers.length)
                   if (positions[i] case final spot?)
                     Positioned(
+                      // By marker, not by place in the list: one leaving the
+                      // view must not hand a finger on the next one to
+                      // another site.
+                      key: ValueKey(
+                        'lakeMarker_${markers[i].kind.name}_${markers[i].id}',
+                      ),
                       left: spot.dx,
                       top: spot.dy,
                       child: FractionalTranslation(
                         // The marker's bottom centre sits on the spot.
                         translation: const Offset(-0.5, -1),
-                        child: markerBuilder(context, markers[i]),
+                        child: builder(context, markers[i]),
                       ),
                     ),
             ],

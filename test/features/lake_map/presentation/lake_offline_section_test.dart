@@ -373,5 +373,7 @@ class _Retried extends FixedLakeCoverage {
   int retries = 0;
 
   @override
-  Future<void> retry() async => retries++;
+  Future<void> refresh({bool retryNow = false}) async {
+    if (retryNow) retries++;
+  }
 }

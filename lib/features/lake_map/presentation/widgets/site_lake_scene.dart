@@ -186,7 +186,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
               ),
               water: read,
               readTile: (z, x, y) => repository.tile(read, z, x, y),
-              forgetTile: (z, x, y) => repository.forget(read, z, x, y),
+              rejectTile: (z, x, y) => repository.forget(read, z, x, y),
               pool: ref.read(lakeMeshPoolProvider.future),
               controls: ref.watch(lakeMapControlsNotifierProvider),
               focus: LakeOverlayPoint(

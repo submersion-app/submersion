@@ -8,6 +8,9 @@ import 'package:vector_math/vector_math.dart' as vm;
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
 
 void main() {
+  // The controller asks the keyboard for held modifiers.
+  TestWidgetsFlutterBinding.ensureInitialized();
+
   LakeCameraController camera({vm.Vector3? at}) {
     final c = LakeCameraController(
       position: at ?? vm.Vector3(0, 100, 0),
@@ -52,6 +55,155 @@ void main() {
       c.clampToBounds();
       expect(c.position, vm.Vector3(1e6, 1e6, 1e6));
     });
+  });
+
+  group('above the ground', () {
+    KeyEvent down(LogicalKeyboardKey key, PhysicalKeyboardKey physical) =>
+        KeyDownEvent(
+          physicalKey: physical,
+          logicalKey: key,
+          timeStamp: Duration.zero,
+        );
+
+    test('flying down stops above it, in the drawn frame too', () {
+      final c = camera(at: vm.Vector3(0, -66, 0))
+        ..speed = 400
+        ..groundAt = (x, z) => -70;
+      c.handleKeyEvent(down(LogicalKeyboardKey.keyQ, PhysicalKeyboardKey.keyQ));
+      for (var i = 0; i < 10; i++) {
+        c.update(1 / 60);
+        // What the frame is drawn from, not only what the controller holds.
+        expect(c.node.localTransform.getTranslation().y, closeTo(-67, 1e-3));
+        expect(c.position.y, closeTo(-67, 1e-3));
+      }
+    });
+
+    test('ground that rises under a resting camera lifts it', () {
+      var bed = -70.0;
+      final c = camera(at: vm.Vector3(0, -60, 0))..groundAt = (x, z) => bed;
+      c.update(1 / 60);
+      expect(c.position.y, closeTo(-60, 1e-3));
+      bed = -50; // a finer tile replaced its stand-in
+      c.constrain();
+      expect(c.position.y, closeTo(-47, 1e-3));
+      expect(c.node.localTransform.getTranslation().y, closeTo(-47, 1e-3));
+    });
+
+    test('without terrain only the bounds hold', () {
+      final c = camera(at: vm.Vector3(0, -900, 0))..groundAt = (x, z) => null;
+      c.update(1 / 60);
+      expect(c.position.y, closeTo(-900, 1e-3));
+    });
+
+    test('beside the survey it stops above the water level', () {
+      // Nothing is drawn there, so nothing would show the way back up.
+      final c = camera(at: vm.Vector3(0, 100, 0))
+        ..speed = 400
+        ..groundAt = (x, z) => null;
+      c.handleKeyEvent(down(LogicalKeyboardKey.keyQ, PhysicalKeyboardKey.keyQ));
+      for (var i = 0; i < 120; i++) {
+        c.update(1 / 60);
+      }
+      expect(c.position.y, closeTo(3, 1e-3));
+      expect(c.node.localTransform.getTranslation().y, closeTo(3, 1e-3));
+    });
+
+    test('a gap in the bed neither lifts it nor lets it sink', () {
+      double? bed = -70;
+      final c = camera(at: vm.Vector3(0, -60, 0))
+        ..speed = 400
+        ..groundAt = (x, z) => bed;
+      c.update(1 / 60);
+      bed = null;
+      c.constrain();
+      expect(c.position.y, closeTo(-60, 1e-3));
+      c.handleKeyEvent(down(LogicalKeyboardKey.keyQ, PhysicalKeyboardKey.keyQ));
+      for (var i = 0; i < 60; i++) {
+        c.update(1 / 60);
+      }
+      expect(c.position.y, closeTo(-60, 1e-3));
+    });
+  });
+
+  test('turning the map holds a spot tens of kilometres away', () {
+    // The start view of a lake 65 km long looks at ground about 45 km off.
+    final c =
+        LakeCameraController(
+            position: vm.Vector3(0, 20000, 0),
+            pitch: -0.45,
+            lookSensitivity: 0.004,
+          )
+          ..viewportSize = const Size(800, 600)
+          ..zoomFocus = const Offset(400, 300)
+          ..groundAt = (x, z) => 0;
+    Node(name: 'camera').addComponent(c);
+    c.update(1);
+    vm.Vector3 spot() {
+      final ray = c.rayThrough(c.zoomFocus);
+      return c.position + ray * (-c.position.y / ray.y);
+    }
+
+    final before = spot();
+    expect(before.length, greaterThan(40000));
+    c.rotateMap(0.4);
+    c.update(1);
+    expect((spot() - before).length, lessThan(100));
+  });
+
+  test('the Home key puts the camera back', () {
+    final c = camera(at: vm.Vector3(50, 60, 70))..home = vm.Vector3(0, 100, 0);
+    final handled = c.handleKeyEvent(
+      const KeyDownEvent(
+        physicalKey: PhysicalKeyboardKey.home,
+        logicalKey: LogicalKeyboardKey.home,
+        timeStamp: Duration.zero,
+      ),
+    );
+    expect(handled, isTrue);
+    expect(c.position.x, closeTo(0, 1e-3));
+    expect(c.position.y, closeTo(100, 1e-3));
+    expect(c.position.z, closeTo(0, 1e-3));
+  });
+
+  test('going home also turns the view back to its start direction', () {
+    final c = camera()
+      ..home = vm.Vector3(0, 100, 0)
+      ..homeYaw = math.pi
+      ..homePitch = 0;
+    c.update(1);
+    final start = c.forward;
+    // More than a full turn to the side, and a look up.
+    c.look(const Offset(2000, -200));
+    c.update(1);
+    expect((c.forward - start).length, greaterThan(0.1));
+
+    c.goHome();
+    c.update(1);
+    expect((c.forward - start).length, lessThan(1e-6));
+    expect(c.position.y, closeTo(100, 1e-3));
+  });
+
+  test('the Home key restores the view direction as well', () {
+    final c = camera()
+      ..home = vm.Vector3(0, 100, 0)
+      ..homeYaw = math.pi
+      ..homePitch = -0.45;
+    c.look(const Offset(300, 100));
+    c.update(1);
+    c.handleKeyEvent(
+      const KeyDownEvent(
+        physicalKey: PhysicalKeyboardKey.home,
+        logicalKey: LogicalKeyboardKey.home,
+        timeStamp: Duration.zero,
+      ),
+    );
+    c.update(1);
+    // forward is a float32 vector.
+    expect(c.forward.y, closeTo(math.sin(-0.45), 1e-6));
+    expect(
+      math.atan2(-c.forward.x, -c.forward.z).abs(),
+      closeTo(math.pi, 1e-6),
+    );
   });
 
   group('a fly key', () {
@@ -115,104 +267,22 @@ void main() {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       expect(flown(c), 0);
     });
-  });
 
-  group('keepAboveGround', () {
-    const clear = LakeCameraController.clearance;
-
-    double heldAt(LakeCameraController c, double y) {
-      c.position = vm.Vector3(c.position.x, y, c.position.z);
-      c.keepAboveGround();
-      return c.position.y;
-    }
-
-    test('stays above known ground, under water too', () {
-      final c = camera()..groundAt = (_, _) => -40;
-      expect(heldAt(c, -20), -20);
-      expect(heldAt(c, -60), -40 + clear);
-    });
-
-    test('stays above the water where no ground is known', () {
-      final c = camera()..groundAt = (_, _) => null;
-      expect(heldAt(c, 200), 200);
-      expect(heldAt(c, -900), clear);
-      expect(heldAt(c, -900), clear, reason: 'and does not creep down');
-    });
-
-    test('under water it sinks no further once the ground is unknown', () {
-      double? ground = -80;
-      final c = camera()..groundAt = (_, _) => ground;
-      expect(heldAt(c, -50), -50);
-      ground = null; // over the edge of the surveyed area
-      expect(heldAt(c, -50), -50, reason: 'not lifted out of the water');
-      expect(heldAt(c, -400), -50);
-      expect(heldAt(c, -10), -10, reason: 'up is always free');
-      expect(heldAt(c, 100), 100);
-      expect(heldAt(c, -400), clear);
-    });
-
-    test('a camera without a ground to ask still stays up', () {
-      expect(heldAt(camera(), -5), clear);
-    });
-  });
-
-  test('the Home key puts the camera back', () {
-    final c = camera(at: vm.Vector3(50, 60, 70))..home = vm.Vector3(0, 100, 0);
-    final handled = c.handleKeyEvent(
-      const KeyDownEvent(
-        physicalKey: PhysicalKeyboardKey.home,
-        logicalKey: LogicalKeyboardKey.home,
+    testWidgets('repeating under Cmd neither flies nor becomes a shortcut', (
+      tester,
+    ) async {
+      final c = camera(at: vm.Vector3(0, 100, 0))
+        ..handleKeyEvent(down(LogicalKeyboardKey.keyW));
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.metaLeft);
+      c.handleKeyEvent(down(LogicalKeyboardKey.metaLeft));
+      const repeat = KeyRepeatEvent(
+        physicalKey: PhysicalKeyboardKey.keyW,
+        logicalKey: LogicalKeyboardKey.keyW,
         timeStamp: Duration.zero,
-      ),
-    );
-    expect(handled, isTrue);
-    expect(c.position.x, closeTo(0, 1e-3));
-    expect(c.position.y, closeTo(100, 1e-3));
-    expect(c.position.z, closeTo(0, 1e-3));
-  });
-
-  group('home', () {
-    vm.Vector3 facing(LakeCameraController c) {
-      c.update(1 / 60); // applies the turn
-      return c.forward;
-    }
-
-    test('puts the view back the way it faced there, not just the spot', () {
-      final c = camera(at: vm.Vector3(0, 100, 0));
-      c.look(const Offset(0, 75)); // tilted down, as the map opens
-      c.setHome();
-      final start = facing(c);
-      // Turned away and tilted up, somewhere else.
-      c.look(const Offset(400, -150));
-      c.position = vm.Vector3(50, 60, 70);
-      expect(facing(c).distanceTo(start), greaterThan(0.5));
-
-      c.goHome();
-      expect(c.position, vm.Vector3(0, 100, 0));
-      expect(facing(c).distanceTo(start), lessThan(1e-6));
-    });
-
-    test('the Home key restores the direction too', () {
-      final c = camera()..setHome();
-      final start = facing(c);
-      c.look(const Offset(-300, 120));
-      c.handleKeyEvent(
-        const KeyDownEvent(
-          physicalKey: PhysicalKeyboardKey.home,
-          logicalKey: LogicalKeyboardKey.home,
-          timeStamp: Duration.zero,
-        ),
       );
-      expect(facing(c).distanceTo(start), lessThan(1e-6));
-    });
-
-    test('after several whole turns it still faces the start', () {
-      final c = camera()..setHome();
-      final start = facing(c);
-      // Three and a quarter turns to the right.
-      c.look(const Offset((3.25 * 2 * math.pi) / 0.004, 0));
-      c.goHome();
-      expect(facing(c).distanceTo(start), lessThan(1e-6));
+      expect(c.handleKeyEvent(repeat), isTrue);
+      expect(flown(c), 0);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.metaLeft);
     });
   });
 

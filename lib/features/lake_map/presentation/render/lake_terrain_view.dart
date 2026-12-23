@@ -1,41 +1,36 @@
 import 'dart:io' show ProcessInfo;
-import 'dart:math' as math;
 
-import 'package:flutter/gestures.dart'
-    show
-        GestureBinding,
-        PointerDeviceKind,
-        PointerSignalEvent,
-        kMiddleMouseButton;
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter_scene/scene.dart';
-import 'package:vector_math/vector_math.dart' as vm;
 
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/lake_map/data/available_memory.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/terrain/first_view.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/domain/terrain/terrain_lod_selector.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_budget.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/archive_tile_decoder.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_path_layer.dart';
-import 'package:submersion/features/lake_map/presentation/render/lake_start_view.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_pointer_input.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_start_camera.dart';
 import 'package:submersion/features/lake_map/presentation/render/terrain_streamer.dart';
-import 'package:submersion/features/lake_map/presentation/render/terrain_tile_reader.dart';
-import 'package:submersion/features/lake_map/presentation/render/two_finger_turn.dart';
 
 const _log = LoggerService('lakeMap');
 
-/// Where the view stands: still starting (until the first terrain tile is
-/// drawn), drawing, unable to draw at all (no Flutter GPU), or able to draw
-/// with no terrain to show (no tile of the lake could be loaded).
-enum LakeViewStatus { starting, ready, unsupported, noTerrain }
+/// Where the view stands: still starting (until the first terrain shows),
+/// drawing, stuck because its first tiles keep failing (the archive out of
+/// reach; the view keeps retrying and moves on to [ready] if they arrive),
+/// or unable to draw at all.
+enum LakeViewStatus { starting, ready, failed, unsupported }
 
 /// Free flight over one lake of the lake pack (issue #5327).
 ///
@@ -60,7 +55,7 @@ class LakeTerrainView extends StatefulWidget {
     super.key,
     required this.water,
     required this.readTile,
-    required this.forgetTile,
+    required this.rejectTile,
     required this.pool,
     required this.controls,
     this.markers = const [],
@@ -80,8 +75,9 @@ class LakeTerrainView extends StatefulWidget {
   final LakeWater water;
   final TileBytesReader readTile;
 
-  /// Drops a tile that would not decode, so the next read is a fresh one.
-  final TileForgetter forgetTile;
+  /// Drops a tile's cached bytes that did not decode, so a retry fetches
+  /// them again.
+  final TileBytesRejected rejectTile;
 
   /// Worker isolates for the mesh builds, shared by every lake view.
   final Future<TileMeshPool?> pool;
@@ -106,25 +102,27 @@ class LakeTerrainView extends StatefulWidget {
   /// the whole lake.
   final LakeOverlayPoint? focus;
 
-  /// In a scrolling page the mouse wheel scrolls the page, and zooms the
-  /// view only with Ctrl or Cmd held, as in the seascape.
+  /// See [LakePointerInput.insideScrollingPage].
   final bool insideScrollingPage;
 
   @override
   State<LakeTerrainView> createState() => _LakeTerrainViewState();
 }
 
-class _LakeTerrainViewState extends State<LakeTerrainView> {
+class _LakeTerrainViewState extends State<LakeTerrainView>
+    with WidgetsBindingObserver {
   /// Created only once Flutter GPU is known to work: on a device without it
   /// the constructor already throws.
   Scene? _scene;
   final PerspectiveProjection _projection = PerspectiveProjection(
-    fovRadiansY: 60 * vm.degrees2Radians,
+    fovRadiansY: LakeCameraController.lakeFovY,
     near: 0.5,
-    far: 80000,
+    far: LakeCameraController.viewDistance,
   );
   late final LocalFrame _frame;
-  late final LakeCameraController _camera;
+
+  /// Set once the view has a size, which the start pose depends on.
+  LakeCameraController? _camera;
   late final TileBudget _budget;
 
   /// Memory iOS still allows the app, for [_budget]; read only on iOS.
@@ -134,7 +132,10 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
   LakePathLayer? _paths;
   CameraComponent? _cameraComponent;
   LakeViewStatus _status = LakeViewStatus.starting;
-  Size _viewport = const Size(1, 1);
+  Size _viewport = Size.zero;
+
+  /// Shape of the view the start pose was made for.
+  double _startAspect = 1;
 
   /// Screen positions of the markers, refreshed every frame without a
   /// rebuild of the scene.
@@ -159,10 +160,9 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     // iOS gives no memory ceiling to read and keeps frames fast until it
     // ends the app: what it still allows is the budget's brake there.
     if (HostPlatform.isIOS) _available.start();
-    _camera = _startCamera()..scrollZooms = !widget.insideScrollingPage;
-    _applyControls();
     _placeMarkers();
     widget.homeRequests?.addListener(_goHome);
+    WidgetsBinding.instance.addObserver(this);
     // A new view starts over, whatever the page saw from an earlier one.
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted && _status == LakeViewStatus.starting) {
@@ -172,64 +172,12 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     _start();
   }
 
-  /// South of the lake, high enough to see all of it, looking north, or
-  /// south of [LakeTerrainView.focus] looking at it; the camera stays over
-  /// the lake's extent plus a margin, so it cannot drift off into empty
-  /// space.
-  LakeCameraController _startCamera() {
-    final b = widget.water.bbox;
-    final (westX, southZ) = _frame.toLocal(b.west, b.south);
-    final (eastX, northZ) = _frame.toLocal(b.east, b.north);
-    final halfX = (eastX - westX).abs() / 2;
-    final halfZ = (northZ - southZ).abs() / 2;
-    final reach = math.max(halfX, halfZ);
-    final focus = widget.focus;
-    final vm.Vector3 start;
-    final double pitch;
-    if (focus == null) {
-      final view = lakeStartView(halfX: halfX, halfZ: halfZ);
-      start = view.position;
-      pitch = view.pitch;
-    } else {
-      // Close enough to see the site's surroundings, far enough to see the
-      // lake bed around it.
-      final (x, z) = _frame.toLocal(focus.longitude, focus.latitude);
-      start = vm.Vector3(x, _focusHeight, z - _focusDistance);
-      pitch = -math.atan2(
-        _focusHeight + focus.depthMeters * widget.exaggeration,
-        _focusDistance,
-      );
-    }
-    const margin = 1500.0;
-    return LakeCameraController(
-        position: start,
-        yaw: math.pi, // north (+Z)
-        pitch: pitch,
-        speed: 400,
-        boostMultiplier: 8,
-        lookSensitivity: 0.004,
-        movementSmoothing: 0.1,
-      )
-      ..setHome()
-      ..bounds = (
-        minX: -halfX - margin,
-        maxX: halfX + margin,
-        minZ: -halfZ - margin - reach * 0.6,
-        maxZ: halfZ + margin,
-        maxY: math.max(15000.0, start.y * 1.5),
-      );
-  }
-
   void _applyControls() {
     _camera
-      ..invertX = widget.controls.invertX
+      ?..invertX = widget.controls.invertX
       ..invertY = widget.controls.invertY
       ..invertGrab = widget.controls.invertGrab;
   }
-
-  /// Camera height and distance south of a focus point, metres.
-  static const double _focusHeight = 160;
-  static const double _focusDistance = 320;
 
   void _placeMarkers() {
     _markerPlacement = LakeMarkerPlacement(
@@ -239,12 +187,13 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     );
   }
 
-  void _goHome() => _camera.goHome();
+  void _goHome() => _camera?.goHome();
 
   Future<void> _start() async {
     final Scene scene;
     try {
       await LakeTerrainView.initializeRenderer();
+      if (!mounted) return;
       scene = Scene();
     } on Object catch (e) {
       // No Flutter GPU here (an older device that falls back to another
@@ -253,15 +202,34 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       _setStatus(LakeViewStatus.unsupported);
       return;
     }
-    if (!mounted) return;
     scene.fog.enabled = false; // only tinted the distance in the spike
+    // Asked for before the tiles' budget is read below, which a memory
+    // warning may lower meanwhile.
+    final pool = await widget.pool;
+    if (!mounted) {
+      scene.dispose();
+      return;
+    }
+    _startAspect = _aspect();
+    final camera = lakeStartCamera(
+      _frame,
+      widget.water.bbox,
+      aspect: _startAspect,
+      focus: widget.focus,
+      exaggeration: widget.exaggeration,
+    );
+    _camera = camera;
+    _applyControls();
+    // Driven by _onTick, not by the scene, which would move it only after
+    // the tiles and the markers of the frame were placed.
+    camera.enabled = false;
     final cameraComponent = CameraComponent(
       projection: _projection,
       activateOnMount: true,
     );
     final node = Node(name: 'camera')
       ..addComponent(cameraComponent)
-      ..addComponent(_camera);
+      ..addComponent(camera);
     scene.add(node);
     final water = widget.water;
     final b = water.bbox;
@@ -274,20 +242,14 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
     final terrain = TerrainStreamer(
       scene: scene,
       selector: selector,
-      tiles: TerrainTileReader(
-        read: widget.readTile,
-        forget: widget.forgetTile,
-      ),
+      readTile: widget.readTile,
+      rejectTile: widget.rejectTile,
       waterLevel: water.waterLevelM,
       exaggeration: widget.exaggeration,
       look: widget.look,
-      pool: await widget.pool,
+      pool: pool,
       maxDropped: HostPlatform.isMobile ? 60 : 120,
     );
-    if (!mounted) {
-      terrain.dispose();
-      return;
-    }
     terrain.showWater = widget.showWater;
     final paths =
         LakePathLayer(
@@ -297,17 +259,49 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
           )
           ..visible = widget.showPaths
           ..set(widget.paths);
-    _camera.groundAt = terrain.groundAt;
+    camera.groundAt = terrain.groundAt;
     _budget.vsyncMs = TileBudget.periodFor(
       View.of(context).display.refreshRate,
     );
-    // Ready is reported once a tile is drawn (see _onTick), not now.
+    // Ready only once terrain shows (see _onTick): before that the page
+    // keeps its spinner, and tiles that keep failing are reported.
     setState(() {
       _scene = scene;
       _terrain = terrain;
       _paths = paths;
       _cameraComponent = cameraComponent;
     });
+  }
+
+  /// Width over height of the view. It fills its place in the page from the
+  /// first frame on; before that the window stands in.
+  double _aspect() {
+    final box = context.findRenderObject();
+    final size = box is RenderBox && box.hasSize
+        ? box.size
+        : MediaQuery.sizeOf(context);
+    return size.isEmpty ? 1 : size.aspectRatio;
+  }
+
+  /// Fits the start pose to a view that was turned or resized since.
+  void _refitStart(LakeCameraController camera) {
+    if (_viewport.isEmpty || _viewport.aspectRatio == _startAspect) return;
+    _startAspect = _viewport.aspectRatio;
+    refitLakeStart(
+      camera,
+      _frame,
+      widget.water.bbox,
+      aspect: _startAspect,
+      atFocus: widget.focus != null,
+    );
+  }
+
+  @override
+  void didHaveMemoryPressure() {
+    _budget.memoryWarning();
+    _terrain
+      ?..selector.maxLive = _budget.value
+      ..releaseKept();
   }
 
   void _setStatus(LakeViewStatus status) {
@@ -335,38 +329,46 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _available.stop();
     widget.homeRequests?.removeListener(_goHome);
     _paths?.dispose();
     _terrain?.dispose();
+    // The scene view below is gone by now, so nothing renders it any more.
+    _scene?.dispose();
     _markerPositions.dispose();
     super.dispose();
   }
 
   void _onTick(Duration elapsed, double dt) {
     final t = _terrain;
-    if (t == null) return;
-    // Keep the camera over the lake and above the terrain.
-    _camera
-      ..clampToBounds()
-      ..keepAboveGround();
+    final camera = _camera;
+    if (t == null || camera == null) return;
+    _refitStart(camera);
+    // The camera first, so the tiles, the markers and the drawn frame all
+    // use the same pose.
+    camera.update(dt);
     t.update(
-      eye: _camera.position,
+      eye: camera.position,
       viewportHeight: _viewport.height,
       fovY: _projection.fovRadiansY,
     );
     t.applyReady();
-    // Ready once terrain is drawn, not when the scene starts: with no tile
-    // of the lake reachable the host falls back to terrain of its own
-    // (review on #5739). Tiles that arrive later still make it ready.
-    if (_status != LakeViewStatus.ready && !t.loading) {
-      _setStatus(LakeViewStatus.ready);
-    } else if (_status == LakeViewStatus.starting && t.unavailable) {
-      _setStatus(LakeViewStatus.noTerrain);
-    }
+    // The update may have changed which tiles are drawn.
+    camera.constrain();
     final cameraComponent = _cameraComponent;
     if (cameraComponent != null) {
       _paths?.update(cameraComponent.toCamera(), _viewport);
+    }
+    if (_status != LakeViewStatus.ready) {
+      switch (t.firstView) {
+        case FirstViewState.drawn:
+          _setStatus(LakeViewStatus.ready);
+        case FirstViewState.stalled:
+          _setStatus(LakeViewStatus.failed);
+        case FirstViewState.loading:
+          break;
+      }
     }
     if (_budget.frame(
       dt * 1000,
@@ -377,115 +379,47 @@ class _LakeTerrainViewState extends State<LakeTerrainView> {
       t.selector.maxLive = _budget.value;
     }
     if (!_markerPlacement.isEmpty) {
-      _markerPositions.value = _markerPlacement.project(
-        _camera.project,
-        groundAt: t.groundAt,
+      final positions = LakeMarkerLayer.onScreen(
+        _markerPlacement.project(camera.project, groundAt: t.groundAt),
+        _viewport,
       );
+      // A new list alone would rebuild every marker while nothing moves.
+      if (!listEquals(positions, _markerPositions.value)) {
+        _markerPositions.value = positions;
+      }
     }
-  }
-
-  // Touch points on screen, for the pinch focus and the rotation.
-  final Map<int, Offset> _touches = {};
-  final TwoFingerTurn _turn = TwoFingerTurn();
-
-  void _trackPointer(PointerEvent e) {
-    _camera.grabPan = (e.buttons & kMiddleMouseButton) != 0;
-    if (e.kind == PointerDeviceKind.mouse) {
-      // The middle-button grab holds the spot under the pointer.
-      _camera.zoomFocus = e.localPosition;
-      return;
-    }
-    if (e.kind != PointerDeviceKind.touch) return;
-    final isNew = !_touches.containsKey(e.pointer);
-    _touches[e.pointer] = e.localPosition;
-    _updateZoomFocus();
-    _updateRotation(restart: isNew);
-  }
-
-  void _releasePointer(PointerEvent e) {
-    _camera.grabPan = false;
-    if (_touches.remove(e.pointer) != null) {
-      _updateZoomFocus();
-      _updateRotation(restart: true);
-    }
-  }
-
-  /// Turning two fingers around each other turns the map once past the snap
-  /// threshold; zoom and grab pause while it turns.
-  void _updateRotation({required bool restart}) {
-    if (_touches.length != 2 || restart) {
-      _turn.reset();
-      _camera
-        ..rotating = false
-        ..endRotation();
-      if (_touches.length != 2) return;
-    }
-    final pts = _touches.values.toList();
-    final v = pts[1] - pts[0];
-    final delta = _turn.update(math.atan2(v.dy, v.dx));
-    _camera.rotating = _turn.snapped;
-    if (delta != 0) _camera.rotateMap(delta);
-  }
-
-  /// Inside a scrolling page a wheel event with Ctrl or Cmd held zooms the
-  /// view (the camera checks the keys) and must not scroll the page too.
-  void _onPointerSignal(PointerSignalEvent e) {
-    if (!widget.insideScrollingPage) return;
-    if (LakeCameraController.zoomModifierHeld()) {
-      // Claimed first (this view is deeper than the page's scrollable), so
-      // the page stays where it is.
-      GestureBinding.instance.pointerSignalResolver.register(e, (_) {});
-    }
-  }
-
-  /// A pinch zooms towards the middle of the fingers.
-  void _updateZoomFocus() {
-    if (_touches.length < 2) return; // keep the last focus for the fade-out
-    var sum = Offset.zero;
-    for (final p in _touches.values) {
-      sum += p;
-    }
-    _camera.zoomFocus = sum / _touches.length.toDouble();
   }
 
   @override
   Widget build(BuildContext context) {
     final scene = _scene;
+    final camera = _camera;
     if (_status == LakeViewStatus.unsupported ||
         _terrain == null ||
-        scene == null) {
+        scene == null ||
+        camera == null) {
       return const SizedBox.expand();
     }
     return LayoutBuilder(
       builder: (context, constraints) {
         _viewport = constraints.biggest;
-        return Listener(
-          // The buttons are read on every event, so pressing the left
-          // button and releasing the middle one mid-drag switches back
-          // to looking, and a lost button-up cannot leave the grab on.
-          onPointerDown: _trackPointer,
-          onPointerMove: _trackPointer,
-          onPointerHover: (e) {
-            _camera
-              ..grabPan = false
-              // The wheel zooms towards the mouse pointer.
-              ..zoomFocus = e.localPosition;
-          },
-          onPointerUp: _releasePointer,
-          onPointerCancel: _releasePointer,
-          onPointerSignal: _onPointerSignal,
-          child: CameraControls(
-            controller: _camera,
-            // Not in a page's card: the keys belong to the page there.
-            autofocus: !widget.insideScrollingPage,
-            // The markers inside, so a drag on one still moves the view.
-            child: LakeMarkerLayer(
-              markers: widget.markers,
-              positions: _markerPositions,
-              markerBuilder: widget.markerBuilder,
-              onFeatureTap: widget.onFeatureTap,
-              child: SceneView(scene, onTick: _onTick),
-            ),
+        // The markers inside the input: the wheel, a drag or a pinch that
+        // starts on one still moves the camera, and a tap opens the site.
+        return LakePointerInput(
+          camera: camera,
+          insideScrollingPage: widget.insideScrollingPage,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              SceneView(scene, onTick: _onTick),
+              if (widget.markers.isNotEmpty)
+                LakeMarkerLayer(
+                  markers: widget.markers,
+                  positions: _markerPositions,
+                  builder: widget.markerBuilder,
+                  onFeatureTap: widget.onFeatureTap,
+                ),
+            ],
           ),
         );
       },

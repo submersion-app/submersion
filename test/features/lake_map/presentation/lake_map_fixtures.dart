@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -78,9 +79,8 @@ LakeLocator lakeLocator(LakePackManifest manifest, {String name = 'Testsee'}) =>
       ],
     );
 
-/// Lake pack coverage fixed at [locator] (null: none known), for
-/// `lakeLocatorProvider.overrideWith`: it never fetches the published
-/// release and leaves the process-wide coverage alone.
+/// Lake pack coverage fixed for a test: [locator] (null for none known),
+/// and no fetch of the published release, so no request leaves the test.
 class FixedLakeCoverage extends LakeCoverageNotifier {
   FixedLakeCoverage(this.locator);
 
@@ -90,14 +90,17 @@ class FixedLakeCoverage extends LakeCoverageNotifier {
   Future<LakeLocator?> build() async => locator;
 
   @override
-  void refreshIfDue() {}
+  void refreshIfDue({bool retryNow = false}) {}
 
   @override
-  Future<void> refresh() async {}
-
-  @override
-  Future<void> retry() async {}
+  Future<void> refresh({bool retryNow = false}) async {}
 }
+
+/// Coverage of [manifest] known on the device, or none for null.
+Override lakeCoverage(LakePackManifest? manifest) =>
+    lakeLocatorProvider.overrideWith(
+      () => FixedLakeCoverage(manifest == null ? null : lakeLocator(manifest)),
+    );
 
 /// Makes the lake renderer fail at once, as on a device without Flutter
 /// GPU, for the rest of the test. The real failure goes through a static

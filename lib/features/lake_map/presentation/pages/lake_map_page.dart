@@ -5,7 +5,6 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/theme/spacing.dart';
-import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
@@ -43,7 +42,8 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
   final _HomeRequests _home = _HomeRequests();
   LakeViewStatus _status = LakeViewStatus.starting;
 
-  /// Bumped by a retry after no terrain could be loaded: a new view starts.
+  /// Bumped by the retry after the first tiles failed: a new view starts
+  /// over with fresh readers and no backoff.
   int _attempt = 0;
 
   @override
@@ -57,7 +57,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     final l10n = context.l10n;
     final water = ref.watch(lakeWaterProvider(widget.waterId));
     final repository = ref.watch(lakeTileRepositoryProvider);
-    final manifest = ref.watch(lakePackManifestProvider).value;
+    final manifest = ref.watch(lakeScreenManifestProvider).value;
     final title = water.value?.name ?? l10n.lakeMap_title;
     return Scaffold(
       appBar: AppBar(
@@ -102,14 +102,16 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
         manifest == null ? const <LakeSource>[] : lakeSourcesOf(manifest, w),
       );
     }
-    if (water.hasError || repository.hasError) {
+    // A retry keeps the old error while it runs: that is the spinner's turn.
+    bool failed(AsyncValue<Object?> v) => v.hasError && !v.isLoading;
+    if (failed(water) || failed(repository)) {
       return LakeMapMessage(
         text: l10n.lakeMap_error_load,
         onRetry: () {
           // Reload what failed, down to its source: the repository waits on
           // the cache and the offline store, and an error there would come
           // back unchanged otherwise.
-          if (water.hasError) retryLakePackManifest(ref);
+          if (water.hasError) ref.invalidate(lakeScreenManifestProvider);
           if (repository.hasError) {
             ref
               ..invalidate(lakeTileCacheProvider)
@@ -195,7 +197,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           ),
           water: read,
           readTile: (z, x, y) => repository.tile(read, z, x, y),
-          forgetTile: (z, x, y) => repository.forget(read, z, x, y),
+          rejectTile: (z, x, y) => repository.forget(read, z, x, y),
           pool: ref.read(lakeMeshPoolProvider.future),
           controls: controls,
           markers: markers,
@@ -220,9 +222,8 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           const Center(child: CircularProgressIndicator()),
         if (_status == LakeViewStatus.unsupported)
           LakeMapMessage(text: context.l10n.lakeMap_error_unsupported),
-        // No tile of the lake could be loaded; the view keeps trying, and a
-        // retry starts it over.
-        if (_status == LakeViewStatus.noTerrain)
+        // The archive did not answer: say so instead of an empty sky.
+        if (_status == LakeViewStatus.failed)
           LakeMapMessage(
             text: context.l10n.lakeMap_error_load,
             onRetry: () => setState(() {
@@ -230,27 +231,34 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
               _status = LakeViewStatus.starting;
             }),
           ),
+        // Both let touches and the wheel through to the terrain: there is
+        // nothing to tap on them, and a drag may well start there.
         if (_status == LakeViewStatus.ready) ...[
           Positioned(
             right: Spacing.s8,
             top: Spacing.s8,
-            // Clear of a notch in landscape, as the credit below is.
-            child: SafeArea(
-              left: false,
-              bottom: false,
-              child: LakeMapLegend(deepestMeters: look.legendDeepestMeters),
+            child: IgnorePointer(
+              // Clear of a notch in landscape, as the credit below is.
+              child: SafeArea(
+                left: false,
+                bottom: false,
+                child: LakeMapLegend(deepestMeters: look.legendDeepestMeters),
+              ),
             ),
           ),
-          // Bounded on both sides, so a long credit wraps on a phone
-          // instead of running past the screen edge.
+          // Bound on both sides, so a long credit wraps instead of running
+          // off the screen.
           Positioned(
             left: Spacing.s8,
             right: Spacing.s8,
             bottom: Spacing.s8,
-            child: SafeArea(
-              child: Align(
-                alignment: Alignment.bottomLeft,
-                child: LakeMapAttribution(sources: sources),
+            child: IgnorePointer(
+              child: SafeArea(
+                child: Align(
+                  alignment: Alignment.bottomLeft,
+                  heightFactor: 1,
+                  child: LakeMapAttribution(sources: sources),
+                ),
               ),
             ),
           ),

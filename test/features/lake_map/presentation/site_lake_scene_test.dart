@@ -420,7 +420,7 @@ void main() {
     });
     await pumpScene(tester, openCache: () async => cache);
     await tester.runAsync(() async {
-      await view(tester).forgetTile(12, 1, 2);
+      await view(tester).rejectTile(12, 1, 2);
       expect(await cache.get(water, 12, 1, 2), isNull);
     });
   });

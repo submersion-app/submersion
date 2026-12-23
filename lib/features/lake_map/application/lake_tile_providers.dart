@@ -15,10 +15,14 @@ const _log = LoggerService('lakeTiles');
 
 /// Lake tiles fetched over the network, on disk (issue #1511); null on the
 /// web, which reads no lake pack.
+///
+/// Not retried in the background, nor are the store and the repository
+/// below: a retried failure counts as loading, so the lake screens would
+/// show a spinner in place of their own retry.
 final lakeTileCacheProvider = FutureProvider<LakeTileCache?>((ref) async {
   if (kIsWeb) return null;
   return LakeTileCache((await cacheLocation()).lakeTiles);
-});
+}, retry: (_, _) => null);
 
 /// Lakes downloaded for offline use (issue #1511); null on the web.
 ///
@@ -39,7 +43,7 @@ final lakeOfflineStoreProvider = FutureProvider<LakeOfflineStore?>((ref) async {
   final store = LakeOfflineStore(root);
   ref.onDispose(store.close);
   return store;
-});
+}, retry: (_, _) => null);
 
 /// The lakes downloaded on this device and the sources they credit, read
 /// without the network (issue #1511): the published manifest needs a
@@ -77,4 +81,4 @@ final lakeTileRepositoryProvider = FutureProvider<LakeTileRepository?>((
   final repository = LakeTileRepository(cache: cache, offline: offline);
   ref.onDispose(repository.close);
   return repository;
-});
+}, retry: (_, _) => null);
