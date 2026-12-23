@@ -469,4 +469,29 @@ void main() {
     expect(tester.takeException(), isNull);
     expect(find.byType(MapMark).evaluate().length, lessThan(400));
   });
+
+  testWidgets('with every layer off, fit-all still returns to the sites', (
+    tester,
+  ) async {
+    await pumpAt(tester, desktop, enabled: const {});
+    final controller = controllerOf(tester);
+    controller.move(const LatLng(60, 100), 6);
+    await settle(tester);
+    expect(controller.camera.visibleBounds.contains(_home), isFalse);
+
+    await tester.tap(find.byTooltip('Fit All Sites'));
+    await settle(tester);
+    expect(controller.camera.visibleBounds.contains(_home), isTrue);
+  });
+
+  testWidgets('the empty state stays hidden when only Photo density is on '
+      'and it has photos to draw', (tester) async {
+    await pumpAt(
+      tester,
+      desktop,
+      enabled: const {'photoDensity'},
+      sites: const [],
+    );
+    expect(find.text('No dives on the map yet'), findsNothing);
+  });
 }

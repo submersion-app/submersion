@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/map_data_colors.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/insights/domain/map/map_route_records.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_frame_points.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_route_providers.dart';
@@ -25,8 +27,8 @@ const double kCoverageAlpha = 0.3;
 /// shows what has been seen and where the gaps are.
 ///
 /// It draws the tracks the Underwater tracks layer does, through the same
-/// providers. It has no marks, no card and nothing to frame: zoomed out a
-/// band is thinner than a pixel.
+/// providers. It has no marks and no card: zoomed out a band is thinner
+/// than a pixel.
 class CoverageLayer extends InsightsMapLayer {
   const CoverageLayer();
 
@@ -50,6 +52,15 @@ class CoverageLayer extends InsightsMapLayer {
 
   @override
   Widget buildLegend(BuildContext context) => const _CoverageLegend();
+
+  /// The anchors of the tracks it is drawn along, as Underwater tracks
+  /// reports them: without them the page would call a map that shows only
+  /// this layer empty.
+  @override
+  List<LatLng>? watchFramePoints(WidgetRef ref) => framePointsOf(
+    ref.watch(mapRoutesProvider),
+    (data) => data.routes.map((r) => r.anchor),
+  );
 }
 
 class _CoverageMapLayer extends ConsumerWidget {

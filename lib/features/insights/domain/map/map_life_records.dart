@@ -126,20 +126,38 @@ class MapPhotos {
   final int unplaced;
 }
 
+/// The dives that count on the map now: those under the statistics scope
+/// and the Insights filter, and whether the filter narrowed them. For the
+/// layers whose records another feature's repository reads (photos) and
+/// that are matched to the Insights scope afterwards.
+class MapDiveScope {
+  const MapDiveScope(this.diveIds, {required this.filtered});
+
+  final Set<String> diveIds;
+
+  /// False when the filter keeps every dive: then a record is drawn whether
+  /// or not it has a dive in [diveIds].
+  final bool filtered;
+}
+
 /// [placements] as spots under the filter rule.
 ///
-/// [inScope] is the dives the Insights filter keeps, or null when it keeps
-/// every dive. With null every item is kept, on a dive or not. Otherwise
-/// an item is kept when any of its dives is in scope, so one on no dive (a
-/// photo attached only to a site or a trip) is dropped. Kept items at one
+/// With no filter every item is kept, on a dive or not. With one, an item
+/// is kept when any of its dives is in scope, so one on no dive (a photo
+/// attached only to a site or a trip) is dropped. Kept items at one
 /// position, to five decimals (about a metre), form one spot.
+///
+/// A spot's dives are always narrowed to the dives in scope, filter or
+/// not: a photo on a planned dive, or on one excluded from statistics, is
+/// the diver's record and is drawn, but that dive is not one the map can
+/// open, so it is not behind the spot.
 MapPhotos buildMapPhotos(
   MediaMapPlacements placements,
-  Set<String>? inScope, {
+  MapDiveScope scope, {
   int samples = kMapPhotoSamples,
 }) {
   bool kept(Set<String> diveIds) =>
-      inScope == null || diveIds.any(inScope.contains);
+      !scope.filtered || diveIds.any(scope.diveIds.contains);
 
   final groups = <String, List<MediaMapPlacement>>{};
   for (final p in placements.placed) {
@@ -174,7 +192,7 @@ MapPhotos buildMapPhotos(
         diveIds: {
           for (final p in sorted)
             for (final id in p.diveIds)
-              if (inScope == null || inScope.contains(id)) id,
+              if (scope.diveIds.contains(id)) id,
         },
         sampleIds: [for (final p in sorted.take(samples)) p.id],
       ),

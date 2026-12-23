@@ -7,6 +7,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/map_life_records.dart';
+import 'package:submersion/features/insights/presentation/formatters/map_record_labels.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame_points.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
@@ -83,7 +84,7 @@ class _PhotosMapLayer extends ConsumerWidget {
     String semantics(int count, [String? place]) =>
         l10n.insights_map_semantics_mark(
           l10n.insights_map_layer_photos,
-          [l10n.insights_map_card_photos(count), ?place].join(', '),
+          mapListJoin(l10n, [l10n.insights_map_card_photos(count), ?place]),
         );
 
     return ClusteredMarksLayer(
@@ -209,7 +210,9 @@ class _PhotoSpotCard extends ConsumerWidget {
               ),
             ),
       actions: [
-        // A spot of photos attached only to a site or a trip has no dives.
+        // A spot's dives are the ones in scope (see buildMapPhotos): photos
+        // attached only to a site or a trip, or only to a planned or
+        // excluded dive, leave nothing to open.
         if (spot.diveIds.isNotEmpty)
           TextButton(
             onPressed: () => openChartDives(

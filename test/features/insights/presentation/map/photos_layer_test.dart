@@ -218,4 +218,26 @@ void main() {
     await pumpMapLayer(tester, const PhotosLayer(), overrides: data(const []));
     expect(find.text('None in this view'), findsOneWidget);
   });
+
+  testWidgets('photo density frames the photo spots, as Photos does', (
+    tester,
+  ) async {
+    final spots = [spot(saltPier, 48), spot(karpata, 6)];
+    expect(
+      await readFramePoints(
+        tester,
+        const PhotoDensityLayer(),
+        overrides: data(spots),
+      ),
+      [saltPier, karpata],
+    );
+    expect(
+      await readFramePoints(
+        tester,
+        const PhotosLayer(),
+        overrides: data(spots),
+      ),
+      [saltPier, karpata],
+    );
+  });
 }

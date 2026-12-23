@@ -3,13 +3,15 @@ import 'dart:math' as math;
 import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/tracks/domain/tracks_query.dart';
 
 /// What the Insights map's track, route and trip layers read (issue #6086):
 /// light values, never track or trip entities.
 
-/// The most GPS tracks the map draws: each line is a blob to decode and
-/// simplify, as on the Tracks overview, which caps its own for that reason.
-const int kMapTrackLimit = 100;
+/// The most GPS tracks the map draws: the Tracks overview's own limit.
+/// Each line is a blob to decode, and on a cold cache a simplification
+/// isolate to spawn, which is what that limit was measured against.
+const int kMapTrackLimit = kTracksOverviewLimit;
 
 /// A GPS track to draw: its identity and its trimmed window. Its line comes
 /// from the geometry cache, by id.
@@ -52,7 +54,7 @@ typedef MapLine = List<LatLng>;
 
 /// The most underwater tracks the map draws, for the same reason as
 /// [kMapTrackLimit]: each is a blob of samples to decode and correct.
-const int kMapRouteLimit = 100;
+const int kMapRouteLimit = kTracksOverviewLimit;
 
 /// The width of the coverage band along an underwater track: 5 m to either
 /// side. Fixed and stated in the legend, rather than read from each dive's

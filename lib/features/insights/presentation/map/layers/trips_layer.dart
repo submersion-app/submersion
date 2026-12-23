@@ -5,9 +5,11 @@ import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/map_data_colors.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/map_route_records.dart';
+import 'package:submersion/features/insights/presentation/formatters/map_record_labels.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame_points.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
@@ -197,7 +199,7 @@ class _TripCard extends ConsumerWidget {
       facts: [
         if (trip.start != null || trip.end != null)
           units.formatDateRange(trip.start, trip.end, l10n: l10n),
-        trip.vesselName == null ? type : '$type, ${trip.vesselName}',
+        mapListJoin(l10n, [type, ?trip.vesselName]),
         l10n.insights_map_card_dives(trip.divesInScope),
       ],
       actions: [
@@ -278,7 +280,7 @@ class _RouteSwatch extends StatelessWidget {
         Container(
           width: 8,
           height: 3,
-          margin: const EdgeInsets.symmetric(horizontal: 2),
+          margin: const EdgeInsets.symmetric(horizontal: Spacing.s2),
           color: MapDataColors.trips,
         ),
     ],

@@ -210,7 +210,9 @@ there are no sites. With step 3 a diver can have entry fixes, photos or
 tracks on the map and no sited dive.
 
 - **Fit-all** frames the union of the frame points of the layers that are
-  on.
+  on. With no layer on, or none of them drawing anything, it frames the
+  sites in scope, as it did before step 3, so the button never does
+  nothing.
 - **The automatic refit** after a filter or diver change keeps framing the
   sites, as today, so it does not wait on ten providers. With no sites it
   leaves the camera where it is.
@@ -360,7 +362,8 @@ when their data or language changes.
 - **Extremes.** Three that only a map can show, among dives in scope with a
   drawable site: the northernmost, the southernmost, and the highest
   altitude (the dive's own altitude, else its site's; only when above
-  zero).
+  zero). Northernmost and southernmost are shown only when the dives span
+  more than one latitude: a diver with one site has no extreme to flag.
 - **Draws.** A flag at the record dive's site, labelled with the record and
   its value in the diver's units ("Deepest 62 m"). Records at the same site
   share one flag that names the first and counts the rest.
@@ -380,7 +383,9 @@ when their data or language changes.
 - **Draws.** A dashed, hollow ring at the site, with a count when it has
   more than one. Hollow because nothing has happened there yet; it sits
   around a site bubble when the site also has logged dives.
-- **Tap:** the site name, how many dives are planned and the next date.
+- **Tap:** the site name, how many dives are planned and the next date:
+  the earliest plan from today on. A site whose plans are all in the past
+  shows its count and no date.
   Actions: View dives (those planned dives), Open site.
 - **Legend.** The ring, and "N planned dives aren't on the map" when N is
   above zero.
@@ -671,3 +676,17 @@ Settled while building:
   Tracks list titles it (not by its device).
 - The extremes' flags show the record's name alone; a latitude on a flag
   would read as noise.
+
+Settled in review:
+
+- The map draws at most 40 GPS tracks and 40 underwater tracks, the
+  newest: the Tracks overview's own limit (`kTracksOverviewLimit`), which
+  was measured against the cost of decoding and simplifying a track.
+- A photo spot's View dives opens only dives the map counts. A photo on a
+  planned dive, or on one excluded from statistics, is still drawn with
+  no filter on, but that dive is not behind its spot.
+- Photo density and Underwater coverage report frame points (the photo
+  spots, and the tracks' anchors), so a map that shows only one of them
+  is not called empty and fit-all frames it.
+- The drawn lines are released when no layer draws them, rather than
+  kept for the app's life.

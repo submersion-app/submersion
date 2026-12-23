@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
+import 'package:submersion/features/insights/presentation/map/layers/clustered_marks_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/entry_exit_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
@@ -184,6 +185,30 @@ void main() {
         overrides: data([drifted, entryOnly]),
       ),
       [drifted.entry, entryOnly.entry],
+    );
+  });
+
+  testWidgets('moving the map does not rebuild the marks', (tester) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([drifted, entryOnly]),
+      center: const LatLng(12.15, -68.2),
+      zoom: 9,
+    );
+    final before = tester.widget(find.byType(ClusteredMarksLayer));
+    await moveMap(tester, zoom: 9.5, center: const LatLng(12.2, -68.25));
+    await moveMap(tester, zoom: kDriftMinZoom + 1);
+    // The same widget object: its parent did not build again, so no mark
+    // was allocated for the move.
+    expect(
+      identical(tester.widget(find.byType(ClusteredMarksLayer)), before),
+      isTrue,
+    );
+    // The drift overlay still follows the zoom.
+    expect(
+      find.byKey(const ValueKey('entry_exit_drift_lines')),
+      findsOneWidget,
     );
   });
 }

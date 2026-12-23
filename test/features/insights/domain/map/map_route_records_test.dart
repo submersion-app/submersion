@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/insights/domain/map/map_route_records.dart';
+import 'package:submersion/features/tracks/domain/tracks_query.dart';
 
 void main() {
   MapTrip trip({
@@ -68,5 +69,11 @@ void main() {
     ], 5);
     expect(tracks.dropped, 4);
     expect(MapTracks.empty.dropped, 0);
+  });
+
+  test('the map draws no more tracks of a kind than the Tracks overview '
+      'draws in all', () {
+    expect(kMapTrackLimit, kTracksOverviewLimit);
+    expect(kMapRouteLimit, kTracksOverviewLimit);
   });
 }

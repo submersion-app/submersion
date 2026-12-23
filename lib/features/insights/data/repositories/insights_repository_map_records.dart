@@ -112,9 +112,10 @@ extension InsightsRepositoryMapRecords on InsightsRepository {
   }
 
   /// The records only a map can show, among the dives under [filter] whose
-  /// site the map can draw: the northernmost and southernmost dive, and the
-  /// dive at the highest altitude (its own, else its site's; above zero
-  /// only). Ties go to the earliest dive.
+  /// site the map can draw: the northernmost and southernmost dive (only
+  /// when the dives span more than one latitude), and the dive at the
+  /// highest altitude (its own, else its site's; above zero only). Ties go
+  /// to the earliest dive.
   Future<List<MapRecordEntry>> getMapExtremes({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -153,9 +154,22 @@ extension InsightsRepositoryMapRecords on InsightsRepository {
         );
       }
 
+      final north = await one(
+        MapRecordKind.northernmost,
+        order: 's.latitude DESC',
+      );
+      final south = await one(
+        MapRecordKind.southernmost,
+        order: 's.latitude ASC',
+      );
+      // With every dive at one latitude (a new diver at one site) neither
+      // is an extreme, and flagging one dive as both would be noise.
+      final spread =
+          north != null &&
+          south != null &&
+          north.position!.latitude != south.position!.latitude;
       return [
-        ?await one(MapRecordKind.northernmost, order: 's.latitude DESC'),
-        ?await one(MapRecordKind.southernmost, order: 's.latitude ASC'),
+        if (spread) ...[north, south],
         ?await one(
           MapRecordKind.highestAltitude,
           order: '$altitude DESC',
@@ -192,22 +206,37 @@ extension InsightsRepositoryMapRecords on InsightsRepository {
 
   /// The sites with a dive planned and not yet dived under [filter], and
   /// the number of such dives the map cannot place.
+  ///
+  /// A site's `next` is its earliest planned date from [now] on, in the
+  /// dives' own convention (the wall clock as UTC); null when every plan
+  /// there is in the past. [now] defaults to the present.
   Future<MapPlannedSites> getMapPlannedSites({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
+    DateTime? now,
   }) async {
     try {
       final scope = _plannedScope(diverId, filter);
       final variables = [for (final p in scope.params) Variable(p)];
-      final rows = await _db.customSelect('''
+      final from =
+          (now ?? asWallClockUtc(DateTime.now())).millisecondsSinceEpoch;
+      final rows = await _db
+          .customSelect(
+            '''
         -- stats-scope-exempt: planned dives are what this layer draws
         SELECT s.id AS site_id, s.name AS name, s.latitude AS lat,
-          s.longitude AS lon, COUNT(d.id) AS n, MIN(d.dive_date_time) AS next
+          s.longitude AS lon, COUNT(d.id) AS n,
+          MIN(CASE WHEN d.dive_date_time >= ? THEN d.dive_date_time END)
+            AS next,
+          MIN(d.dive_date_time) AS earliest
         FROM dives d JOIN dive_sites s ON s.id = d.site_id
         WHERE ${scope.where} AND ${_siteOnMapSql('s')}
         GROUP BY s.id
-        ORDER BY next, s.id
-        ''', variables: variables).get();
+        ORDER BY earliest, s.id
+        ''',
+            variables: [Variable(from), ...variables],
+          )
+          .get();
       final unplaced = await _db.customSelect('''
         -- stats-scope-exempt: planned dives are what this layer draws
         SELECT COUNT(*) AS n
@@ -222,7 +251,10 @@ extension InsightsRepositoryMapRecords on InsightsRepository {
             name: r.read<String>('name'),
             position: LatLng(r.read<double>('lat'), r.read<double>('lon')),
             count: r.read<int>('n'),
-            next: _utc(r.read<int>('next')),
+            next: switch (r.read<int?>('next')) {
+              final ms? => _utc(ms),
+              null => null,
+            },
           ),
       ], unplaced.read<int>('n'));
     } catch (e, stackTrace) {

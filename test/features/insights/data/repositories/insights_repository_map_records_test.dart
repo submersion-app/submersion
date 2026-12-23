@@ -187,14 +187,29 @@ void main() {
     });
 
     test('a tie takes the earliest dive', () async {
-      final site = await seed.site(lat: 64.25, lon: -21.12);
-      await seed.dive(siteId: site, at: day(9));
-      final first = await seed.dive(siteId: site, at: day(2));
-      await seed.dive(siteId: site, at: day(5));
+      final north = await seed.site(lat: 64.25, lon: -21.12);
+      final south = await seed.site(lat: 12.0, lon: -68.0);
+      await seed.dive(siteId: north, at: day(9));
+      final first = await seed.dive(siteId: north, at: day(2));
+      await seed.dive(siteId: north, at: day(5));
+      await seed.dive(siteId: south, at: day(6));
 
       final extremes = byKind(await repository.getMapExtremes());
       expect(extremes[MapRecordKind.northernmost]!.diveId, first);
-      expect(extremes[MapRecordKind.southernmost]!.diveId, first);
+    });
+
+    test('dives all at one latitude have no northernmost or southernmost: '
+        'there is no extreme to flag', () async {
+      final site = await seed.site(lat: 12.0, lon: -68.0, altitude: 300);
+      final beside = await seed.site(lat: 12.0, lon: -68.5);
+      await seed.dive(siteId: site, at: day(2));
+      await seed.dive(siteId: beside, at: day(3));
+
+      final extremes = byKind(await repository.getMapExtremes());
+      expect(extremes.containsKey(MapRecordKind.northernmost), isFalse);
+      expect(extremes.containsKey(MapRecordKind.southernmost), isFalse);
+      // The altitude record does not depend on them.
+      expect(extremes.containsKey(MapRecordKind.highestAltitude), isTrue);
     });
 
     test('highest altitude prefers the dive\'s own altitude and ignores '
@@ -214,7 +229,7 @@ void main() {
     test('no altitude above zero gives no altitude record', () async {
       final sea = await seed.site(lat: 12.0, lon: -68.0, altitude: 0);
       await seed.dive(siteId: sea);
-      await seed.dive(siteId: await seed.site());
+      await seed.dive(siteId: await seed.site(lat: 13.0));
 
       final extremes = byKind(await repository.getMapExtremes());
       expect(extremes.containsKey(MapRecordKind.highestAltitude), isFalse);
@@ -231,7 +246,9 @@ void main() {
       await seed.dive(siteId: far, diverId: other, at: day(1));
       await seed.dive(siteId: far, diverId: me, at: day(20));
       await seed.dive(siteId: wild, diverId: me, at: day(2));
+      final mid = await seed.site(lat: 30, lon: 35);
       final mine = await seed.dive(siteId: near, diverId: me, at: day(3));
+      final north = await seed.dive(siteId: mid, diverId: me, at: day(4));
       await seed.dive(siteId: far, diverId: me, at: day(4), planned: true);
       await seed.dive(siteId: far, diverId: me, at: day(4), excluded: true);
 
@@ -241,7 +258,10 @@ void main() {
           filter: DiveFilterState(startDate: day(1), endDate: day(5)),
         ),
       );
-      expect(extremes[MapRecordKind.northernmost]!.diveId, mine);
+      // The dives at the far site are another diver's, outside the dates,
+      // planned or excluded, and the wild site cannot be drawn.
+      expect(extremes[MapRecordKind.northernmost]!.diveId, north);
+      expect(extremes[MapRecordKind.southernmost]!.diveId, mine);
     });
 
     test('an empty log has no extremes', () async {
@@ -256,7 +276,7 @@ void main() {
       await seed.dive(siteId: site, at: day(20), planned: true);
       await seed.dive(siteId: site, at: day(12), planned: true);
 
-      final result = await repository.getMapPlannedSites();
+      final result = await repository.getMapPlannedSites(now: day(1));
       final planned = result.sites.single;
       expect(planned.siteId, site);
       expect(planned.name, 'Elphinstone');
@@ -264,6 +284,23 @@ void main() {
       expect(planned.count, 2);
       expect(planned.next, day(12));
       expect(result.unplaced, 0);
+    });
+
+    test('next is the earliest plan from now on, and nothing when every '
+        'plan there is in the past', () async {
+      final site = await seed.site();
+      final stale = await seed.site(lat: 13.0);
+      await seed.dive(siteId: site, at: day(3), planned: true);
+      await seed.dive(siteId: site, at: day(20), planned: true);
+      await seed.dive(siteId: site, at: day(25), planned: true);
+      await seed.dive(siteId: stale, at: day(3), planned: true);
+
+      final result = await repository.getMapPlannedSites(now: day(10));
+      final bySite = {for (final s in result.sites) s.siteId: s};
+      expect(bySite[site]!.count, 3);
+      expect(bySite[site]!.next, day(20));
+      expect(bySite[stale]!.count, 1);
+      expect(bySite[stale]!.next, isNull);
     });
 
     test('a logged dive and a draft are left out', () async {

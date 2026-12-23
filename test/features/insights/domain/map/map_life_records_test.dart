@@ -44,16 +44,36 @@ void main() {
 
     DateTime day(int d) => DateTime.utc(2025, 3, d);
 
+    /// Every dive the fixtures name is in scope, with no filter on.
+    const all = MapDiveScope({'d1', 'd2', 'd3', 'd4', 'in'}, filtered: false);
+
     test('with no filter every placement is kept, on a dive or not', () {
       final photos = buildMapPhotos(
         MediaMapPlacements([
           photo('a', pier, dives: {'d1'}),
           photo('b', reef),
         ], const []),
-        null,
+        all,
       );
       expect(photos.spots, hasLength(2));
       expect(photos.unplaced, 0);
+    });
+
+    test('with no filter a photo on a dive that is not in scope is kept, '
+        'and that dive is not behind its spot', () {
+      // A planned dive, or one excluded from statistics: the photo is the
+      // diver's record, but View dives could not open that dive.
+      final photos = buildMapPhotos(
+        MediaMapPlacements([
+          photo('a', pier, dives: {'excluded'}),
+          photo('b', reef, dives: {'excluded', 'd1'}),
+        ], const []),
+        all,
+      );
+      expect(photos.spots, hasLength(2));
+      final byCount = {for (final s in photos.spots) s.sampleIds.single: s};
+      expect(byCount['a']!.diveIds, isEmpty);
+      expect(byCount['b']!.diveIds, {'d1'});
     });
 
     test('with a filter, a placement is kept when any of its dives is in '
@@ -64,7 +84,7 @@ void main() {
           photo('out', pier, dives: {'out'}),
           photo('none', reef),
         ], const []),
-        {'in'},
+        const MapDiveScope({'in'}, filtered: true),
       );
       expect(photos.spots.single.count, 1);
       expect(photos.spots.single.sampleIds, ['both']);
@@ -88,7 +108,7 @@ void main() {
           ),
           photo('e', reef, dives: {'d4'}, taken: day(1)),
         ], const []),
-        null,
+        all,
       );
       expect(photos.spots, hasLength(2));
       final spot = photos.spots.first;
@@ -107,7 +127,7 @@ void main() {
         MediaMapPlacements([
           for (var d = 1; d <= 9; d++) photo('p$d', pier, taken: day(d)),
         ], const []),
-        null,
+        all,
         samples: 3,
       );
       expect(photos.spots.single.count, 9);
@@ -117,7 +137,7 @@ void main() {
     test('a spot with no dated item has no date range', () {
       final spot = buildMapPhotos(
         MediaMapPlacements([photo('a', pier)], const []),
-        null,
+        all,
       ).spots.single;
       expect(spot.first, isNull);
       expect(spot.last, isNull);
@@ -129,18 +149,24 @@ void main() {
         {'out'},
         <String>{},
       ]);
-      expect(buildMapPhotos(placements, null).unplaced, 3);
-      expect(buildMapPhotos(placements, {'in'}).unplaced, 1);
+      expect(buildMapPhotos(placements, all).unplaced, 3);
+      expect(
+        buildMapPhotos(
+          placements,
+          const MapDiveScope({'in'}, filtered: true),
+        ).unplaced,
+        1,
+      );
     });
 
     test('a spot keeps its key when a photo joins it', () {
       final one = buildMapPhotos(
         MediaMapPlacements([photo('a', pier)], const []),
-        null,
+        all,
       );
       final two = buildMapPhotos(
         MediaMapPlacements([photo('a', pier), photo('b', pier)], const []),
-        null,
+        all,
       );
       expect(two.spots.single.key, one.spots.single.key);
     });

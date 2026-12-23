@@ -5,6 +5,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 
 /// The data of the Insights map's record layers (issue #6086). Each follows
@@ -86,5 +87,9 @@ final mapPlannedSitesProvider = FutureProvider<MapPlannedSites>((ref) async {
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   retainFor(ref, const Duration(minutes: 5));
   await awaitInsightsFilterCaches(ref);
-  return repository.getMapPlannedSites(diverId: diverId, filter: filter);
+  return repository.getMapPlannedSites(
+    diverId: diverId,
+    filter: filter,
+    now: ref.watch(siteMapClockProvider)(),
+  );
 });

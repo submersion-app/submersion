@@ -226,24 +226,27 @@ void main() {
   });
 
   group('in-scope dive ids', () {
-    test('getInScopeDiveIds is null with no filter and the kept ids with '
-        'one', () async {
+    test('getMapDiveScope holds the dives that count, and says whether a '
+        'filter narrowed them', () async {
       final me = await seed.diver();
       final other = await seed.diver(name: 'Other');
-      final kept = await seed.dive(siteId: null, diverId: me, at: day(2));
-      await seed.dive(siteId: null, diverId: me, at: day(20));
+      final early = await seed.dive(siteId: null, diverId: me, at: day(2));
+      final late = await seed.dive(siteId: null, diverId: me, at: day(20));
       await seed.dive(siteId: null, diverId: other, at: day(2));
       await seed.dive(siteId: null, diverId: me, at: day(3), planned: true);
       await seed.dive(siteId: null, diverId: me, at: day(3), excluded: true);
 
-      expect(await repository.getInScopeDiveIds(diverId: me), isNull);
-      expect(
-        await repository.getInScopeDiveIds(
-          diverId: me,
-          filter: DiveFilterState(startDate: day(1), endDate: day(5)),
-        ),
-        {kept},
+      final open = await repository.getMapDiveScope(diverId: me);
+      expect(open.filtered, isFalse);
+      // Planned, excluded and another diver's dives are never in scope.
+      expect(open.diveIds, {early, late});
+
+      final narrowed = await repository.getMapDiveScope(
+        diverId: me,
+        filter: DiveFilterState(startDate: day(1), endDate: day(5)),
       );
+      expect(narrowed.filtered, isTrue);
+      expect(narrowed.diveIds, {early});
     });
 
     test('getInScopeDiveIdsAmong drops excluded and filtered-out dives, '

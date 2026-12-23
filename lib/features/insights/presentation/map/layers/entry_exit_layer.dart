@@ -6,7 +6,9 @@ import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/map_data_colors.dart';
 import 'package:submersion/core/theme/map_track_colors.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
+import 'package:submersion/features/insights/presentation/formatters/map_record_labels.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame_points.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
@@ -68,6 +70,21 @@ class EntryExitLayer extends InsightsMapLayer {
   );
 }
 
+/// What a screen reader says for [fix]'s triangle.
+String _fixLabel(MapDiveFix fix, AppLocalizations l10n, UnitFormatter units) =>
+    l10n.insights_map_semantics_mark(
+      l10n.insights_map_layer_entryExit,
+      mapListJoin(l10n, [
+        if (fix.diveNumber != null)
+          l10n.insights_records_diveNumber(fix.diveNumber!),
+        units.formatDate(fix.date),
+        ?fix.siteName,
+      ]),
+    );
+
+/// The marker box of a triangle.
+final Size _fixExtent = Size.square(MapMark.extentFor(_markSize));
+
 class _EntryExitMapLayer extends ConsumerWidget {
   const _EntryExitMapLayer();
 
@@ -77,59 +94,13 @@ class _EntryExitMapLayer extends ConsumerWidget {
     if (fixes == null || fixes.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
-    final showDrift = MapCamera.of(context).zoom >= kDriftMinZoom;
-    final extent = Size.square(MapMark.extentFor(_markSize));
-    final drifting = showDrift
-        ? [
-            for (final f in fixes)
-              if (f.entry != null && f.exit != null) f,
-          ]
-        : const <MapDiveFix>[];
 
-    String label(MapDiveFix fix) => l10n.insights_map_semantics_mark(
-      l10n.insights_map_layer_entryExit,
-      [
-        if (fix.diveNumber != null)
-          l10n.insights_records_diveNumber(fix.diveNumber!),
-        units.formatDate(fix.date),
-        ?fix.siteName,
-      ].join(', '),
-    );
-
+    // This build must not read the map's camera: it makes a mark for every
+    // fix, and a log of 15,000 dives would make them again on every frame
+    // of a pan. The drift overlay below is the part that follows the zoom.
     return Stack(
       children: [
-        if (drifting.isNotEmpty)
-          PolylineLayer(
-            key: const ValueKey('entry_exit_drift_lines'),
-            polylines: [
-              for (final f in drifting)
-                MapTrackStyle.line(
-                  points: [f.entry!, f.exit!],
-                  strokeWidth: _driftWidth,
-                  color: MapTrackColors.driftLine,
-                  edge: MapTrackEdge.light,
-                  pattern: const StrokePattern.dotted(spacingFactor: 2),
-                ),
-            ],
-          ),
-        if (drifting.isNotEmpty)
-          MarkerLayer(
-            key: const ValueKey('entry_exit_exits'),
-            markers: [
-              for (final f in drifting)
-                Marker(
-                  key: ValueKey('exit_${f.diveId}'),
-                  point: f.exit!,
-                  width: extent.width,
-                  height: extent.height,
-                  child: _FixMark(
-                    diveId: f.diveId,
-                    shape: MapMarkShape.triangleUp,
-                    semanticsLabel: label(f),
-                  ),
-                ),
-            ],
-          ),
+        _DriftOverlay(fixes: fixes, l10n: l10n, units: units),
         ClusteredMarksLayer(
           // The marks depend on the fixes, the language and the date format.
           identity: (fixes, l10n, units),
@@ -138,17 +109,17 @@ class _EntryExitMapLayer extends ConsumerWidget {
               MapMarkSpec(
                 key: f.diveId,
                 point: f.anchor,
-                size: extent,
+                size: _fixExtent,
                 child: _FixMark(
                   diveId: f.diveId,
                   shape: f.entry != null
                       ? MapMarkShape.triangleDown
                       : MapMarkShape.triangleUp,
-                  semanticsLabel: label(f),
+                  semanticsLabel: _fixLabel(f, l10n, units),
                 ),
               ),
           ],
-          clusterSize: extent,
+          clusterSize: _fixExtent,
           clusterBuilder: (context, keys) => MapMark(
             shape: MapMarkShape.triangleDown,
             color: MapDataColors.entryExit,
@@ -160,6 +131,88 @@ class _EntryExitMapLayer extends ConsumerWidget {
             ),
           ),
         ),
+      ],
+    );
+  }
+}
+
+/// The exits and drift lines of the dives that have both fixes, drawn only
+/// from [kDriftMinZoom]. It reads the camera, so it builds on every frame of
+/// a pan or zoom; its lines and markers are made once per set of fixes and
+/// only shown or hidden by the zoom.
+class _DriftOverlay extends StatefulWidget {
+  const _DriftOverlay({
+    required this.fixes,
+    required this.l10n,
+    required this.units,
+  });
+
+  final List<MapDiveFix> fixes;
+  final AppLocalizations l10n;
+  final UnitFormatter units;
+
+  @override
+  State<_DriftOverlay> createState() => _DriftOverlayState();
+}
+
+class _DriftOverlayState extends State<_DriftOverlay> {
+  List<Polyline>? _lines;
+  List<Marker>? _exits;
+
+  @override
+  void didUpdateWidget(_DriftOverlay old) {
+    super.didUpdateWidget(old);
+    if (!identical(old.fixes, widget.fixes) ||
+        old.l10n != widget.l10n ||
+        !identical(old.units, widget.units)) {
+      _lines = null;
+      _exits = null;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (MapCamera.of(context).zoom < kDriftMinZoom) {
+      return const SizedBox.shrink();
+    }
+    if (_lines == null) {
+      final drifting = [
+        for (final f in widget.fixes)
+          if (f.entry != null && f.exit != null) f,
+      ];
+      _lines = [
+        for (final f in drifting)
+          MapTrackStyle.line(
+            points: [f.entry!, f.exit!],
+            strokeWidth: _driftWidth,
+            color: MapTrackColors.driftLine,
+            edge: MapTrackEdge.light,
+            pattern: const StrokePattern.dotted(spacingFactor: 2),
+          ),
+      ];
+      _exits = [
+        for (final f in drifting)
+          Marker(
+            key: ValueKey('exit_${f.diveId}'),
+            point: f.exit!,
+            width: _fixExtent.width,
+            height: _fixExtent.height,
+            child: _FixMark(
+              diveId: f.diveId,
+              shape: MapMarkShape.triangleUp,
+              semanticsLabel: _fixLabel(f, widget.l10n, widget.units),
+            ),
+          ),
+      ];
+    }
+    if (_lines!.isEmpty) return const SizedBox.shrink();
+    return Stack(
+      children: [
+        PolylineLayer(
+          key: const ValueKey('entry_exit_drift_lines'),
+          polylines: _lines!,
+        ),
+        MarkerLayer(key: const ValueKey('entry_exit_exits'), markers: _exits!),
       ],
     );
   }
@@ -282,7 +335,7 @@ class _DriftSwatch extends StatelessWidget {
         Container(
           width: 4,
           height: 4,
-          margin: const EdgeInsets.symmetric(horizontal: 1.5),
+          margin: const EdgeInsets.symmetric(horizontal: Spacing.s2),
           decoration: const BoxDecoration(
             color: MapTrackColors.driftLine,
             shape: BoxShape.circle,

@@ -72,12 +72,12 @@ final mapPhotosProvider = FutureProvider<MapPhotos>((ref) async {
   ref.invalidateSelfWhen(library.watchMapChanges());
   retainFor(ref, const Duration(minutes: 5));
   await awaitInsightsFilterCaches(ref);
-  final inScope = await repository.getInScopeDiveIds(
+  final scope = await repository.getMapDiveScope(
     diverId: diverId,
     filter: filter,
   );
   final placements = await library.getMapPlacements(diverId: diverId);
-  return buildMapPhotos(placements, inScope);
+  return buildMapPhotos(placements, scope);
 });
 
 /// The media items a photo spot's card shows as thumbnails, in the spot's

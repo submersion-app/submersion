@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_frame_points.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/heat_legend_strip.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_life_providers.dart';
@@ -18,8 +20,7 @@ const double _opacity = 0.55;
 
 /// Where the diver takes most photos: the heat map over the Photos layer's
 /// spots, each weighted by its count (issue #6086). It reads the same
-/// provider as Photos, so both on cost one read. No options, no card and
-/// nothing to frame.
+/// provider as Photos, so both on cost one read. No options and no card.
 class PhotoDensityLayer extends InsightsMapLayer {
   const PhotoDensityLayer();
 
@@ -43,6 +44,14 @@ class PhotoDensityLayer extends InsightsMapLayer {
 
   @override
   Widget buildLegend(BuildContext context) => const _PhotoDensityLegend();
+
+  /// The spots it is drawn from, as Photos reports them: without them the
+  /// page would call a map that shows only this layer empty.
+  @override
+  List<LatLng>? watchFramePoints(WidgetRef ref) => framePointsOf(
+    ref.watch(mapPhotosProvider),
+    (data) => data.spots.map((s) => s.position),
+  );
 }
 
 class _PhotoDensityMapLayer extends ConsumerWidget {

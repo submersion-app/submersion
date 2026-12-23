@@ -86,10 +86,10 @@ class _RecordsMapLayer extends ConsumerWidget {
 
     String semantics(MapRecordFlag flag) => l10n.insights_map_semantics_mark(
       l10n.insights_map_layer_records,
-      [
+      mapListJoin(l10n, [
         for (final e in flag.entries) mapRecordFlagText(e, l10n, units),
         ?flag.entries.first.siteName,
-      ].join(', '),
+      ]),
     );
 
     return ClusteredMarksLayer(
@@ -257,10 +257,10 @@ class _RecordsLegend extends ConsumerWidget {
           notes: [
             if (grouped.offMap.isNotEmpty)
               l10n.insights_map_legend_recordsOffMap(
-                [
+                mapListJoin(l10n, [
                   for (final kind in grouped.offMap)
                     mapRecordShortName(kind, l10n),
-                ].join(', '),
+                ]),
               ),
           ],
         );

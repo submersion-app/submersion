@@ -70,3 +70,12 @@ String mapRecordFlagText(
   final value = mapRecordValue(entry, l10n, units);
   return value == null ? name : l10n.insights_map_record_flag(name, value);
 }
+
+/// [parts] as one phrase, joined with the language's own separator: the
+/// map's "{a}, {b}" pattern, which each translation writes its own way
+/// (Japanese and Chinese do not join with a Latin comma and a space).
+String mapListJoin(AppLocalizations l10n, Iterable<String> parts) {
+  final list = parts.toList();
+  if (list.isEmpty) return '';
+  return list.reduce((a, b) => l10n.insights_map_semantics_mark(a, b));
+}

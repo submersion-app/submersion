@@ -7,6 +7,7 @@ import 'package:submersion/core/theme/map_data_colors.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/map_life_records.dart';
+import 'package:submersion/features/insights/presentation/formatters/map_record_labels.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame_points.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
@@ -97,7 +98,10 @@ class _SightingsMapLayer extends ConsumerWidget {
     String semantics(String place, int sightings) =>
         l10n.insights_map_semantics_mark(
           l10n.insights_map_layer_sightings,
-          '${l10n.insights_map_card_sightings(sightings)}, $place',
+          mapListJoin(l10n, [
+            l10n.insights_map_card_sightings(sightings),
+            place,
+          ]),
         );
 
     return ClusteredMarksLayer(

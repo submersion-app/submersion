@@ -31,8 +31,9 @@ final mapTracksProvider = FutureProvider<MapTracks>((ref) async {
 /// The line of each track in [mapTracksProvider] that has loaded, by track
 /// id, from the geometry cache the Tracks pages fill. A track with fewer
 /// than two points (deleted since the list was read, or never fixed) has no
-/// entry, so the layer skips it and draws the rest.
-final mapTrackLinesProvider = Provider<Map<String, MapLine>>((ref) {
+/// entry, so the layer skips it and draws the rest. Auto-dispose, so the
+/// lines go when no layer draws them.
+final mapTrackLinesProvider = Provider.autoDispose<Map<String, MapLine>>((ref) {
   final tracks = ref.watch(mapTracksProvider).value?.tracks ?? const [];
   final lines = <String, MapLine>{};
   for (final track in tracks) {
@@ -64,7 +65,11 @@ final mapRoutesProvider = FutureProvider<MapRoutes>((ref) async {
 /// (`navTrackDrawnPoints`). A track whose samples give no line maps to an
 /// empty list, so it keeps its glyph and has no line. The Underwater tracks
 /// and Underwater coverage layers both read this, so both on cost one read.
-final mapRouteLinesProvider = Provider<Map<String, MapLine>>((ref) {
+///
+/// Auto-dispose, like the per-track providers it watches: a keep-forever
+/// provider here would hold every decoded track for the app's life after
+/// the layer was opened once.
+final mapRouteLinesProvider = Provider.autoDispose<Map<String, MapLine>>((ref) {
   final routes = ref.watch(mapRoutesProvider).value?.routes ?? const [];
   final lines = <String, MapLine>{};
   for (final route in routes) {

@@ -10,6 +10,35 @@
 
 **Spec:** `docs/design/specs/2026-12-23-insights-map-records-design.md` (step 1: `docs/design/specs/2026-12-18-insights-map-design.md`).
 
+## As built
+
+This plan is the record of how the work was laid out, not a description of
+the code. Where the two differ the code and the spec are right; the spec's
+"Settled while building" and "Settled in review" lists give the reasons.
+What changed from the text below:
+
+- **Wording.** The layer is "Underwater tracks" and the section "Tracks and
+  trips". The strings are `insights_map_group_routesAndTrips` (value
+  "Tracks and trips"), `insights_map_legend_trackStart`,
+  `insights_map_card_openTrack` and `insights_map_legend_unplacedTracks`;
+  there is no `legend_routeStart`, `card_openRoute` or `legend_noAnchor`.
+  The code id of the layer is still `routes`.
+- **Tap targets.** Marks are not padded to the minimum tap target. A mark's
+  box is its shape plus a small margin (`MapMark.extentFor`), and marks
+  that share a site sit in fixed places around it (`MapMarkSlot`), so a
+  site bubble and every mark around it stay reachable.
+- **Caps.** `kMapTrackLimit` and `kMapRouteLimit` are
+  `kTracksOverviewLimit` (40), not 100.
+- **Photos.** `buildMapPhotos` takes a `MapDiveScope` (the dives in scope
+  and whether a filter narrowed them) from
+  `InsightsRepository.getMapDiveScope`; `getInScopeDiveIds` is gone.
+- **Planned dives.** `getMapPlannedSites` takes `now`; a site's `next` is
+  its earliest plan from then on, or null.
+- **Extremes.** No northernmost or southernmost when every dive is at one
+  latitude.
+- **Frame points.** Photo density and Underwater coverage report them.
+- **Draw order.** Underwater tracks draw at 31, above the site bubbles.
+
 ## Global Constraints
 
 - **In scope** means `_diveFilter(filter, alias: 'd')` plus `AND d.diver_id = ?` when a diver is given, exactly as `getSiteMapAggregates` builds it.

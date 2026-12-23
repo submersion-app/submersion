@@ -7,6 +7,7 @@ import 'package:submersion/core/theme/map_data_colors.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
+import 'package:submersion/features/insights/presentation/formatters/map_record_labels.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame_points.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
@@ -76,7 +77,7 @@ class _PlannedMapLayer extends ConsumerWidget {
     String semantics(String place, int count) =>
         l10n.insights_map_semantics_mark(
           l10n.insights_map_layer_planned,
-          '${l10n.insights_map_card_planned(count)}, $place',
+          mapListJoin(l10n, [l10n.insights_map_card_planned(count), place]),
         );
 
     return ClusteredMarksLayer(

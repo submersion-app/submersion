@@ -250,4 +250,19 @@ void main() {
     );
     expect(find.text('Showing the newest 1 of 240'), findsOneWidget);
   });
+
+  testWidgets('coverage frames the anchors, as Underwater tracks does', (
+    tester,
+  ) async {
+    final refs = [route('a', anchorA), route('b', anchorB)];
+    final lines = {'a': lineA, 'b': lineB};
+    expect(
+      await readFramePoints(tester, coverage, overrides: data(refs, lines)),
+      [anchorA, anchorB],
+    );
+    expect(
+      await readFramePoints(tester, routes, overrides: data(refs, lines)),
+      [anchorA, anchorB],
+    );
+  });
 }

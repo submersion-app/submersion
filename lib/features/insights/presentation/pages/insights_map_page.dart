@@ -364,11 +364,14 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                     onPressed: togglePanel,
                   ),
                 ),
-                onFitAll: () {
-                  if (framePoints != null && framePoints.isNotEmpty) {
-                    _fitAll(framePoints);
-                  }
-                },
+                // What the layers that are on draw; with none on, or none
+                // of them drawing anything, the sites in scope, so the
+                // button never does nothing.
+                onFitAll: () => _fitAll(
+                  framePoints != null && framePoints.isNotEmpty
+                      ? framePoints
+                      : points,
+                ),
               ),
             ),
             if (offMap.isNotEmpty)

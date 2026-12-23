@@ -153,22 +153,24 @@ extension InsightsRepositoryMapLife on InsightsRepository {
     );
   }
 
-  /// The ids of the dives under [filter], or null when it keeps every
-  /// dive: then a record is drawn whether or not it has one. For the layers
-  /// whose records are read by another feature's repository (photos) and
-  /// narrowed to the Insights scope afterwards.
-  Future<Set<String>?> getInScopeDiveIds({
+  /// The dives under [filter] (and the statistics scope), and whether the
+  /// filter narrowed them. For the layers whose records are read by
+  /// another feature's repository (photos) and matched to the Insights
+  /// scope afterwards.
+  Future<MapDiveScope> getMapDiveScope({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
   }) async {
-    if (_viewFilterOnly(filter, alias: 'd').clause.isEmpty) return null;
     final df = _diveFilter(filter, alias: 'd');
     final ids = await _diveIds(
       'SELECT d.id AS id FROM dives d '
       'WHERE 1 = 1 ${_diverClause(diverId)} ${df.clause}',
       [?diverId, ...df.params],
     );
-    return ids.toSet();
+    return MapDiveScope(
+      ids.toSet(),
+      filtered: _viewFilterOnly(filter, alias: 'd').clause.isNotEmpty,
+    );
   }
 
   /// [ids] narrowed to the dives under [filter], newest first: the dives
