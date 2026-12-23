@@ -117116,7 +117116,7 @@ abstract class AppLocalizations {
   /// No description provided for @problemReport_ageNote.
   ///
   /// In en, this message translates to:
-  /// **'In some countries you need a parent\'s consent to send this if you are under 13 to 16.'**
+  /// **'If you are under 16, you may need a parent\'s consent to send this. The age depends on your country.'**
   String get problemReport_ageNote;
 
   /// No description provided for @problemReport_consent.

@@ -25,6 +25,7 @@ class ReportProblemTiles extends ConsumerWidget {
         : ref.watch(problemReportNotifierProvider).value?.data;
     final hasDraft = !(data?.draft?.isEmpty ?? true);
     return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         ListTile(
           leading: const Icon(Icons.bug_report),

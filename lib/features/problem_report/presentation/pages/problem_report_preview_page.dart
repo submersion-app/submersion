@@ -59,12 +59,17 @@ class _ProblemReportPreviewPageState
   Widget build(BuildContext context) {
     final state = ref.watch(problemReportNotifierProvider).value;
     final environment = ref.watch(reportEnvironmentProvider).value;
+    final l10n = context.l10n;
     final sending = state?.phase == SendPhase.sending;
+    final title = switch (state?.phase) {
+      SendPhase.choosing || SendPhase.published => l10n.problemReport_title,
+      _ => l10n.problemReport_preview,
+    };
     return PopScope(
       // Leaving mid-send would let the diver edit a text that is going out.
       canPop: !sending,
       child: Scaffold(
-        appBar: AppBar(title: Text(context.l10n.problemReport_preview)),
+        appBar: AppBar(title: Text(title)),
         body: switch (state) {
           ProblemReportState(
             phase: SendPhase.published,

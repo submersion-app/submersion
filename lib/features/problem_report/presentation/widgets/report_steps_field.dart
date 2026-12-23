@@ -66,11 +66,11 @@ class _ReportStepsFieldState extends State<ReportStepsField> {
           l10n.problemReport_stepsTitle,
           style: Theme.of(context).textTheme.titleSmall,
         ),
-        const SizedBox(height: Spacing.s8),
+        const SizedBox(height: Spacing.s12),
         for (final (index, row) in _rows.indexed)
           Padding(
             key: ObjectKey(row),
-            padding: const EdgeInsets.only(bottom: Spacing.s8),
+            padding: const EdgeInsets.only(bottom: Spacing.s12),
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [

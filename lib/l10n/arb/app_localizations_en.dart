@@ -74312,7 +74312,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get problemReport_ageNote =>
-      'In some countries you need a parent\'s consent to send this if you are under 13 to 16.';
+      'If you are under 16, you may need a parent\'s consent to send this. The age depends on your country.';
 
   @override
   String get problemReport_consent => 'I agree to publish this report';

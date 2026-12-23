@@ -43495,7 +43495,7 @@
   "problemReport_privateTitle": "Not public",
   "problemReport_privateNote": "A random ID for this installation and a scrambled form of your IP address, to limit abuse. The IP address is deleted within 24 hours.",
   "problemReport_privacyPolicy": "Privacy policy",
-  "problemReport_ageNote": "In some countries you need a parent's consent to send this if you are under 13 to 16.",
+  "problemReport_ageNote": "If you are under 16, you may need a parent's consent to send this. The age depends on your country.",
   "problemReport_consent": "I agree to publish this report",
   "problemReport_consentNeeded": "Tick this box before you send",
   "problemReport_send": "Send report",

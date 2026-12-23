@@ -101,6 +101,7 @@ void main() {
     await agreeAndSend(tester);
 
     expect(find.text('Report sent'), findsOneWidget);
+    expect(find.text('Preview'), findsNothing);
     expect(find.textContaining('#6071'), findsOneWidget);
     await tester.tap(find.text('Open on GitHub'));
     await tester.tap(find.text('Copy link'));
@@ -143,6 +144,7 @@ void main() {
       await open(tester);
       await agreeAndSend(tester);
       expect(find.text('Already reported?'), findsOneWidget);
+      expect(find.text('Preview'), findsNothing);
       expect(find.textContaining('Similar issue 1'), findsOneWidget);
 
       await tester.tap(find.text('Open').first);
