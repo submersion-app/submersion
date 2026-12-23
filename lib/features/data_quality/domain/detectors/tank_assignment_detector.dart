@@ -533,9 +533,9 @@ class _GasTimelines {
   };
 
   /// The timelines that say when [tank] was breathed. When several computers
-  /// logged it, one that never left its starting gas (a backup the diver did
-  /// not switch) says nothing about when the others did, so it counts only
-  /// where no other timeline moves.
+  /// logged it, one that never left its starting gas by its own switches (a
+  /// backup the diver did not switch) says nothing about when the others did,
+  /// so it counts only where no other timeline moves.
   List<_GasTimeline> of(DiveTank tank) {
     final all = [
       for (final computer in _recordersOf(tank)) ?_timelineOf(computer),
@@ -559,10 +559,16 @@ class _GasTimelines {
   /// and any that started on it or switched to it, since the shared list can
   /// be missing (a dive merged before it was stored) or name a computer entry
   /// since merged into another. A cylinder no computer owns (hand-added, or
-  /// from a file that names no computer) can be on any computer's timeline,
-  /// or on the switches that name no computer (null).
+  /// from a file that names no computer) can be on any computer's timeline.
+  /// It can be on the switches that name no computer (null) too, unless a
+  /// computer switched to it: that computer's timeline holds them already.
   Set<String?> _recordersOf(DiveTank tank) => tank.computerId == null
-      ? {if (_untaggedStandAlone) null, ..._switchComputers}
+      ? {
+          if (_untaggedStandAlone &&
+              !_switchComputers.any((computer) => _switchedTo(computer, tank)))
+            null,
+          ..._switchComputers,
+        }
       : {
           tank.computerId,
           ...?tank.sharedComputerIds,
@@ -584,6 +590,7 @@ class _GasTimelines {
   /// the list whoever owns it, so that a switch to one is moved onto a
   /// breathing cylinder [computer] uses, or dropped (issue #4243).
   _GasTimeline? _build(String? computer) => _GasTimeline.from(
+    computer: computer,
     tanks: computer == null
         ? _ctx.tanks
         : [
@@ -620,8 +627,11 @@ class _GasTimelines {
 
 /// The cylinder one computer was on at each moment.
 class _GasTimeline {
-  const _GasTimeline._(this._startId, this._switches);
+  const _GasTimeline._(this._computer, this._startId, this._switches);
 
+  /// The computer whose timeline this is, or null for the switches that name
+  /// none.
+  final String? _computer;
   final String _startId;
   final List<GasSwitch> _switches;
 
@@ -630,8 +640,11 @@ class _GasTimeline {
   /// starts it, not whichever cylinder sorts first (issue #5607). When
   /// [tanks] hold only cylinders carried for part of the dive, the back gas
   /// was logged by another computer, so the start is read from [diveTanks]:
-  /// a stage is not breathed from the surface unless a switch says so.
+  /// a stage is not breathed from the surface unless a switch says so. For
+  /// the same reason a sidemount cylinder goes ahead of a stage or deco
+  /// cylinder listed before it.
   static _GasTimeline? from({
+    required String? computer,
     required List<DiveTank> tanks,
     required List<GasSwitch> switches,
     required List<DiveTank> diveTanks,
@@ -639,20 +652,30 @@ class _GasTimeline {
   }) {
     final breathed = breathingRawGasSwitches(switches, tanks);
     if (breathed.isEmpty) return null;
+    bool isBottomGas(DiveTank tank) =>
+        tank.role.isBottomGas && !isLoopTankRole(tank.role.name);
+    final candidates = tanks.any((t) => t.role.isBottomGas) ? tanks : diveTanks;
     final start = startingTankOf(
-      tanks: tanks.any((t) => t.role.isBottomGas) ? tanks : diveTanks,
+      tanks: [
+        ...candidates.where(isBottomGas),
+        ...candidates.whereNot(isBottomGas),
+      ],
       switches: breathed,
       diveStart: diveStart,
     );
     if (start == null) return null;
     return _GasTimeline._(
+      computer,
       start.id,
       breathed.sortedBy<num>((sw) => sw.timestamp),
     );
   }
 
-  /// Whether any switch moves off the starting cylinder.
-  bool get leavesStart => _switches.any((sw) => sw.tankId != _startId);
+  /// Whether the computer's own switches move off the starting cylinder. One
+  /// the diver added, naming no computer, does not show that it was switched.
+  bool get leavesStart => _switches.any(
+    (sw) => sw.computerId == _computer && sw.tankId != _startId,
+  );
 
   /// The cylinder breathed at [t] seconds.
   String activeAt(int t) {

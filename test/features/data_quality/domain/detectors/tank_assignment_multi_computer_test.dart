@@ -557,4 +557,135 @@ void main() {
     );
     expect(det.detect(ctx).single.params['tankId'], 'bg');
   });
+
+  group('a switch the diver adds on a merged dive does not hide an idle '
+      'drop', () {
+    // The back gas loses 50 bar while the Teric is on the stage. The switch
+    // added at 2500 s belongs with the Teric's: on another timeline it would
+    // put the diver on the back gas until then.
+    final onStage = [
+      _sw(id: 'g1', t: 1000, tankId: 'st', computerId: teric),
+      _sw(id: 'g2', t: 1500, tankId: 'bg', computerId: teric),
+    ];
+    void expectBackGasFlagged({
+      required List<GasSwitch> logged,
+      String? owner = teric,
+      List<String>? shared,
+      List<DiveDataSource>? sources,
+    }) {
+      final ctx = makeContext(
+        dive: makeTestDive(
+          tanks: [
+            _tank(
+              id: 'bg',
+              order: 0,
+              computerId: owner,
+              sharedComputerIds: shared,
+            ),
+            _tank(
+              id: 'st',
+              order: 1,
+              role: TankRole.stage,
+              o2: 50,
+              computerId: owner,
+              sharedComputerIds: shared,
+            ),
+          ],
+        ),
+        sources:
+            sources ??
+            [
+              _source(id: 'sT', computerId: teric, isPrimary: true),
+              _source(id: 'sR', computerId: ratio),
+            ],
+        pressures: {
+          'bg': [..._ramp(0, 1000, 200, 200), ..._ramp(1010, 1500, 200, 150)],
+        },
+        gasSwitches: [
+          ...logged,
+          _sw(id: 'gM', t: 2500, tankId: 'st'),
+        ],
+      );
+      expect(det.detect(ctx).map((f) => f.params['tankId']), ['bg']);
+    }
+
+    test('where the other computer logged nothing', () {
+      expectBackGasFlagged(logged: onStage, shared: const [ratio]);
+    });
+
+    test('where the cylinder\'s own computer logged nothing', () {
+      expectBackGasFlagged(
+        logged: onStage,
+        owner: ratio,
+        shared: const [teric],
+      );
+    });
+
+    test('where the sharing list names a computer entry merged away', () {
+      expectBackGasFlagged(logged: onStage, shared: const ['merged-away']);
+    });
+
+    test('where the other computer logged only its starting gas', () {
+      expectBackGasFlagged(
+        logged: [
+          _sw(id: 'gR', t: 0, tankId: 'bg', computerId: ratio),
+          ...onStage,
+        ],
+        shared: const [ratio],
+      );
+    });
+
+    test('where the download was merged into a file import', () {
+      expectBackGasFlagged(
+        logged: onStage,
+        owner: null,
+        sources: [
+          _source(id: 'import', isPrimary: true),
+          _source(id: 'download', computerId: teric),
+        ],
+      );
+    });
+  });
+
+  test('a sidemount dive does not start on a deco cylinder listed first', () {
+    // Only the Ratio logged its starting gas and it never switched, so the
+    // Teric's start is a guess: the left side, not the first cylinder.
+    final ctx = makeContext(
+      dive: makeTestDive(
+        tanks: [
+          _tank(
+            id: 'deco',
+            order: 0,
+            role: TankRole.deco,
+            o2: 50,
+            computerId: teric,
+            sharedComputerIds: const [ratio],
+          ),
+          _tank(
+            id: 'left',
+            order: 1,
+            role: TankRole.sidemountLeft,
+            computerId: teric,
+            sharedComputerIds: const [ratio],
+          ),
+          _tank(
+            id: 'st',
+            order: 2,
+            role: TankRole.stage,
+            o2: 32,
+            computerId: teric,
+          ),
+        ],
+      ),
+      pressures: {
+        'left': [..._ramp(0, 1600, 200, 120), ..._ramp(1610, 3000, 120, 120)],
+      },
+      gasSwitches: [
+        _sw(id: 'gR', t: 0, tankId: 'left', computerId: ratio),
+        _sw(id: 'g1', t: 1604, tankId: 'deco', computerId: teric),
+        _sw(id: 'g2', t: 2000, tankId: 'st', computerId: teric),
+      ],
+    );
+    expect(det.detect(ctx), isEmpty);
+  });
 }
