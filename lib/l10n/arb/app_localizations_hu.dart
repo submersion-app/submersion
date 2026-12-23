@@ -75125,6 +75125,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A GitHub most nem érhető el, ezért nem tudni, hogy a bejelentés elment-e. Próbálja újra néhány perc múlva. A piszkozata megmarad.';
 
   @override
+  String get problemReport_failNotSaved =>
+      'A bejelentés nem lett elküldve, mert nem sikerült menteni ezen az eszközön. Szabadítson fel tárhelyet, majd próbálja újra.';
+
+  @override
   String get problemReport_failOffline =>
       'Nem érkezett válasz, ezért nem tudni, hogy a bejelentés elment-e. Ellenőrizze a kapcsolatot, és próbálja újra. A piszkozata megmarad.';
 

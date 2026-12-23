@@ -117329,6 +117329,12 @@ abstract class AppLocalizations {
   /// **'GitHub cannot be reached right now, so the report may or may not have been sent. Retry in a few minutes. Your draft is kept.'**
   String get problemReport_failGithub;
 
+  /// No description provided for @problemReport_failNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'The report was not sent because it could not be saved on this device. Free up some storage space, then retry.'**
+  String get problemReport_failNotSaved;
+
   /// No description provided for @problemReport_failOffline.
   ///
   /// In en, this message translates to:

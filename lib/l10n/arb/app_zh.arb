@@ -21615,6 +21615,7 @@
   "problemReport_failTextMismatch": "此版本的应用已无法发送报告。请更新应用后重试。草稿已保留。",
   "problemReport_failTargetClosed": "该问题已在此期间关闭。请选择其他问题或发送新报告。",
   "problemReport_failGithub": "目前无法连接 GitHub，因此无法确定报告是否已发送。请几分钟后重试。草稿已保留。",
+  "problemReport_failNotSaved": "报告未发送，因为无法保存到此设备。请释放一些存储空间，然后重试。",
   "problemReport_failOffline": "没有收到回复，因此无法确定报告是否已发送。请检查网络连接后重试。草稿已保留。",
   "problemReport_failUnexpected": "发送时出错，因此无法确定报告是否已发送。请几分钟后重试。草稿已保留。",
   "problemReport_sentTitle": "报告已发送",

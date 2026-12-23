@@ -76816,6 +76816,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'يتعذر الوصول إلى GitHub الآن، لذا ربما أُرسل البلاغ وربما لم يُرسل. أعد المحاولة بعد بضع دقائق. مسودتك محفوظة.';
 
   @override
+  String get problemReport_failNotSaved =>
+      'لم يُرسل البلاغ لأنه تعذر حفظه على هذا الجهاز. أفرغ بعض مساحة التخزين ثم أعد المحاولة.';
+
+  @override
   String get problemReport_failOffline =>
       'لم يصل رد، لذا ربما أُرسل البلاغ وربما لم يُرسل. تحقق من اتصالك وأعد المحاولة. مسودتك محفوظة.';
 

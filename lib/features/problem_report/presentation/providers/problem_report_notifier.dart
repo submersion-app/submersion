@@ -69,8 +69,8 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
 
   Timer? _pendingSave;
 
-  /// The data as last loaded or saved.
-  ProblemReportData? _stored;
+  /// The data as last loaded or saved here.
+  late ProblemReportData _stored;
 
   ProblemReportStore get _store => ref.read(problemReportStoreProvider);
 
@@ -99,13 +99,14 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
 
   /// Saves now, for when the page closes or the app goes to the background.
   /// Without a change nothing is written: a file that was locked when it was
-  /// read must not make way for the empty form shown in its place.
-  Future<void> flush() async {
+  /// read must not make way for the empty form shown in its place. False when
+  /// the data is still only in memory.
+  Future<bool> flush() async {
     _pendingSave?.cancel();
     _pendingSave = null;
-    if (!ref.mounted) return;
+    if (!ref.mounted) return false;
     final data = state.value?.data;
-    if (data == null || identical(data, _stored)) return;
+    if (data == null || identical(data, _stored)) return true;
     var failed = false;
     try {
       await _store.save(data);
@@ -114,10 +115,12 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
       failed = true;
       _logger.warning('Problem report could not be saved', error: e);
     }
-    if (!ref.mounted) return;
+    if (!ref.mounted) return !failed;
     final current = state.requireValue;
-    if (current.saveFailed == failed) return;
-    state = AsyncData(current.copyWith(saveFailed: failed));
+    if (current.saveFailed != failed) {
+      state = AsyncData(current.copyWith(saveFailed: failed));
+    }
+    return !failed;
   }
 
   /// Deletes the draft. One on its way can no longer be taken back.
@@ -167,8 +170,9 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
       }
       final environment = await ref.read(reportEnvironmentProvider.future);
       final textHash = formatReport(draft, environment).hash;
-      // On disk before the request, so a crash in between cannot lead to a
-      // second report either.
+      // Stored before the request: if the answer is lost and the app closed,
+      // only this can find the report again, and sending it anew would publish
+      // it twice.
       sends = [
         for (final send in earlier)
           if (send.textHash != textHash) send,
@@ -178,7 +182,9 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
           textHash: textHash,
         ),
       ];
-      await _replaceDraft(draft.withUnconfirmed(sends));
+      if (!await _replaceDraft(draft.withUnconfirmed(sends))) {
+        throw const RelayException(RelayError.notSaved);
+      }
       final result = await relay.send(
         draft: draft,
         environment: environment,
@@ -276,10 +282,9 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     return true;
   }
 
-  /// Records what became public, which is the text of one of [sends]. If
-  /// [draft] says something else by now, it stays as a report of its own; so
-  /// it does when the text cannot be told, because a kept draft can be
-  /// discarded and a lost one cannot be brought back.
+  /// Records what became public. That is the text of one of [sends], or one
+  /// that another browser tab sent. If [draft] says something else by now, it
+  /// stays as a report of its own.
   Future<void> _published(
     ProblemReportDraft draft,
     SendPublished result,
@@ -289,9 +294,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     final sent = sends
         .where((send) => send.textHash == result.textHash)
         .firstOrNull;
-    final isCurrent = sent == null
-        ? sends.every((send) => send.fingerprint == fingerprint)
-        : sent.fingerprint == fingerprint;
+    final isCurrent = sent?.fingerprint == fingerprint;
     final report = SentReport(
       reportId: draft.reportId,
       token: draft.token,
@@ -315,13 +318,13 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     return flush();
   }
 
-  Future<void> _replaceDraft(ProblemReportDraft draft) {
+  Future<bool> _replaceDraft(ProblemReportDraft draft) {
     final current = state.requireValue;
     state = AsyncData(current.copyWith(data: current.data.withDraft(draft)));
     return flush();
   }
 
-  Future<void> _replaceSent(List<SentReport> sent) {
+  Future<bool> _replaceSent(List<SentReport> sent) {
     final current = state.requireValue;
     state = AsyncData(
       current.copyWith(data: current.data.copyWith(sent: sent)),

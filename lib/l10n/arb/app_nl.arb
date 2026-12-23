@@ -21615,6 +21615,7 @@
   "problemReport_failTextMismatch": "Deze versie van de app kan geen meldingen meer verzenden. Werk de app bij en probeer het opnieuw. Je concept blijft bewaard.",
   "problemReport_failTargetClosed": "Die melding is intussen gesloten. Kies een andere of verzend een nieuwe melding.",
   "problemReport_failGithub": "GitHub is nu niet bereikbaar. Misschien is de melding verzonden, misschien niet. Probeer het over een paar minuten opnieuw. Je concept blijft bewaard.",
+  "problemReport_failNotSaved": "De melding is niet verzonden, omdat deze niet op dit apparaat kon worden opgeslagen. Maak wat opslagruimte vrij en probeer het opnieuw.",
   "problemReport_failOffline": "Er kwam geen antwoord. Misschien is de melding verzonden, misschien niet. Controleer je verbinding en probeer het opnieuw. Je concept blijft bewaard.",
   "problemReport_failUnexpected": "Er ging iets mis bij het verzenden. Misschien is de melding verzonden, misschien niet. Probeer het over een paar minuten opnieuw. Je concept blijft bewaard.",
   "problemReport_sentTitle": "Melding verzonden",

@@ -75552,6 +75552,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O GitHub não está acessível no momento, então o relatório pode ou não ter sido enviado. Tente novamente em alguns minutos. Seu rascunho foi mantido.';
 
   @override
+  String get problemReport_failNotSaved =>
+      'O relatório não foi enviado porque não foi possível salvá-lo neste dispositivo. Libere espaço de armazenamento e tente novamente.';
+
+  @override
   String get problemReport_failOffline =>
       'Nenhuma resposta chegou, então o relatório pode ou não ter sido enviado. Verifique sua conexão e tente novamente. Seu rascunho foi mantido.';
 

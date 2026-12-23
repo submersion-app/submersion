@@ -21615,6 +21615,7 @@
   "problemReport_failTextMismatch": "Esta versión de la app ya no puede enviar informes. Actualiza la app e inténtalo de nuevo. Tu borrador se conserva.",
   "problemReport_failTargetClosed": "Esa incidencia se ha cerrado mientras tanto. Elige otra o envía un informe nuevo.",
   "problemReport_failGithub": "No se puede acceder a GitHub en este momento, así que el informe puede haberse enviado o no. Inténtalo de nuevo en unos minutos. Tu borrador se conserva.",
+  "problemReport_failNotSaved": "El informe no se ha enviado porque no se ha podido guardar en este dispositivo. Libera espacio de almacenamiento e inténtalo de nuevo.",
   "problemReport_failOffline": "No ha llegado respuesta, así que el informe puede haberse enviado o no. Comprueba tu conexión e inténtalo de nuevo. Tu borrador se conserva.",
   "problemReport_failUnexpected": "Algo ha fallado al enviar, así que el informe puede haberse enviado o no. Inténtalo de nuevo en unos minutos. Tu borrador se conserva.",
   "problemReport_sentTitle": "Informe enviado",

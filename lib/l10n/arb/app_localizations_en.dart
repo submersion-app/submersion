@@ -74446,6 +74446,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'GitHub cannot be reached right now, so the report may or may not have been sent. Retry in a few minutes. Your draft is kept.';
 
   @override
+  String get problemReport_failNotSaved =>
+      'The report was not sent because it could not be saved on this device. Free up some storage space, then retry.';
+
+  @override
   String get problemReport_failOffline =>
       'No answer arrived, so the report may or may not have been sent. Check your connection and retry. Your draft is kept.';
 

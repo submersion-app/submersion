@@ -80,6 +80,9 @@ enum RelayError {
   targetClosed,
   githubUnavailable,
 
+  /// Not sent: the report could not be saved on this device first.
+  notSaved,
+
   /// No answer at all.
   offline,
 

@@ -24,6 +24,7 @@ class ReportErrorCard extends StatelessWidget {
     final l10n = context.l10n;
     final colors = StatusColors.of(context).alert;
     final canRetry = switch (error.error) {
+      RelayError.notSaved ||
       RelayError.githubUnavailable ||
       RelayError.offline ||
       RelayError.unexpected => true,
@@ -92,6 +93,7 @@ class ReportErrorCard extends StatelessWidget {
     RelayError.textMismatch => l10n.problemReport_failTextMismatch,
     RelayError.targetClosed => l10n.problemReport_failTargetClosed,
     RelayError.githubUnavailable => l10n.problemReport_failGithub,
+    RelayError.notSaved => l10n.problemReport_failNotSaved,
     RelayError.offline => l10n.problemReport_failOffline,
     RelayError.unexpected => l10n.problemReport_failUnexpected,
   };

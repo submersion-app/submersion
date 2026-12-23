@@ -106,6 +106,69 @@ void main() {
     );
   });
 
+  test('sends nothing that could not be saved first', () async {
+    final full = MemoryReportStore()..isDiskFull = true;
+    final container = ProviderContainer(
+      overrides: [
+        problemReportStoreProvider.overrideWithValue(full),
+        reportRelayClientProvider.overrideWithValue(relay),
+        reportEnvironmentProvider.overrideWith((ref) async => fakeEnvironment),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(problemReportNotifierProvider.future);
+    final notifier = container.read(problemReportNotifierProvider.notifier)
+      ..edit(draft);
+    ProblemReportState state() =>
+        container.read(problemReportNotifierProvider).requireValue;
+
+    await notifier.send(const TargetComment(12));
+
+    expect(relay.sends, isEmpty);
+    expect(state().phase, SendPhase.idle);
+    expect(state().error?.error, RelayError.notSaved);
+    expect(state().data.draft?.title, draft.title);
+    expect(state().data.draft?.unconfirmed, isEmpty);
+
+    full.isDiskFull = false;
+    await notifier.send(state().target);
+
+    expect(relay.sends, hasLength(1));
+    expect(state().phase, SendPhase.published);
+    expect(full.data.sent.single.token, draft.token);
+  });
+
+  test('text edited in a second tab stays when the first one sent', () async {
+    notifier().edit(draft);
+    await notifier().flush();
+    final second = ProviderContainer(
+      overrides: [
+        problemReportStoreProvider.overrideWithValue(
+          ProblemReportStore(directory: root.path),
+        ),
+        reportRelayClientProvider.overrideWithValue(relay),
+        reportEnvironmentProvider.overrideWith((ref) async => fakeEnvironment),
+      ],
+    );
+    addTearDown(second.dispose);
+    await second.read(problemReportNotifierProvider.future);
+    await notifier().send(const TargetUndecided());
+
+    // The relay answers a known report ID with what it published before.
+    relay.onSend = (_) async => fakePublished(6071, text: draft);
+    final tab = second.read(problemReportNotifierProvider.notifier)
+      ..edit(draft.copyWith(title: 'Edited in the second tab'));
+    await tab.send(const TargetUndecided());
+
+    final kept = second.read(problemReportNotifierProvider).requireValue;
+    expect(kept.phase, SendPhase.published);
+    expect(kept.data.draft?.title, 'Edited in the second tab');
+    expect(kept.data.draft?.reportId, isNot(draft.reportId));
+    final back = await stored();
+    expect(back.sent.single.title, draft.title);
+    expect(back.draft?.title, 'Edited in the second tab');
+  });
+
   test('discard forgets the draft for good', () async {
     notifier().edit(draft);
     await notifier().discard();

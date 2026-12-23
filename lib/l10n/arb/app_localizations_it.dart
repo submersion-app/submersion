@@ -75593,6 +75593,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'GitHub non è raggiungibile al momento, quindi la segnalazione potrebbe essere stata inviata oppure no. Riprova tra qualche minuto. La bozza resta salvata.';
 
   @override
+  String get problemReport_failNotSaved =>
+      'La segnalazione non è stata inviata perché non è stato possibile salvarla su questo dispositivo. Libera un po\' di spazio di archiviazione e riprova.';
+
+  @override
   String get problemReport_failOffline =>
       'Non è arrivata risposta, quindi la segnalazione potrebbe essere stata inviata oppure no. Controlla la connessione e riprova. La bozza resta salvata.';
 

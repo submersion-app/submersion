@@ -157,6 +157,20 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
   });
 
+  testWidgets('sends nothing that could not be saved first', (tester) async {
+    await open(tester);
+    harness.store.isDiskFull = true;
+    await agreeAndSend(tester);
+
+    expect(harness.relay.sends, isEmpty);
+    expect(find.textContaining('could not be saved'), findsOneWidget);
+
+    harness.store.isDiskFull = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('Report sent'), findsOneWidget);
+  });
+
   testWidgets('cannot be left while the report is on its way', (tester) async {
     final answer = Completer<SendResult>();
     harness.relay.onSend = (_) => answer.future;
@@ -171,7 +185,7 @@ void main() {
     await tester.pump();
     expect(find.text('Sending report'), findsOneWidget);
 
-    answer.complete(fakePublished(6071));
+    answer.complete(fakePublished(6071, text: harness.store.data.draft));
     await tester.pumpAndSettle();
     expect(find.text('Report sent'), findsOneWidget);
   });

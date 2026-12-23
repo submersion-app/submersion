@@ -75735,6 +75735,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'GitHub est injoignable pour le moment. Le rapport a peut-être été envoyé, peut-être pas. Réessayez dans quelques minutes. Votre brouillon est conservé.';
 
   @override
+  String get problemReport_failNotSaved =>
+      'Le rapport n\'a pas été envoyé, car il n\'a pas pu être enregistré sur cet appareil. Libérez de l\'espace de stockage, puis réessayez.';
+
+  @override
   String get problemReport_failOffline =>
       'Aucune réponse n\'est arrivée. Le rapport a peut-être été envoyé, peut-être pas. Vérifiez votre connexion et réessayez. Votre brouillon est conservé.';
 

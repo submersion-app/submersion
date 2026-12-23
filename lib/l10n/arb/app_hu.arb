@@ -21615,6 +21615,7 @@
   "problemReport_failTextMismatch": "Az alkalmazásnak ez a verziója már nem tud bejelentést küldeni. Frissítse, és próbálja újra. A piszkozata megmarad.",
   "problemReport_failTargetClosed": "Ezt a bejegyzést időközben lezárták. Válasszon másikat, vagy küldjön új bejelentést.",
   "problemReport_failGithub": "A GitHub most nem érhető el, ezért nem tudni, hogy a bejelentés elment-e. Próbálja újra néhány perc múlva. A piszkozata megmarad.",
+  "problemReport_failNotSaved": "A bejelentés nem lett elküldve, mert nem sikerült menteni ezen az eszközön. Szabadítson fel tárhelyet, majd próbálja újra.",
   "problemReport_failOffline": "Nem érkezett válasz, ezért nem tudni, hogy a bejelentés elment-e. Ellenőrizze a kapcsolatot, és próbálja újra. A piszkozata megmarad.",
   "problemReport_failUnexpected": "Hiba történt küldés közben, ezért nem tudni, hogy a bejelentés elment-e. Próbálja újra néhány perc múlva. A piszkozata megmarad.",
   "problemReport_sentTitle": "Bejelentés elküldve",

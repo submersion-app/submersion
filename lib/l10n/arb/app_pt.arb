@@ -21615,6 +21615,7 @@
   "problemReport_failTextMismatch": "Esta versão do app não pode mais enviar relatórios. Atualize o app e tente novamente. Seu rascunho foi mantido.",
   "problemReport_failTargetClosed": "Esse relato foi fechado nesse meio-tempo. Escolha outro ou envie um novo relatório.",
   "problemReport_failGithub": "O GitHub não está acessível no momento, então o relatório pode ou não ter sido enviado. Tente novamente em alguns minutos. Seu rascunho foi mantido.",
+  "problemReport_failNotSaved": "O relatório não foi enviado porque não foi possível salvá-lo neste dispositivo. Libere espaço de armazenamento e tente novamente.",
   "problemReport_failOffline": "Nenhuma resposta chegou, então o relatório pode ou não ter sido enviado. Verifique sua conexão e tente novamente. Seu rascunho foi mantido.",
   "problemReport_failUnexpected": "Algo deu errado no envio, então o relatório pode ou não ter sido enviado. Tente novamente em alguns minutos. Seu rascunho foi mantido.",
   "problemReport_sentTitle": "Relatório enviado",

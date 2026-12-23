@@ -75433,6 +75433,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'GitHub ist gerade nicht erreichbar. Vielleicht wurde der Bericht gesendet, vielleicht auch nicht. Versuche es in ein paar Minuten erneut. Dein Entwurf bleibt erhalten.';
 
   @override
+  String get problemReport_failNotSaved =>
+      'Der Bericht wurde nicht gesendet, weil er auf diesem Gerät nicht gespeichert werden konnte. Gib etwas Speicherplatz frei und versuche es erneut.';
+
+  @override
   String get problemReport_failOffline =>
       'Es kam keine Antwort. Vielleicht wurde der Bericht gesendet, vielleicht auch nicht. Prüfe deine Verbindung und versuche es erneut. Dein Entwurf bleibt erhalten.';
 

@@ -176,6 +176,25 @@ void main() {
     expect((await open().load()).installationId, data.installationId);
   });
 
+  test('a file that was only locked keeps its sent reports', () async {
+    final before = open();
+    final first = await before.load();
+    await before.save(first.copyWith(sent: [sent]));
+    final text = file.readAsStringSync();
+    file.writeAsBytesSync(const [0x7B, 0xFF, 0xFE, 0x7D]);
+    final store = open();
+    final empty = await store.load();
+    file.writeAsStringSync(text);
+
+    final draft = ProblemReportDraft.create().copyWith(title: 'New');
+    await store.save(empty.withDraft(draft));
+
+    final back = await open().load();
+    expect(back.sent.single.token, sent.token);
+    expect(back.installationId, first.installationId);
+    expect(back.draft?.title, 'New');
+  });
+
   test('a folder that cannot be written still gives an empty form', () async {
     File(p.join(root.path, 'problem_report')).writeAsStringSync('in the way');
 
@@ -197,5 +216,104 @@ void main() {
     ]);
 
     expect((await open().load()).draft?.title, 'second');
+  });
+
+  test('a removal right after a send is the last word', () async {
+    final store = open();
+    final data = await store.load();
+
+    await Future.wait([
+      store.save(data.copyWith(sent: [sent])),
+      store.save(data),
+    ]);
+
+    expect((await open().load()).sent, isEmpty);
+  });
+
+  // Every browser tab reads the storage once and then works on its own copy.
+  group('two browser tabs', () {
+    late ProblemReportStore here;
+    late ProblemReportStore there;
+    late ProblemReportData start;
+    late ProblemReportData theirs;
+    final draft = ProblemReportDraft.create().copyWith(title: 'Draft');
+    final edited = draft.copyWith(title: 'Edited here');
+    final other = SentReport(
+      reportId: 'other',
+      token: 'other secret',
+      title: 'Another one',
+      issueNumber: 6072,
+      issueUrl: sent.issueUrl,
+      sentAt: sent.sentAt,
+    );
+
+    setUp(() async {
+      final first = open();
+      final empty = await first.load();
+      await first.save(empty.withDraft(draft).copyWith(sent: [sent]));
+      here = open();
+      there = open();
+      theirs = await there.load();
+      start = await here.load();
+    });
+
+    test('a draft leaves a report the other one sent alone', () async {
+      await there.save(
+        theirs.withDraft(null).copyWith(sent: [other, ...theirs.sent]),
+      );
+
+      await here.save(start.withDraft(edited));
+
+      final back = await open().load();
+      expect(
+        [for (final report in back.sent) report.token],
+        [other.token, sent.token],
+      );
+      expect(back.draft?.title, 'Edited here');
+    });
+
+    test('a removed report stays removed', () async {
+      await there.save(theirs.copyWith(sent: []));
+
+      await here.save(start.withDraft(edited));
+
+      expect((await open().load()).sent, isEmpty);
+    });
+
+    test('a removal leaves the draft and the other reports alone', () async {
+      await there.save(
+        theirs
+            .withDraft(draft.copyWith(title: 'Edited there'))
+            .copyWith(sent: [other, ...theirs.sent]),
+      );
+
+      await here.save(start.copyWith(sent: []));
+
+      final back = await open().load();
+      expect(back.sent.single.token, other.token);
+      expect(back.draft?.title, 'Edited there');
+    });
+
+    test('a finished draft does not take a new one with it', () async {
+      final next = ProblemReportDraft.create().copyWith(title: 'Next');
+      await there.save(theirs.withDraft(next));
+
+      await here.save(start.withDraft(null));
+
+      expect((await open().load()).draft?.title, 'Next');
+    });
+
+    test('a newer state is not set back', () async {
+      await there.save(
+        theirs.copyWith(
+          sent: [theirs.sent.single.copyWith(state: SentReportState.open)],
+        ),
+      );
+
+      await here.save(start.withDraft(edited));
+
+      final back = await open().load();
+      expect(back.sent.single.state, SentReportState.open);
+    });
   });
 }

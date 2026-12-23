@@ -43551,6 +43551,7 @@
   "problemReport_failTextMismatch": "This version of the app can no longer send reports. Update the app and try again. Your draft is kept.",
   "problemReport_failTargetClosed": "That issue has been closed in the meantime. Choose another one or send a new report.",
   "problemReport_failGithub": "GitHub cannot be reached right now, so the report may or may not have been sent. Retry in a few minutes. Your draft is kept.",
+  "problemReport_failNotSaved": "The report was not sent because it could not be saved on this device. Free up some storage space, then retry.",
   "problemReport_failOffline": "No answer arrived, so the report may or may not have been sent. Check your connection and retry. Your draft is kept.",
   "problemReport_failUnexpected": "Something went wrong while sending. The report may or may not have been sent. Retry in a few minutes. Your draft is kept.",
   "problemReport_sentTitle": "Report sent",

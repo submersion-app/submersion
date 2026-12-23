@@ -2,12 +2,16 @@ import 'dart:convert';
 
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/platform/cross_tab_lock.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/problem_report/data/problem_report_storage.dart';
 import 'package:submersion/features/problem_report/domain/problem_report_draft.dart';
 import 'package:submersion/features/problem_report/domain/sent_report.dart';
 
 const _logger = LoggerService('ProblemReportStore');
+
+/// Held while a browser tab reads and replaces what is stored.
+const _lockName = 'submersion-problem-report';
 
 /// Everything the feature keeps on this device.
 class ProblemReportData {
@@ -38,6 +42,45 @@ class ProblemReportData {
     sent: sent == null ? this.sent : List.unmodifiable(sent),
   );
 
+  /// What changed between [from] and this, applied to [stored]. Another
+  /// browser tab may have written that since, and a whole copy from here would
+  /// take the reports it sent with it.
+  ProblemReportData rebased(
+    ProblemReportData stored, {
+    required ProblemReportData from,
+  }) {
+    final before = {for (final report in from.sent) report.reportId: report};
+    final now = {for (final report in sent) report.reportId: report};
+    final known = {
+      ...before.keys,
+      for (final report in stored.sent) report.reportId,
+    };
+    return ProblemReportData(
+      installationId: stored.installationId,
+      draft: _rebasedDraft(stored.draft, from.draft),
+      sent: List.unmodifiable([
+        for (final report in sent)
+          if (!known.contains(report.reportId)) report,
+        for (final report in stored.sent)
+          if (!before.containsKey(report.reportId))
+            report
+          else if (now[report.reportId] case final mine?)
+            identical(mine, before[report.reportId]) ? report : mine,
+      ]),
+    );
+  }
+
+  /// There is one draft, so the last edit wins. Being done with it ends only
+  /// the draft that was meant, not one begun elsewhere since.
+  ProblemReportDraft? _rebasedDraft(
+    ProblemReportDraft? stored,
+    ProblemReportDraft? from,
+  ) {
+    if (identical(draft, from)) return stored;
+    if (draft == null && stored?.reportId != from?.reportId) return stored;
+    return draft;
+  }
+
   Map<String, dynamic> toJson() => {
     'installationId': installationId,
     'draft': draft?.toJson(),
@@ -61,12 +104,21 @@ class ProblemReportStore {
   final ProblemReportStorage _storage;
   Future<void> _lastWrite = Future.value();
 
-  /// Whether the stored text holds something [load] could not read. It is
-  /// then moved aside before the first write rather than replaced.
+  /// The data as last loaded or saved here.
+  ProblemReportData? _base;
+
+  /// Whether [load] could not read all of the stored text. The first write
+  /// then moves it aside rather than replace it.
   bool _keepStored = false;
 
   /// The stored data. The first call stores a new installation ID.
   Future<ProblemReportData> load() async {
+    final data = await withCrossTabLock(_lockName, _load);
+    _base = data;
+    return data;
+  }
+
+  Future<ProblemReportData> _load() async {
     final String? text;
     try {
       text = await _storage.read();
@@ -80,9 +132,9 @@ class ProblemReportStore {
     if (text != null && isComplete) return data;
     _keepStored = !isComplete;
     try {
-      await save(data);
+      await _write(data);
     } on Object catch (e) {
-      // A full disk is one of the problems worth reporting.
+      // A full disk must not keep the form from opening.
       _logger.warning('Problem report file could not be written', error: e);
     }
     return data;
@@ -131,17 +183,40 @@ class ProblemReportStore {
     return (data: data, isComplete: isComplete);
   }
 
-  /// Stores [data]. Overlapping calls are written in the order they came.
+  /// Stores what changed in [data] since the last load or save here.
+  /// Overlapping calls are written in the order they came.
   Future<void> save(ProblemReportData data) {
-    final text = jsonEncode(data.toJson());
-    final write = _lastWrite.then((_) => _write(text));
+    final write = _lastWrite.then(
+      (_) => withCrossTabLock(_lockName, () => _merge(data)),
+    );
     // A failed write reaches its own caller, not the next one in line.
     _lastWrite = write.then((_) {}, onError: (_) {});
     return write;
   }
 
-  Future<void> _write(String text) async {
-    await _storage.write(text, keepStored: _keepStored);
+  Future<void> _merge(ProblemReportData data) async {
+    final base = _base;
+    var merged = data;
+    try {
+      final text = await _storage.read();
+      if (text != null) {
+        final (data: stored, :isComplete) = _parse(text);
+        if (!isComplete) {
+          _keepStored = true;
+        } else if (base != null) {
+          merged = data.rebased(stored, from: base);
+        }
+      }
+    } on Object catch (e) {
+      _logger.warning('Problem report file could not be read', error: e);
+      _keepStored = true;
+    }
+    await _write(merged);
+    _base = data;
+  }
+
+  Future<void> _write(ProblemReportData data) async {
+    await _storage.write(jsonEncode(data.toJson()), keepStored: _keepStored);
     _keepStored = false;
   }
 }

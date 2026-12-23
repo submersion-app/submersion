@@ -70835,6 +70835,9 @@ class AppLocalizationsZh extends AppLocalizations {
       '目前无法连接 GitHub，因此无法确定报告是否已发送。请几分钟后重试。草稿已保留。';
 
   @override
+  String get problemReport_failNotSaved => '报告未发送，因为无法保存到此设备。请释放一些存储空间，然后重试。';
+
+  @override
   String get problemReport_failOffline =>
       '没有收到回复，因此无法确定报告是否已发送。请检查网络连接后重试。草稿已保留。';
 

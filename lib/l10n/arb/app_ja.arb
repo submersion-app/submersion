@@ -21614,6 +21614,7 @@
   "problemReport_failTextMismatch": "このバージョンのアプリからは報告を送信できなくなりました。アプリを更新してもう一度お試しください。下書きは残ります。",
   "problemReport_failTargetClosed": "その Issue はすでにクローズされました。別のものを選ぶか、新しい報告として送信してください。",
   "problemReport_failGithub": "現在 GitHub に接続できないため、報告が送信されたかどうかわかりません。数分後にもう一度お試しください。下書きは残ります。",
+  "problemReport_failNotSaved": "このデバイスに保存できなかったため、報告は送信されませんでした。ストレージの空き容量を増やしてから、もう一度お試しください。",
   "problemReport_failOffline": "応答がなかったため、報告が送信されたかどうかわかりません。接続を確認して、もう一度お試しください。下書きは残ります。",
   "problemReport_failUnexpected": "送信中に問題が発生したため、報告が送信されたかどうかわかりません。数分後にもう一度お試しください。下書きは残ります。",
   "problemReport_sentTitle": "報告を送信しました",

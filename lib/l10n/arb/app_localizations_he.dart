@@ -74034,6 +74034,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'אין כרגע גישה ל-GitHub, ולכן ייתכן שהדיווח נשלח וייתכן שלא. יש לנסות שוב בעוד כמה דקות. הטיוטה נשמרה.';
 
   @override
+  String get problemReport_failNotSaved =>
+      'הדיווח לא נשלח כי לא ניתן היה לשמור אותו במכשיר הזה. יש לפנות מעט שטח אחסון ולנסות שוב.';
+
+  @override
   String get problemReport_failOffline =>
       'לא התקבלה תשובה, ולכן ייתכן שהדיווח נשלח וייתכן שלא. יש לבדוק את החיבור ולנסות שוב. הטיוטה נשמרה.';
 

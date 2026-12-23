@@ -75617,6 +75617,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se puede acceder a GitHub en este momento, así que el informe puede haberse enviado o no. Inténtalo de nuevo en unos minutos. Tu borrador se conserva.';
 
   @override
+  String get problemReport_failNotSaved =>
+      'El informe no se ha enviado porque no se ha podido guardar en este dispositivo. Libera espacio de almacenamiento e inténtalo de nuevo.';
+
+  @override
   String get problemReport_failOffline =>
       'No ha llegado respuesta, así que el informe puede haberse enviado o no. Comprueba tu conexión e inténtalo de nuevo. Tu borrador se conserva.';
 

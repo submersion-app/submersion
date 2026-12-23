@@ -72416,6 +72416,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '現在 GitHub に接続できないため、報告が送信されたかどうかわかりません。数分後にもう一度お試しください。下書きは残ります。';
 
   @override
+  String get problemReport_failNotSaved =>
+      'このデバイスに保存できなかったため、報告は送信されませんでした。ストレージの空き容量を増やしてから、もう一度お試しください。';
+
+  @override
   String get problemReport_failOffline =>
       '応答がなかったため、報告が送信されたかどうかわかりません。接続を確認して、もう一度お試しください。下書きは残ります。';
 

@@ -90,6 +90,10 @@ file is added to both Android backup exclusion lists, because ordinary
 preferences are copied to a new phone there, and its folder is marked to stay out
 of iCloud and Time Machine backups.
 
+Two browser tabs share that store, so a tab saves only what it changed since it
+last read or saved, never its whole copy. Reports sent or removed in the other
+tab stay as they are; of two edits to the draft, the last one wins.
+
 ### Preview and send
 
 The app builds the preview itself, so nothing leaves the device before the diver
@@ -107,6 +111,10 @@ Send passes the report to the relay, which looks for similar open issues first:
 - None found, or the search failed or was over its limit: published at once.
 - Up to five found: nothing is published yet. The app lists them, each with
   "Open" and "This is my problem", plus "Send as a new report".
+
+The report ID and token are saved before the report goes out. If that fails,
+nothing is sent and the app says so: without them a lost answer could lead to a
+second issue, and the diver could never follow or remove the report.
 
 Offline or failed: a clear message, the draft stays, Retry and "Open GitHub
 instead" are offered. A rate limit or a block gets its own message. If the result

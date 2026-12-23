@@ -75128,6 +75128,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'GitHub is nu niet bereikbaar. Misschien is de melding verzonden, misschien niet. Probeer het over een paar minuten opnieuw. Je concept blijft bewaard.';
 
   @override
+  String get problemReport_failNotSaved =>
+      'De melding is niet verzonden, omdat deze niet op dit apparaat kon worden opgeslagen. Maak wat opslagruimte vrij en probeer het opnieuw.';
+
+  @override
   String get problemReport_failOffline =>
       'Er kwam geen antwoord. Misschien is de melding verzonden, misschien niet. Controleer je verbinding en probeer het opnieuw. Je concept blijft bewaard.';
 
