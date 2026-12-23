@@ -1,0 +1,471 @@
+# Apple Watch compass companion
+
+Issues #637 (Apple Watch app) and #5686 (shore compass bearing). Release
+v1.8.9. This is part 2 of the watch program, the first watch release; the
+approach (Apple Watch first, in stages) was chosen in chat on 2026-12-23.
+Details marked "my call" were settled by the designer and are open to
+review.
+
+## Why
+
+A diver at the site wants three things from the wrist, none of which should
+need the phone out of its dry bag:
+
+1. The surface interval and the no-fly time, at a glance, between dives.
+2. To mark "Entered water" and "Surfaced", so the logbook holds the dive's
+   times and places before the computer is downloaded. The phone can do this
+   today (#4370), but only when it is in the diver's hand and recording a
+   track. The watch has its own GPS and is already on the wrist.
+3. A compass: which way to the entry point, the mooring or the shore while on
+   the surface, and a heading to hold (and its return heading) underwater.
+
+A fourth use came out of the design conversation: the watch's compass and
+motion sensors, recorded through the dive and later combined with the dive
+computer's depth and time, can give an estimated 3D swim path for the many
+computers that record no heading. The phone already draws such a path when a
+computer does record headings (`DeadReckoningService`). This part only records;
+part 3 reconstructs.
+
+## The program (replaces parts 2 to 5 in the #4370 spec)
+
+The #4370 spec ordered the watch work as: marks and water detection, then
+notes, nearby site and bearing, then complications, then Wear OS. That order
+was re-evaluated on 2026-12-23. The compass and surface interval move into
+the first watch release, because they are what was asked for and the marks
+are needed anyway to give the compass an entry point.
+
+1. Phone side: drafts, Health import, heart rate. Done (#4370).
+2. **Apple Watch app: surface interval, marks, compass, recording. This
+   document.**
+3. Path reconstruction on the phone from the watch's recordings, drawn through
+   the existing 3D view. Adds phone storage for recordings.
+4. Wear OS app, with Health Connect so the heart rate, recovery and sleep
+   features reach Android.
+5. Watch-face complications, Smart Stack and tiles, designed together with
+   #5255 (Lock Screen widget and Live Activity).
+
+Dropped from the old plan for now: notes typed on the watch after the dive.
+Deferred: detecting the water automatically (see Constraints).
+
+Each later part gets its own design pass and its own issue (my call). This
+change closes #637, whose requests (GPS entry and exit, entry and exit times,
+a dive created automatically, a later download filling it) are all met once
+the watch can make the marks, and #5686.
+
+## Goals
+
+### 1. Bearing to shore on a dive site (#5686)
+
+- A new optional value on a dive site: the compass bearing from the water
+  back to shore, in whole degrees 0 to 359.
+- **It is a magnetic bearing** (my call): the number a diver reads off a
+  compass, so it can be set on a console compass as written. The column
+  comment and the field's helper text both say so. The app has no declination
+  code today and this adds none.
+- **A site column, not a site feature** (my call). Site features
+  (`site_features`: entry, exit, mooring, wreck and so on) already carry an
+  optional bearing, but a feature is a point on the map and its bearing means
+  current direction or wreck orientation. The shore bearing belongs to the
+  site as a whole and needs no point.
+- Edited and shown in the site's Access card, beside the entry and exit
+  methods. The card shows when a bearing is set even if nothing else in it is
+  (`DiveSite.hasAccessInfo`).
+- Input accepts 0 to 360 and stores the value modulo 360, as the site feature
+  sheet does. Shown as degrees with the eight-point cardinal ("275° W").
+  `formatBearing` in `lib/core/utils/geo_math.dart` has English cardinals;
+  the cardinals shown here are localised (my call).
+- It travels wherever the other plain site values travel: sync, the conflict
+  dialog, the shared site library, UDDF and CSV export and import, site merge,
+  the table view and table editor, and agent access. Commit fec0088a1c6
+  (#5099, schema v388) is the template that touched every one of these, and
+  `altitude` is the numeric field to copy.
+- No backfill. Existing sites keep an empty bearing.
+
+### 2. The watch app
+
+A native watchOS app (SwiftUI), embedded in the iOS app and installed with it.
+Flutter cannot run on watchOS. It works with the phone out of reach: it keeps
+the last data the phone sent and queues what it has to send back.
+
+**Whose watch it is** (my call, following the Apple Health switches from
+#4370). A watch belongs to one person, while the app can hold several divers.
+The link is turned on in the phone's settings, is stored on the device (not
+synced), and is bound to the diver who turned it on; the section shows
+"For: <diver name>". Marks from the watch always go to that diver, whoever is
+active on the phone, and the watch shows that diver's surface interval,
+no-fly time, units and sites.
+
+#### 2a. Between dives
+
+The first screen.
+
+- **Surface interval**, counting up from the last surfacing. While a dive is
+  open it shows "In the water" and the time since entry instead.
+- **No-fly time**, counting down to the deadline, then "OK to fly". It carries
+  the same "guideline, not a dive computer" wording as the phone's no-fly
+  page.
+- One large button: **Entered water**, or **Surfaced** while a dive is open.
+- Both timers tick on the watch from stored instants; the phone is not asked
+  each second.
+- **Honest about age.** The phone's values carry the time they were computed.
+  When the watch's own mark is newer than the phone's data, the watch counts
+  from its own mark. When the phone has not been heard from since before the
+  last surfacing the watch knows of, the no-fly line is the watch's own
+  estimate (below) and says "estimated".
+- **No-fly without the phone** (my call). A dive marked on the watch is a
+  draft, and the phone counts every draft as a decompression dive: 24 hours on
+  the standard preset, 48 on strict. The watch applies that one rule itself
+  from the preset the phone last sent, so the countdown starts at surfacing.
+  The phone's value replaces it as soon as it arrives.
+- Nothing shown when there is no dive in the last 48 hours and none open:
+  the screen offers the button and the compass.
+
+#### 2b. Marks
+
+- **Entered water** records the tap time and the watch's best GPS fix, starts
+  the dive session (2e), and switches to the underwater screen.
+- **Surfaced** records the tap time, then waits up to 60 seconds for a GPS fix
+  (a receiver needs time after being underwater) before sending. The mark's
+  time is the tap; the fix carries its own time and accuracy. With no fix in
+  time the mark goes without a position.
+- Marks are sent to the phone in order and are never lost: they are queued on
+  the watch until the phone confirms each one. Each mark has an id, so a mark
+  delivered twice makes one draft.
+- Watch marks become dives only when the phone app next runs, which can be
+  hours or days after the dive, and after the computer was downloaded on
+  another device. So a watch mark is placed by its own time, not by when it
+  arrives, and it acts only on the bound diver's dives (my call). The time and
+  position come from the watch, never from the arrival time or the phone's
+  recorded track.
+- **Entered water**, in this order:
+  1. A logged dive of the bound diver (not a draft, not a plan) already
+     covers the mark's time, within the tolerance the fill matcher uses
+     (`fill_target_matcher.dart`): no draft is made. The mark's position
+     fills that dive's entry position if it is empty. This follows #4370,
+     where a Health workout merges into a dive already downloaded.
+  2. The bound diver has a draft that was open at the mark's time (tapped on
+     the phone as well): the mark joins it. The draft keeps its entry time
+     and takes the watch's position if it has none.
+  3. Otherwise it makes a draft, through the same path as the phone's
+     buttons, so a planned dive within two hours becomes the draft.
+- **Surfaced** names the Entered water mark it belongs to, and closes or
+  fills only the dive that mark made or joined: the exit time and position
+  for a draft still open, the exit position alone (if empty) for a logged
+  dive. It never closes some other open dive.
+- A mark is accepted however late it arrives. Four marks from two dives,
+  delivered together, make two drafts, even if a newer dive is open on the
+  phone by then.
+- **The phone's own buttons are unchanged**: they act on the newest dive open
+  on the device, whoever's it is (#4370). Two divers sharing one logbook, in
+  the water together, one marked on the phone and one on the watch, can
+  therefore leave two dives open at once, and a phone tap may close the
+  other diver's. This is rare, loses nothing (both dives exist and both count
+  for no-fly), and the existing six-hour question settles a dive left open.
+  It is not solved further here (my call).
+- The watch shows the bound diver's state only. A dive another diver has open
+  on the phone does not put the watch "In the water".
+- If the diver never taps Surfaced, the watch ends its session after six
+  hours (2e) and the phone's existing six-hour question settles the exit time.
+  The watch never invents an exit time.
+
+#### 2c. Compass
+
+- Shows the magnetic heading in large digits with the cardinal, and a ring.
+- **Set bearing.** The diver sets a bearing to hold by turning the Digital
+  Crown, by tapping "Use current heading", or by choosing a target (2d). With
+  a bearing set the screen shows how many degrees left or right the diver is
+  of it, and the **return heading** (the bearing plus 180°) is always
+  visible, so nothing needs pressing underwater.
+- Headings and bearings are magnetic everywhere on the watch, so they match a
+  console compass. A bearing worked out from GPS positions is true and is
+  converted with the declination the watch reports for its position.
+- When the compass reports low accuracy, or the magnetic field strength is
+  far from the Earth's (a torch, a scooter motor, a dive computer on the same
+  arm), the heading is shown as unreliable and not as a confident number.
+- The compass works on the surface and underwater, with or without a dive
+  open.
+
+#### 2d. Targets (surface only)
+
+GPS does not work underwater, so bearing and distance to a place are offered
+only when the watch has a position.
+
+- **Entry point**: where the watch's last Entered water mark was made. Named
+  "Entry point", never "boat": a boat swings at anchor and a drift dive
+  leaves it behind.
+- **Sites and their map points.** The phone gives the watch the bound diver's
+  sites that have a position (name, position, bearing to shore) and each
+  site's map points (`site_features`: name, type, position). The watch lists
+  the nearest first, using its own GPS, so the list is right wherever the
+  diver has travelled without the phone knowing. Sending the whole set, not a
+  nearby slice (my call), keeps this correct for a diver with thousands of
+  sites: a few hundred kilobytes, refreshed only when sites change.
+- Choosing a target shows its bearing and distance, updating as the diver
+  moves, and "Hold this bearing" sets it on the compass. A site's bearing to
+  shore is offered the same way: it has no distance, only a heading to set.
+- Distances follow the diver's units: metres or feet up to a kilometre or
+  mile, then kilometres or miles, as `UnitFormatter.formatGeoDistance` does.
+  Clock times follow the diver's 12 or 24 hour setting.
+
+#### 2e. Underwater
+
+- **Underwater mode is a switch on the watch, labelled experimental and off
+  in this release.** Whether a workout keeps the app alive below 6 m can only
+  be learned on a real dive (see the in-water check), and this change is not
+  held back for one. With the switch off, Entered water makes the mark and
+  shows the compass, but starts no session, Water Lock or recording, and the
+  watch sleeps as it usually does. The rest of 2e and all of 2f describe the
+  switch turned on. A later change turns it on for everyone once the check
+  passes.
+- From Entered water until Surfaced the watch runs a dive session: an
+  underwater-diving workout session, which keeps the app running, keeps the
+  sensors delivering in the background and brings the app back on wrist
+  raise. No restricted entitlement is involved.
+- The underwater screen needs no touch: heading, degrees off the set bearing,
+  the return heading and the time in the water, all at once. The watch turns
+  on Water Lock at Entered water where the system allows; otherwise the diver
+  turns it on as usual. To tap Surfaced the diver unlocks Water Lock.
+- **The workout is not saved to Apple Health** (my call). The phone's
+  automatic Health import (#4370) would take a saved diving workout with no
+  depth for a dive and try to fill or merge the draft with it.
+- The session ends on its own six hours after Entered water if Surfaced was
+  never tapped, to save the battery; the dive stays open (2b).
+- **Never fights another app.** The watch runs one workout at a time. If
+  another app starts one (a dive computer app such as Oceanic+), this app's
+  session ends: it closes the recording cleanly, marks it interrupted, keeps
+  the open dive and its Surfaced button, and does not start a session again
+  for that dive. It never restarts a session on its own.
+- **No depth, decompression or gas on the watch.** The app is a navigation
+  aid and says so on first launch, in the wording the no-fly page uses.
+- **Watches not rated for diving** (my call). The surface features work on
+  every watch the app installs on. Only Apple Watch Ultra models are rated
+  for scuba; on any other watch, the first Entered water shows a one-time
+  notice that Apple rates this watch for shallow water only. The mark and the
+  session still work, since a snorkeller or a diver with the watch in a
+  housing has a use for them.
+
+#### 2f. Recording
+
+- During the dive session the watch records its sensors to a file on the
+  watch, for part 3. This part never reads the file back except to summarise
+  it.
+- What a recording must allow part 3 to work out for each second of the
+  dive: the magnetic heading and its accuracy; whether the wrist was steady
+  and level (so the heading can be trusted); how much the diver was moving;
+  and kick rhythm. That needs attitude, user acceleration and the magnetic
+  field at about ten samples a second, not just one heading a second. The
+  exact fields and layout are the builder's.
+- Each recording has a header: format version, start instant (true UTC) and
+  the watch's UTC offset, watch model and system version, which wrist the
+  watch is set to and the crown's side (the system knows both), the mark id
+  of the Entered water it belongs to, and whether it ended normally, was
+  interrupted, or hit the six-hour limit.
+- Written so that a crash, a dead battery or an interruption loses at most the
+  last few seconds.
+- **Recordings stay on the watch in this part** (my call). No existing phone
+  table can hold one honestly: nav tracks and profile samples would need
+  invented positions or depths, and filling a draft deletes its profile data.
+  The right home is a new synced table, and that belongs to part 3, with the
+  code that reads it. An hour is about a megabyte; the watch keeps every
+  recording until part 3 collects it and never deletes one on its own.
+- After Surfaced the watch shows a short summary of the recording (length,
+  longest gap, share of seconds with a trusted heading). This is also how the
+  in-water check (below) is read.
+
+### 3. The phone side
+
+- **Settings.** A new "Apple Watch" section, on iOS only and only when a
+  watch is paired: the switch that turns the link on, "For: <diver name>",
+  whether the watch app is installed, and when the watch was last updated.
+  Placed with the Apple Health settings. Gated by a new `DeviceCapabilities`
+  field that is false on the web and off iOS.
+- **What the phone sends**, whenever it changes (dives, the open draft, the
+  bound diver's settings, sites or site map points) and when the app opens:
+  - the last surfacing as a true instant, or the open dive's entry instant;
+  - the no-fly deadline and category, or none; the no-fly preset;
+  - depth unit, distance unit and time format;
+  - the time the values were computed;
+  - the sites and map points of 2d, sent separately and only when they change.
+  Stored dive times are wall clock digits flagged UTC, not instants; they are
+  converted with `fromWallClockUtc` before sending, and instants from the
+  watch are converted back with `asWallClockUtc` on a local time. Conversion
+  happens before any duration is added.
+- **What the phone receives**: marks (2b). The native side keeps each
+  received mark on disk until the Dart side has handled it, because the
+  system can deliver to the app in the background before the Flutter engine
+  exists.
+- The phone's own Entered water and Surfaced buttons and lock screen actions
+  are unchanged, and a dive opened on one device can be closed from the
+  other.
+
+### 4. Build, signing and tests
+
+- The watch target lives in its own folder under `ios/`, named as the target,
+  with an `Info.plist` naming the phone app as its companion; that is how
+  Flutter's tooling detects a watch app and stops forcing the phone SDK on
+  every target. It overrides the project's phone-only platform settings,
+  takes its version and build number from Flutter's generated settings so
+  they always match the phone's, and is embedded before the "Thin Binary"
+  phase.
+- The watch app uses no CocoaPods and no Flutter plugins.
+- `.github/workflows/native-plugin-tests.yml` builds for the simulator
+  without naming a device, which Flutter refuses once a watch app exists; it
+  is changed here so the break does not surface on a later, unrelated change.
+  `ios-runner-tests.yml` gains the watch folder in its path filters.
+- **Watch logic is tested without a watch.** Bearing and distance, the return
+  heading, degrees off, true to magnetic, the heading trust rule, the no-fly
+  estimate, the mark queue and the recording file format are plain Swift with
+  no system frameworks, built and tested test-first, and run in CI on macOS.
+  The repo has two precedents for compiling and running Swift checks in CI
+  without a simulator.
+- The Dart side (the link service, the payload builder, mark handling, the
+  site column) is tested as the rest of the app is, with the native channel
+  faked.
+- **Strings.** The watch app is localised into the app's twelve locales with
+  a string catalog in the watch target, the first native localisation in the
+  repo. It follows the watch's language. Arabic and Hebrew lay out right to
+  left.
+- **Order of work, to protect the iOS release:**
+  1. An empty watch target that builds green in CI.
+  2. One build-only run of the beta workflow from the branch
+     (`beta.yml` with `skip-publish`), started or approved by the maintainer,
+     to prove automatic signing can provision the new watch app id before
+     anything depends on it. Only the first real upload after the merge
+     proves App Store Connect accepts the watch bundle; that risk is
+     accepted.
+  3. Everything else.
+- **No development build goes on the maintainer's own phone.** A build from
+  this branch would migrate a real logbook to a schema version that is not on
+  main. The watch app is first run on real hardware from the normal beta
+  build, after the merge.
+
+## What the in-water check must answer
+
+Nothing at a desk can answer these. After the merge the maintainer turns on
+underwater mode in the beta build, takes the watch on a dive deeper than 6 m
+and reads the summary afterwards.
+
+1. Does the recording run for the whole dive, below 6 m, with no gaps?
+2. Does the app come back on wrist raise underwater, and does the display
+   keep updating?
+3. Can the app turn on Water Lock itself on an Ultra? Apple's page words the
+   water-rating requirement in a way that may not cover it.
+4. Does anything reach the app underwater (Action button, Digital Crown)? The
+   underwater screen is designed to need nothing, so this only decides
+   whether a press can be given a use later.
+5. What happens when Apple's Depth app opens on submersion, and when a dive
+   computer app is running: does this app's session survive, and does
+   starting it disturb theirs?
+6. Can a workout session start without asking for permission to write to
+   Health, given that nothing is saved?
+
+If the check passes, a small follow-up change turns underwater mode on for
+everyone. If 1 fails, the switch stays off and the fallback is designed as
+its own change: Apple's shallow dive session (available to every developer,
+6 m) for the compass and recording in shallow water, with an application for
+the full entitlement. The recorder, the compass and the screens do not depend
+on which kind of session keeps the app alive, so that part alone is at risk.
+
+## Non-goals
+
+- Reconstructing a path, storing recordings on the phone, or sending them to
+  it (part 3).
+- Wear OS and Health Connect (part 4).
+- Complications, Smart Stack, tiles, Live Activities (part 5, #5255).
+- Detecting the water or the surfacing automatically.
+- Depth, temperature, decompression, gas or ascent rate on the watch.
+- Saving anything to Apple Health from the watch.
+- Notes, buddies, site choice or any dive editing on the watch.
+- Declination, or true bearings, on the phone.
+- Navigating to typed coordinates, or a map on the watch.
+- Named bearings per site beyond the one bearing to shore.
+
+## Anti-goals (failure even if it works)
+
+- The watch read as a dive computer, or the compass as a substitute for one
+  the diver carries.
+- Ending or disturbing another app's dive session.
+- A mark lost, duplicated, or filed under the wrong diver.
+- A surface interval or no-fly time shown as current when it is stale or
+  estimated, without saying so.
+- A heading shown as trustworthy when the compass says it is not.
+- A recording lost to an interruption.
+- An iOS release blocked or broken by the watch target.
+- A bearing shown or stored without it being clear that it is magnetic.
+
+## Constraints
+
+- Everything shown, on the phone and the watch, follows the bound diver's
+  units and time format.
+- Schema: main is at v462 and open pull requests claim v463 to v469, so the
+  site column takes v470; renumber if main moves first. The column is
+  nullable, so the compatibility floor does not move. The rung goes in
+  `lib/core/database/migrations/ladder/rungs_v454_onward.dart` with a helper
+  under `migrations/helpers/`, and nothing new goes in `database.dart`
+  beyond the version.
+- A new column on a synced table needs no serializer arm; the conflict
+  catalogue, the site save census and the shared library field list are the
+  guards that fail until it is registered.
+- Native handler files in `ios/Runner` named `*Handler.swift` must be
+  registered in the implicit-engine method
+  (`test/platform/ios_scene_lifecycle_config_test.dart`), which runs again
+  with a fresh engine when the scene reconnects. The watch session is one per
+  process, so its owner is created once at launch, is not named `*Handler`,
+  and the channel handler on top of it can be recreated.
+- Only iOS. The macOS app gets nothing.
+- Signing is automatic. The watch app is a new app id under the same team;
+  it needs the HealthKit capability for the workout session.
+- Apple's shallow dive capability (auto-launch on submersion, depth to 6 m)
+  and the full entitlement (40 m, by application) are not used in this part.
+- Usage strings for location, motion and Health on the watch say what this part
+  does with each, in plain words.
+
+## Approaches
+
+Three ways were weighed on 2026-12-23.
+
+1. **Apple Watch first, in stages** (chosen). Each stage is checked on
+   hardware the maintainer owns and each review stays a manageable size. The
+   watch stays alive underwater as a workout, which needs no approval from
+   Apple. Wear OS users wait.
+2. **Both watches in one change.** Twice the native code in one review, and
+   the Wear OS half checked only in an emulator, which has no water and no
+   real compass.
+3. **Apply for Apple's dive entitlement first.** The proper dive session
+   opens on submersion and measures depth to 40 m, which would also align the
+   watch's clock with the dive. Nothing ships until Apple approves, approval
+   can be refused, and it moves the app toward being a dive computer.
+
+Within the chosen approach, three smaller choices:
+
+- **When to merge: before or after the in-water check.** Holding the change
+  until a dive confirms it keeps unverified code off main, but leaves a
+  change with a native target and a schema version open for as long as that
+  takes, while main moves under it. Splitting the underwater parts into a
+  second change ships less and builds the watch app twice. Merging with
+  underwater mode behind an experimental switch, off by default, was chosen:
+  the surface features ship, the check runs on the normal beta build, and no
+  development build touches a real logbook.
+- **Bearing to shore: a site column or a site feature.** A feature reuses a
+  table but makes a site-wide heading into a map point with a different
+  meaning. The column costs more files and is what the issue asked for.
+- **Recordings: on the watch, or in a new phone table now.** A table now
+  would add the largest piece of sync work to a part that never reads it.
+  Keeping recordings on the watch risks losing them if the watch app is
+  removed before part 3, which was judged acceptable.
+
+## Left to the builder
+
+- Names of the target, folder, bundle id, channel, column, capability field,
+  settings keys and providers.
+- Watch screen layout, navigation between the screens, colours and type,
+  within what each screen must show. The look is reviewed on the in-water
+  build and in the pull request's screenshots.
+- The recording's fields, sample rate and file layout, within 2f.
+- How site data is packed and sent, and how changes are detected.
+- The lowest watchOS version, at least the one that has the underwater-diving
+  workout type.
+- How the heading trust rule is tuned, within 2c.
+- Whether the Swift checks run through `swiftc`, a package, or the watch
+  simulator in CI.
+- The wording of every string, within the product's voice.
