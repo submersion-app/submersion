@@ -10,7 +10,7 @@ import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
 
 /// The Trips card of the course page (issue #5913): each trip the course is
-/// taken on with its days there, a tap opening it. Draws nothing, its gap
+/// taken on with its days there, a tap opening it. Draws nothing, its gaps
 /// included, while there are none and the card is not open.
 class CourseTripsCard extends StatelessWidget {
   const CourseTripsCard({
@@ -41,7 +41,7 @@ class CourseTripsCard extends StatelessWidget {
     builder: (context, trips) => trips.isEmpty && !showsWhileEmpty
         ? const SizedBox.shrink()
         : Padding(
-            padding: const EdgeInsets.only(top: Spacing.s16),
+            padding: const EdgeInsets.symmetric(vertical: Spacing.s16),
             child: frame(_card(context, trips)),
           ),
   );
