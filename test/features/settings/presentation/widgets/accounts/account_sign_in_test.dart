@@ -36,6 +36,14 @@ class _FailingProvider extends FakeCloudStorageProvider {
       throw const CloudStorageException('network unreachable');
 }
 
+/// What a browser reports when Google's popup closes, which it also does
+/// after showing that the client id does not cover this site.
+class _ClosedPopupProvider extends FakeCloudStorageProvider {
+  @override
+  Future<void> authenticate() async =>
+      throw const CloudStorageException('Google Sign-In was cancelled');
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -48,6 +56,7 @@ void main() {
     bool browser = false,
     InMemoryKeychain? keychain,
     String? builtInClientId,
+    String? pageClientId,
   }) async {
     late BuildContext context;
     late WidgetRef ref;
@@ -65,6 +74,7 @@ void main() {
               GoogleWebClientIdStore(storage: keychain ?? InMemoryKeychain()),
             ),
             googleBuiltInWebClientIdProvider.overrideWithValue(builtInClientId),
+            googlePageClientIdProvider.overrideWithValue(() => pageClientId),
           ],
         ],
         child: MaterialApp(
@@ -191,6 +201,107 @@ void main() {
       );
       expect(row, isNotNull);
       expect(find.text('Google client id'), findsNothing);
+    });
+  });
+
+  group('changing the Google client id (#4167)', () {
+    const stored = '433819313354-abc123def.apps.googleusercontent.com';
+    const other = '433819313354-other.apps.googleusercontent.com';
+    final change = find.text('Change client id');
+
+    InMemoryKeychain keychain() =>
+        InMemoryKeychain()..values[GoogleWebClientIdStore.key] = stored;
+
+    Future<BuildContext> fail(
+      WidgetTester tester,
+      FakeCloudStorageProvider drive, {
+      bool browser = true,
+      String? builtInClientId,
+    }) async {
+      final (context, ref) = await pumpHost(
+        tester,
+        drive,
+        browser: browser,
+        keychain: keychain(),
+        builtInClientId: builtInClientId,
+      );
+      await tester.runAsync(
+        () => addAccountRow(context, ref, AccountKindOffer.googleDrive),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsOneWidget);
+      return context;
+    }
+
+    // The sign-in ran in real time, and the storage's keychain check is
+    // remembered from there: the read behind the tap needs real time too.
+    Future<void> tapChange(WidgetTester tester) async {
+      await tester.tap(change);
+      await tester.runAsync(() => Future<void>.delayed(Duration.zero));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a failed sign-in offers it, filled in', (tester) async {
+      await fail(tester, _FailingProvider());
+      expect(find.textContaining('network unreachable'), findsOneWidget);
+      await tapChange(tester);
+      expect(find.widgetWithText(TextField, stored), findsOneWidget);
+    });
+
+    testWidgets('so does a closed Google popup', (tester) async {
+      await fail(tester, _ClosedPopupProvider());
+      expect(change, findsOneWidget);
+    });
+
+    testWidgets('the message goes away by itself', (tester) async {
+      await fail(tester, _FailingProvider());
+      await tester.pump(const Duration(seconds: 11));
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('a site with an id of its own offers none', (tester) async {
+      await fail(tester, _FailingProvider(), builtInClientId: other);
+      expect(change, findsNothing);
+    });
+
+    testWidgets('an installed app offers none', (tester) async {
+      await fail(tester, _FailingProvider(), browser: false);
+      expect(change, findsNothing);
+    });
+
+    testWidgets('the button still works once the page that asked is gone', (
+      tester,
+    ) async {
+      final context = await fail(tester, _FailingProvider());
+      Navigator.of(context).pushReplacement(
+        MaterialPageRoute<void>(builder: (_) => const Scaffold()),
+      );
+      await tester.pumpAndSettle();
+      expect(context.mounted, isFalse);
+      await tapChange(tester);
+      expect(tester.takeException(), isNull);
+      expect(find.widgetWithText(TextField, stored), findsOneWidget);
+    });
+
+    testWidgets('after Later the next sign-in asks to reload, and does not '
+        'use the old id', (tester) async {
+      final drive = FakeCloudStorageProvider()..authenticated = false;
+      final (context, ref) = await pumpHost(
+        tester,
+        drive,
+        browser: true,
+        keychain: keychain(),
+        pageClientId: other,
+      );
+      final pending = addAccountRow(context, ref, AccountKindOffer.googleDrive);
+      await tester.pumpAndSettle();
+      expect(find.text('Reload to use the new client id?'), findsOneWidget);
+      await tester.tap(find.text('Later'));
+      await tester.pumpAndSettle();
+      expect(await pending, isNull);
+      expect(drive.authenticated, isFalse);
+      expect(find.byType(SnackBar), findsNothing);
     });
   });
 }
