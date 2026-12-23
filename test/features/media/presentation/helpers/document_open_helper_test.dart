@@ -1,8 +1,12 @@
 import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:path/path.dart' as p;
+import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/photo_record.dart';
@@ -13,6 +17,8 @@ import 'package:submersion/features/media/presentation/providers/media_bytes_pro
 import 'package:submersion/features/media/presentation/providers/photo_editing_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
+import '../../../../helpers/mock_file_picker_platform.dart';
 import '../support/media_widget_harness.dart';
 
 /// Every document here resolves to "unavailable" on purpose: the routing
@@ -141,5 +147,93 @@ void main() {
     await pumpAndOpen(tester, doc);
 
     expect(find.byType(DocumentViewerPage), findsNothing);
+  });
+
+  /// Issue #3606: share_plus takes no files on Linux, so Share saves.
+  group('share where the share sheet takes no files', () {
+    late Directory dir;
+    late MockFilePickerPlatform picker;
+    late FilePickerPlatform originalPicker;
+
+    setUp(() {
+      dir = Directory.systemTemp.createTempSync('document_save');
+      originalPicker = FilePickerPlatform.instance;
+      picker = MockFilePickerPlatform();
+      FilePickerPlatform.instance = picker;
+      debugCanShareFiles = false;
+    });
+    tearDown(() {
+      applyGlobalTestDefaults();
+      FilePickerPlatform.instance = originalPicker;
+      dir.deleteSync(recursive: true);
+    });
+
+    Future<void> share(WidgetTester tester) async {
+      final doc = testMediaItem(
+        mediaType: MediaType.document,
+        originalFilename: 'briefing.txt',
+      );
+      late WidgetRef ref;
+      late BuildContext context;
+      await tester.pumpWidget(
+        await mediaTestApp(
+          overrides: [
+            mediaBytesProvider(doc).overrideWith(
+              (ref) async => ResolvedAssetResult(
+                bytes: Uint8List.fromList([1, 2, 3]),
+                status: ResolutionStatus.resolved,
+              ),
+            ),
+          ],
+          home: Scaffold(
+            body: Consumer(
+              builder: (c, r, _) {
+                context = c;
+                ref = r;
+                return const SizedBox.shrink();
+              },
+            ),
+          ),
+        ),
+      );
+      var done = false;
+      unawaited(
+        DocumentOpenHelper.share(
+          context,
+          ref,
+          doc,
+        ).whenComplete(() => done = true),
+      );
+      for (var i = 0; i < 100 && !done; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump();
+      }
+      expect(done, isTrue);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the document is saved where the diver picks', (tester) async {
+      final target = File(p.join(dir.path, 'mine.txt'));
+      picker.saveFileResult = target.uri;
+      await share(tester);
+      expect(target.readAsBytesSync(), [1, 2, 3]);
+      expect(picker.lastSavedFileName, 'briefing.txt');
+      expect(picker.lastSavedDialogTitle, 'Save to File');
+      expect(find.text('Saved'), findsOneWidget);
+    });
+
+    testWidgets('cancelling the dialog shows no message', (tester) async {
+      await share(tester);
+      expect(picker.lastSavedFileName, 'briefing.txt');
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('a failed save says so', (tester) async {
+      picker.saveFileError = const FileSystemException('disk full');
+      await share(tester);
+      expect(find.textContaining("Couldn't save: "), findsOneWidget);
+    });
   });
 }
