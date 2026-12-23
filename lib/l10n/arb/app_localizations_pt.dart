@@ -22790,6 +22790,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'A preparação do vídeo parou quando o Submersion foi para segundo plano. Compartilhe novamente para recomeçar.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'Esta janela do navegador não consegue armazenar um vídeo durante o download. Tente em uma janela normal (não privada).';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'Não há armazenamento livre suficiente no navegador para baixar este vídeo.';
+
+  @override
   String get media_overlayExport_action => 'Exportar com sobreposições';
 
   @override

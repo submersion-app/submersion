@@ -22838,6 +22838,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'La préparation de la vidéo s\'est arrêtée lorsque Submersion est passé en arrière-plan. Partagez à nouveau pour recommencer.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'Cette fenêtre de navigateur ne peut pas stocker une vidéo pendant son téléchargement. Essayez dans une fenêtre normale (non privée).';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'L\'espace de stockage libre du navigateur est insuffisant pour télécharger cette vidéo.';
+
+  @override
   String get media_overlayExport_action => 'Exporter avec les superpositions';
 
   @override

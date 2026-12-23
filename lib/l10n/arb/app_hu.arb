@@ -6364,6 +6364,8 @@
   "media_share_correctionFailedBody": "{count, plural, =1{Ez a videó enélkül is megosztható.} other{{count} videó enélkül is megosztható.}}",
   "media_share_shareOriginal": "Eredeti megosztása",
   "media_share_videoInterrupted": "A videó előkészítése leállt, amikor a Submersion a háttérbe került. Oszd meg újra az újrakezdéshez.",
+  "media_share_browserNoStorage": "Ez a böngészőablak nem tud videót tárolni letöltés közben. Próbáld meg egy normál (nem privát) ablakban.",
+  "media_share_browserNoRoom": "Nincs elég szabad tárhely a böngészőben a videó letöltéséhez.",
   "media_overlayExport_action": "Exportálás rárétegekkel",
   "media_overlayExport_layers": "Rétegek",
   "media_overlayExport_layerFace": "Merülőkomputer",

@@ -6364,6 +6364,8 @@
   "media_share_correctionFailedBody": "{count, plural, =1{Cette vidéo peut quand même être partagée sans elle.} other{{count} vidéos peuvent quand même être partagées sans elle.}}",
   "media_share_shareOriginal": "Partager l'original",
   "media_share_videoInterrupted": "La préparation de la vidéo s'est arrêtée lorsque Submersion est passé en arrière-plan. Partagez à nouveau pour recommencer.",
+  "media_share_browserNoStorage": "Cette fenêtre de navigateur ne peut pas stocker une vidéo pendant son téléchargement. Essayez dans une fenêtre normale (non privée).",
+  "media_share_browserNoRoom": "L'espace de stockage libre du navigateur est insuffisant pour télécharger cette vidéo.",
   "media_overlayExport_action": "Exporter avec les superpositions",
   "media_overlayExport_layers": "Calques",
   "media_overlayExport_layerFace": "Ordinateur de plongée",

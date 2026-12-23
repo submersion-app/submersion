@@ -22691,6 +22691,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'A videó előkészítése leállt, amikor a Submersion a háttérbe került. Oszd meg újra az újrakezdéshez.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'Ez a böngészőablak nem tud videót tárolni letöltés közben. Próbáld meg egy normál (nem privát) ablakban.';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'Nincs elég szabad tárhely a böngészőben a videó letöltéséhez.';
+
+  @override
   String get media_overlayExport_action => 'Exportálás rárétegekkel';
 
   @override

@@ -22762,6 +22762,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Videovorbereitung wurde angehalten, als Submersion in den Hintergrund wechselte. Teile erneut, um neu zu beginnen.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'Dieses Browserfenster kann ein Video während des Herunterladens nicht zwischenspeichern. Versuche es in einem normalen (nicht privaten) Fenster.';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'Im Browser ist nicht genug Speicherplatz frei, um dieses Video herunterzuladen.';
+
+  @override
   String get media_overlayExport_action => 'Mit Overlays exportieren';
 
   @override

@@ -23247,6 +23247,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'توقف تجهيز الفيديو عندما انتقل Submersion إلى الخلفية. شارك مرة أخرى للبدء من جديد.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'لا يمكن لنافذة المتصفح هذه تخزين فيديو أثناء تنزيله. جرّب نافذة عادية (غير خاصة).';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'لا توجد مساحة تخزين كافية في المتصفح لتنزيل هذا الفيديو.';
+
+  @override
   String get media_overlayExport_action => 'تصدير مع الطبقات';
 
   @override

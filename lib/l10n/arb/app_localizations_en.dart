@@ -22459,6 +22459,14 @@ class AppLocalizationsEn extends AppLocalizations {
       'Preparing the video stopped when Submersion went into the background. Share again to start over.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'This browser window can\'t store a video while it downloads. Try a normal (non-private) window.';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'There isn\'t enough free browser storage to download this video.';
+
+  @override
   String get media_overlayExport_action => 'Export with overlays';
 
   @override

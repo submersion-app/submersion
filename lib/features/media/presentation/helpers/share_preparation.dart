@@ -422,7 +422,7 @@ Future<bool> _decodable(Uint8List bytes) async {
 /// original's name.
 MediaItem namedForShareBytes(MediaItem item, Uint8List bytes) {
   if (item.sourceType != MediaSourceType.serviceConnector) return item;
-  final (extension, mime) = _isJpeg(bytes)
+  final (extension, mime) = isJpegBytes(bytes)
       ? ('.jpg', 'image/jpeg')
       : _isWebp(bytes)
       ? ('.webp', 'image/webp')
@@ -435,7 +435,7 @@ MediaItem namedForShareBytes(MediaItem item, Uint8List bytes) {
 }
 
 /// The JPEG start-of-image marker.
-bool _isJpeg(Uint8List bytes) =>
+bool isJpegBytes(Uint8List bytes) =>
     bytes.length > 2 &&
     bytes[0] == 0xFF &&
     bytes[1] == 0xD8 &&
