@@ -20,6 +20,9 @@ class DiveCenterSearchButton extends StatelessWidget {
     // The card may have closed by the time a match is picked.
     final messenger = ScaffoldMessenger.of(context);
     final l10n = context.l10n;
+    // Else the name takes the focus back as the sheet closes, and a phone's
+    // keyboard covers what was filled.
+    FocusManager.instance.primaryFocus?.unfocus();
     final place = await showDiveCenterSearchSheet(
       context,
       name: session.valueOf(diveCenterNameField),

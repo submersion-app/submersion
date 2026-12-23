@@ -247,6 +247,8 @@ void main() {
       await pick(tester, search, place);
 
       expect(search.asked.single.query, 'Reef, Australia');
+      // The keyboard would come back up over what was filled.
+      expect(tester.testTextInput.isVisible, isFalse);
       expect(text(tester, city), 'Cairns');
       expect(text(tester, name), 'Reef');
       expect(session.working.phone, '123');
