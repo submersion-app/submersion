@@ -1,5 +1,6 @@
 import 'package:submersion/features/buddies/presentation/editing/instructor_card_editor.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/presentation/editing/course_card_ids.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 
@@ -42,6 +43,7 @@ Course _with(
   instructorId: _or<String>(instructorId, c.instructorId),
   instructorName: _or<String>(instructorName, c.instructorName),
   instructorNumber: _or<String>(instructorNumber, c.instructorNumber),
+  instructors: c.instructors,
   certificationId: c.certificationId,
   location: _or<String>(location, c.location),
   cost: _or<double>(cost, c.cost),
@@ -134,6 +136,50 @@ final courseInstructorField = EditField<Course, InstructorValue>(
       _sameText(a.name, b.name) &&
       _sameText(a.number, b.number),
 );
+
+/// Everyone who taught the course (issue #5728), edited on the Instructors
+/// card as one list. Writing it drops blank entries, stores blank text as
+/// none and numbers the entries by their order.
+final courseInstructorsField = EditField<Course, List<CourseInstructor>>(
+  id: 'instructors',
+  cardId: _instructor,
+  read: (c) => c.instructors,
+  write: (c, entries) => c.copyWith(
+    instructors: [
+      for (final (i, e) in [
+        for (final e in entries)
+          if (!e.isBlank) e,
+      ].indexed)
+        CourseInstructor(
+          id: e.id,
+          courseId: e.courseId,
+          buddyId: e.buddyId,
+          name: _orNone(e.name),
+          number: _orNone(e.number),
+          role: e.role,
+          sortOrder: i,
+          createdAt: e.createdAt,
+          updatedAt: e.updatedAt,
+        ),
+    ],
+  ),
+  equals: _sameInstructors,
+);
+
+bool _sameInstructors(List<CourseInstructor> a, List<CourseInstructor> b) {
+  if (a.length != b.length) return false;
+  for (var i = 0; i < a.length; i++) {
+    final x = a[i], y = b[i];
+    if (x.id != y.id ||
+        x.buddyId != y.buddyId ||
+        x.role != y.role ||
+        !_sameText(x.name, y.name) ||
+        !_sameText(x.number, y.number)) {
+      return false;
+    }
+  }
+  return true;
+}
 
 final courseNotesField = EditField<Course, String>(
   id: 'notes',

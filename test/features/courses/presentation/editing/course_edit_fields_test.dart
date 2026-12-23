@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/presentation/editing/course_edit_fields.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
@@ -102,6 +103,67 @@ void main() {
     expect(courseLocationField.cardId, 'details');
     expect(courseInstructorField.cardId, 'instructor');
     expect(courseNotesField.cardId, 'notes');
+  });
+
+  group('instructors (#5728)', () {
+    CourseInstructor entry(
+      String id, {
+      String? name,
+      String? number,
+      String? buddyId,
+      CourseInstructorRole role = CourseInstructorRole.instructor,
+      int sortOrder = 0,
+    }) => CourseInstructor(
+      id: id,
+      courseId: 'k1',
+      name: name,
+      number: number,
+      buddyId: buddyId,
+      role: role,
+      sortOrder: sortOrder,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
+    test('blank entries are dropped and positions renumbered', () {
+      final written = courseInstructorsField.write(course, [
+        entry('blank', name: '  ', sortOrder: 4),
+        entry('m', name: ' Marco ', number: ' ', sortOrder: 7),
+        entry('s', name: 'Sam', role: CourseInstructorRole.diveMaster),
+      ]);
+      expect(written.instructors.map((e) => e.id), ['m', 's']);
+      expect(written.instructors.map((e) => e.sortOrder), [0, 1]);
+      expect(written.instructors.first.name, 'Marco');
+      expect(written.instructors.first.number, isNull);
+      expect(written.instructors.last.role, CourseInstructorRole.diveMaster);
+    });
+
+    test('equality ignores surrounding spaces, not roles', () {
+      final a = [entry('m', name: 'Marco')];
+      expect(
+        courseInstructorsField.equals!(a, [entry('m', name: 'Marco  ')]),
+        isTrue,
+      );
+      expect(
+        courseInstructorsField.equals!(a, [
+          entry('m', name: 'Marco', role: CourseInstructorRole.diveMaster),
+        ]),
+        isFalse,
+      );
+      expect(courseInstructorsField.equals!(a, const []), isFalse);
+    });
+
+    test('another field keeps the instructors', () {
+      final withList = course.copyWith(instructors: [entry('m', name: 'M')]);
+      final applied = (EditSession(
+        withList,
+      )..set(courseNotesField, 'Newer')).applyTo(withList);
+      expect(applied.instructors, withList.instructors);
+    });
+
+    test('the list belongs to the Instructors card', () {
+      expect(courseInstructorsField.cardId, 'instructor');
+    });
   });
 
   group('cost (#5912)', () {
