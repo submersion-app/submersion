@@ -68,6 +68,12 @@ read would be dropped as unchanged when cleared. `altitude_m` and
 `cover_media_id` join the site document; `cover_media_id` joins the dive and
 trip documents. Gear has it already.
 
+## The confirm dialog
+
+A diver allows a change from a dialog that lists each field's old and new
+value. An empty list there reads as none, a dive type or photo by its name
+rather than its id, and an altitude in the diver's altitude unit.
+
 ## Left to the builder
 
 - `dive_writes.dart` is at 799 of 800 lines, so part of it moves to a file of
