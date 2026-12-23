@@ -25,15 +25,13 @@ typedef ProfileAnalysisScope = ({
 /// The whole input is compared, not a revision or a timestamp, so a result is
 /// never served for data it was not computed from.
 class ProfileAnalysisMemo {
-  ProfileAnalysisMemo(this._run, {this.isInUse = _never});
+  ProfileAnalysisMemo(this._run, {required this.isInUse});
 
   final ProfileAnalysisRun _run;
 
   /// Whether anything on screen or under way still reads this dive's
   /// analysis. Releasing the dive then would start that analysis over.
   final bool Function() isInUse;
-
-  static bool _never() => false;
 
   final _latest = <ProfileAnalysisScope, _Entry>{};
 
