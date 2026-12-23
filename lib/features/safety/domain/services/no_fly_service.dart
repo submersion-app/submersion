@@ -1,4 +1,5 @@
 import 'package:clock/clock.dart';
+import 'package:equatable/equatable.dart';
 
 /// Conservatism preset for the flying-after-diving countdown.
 enum NoFlyPreset {
@@ -42,7 +43,7 @@ class NoFlyDiveInput {
 }
 
 /// An active flying restriction.
-class NoFlyStatus {
+class NoFlyStatus extends Equatable {
   /// End of the restriction, in the frame of the dive end times it was
   /// evaluated from: a true UTC instant from `noFlyStatusProvider`, which
   /// converts the stored wall-clock values first.
@@ -66,6 +67,9 @@ class NoFlyStatus {
   /// dashboard), so consumers must re-check against the clock rather than
   /// treating a non-null status as active.
   bool isActiveAt(DateTime now) => until.isAfter(now);
+
+  @override
+  List<Object?> get props => [until, category, interval];
 }
 
 /// State of the forward-looking dive window before a booked flight.

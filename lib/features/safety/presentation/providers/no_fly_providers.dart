@@ -14,8 +14,9 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 /// Active flying-after-diving restriction for the current diver, or null.
 /// Its [NoFlyStatus.until] is a true UTC instant.
 ///
-/// Self-invalidates on dive and dive site writes (import, sync, edit). The countdown
-/// display refreshes in the UI layer; this provider anchors the deadline.
+/// Self-invalidates on dive and dive site writes (import, sync, edit). The
+/// countdown display refreshes in the UI layer; this provider anchors the
+/// deadline.
 final noFlyStatusProvider = FutureProvider<NoFlyStatus?>((ref) async {
   final repository = ref.watch(diveRepositoryProvider);
   ref.invalidateSelfWhen(repository.watchNoFlyInputChanges());
@@ -36,22 +37,26 @@ final noFlyStatusProvider = FutureProvider<NoFlyStatus?>((ref) async {
     now: clock.now().toUtc(),
   );
 
-  // The status is a snapshot: nothing writes to the dive table when a
-  // restriction naturally expires, so schedule a self-invalidation just past
-  // the deadline. Without it the provider (and the dashboard alert that reads
-  // it) would keep reporting an expired restriction until the next dive write.
-  if (status != null) {
-    final untilExpiry = status.until.difference(clock.now().toUtc());
-    if (untilExpiry > Duration.zero) {
-      final timer = Timer(
-        untilExpiry + const Duration(seconds: 1),
-        ref.invalidateSelf,
-      );
-      ref.onDispose(timer.cancel);
-    }
-  }
+  refreshAfterNoFly(ref, status);
   return status;
 });
+
+/// Recomputes the calling provider just past the deadline of [status].
+///
+/// The status is a snapshot: nothing writes to the dive table when a
+/// restriction naturally expires. Without this the provider (and the
+/// dashboard alert that reads it) would keep reporting an expired restriction
+/// until the next dive write.
+void refreshAfterNoFly(Ref ref, NoFlyStatus? status) {
+  if (status == null) return;
+  final untilExpiry = status.until.difference(clock.now().toUtc());
+  if (untilExpiry <= Duration.zero) return;
+  final timer = Timer(
+    untilExpiry + const Duration(seconds: 1),
+    ref.invalidateSelf,
+  );
+  ref.onDispose(timer.cancel);
+}
 
 /// The restriction in force for [diverId] at [now], a true UTC instant, or
 /// null when there is none.
