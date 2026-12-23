@@ -14,7 +14,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// Countdown + checklist progress line shown on upcoming trip tiles, plus a
 /// service-alert line when gear falls due before the trip ends.
 ///
-/// A trip in progress has no countdown: the trip list's In Progress header
+/// A trip in progress has no countdown: the trip list's Current Trip header
 /// already says so (#5710), so its first line is the checklist progress
 /// alone, and absent when there is none.
 class UpcomingTripBanner extends ConsumerWidget {

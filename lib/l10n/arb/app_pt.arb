@@ -11684,7 +11684,7 @@
   "trips_list_error_loading": "Não foi possível carregar as suas viagens.",
   "trips_list_fab_addTrip": "Adicionar Viagem",
   "trips_list_filters_clearAll": "Limpar tudo",
-  "trips_list_inProgressSection": "Em andamento",
+  "trips_list_currentSection": "{count, plural, =1{Viagem Atual} other{Viagens Atuais}}",
   "trips_list_pastSection": "Viagens Passadas",
   "trips_list_undatedSection": "Ainda sem datas",
   "trips_list_datesNotSet": "Datas não definidas",

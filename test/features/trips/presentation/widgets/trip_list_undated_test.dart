@@ -179,13 +179,29 @@ void main() {
       await tester.pumpAndSettle();
 
       double y(String text) => tester.getTopLeft(find.text(text)).dy;
-      expect(y(l10n.trips_list_inProgressSection), lessThan(y('Red Sea')));
+      expect(y(l10n.trips_list_currentSection(1)), lessThan(y('Red Sea')));
       expect(y('Red Sea'), lessThan(y(l10n.trips_list_upcomingSection)));
       expect(y(l10n.trips_list_upcomingSection), lessThan(y('Bonaire')));
       expect(y('Bonaire'), lessThan(y(l10n.trips_list_pastSection)));
       expect(y(l10n.trips_list_pastSection), lessThan(y('Cozumel')));
     });
   }
+
+  testWidgets('two running trips are Current Trips', (tester) async {
+    await setSize(tester, const Size(400, 900));
+    await tester.pumpWidget(
+      _buildTestWidget(
+        overrides: overrides([
+          TripWithStats(trip: dated('a', 'Red Sea', -2, 5)),
+          TripWithStats(trip: dated('b', 'Dahab', -1, 1)),
+        ]),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text(l10n.trips_list_currentSection(2)), findsOneWidget);
+    expect(find.text(l10n.trips_list_currentSection(1)), findsNothing);
+  });
 
   testWidgets('a running trip alone has no Upcoming header', (tester) async {
     await setSize(tester, const Size(400, 900));
@@ -199,7 +215,7 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text(l10n.trips_list_inProgressSection), findsOneWidget);
+    expect(find.text(l10n.trips_list_currentSection(1)), findsOneWidget);
     expect(find.text(l10n.trips_list_upcomingSection), findsNothing);
     expect(find.text(l10n.trips_list_pastSection), findsOneWidget);
   });
@@ -216,7 +232,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text(l10n.trips_list_undatedSection), findsOneWidget);
-    expect(find.text(l10n.trips_list_inProgressSection), findsNothing);
+    expect(find.text(l10n.trips_list_currentSection(1)), findsNothing);
     expect(find.text(l10n.trips_list_upcomingSection), findsNothing);
     expect(find.text(l10n.trips_list_pastSection), findsNothing);
   });

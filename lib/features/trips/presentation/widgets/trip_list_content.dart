@@ -961,7 +961,9 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                                 _SectionHeader.undated =>
                                   context.l10n.trips_list_undatedSection,
                                 _SectionHeader.inProgress =>
-                                  context.l10n.trips_list_inProgressSection,
+                                  context.l10n.trips_list_currentSection(
+                                    inProgress.length,
+                                  ),
                                 _SectionHeader.upcoming =>
                                   context.l10n.trips_list_upcomingSection,
                                 _SectionHeader.past =>

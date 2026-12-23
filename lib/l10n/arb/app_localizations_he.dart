@@ -38953,7 +38953,15 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_list_filters_clearAll => 'נקה הכל';
 
   @override
-  String get trips_list_inProgressSection => 'בעיצומם';
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'הטיולים הנוכחיים',
+      one: 'הטיול הנוכחי',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trips_list_pastSection => 'טיולים קודמים';

@@ -11848,7 +11848,7 @@
   "trips_list_error_loading": "无法加载旅行。",
   "trips_list_fab_addTrip": "添加旅行",
   "trips_list_filters_clearAll": "清除全部",
-  "trips_list_inProgressSection": "进行中",
+  "trips_list_currentSection": "{count, plural, other{当前旅行}}",
   "trips_list_pastSection": "过往旅行",
   "trips_list_undatedSection": "尚未定日期",
   "trips_list_datesNotSet": "未设置日期",

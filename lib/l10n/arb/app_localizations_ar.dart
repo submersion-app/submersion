@@ -40482,7 +40482,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_list_filters_clearAll => 'مسح الكل';
 
   @override
-  String get trips_list_inProgressSection => 'الجارية';
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الرحلات الحالية',
+      many: 'الرحلات الحالية',
+      few: 'الرحلات الحالية',
+      two: 'الرحلتان الحاليتان',
+      one: 'الرحلة الحالية',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trips_list_pastSection => 'الرحلات السابقة';

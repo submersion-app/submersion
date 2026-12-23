@@ -39707,7 +39707,15 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_list_filters_clearAll => 'Összes törlés';
 
   @override
-  String get trips_list_inProgressSection => 'Folyamatban';
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Jelenlegi utak',
+      one: 'Jelenlegi út',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trips_list_pastSection => 'Korábbi utak';

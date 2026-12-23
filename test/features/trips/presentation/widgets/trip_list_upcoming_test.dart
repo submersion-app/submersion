@@ -189,7 +189,7 @@ void main() {
       });
     }
 
-    testWidgets('partitions trips into In Progress, Upcoming and Past', (
+    testWidgets('partitions trips into Current, Upcoming and Past', (
       tester,
     ) async {
       await setMobileSize(tester);
@@ -205,12 +205,12 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('In Progress'), findsOneWidget);
+      expect(find.text('Current Trip'), findsOneWidget);
       expect(find.text('Upcoming'), findsOneWidget);
       expect(find.text('Past Trips'), findsOneWidget);
 
       // A running trip has its own section above Upcoming (#5710).
-      final inProgressHeaderY = tester.getTopLeft(find.text('In Progress')).dy;
+      final inProgressHeaderY = tester.getTopLeft(find.text('Current Trip')).dy;
       final upcomingHeaderY = tester.getTopLeft(find.text('Upcoming')).dy;
       final pastHeaderY = tester.getTopLeft(find.text('Past Trips')).dy;
       final inProgressNameY = tester.getTopLeft(find.text('Bonaire')).dy;
@@ -245,7 +245,7 @@ void main() {
 
       expect(find.text('In 24 days'), findsOneWidget);
       // The section header says it; the banner does not repeat it (#5710).
-      expect(find.text('In Progress'), findsOneWidget);
+      expect(find.text('Current Trip'), findsOneWidget);
       expect(find.text('In progress'), findsNothing);
       expect(find.text('3 of 12 to-dos done'), findsOneWidget);
     });
@@ -457,7 +457,7 @@ void main() {
     ) async {
       // The list splits its sections once per build, but ListView.builder
       // builds rows lazily. A row scrolled into view after midnight must
-      // still be marked as the In Progress section it sits in (#5384).
+      // still be marked as the Current Trip section it sits in (#5384).
       await setMobileSize(tester);
       final day = DateTime(2026, 3, 10);
       final created = DateTime(2026, 1, 1);

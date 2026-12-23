@@ -38096,7 +38096,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_list_filters_clearAll => 'すべてクリア';
 
   @override
-  String get trips_list_inProgressSection => '進行中';
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '現在のトリップ',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trips_list_pastSection => '過去のトリップ';

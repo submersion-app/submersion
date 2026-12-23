@@ -40033,7 +40033,15 @@ class AppLocalizationsFr extends AppLocalizations {
   String get trips_list_filters_clearAll => 'Tout effacer';
 
   @override
-  String get trips_list_inProgressSection => 'En cours';
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Voyages en cours',
+      one: 'Voyage en cours',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get trips_list_pastSection => 'Voyages passés';

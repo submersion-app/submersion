@@ -62422,11 +62422,11 @@ abstract class AppLocalizations {
   /// **'Clear all'**
   String get trips_list_filters_clearAll;
 
-  /// Trip list section header over trips that have started and not yet ended
+  /// Trip list section header over trips that have started and not yet ended; count is how many such trips (a larger trip with its side trips counts once)
   ///
   /// In en, this message translates to:
-  /// **'In Progress'**
-  String get trips_list_inProgressSection;
+  /// **'{count, plural, =1{Current Trip} other{Current Trips}}'**
+  String trips_list_currentSection(int count);
 
   /// No description provided for @trips_list_pastSection.
   ///

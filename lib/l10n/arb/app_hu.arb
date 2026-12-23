@@ -11401,7 +11401,7 @@
   "trips_list_error_loading": "Nem sikerült betölteni az utaidat.",
   "trips_list_fab_addTrip": "Út hozzáadása",
   "trips_list_filters_clearAll": "Összes törlés",
-  "trips_list_inProgressSection": "Folyamatban",
+  "trips_list_currentSection": "{count, plural, =1{Jelenlegi út} other{Jelenlegi utak}}",
   "trips_list_pastSection": "Korábbi utak",
   "trips_list_undatedSection": "Még dátum nélkül",
   "trips_list_datesNotSet": "Nincs dátum megadva",
