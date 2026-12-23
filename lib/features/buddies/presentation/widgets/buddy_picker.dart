@@ -473,12 +473,17 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  // Wraps rather than pushing Done off a narrow phone: the
-                  // title is long in several languages.
+                  // Shrinks rather than pushing Done off a narrow phone: the
+                  // title is long in several languages. Not wrapped, as with
+                  // large text more lines would leave the list no height.
                   Expanded(
-                    child: Text(
-                      context.l10n.buddies_picker_selectBuddies,
-                      style: Theme.of(context).textTheme.titleLarge,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        context.l10n.buddies_picker_selectBuddies,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
                     ),
                   ),
                   TextButton(

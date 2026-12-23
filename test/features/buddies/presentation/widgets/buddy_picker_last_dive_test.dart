@@ -277,6 +277,18 @@ void main() {
     expect(inRow('Mia Karlsson', 'Dec 22, 2026'), findsOneWidget);
   });
 
+  testWidgets('a long title stays on one line beside Done', (tester) async {
+    // A second line would come out of the list's height, which large text on
+    // a small phone has none of to spare.
+    await open(tester, size: const Size(320, 700));
+    final title = tester.getRect(find.text('Select Buddies'));
+    final done = tester.getRect(find.widgetWithText(TextButton, 'Done'));
+    expect(title.height, lessThanOrEqualTo(done.height));
+    expect(title.right, lessThanOrEqualTo(done.left));
+    expect(done.right, lessThanOrEqualTo(320));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('a long name beside a date fits a 320 px phone', (tester) async {
     await open(
       tester,
