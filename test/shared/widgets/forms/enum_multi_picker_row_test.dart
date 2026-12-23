@@ -139,4 +139,43 @@ void main() {
     await tester.pumpWidget(row(shown: true));
     expect(find.text('Not set'), findsOneWidget);
   });
+
+  // A weather fetch can land while the sheet is open: what it added must
+  // survive the next tick.
+  testWidgets('a toggle keeps what was selected elsewhere meanwhile', (
+    tester,
+  ) async {
+    final value = ValueNotifier(<Flavor>[]);
+    addTearDown(value.dispose);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ValueListenableBuilder<List<Flavor>>(
+            valueListenable: value,
+            builder: (context, current, _) => EnumMultiPickerRow<Flavor>(
+              label: 'Flavor',
+              value: current,
+              values: Flavor.values,
+              displayName: flavorName,
+              placeholder: 'Not specified',
+              onChanged: (v) => value.value = v,
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Flavor'));
+    await tester.pumpAndSettle();
+
+    value.value = [Flavor.mild];
+    await tester.pump();
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Spicy'));
+    await tester.pumpAndSettle();
+
+    expect(value.value, [Flavor.mild, Flavor.spicy]);
+    final mild = tester.widget<CheckboxListTile>(
+      find.widgetWithText(CheckboxListTile, 'Mild'),
+    );
+    expect(mild.value, isTrue);
+  });
 }

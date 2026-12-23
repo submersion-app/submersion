@@ -8,7 +8,7 @@ import 'package:submersion/shared/widgets/forms/form_row.dart';
 /// selected values joined by ", ", opening a modal bottom sheet of
 /// checkboxes. Each toggle reports the new selection at once, in [values]
 /// order, as the dive-type checklist does; an empty selection is allowed.
-class EnumMultiPickerRow<T> extends StatelessWidget {
+class EnumMultiPickerRow<T> extends StatefulWidget {
   const EnumMultiPickerRow({
     super.key,
     required this.label,
@@ -26,8 +26,13 @@ class EnumMultiPickerRow<T> extends StatelessWidget {
   final ValueChanged<List<T>> onChanged;
   final String? placeholder;
 
+  @override
+  State<EnumMultiPickerRow<T>> createState() => _EnumMultiPickerRowState<T>();
+}
+
+class _EnumMultiPickerRowState<T> extends State<EnumMultiPickerRow<T>> {
   Future<void> _openSheet(BuildContext context) {
-    var selected = value.toSet();
+    var selected = widget.value.toSet();
     return showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -45,19 +50,22 @@ class EnumMultiPickerRow<T> extends StatelessWidget {
                     Spacing.s16,
                     Spacing.s6,
                   ),
-                  child: Text(label, style: theme.textTheme.titleMedium),
+                  child: Text(widget.label, style: theme.textTheme.titleMedium),
                 ),
-                for (final v in values)
+                for (final v in widget.values)
                   CheckboxListTile(
                     controlAffinity: ListTileControlAffinity.leading,
                     value: selected.contains(v),
-                    title: Text(displayName(v)),
+                    title: Text(widget.displayName(v)),
                     onChanged: (checked) {
-                      final next = {...selected};
+                      // On the row's value as it is now, not as the sheet
+                      // opened on it: a weather fetch may have added to it
+                      // meanwhile, and that must survive this toggle.
+                      final next = widget.value.toSet();
                       checked == true ? next.add(v) : next.remove(v);
                       setSheetState(() => selected = next);
-                      onChanged([
-                        for (final w in values)
+                      widget.onChanged([
+                        for (final w in widget.values)
                           if (next.contains(w)) w,
                       ]);
                     },
@@ -73,9 +81,11 @@ class EnumMultiPickerRow<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return FormRow.picker(
-      label: label,
-      value: value.isEmpty ? null : value.map(displayName).join(', '),
-      placeholder: blankRowPlaceholder(context, placeholder),
+      label: widget.label,
+      value: widget.value.isEmpty
+          ? null
+          : widget.value.map(widget.displayName).join(', '),
+      placeholder: blankRowPlaceholder(context, widget.placeholder),
       onTap: () => _openSheet(context),
     );
   }
