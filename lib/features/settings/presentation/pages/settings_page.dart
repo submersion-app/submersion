@@ -78,6 +78,7 @@ import 'package:submersion/features/settings/presentation/about_links.dart';
 import 'package:submersion/shared/widgets/label_with_control.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_section_helpers.dart';
+import 'package:submersion/features/watch_companion/presentation/widgets/apple_watch_settings_section.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart';
 import 'package:submersion/shared/widgets/shared_items/item_bulk_share.dart';
 
@@ -1956,6 +1957,9 @@ class _DataSourcesSectionContent extends ConsumerWidget {
           // Automatic import and per-dive health readings (issue #637), iOS
           // only; it brings its own spacing, so it leaves no gap elsewhere.
           const AppleHealthSettingsSection(),
+          // The Apple Watch link (issue #637): on an iPhone with a watch
+          // paired. It brings its own spacing too.
+          const AppleWatchSettingsSection(),
           const SizedBox(height: 16),
           // Privacy and attribution
           Card(

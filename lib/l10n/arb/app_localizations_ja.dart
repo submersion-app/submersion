@@ -42171,6 +42171,26 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get settings_appleWatch_link_title => 'Apple Watchで使用';
+
+  @override
+  String get settings_appleWatch_link_subtitle =>
+      '水面休息時間、飛行機搭乗禁止時間、ダイブマーク、コンパスをウォッチで確認できます。';
+
+  @override
+  String get settings_appleWatch_notInstalled =>
+      'iPhoneのWatchアプリを開き、Submersionをインストールしてください。';
+
+  @override
+  String settings_appleWatch_lastUpdated(String time) {
+    return 'ウォッチの更新: $time';
+  }
+
+  @override
+  String get settings_appleWatch_notADiveComputer =>
+      'ナビゲーションの補助であり、ダイブコンピューターではありません。';
+
+  @override
   String get settings_dataSources_appleHealth_privacy =>
       'ヘルスケアデータはこのデバイスにローカルに保存され、第三者と共有されることはありません。SubmersionはApple HealthKitからデータを読み取り、書き込むのは保存を選んだダイビングだけです。';
 

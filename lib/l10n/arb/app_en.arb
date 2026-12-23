@@ -26762,6 +26762,19 @@
       }
     }
   },
+  "settings_appleWatch_link_title": "Use with Apple Watch",
+  "settings_appleWatch_link_subtitle": "Surface interval, no-fly time, dive marks and a compass on your watch.",
+  "settings_appleWatch_notInstalled": "Open the Watch app on your iPhone and install Submersion.",
+  "settings_appleWatch_lastUpdated": "Watch updated {time}",
+  "@settings_appleWatch_lastUpdated": {
+    "description": "Under the Apple Watch switch: when the watch was last sent the diver's values",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_appleWatch_notADiveComputer": "A navigation aid, not a dive computer.",
   "settings_dataSources_appleHealth_privacy": "Your health data is stored locally on this device and is never shared with third parties. Submersion reads data from Apple HealthKit, and writes to it only the dives you save there.",
   "settings_dataSources_appleHealth_poweredBy": "Powered by Apple HealthKit",
   "diveLog_edit_label_windSpeed": "Wind Speed",

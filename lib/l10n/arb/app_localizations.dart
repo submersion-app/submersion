@@ -68586,6 +68586,36 @@ abstract class AppLocalizations {
   /// **'For: {name}'**
   String settings_appleHealth_boundDiver(String name);
 
+  /// No description provided for @settings_appleWatch_link_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Use with Apple Watch'**
+  String get settings_appleWatch_link_title;
+
+  /// No description provided for @settings_appleWatch_link_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface interval, no-fly time, dive marks and a compass on your watch.'**
+  String get settings_appleWatch_link_subtitle;
+
+  /// No description provided for @settings_appleWatch_notInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the Watch app on your iPhone and install Submersion.'**
+  String get settings_appleWatch_notInstalled;
+
+  /// Under the Apple Watch switch: when the watch was last sent the diver's values
+  ///
+  /// In en, this message translates to:
+  /// **'Watch updated {time}'**
+  String settings_appleWatch_lastUpdated(String time);
+
+  /// No description provided for @settings_appleWatch_notADiveComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'A navigation aid, not a dive computer.'**
+  String get settings_appleWatch_notADiveComputer;
+
   /// No description provided for @settings_dataSources_appleHealth_privacy.
   ///
   /// In en, this message translates to:

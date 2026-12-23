@@ -43419,6 +43419,26 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get settings_appleWatch_link_title => 'Use with Apple Watch';
+
+  @override
+  String get settings_appleWatch_link_subtitle =>
+      'Surface interval, no-fly time, dive marks and a compass on your watch.';
+
+  @override
+  String get settings_appleWatch_notInstalled =>
+      'Open the Watch app on your iPhone and install Submersion.';
+
+  @override
+  String settings_appleWatch_lastUpdated(String time) {
+    return 'Watch updated $time';
+  }
+
+  @override
+  String get settings_appleWatch_notADiveComputer =>
+      'A navigation aid, not a dive computer.';
+
+  @override
   String get settings_dataSources_appleHealth_privacy =>
       'Your health data is stored locally on this device and is never shared with third parties. Submersion reads data from Apple HealthKit, and writes to it only the dives you save there.';
 

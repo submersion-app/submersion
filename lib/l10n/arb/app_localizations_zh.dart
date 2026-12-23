@@ -41450,6 +41450,24 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settings_appleWatch_link_title => '配合 Apple Watch 使用';
+
+  @override
+  String get settings_appleWatch_link_subtitle => '在手表上查看水面间隔、禁飞时间、潜水标记和指北针。';
+
+  @override
+  String get settings_appleWatch_notInstalled =>
+      '请在 iPhone 上打开 Watch App 并安装 Submersion。';
+
+  @override
+  String settings_appleWatch_lastUpdated(String time) {
+    return '手表更新于 $time';
+  }
+
+  @override
+  String get settings_appleWatch_notADiveComputer => '仅供导航辅助，不是潜水电脑。';
+
+  @override
   String get settings_dataSources_appleHealth_privacy =>
       '您的健康数据存储在本设备上，绝不会与第三方共享。Submersion 从 Apple HealthKit 读取数据，只会写入你选择保存到其中的潜水。';
 

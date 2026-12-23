@@ -43889,6 +43889,26 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get settings_appleWatch_link_title => 'Használat Apple Watch-csal';
+
+  @override
+  String get settings_appleWatch_link_subtitle =>
+      'Felszíni idő, repülési tilalom ideje, merülésjelölések és iránytű az órádon.';
+
+  @override
+  String get settings_appleWatch_notInstalled =>
+      'Nyisd meg a Watch alkalmazást az iPhone-odon, és telepítsd a Submersiont.';
+
+  @override
+  String settings_appleWatch_lastUpdated(String time) {
+    return 'Óra frissítve: $time';
+  }
+
+  @override
+  String get settings_appleWatch_notADiveComputer =>
+      'Navigációs segédeszköz, nem búvárkomputer.';
+
+  @override
   String get settings_dataSources_appleHealth_privacy =>
       'Egészségügyi adatait helyben, ezen az eszközön tároljuk, és soha nem osztjuk meg harmadik felekkel. A Submersion olvassa az Apple HealthKit adatait, és csak azokat a merüléseket írja bele, amelyeket ott mentesz.';
 

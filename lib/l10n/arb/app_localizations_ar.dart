@@ -44796,6 +44796,26 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get settings_appleWatch_link_title => 'الاستخدام مع Apple Watch';
+
+  @override
+  String get settings_appleWatch_link_subtitle =>
+      'الفاصل السطحي ووقت حظر الطيران وعلامات الغوص وبوصلة على ساعتك.';
+
+  @override
+  String get settings_appleWatch_notInstalled =>
+      'افتح تطبيق Watch على iPhone وثبّت Submersion.';
+
+  @override
+  String settings_appleWatch_lastUpdated(String time) {
+    return 'تم تحديث الساعة $time';
+  }
+
+  @override
+  String get settings_appleWatch_notADiveComputer =>
+      'أداة مساعدة للملاحة وليست حاسوب غوص.';
+
+  @override
   String get settings_dataSources_appleHealth_privacy =>
       'تُخزَّن بياناتك الصحية محليًا على هذا الجهاز ولا تتم مشاركتها أبدًا مع أطراف ثالثة. يقرأ Submersion البيانات من Apple HealthKit، ولا يكتب فيه إلا الغطسات التي تحفظها فيه.';
 

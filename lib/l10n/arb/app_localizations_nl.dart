@@ -43836,6 +43836,26 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get settings_appleWatch_link_title => 'Gebruiken met Apple Watch';
+
+  @override
+  String get settings_appleWatch_link_subtitle =>
+      'Oppervlakte-interval, niet-vliegtijd, duikmarkeringen en een kompas op je horloge.';
+
+  @override
+  String get settings_appleWatch_notInstalled =>
+      'Open de Watch-app op je iPhone en installeer Submersion.';
+
+  @override
+  String settings_appleWatch_lastUpdated(String time) {
+    return 'Horloge bijgewerkt: $time';
+  }
+
+  @override
+  String get settings_appleWatch_notADiveComputer =>
+      'Een navigatiehulpmiddel, geen duikcomputer.';
+
+  @override
   String get settings_dataSources_appleHealth_privacy =>
       'Uw gezondheidsgegevens worden lokaal op dit apparaat opgeslagen en nooit gedeeld met derden. Submersion leest gegevens uit Apple HealthKit en schrijft er alleen de duiken naartoe die u daar bewaart.';
 

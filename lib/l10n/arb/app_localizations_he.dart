@@ -43074,6 +43074,26 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get settings_appleWatch_link_title => 'שימוש עם Apple Watch';
+
+  @override
+  String get settings_appleWatch_link_subtitle =>
+      'מרווח שטח, זמן איסור טיסה, סימוני צלילה ומצפן על השעון שלך.';
+
+  @override
+  String get settings_appleWatch_notInstalled =>
+      'יש לפתוח את היישום Watch ב-iPhone ולהתקין את Submersion.';
+
+  @override
+  String settings_appleWatch_lastUpdated(String time) {
+    return 'השעון עודכן: $time';
+  }
+
+  @override
+  String get settings_appleWatch_notADiveComputer =>
+      'עזר ניווט, לא מחשב צלילה.';
+
+  @override
   String get settings_dataSources_appleHealth_privacy =>
       'נתוני הבריאות שלך מאוחסנים מקומית במכשיר זה ולעולם אינם משותפים עם צדדים שלישיים. Submersion קורא נתונים מ-Apple HealthKit, וכותב אליו רק את הצלילות ששמרת בו.';
 
