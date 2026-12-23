@@ -5654,6 +5654,33 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'しばらく操作がありませんでした';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return '最後にチェックしたのは$elapsed前です:';
+  }
+
+  @override
+  String get preDive_recheck_question => 'この手順は完了しましたか?';
+
+  @override
+  String get preDive_recheck_yes => 'はい、完了しました';
+
+  @override
+  String get preDive_recheck_no => 'いいえ、戻ります';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return '$timeに再確認済み($elapsedの中断後)';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return '再確認で未完了と判明、$time';
+  }
+
+  @override
   String get preDive_runner_locked => 'このチェックリストはロックされています';
 
   @override

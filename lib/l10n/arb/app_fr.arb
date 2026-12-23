@@ -1614,6 +1614,13 @@
       }
     }
   },
+  "preDive_recheck_title": "Vous vous êtes absenté un moment",
+  "preDive_recheck_body": "Votre dernière étape cochée remonte à {elapsed} :",
+  "preDive_recheck_question": "Avez-vous terminé cette étape ?",
+  "preDive_recheck_yes": "Oui, c'est fait",
+  "preDive_recheck_no": "Non, revenir à l'étape",
+  "preDive_runner_reconfirmedLine": "Reconfirmé à {time} après une pause de {elapsed}",
+  "preDive_runner_recheckFailedLine": "Non fait lors de la revérification, {time}",
   "preDive_runner_locked": "Cette checklist est verrouillée",
   "preDive_sessions_title": "Checklists pré-plongée",
   "preDive_sessions_empty": "Aucune checklist effectuée pour le moment",

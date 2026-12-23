@@ -6019,6 +6019,33 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'لقد غبت لبعض الوقت';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return 'كانت آخر خطوة أكملتها قبل $elapsed:';
+  }
+
+  @override
+  String get preDive_recheck_question => 'هل أكملت هذه الخطوة؟';
+
+  @override
+  String get preDive_recheck_yes => 'نعم، اكتملت';
+
+  @override
+  String get preDive_recheck_no => 'لا، أعدني إليها';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return 'أُعيد التأكيد في $time بعد توقف $elapsed';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return 'تبيّن عند إعادة التحقق أنها لم تُنفَّذ، $time';
+  }
+
+  @override
   String get preDive_runner_locked => 'قائمة التحقق هذه مقفلة';
 
   @override

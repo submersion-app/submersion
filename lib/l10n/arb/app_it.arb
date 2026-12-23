@@ -1614,6 +1614,13 @@
       }
     }
   },
+  "preDive_recheck_title": "Sei stato via per un po'",
+  "preDive_recheck_body": "L'ultima spunta risale a {elapsed} fa, su:",
+  "preDive_recheck_question": "Hai completato questo passaggio?",
+  "preDive_recheck_yes": "Sì, è fatto",
+  "preDive_recheck_no": "No, torna al passaggio",
+  "preDive_runner_reconfirmedLine": "Riconfermato alle {time} dopo una pausa di {elapsed}",
+  "preDive_runner_recheckFailedLine": "Non eseguito al ricontrollo, {time}",
   "preDive_runner_locked": "Questa checklist è bloccata",
   "preDive_sessions_title": "Checklist pre-immersione",
   "preDive_sessions_empty": "Ancora nessuna esecuzione di checklist",

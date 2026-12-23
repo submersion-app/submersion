@@ -1614,6 +1614,13 @@
       }
     }
   },
+  "preDive_recheck_title": "לא היית כאן זמן מה",
+  "preDive_recheck_body": "הסימון האחרון היה לפני {elapsed}, בשלב:",
+  "preDive_recheck_question": "האם השלמת את השלב הזה?",
+  "preDive_recheck_yes": "כן, זה בוצע",
+  "preDive_recheck_no": "לא, קח אותי חזרה",
+  "preDive_runner_reconfirmedLine": "אושר מחדש ב-{time} אחרי הפסקה של {elapsed}",
+  "preDive_runner_recheckFailedLine": "נמצא שלא בוצע בבדיקה חוזרת, {time}",
   "preDive_runner_locked": "רשימת הבדיקה הזו נעולה",
   "preDive_sessions_title": "רשימות בדיקה לפני צלילה",
   "preDive_sessions_empty": "עדיין אין הרצות של רשימות בדיקה",

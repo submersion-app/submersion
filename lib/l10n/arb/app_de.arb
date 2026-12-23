@@ -1640,6 +1640,13 @@
       }
     }
   },
+  "preDive_recheck_title": "Du warst eine Weile weg",
+  "preDive_recheck_body": "Zuletzt abgehakt vor {elapsed}:",
+  "preDive_recheck_question": "Hast du diesen Schritt erledigt?",
+  "preDive_recheck_yes": "Ja, erledigt",
+  "preDive_recheck_no": "Nein, zurück zum Schritt",
+  "preDive_runner_reconfirmedLine": "Erneut bestätigt um {time} nach {elapsed} Pause",
+  "preDive_runner_recheckFailedLine": "Bei erneuter Prüfung nicht erledigt, {time}",
   "preDive_runner_locked": "Diese Checkliste ist gesperrt",
   "preDive_sessions_title": "Checklisten vor dem Tauchgang",
   "preDive_sessions_empty": "Noch keine Checklisten-Durchläufe",

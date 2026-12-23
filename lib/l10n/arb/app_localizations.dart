@@ -9061,6 +9061,48 @@ abstract class AppLocalizations {
   /// **'{count} flagged'**
   String preDive_runner_flaggedBadge(int count);
 
+  /// No description provided for @preDive_recheck_title.
+  ///
+  /// In en, this message translates to:
+  /// **'You were gone for a while'**
+  String get preDive_recheck_title;
+
+  /// No description provided for @preDive_recheck_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last tick was {elapsed} ago, on:'**
+  String preDive_recheck_body(String elapsed);
+
+  /// No description provided for @preDive_recheck_question.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you complete this step?'**
+  String get preDive_recheck_question;
+
+  /// No description provided for @preDive_recheck_yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, it\'s done'**
+  String get preDive_recheck_yes;
+
+  /// No description provided for @preDive_recheck_no.
+  ///
+  /// In en, this message translates to:
+  /// **'No, take me back'**
+  String get preDive_recheck_no;
+
+  /// No description provided for @preDive_runner_reconfirmedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-confirmed {time} after a {elapsed} pause'**
+  String preDive_runner_reconfirmedLine(String time, String elapsed);
+
+  /// No description provided for @preDive_runner_recheckFailedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Found not done at re-check, {time}'**
+  String preDive_runner_recheckFailedLine(String time);
+
   /// No description provided for @preDive_runner_locked.
   ///
   /// In en, this message translates to:

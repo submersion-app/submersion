@@ -3602,6 +3602,16 @@
       }
     }
   },
+  "preDive_recheck_title": "You were gone for a while",
+  "preDive_recheck_body": "Your last tick was {elapsed} ago, on:",
+  "@preDive_recheck_body": {"placeholders": {"elapsed": {"type": "String"}}},
+  "preDive_recheck_question": "Did you complete this step?",
+  "preDive_recheck_yes": "Yes, it's done",
+  "preDive_recheck_no": "No, take me back",
+  "preDive_runner_reconfirmedLine": "Re-confirmed {time} after a {elapsed} pause",
+  "@preDive_runner_reconfirmedLine": {"placeholders": {"time": {"type": "String"}, "elapsed": {"type": "String"}}},
+  "preDive_runner_recheckFailedLine": "Found not done at re-check, {time}",
+  "@preDive_runner_recheckFailedLine": {"placeholders": {"time": {"type": "String"}}},
   "preDive_runner_locked": "This checklist is locked",
   "preDive_sessions_title": "Pre-Dive Checklists",
   "preDive_sessions_empty": "No checklist runs yet",

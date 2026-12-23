@@ -5913,6 +5913,33 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'Vous vous êtes absenté un moment';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return 'Votre dernière étape cochée remonte à $elapsed :';
+  }
+
+  @override
+  String get preDive_recheck_question => 'Avez-vous terminé cette étape ?';
+
+  @override
+  String get preDive_recheck_yes => 'Oui, c\'est fait';
+
+  @override
+  String get preDive_recheck_no => 'Non, revenir à l\'étape';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return 'Reconfirmé à $time après une pause de $elapsed';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return 'Non fait lors de la revérification, $time';
+  }
+
+  @override
   String get preDive_runner_locked => 'Cette checklist est verrouillée';
 
   @override

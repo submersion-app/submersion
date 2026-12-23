@@ -5763,6 +5763,33 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'לא היית כאן זמן מה';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return 'הסימון האחרון היה לפני $elapsed, בשלב:';
+  }
+
+  @override
+  String get preDive_recheck_question => 'האם השלמת את השלב הזה?';
+
+  @override
+  String get preDive_recheck_yes => 'כן, זה בוצע';
+
+  @override
+  String get preDive_recheck_no => 'לא, קח אותי חזרה';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return 'אושר מחדש ב-$time אחרי הפסקה של $elapsed';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return 'נמצא שלא בוצע בבדיקה חוזרת, $time';
+  }
+
+  @override
   String get preDive_runner_locked => 'רשימת הבדיקה הזו נעולה';
 
   @override

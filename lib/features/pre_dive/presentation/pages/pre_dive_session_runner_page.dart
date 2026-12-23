@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
@@ -9,20 +10,186 @@ import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.da
 import 'package:submersion/features/pre_dive/domain/services/cell_linearity.dart';
 import 'package:submersion/features/pre_dive/domain/services/checklist_session_engine.dart';
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
+import 'package:submersion/features/pre_dive/presentation/widgets/recheck_dialog.dart';
 import 'package:submersion/features/pre_dive/presentation/widgets/session_item_tile.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 
 /// Runs (or, once locked, displays) a pre-dive checklist session. Every tap
 /// writes through to the database immediately: crash-safe resume for free,
 /// and per-item completedAt stamped at tap time is honest audit evidence.
-class PreDiveSessionRunnerPage extends ConsumerWidget {
+///
+/// A strict-order run that sat for longer than the diver's pause asks whether
+/// the last ticked step was really done before it goes on (issue #6075). What
+/// was asked and answered lives in the steps' stored times, not here, so it
+/// holds across a restart and on the diver's other devices.
+class PreDiveSessionRunnerPage extends ConsumerStatefulWidget {
   final String sessionId;
 
   const PreDiveSessionRunnerPage({super.key, required this.sessionId});
 
+  @override
+  ConsumerState<PreDiveSessionRunnerPage> createState() =>
+      _PreDiveSessionRunnerPageState();
+}
+
+/// What the pause re-check found when the diver was about to act.
+enum _Recheck {
+  /// Nothing to ask.
+  notDue,
+
+  /// Asked just now, and the last step was done.
+  confirmed,
+
+  /// Asked and not confirmed, or a dialog is already open: do not act.
+  held,
+}
+
+class _PreDiveSessionRunnerPageState
+    extends ConsumerState<PreDiveSessionRunnerPage> {
+  late final AppLifecycleListener _lifecycle;
+
+  /// Any dialog this page opened. Coming back to the app does not stack a
+  /// re-check on top of one; the write behind that dialog asks instead.
+  bool _dialogOpen = false;
+  bool _askedOnOpen = false;
+
+  /// The step to bring into view once its reset reaches the list.
+  String? _scrollToStep;
+  final _stepKeys = <String, GlobalKey>{};
+
+  String get sessionId => widget.sessionId;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: _onResume);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  void _onResume() {
+    if (ModalRoute.of(context)?.isCurrent ?? true) _recheck();
+  }
+
+  Future<T?> _whileDialogOpen<T>(Future<T?> Function() open) async {
+    _dialogOpen = true;
+    try {
+      return await open();
+    } finally {
+      _dialogOpen = false;
+    }
+  }
+
+  /// Asks about the last ticked step when a pause makes that due, and records
+  /// the answer.
+  Future<_Recheck> _recheck() async {
+    if (_dialogOpen) return _Recheck.held;
+    // Before the settings load the pause reads as the default, which would
+    // ask a diver who chose Off. A failed load leaves the default standing.
+    try {
+      await ref.read(settingsProvider.notifier).settingsLoaded;
+    } catch (_) {}
+    if (!mounted || _dialogOpen) return _Recheck.held;
+    final session = ref.read(preDiveSessionProvider(sessionId)).value;
+    final items = ref.read(preDiveSessionItemsProvider(sessionId)).value;
+    final sections = ref.read(preDiveSessionSectionsProvider(sessionId)).value;
+    if (session == null || items == null || sections == null) {
+      return _Recheck.held;
+    }
+    final ordered = [
+      for (final bucket in _groupBySection(items, sections).values) ...bucket,
+    ];
+    final now = clock.now();
+    final due = ChecklistSessionEngine.isRecheckDue(
+      session: session,
+      items: ordered,
+      pause: ref.read(checklistRecheckPauseProvider).duration,
+      now: now,
+    );
+    if (!due) return _Recheck.notDue;
+    final step = ChecklistSessionEngine.recheckCandidate(ordered)!;
+    final done = await _whileDialogOpen(
+      () => showRecheckDialog(
+        context,
+        step: step,
+        elapsed: now.difference(step.completedAt!),
+      ),
+    );
+    if (!mounted || done == null) return _Recheck.held;
+    final repository = ref.read(preDiveSessionRepositoryProvider);
+    try {
+      if (done) {
+        await repository.reconfirmItem(sessionId: sessionId, itemId: step.id);
+        return _Recheck.confirmed;
+      }
+      _scrollToStep = step.id;
+      await repository.failRecheck(sessionId: sessionId, itemId: step.id);
+    } on StateError {
+      // The run was completed or aborted on another device while the dialog
+      // was open. Its record is closed and the page is about to show that.
+      _scrollToStep = null;
+    }
+    return _Recheck.held;
+  }
+
+  /// Runs [action] unless a re-check is due. When one is, the diver answers it
+  /// and then acts again.
+  Future<void> _act(Future<void> Function() action) async {
+    if (await _recheck() == _Recheck.notDue && mounted) await action();
+  }
+
+  /// Whether a write may follow a dialog the diver may have walked away from.
+  /// Here a "Yes" is enough to go on, so what they typed is not lost.
+  Future<bool> _mayWrite() async =>
+      await _recheck() != _Recheck.held && mounted;
+
+  /// Brings the step a "No" sent the diver back to into view, once the list
+  /// shows it as pending.
+  void _scrollToResetStep(List<PreDiveSessionItem> items) {
+    final id = _scrollToStep;
+    if (id == null) return;
+    if (!items.any((i) => i.id == id && !i.isResolved)) return;
+    _scrollToStep = null;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final row = _stepKeys[id]?.currentContext;
+      if (row == null || !row.mounted) return;
+      Scrollable.ensureVisible(
+        row,
+        alignment: 0.3,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    });
+  }
+
+  /// The steps under their sections, in the sections' own sort order (a frozen
+  /// snapshot of the template's order at session start), unsectioned steps
+  /// last. Strict order follows the rows as drawn, not raw sortOrder: the two
+  /// differ once items are grouped, and a diver can only work the list in the
+  /// order they see it.
+  static Map<String?, List<PreDiveSessionItem>> _groupBySection(
+    List<PreDiveSessionItem> items,
+    List<PreDiveSessionSection> sections,
+  ) {
+    final grouped = <String?, List<PreDiveSessionItem>>{
+      for (final s in sections) s.id: [],
+    };
+    final unsectioned = <PreDiveSessionItem>[];
+    for (final item in items) {
+      final bucket = item.sectionId == null ? null : grouped[item.sectionId];
+      (bucket ?? unsectioned).add(item);
+    }
+    if (unsectioned.isNotEmpty) grouped[null] = unsectioned;
+    return grouped;
+  }
+
   Future<void> _setState(
-    WidgetRef ref,
     PreDiveSessionItem item,
     PreDiveItemState state, {
     double? valueNumber,
@@ -61,16 +228,14 @@ class PreDiveSessionRunnerPage extends ConsumerWidget {
   /// becomes a snapshot the instant the diver makes a decision, rather than
   /// staying tied to whatever the equipment's service clocks say later.
   Future<void> _resolve(
-    WidgetRef ref,
     PreDiveSessionItem item,
     PreDiveItemState state, {
     double? valueNumber,
     String? note,
     double? sourceValueNumber,
   }) async {
-    final overdueServices = await _serviceEntriesFor(ref, item);
+    final overdueServices = await _serviceEntriesFor(item);
     await _setState(
-      ref,
       item,
       state,
       valueNumber: valueNumber,
@@ -88,7 +253,6 @@ class PreDiveSessionRunnerPage extends ConsumerWidget {
   /// Collapsing the two would store a snapshot for every unlinked item and
   /// lose that distinction.
   Future<List<OverdueServiceEntry>?> _serviceEntriesFor(
-    WidgetRef ref,
     PreDiveSessionItem item,
   ) async {
     final equipmentId = item.equipmentId;
@@ -105,8 +269,6 @@ class PreDiveSessionRunnerPage extends ConsumerWidget {
   }
 
   Future<void> _editValue(
-    BuildContext context,
-    WidgetRef ref,
     List<PreDiveSessionItem> items,
     PreDiveSessionItem item,
   ) async {
@@ -116,14 +278,15 @@ class PreDiveSessionRunnerPage extends ConsumerWidget {
     final sourceValue = item.isCellLinearity
         ? _currentSourceValue(items, item)
         : null;
-    final result = await showDialog<({double? value, String? note})>(
-      context: context,
-      builder: (context) =>
-          _ValueEntryDialog(item: item, sourceValue: sourceValue),
+    final result = await _whileDialogOpen(
+      () => showDialog<({double? value, String? note})>(
+        context: context,
+        builder: (context) =>
+            _ValueEntryDialog(item: item, sourceValue: sourceValue),
+      ),
     );
-    if (result == null) return;
+    if (result == null || !await _mayWrite()) return;
     await _resolve(
-      ref,
       item,
       PreDiveItemState.done,
       valueNumber: result.value,
@@ -163,92 +326,89 @@ class PreDiveSessionRunnerPage extends ConsumerWidget {
     return current;
   }
 
-  Future<void> _addNote(
-    BuildContext context,
-    WidgetRef ref,
-    PreDiveSessionItem item,
-  ) async {
-    final note = await showDialog<String>(
-      context: context,
-      builder: (context) => _NoteDialog(item: item),
+  Future<void> _addNote(PreDiveSessionItem item) async {
+    final note = await _whileDialogOpen(
+      () => showDialog<String>(
+        context: context,
+        builder: (context) => _NoteDialog(item: item),
+      ),
     );
     if (note == null) return;
     // Preserve the current state; only the note changes. _setState keeps
     // item.overdueServices untouched since no fresh snapshot is passed.
-    await _setState(ref, item, item.state, note: note);
+    await _setState(item, item.state, note: note);
   }
 
-  Future<void> _flag(
-    BuildContext context,
-    WidgetRef ref,
-    PreDiveSessionItem item,
-  ) async {
-    final note = await showDialog<String>(
-      context: context,
-      builder: (context) => _NoteDialog(item: item),
+  Future<void> _flag(PreDiveSessionItem item) async {
+    final note = await _whileDialogOpen(
+      () => showDialog<String>(
+        context: context,
+        builder: (context) => _NoteDialog(item: item),
+      ),
     );
     // Flagging without a note is allowed; dialog cancel aborts.
-    if (note == null) return;
-    await _resolve(ref, item, PreDiveItemState.flagged, note: note);
+    if (note == null || !await _mayWrite()) return;
+    await _resolve(item, PreDiveItemState.flagged, note: note);
   }
 
-  Future<void> _complete(
-    BuildContext context,
-    WidgetRef ref,
-    List<PreDiveSessionItem> items,
-  ) async {
+  Future<void> _complete(List<PreDiveSessionItem> items) async {
     final l10n = context.l10n;
     final flagged = ChecklistSessionEngine.flaggedCount(items);
     if (flagged > 0) {
-      final confirmed = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          content: Text(l10n.preDive_runner_completeFlagged(flagged)),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.of(context).pop(false),
-              child: Text(l10n.common_action_cancel),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.of(context).pop(true),
-              child: Text(l10n.preDive_runner_complete),
-            ),
-          ],
-        ),
+      final confirmed = await _confirm(
+        message: l10n.preDive_runner_completeFlagged(flagged),
+        action: l10n.preDive_runner_complete,
       );
-      if (confirmed != true) return;
+      if (!confirmed || !await _mayWrite()) return;
     }
     await ref.read(preDiveSessionRepositoryProvider).completeSession(sessionId);
   }
 
-  Future<void> _abort(BuildContext context, WidgetRef ref) async {
+  Future<void> _abort() async {
     final l10n = context.l10n;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.preDive_runner_abort),
-        content: Text(l10n.preDive_runner_abortConfirm),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(context).pop(false),
-            child: Text(l10n.common_action_cancel),
-          ),
-          FilledButton(
-            style: FilledButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.error,
-            ),
-            onPressed: () => Navigator.of(context).pop(true),
-            child: Text(l10n.preDive_runner_abort),
-          ),
-        ],
-      ),
+    final confirmed = await _confirm(
+      title: l10n.preDive_runner_abort,
+      message: l10n.preDive_runner_abortConfirm,
+      action: l10n.preDive_runner_abort,
+      actionColor: Theme.of(context).colorScheme.error,
     );
-    if (confirmed != true) return;
+    if (!confirmed) return;
     await ref.read(preDiveSessionRepositoryProvider).abortSession(sessionId);
-    if (context.mounted) Navigator.of(context).maybePop();
+    if (mounted) Navigator.of(context).maybePop();
   }
 
-  String _statusLabel(BuildContext context, PreDiveSessionStatus status) {
+  Future<bool> _confirm({
+    String? title,
+    required String message,
+    required String action,
+    Color? actionColor,
+  }) async {
+    final confirmed = await _whileDialogOpen(
+      () => showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: title == null ? null : Text(title),
+          content: Text(message),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: Text(context.l10n.common_action_cancel),
+            ),
+            FilledButton(
+              style: actionColor == null
+                  ? null
+                  : FilledButton.styleFrom(backgroundColor: actionColor),
+              onPressed: () => Navigator.of(context).pop(true),
+              child: Text(action),
+            ),
+          ],
+        ),
+      ),
+    );
+    return confirmed ?? false;
+  }
+
+  String _statusLabel(PreDiveSessionStatus status) {
     return switch (status) {
       PreDiveSessionStatus.inProgress =>
         context.l10n.preDive_sessions_statusInProgress,
@@ -260,7 +420,7 @@ class PreDiveSessionRunnerPage extends ConsumerWidget {
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final sessionAsync = ref.watch(preDiveSessionProvider(sessionId));
@@ -293,26 +453,17 @@ class PreDiveSessionRunnerPage extends ConsumerWidget {
     final flagged = ChecklistSessionEngine.flaggedCount(items);
     final canComplete = ChecklistSessionEngine.canComplete(items);
 
-    // Group by section, in the sections' own sort order (a frozen snapshot
-    // of the template's order at session start); unsectioned items last.
-    final grouped = <String?, List<PreDiveSessionItem>>{
-      for (final s in sessionSections) s.id: [],
-    };
-    final unsectioned = <PreDiveSessionItem>[];
-    for (final item in items) {
-      final bucket = item.sectionId == null ? null : grouped[item.sectionId];
-      if (bucket == null) {
-        unsectioned.add(item);
-      } else {
-        bucket.add(item);
-      }
-    }
-    if (unsectioned.isNotEmpty) grouped[null] = unsectioned;
+    final grouped = _groupBySection(items, sessionSections);
     final sectionTitleById = {for (final s in sessionSections) s.id: s.title};
-    // Strict order follows the rows as drawn, not raw sortOrder: the two
-    // differ once items are grouped by section (unsectioned rows move to the
-    // end), and a diver can only work the list in the order they see it.
     final displayOrdered = [for (final bucket in grouped.values) ...bucket];
+
+    if (!_askedOnOpen) {
+      _askedOnOpen = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _recheck();
+      });
+    }
+    _scrollToResetStep(items);
 
     return Scaffold(
       appBar: AppBar(
@@ -337,7 +488,7 @@ class PreDiveSessionRunnerPage extends ConsumerWidget {
             IconButton(
               icon: const Icon(Icons.close),
               tooltip: l10n.preDive_runner_abort,
-              onPressed: () => _abort(context, ref),
+              onPressed: () => _abort(),
             ),
         ],
       ),
@@ -369,7 +520,7 @@ class PreDiveSessionRunnerPage extends ConsumerWidget {
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
               child: Text(
                 '${l10n.preDive_runner_locked} - '
-                '${_statusLabel(context, session.status)}'
+                '${_statusLabel(session.status)}'
                 // Time of day, not just the date: the gap between finishing
                 // the checklist and splashing is what the run is evidence of,
                 // and it is what auto-links this run to a dive. l10n is
@@ -380,37 +531,45 @@ class PreDiveSessionRunnerPage extends ConsumerWidget {
               ),
             ),
           Expanded(
-            child: ListView(
-              children: [
-                for (final entry in grouped.entries) ...[
-                  if (entry.key != null && entry.value.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                      child: Text(
-                        sectionTitleById[entry.key]!,
-                        style: theme.textTheme.titleSmall?.copyWith(
-                          color: theme.colorScheme.primary,
+            // Every row is built, not only those on screen: "take me back" has
+            // to scroll to a step that may be far above.
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final entry in grouped.entries) ...[
+                    if (entry.key != null && entry.value.isNotEmpty)
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
+                        child: Text(
+                          sectionTitleById[entry.key]!,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            color: theme.colorScheme.primary,
+                          ),
                         ),
                       ),
-                    ),
-                  for (final item in entry.value)
-                    SessionItemTile(
-                      session: session,
-                      sortedItems: displayOrdered,
-                      item: item,
-                      onDone: () => _resolve(ref, item, PreDiveItemState.done),
-                      onSkip: () =>
-                          _resolve(ref, item, PreDiveItemState.skipped),
-                      onFlag: () => _flag(context, ref, item),
-                      onEditValue: () => _editValue(context, ref, items, item),
-                      staleSourceValue: _staleSourceValue(items, item),
-                      onAddNote: () => _addNote(context, ref, item),
-                      onReset: () =>
-                          _setState(ref, item, PreDiveItemState.pending),
-                    ),
+                    for (final item in entry.value)
+                      SessionItemTile(
+                        key: _stepKeys.putIfAbsent(item.id, GlobalKey.new),
+                        session: session,
+                        sortedItems: displayOrdered,
+                        item: item,
+                        onDone: () =>
+                            _act(() => _resolve(item, PreDiveItemState.done)),
+                        onSkip: () => _act(
+                          () => _resolve(item, PreDiveItemState.skipped),
+                        ),
+                        onFlag: () => _act(() => _flag(item)),
+                        onEditValue: () => _act(() => _editValue(items, item)),
+                        staleSourceValue: _staleSourceValue(items, item),
+                        onAddNote: () => _addNote(item),
+                        onReset: () =>
+                            _setState(item, PreDiveItemState.pending),
+                      ),
+                  ],
+                  const SizedBox(height: 88),
                 ],
-                const SizedBox(height: 88),
-              ],
+              ),
             ),
           ),
         ],
@@ -425,7 +584,7 @@ class PreDiveSessionRunnerPage extends ConsumerWidget {
                     minimumSize: const Size.fromHeight(52),
                   ),
                   onPressed: canComplete
-                      ? () => _complete(context, ref, items)
+                      ? () => _act(() => _complete(items))
                       : null,
                   child: Text(l10n.preDive_runner_complete),
                 ),

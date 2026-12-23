@@ -5556,6 +5556,33 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => '您离开了一段时间';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return '您上次勾选是在 $elapsed前:';
+  }
+
+  @override
+  String get preDive_recheck_question => '您完成这一步了吗?';
+
+  @override
+  String get preDive_recheck_yes => '是的,已完成';
+
+  @override
+  String get preDive_recheck_no => '没有,返回该步骤';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return '$time 重新确认(中断 $elapsed后)';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return '重新确认时发现未完成,$time';
+  }
+
+  @override
   String get preDive_runner_locked => '此检查清单已锁定';
 
   @override

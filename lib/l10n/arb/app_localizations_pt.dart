@@ -5903,6 +5903,33 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'Esteve ausente durante algum tempo';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return 'A sua última marcação foi há $elapsed, em:';
+  }
+
+  @override
+  String get preDive_recheck_question => 'Concluiu este passo?';
+
+  @override
+  String get preDive_recheck_yes => 'Sim, está feito';
+
+  @override
+  String get preDive_recheck_no => 'Não, voltar ao passo';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return 'Reconfirmado às $time após uma pausa de $elapsed';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return 'Não estava feito na nova verificação, $time';
+  }
+
+  @override
   String get preDive_runner_locked =>
       'Esta lista de verificação está bloqueada';
 

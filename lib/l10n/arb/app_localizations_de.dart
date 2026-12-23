@@ -5895,6 +5895,33 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'Du warst eine Weile weg';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return 'Zuletzt abgehakt vor $elapsed:';
+  }
+
+  @override
+  String get preDive_recheck_question => 'Hast du diesen Schritt erledigt?';
+
+  @override
+  String get preDive_recheck_yes => 'Ja, erledigt';
+
+  @override
+  String get preDive_recheck_no => 'Nein, zurück zum Schritt';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return 'Erneut bestätigt um $time nach $elapsed Pause';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return 'Bei erneuter Prüfung nicht erledigt, $time';
+  }
+
+  @override
   String get preDive_runner_locked => 'Diese Checkliste ist gesperrt';
 
   @override

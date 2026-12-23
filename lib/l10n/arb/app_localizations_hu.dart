@@ -5877,6 +5877,33 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'Egy ideje nem voltál itt';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return 'Az utolsó kipipált lépés $elapsed ezelőtt:';
+  }
+
+  @override
+  String get preDive_recheck_question => 'Elvégezted ezt a lépést?';
+
+  @override
+  String get preDive_recheck_yes => 'Igen, kész';
+
+  @override
+  String get preDive_recheck_no => 'Nem, vissza a lépéshez';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return 'Újra megerősítve: $time, $elapsed szünet után';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return 'Újraellenőrzéskor nem volt kész, $time';
+  }
+
+  @override
   String get preDive_runner_locked => 'Ez az ellenőrzőlista zárolva van';
 
   @override

@@ -1151,4 +1151,64 @@ void main() {
       expect(find.textContaining('has changed since'), findsOneWidget);
     });
   });
+
+  group('re-check lines (#6075)', () {
+    final ticked = DateTime(2026, 12, 13, 7, 35);
+
+    testWidgets('a re-confirmed step shows when and after how long', (
+      tester,
+    ) async {
+      for (final locked in [false, true]) {
+        await pumpTile(
+          tester,
+          s: session(locked: locked),
+          it: item(
+            state: PreDiveItemState.done,
+            completedAt: ticked,
+          ).copyWith(reconfirmedAt: ticked.add(const Duration(minutes: 14))),
+        );
+        final line = find.textContaining('Re-confirmed');
+        expect(line, findsOneWidget, reason: 'locked: $locked');
+        final text = tester.widget<Text>(line).data!;
+        expect(text, contains('7:49'));
+        expect(text, contains('after a 14 min pause'));
+      }
+    });
+
+    testWidgets('a stale re-confirmation shows nothing', (tester) async {
+      await pumpTile(
+        tester,
+        s: session(),
+        it: item(
+          state: PreDiveItemState.done,
+          completedAt: ticked,
+        ).copyWith(reconfirmedAt: ticked.subtract(const Duration(minutes: 1))),
+      );
+      expect(find.textContaining('Re-confirmed'), findsNothing);
+    });
+
+    testWidgets('a caught step says so while pending', (tester) async {
+      await pumpTile(
+        tester,
+        s: session(),
+        it: item().copyWith(recheckFailedAt: ticked),
+      );
+      expect(
+        find.textContaining('Found not done at re-check, 7:35'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('and keeps saying so after it is ticked again', (tester) async {
+      await pumpTile(
+        tester,
+        s: session(locked: true),
+        it: item(
+          state: PreDiveItemState.done,
+          completedAt: ticked.add(const Duration(minutes: 5)),
+        ).copyWith(recheckFailedAt: ticked),
+      );
+      expect(find.textContaining('Found not done at re-check'), findsOneWidget);
+    });
+  });
 }

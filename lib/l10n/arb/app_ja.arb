@@ -1713,6 +1713,13 @@
       }
     }
   },
+  "preDive_recheck_title": "しばらく操作がありませんでした",
+  "preDive_recheck_body": "最後にチェックしたのは{elapsed}前です:",
+  "preDive_recheck_question": "この手順は完了しましたか?",
+  "preDive_recheck_yes": "はい、完了しました",
+  "preDive_recheck_no": "いいえ、戻ります",
+  "preDive_runner_reconfirmedLine": "{time}に再確認済み({elapsed}の中断後)",
+  "preDive_runner_recheckFailedLine": "再確認で未完了と判明、{time}",
   "preDive_runner_locked": "このチェックリストはロックされています",
   "preDive_sessions_title": "ダイブ前チェックリスト",
   "preDive_sessions_empty": "チェックリストの実行記録はまだありません",

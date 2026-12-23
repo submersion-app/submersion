@@ -1614,6 +1614,13 @@
       }
     }
   },
+  "preDive_recheck_title": "Has estado un rato fuera",
+  "preDive_recheck_body": "Tu última marca fue hace {elapsed}, en:",
+  "preDive_recheck_question": "¿Completaste este paso?",
+  "preDive_recheck_yes": "Sí, está hecho",
+  "preDive_recheck_no": "No, volver al paso",
+  "preDive_runner_reconfirmedLine": "Reconfirmado a las {time} tras una pausa de {elapsed}",
+  "preDive_runner_recheckFailedLine": "No estaba hecho al volver a comprobar, {time}",
   "preDive_runner_locked": "Esta lista de verificación está bloqueada",
   "preDive_sessions_title": "Listas previas a la inmersión",
   "preDive_sessions_empty": "Aún no hay listas ejecutadas",

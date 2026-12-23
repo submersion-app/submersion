@@ -1614,6 +1614,13 @@
       }
     }
   },
+  "preDive_recheck_title": "Esteve ausente durante algum tempo",
+  "preDive_recheck_body": "A sua última marcação foi há {elapsed}, em:",
+  "preDive_recheck_question": "Concluiu este passo?",
+  "preDive_recheck_yes": "Sim, está feito",
+  "preDive_recheck_no": "Não, voltar ao passo",
+  "preDive_runner_reconfirmedLine": "Reconfirmado às {time} após uma pausa de {elapsed}",
+  "preDive_runner_recheckFailedLine": "Não estava feito na nova verificação, {time}",
   "preDive_runner_locked": "Esta lista de verificação está bloqueada",
   "preDive_sessions_title": "Listas de Verificação Pré-Mergulho",
   "preDive_sessions_empty": "Ainda não há execuções de lista de verificação",

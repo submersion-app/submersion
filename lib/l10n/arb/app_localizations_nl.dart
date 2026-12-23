@@ -5867,6 +5867,33 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'Je was een tijdje weg';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return 'Je laatste vinkje was $elapsed geleden, bij:';
+  }
+
+  @override
+  String get preDive_recheck_question => 'Heb je deze stap voltooid?';
+
+  @override
+  String get preDive_recheck_yes => 'Ja, het is gedaan';
+
+  @override
+  String get preDive_recheck_no => 'Nee, breng me terug';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return 'Opnieuw bevestigd om $time na een pauze van $elapsed';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return 'Bij hercontrole niet gedaan, $time';
+  }
+
+  @override
   String get preDive_runner_locked => 'Deze checklist is vergrendeld';
 
   @override

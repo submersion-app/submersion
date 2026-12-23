@@ -1614,6 +1614,13 @@
       }
     }
   },
+  "preDive_recheck_title": "Je was een tijdje weg",
+  "preDive_recheck_body": "Je laatste vinkje was {elapsed} geleden, bij:",
+  "preDive_recheck_question": "Heb je deze stap voltooid?",
+  "preDive_recheck_yes": "Ja, het is gedaan",
+  "preDive_recheck_no": "Nee, breng me terug",
+  "preDive_runner_reconfirmedLine": "Opnieuw bevestigd om {time} na een pauze van {elapsed}",
+  "preDive_runner_recheckFailedLine": "Bij hercontrole niet gedaan, {time}",
   "preDive_runner_locked": "Deze checklist is vergrendeld",
   "preDive_sessions_title": "Pre-dive checklists",
   "preDive_sessions_empty": "Nog geen uitgevoerde checklists",

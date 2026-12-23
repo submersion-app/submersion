@@ -1614,6 +1614,13 @@
       }
     }
   },
+  "preDive_recheck_title": "Egy ideje nem voltál itt",
+  "preDive_recheck_body": "Az utolsó kipipált lépés {elapsed} ezelőtt:",
+  "preDive_recheck_question": "Elvégezted ezt a lépést?",
+  "preDive_recheck_yes": "Igen, kész",
+  "preDive_recheck_no": "Nem, vissza a lépéshez",
+  "preDive_runner_reconfirmedLine": "Újra megerősítve: {time}, {elapsed} szünet után",
+  "preDive_runner_recheckFailedLine": "Újraellenőrzéskor nem volt kész, {time}",
   "preDive_runner_locked": "Ez az ellenőrzőlista zárolva van",
   "preDive_sessions_title": "Merülés előtti ellenőrzőlisták",
   "preDive_sessions_empty": "Még nincsenek ellenőrzőlista-futtatások",

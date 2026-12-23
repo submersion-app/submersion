@@ -1,0 +1,253 @@
+import 'dart:async';
+
+import 'package:clock/clock.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/equipment/domain/entities/overdue_service_entry.dart';
+import 'package:submersion/features/pre_dive/data/repositories/pre_dive_session_repository.dart';
+import 'package:submersion/features/pre_dive/domain/checklist_recheck_pause.dart';
+import 'package:submersion/features/pre_dive/domain/entities/pre_dive_checklist_template.dart';
+import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.dart';
+import 'package:submersion/features/pre_dive/presentation/pages/pre_dive_session_runner_page.dart';
+import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/mock_providers.dart';
+
+typedef ItemWrite = ({
+  String itemId,
+  PreDiveItemState state,
+  double? valueNumber,
+  String? note,
+});
+
+/// An in-memory session store: writes change what the page's real providers
+/// read next, so a test can answer a dialog and then tap on. Stamps come from
+/// `package:clock`, which a widget test advances with `tester.pump(duration)`.
+class FakeRunStore implements PreDiveSessionRepository {
+  FakeRunStore(this.session, this.items, this.sections);
+
+  PreDiveSession session;
+  List<PreDiveSessionItem> items;
+  List<PreDiveSessionSection> sections;
+
+  final writes = <ItemWrite>[];
+  final reconfirmed = <String>[];
+  final failed = <String>[];
+  final completed = <String>[];
+
+  /// The run was completed on another device: every write is refused.
+  bool lockedElsewhere = false;
+
+  final _changes = StreamController<void>.broadcast();
+
+  void _refuseIfLocked() {
+    if (lockedElsewhere) throw StateError('locked');
+  }
+
+  void _replace(
+    String id,
+    PreDiveSessionItem Function(PreDiveSessionItem i) change,
+  ) {
+    items = [for (final i in items) i.id == id ? change(i) : i];
+    _changes.add(null);
+  }
+
+  @override
+  Stream<void> watchSessionsChanges() => _changes.stream;
+
+  @override
+  Future<PreDiveSession?> getSessionById(String id) async => session;
+
+  @override
+  Future<List<PreDiveSessionItem>> getItemsForSession(String id) async => items;
+
+  @override
+  Future<List<PreDiveSessionSection>> getSectionsForSession(String id) async =>
+      sections;
+
+  @override
+  Future<void> updateItemState({
+    required String sessionId,
+    required String itemId,
+    required PreDiveItemState state,
+    double? valueNumber,
+    String? valueText,
+    String? note,
+    List<OverdueServiceEntry>? overdueServices,
+    double? sourceValueNumber,
+  }) async {
+    _refuseIfLocked();
+    writes.add((
+      itemId: itemId,
+      state: state,
+      valueNumber: valueNumber,
+      note: note,
+    ));
+    _replace(
+      itemId,
+      (i) => i.copyWith(
+        state: state,
+        completedAt: state == PreDiveItemState.pending ? null : clock.now(),
+        reconfirmedAt: null,
+        valueNumber: valueNumber ?? i.valueNumber,
+        note: note ?? i.note,
+        sourceValueNumber: sourceValueNumber ?? i.sourceValueNumber,
+      ),
+    );
+  }
+
+  @override
+  Future<void> reconfirmItem({
+    required String sessionId,
+    required String itemId,
+  }) async {
+    _refuseIfLocked();
+    reconfirmed.add(itemId);
+    _replace(itemId, (i) => i.copyWith(reconfirmedAt: clock.now()));
+  }
+
+  @override
+  Future<void> failRecheck({
+    required String sessionId,
+    required String itemId,
+  }) async {
+    _refuseIfLocked();
+    failed.add(itemId);
+    _replace(
+      itemId,
+      (i) => i.copyWith(
+        state: PreDiveItemState.pending,
+        completedAt: null,
+        reconfirmedAt: null,
+        recheckFailedAt: clock.now(),
+      ),
+    );
+  }
+
+  @override
+  Future<void> completeSession(String id) async {
+    _refuseIfLocked();
+    completed.add(id);
+    session = session.copyWith(
+      status: PreDiveSessionStatus.completed,
+      completedAt: clock.now(),
+    );
+    _changes.add(null);
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+final _created = DateTime(2026, 12, 13);
+
+PreDiveSession run({
+  bool strict = true,
+  PreDiveSessionStatus status = PreDiveSessionStatus.inProgress,
+}) => PreDiveSession(
+  id: 's1',
+  templateName: 'CCR Build',
+  strictOrder: strict,
+  startedAt: _created,
+  status: status,
+  createdAt: _created,
+  updatedAt: _created,
+);
+
+/// 'Step [n]'. With [minutesAgo] it is resolved that long before now.
+PreDiveSessionItem step(
+  int n, {
+  String? title,
+  String notes = '',
+  PreDiveItemState? state,
+  int? minutesAgo,
+  bool required = true,
+  PreDiveItemType type = PreDiveItemType.check,
+  String? sectionId,
+  String? label,
+  String? unit,
+  double? min,
+  double? max,
+  double? value,
+  String? sourceItemId,
+}) => PreDiveSessionItem(
+  id: 'i$n',
+  sessionId: 's1',
+  title: title ?? 'Step $n',
+  notes: notes,
+  sortOrder: n,
+  sectionId: sectionId,
+  itemType: type,
+  isRequired: required,
+  state:
+      state ??
+      (minutesAgo == null ? PreDiveItemState.pending : PreDiveItemState.done),
+  completedAt: minutesAgo == null
+      ? null
+      : clock.now().subtract(Duration(minutes: minutesAgo)),
+  valueLabel: label,
+  valueUnit: unit,
+  valueMin: min,
+  valueMax: max,
+  valueNumber: value,
+  sourceItemId: sourceItemId,
+  createdAt: _created,
+  updatedAt: _created,
+);
+
+PreDiveSessionSection section(String id, String title, int order) =>
+    PreDiveSessionSection(
+      id: id,
+      sessionId: 's1',
+      title: title,
+      sortOrder: order,
+      createdAt: _created,
+      updatedAt: _created,
+    );
+
+/// Pumps the run screen over a [FakeRunStore] with the page's real providers.
+Future<FakeRunStore> pumpRun(
+  WidgetTester tester, {
+  required List<PreDiveSessionItem> items,
+  PreDiveSession? session,
+  List<PreDiveSessionSection> sections = const [],
+  ChecklistRecheckPause pause = ChecklistRecheckPause.min10,
+  SettingsNotifier? settings,
+  Size size = const Size(400, 800),
+  double textScale = 1,
+  List<dynamic> overrides = const [],
+}) async {
+  await tester.binding.setSurfaceSize(size);
+  addTearDown(() => tester.binding.setSurfaceSize(null));
+  final store = FakeRunStore(session ?? run(), items, sections);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        preDiveSessionRepositoryProvider.overrideWithValue(store),
+        settingsProvider.overrideWith(
+          (ref) =>
+              settings ??
+              MockSettingsNotifier(AppSettings(checklistRecheckPause: pause)),
+        ),
+        ...overrides.cast(),
+      ],
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(textScaler: TextScaler.linear(textScale)),
+          child: child!,
+        ),
+        home: const PreDiveSessionRunnerPage(sessionId: 's1'),
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return store;
+}

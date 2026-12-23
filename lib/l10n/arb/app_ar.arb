@@ -1614,6 +1614,13 @@
       }
     }
   },
+  "preDive_recheck_title": "لقد غبت لبعض الوقت",
+  "preDive_recheck_body": "كانت آخر خطوة أكملتها قبل {elapsed}:",
+  "preDive_recheck_question": "هل أكملت هذه الخطوة؟",
+  "preDive_recheck_yes": "نعم، اكتملت",
+  "preDive_recheck_no": "لا، أعدني إليها",
+  "preDive_runner_reconfirmedLine": "أُعيد التأكيد في {time} بعد توقف {elapsed}",
+  "preDive_runner_recheckFailedLine": "تبيّن عند إعادة التحقق أنها لم تُنفَّذ، {time}",
   "preDive_runner_locked": "قائمة التحقق هذه مقفلة",
   "preDive_sessions_title": "قوائم تحقق ما قبل الغوص",
   "preDive_sessions_empty": "لم يتم تنفيذ أي قائمة تحقق بعد",

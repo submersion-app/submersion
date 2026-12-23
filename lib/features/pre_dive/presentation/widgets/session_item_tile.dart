@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
@@ -320,6 +322,25 @@ class SessionItemTile extends ConsumerWidget {
           units.formatTime(item.completedAt),
           style: theme.textTheme.bodySmall,
         ),
+      // What the diver answered at a pause re-check (issue #6075). A step
+      // caught not done keeps saying so after it is ticked again.
+      if (item.recheckFailedAt != null)
+        _RecheckLine(
+          icon: Icons.undo,
+          color: theme.colorScheme.error,
+          text: l10n.preDive_runner_recheckFailedLine(
+            units.formatTime(item.recheckFailedAt),
+          ),
+        ),
+      if (item.reconfirmedAfter case final pause?)
+        _RecheckLine(
+          icon: Icons.done_all,
+          color: theme.colorScheme.onSurfaceVariant,
+          text: l10n.preDive_runner_reconfirmedLine(
+            units.formatTime(item.validReconfirmedAt),
+            formatElapsed(l10n, pause),
+          ),
+        ),
     ];
 
     final dimmed = !actionable && item.state == PreDiveItemState.pending;
@@ -377,4 +398,38 @@ class SessionItemTile extends ConsumerWidget {
 
     return dimmed ? Opacity(opacity: 0.4, child: tile) : tile;
   }
+}
+
+/// One re-check answer under a step: an icon beside the words, so it does not
+/// rest on colour alone.
+class _RecheckLine extends StatelessWidget {
+  const _RecheckLine({
+    required this.icon,
+    required this.color,
+    required this.text,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: Spacing.s2),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 16, color: color),
+        const SizedBox(width: Spacing.s4),
+        Expanded(
+          child: Text(
+            text,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: color),
+          ),
+        ),
+      ],
+    ),
+  );
 }
