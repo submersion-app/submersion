@@ -74593,6 +74593,9 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get lakeMap_action_sites => 'Ugrás egy merülőhelyre';
+
+  @override
   String get buddies_list_groupBy_none => 'Nincs';
 
   @override

@@ -73921,6 +73921,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get lakeMap_action_sites => 'Go to a dive site';
+
+  @override
   String get buddies_list_groupBy_none => 'None';
 
   @override

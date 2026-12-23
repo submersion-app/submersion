@@ -76279,6 +76279,9 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get lakeMap_action_sites => 'الانتقال إلى موقع غوص';
+
+  @override
   String get buddies_list_groupBy_none => 'بلا';
 
   @override

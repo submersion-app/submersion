@@ -73514,6 +73514,9 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get lakeMap_action_sites => 'מעבר לאתר צלילה';
+
+  @override
   String get buddies_list_groupBy_none => 'ללא';
 
   @override

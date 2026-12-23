@@ -21471,6 +21471,7 @@
   "lakeMap_offline_cache_clearFailed": "Néhány tócsempe használatban van, ezért nem törlődött. Zárd be a tótérképet, és próbáld újra.",
   "lakeMap_offline_removeFailed": "{lake} használatban van, ezért nem sikerült teljesen eltávolítani. Zárd be a tótérképet, és próbáld újra.",
   "lakeMap_overlay_open": "{lake} 3D-ben",
+  "lakeMap_action_sites": "Ugrás egy merülőhelyre",
   "buddies_list_groupBy_none": "Nincs",
   "buddies_list_groupBy_group": "Búvártárs-csoport",
   "buddies_list_groupBy_tag": "Címke",

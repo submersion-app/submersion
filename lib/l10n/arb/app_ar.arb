@@ -21471,6 +21471,7 @@
   "lakeMap_offline_cache_clearFailed": "بعض مربعات البحيرات قيد الاستخدام ولم تُحذف. أغلق خريطة البحيرات وحاول مجددًا.",
   "lakeMap_offline_removeFailed": "{lake} قيد الاستخدام ولم تتم إزالتها بالكامل. أغلق خريطة البحيرات وحاول مجددًا.",
   "lakeMap_overlay_open": "{lake} ثلاثي الأبعاد",
+  "lakeMap_action_sites": "الانتقال إلى موقع غوص",
   "buddies_list_groupBy_none": "بلا",
   "buddies_list_groupBy_group": "مجموعة الرفاق",
   "buddies_list_groupBy_tag": "وسم",

@@ -116465,6 +116465,12 @@ abstract class AppLocalizations {
   /// **'{lake} in 3D'**
   String lakeMap_overlay_open(String lake);
 
+  /// 3D lake map: app bar button and sheet title; lists the diver's dive sites in the lake, picking one flies the camera there
+  ///
+  /// In en, this message translates to:
+  /// **'Go to a dive site'**
+  String get lakeMap_action_sites;
+
   /// Buddies list grouping option: no grouping
   ///
   /// In en, this message translates to:

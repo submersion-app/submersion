@@ -74599,6 +74599,9 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get lakeMap_action_sites => 'Naar een duikstek gaan';
+
+  @override
   String get buddies_list_groupBy_none => 'Geen';
 
   @override

@@ -182,6 +182,32 @@ Map tiles are cached locally after the first load, so the map remains usable in 
 
 A downloaded region saves the basemap (Nautical saves its labels too), NOAA charts when that overlay is on, and depth contours when that switch is on. Depth for a region is kept until you delete the region, up to 400 squares (about 160 by 160 km); for a larger region it covers the middle, and the download dialog says so. The depth is saved after the tiles, and the download card shows how many squares are done. Seamarks are never downloaded: OpenSeaMap allows no bulk downloads, so they are shown only where you have browsed with a connection.
 
+## 3D lake map
+
+For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D, and a few more), the **3D lake map** lets you fly freely over the lake bed and its shore. While it is new, it is only in builds that switch it on; the web version does not have it.
+
+**Opening it:**
+
+- On the dive sites map, the cube button in the toolbar opens **Lakes in 3D**, a list of the lakes; pick one.
+- From zoom 10, each lake on the dive sites map is outlined. Tap the water to get a **<lake> in 3D** button.
+- On a site in such a lake, the site's 3D seascape is drawn from the same data, and **Open in the 3D lake map** expands it to full screen, starting at that site and showing its dive paths.
+
+**Moving around:** one finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms towards the pointer and the middle button drags the map; W, A, S, D, Q and E fly, Shift flies faster. The **Controls** button explains this and can reverse the drag directions. The home button goes back to the start view.
+
+**Your dive sites** in the lake are shown as markers; tap one to open the site. The place button in the toolbar lists them by name, and picking one flies the camera there.
+
+**What the ground shows** follows the 3D seascape's appearance settings:
+
+| Surface | Lake bed | Shore |
+|---------|----------|-------|
+| **Depth** | Depth colours | Land colours |
+| **Imagery** | The map | The map |
+| **Blend** | Depth colours | The map |
+
+The map is your basemap (Street Map, Topographic or Satellite). Steep slopes keep their depth and land colours, since a map seen from above would be stretched into streaks there. Nautical has no data inland, so with it the lake keeps its depth colours. Offline, or where a map tile cannot be loaded, the ground shows depth colours there and tries again later. Contour lines, the depth ramp and your own contour levels come from the same settings; the legend shows the depth scale in your depth unit, and the credits below name the depth data and the map.
+
+**Offline:** **Settings > Data > Offline maps** has a **3D lake map** section: download a lake to view it without a connection, update or remove an offline copy, and delete the lake tiles kept from viewing. The map imagery is not part of an offline lake.
+
 ## List, table, and filter views
 
 The site list supports three display modes, **Detailed**, **Compact**, and **Table**, selectable from the overflow menu (three-dot icon in the app bar). **Group by** **Country & region** gathers the list under collapsible country and region headings. Table mode shows a customizable column grid; tap the column-settings icon to add, remove, reorder, or pin columns from the full set of site fields.

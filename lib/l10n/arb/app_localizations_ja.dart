@@ -71910,6 +71910,9 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get lakeMap_action_sites => 'ダイビングサイトへ移動';
+
+  @override
   String get buddies_list_groupBy_none => 'なし';
 
   @override

@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:http/http.dart' as http;
 
 import 'package:submersion/features/lake_map/data/lake_outlines_reader.dart';
@@ -163,7 +164,12 @@ class LakePackClient {
 
   static LakePackManifest _parseManifest(String source) {
     try {
-      return LakePackManifest.parse(source);
+      return LakePackManifest.parse(
+        source,
+        // A pack built locally is tested over the pipeline's plain-http
+        // test server; release builds take https only.
+        allowLoopbackHttp: kDebugMode,
+      );
     } on LakePackManifestException catch (e) {
       throw LakePackException(
         e.reason == LakePackManifestFailure.unsupportedFormat

@@ -41,8 +41,11 @@ class LakePackSource implements BathymetrySource {
     this.maxCells = 2048,
     this.maxTiles = 64,
     this.reachMeters = 4000,
+    this.goneAfter = const Duration(minutes: 10),
+    DateTime Function()? clock,
   }) : _locator = locator,
-       _tiles = tiles;
+       _tiles = tiles,
+       _clock = clock ?? DateTime.now;
 
   /// At most this many tiles per grid: a coarser zoom is taken before more.
   final int maxTiles;
@@ -51,6 +54,11 @@ class LakePackSource implements BathymetrySource {
   /// a point whose square a pack lake may cross, and the fetch then decides
   /// with its own span.
   final double reachMeters;
+
+  /// How long an archive has to stay missing (HTTP 404) before it counts as
+  /// gone: the pack replaces a release's files in place, and for a few
+  /// minutes the file is not there.
+  final Duration goneAfter;
 
   /// The grid source id of [water]: origin source (for the caption), water
   /// and revision (archive and reference level, so grids of an old revision
@@ -75,6 +83,11 @@ class LakePackSource implements BathymetrySource {
 
   final Future<LakeLocator?> Function() _locator;
   final Future<LakeTileRepository?> Function() _tiles;
+
+  final DateTime Function() _clock;
+
+  /// When each archive now missing (by its URL) was first found missing.
+  final Map<Uri, DateTime> _missingSince = {};
 
   /// Cells across the span the zoom level is chosen for.
   final int targetCells;
@@ -193,7 +206,20 @@ class LakePackSource implements BathymetrySource {
               }
             }),
       ]);
+      _missingSince.remove(water.asset.url);
     } on RangeReadException catch (e) {
+      // An archive that is gone (a moved release) stays so: falling through
+      // without a failure lets the source behind it be cached, instead of
+      // every lookup in the pack's lakes retrying for good. A refusal (403)
+      // may be lifted, and one only just missing may be a file being
+      // replaced, so these stay a failure and cache nothing: a fallback
+      // cached for them would stay after the archive is back.
+      if (!e.transient &&
+          e.unreadable &&
+          (e.status != 404 || _staysMissing(water.asset.url))) {
+        _log.warning('Lake archive unreachable', error: e);
+        throw BathymetryNoDataException('lake archive unreachable: $e');
+      }
       throw BathymetryFetchException('lake tiles: $e');
     } on PmTilesException catch (e) {
       _log.warning('Lake archive unreadable', error: e);
@@ -299,6 +325,14 @@ class LakePackSource implements BathymetrySource {
       resolutionMeters: grid.cellLat * _metresPerDegree,
       fetchedAt: DateTime.now(),
     );
+  }
+
+  /// Notes that the archive at [url] is missing now, and tells whether it
+  /// already was [goneAfter] ago, with no read of it since.
+  bool _staysMissing(Uri url) {
+    final now = _clock();
+    final since = _missingSince.putIfAbsent(url, () => now);
+    return now.difference(since) >= goneAfter;
   }
 
   /// Decodes on a background isolate. Static, so the closure sent there

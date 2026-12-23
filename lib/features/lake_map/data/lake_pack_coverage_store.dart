@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/services/logger_service.dart';
@@ -27,7 +28,11 @@ class LakePackCoverageStore {
     try {
       if (!await _manifest.exists()) return null;
       final source = await _manifest.readAsString();
-      final manifest = LakePackManifest.parse(source);
+      // As LakePackClient took it: a debug build's loopback test pack too.
+      final manifest = LakePackManifest.parse(
+        source,
+        allowLoopbackHttp: kDebugMode,
+      );
       final asset = manifest.outlines;
       if (asset == null) {
         return LakePackRelease(

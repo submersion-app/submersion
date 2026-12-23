@@ -21471,6 +21471,7 @@
   "lakeMap_offline_cache_clearFailed": "Alguns blocos de lagos estão em uso e não foram eliminados. Feche o mapa de lagos e tente novamente.",
   "lakeMap_offline_removeFailed": "{lake} está em uso e não foi possível removê-lo por completo. Feche o mapa de lagos e tente novamente.",
   "lakeMap_overlay_open": "{lake} em 3D",
+  "lakeMap_action_sites": "Ir para um local de mergulho",
   "buddies_list_groupBy_none": "Nenhum",
   "buddies_list_groupBy_group": "Grupo de companheiros",
   "buddies_list_groupBy_tag": "Etiqueta",

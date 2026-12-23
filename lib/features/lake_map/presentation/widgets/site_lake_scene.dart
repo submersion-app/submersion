@@ -18,6 +18,7 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_retry.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
@@ -118,12 +119,16 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     final repositoryAsync = ref.watch(lakeTileRepositoryProvider);
     final overlay = overlayAsync.value;
     final repository = repositoryAsync.value;
-    if (overlayAsync.hasError || repositoryAsync.hasError) {
+    // Only with nothing to draw: a reload that fails keeps the last value,
+    // and the message would tear the running view down, its camera and
+    // every loaded tile with it.
+    if ((overlay == null && overlayAsync.hasError) ||
+        (repository == null && repositoryAsync.hasError)) {
       return LakeMapMessage(
         text: l10n.lakeMap_error_load,
         onRetry: () {
           if (overlayAsync.hasError) {
-            ref.invalidate(lakeSiteOverlayProvider(request));
+            retryLakeSiteOverlay(ref, request, waterId: widget.water.id);
           }
           // Down to its source: the repository waits on the cache and the
           // offline store, and an error there would come back unchanged.
@@ -172,6 +177,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     final water = widget.water;
     final read = copy.value?.waters.single ?? water;
     final staticMarkers = _markers(overlay, paths);
+    final imagery = ref.watch(lakeImageryClientProvider);
 
     return Stack(
       fit: StackFit.expand,
@@ -195,6 +201,9 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
               ),
               exaggeration: exaggeration,
               look: look,
+              imagery: imagery == null
+                  ? null
+                  : (read: imagery.tile, maxZoom: imagery.maxZoom),
               showWater: true,
               paths: paths,
               showPaths:
@@ -230,28 +239,38 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
             bottom: Spacing.s8,
             // Clear of a notch in landscape where the view fills the screen;
             // the card of a scrolling page is not at its edges.
-            child: SafeArea(
-              left: !widget.insideScrollingPage,
-              right: !widget.insideScrollingPage,
-              top: false,
-              bottom: false,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  LakeMapLegend(deepestMeters: look.legendDeepestMeters),
-                  const SizedBox(height: Spacing.s4),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: LakeMapAttribution(
-                      sources: lakeCreditOf(
-                        water,
-                        published: manifest,
-                        copy: copy.value,
+            // Touches and the wheel go through to the terrain, as on the
+            // full lake map.
+            child: IgnorePointer(
+              child: SafeArea(
+                left: !widget.insideScrollingPage,
+                right: !widget.insideScrollingPage,
+                top: false,
+                bottom: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    LakeMapLegend(
+                      deepestMeters: look.legendDeepestMeters,
+                      bands: look.rampBands,
+                    ),
+                    const SizedBox(height: Spacing.s4),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: LakeMapAttribution(
+                        sources: lakeCreditOf(
+                          water,
+                          published: manifest,
+                          copy: copy.value,
+                        ),
+                        imageryCredit: look.wantsImagery
+                            ? imagery?.attribution
+                            : null,
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),

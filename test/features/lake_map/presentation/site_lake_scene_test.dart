@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -255,6 +256,45 @@ void main() {
     );
     await tester.pumpWidget(const SizedBox.shrink());
     expect((await legend(insideScrollingPage: true)).right, 852 - 8);
+  });
+
+  testWidgets('a reload that fails leaves the drawn lake on screen', (
+    tester,
+  ) async {
+    var fails = false;
+    await pumpScene(
+      tester,
+      load: () async => fails ? throw StateError('query failed') : overlay,
+    );
+    final terrain = tester.state(find.byType(LakeTerrainView));
+    fails = true;
+    ProviderScope.containerOf(
+      tester.element(find.byType(SiteLakeScene)),
+    ).invalidate(
+      lakeSiteOverlayProvider((siteId: 'here', isolatePaths: false)),
+    );
+    for (var i = 0; i < 4; i++) {
+      await tester.pump();
+    }
+    expect(find.text('Retry'), findsNothing);
+    expect(tester.state(find.byType(LakeTerrainView)), same(terrain));
+    // Riverpod keeps asking for a while; take the page down first.
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(minutes: 1));
+  });
+
+  testWidgets('the legend and the credit let touches through', (tester) async {
+    await pumpScene(tester);
+    view(tester).onStatus!(LakeViewStatus.ready);
+    await tester.pump();
+    for (final key in ['lakeMapLegend', 'lakeMapAttribution']) {
+      final overlay = find.byKey(ValueKey(key));
+      final hits = tester
+          .hitTestOnBinding(tester.getCenter(overlay))
+          .path
+          .map((entry) => entry.target);
+      expect(hits, isNot(contains(tester.renderObject(overlay))), reason: key);
+    }
   });
 
   testWidgets('switched off overlays leave their markers out', (tester) async {

@@ -21471,6 +21471,7 @@
   "lakeMap_offline_cache_clearFailed": "חלק מאריחי האגמים בשימוש ולא נמחקו. סגור את מפת האגמים ונסה שוב.",
   "lakeMap_offline_removeFailed": "{lake} בשימוש ולא הוסר במלואו. סגור את מפת האגמים ונסה שוב.",
   "lakeMap_overlay_open": "{lake} בתלת-ממד",
+  "lakeMap_action_sites": "מעבר לאתר צלילה",
   "buddies_list_groupBy_none": "ללא",
   "buddies_list_groupBy_group": "קבוצת חברי צוללים",
   "buddies_list_groupBy_tag": "תגית",

@@ -4,6 +4,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_scene/scene.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
+import 'package:submersion/features/lake_map/presentation/render/lake_flight.dart';
+
 /// The 3D lake map's camera: a [FlyCameraController] with map-like touch and
 /// wheel input on top of the keyboard. One finger (left mouse button) looks
 /// around, a pinch (mouse wheel) moves towards the point between the fingers
@@ -49,8 +51,84 @@ class LakeCameraController extends FlyCameraController {
   Offset _oriented(Offset d) =>
       Offset(invertX ? -d.dx : d.dx, invertY ? -d.dy : d.dy);
 
+  LakeFlight? _flight;
+
+  /// The pose the last flight step set, to turn by the difference only.
+  LakePose? _flightPose;
+
+  /// Whether a flight ([flyTo] or [flyHome]) is under way.
+  bool get flying => _flight != null;
+
+  /// Whether the flight under way goes [home]. It ends on the pose [home]
+  /// had when it started: call [flyHome] again after changing that.
+  bool get flyingHome => _flyingHome;
+  bool _flyingHome = false;
+
+  /// Flies to look at local point [target] from [distance] metres back along
+  /// the current heading and [height] metres above the water surface. Any
+  /// input takes the camera back from the flight.
+  void flyTo(vm.Vector3 target, {double height = 160, double distance = 320}) {
+    final now = _pose();
+    final heading = vm.Vector3(-math.sin(now.yaw), 0, -math.cos(now.yaw));
+    final end = target - heading * distance
+      ..y = height;
+    _fly((
+      position: end,
+      yaw: now.yaw,
+      pitch: -math.atan2(height - target.y, distance),
+    ));
+  }
+
+  /// Flies back to [home], looking along [homeYaw] and [homePitch]: after
+  /// turning the map, putting back the position alone could leave the view
+  /// facing away from the lake.
+  void flyHome() {
+    final h = home;
+    if (h == null) return;
+    _fly((position: h.clone(), yaw: homeYaw, pitch: homePitch));
+    _flyingHome = true;
+  }
+
+  /// The camera's pose, with the direction [look] steers towards: a flight
+  /// turns by differences from there.
+  LakePose _pose() => (position: position, yaw: _turnYaw, pitch: _turnPitch);
+
+  void _fly(LakePose to) {
+    final from = _pose();
+    _flyingHome = false;
+    _flightPose = from;
+    _flight = LakeFlight(from: from, to: to);
+  }
+
+  /// Moves the camera along the flight by [dt] seconds; call once per frame
+  /// before [update]. False when no flight is under way.
+  bool advanceFlight(double dt) {
+    final flight = _flight;
+    final last = _flightPose;
+    if (flight == null || last == null) return false;
+    final pose = flight.step(dt);
+    position = pose.position;
+    look(
+      Offset(
+        (pose.yaw - last.yaw) / lookSensitivity,
+        -(pose.pitch - last.pitch) / lookSensitivity,
+      ),
+    );
+    _flightPose = pose;
+    if (flight.done) stopFlight();
+    return true;
+  }
+
+  /// Ends a flight where it is, for input or another camera move.
+  void stopFlight() {
+    _flight = null;
+    _flightPose = null;
+    _flyingHome = false;
+  }
+
   @override
   void handleDragUpdate(Offset delta) {
+    stopFlight();
     if (!grabPan) {
       super.handleDragUpdate(_oriented(delta));
       return;
@@ -278,6 +356,7 @@ class LakeCameraController extends FlyCameraController {
 
   @override
   void handleScaleUpdate(double scaleFactor, Offset focalDelta) {
+    stopFlight();
     if (rotating) return;
     if (scaleFactor > 0 && scaleFactor != 1.0) {
       // Spread (factor > 1) moves towards the point between the fingers,
@@ -300,6 +379,7 @@ class LakeCameraController extends FlyCameraController {
   /// its view turns with it, so the spot stays under the fingers.
   void rotateMap(double screenAngle) {
     if (screenAngle == 0 || !screenAngle.isFinite) return;
+    stopFlight();
     // Content follows the fingers: a clockwise turn on screen turns the
     // view to the left.
     final d = -screenAngle;
@@ -358,11 +438,12 @@ class LakeCameraController extends FlyCameraController {
         (homePitch - _turnPitch).abs() < 1e-3;
   }
 
-  /// Puts the camera back on its start pose, view direction included: a
-  /// diver who turned away from the lake faces it again (PR review).
+  /// Puts the camera back on its start pose at once, view direction
+  /// included; [flyHome] flies there.
   void goHome() {
     final h = home;
     if (h == null) return;
+    stopFlight();
     position = h.clone();
     // The short way round: the yaw goal keeps every full turn made.
     var turn = (homeYaw - _turnYaw) % (2 * math.pi);
@@ -455,18 +536,20 @@ class LakeCameraController extends FlyCameraController {
     // repeats of a key that flies already become a shortcut: a modifier
     // touched while flying forward would close the page (Ctrl+W).
     final flies = event is KeyRepeatEvent && _flying.contains(key);
-    if (event is! KeyUpEvent && HardwareKeyboard.instance.isMetaPressed) {
-      // While Cmd is held macOS reports no key's release: a key held before
-      // it would keep the camera flying. It stays in [_flying], so its
-      // repeats still do not become a shortcut.
-      super.releaseInput();
-      return flies;
+    if (event is! KeyUpEvent && _shortcutModifierHeld) {
+      if (HardwareKeyboard.instance.isMetaPressed) {
+        // macOS reports no release of a letter while Cmd is held: a key held
+        // from before would keep the camera flying. Its repeats stay ours.
+        super.releaseInput();
+        return flies;
+      }
+      if (!flies) return false;
     }
-    if (event is! KeyUpEvent && !flies && _shortcutModifierHeld) return false;
+    if (event is KeyDownEvent) stopFlight();
     if (event is KeyDownEvent &&
         key == LogicalKeyboardKey.home &&
         home != null) {
-      goHome();
+      flyHome();
       return true;
     }
     final handled = super.handleKeyEvent(event);
@@ -481,6 +564,7 @@ class LakeCameraController extends FlyCameraController {
   @override
   void handleScroll(double scrollDelta) {
     if (!scrollZooms && !zoomModifierHeld()) return;
+    stopFlight();
     _zoomBy(-scrollDelta / 100 * _grabDistance() * 0.3);
   }
 }

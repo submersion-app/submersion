@@ -75201,6 +75201,9 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String get lakeMap_action_sites => 'Aller à un site de plongée';
+
+  @override
   String get buddies_list_groupBy_none => 'Aucun';
 
   @override

@@ -21471,6 +21471,7 @@
   "lakeMap_offline_cache_clearFailed": "Algunas teselas de lagos están en uso y no se eliminaron. Cierra el mapa de lagos e inténtalo de nuevo.",
   "lakeMap_offline_removeFailed": "{lake} está en uso y no se pudo eliminar por completo. Cierra el mapa de lagos e inténtalo de nuevo.",
   "lakeMap_overlay_open": "{lake} en 3D",
+  "lakeMap_action_sites": "Ir a un punto de buceo",
   "buddies_list_groupBy_none": "Ninguno",
   "buddies_list_groupBy_group": "Grupo de compañeros",
   "buddies_list_groupBy_tag": "Etiqueta",

@@ -70341,6 +70341,9 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get lakeMap_action_sites => '前往潜水点';
+
+  @override
   String get buddies_list_groupBy_none => '无';
 
   @override

@@ -74899,6 +74899,9 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get lakeMap_action_sites => 'Zu einem Tauchplatz fliegen';
+
+  @override
   String get buddies_list_groupBy_none => 'Keine';
 
   @override

@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
@@ -17,6 +18,7 @@ import 'package:submersion/features/lake_map/presentation/render/lake_terrain_vi
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_controls_sheet.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_site_list_sheet.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -40,16 +42,35 @@ class LakeMapPage extends ConsumerStatefulWidget {
 
 class _LakeMapPageState extends ConsumerState<LakeMapPage> {
   final _HomeRequests _home = _HomeRequests();
+  final LakeFlyRequests _fly = LakeFlyRequests();
   LakeViewStatus _status = LakeViewStatus.starting;
 
   /// Bumped by the retry after the first tiles failed: a new view starts
   /// over with fresh readers and no backoff.
   int _attempt = 0;
 
+  /// The site last flown to from the list, highlighted like the focus site.
+  String? _pickedSiteId;
+
   @override
   void dispose() {
     _home.dispose();
+    _fly.dispose();
     super.dispose();
+  }
+
+  /// Lists the lake's sites; the one picked is flown to and highlighted.
+  Future<void> _pickSite(List<DiveSite> sites) async {
+    final site = await showLakeSiteListSheet(context, sites);
+    final location = site?.location;
+    if (!mounted || site == null || location == null) return;
+    setState(() => _pickedSiteId = site.id);
+    _fly.flyTo(
+      LakeOverlayPoint(
+        longitude: location.longitude,
+        latitude: location.latitude,
+      ),
+    );
   }
 
   @override
@@ -59,14 +80,24 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     final repository = ref.watch(lakeTileRepositoryProvider);
     final manifest = ref.watch(lakeScreenManifestProvider).value;
     final title = water.value?.name ?? l10n.lakeMap_title;
+    final sites =
+        ref.watch(lakeSitesProvider(widget.waterId)).value ?? const [];
+    final ready = _status == LakeViewStatus.ready;
     return Scaffold(
       appBar: AppBar(
         title: Text(title),
         actions: [
           IconButton(
+            icon: const Icon(Icons.place_outlined),
+            tooltip: l10n.lakeMap_action_sites,
+            onPressed: ready && sites.any((s) => s.location != null)
+                ? () => _pickSite(sites)
+                : null,
+          ),
+          IconButton(
             icon: const Icon(Icons.home_outlined),
             tooltip: l10n.lakeMap_action_home,
-            onPressed: _status == LakeViewStatus.ready ? _home.request : null,
+            onPressed: ready ? _home.request : null,
           ),
           IconButton(
             icon: const Icon(Icons.tune),
@@ -158,7 +189,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
             label: site.name,
             longitude: location.longitude,
             latitude: location.latitude,
-            highlighted: site.id == focusSiteId,
+            highlighted: site.id == (_pickedSiteId ?? focusSiteId),
           ),
     ];
     final appearance = ref.watch(
@@ -182,6 +213,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
       feet: feet,
     );
     final center = focus?.center;
+    final imagery = ref.watch(lakeImageryClientProvider);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -199,6 +231,9 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           paths: focus?.paths ?? const [],
           look: look,
           exaggeration: exaggeration,
+          imagery: imagery == null
+              ? null
+              : (read: imagery.tile, maxZoom: imagery.maxZoom),
           focus: center == null
               ? null
               : LakeOverlayPoint(
@@ -206,6 +241,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
                   latitude: center.latitude,
                 ),
           homeRequests: _home,
+          flyRequests: _fly,
           onStatus: (s) => setState(() => _status = s),
           markerBuilder: (context, marker) => LakeSiteMarker(
             label: marker.label,
@@ -217,7 +253,8 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           const Center(child: CircularProgressIndicator()),
         if (_status == LakeViewStatus.unsupported)
           LakeMapMessage(text: context.l10n.lakeMap_error_unsupported),
-        // The archive did not answer: say so instead of an empty sky.
+        // Over the blank scene, which keeps retrying underneath and takes
+        // the message away when a tile arrives.
         if (_status == LakeViewStatus.failed)
           LakeMapMessage(
             text: context.l10n.lakeMap_error_load,
@@ -225,6 +262,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
               _attempt++;
               _status = LakeViewStatus.starting;
             }),
+            opaque: true,
           ),
         // Both let touches and the wheel through to the terrain: there is
         // nothing to tap on them, and a drag may well start there.
@@ -237,7 +275,10 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
               child: SafeArea(
                 left: false,
                 bottom: false,
-                child: LakeMapLegend(deepestMeters: look.legendDeepestMeters),
+                child: LakeMapLegend(
+                  deepestMeters: look.legendDeepestMeters,
+                  bands: look.rampBands,
+                ),
               ),
             ),
           ),
@@ -258,6 +299,9 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
                       published: manifest,
                       copy: copy.value,
                     ),
+                    imageryCredit: look.wantsImagery
+                        ? imagery?.attribution
+                        : null,
                   ),
                 ),
               ),

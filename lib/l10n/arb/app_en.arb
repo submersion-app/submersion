@@ -43307,6 +43307,8 @@
   "@lakeMap_offline_removeFailed": {"description": "Offline maps page, 3D lake map section: removing a lake's offline copy left files behind because one is in use", "placeholders": {"lake": {"type": "String"}}},
   "lakeMap_overlay_open": "{lake} in 3D",
   "@lakeMap_overlay_open": {"description": "Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map", "placeholders": {"lake": {"type": "String"}}},
+  "lakeMap_action_sites": "Go to a dive site",
+  "@lakeMap_action_sites": {"description": "3D lake map: app bar button and sheet title; lists the diver's dive sites in the lake, picking one flies the camera there"},
   "buddies_list_groupBy_none": "None",
   "@buddies_list_groupBy_none": {"description": "Buddies list grouping option: no grouping"},
   "buddies_list_groupBy_group": "Buddy group",

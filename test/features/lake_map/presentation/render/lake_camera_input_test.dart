@@ -1,8 +1,10 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_scene/scene.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_camera_input.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
 /// Reproduces: after a middle-drag and/or a wheel zoom, a left drag must
@@ -192,6 +194,173 @@ void main() {
     // Fingers down: the ground comes towards the viewer, camera moves forward
     // (-Z at yaw 0).
     expect(moved.z, lessThan(0));
+  });
+
+  group('in a scrolling page', () {
+    const overLake = Offset(400, 200);
+
+    /// The lake as a card at the top of a page, as on the site page, or on a
+    /// page of its own.
+    Future<LakeCameraController> card(
+      WidgetTester tester, {
+      bool insideScrollingPage = true,
+    }) async {
+      final fly = LakeCameraController(position: vm.Vector3(0, 100, 0))
+        ..scrollZooms = !insideScrollingPage;
+      Node(name: 'camera').addComponent(fly);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ListView(
+            children: [
+              SizedBox(
+                height: 400,
+                child: LakeCameraInput(
+                  camera: fly,
+                  insideScrollingPage: insideScrollingPage,
+                  child: const ColoredBox(color: Colors.black),
+                ),
+              ),
+              const SizedBox(height: 2000),
+            ],
+          ),
+        ),
+      );
+      return fly;
+    }
+
+    double scrolled(WidgetTester tester) =>
+        tester.state<ScrollableState>(find.byType(Scrollable)).position.pixels;
+
+    Future<void> trackpad(
+      WidgetTester tester, {
+      Offset step = Offset.zero,
+      double zoomStep = 0,
+    }) async {
+      final pad = TestPointer(7, PointerDeviceKind.trackpad);
+      await tester.sendEventToBinding(pad.panZoomStart(overLake));
+      for (var i = 1; i <= 5; i++) {
+        await tester.sendEventToBinding(
+          pad.panZoomUpdate(
+            overLake,
+            pan: step * i.toDouble(),
+            scale: 1 + i * zoomStep,
+          ),
+        );
+        await tester.pump();
+      }
+      await tester.sendEventToBinding(pad.panZoomEnd());
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a trackpad swipe scrolls the page, however quick', (
+      tester,
+    ) async {
+      final fly = await card(tester);
+      final p0 = fly.position.clone();
+      final f0 = fly.forward.clone();
+      await trackpad(tester, step: const Offset(0, -40));
+      fly.update(1);
+      expect(scrolled(tester), greaterThan(0));
+      expect((fly.position - p0).length, lessThan(1e-6));
+      expect((fly.forward - f0).length, lessThan(1e-6));
+    });
+
+    testWidgets('a sideways trackpad swipe leaves the view alone', (
+      tester,
+    ) async {
+      final fly = await card(tester);
+      final p0 = fly.position.clone();
+      await trackpad(tester, step: const Offset(40, 0));
+      expect((fly.position - p0).length, lessThan(1e-6));
+    });
+
+    testWidgets('a trackpad pinch zooms towards the pointer', (tester) async {
+      final fly = await card(tester);
+      final p0 = fly.position.clone();
+      await trackpad(tester, zoomStep: 0.1);
+      expect((fly.position - p0).dot(fly.forward), greaterThan(1));
+      expect(fly.zoomFocus, overLake);
+      expect(scrolled(tester), 0);
+    });
+
+    testWidgets('one finger looks around, two zoom', (tester) async {
+      final fly = await card(tester);
+      fly.update(1);
+      final f0 = fly.forward.clone();
+      final p0 = fly.position.clone();
+      final look = await tester.startGesture(overLake);
+      for (var i = 0; i < 5; i++) {
+        await look.moveBy(const Offset(30, 0));
+        await tester.pump();
+      }
+      await look.up();
+      await tester.pump();
+      fly.update(1);
+      expect((fly.forward - f0).length, greaterThan(1e-3));
+      expect((fly.position - p0).length, lessThan(1e-6));
+
+      final a = await tester.startGesture(const Offset(350, 200));
+      final b = await tester.startGesture(const Offset(450, 200));
+      for (var i = 0; i < 5; i++) {
+        await a.moveBy(const Offset(-20, 0));
+        await b.moveBy(const Offset(20, 0));
+        await tester.pump();
+      }
+      await a.up();
+      await b.up();
+      await tester.pump();
+      expect((fly.position - p0).length, greaterThan(1));
+    });
+
+    testWidgets('the wheel scrolls the page', (tester) async {
+      final fly = await card(tester);
+      final p0 = fly.position.clone();
+      final mouse = TestPointer(9, PointerDeviceKind.mouse);
+      await tester.sendEventToBinding(mouse.hover(overLake));
+      await tester.sendEventToBinding(mouse.scroll(const Offset(0, 100)));
+      await tester.pumpAndSettle();
+      expect(scrolled(tester), greaterThan(0));
+      expect((fly.position - p0).length, lessThan(1e-6));
+    });
+
+    testWidgets('the keys move the view only once it has the focus', (
+      tester,
+    ) async {
+      final fly = await card(tester);
+      final p0 = fly.position.clone();
+      Future<void> forward() async {
+        await tester.sendKeyDownEvent(LogicalKeyboardKey.keyW);
+        fly.update(0.5);
+        await tester.sendKeyUpEvent(LogicalKeyboardKey.keyW);
+        fly.update(5);
+      }
+
+      await forward();
+      expect((fly.position - p0).length, lessThan(1e-6));
+      Focus.of(tester.element(find.byType(ColoredBox).last)).requestFocus();
+      await tester.pump();
+      await forward();
+      expect((fly.position - p0).length, greaterThan(0.1));
+      // Losing the focus lets go of a key still held.
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.keyW);
+      FocusManager.instance.primaryFocus!.unfocus();
+      await tester.pump();
+      fly.update(5);
+      final stopped = fly.position.clone();
+      fly.update(1);
+      expect((fly.position - stopped).length, lessThan(1e-6));
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.keyW);
+    });
+
+    testWidgets('on its own page the view takes the trackpad swipe', (
+      tester,
+    ) async {
+      final fly = await card(tester, insideScrollingPage: false);
+      expect(find.byType(CameraControls), findsOneWidget);
+      final p0 = fly.position.clone();
+      await trackpad(tester, step: const Offset(0, -40));
+      expect((fly.position - p0).length, greaterThan(1));
+    });
   });
 
   LakeCameraController grabber({
