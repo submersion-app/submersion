@@ -23,6 +23,18 @@ class NearbyConnectFailed implements Exception {
   String toString() => 'NearbyConnectFailed: $message';
 }
 
+/// This device itself cannot be found by others: its radio has no way to
+/// advertise, or the system refused. Trying again is allowed, and may work
+/// once the system changes its mind; the other device has no part in it.
+class NearbyNotFindable implements Exception {
+  const NearbyNotFindable(this.message);
+
+  final String message;
+
+  @override
+  String toString() => 'NearbyNotFindable: $message';
+}
+
 /// A send on an endpoint that has already closed.
 class NearbyLinkClosed implements Exception {
   const NearbyLinkClosed();

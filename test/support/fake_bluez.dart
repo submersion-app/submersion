@@ -9,7 +9,7 @@ const _gattManager = 'org.bluez.GattManager1';
 const _advertisingManager = 'org.bluez.LEAdvertisingManager1';
 const _service = 'org.bluez.GattService1';
 const _characteristic = 'org.bluez.GattCharacteristic1';
-const _notReady = 'org.bluez.Error.Failed';
+const _failed = 'org.bluez.Error.Failed';
 
 /// The BlueZ daemon on a private message bus in this process (issue #3732).
 ///
@@ -60,6 +60,9 @@ class FakeBluez {
 
   /// The daemon takes calls and never answers.
   bool silent = false;
+
+  /// Bluetooth is switched off while the next advertisement is asked for.
+  bool powerOffAtNextAdvertisement = false;
 
   /// How often the app opened the bus.
   int opened = 0;
@@ -285,7 +288,8 @@ class FakeBluez {
         if (refuseAdvertisement case final error?) {
           return DBusMethodErrorResponse(error);
         }
-        if (!_powered) return DBusMethodErrorResponse(_notReady);
+        if (powerOffAtNextAdvertisement) await setPowered(false);
+        if (!_powered) return DBusMethodErrorResponse(_failed);
         if (_advertisement == key) return _alreadyExists();
         advertisementRegistrations++;
         final properties = await DBusRemoteObject(

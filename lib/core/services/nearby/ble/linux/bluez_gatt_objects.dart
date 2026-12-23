@@ -151,6 +151,11 @@ class BluezCharacteristicObject extends DBusObject {
     if (methodCall.interface != _characteristicInterface) {
       return DBusMethodErrorResponse.unknownInterface();
     }
+    // BlueZ sends a device's first write right behind its subscription, and
+    // both can come out of one read of the socket. The subscription is
+    // passed on through a stream, which takes a turn to deliver; every
+    // request takes one too, or that write would overtake it.
+    if (methodCall.name != 'StartNotify') await null;
     final values = methodCall.values;
     switch ((methodCall.name, methodCall.signature.value)) {
       case ('ReadValue', 'a{sv}'):
