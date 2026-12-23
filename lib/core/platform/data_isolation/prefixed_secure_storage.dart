@@ -1,4 +1,22 @@
+import 'dart:io';
+
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
+
+import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
+
+/// The key prefix of the folder that [root] is, a link to it or another
+/// spelling included: the library and the preferences in it are the same, so
+/// the keys they need have to be too. [root] must exist.
+Future<String> secureKeyPrefixOf(String root) async {
+  String folder;
+  try {
+    folder = await Directory(root).resolveSymbolicLinks();
+  } on FileSystemException {
+    // Some virtual drives cannot say where they are, now or at any start.
+    folder = root;
+  }
+  return secureKeyPrefixFor(folder);
+}
 
 /// Gives an isolated run its own keys in the shared keychain or Secret
 /// Service, which are one store per user rather than per folder.

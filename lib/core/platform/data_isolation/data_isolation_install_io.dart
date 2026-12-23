@@ -105,7 +105,6 @@ Future<DataIsolationReport?> installDataIsolation() async {
     await refuseChosenReleaseLibrary(
       isolation: isolation,
       isolatedPrefs: await prefs.getAll(),
-      locateBookmark: _locateBookmark,
     );
     // Only from here on: startup has just looked.
     setReleaseLibraries(
@@ -134,6 +133,7 @@ Future<DataIsolationReport?> installDataIsolation() async {
       locateBookmark: _locateBookmark,
     );
     final portNote = await seedAgentPort(prefs, isolation.root);
+    final secureKeyPrefix = await secureKeyPrefixOf(isolation.root);
     notes = ['Using isolated data at ${isolation.root}', ?seedNote, portNote];
 
     PathProviderPlatform.instance = IsolatedPathProvider(
@@ -143,7 +143,7 @@ Future<DataIsolationReport?> installDataIsolation() async {
     IOOverrides.global = IsolatedTempOverrides(isolation.tempPath);
     SharedPreferencesStorePlatform.instance = prefs;
     FlutterSecureStoragePlatform.instance = PrefixedSecureStorage(
-      prefix: isolation.secureKeyPrefix,
+      prefix: secureKeyPrefix,
       delegate: FlutterSecureStoragePlatform.instance,
     );
     if (HostPlatform.isMacOS) {

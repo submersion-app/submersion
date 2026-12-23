@@ -23,7 +23,7 @@ const String seedFromLiveDefine = String.fromEnvironment(kSeedFromLiveVariable);
 const kSandboxContainerVariable = 'APP_SANDBOX_CONTAINER_ID';
 
 /// Start of every secure-storage key of an isolated run; see
-/// [DataIsolation.secureKeyPrefix].
+/// [secureKeyPrefixFor].
 const kIsolatedSecureKeyPrefix = 'submersion-dev.';
 
 /// The folder an isolated run keeps all its data in.
@@ -38,16 +38,15 @@ class DataIsolation {
   String get cachePath => p.join(root, 'cache');
   String get libraryPath => p.join(root, 'library');
   String get sharedPreferencesPath => p.join(root, 'shared_preferences.json');
-
-  /// Prefix for this folder's secure-storage keys. The keychain and the
-  /// Secret Service are one store per user, so the folder is part of the key:
-  /// signing out in one worktree must not revoke another's credentials.
-  late final String secureKeyPrefix = secureKeyPrefixFor(root);
 }
 
-/// The [DataIsolation.secureKeyPrefix] of [root], the same for every
-/// spelling of one folder: Windows ignores case, so `c:\dev` and `C:\dev`
-/// must find the same keys.
+/// Prefix for the secure-storage keys of the run in [root]. The keychain and
+/// the Secret Service are one store per user, so the folder is part of the
+/// key: signing out in one worktree must not revoke another's credentials.
+///
+/// The same for every spelling of one folder: Windows ignores case, so
+/// `c:\dev` and `C:\dev` must find the same keys. `secureKeyPrefixOf` also
+/// finds the folder behind a link.
 String secureKeyPrefixFor(String root, {p.Context? paths}) {
   final folder = (paths ?? p.context).canonicalize(root);
   final hash = sha256.convert(utf8.encode(folder)).toString();

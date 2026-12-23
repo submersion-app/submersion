@@ -169,13 +169,10 @@ void main() {
   });
 
   test('secure keys are apart per folder and the same from run to run', () {
-    final a = DataIsolation(p.join(_base, 'a')).secureKeyPrefix;
+    final a = secureKeyPrefixFor(p.join(_base, 'a'));
     expect(a, startsWith(kIsolatedSecureKeyPrefix));
-    expect(DataIsolation(p.join(_base, 'x', '..', 'a')).secureKeyPrefix, a);
-    expect(
-      DataIsolation(p.join(_base, 'b')).secureKeyPrefix,
-      isNot(startsWith(a)),
-    );
+    expect(secureKeyPrefixFor(p.join(_base, 'x', '..', 'a')), a);
+    expect(secureKeyPrefixFor(p.join(_base, 'b')), isNot(startsWith(a)));
   });
 
   test('one Windows folder has one set of keys, whatever its case', () {

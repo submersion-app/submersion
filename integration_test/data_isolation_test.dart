@@ -128,20 +128,19 @@ void main() {
     //    FallbackSecureStorage, as the app writes: CI's unsigned macOS build
     //    has no data-protection keychain and takes the legacy one.
     final storage = FallbackSecureStorage(const FlutterSecureStorage());
+    final secureKeyPrefix = await secureKeyPrefixOf(isolation.root);
     await storage.write(key: 'data_isolation_probe', value: 'dev');
     addTearDown(() => storage.delete(key: 'data_isolation_probe'));
     FlutterSecureStoragePlatform.instance = releaseSecure;
     try {
       expect(await storage.read(key: 'data_isolation_probe'), isNull);
       expect(
-        await storage.read(
-          key: '${isolation.secureKeyPrefix}data_isolation_probe',
-        ),
+        await storage.read(key: '${secureKeyPrefix}data_isolation_probe'),
         'dev',
       );
     } finally {
       FlutterSecureStoragePlatform.instance = PrefixedSecureStorage(
-        prefix: isolation.secureKeyPrefix,
+        prefix: secureKeyPrefix,
         delegate: releaseSecure,
       );
     }

@@ -87,7 +87,7 @@ shared. Prefer the copy.
 | `path_provider` support, documents, temp, cache, library; `Directory.systemTemp` is `temp/` too | `support/`, `documents/`, `temp/`, `cache/`, `library/`; startup removes temp entries unchanged for 3 days, as the OS would |
 | Database, backups, logs, caches | follow the folders above |
 | Shared preferences | `shared_preferences.json`; a lock file keeps two runs on one folder from losing each other's changes |
-| Secure storage (keychain, Secret Service, the Windows encrypted file) | every key prefixed `submersion-dev.` and a hash of the folder, so neither the release app's keys nor another folder's can be read, listed or deleted; the Windows file also moves with `support/` |
+| Secure storage (keychain, Secret Service, the Windows encrypted file) | every key prefixed `submersion-dev.` and a hash of the folder, the same through a link to it, so neither the release app's keys nor another folder's can be read, listed or deleted; the Windows file also moves with `support/` |
 | MCP agent access | a port of the folder's own, 47832 to 48831, stored in its preferences |
 | Google sign-in on macOS | not used: Drive signs in through the browser when the build has `GOOGLE_DRIVE_CLIENT_SECRET`, and otherwise says how |
 
@@ -103,10 +103,10 @@ on any screen that opens, moves or replaces one: the dev build would upgrade it
 to its own schema, and its own preferences would make the release app take it
 for a restored backup and reset its sync. The guard looks the release app's
 library up again for each check, so moving it while the dev build is open is
-noticed. On macOS it also follows the bookmarks of both builds, so a folder is
-known after a move. A folder that does not answer within 10 seconds, such as
-one on a network share that is down, is refused as well, since it may be that
-library.
+noticed. On macOS it also follows that app's bookmark, and startup checks the
+folder the dev build's own bookmark leads to before it reads the library. A
+folder that does not answer within 10 seconds, such as one on a network share
+that is down, is refused as well, since it may be that library.
 
 ## What does not move
 

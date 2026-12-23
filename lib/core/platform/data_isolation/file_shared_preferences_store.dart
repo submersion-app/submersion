@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
 import 'package:shared_preferences_platform_interface/types.dart';
 
+import 'package:submersion/core/platform/data_isolation/file_turn_io.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 
 /// Preferences kept in one JSON file.
@@ -14,9 +15,9 @@ import 'package:submersion/core/platform/host_platform.dart';
 /// their own file path, and macOS uses `NSUserDefaults`.
 ///
 /// The file is the only truth. Every engine and process on the same folder
-/// opens its own store, so each change takes a lock file, reads the file
-/// again, applies itself and replaces the file: a change made elsewhere is
-/// kept, and nobody shares the temporary file.
+/// opens its own store, so each change waits for its turn ([inFileTurn]),
+/// reads the file again, applies itself and replaces the file: a change made
+/// elsewhere is kept, and nobody shares the temporary file.
 class FileSharedPreferencesStore extends SharedPreferencesStorePlatform {
   FileSharedPreferencesStore._(this._file, this._windows);
 
@@ -32,10 +33,10 @@ class FileSharedPreferencesStore extends SharedPreferencesStorePlatform {
     return store;
   }
 
-  /// How old a lock file is before it counts as left behind by a crash. A
-  /// change holds it for milliseconds.
-  static const _staleLock = Duration(seconds: 10);
-  static const _lockRetry = Duration(milliseconds: 5);
+  /// How long to wait for another run on the same folder. Each step takes it
+  /// milliseconds, so one that is slower is held up, by a debugger say, and
+  /// waiting on would leave this run without a window.
+  static const _turnLimit = Duration(seconds: 10);
 
   final File _file;
   final bool? _windows;
@@ -92,77 +93,11 @@ class FileSharedPreferencesStore extends SharedPreferencesStorePlatform {
   /// another engine or process.
   Future<T> _exclusive<T>(Future<T> Function() action) {
     final result = _last.then((_) async {
-      final lock = await _takeLock();
-      try {
-        return await action();
-      } finally {
-        await _release(lock);
-      }
+      await _file.parent.create(recursive: true);
+      return inFileTurn('${_file.path}.lock', action, limit: _turnLimit);
     });
     _last = result.then<void>((_) {}, onError: (Object _) {});
     return result;
-  }
-
-  /// Creates the lock file, waiting while someone else has it. Not
-  /// `RandomAccessFile.lock`, which on macOS and Linux belongs to the whole
-  /// process and so does not keep two of its engines apart.
-  Future<File> _takeLock() async {
-    await _file.parent.create(recursive: true);
-    final lock = File('${_file.path}.lock');
-    while (true) {
-      try {
-        await _retry(() => lock.create(exclusive: true));
-        return lock;
-      } on PathExistsException {
-        if (await _isStale(lock)) await _takeOver(lock);
-        await Future<void>.delayed(_lockRetry);
-      }
-    }
-  }
-
-  /// Whether a crash left [lock] behind. Either way round: a clock set back
-  /// since then dates it in the future.
-  Future<bool> _isStale(File lock) async {
-    final stat = await lock.stat();
-    return stat.type != FileSystemEntityType.notFound &&
-        DateTime.now().difference(stat.modified).abs() > _staleLock;
-  }
-
-  /// Removes [lock] if it is still stale, one waiter at a time: a waiter that
-  /// looked before another one took over, or removed it after, would take
-  /// away the lock that one had made since.
-  Future<void> _takeOver(File lock) async {
-    final turn = File('${lock.path}.takeover');
-    try {
-      await _retry(() => turn.create(exclusive: true));
-    } on PathExistsException {
-      // Another waiter's turn, unless it crashed in the middle of it.
-      if (await _isStale(turn)) await _remove(turn);
-      return;
-    }
-    try {
-      if (await _isStale(lock)) await _remove(lock);
-    } finally {
-      await _release(turn);
-    }
-  }
-
-  /// Gives the lock back. The action under it is done, so a lock that cannot
-  /// be removed does not fail it: the next one takes it over as stale.
-  Future<void> _release(File lock) async {
-    try {
-      await _remove(lock);
-    } on FileSystemException {
-      // Left for the next action.
-    }
-  }
-
-  Future<void> _remove(File lock) async {
-    try {
-      await _retry(lock.delete);
-    } on PathNotFoundException {
-      // Already taken away as stale.
-    }
   }
 
   Future<InMemorySharedPreferencesStore> _read() async {

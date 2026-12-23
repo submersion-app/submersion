@@ -105,3 +105,11 @@ Future<String?> releaseLibraryRefusal(
         'try again.',
   _ => null,
 };
+
+/// Throws [DataIsolationException] with the [releaseLibraryRefusal] of
+/// [path], if there is one.
+Future<void> refuseReleaseLibrary(String path) async {
+  if (await releaseLibraryRefusal(path) case final refusal?) {
+    throw DataIsolationException(refusal);
+  }
+}

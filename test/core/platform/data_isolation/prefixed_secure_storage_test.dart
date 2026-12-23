@@ -1,5 +1,8 @@
+import 'dart:io';
+
 import 'package:flutter_secure_storage_platform_interface/flutter_secure_storage_platform_interface.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/platform/data_isolation/prefixed_secure_storage.dart';
 
@@ -44,6 +47,28 @@ class _SharedStore extends FlutterSecureStoragePlatform {
 }
 
 void main() {
+  group('secureKeyPrefixOf', () {
+    late Directory temp;
+    setUp(() => temp = Directory.systemTemp.createTempSync('key_prefix_'));
+    tearDown(() => temp.deleteSync(recursive: true));
+
+    test('is the same through a link, as the library and the preferences '
+        'are', () async {
+      final folder = Directory(p.join(temp.path, 'dev'))..createSync();
+      final link = Link(p.join(temp.path, 'link'))..createSync(folder.path);
+      final other = Directory(p.join(temp.path, 'other'))..createSync();
+
+      final prefix = await secureKeyPrefixOf(folder.path);
+      expect(await secureKeyPrefixOf(link.path), prefix);
+      expect(await secureKeyPrefixOf(other.path), isNot(prefix));
+    });
+
+    test('is still there where a drive cannot say where a folder is', () async {
+      final folder = p.join(temp.path, 'missing');
+      expect(await secureKeyPrefixOf(folder), await secureKeyPrefixOf(folder));
+    });
+  });
+
   const options = <String, String>{};
   late _SharedStore shared;
   late PrefixedSecureStorage isolated;

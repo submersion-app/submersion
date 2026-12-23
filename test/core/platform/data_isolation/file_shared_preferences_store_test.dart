@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -9,59 +10,15 @@ import 'package:shared_preferences_platform_interface/types.dart';
 
 import 'package:submersion/core/platform/data_isolation/file_shared_preferences_store.dart';
 
-/// The lock file as a scanner holds it: it can be made but not removed.
-class _StuckLock implements File {
-  _StuckLock(this._real);
-
-  final File _real;
-
-  @override
-  Future<File> create({bool recursive = false, bool exclusive = false}) =>
-      _real.create(recursive: recursive, exclusive: exclusive);
-
-  @override
-  Future<FileSystemEntity> delete({bool recursive = false}) async =>
-      throw FileSystemException('Cannot delete file', _real.path);
-
-  @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
-}
-
-/// A file one step of which takes its time, the first time it is asked.
+/// A temporary file that takes [delay] to write.
 class _SlowFile implements File {
-  _SlowFile(this._real) : _slow = #stat;
-  _SlowFile.deleting(this._real) : _slow = #delete;
-  _SlowFile.writing(this._real) : _slow = #writeAsString;
+  _SlowFile(this._real, this.delay);
 
   final File _real;
-  Symbol? _slow;
-
-  Future<void> _wait(Symbol step, int milliseconds) async {
-    if (_slow != step) return;
-    _slow = null;
-    await Future<void>.delayed(Duration(milliseconds: milliseconds));
-  }
+  final Duration delay;
 
   @override
   String get path => _real.path;
-
-  @override
-  Future<File> create({bool recursive = false, bool exclusive = false}) =>
-      _real.create(recursive: recursive, exclusive: exclusive);
-
-  /// What it was when asked, handed over late.
-  @override
-  Future<FileStat> stat() async {
-    final stat = await _real.stat();
-    await _wait(#stat, 100);
-    return stat;
-  }
-
-  @override
-  Future<FileSystemEntity> delete({bool recursive = false}) async {
-    await _wait(#delete, 100);
-    return _real.delete(recursive: recursive);
-  }
 
   @override
   Future<File> writeAsString(
@@ -70,7 +27,7 @@ class _SlowFile implements File {
     Encoding encoding = utf8,
     bool flush = false,
   }) async {
-    await _wait(#writeAsString, 300);
+    await Future<void>.delayed(delay);
     return _real.writeAsString(
       contents,
       mode: mode,
@@ -268,83 +225,47 @@ void main() {
     };
     expect(await a.getAll(), expected);
     expect(await b.getAll(), expected);
-    expect(File('$path.lock').existsSync(), isFalse);
   });
 
-  test('a lock left behind by a crash is taken over', () async {
-    final lock = File('$path.lock');
-    await lock.create(recursive: true);
-    await lock.setLastModified(
-      DateTime.now().subtract(const Duration(minutes: 1)),
+  test('a run held up in the middle of a change keeps its turn', () async {
+    final slow = await FileSharedPreferencesStore.open(path);
+    final quick = await FileSharedPreferencesStore.open(path);
+    final slowSaved = IOOverrides.runZoned(
+      () => slow.setValue('String', 'flutter.slow', 'slow'),
+      createFile: (name) {
+        final real = Zone.root.run(() => File(name));
+        return name == '$path.tmp'
+            ? _SlowFile(real, const Duration(milliseconds: 300))
+            : real;
+      },
     );
-    final store = await FileSharedPreferencesStore.open(path);
-    expect(await store.setValue('Int', 'flutter.i', 1), isTrue);
-    expect(lock.existsSync(), isFalse);
-  });
-
-  test('a lock dated in the future is taken over too', () async {
-    // The clock was set back after the crash that left it.
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+    // However long that has been: a laptop asleep, a debugger's breakpoint.
     final lock = File('$path.lock');
-    await lock.create(recursive: true);
-    await lock.setLastModified(DateTime.now().add(const Duration(hours: 1)));
-    final store = await FileSharedPreferencesStore.open(path);
-    expect(await store.setValue('Int', 'flutter.i', 1), isTrue);
+    lock.setLastModifiedSync(DateTime.now().subtract(const Duration(hours: 1)));
+
+    expect(await quick.setValue('String', 'flutter.quick', 'quick'), isTrue);
+    expect(await slowSaved, isTrue);
+    expect(await quick.getAll(), {
+      'flutter.slow': 'slow',
+      'flutter.quick': 'quick',
+    });
   });
 
-  for (final (late, slow) in [
-    ('sees the old lock and acts on it late', _SlowFile.new),
-    ('is slow to remove the old lock', _SlowFile.deleting),
-  ]) {
-    test('a waiter that $late leaves the new lock alone', () async {
-      final slowStore = await FileSharedPreferencesStore.open(path);
-      final quickStore = await FileSharedPreferencesStore.open(path);
-      final lock = File('$path.lock');
-      await lock.create();
-      await lock.setLastModified(
-        DateTime.now().subtract(const Duration(minutes: 1)),
-      );
-
-      // Both find the lock a crash left. The quick one takes it over and is
-      // still writing when the slow one gets to its next step.
-      Future<bool> save(
-        FileSharedPreferencesStore store,
-        String name,
-        String slowPath,
-        File Function(File) slowFile,
-      ) => IOOverrides.runZoned(
-        () => store.setValue('String', 'flutter.$name', name),
-        createFile: (made) {
-          final real = Zone.root.run(() => File(made));
-          return made == slowPath ? slowFile(real) : real;
-        },
-      );
-      final results = await Future.wait([
-        save(slowStore, 'slow', '$path.lock', slow),
-        save(quickStore, 'quick', '$path.tmp', _SlowFile.writing),
-      ]);
-
-      expect(results, everyElement(isTrue));
-      expect(await quickStore.getAll(), {
-        'flutter.slow': 'slow',
-        'flutter.quick': 'quick',
-      });
-      expect(
-        [for (final e in File(path).parent.listSync()) p.basename(e.path)],
-        [p.basename(path)],
-      );
+  test('stores in separate isolates, as pop-out windows are, keep each '
+      "other's changes", () async {
+    final file = path;
+    Future<List<bool>> save(String name) => Isolate.run(() async {
+      final store = await FileSharedPreferencesStore.open(file);
+      return [
+        for (var i = 0; i < 15; i++)
+          await store.setValue('Int', 'flutter.$name$i', i),
+      ];
     });
-  }
-
-  test('a takeover a crash cut short does not block the next one', () async {
-    final past = DateTime.now().subtract(const Duration(minutes: 1));
-    for (final suffix in ['.lock', '.lock.takeover']) {
-      final file = File('$path$suffix');
-      await file.create(recursive: true);
-      await file.setLastModified(past);
-    }
+    final results = await Future.wait([save('a'), save('b'), save('c')]);
+    expect(results.expand((saved) => saved), everyElement(isTrue));
     final store = await FileSharedPreferencesStore.open(path);
-    expect(await store.setValue('Int', 'flutter.i', 1), isTrue);
-    expect(File('$path.lock').existsSync(), isFalse);
+    expect(await store.getAll(), hasLength(45));
   });
 
   test('a file a scanner holds on Windows is read again, not given up '
@@ -369,22 +290,6 @@ void main() {
     }
     expect(File('$path.broken').readAsStringSync(), 'not json');
   });
-
-  test(
-    'a lock that cannot be removed does not fail the write under it',
-    () async {
-      final store = await FileSharedPreferencesStore.open(path);
-      final saved = await IOOverrides.runZoned(
-        () => store.setValue('Int', 'flutter.i', 1),
-        createFile: (name) {
-          final real = Zone.root.run(() => File(name));
-          return name.endsWith('.lock') ? _StuckLock(real) : real;
-        },
-      );
-      expect(saved, isTrue);
-      expect(jsonDecode(File(path).readAsStringSync()), {'flutter.i': 1});
-    },
-  );
 
   group('retryWhileBusy', () {
     /// Fails [failures] times with [code], then answers.

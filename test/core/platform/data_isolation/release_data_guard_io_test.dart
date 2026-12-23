@@ -1,5 +1,3 @@
-import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -381,38 +379,6 @@ void main() {
         isolatedPrefs: const {},
       );
     });
-  });
-
-  test("stops a start whose own macOS bookmark leads to the release app's "
-      'library, or does not answer', () async {
-    final previous = releaseLibraries;
-    addTearDown(() => setReleaseLibraries(previous));
-    setReleaseLibraries([ReleaseLibrary(database)]);
-    Future<void> start(Future<String?> Function() folder) =>
-        refuseChosenReleaseLibrary(
-          isolation: DataIsolation(p.join(temp.path, 'dev')),
-          isolatedPrefs: {
-            'flutter.db_storage_mode': 'customFolder',
-            'flutter.db_custom_path': p.join(temp.path, 'before-the-move'),
-            'flutter.db_security_bookmark': base64Encode([1, 2, 3]),
-          },
-          locateBookmark: (bookmark) {
-            expect(bookmark, [1, 2, 3]);
-            return folder();
-          },
-          timeout: wait,
-        );
-
-    await expectLater(
-      start(() async => p.dirname(database)),
-      refuses("$database, which is the release app's own library"),
-    );
-    await expectLater(
-      start(() => Completer<String?>().future),
-      refuses('did not answer in time'),
-    );
-    await start(() async => p.join(temp.path, 'mine'));
-    await start(() async => null);
   });
 
   test('release locations nobody could name refuse nothing', () async {
