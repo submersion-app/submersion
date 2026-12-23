@@ -14,6 +14,7 @@ const String _cannotCompareDefault =
     'folder can be reached and try again.';
 const String _cannotWrite =
     'Cannot write to the selected folder. Please check permissions.';
+const String _nothingThere = 'No database found at the selected location';
 const String _occupied =
     'There is already a dive log in the selected folder, so nothing was '
     'changed. Choose the folder again to use that dive log or replace it.';
@@ -39,18 +40,47 @@ extension _FolderChecks on DatabaseMigrationService {
   );
 
   /// The refusal for a move or copy into [folderPath], or null when it is
-  /// safe to go ahead because the folder is certainly another one.
+  /// safe to go ahead because the folder is certainly another one, and not
+  /// the release app's when this is a dev run.
   Future<MigrationResult?> _refuseUnlessElsewhere(
     String currentPath,
     String folderPath,
-  ) async => switch (await _compareToCurrent(currentPath, folderPath)) {
-    FolderIdentity.same => MigrationResult.failure(_alreadyHere),
-    // Often just a folder this app may not write to, which the diver can fix
-    FolderIdentity.unknown => MigrationResult.failure(
-      await _writeCheck(folderPath) == false ? _cannotWrite : _cannotCompare,
-    ),
-    FolderIdentity.different => null,
-  };
+  ) async {
+    // First: the comparison below writes a marker into the folder.
+    final release = await releaseLibraryRefusal(
+      p.join(folderPath, DatabaseLocationService.databaseFilename),
+      timeout: _folderTimeout,
+    );
+    if (release != null) return MigrationResult.failure(release);
+    return switch (await _compareToCurrent(currentPath, folderPath)) {
+      FolderIdentity.same => MigrationResult.failure(_alreadyHere),
+      // Often just a folder this app may not write to, which the diver can fix
+      FolderIdentity.unknown => MigrationResult.failure(
+        await _writeCheck(folderPath) == false ? _cannotWrite : _cannotCompare,
+      ),
+      FolderIdentity.different => null,
+    };
+  }
+
+  /// The refusal for opening the dive log at [path] in place of the current
+  /// one, or null when it is there and this run may use it. Bounded, since
+  /// the share may have stopped answering since the folder was checked (issue
+  /// #4834); a metadata query, not an open, as the file may be the live one
+  /// under a second name.
+  Future<MigrationResult?> _refuseUnlessUsable(String path) async {
+    final release = await releaseLibraryRefusal(path, timeout: _folderTimeout);
+    if (release != null) return MigrationResult.failure(release);
+    try {
+      final found = await _withTimeout(
+        File(path).exists(),
+        'Folder check',
+        timeout: _folderTimeout,
+      );
+      return found ? null : MigrationResult.failure(_nothingThere);
+    } on TimeoutException {
+      return MigrationResult.failure(_unanswered);
+    }
+  }
 
   /// Whether [folderPath] takes new files, or null when the check does not
   /// answer in time, which is not a refusal.
