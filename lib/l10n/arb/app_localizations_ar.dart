@@ -32907,7 +32907,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'ثبّت ffmpeg لتحديد الأنواع في مقاطع الفيديو أيضًا.';
+      'ثبّت النسخة الكاملة من ffmpeg (على Fedora من RPM Fusion) لتحديد الأنواع في جميع مقاطع الفيديو.';
 
   @override
   String get settings_speciesId_model => 'النموذج';
@@ -51508,7 +51508,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'ثبّت ffmpeg لتمكين ضغط الفيديو. حتى ذلك الحين يتم رفع النسخ الأصلية.';
+      'ثبّت النسخة الكاملة من ffmpeg (على Fedora من RPM Fusion) لتمكين ضغط الفيديو. حتى ذلك الحين يتم رفع النسخ الأصلية.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -76257,18 +76257,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lakeMap_action_openFull => 'فتح في خريطة البحيرات ثلاثية الأبعاد';
 
   @override
-  String lakeMap_offline_partial(String size) {
-    return 'تنزيل غير مكتمل · $size';
-  }
-
-  @override
-  String get lakeMap_offline_partial_remove => 'حذف التنزيل غير المكتمل';
-
-  @override
-  String get lakeMap_offline_partial_removeMessage =>
-      'يُحذف الجزء الذي تم تنزيله حتى الآن.';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'نسخة دون اتصال أقدم · تحديث: $size';
   }
@@ -76279,6 +76267,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get lakeMap_offline_cache_clearFailed =>
       'بعض مربعات البحيرات قيد الاستخدام ولم تُحذف. أغلق خريطة البحيرات وحاول مجددًا.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake قيد الاستخدام ولم تتم إزالتها بالكامل. أغلق خريطة البحيرات وحاول مجددًا.';
+  }
 
   @override
   String lakeMap_overlay_open(String lake) {

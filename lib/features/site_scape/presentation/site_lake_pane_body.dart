@@ -13,8 +13,8 @@ import 'package:submersion/features/lake_map/presentation/lake_map_availability.
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
-import 'package:submersion/features/site_scape/presentation/dock_aware_overlay.dart';
 import 'package:submersion/features/site_scape/presentation/path_provenance_chip.dart';
+import 'package:submersion/features/site_scape/presentation/site_terrain_overlay_column.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The body of `SiteTerrainPane` for a site in a lake of the lake pack
@@ -38,8 +38,6 @@ class SiteLakePaneBody extends ConsumerWidget {
     this.playbackContext,
     this.player,
     this.onNoPath,
-    this.onFailed,
-    this.onRecovered,
     this.insideScrollingPage = false,
   });
 
@@ -48,8 +46,8 @@ class SiteLakePaneBody extends ConsumerWidget {
   final Set<SceneOverlay> visible;
   final ValueListenable<double> scrub;
 
-  /// The pane's docked controls, which the caption is laid out around.
-  final ValueListenable<DockMeasure?> dock;
+  /// The pane's docked card, which the captions keep clear of.
+  final ValueListenable<SiteTerrainDockSize?> dock;
 
   /// The pane's overlay chips; `hasLinkedRoute` adds the measured-route
   /// toggle for a dive.
@@ -61,14 +59,6 @@ class SiteLakePaneBody extends ConsumerWidget {
   /// Called when the played-back dive turns out to have no usable path, or
   /// one that cannot be read: the timeline then has nothing to move along.
   final VoidCallback? onNoPath;
-
-  /// Called when the lake's terrain cannot be read (offline, the archive
-  /// never fetched): the pane may hand over to its seascape.
-  final VoidCallback? onFailed;
-
-  /// Called when the lake's terrain is on screen, after a failure too (the
-  /// view keeps retrying, or the diver retried): the pane then keeps it.
-  final VoidCallback? onRecovered;
   final bool insideScrollingPage;
 
   @override
@@ -103,28 +93,34 @@ class SiteLakePaneBody extends ConsumerWidget {
                     ref.read(lakeRendererUnsupportedProvider.notifier).state =
                         true;
                   } else if (status == LakeViewStatus.failed) {
-                    onFailed?.call();
-                  } else if (status == LakeViewStatus.ready) {
-                    onRecovered?.call();
+                    // The pane shows its seascape for this lake instead.
+                    ref
+                            .read(
+                              lakeTerrainUnavailableProvider(water.id).notifier,
+                            )
+                            .state =
+                        true;
                   }
                 },
               ),
-              // As the seascape captions it: whether a dive's path was
-              // recorded or is an estimate, or that it has none. A route IS
-              // the recorded path.
+              // As in the seascape: only a dive has a provenance to caption
+              // (a route IS the recorded path), and one with no usable path
+              // says so instead of silently showing the site.
               if (playbackContext is DivePlaybackContext &&
                   (activeAsync?.hasSettled ?? false))
-                DockAwareOverlay(
+                SiteTerrainOverlayColumn(
                   dock: dock,
-                  child: SeascapeCaptionChip(
-                    label: active == null
-                        ? context.l10n.dive3d_spatial_noPath
-                        : pathProvenanceLabel(
-                            context,
-                            active.provenance,
-                            active.sourceLabel,
-                          ),
-                  ),
+                  children: [
+                    SeascapeCaptionChip(
+                      label: active == null
+                          ? context.l10n.dive3d_spatial_noPath
+                          : pathProvenanceLabel(
+                              context,
+                              active.provenance,
+                              active.sourceLabel,
+                            ),
+                    ),
+                  ],
                 ),
             ],
           ),

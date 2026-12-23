@@ -73,7 +73,8 @@ class _LakeCameraInputState extends State<LakeCameraInput> {
       );
     }
     return Focus(
-      // The keys belong to the page until the diver moves the focus here.
+      // The keys belong to the page until the diver clicks the view or moves
+      // the focus here.
       onKeyEvent: (_, event) => _camera.handleKeyEvent(event)
           ? KeyEventResult.handled
           : KeyEventResult.ignored,

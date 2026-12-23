@@ -8,9 +8,13 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:path/path.dart' as p;
 
+import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
+import 'package:submersion/features/bathymetry/data/bathymetry_repository.dart';
 import 'package:submersion/features/lake_map/application/lake_offline_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
@@ -39,8 +43,35 @@ LakeWater _water() {
   );
 }
 
+/// Records the sweeps of stale lake grids.
+class _Grids implements BathymetryRepository {
+  final sweeps = <Set<String>>[];
+
+  @override
+  Future<void> clearStaleLakePackRows(Set<String> current) async =>
+      sweeps.add(current);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+/// A store whose folder cannot be read: no LakeDownloadException, just
+/// the file system's own error.
+class _Unreadable extends LakeOfflineStore {
+  _Unreadable(super.root);
+
+  @override
+  Future<File> download(
+    LakeWater water, {
+    required LakePackManifest manifest,
+    void Function(int received, int total)? onProgress,
+    bool Function()? cancelled,
+  }) async => throw const FileSystemException('permission denied');
+}
+
 void main() {
   late Directory temp;
+  late _Grids grids;
   late LakeOfflineStore store;
   late LakeTileCache cache;
   late ProviderContainer container;
@@ -72,13 +103,14 @@ void main() {
       client: MockClient.streaming((req, _) async => serve(req)),
     );
     cache = LakeTileCache(Directory(p.join(temp.path, 'cache')));
+    grids = _Grids();
     final water = _water();
     container = ProviderContainer(
       overrides: [
-        lakeScreenManifestProvider.overrideWith(
+        bathymetryRepositoryProvider.overrideWithValue(grids),
+        lakePackManifestProvider.overrideWith(
           (ref) async => lakeManifest(waters: [water]),
         ),
-        lakeLocatorProvider.overrideWith(FixedLakeCoverage.new),
         lakeOfflineStoreProvider.overrideWith((ref) async => store),
         lakeTileCacheProvider.overrideWith((ref) async => cache),
         lakeTileRepositoryProvider.overrideWith(
@@ -113,17 +145,49 @@ void main() {
       water.id: LakeOfflineState.current,
     });
     final usage = await container.read(lakeStorageUsageProvider.future);
-    // The archive and the manifest entry kept beside it.
-    expect(usage.offlineBytes, greaterThan(_data.length));
+    // The archive and the manifest entry kept beside it for offline starts.
+    final entry = Directory(p.join(temp.path, 'offline'))
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.json'))
+        .single;
+    expect(usage.offlineBytes, _data.length + entry.lengthSync());
   });
 
-  test('the offline lakes let the manifest go with the last screen', () async {
-    final sub = container.listen(lakeOfflineLakesProvider, (_, _) {});
-    expect(await container.read(lakeOfflineLakesProvider.future), isEmpty);
-    sub.close();
-    await container.pump();
-    expect(container.exists(lakeOfflineLakesProvider), isFalse);
+  test('a download or a removal drops grids of revisions no longer '
+      'current', () async {
+    // A grid read from an older offline copy is cached under that copy's
+    // revision; once the current archive is here, or the copy is gone, it
+    // must not keep serving.
+    final water = _water();
+    final current = LakePackSource.gridSourceIds(lakeManifest(waters: [water]));
+    final downloads = container.read(lakeDownloadsProvider.notifier);
+    expect(await downloads.download(water), isNull);
+    expect(grids.sweeps, [current]);
+    await downloads.remove(water);
+    expect(grids.sweeps, [current, current]);
   });
+
+  test(
+    'a download that fails in an unexpected way is still reported',
+    () async {
+      final broken = ProviderContainer(
+        overrides: [
+          bathymetryRepositoryProvider.overrideWithValue(grids),
+          lakePackManifestProvider.overrideWith(
+            (ref) async => lakeManifest(waters: [_water()]),
+          ),
+          lakeOfflineStoreProvider.overrideWith(
+            (ref) async => _Unreadable(temp),
+          ),
+        ],
+      );
+      addTearDown(broken.dispose);
+      final downloads = broken.read(lakeDownloadsProvider.notifier);
+      expect(await downloads.download(_water()), LakeDownloadFailure.storage);
+      expect(broken.read(lakeDownloadsProvider), isEmpty);
+    },
+  );
 
   test('a failed download reports why and leaves the lake online', () async {
     failNext = true;
@@ -154,10 +218,117 @@ void main() {
     final water = _water();
     final notifier = container.read(lakeDownloadsProvider.notifier);
     await notifier.download(water);
-    await notifier.remove(water);
+    expect(await notifier.remove(water), isTrue);
     expect(await container.read(lakeOfflineLakesProvider.future), isEmpty);
     final usage = await container.read(lakeStorageUsageProvider.future);
     expect(usage.offlineBytes, 0);
+  });
+
+  test('a copy that cannot be removed is reported, and the rows still '
+      'refresh', () async {
+    final water = _water();
+    final stuck = ProviderContainer(
+      overrides: [
+        bathymetryRepositoryProvider.overrideWithValue(grids),
+        lakePackManifestProvider.overrideWith(
+          (ref) async => lakeManifest(waters: [water]),
+        ),
+        lakeOfflineStoreProvider.overrideWith(
+          (ref) async => _Stuck(Directory(p.join(temp.path, 'stuck'))),
+        ),
+        lakeTileRepositoryProvider.overrideWith((ref) async => null),
+      ],
+    );
+    addTearDown(stuck.dispose);
+    var refreshed = 0;
+    stuck.listen(lakeOfflineLakesProvider, (_, _) => refreshed++);
+    await stuck.read(lakeOfflineLakesProvider.future);
+    refreshed = 0;
+    expect(
+      await stuck.read(lakeDownloadsProvider.notifier).remove(water),
+      isFalse,
+    );
+    await stuck.read(lakeOfflineLakesProvider.future);
+    // The sweep and the refresh ran all the same.
+    expect(grids.sweeps, hasLength(1));
+    expect(refreshed, greaterThan(0));
+  });
+
+  test('without coverage the lakes on the device are still listed, and '
+      'nothing is removed as unknown', () async {
+    final water = _water();
+    // Downloaded while the pack was known.
+    expect(
+      await container.read(lakeDownloadsProvider.notifier).download(water),
+      isNull,
+    );
+    // A lake of another release, which a known pack would sweep.
+    final other = File(
+      p.join(temp.path, 'offline', 'ch-gone-${'d' * 12}.pmtiles'),
+    );
+    await other.writeAsBytes([1]);
+    final forgotten = ProviderContainer(
+      overrides: [
+        lakePackManifestProvider.overrideWith((ref) async => null),
+        lakeOfflineStoreProvider.overrideWith((ref) async => store),
+      ],
+    );
+    addTearDown(forgotten.dispose);
+    expect(
+      (await forgotten.read(
+        lakeOfflineListProvider.future,
+      ))?.waters.map((w) => w.id),
+      [water.id],
+    );
+    expect(await forgotten.read(lakeOfflineLakesProvider.future), {
+      water.id: LakeOfflineState.current,
+    });
+    expect(await other.exists(), isTrue);
+  });
+
+  test('an unreachable pack still lists the lakes on the device', () async {
+    final water = _water();
+    ProviderContainer unreachable() {
+      final c = ProviderContainer(
+        overrides: [
+          lakePackManifestProvider.overrideWith(
+            (ref) async =>
+                throw const LakePackException(LakePackFailure.network, 'x'),
+          ),
+          lakeOfflineStoreProvider.overrideWith((ref) async => store),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    // With nothing downloaded the failure shows, so the page offers Retry.
+    await expectLater(
+      unreachable().read(lakeOfflineListProvider.future),
+      throwsA(anything),
+    );
+    await container.read(lakeDownloadsProvider.notifier).download(water);
+    final offline = unreachable();
+    expect((await offline.read(lakeOfflineListProvider.future))?.waters, [
+      water,
+    ]);
+    expect(await offline.read(lakeOfflineLakesProvider.future), {
+      water.id: LakeOfflineState.current,
+    });
+    expect(await offline.read(lakePartialDownloadsProvider.future), isEmpty);
+  });
+
+  test('the copy a view draws follows its download and removal', () async {
+    final water = _water();
+    final notifier = container.read(lakeDownloadsProvider.notifier);
+    Future<LakeWater?> copy() async => (await container.read(
+      offlineLakeCopyProvider(water.id).future,
+    ))?.waters.single;
+    expect(await copy(), isNull);
+    await notifier.download(water);
+    expect(await copy(), water);
+    await notifier.remove(water);
+    expect(await copy(), isNull);
   });
 
   test('clearing the cache empties it', () async {
@@ -174,186 +345,155 @@ void main() {
     );
   });
 
-  test('the size of the viewed tiles is measured on each opening', () async {
-    Future<int> opened() async {
-      final page = container.listen(lakeStorageUsageProvider, (_, _) {});
-      final usage = await container.read(lakeStorageUsageProvider.future);
-      page.close();
-      await container.pump();
-      return usage.cacheBytes;
-    }
-
-    expect(await opened(), 0);
-    // A lake is flown over between two visits of the page.
-    await cache.put(_water(), 10, 1, 2, Uint8List.fromList([1, 2, 3]));
-    expect(await opened(), 3);
-  });
-
-  /// A stopped download of a lake [id], as it is left on disk.
-  Future<File> partialOf(String id) async {
-    final part = File(
-      p.join(temp.path, 'offline', '$id-0123456789ab.pmtiles.part'),
-    );
-    await part.create(recursive: true);
-    return part.writeAsBytes(Uint8List(1200));
-  }
-
-  test('a stopped download of a water the manifest no longer has is '
-      'removed, one of a published water is kept', () async {
-    final dropped = await partialOf('ch-renamed');
-    final published = await partialOf(_water().id);
-    expect(await container.read(lakeOfflineLakesProvider.future), isEmpty);
-    expect(await dropped.exists(), isFalse);
-    expect(await published.exists(), isTrue);
-  });
-
-  test('a copy of a water the manifest no longer has is removed', () async {
-    final renamed = _water().copyWith(id: 'ch-renamed');
-    await store.download(renamed, manifest: lakeManifest(waters: [renamed]));
-    expect(await store.fileFor(renamed), isNotNull);
-    expect(await container.read(lakeOfflineLakesProvider.future), isEmpty);
-    expect(await store.fileFor(renamed), isNull);
-  });
-
-  test('only a release fetched in this run removes a copy: the coverage kept '
-      'from an earlier one may be older than the copy', () async {
-    final renamed = _water().copyWith(id: 'ch-renamed');
-    await store.download(renamed, manifest: lakeManifest(waters: [renamed]));
-    final stopped = await partialOf('ch-dropped');
-    final kept = ProviderContainer(
-      overrides: [
-        lakeScreenManifestProvider.overrideWith(
-          (ref) async => lakeManifest(waters: [_water()]),
-        ),
-        lakeLocatorProvider.overrideWith(() => FixedLakeCoverage(null, false)),
-        lakeOfflineStoreProvider.overrideWith((ref) async => store),
-        lakeTileCacheProvider.overrideWith((ref) async => cache),
-        lakeTileRepositoryProvider.overrideWith(
-          (ref) async => LakeTileRepository(cache: cache, offline: store),
-        ),
-      ],
-    );
-    addTearDown(kept.dispose);
-    expect(await kept.read(lakeOfflineLakesProvider.future), isEmpty);
-    expect(await store.fileFor(renamed), isNotNull);
-    expect(await stopped.exists(), isTrue);
-  });
-
-  test('an offline folder that cannot be listed fails neither the download '
-      'nor the list of offline lakes', () async {
-    final water = _water();
-    final unlistable = _Unlistable(
-      Directory(p.join(temp.path, 'offline')),
-      client: MockClient.streaming((req, _) async => serve(req)),
-    );
-    final failing = ProviderContainer(
-      overrides: [
-        lakeScreenManifestProvider.overrideWith(
-          (ref) async => lakeManifest(waters: [water]),
-        ),
-        lakeLocatorProvider.overrideWith(FixedLakeCoverage.new),
-        lakeOfflineStoreProvider.overrideWith((ref) async => unlistable),
-        lakeTileCacheProvider.overrideWith((ref) async => cache),
-        lakeTileRepositoryProvider.overrideWith(
-          (ref) async => LakeTileRepository(cache: cache, offline: unlistable),
-        ),
-      ],
-    );
-    addTearDown(failing.dispose);
-    expect(
-      await failing.read(lakeDownloadsProvider.notifier).download(water),
-      isNull,
-    );
-    expect(await unlistable.fileFor(water), isNotNull);
-    expect(await failing.read(lakeOfflineLakesProvider.future), isEmpty);
-  });
-
   test('progress reports a fraction of the total', () {
     expect(const LakeDownloadProgress(50, 200).fraction, 0.25);
     expect(const LakeDownloadProgress(5, 0).fraction, isNull);
   });
 
   test(
-    'an older downloaded revision still serves the lake, as outdated',
+    'an older offline revision is listed as outdated until it is updated',
     () async {
-      final older = _water();
-      final current = older.copyWith(
-        asset: older.asset.copyWith(sha256: 'd' * 64),
+      final water = _water();
+      // A finished archive of an earlier release of the same lake.
+      final older = File(
+        p.join(temp.path, 'offline', '${water.id}-${'b' * 12}.pmtiles'),
       );
-      await store.download(older, manifest: lakeManifest(waters: [older]));
-      final published = ProviderContainer(
-        overrides: [
-          lakeScreenManifestProvider.overrideWith(
-            (ref) async => lakeManifest(waters: [current]),
-          ),
-          lakeLocatorProvider.overrideWith(FixedLakeCoverage.new),
-          lakeOfflineStoreProvider.overrideWith((ref) async => store),
-          lakeTileCacheProvider.overrideWith((ref) async => cache),
-          lakeTileRepositoryProvider.overrideWith(
-            (ref) async => LakeTileRepository(cache: cache, offline: store),
-          ),
-        ],
-      );
-      addTearDown(published.dispose);
-      expect(await published.read(lakeOfflineLakesProvider.future), {
-        current.id: LakeOfflineState.outdated,
+      await older.create(recursive: true);
+      await older.writeAsBytes([1, 2, 3]);
+      // And an unrelated lake whose id starts the same.
+      await File(
+        p.join(temp.path, 'offline', '${water.id}-ober-${'c' * 12}.pmtiles'),
+      ).writeAsBytes([4]);
+
+      expect(await container.read(lakeOfflineLakesProvider.future), {
+        water.id: LakeOfflineState.outdated,
       });
-      // The lake is read from the copy until it is updated.
-      final copy = await published.read(
-        offlineLakeCopyProvider(current.id).future,
-      );
-      expect(copy?.asset.sha256, older.asset.sha256);
+      expect(await store.fileFor(water), isNull);
+
+      // Updating replaces it with the current revision.
+      await container.read(lakeDownloadsProvider.notifier).download(water);
+      expect(await older.exists(), isFalse);
+      container.invalidate(lakeOfflineLakesProvider);
+      expect(await container.read(lakeOfflineLakesProvider.future), {
+        water.id: LakeOfflineState.current,
+      });
     },
   );
 
-  test('a stopped download is listed with what it keeps, until the lake is '
-      'removed', () async {
+  test('an update and a removal drop the grids held in memory', () async {
     final water = _water();
-    final part = File(
-      p.join(
-        temp.path,
-        'offline',
-        '${water.id}-${water.asset.sha256.substring(0, 12)}.pmtiles.part',
-      ),
-    );
-    await part.create(recursive: true);
-    await part.writeAsBytes(Uint8List(1200));
-    expect(await container.read(lakePartialDownloadsProvider.future), {
-      water.id: 1200,
-    });
-    final notifier = container.read(lakeDownloadsProvider.notifier);
-    expect(await notifier.remove(water), isTrue);
-    expect(await container.read(lakePartialDownloadsProvider.future), isEmpty);
-    expect(await part.exists(), isFalse);
-  });
-
-  test('storage that cannot be opened fails a download, a removal and a '
-      'clear instead of throwing', () async {
-    final closed = ProviderContainer(
-      // Riverpod would try again for a while before it gives the error out.
-      retry: (_, _) => null,
+    var base = 0, map = 0, patch = 0;
+    final holding = ProviderContainer(
       overrides: [
-        lakeScreenManifestProvider.overrideWith((ref) async => lakeManifest()),
-        lakeOfflineStoreProvider.overrideWith(
-          (ref) async => throw const FileSystemException('no cache folder'),
+        bathymetryRepositoryProvider.overrideWithValue(grids),
+        lakePackManifestProvider.overrideWith(
+          (ref) async => lakeManifest(waters: [water]),
         ),
-        lakeTileCacheProvider.overrideWith(
-          (ref) async => throw const FileSystemException('no cache folder'),
-        ),
+        lakeOfflineStoreProvider.overrideWith((ref) async => store),
+        lakeTileRepositoryProvider.overrideWith((ref) async => null),
+        bathymetryGridProvider.overrideWith((ref, cell) async {
+          base++;
+          return null;
+        }),
+        mapBathymetryGridProvider.overrideWith((ref, cell) async {
+          map++;
+          return null;
+        }),
+        bathymetryPatchGridProvider.overrideWith((ref, request) async {
+          patch++;
+          return null;
+        }),
       ],
     );
-    addTearDown(closed.dispose);
-    final water = _water();
-    final shown = <bool>[];
-    closed.listen(
-      lakeDownloadsProvider.select((s) => s.containsKey(water.id)),
-      (_, next) => shown.add(next),
-    );
-    final notifier = closed.read(lakeDownloadsProvider.notifier);
-    expect(await notifier.download(water), LakeDownloadFailure.storage);
-    expect(shown, [true, false], reason: 'the row shows the attempt');
-    expect(await notifier.remove(water), isFalse);
-    expect(await notifier.clearCache(), isFalse);
+    addTearDown(holding.dispose);
+    const cell = (lat: 47.05, lon: 9.05);
+    const square = (lat: 47.05, lon: 9.05, spanMeters: 500.0, maxDim: 256);
+    // What an open depth map and an open seascape hold.
+    holding
+      ..listen(bathymetryGridProvider(cell), (_, _) {})
+      ..listen(mapBathymetryGridProvider(cell), (_, _) {})
+      ..listen(bathymetryPatchGridProvider(square), (_, _) {});
+    Future<(int, int, int)> builds() async {
+      await holding.read(bathymetryGridProvider(cell).future);
+      await holding.read(mapBathymetryGridProvider(cell).future);
+      await holding.read(bathymetryPatchGridProvider(square).future);
+      return (base, map, patch);
+    }
+
+    expect(await builds(), (1, 1, 1));
+    final notifier = holding.read(lakeDownloadsProvider.notifier);
+    expect(await notifier.download(water), isNull);
+    expect(await builds(), (2, 2, 2));
+    expect(await notifier.remove(water), isTrue);
+    expect(await builds(), (3, 3, 3));
+  });
+
+  group('after a storage folder lookup that failed once', () {
+    ProviderContainer failingOnce({bool forGood = false}) {
+      var stores = 0, caches = 0;
+      final c = ProviderContainer(
+        overrides: [
+          bathymetryRepositoryProvider.overrideWithValue(grids),
+          lakePackManifestProvider.overrideWith(
+            (ref) async => lakeManifest(waters: [_water()]),
+          ),
+          lakeOfflineStoreProvider.overrideWith((ref) async {
+            if (forGood || stores++ == 0) throw Exception('no folder');
+            return store;
+          }),
+          lakeTileCacheProvider.overrideWith((ref) async {
+            if (forGood || caches++ == 0) throw Exception('no folder');
+            return cache;
+          }),
+        ],
+      );
+      addTearDown(c.dispose);
+      return c;
+    }
+
+    test('a download opens the store again', () async {
+      final c = failingOnce();
+      await expectLater(
+        c.read(lakeOfflineStoreProvider.future),
+        throwsA(anything),
+      );
+      expect(
+        await c.read(lakeDownloadsProvider.notifier).download(_water()),
+        isNull,
+      );
+      expect(await store.fileFor(_water()), isNotNull);
+    });
+
+    test('a download says when there is still no folder', () async {
+      final c = failingOnce(forGood: true);
+      expect(
+        await c.read(lakeDownloadsProvider.notifier).download(_water()),
+        LakeDownloadFailure.storage,
+      );
+      expect(c.read(lakeDownloadsProvider), isEmpty);
+    });
+
+    test('the tile cache can be cleared again', () async {
+      final c = failingOnce();
+      final notifier = c.read(lakeDownloadsProvider.notifier);
+      expect(await notifier.clearCache(), isFalse);
+      expect(await notifier.clearCache(), isTrue);
+    });
+
+    test('a depth grid opens the tiles again', () async {
+      final c = failingOnce();
+      final reader = Provider(
+        (ref) =>
+            () => openLakeTileRepository(ref),
+      );
+      await expectLater(c.read(reader)(), throwsA(anything));
+      // The cache answers now, the store fails for the first time.
+      await expectLater(c.read(reader)(), throwsA(anything));
+      final repository = await c.read(reader)();
+      expect(repository, isNotNull);
+      // An open repository is kept, not opened anew by each read.
+      expect(await c.read(reader)(), same(repository));
+    });
   });
 
   test('a cache that cannot be cleared reports it', () async {
@@ -368,6 +508,15 @@ void main() {
   });
 }
 
+/// A store whose files are held open by another program.
+class _Stuck extends LakeOfflineStore {
+  _Stuck(super.root);
+
+  @override
+  Future<void> remove(LakeWater water) async =>
+      throw const LakeDownloadException(LakeDownloadFailure.storage, 'in use');
+}
+
 /// A cache whose files are in use.
 class _Busy extends LakeTileCache {
   _Busy() : super(Directory.systemTemp);
@@ -378,13 +527,4 @@ class _Busy extends LakeTileCache {
 
   @override
   Future<int> sizeBytes() async => 0;
-}
-
-/// An offline store whose downloaded lakes cannot be listed.
-class _Unlistable extends LakeOfflineStore {
-  _Unlistable(super.root, {super.client});
-
-  @override
-  Future<LakePackManifest?> offlineManifest() async =>
-      throw const FileSystemException('cannot list', 'offline');
 }

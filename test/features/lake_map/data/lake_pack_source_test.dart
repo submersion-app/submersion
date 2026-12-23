@@ -39,22 +39,36 @@ Uint8List _tile() {
 }
 
 class _Repo extends LakeTileRepository {
-  _Repo({this.fail, Uint8List? bytes, this.damaged = false})
-    : _bytes = bytes ?? _tile(),
-      super(cache: LakeTileCache(Directory.systemTemp));
+  _Repo({
+    this.fail,
+    Uint8List? bytes,
+    this.olderAt,
+    this.damaged = false,
+    this.missingAt,
+    this.served,
+  }) : _bytes = bytes ?? _tile(),
+       super(cache: LakeTileCache(Directory.systemTemp));
 
   Exception? fail;
 
+  /// Tiles an outdated offline copy serves; the rest are current.
+  final bool Function(int x, int y)? olderAt;
+
   /// Every other tile is damaged: bytes the decoder throws on.
   final bool damaged;
+
+  /// Tiles the archive read does not have.
+  final bool Function(int x, int y)? missingAt;
+
+  /// The older copy the lake is read from.
+  final LakeWater? served;
+
+  /// The zoom levels asked for.
+  final zooms = <int>{};
   int reads = 0;
   final Uint8List _bytes;
 
-  /// The archive revisions the tiles were read from.
-  final Set<String> readFrom = {};
-
-  /// The zoom levels the tiles were read at.
-  final Set<int> zooms = {};
+  static final older = 'b' * 12;
 
   /// The tiles dropped from the cache, as z/x/y.
   final forgotten = <String>[];
@@ -65,19 +79,30 @@ class _Repo extends LakeTileRepository {
   }
 
   @override
-  Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async {
+  Future<LakeWater> servedAs(LakeWater water) async => served ?? water;
+
+  @override
+  Future<LakeTileRead> tileWithRevision(
+    LakeWater water,
+    int z,
+    int x,
+    int y,
+  ) async {
     reads++;
-    readFrom.add(water.asset.sha256);
     zooms.add(z);
     if (fail != null) throw fail!;
-    if (damaged && (x + y).isOdd) {
-      return Uint8List.fromList(_bytes)..fillRange(60, 200, 0xff);
+    final old = olderAt?.call(x, y) ?? false;
+    if (missingAt?.call(x, y) ?? false) {
+      return (bytes: null, revision: old ? older : water.asset.revision);
     }
-    return _bytes;
+    final bytes = damaged && (x + y).isOdd
+        ? (Uint8List.fromList(_bytes)..fillRange(60, 200, 0xff))
+        : _bytes;
+    return (bytes: bytes, revision: old ? older : water.asset.revision);
   }
 }
 
-LakeWater _water({double level = _level, String sha = 'a'}) => LakeWater(
+LakeWater _water({double level = _level}) => LakeWater(
   id: 'ch-test',
   name: 'Testsee',
   country: 'CH',
@@ -89,7 +114,7 @@ LakeWater _water({double level = _level, String sha = 'a'}) => LakeWater(
   asset: LakePackAsset(
     url: Uri.parse('https://example.org/a.pmtiles'),
     size: 1,
-    sha256: sha * 64,
+    sha256: 'a' * 64,
   ),
 );
 
@@ -135,7 +160,6 @@ void main() {
   LakePackSource source({
     _Repo? repo,
     Object? locatorError,
-    Future<LakeWater?> Function(String waterId)? offlineCopy,
     DateTime Function()? clock,
   }) => LakePackSource(
     locator: () async {
@@ -143,7 +167,6 @@ void main() {
       return _locator();
     },
     tiles: () async => repo ?? _Repo(),
-    offlineCopy: offlineCopy,
     clock: clock,
   );
 
@@ -220,6 +243,67 @@ void main() {
     expect(depths, {30.0});
     expect(grid.knownFraction, closeTo(0.5, 0.1)); // the shore half is land
     expect(grid.resolutionMeters, lessThan(2000 / 1024 * 1.5));
+  });
+
+  test('a grid read from an outdated offline copy, even in part, carries '
+      'that copy\'s revision', () async {
+    final current = LakePackSource.gridSourceIds(_locator().manifest);
+    expect(
+      (await source().fetch(inLake, spanMeters: 2000)).sourceId,
+      isIn(current),
+    );
+    // Every tile from the older copy.
+    final old = await source(
+      repo: _Repo(olderAt: (_, _) => true),
+    ).fetch(inLake, spanMeters: 2000);
+    expect(old.sourceId, endsWith(':${_Repo.older}-$_level'));
+    // So the stale sweep drops it once the current archive is read.
+    expect(current, isNot(contains(old.sourceId)));
+    // Some tiles cached from the current archive, some from the older copy.
+    final mixed = await source(
+      repo: _Repo(olderAt: (x, _) => x.isOdd),
+    ).fetch(inLake, spanMeters: 2000);
+    expect(mixed.sourceId, old.sourceId);
+  });
+
+  test('an older copy is asked for the zooms it has', () async {
+    final older = _water().copyWith(maxZoom: 12, sourceId: 'oldsurvey');
+    final repo = _Repo(
+      olderAt: (_, _) => true,
+      served: older.copyWith(
+        asset: older.asset.copyWith(sha256: _Repo.older.padRight(64, 'b')),
+      ),
+    );
+    final grid = await source(repo: repo).fetch(inLake, spanMeters: 2000);
+    // The published release goes to zoom 17, which that archive lacks.
+    expect(repo.zooms, {12});
+    // And it names the survey that was read, not the published one.
+    expect(grid.sourceId, startsWith('lakepack:oldsurvey:ch-test:'));
+  });
+
+  test('an older copy without tiles in the span fails for now', () async {
+    // As "no data" a coarser source would be cached for the lake under the
+    // current revision and stay after the copy is updated.
+    await expectLater(
+      source(
+        repo: _Repo(olderAt: (_, _) => true, missingAt: (_, _) => true),
+      ).fetch(inLake, spanMeters: 2000),
+      throwsA(isA<BathymetryFetchException>()),
+    );
+    // The current archive has the last word on its own tiles.
+    await expectLater(
+      source(
+        repo: _Repo(missingAt: (_, _) => true),
+      ).fetch(inLake, spanMeters: 2000),
+      throwsA(isA<BathymetryNoDataException>()),
+    );
+  });
+
+  test('a hole left by an older copy marks the grid as that copy\'s', () async {
+    final grid = await source(
+      repo: _Repo(olderAt: (x, _) => x.isOdd, missingAt: (x, _) => x.isOdd),
+    ).fetch(inLake, spanMeters: 2000);
+    expect(grid.sourceId, endsWith(':${_Repo.older}-$_level'));
   });
 
   test('the zoom follows the span', () {
@@ -380,55 +464,6 @@ void main() {
         ),
       ),
     );
-  });
-
-  test('a grid from an older offline archive carries that revision and is '
-      'provisional; from the current one it is final', () async {
-    final older = _water(sha: 'b');
-    final repo = _Repo();
-    final asked = <String>[];
-    final stale = await source(
-      repo: repo,
-      offlineCopy: (waterId) async {
-        asked.add(waterId);
-        return older;
-      },
-    ).fetch(inLake, spanMeters: 2000);
-    expect(asked, ['ch-test'], reason: 'only the lake being read');
-    expect(repo.readFrom, {'b' * 64}, reason: 'read from the downloaded copy');
-    expect(
-      stale.sourceId,
-      'lakepack:swissbathy3d:ch-test:${LakePackCoverage.revisionOf(older)}',
-    );
-    expect(stale.provisional, isTrue);
-
-    final current = await source().fetch(inLake, spanMeters: 2000);
-    expect(current.sourceId, LakePackSource.gridSourceId(_water()));
-    expect(current.provisional, isFalse);
-  });
-
-  test('an older offline archive is read within its own zoom range', () async {
-    // The published revision goes to zoom 17, the downloaded one to 12: a
-    // fine span must not ask the old archive for zooms it does not have.
-    final older = _water(sha: 'b').copyWith(maxZoom: 12);
-    final repo = _Repo();
-    await source(
-      repo: repo,
-      offlineCopy: (_) async => older,
-    ).fetch(inLake, spanMeters: 200);
-    expect(repo.readFrom, {'b' * 64});
-    expect(repo.zooms, {12});
-  });
-
-  test('a folder of offline lakes that cannot be read leaves the lake to the '
-      'network', () async {
-    final repo = _Repo();
-    final grid = await source(
-      repo: repo,
-      offlineCopy: (_) async => throw const FileSystemException('denied'),
-    ).fetch(inLake, spanMeters: 2000);
-    expect(repo.readFrom, {'a' * 64});
-    expect(grid.provisional, isFalse);
   });
 
   test('serves a square a lake crosses away from its centre', () async {

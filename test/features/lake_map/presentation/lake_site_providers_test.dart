@@ -8,7 +8,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
-import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 
@@ -34,15 +34,9 @@ void main() {
         maxNorth: 0,
         maxDepth: 20,
         durationSeconds: 900,
-        markers: [
-          PathMarker(pointIndex: 1, label: '3'),
-          PathMarker(pointIndex: 9, label: '4'),
-        ],
       ),
     );
     expect(lake.id, 'dive-1');
-    // On the line; one past the path's samples is left out.
-    expect(lake.marks, [LakePathMark(label: '3', point: lake.points[1])]);
     expect(lake.active, isTrue);
     expect(lake.timesSeconds, [0, 300, 900]);
     expect(lake.points.first.latitude, start.latitude);
@@ -60,6 +54,34 @@ void main() {
       GeoPoint(lake.points[2].latitude, lake.points[2].longitude),
     );
     expect(third.north, closeTo(-50, 0.01));
+    expect(lake.markers, isEmpty);
+  });
+
+  test('markers of a recorded route keep their place on the line', () {
+    final lake = lakePathOf(
+      id: 'route-1',
+      start: const GeoPoint(47.25, 8.66),
+      path: const ReckonedPath(
+        points: [
+          ReckonedPoint(east: 0, north: 0, depth: 0, timeSeconds: 0),
+          ReckonedPoint(east: 100, north: 0, depth: 12, timeSeconds: 300),
+        ],
+        provenance: PathProvenance.measured,
+        minEast: 0,
+        maxEast: 100,
+        minNorth: 0,
+        maxNorth: 0,
+        maxDepth: 12,
+        durationSeconds: 300,
+        markers: [
+          PathMarker(pointIndex: 1, label: '1'),
+          // Past the path's samples: nowhere on the line.
+          PathMarker(pointIndex: 2, label: '2'),
+          PathMarker(pointIndex: -1, label: '3'),
+        ],
+      ),
+    );
+    expect(lake.markers, [(point: lake.points[1], label: '1')]);
   });
 
   group('site providers', () {
@@ -74,7 +96,8 @@ void main() {
         ReckonedPoint(east: 0, north: 0, depth: 0, timeSeconds: 0),
         ReckonedPoint(east: 20, north: 10, depth: 15, timeSeconds: 600),
       ],
-      provenance: PathProvenance.deadReckoned,
+      provenance: PathProvenance.measured,
+      sourceLabel: 'Seacraft ENC',
       minEast: 0,
       maxEast: 20,
       minNorth: 0,
@@ -84,10 +107,11 @@ void main() {
     );
 
     ProviderContainer container({
-      bool known = true,
+      LakeWaterLookup? lakeAt,
       ({ReckonedPath path, GeoPoint? anchorPoint, bool hasLinkedRoute})?
       activeSource,
     }) {
+      final water = lakeWater();
       final c = ProviderContainer(
         overrides: [
           siteProvider.overrideWith(
@@ -97,8 +121,8 @@ void main() {
               _ => null,
             },
           ),
-          lakeLocatorProvider.overrideWith(
-            () => FixedLakeCoverage(known ? lakeLocator(lakeManifest()) : null),
+          lakeAtProvider.overrideWith(
+            (ref, point) async => (lakeAt ?? (_) => water)(point),
           ),
           lakeSitesProvider.overrideWith((ref, id) async => [inLake]),
           siteFeaturesProvider.overrideWith((ref, id) async => const []),
@@ -108,17 +132,6 @@ void main() {
         ],
       );
       addTearDown(c.dispose);
-      // Kept alive as the pane keeps them: the site's lake is answered
-      // again once the pack loads, which disposes an unwatched provider.
-      for (final id in ['site-in', 'site-none', 'gone']) {
-        c.listen(siteLakeProvider(id), (_, _) {});
-      }
-      for (final isolate in [true, false]) {
-        c.listen(
-          lakeSiteOverlayProvider((siteId: 'site-in', isolatePaths: isolate)),
-          (_, _) {},
-        );
-      }
       return c;
     }
 
@@ -129,17 +142,9 @@ void main() {
       expect(await c.read(siteLakeProvider('gone').future), isNull);
     });
 
-    test('with no coverage known the seascape stays, and the answer follows '
-        'once a check brings the pack', () async {
-      final c = container(known: false);
-      final sub = c.listen(siteLakeProvider('site-in'), (_, _) {});
-      addTearDown(sub.close);
+    test('a failing lookup keeps the seascape instead of failing', () async {
+      final c = container(lakeAt: (_) => throw StateError('pack unreadable'));
       expect(await c.read(siteLakeProvider('site-in').future), isNull);
-      (c.read(lakeLocatorProvider.notifier) as FixedLakeCoverage).publish(
-        lakeLocator(lakeManifest()),
-      );
-      await Future<void>.delayed(Duration.zero);
-      expect((await c.read(siteLakeProvider('site-in').future))?.id, 'ch-test');
     });
 
     test('the overlay of a site in a lake: centre, sites, no paths when '
@@ -157,7 +162,7 @@ void main() {
     });
 
     test('a site in no lake has no overlay', () async {
-      final c = container(known: false);
+      final c = container(lakeAt: (_) => null);
       expect(
         await c.read(
           lakeSiteOverlayProvider((
@@ -186,7 +191,9 @@ void main() {
       expect(anchored!.path.active, isTrue);
       expect(anchored.path.points.first.latitude, 47.06);
       expect(anchored.hasLinkedRoute, isTrue);
-      expect(anchored.provenance, PathProvenance.deadReckoned);
+      // For the caption that says where the shape came from.
+      expect(anchored.provenance, PathProvenance.measured);
+      expect(anchored.sourceLabel, 'Seacraft ENC');
 
       final atSite = await container(
         activeSource: (path: path, anchorPoint: null, hasLinkedRoute: false),
@@ -201,3 +208,5 @@ void main() {
     });
   });
 }
+
+typedef LakeWaterLookup = LakeWater? Function(GeoPoint point);

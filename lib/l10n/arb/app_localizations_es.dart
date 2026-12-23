@@ -32525,7 +32525,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Instala ffmpeg para identificar también las especies de tus vídeos.';
+      'Instala la versión completa de ffmpeg (en Fedora, desde RPM Fusion) para identificar las especies de todos tus vídeos.';
 
   @override
   String get settings_speciesId_model => 'Modelo';
@@ -50723,7 +50723,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Instala ffmpeg para habilitar la compresión de vídeo. Hasta entonces se suben los originales.';
+      'Instala la versión completa de ffmpeg (en Fedora, desde RPM Fusion) para habilitar la compresión de vídeo. Hasta entonces se suben los originales.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -75065,19 +75065,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get lakeMap_action_openFull => 'Abrir en el mapa 3D de lagos';
 
   @override
-  String lakeMap_offline_partial(String size) {
-    return 'Descarga incompleta · $size';
-  }
-
-  @override
-  String get lakeMap_offline_partial_remove =>
-      'Eliminar la descarga incompleta';
-
-  @override
-  String get lakeMap_offline_partial_removeMessage =>
-      'Se elimina la parte descargada hasta ahora.';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'Copia sin conexión antigua · actualización: $size';
   }
@@ -75088,6 +75075,11 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get lakeMap_offline_cache_clearFailed =>
       'Algunas teselas de lagos están en uso y no se eliminaron. Cierra el mapa de lagos e inténtalo de nuevo.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake está en uso y no se pudo eliminar por completo. Cierra el mapa de lagos e inténtalo de nuevo.';
+  }
 
   @override
   String lakeMap_overlay_open(String lake) {

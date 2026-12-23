@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/providers/async_value_extensions.dart';
+import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_player.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/dive_3d_interactive_viewport.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/scene_player_bar.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/nav_track/application/nav_track_scene_providers.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_preview_provider.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
-import 'package:submersion/features/site_scape/presentation/site_playback_view.dart';
+import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The route's own 3D view, with no dive required (spec
@@ -20,9 +23,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// - a site (`NavTrack.siteId`) with renderable terrain -> `SiteTerrainPane` with a
 ///   [NavTrackPlaybackContext], the same shared base the dive seascape and
 ///   the site-only view use, which gives the route the site's markers,
-///   features and LOD it otherwise has no way to show. A site in a lake of
-///   the lake pack goes there too, whatever its seascape has (see
-///   [SitePlaybackView]).
+///   features and LOD it otherwise has no way to show.
 /// - no site, or one with no coordinates or bathymetry ->
 ///   [_NavTrackSeascapeStandalone], this page's original
 ///   implementation: just the viewport and a scrub bar over
@@ -55,12 +56,59 @@ class NavTrackSeascapePage extends ConsumerWidget {
     if (siteId == null || previewing) {
       return _NavTrackSeascapeStandalone(trackId: trackId);
     }
-    return SitePlaybackView(
-      siteId: siteId,
-      title: context.l10n.navTrack_seascape_trackTitle,
-      playbackContext: NavTrackPlaybackContext(trackId),
-      standalone: (_) => _NavTrackSeascapeStandalone(trackId: trackId),
+    final pane = Scaffold(
+      appBar: AppBar(title: Text(context.l10n.navTrack_seascape_trackTitle)),
+      body: SiteTerrainPane(
+        siteId: siteId,
+        playbackContext: NavTrackPlaybackContext(trackId),
+      ),
     );
+    // A site in a lake of the lake pack (issue #5327) goes to the pane
+    // directly, as in the dive's 3D view: the pane draws it with the lake
+    // renderer, so the seascape below would be built only to be dropped.
+    // A device that cannot draw the lake, or a lake whose terrain could not
+    // be loaded, keeps the rule below.
+    if (ref.watch(lakeMapOfferedProvider) &&
+        !ref.watch(lakeRendererUnsupportedProvider)) {
+      final lakeAsync = ref.watch(siteLakeProvider(siteId));
+      if (!lakeAsync.hasSettled) {
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(context.l10n.navTrack_seascape_trackTitle),
+          ),
+          body: const Center(child: CircularProgressIndicator()),
+        );
+      }
+      // The value kept through a reload (its site or the pack changed):
+      // valueOrNull is null then, and the lake would give way to the
+      // seascape until the reload ends.
+      final lake = lakeAsync.value;
+      if (lake != null && !ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
+        return pane;
+      }
+    }
+    // A site that cannot render terrain (no coordinates, or no bathymetry
+    // reachable) would leave SiteTerrainPane showing only a message, with
+    // no path or timeline at all; the standalone view still shows the
+    // route's path there, over terrain centered on its own fix or a
+    // synthesized seafloor.
+    // isolatePaths matches the key SiteTerrainPane itself uses below for
+    // this NavTrackPlaybackContext, so this pre-check and the pane's own
+    // watch share one cache entry instead of the pre-check forcing a
+    // second, full-site reconstruction (issue #3571).
+    final siteSceneAsync = ref.watch(
+      siteSeascapeProvider((siteId: siteId, isolatePaths: true)),
+    );
+    if (!siteSceneAsync.hasSettled) {
+      return Scaffold(
+        appBar: AppBar(title: Text(context.l10n.navTrack_seascape_trackTitle)),
+        body: const Center(child: CircularProgressIndicator()),
+      );
+    }
+    if (siteSceneAsync.valueOrNull is! SiteSeascapeReady) {
+      return _NavTrackSeascapeStandalone(trackId: trackId);
+    }
+    return pane;
   }
 }
 

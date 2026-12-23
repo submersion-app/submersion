@@ -1,9 +1,189 @@
-import 'package:flutter/widgets.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_scene/scene.dart' show CameraControls, Node;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vector_math/vector_math.dart' as vm;
 
+import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 
+LakeMarker _marker(
+  String id, {
+  LakeMarkerKind kind = LakeMarkerKind.site,
+  double? depthMeters = 0,
+}) => LakeMarker(
+  id: id,
+  label: id,
+  longitude: 9.05,
+  latitude: 47.05,
+  depthMeters: depthMeters,
+  kind: kind,
+);
+
 void main() {
+  group('placement', () {
+    final frame = LocalFrame(9.05, 47.05);
+
+    /// The height each of [markers] is placed at, over a bed at [ground].
+    List<double> heights(List<LakeMarker> markers, double? ground) {
+      final out = <double>[];
+      LakeMarkerPlacement(markers, frame: frame, exaggeration: 2).project((p) {
+        out.add(p.y);
+        return Offset.zero;
+      }, groundAt: (_, _) => ground);
+      return out;
+    }
+
+    test('a recorded depth counts, exaggerated like the terrain', () {
+      expect(heights([_marker('a'), _marker('b', depthMeters: 18)], -80), [
+        0,
+        -36,
+      ]);
+    });
+
+    test('a marker without a depth stands on the bed', () {
+      final wreck = [_marker('wreck', depthMeters: null)];
+      expect(heights(wreck, -80), [-80]);
+      expect(heights(wreck, null), [0], reason: 'terrain not loaded yet');
+      expect(heights(wreck, 12), [0], reason: 'on land');
+    });
+
+    test('a marker behind the camera has no position', () {
+      final at = LakeMarkerPlacement(
+        [_marker('a')],
+        frame: frame,
+        exaggeration: 1,
+      ).project((_) => null, groundAt: (_, _) => null);
+      expect(at, [null]);
+    });
+  });
+
+  group('in the camera controls', () {
+    const middle = Offset(400, 300);
+
+    /// The layer as the lake view builds it, over a stand-in for the scene.
+    Future<
+      ({LakeCameraController camera, List<String> opened, List<String> near})
+    >
+    pumpLayer(
+      WidgetTester tester,
+      Map<LakeMarker, Offset?> markers, {
+      bool features = true,
+    }) async {
+      final camera = LakeCameraController(position: vm.Vector3(0, 100, 0));
+      Node(name: 'camera').addComponent(camera);
+      final positions = ValueNotifier(markers.values.toList());
+      addTearDown(positions.dispose);
+      final opened = <String>[];
+      final near = <String>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: CameraControls(
+            controller: camera,
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                const ColoredBox(color: Colors.black),
+                LakeMarkerLayer(
+                  markers: markers.keys.toList(),
+                  positions: positions,
+                  onFeatureTap: features ? (m) => near.add(m.id) : null,
+                  builder: (_, marker) => GestureDetector(
+                    onTap: () => opened.add(marker.id),
+                    child: ColoredBox(
+                      color: Colors.white,
+                      child: SizedBox.square(
+                        key: ValueKey(marker.id),
+                        dimension: 20,
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+      return (camera: camera, opened: opened, near: near);
+    }
+
+    testWidgets('a marker stands with its bottom centre on its spot', (
+      tester,
+    ) async {
+      await pumpLayer(tester, {_marker('a'): middle, _marker('gone'): null});
+      final rect = tester.getRect(find.byKey(const ValueKey('a')));
+      expect(rect.bottomCenter, middle);
+      expect(find.byKey(const ValueKey('gone')), findsNothing);
+    });
+
+    testWidgets('a drag that starts on a marker still turns the camera, and '
+        'a tap opens the marker', (tester) async {
+      final layer = await pumpLayer(tester, {_marker('a'): middle});
+      final marker = find.byKey(const ValueKey('a'));
+      layer.camera.update(1);
+      final before = layer.camera.forward.clone();
+      await tester.drag(marker, const Offset(120, 40));
+      await tester.pump();
+      layer.camera.update(1);
+      expect((layer.camera.forward - before).length, greaterThan(1e-3));
+      expect(layer.opened, isEmpty);
+
+      await tester.tap(marker);
+      expect(layer.opened, ['a']);
+    });
+
+    testWidgets('the wheel over a marker still zooms', (tester) async {
+      final layer = await pumpLayer(tester, {_marker('a'): middle});
+      final before = layer.camera.position.clone();
+      final mouse = TestPointer(9, PointerDeviceKind.mouse);
+      final at = tester.getCenter(find.byKey(const ValueKey('a')));
+      await tester.sendEventToBinding(mouse.hover(at));
+      await tester.sendEventToBinding(mouse.scroll(const Offset(0, -100)));
+      await tester.pump();
+      layer.camera.update(1);
+      expect((layer.camera.position - before).length, greaterThan(1e-3));
+    });
+
+    testWidgets('a tap beside a feature opens the nearest one', (tester) async {
+      LakeMarker feature(String id) =>
+          _marker(id, kind: LakeMarkerKind.feature);
+      final layer = await pumpLayer(tester, {
+        feature('mooring'): middle,
+        feature('wreck'): middle + const Offset(50, 0),
+        _marker('site'): middle + const Offset(0, 100),
+      });
+      // The middle of the mooring's glyph, which stands on its spot.
+      final glyph = tester.getCenter(find.byKey(const ValueKey('mooring')));
+
+      await tester.tapAt(glyph + const Offset(18, 0));
+      expect(layer.near, ['mooring']);
+      // Within reach of both: the closer one.
+      await tester.tapAt(glyph + const Offset(30, 0));
+      expect(layer.near, ['mooring', 'wreck']);
+      // Right on the glyph it is the marker's own tap, once.
+      await tester.tapAt(glyph);
+      expect(layer.opened, ['mooring']);
+      expect(layer.near, hasLength(2));
+      // Out of reach, and beside a site, whose label is large enough.
+      await tester.tapAt(glyph - const Offset(30, 0));
+      await tester.tapAt(middle + const Offset(20, 90));
+      expect(layer.near, hasLength(2));
+      expect(layer.opened, hasLength(1));
+    });
+
+    testWidgets('without a feature handler there are no touch areas', (
+      tester,
+    ) async {
+      final layer = await pumpLayer(tester, {
+        _marker('wreck', kind: LakeMarkerKind.feature): middle,
+      }, features: false);
+      await tester.tapAt(middle + const Offset(18, -10));
+      expect(layer.near, isEmpty);
+      expect(layer.opened, isEmpty);
+    });
+  });
+
   testWidgets('markers stand on their spot, follow it and leave the screen', (
     tester,
   ) async {

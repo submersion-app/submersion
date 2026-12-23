@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
@@ -82,27 +83,99 @@ class LakeOfflineStore {
   /// The verified offline copy of [water]'s current revision, or null.
   ///
   /// Its SHA-256 is checked once per session (an archive can run to
-  /// hundreds of MB): a copy damaged since its download is deleted, so the
-  /// lake is read over the network and can be downloaded again.
+  /// hundreds of MB): a copy damaged or cut short since its download is
+  /// deleted, so the lake is read over the network and can be downloaded
+  /// again.
   Future<File?> fileFor(LakeWater water) async {
     final file = _file(water);
     try {
-      if (await file.length() != water.asset.size) return null;
-      if (_verified.contains(file.path)) return file;
-      final digest = await sha256.bind(file.openRead()).first;
-      if (digest.toString() != water.asset.sha256) {
-        await file.delete();
-        return null;
+      if (await file.length() == water.asset.size) {
+        if (_verified.contains(file.path)) return file;
+        // Off the UI isolate: the offline section checks every lake at once,
+        // and an archive can be hundreds of megabytes.
+        if (await _sha256Of(file.path) == water.asset.sha256) {
+          _verified.add(file.path);
+          return file;
+        }
       }
+      _verified.remove(file.path);
+      await file.delete();
     } on FileSystemException {
-      return null; // not there, or removed meanwhile
+      // Not there, removed meanwhile, or in use: not to be read either way.
     }
-    _verified.add(file.path);
-    return file;
+    return null;
   }
 
   /// Copies whose SHA-256 matched in this session.
   final Set<String> _verified = {};
+
+  /// [water] in the revision whose verified copy answers for it here: its own
+  /// if that is there, else the older one of [copyOf], which still serves the
+  /// lake offline until the diver updates it. Null without either.
+  Future<LakeWater?> copyFor(LakeWater water) async =>
+      await fileFor(water) != null ? water : await copyOf(water.id);
+
+  /// Whether a finished archive of [water] is here, in any revision and
+  /// whether or not it can still be read: the settings offer its removal.
+  Future<bool> hasArchive(LakeWater water) async {
+    if (!await root.exists()) return false;
+    await for (final e in root.list()) {
+      if (e is! File) continue;
+      final name = _anyArchive.firstMatch(p.basename(e.path));
+      if (name != null && name[1] == water.id && name[3] == null) return true;
+    }
+    return false;
+  }
+
+  /// The ids of the lakes with an archive here, finished or partial. The
+  /// folder is listed once, so a screen with every lake of the pack asks the
+  /// store about these few only, not about two thousand one by one.
+  Future<Set<String>> lakesHere() async {
+    if (!await root.exists()) return const {};
+    return {
+      await for (final e in root.list())
+        if (e is File) ?_anyArchive.firstMatch(p.basename(e.path))?[1],
+    };
+  }
+
+  /// Bytes of [water]'s unfinished download of its current revision, kept
+  /// so a new download resumes; 0 without one.
+  Future<int> partialBytes(LakeWater water) async {
+    final part = File('${_file(water).path}.part');
+    return await part.exists() ? await part.length() : 0;
+  }
+
+  /// Removes what no row of the settings stands for, given the lakes
+  /// [published] now: the archives, finished or partial, of a lake a newer
+  /// release dropped or renamed, and the stopped download of a revision that
+  /// was replaced, which no download resumes. A finished archive of an older
+  /// revision stays, as it still serves its lake, and so does what a running
+  /// download writes.
+  Future<void> removeUnknown(List<LakeWater> published) async {
+    if (!await root.exists()) return;
+    final current = {for (final w in published) w.id: w.asset.revision};
+    final running = {for (final key in _inFlight.keys) ..._filesOf(key)};
+    await for (final e in root.list()) {
+      if (e is! File || running.contains(e.path)) continue;
+      final name = _anyArchive.firstMatch(p.basename(e.path));
+      if (name == null) continue;
+      final revision = current[name[1]];
+      final stopped = name[3] != null;
+      if (revision != null && (!stopped || name[2] == revision)) continue;
+      try {
+        await e.delete();
+      } on FileSystemException {
+        // In use: removed on a later call.
+      }
+    }
+  }
+
+  /// The name of any lake's archive in this store: the lake id, the revision
+  /// and, for an unfinished one, the suffix. Always the whole name: ch-see
+  /// must not take ch-see-ober.
+  static final _anyArchive = RegExp(
+    r'^([a-z]{2}-[a-z0-9-]+)-([0-9a-f]{12})\.pmtiles(\.part)?$',
+  );
 
   /// Bytes used by every offline lake, finished or partial.
   Future<int> sizeBytes() async {
@@ -143,9 +216,14 @@ class LakeOfflineStore {
   /// Lake [waterId] as downloaded here, or null without a copy of it. Only
   /// that lake's archive is checked (see [fileFor]): opening one lake must
   /// not wait until every other downloaded lake has been read through.
-  Future<LakeWater?> copyOf(String waterId) async {
+  Future<LakeWater?> copyOf(String waterId) async =>
+      (await copyEntryOf(waterId))?.waters.single;
+
+  /// The manifest entry kept with the copy [copyOf] names: that one water
+  /// with the sources its data credits.
+  Future<LakePackManifest?> copyEntryOf(String waterId) async {
     final own = RegExp('^${RegExp.escape(waterId)}-[0-9a-f]{12}\\.json\$');
-    return (await _entries(own))[waterId]?.waters.single;
+    return (await _entries(own))[waterId];
   }
 
   /// The newest kept entry of each lake whose file name matches [names] and
@@ -181,29 +259,6 @@ class LakeOfflineStore {
       }
     }
     return {for (final e in found.entries) e.key: e.value.$1};
-  }
-
-  static final _partialName = RegExp(
-    r'^([a-z]{2}-[a-z0-9-]+)-[0-9a-f]{12}\.pmtiles\.part$',
-  );
-
-  /// The bytes kept of downloads that stopped before their end, by lake id:
-  /// a new download resumes from them, and [remove] frees them. A download
-  /// that is running has its partial file here too.
-  Future<Map<String, int>> partialBytes() async {
-    if (!await root.exists()) return const {};
-    final bytes = <String, int>{};
-    await for (final e in root.list()) {
-      if (e is! File) continue;
-      final id = _partialName.firstMatch(p.basename(e.path))?[1];
-      if (id == null) continue;
-      try {
-        bytes[id] = (bytes[id] ?? 0) + await e.length();
-      } on FileSystemException {
-        // Finished or removed since it was listed.
-      }
-    }
-    return bytes;
   }
 
   /// Downloads [water], a water of [manifest], and returns the verified
@@ -299,11 +354,16 @@ class LakeOfflineStore {
       }
       final ok =
           length == water.asset.size &&
-          (await sha256.bind(part.openRead()).first).toString() ==
-              water.asset.sha256;
+          await _sha256Of(part.path) == water.asset.sha256;
       if (!ok) {
         await part.delete();
         throw const LakeDownloadException(LakeDownloadFailure.checksumMismatch);
+      }
+      // Hashing a large archive takes seconds, with Stop still offered: a
+      // cancel meanwhile keeps the lake unpublished too. The complete
+      // partial file stays, so a new download only has to verify it.
+      if (job.checkCancelled()) {
+        throw const LakeDownloadException(LakeDownloadFailure.cancelled);
       }
       // The entry first: an archive under its final name always has one.
       await _writeMetadata(water, manifest);
@@ -320,11 +380,11 @@ class LakeOfflineStore {
   /// download still running: deleting its partial file would fail it. Never
   /// throws; what is left (an archive still open on Windows) goes with a
   /// later call, such as `LakeTileRepository.downloadOffline` makes once it
-  /// has closed the readers.
+  /// has closed the readers, or one under `LakeTileRepository.whileClosed`.
   Future<void> removeStale(LakeWater water) async {
     try {
       await _removeMatching(
-        water.id,
+        water,
         keep: {
           ..._filesOf(_file(water).path),
           for (final running in _inFlight.keys) ..._filesOf(running),
@@ -364,12 +424,10 @@ class LakeOfflineStore {
   /// Throws [LakeDownloadException] (storage) when a file could not be
   /// deleted, such as an archive still open on Windows: close its readers
   /// first, as `LakeTileRepository.removeOffline` does.
-  Future<void> remove(LakeWater water) => removeLake(water.id);
-
-  /// [remove] for a lake known by its [id] alone, as [partialBytes] lists it.
-  Future<void> removeLake(String id) {
+  Future<void> remove(LakeWater water) {
+    final id = water.id;
     final run = (_removals[id] ?? Future<void>.value()).then(
-      (_) => _remove(id),
+      (_) => _remove(water),
     );
     final settled = run.then<void>((_) {}, onError: (Object _) {});
     _removals[id] = settled;
@@ -381,8 +439,8 @@ class LakeOfflineStore {
     return run;
   }
 
-  Future<void> _remove(String id) async {
-    final ours = _ownName(id);
+  Future<void> _remove(LakeWater water) async {
+    final ours = _ownName(water.id);
     final running = [
       for (final e in _inFlight.entries)
         if (ours.hasMatch(p.basename(e.key))) e.value,
@@ -391,7 +449,7 @@ class LakeOfflineStore {
       job.stop();
       await job.future.then<void>((_) {}, onError: (Object _) {});
     }
-    final left = await _removeMatching(id);
+    final left = await _removeMatching(water);
     if (left.isNotEmpty) {
       throw LakeDownloadException(
         LakeDownloadFailure.storage,
@@ -637,6 +695,14 @@ class LakeOfflineStore {
     return out.stream;
   }
 
+  /// SHA-256 of the file at [path], hex, hashed on a background isolate:
+  /// an archive can be hundreds of megabytes, and hashing it on the UI
+  /// isolate would stall the settings page for seconds. A file that cannot
+  /// be read throws [FileSystemException], as reading it here would.
+  static Future<String> _sha256Of(String path) => Isolate.run(
+    () async => (await sha256.bind(File(path).openRead()).first).toString(),
+  );
+
   static Future<void> _discard(http.StreamedResponse response) async {
     try {
       await response.stream.listen(null).cancel();
@@ -645,16 +711,16 @@ class LakeOfflineStore {
     }
   }
 
-  /// Deletes the files of lake [id] (archives, partial downloads and kept
+  /// Deletes the files of [water] (archives, partial downloads and kept
   /// entries of every revision) except [keep], and returns the names of
   /// those that could not be deleted.
   Future<List<String>> _removeMatching(
-    String id, {
+    LakeWater water, {
     Set<String> keep = const {},
   }) async {
     final left = <String>[];
     if (!await root.exists()) return left;
-    final ours = _ownName(id);
+    final ours = _ownName(water.id);
     await for (final e in root.list()) {
       if (e is! File || keep.contains(e.path)) continue;
       final name = p.basename(e.path);

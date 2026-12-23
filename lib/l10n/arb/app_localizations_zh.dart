@@ -30604,7 +30604,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_speciesId_introPhotos => '为照片中的生物建议物种。在此设备上运行，照片绝不会离开设备。';
 
   @override
-  String get settings_speciesId_linuxFfmpegHint => '安装 ffmpeg 即可同时识别视频中的物种。';
+  String get settings_speciesId_linuxFfmpegHint =>
+      '安装完整版 ffmpeg（在 Fedora 上从 RPM Fusion 安装）即可识别所有视频中的物种。';
 
   @override
   String get settings_speciesId_model => '模型';
@@ -47671,7 +47672,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      '安装 ffmpeg 以启用视频压缩。在此之前将上传原始文件。';
+      '安装完整版 ffmpeg（在 Fedora 上从 RPM Fusion 安装）以启用视频压缩。在此之前将上传原始文件。';
 
   @override
   String get settings_mediaStorage_quality_saveFailed => '无法保存上传质量。请重试。';
@@ -70318,17 +70319,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lakeMap_action_openFull => '在 3D 湖泊地图中打开';
 
   @override
-  String lakeMap_offline_partial(String size) {
-    return '未完成的下载 · $size';
-  }
-
-  @override
-  String get lakeMap_offline_partial_remove => '删除未完成的下载';
-
-  @override
-  String get lakeMap_offline_partial_removeMessage => '已下载的部分将被删除。';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return '较旧的离线副本 · 更新：$size';
   }
@@ -70339,6 +70329,11 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get lakeMap_offline_cache_clearFailed =>
       '部分湖泊瓦片正在使用中，未能删除。请关闭湖泊地图后重试。';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake 正在使用中，未能完全移除。请关闭湖泊地图后重试。';
+  }
 
   @override
   String lakeMap_overlay_open(String lake) {

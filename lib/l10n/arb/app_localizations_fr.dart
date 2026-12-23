@@ -32586,7 +32586,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Installez ffmpeg pour identifier aussi les espèces de vos vidéos.';
+      'Installez la version complète de ffmpeg (sous Fedora, depuis RPM Fusion) pour identifier les espèces de toutes vos vidéos.';
 
   @override
   String get settings_speciesId_model => 'Modèle';
@@ -50814,7 +50814,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Installez ffmpeg pour activer la compression vidéo. Les originaux sont téléversés d\'ici là.';
+      'Installez la version complète de ffmpeg (sous Fedora, depuis RPM Fusion) pour activer la compression vidéo. Les originaux sont téléversés d\'ici là.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -75179,19 +75179,6 @@ class AppLocalizationsFr extends AppLocalizations {
   String get lakeMap_action_openFull => 'Ouvrir dans la carte 3D des lacs';
 
   @override
-  String lakeMap_offline_partial(String size) {
-    return 'Téléchargement incomplet · $size';
-  }
-
-  @override
-  String get lakeMap_offline_partial_remove =>
-      'Supprimer le téléchargement incomplet';
-
-  @override
-  String get lakeMap_offline_partial_removeMessage =>
-      'La partie déjà téléchargée est supprimée.';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'Copie hors ligne ancienne · mise à jour : $size';
   }
@@ -75202,6 +75189,11 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get lakeMap_offline_cache_clearFailed =>
       'Certaines tuiles de lacs sont utilisées et n\'ont pas été supprimées. Fermez la carte des lacs et réessayez.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake est en cours d\'utilisation et n\'a pas pu être entièrement supprimé. Fermez la carte des lacs et réessayez.';
+  }
 
   @override
   String lakeMap_overlay_open(String lake) {

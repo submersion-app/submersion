@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -24,6 +25,33 @@ void main() {
       expect(withShore.map((s) => s.attribution), ['Survey A', 'Survey B']);
       final bedOnly = lakeSourcesOf(manifest, manifest.waters.last);
       expect(bedOnly.map((s) => s.attribution), ['Survey A']);
+    });
+  });
+
+  group('lakeCreditOf', () {
+    final published = lakeManifest();
+    final water = published.waters.first;
+    final older = water.copyWith(asset: water.asset.copyWith(sha256: 'b' * 64));
+    List<String> credit(LakePackManifest? manifest, LakePackManifest? copy) => [
+      for (final s in lakeCreditOf(water, published: manifest, copy: copy))
+        s.attribution,
+    ];
+
+    test('the published release credits what is read from it', () {
+      expect(credit(published, null), ['Survey A', 'Survey B']);
+      expect(credit(null, null), isEmpty);
+    });
+
+    test('a copy of another revision credits its own survey', () {
+      final copy = lakeCopy(older, attribution: 'Old survey');
+      expect(credit(published, copy), ['Old survey']);
+    });
+
+    test('a copy of the current revision follows the release, which may '
+        'correct a credit, and stands in for it while it is unknown', () {
+      final copy = lakeCopy(water, attribution: 'Survey A, misspelt');
+      expect(credit(published, copy), ['Survey A', 'Survey B']);
+      expect(credit(null, copy), ['Survey A, misspelt']);
     });
   });
 
@@ -45,6 +73,21 @@ void main() {
 
       await settings.setMapStyle(MapStyle.nautical);
       expect(sub.read(), isNull, reason: 'the ocean chart has no data inland');
+    });
+  });
+
+  group('lakeExaggerationOf', () {
+    test('true to scale without an override, the override as set', () {
+      expect(lakeExaggerationOf(null), 1.0);
+      expect(lakeExaggerationOf(2.5), 2.5);
+    });
+
+    test('a stored override the slider cannot set is constrained as in '
+        'the seascape', () {
+      expect(lakeExaggerationOf(double.nan), 1.0);
+      expect(lakeExaggerationOf(40), 10.0);
+      expect(lakeExaggerationOf(0), 1.0);
+      expect(lakeExaggerationOf(-3), 1.0);
     });
   });
 
@@ -183,10 +226,6 @@ void main() {
           ],
         );
         addTearDown(container.dispose);
-        // Kept alive as a page keeps it: it answers again once the pack
-        // has loaded.
-        container.listen(lakeSitesProvider('ch-test'), (_, _) {});
-        await container.read(lakeLocatorProvider.future);
         final sites = await container.read(lakeSitesProvider('ch-test').future);
         expect(sites.map((s) => s.id), ['in']);
       },
@@ -195,8 +234,6 @@ void main() {
     test('without a locator there are no sites', () async {
       final container = ProviderContainer(overrides: [lakeCoverage(null)]);
       addTearDown(container.dispose);
-      container.listen(lakeSitesProvider('ch-test'), (_, _) {});
-      await container.read(lakeLocatorProvider.future);
       expect(
         await container.read(lakeSitesProvider('ch-test').future),
         isEmpty,

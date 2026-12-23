@@ -51286,10 +51286,10 @@ abstract class AppLocalizations {
   /// **'Suggests the species in your photos. Runs on this device. Your photos never leave it.'**
   String get settings_speciesId_introPhotos;
 
-  /// Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg.
+  /// Under the species identification intro on Linux when ffmpeg is not installed, or lacks the H.264 or HEVC decoder most camera videos need, as Fedora's own ffmpeg-free does.
   ///
   /// In en, this message translates to:
-  /// **'Install ffmpeg to identify species in your videos too.'**
+  /// **'Install the full ffmpeg (on Fedora, from RPM Fusion) to identify species in all your videos.'**
   String get settings_speciesId_linuxFfmpegHint;
 
   /// No description provided for @settings_speciesId_model.
@@ -78603,7 +78603,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_mediaStorage_quality_linuxFfmpegHint.
   ///
   /// In en, this message translates to:
-  /// **'Install ffmpeg to enable video compression. Originals are uploaded until then.'**
+  /// **'Install the full ffmpeg (on Fedora, from RPM Fusion) to enable video compression. Originals are uploaded until then.'**
   String get settings_mediaStorage_quality_linuxFfmpegHint;
 
   /// No description provided for @settings_mediaStorage_quality_saveFailed.
@@ -116435,24 +116435,6 @@ abstract class AppLocalizations {
   /// **'Open in the 3D lake map'**
   String get lakeMap_action_openFull;
 
-  /// Offline maps page, 3D lake map section: subtitle of a lake whose download stopped before its end, with the size kept on this device
-  ///
-  /// In en, this message translates to:
-  /// **'Unfinished download · {size}'**
-  String lakeMap_offline_partial(String size);
-
-  /// Offline maps page, 3D lake map section: tooltip and confirm button deleting the kept part of a stopped lake download
-  ///
-  /// In en, this message translates to:
-  /// **'Delete unfinished download'**
-  String get lakeMap_offline_partial_remove;
-
-  /// Offline maps page, 3D lake map section: message of the dialog confirming the deletion of the kept part of a stopped lake download
-  ///
-  /// In en, this message translates to:
-  /// **'The part downloaded so far is deleted.'**
-  String get lakeMap_offline_partial_removeMessage;
-
   /// Offline maps page, 3D lake map section: subtitle of a lake whose offline copy is an older release; it still works offline and the newer release has the given size
   ///
   /// In en, this message translates to:
@@ -116470,6 +116452,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some lake tiles are in use and were not deleted. Close the lake map and try again.'**
   String get lakeMap_offline_cache_clearFailed;
+
+  /// Offline maps page, 3D lake map section: removing a lake's offline copy left files behind because one is in use
+  ///
+  /// In en, this message translates to:
+  /// **'{lake} is in use and could not be fully removed. Close the lake map and try again.'**
+  String lakeMap_offline_removeFailed(String lake);
 
   /// Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map
   ///

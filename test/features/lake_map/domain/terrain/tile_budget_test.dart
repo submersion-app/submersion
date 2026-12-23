@@ -8,10 +8,16 @@ bool second(
   double ms, {
   int rss = 100000000,
   bool limiting = true,
+  int? available,
 }) {
   var changed = false;
   for (var t = 0.0; t < 1000; t += ms) {
-    changed |= b.frame(ms, rssBytes: rss, limiting: limiting);
+    changed |= b.frame(
+      ms,
+      rssBytes: rss,
+      limiting: limiting,
+      availableBytes: available,
+    );
   }
   return changed;
 }
@@ -30,6 +36,57 @@ void main() {
     expect(b.value, 550);
     second(b, 8.3);
     expect(b.value, 605); // a tenth of 550
+  });
+
+  group('memory the system still allows (iOS)', () {
+    // An iPhone has no memory ceiling from /proc, and its frames stay fast:
+    // what iOS still lets the app use is the only brake before it ends it.
+    const mib = 1024 * 1024;
+
+    test('shrinks when little is left', () {
+      final b = warm(
+        TileBudget(start: 1000, min: 250, max: 2500)..vsyncMs = 8.3,
+      );
+      expect(second(b, 8.3, available: 200 * mib), isTrue);
+      expect(b.value, 850);
+      expect(b.reason, TileBudgetReason.memory);
+    });
+
+    test('a shrink is given time to show, unless memory still grows', () {
+      TileBudget shrunk() {
+        final b = warm(
+          TileBudget(start: 1000, min: 250, max: 2500)..vsyncMs = 8.3,
+        );
+        second(b, 8.3, rss: 1000, available: 200 * mib);
+        expect(b.value, 850);
+        return b;
+      }
+
+      final steady = shrunk();
+      second(steady, 8.3, rss: 1000, available: 200 * mib);
+      expect(steady.value, 850);
+
+      final growing = shrunk();
+      second(growing, 8.3, rss: 1100, available: 100 * mib);
+      expect(growing.value, 723);
+    });
+
+    test('does not grow without room to grow into', () {
+      final b = warm(
+        TileBudget(start: 500, min: 250, max: 2500)..vsyncMs = 8.3,
+      );
+      second(b, 8.3, available: 600 * mib);
+      expect(b.value, 500);
+      expect(b.reason, TileBudgetReason.hold);
+    });
+
+    test('grows with plenty left', () {
+      final b = warm(
+        TileBudget(start: 500, min: 250, max: 2500)..vsyncMs = 8.3,
+      );
+      second(b, 8.3, available: 2000 * mib);
+      expect(b.value, 550);
+    });
   });
 
   test('does not grow while the budget is not limiting', () {

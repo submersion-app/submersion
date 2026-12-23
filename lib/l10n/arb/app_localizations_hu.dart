@@ -32351,7 +32351,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Telepítsd az ffmpeg-et, hogy a videóidon is felismerd a fajokat.';
+      'Telepítsd a teljes ffmpeg-et (Fedorán az RPM Fusionből), hogy minden videódon felismerd a fajokat.';
 
   @override
   String get settings_speciesId_model => 'Modell';
@@ -50405,7 +50405,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Telepítse az ffmpeg-et a videótömörítés engedélyezéséhez. Addig az eredetik kerülnek feltöltésre.';
+      'Telepítse a teljes ffmpeg-et (Fedorán az RPM Fusionből) a videótömörítés engedélyezéséhez. Addig az eredetik kerülnek feltöltésre.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -74571,18 +74571,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get lakeMap_action_openFull => 'Megnyitás a 3D tótérképen';
 
   @override
-  String lakeMap_offline_partial(String size) {
-    return 'Befejezetlen letöltés · $size';
-  }
-
-  @override
-  String get lakeMap_offline_partial_remove => 'Befejezetlen letöltés törlése';
-
-  @override
-  String get lakeMap_offline_partial_removeMessage =>
-      'Az eddig letöltött rész törlődik.';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'Régebbi offline példány · frissítés: $size';
   }
@@ -74593,6 +74581,11 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get lakeMap_offline_cache_clearFailed =>
       'Néhány tócsempe használatban van, ezért nem törlődött. Zárd be a tótérképet, és próbáld újra.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake használatban van, ezért nem sikerült teljesen eltávolítani. Zárd be a tótérképet, és próbáld újra.';
+  }
 
   @override
   String lakeMap_overlay_open(String lake) {

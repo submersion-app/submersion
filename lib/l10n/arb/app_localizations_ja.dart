@@ -31065,7 +31065,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'ffmpeg をインストールすると、動画に写っている種も識別できます。';
+      '完全版の ffmpeg（Fedora では RPM Fusion から）をインストールすると、すべての動画に写っている種を識別できます。';
 
   @override
   String get settings_speciesId_model => 'モデル';
@@ -48490,7 +48490,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      '動画を圧縮するにはffmpegをインストールしてください。それまではオリジナルがアップロードされます。';
+      '動画を圧縮するには完全版のffmpeg（FedoraではRPM Fusionから）をインストールしてください。それまではオリジナルがアップロードされます。';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -71888,17 +71888,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_action_openFull => '3D湖沼マップで開く';
 
   @override
-  String lakeMap_offline_partial(String size) {
-    return '未完了のダウンロード · $size';
-  }
-
-  @override
-  String get lakeMap_offline_partial_remove => '未完了のダウンロードを削除';
-
-  @override
-  String get lakeMap_offline_partial_removeMessage => 'これまでにダウンロードした部分は削除されます。';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return '古いオフラインコピー · 更新: $size';
   }
@@ -71909,6 +71898,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get lakeMap_offline_cache_clearFailed =>
       '使用中の湖タイルがあるため、一部を削除できませんでした。湖沼マップを閉じてもう一度お試しください。';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake は使用中のため、完全には削除できませんでした。湖沼マップを閉じてもう一度お試しください。';
+  }
 
   @override
   String lakeMap_overlay_open(String lake) {

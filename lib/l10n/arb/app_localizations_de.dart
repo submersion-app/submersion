@@ -32449,7 +32449,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Installiere ffmpeg, um auch die Arten in deinen Videos zu bestimmen.';
+      'Installiere das vollständige ffmpeg (unter Fedora aus RPM Fusion), um die Arten in allen deinen Videos zu bestimmen.';
 
   @override
   String get settings_speciesId_model => 'Modell';
@@ -50588,7 +50588,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Installiere ffmpeg, um Videokomprimierung zu aktivieren. Bis dahin werden Originale hochgeladen.';
+      'Installiere das vollständige ffmpeg (unter Fedora aus RPM Fusion), um Videokomprimierung zu aktivieren. Bis dahin werden Originale hochgeladen.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -74877,19 +74877,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get lakeMap_action_openFull => 'In der 3D-Seekarte öffnen';
 
   @override
-  String lakeMap_offline_partial(String size) {
-    return 'Unvollständiger Download · $size';
-  }
-
-  @override
-  String get lakeMap_offline_partial_remove =>
-      'Unvollständigen Download löschen';
-
-  @override
-  String get lakeMap_offline_partial_removeMessage =>
-      'Der bisher geladene Teil wird gelöscht.';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'Ältere Offline-Kopie · Update: $size';
   }
@@ -74900,6 +74887,11 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get lakeMap_offline_cache_clearFailed =>
       'Einige Seekacheln sind in Gebrauch und wurden nicht gelöscht. Schließe die Seekarte und versuche es erneut.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake ist in Gebrauch und konnte nicht ganz entfernt werden. Schließe die Seekarte und versuche es erneut.';
+  }
 
   @override
   String lakeMap_overlay_open(String lake) {

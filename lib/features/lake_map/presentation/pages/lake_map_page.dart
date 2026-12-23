@@ -2,11 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
-import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
@@ -46,17 +45,12 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
   final LakeFlyRequests _fly = LakeFlyRequests();
   LakeViewStatus _status = LakeViewStatus.starting;
 
-  /// Bumped by the retry after a terrain that failed to load: part of the
-  /// view's key, so the view starts over.
+  /// Bumped by the retry after the first tiles failed: a new view starts
+  /// over with fresh readers and no backoff.
   int _attempt = 0;
 
   /// The site last flown to from the list, highlighted like the focus site.
   String? _pickedSiteId;
-
-  void _retry() => setState(() {
-    _attempt++;
-    _status = LakeViewStatus.starting;
-  });
 
   @override
   void dispose() {
@@ -132,12 +126,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
       if (w == null || r == null) {
         return LakeMapMessage(text: l10n.lakeMap_error_noPack);
       }
-      return _body(
-        context,
-        w,
-        r,
-        manifest == null ? const <LakeSource>[] : lakeSourcesOf(manifest, w),
-      );
+      return _body(context, w, r, manifest);
     }
     // A retry keeps the old error while it runs: that is the spinner's turn.
     bool failed(AsyncValue<Object?> v) => v.hasError && !v.isLoading;
@@ -165,16 +154,17 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     BuildContext context,
     LakeWater water,
     LakeTileRepository repository,
-    List<LakeSource> sources,
+    LakePackManifest? manifest,
   ) {
     // A copy downloaded for offline use is read instead of the published
-    // release. Waited for: a view started on the release would fail offline,
-    // or start over and lose the camera once the copy is known.
+    // archive, whatever its revision, and drawn with its own box, zoom range
+    // and water level. Waited for: the view would read over the network
+    // first, or start over and lose the camera once the copy is known.
     final copy = ref.watch(offlineLakeCopyProvider(water.id));
     if (!copy.hasSettled) {
       return const Center(child: CircularProgressIndicator());
     }
-    final read = copy.value ?? water;
+    final read = copy.value?.waters.single ?? water;
     final controls = ref.watch(lakeMapControlsNotifierProvider);
     final focusSiteId = widget.focusSiteId;
     LakeSiteOverlay? focus;
@@ -215,7 +205,7 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
               (s) => s.seascapeVerticalExaggerationOverrides[focusSiteId],
             ),
           );
-    final exaggeration = override ?? 1.0;
+    final exaggeration = lakeExaggerationOf(override);
     final look = LakeTerrainLook.from(
       appearance,
       contours: true,
@@ -268,7 +258,10 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
         if (_status == LakeViewStatus.failed)
           LakeMapMessage(
             text: context.l10n.lakeMap_error_load,
-            onRetry: _retry,
+            onRetry: () => setState(() {
+              _attempt++;
+              _status = LakeViewStatus.starting;
+            }),
             opaque: true,
           ),
         // Both let touches and the wheel through to the terrain: there is
@@ -278,7 +271,10 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
             right: Spacing.s8,
             top: Spacing.s8,
             child: IgnorePointer(
+              // Clear of a notch in landscape, as the credit below is.
               child: SafeArea(
+                left: false,
+                bottom: false,
                 child: LakeMapLegend(
                   deepestMeters: look.legendDeepestMeters,
                   bands: look.rampBands,
@@ -298,7 +294,11 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
                   alignment: Alignment.bottomLeft,
                   heightFactor: 1,
                   child: LakeMapAttribution(
-                    sources: sources,
+                    sources: lakeCreditOf(
+                      water,
+                      published: manifest,
+                      copy: copy.value,
+                    ),
                     imageryCredit: look.wantsImagery
                         ? imagery?.attribution
                         : null,

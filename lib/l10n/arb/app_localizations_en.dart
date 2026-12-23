@@ -31993,7 +31993,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Install ffmpeg to identify species in your videos too.';
+      'Install the full ffmpeg (on Fedora, from RPM Fusion) to identify species in all your videos.';
 
   @override
   String get settings_speciesId_model => 'Model';
@@ -49884,7 +49884,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Install ffmpeg to enable video compression. Originals are uploaded until then.';
+      'Install the full ffmpeg (on Fedora, from RPM Fusion) to enable video compression. Originals are uploaded until then.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -73899,18 +73899,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lakeMap_action_openFull => 'Open in the 3D lake map';
 
   @override
-  String lakeMap_offline_partial(String size) {
-    return 'Unfinished download · $size';
-  }
-
-  @override
-  String get lakeMap_offline_partial_remove => 'Delete unfinished download';
-
-  @override
-  String get lakeMap_offline_partial_removeMessage =>
-      'The part downloaded so far is deleted.';
-
-  @override
   String lakeMap_offline_outdated(String size) {
     return 'Older offline copy · update: $size';
   }
@@ -73921,6 +73909,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get lakeMap_offline_cache_clearFailed =>
       'Some lake tiles are in use and were not deleted. Close the lake map and try again.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake is in use and could not be fully removed. Close the lake map and try again.';
+  }
 
   @override
   String lakeMap_overlay_open(String lake) {

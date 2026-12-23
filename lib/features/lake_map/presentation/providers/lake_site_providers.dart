@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/site_seascape_geometry_service.dart';
@@ -13,14 +14,11 @@ import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/nav_track/domain/nav_track_georef.dart';
 
+const _log = LoggerService('lakeSite');
+
 /// The lake pack water a dive site lies in or next to (issue #5327); null
 /// without one, without coordinates, or while the pack cannot be read: the
 /// site's seascape then keeps its own terrain.
-///
-/// Never waits for the network, since every site's 3D view waits for this
-/// answer: it decides with the coverage known on the device
-/// ([lakeLocatorProvider]), the copy kept from an earlier run until a check
-/// brings the published release, and answers again when that changes it.
 final siteLakeProvider = FutureProvider.autoDispose.family<LakeWater?, String>((
   ref,
   siteId,
@@ -28,8 +26,14 @@ final siteLakeProvider = FutureProvider.autoDispose.family<LakeWater?, String>((
   final site = await ref.watch(siteProvider(siteId).future);
   final location = site?.location;
   if (location == null) return null;
-  final locator = await ref.watch(lakeLocatorProvider.future);
-  return locator?.waterAt(location);
+  try {
+    // From the coverage known on the device, never a wait on the pack host:
+    // a lake the coverage gains later rebuilds this.
+    return await ref.watch(lakeAtProvider(location).future);
+  } on Object catch (e) {
+    _log.warning('Lake of site unknown, keeping the seascape', error: e);
+    return null;
+  }
 });
 
 /// What the lake renderer shows around one dive site: the site's recent
@@ -89,28 +93,18 @@ final lakeSiteOverlayProvider = FutureProvider.autoDispose
       );
     });
 
-/// The path being played back in the lake renderer.
-class LakeActivePath {
-  const LakeActivePath({
-    required this.path,
-    required this.provenance,
-    this.sourceLabel,
-    this.hasLinkedRoute = false,
-  });
-
-  final LakeOverlayPath path;
-
-  /// Where the path's shape came from, for the caption that tells a recorded
-  /// route from an estimate; [sourceLabel] names a recorded route's source.
-  final PathProvenance provenance;
-  final String? sourceLabel;
-
-  /// Whether the dive has a linked route to switch to.
-  final bool hasLinkedRoute;
-}
+/// The path being played back in the lake renderer: the line itself, where
+/// its shape came from, for the caption that says so, and whether the dive
+/// has a linked route to switch to.
+typedef LakeActivePath = ({
+  LakeOverlayPath path,
+  PathProvenance provenance,
+  String? sourceLabel,
+  bool hasLinkedRoute,
+});
 
 /// The path being played back in the lake renderer; null without a usable
-/// path.
+/// one.
 final lakeActivePathProvider = FutureProvider.autoDispose
     .family<LakeActivePath?, SiteActivePathOverlayRequest>((
       ref,
@@ -123,7 +117,7 @@ final lakeActivePathProvider = FutureProvider.autoDispose
         siteActivePathSourceProvider(request).future,
       );
       if (source == null) return null;
-      return LakeActivePath(
+      return (
         path: lakePathOf(
           id: request.pathId,
           path: source.path,
@@ -139,8 +133,7 @@ final lakeActivePathProvider = FutureProvider.autoDispose
     });
 
 /// [path] (metres east and north of its start, depth) as WGS84 points
-/// starting at [start], with its timeline and the markers set along it. A
-/// marker pointing past the path's samples is left out, as in the seascape.
+/// starting at [start], with its timeline and its markers.
 LakeOverlayPath lakePathOf({
   required String id,
   required ReckonedPath path,
@@ -165,10 +158,11 @@ LakeOverlayPath lakePathOf({
     points: points,
     active: active,
     timesSeconds: times,
-    marks: [
+    markers: [
       for (final marker in path.markers)
+        // One pointing past the path's samples has no place on the line.
         if (marker.pointIndex >= 0 && marker.pointIndex < points.length)
-          LakePathMark(label: marker.label, point: points[marker.pointIndex]),
+          (point: points[marker.pointIndex], label: marker.label),
     ],
   );
 }

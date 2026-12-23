@@ -9,16 +9,6 @@ import 'package:submersion/features/lake_map/presentation/widgets/lake_outline_l
 import '../../../helpers/test_app.dart';
 import 'lake_map_fixtures.dart';
 
-/// [FixedLakeCoverage] counting the due checks asked for.
-class _CountingCoverage extends FixedLakeCoverage {
-  _CountingCoverage();
-
-  int checks = 0;
-
-  @override
-  void refreshIfDue({bool retryNow = false}) => checks++;
-}
-
 void main() {
   /// Pumps a map over the fixture lake; returns the lakes opened and the
   /// taps the map itself received.
@@ -27,21 +17,28 @@ void main() {
     double zoom, {
     LatLng center = const LatLng(47.05, 9.05), // inside the fixture lake
     FixedLakeCoverage? coverage,
+    MapController? controller,
+    String name = 'Testsee',
   }) async {
     final opened = <String>[];
     final mapTaps = <LatLng>[];
     final manifest = lakeManifest();
     await tester.pumpWidget(
       testApp(
+        // The test reads the English catalog's text.
+        locale: const Locale('en'),
         overrides: [
           lakeLocatorProvider.overrideWith(
-            () => coverage ?? FixedLakeCoverage(lakeLocator(manifest)),
+            () =>
+                coverage ??
+                FixedLakeCoverage(lakeLocator(manifest, name: name)),
           ),
         ],
         child: SizedBox(
           width: 400,
           height: 400,
           child: FlutterMap(
+            mapController: controller,
             options: MapOptions(
               initialCenter: center,
               initialZoom: zoom,
@@ -86,21 +83,85 @@ void main() {
     expect(find.byKey(const ValueKey('lakeOutlineOpen')), findsNothing);
   });
 
-  testWidgets('a map that marks the lakes starts a due check of the pack', (
-    tester,
-  ) async {
-    // Nothing known yet, as on a new install: only a check brings the lakes.
+  testWidgets('zooming in to where lakes are marked asks for the lake pack, '
+      'which nothing else may have done yet', (tester) async {
     final coverage = _CountingCoverage();
-    await pumpMap(tester, 11, coverage: coverage);
-    expect(coverage.checks, 1);
-    expect(find.byType(PolygonLayer<String>), findsNothing);
-    coverage.publish(lakeLocator(lakeManifest()));
+    final controller = MapController();
+    addTearDown(controller.dispose);
+    await pumpMap(
+      tester,
+      LakeOutlineLayer.minZoom - 1,
+      coverage: coverage,
+      controller: controller,
+    );
+    expect(coverage.asked, 0, reason: 'no lake is marked at this zoom');
+
+    controller.move(const LatLng(47.05, 9.05), LakeOutlineLayer.minZoom);
     await tester.pumpAndSettle();
-    expect(find.byType(PolygonLayer<String>), findsNWidgets(2));
+    final asked = coverage.asked;
+    expect(asked, isPositive);
+
+    // The map stays open: a later move asks again, for a fetch that failed.
+    controller.move(const LatLng(47.06, 9.05), LakeOutlineLayer.minZoom);
+    await tester.pumpAndSettle();
+    expect(coverage.asked, greaterThan(asked));
+  });
+
+  testWidgets('moving the map keeps the outline layers, which project every '
+      'lake again for a new widget', (tester) async {
+    final controller = MapController();
+    addTearDown(controller.dispose);
+    await pumpMap(tester, 11, controller: controller);
+    List<Widget> layers() =>
+        tester.widgetList(find.byType(PolygonLayer<String>)).toList();
+    Offset west() => MapCamera.of(
+      tester.element(find.byType(PolygonLayer<String>).first),
+    ).latLngToScreenOffset(const LatLng(47.05, 9.0));
+    final before = layers();
+    final edge = west();
+    controller.move(const LatLng(47.05, 9.06), 11);
+    await tester.pumpAndSettle();
+    expect(layers()[0], same(before[0]));
+    expect(layers()[1], same(before[1]));
+    expect(west().dx, lessThan(edge.dx), reason: 'they follow the camera');
+  });
+
+  testWidgets('the button stays clear of the controls laid over the top '
+      'corners, whatever the name', (tester) async {
+    await pumpMap(
+      tester,
+      11,
+      name: 'Lago di Lugano, Ceresio, bacino settentrionale e meridionale',
+    );
+    final map = tester.getRect(find.byType(FlutterMap));
+    await tester.tapAt(map.center);
+    // The map takes a single tap once the double-tap window has passed.
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    final button = tester.getRect(
+      find.byKey(const ValueKey('lakeOutlineOpen')),
+    );
+    // The pages' control card: 8 from the top, 48 dp buttons, padding 2 and
+    // a card margin of 4 on both sides.
+    expect(button.top - map.top, greaterThanOrEqualTo(8 + 48 + 2 * 2 + 2 * 4));
+    // The round buttons under it: 8 from the edge, 48 wide.
+    expect(map.right - button.right, greaterThanOrEqualTo(8 + 48));
+    expect(button.left - map.left, greaterThanOrEqualTo(8 + 48));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('zoomed out, the lakes are not marked', (tester) async {
     await pumpMap(tester, LakeOutlineLayer.minZoom - 1);
     expect(find.byType(PolygonLayer<String>), findsNothing);
   });
+}
+
+/// No coverage known yet; counts the fetches asked for.
+class _CountingCoverage extends FixedLakeCoverage {
+  _CountingCoverage() : super(null);
+
+  int asked = 0;
+
+  @override
+  void refreshIfDue({bool retryNow = false}) => asked++;
 }

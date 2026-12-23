@@ -393,6 +393,22 @@ void main() {
       expect(await store.copyOf('ch-see-ober'), ober);
     });
 
+    test('names the lakes with an archive here, finished or not', () async {
+      final root = Directory(p.join(temp.path, 'offline'));
+      final store = LakeOfflineStore(root);
+      expect(await store.lakesHere(), isEmpty, reason: 'no folder yet');
+      root.createSync();
+      for (final name in [
+        'ch-see-${'a' * 12}.pmtiles',
+        'ch-see-ober-${'b' * 12}.pmtiles.part',
+        'ch-listed-only-${'c' * 12}.json',
+        'something else',
+      ]) {
+        File(p.join(root.path, name)).writeAsBytesSync([1]);
+      }
+      expect(await store.lakesHere(), {'ch-see', 'ch-see-ober'});
+    });
+
     test('removing a lake stops its running download', () async {
       final root = Directory(p.join(temp.path, 'offline'));
       final body = StreamController<List<int>>();
@@ -640,7 +656,128 @@ void main() {
     });
   });
 
+  test('copies of lakes the manifest no longer has are removed, a stopped '
+      'download is measured', () async {
+    final root = Directory(p.join(temp.path, 'offline'));
+    await root.create(recursive: true);
+    final store = LakeOfflineStore(root);
+    final water = _water();
+    final kept = File(
+      p.join(root.path, '${water.id}-${water.asset.revision}.pmtiles'),
+    );
+    final dropped = File(p.join(root.path, 'ch-dropped-${'c' * 12}.pmtiles'));
+    final droppedPart = File(
+      p.join(root.path, 'ch-dropped-${'d' * 12}.pmtiles.part'),
+    );
+    for (final f in [kept, dropped, droppedPart]) {
+      await f.writeAsBytes([1, 2, 3]);
+    }
+    expect(await store.partialBytes(water), 0);
+    final part = File('${kept.path}.part');
+    await part.writeAsBytes([1, 2]);
+    expect(await store.partialBytes(water), 2);
+
+    await store.removeUnknown([water]);
+    expect(await kept.exists(), isTrue);
+    expect(await part.exists(), isTrue, reason: 'resume data of a known lake');
+    expect(await dropped.exists(), isFalse);
+    expect(await droppedPart.exists(), isFalse);
+  });
+
+  test('a closed file source does not reopen its file', () async {
+    final file = File(p.join(temp.path, 'archive.pmtiles'));
+    await file.writeAsBytes(_archive);
+    final source = FileRangeSource(file);
+    expect(await source.read(0, 7), 'PMTiles'.codeUnits);
+    await source.close();
+    // A read that comes after the close (one in flight on a dropped
+    // reader) fails instead of leaving a handle nobody closes.
+    await expectLater(source.read(0, 7), throwsA(isA<RangeReadException>()));
+    // So the file can go, on Windows too.
+    await file.delete();
+  });
+
   group('LakeTileRepository', () {
+    test('reads wait while a lake\'s files change, then read afresh', () async {
+      final water = _water();
+      final file = File(
+        p.join(
+          temp.path,
+          'offline',
+          '${water.id}-${water.asset.revision}.pmtiles',
+        ),
+      );
+      await file.parent.create(recursive: true);
+      await file.writeAsBytes(_archive);
+      final server = _Server(_archive);
+      final repo = LakeTileRepository(
+        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        offline: LakeOfflineStore(Directory(p.join(temp.path, 'offline'))),
+        remote: (url) => HttpRangeSource(
+          url,
+          client: MockClient.streaming((req, _) => server.handle(req)),
+        ),
+      );
+      // The offline copy is open.
+      await repo.tile(water, 1, 1, 0);
+      expect(server.requests, 0);
+
+      final release = Completer<void>();
+      final removal = repo.whileClosed(water, () async {
+        await release.future;
+        await file.delete(); // no reader holds it
+      });
+      var read = false;
+      final pending = repo.tile(water, 1, 0, 0).then((_) => read = true);
+      await pumpEventQueue();
+      expect(read, isFalse, reason: 'a read waits for the change');
+
+      release.complete();
+      await removal;
+      await pending;
+      // The copy is gone: the read went to the network.
+      expect(server.requests, greaterThan(0));
+      await repo.close();
+    });
+
+    test('a change runs even when a reader of another revision fails to '
+        'open while the lake\'s readers close', () async {
+      final current = _water();
+      final next = _water(bytes: Uint8List.fromList([..._archive, 0]));
+      // Another revision of the lake, published under its own file.
+      final other = next.copyWith(
+        asset: next.asset.copyWith(
+          url: Uri.parse('https://example.org/v1/${next.id}-r2.pmtiles'),
+        ),
+      );
+      final failOther = Completer<void>();
+      final repo = LakeTileRepository(
+        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        remote: (url) => url == other.asset.url
+            ? _WaitingSource(failOther.future)
+            : _MemorySource(
+                _archive,
+                // While this reader closes, the other one's opening fails
+                // and drops its key.
+                onClose: () async {
+                  failOther.complete();
+                  await pumpEventQueue();
+                },
+              ),
+      );
+      await repo.tile(current, 1, 1, 0); // the current revision is open
+      final failing = repo
+          .tile(other, 1, 1, 0)
+          .then<Object?>((_) => null, onError: (Object e) => e);
+      // Past the cache: its reader is opening, held by the source.
+      await pumpEventQueue();
+      var changed = false;
+      await repo.whileClosed(current, () async => changed = true);
+      expect(changed, isTrue);
+      expect(await failing, isA<RangeReadException>());
+      await repo.close();
+    });
+
     test('reads over the network once, then from the cache', () async {
       final server = _Server(_archive);
       final repo = LakeTileRepository(
@@ -725,6 +862,35 @@ void main() {
       // Local tiles are not copied into the cache.
       final cache = LakeTileCache(Directory(p.join(temp.path, 'cache')));
       expect(await cache.get(water, 1, 1, 0), isNull);
+      await repo.close();
+    });
+
+    test('tiles name the revision of the archive they came from', () async {
+      final water = _water();
+      // An offline copy of this revision, kept while a newer one is out.
+      final server = _Server(_archive);
+      final store = LakeOfflineStore(
+        Directory(p.join(temp.path, 'offline')),
+        client: MockClient.streaming((req, _) => server.handle(req)),
+      );
+      await store.download(water, manifest: _manifestFor(water));
+      final newer = water.copyWith(
+        asset: water.asset.copyWith(
+          sha256: sha256.convert([1, 2, 3]).toString(),
+        ),
+      );
+      final repo = LakeTileRepository(
+        cache: LakeTileCache(Directory(p.join(temp.path, 'cache'))),
+        offline: store,
+        remote: (url) => throw StateError('no network'),
+      );
+      final current = await repo.tileWithRevision(water, 1, 1, 0);
+      expect(current.revision, water.asset.revision);
+      // The newer revision is still served from the older copy, and says so.
+      final outdated = await repo.tileWithRevision(newer, 1, 1, 0);
+      expect(String.fromCharCodes(outdated.bytes!), 'tile 1/1/0');
+      expect(outdated.revision, water.asset.revision);
+      expect(outdated.revision, isNot(newer.asset.revision));
       await repo.close();
     });
 
@@ -1150,4 +1316,39 @@ class _FailingSource implements RangeSource {
 
   @override
   Future<void> close() async => onClose();
+}
+
+/// An archive held in memory; [onClose] runs when the reader closes it.
+class _MemorySource implements RangeSource {
+  _MemorySource(this.bytes, {required this.onClose});
+
+  final Uint8List bytes;
+  final Future<void> Function() onClose;
+
+  @override
+  Future<Uint8List> read(int offset, int length) async => Uint8List.sublistView(
+    bytes,
+    offset,
+    (offset + length).clamp(0, bytes.length),
+  );
+
+  @override
+  Future<void> close() => onClose();
+}
+
+/// A source whose reads fail once [fail] completes, so its reader's opening
+/// fails at a chosen moment.
+class _WaitingSource implements RangeSource {
+  _WaitingSource(this.fail);
+
+  final Future<void> fail;
+
+  @override
+  Future<Uint8List> read(int offset, int length) async {
+    await fail;
+    throw const RangeReadException('offline');
+  }
+
+  @override
+  Future<void> close() async {}
 }

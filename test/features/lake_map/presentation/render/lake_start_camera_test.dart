@@ -1,8 +1,11 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_scene/scene.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:vector_math/vector_math.dart' as vm;
 
+import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_geometry.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
@@ -129,53 +132,113 @@ void main() {
     );
   });
 
-  test('a small lake lies in the picture, end to end', () {
-    // A Finnish pond: 300 m by 750 m, no shore around it.
-    const box = LakeBbox(
-      west: 24.9973,
-      south: 61,
-      east: 25.0027,
-      north: 61.0067,
-    );
-    final frame = LocalFrame(25, 61.00335);
-    const size = Size(1440, 900);
-    final camera = lakeStartCamera(frame, box, aspect: size.aspectRatio)
-      ..viewportSize = size;
-    for (final lat in [box.south, 61.00335, box.north]) {
-      final (x, z) = frame.toLocal(25, lat);
-      final at = camera.project(vm.Vector3(x, 0, z))!;
-      expect((Offset.zero & size).contains(at), isTrue, reason: '$lat at $at');
+  group('a small lake', () {
+    /// A box [halfX] by [halfZ] metres around (9, 47).
+    (LocalFrame, LakeBbox) lake(double halfX, double halfZ) {
+      final frame = LocalFrame(9, 47);
+      final (x, _) = frame.toLocal(9.01, 47);
+      final (_, z) = frame.toLocal(9, 47.01);
+      final lon = halfX / x.abs() * 0.01, lat = halfZ / z.abs() * 0.01;
+      return (
+        frame,
+        LakeBbox(
+          west: 9 - lon,
+          south: 47 - lat,
+          east: 9 + lon,
+          north: 47 + lat,
+        ),
+      );
     }
-    expect(camera.homePitch, lessThan(-0.45), reason: 'looks further down');
+
+    for (final (name, size) in [
+      ('an upright phone', const Size(390, 700)),
+      ('a desktop', const Size(1440, 900)),
+    ]) {
+      test('lies in the picture end to end on $name', () {
+        // A Finnish pond: 300 m by 750 m, no shore around it.
+        final (frame, box) = lake(150, 375);
+        final camera = lakeStartCamera(frame, box, aspect: size.aspectRatio)
+          ..viewportSize = size;
+        expect(camera.position.y, greaterThanOrEqualTo(2000 - 1e-3));
+        final screen = Offset.zero & size;
+        for (final z in [-375.0, 0.0, 375.0]) {
+          final at = camera.project(vm.Vector3(0, 0, z))!;
+          expect(screen.contains(at), isTrue, reason: 'z $z at $at');
+        }
+        expect(camera.homePitch, lessThan(-0.45));
+      });
+    }
+
+    test('is seen steeper the smaller it is, a large one as usual', () {
+      double pitch(double half) {
+        final (frame, box) = lake(half, half);
+        return lakeStartCamera(frame, box, aspect: 1.6).homePitch;
+      }
+
+      expect(pitch(10000), closeTo(-0.45, 1e-9));
+      var last = pitch(10000);
+      for (var half = 4000.0; half >= 50; half /= 1.25) {
+        final next = pitch(half);
+        expect(next, lessThanOrEqualTo(last + 1e-9), reason: 'half $half');
+        last = next;
+      }
+    });
+
+    test('is found again by going home', () {
+      final (frame, box) = lake(150, 375);
+      final camera = lakeStartCamera(frame, box, aspect: 1.6);
+      Node(name: 'camera').addComponent(camera);
+      camera.update(1);
+      expect(camera.atHome, isTrue);
+      final start = camera.forward;
+      camera
+        ..look(const Offset(300, -200))
+        ..update(1)
+        ..goHome()
+        ..update(1);
+      expect((camera.forward - start).length, lessThan(1e-5));
+    });
   });
 
-  test('a large lake keeps the usual pitch', () {
+  group('opened at a dive site', () {
     const box = LakeBbox(west: 8.8, south: 47, east: 9.168, north: 47.063);
-    final camera = lakeStartCamera(
-      LocalFrame(8.984, 47.0315),
-      box,
-      aspect: 1.6,
+    const site = LakeOverlayPoint(
+      longitude: 8.9,
+      latitude: 47.02,
+      depthMeters: 40,
     );
-    expect(camera.homePitch, closeTo(-0.45, 1e-9));
-  });
-
-  test('a camera opened on a spot starts there and stays in a new shape', () {
-    const box = LakeBbox(west: 8.8, south: 47, east: 9.168, north: 47.063);
+    const size = Size(800, 600);
     final frame = LocalFrame(8.984, 47.0315);
-    final spot = vm.Vector3(1200, 160, -500);
-    final camera = lakeStartCamera(
+
+    LakeCameraController opened({double exaggeration = 1}) => lakeStartCamera(
       frame,
       box,
-      aspect: 2.4,
-      focus: (at: spot, pitch: -0.5),
-    );
-    Node(name: 'camera').addComponent(camera);
-    camera.update(1 / 60);
-    refitLakeStart(camera, frame, box, aspect: 0.55, focused: true);
-    camera.update(1 / 60);
-    expect((camera.position - spot).length, lessThan(1e-3));
-    expect(camera.home, spot);
-    expect(camera.homePitch, -0.5);
-    expect(camera.bounds, isNotNull);
+      aspect: size.aspectRatio,
+      focus: site,
+      exaggeration: exaggeration,
+    )..viewportSize = size;
+
+    test('it looks at the site from close by, in deeper terrain too', () {
+      final (x, z) = frame.toLocal(site.longitude, site.latitude);
+      for (final exaggeration in [1.0, 3.0]) {
+        final camera = opened(exaggeration: exaggeration);
+        final spot = vm.Vector3(x, -40 * exaggeration, z);
+        final at = camera.project(spot)!;
+        expect((at - size.center(Offset.zero)).distance, lessThan(1));
+        expect((spot - camera.position).length, lessThan(600));
+      }
+    });
+
+    test('a turned phone leaves its start pose at the site', () {
+      final camera = opened();
+      Node(name: 'camera').addComponent(camera);
+      camera.update(1 / 60);
+      final start = camera.position;
+      refitLakeStart(camera, frame, box, aspect: 0.5, atFocus: true);
+      camera.update(1 / 60);
+      expect((camera.position - start).length, lessThan(1e-3));
+      expect((camera.home! - start).length, lessThan(1e-3));
+      expect(camera.homePitch, closeTo(-math.atan2(200, 320), 1e-9));
+    });
   });
 }

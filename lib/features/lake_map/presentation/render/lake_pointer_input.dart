@@ -17,16 +17,17 @@ class LakePointerInput extends StatefulWidget {
   const LakePointerInput({
     super.key,
     required this.camera,
-    required this.child,
     this.insideScrollingPage = false,
+    required this.child,
   });
 
   final LakeCameraController camera;
-  final Widget child;
 
-  /// The page around the view keeps the plain wheel, a trackpad swipe and
-  /// the keys; see [LakeCameraInput].
+  /// In a scrolling page the mouse wheel and a trackpad swipe scroll the
+  /// page, and the view zooms with Ctrl or Cmd held or with a pinch, as in
+  /// the seascape; the keys belong to the page until the view is clicked.
   final bool insideScrollingPage;
+  final Widget child;
 
   @override
   State<LakePointerInput> createState() => _LakePointerInputState();
@@ -78,6 +79,17 @@ class _LakePointerInputState extends State<LakePointerInput> {
     if (delta != 0) _camera.rotateMap(delta);
   }
 
+  /// Inside a scrolling page a wheel event with Ctrl or Cmd held zooms the
+  /// view (the camera checks the keys) and must not scroll the page too.
+  void _onPointerSignal(PointerSignalEvent e) {
+    if (!widget.insideScrollingPage) return;
+    if (LakeCameraController.zoomModifierHeld()) {
+      // Claimed first (this view is deeper than the page's scrollable), so
+      // the page stays where it is.
+      GestureBinding.instance.pointerSignalResolver.register(e, (_) {});
+    }
+  }
+
   /// A pinch zooms towards the middle of the fingers.
   void _updateZoomFocus() {
     if (_touches.length < 2) return; // keep the last focus for the fade-out
@@ -88,15 +100,16 @@ class _LakePointerInputState extends State<LakePointerInput> {
     _camera.zoomFocus = sum / _touches.length.toDouble();
   }
 
-  /// Inside a scrolling page a wheel event with Ctrl or Cmd held zooms the
-  /// view (the camera checks the keys) and must not scroll the page too.
-  void _onPointerSignal(PointerSignalEvent e) {
-    if (!widget.insideScrollingPage) return;
-    if (LakeCameraController.zoomModifierHeld()) {
-      // Claimed first (this view is deeper than the page's scrollable), so
-      // the page stays where it is.
-      GestureBinding.instance.pointerSignalResolver.register(e, (_) {});
-    }
+  @override
+  void initState() {
+    super.initState();
+    _camera.scrollZooms = !widget.insideScrollingPage;
+  }
+
+  @override
+  void didUpdateWidget(LakePointerInput old) {
+    super.didUpdateWidget(old);
+    _camera.scrollZooms = !widget.insideScrollingPage;
   }
 
   @override
@@ -120,18 +133,14 @@ class _LakePointerInputState extends State<LakePointerInput> {
       insideScrollingPage: widget.insideScrollingPage,
       // Inside the controls, so the focus found is theirs. An arrow key or
       // Tab moves it to a button of the page; a click on the map brings the
-      // flying keys back. In a scrolling page they stay with the page.
-      child: widget.insideScrollingPage
-          ? widget.child
-          : Builder(
-              builder: (context) => Listener(
-                onPointerDown: (_) => Focus.maybeOf(
-                  context,
-                  createDependency: false,
-                )?.requestFocus(),
-                child: widget.child,
-              ),
-            ),
+      // flying keys back.
+      child: Builder(
+        builder: (context) => Listener(
+          onPointerDown: (_) =>
+              Focus.maybeOf(context, createDependency: false)?.requestFocus(),
+          child: widget.child,
+        ),
+      ),
     ),
   );
 }
