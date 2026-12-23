@@ -91,8 +91,10 @@ class TripCostsTab extends ConsumerWidget {
     final summary = buildTripCostSummary(
       lines: lines,
       fills: inputs?.fills ?? const [],
-      diveCosts: inputs?.diveCosts ?? const [],
-      loggedDives: inputs?.loggedDives ?? 0,
+      dives: inputs?.dives ?? const [],
+      tabTripId: trip.id,
+      parentLines: inputs?.parentLines ?? const [],
+      parentTripName: inputs?.parentTripName,
       defaultCurrency: fallback,
       sideTripNames: inputs?.sideTripNames ?? const {},
       titleOf: (cost) => tripCostTitle(l10n, cost),
@@ -175,13 +177,14 @@ class TripCostsTab extends ConsumerWidget {
                   trailing: _Amount(formatMoney(amount, currency)),
                   onTap: () => context.push('/dives/$diveId'),
                 ),
+              TripCostCoveredDiveEntry() => const SizedBox.shrink(),
             },
           const Divider(),
           for (final total in summary.totals)
             _TotalRow(
               key: Key('trip-cost-total-${total.currency}'),
               total: total,
-              loggedDives: inputs?.loggedDives ?? 0,
+              loggedDives: inputs?.dives.length ?? 0,
             ),
         ],
       ],
@@ -246,7 +249,7 @@ class TripCostsTab extends ConsumerWidget {
       context,
       trip: trip,
       diverId: diverId,
-      loggedDives: inputs.loggedDives,
+      loggedDives: inputs.dives.length,
       tripCenterIds: {for (final l in lines) ?l.diveCenterId},
     );
     if (added == null || added.isEmpty || !context.mounted) return;

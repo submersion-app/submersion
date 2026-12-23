@@ -2,8 +2,8 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/trips/data/repositories/trip_cost_repository.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
+import 'package:submersion/features/trips/domain/entities/trip_cost_dive.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder_event.dart';
-import 'package:submersion/features/trips/domain/services/trip_cost_summary.dart';
 import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cylinder_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
@@ -28,13 +28,15 @@ final tripCostsProvider = FutureProvider.family<List<TripCost>, String>((
 
 /// Everything a trip's Costs list reads besides the diver's own lines
 /// (issue #5286): the cylinder fills of the trip and its side trips, the
-/// dives with a cost of their own, how many dives were logged, and the side
-/// trips' names for their lines.
+/// active diver's logged dives on them, the side trips' names for their
+/// lines, and for a side trip the lines on its larger trip, which may cover
+/// its dives (issue #5959).
 typedef TripCostInputs = ({
   List<TripCylinderEvent> fills,
-  List<TripDiveCost> diveCosts,
-  int loggedDives,
+  List<TripCostDive> dives,
   Map<String, String> sideTripNames,
+  List<TripCost> parentLines,
+  String? parentTripName,
 });
 
 final tripCostInputsProvider = FutureProvider.family<TripCostInputs, String>((
@@ -48,6 +50,10 @@ final tripCostInputsProvider = FutureProvider.family<TripCostInputs, String>((
   final sideTrips = await ref
       .watch(sideTripRepositoryProvider)
       .getSideTrips(tripId, diverId: diverId);
+  final parent = await ref.watch(parentTripProvider(tripId).future);
+  final parentLines = parent == null
+      ? const <TripCost>[]
+      : await ref.watch(tripCostsProvider(parent.id).future);
   final fills = <TripCylinderEvent>[];
   for (final id in [tripId, for (final t in sideTrips) t.id]) {
     final bySlot = await cylinders.getEventsForTrip(id);
@@ -55,25 +61,31 @@ final tripCostInputsProvider = FutureProvider.family<TripCostInputs, String>((
       fills.addAll(events);
     }
   }
-  // Planned dives and open drafts are not dives logged, as the spending
-  // report also leaves them out.
-  final logged = [
-    for (final d in dives)
-      if (!d.isPlanned && !d.isDraft) d,
-  ];
   return (
     fills: fills,
-    diveCosts: [
-      for (final d in logged)
-        if (d.cost case final cost?)
-          (
-            diveId: d.id,
-            diveNumber: d.diveNumber,
-            amount: cost,
+    dives: [
+      // Planned dives and open drafts are not dives logged, as the spending
+      // report also leaves them out.
+      for (final d in dives)
+        if (!d.isPlanned && !d.isDraft)
+          TripCostDive(
+            id: d.id,
+            number: d.diveNumber,
+            dateTime: d.dateTime,
+            tripId: d.tripId ?? tripId,
+            siteName: d.site?.name,
+            centerId: d.diveCenter?.id,
+            centerName: d.diveCenter?.name,
+            cost: d.cost,
             currency: d.costCurrency,
           ),
     ],
-    loggedDives: logged.length,
     sideTripNames: {for (final t in sideTrips) t.id: t.name},
+    parentLines: [
+      // Those on the larger trip itself, not on its side trips.
+      for (final line in parentLines)
+        if (line.tripId == parent!.id) line,
+    ],
+    parentTripName: parent?.name,
   );
 });
