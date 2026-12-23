@@ -121,6 +121,12 @@ is then true on Linux.
 - **Losing the daemon or the adapter.** When Bluetooth is switched off, the
   advertisement is forgotten; when the daemon goes away, everything is. The
   next `startAdvertising` starts again.
+- **Getting them back.** The backend, not the plugin, tells the carrier on Linux
+  whether Bluetooth is on. The plugin watches the adapter it found first, so
+  after a daemon restart or a replaced adapter it reports nothing more. The
+  backend reports the daemon or an adapter returning as a change, and the link's
+  usual refresh then hosts and advertises again. A call that fails is not
+  reported as a change, or that refresh would run for ever.
 
 ### 2. One connection, two links
 

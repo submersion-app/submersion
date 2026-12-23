@@ -20,9 +20,9 @@ void main() {
         }
       });
 
-      expect(installBluezPeripheral(), Platform.isLinux);
+      expect(installBluezPeripheral() != null, Platform.isLinux);
       // A provider restart builds a second carrier.
-      expect(installBluezPeripheral(), Platform.isLinux);
+      expect(installBluezPeripheral() != null, Platform.isLinux);
       if (Platform.isLinux) {
         final can = await UniversalBlePeripheral.getCapabilities();
         expect(can.supportsPeripheralMode, isTrue);

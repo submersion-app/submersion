@@ -61,7 +61,25 @@ class BluezPeripheralPlatform extends UniversalBlePeripheralPlatform
   }
 
   // -------------------------------------------------------------------
-  // The service and the advertisement
+  // Whether Bluetooth is there
+
+  final _availability = StreamController<AvailabilityState>.broadcast();
+
+  /// Changes to [availability] that the daemon announced. Not what a failed
+  /// call shows: a listener that asks again on every change would then ask
+  /// for ever.
+  Stream<AvailabilityState> get availabilityChanges => _availability.stream;
+
+  Future<AvailabilityState> availability() async =>
+      switch (await getAvailabilityState()) {
+        PeripheralReadinessState.ready => AvailabilityState.poweredOn,
+        PeripheralReadinessState.bluetoothOff => AvailabilityState.poweredOff,
+        _ => AvailabilityState.unsupported,
+      };
+
+  void _reportAvailability(AvailabilityState state) {
+    if (!_availability.isClosed) _availability.add(state);
+  }
 
   @override
   Future<PeripheralReadinessState> getAvailabilityState() async {
@@ -252,15 +270,21 @@ class BluezPeripheralPlatform extends UniversalBlePeripheralPlatform
     switch (event) {
       case BluezPowerChanged(:final powered):
         if (!powered) _onAir = false;
+        _reportAvailability(
+          powered ? AvailabilityState.poweredOn : AvailabilityState.poweredOff,
+        );
       case BluezDeviceConnection(:final deviceId, :final connected):
         _onConnection(deviceId, connected);
-      case BluezLost():
+      case BluezReturned():
+        unawaited(availability().then(_reportAvailability));
+      case BluezLost(:final byFailedCall):
         _hosted = null;
         _advertised = null;
         _onAir = false;
         for (final deviceId in _connected.toList()) {
           _onConnection(deviceId, false);
         }
+        if (!byFailedCall) _reportAvailability(AvailabilityState.unsupported);
     }
   }
 
@@ -330,6 +354,7 @@ class BluezPeripheralPlatform extends UniversalBlePeripheralPlatform
   void dispose() {
     unawaited(_events.cancel());
     unawaited(_daemon.close());
+    unawaited(_availability.close());
     super.dispose();
   }
 }

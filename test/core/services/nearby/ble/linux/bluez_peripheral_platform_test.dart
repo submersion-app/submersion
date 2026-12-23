@@ -110,6 +110,28 @@ void main() {
         PeripheralReadinessState.unsupported,
       );
     });
+
+    test('changes are what the daemon announces, not what a call that went '
+        'unanswered shows: the link asks again on every change', () async {
+      final fake = await FakeBluez.start();
+      final platform = platformOn(fake, timeout: const Duration(seconds: 1));
+      await platform.addService(_service());
+      final changes = <AvailabilityState>[];
+      final sub = platform.availabilityChanges.listen(changes.add);
+      addTearDown(sub.cancel);
+
+      fake.silent = true;
+      await expectLater(advertise(platform), failsQuietly);
+      await pumpEventQueue();
+      expect(changes, isEmpty);
+
+      fake.silent = false;
+      await fake.stopDaemon();
+      await waitUntil(() async => changes.isNotEmpty);
+      expect(changes, everyElement(AvailabilityState.unsupported));
+      await fake.startDaemon();
+      await waitUntil(() async => changes.last == AvailabilityState.poweredOn);
+    });
   });
 
   test(

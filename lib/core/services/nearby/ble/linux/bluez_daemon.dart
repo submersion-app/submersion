@@ -8,6 +8,11 @@ const _adapterInterface = 'org.bluez.Adapter1';
 const _deviceInterface = 'org.bluez.Device1';
 const _gattManagerInterface = 'org.bluez.GattManager1';
 const _advertisingManagerInterface = 'org.bluez.LEAdvertisingManager1';
+const _adapterInterfaces = [
+  _adapterInterface,
+  _gattManagerInterface,
+  _advertisingManagerInterface,
+];
 
 /// A Bluetooth adapter, as it was when asked for.
 class BluezAdapter {
@@ -48,7 +53,16 @@ class BluezDeviceConnection extends BluezEvent {
 /// The daemon or the adapter went away, and with it everything registered
 /// and every connection.
 class BluezLost extends BluezEvent {
-  const BluezLost();
+  const BluezLost({this.byFailedCall = false});
+
+  /// Given up here after a call went unanswered, rather than announced.
+  final bool byFailedCall;
+}
+
+/// The daemon started, or an adapter or one of its abilities appeared: what
+/// was not possible before may be now.
+class BluezReturned extends BluezEvent {
+  const BluezReturned();
 }
 
 /// The daemon answered, and the answer was no.
@@ -67,8 +81,9 @@ class BluezRefused implements Exception {
 ///
 /// The system bus is opened on the first call. A call that fails for any
 /// reason but an answer from the daemon drops the connection, which makes
-/// the daemon forget everything registered over it; the next call opens a
-/// new one.
+/// the daemon forget everything registered over it. If only the daemon was
+/// silent, a new connection listens for its restart; otherwise the next call
+/// opens one.
 class BluezDaemon {
   BluezDaemon({
     DBusClient Function()? openBus,
@@ -234,29 +249,34 @@ class BluezDaemon {
 
   /// Runs [call] within [timeout], opening the bus first if needed.
   Future<T> _onBus<T>(Future<T> Function(_Bus bus) call) async {
-    final bus = _bus ??= _Bus(
-      _openBus(),
-      onSignal: _onSignal,
-      onDaemonLost: _onLost,
-    );
+    final bus = _bus ??= _open();
     try {
       return await bus.ready.then((_) => call(bus)).timeout(timeout);
     } on DBusMethodResponseException {
       // An answer, so the connection works.
       rethrow;
-    } catch (_) {
+    } catch (e) {
       if (identical(_bus, bus)) {
-        _bus = null;
-        _onLost();
+        _bus = e is TimeoutException && bus.isListening ? _open() : null;
+        _onLost(byFailedCall: true);
         unawaited(bus.close(timeout));
       }
       rethrow;
     }
   }
 
-  void _onLost() {
+  _Bus _open() => _Bus(
+    _openBus(),
+    onSignal: _onSignal,
+    onDaemon: ({required lost, required returned}) {
+      if (lost) _onLost();
+      if (returned) _emit(const BluezReturned());
+    },
+  );
+
+  void _onLost({bool byFailedCall = false}) {
     _adapterPath = null;
-    _emit(const BluezLost());
+    _emit(BluezLost(byFailedCall: byFailedCall));
   }
 
   void _onSignal(DBusSignal signal) {
@@ -266,7 +286,9 @@ class BluezDaemon {
             propertiesInterface: _adapterInterface,
             changedProperties: {'Powered': final powered},
           )
-          when path == _adapterPath:
+          // Before any adapter was asked for since the last loss, the one
+          // that returned is not known yet.
+          when path == (_adapterPath ?? path):
         _emit(BluezPowerChanged(_isTrue(powered)));
       case DBusPropertiesChangedSignal(
         :final path,
@@ -280,6 +302,12 @@ class BluezDaemon {
           )
           when _isTrue(device['Connected']):
         _onDevice(changedPath, true);
+      // The daemon may announce an adapter's abilities after the adapter.
+      case DBusObjectManagerInterfacesAddedSignal(
+            :final interfacesAndProperties,
+          )
+          when _adapterInterfaces.any(interfacesAndProperties.containsKey):
+        _emit(const BluezReturned());
       case DBusObjectManagerInterfacesRemovedSignal(
         :final changedPath,
         :final interfaces,
@@ -318,7 +346,8 @@ class _Bus {
   _Bus(
     this.client, {
     required void Function(DBusSignal signal) onSignal,
-    required void Function() onDaemonLost,
+    required void Function({required bool lost, required bool returned})
+    onDaemon,
   }) {
     // Connecting first: a stream listened to on a bus that is not there
     // fails where nothing can catch it.
@@ -328,10 +357,18 @@ class _Bus {
         ..add(objects.signals.listen(onSignal))
         ..add(
           client.nameOwnerChanged
-              .where((e) => e.name == _busName && e.oldOwner != null)
-              .listen((_) => onDaemonLost()),
+              .where((e) => e.name == _busName)
+              .listen(
+                (e) => onDaemon(
+                  lost: e.oldOwner != null,
+                  returned: e.newOwner != null,
+                ),
+              ),
         );
+      isListening = true;
     });
+    // Reported by the calls that wait for it; there may be none.
+    ready.ignore();
   }
 
   final DBusClient client;
@@ -341,6 +378,9 @@ class _Bus {
     path: DBusObjectPath('/'),
   );
   late final Future<void> ready;
+
+  /// The bus itself answered, whatever the daemon does.
+  bool isListening = false;
   final _subscriptions = <StreamSubscription<void>>[];
   bool _closed = false;
 

@@ -35,8 +35,10 @@ final nearbyCarrierProvider = Provider<NearbyCarrier>((ref) {
   final bluez = installBluezPeripheral();
   final carrier = BleNearbyCarrier(
     // The plugin's own answer elsewhere: on Linux it says no.
-    canAdvertise: bluez ? true : null,
-    sharedConnection: bluez,
+    canAdvertise: bluez == null ? null : true,
+    sharedConnection: bluez != null,
+    readAvailability: bluez?.read,
+    availabilityUpdates: bluez?.updates,
   );
   ref.onDispose(carrier.dispose);
   return carrier;
