@@ -216,6 +216,21 @@ pinFavoriteBuddiesToTop(
   );
 }
 
+/// The picker sheet's list in its displayed order: favorites first, except
+/// by last dive (issue #6026). That order answers "who did I just dive
+/// with", so a favorite not dived with since August stays below today's
+/// buddies.
+List<BuddyWithDiveCount> orderBuddiesForPicker(
+  List<BuddyWithDiveCount> buddies,
+  SortState<BuddySortField> sort,
+) {
+  if (sort.field == BuddySortField.lastDive) {
+    return applyBuddyWithDiveCountSorting(buddies, sort);
+  }
+  final (:favorites, :others) = pinFavoriteBuddiesToTop(buddies, sort);
+  return [...favorites, ...others];
+}
+
 /// Apply sorting to a list of buddies (for backward compatibility)
 List<Buddy> applyBuddySorting(
   List<Buddy> buddies,
