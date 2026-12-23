@@ -4,7 +4,8 @@
 # iPhone Duo geometry helpers in AppDelegate.swift: how wide the system bar
 # column is (systemBarColumnWidth), which the Flutter shell uses to place its
 # rail, and whether a window fills its screen (windowFillsScreen), which keeps
-# the portrait lock off Split View windows.
+# the portrait lock off Split View windows. They also read the document Dart
+# writes for the surface interval widget (ios/Shared/SurfacePayload.swift).
 
 name: iOS Runner Tests
 
@@ -14,6 +15,8 @@ on:
     paths:
       - 'ios/Runner/**'
       - 'ios/RunnerTests/**'
+      - 'ios/Shared/**'
+      - 'ios/SurfaceWidgets/**'
       - 'ios/Runner.xcodeproj/**'
       - 'ios/Flutter/**'
       - 'ios/Podfile'
@@ -26,6 +29,8 @@ on:
     paths:
       - 'ios/Runner/**'
       - 'ios/RunnerTests/**'
+      - 'ios/Shared/**'
+      - 'ios/SurfaceWidgets/**'
       - 'ios/Runner.xcodeproj/**'
       - 'ios/Flutter/**'
       - 'ios/Podfile'

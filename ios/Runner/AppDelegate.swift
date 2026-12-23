@@ -16,6 +16,7 @@ import workmanager_apple
   private var multipeerHandler: MultipeerHandler?
   private var healthExportHandler: HealthExportHandler?
   private var deviceStorageHandler: DeviceStorageHandler?
+  private var surfaceStatusHandler: SurfaceStatusHandler?
 
   // The app uses the UIScene lifecycle (UIApplicationSceneManifest in
   // Info.plist): iOS 27 refuses to launch an app built with its SDK that does
@@ -96,6 +97,9 @@ import workmanager_apple
     }
     if let deviceStorageRegistrar = registry.registrar(forPlugin: "DeviceStorageHandler") {
       deviceStorageHandler = DeviceStorageHandler(messenger: deviceStorageRegistrar.messenger())
+    }
+    if let surfaceStatusRegistrar = registry.registrar(forPlugin: "SurfaceStatusHandler") {
+      surfaceStatusHandler = SurfaceStatusHandler(messenger: surfaceStatusRegistrar.messenger())
     }
   }
 
