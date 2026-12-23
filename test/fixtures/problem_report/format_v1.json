@@ -1,0 +1,326 @@
+[
+  {
+    "name": "full bug",
+    "input": {
+      "kind": "bug",
+      "title": "Chart is empty",
+      "description": "The chart stays blank.",
+      "steps": [
+        "Import a UDDF file",
+        "",
+        "Open the first\ndive"
+      ],
+      "expected": "The depth profile",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "Chart is empty",
+    "body": "### What happened\n<pre>The chart stays blank.</pre>\n\n### Steps to reproduce\n<pre>1. Import a UDDF file\n2. Open the first dive</pre>\n\n### Expected behavior\n<pre>The depth profile</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "fb2fded29c1bc69694c8e0257365ec8ee3b767a4c6aeb1d60df3bd9bca7d5836"
+  },
+  {
+    "name": "minimal bug",
+    "input": {
+      "kind": "bug",
+      "title": "Chart is empty",
+      "description": "The chart stays blank.",
+      "steps": [],
+      "expected": "",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "Chart is empty",
+    "body": "### What happened\n<pre>The chart stays blank.</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "0b4e3d185989218b3452992a355cb1c9b7ce740b3f2f26f8d4996e6be539214b"
+  },
+  {
+    "name": "change request",
+    "input": {
+      "kind": "change",
+      "title": "Add a filter",
+      "description": "Filter night dives.",
+      "steps": [],
+      "expected": "",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "Add a filter",
+    "body": "### What I would like\n<pre>Filter night dives.</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "27e10626e2f5ab812e75c00d2224f4474b269a6bde7342c7d1bf09706926508f"
+  },
+  {
+    "name": "html stays literal",
+    "input": {
+      "kind": "bug",
+      "title": "A <b> & c",
+      "description": "</pre><script>alert(1)</script> & <!-- x -->",
+      "steps": [],
+      "expected": "",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "A <b> & c",
+    "body": "### What happened\n<pre>&lt;/pre&gt;&lt;script&gt;alert(1)&lt;/script&gt; &amp; &lt;!-- x --&gt;</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "251c47f53e447e19d7a43cbc67fc90d5490bcae5db5bc9949a733f24a754d4ac"
+  },
+  {
+    "name": "mentions and references stay literal",
+    "input": {
+      "kind": "bug",
+      "title": "Chart is empty",
+      "description": "Ask @octocat about #12 and GH-3, see https://example.com",
+      "steps": [],
+      "expected": "",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "Chart is empty",
+    "body": "### What happened\n<pre>Ask @octocat about #12 and GH-3, see https://example.com</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "74cf853c05290e3251d29b72850bd73d7ff2a021c4cdbcd9cd2cb5ee88741e70"
+  },
+  {
+    "name": "long word is cut at 100",
+    "input": {
+      "kind": "bug",
+      "title": "Chart is empty",
+      "description": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+      "steps": [],
+      "expected": "",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "Chart is empty",
+    "body": "### What happened\n<pre>xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "3de6145379a7648a23691802618854aa5d59cd1ba255b2ba1c71a9f383b12372"
+  },
+  {
+    "name": "long line wraps at the last space",
+    "input": {
+      "kind": "bug",
+      "title": "Chart is empty",
+      "description": "word0 word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12 word13 word14 word15 word16 word17 word18 word19 word20 word21 word22 word23 word24 word25 word26 word27 word28 word29 word30 word31 word32 word33 word34 word35 word36 word37 word38 word39",
+      "steps": [],
+      "expected": "",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "Chart is empty",
+    "body": "### What happened\n<pre>word0 word1 word2 word3 word4 word5 word6 word7 word8 word9 word10 word11 word12 word13 word14\nword15 word16 word17 word18 word19 word20 word21 word22 word23 word24 word25 word26 word27 word28\nword29 word30 word31 word32 word33 word34 word35 word36 word37 word38 word39</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "015c79ffdc91bd4ad5f49f50bf319a32b618e3f54cbc08f867d1603c363629f9"
+  },
+  {
+    "name": "space exactly after 100 characters",
+    "input": {
+      "kind": "bug",
+      "title": "Chart is empty",
+      "description": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy z",
+      "steps": [],
+      "expected": "",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "Chart is empty",
+    "body": "### What happened\n<pre>yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\nz</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "9ad7463ff85cb62cb0d9da8ecfe80a4e28ccec114d55b560cea028e8d0f82f35"
+  },
+  {
+    "name": "German",
+    "input": {
+      "kind": "bug",
+      "title": "Tiefenprofil fehlt",
+      "description": "Nach dem Import bleibt das Tiefenprofil für Süßwasser leer.",
+      "steps": [],
+      "expected": "",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "Tiefenprofil fehlt",
+    "body": "### What happened\n<pre>Nach dem Import bleibt das Tiefenprofil für Süßwasser leer.</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "6a98d67048c07ac37aeb8b66ab211abf912b7becb4a05ade032dba242ecc83c1"
+  },
+  {
+    "name": "Arabic",
+    "input": {
+      "kind": "bug",
+      "title": "الرسم فارغ",
+      "description": "الرسم البياني فارغ بعد الاستيراد.\nالغوصة الأولى فقط.",
+      "steps": [],
+      "expected": "",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "الرسم فارغ",
+    "body": "### What happened\n<pre>الرسم البياني فارغ بعد الاستيراد.\nالغوصة الأولى فقط.</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "3ae1e5b932fa85c925278162b37845df82132f51d264c1abd77e08f8133dbb33"
+  },
+  {
+    "name": "Japanese without spaces",
+    "input": {
+      "kind": "bug",
+      "title": "グラフが空です",
+      "description": "深度グラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。",
+      "steps": [],
+      "expected": "",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "グラフが空です",
+    "body": "### What happened\n<pre>深度グラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。深度\nグラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。深度グラフが表示されません。</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "95df9e6dbb166bcf5a5ebb199b9bcb2ec33d4f88aa277da74e78cbbd35d0de87"
+  },
+  {
+    "name": "emoji at the wrap point",
+    "input": {
+      "kind": "bug",
+      "title": "Chart is empty",
+      "description": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa🤿🤿🤿",
+      "steps": [],
+      "expected": "",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "Chart is empty",
+    "body": "### What happened\n<pre>aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa🤿\n🤿🤿</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "269d80a9be65ba2c50adf63b537164692044dc90048a7f09486e8d41003a1300"
+  },
+  {
+    "name": "emoji count as one",
+    "input": {
+      "kind": "bug",
+      "title": "Chart is empty",
+      "description": "🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿",
+      "steps": [],
+      "expected": "",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "Chart is empty",
+    "body": "### What happened\n<pre>🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿🤿\n🤿</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "704e6fdeb95b1264ccbb991052ed5f2b3c55e6905917b72e37a429489365d70f"
+  },
+  {
+    "name": "CRLF and control characters",
+    "input": {
+      "kind": "bug",
+      "title": "  Two\r\nlines\there ",
+      "description": "\r\nOne\r\nTwo\rThree\u0000\u001b \t\n\n",
+      "steps": [],
+      "expected": "",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "Two lines here",
+    "body": "### What happened\n<pre>One\nTwo\nThree</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "c7cbb05e6ada6f9afaa693024c5771f3312a6b05194f2919cd9ff1cb0f2f4215"
+  },
+  {
+    "name": "indented lines keep their indent",
+    "input": {
+      "kind": "bug",
+      "title": "Chart is empty",
+      "description": "  first\n    second",
+      "steps": [],
+      "expected": "",
+      "githubUsername": "",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "Chart is empty",
+    "body": "### What happened\n<pre>  first\n    second</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F",
+    "hash": "46bfa177b6bcfaa30a0b65021e855a09a3e6ce8033ef95782af2142bad3e1fca"
+  },
+  {
+    "name": "username",
+    "input": {
+      "kind": "bug",
+      "title": "Chart is empty",
+      "description": "The chart stays blank.",
+      "steps": [],
+      "expected": "",
+      "githubUsername": "octo-cat",
+      "reportId": "1a2b3c4d-5e6f-4a7b-8c9d-0e1f2a3b4c5d"
+    },
+    "environment": {
+      "appVersion": "1.8.9.10192",
+      "platform": "android",
+      "osVersion": "16"
+    },
+    "title": "Chart is empty",
+    "body": "### What happened\n<pre>The chart stays blank.</pre>\n\n### Environment\n<pre>Submersion 1.8.9.10192\nandroid 16</pre>\n\nSent from the app without a GitHub account. Reference R-1A2B3C4D5E6F\nGitHub user: @octo-cat",
+    "hash": "55e18c126871651f28864c142aa7af101f0baad8e71ec1f475ab63e787f63862"
+  }
+]
