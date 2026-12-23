@@ -182,7 +182,8 @@ Future<String> ffmpegHelp(String ffmpeg) async {
 
 /// The options that make a copied track display [degrees] counterclockwise,
 /// before and after its `-i`. ffmpeg 6 brought `-display_rotation`; before it
-/// (4.4, on Ubuntu 22.04) a tag did it, counting clockwise.
+/// (4.4, on Ubuntu 22.04) a tag did it, written the same way round though read
+/// back clockwise.
 Future<({List<String> input, List<String> output})> turnArguments(
   String ffmpeg,
   int degrees,
@@ -190,7 +191,7 @@ Future<({List<String> input, List<String> output})> turnArguments(
     ? (input: ['-display_rotation', '$degrees'], output: const <String>[])
     : (
         input: const <String>[],
-        output: ['-metadata:s:v:0', 'rotate=${-degrees % 360}'],
+        output: ['-metadata:s:v:0', 'rotate=${degrees % 360}'],
       );
 
 /// ffprobe's view of [file]: format and streams, plus the first frame's
