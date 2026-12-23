@@ -8,6 +8,8 @@ import 'package:submersion/features/deco_calculator/presentation/providers/deco_
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
+    show PlanMode;
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
@@ -197,6 +199,23 @@ void main() {
       final segment = container.read(divePlanNotifierProvider).segments.single;
       expect(segment.durationSeconds, 5 * 60);
     });
+  });
+
+  testWidgets('Add to Planner carries CCR mode and fixed setpoint', (
+    tester,
+  ) async {
+    final container = await pumpCalculator(tester);
+    container.read(calcModeProvider.notifier).state = DecoCalculatorMode.ccr;
+    container.read(calcSetpointProvider.notifier).state = 1.4;
+    await tester.pump();
+
+    await tapAddToPlanner(tester);
+
+    final plan = container.read(divePlanNotifierProvider);
+    expect(plan.mode, PlanMode.ccr);
+    expect(plan.setpointLow, 1.4);
+    expect(plan.setpointHigh, 1.4);
+    expect(plan.setpointSwitchOff, isTrue);
   });
 
   testWidgets(

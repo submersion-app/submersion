@@ -52,4 +52,24 @@ void main() {
       greaterThanOrEqualTo(4.5),
     );
   });
+
+  testWidgets('CCR mode shows the fixed setpoint and diluent controls', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: const SingleChildScrollView(child: GasMixSelector()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('CCR'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Diluent'), findsOneWidget);
+    expect(find.text('CCR 1.30 bar'), findsOneWidget);
+    expect(find.text('Setpoint (bar)'), findsOneWidget);
+    expect(find.byType(Slider), findsNWidgets(3));
+  });
 }
