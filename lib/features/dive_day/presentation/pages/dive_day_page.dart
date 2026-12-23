@@ -1,15 +1,19 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/services/screen_awake.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_day/domain/dive_day_dives.dart';
 import 'package:submersion/features/dive_day/domain/dive_day_step.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/debrief_answers.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/dive_debrief_view.dart';
 import 'package:submersion/features/dive_day/presentation/providers/dive_day_providers.dart';
+import 'package:submersion/features/dive_day/presentation/save_spot_as_site.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_dives_list.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_step_views.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -22,6 +26,12 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// The widest the page's content grows: on a tablet or a phone on its side
 /// the big buttons stay a reachable size, centred (issue #6052).
 const double kDiveDayMaxContentWidth = 560;
+
+/// How long after the last touch the page keeps the screen on. A diver who
+/// goes in without tapping Entered water leaves the page on Between dives:
+/// without a limit the screen would stay on in the dry bag for the whole
+/// dive.
+const Duration kDiveDayScreenHold = Duration(minutes: 5);
 
 /// Dive day (issue #6052): one screen for the day at the site, with one big
 /// button for the next thing to do.
@@ -42,6 +52,12 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
 
   /// Why the recording did not start, shown until a start works.
   GpsStartOutcome? _startProblem;
+
+  /// The screen held on, while the step calls for it and the page was
+  /// touched in the last [kDiveDayScreenHold].
+  ScreenAwakeHold? _screenHold;
+  Timer? _untouched;
+  bool _touchedLately = true;
 
   @override
   void initState() {
@@ -67,6 +83,48 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
         }
       });
     }, fireImmediately: true);
+    ref.listenManual(
+      diveDayStepProvider,
+      (_, step) => _holdScreenFor(step),
+      fireImmediately: true,
+    );
+    _restartUntouched();
+  }
+
+  @override
+  void dispose() {
+    _untouched?.cancel();
+    _screenHold?.release();
+    super.dispose();
+  }
+
+  /// The screen stays on between dives and through a debrief, when the
+  /// phone is in a hand. Never in the water or before the day starts: a
+  /// lock that outlives its use is a flat battery.
+  void _holdScreenFor(DiveDayStep step) {
+    final wanted =
+        _touchedLately &&
+        (step == DiveDayStep.betweenDives || step == DiveDayStep.debrief);
+    if (wanted) {
+      _screenHold ??= ScreenAwake.acquire();
+    } else {
+      _screenHold?.release();
+      _screenHold = null;
+    }
+  }
+
+  void _restartUntouched() {
+    _untouched?.cancel();
+    _untouched = Timer(kDiveDayScreenHold, () {
+      _touchedLately = false;
+      if (mounted) _holdScreenFor(ref.read(diveDayStepProvider));
+    });
+  }
+
+  void _touched() {
+    _touchedLately = true;
+    _restartUntouched();
+    _holdScreenFor(ref.read(diveDayStepProvider));
   }
 
   /// Runs [change] outside the build it may have been raised in: a provider
@@ -181,6 +239,7 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
           onEnterWater: diverId == null ? null : () => _enterWater(diverId),
           onEnd: () => stopGpsRecording(context, ref),
           lastSurfacedAt: lastSurfaced(dives)?.exitTime,
+          onSaveSpot: () => saveSpotAsSite(context, ref),
         ),
         list: _listBuilder(dives),
       ),
@@ -212,15 +271,20 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.diveDay_title)),
-      body: SafeArea(
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(
-              maxWidth: kDiveDayMaxContentWidth,
-            ),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
-              child: body,
+      body: Listener(
+        // Any touch counts, wherever it lands and whatever handles it.
+        behavior: HitTestBehavior.translucent,
+        onPointerDown: (_) => _touched(),
+        child: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(
+                maxWidth: kDiveDayMaxContentWidth,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: Spacing.s16),
+                child: body,
+              ),
             ),
           ),
         ),

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:submersion/core/services/screen_awake.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/debrief_store.dart';
 import 'package:submersion/features/dive_day/presentation/pages/dive_day_page.dart';
 import 'package:submersion/features/dive_day/presentation/providers/dive_day_providers.dart';
@@ -256,6 +257,12 @@ Future<DiveDayHarness> pumpDiveDay(
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);
   addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+  // The page holds the screen on in some steps: keep that off the real
+  // plugin unless the test has put its own seam in.
+  if (ScreenAwake.debugToggle == null) {
+    ScreenAwake.debugToggle = ({required bool enable}) async {};
+    addTearDown(ScreenAwake.debugReset);
+  }
   final previousGeolocator = GeolocatorPlatform.instance;
   addTearDown(() => GeolocatorPlatform.instance = previousGeolocator);
   GeolocatorPlatform.instance = geolocator ?? FakeDayGeolocator();
