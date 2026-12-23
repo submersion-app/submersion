@@ -5721,6 +5721,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get preDive_runner_hideDone => '完了を隠す';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'すべての手順が処理済みです。';
+
+  @override
   String get preDive_runner_locked => 'このチェックリストはロックされています';
 
   @override

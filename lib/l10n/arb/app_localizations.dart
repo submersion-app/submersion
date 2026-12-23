@@ -9162,6 +9162,24 @@ abstract class AppLocalizations {
   /// **'{value}%'**
   String preDive_outOfRange_percent(String value);
 
+  /// No description provided for @preDive_runner_hideDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide done'**
+  String get preDive_runner_hideDone;
+
+  /// No description provided for @preDive_runner_sectionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{resolved} / {total}'**
+  String preDive_runner_sectionCount(int resolved, int total);
+
+  /// No description provided for @preDive_runner_allResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'All steps are resolved.'**
+  String get preDive_runner_allResolved;
+
   /// No description provided for @preDive_runner_locked.
   ///
   /// In en, this message translates to:

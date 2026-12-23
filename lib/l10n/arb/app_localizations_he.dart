@@ -5830,6 +5830,17 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get preDive_runner_hideDone => 'הסתר שבוצעו';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'כל השלבים טופלו.';
+
+  @override
   String get preDive_runner_locked => 'רשימת הבדיקה הזו נעולה';
 
   @override

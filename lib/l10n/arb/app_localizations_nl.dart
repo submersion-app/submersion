@@ -5934,6 +5934,17 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get preDive_runner_hideDone => 'Verberg voltooide';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'Alle stappen zijn afgehandeld.';
+
+  @override
   String get preDive_runner_locked => 'Deze checklist is vergrendeld';
 
   @override

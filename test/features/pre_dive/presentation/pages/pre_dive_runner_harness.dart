@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/equipment/domain/entities/overdue_service_entry.dart';
 import 'package:submersion/features/pre_dive/data/repositories/pre_dive_session_repository.dart';
@@ -218,14 +219,18 @@ Future<FakeRunStore> pumpRun(
   SettingsNotifier? settings,
   Size size = const Size(400, 800),
   double textScale = 1,
+  bool hideDone = false,
   List<dynamic> overrides = const [],
 }) async {
   await tester.binding.setSurfaceSize(size);
   addTearDown(() => tester.binding.setSurfaceSize(null));
+  SharedPreferences.setMockInitialValues({'pre_dive_hide_done': hideDone});
+  final prefs = await SharedPreferences.getInstance();
   final store = FakeRunStore(session ?? run(), items, sections);
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
         preDiveSessionRepositoryProvider.overrideWithValue(store),
         settingsProvider.overrideWith(
           (ref) =>

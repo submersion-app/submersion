@@ -5944,6 +5944,17 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get preDive_runner_hideDone => 'Készek elrejtése';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'Minden lépés rendezve.';
+
+  @override
   String get preDive_runner_locked => 'Ez az ellenőrzőlista zárolva van';
 
   @override

@@ -5970,6 +5970,18 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get preDive_runner_hideDone => 'Nascondi completati';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved =>
+      'Tutti i passaggi sono stati gestiti.';
+
+  @override
   String get preDive_runner_locked => 'Questa checklist è bloccata';
 
   @override

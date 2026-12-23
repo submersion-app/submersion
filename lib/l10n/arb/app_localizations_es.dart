@@ -5969,6 +5969,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String get preDive_runner_hideDone => 'Ocultar hechos';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'Todos los pasos están resueltos.';
+
+  @override
   String get preDive_runner_locked =>
       'Esta lista de verificación está bloqueada';
 

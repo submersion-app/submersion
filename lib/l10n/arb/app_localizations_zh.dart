@@ -5623,6 +5623,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get preDive_runner_hideDone => '隐藏已完成';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => '所有步骤均已处理。';
+
+  @override
   String get preDive_runner_locked => '此检查清单已锁定';
 
   @override

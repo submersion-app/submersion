@@ -6086,6 +6086,17 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get preDive_runner_hideDone => 'إخفاء المكتمل';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'تمت معالجة جميع الخطوات.';
+
+  @override
   String get preDive_runner_locked => 'قائمة التحقق هذه مقفلة';
 
   @override

@@ -2,14 +2,18 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/entities/overdue_service_entry.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.dart';
 import 'package:submersion/features/pre_dive/domain/services/checklist_session_engine.dart';
+import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_hide_done_provider.dart';
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
 import 'package:submersion/features/pre_dive/presentation/widgets/out_of_range_dialog.dart';
 import 'package:submersion/features/pre_dive/presentation/widgets/recheck_dialog.dart';
 import 'package:submersion/features/pre_dive/presentation/widgets/session_item_tile.dart';
+import 'package:submersion/features/pre_dive/presentation/widgets/session_progress_row.dart';
+import 'package:submersion/features/pre_dive/presentation/widgets/session_section_header.dart';
 import 'package:submersion/features/pre_dive/presentation/widgets/value_entry_dialog.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -474,6 +478,9 @@ class _PreDiveSessionRunnerPageState
     final resolved = ChecklistSessionEngine.resolvedCount(items);
     final flagged = ChecklistSessionEngine.flaggedCount(items);
     final canComplete = ChecklistSessionEngine.canComplete(items);
+    // A display filter only: strict order and the re-check read every step.
+    // A locked run is a record, so it always shows all of them.
+    final hideDone = !session.isLocked && ref.watch(preDiveHideDoneProvider);
 
     final grouped = _groupBySection(items, sessionSections);
     final sectionTitleById = {for (final s in sessionSections) s.id: s.title};
@@ -516,24 +523,13 @@ class _PreDiveSessionRunnerPageState
       ),
       body: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            child: Row(
-              children: [
-                Expanded(
-                  child: LinearProgressIndicator(
-                    value: items.isEmpty ? 0 : resolved / items.length,
-                    minHeight: 8,
-                    borderRadius: BorderRadius.circular(4),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Text(
-                  l10n.preDive_runner_progress(resolved, items.length),
-                  style: theme.textTheme.titleSmall,
-                ),
-              ],
-            ),
+          SessionProgressRow(
+            resolved: resolved,
+            total: items.length,
+            hideDone: hideDone,
+            onHideDoneChanged: session.isLocked
+                ? null
+                : ref.read(preDiveHideDoneProvider.notifier).set,
           ),
           if (session.isLocked)
             Container(
@@ -561,34 +557,42 @@ class _PreDiveSessionRunnerPageState
                 children: [
                   for (final entry in grouped.entries) ...[
                     if (entry.key != null && entry.value.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                        child: Text(
-                          sectionTitleById[entry.key]!,
-                          style: theme.textTheme.titleSmall?.copyWith(
-                            color: theme.colorScheme.primary,
-                          ),
+                      SessionSectionHeader(
+                        title: sectionTitleById[entry.key]!,
+                        resolved: ChecklistSessionEngine.resolvedCount(
+                          entry.value,
                         ),
+                        total: entry.value.length,
                       ),
                     for (final item in entry.value)
-                      SessionItemTile(
-                        key: _stepKeys.putIfAbsent(item.id, GlobalKey.new),
-                        session: session,
-                        sortedItems: displayOrdered,
-                        item: item,
-                        onDone: () =>
-                            _act(() => _resolve(item, PreDiveItemState.done)),
-                        onSkip: () => _act(
-                          () => _resolve(item, PreDiveItemState.skipped),
+                      if (!hideDone || !item.isResolved)
+                        SessionItemTile(
+                          key: _stepKeys.putIfAbsent(item.id, GlobalKey.new),
+                          session: session,
+                          sortedItems: displayOrdered,
+                          item: item,
+                          onDone: () =>
+                              _act(() => _resolve(item, PreDiveItemState.done)),
+                          onSkip: () => _act(
+                            () => _resolve(item, PreDiveItemState.skipped),
+                          ),
+                          onFlag: () => _act(() => _flag(item)),
+                          onEditValue: () =>
+                              _act(() => _editValue(items, item)),
+                          staleSourceValue: _staleSourceValue(items, item),
+                          onAddNote: () => _addNote(item),
+                          onReset: () =>
+                              _setState(item, PreDiveItemState.pending),
                         ),
-                        onFlag: () => _act(() => _flag(item)),
-                        onEditValue: () => _act(() => _editValue(items, item)),
-                        staleSourceValue: _staleSourceValue(items, item),
-                        onAddNote: () => _addNote(item),
-                        onReset: () =>
-                            _setState(item, PreDiveItemState.pending),
-                      ),
                   ],
+                  if (hideDone && items.isNotEmpty && resolved == items.length)
+                    Padding(
+                      padding: const EdgeInsets.all(Spacing.s16),
+                      child: Text(
+                        l10n.preDive_runner_allResolved,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
                   const SizedBox(height: 88),
                 ],
               ),

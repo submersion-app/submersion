@@ -5879,6 +5879,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get preDive_runner_hideDone => 'Hide done';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'All steps are resolved.';
+
+  @override
   String get preDive_runner_locked => 'This checklist is locked';
 
   @override

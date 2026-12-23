@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/equipment/domain/entities/overdue_service_entry.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
@@ -131,10 +132,13 @@ void main() {
     Locale locale = const Locale('en'),
   }) async {
     final repo = _FakeSessionRepo();
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(
       testApp(
         locale: locale,
         overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
           // These ticks are years old and these tests are not about the
           // pause re-check; pre_dive_runner_recheck_test.dart covers it.
           settingsProvider.overrideWith(
