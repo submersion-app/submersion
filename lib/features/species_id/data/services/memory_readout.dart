@@ -31,6 +31,12 @@ class MemoryReadout {
     }
   }
 
+  /// Logs [line] as it is, while readings are on: how long a stage took,
+  /// beside its memory reading (issue #5887). [line] is built only then.
+  void note(String Function() line) {
+    if (_enabled()) _log.info(line());
+  }
+
   /// Starts [record] without waiting for it, so a reading never holds up
   /// identification. The engine is asked before this returns, so the
   /// plugin's queue still takes the reading right after the stage's own

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 
 import 'package:submersion/core/providers/provider.dart';
@@ -64,7 +65,8 @@ class DocumentOpenHelper {
 
   /// Shares [item]'s file through the platform share sheet, anchored on
   /// iPad to the button whose [buttonContext] is given; says so when the
-  /// file cannot be produced on this device, or the share fails.
+  /// file cannot be produced on this device, or the share fails. Where the
+  /// sheet takes no files (Linux) a save dialog opens instead (issue #3606).
   static Future<void> share(
     BuildContext buttonContext,
     WidgetRef ref,
@@ -76,12 +78,29 @@ class DocumentOpenHelper {
     final l10n = buttonContext.l10n;
     // Resolved before the awaits below: the button is guaranteed mounted now.
     final anchor = shareAnchorFrom(buttonContext);
+    // The save dialog does not block the app, so the page may be closed
+    // while it is open; how the save went is still said.
+    final messenger = ScaffoldMessenger.of(buttonContext);
     try {
       final resolved = await ref.read(mediaBytesProvider(item).future);
       if (resolved.isUnavailable || resolved.bytes == null) {
         if (buttonContext.mounted) {
           ScaffoldMessenger.of(buttonContext).showSnackBar(
             SnackBar(content: Text(l10n.media_photoViewer_cannotShare)),
+          );
+        }
+        return;
+      }
+      if (!canShareFiles) {
+        final saved = await saveBytesToFile(
+          resolved.bytes!,
+          item.shareFilename,
+          dialogTitle: l10n.transfer_export_optionSaveTitle,
+          mimeType: item.shareMimeType,
+        );
+        if (saved != null && messenger.mounted) {
+          messenger.showSnackBar(
+            SnackBar(content: Text(l10n.media_overlayExport_saved)),
           );
         }
         return;
@@ -94,9 +113,15 @@ class DocumentOpenHelper {
         ),
       );
     } catch (e) {
-      if (buttonContext.mounted) {
-        ScaffoldMessenger.of(buttonContext).showSnackBar(
-          SnackBar(content: Text(l10n.media_photoViewer_failedToShare('$e'))),
+      if (canShareFiles ? buttonContext.mounted : messenger.mounted) {
+        messenger.showSnackBar(
+          SnackBar(
+            content: Text(
+              canShareFiles
+                  ? l10n.media_photoViewer_failedToShare('$e')
+                  : l10n.media_siteAttachment_saveError('$e'),
+            ),
+          ),
         );
       }
     }

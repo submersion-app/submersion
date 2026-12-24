@@ -7,6 +7,7 @@ import 'package:submersion/features/species_id/data/repositories/identification_
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/data/services/identification_crop_store.dart';
 import 'package:submersion/features/species_id/data/services/memory_readout.dart';
+import 'package:submersion/features/species_id/data/services/video_diver_tracking.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/naming_bars.dart';
 import 'package:submersion/features/species_id/domain/entities/scanned_ranges.dart';
@@ -21,6 +22,7 @@ import 'package:submersion/features/species_id/domain/services/video_tracker.dar
 import 'package:submersion/features/species_id/domain/services/vision_engine.dart';
 
 part 'video_identification_scan_naming.dart';
+part 'video_identification_scan_tracks.dart';
 
 /// Opens the video file for one call: through its bookmark where it has
 /// one, held only while [read] runs. Null when the file cannot be opened.
@@ -90,6 +92,9 @@ class VideoIdentificationScan {
     bool Function()? keepGoing,
     MemoryReadout? memoryReadout,
     void Function()? onProgress,
+    VideoDiverTracking? divers,
+    bool fishWanted = true,
+    void Function(String failure)? onPeopleOff,
     this.chunkMs = 10000,
     this.firstChunkMs = 2000,
     this.sampleIntervalMs = videoSampleIntervalMs,
@@ -111,6 +116,9 @@ class VideoIdentificationScan {
        _onFollowed = onFollowed,
        _memoryReadout = memoryReadout,
        _onProgress = onProgress,
+       _divers = divers,
+       _fishWanted = fishWanted,
+       _onPeopleOff = onPeopleOff,
        _generation = generation ?? databaseGeneration(),
        _scanned = resumeFrom?.scanned ?? const ScannedRanges(),
        _durationMs = resumeFrom?.videoDurationMs,
@@ -215,6 +223,43 @@ class VideoIdentificationScan {
   List<MediaIdentification> _carry;
 
   ScannedRanges _scanned;
+
+  /// The video's divers (issue #5887), found in the same pass as its fish;
+  /// null when divers are not looked for.
+  final VideoDiverTracking? _divers;
+
+  /// False for a divers-only scan of a video whose fish are current: no
+  /// animal detector runs and nothing of the fish run is written.
+  final bool _fishWanted;
+
+  /// The people detector failed: divers are no longer looked for in this
+  /// scan, which goes on for the fish.
+  var _peopleOff = false;
+
+  /// Told why the people detector failed, once, so the service stops
+  /// offering and starting diver scans until the models load again.
+  final void Function(String failure)? _onPeopleOff;
+
+  /// Which detectors the last chunk ran: a chunk running others starts a
+  /// run of its own, so each kind's tracks are taken up where they stopped.
+  ({bool animals, bool people})? _kinds;
+
+  VideoDiverTracking? get _findingDivers => _peopleOff ? null : _divers;
+
+  /// The video scanned for every kind this scan looks for.
+  ScannedRanges get _done {
+    final divers = _findingDivers;
+    // A divers-only scan whose people detector failed has nothing left to
+    // look for: the video counts as done, whatever the fish run covers.
+    if (divers == null && !_fishWanted) {
+      final duration = _durationMs;
+      return duration == null ? _scanned : ScannedRanges.prefix(duration);
+    }
+    if (divers == null) return _scanned;
+    if (!_fishWanted) return divers.scanned;
+    return _scanned.intersection(divers.scanned);
+  }
+
   int? _durationMs;
   int _width;
   int _height;
@@ -228,9 +273,10 @@ class VideoIdentificationScan {
     if (duration == null) return 0;
     if (duration <= 0) return 1;
     final reading = _reading;
+    final done = _done;
     final scanned = reading == null
-        ? _scanned
-        : _scanned.add(reading.startMs, reading.endMs);
+        ? done
+        : done.add(reading.startMs, reading.endMs);
     return math.min(1, scanned.coveredMs(duration) / duration);
   }
 
@@ -247,7 +293,7 @@ class VideoIdentificationScan {
     return report != null &&
         reportMovesScan(
           report,
-          scanned: _scanned,
+          scanned: _done,
           durationMs: _durationMs,
           running: running,
         );
@@ -270,8 +316,8 @@ class VideoIdentificationScan {
   Future<bool> _runChunk() async {
     if (_broken) return false;
     final report = _newReport();
-    final chunk = nextVideoChunk(
-      scanned: _scanned,
+    final next = nextVideoChunk(
+      scanned: _done,
       durationMs: _durationMs,
       runEndMs: _runEndMs,
       report: report,
@@ -282,17 +328,36 @@ class VideoIdentificationScan {
       _honoured = report.sequence;
       _onFollowed?.call(report.sequence);
     }
-    if (chunk == null) return false;
-    if (chunk.startMs != _runEndMs && !await _startRun(chunk.startMs)) {
+    if (next == null) return false;
+    final divers = _findingDivers;
+    final chunk = clipToCoverage(
+      next,
+      fish: _fishWanted ? _scanned : const ScannedRanges(),
+      divers: divers?.scanned,
+    );
+    final kinds = (
+      animals: _fishWanted && !_scanned.coversRange(chunk.startMs, chunk.endMs),
+      people:
+          divers != null &&
+          !divers.scanned.coversRange(chunk.startMs, chunk.endMs),
+    );
+    // Nothing to look for: never decode a chunk with both detectors off.
+    if (!kinds.animals && !kinds.people) return false;
+    if ((chunk.startMs != _runEndMs || kinds != _kinds) &&
+        !await _startRun(chunk.startMs, fish: kinds.animals)) {
       return false;
     }
+    _kinds = kinds;
     final from = chunk.startMs;
+    final pass1 = Stopwatch()..start();
     final detections = await _call(
       (path) => _engine.detectVideo(
         path: path,
         startMs: from,
         endMs: chunk.endMs,
         sampleIntervalMs: sampleIntervalMs,
+        animals: kinds.animals,
+        people: kinds.people,
         onFrame: (ms) => _read(from, ms, chunk.endMs),
       ),
     );
@@ -303,15 +368,44 @@ class VideoIdentificationScan {
     final to = math.min(chunk.endMs, duration);
     String range() => '(${_clock(from)} to ${_clock(to)})';
     _memoryReadout?.recordLater(() => 'pass 1 ${range()}');
+    _memoryReadout?.note(
+      () =>
+          'Pass 1 ${range()}: ${pass1.elapsedMilliseconds} ms, '
+          '${[if (kinds.animals) 'fish', if (kinds.people) 'divers'].join(' and ')}',
+    );
     _durationMs = duration;
     if (to <= from && duration > 0) {
       // Past the end (a report beyond a length not known yet): nothing
       // here, so the next chunk fills from the start.
       _runEndMs = null;
-      return !_scanned.isComplete(duration);
+      return !_done.isComplete(duration);
     }
     final running = (startMs: from, endMs: to);
     if (_moved(running)) return true;
+    if (kinds.animals) {
+      final stored = await _fishChunk(detections, from, to, duration);
+      // Moved away from: nothing of it is stored, and it is scanned later.
+      if (stored == null) return true;
+      if (!stored) return false;
+    }
+    if (kinds.people && !await _diverChunk(detections, from, to, duration)) {
+      return false;
+    }
+    _runEndMs = to;
+    return !_done.isComplete(duration);
+  }
+
+  /// Pass 1's fish of the chunk from [from] to [to]: linked, named and
+  /// stored with the run. False when nothing was stored; null when the
+  /// diver moved the scan away during pass 2, which drops the chunk.
+  Future<bool?> _fishChunk(
+    VideoDetections detections,
+    int from,
+    int to,
+    int duration,
+  ) async {
+    String range() => '(${_clock(from)} to ${_clock(to)})';
+    final running = (startMs: from, endMs: to);
     final embedsBefore = _embedCalls;
     // Nothing of a chunk is stored until its pass 2 is done: a stop, a
     // move or a failure there puts the tracks back as they were where it
@@ -329,7 +423,7 @@ class VideoIdentificationScan {
       );
     } on _ChunkDropped {
       _tracker.restore(before);
-      return true;
+      return null;
     } on Object {
       _tracker.restore(before);
       rethrow;
@@ -358,9 +452,38 @@ class VideoIdentificationScan {
       _broken = true;
       rethrow;
     }
-    if (!stored) return false;
-    _runEndMs = to;
-    return !_scanned.isComplete(duration);
+    return stored;
+  }
+
+  /// The chunk's divers (issue #5887), once its fish are stored: linked
+  /// and stored with the stretches scanned for divers. A people detector
+  /// that failed stores none and ends the search for divers in this scan.
+  /// False when another logbook opened.
+  Future<bool> _diverChunk(
+    VideoDetections detections,
+    int from,
+    int to,
+    int duration,
+  ) async {
+    final divers = _divers;
+    if (divers == null) return true;
+    // A failure, or frames the people detector did not look at: nothing
+    // is stored as checked, and divers are no longer looked for here.
+    final failure = detections.peopleFailure;
+    if (failure != null || detections.frames.any((f) => f.people == null)) {
+      _peopleOff = true;
+      if (failure != null) _onPeopleOff?.call(failure);
+      return true;
+    }
+    if (_databaseGeneration() != _generation) return false;
+    try {
+      divers.feed(detections.frames, to: to, duration: duration);
+      await divers.store(from, to, duration);
+    } on Object {
+      _broken = true;
+      rethrow;
+    }
+    return true;
   }
 
   /// Pass 1 of the chunk from [fromMs] to [chunkEndMs] has read the frame
@@ -376,152 +499,6 @@ class VideoIdentificationScan {
     _onProgress?.call();
   }
 
-  /// Feeds a chunk's [frames] to the tracker and works out what to store:
-  /// the tracks it closed, those still in view for [earlyNamingMs], and at
-  /// the end of the video or where it meets a stretch scanned earlier, all
-  /// of them (joined across the seam).
-  Future<_Chunk> _feed(
-    List<FrameDetections> frames, {
-    required int to,
-    required int duration,
-  }) async {
-    final closed = [for (final frame in frames) ..._tracker.add(frame)];
-    final rows = {..._continuing};
-    final forced = <TrackedAnimal, bool>{};
-    final joinedAway = <String, String>{};
-    if (to >= duration) {
-      closed.addAll(_tracker.closeAll());
-    } else if (_scanned.stretchStartAfter(to - 1) == to) {
-      final joins = await _joinSeam(to, rows, forced, joinedAway);
-      closed.addAll([
-        for (final t in _tracker.closeAll())
-          if (!joins.containsKey(t)) t,
-        ...joins.values,
-      ]);
-    }
-    final early = [
-      for (final t in _tracker.openTracks)
-        if (t.inViewMs(maxGapMs: _liveGapMs) >= earlyNamingMs) t,
-    ];
-    final toName = <TrackedAnimal>[];
-    final toKeep = <TrackedAnimal>[];
-    for (final t in [...closed, ...early]) {
-      if (!t.hasNewPoints) continue;
-      (forced[t] ?? namesNow(t) ? toName : toKeep).add(t);
-    }
-    return (toName: toName, toKeep: toKeep, rows: rows, joinedAway: joinedAway);
-  }
-
-  /// Where the chunk ends at [seamMs], the start of a stretch scanned
-  /// earlier: each open track that is the same animal as a stored track
-  /// starting there becomes one track under the stored row's id, by open
-  /// track. [rows] gains the stored rows joined; [forced] says whether each
-  /// joined track is named again (a clearly better view, or not named
-  /// yet); [joinedAway] maps each joined row to the earlier row it
-  /// replaces.
-  Future<Map<TrackedAnimal, TrackedAnimal>> _joinSeam(
-    int seamMs,
-    Map<String, MediaIdentification> rows,
-    Map<TrackedAnimal, bool> forced,
-    Map<String, String> joinedAway,
-  ) async {
-    final carried = {for (final c in _carry) c.id};
-    final stored = [
-      for (final row in await _identifications.forMedia(_item.id))
-        if (!carried.contains(row.id)) row,
-    ];
-    final byId = {for (final row in stored) row.id: row};
-    final pairs = seamJoins(
-      open: _tracker.openTracks,
-      openRows: byId,
-      stored: stored,
-      seamMs: seamMs,
-      maxGapMs: _liveGapMs,
-      lostGapMs: (_tracker.maxLostSamples + 1) * sampleIntervalMs,
-      link: _tracker.link,
-      lostLink: _tracker.lostLink,
-    );
-    final joins = <TrackedAnimal, TrackedAnimal>{};
-    for (final (:open, :later) in pairs) {
-      final laterWorth = later.isPending ? null : storedWorth(later);
-      final joined = TrackedAnimal(
-        [
-          ...open.points,
-          for (final s in later.path)
-            (
-              ms: s.ms,
-              detection: DetectedBox(box: s.box, score: later.detectorScore),
-            ),
-        ],
-        storedId: later.id,
-        pending: true,
-        namedWorth: laterWorth,
-      );
-      forced[joined] =
-          laterWorth == null ||
-          open.points.any(
-            (p) => momentWorth(p.detection) >= betterViewMargin * laterWorth,
-          );
-      rows[later.id] = later;
-      final earlier = open.storedId;
-      if (earlier != null && earlier != later.id) {
-        joinedAway[later.id] = earlier;
-      }
-      joins[open] = joined;
-    }
-    return joins;
-  }
-
-  /// Starts a run of consecutive chunks at [startMs]: the open tracks of
-  /// the run before are stored as when the scan stops, and the stored
-  /// tracks that end up to 3 s before [startMs] are taken up again
-  /// ([VideoTracker.maxLostSamples]), so an animal in view there, or out
-  /// of sight for a moment, carries on as the same track (issue #5120).
-  /// Only across scanned video:
-  /// a track is never linked over a stretch not scanned yet. One kept
-  /// without a name is taken up however long before [startMs] it ended, so
-  /// that it is named. False when another logbook opened.
-  Future<bool> _startRun(int startMs) async {
-    await finish();
-    _tracker = VideoTracker();
-    _runEndMs = null;
-    _continuing.clear();
-    if (_broken) return false;
-    final rows = await _identifications.forMedia(_item.id);
-    if (_databaseGeneration() != _generation) return false;
-    final carried = {for (final c in _carry) c.id};
-    for (final row in rows) {
-      final end = row.endMs;
-      if (carried.contains(row.id)) continue;
-      if (!row.isTrack || row.path.isEmpty || end == null || end > startMs) {
-        continue;
-      }
-      if (!_scanned.coversRange(end, startMs)) continue;
-      final missed = ((startMs - end) / sampleIntervalMs).round() - 1;
-      if (missed > _tracker.maxLostSamples && !row.isPending) continue;
-      _continuing[row.id] = row;
-      _tracker.resume(
-        TrackedAnimal(
-          [
-            for (final s in row.path)
-              (
-                ms: s.ms,
-                detection: DetectedBox(box: s.box, score: row.detectorScore),
-              ),
-          ],
-          storedId: row.id,
-          pending: row.isPending,
-          namedWorth: row.isPending ? null : storedWorth(row),
-        ),
-        // A pending row from beyond the lost reach is taken up only to be
-        // named: out of reach, it links to nothing and closes on the next
-        // frame (issue #5120).
-        missed: math.max(0, math.min(missed, _tracker.maxLostSamples + 1)),
-      );
-    }
-    return true;
-  }
-
   /// Closes the tracks still open (the scan is stopping, or moving) and
   /// stores them, without adding to the stretches scanned. With [naming],
   /// as many of those to name are named as one batch of moments takes, so
@@ -530,6 +507,7 @@ class VideoIdentificationScan {
   /// back; a fish already named keeps its name.
   Future<void> finish({bool naming = true}) async {
     if (_broken || _databaseGeneration() != _generation) return;
+    await _findingDivers?.finish(_durationMs);
     final closed = [
       for (final t in _tracker.closeAll())
         if (t.hasNewPoints) t,

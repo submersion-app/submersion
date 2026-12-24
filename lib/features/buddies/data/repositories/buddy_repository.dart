@@ -1186,6 +1186,58 @@ class BuddyRepository {
     }
   }
 
+  /// Sets the favourite of every buddy in [buddyIds], as one bulk edit
+  /// (issue #6081). A buddy that already has it, or is gone, is not written
+  /// or marked pending.
+  Future<void> setFavorites(List<String> buddyIds, bool isFavorite) =>
+      ChangeLogScope.bulk(
+        DatabaseService.instance.databaseOrNull,
+        label: ChangeLogLabels.bulkEdit,
+        body: () => _setFavoritesInner(buddyIds, isFavorite),
+      );
+
+  Future<void> _setFavoritesInner(
+    List<String> buddyIds,
+    bool isFavorite,
+  ) async {
+    try {
+      final now = DateTime.now().millisecondsSinceEpoch;
+      final changed = await _db.transaction(() async {
+        final changed = <String>[];
+        for (final chunk in seriesIdChunks(buddyIds)) {
+          final rows =
+              await (_db.update(_db.buddies)..where(
+                    (t) =>
+                        t.id.isIn(chunk) &
+                        t.isFavorite.equals(isFavorite).not(),
+                  ))
+                  .writeReturning(
+                    BuddiesCompanion(
+                      isFavorite: Value(isFavorite),
+                      updatedAt: Value(now),
+                    ),
+                  );
+          changed.addAll(rows.map((row) => row.id));
+        }
+        await _syncRepository.markRecordsPending(
+          entityType: 'buddies',
+          recordIds: changed,
+          localUpdatedAt: now,
+        );
+        return changed;
+      });
+      if (changed.isNotEmpty) SyncEventBus.notifyLocalChange();
+      _log.info('Set favorite=$isFavorite for ${changed.length} buddies');
+    } catch (e, stackTrace) {
+      _log.error(
+        'Failed to set favorite for ${buddyIds.length} buddies',
+        error: e,
+        stackTrace: stackTrace,
+      );
+      rethrow;
+    }
+  }
+
   /// Get dive count for a buddy, as shown on the buddy card and detail
   /// header. Honours [DiveStatsScope], so a dive the diver excluded from
   /// statistics does not inflate "N dives with this buddy".

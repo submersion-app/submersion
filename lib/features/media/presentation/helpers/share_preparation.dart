@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
+import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/data/services/media_share_temp_file.dart';
@@ -17,14 +18,33 @@ import 'package:submersion/features/media/presentation/helpers/share_color_matri
 import 'package:submersion/features/media/presentation/helpers/video_share_timeline.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/linux_ffmpeg_providers.dart';
 
 final _log = LoggerService.forClass(VideoShareProgress);
 
-/// This platform's colour encoder for shared videos (issue #3521); null
-/// where there is none (Linux).
-final colorEncoderProvider = Provider<ColorEncoder?>(
-  (ref) => colorEncoderForThisPlatform(),
-);
+/// This platform's colour encoder for shared and exported videos (issue
+/// #3521); null where there is none. On Linux that is while no ffmpeg that
+/// can write them is installed (issue #3606), looked for again each time
+/// something starts watching this and when the app comes back to the front.
+final colorEncoderProvider = Provider.autoDispose<ColorEncoder?>((ref) {
+  if (ref.watch(isLinuxPlatformProvider)) {
+    ref.watch(linuxFfmpegCheckProvider);
+    if (!linuxFfmpegEncodes) return null;
+  }
+  return colorEncoderForThisPlatform();
+});
+
+/// The encoder for a share that needs one now. On Linux an ffmpeg installed
+/// since the last look, which only a page watching [colorEncoderProvider]
+/// repeats, is looked for before the answer is that there is none.
+Future<ColorEncoder?> _encoderForShare(WidgetRef ref) async {
+  final known = ref.read(colorEncoderProvider);
+  if (known != null || !ref.read(isLinuxPlatformProvider)) return known;
+  await ref.read(ffmpegProbeProvider)();
+  ref.invalidate(colorEncoderProvider);
+  return ref.read(colorEncoderProvider);
+}
 
 /// Where a share is in re-encoding its corrected videos: the [index]th of
 /// [total] (1-based), [fraction] of the way through, or null while its
@@ -58,9 +78,9 @@ final class ShareReady extends SharePreparation {
   final List<XFile> files;
   final List<MediaItem> failedVideos;
 
-  /// The corrected copies written, and the photo service originals
-  /// downloaded and not replaced by one, to delete if the share is
-  /// abandoned.
+  /// The corrected copies written, the linked videos copied, and the photo
+  /// service originals downloaded and not replaced by one, to delete if the
+  /// share is abandoned.
   final List<File> correctedCopies;
 }
 
@@ -123,6 +143,7 @@ Future<SharePreparation> _prepare(
   final files = <XFile>[];
   final failed = <MediaItem>[];
   var index = 0;
+  Future<ColorEncoder?>? encoderLook;
 
   Future<SharePreparation> abandon(SharePreparation outcome) async {
     await deleteShareCopies(written);
@@ -184,11 +205,11 @@ Future<SharePreparation> _prepare(
       path: isConnectorVideo(item) ? null : path,
     );
     if (timeline == null) {
-      final original = await _originalFile(ref, item);
+      final original = await _originalFile(ref, item, downloads: written);
       if (original != null) files.add(original);
       continue;
     }
-    final encoder = ref.read(colorEncoderProvider);
+    final encoder = await (encoderLook ??= _encoderForShare(ref));
     if (encoder == null) {
       failed.add(item);
       continue;
@@ -278,7 +299,8 @@ bool shareShowsVideoProgress(WidgetRef ref, List<MediaItem> items) => items.any(
 );
 
 /// The share file for [item] as it is. A photo service's video downloads
-/// first: [cancelled] stops that, and the download is added to [downloads].
+/// first: [cancelled] stops that, and the download is added to [downloads],
+/// as is the copy of a linked video.
 Future<XFile?> _originalFile(
   WidgetRef ref,
   MediaItem item, {
@@ -300,11 +322,78 @@ Future<XFile?> _originalFile(
       mimeType: item.shareMimeType,
     );
   }
+  final linked = await _linkedVideoCopy(ref, item);
+  if (linked != null) {
+    downloads?.add(linked);
+    return XFile(
+      linked.path,
+      name: item.shareFilename,
+      mimeType: item.shareMimeType,
+    );
+  }
   final resolved = await ref.read(exportBytesProvider(item).future);
   final original = resolved.bytes;
   if (resolved.isUnavailable || original == null) return null;
   final bytes = await _renditionToCorrect(ref, item, original) ?? original;
   return writeShareFileFor(ref, namedForShareBytes(item, bytes), bytes);
+}
+
+/// A copy in the share folder of the linked video [item], made on disk so a
+/// long clip is never held in memory (issue #3606). Null for anything else,
+/// and when the file cannot be read, where its bytes are tried.
+///
+/// Throws when the copy cannot be written (a full disk): the bytes would
+/// have to be written to the same place, with the whole clip in memory.
+Future<File?> _linkedVideoCopy(WidgetRef ref, MediaItem item) async {
+  if (!item.isVideo || item.sourceType != MediaSourceType.localFile) {
+    return null;
+  }
+  final path = await _filePathFor(ref, item);
+  final bookmarkRef = item.bookmarkRef;
+  if (path == null && (bookmarkRef == null || bookmarkRef.isEmpty)) return null;
+  final target = await shareTempFileFor(item, filename: item.shareFilename);
+  (FileSystemException, StackTrace)? unwritten;
+  File? copy;
+  try {
+    copy = await ref.read(videoFileAccessProvider)<File?>(
+      path: path,
+      bookmarkRef: bookmarkRef,
+      read: (source) async {
+        try {
+          // An earlier share's copy may be read-only, as its source was.
+          if (await target.exists()) await target.delete();
+          return await File(source).copy(target.path);
+        } on FileSystemException catch (e, stackTrace) {
+          // Asked here, while a bookmarked file is still open to the app.
+          if (!await _isReadable(File(source))) rethrow;
+          unwritten = (e, stackTrace);
+          return null;
+        }
+      },
+    );
+  } on FileSystemException catch (e, stackTrace) {
+    _log.warning(
+      'Reading a linked video to share failed',
+      error: e,
+      stackTrace: stackTrace,
+    );
+  }
+  if (copy == null) await deleteShareCopies([target]);
+  if (unwritten case (final error, final stackTrace)?) {
+    Error.throwWithStackTrace(error, stackTrace);
+  }
+  return copy;
+}
+
+/// Whether [file] opens for reading.
+Future<bool> _isReadable(File file) async {
+  try {
+    final opened = await file.open();
+    await opened.close();
+    return true;
+  } on FileSystemException {
+    return false;
+  }
 }
 
 /// A photo service's rendition, to share in place of its [original] when
@@ -354,7 +443,7 @@ Future<bool> _decodable(Uint8List bytes) async {
 /// original's name.
 MediaItem namedForShareBytes(MediaItem item, Uint8List bytes) {
   if (item.sourceType != MediaSourceType.serviceConnector) return item;
-  final (extension, mime) = _isJpeg(bytes)
+  final (extension, mime) = isJpegBytes(bytes)
       ? ('.jpg', 'image/jpeg')
       : _isWebp(bytes)
       ? ('.webp', 'image/webp')
@@ -367,7 +456,7 @@ MediaItem namedForShareBytes(MediaItem item, Uint8List bytes) {
 }
 
 /// The JPEG start-of-image marker.
-bool _isJpeg(Uint8List bytes) =>
+bool isJpegBytes(Uint8List bytes) =>
     bytes.length > 2 &&
     bytes[0] == 0xFF &&
     bytes[1] == 0xD8 &&

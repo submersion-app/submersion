@@ -3999,6 +3999,12 @@
   "courses_label_courseInProgress": "Course is in progress",
   "courses_label_instructorNumber": "Instructor #",
   "courses_label_cost": "Cost",
+  "courses_label_plannedCost": "Planned cost",
+  "@courses_label_plannedCost": {"description": "Course Details card: what planned trip cost lines come to for the course"},
+  "courses_costFromTrip": "From {name}",
+  "@courses_costFromTrip": {"description": "Course Details card: the trip whose cost lines pay for the course", "placeholders": {"name": {"type": "String"}}},
+  "courses_costSetByTrip": "Trip costs set this course's cost. What you type here isn't counted.",
+  "@courses_costSetByTrip": {"description": "Course Details editor: paid trip cost lines set the course's cost"},
   "courses_label_location": "Location",
   "courses_label_name": "Name",
   "courses_label_startDate": "Start Date",
@@ -5987,6 +5993,8 @@
   "@diveLog_fetchConditions_skippedNoLocation": {"description": "Added to the confirm text when some checked dives have no location to fetch conditions for (issue #4329)", "placeholders": {"count": {"type": "int"}}},
   "diveLog_fetchConditions_noneNeededSelected": "None of the selected dives are missing conditions.",
   "@diveLog_fetchConditions_noneNeededSelected": {"description": "Snackbar when no checked dive is missing conditions (issue #4329)"},
+  "diveLog_fetchConditions_noneLocated": "The dives that are missing conditions have no site location or GPS fix.",
+  "@diveLog_fetchConditions_noneLocated": {"description": "Snackbar when the dives missing conditions across the logbook, or among imported dives, all lack a location"},
   "diveLog_fetchConditions_noneLocatedSelected": "The selected dives that are missing conditions have no site location or GPS fix.",
   "@diveLog_fetchConditions_noneLocatedSelected": {"description": "Snackbar when the checked dives missing conditions all lack a location (issue #4329)"},
   "diveLog_fetchConditions_summaryCancelled": "{count, plural, =1{Stopped early; 1 dive was processed.} other{Stopped early; {count} dives were processed.}}",
@@ -13811,6 +13819,10 @@
   "@media_share_correctionFailedBody": {"placeholders": {"count": {"type": "int"}}},
   "media_share_shareOriginal": "Share original",
   "media_share_videoInterrupted": "Preparing the video stopped when Submersion went into the background. Share again to start over.",
+  "media_share_browserNoStorage": "This browser window can't store a video while it downloads. Try a normal (non-private) window.",
+  "@media_share_browserNoStorage": {"description": "Sharing a video in a browser that refuses to store it, as a private window may."},
+  "media_share_browserNoRoom": "There isn't enough free browser storage to download this video.",
+  "@media_share_browserNoRoom": {"description": "Sharing a video in a browser whose storage has too little room left for it."},
   "media_overlayExport_action": "Export with overlays",
   "media_overlayExport_layers": "Layers",
   "media_overlayExport_layerFace": "Dive computer",
@@ -13840,7 +13852,7 @@
       }
     }
   },
-  "media_overlayExport_noVideoHere": "Video export isn't available on Linux",
+  "media_overlayExport_noVideoHere": "Exporting videos needs ffmpeg with x264. Install it, then try again.",
   "media_overlayExport_done": "Exported: {exported}. Skipped: {skipped}.",
   "@media_overlayExport_done": {
     "placeholders": {
@@ -17042,6 +17054,7 @@
   "siteDetailSection_depth_description": "Rated depth range and depths reached on dives",
   "siteDetailSection_altitude_description": "Altitude and altitude dive category",
   "siteDetailSection_features_description": "Features marked on the site map",
+  "siteDetailSection_weather_description": "Current weather and a five-day forecast",
   "siteDetailSection_tide_description": "Tide cycle graph and timing",
   "siteDetailSection_reefHealth_description": "Satellite water conditions at the site",
   "siteDetailSection_nearby_description": "Your other sites and built-in sites close by",
@@ -18122,6 +18135,8 @@
   "settings_conflict_field_diveComputerFirmware": "Dive computer firmware",
   "settings_conflict_field_diveComputerSerial": "Dive computer serial number",
   "settings_conflict_field_diveCount": "Dive count",
+  "settings_conflict_field_divesEach": "Dives in each",
+  "settings_conflict_field_tripCostId": "Cost line",
   "settings_conflict_field_diveDetailLayout": "Dive detail layout",
   "settings_conflict_field_diveDetailOrderCustomised": "Dive detail card order customised",
   "settings_conflict_field_diveDetailSections": "Dive detail sections",
@@ -19233,9 +19248,9 @@
   "@settings_speciesId_introPhotos": {
     "description": "The settings page introduction on Linux, where only photos are looked at."
   },
-  "settings_speciesId_linuxFfmpegHint": "Install ffmpeg to identify species in your videos too.",
+  "settings_speciesId_linuxFfmpegHint": "Install the full ffmpeg (on Fedora, from RPM Fusion) to identify species in all your videos.",
   "@settings_speciesId_linuxFfmpegHint": {
-    "description": "Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg."
+    "description": "Under the species identification intro on Linux when ffmpeg is not installed, or lacks the H.264 or HEVC decoder most camera videos need, as Fedora's own ffmpeg-free does."
   },
   "settings_speciesId_model": "Model",
   "settings_speciesId_diverModel": "Find divers in photos",
@@ -23145,11 +23160,11 @@
   "@trips_visibilityScale_useDefault": {"description": "Trip visibility scale choice that leaves the trip's dives on the diver's own scales from Settings"},
   "trips_visibilityScale_useDefaultSubtitle": "Your scales from Settings, by water type",
   "@trips_visibilityScale_useDefaultSubtitle": {"description": "Explains the Use my default trip visibility scale choice"},
-  "trips_visibilityScale_intro": "Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip's dives. Saving offers to re-rate dives already rated with a chip.",
+  "trips_visibilityScale_intro": "Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip's dives. Saving offers to re-rate dives already rated with a visibility range.",
   "@trips_visibilityScale_intro": {"description": "Intro at the top of the trip visibility scale picker"},
   "trips_visibilityReRate_title": "Re-rate visibility?",
-  "@trips_visibilityReRate_title": {"description": "Title of the dialog offered after a trip's visibility scale changes, asking whether to re-rate dives rated with chips on the old scale"},
-  "trips_visibilityReRate_body": "Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?",
+  "@trips_visibilityReRate_title": {"description": "Title of the dialog offered after a trip's visibility scale changes, asking whether to re-rate dives rated with a visibility range on the old scale"},
+  "trips_visibilityReRate_body": "Some dives on this trip were rated with a visibility range on the old scale. Re-rate them on the new one?",
   "@trips_visibilityReRate_body": {"description": "Body of the dialog offered after a trip's visibility scale changes"},
   "trips_visibilityReRate_line": "{band}: {from} becomes {to} ({count, plural, one{{count} dive} other{{count} dives}})",
   "@trips_visibilityReRate_line": {"description": "One line of the re-rate dialog: dives rated {band} whose stored range {from} becomes {to} on the trip's new visibility scale", "placeholders": {"band": {"type": "String"}, "from": {"type": "String"}, "to": {"type": "String"}, "count": {"type": "int"}}},
@@ -27103,6 +27118,64 @@
   "@settings_relinkSources_result": {"description": "Data tools relink of orphaned downloaded data sources (issue #4465)", "placeholders": {"count": {"type": "int"}}},
   "settings_relinkSources_failed": "Could not relink data sources. Nothing was changed.",
   "@settings_relinkSources_failed": {"description": "Data tools relink of orphaned downloaded data sources (issue #4465)"},
+  "settings_repairDatabase_title": "Repair database",
+  "@settings_repairDatabase_title": {"description": "Row and page title (issue #6053)"},
+  "settings_repairDatabase_subtitle": "Fix problems left by older versions, imports or sync",
+  "@settings_repairDatabase_subtitle": {"description": "Data tools row subtitle (issue #6053)"},
+  "settings_repairDatabase_intro": "Checks your dive log and fixes problems left by older versions, imports or sync. Your dives, notes and photos are not deleted.",
+  "@settings_repairDatabase_intro": {"description": "Repair database page: what the button does (issue #6053)"},
+  "settings_repairDatabase_backupFirst": "A backup is made first.",
+  "@settings_repairDatabase_backupFirst": {"description": "Repair database page (issue #6053)"},
+  "settings_repairDatabase_downloadFirst": "A backup is downloaded first.",
+  "@settings_repairDatabase_downloadFirst": {"description": "Repair database page in a browser, where the backup is a download (issue #6053)"},
+  "settings_repairDatabase_otherDevices": "Most fixes stay on this device. Your other devices make the same ones when they are updated, or when you run this there.",
+  "@settings_repairDatabase_otherDevices": {"description": "Repair database page, shown when sync is on (issue #6053)"},
+  "settings_repairDatabase_action": "Check and repair",
+  "@settings_repairDatabase_action": {"description": "Button that starts the repair (issue #6053)"},
+  "settings_repairDatabase_waitForSync": "Available when the current sync has finished.",
+  "@settings_repairDatabase_waitForSync": {"description": "Why the button is disabled during a sync (issue #6053)"},
+  "settings_repairDatabase_waitForImport": "Available when the current import has finished.",
+  "@settings_repairDatabase_waitForImport": {"description": "Why the button is disabled during an import (issue #6053)"},
+  "settings_repairDatabase_stepFile": "Database file",
+  "@settings_repairDatabase_stepFile": {"description": "Repair step: checking the database file for damage (issue #6053)"},
+  "settings_repairDatabase_stepBackup": "Backup",
+  "@settings_repairDatabase_stepBackup": {"description": "Repair step: saving a backup (issue #6053)"},
+  "settings_repairDatabase_stepStructure": "Tables and indexes",
+  "@settings_repairDatabase_stepStructure": {"description": "Repair step: tables and indexes of the database (issue #6053)"},
+  "settings_repairDatabase_stepDives": "Dive details",
+  "@settings_repairDatabase_stepDives": {"description": "Repair step: values on dives (issue #6053)"},
+  "settings_repairDatabase_stepComputers": "Dive computers",
+  "@settings_repairDatabase_stepComputers": {"description": "Repair step: dive computer records (issue #6053)"},
+  "settings_repairDatabase_waiting": "Waiting",
+  "@settings_repairDatabase_waiting": {"description": "State of a repair step that has not started (issue #6053)"},
+  "settings_repairDatabase_working": "Working",
+  "@settings_repairDatabase_working": {"description": "State of the repair step that is running (issue #6053)"},
+  "settings_repairDatabase_notRun": "Not run",
+  "@settings_repairDatabase_notRun": {"description": "State of a repair step that was not run because an earlier one failed (issue #6053)"},
+  "settings_repairDatabase_noDamage": "No damage found",
+  "@settings_repairDatabase_noDamage": {"description": "Result of the file check (issue #6053)"},
+  "settings_repairDatabase_backupSaved": "Saved",
+  "@settings_repairDatabase_backupSaved": {"description": "Result of the backup step (issue #6053)"},
+  "settings_repairDatabase_failed": "Not finished",
+  "@settings_repairDatabase_failed": {"description": "Result of a repair step that failed (issue #6053)"},
+  "settings_repairDatabase_failedPartly": "Not finished. {fixed}",
+  "@settings_repairDatabase_failedPartly": {"description": "Result of a repair step that failed after fixing some things; {fixed} is the settings_repairDatabase_fixed text (issue #6053)", "placeholders": {"fixed": {"type": "String"}}},
+  "settings_repairDatabase_fixed": "{count, plural, =0{Nothing to fix} =1{1 problem fixed} other{{count} problems fixed}}",
+  "@settings_repairDatabase_fixed": {"description": "Result of a repair step (issue #6053)", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "settings_repairDatabase_resultClean": "No problems found.",
+  "@settings_repairDatabase_resultClean": {"description": "Outcome of the whole repair (issue #6053)"},
+  "settings_repairDatabase_resultRepaired": "Your database has been repaired.",
+  "@settings_repairDatabase_resultRepaired": {"description": "Outcome of the whole repair (issue #6053)"},
+  "settings_repairDatabase_resultPartly": "Some repairs could not be finished. You can try again.",
+  "@settings_repairDatabase_resultPartly": {"description": "Outcome of the whole repair (issue #6053)"},
+  "settings_repairDatabase_resultDamaged": "The database file did not pass the check, so nothing was changed. If this happens again, restore a backup.",
+  "@settings_repairDatabase_resultDamaged": {"description": "Outcome when the file check failed (issue #6053)"},
+  "settings_repairDatabase_resultNoBackup": "The backup could not be saved, so nothing was changed.",
+  "@settings_repairDatabase_resultNoBackup": {"description": "Outcome when the backup failed (issue #6053)"},
+  "settings_repairDatabase_openBackups": "Open backups",
+  "@settings_repairDatabase_openBackups": {"description": "Button to the Backups page after a failed file check (issue #6053)"},
+  "settings_repairDatabase_backupNote": "Before Repair database",
+  "@settings_repairDatabase_backupNote": {"description": "Note on the backup a repair makes, shown in the backup list (issue #6053)"},
   "settings_reparseDives_intro": "Use this after an app update improves how dive computer data is read. Your notes, sites, buddies, and other edits are preserved.",
   "@settings_reparseDives_intro": {"description": "Bulk re-parse (issue #224)"},
   "settings_reparseDives_withRawData": "Dives with raw data: {count}",
@@ -31446,7 +31519,7 @@
     }
   },
   "settings_mediaStorage_quality_downgradeConfirm": "Replace",
-  "settings_mediaStorage_quality_linuxFfmpegHint": "Install ffmpeg to enable video compression. Originals are uploaded until then.",
+  "settings_mediaStorage_quality_linuxFfmpegHint": "Install the full ffmpeg (on Fedora, from RPM Fusion) to enable video compression. Originals are uploaded until then.",
   "settings_mediaStorage_quality_saveFailed": "Could not save the upload quality. Try again.",
   "settings_mediaStorage_quality_noTranscoderHint": "This device cannot compress video. Originals are uploaded from it.",
   "reef_section_title": "Ecosystem",
@@ -37101,6 +37174,8 @@
   "speciesBatch_noMedia": "None of these dives has a photo or video.",
   "speciesBatch_notOnDevice": "{count, plural, =1{1 of them is not on this device.} other{{count} of them are not on this device.}}",
   "@speciesBatch_notOnDevice": {"placeholders": {"count": {"type": "int"}}},
+  "speciesBatch_diversOnly": "{count, plural, =1{1 of them is only checked for divers.} other{{count} of them are only checked for divers.}}",
+  "@speciesBatch_diversOnly": {"description": "Line in the Find species confirmation (issue #5887): how many of the photos and videos to look at already have their species found and are only checked for the divers in them.", "placeholders": {"count": {"type": "int"}}},
   "speciesBatch_downloadThem": "Download and look at them",
   "speciesBatch_downloadAndDiscard": "Download, check, then delete again",
   "speciesBatch_downloadAndDiscardNote": "Each downloaded copy is deleted once its photo or video is checked. Copies that were already here stay. Originals in the photo library are kept by the system.",
@@ -41409,6 +41484,10 @@
   "@changeLog_label_removeGearPhotos": {
     "description": "Change log entry title for the Media screen's Gear tab Remove, which takes the selected photos off their gear items."
   },
+  "changeLog_label_databaseRepair": "Database repair",
+  "@changeLog_label_databaseRepair": {
+    "description": "Change log entry title for the corrections made by Settings > Data tools > Repair database (issue #6053)."
+  },
   "changeLog_label_visibilityReRate": "Re-rated visibility on a trip's scale",
   "@changeLog_label_visibilityReRate": {
     "description": "Change log entry title for re-rating a trip's chip-rated dives after its visibility scale changed (issue #5543)."
@@ -42746,8 +42825,14 @@
   "@diveLog_edit_row_costCurrency": {"description": "Dive Details card: the currency of the dive's cost"},
   "diveLog_edit_costFromPriceList": "From the center's price list",
   "@diveLog_edit_costFromPriceList": {"description": "Dive Details card: tooltip of the offer to fill the cost from the dive center's single-dive price"},
+  "diveLog_edit_costSetByPackage": "{name} sets this dive's cost ({amount}). What you type here isn't counted.",
+  "@diveLog_edit_costSetByPackage": {"description": "Dive Details editor: a paid trip cost line sets the dive's cost", "placeholders": {"name": {"type": "String"}, "amount": {"type": "String"}}},
   "diveLog_detail_label_cost": "Cost",
   "@diveLog_detail_label_cost": {"description": "Dive detail: label of the dive's own cost"},
+  "diveLog_detail_label_plannedCost": "Planned cost",
+  "@diveLog_detail_label_plannedCost": {"description": "Dive Details card: what a planned trip cost line would make the dive cost"},
+  "diveLog_detail_costFrom": "From {name}",
+  "@diveLog_detail_costFrom": {"description": "Dive Details card: the trip cost line the dive's cost comes from", "placeholders": {"name": {"type": "String"}}},
   "trips_detail_tab_costs": "Costs",
   "@trips_detail_tab_costs": {"description": "Trip page tab: the trip's costs"},
   "trips_costs_empty": "Record what this trip costs: packages, rentals, fees. Planned lines are an estimate; paid lines count as spent.",
@@ -42774,6 +42859,20 @@
   "@trips_costs_onSideTrip": {"description": "Trip Costs tab: a line that belongs to a side trip", "placeholders": {"name": {"type": "String"}}},
   "trips_costs_errorLoading": "Couldn't load the costs",
   "@trips_costs_errorLoading": {"description": "Trip Costs tab: the costs could not be read"},
+  "trips_costs_diveName": "Dive {number}",
+  "@trips_costs_diveName": {"description": "Trip Costs tab and its dives sheet: a dive by its number", "placeholders": {"number": {"type": "int"}}},
+  "trips_costs_diveUnnumbered": "A dive",
+  "@trips_costs_diveUnnumbered": {"description": "Trip Costs tab: a dive with no number"},
+  "trips_costs_divesUsedShort": "{used} of {covered} dives used, {left} left",
+  "@trips_costs_divesUsedShort": {"description": "Trip Costs tab: how many of the dives a line covers have been used", "placeholders": {"used": {"type": "int"}, "covered": {"type": "int"}, "left": {"type": "int"}}},
+  "trips_costs_divesOver": "{used, plural, =1{{used} dive} other{{used} dives}} on a package of {covered}",
+  "@trips_costs_divesOver": {"description": "Trip cost line: more dives are on it than it covers", "placeholders": {"used": {"type": "int"}, "covered": {"type": "int"}}},
+  "trips_costs_moreAtCenter": "{count, plural, =1{{count} more dive} other{{count} more dives}} at this center",
+  "@trips_costs_moreAtCenter": {"description": "Trip Costs tab: dives at the line's center that could go on it", "placeholders": {"count": {"type": "int"}}},
+  "trips_costs_packageDivesLeft": "{count, plural, =1{{count} package dive} other{{count} package dives}} left",
+  "@trips_costs_packageDivesLeft": {"description": "Trip Costs tab totals: unused dives over all paid lines", "placeholders": {"count": {"type": "int"}}},
+  "trips_costs_diveOnParentLine": "On {line}, {trip}",
+  "@trips_costs_diveOnParentLine": {"description": "Side trip Costs tab: the line on the larger trip that pays for this dive", "placeholders": {"line": {"type": "String"}, "trip": {"type": "String"}}},
   "trips_costs_sheetTitleNew": "New cost line",
   "@trips_costs_sheetTitleNew": {"description": "Trip cost line sheet title when adding"},
   "trips_costs_sheetTitleEdit": "Edit cost line",
@@ -42792,6 +42891,44 @@
   "@trips_costs_paidOnLabel": {"description": "Trip cost line sheet: the date a line was paid"},
   "trips_costs_quantityInvalid": "Enter a quantity above zero",
   "@trips_costs_quantityInvalid": {"description": "Trip cost line sheet: error for a missing or non-positive quantity"},
+  "trips_costs_divesEachLabel": "Dives in each",
+  "@trips_costs_divesEachLabel": {"description": "Trip cost line sheet: how many dives one of the quantity covers"},
+  "trips_costs_divesEachInvalid": "Enter a whole number of 1 or more",
+  "@trips_costs_divesEachInvalid": {"description": "Trip cost line sheet: error for the dives in each"},
+  "trips_costs_divesEachFromPrice": "Use {count} from the price list",
+  "@trips_costs_divesEachFromPrice": {"description": "Trip cost line sheet: fills the dives in each from the center's price", "placeholders": {"count": {"type": "int"}}},
+  "trips_costs_divesInAll": "{count, plural, =1{{count} dive} other{{count} dives}} in all, {amount} a dive",
+  "@trips_costs_divesInAll": {"description": "Trip cost line sheet: the dives the line covers and what one costs", "placeholders": {"count": {"type": "int"}, "amount": {"type": "String"}}},
+  "trips_costs_divesRow": "Dives",
+  "@trips_costs_divesRow": {"description": "Trip cost line sheet: the row that opens the dives that used the line"},
+  "trips_costs_divesUsed": "{used} of {covered} used, {left} left ({amount})",
+  "@trips_costs_divesUsed": {"description": "Trip cost line sheet: the line's dives used and left, and what the unused ones are worth", "placeholders": {"used": {"type": "int"}, "covered": {"type": "int"}, "left": {"type": "int"}, "amount": {"type": "String"}}},
+  "trips_costs_divesReleased": "Saving this releases {count, plural, =1{its dive} other{its {count} dives}}",
+  "@trips_costs_divesReleased": {"description": "Trip cost line sheet: the line no longer covers dives, so those on it are taken off", "placeholders": {"count": {"type": "int"}}},
+  "trips_costs_chooseDives": "Dives on this package",
+  "@trips_costs_chooseDives": {"description": "Dives sheet: title"},
+  "trips_costs_chooseCount": "{ticked} of {covered}",
+  "@trips_costs_chooseCount": {"description": "Dives sheet: dives ticked against the dives covered", "placeholders": {"ticked": {"type": "int"}, "covered": {"type": "int"}}},
+  "trips_costs_allUsed": "All dives are used. Untick one to swap it.",
+  "@trips_costs_allUsed": {"description": "Dives sheet: no more dives can be ticked"},
+  "trips_costs_tooMany": "Untick {count} to fit the package",
+  "@trips_costs_tooMany": {"description": "Dives sheet: more dives are ticked than the line covers", "placeholders": {"count": {"type": "int"}}},
+  "trips_costs_tickCenter": "Tick dives at this center",
+  "@trips_costs_tickCenter": {"description": "Dives sheet: ticks the remaining dives at the line's center"},
+  "trips_costs_ownCostSetAside": "Has its own cost ({amount}), not counted while on a package",
+  "@trips_costs_ownCostSetAside": {"description": "Dives sheet: a dive with a cost typed on it, on a paid line", "placeholders": {"amount": {"type": "String"}}},
+  "trips_costs_ownCostUntilPaid": "Has its own cost ({amount}), counted until this is paid",
+  "@trips_costs_ownCostUntilPaid": {"description": "Dives sheet: a dive with a cost typed on it, on a planned line", "placeholders": {"amount": {"type": "String"}}},
+  "trips_costs_onOtherLine": "On {name}",
+  "@trips_costs_onOtherLine": {"description": "Dives sheet: the dive is on another cost line, which it would leave", "placeholders": {"name": {"type": "String"}}},
+  "trips_costs_noLoggedDives": "This trip has no logged dives yet",
+  "@trips_costs_noLoggedDives": {"description": "Dives sheet: nothing to choose from"},
+  "trips_costs_useDives": "Use these dives",
+  "@trips_costs_useDives": {"description": "Dives sheet: the button that confirms the ticked dives"},
+  "trips_costs_courseLabel": "Course (optional)",
+  "@trips_costs_courseLabel": {"description": "Trip cost line sheet: the course a course line pays for"},
+  "trips_costs_noCourse": "None",
+  "@trips_costs_noCourse": {"description": "Trip cost line sheet: the line pays for no course on record"},
   "trips_costs_estimate_center": "Dive center",
   "@trips_costs_estimate_center": {"description": "Estimate sheet: the dive center whose prices are used"},
   "trips_costs_estimate_dives": "Dives on the trip",
@@ -42934,6 +43071,174 @@
   "@diveLog_edit_siteWeatherReplace_replace": {"description": "Dive editor: site weather question, replace the weather with the new site's"},
   "settings_conflict_field_linked": "Linked",
   "settings_conflict_field_siteDiveTypeIds": "Dive types here",
+  "siteWeather_title": "Weather",
+  "@siteWeather_title": {
+    "description": "Heading of the weather card on a dive site page"
+  },
+  "siteWeather_now": "Now",
+  "@siteWeather_now": {
+    "description": "Label before the current weather conditions"
+  },
+  "siteWeather_wind": "Wind {speed}",
+  "@siteWeather_wind": {
+    "description": "Wind speed with its unit",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_windFrom": "Wind {speed} {direction}",
+  "@siteWeather_windFrom": {
+    "description": "Wind speed with its unit, then the short compass direction it blows from",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      },
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_gusts": "Gusts {speed}",
+  "@siteWeather_gusts": {
+    "description": "Strongest wind gust with its unit",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_waves": "Waves {height}",
+  "@siteWeather_waves": {
+    "description": "Wave height with its unit",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_wavesPeriod": "Waves {height}, {seconds} s",
+  "@siteWeather_wavesPeriod": {
+    "description": "Wave height with its unit, then the seconds between waves",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_seaTemp": "Sea {temperature}",
+  "@siteWeather_seaTemp": {
+    "description": "Sea surface temperature with its unit",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_high": "High {temperature}",
+  "@siteWeather_high": {
+    "description": "A day's highest air temperature with its unit, read by a screen reader",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_low": "Low {temperature}",
+  "@siteWeather_low": {
+    "description": "A day's lowest air temperature with its unit, read by a screen reader",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_rainChance": "Rain {percent}%",
+  "@siteWeather_rainChance": {
+    "description": "Chance of rain",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_morning": "Morning",
+  "@siteWeather_morning": {
+    "description": "06:00 to 11:00"
+  },
+  "siteWeather_midday": "Midday",
+  "@siteWeather_midday": {
+    "description": "11:00 to 15:00"
+  },
+  "siteWeather_afternoon": "Afternoon",
+  "@siteWeather_afternoon": {
+    "description": "15:00 to 19:00"
+  },
+  "siteWeather_updated": "Updated {time}",
+  "@siteWeather_updated": {
+    "description": "When the forecast was fetched: a time, with the weekday before it when not today",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_couldNotUpdate": "Could not update",
+  "@siteWeather_couldNotUpdate": {
+    "description": "Shown beside an older forecast when a new one could not be fetched"
+  },
+  "siteWeather_unavailable": "Forecast unavailable",
+  "@siteWeather_unavailable": {
+    "description": "Shown when there is no forecast at all"
+  },
+  "siteWeather_wavesUnavailable": "Waves unavailable",
+  "@siteWeather_wavesUnavailable": {
+    "description": "Shown when the weather is known but the sea forecast could not be fetched"
+  },
+  "siteWeather_offshoreEstimate": "Waves are an offshore estimate.",
+  "@siteWeather_offshoreEstimate": {
+    "description": "Note that waves near shore may differ from the figures"
+  },
+  "siteWeather_credit": "Weather data by Open-Meteo.com",
+  "@siteWeather_credit": {
+    "description": "Credit for the data source; opens its website"
+  },
+  "siteWeather_dir_n": "N",
+  "@siteWeather_dir_n": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_ne": "NE",
+  "@siteWeather_dir_ne": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_e": "E",
+  "@siteWeather_dir_e": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_se": "SE",
+  "@siteWeather_dir_se": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_s": "S",
+  "@siteWeather_dir_s": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_sw": "SW",
+  "@siteWeather_dir_sw": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_w": "W",
+  "@siteWeather_dir_w": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_nw": "NW",
+  "@siteWeather_dir_nw": {
+    "description": "Short compass direction the wind blows from"
+  },
   "siteTypes_addsDiveTypes": "Adds {names}",
   "@siteTypes_addsDiveTypes": {"description": "Site types page: the dive types a site type adds, as a comma-separated list", "placeholders": {"names": {"type": "String"}}},
   "siteTypes_addsNoDiveTypes": "Adds no dive types",
@@ -43239,6 +43544,76 @@
   "@diveIncidents_contributingFactors": {"description": "Dive page Near-misses section: label above the factors that contributed to the near-miss"},
   "diveIncidents_lessonsLearned": "What would help next time",
   "@diveIncidents_lessonsLearned": {"description": "Dive page Near-misses section: label above what the diver noted would help avoid it next time"},
+  "lakeMap_title": "3D lake map",
+  "@lakeMap_title": {"description": "3D lake map page: title while the lake's name is not known yet"},
+  "lakeMap_action_open": "3D lake map",
+  "@lakeMap_action_open": {"description": "Dive sites map: tooltip of the button opening the list of lakes in the 3D lake map"},
+  "lakeMap_lakes_title": "Lakes in 3D",
+  "@lakeMap_lakes_title": {"description": "Title of the list of lake pack lakes that open in the 3D lake map"},
+  "lakeMap_action_home": "Back to the start view",
+  "@lakeMap_action_home": {"description": "3D lake map: tooltip of the button returning the camera to its start pose"},
+  "lakeMap_controls_title": "Controls",
+  "@lakeMap_controls_title": {"description": "3D lake map: title of the sheet explaining the gestures and reversing drag directions; also its button tooltip"},
+  "lakeMap_controls_help": "One finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms and the middle button drags the map; W, A, S, D, Q and E fly.",
+  "@lakeMap_controls_help": {"description": "3D lake map controls sheet: how touch, mouse and keyboard move the view"},
+  "lakeMap_controls_invertX": "Reverse left and right when looking",
+  "@lakeMap_controls_invertX": {"description": "3D lake map controls sheet: switch reversing the horizontal drag direction when looking around"},
+  "lakeMap_controls_invertY": "Reverse up and down when looking",
+  "@lakeMap_controls_invertY": {"description": "3D lake map controls sheet: switch reversing the vertical drag direction when looking around"},
+  "lakeMap_controls_invertGrab": "Reverse dragging the map",
+  "@lakeMap_controls_invertGrab": {"description": "3D lake map controls sheet: switch reversing the direction the map moves when dragged with two fingers or the middle mouse button"},
+  "lakeMap_legend_deeper": "{depth}+",
+  "@lakeMap_legend_deeper": {"description": "3D lake map legend: label of the deepest colour, the given depth and deeper", "placeholders": {"depth": {"type": "String"}}},
+  "lakeMap_attribution": "Depth data: {sources}",
+  "@lakeMap_attribution": {"description": "3D lake map: credit line naming the depth data's licence holders, a comma-separated list", "placeholders": {"sources": {"type": "String"}}},
+  "lakeMap_error_load": "The lake could not be loaded. Check the connection and try again.",
+  "@lakeMap_error_load": {"description": "3D lake map: the lake or the lake list could not be loaded"},
+  "lakeMap_error_noPack": "No lake data is available.",
+  "@lakeMap_error_noPack": {"description": "3D lake map: no lake data is published or the lake is not in it"},
+  "lakeMap_error_unsupported": "This device cannot draw the 3D lake map.",
+  "@lakeMap_error_unsupported": {"description": "3D lake map: the device lacks the graphics support the 3D map needs"},
+  "lakeMap_offline_section": "3D lake map",
+  "@lakeMap_offline_section": {"description": "Offline maps page: header of the 3D lake map section"},
+  "lakeMap_offline_cache_title": "Viewed lake tiles",
+  "@lakeMap_offline_cache_title": {"description": "Offline maps page, 3D lake map section: title of the row for the lake tiles cached while viewing"},
+  "lakeMap_offline_cache_subtitle": "{size} on this device",
+  "@lakeMap_offline_cache_subtitle": {"description": "Offline maps page, 3D lake map section: size of the cached lake tiles on this device", "placeholders": {"size": {"type": "String"}}},
+  "lakeMap_offline_cache_clear": "Delete viewed lake tiles",
+  "@lakeMap_offline_cache_clear": {"description": "Offline maps page, 3D lake map section: tooltip of the button deleting the cached lake tiles"},
+  "lakeMap_offline_cache_cleared": "Viewed lake tiles deleted",
+  "@lakeMap_offline_cache_cleared": {"description": "Offline maps page, 3D lake map section: confirmation after the cached lake tiles were deleted"},
+  "lakeMap_offline_hint": "Download a lake to view it in 3D without a connection.",
+  "@lakeMap_offline_hint": {"description": "Offline maps page, 3D lake map section: explanation above the list of lakes to download"},
+  "lakeMap_offline_saved": "Offline · {size}",
+  "@lakeMap_offline_saved": {"description": "Offline maps page, 3D lake map section: subtitle of a lake downloaded for offline use, with its size", "placeholders": {"size": {"type": "String"}}},
+  "lakeMap_offline_progress": "{received} of {total}",
+  "@lakeMap_offline_progress": {"description": "Offline maps page, 3D lake map section: progress of a running lake download", "placeholders": {"received": {"type": "String"}, "total": {"type": "String"}}},
+  "lakeMap_offline_download": "Download for offline use",
+  "@lakeMap_offline_download": {"description": "Offline maps page, 3D lake map section: tooltip of the button downloading a lake for offline use"},
+  "lakeMap_offline_cancel": "Stop download",
+  "@lakeMap_offline_cancel": {"description": "Offline maps page, 3D lake map section: tooltip of the button stopping a running lake download"},
+  "lakeMap_offline_remove": "Remove offline copy",
+  "@lakeMap_offline_remove": {"description": "Offline maps page, 3D lake map section: tooltip and confirm button removing a lake's offline copy"},
+  "lakeMap_offline_removeTitle": "Remove {lake}?",
+  "@lakeMap_offline_removeTitle": {"description": "Offline maps page, 3D lake map section: title of the dialog confirming the removal of a lake's offline copy", "placeholders": {"lake": {"type": "String"}}},
+  "lakeMap_offline_removeMessage": "The offline copy is deleted. The lake loads over the network again.",
+  "@lakeMap_offline_removeMessage": {"description": "Offline maps page, 3D lake map section: message of the dialog confirming the removal of a lake's offline copy"},
+  "lakeMap_offline_failed": "{lake} could not be downloaded. Check the connection and the free space and try again.",
+  "@lakeMap_offline_failed": {"description": "Offline maps page, 3D lake map section: a lake download failed", "placeholders": {"lake": {"type": "String"}}},
+  "lakeMap_action_openFull": "Open in the 3D lake map",
+  "@lakeMap_action_openFull": {"description": "Dive site 3D view of a site in a pack lake: tooltip of the button opening the full-screen 3D lake map at the site"},
+  "lakeMap_offline_outdated": "Older offline copy · update: {size}",
+  "@lakeMap_offline_outdated": {"description": "Offline maps page, 3D lake map section: subtitle of a lake whose offline copy is an older release; it still works offline and the newer release has the given size", "placeholders": {"size": {"type": "String"}}},
+  "lakeMap_offline_update": "Update offline copy",
+  "@lakeMap_offline_update": {"description": "Offline maps page, 3D lake map section: tooltip of the button downloading the newer release of a lake kept offline"},
+  "lakeMap_offline_cache_clearFailed": "Some lake tiles are in use and were not deleted. Close the lake map and try again.",
+  "@lakeMap_offline_cache_clearFailed": {"description": "Offline maps page, 3D lake map section: some cached lake tiles could not be deleted because they are in use"},
+  "lakeMap_offline_removeFailed": "{lake} is in use and could not be fully removed. Close the lake map and try again.",
+  "@lakeMap_offline_removeFailed": {"description": "Offline maps page, 3D lake map section: removing a lake's offline copy left files behind because one is in use", "placeholders": {"lake": {"type": "String"}}},
+  "lakeMap_overlay_open": "{lake} in 3D",
+  "@lakeMap_overlay_open": {"description": "Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map", "placeholders": {"lake": {"type": "String"}}},
+  "lakeMap_action_sites": "Go to a dive site",
+  "@lakeMap_action_sites": {"description": "3D lake map: app bar button and sheet title; lists the diver's dive sites in the lake, picking one flies the camera there"},
   "buddies_list_groupBy_none": "None",
   "@buddies_list_groupBy_none": {"description": "Buddies list grouping option: no grouping"},
   "buddies_list_groupBy_group": "Buddy group",
@@ -43432,5 +43807,28 @@
   "training_flags_beachPurple_means": "Dangerous marine life such as jellyfish or stingrays; not meant to signal sharks",
   "@training_flags_beachPurple_means": {"description": "What the beachPurple entry means, from its named source"},
   "training_flags_beachPurple_where": "US",
-  "@training_flags_beachPurple_where": {"description": "Where the beachPurple entry's meaning applies"}
+  "@training_flags_beachPurple_where": {"description": "Where the beachPurple entry's meaning applies"},
+  "voiceActions_lastDive_today": "Today",
+  "voiceActions_lastDive_yesterday": "Yesterday",
+  "voiceActions_lastDive_daysAgo": "{count, plural, =1{1 day ago} other{{count} days ago}}",
+  "@voiceActions_lastDive_daysAgo": {"placeholders": {"count": {"type": "int"}}},
+  "voiceActions_lastDive_onDate": "On {date}",
+  "@voiceActions_lastDive_onDate": {"placeholders": {"date": {"type": "String"}}},
+  "voiceActions_lastDive_atSite": "{when} at {site}",
+  "@voiceActions_lastDive_atSite": {"description": "Spoken by a voice assistant. when is a phrase such as '3 days ago'; site is a dive site name", "placeholders": {"when": {"type": "String"}, "site": {"type": "String"}}},
+  "voiceActions_lastDive_withDetail": "{text}, {detail}",
+  "@voiceActions_lastDive_withDetail": {"description": "Adds a depth or a runtime to the sentence so far, with this language's comma", "placeholders": {"text": {"type": "String"}, "detail": {"type": "String"}}},
+  "voiceActions_lastDive_minutes": "{count, plural, =1{1 minute} other{{count} minutes}}",
+  "@voiceActions_lastDive_minutes": {"placeholders": {"count": {"type": "int"}}},
+  "voiceActions_lastDive_sentence": "{text}.",
+  "@voiceActions_lastDive_sentence": {"description": "Closes a spoken sentence with this language's full stop", "placeholders": {"text": {"type": "String"}}},
+  "voiceActions_yearCount": "{count, plural, =0{You haven't logged any dives this year.} =1{You've logged 1 dive this year.} other{You've logged {count} dives this year.}}",
+  "@voiceActions_yearCount": {"placeholders": {"count": {"type": "int"}}},
+  "voiceActions_noDives": "You haven't logged any dives yet.",
+  "voiceActions_locked": "Submersion is locked. Open the app to see your dives.",
+  "voiceActions_demoMode": "Submersion is showing the sample logbook. Open the app to see your dives.",
+  "voiceActions_unreadable": "Submersion can't read your logbook right now. Open the app and try again.",
+  "voiceActions_folderUnreachable": "Siri can't read a logbook kept in a folder you chose. Open the app to see your dives.",
+  "@voiceActions_folderUnreachable": {"description": "Spoken by Siri on iPhone only"},
+  "voiceActions_upgradePending": "Open Submersion once to finish updating, then ask again."
 }

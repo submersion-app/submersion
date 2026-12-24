@@ -28,7 +28,8 @@ import 'package:submersion/features/buddies/domain/services/buddy_picker_section
 import 'package:submersion/features/buddies/presentation/providers/buddy_group_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_picker_rows.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_picker_section_header.dart';
-import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_badge.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_list_heading.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/dive_roles/presentation/widgets/dive_role_selector_sheet.dart';
@@ -689,16 +690,7 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
           );
         }
         if (row.header != null) {
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Text(
-              row.header!,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          );
+          return BuddyListHeading(row.header!);
         }
 
         final buddy = row.entry!.buddy;
@@ -739,7 +731,10 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
                     context,
                   ).colorScheme.onSurfaceVariant,
                 ),
-          title: BuddyName.of(buddy, maxLines: null),
+          title: BuddyNameWithBadge(
+            buddy: buddy,
+            name: BuddyName.of(buddy, maxLines: null),
+          ),
           isThreeLine: certLine != null && isSelected,
           // The role chip sits under the name rather than in trailing: a
           // ListTile measures trailing before the title, so a text-bearing
@@ -763,27 +758,14 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
                       ),
                   ],
                 ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (diveCount > 0)
-                Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: Text(
-                    context.l10n.buddies_label_diveCount(diveCount),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
+          trailing: diveCount == 0
+              ? null
+              : Text(
+                  context.l10n.buddies_label_diveCount(diveCount),
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.onSurfaceVariant,
                   ),
                 ),
-              BuddyFavoriteButton(
-                buddyId: buddy.id,
-                isFavorite: buddy.isFavorite,
-                iconSize: 20,
-                unselectedColor: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ],
-          ),
           onTap: () {
             if (isSelected) {
               _removeBuddy(buddy.id);

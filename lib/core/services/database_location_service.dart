@@ -86,11 +86,13 @@ enum StartupLocationCheck {
 class DatabaseLocationService {
   final SharedPreferences _prefs;
 
-  // SharedPreferences keys
-  static const _modeKey = 'db_storage_mode';
-  static const _customPathKey = 'db_custom_path';
+  // SharedPreferences keys. The first, second and fourth are public so an
+  // isolated dev run can find the release app's library to copy
+  // (data_isolation_seed_io.dart).
+  static const modeKey = 'db_storage_mode';
+  static const customPathKey = 'db_custom_path';
   static const _lastVerifiedKey = 'db_path_last_verified';
-  static const _bookmarkDataKey = 'db_security_bookmark';
+  static const bookmarkDataKey = 'db_security_bookmark';
 
   /// The browser's current library (issue #4121); see [webLibraryPath].
   static const _webLibraryPathKey = 'web_library_database_path';
@@ -111,8 +113,8 @@ class DatabaseLocationService {
 
   /// Get the current storage configuration
   Future<StorageConfig> getStorageConfig() async {
-    final modeString = _prefs.getString(_modeKey);
-    final customPath = _prefs.getString(_customPathKey);
+    final modeString = _prefs.getString(modeKey);
+    final customPath = _prefs.getString(customPathKey);
     final lastVerifiedMs = _prefs.getInt(_lastVerifiedKey);
 
     final mode = modeString == 'customFolder'
@@ -131,16 +133,16 @@ class DatabaseLocationService {
   /// Save the storage configuration
   Future<void> saveStorageConfig(StorageConfig config) async {
     await _prefs.setString(
-      _modeKey,
+      modeKey,
       config.mode == StorageLocationMode.customFolder
           ? 'customFolder'
           : 'appDefault',
     );
 
     if (config.customFolderPath != null) {
-      await _prefs.setString(_customPathKey, config.customFolderPath!);
+      await _prefs.setString(customPathKey, config.customFolderPath!);
     } else {
-      await _prefs.remove(_customPathKey);
+      await _prefs.remove(customPathKey);
     }
 
     if (config.lastVerified != null) {
@@ -532,10 +534,10 @@ class DatabaseLocationService {
     // Stop accessing any security-scoped resource first
     await SecurityScopedBookmarkService.stopAccessingSecurityScopedResource();
 
-    await _prefs.remove(_modeKey);
-    await _prefs.remove(_customPathKey);
+    await _prefs.remove(modeKey);
+    await _prefs.remove(customPathKey);
     await _prefs.remove(_lastVerifiedKey);
-    await _prefs.remove(_bookmarkDataKey);
+    await _prefs.remove(bookmarkDataKey);
   }
 
   /// Creates and stores a security-scoped bookmark for the given folder path.
@@ -560,7 +562,7 @@ class DatabaseLocationService {
 
     // Store bookmark as base64 in SharedPreferences
     final base64Data = base64Encode(bookmarkData);
-    await _prefs.setString(_bookmarkDataKey, base64Data);
+    await _prefs.setString(bookmarkDataKey, base64Data);
     debugPrint(
       'Security-scoped bookmark stored successfully (${bookmarkData.length} bytes)',
     );
@@ -584,7 +586,7 @@ class DatabaseLocationService {
       return null;
     }
 
-    final base64Data = _prefs.getString(_bookmarkDataKey);
+    final base64Data = _prefs.getString(bookmarkDataKey);
     if (base64Data == null) {
       debugPrint('No stored security-scoped bookmark found');
       return null;
@@ -627,13 +629,13 @@ class DatabaseLocationService {
 
   /// Checks if we have a stored security-scoped bookmark
   bool hasStoredBookmark() {
-    return _prefs.containsKey(_bookmarkDataKey);
+    return _prefs.containsKey(bookmarkDataKey);
   }
 
   /// Clears the stored security-scoped bookmark
   Future<void> clearStoredBookmark() async {
     await SecurityScopedBookmarkService.stopAccessingSecurityScopedResource();
-    await _prefs.remove(_bookmarkDataKey);
+    await _prefs.remove(bookmarkDataKey);
   }
 }
 

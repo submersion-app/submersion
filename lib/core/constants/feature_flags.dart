@@ -152,9 +152,27 @@ bool visionVideoRuns(
 /// in `addTearDown` after setting this.
 bool linuxFfmpegFound = false;
 
-/// Puts [linuxFfmpegFound] back to not found, for tests.
+/// Whether the `ffmpeg` that was found lacks the H.264 or HEVC decoder most
+/// cameras' videos need, as Fedora's own `ffmpeg-free` does. Scanning stays on,
+/// since such a build reads other videos and may read H.264 through OpenH264,
+/// but the settings ask for the full one. Set with [linuxFfmpegFound], and
+/// false while that is.
+bool linuxFfmpegLimited = false;
+
+/// Whether the `ffmpeg` that was found can write the videos Submersion makes
+/// (issue #3606): shared with their colours corrected, or exported with
+/// overlays. That takes x264, which `ffmpeg-free` lacks. Set with
+/// [linuxFfmpegFound], and false while that is.
+bool linuxFfmpegEncodes = false;
+
+/// Puts [linuxFfmpegFound], [linuxFfmpegLimited] and [linuxFfmpegEncodes]
+/// back to not found, for tests.
 @visibleForTesting
-void resetLinuxFfmpegFound() => linuxFfmpegFound = false;
+void resetLinuxFfmpegFound() {
+  linuxFfmpegFound = false;
+  linuxFfmpegLimited = false;
+  linuxFfmpegEncodes = false;
+}
 
 /// Turns the ONNX engine's platforms (Android, Windows, Linux) on. On since
 /// the pack carries ONNX models (published 2026-11-22) and the Android floor

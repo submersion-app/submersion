@@ -137,8 +137,12 @@ final mediaOriginalOnlyBytesProvider =
 /// The original of [item] for sharing and export
 /// ([mediaOriginalOnlyBytesProvider]); where there is none to be had, the
 /// same bytes as [mediaBytesProvider].
+///
+/// Held while it resolves: a share reads it once, with no listener, and the
+/// ref is used after the photo service answers.
 final mediaOriginalBytesProvider =
     FutureProvider.family<ResolvedAssetResult, MediaItem>((ref, item) async {
+      retainFor(ref, fullResolutionRetention);
       final original = await ref.watch(
         mediaOriginalOnlyBytesProvider(item).future,
       );
@@ -147,24 +151,32 @@ final mediaOriginalBytesProvider =
     }, isAutoDispose: true);
 
 /// Full-resolution bytes of a photo to share or export: a connector row's
-/// original ([mediaOriginalBytesProvider]); any other row's through the
-/// photo library, as before.
+/// original ([mediaOriginalBytesProvider]); a linked file's from the file,
+/// which is in no photo library (every photo added on Windows or Linux);
+/// any other row's through the photo library, as before.
 final exportBytesProvider =
     FutureProvider.family<ResolvedAssetResult, MediaItem>(
-      (ref, item) => item.sourceType == MediaSourceType.serviceConnector
-          ? ref.watch(mediaOriginalBytesProvider(item).future)
-          : ref.watch(resolvedFullResolutionProvider(item).future),
+      (ref, item) => switch (item.sourceType) {
+        MediaSourceType.serviceConnector => ref.watch(
+          mediaOriginalBytesProvider(item).future,
+        ),
+        MediaSourceType.localFile => ref.watch(mediaBytesProvider(item).future),
+        _ => ref.watch(resolvedFullResolutionProvider(item).future),
+      },
       isAutoDispose: true,
     );
 
 /// A photo's bytes for an on-screen export preview, drawn at about 1200 px:
-/// a connector row's rendition, which is plenty and costs no original;
-/// any other row's through the photo library, as before.
+/// a connector row's rendition, which is plenty and costs no original; a
+/// linked file's from the file; any other row's through the photo library,
+/// as before.
 final exportPreviewBytesProvider =
     FutureProvider.family<ResolvedAssetResult, MediaItem>(
-      (ref, item) => item.sourceType == MediaSourceType.serviceConnector
-          ? ref.watch(mediaBytesProvider(item).future)
-          : ref.watch(resolvedFullResolutionProvider(item).future),
+      (ref, item) => switch (item.sourceType) {
+        MediaSourceType.serviceConnector ||
+        MediaSourceType.localFile => ref.watch(mediaBytesProvider(item).future),
+        _ => ref.watch(resolvedFullResolutionProvider(item).future),
+      },
       isAutoDispose: true,
     );
 

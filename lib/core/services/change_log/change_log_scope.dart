@@ -86,6 +86,9 @@ abstract final class ChangeLogLabels {
   /// A trip's chip-rated dives moved to its new visibility scale (issue
   /// #5543).
   static const visibilityReRate = 'visibility_re_rate';
+
+  /// Settings > Data tools > Repair database (issue #6053).
+  static const databaseRepair = 'database_repair';
 }
 
 /// Tells the change log triggers what is happening (issue #3922).
