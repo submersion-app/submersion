@@ -328,6 +328,8 @@ void main() {
         'startMs': 10000,
         'endMs': 20000,
         'sampleIntervalMs': 250,
+        'animals': true,
+        'people': false,
       });
       expect(video.width, 1080);
       expect(video.height, 1920);
@@ -340,6 +342,58 @@ void main() {
           score: 0.9,
         ),
       );
+    });
+
+    test('detectVideo sends the detectors asked', () async {
+      late MethodCall sent;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        sent = call;
+        return {'width': 1, 'height': 1, 'durationMs': 1000, 'frames': []};
+      });
+      await engine().detectVideo(
+        path: '/v.mp4',
+        startMs: 0,
+        endMs: 1000,
+        sampleIntervalMs: 250,
+        animals: false,
+        people: true,
+      );
+      expect((sent.arguments as Map)['animals'], false);
+      expect((sent.arguments as Map)['people'], true);
+    });
+
+    test('detectVideo reads each frame\'s people', () async {
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        return {
+          'width': 1,
+          'height': 1,
+          'durationMs': 1000,
+          'frames': [
+            {
+              'ms': 0,
+              'boxes': <Object?>[],
+              'people': [
+                {'x': 0.1, 'y': 0.2, 'width': 0.3, 'height': 0.4, 'score': 0.8},
+              ],
+            },
+            {'ms': 250, 'boxes': <Object?>[]},
+          ],
+        };
+      });
+      final video = await engine().detectVideo(
+        path: '/v.mp4',
+        startMs: 0,
+        endMs: 1000,
+        sampleIntervalMs: 250,
+        people: true,
+      );
+      expect(video.frames.first.people, [
+        const DetectedBox(
+          box: IdentificationBox(x: 0.1, y: 0.2, width: 0.3, height: 0.4),
+          score: 0.8,
+        ),
+      ]);
+      expect(video.frames.last.people, isNull);
     });
 
     test('embedMoments sends each moment and keeps a gap where a frame '

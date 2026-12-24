@@ -82,12 +82,19 @@ extension RungsFromV454 on AppDatabase {
     if (from < 465) await _assertOpenCheckSchema();
     if (from < 465) await reportProgress();
 
-    // v467 (issue #6026): diver_settings.buddy_picker_sort, the order the
+    // v468 (issue #5887): media_diver_dismissals.video_position_ms, a
+    // dismissed diver's moment in a video, re-asserted in beforeOpen. A
+    // nullable column: the floor does not move. Numbered 468: open PRs
+    // claim 463, 464, 466 and 467.
+    if (from < 468) await _assertMediaDiverDismissalVideoPosition();
+    if (from < 468) await reportProgress();
+
+    // v477 (issue #6026): diver_settings.buddy_picker_sort, the order the
     // diver left the Select Buddies sheet in. Nullable, no backfill (null
     // reads as the sheet's starting order), re-asserted in beforeOpen with
     // the other list arrangement columns. The floor does not move.
-    // Numbered 467: open #6064 claims 466.
-    if (from < 467) await _assertListArrangementColumns();
-    if (from < 467) await reportProgress();
+    // Numbered 477: open PRs claim every number from 469 to 476.
+    if (from < 477) await _assertListArrangementColumns();
+    if (from < 477) await reportProgress();
   }
 }

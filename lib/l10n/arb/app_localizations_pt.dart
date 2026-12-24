@@ -10206,6 +10206,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Nenhum dos mergulhos selecionados está sem condições.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'Os mergulhos sem condições não têm coordenadas do local nem posição GPS.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'Os mergulhos selecionados sem condições não têm coordenadas do local nem posição GPS.';
 
@@ -62098,6 +62102,17 @@ class AppLocalizationsPt extends AppLocalizations {
       locale: localeName,
       other: '$count deles não estão neste dispositivo.',
       one: '$count deles não está neste dispositivo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count deles só são verificados quanto a mergulhadores.',
+      one: '$count deles só é verificado quanto a mergulhadores.',
     );
     return '$_temp0';
   }

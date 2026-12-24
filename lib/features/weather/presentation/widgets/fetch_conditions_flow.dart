@@ -13,8 +13,8 @@ import 'package:submersion/shared/selection/bulk_action.dart';
 ///
 /// With [confirm] false the confirm dialog is skipped and the run starts at
 /// once: the caller's own control was the request, as on the import
-/// summary's row (#5336). The count still runs, for the none-needed snackbar
-/// and the progress total.
+/// summary's row (#5336). The count still runs, for the progress total and
+/// the snackbar that says why there is nothing to fetch.
 ///
 /// Reports a [BulkActionOutcome] so the selection bar knows whether to leave
 /// selection mode: [BulkActionOutcome.completed] once a run happened, even a
@@ -33,6 +33,9 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
 }) async {
   final l10n = context.l10n;
   final messenger = ScaffoldMessenger.of(context);
+  // Without the confirm the caller is no selection bar (the import summary's
+  // row), so the selection wording would not fit.
+  final asSelection = diveIds != null && confirm;
 
   final int candidates;
   final int unlocated;
@@ -46,7 +49,7 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
       // Only a selection says what it will skip: across the whole logbook
       // the menu entry has always meant "whatever can be filled". Both
       // counts word the confirm dialog, so without one they are not read.
-      if (diveIds != null && confirm) ...[
+      if (asSelection) ...[
         service.countWithoutLocation(diverId: diverId, diveIds: diveIds),
         // Planned dives are never fetched for, so "3 of 5 selected" would
         // leave two checked dives unexplained. The share is of logged dives.
@@ -54,9 +57,19 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
       ],
     ]);
     candidates = counts.first;
-    final asked = diveIds != null && confirm;
-    unlocated = asked ? counts[1] : 0;
-    selected = asked ? counts[2] : null;
+    selected = asSelection ? counts[2] : null;
+    if (asSelection) {
+      unlocated = counts[1];
+    } else if (candidates == 0) {
+      // Nothing to fetch, so say why: no dive has a gap, or the ones that do
+      // have no location.
+      unlocated = await service.countWithoutLocation(
+        diverId: diverId,
+        diveIds: diveIds,
+      );
+    } else {
+      unlocated = 0;
+    }
   } catch (e) {
     if (context.mounted) {
       messenger.showSnackBar(SnackBar(content: Text('$e')));
@@ -66,16 +79,12 @@ Future<BulkActionOutcome> showFetchConditionsFlow({
 
   if (!context.mounted) return BulkActionOutcome.cancelled;
   if (candidates == 0) {
-    final String message;
-    // Without the confirm the caller is no selection bar (the import
-    // summary's row), so the selection wording would not fit.
-    if (diveIds == null || !confirm) {
-      message = l10n.diveLog_fetchConditions_noneNeeded;
-    } else if (unlocated > 0) {
-      message = l10n.diveLog_fetchConditions_noneLocatedSelected;
-    } else {
-      message = l10n.diveLog_fetchConditions_noneNeededSelected;
-    }
+    final message = switch ((asSelection, unlocated > 0)) {
+      (true, true) => l10n.diveLog_fetchConditions_noneLocatedSelected,
+      (true, false) => l10n.diveLog_fetchConditions_noneNeededSelected,
+      (false, true) => l10n.diveLog_fetchConditions_noneLocated,
+      (false, false) => l10n.diveLog_fetchConditions_noneNeeded,
+    };
     messenger.showSnackBar(SnackBar(content: Text(message)));
     return BulkActionOutcome.cancelled;
   }

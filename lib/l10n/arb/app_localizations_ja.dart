@@ -9809,6 +9809,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '選択したダイブに、コンディションが不足しているものはありません。';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'コンディションが不足しているダイブには、サイトの位置情報もGPS測位もありません。';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'コンディションが不足している選択したダイブには、サイトの位置情報もGPS測位もありません。';
 
@@ -59500,6 +59504,17 @@ class AppLocalizationsJa extends AppLocalizations {
       locale: localeName,
       other: 'そのうち$count件はこのデバイスにありません。',
       one: 'そのうち1件はこのデバイスにありません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'そのうち$count件はダイバーのみを確認します。',
+      one: 'そのうち1件はダイバーのみを確認します。',
     );
     return '$_temp0';
   }
