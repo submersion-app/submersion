@@ -48589,6 +48589,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Require your password or biometrics to open the app';
 
   @override
+  String get settings_security_holdToEdit => 'Hold to edit';
+
+  @override
+  String get settings_security_holdToEdit_subtitle =>
+      'Holding a row or card opens the record for editing without unlocking it first';
+
+  @override
   String get settings_security_biometrics => 'Unlock with biometrics';
 
   @override

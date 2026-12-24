@@ -260,9 +260,13 @@ void main() {
       routes: [
         GoRoute(
           path: '/tracks',
-          builder: (context, state) => TracksPage(
-            initialKind: TrackKindFilter.fromQuery(
-              state.uri.queryParameters['kind'],
+          // The diver has turned "Hold to edit" on.
+          builder: (context, state) => HoldToEditScope(
+            enabled: true,
+            child: TracksPage(
+              initialKind: TrackKindFilter.fromQuery(
+                state.uri.queryParameters['kind'],
+              ),
             ),
           ),
         ),

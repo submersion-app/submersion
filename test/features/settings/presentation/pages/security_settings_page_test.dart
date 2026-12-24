@@ -5,13 +5,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/security/database_security_key_store.dart';
 import 'package:submersion/core/services/security/database_security_service.dart';
 import 'package:submersion/features/settings/presentation/pages/security_settings_page.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/security_setup_dialog.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/security_test_kdf.dart';
 import '../../../../support/fake_keychain_storage.dart';
 
@@ -122,30 +125,51 @@ void main() {
     }
   }
 
-  Future<void> pumpPage(WidgetTester tester) async {
+  Future<MockSettingsNotifier> pumpPage(WidgetTester tester) async {
+    final settings = MockSettingsNotifier(const AppSettings());
     await tester.pumpWidget(
-      const MaterialApp(
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        locale: Locale('en'),
-        // testKdf: production Argon2id (64 MiB) is pure-Dart under
-        // flutter test and makes the credential flows time out.
-        home: Scaffold(body: SecuritySettingsPage(kdf: testKdf)),
+      ProviderScope(
+        overrides: [settingsProvider.overrideWith((ref) => settings)],
+        child: const MaterialApp(
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          locale: Locale('en'),
+          // testKdf: production Argon2id (64 MiB) is pure-Dart under
+          // flutter test and makes the credential flows time out.
+          home: Scaffold(body: SecuritySettingsPage(kdf: testKdf)),
+        ),
       ),
     );
     await tester.pump();
+    return settings;
   }
 
-  testWidgets('shows both toggles off by default', (tester) async {
+  testWidgets('shows all three toggles off by default', (tester) async {
     await configure({});
     await pumpPage(tester);
     expect(find.text('App Lock'), findsOneWidget);
     expect(find.text('Encrypt database'), findsOneWidget);
+    expect(find.text('Hold to edit'), findsOneWidget);
     final switches = tester
         .widgetList<SwitchListTile>(find.byType(SwitchListTile))
         .toList();
-    expect(switches, hasLength(2));
+    expect(switches, hasLength(3));
     expect(switches.every((s) => s.value == false), true);
+  });
+
+  testWidgets('turns hold to edit on for this device (issue #5732)', (
+    tester,
+  ) async {
+    await configure({});
+    final settings = await pumpPage(tester);
+    final holdSwitch = find.widgetWithText(SwitchListTile, 'Hold to edit');
+
+    await tester.ensureVisible(holdSwitch);
+    await tester.tap(holdSwitch);
+    await tester.pump();
+
+    expect(settings.state.holdToEditEnabled, isTrue);
+    expect(tester.widget<SwitchListTile>(holdSwitch).value, isTrue);
   });
 
   testWidgets('warns that encryption may affect performance in settings', (

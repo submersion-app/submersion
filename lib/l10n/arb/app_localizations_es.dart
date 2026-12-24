@@ -49406,6 +49406,13 @@ class AppLocalizationsEs extends AppLocalizations {
       'Requiere tu contraseña o biometría para abrir la app';
 
   @override
+  String get settings_security_holdToEdit => 'Mantener para editar';
+
+  @override
+  String get settings_security_holdToEdit_subtitle =>
+      'Mantener pulsada una fila o tarjeta abre el registro para editarlo sin desbloquearlo antes';
+
+  @override
   String get settings_security_biometrics => 'Desbloquear con biometría';
 
   @override

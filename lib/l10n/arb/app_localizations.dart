@@ -76883,6 +76883,18 @@ abstract class AppLocalizations {
   /// **'Require your password or biometrics to open the app'**
   String get settings_security_appLock_subtitle;
 
+  /// No description provided for @settings_security_holdToEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Hold to edit'**
+  String get settings_security_holdToEdit;
+
+  /// No description provided for @settings_security_holdToEdit_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Holding a row or card opens the record for editing without unlocking it first'**
+  String get settings_security_holdToEdit_subtitle;
+
   /// No description provided for @settings_security_biometrics.
   ///
   /// In en, this message translates to:

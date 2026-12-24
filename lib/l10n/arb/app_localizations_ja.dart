@@ -47224,6 +47224,13 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_security_appLock_subtitle => 'アプリを開くときにパスワードまたは生体認証を要求';
 
   @override
+  String get settings_security_holdToEdit => '長押しで編集';
+
+  @override
+  String get settings_security_holdToEdit_subtitle =>
+      '行やカードを長押しすると、ロックを解除せずに記録を編集用に開きます';
+
+  @override
   String get settings_security_biometrics => '生体認証でロック解除';
 
   @override

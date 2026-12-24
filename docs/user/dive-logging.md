@@ -45,7 +45,9 @@ A dive's page is where you read the dive and where you change it. It opens
 4. Tap **Save** (or press Cmd+S / Ctrl+S) to write everything at once. **Save**
    stays greyed out until something has changed.
 
-**Straight from the list.** On a phone or tablet, hold a dive in the list. A
+**Straight from the list.** This skips the lock, so it is off until you turn
+it on: **Settings > App Security > Hold to edit** (not in the browser
+version). Then, on a phone or tablet, hold a dive in the list. A
 ring fills under your finger, with a vibration that grows as it fills; when it
 is full, the dive opens already unlocked. Let go or move your finger before
 then and nothing happens, and a quick tap still just opens the dive. The same

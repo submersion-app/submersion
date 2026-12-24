@@ -155,45 +155,57 @@ void main() {
     expect(inDateRange(summary('c', DateTime(2026, 5, 31)), r), isFalse);
   });
 
-  testWidgets('long-press on a dive row does not enter selection mode', (
-    tester,
-  ) async {
-    final summaries = [
-      _makeDive(
-        id: 'd1',
-        site: const DiveSite(id: 's1', name: 'Aaa'),
-      ),
-    ].map(DiveSummary.fromDive).toList();
-    final base = await getBaseOverrides();
-    final opened = <String?>[];
+  for (final holdToEdit in const [false, true]) {
+    final setting = holdToEdit ? 'on' : 'off';
+    testWidgets('long-press on a dive row does not enter selection mode '
+        '(hold to edit $setting)', (tester) async {
+      final summaries = [
+        _makeDive(
+          id: 'd1',
+          site: const DiveSite(id: 's1', name: 'Aaa'),
+        ),
+      ].map(DiveSummary.fromDive).toList();
+      final base = await getBaseOverrides();
+      final opened = <String?>[];
 
-    await tester.pumpWidget(
-      testApp(
-        overrides: [
-          ...base,
-          diveListViewModeProvider.overrideWith((ref) => ListViewMode.detailed),
-          paginatedDiveListProvider.overrideWith(
-            (ref) => _MockPaginatedNotifier(summaries),
+      await tester.pumpWidget(
+        testApp(
+          overrides: [
+            ...base,
+            diveListViewModeProvider.overrideWith(
+              (ref) => ListViewMode.detailed,
+            ),
+            paginatedDiveListProvider.overrideWith(
+              (ref) => _MockPaginatedNotifier(summaries),
+            ),
+          ],
+          // Routed through the callback rather than context.push, so a row
+          // that opened would show here.
+          child: HoldToEditScope(
+            enabled: holdToEdit,
+            child: DiveListContent(
+              showAppBar: false,
+              onItemSelected: opened.add,
+            ),
           ),
-        ],
-        // Routed through the callback rather than context.push, so a row
-        // that opened would show here.
-        child: DiveListContent(showAppBar: false, onItemSelected: opened.add),
-      ),
-    );
-    await tester.pumpAndSettle();
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.longPress(
-      find.byWidgetPredicate((w) => w is DiveListTile && w.diveId == 'd1'),
-    );
-    await tester.pumpAndSettle();
+      await tester.longPress(
+        find.byWidgetPredicate((w) => w is DiveListTile && w.diveId == 'd1'),
+      );
+      await tester.pumpAndSettle();
 
-    // The contextual bar is the tell: it only exists in selection mode.
-    expect(find.byKey(const ValueKey('selection_exit')), findsNothing);
-    // A hold now charges hold-to-edit (#5732): released before the ring is
-    // full it neither selects, nor opens the dive as a tap would.
-    expect(opened, isEmpty);
-  });
+      // The contextual bar is the tell: it only exists in selection mode.
+      expect(find.byKey(const ValueKey('selection_exit')), findsNothing);
+      // With hold to edit on (#5732) a hold charges it: released before the
+      // ring is full it neither selects, nor opens the dive as a tap would.
+      // Off, the row has no long-press handler and the hold resolves as an
+      // ordinary tap on release.
+      expect(opened, holdToEdit ? isEmpty : ['d1']);
+    });
+  }
 
   testWidgets('the dive open in the pane has no hold-to-edit', (tester) async {
     final summaries = [
@@ -216,10 +228,13 @@ void main() {
         ],
         // d1 is the dive the pane shows: its own lock unlocks it there, and
         // a second editor pushed over it would edit the same dive twice.
-        child: DiveListContent(
-          showAppBar: false,
-          selectedId: 'd1',
-          onItemSelected: opened.add,
+        child: HoldToEditScope(
+          enabled: true,
+          child: DiveListContent(
+            showAppBar: false,
+            selectedId: 'd1',
+            onItemSelected: opened.add,
+          ),
         ),
       ),
     );
@@ -262,11 +277,14 @@ void main() {
           ),
         ],
         // The map, not a pane, shows d1: no sitting stands beside the list.
-        child: DiveListContent(
-          showAppBar: false,
-          selectedId: 'd1',
-          isMapMode: true,
-          onItemSelected: (_) {},
+        child: HoldToEditScope(
+          enabled: true,
+          child: DiveListContent(
+            showAppBar: false,
+            selectedId: 'd1',
+            isMapMode: true,
+            onItemSelected: (_) {},
+          ),
         ),
       ),
     );

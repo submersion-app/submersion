@@ -154,3 +154,14 @@ hid under the finger on a phone.
     `RecordOpenUnlocked`, as the other record pages have it, and the
     router passes `?mode=edit` to them. The tracks list keeps no edit pane
     beside it (the map's info card only shows), so every track row holds.
+14. **Off until the diver turns it on.** The record pages open locked so
+    that nothing changes by accident; the hold skips that lock. It is
+    therefore a setting, **Hold to edit** in Settings > App Security, off by
+    default and device-local like haptics (`holdToEditEnabled`, stored in
+    shared preferences, kept across a settings sync). A `HoldToEditScope`
+    in `app.dart` carries it to every `HoldToEdit`; turned off, or with no
+    scope at all, the row behaves as with a null `onEdit`: no recognizer, no
+    ring, no screen-reader **Edit** action, and a charge under way drops.
+    App Security is not offered in the browser build, so there the hold
+    stays off. Rejected: on by default with an opt-out, which would weaken
+    the lock for every diver who never looks at the setting.

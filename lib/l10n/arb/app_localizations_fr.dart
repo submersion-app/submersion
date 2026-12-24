@@ -49495,6 +49495,13 @@ class AppLocalizationsFr extends AppLocalizations {
       'Exiger votre mot de passe ou la biométrie pour ouvrir l\'app';
 
   @override
+  String get settings_security_holdToEdit => 'Maintenir pour modifier';
+
+  @override
+  String get settings_security_holdToEdit_subtitle =>
+      'Maintenir une ligne ou une carte ouvre l\'entrée en modification sans la déverrouiller d\'abord';
+
+  @override
   String get settings_security_biometrics => 'Déverrouiller par biométrie';
 
   @override

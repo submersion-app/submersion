@@ -48204,6 +48204,13 @@ class AppLocalizationsHe extends AppLocalizations {
       'דרישת סיסמה או ביומטריה לפתיחת האפליקציה';
 
   @override
+  String get settings_security_holdToEdit => 'החזקה לעריכה';
+
+  @override
+  String get settings_security_holdToEdit_subtitle =>
+      'החזקת שורה או כרטיס פותחת את הרשומה לעריכה בלי לבטל את הנעילה קודם';
+
+  @override
   String get settings_security_biometrics => 'ביטול נעילה באמצעות ביומטריה';
 
   @override

@@ -19,6 +19,11 @@ import 'package:submersion/shared/haptics/charge_haptics.dart';
 /// keeps the same wrappers, so it keeps its state, but they register no
 /// recognizer and no action: the row behaves as if unwrapped. The gesture answers touch and
 /// stylus only; screen readers get an "Edit" action instead of the hold.
+///
+/// The hold skips the lock that keeps a record from being changed by
+/// accident, so it is the diver's choice: it works only while the nearest
+/// [HoldToEditScope] allows it, and otherwise the row behaves as with a null
+/// [onEdit].
 class HoldToEdit extends StatefulWidget {
   const HoldToEdit({super.key, required this.onEdit, required this.child});
 
@@ -68,12 +73,24 @@ class _HoldToEditState extends State<HoldToEdit>
   /// A hold is under way and has not yet opened the editor.
   bool _charging = false;
 
+  /// The editor a hold may open: [HoldToEdit.onEdit] while the diver's
+  /// setting allows holding, otherwise none.
+  VoidCallback? get _editor =>
+      HoldToEditScope.enabledOf(context) ? widget.onEdit : null;
+
   @override
   void didUpdateWidget(HoldToEdit oldWidget) {
     super.didUpdateWidget(oldWidget);
     // The row lost its editor mid-hold (multi-select turned on): drop the
     // charge rather than finish it with a detent that opens nothing.
     if (widget.onEdit == null) _cancel();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The setting was turned off mid-hold: drop the charge the same way.
+    if (_editor == null) _cancel();
   }
 
   @override
@@ -84,7 +101,7 @@ class _HoldToEditState extends State<HoldToEdit>
   }
 
   void _start(LongPressStartDetails details) {
-    final onEdit = widget.onEdit;
+    final onEdit = _editor;
     if (onEdit == null) return;
     _onEdit = onEdit;
     _origin = details.globalPosition;
@@ -167,10 +184,10 @@ class _HoldToEditState extends State<HoldToEdit>
 
   @override
   Widget build(BuildContext context) {
-    final onEdit = widget.onEdit;
-    // The same widgets with or without an editor, so turning multi-select on
-    // or off keeps every row's state; without one there is no recognizer and
-    // no action, and the row behaves as if unwrapped.
+    final onEdit = _editor;
+    // The same widgets with or without an editor, so turning multi-select or
+    // the setting on or off keeps every row's state; without one there is no
+    // recognizer and no action, and the row behaves as if unwrapped.
     return Semantics(
       customSemanticsActions: onEdit == null
           ? null
@@ -203,6 +220,33 @@ class _HoldToEditState extends State<HoldToEdit>
       ),
     );
   }
+}
+
+/// Carries the diver's "Hold to edit" setting to every [HoldToEdit].
+///
+/// The setting is off until the diver turns it on, and without a scope the
+/// hold stays off too: the app puts one above every route, so only a widget
+/// pumped on its own in a test has none, and that test asks for the hold with
+/// a scope of its own.
+class HoldToEditScope extends InheritedWidget {
+  const HoldToEditScope({
+    super.key,
+    required this.enabled,
+    required super.child,
+  });
+
+  /// Whether holding a row or card opens it for editing.
+  final bool enabled;
+
+  /// Whether the nearest scope allows the hold; registers [context] as a
+  /// dependent of it.
+  static bool enabledOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<HoldToEditScope>()?.enabled ??
+      false;
+
+  @override
+  bool updateShouldNotify(HoldToEditScope oldWidget) =>
+      enabled != oldWidget.enabled;
 }
 
 /// Keeps a control inside a [HoldToEdit] row out of the hold, such as a

@@ -1586,10 +1586,14 @@ void main() {
       addTearDown(router.dispose);
 
       await tester.pumpWidget(
-        testAppRouter(
-          router: router,
-          overrides: overrides,
-          locale: const Locale('en'),
+        // The diver has turned "Hold to edit" on, so the hold tests reach it.
+        HoldToEditScope(
+          enabled: true,
+          child: testAppRouter(
+            router: router,
+            overrides: overrides,
+            locale: const Locale('en'),
+          ),
         ),
       );
       await tester.pumpAndSettle();
