@@ -127,6 +127,29 @@ void main() {
     );
   });
 
+  test('the rented item has no purchase, service clock or place', () async {
+    final rental = id('drysuit-rental');
+    expect(
+      await count(
+        "SELECT 1 FROM equipment WHERE id = '$rental' AND status = 'rental' "
+        'AND purchase_date IS NULL AND purchase_price IS NULL',
+      ),
+      1,
+    );
+    expect(
+      await count(
+        "SELECT 1 FROM service_schedules WHERE equipment_id = '$rental'",
+      ),
+      0,
+    );
+    expect(
+      await count(
+        "SELECT 1 FROM equipment_location_moves WHERE equipment_id = '$rental'",
+      ),
+      0,
+    );
+  });
+
   test('every transmitter item is configured and linked', () async {
     for (final key in ['transmitter-cold', 'transmitter-right']) {
       expect(

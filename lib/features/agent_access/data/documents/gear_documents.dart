@@ -221,6 +221,7 @@ Map<String, Object?> transmitterDocument(Transmitter x) => {
   'equipment_id': x.equipmentId,
   'transmitter_equipment_id': x.transmitterEquipmentId,
   'is_configured': x.isConfigured,
+  'on_rental_cylinders': x.onRentalCylinders,
 };
 
 Map<String, Object?> cylinderConfigDocument(CylinderConfig c) => {

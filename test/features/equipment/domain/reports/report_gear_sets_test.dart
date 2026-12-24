@@ -34,6 +34,24 @@ ComponentsIndex _index(List<(String, String)> edges) =>
     ]);
 
 void main() {
+  group('rental gear (issue #5838)', () {
+    test('is in no ownership report', () {
+      final rental = _item('hire', status: EquipmentStatus.rental);
+      expect(isOwnedNow(rental, 'me'), isFalse);
+      expect(isServiceable(rental), isFalse);
+      expect(isEverOwned(rental, 'me'), isFalse);
+      expect(isIdleCandidate(rental, 'me'), isFalse);
+    });
+
+    test('the same item as the diver\'s own is in all of them', () {
+      final mine = _item('mine');
+      expect(isOwnedNow(mine, 'me'), isTrue);
+      expect(isServiceable(mine), isTrue);
+      expect(isEverOwned(mine, 'me'), isTrue);
+      expect(isIdleCandidate(mine, 'me'), isTrue);
+    });
+  });
+
   group('withAssemblyParents', () {
     String? parentOf(List<EquipmentItem> items, String id) =>
         items.firstWhere((i) => i.id == id).parentEquipmentId;

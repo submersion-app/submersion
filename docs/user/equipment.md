@@ -181,6 +181,7 @@ Submersion has 48 equipment types:
 |--------|---------|
 | **Active** | In use |
 | **Spare** | Usable but on the shelf, such as a spare hose. Serviced and reminded like active gear, but left out of the pickers when you add gear to a dive. |
+| **Rental** | Gear you dive but don't own: rented or borrowed. You can put it on dives and in sets, and it keeps its own details such as size, thickness and buoyancy. It has no service clocks or reminders, no location and no purchase details, and it is left out of the inventory, cost and service reports. |
 | **Needs Service** | Marked by you as due for service |
 | **In Service** | At the shop or being repaired |
 | **Retired** | No longer in use; kept for its history |
@@ -191,6 +192,12 @@ Submersion has 48 equipment types:
 
 Retired, sold and wanted items stay out of the dive pickers, sets and
 statistics.
+
+Setting an item to **Rental** deletes nothing. Its service clocks, service
+history, location and purchase details are kept and come back if you later
+change the status, for example when you buy a suit you used to rent.
+A rental you retire reads as Retired, and is a rental again when you
+reactivate it.
 
 When you set an item to **Retired**, **Sold** or **Lost**, a date appears
 under the status: **Retired on**, **Sold on** or **Lost on**. It starts at
@@ -354,6 +361,16 @@ cells or batteries under **Installed parts**. Each part is an item of its own
 with its own service clocks. A component's page shows what it is **Part of**,
 and an installed cell or battery shows what it is **Installed in**. **Replace**
 retires an installed part and puts a new one in the same slot.
+
+A regulator with a first stage under **Components** takes its connection, DIN
+thread, ports, cold-water rating and environmental seal from that first stage.
+Its **Details** show them under **From first stage**, one block for each first
+stage; tap the heading to open that item and change them there. Filters and the
+equipment catalogue use the first stage's values too.
+
+If the regulator still holds such values of its own, **Details** lists them with
+**Move to first stage**. Where the two differ, you choose which value to keep.
+Nothing changes until you tap **Save**.
 
 ## Locations
 

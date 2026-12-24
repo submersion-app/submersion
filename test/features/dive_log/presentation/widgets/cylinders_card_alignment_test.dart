@@ -188,8 +188,9 @@ void main() {
 
       // The figures are drawn as before; only the column around them is
       // shared, so a 3 L cylinder is still narrower than an AL80.
+      // In gas order: the diluent first, the bailouts after the oxygen.
       final widths = _figureWidths(tester);
-      expect(widths[2], lessThan(widths[0]), reason: '$widths');
+      expect(widths[0], lessThan(widths[2]), reason: '$widths');
     });
 
     testWidgets('one cylinder takes only its own figure\'s width', (
