@@ -204,4 +204,22 @@ void main() {
     expect(_course().copyWith(instructors: one.instructors), one);
     expect(one.clearCompletionDate().instructors, one.instructors);
   });
+
+  test('instructorDisplay names every instructor written down', () {
+    expect(
+      _course(
+        instructorName: 'Old',
+        instructors: [
+          _entry('a', CourseInstructorRole.instructor, name: 'Anna'),
+          _entry('b', CourseInstructorRole.instructor, name: '  '),
+          _entry('s', CourseInstructorRole.diveMaster, name: 'Sam'),
+        ],
+      ).instructorDisplay,
+      'Anna, Sam',
+    );
+    expect(
+      _course(instructorName: 'Old').instructorDisplay,
+      'Unknown Instructor',
+    );
+  });
 }

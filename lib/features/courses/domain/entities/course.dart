@@ -66,8 +66,15 @@ class Course extends Equatable {
   /// in progress here: the lists know only these two groups.
   bool get isInProgress => completionDate == null;
 
-  /// Display name for the instructor
-  String get instructorDisplay => instructorName ?? 'Unknown Instructor';
+  /// Every instructor's written name, joined (issue #5728); 'Unknown
+  /// Instructor' when none is written.
+  String get instructorDisplay {
+    final names = [
+      for (final e in instructors)
+        if (e.name?.trim() case final name? when name.isNotEmpty) name,
+    ];
+    return names.isEmpty ? 'Unknown Instructor' : names.join(', ');
+  }
 
   /// Duration of the course in days (null if in progress, or if the
   /// completion is before the start).

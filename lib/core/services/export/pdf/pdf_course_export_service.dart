@@ -10,6 +10,7 @@ import 'package:submersion/core/services/pdf_templates/pdf_localization.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_shared_components.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/presentation/course_instructor_role_display.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/signatures/data/services/signature_storage_service.dart';
 import 'package:submersion/features/signatures/domain/entities/signature.dart';
@@ -106,15 +107,22 @@ class PdfCourseExportService {
                 ),
                 child: pw.Column(
                   children: [
-                    _buildInfoRow(
-                      l10n.pdf_instructor,
-                      course.instructorDisplay,
-                    ),
-                    if (course.instructorNumber != null)
+                    // Everyone who taught it, labelled with their role
+                    // (issue #5728).
+                    if (!course.instructors.any((e) => !e.isBlank))
                       _buildInfoRow(
-                        l10n.pdf_instructorNumber,
-                        course.instructorNumber!,
+                        l10n.pdf_instructor,
+                        course.instructorDisplay,
                       ),
+                    for (final entry in course.instructors)
+                      if (!entry.isBlank) ...[
+                        _buildInfoRow(entry.role.label(l10n), entry.name ?? ''),
+                        if (entry.number != null)
+                          _buildInfoRow(
+                            l10n.pdf_instructorNumber,
+                            entry.number!,
+                          ),
+                      ],
                     if (course.location != null)
                       _buildInfoRow(l10n.pdf_location, course.location!),
                     pw.SizedBox(height: 10),
