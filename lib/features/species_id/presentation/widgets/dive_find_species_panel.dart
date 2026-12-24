@@ -188,7 +188,9 @@ class _DiveFindSpeciesPanelState extends ConsumerState<DiveFindSpeciesPanel> {
         0;
     // Watched whatever the count, so Find reads the set it was built from.
     final upToDate =
-        ref.watch(diveSpeciesCheckedProvider(dive.id)).value == true;
+        ref.watch(diveSpeciesCheckedProvider(dive.id)).value == true &&
+        // Divers still to find make a run worth starting (issue #5887).
+        ref.watch(diveDiversNeededProvider(dive.id)).value != true;
     final naming = ref
         .watch(installedSpeciesPackProvider)
         .value

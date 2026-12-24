@@ -27,6 +27,10 @@ List<ServiceClockStatus> evaluateLoadedServiceClocks(
   required int dueSoonWindowDays,
   required DateTime now,
 }) {
+  // Rental gear is not the diver's to maintain (issue #5838). Every reader
+  // of an item's clocks ends here, so its schedules stay stored and count
+  // again once it is the diver's.
+  if (item.isRental) return const [];
   final classifier = ExposureClassifier(
     thresholds: thresholds,
     loopTimeOnly: exposure.isRebreather,

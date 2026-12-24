@@ -99,6 +99,9 @@ void main() {
     await notifier.setTripSort(const SortState(field: TripSortField.name));
     await notifier.setCourseSort(const SortState(field: CourseSortField.name));
     await notifier.setBuddySort(const SortState(field: BuddySortField.name));
+    await notifier.setBuddyPickerSort(
+      const SortState(field: BuddySortField.lastDive),
+    );
     await notifier.setDiveCenterSort(
       const SortState(field: DiveCenterSortField.name),
     );
@@ -119,6 +122,7 @@ void main() {
     expect(a.tripSort, 'name:descending');
     expect(a.courseSort, 'name:descending');
     expect(a.buddySort, 'name:descending');
+    expect(a.buddyPickerSort, 'lastDive:descending');
     expect(a.diveCenterSort, 'name:descending');
     expect(a.siteSort, 'name:descending');
     expect(a.certificationSort, 'name:descending');

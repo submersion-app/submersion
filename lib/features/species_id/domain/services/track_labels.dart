@@ -165,8 +165,15 @@ IdentificationBox? boxAt(
   int maxGapMs = 500,
 }) {
   if (!track.isTrack) return null;
-  return _pathBoxAt(track.path, ms.toDouble(), maxGapMs);
+  return pathBoxAt(track.path, ms, maxGapMs: maxGapMs);
 }
+
+/// [boxAt] on a bare [path] (issue #5887): a diver track's.
+IdentificationBox? pathBoxAt(
+  List<TrackSample> path,
+  int ms, {
+  int maxGapMs = labelMaxGapMs,
+}) => _pathBoxAt(path, ms.toDouble(), maxGapMs);
 
 /// [boxAt] on [path] at a moment between whole milliseconds.
 IdentificationBox? _pathBoxAt(List<TrackSample> path, double ms, int maxGapMs) {
@@ -250,7 +257,21 @@ IdentificationBox? smoothedBoxAt(
   int maxGapMs = labelMaxGapMs,
 }) {
   if (!track.isTrack) return null;
-  final path = track.path;
+  return smoothedPathBoxAt(
+    track.path,
+    ms,
+    radiusMs: radiusMs,
+    maxGapMs: maxGapMs,
+  );
+}
+
+/// [smoothedBoxAt] on a bare [path] (issue #5887): a diver track's.
+IdentificationBox? smoothedPathBoxAt(
+  List<TrackSample> path,
+  int ms, {
+  int radiusMs = labelSmoothingMs,
+  int maxGapMs = labelMaxGapMs,
+}) {
   if (!_within(path, ms.toDouble())) return null;
   final at = _lastAtOrBefore(path, ms.toDouble());
   final centre = _boxFrom(path, at, ms.toDouble(), maxGapMs);

@@ -4,11 +4,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/presentation/editing/buddy_card_ids.dart';
 import 'package:submersion/features/buddies/presentation/editing/buddy_new_sitting.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_badge.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_gear_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_bought_from_section.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
+import 'package:submersion/shared/widgets/record_editing/record_card_frame.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_bar.dart';
+import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
 import '../../../../helpers/test_database.dart';
 import 'buddy_detail_page_unlock_harness.dart';
@@ -74,6 +79,27 @@ void main() {
     final created = harness.save.creates.single.buddy;
     expect(created.name, 'Kai');
     expect(created.diverId, 'd1');
+  });
+
+  // There is no buddy to save the star on yet (issue #6081).
+  testWidgets('a new buddy\'s star is saved with the buddy', (tester) async {
+    final harness = await pumpNewBuddyPage(tester);
+    await typeName(tester, 'Kai');
+    await tester.tap(find.byKey(const ValueKey('buddy-edit-favorite')));
+    await tester.pumpAndSettle();
+    expect(find.byType(BuddyFavoriteButton), findsNothing);
+    // With the header card closed the star only shows.
+    RecordEditScope.maybeOf<Buddy>(
+      tester.element(find.byType(RecordCardFrame<Buddy>).first),
+    )!.closeCard(BuddyCardId.header.name);
+    await tester.pumpAndSettle();
+    expect(nameField(), findsNothing);
+    expect(find.byType(BuddyFavoriteButton), findsNothing);
+    expect(find.byType(BuddyFavoriteBadge), findsOneWidget);
+
+    await tapSave(tester);
+
+    expect(harness.save.creates.single.buddy.isFavorite, isTrue);
   });
 
   testWidgets('Save pops the buddy itself, as the pickers expect', (
