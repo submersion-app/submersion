@@ -130,8 +130,8 @@ class _DiveSwellRowState extends ConsumerState<DiveSwellRow>
   }
 
   /// What the sitting holds that the input on show cannot say: the band a
-  /// height falls in, the range a chip or an import stands for, or, in
-  /// Range, a height no chip can show.
+  /// height falls in, the range a band or an import stands for, or, in
+  /// Range, a height no band can show.
   String? _caption(StoredSwell value, UnitFormatter units) {
     final l10n = context.l10n;
     if (value.meters case final meters?) {

@@ -17,11 +17,16 @@ import 'color_encode_cases.dart';
 /// host to copy the inputs in and write `<root>/in/.ready`: on Android the
 /// app is reinstalled at launch, which clears any folder of its own the
 /// host could have filled beforehand.
+///
+/// [encoder] is the one to try, this platform's by default, and [cancelBy]
+/// when the cancel case stops one that has reported no progress.
 void colorEncodeInAppTests({
   required String engine,
   required bool onThisPlatform,
   required Future<Directory> Function() root,
   bool waitForInputs = false,
+  ColorEncoder? Function() encoder = colorEncoderForThisPlatform,
+  Duration cancelBy = const Duration(seconds: 1),
 }) {
   if (waitForInputs && onThisPlatform) {
     setUpAll(() async {
@@ -68,7 +73,7 @@ void colorEncodeInAppTests({
       String? error;
       var unsupported = false;
       try {
-        await colorEncoderForThisPlatform()!.encodeWithColor(
+        await encoder()!.encodeWithColor(
           source: source,
           output: out,
           timeline: testTimeline,
@@ -109,7 +114,7 @@ void colorEncodeInAppTests({
       String? error;
       var unsupported = false;
       try {
-        await colorEncoderForThisPlatform()!.encodeWithColor(
+        await encoder()!.encodeWithColor(
           source: source,
           output: out,
           timeline: identityTimeline,
@@ -148,11 +153,11 @@ void colorEncodeInAppTests({
     var cancelled = false;
     var progressEvents = 0;
     String? error;
-    // Cancelled on the first progress past 5%, or after a second whether or
+    // Cancelled on the first progress past 5%, or after [cancelBy] whether or
     // not progress arrives, so the cancel itself is always exercised.
-    final timer = Timer(const Duration(seconds: 1), cancel.cancel);
+    final timer = Timer(cancelBy, cancel.cancel);
     try {
-      await colorEncoderForThisPlatform()!.encodeWithColor(
+      await encoder()!.encodeWithColor(
         source: source,
         output: out,
         timeline: testTimeline,

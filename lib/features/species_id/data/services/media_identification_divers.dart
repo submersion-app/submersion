@@ -32,15 +32,16 @@ extension _Divers on MediaIdentificationService {
     await divers.store(mediaId, id, people);
   }
 
-  /// A photo opened whose fish run is current but whose diver check is
-  /// missing or made with another diver model: only the people detector
-  /// runs. A "Find species" run or a carried-on scan never asks for it.
+  /// A photo opened, or reached by a "Find species" run, whose fish run is
+  /// current but whose diver check is missing or made with another diver
+  /// model: only the people detector runs. A carried-on scan never asks for
+  /// it.
   /// It never fails the photo's job: a diver call that throws stores no
   /// check, so the photo is looked at again, and the fish carry on.
   Future<void> _checkDivers(_Job job, LoadedPack pack, int generation) async {
     final divers = _divers;
     final id = _peopleDetectorId(pack);
-    if (divers == null || id == null || job.fromRun || job.carryOn) return;
+    if (divers == null || id == null || job.carryOn) return;
     if (_peopleIsOff) return;
     final item = job.item;
     try {

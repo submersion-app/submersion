@@ -41,11 +41,18 @@ abstract class VisionEngine {
   /// [onFrame] is told each frame's time as its detection is done, so a
   /// slow device shows the chunk moving (issue #5141); an engine whose
   /// native pass replies once for the whole chunk tells it nothing.
+  ///
+  /// [animals] false runs no animal detector: each frame's boxes are
+  /// empty. [people] runs the people detector on the same frame (issue
+  /// #5887): each frame carries its people, null where the detector did
+  /// not run, with the reason in [VideoDetections.peopleFailure].
   Future<VideoDetections> detectVideo({
     required String path,
     required int startMs,
     required int endMs,
     required int sampleIntervalMs,
+    bool animals = true,
+    bool people = false,
     void Function(int ms)? onFrame,
   });
 

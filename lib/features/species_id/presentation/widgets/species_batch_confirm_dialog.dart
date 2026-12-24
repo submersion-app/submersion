@@ -151,6 +151,15 @@ class _SpeciesBatchConfirmDialogState extends State<SpeciesBatchConfirmDialog> {
                           ),
                     key: const ValueKey('species_batch_summary'),
                   ),
+                // Why a library checked for species has so much to look
+                // at once a diver model arrives (issue #5887).
+                if (!plan.isEmpty && plan.diversOnly > 0) ...[
+                  const SizedBox(height: Spacing.s8),
+                  Text(
+                    l10n.speciesBatch_diversOnly(plan.diversOnly),
+                    key: const ValueKey('species_batch_divers_only'),
+                  ),
+                ],
                 if (canRecheck) ...[
                   const SizedBox(height: Spacing.s8),
                   CheckboxListTile(
