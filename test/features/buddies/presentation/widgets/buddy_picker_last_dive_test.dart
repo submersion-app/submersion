@@ -386,6 +386,40 @@ void main() {
       expectOnlyMenuClosed();
     });
 
+    testWidgets('Escape closes only the menu when the keyboard opened it', (
+      tester,
+    ) async {
+      await open(
+        tester,
+        selected: [
+          BuddyWithRole(buddy: jo.buddy, roles: [DiveRole.builtInBuddy()]),
+        ],
+      );
+      Focus.of(tester.element(find.text('Sort: Dive Count'))).requestFocus();
+      await tester.pump();
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(options, findsNWidgets(3));
+      await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+      await tester.pumpAndSettle();
+      expectOnlyMenuClosed();
+    });
+
+    testWidgets('a tap to open it leaves the search field its focus', (
+      tester,
+    ) async {
+      await open(tester);
+      await tester.tap(find.byType(TextField));
+      await tester.pumpAndSettle();
+      final search = tester.state<EditableTextState>(find.byType(EditableText));
+      expect(search.widget.focusNode.hasFocus, isTrue);
+
+      await tester.tap(find.text('Sort: Dive Count'));
+      await tester.pumpAndSettle();
+      expect(options, findsNWidgets(3));
+      expect(search.widget.focusNode.hasFocus, isTrue);
+    });
+
     testWidgets('a tap on a row or above the sheet does nothing else', (
       tester,
     ) async {

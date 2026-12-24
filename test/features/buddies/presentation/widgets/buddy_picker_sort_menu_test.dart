@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_picker_sort_menu.dart';
@@ -84,6 +85,58 @@ void main() {
 
     expect(picks, [BuddySortField.lastDive]);
     expect(find.byType(MenuItemButton), findsNothing);
+  });
+
+  group('from the keyboard', () {
+    bool isFocused(WidgetTester tester, Finder label) =>
+        Focus.of(tester.element(label)).hasPrimaryFocus;
+
+    Finder label(String text) =>
+        find.descendant(of: option(text), matching: find.text(text));
+
+    Future<void> press(WidgetTester tester, LogicalKeyboardKey key) async {
+      await tester.sendKeyEvent(key);
+      await tester.pumpAndSettle();
+    }
+
+    /// Opens the menu with Enter on the focused button.
+    Future<void> openMenu(WidgetTester tester) async {
+      await press(tester, LogicalKeyboardKey.tab);
+      expect(isFocused(tester, find.textContaining('Sort: ')), isTrue);
+      await press(tester, LogicalKeyboardKey.enter);
+      expect(find.byType(MenuItemButton), findsNWidgets(3));
+    }
+
+    testWidgets('the menu opens on the current order', (tester) async {
+      await pump(tester, current: BuddySortField.name);
+      await openMenu(tester);
+      expect(isFocused(tester, label('Name')), isTrue);
+    });
+
+    testWidgets('arrows move between the orders and Enter picks one', (
+      tester,
+    ) async {
+      final picks = await pump(tester);
+      await openMenu(tester);
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      expect(isFocused(tester, label('Name')), isTrue);
+      await press(tester, LogicalKeyboardKey.arrowDown);
+      await press(tester, LogicalKeyboardKey.enter);
+
+      expect(picks, [BuddySortField.lastDive]);
+      expect(find.byType(MenuItemButton), findsNothing);
+      expect(isFocused(tester, find.textContaining('Sort: ')), isTrue);
+    });
+
+    testWidgets('Escape goes back to the button', (tester) async {
+      final picks = await pump(tester);
+      await openMenu(tester);
+      await press(tester, LogicalKeyboardKey.escape);
+
+      expect(picks, isEmpty);
+      expect(find.byType(MenuItemButton), findsNothing);
+      expect(isFocused(tester, find.textContaining('Sort: ')), isTrue);
+    });
   });
 
   // A menu too wide for the screen is clipped without an error, so these
