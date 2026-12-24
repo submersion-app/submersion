@@ -105,6 +105,28 @@ class FakeNearbySyncEngine implements NearbySyncEngine {
     return since == null || (at != null && at.isAfter(since)) ? dropped : null;
   }
 
+  /// What [parentsRevivedBy] answers for any delta.
+  Map<String, Set<String>> revived = {};
+
+  /// What [exportChildrenOf] answers, and what it was asked for.
+  SyncPayload? children;
+  final childrenRequests = <Map<String, Set<String>>>[];
+
+  @override
+  Future<Map<String, Set<String>>> parentsRevivedBy(
+    SyncPayload payload,
+  ) async => revived;
+
+  @override
+  Future<SyncPayload> exportChildrenOf(
+    Map<String, Set<String>> parents, {
+    bool holdUnplacedMedia = true,
+  }) async {
+    holdRequests.add(holdUnplacedMedia);
+    childrenRequests.add(parents);
+    return children!;
+  }
+
   /// How long [exportFull] takes, for tests of a slow first copy.
   Duration exportDelay = Duration.zero;
 

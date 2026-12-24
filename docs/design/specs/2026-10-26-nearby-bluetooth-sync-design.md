@@ -326,6 +326,17 @@ direction. The initiator (the connecting device) sends first.
    populated devices that never shared a cloud is always a full copy, in
    both directions, and every later one is a delta. A full copy is applied
    with the merge rules like any payload; it never wipes the receiver.
+   A delta can bring back a row the receiver had deleted: a later edit wins
+   over a removal. What went with that row (a dive's profile, cylinders, tags
+   and gear) is not in it, because the receiver's marks still cover those
+   clocks. The offer of a delta therefore says `children: true` when the
+   sender can send them on request. The receiver looks for such rows before it
+   applies anything, answers with a `baseRequest` that names them
+   (`children: {type: [ids]}`) in place of `applied`, gets their children in a
+   second offer, and applies both as one. An older app on either side leaves
+   the key out or ignores it, and the row arrives alone as before. The
+   children move no mark, so the relay floor (see **Relay**) also takes in
+   their oldest clock.
 3. **Size.** A delta whose blob bytes (`pendingSeriesBlobBytes` over the
    same watermark) are under the in-memory limit the cloud writer uses goes
    as one `changeset` message: the same JSON the cloud changeset uses

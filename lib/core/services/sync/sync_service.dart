@@ -302,12 +302,6 @@ class SyncConflict {
 /// Resolution choice for a conflict
 enum ConflictResolution { keepLocal, keepRemote, keepBoth }
 
-/// A foreign-key reference from a synced child record to a parent whose
-/// deletion is tracked in the deletion log. [nullable] distinguishes a cascade
-/// child (NOT NULL -> the row cannot exist without the parent) from a set-null
-/// reference (nullable -> the row survives with the reference cleared).
-typedef ParentRef = ({String field, String parent, bool nullable});
-
 /// Outcome of the library-epoch gate: either a [terminal] result the caller
 /// must return immediately (a pending replace was executed, the marker was
 /// unreadable, or the cloud library was replaced and awaits adoption), or the
@@ -726,6 +720,45 @@ class SyncService {
         clearable: applied.clearable,
       ),
       recordsFailed: applied.recordsFailed,
+    );
+  }
+
+  /// The rows [payload] brings back here, by type: each was deleted, and what
+  /// a delete takes with it is gone with it ([parentRefs]). The peer that sent
+  /// [payload] by clocks alone left that out, as rows this device has.
+  Future<Map<String, Set<String>>> parentsRevivedBy(SyncPayload payload) async {
+    final parentTypes = {
+      for (final refs in parentRefs.values)
+        for (final ref in refs)
+          if (!ref.nullable) ref.parent,
+    };
+    final (deletedAt: tombstones, clocks: tombstoneClocks) =
+        await _deletionMaps();
+    final rows = payload.data.toJson();
+    final stamps = {
+      for (final type in parentTypes)
+        if (tombstones[type]?.isNotEmpty == true)
+          type: {
+            for (final row in (rows[type] as List).cast<Map<String, dynamic>>())
+              ?recordIdForEntity(type, row): _parentStamp(type, row),
+          },
+    };
+    return _revivedParents(
+      parentTypes: parentTypes,
+      stamps: stamps,
+      tombstones: tombstones,
+      tombstoneClocks: tombstoneClocks,
+      contradicted: _contradictedHere(
+        {
+          for (final MapEntry(key: type, value: live) in stamps.entries)
+            type: {
+              for (final d in payload.deletions[type] ?? const <SyncDeletion>[])
+                if (live.containsKey(d.id)) d.id,
+            },
+        },
+        deletions: payload.deletions,
+        tombstoneClocks: tombstoneClocks,
+      ),
     );
   }
 
@@ -4226,7 +4259,6 @@ class SyncService {
     return kept;
   }
 
-  @visibleForTesting
   static const Map<String, List<ParentRef>> parentRefs = {
     'dives': [
       (field: 'siteId', parent: 'diveSites', nullable: true),

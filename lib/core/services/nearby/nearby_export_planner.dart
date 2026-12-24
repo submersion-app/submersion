@@ -1,6 +1,8 @@
 import 'package:submersion/core/services/nearby/nearby_watermarks.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
+import 'package:submersion/core/services/sync/sync_record_overlay.dart'
+    show syncRecordId;
 
 enum NearbyExportKind {
   /// The peer knows every writer this device holds: send what is newer.
@@ -100,21 +102,36 @@ abstract final class NearbyExportPlanner {
     );
   }
 
-  /// [delta], if there is one, together with [dropped], each row once.
-  static Future<SyncPayload> withDropped(
+  /// The oldest row clock in [payload], or null when no row has one.
+  static String? lowestClock(SyncPayload payload) {
+    String? low;
+    for (final rows in payload.data.toJson().values) {
+      if (rows is! List) continue;
+      for (final row in rows) {
+        final clock = (row as Map)['hlc'];
+        if (clock is String && (low == null || clock.compareTo(low) < 0)) {
+          low = clock;
+        }
+      }
+    }
+    return low;
+  }
+
+  /// [delta], if there is one, together with [more], each row once.
+  static Future<SyncPayload> joined(
     SyncPayload? delta,
-    SyncPayload dropped,
+    SyncPayload more,
   ) async {
-    if (delta == null) return dropped;
+    if (delta == null) return more;
     final sent = delta.data.toJson();
     final data = SyncData.fromJson({
       ...sent,
       for (final MapEntry(key: entity, value: rows)
-          in dropped.data.toJson().entries)
+          in more.data.toJson().entries)
         if (rows is List && rows.isNotEmpty)
           entity: {
             for (final row in [...?sent[entity] as List?, ...rows])
-              (row as Map)['id']: row,
+              syncRecordId(entity, row as Map<String, dynamic>): row,
           }.values.toList(),
     });
     return SyncPayload(
@@ -126,8 +143,7 @@ abstract final class NearbyExportPlanner {
       data: data,
       deletions: {
         ...delta.deletions,
-        for (final MapEntry(key: entity, value: gone)
-            in dropped.deletions.entries)
+        for (final MapEntry(key: entity, value: gone) in more.deletions.entries)
           entity: [
             ...?delta.deletions[entity],
             for (final deletion in gone)

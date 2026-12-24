@@ -80,6 +80,12 @@ typedef StreamedBase = ({
   int rowCount,
 });
 
+/// A foreign-key reference from a synced child record to a parent whose
+/// deletion is tracked in the deletion log. [nullable] distinguishes a cascade
+/// child (NOT NULL -> the row cannot exist without the parent) from a set-null
+/// reference (nullable -> the row survives with the reference cleared).
+typedef ParentRef = ({String field, String parent, bool nullable});
+
 /// One incoming surrogate-keyed junction row, reduced to the pair it means
 /// and the id the sender holds it under. See [SyncDataSerializer] and
 /// issue #2003.
@@ -1278,6 +1284,90 @@ class SyncDataSerializer {
       ids.addAll([for (final row in found) row.read<String>('id')]);
     }
     return _withPendingChildren(entityType, const [], {entityType: ids});
+  }
+
+  /// The rows a delete of [parents] (record ids by entity type) takes with it,
+  /// and those that go with them in turn, whatever their clocks: for a peer
+  /// that lost them so and is getting the parents back. [refs] names each
+  /// type's parents (SyncService.parentRefs). [holdUnplacedMedia] as in
+  /// [exportChangeset].
+  Future<SyncPayload> exportCascadeChildren({
+    required String deviceId,
+    required Map<String, Set<String>> parents,
+    required Map<String, List<ParentRef>> refs,
+    bool holdUnplacedMedia = true,
+    String? epochId,
+  }) async {
+    final found = <String, Set<String>>{};
+    var level = parents;
+    while (level.isNotEmpty) {
+      final next = <String, Set<String>>{};
+      for (final MapEntry(key: child, value: childRefs) in refs.entries) {
+        final ids = <String>{
+          for (final ref in childRefs)
+            if (!ref.nullable)
+              if (level[ref.parent] case final above?)
+                ...await _idsUnder(child, ref.field, above),
+        }.difference(found[child] ?? const {});
+        if (ids.isNotEmpty) next[child] = ids;
+      }
+      next.forEach((child, ids) => (found[child] ??= {}).addAll(ids));
+      level = next;
+    }
+
+    final libraryDocuments = await libraryDocumentIds(_db);
+    final rows = <String, List<Map<String, dynamic>>>{};
+    for (final child in found.keys) {
+      final own = await _withPendingChildren(child, const [], found);
+      rows[child] = [
+        for (final row
+            in child == 'documents'
+                ? withoutLibraryDocumentRows(child, own, libraryDocuments)
+                : own)
+          withoutDeviceLocalColumns(child, row),
+      ];
+    }
+    final data = withoutHeldMedia(
+      await _withHeldLinks(SyncData.fromJson(rows)),
+      await heldMediaIdsForExport(_db, holding: holdUnplacedMedia),
+    );
+    return SyncPayload(
+      version: syncFormatVersion,
+      exportedAt: DateTime.now().millisecondsSinceEpoch,
+      deviceId: deviceId,
+      checksum: await checksumOfOffIsolate(data),
+      data: data,
+      deletions: const {},
+      epochId: epochId,
+    );
+  }
+
+  /// The record ids of the [entityType] rows whose [field] is one of [above].
+  Future<Set<String>> _idsUnder(
+    String entityType,
+    String field,
+    Set<String> above,
+  ) async {
+    final table = _syncTableFor(entityType);
+    final column = table.$columns
+        .firstWhere((c) => wireKeyOf(c.name) == field)
+        .name;
+    final keys = [for (final c in table.$primaryKey) c.name];
+    final ids = <String>{};
+    for (final chunk in above.slices(400)) {
+      final rows = await _db
+          .customSelect(
+            'SELECT ${keys.join(', ')} FROM ${table.actualTableName} '
+            'WHERE $column IN (${List.filled(chunk.length, '?').join(', ')})',
+            variables: [for (final id in chunk) Variable.withString(id)],
+          )
+          .get();
+      ids.addAll([
+        for (final row in rows)
+          [for (final key in keys) row.read<String>(key)].join('|'),
+      ]);
+    }
+    return ids;
   }
 
   /// Ordered table descriptors for a base snapshot, matching SyncData.toJson.

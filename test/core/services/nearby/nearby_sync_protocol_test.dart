@@ -7,6 +7,8 @@ import 'package:drift/native.dart';
 import 'package:path/path.dart' as p;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/sync/held_media_export.dart';
+import 'package:submersion/core/services/sync/changeset_log/changeset_codec.dart';
+import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/nearby/nearby_carrier.dart';
@@ -427,6 +429,116 @@ void main() {
         expect(laptop.engine.exportFullCalls, copies);
       });
     }
+  });
+
+  group('a delta that brings back what the receiver deleted', () {
+    Future<(_Device, _Device)> devices() async {
+      final laptop = await device(
+        'L',
+        peerId: 'P',
+        marks: {'L': fakeHlc(50, 'L')},
+      );
+      laptop.engine
+        ..delta = fakeTagsPayload([('parent', fakeHlc(50, 'L'))])
+        ..children = fakeTagsPayload([
+          ('child', fakeHlc(9, 'L')),
+          ('other child', fakeHlc(7, 'L')),
+        ]);
+      final phone = await device(
+        'P',
+        peerId: 'L',
+        marks: {'L': fakeHlc(20, 'L')},
+        marksAfterApply: {'L': fakeHlc(50, 'L')},
+      );
+      phone.engine.revived = {
+        'dives': {'d1'},
+      };
+      return (laptop, phone);
+    }
+
+    test('is applied as one with the children asked for', () async {
+      final (laptop, phone) = await devices();
+
+      final (lOut, pOut) = await session(laptop, phone);
+
+      expect((lOut.error, pOut.error), (null, null));
+      expect(laptop.engine.childrenRequests, [
+        {
+          'dives': {'d1'},
+        },
+      ]);
+      expect(
+        phone.engine.appliedPayloads.single.data.tags.map((t) => t['id']),
+        ['parent', 'child', 'other child'],
+      );
+      expect(laptop.engine.recordedAcks.single.ack, fakeHlc(50, 'L'));
+      // The cloud must carry the children too, below the mark that moved.
+      expect(phone.engine.recordedApplied.single.low, fakeHlc(7, 'L'));
+      expect(laptop.temp.listSync(), isEmpty);
+      expect(phone.temp.listSync(), isEmpty);
+    });
+
+    test('changes nothing when the link drops before they arrive', () async {
+      final (laptop, phone) = await devices();
+      laptop.engine.children = SyncPayload(
+        version: 1,
+        exportedAt: 0,
+        deviceId: 'L',
+        checksum: '',
+        data: SyncData.fromJson({
+          'tags': [
+            {'id': 'child', 'name': incompressibleJson(60000)},
+          ],
+        }),
+        deletions: const {},
+      );
+      hub.cutAfterBytes('L', 20000);
+
+      final (_, pOut) = await session(laptop, phone, partSize: 4096);
+
+      expect(laptop.engine.childrenRequests, hasLength(1));
+      expect(pOut.error, NearbyPeerError.unreachable);
+      expect(phone.engine.appliedPayloads, isEmpty);
+      expect(phone.engine.recordedApplied, isEmpty);
+    });
+
+    test('is applied as it is from a sender that cannot send them', () async {
+      final (laptop, phone) = await devices();
+      final (laptopChannel, phoneChannel) = await open(laptop, phone);
+      final running = protocol(phone, phoneChannel).run();
+      final messages = StreamIterator(laptopChannel.messages);
+      Future<Map<String, Object?>> next() async {
+        await messages.moveNext();
+        return jsonDecode(utf8.decode(messages.current.body))
+            as Map<String, Object?>;
+      }
+
+      Future<void> send(NearbyMessageType type, Object json) =>
+          laptopChannel.send(type, utf8.encode(jsonEncode(json)));
+
+      await next();
+      final gz = gzip.encode(
+        await const ChangesetCodec().encodeChangeset(laptop.engine.delta!),
+      );
+      await send(NearbyMessageType.baseOffer, {
+        'id': 'old-sender',
+        'kind': 'delta',
+        'parts': 1,
+        'bytes': gz.length,
+        'partSize': 262144,
+        'epoch': 'epoch-1',
+      });
+      expect((await next())['from'], 0);
+      await laptopChannel.send(
+        NearbyMessageType.basePart,
+        Uint8List.fromList([0, 0, 0, 0, ...gz]),
+      );
+
+      expect(await next(), containsPair('ack', fakeHlc(50, 'L')));
+      expect(phone.engine.appliedPayloads, hasLength(1));
+      await laptopChannel.close();
+      await running;
+    });
   });
 
   test('a cut mid-copy resumes where it stopped and applies once', () async {

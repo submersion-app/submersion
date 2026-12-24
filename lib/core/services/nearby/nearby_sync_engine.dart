@@ -47,6 +47,18 @@ abstract class NearbySyncEngine {
   /// #6125).
   Future<SyncPayload?> exportDropped({required DateTime? since});
 
+  /// The rows [payload], a delta, brings back here after this device deleted
+  /// them, by type. It lacks what went with them: by its clocks this device
+  /// still has that.
+  Future<Map<String, Set<String>>> parentsRevivedBy(SyncPayload payload);
+
+  /// What a peer lost with [parents], for one that asks for it
+  /// ([parentsRevivedBy]). [holdUnplacedMedia] as in [exportDelta].
+  Future<SyncPayload> exportChildrenOf(
+    Map<String, Set<String>> parents, {
+    bool holdUnplacedMedia = true,
+  });
+
   /// A full copy, gzipped as it streams so it is never on disk plain as
   /// well (issue #4256). The caller owns and deletes the file.
   /// [holdUnplacedMedia] as in [exportDelta].
@@ -196,6 +208,22 @@ class DatabaseNearbySyncEngine implements NearbySyncEngine {
       epochId: await _epochId(),
     );
   }
+
+  @override
+  Future<Map<String, Set<String>>> parentsRevivedBy(SyncPayload payload) =>
+      _sync().parentsRevivedBy(payload);
+
+  @override
+  Future<SyncPayload> exportChildrenOf(
+    Map<String, Set<String>> parents, {
+    bool holdUnplacedMedia = true,
+  }) async => _serializer.exportCascadeChildren(
+    deviceId: await _repo.getDeviceId(),
+    parents: parents,
+    refs: SyncService.parentRefs,
+    holdUnplacedMedia: holdUnplacedMedia,
+    epochId: await _epochId(),
+  );
 
   // Held media sits below every peer's watermark: without this, a library
   // synced only nearby would never send it. Housekeeping, as on the cloud

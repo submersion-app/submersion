@@ -78,12 +78,21 @@ class _DirectionFailed implements Exception {
 /// from the start.
 const _zeroFloor = '000000000000000:000000:';
 
+/// In a delta's offer: the sender can send what the receiver lost with the
+/// rows the delta brings back. In a request: those rows' ids, by type.
+const _childrenKey = 'children';
+
 /// One sync session over an open [NearbyChannel]: each side, in turn, says
 /// what it already holds per writer and receives what it lacks.
 ///
 /// The initiator sends first. Every payload, delta or full copy, travels
 /// gzipped as one offer, a request for the parts from some index (0, or
 /// where a dropped transfer stopped), the parts, and an `applied` reply.
+///
+/// A delta can bring back a row the receiver deleted, without the rows that
+/// went with it. The receiver then answers with a request for those in place
+/// of `applied`, gets them in a second offer, and applies both as one. A
+/// sender that can answer it says so in its offer ([_childrenKey]).
 class NearbySyncProtocol {
   static final _log = LoggerService.forClass(NearbySyncProtocol);
 
@@ -244,35 +253,50 @@ class NearbySyncProtocol {
         tellPeer: NearbyErrorCode.protocol,
       );
     }
-    final gz = await _receiveParts(offer);
+    var gz = await _receiveParts(offer);
     // A full copy applies straight from the gzip, read through the decoder
     // on each pass, so it is never expanded on disk beside the compressed
     // one (issue #4256). A corrupt one fails in the first pass, which reads
     // to the end before anything is written. A delta is small: it unpacks.
-    File? json;
+    SyncPayload? delta;
+    // The oldest clock among the rows asked for besides the delta.
+    String? oldest;
     if (kind == 'delta') {
-      try {
-        json = await _files.gunzip(gz);
-      } on Object catch (e) {
-        _log.warning('Nearby copy from $_peerId did not unpack: $e');
-        await _dropIncoming(gz);
-        throw const _DirectionFailed(
-          NearbyPeerError.applyFailed,
-          tellPeer: NearbyErrorCode.protocol,
-        );
+      delta = await _unpackDelta(gz);
+      if (offer[_childrenKey] == true) {
+        final revived = await _engine.parentsRevivedBy(delta);
+        if (revived.isNotEmpty) {
+          // Nothing is applied yet: a link lost here leaves this device as it
+          // was, and the next session starts over.
+          await _dropIncoming(gz);
+          await _sendJson(NearbyMessageType.baseRequest, {
+            _childrenKey: {
+              for (final MapEntry(key: type, value: ids) in revived.entries)
+                type: ids.toList(),
+            },
+          });
+          final more = await _expectJson(
+            NearbyMessageType.baseOffer,
+            timeout: offerTimeout,
+          );
+          if (more['kind'] != 'delta') {
+            throw const _DirectionFailed(
+              NearbyPeerError.unreachable,
+              tellPeer: NearbyErrorCode.protocol,
+            );
+          }
+          gz = await _receiveParts(more);
+          final children = await _unpackDelta(gz);
+          oldest = NearbyExportPlanner.lowestClock(children);
+          delta = await NearbyExportPlanner.joined(delta, children);
+        }
       }
     }
     try {
       final NearbyApplyResult result;
-      if (json != null) {
-        final decoded = await const ChangesetCodec().decodeVerifiedChangeset(
-          await json.readAsBytes(),
-        );
-        if (!decoded.checksumValid) {
-          throw const FormatException('nearby delta checksum');
-        }
+      if (delta != null) {
         result = await _engine.applyPayload(
-          decoded.payload,
+          delta,
           peerDeviceId: _peerId,
           peerSchemaVersion: _channel.peer.schemaVersion,
         );
@@ -298,16 +322,43 @@ class NearbySyncProtocol {
         NearbyPeerError.applyFailed,
         tellPeer: NearbyErrorCode.protocol,
       );
-    } finally {
-      if (json != null && await json.exists()) await json.delete();
     }
     await _dropIncoming(gz);
     final after = await _engine.watermarks();
+    final moved = await _lowestMoved(before, after);
+    // The rows asked for move no mark, and the cloud must carry them too.
     await _finishReceive(
       before,
       after,
-      lowest: await _lowestMoved(before, after),
+      lowest: oldest != null && (moved == null || oldest.compareTo(moved) < 0)
+          ? oldest
+          : moved,
     );
+  }
+
+  /// The payload of the delta in [gz]. One that does not unpack fails the
+  /// direction and is dropped.
+  Future<SyncPayload> _unpackDelta(File gz) async {
+    File? json;
+    try {
+      json = await _files.gunzip(gz);
+      final decoded = await const ChangesetCodec().decodeVerifiedChangeset(
+        await json.readAsBytes(),
+      );
+      if (!decoded.checksumValid) {
+        throw const FormatException('nearby delta checksum');
+      }
+      return decoded.payload;
+    } on Object catch (e) {
+      _log.warning('Nearby copy from $_peerId did not unpack: $e');
+      await _dropIncoming(gz);
+      throw const _DirectionFailed(
+        NearbyPeerError.applyFailed,
+        tellPeer: NearbyErrorCode.protocol,
+      );
+    } finally {
+      if (json != null && await json.exists()) await json.delete();
+    }
   }
 
   /// [gz] is done with, applied or refused: neither it nor its resume
@@ -458,10 +509,16 @@ class NearbySyncProtocol {
       } else {
         await _sendParts(outgoing);
       }
-      applied = await _expectJson(
+      var reply = await _expect(
         NearbyMessageType.applied,
+        or: outgoing?.kind == 'delta' ? NearbyMessageType.baseRequest : null,
         timeout: applyTimeout,
       );
+      if (reply.type == NearbyMessageType.baseRequest) {
+        await _sendChildren(_decode(reply));
+        reply = await _expect(NearbyMessageType.applied, timeout: applyTimeout);
+      }
+      applied = _decode(reply);
     } on Object catch (e) {
       // A delta is rebuilt every session; only a full copy waits for a
       // resume, and only after a lost link: one the peer refused (it could
@@ -484,15 +541,44 @@ class NearbySyncProtocol {
     }
   }
 
+  /// Sends what the receiver lost with the rows its [request] names, which
+  /// the delta it just got brings back.
+  Future<void> _sendChildren(Map<String, Object?> request) async {
+    final parents = request[_childrenKey];
+    if (parents is! Map) {
+      throw const _DirectionFailed(
+        NearbyPeerError.unreachable,
+        tellPeer: NearbyErrorCode.protocol,
+      );
+    }
+    final payload = await _engine.exportChildrenOf({
+      for (final MapEntry(key: type, value: ids) in parents.entries)
+        if (type is String && ids is List)
+          type: ids.whereType<String>().toSet(),
+    }, holdUnplacedMedia: _holdUnplacedMedia);
+    final out = await _files.prepareDelta(
+      _peerId,
+      const Uuid().v4(),
+      await const ChangesetCodec().encodeChangeset(payload),
+    );
+    try {
+      await _sendParts(out);
+    } finally {
+      if (await out.file.exists()) await out.file.delete();
+    }
+  }
+
+  /// Media kept with no place, a dive center's own photos and the photos on a
+  /// trip itself stay away from a peer whose build would delete them (issues
+  /// #5122, #1744, #1746).
+  bool get _holdUnplacedMedia =>
+      _channel.peer.schemaVersion < heldTripMediaSchemaVersion;
+
   /// What this direction sends, or null for nothing.
   Future<NearbyOutgoing?> _prepare(NearbyWatermarks theirs) async {
-    // Media kept with no place, a dive center's own photos and the photos on
-    // a trip itself stay away from a peer whose build would delete them
-    // (issues #5122, #1744, #1746). A
-    // peer that keeps them is sent what was held back before: stamped
+    // A peer that keeps such media is sent what was held back before: stamped
     // again, so the watermarks below show it.
-    final holdUnplacedMedia =
-        _channel.peer.schemaVersion < heldTripMediaSchemaVersion;
+    final holdUnplacedMedia = _holdUnplacedMedia;
     final released = holdUnplacedMedia ? 0 : await _engine.releaseHeldMedia();
     final mine = await _engine.watermarks();
     var kind = NearbyExportPlanner.decide(mine: mine, peers: theirs);
@@ -544,7 +630,7 @@ class NearbySyncProtocol {
               );
         final payload = dropped == null
             ? delta
-            : await NearbyExportPlanner.withDropped(delta, dropped);
+            : await NearbyExportPlanner.joined(delta, dropped);
         if (payload == null || _isEmpty(payload)) return null;
         return _files.prepareDelta(
           _peerId,
@@ -579,6 +665,7 @@ class NearbySyncProtocol {
       'bytes': out.byteLength,
       'partSize': partSize,
       'epoch': _self.epochId,
+      if (out.kind == 'delta') _childrenKey: true,
     });
     final request = await _expectJson(NearbyMessageType.baseRequest);
     final from = request['from'];
@@ -607,6 +694,7 @@ class NearbySyncProtocol {
 
   Future<NearbyMessage> _expect(
     NearbyMessageType type, {
+    NearbyMessageType? or,
     Duration? timeout,
   }) async {
     final has = await _messages.moveNext().timeout(
@@ -615,7 +703,7 @@ class NearbySyncProtocol {
     );
     if (!has) throw const NearbyLinkClosed();
     final m = _messages.current;
-    if (m.type == type) return m;
+    if (m.type == type || m.type == or) return m;
     if (m.type == NearbyMessageType.error) {
       throw _DirectionFailed(_peerRefusal(m));
     }
