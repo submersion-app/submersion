@@ -6577,6 +6577,18 @@ class AppLocalizationsNl extends AppLocalizations {
   String get courses_label_cost => 'Kosten';
 
   @override
+  String get courses_label_plannedCost => 'Geplande kosten';
+
+  @override
+  String courses_costFromTrip(String name) {
+    return 'Van $name';
+  }
+
+  @override
+  String get courses_costSetByTrip =>
+      'Reiskosten bepalen de kosten van deze cursus. Wat je hier typt, telt niet mee.';
+
+  @override
   String get courses_label_location => 'Locatie';
 
   @override
@@ -29128,6 +29140,12 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveCount => 'Aantal duiken';
+
+  @override
+  String get settings_conflict_field_divesEach => 'Duiken per eenheid';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'Kostenregel';
 
   @override
   String get settings_conflict_field_diveDetailLayout =>
@@ -73303,7 +73321,20 @@ class AppLocalizationsNl extends AppLocalizations {
       'Uit de prijslijst van het centrum';
 
   @override
+  String diveLog_edit_costSetByPackage(String name, String amount) {
+    return '$name bepaalt de kosten van deze duik ($amount). Wat je hier typt, telt niet mee.';
+  }
+
+  @override
   String get diveLog_detail_label_cost => 'Kosten';
+
+  @override
+  String get diveLog_detail_label_plannedCost => 'Geplande kosten';
+
+  @override
+  String diveLog_detail_costFrom(String name) {
+    return 'Van $name';
+  }
 
   @override
   String get trips_detail_tab_costs => 'Kosten';
@@ -73370,6 +73401,57 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_costs_errorLoading => 'De kosten konden niet worden geladen';
 
   @override
+  String trips_costs_diveName(int number) {
+    return 'Duik $number';
+  }
+
+  @override
+  String get trips_costs_diveUnnumbered => 'Een duik';
+
+  @override
+  String trips_costs_divesUsedShort(int used, int covered, int left) {
+    return '$used van $covered duiken gebruikt, $left over';
+  }
+
+  @override
+  String trips_costs_divesOver(int used, int covered) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: '$used duiken',
+      one: '$used duik',
+    );
+    return '$_temp0 op een pakket van $covered';
+  }
+
+  @override
+  String trips_costs_moreAtCenter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken',
+      one: '$count duik',
+    );
+    return 'Nog $_temp0 bij dit duikcentrum';
+  }
+
+  @override
+  String trips_costs_packageDivesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pakketduiken',
+      one: '$count pakketduik',
+    );
+    return 'Nog $_temp0 over';
+  }
+
+  @override
+  String trips_costs_diveOnParentLine(String line, String trip) {
+    return 'Op $line, $trip';
+  }
+
+  @override
   String get trips_costs_sheetTitleNew => 'Nieuwe kostenregel';
 
   @override
@@ -73395,6 +73477,96 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_costs_quantityInvalid => 'Voer een aantal boven nul in';
+
+  @override
+  String get trips_costs_divesEachLabel => 'Duiken per stuk';
+
+  @override
+  String get trips_costs_divesEachInvalid =>
+      'Voer een heel getal in, 1 of meer';
+
+  @override
+  String trips_costs_divesEachFromPrice(int count) {
+    return '$count uit de prijslijst gebruiken';
+  }
+
+  @override
+  String trips_costs_divesInAll(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken',
+      one: '$count duik',
+    );
+    return 'In totaal $_temp0, $amount per duik';
+  }
+
+  @override
+  String get trips_costs_divesRow => 'Duiken';
+
+  @override
+  String trips_costs_divesUsed(int used, int covered, int left, String amount) {
+    return '$used van $covered gebruikt, $left over ($amount)';
+  }
+
+  @override
+  String trips_costs_divesReleased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'komen de $count duiken',
+      one: 'komt de duik',
+    );
+    return 'Bij opslaan $_temp0 vrij';
+  }
+
+  @override
+  String get trips_costs_chooseDives => 'Duiken op dit pakket';
+
+  @override
+  String trips_costs_chooseCount(int ticked, int covered) {
+    return '$ticked van $covered';
+  }
+
+  @override
+  String get trips_costs_allUsed =>
+      'Alle duiken zijn gebruikt. Vink er een uit om te wisselen.';
+
+  @override
+  String trips_costs_tooMany(int count) {
+    return 'Vink er $count uit om binnen het pakket te blijven';
+  }
+
+  @override
+  String get trips_costs_tickCenter => 'Duiken bij dit duikcentrum aanvinken';
+
+  @override
+  String trips_costs_ownCostSetAside(String amount) {
+    return 'Heeft eigen kosten ($amount), telt niet mee op een pakket';
+  }
+
+  @override
+  String trips_costs_ownCostUntilPaid(String amount) {
+    return 'Heeft eigen kosten ($amount), telt mee tot dit is betaald';
+  }
+
+  @override
+  String trips_costs_onOtherLine(String name) {
+    return 'Op $name';
+  }
+
+  @override
+  String get trips_costs_noLoggedDives =>
+      'Deze reis heeft nog geen gelogde duiken';
+
+  @override
+  String get trips_costs_useDives => 'Deze duiken gebruiken';
+
+  @override
+  String get trips_costs_courseLabel => 'Cursus (optioneel)';
+
+  @override
+  String get trips_costs_noCourse => 'Geen';
 
   @override
   String get trips_costs_estimate_center => 'Duikcentrum';

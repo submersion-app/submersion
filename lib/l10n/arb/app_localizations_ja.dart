@@ -6348,6 +6348,17 @@ class AppLocalizationsJa extends AppLocalizations {
   String get courses_label_cost => '費用';
 
   @override
+  String get courses_label_plannedCost => '予定費用';
+
+  @override
+  String courses_costFromTrip(String name) {
+    return '$nameより';
+  }
+
+  @override
+  String get courses_costSetByTrip => 'このコースの費用は旅行の費用で決まります。ここに入力した金額は計上されません。';
+
+  @override
   String get courses_label_location => '場所';
 
   @override
@@ -28074,6 +28085,12 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveCount => 'ダイブ本数';
+
+  @override
+  String get settings_conflict_field_divesEach => '1つあたりのダイブ本数';
+
+  @override
+  String get settings_conflict_field_tripCostId => '費用の項目';
 
   @override
   String get settings_conflict_field_diveDetailLayout => 'ダイブ詳細のレイアウト';
@@ -70682,7 +70699,20 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_edit_costFromPriceList => 'センターの料金表から';
 
   @override
+  String diveLog_edit_costSetByPackage(String name, String amount) {
+    return 'このダイブの費用は$nameで決まります（$amount）。ここに入力した金額は計上されません。';
+  }
+
+  @override
   String get diveLog_detail_label_cost => '費用';
+
+  @override
+  String get diveLog_detail_label_plannedCost => '予定費用';
+
+  @override
+  String diveLog_detail_costFrom(String name) {
+    return '$nameより';
+  }
 
   @override
   String get trips_detail_tab_costs => '費用';
@@ -70737,6 +70767,39 @@ class AppLocalizationsJa extends AppLocalizations {
   String get trips_costs_errorLoading => '費用を読み込めませんでした';
 
   @override
+  String trips_costs_diveName(int number) {
+    return 'ダイブ $number';
+  }
+
+  @override
+  String get trips_costs_diveUnnumbered => 'ダイブ';
+
+  @override
+  String trips_costs_divesUsedShort(int used, int covered, int left) {
+    return '$coveredダイブ中$used使用、残り$left';
+  }
+
+  @override
+  String trips_costs_divesOver(int used, int covered) {
+    return '$coveredダイブのパッケージに$usedダイブ';
+  }
+
+  @override
+  String trips_costs_moreAtCenter(int count) {
+    return 'このセンターであと$countダイブ';
+  }
+
+  @override
+  String trips_costs_packageDivesLeft(int count) {
+    return 'パッケージの残り$countダイブ';
+  }
+
+  @override
+  String trips_costs_diveOnParentLine(String line, String trip) {
+    return '$line（$trip）に含まれます';
+  }
+
+  @override
   String get trips_costs_sheetTitleNew => '新しい費用項目';
 
   @override
@@ -70762,6 +70825,81 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trips_costs_quantityInvalid => '0より大きい数量を入力してください';
+
+  @override
+  String get trips_costs_divesEachLabel => '1つあたりのダイブ数';
+
+  @override
+  String get trips_costs_divesEachInvalid => '1以上の整数を入力してください';
+
+  @override
+  String trips_costs_divesEachFromPrice(int count) {
+    return '料金表の$countを使う';
+  }
+
+  @override
+  String trips_costs_divesInAll(int count, String amount) {
+    return '合計$countダイブ、1ダイブあたり $amount';
+  }
+
+  @override
+  String get trips_costs_divesRow => 'ダイブ';
+
+  @override
+  String trips_costs_divesUsed(int used, int covered, int left, String amount) {
+    return '$covered中$used使用、残り$left（$amount）';
+  }
+
+  @override
+  String trips_costs_divesReleased(int count) {
+    return '保存すると$countダイブの割り当てが外れます';
+  }
+
+  @override
+  String get trips_costs_chooseDives => 'このパッケージのダイブ';
+
+  @override
+  String trips_costs_chooseCount(int ticked, int covered) {
+    return '$ticked / $covered';
+  }
+
+  @override
+  String get trips_costs_allUsed => 'すべてのダイブが使用済みです。入れ替えるには1つ外してください。';
+
+  @override
+  String trips_costs_tooMany(int count) {
+    return 'パッケージに収めるには$countつ外してください';
+  }
+
+  @override
+  String get trips_costs_tickCenter => 'このセンターのダイブを選択';
+
+  @override
+  String trips_costs_ownCostSetAside(String amount) {
+    return '個別費用（$amount）はパッケージ中は計上されません';
+  }
+
+  @override
+  String trips_costs_ownCostUntilPaid(String amount) {
+    return '個別費用（$amount）は支払うまで計上されます';
+  }
+
+  @override
+  String trips_costs_onOtherLine(String name) {
+    return '$nameに割り当て済み';
+  }
+
+  @override
+  String get trips_costs_noLoggedDives => 'この旅行にはまだ記録したダイブがありません';
+
+  @override
+  String get trips_costs_useDives => 'これらのダイブを使う';
+
+  @override
+  String get trips_costs_courseLabel => 'コース（任意）';
+
+  @override
+  String get trips_costs_noCourse => 'なし';
 
   @override
   String get trips_costs_estimate_center => 'ダイビングセンター';
