@@ -17981,6 +17981,7 @@
   "speciesBatch_nothingToDo": "Tutte le foto e i video di queste immersioni sono già stati controllati.",
   "speciesBatch_noMedia": "Nessuna di queste immersioni ha foto o video.",
   "speciesBatch_notOnDevice": "{count, plural, =1{1 non è su questo dispositivo.} other{{count} non sono su questo dispositivo.}}",
+  "speciesBatch_diversOnly": "{count, plural, =1{1 viene controllato solo per i subacquei.} other{{count} vengono controllati solo per i subacquei.}}",
   "speciesBatch_downloadThem": "Scarica ed esamina",
   "speciesBatch_downloadAndDiscard": "Scarica, controlla e poi elimina",
   "speciesBatch_downloadAndDiscardNote": "Ogni copia scaricata viene eliminata appena la sua foto o il suo video è controllato. Le copie già presenti restano. Gli originali della libreria foto li gestisce il sistema.",

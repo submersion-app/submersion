@@ -100,6 +100,8 @@ import 'package:submersion/features/species_id/presentation/widgets/labels_menu.
 import 'package:submersion/features/species_id/presentation/widgets/photo_diver_layer.dart';
 import 'package:submersion/features/species_id/presentation/widgets/photo_identification_layer.dart';
 import 'package:submersion/features/species_id/presentation/widgets/video_identification_layer.dart';
+import 'package:submersion/features/species_id/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/video_diver_layer.dart';
 import 'package:submersion/features/species_id/presentation/widgets/video_playhead_reporter.dart';
 
 part 'media_viewer_actions.dart';

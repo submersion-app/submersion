@@ -2216,6 +2216,11 @@ class AppDatabase extends _$AppDatabase {
     // move. Numbered 465: open #6014, #6043, #6045 and #6048 claim 463 and
     // #6018 464.
     465,
+    // v468: media_diver_dismissals.video_position_ms, a dismissed diver's
+    // moment in a video (issue #5887). A nullable column; the floor does
+    // not move. Numbered 468: open #6014, #6043, #6045, #6048 and #6065
+    // claim 463, #6018 464, #6064 466 and #6070 467.
+    468,
     // v476: course_instructors, everyone who taught a course (issue #5728).
     // A new synced table, seeded from each course's single instructor; the
     // floor does not move. Numbered 476: open PRs claim 466 to 475.
