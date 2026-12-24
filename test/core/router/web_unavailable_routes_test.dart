@@ -19,7 +19,6 @@ const _native = DeviceCapabilities(
   backgroundTasks: true,
   offlineMapTiles: true,
   backupRestore: true,
-  sqliteImport: true,
   demoMode: true,
   agentAccess: true,
   autoUpdate: true,

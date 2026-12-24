@@ -58,6 +58,7 @@ class SpeciesEditSaveService {
       category: species.category,
       taxonomyClass: species.taxonomyClass,
       description: species.description,
+      isGroup: species.isGroup,
     ),
     alsoWrite: alsoWrite,
     readBack: () => _species.getSpeciesById(species.id),

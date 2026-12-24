@@ -240,7 +240,7 @@ class _SightingsCard extends ConsumerWidget {
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final speciesId = ref.watch(mapSightingsSpeciesProvider).value;
-    final more = site.speciesCount - site.top.length;
+    final more = site.speciesCount + site.groupCount - site.top.length;
     final muted = theme.textTheme.bodySmall?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
     );

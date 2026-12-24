@@ -52,6 +52,20 @@ class CatalogueOfferRow {
   /// Whether the row is a catalogue update to a value the diver holds.
   bool get isUpdate => previousValue != null;
 
+  /// Whether applying the row corrects the diver's own spelling of a brand
+  /// or model (issue #5770).
+  bool get isCorrection =>
+      startTicked &&
+      !isUpdate &&
+      kind != CatalogueOfferFieldKind.attribute &&
+      itemValue != null;
+
+  /// Whether leaving this row unticked is an answer to remember: the record
+  /// would fill a field the diver has empty or only estimated. A brand or
+  /// model of their own that they keep is not one, so the record's is
+  /// offered again if they ever clear it (issue #5770).
+  bool get isDeclinable => startTicked && !isUpdate && !isCorrection;
+
   /// The attribute key, for an attribute row.
   String? get attributeKey =>
       kind == CatalogueOfferFieldKind.attribute ? fieldName : null;
@@ -152,7 +166,9 @@ Object? _valueOf(EquipmentAttribute attr) =>
 /// With [namesTicked], the diver chose [record] by name (picked in the
 /// catalogue browser, issue #5301): its brand and model rows are offered
 /// even when declined before, and start ticked even over a name the diver
-/// holds, which the review still lets them keep.
+/// holds, which the review still lets them keep. A name in [misspelled]
+/// (`brand`, `model`), found to be a typo of the record's, starts ticked
+/// too (issue #5770).
 ///
 /// The attributes in [leaveOut] are not offered
 /// ([CatalogueOffer.leftOut]).
@@ -161,6 +177,7 @@ CatalogueOffer offerFor(
   EquipmentCatalogueRecord record, {
   DateTime? catalogueDate,
   bool namesTicked = false,
+  Set<String> misspelled = const {},
   Set<String> leaveOut = const {},
 }) {
   final declined =
@@ -207,7 +224,7 @@ CatalogueOffer offerFor(
           name,
           mine,
           theirs,
-          namesTicked || mine == null,
+          namesTicked || mine == null || misspelled.contains(name),
           namesTicked ? null : was(name, mine, theirs),
         ),
     for (final key in record.attributes.keys.whereNot(leaveOut.contains))
@@ -260,6 +277,7 @@ CatalogueOffer offerForGear(
   List<EquipmentItem> firstStages = const [],
   DateTime? catalogueDate,
   bool namesTicked = false,
+  Set<String> misspelled = const {},
 }) {
   final stage = firstStageFor(record, firstStages);
   return offerFor(
@@ -267,6 +285,7 @@ CatalogueOffer offerForGear(
     record,
     catalogueDate: catalogueDate,
     namesTicked: namesTicked,
+    misspelled: misspelled,
     leaveOut: {
       if (record.type == EquipmentType.regulator && firstStages.length > 1)
         ...kFirstStageSpecKeys,
@@ -380,8 +399,8 @@ bool showOfferLine(EquipmentItem working, CatalogueOffer offer) {
 
 /// The link [working] keeps at Save: dropped when its record is in
 /// [catalogue] and the item's brand and model no longer name it
-/// ([catalogueNamesRecord]: exactly, or with extra words, so a link made
-/// from a near miss stays, issue #5196). A record this copy of the
+/// ([catalogueNamesRecord]: exactly, with extra words or through a typo, so
+/// a link made from a near miss stays, issues #5196 and #5770). A record this copy of the
 /// catalogue lacks keeps its link: another device may know it.
 String? catalogueIdAfterRename(
   EquipmentItem working,

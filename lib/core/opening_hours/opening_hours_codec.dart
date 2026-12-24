@@ -30,7 +30,8 @@ const String _open24h = '24h';
 
 const List<String> _dayKeys = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'];
 
-String _dayKey(int weekday) => _dayKeys[weekday - DateTime.monday];
+/// How the stored form names [weekday]: `mon` to `sun`.
+String openingDayKey(int weekday) => _dayKeys[weekday - DateTime.monday];
 
 /// The stored text of hours decoded from a newer version, by the decoded
 /// value; an edit makes a new value, which this version then writes.
@@ -64,7 +65,7 @@ Map<String, Object?> _encodeSchedule(OpeningSchedule schedule) {
     'days': {
       for (var d = DateTime.monday; d <= DateTime.sunday; d++)
         if (!schedule.dayHours(d).isClosed)
-          _dayKey(d): _encodeDay(schedule.dayHours(d)),
+          openingDayKey(d): _encodeDay(schedule.dayHours(d)),
     },
   };
 }
@@ -166,7 +167,7 @@ class _Reader {
     if (rawDays is Map) {
       checkKeys(rawDays, _dayKeys.toSet());
       for (var d = DateTime.monday; d <= DateTime.sunday; d++) {
-        final value = rawDays[_dayKey(d)];
+        final value = rawDays[openingDayKey(d)];
         if (value == null) continue;
         final day = this.day(value);
         if (!day.isClosed) days[d] = day;

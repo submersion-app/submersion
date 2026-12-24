@@ -7853,6 +7853,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveCenters_section_contact => 'Contact';
 
   @override
+  String get diveCenters_section_openingHours => 'Openingstijden';
+
+  @override
   String get diveCenters_section_fillHours => 'Vultijden';
 
   @override
@@ -8885,11 +8888,6 @@ class AppLocalizationsNl extends AppLocalizations {
       'Soloduik of geen buddy\'s geregistreerd';
 
   @override
-  String diveLog_detail_speciesCount(Object count) {
-    return '$count soorten';
-  }
-
-  @override
   String get diveLog_detail_stat_bottomTime => 'Bodemtijd';
 
   @override
@@ -9516,17 +9514,6 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveLog_edit_summary_notes => 'notities';
-
-  @override
-  String diveLog_edit_summary_species(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count soorten',
-      one: '1 soort',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveLog_edit_tankCard_done => 'Klaar';
@@ -21367,6 +21354,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get marineLife_lookup_createWithout => 'Aanmaken zonder opzoeken';
 
   @override
+  String get marineLife_lookup_createGroup => 'Als groep aanmaken';
+
+  @override
   String get marineLife_lookup_attribution =>
       'Soortgegevens en foto\'s van iNaturalist';
 
@@ -21550,6 +21540,35 @@ class AppLocalizationsNl extends AppLocalizations {
       one: '1 soort',
     );
     return '$_temp0';
+  }
+
+  @override
+  String marineLife_groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count groepen',
+      one: '$count groep',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_groupBadge => 'Groep';
+
+  @override
+  String get marineLife_speciesPage_groupsTitle => 'Groepen';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => 'Niet geteld als soorten';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel =>
+      'Dit is een groep, geen soort';
+
+  @override
+  String marineLife_speciesAndGroups(String species, String groups) {
+    return '$species, $groups';
   }
 
   @override
@@ -21835,17 +21854,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get speciesMap_card_openSite => 'Locatie openen';
 
   @override
-  String speciesMap_card_speciesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count soorten',
-      one: '$count soort',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String speciesMap_card_sightingRow(String date, String number, int count) {
     return '$date, duik $number, ×$count';
   }
@@ -21886,14 +21894,8 @@ class AppLocalizationsNl extends AppLocalizations {
   String get speciesMap_attribution => 'Waarnemingen: GBIF.org';
 
   @override
-  String speciesMap_semantics_sitePin(String site, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count soorten',
-      one: '$count soort',
-    );
-    return '$site, $_temp0';
+  String speciesMap_semantics_sitePin(String site, String tally) {
+    return '$site, $tally';
   }
 
   @override
@@ -29875,6 +29877,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_conflict_field_isBuiltIn => 'Ingebouwd';
+
+  @override
+  String get settings_conflict_field_isGroup => 'Is een groep';
 
   @override
   String get settings_conflict_field_isCustom => 'Aangepast';
@@ -38802,6 +38807,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get importWizard_photos_skip => 'Foto\'s overslaan';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'Een browser kan geen fotomap op je schijf lezen. Voer deze import uit in de Submersion-app op een computer om de foto\'s mee te nemen. Duiken en duikstekken worden normaal geïmporteerd.';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       'Voor het importeren van foto\'s is een map op de schijf van dit apparaat nodig. Voer deze import uit op een computer om ze mee te nemen. Duiken en duikstekken worden normaal geïmporteerd.';
 
@@ -39743,10 +39752,6 @@ class AppLocalizationsNl extends AppLocalizations {
       '\"Gegevens importeren\" herkent automatisch het bestandsformaat en de bronapp. Ondersteund worden onder meer CSV, UDDF, Subsurface XML en Garmin FIT, en de logboekdatabases van MacDive, Diving Log, DiveMate en Shearwater Cloud.';
 
   @override
-  String get transfer_import_aboutContentWeb =>
-      '\"Gegevens importeren\" herkent automatisch het bestandsformaat en de bronapp. Ondersteund worden onder meer CSV, UDDF, Subsurface XML en Garmin FIT.';
-
-  @override
   String get transfer_import_aboutTitle => 'Over importeren';
 
   @override
@@ -39756,10 +39761,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get transfer_import_fileImportSubtitle =>
       'CSV, UDDF, Subsurface XML, Garmin FIT en logboeken uit MacDive, Diving Log, DiveMate en Shearwater Cloud';
-
-  @override
-  String get transfer_import_fileImportSubtitleWeb =>
-      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'Gegevens importeren';
@@ -39857,9 +39858,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get transfer_section_importSubtitle =>
       'CSV, UDDF en logboeken uit andere apps';
-
-  @override
-  String get transfer_section_importSubtitleWeb => 'CSV, UDDF-bestanden';
 
   @override
   String get transfer_section_importTitle => 'Bestandsimport';
@@ -41703,7 +41701,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody =>
-      'Dit apparaat kon de duikcomputergegevens in het bestand niet decoderen, dus deze duiken zijn zonder diepteprofiel geïmporteerd.';
+      'Dit apparaat kon de duikcomputergegevens in het bestand niet decoderen, dus deze duiken zijn zonder diepteprofiel geïmporteerd. De gegevens zijn bewaard: open Instellingen > Gegevens > Gegevenshulpmiddelen > Duiken opnieuw verwerken in Submersion op een telefoon of computer om de profielen toe te voegen.';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'Meer duikcomputergegevens bewaard';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'Deze duiken zijn geïmporteerd met de eigen diepteprofielen van MacDive. Het bestand bevat ook hun duikcomputergegevens, die dit apparaat niet kon decoderen en die meer kunnen bevatten, zoals gaswissels. De gegevens zijn bewaard: open Instellingen > Gegevens > Gegevenshulpmiddelen > Duiken opnieuw verwerken in Submersion op een telefoon of computer om de profielen van MacDive te vervangen door die van de duikcomputer.';
 
   @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
@@ -41993,10 +41999,6 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get universalImport_description_supportedFormats =>
       'Selecteer een duiklogboekbestand om te importeren. Ondersteund worden onder meer CSV, UDDF, Subsurface XML en Garmin FIT, en de logboekdatabases van MacDive, Diving Log, DiveMate en Shearwater Cloud.';
-
-  @override
-  String get universalImport_description_supportedFormatsWeb =>
-      'Selecteer een duiklogboekbestand om te importeren. Ondersteund worden onder meer CSV, UDDF, Subsurface XML en Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -48366,6 +48368,53 @@ class AppLocalizationsNl extends AppLocalizations {
   String safetyHub_noFly_category_deco(int hours) {
     return 'Na een decompressieduik: richtlijn van $hours u';
   }
+
+  @override
+  String get surfaceStatus_noFly => 'Vliegverbod';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => 'OI';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return 'Sinds $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return 'Richtlijn van $hours u, enkele duik';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return 'Richtlijn van $hours u, herhalingsduiken';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return 'Richtlijn van $hours u, decompressieduik';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => 'Geen recente duiken';
+
+  @override
+  String get surfaceStatus_inWater => 'Duik bezig';
+
+  @override
+  String get surfaceStatus_didYouSurface =>
+      'Ben je boven gekomen? Open Submersion';
+
+  @override
+  String get surfaceStatus_switch_title => 'Live activiteit na een duik';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      'Oppervlakte-interval en vliegverbod op het toegangsscherm, in het Dynamic Island en op de Apple Watch';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'Live activiteiten staan uit voor Submersion in de iOS-instellingen';
 
   @override
   String get safetyHub_noFly_disclaimer =>
@@ -57784,6 +57833,286 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get species_bowmouth_guitarfish_desc =>
       'Haaiachtige rog met een brede, ronde kop, stekelige kammen boven de ogen en over de rug en witte stippen op een grijze ondergrond, die op het zand bij riffen in de westelijke Indo-Pacific rust.';
+
+  @override
+  String get species_group_angelfish_name => 'Engelvis';
+
+  @override
+  String get species_group_angelfish_desc =>
+      'Hoog gebouwde, vaak fel getekende rifvis met een kleine bek en een stekel op elke wang.';
+
+  @override
+  String get species_group_barracuda_name => 'Barracuda';
+
+  @override
+  String get species_group_barracuda_desc =>
+      'Lange, zilverkleurige roofvis met vooruitstekende onderkaak en grote tanden, alleen of in een school.';
+
+  @override
+  String get species_group_butterflyfish_name => 'Vlindervis';
+
+  @override
+  String get species_group_butterflyfish_desc =>
+      'Kleine, platte, schijfvormige rifvis met een spitse snuit, vaak in paren te zien.';
+
+  @override
+  String get species_group_clownfish_name => 'Anemoonvis';
+
+  @override
+  String get species_group_clownfish_desc =>
+      'Kleine, felgekleurde rifvis met lichte banden die tussen de tentakels van een anemoon leeft.';
+
+  @override
+  String get species_group_frogfish_name => 'Voelsprietvis';
+
+  @override
+  String get species_group_frogfish_desc =>
+      'Bultige, goed gecamoufleerde vis die op zijn vinnen loopt en prooi lokt met een kleine hengel op zijn kop.';
+
+  @override
+  String get species_group_goby_name => 'Grondel';
+
+  @override
+  String get species_group_goby_desc =>
+      'Kleine bodemvis die op zand, koraal of spons rust en bij nadering wegschiet.';
+
+  @override
+  String get species_group_grouper_name => 'Tandbaars';
+
+  @override
+  String get species_group_grouper_desc =>
+      'Stevige vis met grote bek die bij richels en grotten wacht en erg groot kan worden.';
+
+  @override
+  String get species_group_lionfish_name => 'Koraalduivel';
+
+  @override
+  String get species_group_lionfish_desc =>
+      'Gestreepte vis met lange, waaiervormige vinnen en giftige stekels, vaak zwevend bij richels.';
+
+  @override
+  String get species_group_moray_eel_name => 'Murene';
+
+  @override
+  String get species_group_moray_eel_desc =>
+      'Gespierde aal zonder zijvinnen, meestal met de kop uit een gat terwijl de bek open en dicht gaat.';
+
+  @override
+  String get species_group_parrotfish_name => 'Papegaaivis';
+
+  @override
+  String get species_group_parrotfish_desc =>
+      'Kleurrijke rifvis met een snavel die vaak hoorbaar algen van koraal en rots schraapt.';
+
+  @override
+  String get species_group_pufferfish_name => 'Kogelvis';
+
+  @override
+  String get species_group_pufferfish_desc =>
+      'Ronde, traag zwemmende vis met een snavelvormige bek die zich bij gevaar kan opblazen.';
+
+  @override
+  String get species_group_scorpionfish_name => 'Schorpioenvis';
+
+  @override
+  String get species_group_scorpionfish_desc =>
+      'Gevlekte bodemvis met giftige rugstekels die stil ligt en makkelijk over het hoofd wordt gezien.';
+
+  @override
+  String get species_group_seahorse_name => 'Zeepaardje';
+
+  @override
+  String get species_group_seahorse_desc =>
+      'Rechtop zwemmende vis met een paardachtige kop die zich met zijn staart vasthoudt aan gras, koraal of touw.';
+
+  @override
+  String get species_group_triggerfish_name => 'Trekkervis';
+
+  @override
+  String get species_group_triggerfish_desc =>
+      'Hoog gebouwde vis met een kleine, sterke bek en een rugstekel die hij rechtop kan vastzetten; sommige verdedigen hun nest.';
+
+  @override
+  String get species_group_wrasse_name => 'Lipvis';
+
+  @override
+  String get species_group_wrasse_desc =>
+      'Actieve, vaak kleurrijke rifvis die vooral met zijn zijvinnen zwemt; sommige poetsen andere vissen.';
+
+  @override
+  String get species_group_shark_name => 'Haai';
+
+  @override
+  String get species_group_shark_desc =>
+      'Gestroomlijnde vis met een skelet van kraakbeen, vijf of meer kieuwspleten aan elke kant en een krachtige staart.';
+
+  @override
+  String get species_group_ray_name => 'Rog';
+
+  @override
+  String get species_group_ray_desc =>
+      'Platte verwant van de haaien met brede, vleugelachtige vinnen, rustend op de bodem of er vlak boven glijdend.';
+
+  @override
+  String get species_group_stingray_name => 'Pijlstaartrog';
+
+  @override
+  String get species_group_stingray_desc =>
+      'Platte, schijfvormige rog met een zweepachtige staart en giftige stekel, vaak half ingegraven in het zand.';
+
+  @override
+  String get species_group_manta_ray_name => 'Mantarog';
+
+  @override
+  String get species_group_manta_ray_desc =>
+      'Zeer grote rog met spitse vleugels en twee kopvinnen die in open water plankton filtert.';
+
+  @override
+  String get species_group_turtle_name => 'Zeeschildpad';
+
+  @override
+  String get species_group_turtle_desc =>
+      'Luchtademend zeereptiel met een schild en peddelvormige vinnen, vaak etend of rustend op riffen.';
+
+  @override
+  String get species_group_dolphin_name => 'Dolfijn';
+
+  @override
+  String get species_group_dolphin_desc =>
+      'Snel, sociaal zeezoogdier met een snuit of ronde kop dat bovenkomt om te ademen.';
+
+  @override
+  String get species_group_whale_name => 'Walvis';
+
+  @override
+  String get species_group_whale_desc =>
+      'Zeer groot zeezoogdier dat bovenkomt met een zichtbare spuit en soms onder water te horen is.';
+
+  @override
+  String get species_group_seal_or_sea_lion_name => 'Zeehond of zeeleeuw';
+
+  @override
+  String get species_group_seal_or_sea_lion_desc =>
+      'Speels zeezoogdier met vinpoten en snorharen dat onder water jaagt en op de kust rust.';
+
+  @override
+  String get species_group_anemone_name => 'Zeeanemoon';
+
+  @override
+  String get species_group_anemone_desc =>
+      'Zacht, vastzittend dier met een krans van netelende tentakels, vaak een thuis voor visjes of garnalen.';
+
+  @override
+  String get species_group_crab_name => 'Krab';
+
+  @override
+  String get species_group_crab_desc =>
+      'Dier met een hard schild en tien poten, het voorste paar meestal scharen, dat vaak zijwaarts loopt.';
+
+  @override
+  String get species_group_cuttlefish_name => 'Zeekat';
+
+  @override
+  String get species_group_cuttlefish_desc =>
+      'Breed gebouwde verwant van de pijlinktvis met een vinzoom rondom, die in een oogwenk van kleur en patroon wisselt.';
+
+  @override
+  String get species_group_jellyfish_name => 'Kwal';
+
+  @override
+  String get species_group_jellyfish_desc =>
+      'Drijvend, klokvormig dier met slepende tentakels die kunnen steken.';
+
+  @override
+  String get species_group_lobster_name => 'Kreeft';
+
+  @override
+  String get species_group_lobster_desc =>
+      'Langgerekt dier met een hard pantser en lange antennes dat zich overdag in spleten verstopt.';
+
+  @override
+  String get species_group_nudibranch_name => 'Zeenaaktslak';
+
+  @override
+  String get species_group_nudibranch_desc =>
+      'Kleine, vaak felgekleurde zeeslak zonder schelp, met veerachtige kieuwen of vingervormige uitsteeksels op de rug.';
+
+  @override
+  String get species_group_octopus_name => 'Octopus';
+
+  @override
+  String get species_group_octopus_desc =>
+      'Week dier met acht armen vol zuignappen dat in holen leeft en van kleur verandert om zich te verbergen.';
+
+  @override
+  String get species_group_sea_cucumber_name => 'Zeekomkommer';
+
+  @override
+  String get species_group_sea_cucumber_desc =>
+      'Zacht, worstvormig dier dat over de bodem kruipt en eet wat het uit het zand zeeft.';
+
+  @override
+  String get species_group_sea_star_name => 'Zeester';
+
+  @override
+  String get species_group_sea_star_desc =>
+      'Stervormig dier, meestal met vijf armen, dat zich op vele kleine zuigvoetjes voortbeweegt.';
+
+  @override
+  String get species_group_sea_urchin_name => 'Zee-egel';
+
+  @override
+  String get species_group_sea_urchin_desc =>
+      'Rond dier vol beweeglijke stekels dat algen graast en in spleten schuilt.';
+
+  @override
+  String get species_group_shrimp_name => 'Garnaal';
+
+  @override
+  String get species_group_shrimp_desc =>
+      'Klein, langgerekt dier met tien poten en lange antennes, vaak in anemonen of bezig vissen te poetsen.';
+
+  @override
+  String get species_group_squid_name => 'Pijlinktvis';
+
+  @override
+  String get species_group_squid_desc =>
+      'Torpedovormige zwemmer met tien armen en grote ogen, vaak in kleine groepjes zwevend boven het rif.';
+
+  @override
+  String get species_group_hard_coral_name => 'Hard koraal';
+
+  @override
+  String get species_group_hard_coral_desc =>
+      'Koraal met een hard kalkskelet in tak-, plaat-, blok- of hersenvorm dat riffen bouwt.';
+
+  @override
+  String get species_group_soft_coral_name => 'Zacht koraal';
+
+  @override
+  String get species_group_soft_coral_desc =>
+      'Buigzaam koraal zonder hard skelet dat meebeweegt met de stroming, vaak boomvormig of leerachtig.';
+
+  @override
+  String get species_group_kelp_name => 'Kelp';
+
+  @override
+  String get species_group_kelp_desc =>
+      'Groot bruinwier dat in koel water hoge onderwaterbossen vormt.';
+
+  @override
+  String get species_group_seagrass_name => 'Zeegras';
+
+  @override
+  String get species_group_seagrass_desc =>
+      'Bloeiende plant met grasachtige bladeren die op zandbodems weiden vormt en jonge dieren beschutting geeft.';
+
+  @override
+  String get species_group_sea_snake_name => 'Zeeslang';
+
+  @override
+  String get species_group_sea_snake_desc =>
+      'Luchtademende slang met een afgeplatte peddelstaart; de meeste zijn giftig maar bijten zelden duikers.';
 
   @override
   String get common_action_done => 'Gereed';
@@ -73145,6 +73474,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return 'Corrigeert: $fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return 'Voegt toe: $fields';
   }
@@ -73265,6 +73599,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · catalogus van $date';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest =>
+      'Geen exacte overeenkomst. Meest gelijkende modellen:';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {

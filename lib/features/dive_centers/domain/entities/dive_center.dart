@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/core/opening_hours/opening_hours.dart';
+
 /// Represents a dive center/operator
 class DiveCenter extends Equatable {
   final String id;
@@ -25,6 +27,10 @@ class DiveCenter extends Equatable {
   /// cylinders, for the trip fill forecast's deadline. Both or neither.
   final int? fillOpensAt;
   final int? fillClosesAt;
+
+  /// When the center is open, day by day (v570, issue #4667); null when not
+  /// recorded. Apart from the fill hours, which the forecast reads.
+  final OpeningHours? openingHours;
 
   /// Out of business (v313, #3379). Kept for past dives and statistics, but
   /// never offered as a nearby center in the picker.
@@ -66,6 +72,7 @@ class DiveCenter extends Equatable {
     this.notes = '',
     this.fillOpensAt,
     this.fillClosesAt,
+    this.openingHours,
     this.isPermanentlyClosed = false,
     this.logo,
     this.stampSvg,
@@ -143,6 +150,7 @@ class DiveCenter extends Equatable {
     String? notes,
     Object? fillOpensAt = _undefined,
     Object? fillClosesAt = _undefined,
+    Object? openingHours = _undefined,
     bool? isPermanentlyClosed,
     Object? logo = _undefined,
     Object? stampSvg = _undefined,
@@ -173,6 +181,9 @@ class DiveCenter extends Equatable {
       fillClosesAt: fillClosesAt == _undefined
           ? this.fillClosesAt
           : fillClosesAt as int?,
+      openingHours: openingHours == _undefined
+          ? this.openingHours
+          : openingHours as OpeningHours?,
       isPermanentlyClosed: isPermanentlyClosed ?? this.isPermanentlyClosed,
       logo: logo == _undefined ? this.logo : logo as Uint8List?,
       stampSvg: stampSvg == _undefined ? this.stampSvg : stampSvg as String?,
@@ -210,6 +221,7 @@ class DiveCenter extends Equatable {
     notes,
     fillOpensAt,
     fillClosesAt,
+    openingHours,
     isPermanentlyClosed,
     logo,
     stampSvg,

@@ -393,7 +393,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 533;
+  static const int currentSchemaVersion = 570;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -634,7 +634,17 @@ class AppDatabase extends _$AppDatabase {
   /// 442 are held until they update. Their own payloads still arrive here:
   /// they always carry both dates. The same rung adds the synced
   /// trip_checklist_items.due_offset_days, which older payloads omit.
-  static const int minimumCompatibleSchemaVersion = 442;
+  ///
+  /// Raised 442 -> 540 by animal groups (#5692): v540 adds the synced column
+  /// species.is_group, where false is one species. A peer below 540 drops
+  /// the flag. Once that peer upgrades, the column is false there, and its
+  /// next edit of the entry publishes an explicit false, which the merge
+  /// applies as a real value (only an omitted key is refilled from the local
+  /// row), turning the group into a species on every device. Peers below 540
+  /// are held until they update. Their own payloads still arrive here and
+  /// decode cleanly: a missing flag keeps this device's, or is false for an
+  /// entry new here.
+  static const int minimumCompatibleSchemaVersion = 540;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2263,6 +2273,15 @@ class AppDatabase extends _$AppDatabase {
     // (#6070, #6014); numbered 533: main holds 520, and 521 to 532 are
     // left for the ten open PRs that main has passed.
     533,
+    // v540: species.is_group, whether an entry is a group (issue #5692). A
+    // synced column, and the floor moves to it. Numbered 540: main is at 533,
+    // and open PRs it has passed will take the numbers before it.
+    540,
+    // v570: dive_centers.opening_hours (issue #4667). A nullable column an
+    // older peer omits, no backfill; the floor does not move. Renumbered
+    // from 474 as main passed it, last by #6110; numbered 570: main holds
+    // 540, and open PRs have taken the numbers up to 560.
+    570,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

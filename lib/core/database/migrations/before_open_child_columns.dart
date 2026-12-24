@@ -154,6 +154,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v402: sightings.seen_at_seconds (issue #5092), for the same reason.
     await _assertSightingSeenAtColumn();
 
+    // v540: species.is_group (issue #5692). Every species read selects the
+    // whole row, for the same reason.
+    await _assertSpeciesGroupColumn();
+
     // v357: dive_profile_series.is_edit (issue #4386). Every series read
     // selects the whole row, for the same reason as the tank columns.
     await _assertProfileSeriesIsEditColumn();
@@ -201,6 +205,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v500: dive_centers.stamp_svg (issue #6013). Every center read selects
     // the whole row.
     await _assertDiveCenterStampColumn();
+
+    // v570: dive_centers.opening_hours (issue #4667). Every center read
+    // selects the whole row.
+    await _assertDiveCenterOpeningHoursColumn();
 
     // v405: equipment.catalogue_id and equipment.catalogue_answers (issue
     // #5118). Every equipment read selects the whole row.
