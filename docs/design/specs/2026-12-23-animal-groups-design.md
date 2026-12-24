@@ -72,6 +72,7 @@ what was seen on a dive or at a site shows them, after the species.**
 | Insights: species spotted, most common sightings, best sites by variety, the new species observation, species seen on the site map | A trip day's list of what was seen |
 | Home: species total, new species, species seen lately, an outing's species count | A site's marine life section, expected species and the dive editor's suggestions from that site |
 | Species map: the number on a site's pin | Species map: the side list, a site's card and the map of one chosen group |
+| Insights map, sightings layer: a site's species count | Insights map, sightings layer: the diamonds (a group is a sighting), a site's card and the species picker |
 | Connections: its species and their search | Dive search and filters by species |
 
 Where one line sums up a list that shows both, it says both: **3 species, 1

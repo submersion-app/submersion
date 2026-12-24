@@ -10438,7 +10438,7 @@
   "insights_map_sightings_all": "すべての生物",
   "insights_map_card_sightings": "{count, plural, other{観察記録{count}件}}",
   "insights_map_card_seenOnDives": "{count, plural, other{{count}本のダイブで観察}}",
-  "insights_map_card_moreSpecies": "ほか{count}種",
+  "insights_map_card_moreSpecies": "ほか{count}件",
   "insights_map_legend_sightingsOffMap": "{count, plural, other{観察記録{count}件が地図上にありません}}",
   "insights_map_card_photos": "{count, plural, other{写真{count}枚}}",
   "insights_map_legend_photoSpot": "ここで撮影した写真",

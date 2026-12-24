@@ -33966,7 +33966,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String insights_map_card_moreSpecies(int count) {
-    return '另有 $count 种';
+    return '另有 $count 项';
   }
 
   @override

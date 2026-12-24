@@ -34488,7 +34488,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String insights_map_card_moreSpecies(int count) {
-    return 'ほか$count種';
+    return 'ほか$count件';
   }
 
   @override

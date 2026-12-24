@@ -10348,7 +10348,7 @@
   "insights_map_sightings_all": "所有物种",
   "insights_map_card_sightings": "{count, plural, other{{count} 条观察记录}}",
   "insights_map_card_seenOnDives": "{count, plural, other{在 {count} 次潜水中见到}}",
-  "insights_map_card_moreSpecies": "另有 {count} 种",
+  "insights_map_card_moreSpecies": "另有 {count} 项",
   "insights_map_legend_sightingsOffMap": "{count, plural, other{{count} 条观察记录不在地图上}}",
   "insights_map_card_photos": "{count, plural, other{{count} 张照片}}",
   "insights_map_legend_photoSpot": "在此拍摄的照片",
