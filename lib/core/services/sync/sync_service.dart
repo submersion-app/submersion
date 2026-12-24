@@ -531,14 +531,16 @@ class SyncService {
     _arrivals = await RepairDebt.begin(db);
   }
 
-  /// Repairs what the applies of this run brought, once. Filed under the
-  /// sync in the change log, or, with [quiet], nowhere: an adoption keeps
-  /// the library it takes over out of it.
+  /// Repairs what the applies of this run brought, once, and marks the links
+  /// to pass on ([SyncDataSerializer.resendReplacedLinks]). Filed under the
+  /// sync in the change log, or, with [quiet], nowhere: an adoption keeps the
+  /// library it takes over out of it, and has nothing to pass on.
   Future<void> _settleArrivals({bool quiet = false}) async {
     final debt = _arrivals;
     if (debt == null) return;
     _arrivals = null;
     if (quiet) {
+      _serializer.replacedLinks.clear();
       await ChangeLogScope.suppressed(
         debt.database,
         label: ChangeLogLabels.libraryReplaced,
@@ -549,6 +551,7 @@ class SyncService {
       );
       return;
     }
+    await _serializer.resendReplacedLinks();
     await ChangeLogScope.run(
       debt.database,
       source: ChangeLogSource.sync,
@@ -3632,6 +3635,7 @@ class SyncService {
               // Before the log: a log that fails is caught below, and the
               // delete still commits.
               _noteDeletedIdentification(entityType, local);
+              _serializer.noteDeletedLink(entityType, local);
               await _relayDeletion(
                 entityType: entityType,
                 recordId: recordId,
@@ -3710,6 +3714,7 @@ class SyncService {
 
           await _serializer.deleteRecord(entityType, recordId);
           _noteDeletedIdentification(entityType, local);
+          _serializer.noteDeletedLink(entityType, local);
           await _relayDeletion(
             entityType: entityType,
             recordId: recordId,
@@ -4961,6 +4966,7 @@ class SyncService {
               deletedAt: deletedAt,
             )) {
               // No newer remote edit -- the deletion wins; stay deleted.
+              _serializer.noteDeletedLink(entityType, record);
               continue;
             }
             // Remote edit is newer than the deletion: revive the record and

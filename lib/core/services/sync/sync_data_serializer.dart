@@ -5695,14 +5695,14 @@ class SyncDataSerializer {
   /// own ([parentGatedChildEntities]) without bumping the dive, which would
   /// risk clobbering a peer's newer edit to that dive under LWW.
   ///
+  /// A device where the two names never met holds the links on the losing
+  /// tag still. The repointed rows move them there ([dropRetaggedLinks]).
+  ///
   /// The residual gap is narrow and known: a junction referencing a tag folded
   /// away in an EARLIER sync run arrives with no alias to rewrite it, so
   /// `repairDanglingForeignKeys` drops it and that one dive loses the tag
-  /// locally until something touches it. The pending export alone does not
-  /// close it, because a receiver that already holds the junction row applies
-  /// `diveTags` with DO NOTHING and keeps the old tag id; closing it means a
-  /// durable alias table or an updating apply for that entity (PR #1033
-  /// review).
+  /// locally until something touches it. Closing it means a durable alias
+  /// table (PR #1033 review).
   Future<void> _foldTagInto({
     required String loser,
     required String survivor,
@@ -5772,6 +5772,7 @@ class SyncDataSerializer {
           entityType: junction.syncEntity,
           recordId: dropped,
         );
+        replacedLinks.add(junction.syncEntity, [parentId, survivor]);
         if (dropped == id) continue;
       }
       covered[parentId] = id;
@@ -6189,6 +6190,8 @@ class SyncDataSerializer {
   ///
   /// Junction rows are immutable (they are deleted and re-inserted with fresh
   /// ids, never edited), so declining to update an existing row loses nothing.
+  /// The one exception, a link moved to another tag, is made room for first
+  /// ([dropRetaggedLinks]).
   /// Which of the two ids survives is settled first by [_reconcileJunctionIds],
   /// so a later tombstone naming either device's id finds the row.
   ///
@@ -6775,25 +6778,46 @@ class SyncDataSerializer {
     _tickDivesForChild(entityType);
   }
 
+  /// The links that lost an id since [resendReplacedLinks] last ran.
+  final replacedLinks = ReplacedLinks();
+
+  /// Marks the rows that took the place of a dropped link for sync
+  /// ([ReplacedLinks.resend]). Call it after a pull.
+  Future<void> resendReplacedLinks() =>
+      replacedLinks.resend(_db, _syncRepository, tableOf: _tableNameFor);
+
+  /// Notes the link that [record] of [entityType] makes, whose id a peer's
+  /// deletion removed or refused, in [replacedLinks].
+  void noteDeletedLink(String entityType, Map<String, dynamic>? record) {
+    if (record == null) return;
+    replacedLinks.addRecord(entityType, _withTagAlias(record));
+  }
+
   /// Runs [apply], which writes [records], and records what settling them
   /// dropped. See [applySettlingLinks].
   Future<void> _settlingLinks(
     String entityType,
     List<Map<String, dynamic>> records,
     Future<void> Function() apply,
-  ) => applySettlingLinks(
-    _db,
-    _syncRepository,
-    entityType,
-    [for (final record in records) _withTagAlias(record)],
-    table: _tableNameFor(entityType),
-    relinked: {
-      for (final record in records)
-        if (_tagIdAliases.containsKey(record['tagId']))
-          if (record['id'] case final String id) id,
-    },
-    apply: apply,
-  );
+  ) async {
+    if (!settledLinkKeys.containsKey(entityType)) return apply();
+    final links = [for (final record in records) _withTagAlias(record)];
+    await dropRetaggedLinks(_db, entityType, links);
+    await applySettlingLinks(
+      _db,
+      _syncRepository,
+      entityType,
+      links,
+      table: _tableNameFor(entityType),
+      relinked: {
+        for (final record in records)
+          if (_tagIdAliases.containsKey(record['tagId']))
+            if (record['id'] case final String id) id,
+      },
+      replaced: replacedLinks,
+      apply: apply,
+    );
+  }
 
   /// The write behind [upsertRecord].
   Future<void> _upsertRecordApply(

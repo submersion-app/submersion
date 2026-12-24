@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
@@ -100,10 +101,11 @@ void main() {
   /// holding [expected] are left out, so a failure names only the others.
   Future<Map<String, List<String>>> otherThan(
     List<String> expected,
-    String device,
-  ) async {
+    String device, {
+    Set<String> unseen = const {},
+  }) async {
     await devices.use(device);
-    await devices.sync();
+    await devices.sync(unseen: unseen);
     return {
       for (final MapEntry(key: entity, value: table) in tables.entries)
         if (await devices.ids(table, pairOf(entity)) case final held
@@ -143,17 +145,21 @@ void main() {
     }
   });
 
-  test('a link only an old migration made here replaces a published one '
-      'on every device', () async {
-    // Device a has published before, so only what is marked goes out next.
-    // The other rows keep that small beside the base, which would otherwise
-    // be written again, whole.
+  /// Device a has published before, so only what is marked goes out next.
+  /// The other rows keep that small beside the base, which would otherwise
+  /// be written again, whole.
+  Future<void> publishTargets() async {
     await devices.use('a');
     await haveTargets();
     for (var i = 0; i < 300; i++) {
       await devices.insert('buddies', {'id': 'other-$i'});
     }
     await devices.sync();
+  }
+
+  test('a link only an old migration made here replaces a published one '
+      'on every device', () async {
+    await publishTargets();
     await devices.use('b');
     await devices.sync();
     await link('w2');
@@ -202,6 +208,69 @@ void main() {
     }
   });
 
+  group('a device that cannot read the file of the link that stays '
+      'has it from another', () {
+    // Device c links under w2 and never reads device b, which links under w1.
+    // The files of the one that joins first are read first.
+    for (final (name, joins, links) in [
+      ('they meet on a', ['b', 'c'], ['b', 'c']),
+      ('they met on b, which is read first', ['b', 'c'], ['c', 'b']),
+      ('they met on b, which is read last', ['c', 'b'], ['c', 'b']),
+    ]) {
+      test(name, () async {
+        await publishTargets();
+        Future<void> syncOf(String device) =>
+            devices.sync(unseen: {if (device == 'c') 'b'});
+        for (final device in joins) {
+          await devices.use(device);
+          await syncOf(device);
+        }
+        for (final device in links) {
+          await devices.use(device);
+          await link(device == 'b' ? 'w1' : 'w2');
+          await syncOf(device);
+        }
+        expect(await otherThan(['w1'], 'a'), isEmpty);
+        expect(await otherThan(['w1'], 'c', unseen: {'b'}), isEmpty);
+      });
+    }
+  });
+
+  test('a packed item keeps the bag of the copy that gave way', () async {
+    await devices.use('a');
+    await devices.insert('equipment', {'id': 'bag'});
+    await publishTargets();
+    await devices.use('b');
+    await devices.sync();
+    Future<void> pack(String id, {String? bag}) async {
+      await devices.insert('trip_equipment', {
+        'id': id,
+        ...pairOf('tripEquipment'),
+        'bag_equipment_id': bag,
+        if (bag != null) 'bag_hlc': await SyncRepository().issueRowClock(),
+      });
+      await SyncRepository().markRecordPending(
+        entityType: 'tripEquipment',
+        recordId: id,
+        localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
+      );
+    }
+
+    // Both publish before either reads the other.
+    await pack('w2', bag: 'bag');
+    await devices.sync();
+    await devices.use('a');
+    await pack('w1');
+    await devices.sync(unseen: {'b'});
+    for (final device in ['a', 'b', 'c', 'a', 'b']) {
+      await devices.use(device);
+      await devices.sync();
+      expect(await devices.ids('trip_equipment', {'bag_equipment_id': 'bag'}), [
+        'w1',
+      ], reason: device);
+    }
+  });
+
   group('two tags of one name become one tag', () {
     /// Makes tag [id], under a name of its own.
     Future<void> makeTag(String id) => devices.insert('tags', {
@@ -226,17 +295,28 @@ void main() {
       }
     }
 
-    /// Syncs [device] and answers its links, by table, other than [expected].
+    /// Syncs [device] and answers its links, by table, other than [expected],
+    /// which names the tag each link id is on.
     Future<Map<String, List<String>>> tagLinksOtherThan(
-      List<String> expected,
+      Map<String, String> expected,
       String device,
     ) async {
       await devices.use(device);
       await devices.sync();
       return {
         for (final scope in tagScopeTables)
-          if (await devices.ids(scope.junctionTable, const {}) case final held
-              when held.join() != expected.join())
+          if ([
+                for (final tag in ['tag-a', 'tag-b'])
+                  for (final id in await devices.ids(scope.junctionTable, {
+                    'tag_id': tag,
+                  }))
+                    '$id on $tag',
+              ]
+              case final held
+              when !setEquals(held.toSet(), {
+                for (final MapEntry(key: id, value: tag) in expected.entries)
+                  '$id on $tag',
+              }))
             scope.junctionTable: held,
       };
     }
@@ -253,26 +333,60 @@ void main() {
       );
     }
 
-    // The tag that stays is tag-a; its link has the lower or the higher id.
-    for (final (linkA, linkB) in [('w1', 'w2'), ('w2', 'w1')]) {
-      test('an item that carried both keeps one link '
-          '($linkA on the tag that stays)', () async {
+    /// Device b names tag-a and device a names tag-b, so that the two names
+    /// meet at a sync: on both devices, or on a alone when b [publishes]
+    /// first. Device a then no longer has tag-b to publish.
+    Future<void> nameAlike({required bool publishes}) async {
+      await devices.use('b');
+      await nameTag('tag-a', 'Wreck');
+      if (publishes) await devices.sync();
+      await devices.use('a');
+      await nameTag('tag-b', 'wreck');
+      await devices.sync();
+    }
+
+    for (final publishes in [false, true]) {
+      final meet = publishes ? 'on one device' : 'on both devices';
+
+      // The tag that stays is tag-a; its link has the lower or the higher id.
+      for (final (linkA, linkB) in [('w1', 'w2'), ('w2', 'w1')]) {
+        test('an item that carried both keeps one link '
+            '($linkA on the tag that stays, they meet $meet)', () async {
+          await devices.use('a');
+          await haveTargets();
+          await makeTag('tag-a');
+          await makeTag('tag-b');
+          await tagAll('tag-a', linkA);
+          await tagAll('tag-b', linkB);
+          await devices.sync();
+          expect(
+            await tagLinksOtherThan({linkA: 'tag-a', linkB: 'tag-b'}, 'b'),
+            isEmpty,
+          );
+          await nameAlike(publishes: publishes);
+          for (final device in ['b', 'a', 'c', 'b', 'a']) {
+            expect(
+              await tagLinksOtherThan({'w1': 'tag-a'}, device),
+              isEmpty,
+              reason: device,
+            );
+          }
+        });
+      }
+
+      test('an item that carried the tag that goes carries the other '
+          '(they meet $meet)', () async {
         await devices.use('a');
         await haveTargets();
         await makeTag('tag-a');
         await makeTag('tag-b');
-        await tagAll('tag-a', linkA);
-        await tagAll('tag-b', linkB);
+        await tagAll('tag-b', 'w1');
         await devices.sync();
-        expect(await tagLinksOtherThan(['w1', 'w2'], 'b'), isEmpty);
-        // Named apart on a, so the two names meet only at the sync.
-        await nameTag('tag-a', 'Wreck');
-        await devices.use('a');
-        await nameTag('tag-b', 'wreck');
-        await devices.sync();
-        for (final device in ['b', 'a', 'c', 'b', 'a']) {
+        expect(await tagLinksOtherThan({'w1': 'tag-b'}, 'b'), isEmpty);
+        await nameAlike(publishes: publishes);
+        for (final device in ['b', 'a', 'c']) {
           expect(
-            await tagLinksOtherThan(['w1'], device),
+            await tagLinksOtherThan({'w1': 'tag-a'}, device),
             isEmpty,
             reason: device,
           );
