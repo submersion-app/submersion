@@ -40,7 +40,7 @@ All are the builder's proposals.
 | --- | --- | --- |
 | 1 | Name | `ghcr.io/submersion-app/submersion-web` |
 | 2 | Which releases | Stable only. A beta tester has <https://beta.web.submersion.app>, and an image per merge would pile up |
-| 3 | Tags | For `v1.8.9.10100`: `1.8.9.10100`, `1.8.9` and `latest`. The last two move only when the tag is the release GitHub marks Latest and no stable release is newer, so publishing or promoting an older release adds its full tag and moves nothing |
+| 3 | Tags | For `v1.8.9.10100`: `1.8.9.10100`, `1.8.9` and `latest`. The last two move only when the tag is the release GitHub marks Latest and no stable release is newer, so publishing or promoting an older release adds its full tag and moves nothing. A release tagged without a build number has only the short tag, so it is refused once a newer build of its version is out |
 | 4 | Machines | `linux/amd64` and `linux/arm64`. The `Dockerfile` only copies files, so the ARM image needs no emulation |
 | 5 | Source | The `Dockerfile`, `nginx.conf` and files in the release's zip, unchanged |
 | 6 | Base image | `nginx:alpine` from the registry mirrors CI already uses, tried in the same order (#3424). `buildx --build-context` swaps the source, so the `Dockerfile` keeps its plain `FROM` |

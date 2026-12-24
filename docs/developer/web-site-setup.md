@@ -212,4 +212,6 @@ gh workflow run publish-web-image.yml --repo submersion-app/submersion -f tag=v1
 ```
 
 An older release can be published the same way: it gets its own full tag, and
-`latest` stays where it is.
+`latest` stays where it is. The exception is a release tagged without a build
+number, such as `v1.8.9`: its full tag is the short one, so the run refuses it
+once a newer build of that version is out.

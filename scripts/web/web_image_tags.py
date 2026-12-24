@@ -8,14 +8,16 @@ the release is the one GitHub marks Latest and no stable release is newer, so
 publishing an older release never takes anyone back to it: an older app
 cannot open a library a newer one has already upgraded in the visitor's
 browser. The mark alone is not enough, since promote.yml puts it on whatever
-it promotes and GitHub on any new release, older version or not.
+it promotes and GitHub on any new release, older version or not. A release
+tagged without a build number (v1.8.9) has only the short version for a tag,
+so it is refused once a newer build of that version is out.
 
 Usage: web_image_tags.py RELEASE_TAG LATEST_TAG STABLE_TAG...
 LATEST_TAG may be empty when no release is marked Latest. The STABLE_TAGs are
 every published stable release's; one that is not a version is passed over.
 Prints one tag per line, with a ::warning:: on stderr when the release marked
 Latest is not the newest; prints an ::error:: annotation and exits 1 for a
-tag that is not a stable release's.
+release that cannot be published.
 """
 
 import re
@@ -26,7 +28,7 @@ _STABLE_TAG = re.compile(r"v([0-9]+\.[0-9]+\.[0-9]+)(?:\.[0-9]+)?")
 
 
 class TagError(Exception):
-    """The tag does not name a stable release; the message says so."""
+    """The release cannot be published; the message says why."""
 
 
 def _version(tag):
@@ -50,9 +52,17 @@ def image_tags(release_tag, latest_tag, stable_tags):
             f"{release_tag!r} is not a stable release tag such as "
             "v1.8.9.10100; only stable releases get an image"
         )
+    short = match.group(1)
     tags = [release_tag[1:]]
+    if short in tags:
+        builds = [tag for tag in stable_tags if tag.startswith(f"v{short}.")]
+        newer = newer_release(release_tag, builds)
+        if newer is not None:
+            raise TagError(
+                f"{release_tag} has no build number, so its only image tag would "
+                f"be `{short}`, and that must not go back from the newer {newer}"
+            )
     if release_tag == latest_tag and newer_release(release_tag, stable_tags) is None:
-        short = match.group(1)
         if short not in tags:
             tags.append(short)
         tags.append("latest")

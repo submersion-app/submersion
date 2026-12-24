@@ -38,7 +38,7 @@ class ImageTagsTest(unittest.TestCase):
     def test_an_older_release_marked_latest_moves_nothing(self):
         # promote.yml marks whatever it promotes Latest, and GitHub does the
         # same for a tag pushed by hand, so the mark alone does not mean newest.
-        for tag in ("v1.8.9.10050", "v1.7.11.8300", "v1.8.9"):
+        for tag in ("v1.8.9.10050", "v1.7.11.8300"):
             with self.subTest(tag=tag):
                 self.assertEqual(
                     web_image_tags.image_tags(tag, tag, (tag, *STABLE)), [tag[1:]]
@@ -56,6 +56,22 @@ class ImageTagsTest(unittest.TestCase):
         self.assertEqual(
             web_image_tags.image_tags("v1.8.9", "v1.8.9", ("v1.8.9", "v1.8.8.10056")),
             ["1.8.9", "latest"],
+        )
+
+    def test_a_tag_without_a_build_number_never_takes_the_short_tag_back(self):
+        # Its full version is the short tag itself, which already names the
+        # newer build, so there is no tag left to publish it under.
+        for latest in ("v1.8.9", "v1.8.9.10100", ""):
+            with self.subTest(latest=latest):
+                with self.assertRaisesRegex(
+                    web_image_tags.TagError, r"v1\.8\.9\.10100"
+                ):
+                    web_image_tags.image_tags("v1.8.9", latest, ("v1.8.9", *STABLE))
+
+    def test_a_tag_without_a_build_number_is_published_beside_newer_versions(self):
+        self.assertEqual(
+            web_image_tags.image_tags("v1.8.6", "v1.8.9.10100", ("v1.8.6", *STABLE)),
+            ["1.8.6"],
         )
 
     def test_an_unknown_latest_release_moves_nothing(self):
