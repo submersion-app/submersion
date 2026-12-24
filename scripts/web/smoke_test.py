@@ -700,6 +700,10 @@ def test_view_only(page, clean_store):
     rows = open_dive_list(page)
     wait_for_view_only_bar(page)
     button(page, exact("Update now")).click(timeout=STEP_TIMEOUT_MS)
+    # Off the button: a mouse left on it opens its tooltip when it comes back,
+    # and an open tooltip's text joins the button's name ("Update now Update
+    # now"), which is then not found.
+    page.mouse.move(640, 450)
     wait_for_view_only_bar(page)
 
     rows.first.click(timeout=STEP_TIMEOUT_MS)
