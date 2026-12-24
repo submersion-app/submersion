@@ -226,11 +226,14 @@ class SyncResult {
 /// Progress callback for sync operations
 typedef SyncProgressCallback = void Function(SyncProgress progress);
 
-/// What a nearby apply merged (issue #3731).
+/// What a nearby apply merged (issue #3731). With [childrenMissingOf] it
+/// merged nothing: the payload brings back those rows, by type, without what
+/// went with them when they were deleted here.
 typedef NearbyApplyResult = ({
   int recordsApplied,
   int conflictsFound,
   int recordsFailed,
+  Map<String, Set<String>> childrenMissingOf,
 });
 
 /// A marine life identification a peer's tombstone deleted here, with the
@@ -301,12 +304,6 @@ class SyncConflict {
 
 /// Resolution choice for a conflict
 enum ConflictResolution { keepLocal, keepRemote, keepBoth }
-
-/// A foreign-key reference from a synced child record to a parent whose
-/// deletion is tracked in the deletion log. [nullable] distinguishes a cascade
-/// child (NOT NULL -> the row cannot exist without the parent) from a set-null
-/// reference (nullable -> the row survives with the reference cleared).
-typedef ParentRef = ({String field, String parent, bool nullable});
 
 /// Outcome of the library-epoch gate: either a [terminal] result the caller
 /// must return immediately (a pending replace was executed, the marker was
@@ -666,15 +663,37 @@ class SyncService {
   ///
   /// [peerSchemaVersion] is the peer's build, from its hello: a delete of
   /// held media it made is applied only from a build that keeps such media.
+  ///
+  /// [childrenOf] is given for a peer that can send what a row lost when it
+  /// was deleted here: the rows it was asked to. A payload that brings back
+  /// any other is not applied, and the result names them. That is looked up
+  /// in the turn of the merge itself, as a sync that ran before it can have
+  /// deleted one.
   Future<NearbyApplyResult> applyNearbyPayload(
     SyncPayload payload, {
     required DateTime? lastSync,
     String? peerDeviceId,
     int? peerSchemaVersion,
+    Map<String, Set<String>>? childrenOf,
   }) {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
     _recordWriterSchema(peerDeviceId, peerSchemaVersion);
     return SyncCoordinator.run(() async {
+      if (childrenOf != null) {
+        final missing = {
+          for (final MapEntry(key: type, value: ids)
+              in (await _parentsRevivedBy(payload)).entries)
+            type: ids.difference(childrenOf[type] ?? const {}),
+        }..removeWhere((_, ids) => ids.isEmpty);
+        if (missing.isNotEmpty) {
+          return (
+            recordsApplied: 0,
+            conflictsFound: 0,
+            recordsFailed: 0,
+            childrenMissingOf: missing,
+          );
+        }
+      }
       try {
         return await _finishNearbyApply(
           await _applyRemotePayload(payload, lastSync),
@@ -726,6 +745,48 @@ class SyncService {
         clearable: applied.clearable,
       ),
       recordsFailed: applied.recordsFailed,
+      childrenMissingOf: const <String, Set<String>>{},
+    );
+  }
+
+  /// The rows [payload] brings back here, by type: each was deleted, and what
+  /// a delete takes with it is gone with it ([parentRefs]). A peer that sends
+  /// by clocks alone leaves that out, as rows this device has.
+  Future<Map<String, Set<String>>> _parentsRevivedBy(
+    SyncPayload payload,
+  ) async {
+    final parentTypes = {
+      for (final refs in parentRefs.values)
+        for (final ref in refs)
+          if (!ref.nullable) ref.parent,
+    };
+    final (deletedAt: tombstones, clocks: tombstoneClocks) =
+        await _deletionMaps();
+    final rows = payload.data.toJson();
+    final stamps = {
+      for (final type in parentTypes)
+        if (tombstones[type]?.isNotEmpty == true)
+          type: {
+            for (final row in (rows[type] as List).cast<Map<String, dynamic>>())
+              ?recordIdForEntity(type, row): _parentStamp(type, row),
+          },
+    };
+    return _revivedParents(
+      parentTypes: parentTypes,
+      stamps: stamps,
+      tombstones: tombstones,
+      tombstoneClocks: tombstoneClocks,
+      contradicted: _contradictedHere(
+        {
+          for (final MapEntry(key: type, value: live) in stamps.entries)
+            type: {
+              for (final d in payload.deletions[type] ?? const <SyncDeletion>[])
+                if (live.containsKey(d.id)) d.id,
+            },
+        },
+        deletions: payload.deletions,
+        tombstoneClocks: tombstoneClocks,
+      ),
     );
   }
 
@@ -4260,7 +4321,6 @@ class SyncService {
     return kept;
   }
 
-  @visibleForTesting
   static const Map<String, List<ParentRef>> parentRefs = {
     'dives': [
       (field: 'siteId', parent: 'diveSites', nullable: true),
