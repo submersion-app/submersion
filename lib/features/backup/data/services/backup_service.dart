@@ -65,6 +65,7 @@ part 'backup_service_copy_out.dart';
 part 'backup_service_extra_copies.dart';
 part 'backup_service_image_restore.dart';
 part 'backup_service_pruning.dart';
+part 'backup_service_recording.dart';
 part 'backup_service_retention.dart';
 
 /// A backups directory ready to write into, plus [release] to call when the
@@ -73,8 +74,12 @@ part 'backup_service_retention.dart';
 /// is a no-op.
 class BackupDirLease {
   final String path;
+
+  /// Whether [path] is the default standing in for a chosen folder that could
+  /// not be reached.
+  final bool fellBack;
   final Future<void> Function() _release;
-  const BackupDirLease(this.path, this._release);
+  const BackupDirLease(this.path, this._release, {this.fellBack = false});
 
   Future<void> release() => _release();
 }
@@ -200,6 +205,11 @@ class BackupService {
   /// carries on without one (issue #4572). Injectable for tests.
   final Duration _cloudListingTimeout;
 
+  /// Set for the background isolate: a backup folder it cannot reach there
+  /// is not thereby dead, so the setting is left alone. See
+  /// [resolveBackupsDirectoryLeased].
+  final bool _keepUnresolvedBookmark;
+
   /// The default for [_cloudListingTimeout]: generous for a slow mobile
   /// network, and well inside the 10 minutes Android gives a background
   /// worker after its upload.
@@ -243,6 +253,7 @@ class BackupService {
     restoreImage,
     Future<void> Function(String replacedPath)? retireLibrary,
     Duration cloudListingTimeout = defaultCloudListingTimeout,
+    bool keepUnresolvedBookmark = false,
   }) : _dbAdapter = dbAdapter,
        _preferences = preferences,
        _cloudProvider = cloudProvider,
@@ -261,7 +272,8 @@ class BackupService {
        _restoreImage = restoreImage ?? DatabaseService.instance.restoreImage,
        _retireLibrary =
            retireLibrary ?? DatabaseService.instance.retireWebLibrary,
-       _cloudListingTimeout = cloudListingTimeout;
+       _cloudListingTimeout = cloudListingTimeout,
+       _keepUnresolvedBookmark = keepUnresolvedBookmark;
 
   // ===========================================================================
   // Backup
@@ -286,16 +298,21 @@ class BackupService {
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.backup);
     _log.info('Starting backup (automatic: $isAutomatic)');
+    await _reloadPreferences();
     // Resolve where the backup goes (filesystem dir or Android SAF tree) and
     // arm any security-scoped access; release it once the write+prune are done.
     final lease = await BackupService.resolveBackupTargetLeased(
       _preferences,
       saf: _safPort,
+      keepUnresolvedBookmark: _keepUnresolvedBookmark,
     );
-    // Read right after resolving, so a dead folder grant the resolver just
-    // reset counts as the default, and a folder change during the write
-    // cannot relabel the copy this target receives.
-    final toChosenFolder = _preferences.getSettings().backupLocation != null;
+    if (lease.fellBack) {
+      _log.warning('Backup folder unreachable, using the default folder');
+    }
+    // Read right after resolving, so a folder change during the write cannot
+    // relabel the copy this target receives.
+    final toChosenFolder =
+        !lease.fellBack && _preferences.getSettings().backupLocation != null;
     try {
       return await _performBackupInto(
         lease.target,
@@ -326,6 +343,7 @@ class BackupService {
     // Extra copies (issue #3782) ride on the main copy's switch, and run
     // even when the main copy's own account cannot be reached.
     final wantsExtras = settings.cloudBackupEnabled && _extraCopies.isNotEmpty;
+    final awaitsCopies = wantsCopy || wantsExtras;
     ({String? fileId, String? accountId, bool needsSignIn}) copy = (
       fileId: null,
       accountId: null,
@@ -335,40 +353,69 @@ class BackupService {
       copies: const [],
       missed: const [],
     );
-    // Every copy uploads the same stored bytes from [path] as [name].
-    Future<void> copyOut(String path, String name) => _withSharedUploadSource(
-      path,
-      name,
-      share: wantsExtras,
-      upload: (path, name) async {
-        if (wantsCopy) copy = await _copyToCloud(path, name);
-        if (wantsExtras) extras = await _copyToExtras(path, name);
-      },
-    );
+    late BackupRecord record;
+    // Runs once the backup is stored as [name]: records it, then copies it
+    // off the device. Every copy uploads the same stored bytes from [path].
+    Future<void> recordAndCopyOut(
+      BackupWriteResult stored,
+      String path,
+      String name,
+    ) async {
+      final counts = await _getDiveSiteCounts();
+      record = BackupRecord(
+        id: _uuid.v4(),
+        filename: name,
+        timestamp: DateTime.now(),
+        sizeBytes: stored.sizeBytes,
+        location: BackupLocation.local,
+        diveCount: counts.diveCount,
+        siteCount: counts.siteCount,
+        // A filesystem path or a content:// document URI.
+        localPath: stored.ref,
+        isAutomatic: isAutomatic,
+        pinned: pin,
+        note: note,
+      );
+      await _recordStored(
+        record,
+        settings: settings,
+        toChosenFolder: toChosenFolder,
+        awaitsCopies: awaitsCopies,
+      );
+      if (!awaitsCopies) return;
+      await _withSharedUploadSource(
+        path,
+        name,
+        share: wantsExtras,
+        upload: (path, name) async {
+          if (wantsCopy) copy = await _copyToCloud(path, name);
+          if (wantsExtras) extras = await _copyToExtras(path, name);
+        },
+      );
+      record = await _recordCopies(
+        record,
+        settings: settings,
+        toChosenFolder: toChosenFolder,
+        copy: copy,
+        extras: extras,
+      );
+    }
 
-    final String ref;
-    final int sizeBytes;
-    final String storedName;
     if (encKey == null) {
-      storedName = filename;
-      // Write the backup; ref is a filesystem path or a content:// document
-      // URI, and the size comes back with it. A SAF ref has no File length to
+      // The size comes back with the ref. A SAF ref has no File length to
       // ask, and the live database file's length is not the answer either: the
       // export is compacted and folds in rows that were still in the WAL.
-      final written = await target.write(
+      await target.write(
         _dbAdapter,
         filename,
         note: note,
-        whileWritten: wantsCopy || wantsExtras
-            ? (path) => copyOut(path, filename)
-            : null,
+        whileWritten: (stored, path) =>
+            recordAndCopyOut(stored, path, filename),
       );
-      ref = written.ref;
-      sizeBytes = written.sizeBytes;
     } else {
       // Backup encryption on: encrypt to a temp .sbe off to the side, then
       // write that into the target (filesystem copy or SAF stream).
-      storedName =
+      final storedName =
           p.basenameWithoutExtension(filename) + BackupCrypto.fileExtension;
       final tempDir = await resolveSyncTempDir();
       // Per-invocation prefix so a foreground backup/share and the scheduled
@@ -387,73 +434,20 @@ class BackupService {
           libraryKeyId: encKey.libraryKeyId,
           keyslotBytes: encKey.keyslotBytes,
         );
-        ref = await target.writeSource(tempSbe, storedName);
-        sizeBytes = await File(tempSbe).length();
-        await copyOut(tempSbe, storedName);
+        // Now, not only in the cleanup below: a run stopped during the upload
+        // never gets there, and would leave the logbook readable on disk.
+        await _deleteTempQuietly(tempPlain);
+        final ref = await target.writeSource(tempSbe, storedName);
+        await recordAndCopyOut(
+          BackupWriteResult(ref, await File(tempSbe).length()),
+          tempSbe,
+          storedName,
+        );
       } finally {
-        for (final t in [tempPlain, tempSbe]) {
-          final f = File(t);
-          if (await f.exists()) {
-            try {
-              await f.delete();
-            } catch (_) {
-              // best-effort temp cleanup
-            }
-          }
-        }
+        await _deleteTempQuietly(tempPlain);
+        await _deleteTempQuietly(tempSbe);
       }
     }
-
-    // Get dive and site counts
-    final counts = await _getDiveSiteCounts();
-    final cloudFileId = copy.fileId;
-    final uploadAccountId = copy.accountId;
-    final location = cloudFileId != null
-        ? BackupLocation.both
-        : BackupLocation.local;
-
-    final record = BackupRecord(
-      id: _uuid.v4(),
-      filename: storedName,
-      timestamp: DateTime.now(),
-      sizeBytes: sizeBytes,
-      location: location,
-      diveCount: counts.diveCount,
-      siteCount: counts.siteCount,
-      cloudFileId: cloudFileId,
-      cloudAccountId: cloudFileId == null ? null : uploadAccountId,
-      localPath: ref,
-      isAutomatic: isAutomatic,
-      pinned: pin,
-      note: note,
-      extraCloudCopies: extras.copies,
-    );
-
-    // Persist record and update last backup time
-    await _preferences.addRecord(record);
-    await _preferences.setLastBackupTime(record.timestamp);
-    // Settings > Data health: a cloud copy the diver asked for and did not
-    // get. Every backup overwrites it, so one that uploads clears it.
-    await _preferences.setLastCloudCopyMissing(
-      settings.cloudBackupEnabled && location == BackupLocation.local,
-    );
-    await _preferences.setLastCloudCopyNeedsSignIn(copy.needsSignIn);
-    await _preferences.setLastExtraCopyMissingIds(extras.missed);
-    // An extra copy (issue #3782) puts the backup off the device too, when
-    // the main copy did not.
-    final reachedAccountId = location == BackupLocation.both
-        ? uploadAccountId
-        : extras.copies.firstOrNull?.accountId;
-    final offDevice =
-        location == BackupLocation.both || extras.copies.isNotEmpty;
-    await _preferences.setLastBackupDestination(
-      offDevice
-          ? LastBackupDestination.cloud
-          : toChosenFolder
-          ? LastBackupDestination.folder
-          : LastBackupDestination.device,
-      cloudAccountId: offDevice ? reachedAccountId : null,
-    );
 
     // Other devices see a pin only through its marker (issue #3503). Written
     // after the bookkeeping above, which a slow upload must not hold up, and
@@ -478,6 +472,7 @@ class BackupService {
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.backup);
     _log.info('Exporting backup to: $destinationPath');
+    await _reloadPreferences();
     final normalizedNote = normalizeBackupNote(note);
 
     final encKey = await _activeBackupKey();
@@ -1744,9 +1739,15 @@ class BackupService {
   /// reset to the sandbox default rather than left broken -- this is what
   /// self-heals an already-stored dead path. On other platforms, and for the
   /// default location, the path is returned directly with a no-op release.
+  ///
+  /// With [keepUnresolvedBookmark] such a location is kept, and only this run
+  /// uses the default. That is for a background run (issue #6088): not
+  /// reaching the folder from there, on a phone that may be locked, does not
+  /// show that the folder is gone.
   static Future<BackupDirLease> resolveBackupsDirectoryLeased(
     BackupPreferences preferences, {
     BackupBookmarkPort? bookmarks,
+    bool keepUnresolvedBookmark = false,
   }) async {
     final custom = preferences.getSettings().backupLocation;
     if (custom == null) {
@@ -1800,6 +1801,7 @@ class BackupService {
         return BackupDirLease(
           await resolveDefaultBackupsDirectory(),
           _noRelease,
+          fellBack: true,
         );
       }
     }
@@ -1827,8 +1829,14 @@ class BackupService {
     }
     // No bookmark, or it could not be resolved: the custom location is unusable
     // on this platform. Reset to the sandbox default so backups keep working.
-    await preferences.setBackupLocation(null); // clears location + bookmark
-    return BackupDirLease(await resolveDefaultBackupsDirectory(), _noRelease);
+    if (!keepUnresolvedBookmark) {
+      await preferences.setBackupLocation(null); // clears location + bookmark
+    }
+    return BackupDirLease(
+      await resolveDefaultBackupsDirectory(),
+      _noRelease,
+      fellBack: true,
+    );
   }
 
   /// Resolves where the next backup goes as a [BackupTarget]. A `content://`
@@ -1840,6 +1848,7 @@ class BackupService {
     BackupPreferences preferences, {
     BackupBookmarkPort? bookmarks,
     BackupSafPort? saf,
+    bool keepUnresolvedBookmark = false,
   }) async {
     final custom = preferences.getSettings().backupLocation;
     if (custom != null && isSafRef(custom)) {
@@ -1851,15 +1860,24 @@ class BackupService {
         // subtitle reverts to the default, signaling a re-pick is needed.
         await preferences.setBackupLocation(null);
         final dir = await resolveDefaultBackupsDirectory();
-        return BackupTargetLease(FilesystemBackupTarget(dir), _noRelease);
+        return BackupTargetLease(
+          FilesystemBackupTarget(dir),
+          _noRelease,
+          fellBack: true,
+        );
       }
       return BackupTargetLease(SafBackupTarget(custom, port), _noRelease);
     }
     final lease = await resolveBackupsDirectoryLeased(
       preferences,
       bookmarks: bookmarks,
+      keepUnresolvedBookmark: keepUnresolvedBookmark,
     );
-    return BackupTargetLease(FilesystemBackupTarget(lease.path), lease.release);
+    return BackupTargetLease(
+      FilesystemBackupTarget(lease.path),
+      lease.release,
+      fellBack: lease.fellBack,
+    );
   }
 
   static Future<void> _noRelease() async {}

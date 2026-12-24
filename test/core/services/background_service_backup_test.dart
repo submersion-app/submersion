@@ -11,12 +11,14 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/models/log_entry.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/background_service.dart';
+import 'package:submersion/core/services/backup_bookmark_service.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/backup/domain/entities/backup_copy_account.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
+import 'package:submersion/features/backup/domain/entities/backup_settings.dart';
 import 'package:submersion/features/backup/domain/entities/extra_cloud_copy.dart';
 
 import '../../helpers/mock_channels.dart';
@@ -265,6 +267,31 @@ void main() {
         notifications.single.cloudCopyMissing,
         isFalse,
         reason: 'no cloud copy was ever asked for, so none is missing',
+      );
+    });
+
+    // Issue #6088: the background engine may be unable to reach the folder
+    // while the phone is locked, which does not make the folder dead.
+    test('a backup folder it cannot reach stays the chosen one', () async {
+      BackupBookmarkService.debugSupportedOverride = true;
+      addTearDown(() => BackupBookmarkService.debugSupportedOverride = null);
+      final prefs = await seedPrefs(cloudBackupEnabled: false);
+      final preferences = BackupPreferences(prefs);
+      await preferences.setBackupLocation('/icloud/dir');
+      await preferences.setBackupLocationBookmark([1, 2, 3]);
+
+      await run(prefs);
+
+      final settings = preferences.getSettings();
+      expect(settings.backupLocation, '/icloud/dir');
+      expect(preferences.getBackupLocationBookmark(), [1, 2, 3]);
+      expect(settings.lastBackupDestination, LastBackupDestination.device);
+      expect(
+        p.isWithin(
+          _isolatedTempDir.path,
+          preferences.getHistory().single.localPath!,
+        ),
+        isTrue,
       );
     });
 

@@ -316,6 +316,7 @@ Future<BackupService> buildScheduledBackupService({
     encryptionKeyStore: encryptionKeyStore,
     syncPreferences: SyncPreferences(prefs),
     backupEncryptionKeyStore: BackupEncryptionKeyStore(),
+    keepUnresolvedBookmark: true,
   );
 }
 
