@@ -6514,6 +6514,18 @@ class AppLocalizationsEn extends AppLocalizations {
   String get courses_label_cost => 'Cost';
 
   @override
+  String get courses_label_plannedCost => 'Planned cost';
+
+  @override
+  String courses_costFromTrip(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String get courses_costSetByTrip =>
+      'Trip costs set this course\'s cost. What you type here isn\'t counted.';
+
+  @override
   String get courses_label_location => 'Location';
 
   @override
@@ -22529,7 +22541,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_overlayExport_noVideoHere =>
-      'Video export isn\'t available on Linux';
+      'Exporting videos needs ffmpeg with x264. Install it, then try again.';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {
@@ -28870,6 +28882,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveCount => 'Dive count';
+
+  @override
+  String get settings_conflict_field_divesEach => 'Dives in each';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'Cost line';
 
   @override
   String get settings_conflict_field_diveDetailLayout => 'Dive detail layout';
@@ -72647,7 +72665,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveLog_edit_costFromPriceList => 'From the center\'s price list';
 
   @override
+  String diveLog_edit_costSetByPackage(String name, String amount) {
+    return '$name sets this dive\'s cost ($amount). What you type here isn\'t counted.';
+  }
+
+  @override
   String get diveLog_detail_label_cost => 'Cost';
+
+  @override
+  String get diveLog_detail_label_plannedCost => 'Planned cost';
+
+  @override
+  String diveLog_detail_costFrom(String name) {
+    return 'From $name';
+  }
 
   @override
   String get trips_detail_tab_costs => 'Costs';
@@ -72714,6 +72745,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_costs_errorLoading => 'Couldn\'t load the costs';
 
   @override
+  String trips_costs_diveName(int number) {
+    return 'Dive $number';
+  }
+
+  @override
+  String get trips_costs_diveUnnumbered => 'A dive';
+
+  @override
+  String trips_costs_divesUsedShort(int used, int covered, int left) {
+    return '$used of $covered dives used, $left left';
+  }
+
+  @override
+  String trips_costs_divesOver(int used, int covered) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: '$used dives',
+      one: '$used dive',
+    );
+    return '$_temp0 on a package of $covered';
+  }
+
+  @override
+  String trips_costs_moreAtCenter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count more dives',
+      one: '$count more dive',
+    );
+    return '$_temp0 at this center';
+  }
+
+  @override
+  String trips_costs_packageDivesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count package dives',
+      one: '$count package dive',
+    );
+    return '$_temp0 left';
+  }
+
+  @override
+  String trips_costs_diveOnParentLine(String line, String trip) {
+    return 'On $line, $trip';
+  }
+
+  @override
   String get trips_costs_sheetTitleNew => 'New cost line';
 
   @override
@@ -72739,6 +72821,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trips_costs_quantityInvalid => 'Enter a quantity above zero';
+
+  @override
+  String get trips_costs_divesEachLabel => 'Dives in each';
+
+  @override
+  String get trips_costs_divesEachInvalid =>
+      'Enter a whole number of 1 or more';
+
+  @override
+  String trips_costs_divesEachFromPrice(int count) {
+    return 'Use $count from the price list';
+  }
+
+  @override
+  String trips_costs_divesInAll(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dives',
+      one: '$count dive',
+    );
+    return '$_temp0 in all, $amount a dive';
+  }
+
+  @override
+  String get trips_costs_divesRow => 'Dives';
+
+  @override
+  String trips_costs_divesUsed(int used, int covered, int left, String amount) {
+    return '$used of $covered used, $left left ($amount)';
+  }
+
+  @override
+  String trips_costs_divesReleased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'its $count dives',
+      one: 'its dive',
+    );
+    return 'Saving this releases $_temp0';
+  }
+
+  @override
+  String get trips_costs_chooseDives => 'Dives on this package';
+
+  @override
+  String trips_costs_chooseCount(int ticked, int covered) {
+    return '$ticked of $covered';
+  }
+
+  @override
+  String get trips_costs_allUsed =>
+      'All dives are used. Untick one to swap it.';
+
+  @override
+  String trips_costs_tooMany(int count) {
+    return 'Untick $count to fit the package';
+  }
+
+  @override
+  String get trips_costs_tickCenter => 'Tick dives at this center';
+
+  @override
+  String trips_costs_ownCostSetAside(String amount) {
+    return 'Has its own cost ($amount), not counted while on a package';
+  }
+
+  @override
+  String trips_costs_ownCostUntilPaid(String amount) {
+    return 'Has its own cost ($amount), counted until this is paid';
+  }
+
+  @override
+  String trips_costs_onOtherLine(String name) {
+    return 'On $name';
+  }
+
+  @override
+  String get trips_costs_noLoggedDives => 'This trip has no logged dives yet';
+
+  @override
+  String get trips_costs_useDives => 'Use these dives';
+
+  @override
+  String get trips_costs_courseLabel => 'Course (optional)';
+
+  @override
+  String get trips_costs_noCourse => 'None';
 
   @override
   String get trips_costs_estimate_center => 'Dive center';

@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/text/join_sentences.dart';
 import 'package:submersion/core/theme/backdrop_color.dart';
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/core/tide/entities/tide_extremes.dart';
 import 'package:submersion/core/tide/entities/tide_prediction.dart';
 import 'package:submersion/core/utils/number_display.dart';
@@ -510,7 +511,10 @@ class _TideChartState extends State<TideChart> {
                             fitInsideHorizontally: true,
                             fitInsideVertically: true,
                             getTooltipColor: (spot) =>
-                                colorScheme.inverseSurface,
+                                ChartTooltipColors.background,
+                            tooltipBorder: const BorderSide(
+                              color: ChartTooltipColors.outline,
+                            ),
                             getTooltipItems: (touchedSpots) {
                               return touchedSpots.map((spot) {
                                 if (spot.barIndex != 0) return null;
@@ -537,16 +541,17 @@ class _TideChartState extends State<TideChart> {
                                 return LineTooltipItem(
                                   '$timeStr\n',
                                   TextStyle(
-                                    color: colorScheme.onInverseSurface
-                                        .withValues(alpha: 0.7),
+                                    color: ChartTooltipColors.text.withValues(
+                                      alpha: 0.7,
+                                    ),
                                     fontSize: TideChart.axisFontSize,
                                   ),
                                   children: [
                                     TextSpan(
                                       text:
                                           '${formatFixedForDisplay(displayHeight, 2)}${widget.depthUnit.symbol}\n',
-                                      style: TextStyle(
-                                        color: colorScheme.onInverseSurface,
+                                      style: const TextStyle(
+                                        color: ChartTooltipColors.text,
                                         fontWeight: FontWeight.bold,
                                         fontSize: 16,
                                       ),
@@ -554,7 +559,7 @@ class _TideChartState extends State<TideChart> {
                                     TextSpan(
                                       text: dateStr,
                                       style: TextStyle(
-                                        color: colorScheme.onInverseSurface
+                                        color: ChartTooltipColors.text
                                             .withValues(alpha: 0.7),
                                         fontSize: TideChart.axisFontSize,
                                       ),

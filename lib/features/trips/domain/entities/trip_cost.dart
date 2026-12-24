@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
@@ -31,6 +33,17 @@ class TripCost extends Equatable {
   final DateTime? paidOn;
   final String notes;
   final int sortOrder;
+
+  /// How many dives one of [quantity] covers, for a dive package; null while
+  /// the diver has not said (issue #5959).
+  final int? divesEach;
+
+  /// The course a course line pays for.
+  final String? courseId;
+
+  /// The dives that used this line, oldest first: only those that count
+  /// (`trip_cost_dive_sql.dart`).
+  final List<String> diveIds;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -49,6 +62,9 @@ class TripCost extends Equatable {
     this.paidOn,
     this.notes = '',
     this.sortOrder = 0,
+    this.divesEach,
+    this.courseId,
+    this.diveIds = const [],
     required this.createdAt,
     required this.updatedAt,
   });
@@ -57,6 +73,32 @@ class TripCost extends Equatable {
   double get total => quantity * unitAmount;
 
   bool get isPaid => status == TripCostStatus.paid;
+
+  /// How many whole dives the line covers: a package's count times its
+  /// quantity, a single dive line's quantity, and none for any other kind.
+  /// `tripCostDivesCoveredSql` is the same count in SQL.
+  int get divesCovered {
+    final each = switch (kind) {
+      PriceKind.divePackage => divesEach ?? 0,
+      PriceKind.singleDive => 1,
+      _ => 0,
+    };
+    // The small addend keeps 2.3 of a 10-dive package at 23, not 22.
+    return (quantity * each + 0.000001).floor();
+  }
+
+  /// How many covered dives are not used yet.
+  int get divesLeft => math.max(0, divesCovered - diveIds.length);
+
+  /// What one dive on the line costs, or null when it covers none. Past the
+  /// count it is spread over every dive, so the shares never add up to more
+  /// than the line's [total].
+  double? get diveShare =>
+      divesCovered < 1 ? null : total / math.max(divesCovered, diveIds.length);
+
+  /// Whether the line sets the cost of its dives: only money actually spent
+  /// does.
+  bool get setsDiveCost => isPaid && divesCovered > 0;
 
   /// A stored status name, tolerating a value this build does not know as
   /// planned, so an unknown line never counts as spent.
@@ -78,6 +120,9 @@ class TripCost extends Equatable {
     Object? paidOn = _undefined,
     String? notes,
     int? sortOrder,
+    Object? divesEach = _undefined,
+    Object? courseId = _undefined,
+    List<String>? diveIds,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => TripCost(
@@ -99,6 +144,9 @@ class TripCost extends Equatable {
     paidOn: paidOn == _undefined ? this.paidOn : paidOn as DateTime?,
     notes: notes ?? this.notes,
     sortOrder: sortOrder ?? this.sortOrder,
+    divesEach: divesEach == _undefined ? this.divesEach : divesEach as int?,
+    courseId: courseId == _undefined ? this.courseId : courseId as String?,
+    diveIds: diveIds ?? this.diveIds,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -119,6 +167,9 @@ class TripCost extends Equatable {
     paidOn,
     notes,
     sortOrder,
+    divesEach,
+    courseId,
+    diveIds,
     createdAt,
     updatedAt,
   ];
