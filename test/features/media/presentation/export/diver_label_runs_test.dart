@@ -140,6 +140,18 @@ void main() {
     expect(runs.last.keys.first.ms, 2100);
   });
 
+  test('a track with no names draws nothing', () {
+    final nameless = _diver(names: const []);
+    expect(
+      diverLabelRuns(tracks: [nameless], clipMs: 4000, frame: _frame, scale: 1),
+      isEmpty,
+    );
+    expect(
+      diverKeysAt(tracks: [nameless], ms: 2000, frame: _frame, scale: 1),
+      isEmpty,
+    );
+  });
+
   test('the keys at one moment, for the preview', () {
     final keys = diverKeysAt(
       tracks: [_diver()],

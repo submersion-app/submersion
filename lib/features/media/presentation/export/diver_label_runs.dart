@@ -35,8 +35,9 @@ List<(String, LabelKey)> diverKeysAt({
   required double scale,
 }) => [
   for (final track in tracks)
-    if (smoothedPathBoxAt(track.path, ms) case final box?)
-      (track.nameAt(ms), labelKeyFor(box, ms, frame: frame, scale: scale)),
+    if (track.nameAt(ms) case final name?)
+      if (smoothedPathBoxAt(track.path, ms) case final box?)
+        (name, labelKeyFor(box, ms, frame: frame, scale: scale)),
 ];
 
 /// The names of named divers an exported video carries, keyed every
@@ -74,8 +75,12 @@ List<DiverLabelRun> diverLabelRuns({
         close();
         continue;
       }
-      final key = labelKeyFor(box, ms, frame: frame, scale: scale);
       final here = track.nameAt(ms);
+      if (here == null) {
+        close();
+        continue;
+      }
+      final key = labelKeyFor(box, ms, frame: frame, scale: scale);
       if (keys.isNotEmpty &&
           (keys.last.pillBelow != key.pillBelow || here != name)) {
         close();
