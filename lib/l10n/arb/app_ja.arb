@@ -21602,6 +21602,7 @@
   "buddies_list_groupBy_group": "バディグループ",
   "buddies_list_groupBy_tag": "タグ",
   "settings_conflict_field_buddyListGroupBy": "バディ一覧のグループ化",
+  "settings_conflict_field_buddyPickerSort": "バディ選択の並べ替え",
   "settings_conflict_field_appliesToBuddies": "バディで使用",
   "settings_conflict_field_groupId": "バディグループ",
   "tags_manage_scope_buddies": "バディ",

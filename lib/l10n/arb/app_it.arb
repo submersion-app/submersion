@@ -21603,6 +21603,7 @@
   "buddies_list_groupBy_group": "Gruppo di compagni",
   "buddies_list_groupBy_tag": "Tag",
   "settings_conflict_field_buddyListGroupBy": "Compagni: raggruppamento",
+  "settings_conflict_field_buddyPickerSort": "Selezione compagni: ordinamento",
   "settings_conflict_field_appliesToBuddies": "Offerto per i compagni",
   "settings_conflict_field_groupId": "Gruppo di compagni",
   "tags_manage_scope_buddies": "Compagni",

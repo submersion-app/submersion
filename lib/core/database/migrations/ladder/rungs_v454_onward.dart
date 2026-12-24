@@ -105,5 +105,13 @@ extension RungsFromV454 on AppDatabase {
     if (from < 480) await _assertSessionItemRecheckColumns();
     if (from < 480) await _assertChecklistRecheckMinutesColumn();
     if (from < 480) await reportProgress();
+
+    // v491 (issue #6026): diver_settings.buddy_picker_sort, the order the
+    // diver left the Select Buddies sheet in. Nullable, no backfill (null
+    // reads as the sheet's starting order), re-asserted in beforeOpen with
+    // the other list arrangement columns. The floor does not move.
+    // Numbered 491: main is at 480, and open #6110 claims 492.
+    if (from < 491) await _assertListArrangementColumns();
+    if (from < 491) await reportProgress();
   }
 }

@@ -21728,6 +21728,7 @@
   "buddies_list_groupBy_group": "Tauchpartner-Gruppe",
   "buddies_list_groupBy_tag": "Tag",
   "settings_conflict_field_buddyListGroupBy": "Tauchpartner: Gruppierung",
+  "settings_conflict_field_buddyPickerSort": "Tauchpartner-Auswahl: Sortierung",
   "settings_conflict_field_appliesToBuddies": "Für Tauchpartner angeboten",
   "settings_conflict_field_groupId": "Tauchpartner-Gruppe",
   "tags_manage_scope_buddies": "Tauchpartner",
