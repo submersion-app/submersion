@@ -137,10 +137,18 @@ extension RungsFromV454 on AppDatabase {
     if (from < 520) await _assertTripCoursesTable();
     if (from < 520) await reportProgress();
 
-    // v530 (issue #4667): dive_centers.opening_hours, when a center is open.
+    // v533 (issue #5838): transmitters.on_rental_cylinders, whether the
+    // diver moves a transmitter between rented cylinders. Not null, default
+    // false, no backfill, re-asserted in beforeOpen. The floor does not
+    // move. Renumbered from 475 and then 492 as main passed them: a
+    // database past a rung never runs it.
+    if (from < 533) await _assertTransmitterRentalCylindersColumn();
+    if (from < 533) await reportProgress();
+
+    // v570 (issue #4667): dive_centers.opening_hours, when a center is open.
     // Nullable, no backfill, re-asserted in beforeOpen. The floor does not
     // move. Renumbered from 474 as main passed it.
-    if (from < 530) await _assertDiveCenterOpeningHoursColumn();
-    if (from < 530) await reportProgress();
+    if (from < 570) await _assertDiveCenterOpeningHoursColumn();
+    if (from < 570) await reportProgress();
   }
 }

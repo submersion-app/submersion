@@ -28,7 +28,7 @@ class DiveCenter extends Equatable {
   final int? fillOpensAt;
   final int? fillClosesAt;
 
-  /// When the center is open, day by day (v530, issue #4667); null when not
+  /// When the center is open, day by day (v570, issue #4667); null when not
   /// recorded. Apart from the fill hours, which the forecast reads.
   final OpeningHours? openingHours;
 

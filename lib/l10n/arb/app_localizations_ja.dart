@@ -15173,6 +15173,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_equipmentStatus_spare => '予備';
 
   @override
+  String get enum_equipmentStatus_rental => 'レンタル';
+
+  @override
   String get enum_equipmentStatus_wanted => '欲しいもの';
 
   @override
@@ -17746,6 +17749,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'ステータス';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      '潜るのに使うが自分のものではない器材。メンテナンス周期、場所、購入情報はありません。';
 
   @override
   String get equipment_edit_tagsLabel => 'タグ';
@@ -22147,6 +22154,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_overlayExport_layerSpecies => '種名';
 
   @override
+  String get media_overlayExport_layerDivers => 'ダイバー名';
+
+  @override
   String get media_overlayExport_size => 'オーバーレイのサイズ';
 
   @override
@@ -22184,6 +22194,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => '名前の付いた種がありません';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => '名前の付いたダイバーがいません';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '名前の付いたダイバー$count人',
+      one: '名前の付いたダイバー$count人',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
@@ -62086,6 +62110,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transmitters_noCylinder => 'タンクが設定されていません';
 
   @override
+  String get transmitters_onRentalCylinders => 'レンタルタンクで使用';
+
+  @override
   String get transmitters_section_noKey =>
       'シリアルまたはチャンネルがまだありません。ダイブコンピューターがこのトランスミッターについて報告するものを追加してください。';
 
@@ -62198,6 +62225,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transmitters_field_gear_subtitle => 'このトランスミッターが圧力を報告するタンク';
+
+  @override
+  String get transmitters_field_onRentalCylinders => 'レンタルタンクで使用';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'レンタルタンクに付け替えて使うトランスミッター用。設定済みとして扱われます。';
 
   @override
   String get transmitters_field_material => '材質';

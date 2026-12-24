@@ -202,7 +202,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // the whole row.
     await _assertDiveCenterStampColumn();
 
-    // v530: dive_centers.opening_hours (issue #4667). Every center read
+    // v570: dive_centers.opening_hours (issue #4667). Every center read
     // selects the whole row.
     await _assertDiveCenterOpeningHoursColumn();
 
@@ -221,5 +221,8 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v480: pre_dive_session_items.reconfirmed_at and recheck_failed_at
     // (issue #6075). Every run step read selects the whole row.
     await _assertSessionItemRecheckColumns();
+    // v533: transmitters.on_rental_cylinders (issue #5838). Every registry
+    // read selects the whole row.
+    await _assertTransmitterRentalCylindersColumn();
   }
 }

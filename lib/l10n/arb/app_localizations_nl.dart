@@ -15666,6 +15666,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Reserve';
 
   @override
+  String get enum_equipmentStatus_rental => 'Gehuurd';
+
+  @override
   String get enum_equipmentStatus_wanted => 'Gewenst';
 
   @override
@@ -18294,6 +18297,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'Status';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'Uitrusting waarmee je duikt maar die niet van jou is. Geen serviceintervallen, locatie of aankoopgegevens.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';
@@ -22866,6 +22873,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'Soortnamen';
 
   @override
+  String get media_overlayExport_layerDivers => 'Duikernamen';
+
+  @override
   String get media_overlayExport_size => 'Grootte van de overlay';
 
   @override
@@ -22905,6 +22915,20 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'Geen soort benoemd';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => 'Geen duiker benoemd';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count benoemde duikers',
+      one: '$count benoemde duiker',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
@@ -64428,6 +64452,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get transmitters_noCylinder => 'Geen fles ingesteld';
 
   @override
+  String get transmitters_onRentalCylinders => 'Op huurflessen';
+
+  @override
   String get transmitters_section_noKey =>
       'Nog geen serienummer of kanaal. Voeg toe wat je duikcomputer voor deze zender meldt.';
 
@@ -64544,6 +64571,13 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'De fles waarvan deze zender de druk meldt';
+
+  @override
+  String get transmitters_field_onRentalCylinders => 'Gebruikt op huurflessen';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'Voor een zender die je van de ene huurfles op de andere zet. Hij telt als ingesteld.';
 
   @override
   String get transmitters_field_material => 'Materiaal';

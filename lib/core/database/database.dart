@@ -393,7 +393,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 530;
+  static const int currentSchemaVersion = 570;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2257,11 +2257,17 @@ class AppDatabase extends _$AppDatabase {
     // Renumbered from 493 as main passed it (#6014); numbered 520: PRs
     // that main has passed will take the numbers before it.
     520,
-    // v530: dive_centers.opening_hours (issue #4667). A nullable column an
+    // v533: transmitters.on_rental_cylinders, a transmitter moved between
+    // rented cylinders (issue #5838). Additive with a default, so the floor
+    // does not move. Renumbered from 475 and then 492 as main passed them
+    // (#6070, #6014); numbered 533: main holds 520, and 521 to 532 are
+    // left for the ten open PRs that main has passed.
+    533,
+    // v570: dive_centers.opening_hours (issue #4667). A nullable column an
     // older peer omits, no backfill; the floor does not move. Renumbered
-    // from 474 as main passed it, last by #6064; numbered 530: main holds
-    // 520.
-    530,
+    // from 474 as main passed it, last by #6110; numbered 570: main holds
+    // 533, and open PRs have taken the numbers up to 560.
+    570,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

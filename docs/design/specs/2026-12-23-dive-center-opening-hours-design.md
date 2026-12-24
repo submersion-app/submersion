@@ -44,7 +44,7 @@ and see at a glance whether it is open.
 
 ## Design
 
-- **Data.** Schema v530 adds `dive_centers.opening_hours` (text, nullable, no
+- **Data.** Schema v570 adds `dive_centers.opening_hours` (text, nullable, no
   backfill, sync floor unchanged), re-asserted in `beforeOpen`. Open work
   claims 466 to 473. `DiveCenter.openingHours` is an `OpeningHours?`; empty
   hours are stored as null.
