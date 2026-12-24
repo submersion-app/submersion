@@ -22972,6 +22972,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'Artnamen';
 
   @override
+  String get media_overlayExport_layerDivers => 'Tauchernamen';
+
+  @override
   String get media_overlayExport_size => 'Overlay-Größe';
 
   @override
@@ -23011,6 +23014,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'Keine Art benannt';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => 'Kein Taucher benannt';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count benannte Taucher',
+      one: '$count benannter Taucher',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {

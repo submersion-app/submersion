@@ -22510,6 +22510,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'שמות מינים';
 
   @override
+  String get media_overlayExport_layerDivers => 'שמות צוללים';
+
+  @override
   String get media_overlayExport_size => 'גודל השכבות';
 
   @override
@@ -22548,6 +22551,20 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'לא זוהה אף מין';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => 'לא זוהה אף צולל';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צוללים עם שם',
+      one: 'צולל $count עם שם',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {

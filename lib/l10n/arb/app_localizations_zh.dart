@@ -21832,6 +21832,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_overlayExport_layerSpecies => '物种名称';
 
   @override
+  String get media_overlayExport_layerDivers => '潜水员姓名';
+
+  @override
   String get media_overlayExport_size => '叠加层大小';
 
   @override
@@ -21869,6 +21872,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => '未识别出物种';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => '未识别出潜水员';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已命名 $count 位潜水员',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {

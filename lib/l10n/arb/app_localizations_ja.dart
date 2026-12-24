@@ -22144,6 +22144,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_overlayExport_layerSpecies => '種名';
 
   @override
+  String get media_overlayExport_layerDivers => 'ダイバー名';
+
+  @override
   String get media_overlayExport_size => 'オーバーレイのサイズ';
 
   @override
@@ -22181,6 +22184,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => '名前の付いた種がありません';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => '名前の付いたダイバーがいません';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '名前の付いたダイバー$count人',
+      one: '名前の付いたダイバー$count人',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
