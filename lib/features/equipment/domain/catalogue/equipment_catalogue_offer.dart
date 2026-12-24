@@ -50,6 +50,15 @@ class CatalogueOfferRow {
   /// Whether the row is a catalogue update to a value the diver holds.
   bool get isUpdate => previousValue != null;
 
+  /// Whether leaving this row unticked is an answer to remember: the record
+  /// would fill a field the diver has empty or only estimated. A brand or
+  /// model of their own that they keep is not one, so the record's is
+  /// offered again if they ever clear it (issue #5770).
+  bool get isDeclinable =>
+      startTicked &&
+      !isUpdate &&
+      (kind == CatalogueOfferFieldKind.attribute || itemValue == null);
+
   /// The attribute key, for an attribute row.
   String? get attributeKey =>
       kind == CatalogueOfferFieldKind.attribute ? fieldName : null;

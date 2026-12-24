@@ -174,6 +174,33 @@ void main() {
       expect(models('Shearwater', 'Perdx 3'), isEmpty);
     });
 
+    test('a typo in a short word of a brand suggests the maker', () {
+      final makers = EquipmentCatalogue(
+        EquipmentCatalogueFile(
+          format: 1,
+          generatedAt: DateTime.utc(2026, 12, 23),
+          records: [
+            _r('al-i300', 'Aqua Lung', 'i300'),
+            _r('dr-nitek', 'Dive Rite', 'Nitek'),
+          ],
+        ),
+      );
+      List<String> suggested(String typed) =>
+          _brands(makers, EquipmentType.computer, const [], typed);
+      expect(suggested('Aqua Lng'), ['Aqua Lung']);
+      expect(suggested('Dive Rie'), ['Dive Rite']);
+      expect(suggested('Die Rite'), ['Dive Rite']);
+      expect(suggested('Aqua Dive'), isEmpty);
+    });
+
+    test('the models of a maker only guessed at are guesses too', () {
+      CatalogueSuggestions of(String brand) =>
+          modelSuggestions(catalogue, EquipmentType.computer, brand, 'Pet');
+      expect(of('Shearwatr').names, ['Petrel']);
+      expect(of('Shearwatr').areGuesses, isTrue);
+      expect(of('Shearwater').areGuesses, isFalse);
+    });
+
     test('a misspelled brand still suggests its models', () {
       expect(models('Shearwatr', 'Pet'), ['Petrel']);
       expect(models('Shearwatr', 'Perdx 2'), ['Perdix 2']);
@@ -267,6 +294,59 @@ void main() {
     await submit(tester);
     expect(controller.text, 'Terik');
   });
+
+  testWidgets('Enter keeps a model whose brand is only close to a maker '
+      '(issue #5770)', (tester) async {
+    final controller = await pump(
+      tester,
+      suggestionsFor: (typed) => modelSuggestions(
+        _catalogue,
+        EquipmentType.computer,
+        'Shearwatr',
+        typed,
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'Per');
+    await tester.pumpAndSettle();
+    expect(find.text('Perdix'), findsOneWidget);
+    await submit(tester);
+    expect(controller.text, 'Per');
+  });
+
+  testWidgets('selecting text with Shift and an arrow key chooses nothing '
+      '(issue #5770)', (tester) async {
+    final controller = await pump(tester);
+    await tester.enterText(find.byType(TextField), 'Terik');
+    await tester.pumpAndSettle();
+    await tester.sendKeyDownEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.sendKeyUpEvent(LogicalKeyboardKey.shiftLeft);
+    await tester.pumpAndSettle();
+    await submit(tester);
+    expect(controller.text, 'Terik');
+  });
+
+  for (final (platform, modifier) in [
+    (TargetPlatform.macOS, LogicalKeyboardKey.metaLeft),
+    (TargetPlatform.windows, LogicalKeyboardKey.controlLeft),
+  ]) {
+    testWidgets('Enter takes the last close suggestion jumped to on '
+        '${platform.name} (issue #5770)', (tester) async {
+      final controller = await pump(
+        tester,
+        suggestionsFor: (_) =>
+            (names: ['Teric', 'Terica', 'Tericas'], areGuesses: true),
+      );
+      await tester.enterText(find.byType(TextField), 'Terik');
+      await tester.pumpAndSettle();
+      await tester.sendKeyDownEvent(modifier);
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+      await tester.sendKeyUpEvent(modifier);
+      await tester.pumpAndSettle();
+      await submit(tester);
+      expect(controller.text, 'Tericas');
+    }, variant: TargetPlatformVariant.only(platform));
+  }
 
   testWidgets('moving the caret keeps what the arrow keys chose '
       '(issue #5770)', (tester) async {

@@ -73,14 +73,16 @@ Chosen by the maintainer: a plain list, with no label on close spellings.
   listed only when there are none. Listing both put unrelated makers under
   a correct start: "Shea" also brought SEABOB and Sherwood.
 - While the diver is still typing, the last word may also be close to the
-  start of a longer one, so "Shearwt" already suggests Shearwater.
+  start of a longer one, so "Shearwt" already suggests Shearwater. A brand
+  is compared as one word too, so "Aqua Lng" suggests Aqua Lung.
 - When the brand names no maker, but is close to exactly one (the nearest,
   with no tie), the model field suggests that maker's models.
 - Picking a suggestion sets that field and nothing else, as today. Once
   both names are right, the existing Review line appears.
 - Enter takes the highlighted name, as today, but a close spelling only once
   the arrow keys have moved through the list. The catalogue may simply lack
-  what is typed, and Enter must not overwrite it with a guess.
+  what is typed, and Enter must not overwrite it with a guess. The models of
+  a maker the brand is only close to are guesses in the same way.
 
 ### Gear review page
 
@@ -100,7 +102,8 @@ nothing:
 model is ticked in its review, over the diver's text, and the row says
 "Corrects: Brand Shearwater, Model Perdix 2". A name that is right, or an
 alias, is left alone. A diver who unticks a correction keeps their own
-spelling and still gets the link.
+spelling and still gets the link. That is not remembered as a declined field:
+if they clear the name later, the record's is offered again.
 
 For that, a link stays live while the item's names are the record's exactly,
 with extra words, or by a close spelling. Today a link needs one of the

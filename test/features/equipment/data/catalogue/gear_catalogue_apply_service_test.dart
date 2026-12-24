@@ -148,6 +148,39 @@ void main() {
       expect(catalogueIdAfterRename(item, catalogue), perdix.id);
       expect(findGearCataloguePairs([item], catalogue), isEmpty);
     });
+
+    test('keeps its spelling without giving up the brand for good', () async {
+      final kept = await applied(const {'model'});
+      expect((kept.brand, kept.model), ('Shearwatr', 'Perdix 2'));
+      // Later the diver clears the brand, and Save drops the link.
+      final cleared = EquipmentItem(
+        id: kept.id,
+        name: kept.name,
+        type: kept.type,
+        model: kept.model,
+        catalogueAnswers: kept.catalogueAnswers,
+      );
+      await repo.updateEquipment(cleared);
+      await repo.setCatalogueLink(
+        kept.id,
+        catalogueId: null,
+        answers: kept.catalogueAnswers,
+      );
+      final stored = (await repo.getEquipmentById(kept.id))!;
+      final pair = findGearCataloguePairs([stored], catalogue).single;
+      final ticked = {
+        for (final row in pair.offer.rows)
+          if (row.startTicked) row.fieldName,
+      };
+      expect(ticked, {'brand'});
+      expect(
+        await service.apply(catalogue: catalogue, [
+          (pair: pair, ticked: ticked),
+        ]),
+        1,
+      );
+      expect((await repo.getEquipmentById(kept.id))!.brand, 'Shearwater');
+    });
   });
 
   test('a value changed since listing is not overwritten', () async {

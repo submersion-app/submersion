@@ -1,3 +1,5 @@
+import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -11,8 +13,9 @@ import 'package:submersion/shared/widgets/forms/autocomplete_options_list.dart';
 const int kCatalogueSuggestionLimit = 8;
 
 /// The names a field suggests. [areGuesses] when none contains what is
-/// typed and each is only close to it (issue #5770), so what is typed may
-/// well be right as it stands.
+/// typed and each is only close to it, or when their maker is itself only
+/// close to the brand (issue #5770), so what is typed may well be right as
+/// it stands.
 typedef CatalogueSuggestions = ({List<String> names, bool areGuesses});
 
 /// [names] that match [typed]: those starting with it first, then those
@@ -35,12 +38,22 @@ List<String> _matching(Iterable<String> names, String typed) {
 /// The names in [spellings] that [typed] is close to (issue #5770), each
 /// keyed by the name offered and holding every spelling it goes by: the
 /// fewest edits first, then by name, and none equal to what is typed.
-List<String> _closest(Map<String, Iterable<String>> spellings, String typed) {
+///
+/// With [asOneWord], [typed] is compared without its spaces as well, as
+/// [catalogueClosestMaker] compares a maker: "Aqua Lng" finds Aqua Lung.
+List<String> _closest(
+  Map<String, Iterable<String>> spellings,
+  String typed, {
+  bool asOneWord = false,
+}) {
   final query = catalogueNameKey(typed);
+  int? editsTo(Iterable<String> names) => [
+    ?catalogueTypedEdits(typed, names),
+    if (asOneWord) ?catalogueTypedEdits(query, names),
+  ].minOrNull;
   final edits = <String, int>{
     for (final MapEntry(key: name, value: names) in spellings.entries)
-      if (catalogueNameKey(name) != query)
-        name: ?catalogueTypedEdits(typed, names),
+      if (catalogueNameKey(name) != query) name: ?editsTo(names),
   };
   return edits.keys.toList()..sort((a, b) {
     final byEdits = edits[a]!.compareTo(edits[b]!);
@@ -86,7 +99,7 @@ CatalogueSuggestions brandSuggestions(
   ]) {
     if (offered.add(catalogueNameKey(name))) spellings[name] = names;
   }
-  return (names: _closest(spellings, typed), areGuesses: true);
+  return (names: _closest(spellings, typed, asOneWord: true), areGuesses: true);
 }
 
 /// Model names for the model field: the [catalogue]'s [type] models of the
@@ -99,11 +112,12 @@ CatalogueSuggestions modelSuggestions(
   String brand,
   String typed,
 ) {
-  final maker = catalogueClosestMaker(catalogue, type, brand) ?? brand;
+  final guessed = catalogueClosestMaker(catalogue, type, brand);
+  final maker = guessed ?? brand;
   final models = catalogue.models(type, maker);
   final found = _matching(models.map((r) => r.model), typed);
   if (found.isNotEmpty || catalogue.resolve(type, maker, typed) != null) {
-    return (names: found, areGuesses: false);
+    return (names: found, areGuesses: guessed != null);
   }
   final spellings = {
     for (final record in models)
@@ -152,13 +166,25 @@ class _CatalogueNameFieldState extends State<CatalogueNameField> {
   /// change only with the text.
   String? _listedFor;
 
-  /// The keys [RawAutocomplete] moves its highlight with.
-  static final _highlightKeys = {
-    LogicalKeyboardKey.arrowUp,
-    LogicalKeyboardKey.arrowDown,
-    LogicalKeyboardKey.pageUp,
-    LogicalKeyboardKey.pageDown,
-  };
+  /// The keys [RawAutocomplete] moves its highlight with. Any other
+  /// modifier leaves the list alone: Shift with an arrow selects text.
+  static List<SingleActivator> get _highlightKeys {
+    final isApple = switch (defaultTargetPlatform) {
+      TargetPlatform.iOS || TargetPlatform.macOS => true,
+      _ => false,
+    };
+    return [
+      for (final key in [
+        LogicalKeyboardKey.arrowUp,
+        LogicalKeyboardKey.arrowDown,
+      ]) ...[
+        SingleActivator(key),
+        SingleActivator(key, meta: isApple, control: !isApple),
+      ],
+      const SingleActivator(LogicalKeyboardKey.pageUp),
+      const SingleActivator(LogicalKeyboardKey.pageDown),
+    ];
+  }
 
   @override
   void dispose() {
@@ -178,7 +204,8 @@ class _CatalogueNameFieldState extends State<CatalogueNameField> {
 
   /// Only listens: the key still reaches the autocomplete.
   KeyEventResult _onKey(FocusNode node, KeyEvent event) {
-    if (event is! KeyUpEvent && _highlightKeys.contains(event.logicalKey)) {
+    final keyboard = HardwareKeyboard.instance;
+    if (_highlightKeys.any((keys) => keys.accepts(event, keyboard))) {
       _movedHighlight = true;
     }
     return KeyEventResult.ignored;
