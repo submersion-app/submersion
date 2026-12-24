@@ -5,7 +5,6 @@ import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset.d
 import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset_resolver.dart';
 import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset_switch.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
-import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
 
 final _values = ChartPresetValues(
   switches: {for (final s in ChartPresetSwitch.values) s: false},
