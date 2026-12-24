@@ -209,5 +209,9 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v441: dives.weather_conditions (issue #5578). Every dive read selects
     // the whole row.
     await _assertDiveWeatherConditionsColumn();
+
+    // v475: transmitters.on_rental_cylinders (issue #5838). Every registry
+    // read selects the whole row.
+    await _assertTransmitterRentalCylindersColumn();
   }
 }

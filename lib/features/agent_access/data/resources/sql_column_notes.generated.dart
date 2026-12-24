@@ -690,6 +690,9 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'upload_facts_hlc': 'Clock of the upload facts (content identity, the three upload stamps and the compressed rendition\'s level and size)',
     'verify_facts_hlc': 'Clock of the verification facts (isOrphaned, lastVerifiedAt)',
   },
+  'media_diver_dismissals': {
+    'video_position_ms': 'The moment in a video it was made at, in milliseconds',
+  },
   'media_enrichment': {
     'depth_meters': 'Calculated from dive profile at photo timestamp',
     'match_confidence': 'Confidence/quality',
@@ -873,6 +876,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'transmitters': {
     'is_configured': 'Whether the diver configured this entry',
+    'on_rental_cylinders': 'Whether the diver moves this transmitter between rented cylinders',
     'tank_material': 'TankMaterial.name',
     'tank_role': 'TankRole.name',
     'transmitter_equipment_id': 'The transmitter gear item this entry is (condition phase 3b, v206), beside equipmentId, the cylinder it feeds',

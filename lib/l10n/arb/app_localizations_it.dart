@@ -15575,6 +15575,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Di scorta';
 
   @override
+  String get enum_equipmentStatus_rental => 'A noleggio';
+
+  @override
   String get enum_equipmentStatus_wanted => 'Desiderato';
 
   @override
@@ -18249,6 +18252,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'Stato';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'Attrezzatura con cui ti immergi ma che non è tua. Non ha scadenze di manutenzione, posizione né dati di acquisto.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tag';
@@ -62170,6 +62177,17 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count vengono controllati solo per i subacquei.',
+      one: '1 viene controllato solo per i subacquei.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get speciesBatch_downloadThem => 'Scarica ed esamina';
 
   @override
@@ -64610,6 +64628,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get transmitters_noCylinder => 'Nessuna bombola configurata';
 
   @override
+  String get transmitters_onRentalCylinders => 'Su bombole a noleggio';
+
+  @override
   String get transmitters_section_noKey =>
       'Nessun numero di serie o canale per ora. Aggiungi quello che il tuo computer subacqueo indica per questo trasmettitore.';
 
@@ -64727,6 +64748,14 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'La bombola di cui questo trasmettitore segnala la pressione';
+
+  @override
+  String get transmitters_field_onRentalCylinders =>
+      'Usato su bombole a noleggio';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'Per un trasmettitore che sposti da una bombola noleggiata all\'altra. Risulta configurato.';
 
   @override
   String get transmitters_field_material => 'Materiale';

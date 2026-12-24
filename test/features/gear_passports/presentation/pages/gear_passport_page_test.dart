@@ -173,6 +173,22 @@ void main() {
     expect(find.text(l10n.passport_tag_stale), findsNothing);
   });
 
+  testWidgets('a rental has no service or location cards, and keeps the '
+      'rest (issue #5838)', (tester) async {
+    final l10n = await pump(
+      tester,
+      regulator.copyWith(status: EquipmentStatus.rental),
+      records: const [],
+    );
+
+    expect(find.byType(ServiceClocksCard), findsNothing);
+    expect(find.text(l10n.gearPassport_recent_title), findsNothing);
+    expect(find.byType(EquipmentLocationCard), findsNothing);
+    expect(find.byType(ExposureCard), findsOneWidget);
+    expect(find.byType(PassportTripCard), findsOneWidget);
+    expect(find.text(l10n.passport_tag_title), findsOneWidget);
+  });
+
   for (final status in [EquipmentStatus.wanted, EquipmentStatus.notOwned]) {
     testWidgets('a ${status.name} item has no tag or clocks card', (
       tester,

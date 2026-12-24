@@ -35,10 +35,11 @@ extension _VideoScanning on MediaIdentificationService {
           );
     switch (action) {
       case VideoRefreshAction.none:
-        return false;
+        return _diversOnly(job, pack, cell, run!, generation);
       case VideoRefreshAction.rename:
         await _rename(pack, run!, undecided, embeddings, cell, generation);
-        return false;
+        final renamed = await _identifications.runFor(job.item.id) ?? run;
+        return _diversOnly(job, pack, cell, renamed, generation);
       case VideoRefreshAction.resume:
         final reader = await (job.resolveVideo ?? _resolveVideo)(job.item);
         if (reader == null) {
@@ -75,6 +76,8 @@ extension _VideoScanning on MediaIdentificationService {
         // Dismissals come back only for a video that is looked at again.
         var rows = stored;
         if (job.fresh) {
+          // Its divers are found again from the start too (issue #5887).
+          await _diverTracks?.clear(job.item.id);
           final reopened = await _reopen(job, stored);
           if (reopened == null) return false;
           rows = reopened;
@@ -161,15 +164,20 @@ extension _VideoScanning on MediaIdentificationService {
     VideoFileReader reader,
     MediaIdentificationRun from,
     int generation,
-    List<MediaIdentification> carry,
-  ) async {
+    List<MediaIdentification> carry, {
+    bool fishWanted = true,
+  }) async {
+    final divers = await _videoDivers(job, pack);
     // One worker holds the candidate table for the whole scan; without it
-    // each chunk's naming copies the table into a new isolate.
+    // each chunk's naming copies the table into a new isolate. A scan for
+    // divers only names no fish, so it starts none.
     CropNamingWorker? worker;
-    try {
-      worker = await CropNamingWorker.start(pack, cell);
-    } on Object catch (e) {
-      _log.debug('Naming without a worker isolate', error: e);
+    if (fishWanted) {
+      try {
+        worker = await CropNamingWorker.start(pack, cell);
+      } on Object catch (e) {
+        _log.debug('Naming without a worker isolate', error: e);
+      }
     }
     late final VideoIdentificationScan scan;
     scan = VideoIdentificationScan(
@@ -188,6 +196,9 @@ extension _VideoScanning on MediaIdentificationService {
       generation: generation,
       resumeFrom: from,
       carry: carry,
+      divers: divers,
+      fishWanted: fishWanted,
+      onPeopleOff: _notePeopleOff,
       playhead: () => _playheads[job.item.id],
       onFollowed: (sequence) => _followedPlayheads[job.item.id] = sequence,
       firstChunkMs: _firstVideoChunkMs,
@@ -237,11 +248,16 @@ extension _VideoScanning on MediaIdentificationService {
               _yields(job);
         }
         // The chip row and sheet agree with the labels, which reconcile in
-        // memory, while the scan is still running (issue #4709).
-        await reconcile(job.item.id);
-        // Then only the clearest crops of each species stay (issue #5032).
-        if (_databaseGeneration() == generation) {
-          await _capper.cap(job.item.id);
+        // memory, while the scan is still running (issue #4709). Then only
+        // the clearest crops of each species stay (issue #5032). A scan for
+        // divers only (issue #5887) changes no fish: it writes no decision
+        // and deletes no crop, which a species tag still syncing could
+        // otherwise undo.
+        if (fishWanted) {
+          await reconcile(job.item.id);
+          if (_databaseGeneration() == generation) {
+            await _capper.cap(job.item.id);
+          }
         }
         _videoProgress = scan.progress;
         _changed();
@@ -268,7 +284,8 @@ extension _VideoScanning on MediaIdentificationService {
     } finally {
       // A finish names and stores the tracks still open, with their crops.
       if (_databaseGeneration() == generation) {
-        await _capper.cap(job.item.id);
+        if (fishWanted) await _capper.cap(job.item.id);
+        if (divers != null) await _dropDiversIfGone(job.item.id);
       }
       _armIdleUnload();
       await worker?.close();

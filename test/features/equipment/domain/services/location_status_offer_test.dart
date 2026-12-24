@@ -16,6 +16,7 @@ void main() {
             EquipmentStatus.sold,
             EquipmentStatus.wanted,
             EquipmentStatus.notOwned,
+            EquipmentStatus.rental,
           }.contains(status)
           ? null
           : EquipmentStatus.inService;
@@ -38,6 +39,7 @@ void main() {
               EquipmentStatus.sold,
               EquipmentStatus.wanted,
               EquipmentStatus.notOwned,
+              EquipmentStatus.rental,
             }.contains(status)
             ? null
             : EquipmentStatus.loaned;
@@ -109,6 +111,17 @@ void main() {
         isNull,
       );
       expect(offeredStatusAfterMove(null, status), isNull);
+    }
+  });
+
+  test('rental gear is not tracked by place, so no move offers it a status '
+      '(#5838)', () {
+    for (final kind in [...EquipmentLocationKind.values, null]) {
+      expect(
+        offeredStatusAfterMove(kind, EquipmentStatus.rental),
+        isNull,
+        reason: '$kind',
+      );
     }
   });
 

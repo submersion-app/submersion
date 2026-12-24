@@ -214,27 +214,33 @@ class _GearPassportPageState extends ConsumerState<GearPassportPage>
         children: [
           GearPassportHeader(equipment: equipment),
           const SizedBox(height: 16),
-          if (!equipment.isOutsideKit) ...[
+          // Gear the diver does not own (issues #3326, #5838) is not theirs to
+          // service or keep track of: no clocks, service history or location.
+          if (!equipment.isOutsideKit && !equipment.isRental) ...[
             _framed(
               _clocksCard,
               ServiceClocksCard(equipmentId: equipment.id, shown: session),
             ),
             const SizedBox(height: 16),
           ],
-          calculated(
-            GearRecentServiceCard(
-              equipmentId: equipment.id,
-              offerSeeAll: !inSitting,
+          if (!equipment.isRental) ...[
+            calculated(
+              GearRecentServiceCard(
+                equipmentId: equipment.id,
+                offerSeeAll: !inSitting,
+              ),
             ),
-          ),
-          const SizedBox(height: 16),
+            const SizedBox(height: 16),
+          ],
           calculated(ExposureCard(equipmentId: equipment.id)),
           const SizedBox(height: 16),
-          _framed(
-            _locationCard,
-            EquipmentLocationCard(equipment: equipment, shown: session),
-          ),
-          const SizedBox(height: 16),
+          if (!equipment.isRental) ...[
+            _framed(
+              _locationCard,
+              EquipmentLocationCard(equipment: equipment, shown: session),
+            ),
+            const SizedBox(height: 16),
+          ],
           _framed(
             passportTripCard,
             PassportTripCard(

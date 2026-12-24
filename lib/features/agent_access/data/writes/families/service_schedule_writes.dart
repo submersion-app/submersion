@@ -74,13 +74,25 @@ class ServiceScheduleWrites extends WritableEntry {
 
   @override
   Future<PlanBlock?> refuse(WriteCheck check) async {
-    if (check.kind != ChangeKind.create &&
-        await _outsideKit(check, check.document!['equipment_id']! as String)) {
-      return const PlanBlock(
-        BlockReason.invalidValue,
-        'equipment_id: gear the diver does not own shows no service clocks to '
-        'change.',
+    if (check.kind != ChangeKind.create) {
+      final status = await _statusOf(
+        check,
+        check.document!['equipment_id']! as String,
       );
+      if (status == EquipmentStatus.wanted.name ||
+          status == EquipmentStatus.notOwned.name) {
+        return const PlanBlock(
+          BlockReason.invalidValue,
+          'equipment_id: gear the diver does not own shows no service clocks '
+          'to change.',
+        );
+      }
+      if (status == EquipmentStatus.rental.name) {
+        return const PlanBlock(
+          BlockReason.invalidValue,
+          'equipment_id: rented gear shows no service clocks to change.',
+        );
+      }
     }
     if (check.kind == ChangeKind.delete) return null;
     final dayBlock =
@@ -133,10 +145,19 @@ class ServiceScheduleWrites extends WritableEntry {
         'set of its own.',
       );
     }
-    if (await _outsideKit(check, itemId)) {
+    final status = await _statusOf(check, itemId);
+    if (status == EquipmentStatus.wanted.name ||
+        status == EquipmentStatus.notOwned.name) {
       return const PlanBlock(
         BlockReason.invalidValue,
         'equipment_id: gear the diver does not own has no service clocks.',
+      );
+    }
+    // A rental is not the diver's to service (issue #5838).
+    if (status == EquipmentStatus.rental.name) {
+      return const PlanBlock(
+        BlockReason.invalidValue,
+        'equipment_id: rented gear has no service clocks.',
       );
     }
     if (!kind.appliesTo(type)) {
@@ -167,15 +188,12 @@ class ServiceScheduleWrites extends WritableEntry {
     return null;
   }
 
-  /// Whether item [itemId] is not the diver's gear, wanted (#2025) or not
-  /// owned (#3326), as the set's earlier changes leave it.
-  Future<bool> _outsideKit(WriteCheck check, String itemId) async {
+  /// The item's status as [check] leaves it: one this change set wrote
+  /// earlier, else the stored one.
+  Future<String?> _statusOf(WriteCheck check, String itemId) async {
     final earlier = check.soFar.values[('equipment', itemId)]?['status'];
-    final status =
-        earlier as String? ??
+    return earlier as String? ??
         (await _r.equipment.getEquipmentById(itemId))?.status.name;
-    return status == EquipmentStatus.wanted.name ||
-        status == EquipmentStatus.notOwned.name;
   }
 
   /// A block for a clock of type [kindId] that would count nothing down, as

@@ -52,10 +52,14 @@ class GearTimeline {
     return plan.dives[n - 1];
   }
 
-  /// When [key] was bought; null for an item still on the wish list.
+  /// When [key] was bought; null for an item still on the wish list and
+  /// for a rented one, which was never bought.
   DateTime? boughtOn(String key) => _bought.putIfAbsent(key, () {
     final g = _gear[key]!;
-    if (g.status == EquipmentStatus.wanted) return null;
+    if (g.status == EquipmentStatus.wanted ||
+        g.status == EquipmentStatus.rental) {
+      return null;
+    }
     if (g.replaces != null) {
       // The day after the old part's last dive: the app counts a fitted
       // part's dives by its install day, so a mid-day swap would hand it the

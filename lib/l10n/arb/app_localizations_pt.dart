@@ -15576,6 +15576,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Reserva';
 
   @override
+  String get enum_equipmentStatus_rental => 'Alugado';
+
+  @override
   String get enum_equipmentStatus_wanted => 'Desejado';
 
   @override
@@ -18249,6 +18252,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'Status';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'Equipamento com que você mergulha, mas que não é seu. Não tem prazos de manutenção, localização nem dados de compra.';
 
   @override
   String get equipment_edit_tagsLabel => 'Etiquetas';
@@ -62151,6 +62158,17 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count deles só são verificados quanto a mergulhadores.',
+      one: '$count deles só é verificado quanto a mergulhadores.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get speciesBatch_downloadThem => 'Baixar e examinar';
 
   @override
@@ -64585,6 +64603,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get transmitters_noCylinder => 'Nenhum cilindro configurado';
 
   @override
+  String get transmitters_onRentalCylinders => 'Em cilindros alugados';
+
+  @override
   String get transmitters_section_noKey =>
       'Ainda não há número de série nem canal. Adicione o que seu computador de mergulho informa para este transmissor.';
 
@@ -64702,6 +64723,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'O cilindro cuja pressão este transmissor reporta';
+
+  @override
+  String get transmitters_field_onRentalCylinders =>
+      'Usado em cilindros alugados';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'Para um transmissor que você passa de um cilindro alugado para outro. Conta como configurado.';
 
   @override
   String get transmitters_field_material => 'Material';

@@ -81,5 +81,19 @@ extension RungsFromV454 on AppDatabase {
     // #6045 and #6048 claim 463 and #6018 464.
     if (from < 465) await _assertOpenCheckSchema();
     if (from < 465) await reportProgress();
+
+    // v468 (issue #5887): media_diver_dismissals.video_position_ms, a
+    // dismissed diver's moment in a video, re-asserted in beforeOpen. A
+    // nullable column: the floor does not move. Numbered 468: open PRs
+    // claim 463, 464, 466 and 467.
+    if (from < 468) await _assertMediaDiverDismissalVideoPosition();
+    if (from < 468) await reportProgress();
+
+    // v475 (issue #5838): transmitters.on_rental_cylinders, whether the
+    // diver moves a transmitter between rented cylinders. Not null, default
+    // false, no backfill, re-asserted in beforeOpen. The floor does not
+    // move. Numbered 475: open #6064 to #6087 claim 466 to 474.
+    if (from < 475) await _assertTransmitterRentalCylindersColumn();
+    if (from < 475) await reportProgress();
   }
 }

@@ -49,6 +49,60 @@ void main() {
     expect(shown, contains(EquipmentDetailSectionId.serviceClocks));
   });
 
+  group('rental gear (issue #5838)', () {
+    EquipmentItem rental(EquipmentType type) =>
+        _item(type).copyWith(status: EquipmentStatus.rental);
+
+    test('has no service cards, stored or new', () {
+      for (final creating in [false, true]) {
+        final shown = _applying(
+          rental(EquipmentType.regulator),
+          creating: creating,
+        );
+        expect(
+          shown,
+          isNot(contains(EquipmentDetailSectionId.serviceClocks)),
+          reason: 'creating: $creating',
+        );
+        expect(
+          shown,
+          isNot(contains(EquipmentDetailSectionId.serviceHistory)),
+          reason: 'creating: $creating',
+        );
+      }
+    });
+
+    test('has no location card, stored or new', () {
+      for (final creating in [false, true]) {
+        expect(
+          _applying(rental(EquipmentType.regulator), creating: creating),
+          isNot(contains(EquipmentDetailSectionId.location)),
+          reason: 'creating: $creating',
+        );
+      }
+    });
+
+    test('has no condition findings, but keeps its check-ins', () {
+      final shown = _applying(rental(EquipmentType.regulator));
+      expect(shown, isNot(contains(EquipmentDetailSectionId.condition)));
+      expect(shown, contains(EquipmentDetailSectionId.observations));
+    });
+
+    test('keeps the cards of its own values', () {
+      final shown = _applying(rental(EquipmentType.regulator));
+      expect(
+        shown,
+        containsAll([
+          EquipmentDetailSectionId.details,
+          EquipmentDetailSectionId.photos,
+          EquipmentDetailSectionId.observations,
+          EquipmentDetailSectionId.notes,
+          EquipmentDetailSectionId.exposure,
+        ]),
+      );
+    });
+  });
+
   test('each type-bound card belongs to its type', () {
     expect(
       _applying(_item(EquipmentType.computer)),

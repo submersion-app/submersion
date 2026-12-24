@@ -258,10 +258,12 @@ EquipmentItem nextItem(
   final status = values['status'] == null
       ? seededStatus(current)
       : EquipmentStatus.values.byName(values['status']! as String);
+  // Renting a wishlist item is no purchase (issue #5838).
   final purchased =
       current.id.isNotEmpty &&
       (current.status == EquipmentStatus.wanted &&
               status != EquipmentStatus.wanted &&
+              status != EquipmentStatus.rental &&
               status != EquipmentStatus.notOwned ||
           current.status == EquipmentStatus.notOwned &&
               status != EquipmentStatus.notOwned &&

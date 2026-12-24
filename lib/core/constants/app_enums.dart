@@ -274,6 +274,13 @@ enum EquipmentStatus {
   /// spare hose or O-ring kit (#1803). Still listed, serviced and reminded
   /// like active gear; only the dive gear pickers leave it out.
   spare('Spare'),
+
+  /// Gear the diver dives but does not own: rented or borrowed (#5838). It
+  /// stays in the kit, so the dive gear pickers and gear sets offer it, but
+  /// it is out of every surface that maintains gear or accounts for owning
+  /// it: service clocks and reminders, location, purchase and value, the
+  /// ownership reports and condition findings.
+  rental('Rental'),
   needsService('Needs Service'),
   inService('In Service'),
   retired('Retired'),

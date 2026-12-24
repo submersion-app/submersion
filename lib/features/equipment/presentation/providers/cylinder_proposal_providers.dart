@@ -7,6 +7,8 @@ import 'package:submersion/features/equipment/data/services/cylinder_from_tank_s
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/services/tank_cylinder_matching.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/transmitters/domain/entities/transmitter.dart';
+import 'package:submersion/features/transmitters/presentation/providers/transmitter_providers.dart';
 
 final cylinderFromTankServiceProvider = Provider<CylinderFromTankService>(
   (ref) => CylinderFromTankService(
@@ -48,6 +50,10 @@ final importCylinderProposalsProvider = FutureProvider.autoDispose
           ))
             (a, b),
       ];
+      // Watched, so turning the switch on while the summary is open counts.
+      final rentalSerials = Transmitter.rentalCylinderSerials(
+        await ref.watch(transmittersProvider.future),
+      );
       final loaded = await dives.getDivesByIdsWithoutSamples(arg.ids);
       return proposeCylinders(
         [
@@ -56,5 +62,6 @@ final importCylinderProposalsProvider = FutureProvider.autoDispose
         ],
         owned: owned,
         ownedPairs: ownedPairs,
+        rentalSerials: rentalSerials,
       );
     });

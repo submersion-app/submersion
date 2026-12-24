@@ -14800,6 +14800,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_equipmentStatus_spare => '备用';
 
   @override
+  String get enum_equipmentStatus_rental => '租用';
+
+  @override
   String get enum_equipmentStatus_wanted => '想要';
 
   @override
@@ -17377,6 +17380,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => '状态';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      '你潜水时使用但不属于你的装备。它没有维护倒计时、位置和购买信息。';
 
   @override
   String get equipment_edit_tagsLabel => '标签';
@@ -58269,6 +58276,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '其中 $count 个只检查潜水员。',
+      one: '其中 1 个只检查潜水员。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get speciesBatch_downloadThem => '下载并检查';
 
   @override
@@ -60561,6 +60579,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get transmitters_noCylinder => '未设置气瓶';
 
   @override
+  String get transmitters_onRentalCylinders => '用于租用的气瓶';
+
+  @override
   String get transmitters_section_noKey => '还没有序列号或通道。请添加你的潜水电脑为此发射器报告的值。';
 
   @override
@@ -60670,6 +60691,13 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transmitters_field_gear_subtitle => '此发射器报告压力所对应的气瓶';
+
+  @override
+  String get transmitters_field_onRentalCylinders => '用于租用的气瓶';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      '适用于在租用气瓶之间更换的发射器。它视为已设置。';
 
   @override
   String get transmitters_field_material => '材质';

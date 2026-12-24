@@ -180,6 +180,15 @@ class EquipmentItem extends Equatable {
   /// on a dive leaves out [isWanted] alone.
   bool get isOutsideKit => isWanted || isNotOwned;
 
+  /// Dived but not owned: rented or borrowed gear (#5838). In the kit, so
+  /// [isFitted] holds, but never [isMaintained].
+  bool get isRental => status == EquipmentStatus.rental;
+
+  /// Gear the diver looks after: in the kit and their own (#5838). What
+  /// service clocks, reminders, location, the ownership reports and
+  /// condition findings cover. A rental is fitted without being maintained.
+  bool get isMaintained => isFitted && !isRental;
+
   /// Owned once, out of the active list now: retired, sold, or lost and
   /// marked inactive (`departedStatusOf` names which). Still worth offering
   /// on a past dive's pickers, since it was really used there (#3210).
@@ -326,12 +335,13 @@ class EquipmentItem extends Equatable {
   /// How long the diver has owned the item: from the purchase to today,
   /// or, once it is gone, to [ownershipEndDate]. Null without a purchase
   /// date, and for gone gear with no usable end date, since counting to
-  /// today would claim decades for gear sold long ago (issue #5588). Null
-  /// too for gear they do not own (issue #3326), whatever date it holds.
+  /// today would claim decades for gear sold long ago (issue #5588). Null too
+  /// for gear that was never the diver's (issues #3326, #5838), whatever
+  /// purchase date its row still holds.
   Duration? get ownershipDuration {
     if (isNotOwned) return null;
     final bought = purchaseDate;
-    if (bought == null) return null;
+    if (bought == null || isRental) return null;
     if (!hasEndedOwnership) return DateTime.now().difference(bought);
     final end = ownershipEndDate;
     if (end == null || end.isBefore(bought)) return null;

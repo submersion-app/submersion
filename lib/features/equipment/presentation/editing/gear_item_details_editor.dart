@@ -248,6 +248,11 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
               decoration: InputDecoration(
                 labelText: l10n.equipment_edit_statusLabel,
                 prefixIcon: const Icon(Icons.flag),
+                // What a rental is, said where it is chosen (issue #5838).
+                helperText: working.isRental
+                    ? l10n.equipment_edit_statusRentalHelper
+                    : null,
+                helperMaxLines: 4,
               ),
               items: [
                 for (final status in EquipmentStatus.values)
@@ -321,7 +326,9 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
               const SizedBox(height: 16),
               attributeSection(AttributeGroup.firmware),
             ],
-            if (!notOwned) ...[
+            // Gear the diver does not own (issues #3326, #5838) has no purchase
+            // to record; values stored before stay as they are.
+            if (!notOwned && !working.isRental) ...[
               const SizedBox(height: 24),
               Text(
                 l10n.equipment_edit_purchaseInfoTitle,

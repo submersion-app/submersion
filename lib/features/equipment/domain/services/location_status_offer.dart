@@ -17,6 +17,7 @@ EquipmentStatus? offeredStatusAfterMove(
     EquipmentStatus.sold,
     EquipmentStatus.wanted,
     EquipmentStatus.notOwned,
+    EquipmentStatus.rental,
   };
   switch (kind) {
     case EquipmentLocationKind.serviceShop:

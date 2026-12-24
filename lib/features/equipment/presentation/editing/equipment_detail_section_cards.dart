@@ -62,9 +62,15 @@ bool equipmentDetailSectionApplies(
     EquipmentDetailSectionId.passport =>
       !item.isNotOwned && (item.type == EquipmentType.tank || !item.isWanted),
     EquipmentDetailSectionId.twinSet => item.type == EquipmentType.tank,
-    // Wishlist gear (#2025) is out of service clocks.
-    EquipmentDetailSectionId.serviceClocks => !item.isOutsideKit,
-    EquipmentDetailSectionId.condition => !item.isNotOwned,
+    // Wishlist gear (#2025) is out of service clocks, and so is gear the
+    // diver does not own (#3326, #5838).
+    EquipmentDetailSectionId.serviceClocks =>
+      !item.isOutsideKit && !item.isRental,
+    EquipmentDetailSectionId.serviceHistory => !item.isRental,
+    // A rental is not tracked by place (#5838).
+    EquipmentDetailSectionId.location => !item.isRental,
+    // Nor are findings raised about it; its check-ins stay.
+    EquipmentDetailSectionId.condition => !item.isNotOwned && !item.isRental,
     EquipmentDetailSectionId.childItems => childHostTypes.contains(item.type),
     EquipmentDetailSectionId.unitConfigurations =>
       item.type == EquipmentType.rebreather,
@@ -73,13 +79,11 @@ bool equipmentDetailSectionApplies(
     // Hides itself when the item has no catalogue record with links.
     EquipmentDetailSectionId.manufacturer ||
     EquipmentDetailSectionId.divePhotos ||
-    EquipmentDetailSectionId.location ||
     EquipmentDetailSectionId.exposure ||
     EquipmentDetailSectionId.photos ||
     EquipmentDetailSectionId.observations ||
     EquipmentDetailSectionId.components ||
     EquipmentDetailSectionId.linkedFiles ||
-    EquipmentDetailSectionId.serviceHistory ||
     EquipmentDetailSectionId.notes ||
     EquipmentDetailSectionId.documents => true,
   };
