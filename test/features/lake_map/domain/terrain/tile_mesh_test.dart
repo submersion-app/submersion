@@ -366,6 +366,17 @@ void main() {
     await expectLater(pool.run(job(ramp(8), 8)), throwsStateError);
   });
 
+  test('a pool with no live worker left hands its jobs to an isolate of '
+      'their own', () async {
+    // The pool lives as long as the app: once its workers are gone, every
+    // tile would otherwise fail until a restart.
+    final pool = await TileMeshPool.start(1);
+    pool.close();
+    expect(pool.alive, isFalse);
+    final tile = await runTileMeshJob(job(ramp(16), 16, resolution: 4), pool);
+    expect(tile.isEmpty, isFalse);
+  });
+
   test('without a pool the job still runs off the UI isolate', () async {
     final tile = await runTileMeshJob(job(ramp(16), 16, resolution: 4));
     expect(tile.isEmpty, isFalse);

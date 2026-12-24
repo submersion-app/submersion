@@ -7,9 +7,9 @@ import 'package:flutter/gestures.dart'
         PointerSignalEvent,
         kMiddleMouseButton;
 import 'package:flutter/widgets.dart';
-import 'package:flutter_scene/scene.dart';
 
 import 'package:submersion/features/lake_map/presentation/render/lake_camera_controller.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_camera_input.dart';
 import 'package:submersion/features/lake_map/presentation/render/two_finger_turn.dart';
 
 /// Feeds touch, mouse and keyboard over [child] to the lake map's [camera].
@@ -23,9 +23,9 @@ class LakePointerInput extends StatefulWidget {
 
   final LakeCameraController camera;
 
-  /// In a scrolling page the mouse wheel scrolls the page, and zooms the
-  /// view only with Ctrl or Cmd held, as in the seascape; the keys belong to
-  /// the page until the view is clicked.
+  /// In a scrolling page the mouse wheel and a trackpad swipe scroll the
+  /// page, and the view zooms with Ctrl or Cmd held or with a pinch, as in
+  /// the seascape; the keys belong to the page until the view is clicked.
   final bool insideScrollingPage;
   final Widget child;
 
@@ -128,9 +128,9 @@ class _LakePointerInputState extends State<LakePointerInput> {
     onPointerUp: _releasePointer,
     onPointerCancel: _releasePointer,
     onPointerSignal: _onPointerSignal,
-    child: CameraControls(
-      controller: _camera,
-      autofocus: !widget.insideScrollingPage,
+    child: LakeCameraInput(
+      camera: _camera,
+      insideScrollingPage: widget.insideScrollingPage,
       // Inside the controls, so the focus found is theirs. An arrow key or
       // Tab moves it to a button of the page; a click on the map brings the
       // flying keys back.

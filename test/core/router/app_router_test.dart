@@ -56,6 +56,7 @@ import 'package:submersion/features/shared_library/presentation/pages/connect_sh
 import 'package:submersion/features/shared_library/presentation/pages/shared_library_members_page.dart';
 import 'package:submersion/features/settings/presentation/pages/profile_metric_colors_page.dart';
 import 'package:submersion/features/settings/presentation/pages/raw_dive_data_page.dart';
+import 'package:submersion/features/settings/presentation/pages/repair_database_page.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/dive_log/presentation/pages/dive_list_page.dart';
@@ -1290,6 +1291,28 @@ void main() {
       pageKey: const ValueKey('/settings/raw-dive-data'),
     );
     expect(route.builder!(context, state), isA<RawDiveDataPage>());
+  });
+
+  // Settings > Data > Data tools > Repair database (issue #6053).
+  testWidgets('repairDatabase builds its page at /settings/repair-database', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const MaterialApp(home: SizedBox()));
+    final context = tester.element(find.byType(SizedBox));
+    final config = router.configuration;
+    final route = _findRouteByName(config.routes, 'repairDatabase');
+    expect(route, isNotNull);
+    expect(route!.path, 'repair-database');
+
+    final state = GoRouterState(
+      config,
+      uri: Uri.parse('/settings/repair-database'),
+      matchedLocation: '/settings/repair-database',
+      fullPath: '/settings/repair-database',
+      pathParameters: const {},
+      pageKey: const ValueKey('/settings/repair-database'),
+    );
+    expect(route.builder!(context, state), isA<RepairDatabasePage>());
   });
 
   group('app_router checklist templates routes', () {

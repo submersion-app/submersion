@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
@@ -25,6 +26,15 @@ import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
 import 'lake_map_fixtures.dart';
 
+/// Settings with the terrain drawn in one surface mode.
+class _Surface extends MockSettingsNotifier {
+  _Surface(SeascapeSurfaceMode mode) {
+    state = state.copyWith(
+      seascapeAppearance: state.seascapeAppearance.copyWith(surfaceMode: mode),
+    );
+  }
+}
+
 void main() {
   // No Flutter GPU, at once and in every run, bundled ones included.
   setUp(withoutFlutterGpu);
@@ -36,6 +46,7 @@ void main() {
     LakePackManifest? manifest,
     Future<LakeTileRepository> Function()? repository,
     Future<LakePackManifest?> Function()? copy,
+    bool ownSettings = false,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
@@ -53,7 +64,8 @@ void main() {
             ),
       ),
       lakeMeshPoolProvider.overrideWith((ref) async => null),
-      settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+      if (!ownSettings)
+        settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
       // The real offline store would reach the device's cache folder.
       offlineLakeCopyProvider.overrideWith(
         (ref, id) async => await copy?.call(),
@@ -96,7 +108,7 @@ void main() {
   group('around the terrain view', () {
     setUp(withRendererLoading);
 
-    const sites = [
+    const placed = [
       DiveSite(id: 'here', name: 'Steilwand', location: GeoPoint(47.05, 9.05)),
       DiveSite(id: 'nowhere', name: 'No position'),
     ];
@@ -112,6 +124,8 @@ void main() {
       WidgetTester tester, {
       String? focusSiteId,
       String overlayWaterId = 'ch-test',
+      List<DiveSite> sites = placed,
+      SeascapeSurfaceMode surface = SeascapeSurfaceMode.depth,
       Future<LakeTileRepository> Function()? repository,
       Future<LakePackManifest?> Function()? copy,
     }) async {
@@ -135,7 +149,12 @@ void main() {
           router: router,
           locale: english,
           overrides: [
-            ...await overrides(repository: repository, copy: copy),
+            ...await overrides(
+              repository: repository,
+              copy: copy,
+              ownSettings: true,
+            ),
+            settingsProvider.overrideWith((ref) => _Surface(surface)),
             lakeSitesProvider.overrideWith((ref, id) async => sites),
             lakeSiteOverlayProvider.overrideWith(
               (ref, request) async => LakeSiteOverlay(
@@ -196,6 +215,66 @@ void main() {
       await pumpPage(tester, focusSiteId: 'here');
       expect(view(tester).focus?.latitude, 47.05);
       expect(view(tester).markers.single.highlighted, isTrue);
+    });
+
+    IconButton button(WidgetTester tester, IconData icon) =>
+        tester.widget<IconButton>(find.widgetWithIcon(IconButton, icon));
+
+    testWidgets('a site picked from the list is flown to and highlighted', (
+      tester,
+    ) async {
+      await pumpPage(tester);
+      expect(view(tester).markers.single.highlighted, isFalse);
+      view(tester).onStatus!(LakeViewStatus.ready);
+      await tester.pump();
+      await tester.tap(find.byIcon(Icons.place_outlined));
+      await tester.pumpAndSettle();
+      expect(
+        find.text('No position'),
+        findsNothing,
+        reason: 'there is nowhere to fly to',
+      );
+      await tester.tap(find.text('Steilwand'));
+      await tester.pumpAndSettle();
+      final target = view(tester).flyRequests!.target!;
+      expect((target.latitude, target.longitude), (47.05, 9.05));
+      expect(view(tester).markers.single.highlighted, isTrue);
+    });
+
+    testWidgets('the site list waits for a drawn lake', (tester) async {
+      await pumpPage(tester);
+      expect(button(tester, Icons.place_outlined).onPressed, isNull);
+      view(tester).onStatus!(LakeViewStatus.ready);
+      await tester.pump();
+      expect(button(tester, Icons.place_outlined).onPressed, isNotNull);
+    });
+
+    testWidgets('a lake without placed sites offers no site list', (
+      tester,
+    ) async {
+      await pumpPage(
+        tester,
+        sites: const [DiveSite(id: 'nowhere', name: 'No position')],
+      );
+      view(tester).onStatus!(LakeViewStatus.ready);
+      await tester.pump();
+      expect(button(tester, Icons.place_outlined).onPressed, isNull);
+    });
+
+    testWidgets('the imagery surface drapes the map and credits it', (
+      tester,
+    ) async {
+      await pumpPage(tester, surface: SeascapeSurfaceMode.imagery);
+      expect(view(tester).look.wantsImagery, isTrue);
+      expect(view(tester).imagery, isNotNull);
+      view(tester).onStatus!(LakeViewStatus.ready);
+      await tester.pump();
+      expect(
+        tester
+            .widget<LakeMapAttribution>(find.byType(LakeMapAttribution))
+            .imageryCredit,
+        isNotEmpty,
+      );
     });
 
     testWidgets('a site in another lake opens the whole lake', (tester) async {

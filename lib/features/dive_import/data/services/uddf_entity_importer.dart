@@ -3552,9 +3552,9 @@ class UddfEntityImporter {
         // abort the loop and leave a half-imported logbook behind.
         //
         // The provenance row below is still stamped on failure, deliberately.
-        // The #1064 beforeOpen heal adopts dives.computer_id from exactly that
-        // column, so leaving it is what recovers the attribution on the next
-        // open; clearing it for symmetry would discard the recovery.
+        // The #1064 data repair adopts dives.computer_id from exactly that
+        // column, so leaving it is what recovers the attribution when the
+        // import ends; clearing it for symmetry would discard the recovery.
         try {
           await repos.diveComputerRepository?.attributeDiveToComputer(
             diveId: diveId,
@@ -3563,8 +3563,8 @@ class UddfEntityImporter {
         } catch (e, stackTrace) {
           _log.error(
             'Failed to attribute imported dive $diveId to computer '
-            '$computerId; the data source keeps the link, so the beforeOpen '
-            'self-heal will adopt it on the next open',
+            '$computerId; the data source keeps the link, so the repairs at '
+            'the end of the import will adopt it',
             error: e,
             stackTrace: stackTrace,
           );

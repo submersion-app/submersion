@@ -106,7 +106,7 @@ class TerrainLodSelector {
   int get detailZoom => maxZoom + fineLevels;
 
   /// Zoom level whose tiles carry the water surface (clamped to the pack).
-  int get waterZoom => math.min(14, maxZoom);
+  int get waterZoom => 14.clamp(roots.first.z, maxZoom);
 
   /// The archive tile and cut that produce [id].
   TileSource sourceOf(TileId id) {

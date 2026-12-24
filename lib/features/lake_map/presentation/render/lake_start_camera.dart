@@ -104,7 +104,12 @@ void refitLakeStart(
   camera
     ..home = start.at
     ..homePitch = start.pitch;
-  if (moves) camera.goHome();
+  if (moves) {
+    camera.goHome();
+  } else if (camera.flyingHome) {
+    // On its way there: on to the new pose instead of the old one.
+    camera.flyHome();
+  }
 }
 
 /// Where a lake opens and the room the camera has.

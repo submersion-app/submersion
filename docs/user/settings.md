@@ -310,6 +310,7 @@ which opens that step of Set up this device.
 | **Retype gear marked Other** | Give imported gear the type its name states |
 | **Data quality** | Choose which checks the [Data Quality Assistant](data-quality-assistant.md) runs |
 | **Raw dive computer data** | How much download data is kept so dives can be re-parsed after a parser update, in total and per dive computer. **Discard all**, or **Discard** one computer's, once you trust the parsed dives: they can no longer be re-parsed, and your other synced devices drop the data too |
+| **Repair database** | Check your dive log and fix problems left by older versions, imports or sync, after making a backup. Dives, notes and photos are not deleted. It then says what it fixed; **Change log** lists the corrections |
 | **Agent access** | Let an AI agent on this computer read and change your logbook (desktop only; see [Agent Access](agent-access.md)) |
 
 ## App Security

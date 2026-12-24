@@ -1,9 +1,12 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/services/media_store/network_status_service.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/reckoned_path.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_3d/presentation/widgets/dive_3d_interactive_viewport.dart';
@@ -14,9 +17,11 @@ import 'package:submersion/features/lake_map/application/lake_tile_providers.dar
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_lake_pane_body.dart';
@@ -28,7 +33,11 @@ void main() {
   // No Flutter GPU, at once and in every run, bundled ones included.
   setUp(withoutFlutterGpu);
 
-  Future<List<Override>> lakeOverrides({required bool inLake}) async {
+  Future<List<Override>> lakeOverrides({
+    required bool inLake,
+    LakePackManifest? Function()? copy,
+    Stream<NetworkKind>? network,
+  }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final water = lakeWater();
@@ -51,7 +60,10 @@ void main() {
             LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
       ),
       lakeMeshPoolProvider.overrideWith((ref) async => null),
-      offlineLakeCopyProvider.overrideWith((ref, id) async => null),
+      offlineLakeCopyProvider.overrideWith((ref, id) async => copy?.call()),
+      lakeNetworkProvider.overrideWith(
+        (ref) => network ?? Stream.value(NetworkKind.unmetered),
+      ),
     ];
   }
 
@@ -95,6 +107,89 @@ void main() {
     expect(find.byType(SiteLakeScene), findsNothing);
     expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
     expect(find.byKey(const ValueKey('seascapeOpenLakeMap')), findsNothing);
+  });
+
+  group('after its terrain could not be loaded, an open pane', () {
+    setUp(withRendererLoading);
+
+    Future<void> settle(WidgetTester tester) async {
+      for (var i = 0; i < 6; i++) {
+        await tester.pump();
+      }
+    }
+
+    /// Opens the pane and has its lake view report that it failed.
+    Future<ProviderContainer> fail(
+      WidgetTester tester, {
+      LakePackManifest? Function()? copy,
+      required Stream<NetworkKind> network,
+    }) async {
+      await tester.pumpWidget(
+        page(
+          readyState(),
+          extraOverrides: await lakeOverrides(
+            inLake: true,
+            copy: copy,
+            network: network,
+          ),
+        ),
+      );
+      await settle(tester);
+      final view = find.byType(LakeTerrainView);
+      final container = ProviderScope.containerOf(tester.element(view));
+      tester.widget<LakeTerrainView>(view).onStatus!(LakeViewStatus.failed);
+      await settle(tester);
+      expect(find.byType(SiteLakeScene), findsNothing);
+      expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
+      return container;
+    }
+
+    testWidgets('tries the lake again once the network is back', (
+      tester,
+    ) async {
+      final network = StreamController<NetworkKind>();
+      addTearDown(network.close);
+      await fail(tester, network: network.stream);
+      network.add(NetworkKind.offline);
+      await settle(tester);
+      expect(
+        find.byType(SiteLakeScene),
+        findsNothing,
+        reason: 'the first report is no change',
+      );
+      network.add(NetworkKind.unmetered);
+      await settle(tester);
+      expect(find.byType(SiteLakeScene), findsOneWidget);
+    });
+
+    testWidgets('keeps the seascape when the network goes away', (
+      tester,
+    ) async {
+      final network = StreamController<NetworkKind>();
+      addTearDown(network.close);
+      network.add(NetworkKind.unmetered);
+      await fail(tester, network: network.stream);
+      network.add(NetworkKind.offline);
+      await settle(tester);
+      expect(find.byType(SiteLakeScene), findsNothing);
+    });
+
+    testWidgets('tries the lake again once it is downloaded', (tester) async {
+      LakePackManifest? copy;
+      final container = await fail(
+        tester,
+        copy: () => copy,
+        network: Stream.value(NetworkKind.unmetered),
+      );
+      // Another lake's download looks the copies up again too.
+      container.invalidate(offlineLakeCopyProvider);
+      await settle(tester);
+      expect(find.byType(SiteLakeScene), findsNothing);
+      copy = lakeCopy(lakeWater());
+      container.invalidate(offlineLakeCopyProvider);
+      await settle(tester);
+      expect(find.byType(SiteLakeScene), findsOneWidget);
+    });
   });
 
   testWidgets('a site in no pack lake keeps the seascape', (tester) async {

@@ -52,6 +52,8 @@ final speciesBatchPlannerProvider = Provider<SpeciesBatchPlanner>((ref) {
     canApply: () => ref.read(autoApplierProvider).isOn,
     libraryOriginalHere: ref.read(libraryOriginalHereProvider),
     cachedHere: ref.read(mediaCachedHereProvider),
+    diversNeeded: (items) =>
+        ref.read(mediaIdentificationServiceProvider).diversNeeded(items),
   );
 });
 
@@ -207,7 +209,13 @@ final speciesNewMediaProvider = FutureProvider.autoDispose<SpeciesNewMedia?>((
     // original is: the confirmation asks that once Find species is tapped.
     plan: (ids, after) => ref
         .read(speciesBatchPlannerProvider)
-        .plan(ids, countNotOnDevice: false, addedAfter: after),
+        // Home offers new media, not divers to find in old (issue #5887).
+        .plan(
+          ids,
+          countNotOnDevice: false,
+          addedAfter: after,
+          withDivers: false,
+        ),
   );
 });
 

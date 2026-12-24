@@ -98,7 +98,7 @@ extension SupportMigrations on AppDatabase {
   }) async {
     // A freshly created database (_onCreate) builds the current schema
     // directly, with section_id and no category/section column at all --
-    // this function still runs from the beforeOpen backstop on every open,
+    // this function still runs from the beforeOpen backstop on a full pass,
     // so it must recognize "already migrated, nothing to backfill" rather
     // than querying a column that was never there.
     if (!await _columnExists(itemsTable, textColumn)) return;

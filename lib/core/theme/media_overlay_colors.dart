@@ -1,7 +1,8 @@
 import 'package:flutter/painting.dart';
 
 /// Colours for marks drawn over a photo or video: the dots on the animals
-/// and divers the models found, and the line from a name pill to its dot.
+/// and divers the models found, the line from a name pill to its dot, and a
+/// label about the picture itself.
 ///
 /// These are fixed and do not follow the theme's brightness, because the
 /// picture under them does not either: a dot taken from the theme's surface
@@ -20,4 +21,11 @@ abstract final class MediaOverlayColors {
 
   /// The glyph inside a dot that carries one (a diver's person icon).
   static const Color dotGlyph = Color(0xDD000000);
+
+  /// A label's fill: solid, to read over a picture, and lighter than the
+  /// black page, to show as a pill beside one.
+  static const Color labelFill = Color(0xFF2C2C2C);
+
+  /// The words and icon on [labelFill].
+  static const Color labelText = Color(0xFFFFFFFF);
 }

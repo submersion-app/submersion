@@ -39,6 +39,25 @@ void main() {
     expect(await repository.forMedia('p2'), isEmpty);
   });
 
+  test('a photo dismissal has no moment', () async {
+    await repository.add('p1', box);
+
+    expect((await repository.forMedia('p1')).single.videoPosition, isNull);
+  });
+
+  test('a video dismissal keeps its moment (issue #5887)', () async {
+    await repository.add(
+      'p1',
+      box,
+      videoPosition: const Duration(milliseconds: 12250),
+    );
+
+    expect(
+      (await repository.forMedia('p1')).single.videoPosition,
+      const Duration(milliseconds: 12250),
+    );
+  });
+
   test('a dismissal is marked for sync', () async {
     final added = await repository.add('p1', box);
 

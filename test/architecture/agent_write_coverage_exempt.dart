@@ -44,6 +44,7 @@ final exempt = <String, String>{
   'lib/features/dive_import/data/repositories/health_export_record_store.dart:*':
       'which dives this device saved to Apple Health, device bookkeeping',
   'lib/features/reef/data/repositories/reef_cache_dao.dart:*': 'a cache',
+  'lib/features/weather/data/repositories/forecast_cache_dao.dart:*': 'a cache',
   'lib/features/tides/data/repositories/noaa_station_cache_repository.dart:*':
       'a cache',
   'lib/features/gps_log/data/repositories/track_geometry_cache_repository.dart:*':
@@ -61,6 +62,8 @@ final exempt = <String, String>{
   'lib/features/species_id/data/repositories/identification_embedding_repository.dart:*':
       'a cache',
   'lib/features/species_id/data/repositories/diver_mark_repository.dart:*':
+      'a cache',
+  'lib/features/species_id/data/repositories/diver_track_repository.dart:*':
       'a cache',
   'lib/features/media/data/repositories/media_diver_dismissal_repository.dart:*':
       'which found divers not to ask about: the state of marks the app '

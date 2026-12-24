@@ -4,6 +4,7 @@ import 'dart:isolate';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
@@ -235,7 +236,12 @@ class LakeOfflineStore {
       final LakePackManifest entry;
       final DateTime written;
       try {
-        entry = LakePackManifest.parse(await e.readAsString());
+        // As LakePackClient took it: a debug build's loopback test pack
+        // too.
+        entry = LakePackManifest.parse(
+          await e.readAsString(),
+          allowLoopbackHttp: kDebugMode,
+        );
         written = await e.lastModified();
       } on LakePackManifestException {
         continue; // Damaged: the lake is downloaded again.

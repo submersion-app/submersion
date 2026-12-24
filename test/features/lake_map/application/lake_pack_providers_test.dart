@@ -7,13 +7,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_offline_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_coverage_store.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 
 final _manifestUrl = Uri.parse('https://example.org/v0/manifest.json');
 final _outlinesUrl = Uri.parse('https://example.org/v0/outlines.geojson');
@@ -89,6 +94,15 @@ Future<http.Response> Function(http.Request) _publishing(String id) {
       : http.Response.bytes(manifest, 200);
 }
 
+/// Offline lakes in a folder that cannot be listed.
+class _UnreadableOfflineStore extends LakeOfflineStore {
+  _UnreadableOfflineStore(super.root);
+
+  @override
+  Future<LakePackManifest?> offlineManifest() async =>
+      throw const FileSystemException('denied');
+}
+
 void main() {
   late Directory temp;
 
@@ -115,9 +129,12 @@ void main() {
     Future<http.Response> Function(http.Request) host, {
     Duration retryInterval = const Duration(minutes: 10),
     Duration recheckInterval = const Duration(days: 1),
+    LakeOfflineStore? offline,
   }) {
     final c = ProviderContainer(
       overrides: [
+        // The real store would reach the device's cache folder.
+        lakeOfflineStoreProvider.overrideWith((ref) async => offline),
         lakePackClientProvider.overrideWithValue(
           LakePackClient(client: MockClient(host), url: _manifestUrl),
         ),
@@ -445,6 +462,89 @@ void main() {
     expect(LakePackCoverage.locator, isNotNull);
     c.dispose();
     expect(LakePackCoverage.locator, isNull);
+  });
+
+  group('lakes downloaded for offline use, without a lake list', () {
+    /// An offline store that holds lake [id], as an earlier run left it.
+    Future<LakeOfflineStore> holding(String id) async {
+      final store = LakeOfflineStore(
+        Directory(p.join(temp.path, 'offline')),
+        client: MockClient((req) async => http.Response.bytes([1], 206)),
+      );
+      addTearDown(store.close);
+      final manifest = LakePackManifest.parse(_manifest(id, _outlines(id)));
+      await store.download(manifest.waters.single, manifest: manifest);
+      return store;
+    }
+
+    /// The lakes the screens list, once the check for a release is over.
+    Future<Iterable<String>?> shown(ProviderContainer c) async {
+      final screen = c.listen(lakeScreenManifestProvider, (_, _) {});
+      addTearDown(screen.close);
+      final manifest = await c.read(lakeScreenManifestProvider.future);
+      return manifest?.waters.map((w) => w.id);
+    }
+
+    test(
+      'stay listed and removable when the list has a newer format',
+      () async {
+        await keep('ch-kept');
+        final store = await holding('ch-kept');
+        final newer = jsonEncode({
+          ...jsonDecode(_manifest('ch-kept', _outlines('ch-kept'))) as Map,
+          'schemaVersion': 99,
+        });
+        final c = container(
+          (req) async => http.Response.bytes(utf8.encode(newer), 200),
+          offline: store,
+        );
+        await c.read(lakeLocatorProvider.future);
+        await c.read(lakeLocatorProvider.notifier).refresh();
+        expect(c.read(lakeLocatorProvider).value, isNull, reason: 'forgotten');
+        expect(await shown(c), ['ch-kept']);
+        final lakes = c.listen(lakeOfflineLakesProvider, (_, _) {});
+        addTearDown(lakes.close);
+        expect(await c.read(lakeOfflineLakesProvider.future), {
+          'ch-kept': LakeOfflineState.current,
+        });
+        expect(
+          await store.copyOf('ch-kept'),
+          isNotNull,
+          reason: 'the sweep of dropped lakes leaves it alone',
+        );
+      },
+    );
+
+    test('are listed when the pack cannot be reached', () async {
+      final c = container(
+        (req) async => throw http.ClientException('offline'),
+        offline: await holding('ch-kept'),
+      );
+      expect(await shown(c), ['ch-kept']);
+    });
+
+    test('give way to the release as soon as it is fetched', () async {
+      final publishing = _publishing('ch-new');
+      var offline = true;
+      final c = container(
+        (req) async =>
+            offline ? throw http.ClientException('offline') : publishing(req),
+        retryInterval: Duration.zero,
+        offline: await holding('ch-kept'),
+      );
+      expect(await shown(c), ['ch-kept']);
+      offline = false;
+      await c.read(lakeLocatorProvider.notifier).refresh();
+      expect(await shown(c), ['ch-new']);
+    });
+
+    test('that cannot be listed leave the failed check an error', () async {
+      final c = container(
+        (req) async => throw http.ClientException('offline'),
+        offline: _UnreadableOfflineStore(temp),
+      );
+      await expectLater(shown(c), throwsA(isA<LakePackException>()));
+    });
   });
 
   group('the manifest the lake map shows', () {
