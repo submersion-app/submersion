@@ -5,6 +5,7 @@ import 'package:submersion/core/database/tables/app_tables.dart';
 import 'package:submersion/core/database/tables/buddy_tables.dart';
 import 'package:submersion/core/database/tables/certification_currency_tables.dart';
 import 'package:submersion/core/database/tables/change_log_tables.dart';
+import 'package:submersion/core/database/tables/chart_preset_tables.dart';
 import 'package:submersion/core/database/tables/cylinder_tables.dart';
 import 'package:submersion/core/database/tables/dive_computer_connection_tables.dart';
 import 'package:submersion/core/database/tables/dive_lab_tables.dart';
@@ -58,6 +59,7 @@ import 'package:submersion/core/database/migrations/app_database_migrations.dart
 export 'package:submersion/core/database/tables/app_tables.dart';
 export 'package:submersion/core/database/tables/buddy_tables.dart';
 export 'package:submersion/core/database/tables/certification_currency_tables.dart';
+export 'package:submersion/core/database/tables/chart_preset_tables.dart';
 export 'package:submersion/core/database/tables/cylinder_tables.dart';
 export 'package:submersion/core/database/tables/dive_health_tables.dart';
 export 'package:submersion/core/database/tables/dive_lab_tables.dart';
@@ -337,6 +339,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TripCylinderEvents,
     // Saved Connections maps (v235, issue #2322)
     ConnectionMaps,
+    // Named dive profile chart presets (v477, issue #5504)
+    ChartPresets,
     // Gear packed for a trip (v248, issue #2338)
     TripEquipment,
     // Download connections per dive computer (v279, issue #3106)
@@ -388,7 +392,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 468;
+  static const int currentSchemaVersion = 477;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2219,6 +2223,12 @@ class AppDatabase extends _$AppDatabase {
     // not move. Numbered 468: open #6014, #6043, #6045, #6048 and #6065
     // claim 463, #6018 464, #6064 466 and #6070 467.
     468,
+    // v477: chart_presets, a diver's named dive profile chart presets
+    // (issue #5504). A new synced table; the floor does not move. Numbered
+    // 477: open #6076 claims 469, #6106 and #6014 470, #6077 and #6043 471,
+    // #6045 472, #6048 473, #6087 474, #6102, #6110 and #6111 475, and
+    // #6118 474 to 476.
+    477,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

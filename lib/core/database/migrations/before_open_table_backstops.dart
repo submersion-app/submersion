@@ -153,6 +153,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // idempotent, issue #5887).
     await _assertMediaDiverDismissalVideoPosition();
 
+    // v477 backstop: named dive profile chart presets (synced, idempotent,
+    // issue #5504).
+    await _assertChartPresetSchema();
+
     // v336 backstop: trip_checklists and the checklist_id backfill+drop of
     // trip_id on trip_checklist_sections/trip_checklist_items (idempotent;
     // issue #3356).

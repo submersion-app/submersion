@@ -19,6 +19,7 @@ const Set<String> kRawIndexes = {
   'idx_change_log_operations_feed',
   'idx_change_log_operations_order',
   'idx_change_log_operations_root',
+  'idx_chart_presets_diver',
   'idx_checklist_template_items_template_id',
   'idx_checklist_template_sections_template_id',
   'idx_connection_maps_diver',

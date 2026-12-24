@@ -88,5 +88,11 @@ extension RungsFromV454 on AppDatabase {
     // claim 463, 464, 466 and 467.
     if (from < 468) await _assertMediaDiverDismissalVideoPosition();
     if (from < 468) await reportProgress();
+
+    // v477 (issue #5504): chart_presets, a diver's named dive profile chart
+    // presets. A new synced table, re-asserted in beforeOpen. The floor
+    // does not move. Numbered 477: open PRs claim 469 to 476.
+    if (from < 477) await _assertChartPresetSchema();
+    if (from < 477) await reportProgress();
   }
 }
