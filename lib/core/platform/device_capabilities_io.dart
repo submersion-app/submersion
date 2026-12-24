@@ -22,7 +22,6 @@ DeviceCapabilities currentDeviceCapabilities() {
     backgroundTasks: true,
     offlineMapTiles: true,
     backupRestore: true,
-    sqliteImport: true,
     demoMode: true,
     agentAccess: hasDesktopWindow(),
     autoUpdate: UpdateChannelConfig.isAutoUpdateEnabled,

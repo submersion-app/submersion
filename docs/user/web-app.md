@@ -68,8 +68,19 @@ offered, and the app says so where they would be:
   log scan**, the device **photo library**, and the **biometric lock**.
 - **Background sync and reminders**. Sync runs while the tab is open.
 - **Offline map tiles**. Maps load their tiles from the network.
-- **Importing another app's database** (MacDive, Subsurface, Diving Log).
-  Text and XML formats (UDDF, CSV, FIT, SSRF, DL7) import normally.
+- **Depth profiles from dive computer logs inside another app's
+  database**. Shearwater Cloud, MacDive, Diving Log and DiveMate databases
+  import in the browser. A Shearwater Cloud dive, or a MacDive dive with
+  only its raw download, arrives without its profile, and the raw log is
+  kept. Once your dives have synced, run **Settings > Data > Data tools >
+  Re-parse dives** on your phone or computer to fill the profiles in. A
+  MacDive dive that also has MacDive's own profile arrives with that one,
+  and its raw log is kept too: the same tool replaces the profile with the
+  dive computer's, which adds the gas switches. The
+  GF99 readings of a Shearwater Cloud file are only read by an import on a
+  phone or computer.
+- **Linking photos during an import**. Import the logbook on your phone or
+  computer to bring its photos along.
 - The **in-app updater** (the site shows its version; whoever hosts it
   updates the files) and **agent access**.
 

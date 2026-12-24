@@ -320,6 +320,8 @@ Dart developer tools. Run them with `dart run <path>`.
   card photo crop.
 - `tool/generate_sql_column_notes.dart`: writes the column notes
   `submersion://schema` shows.
+- `tool/generate_dive_computer_models.dart`: writes the app's copy of
+  libdivecomputer's computer list; run it after moving the submodule.
 - `tool/generate_catalog_species.dart`: turns one species batch seed in
   `tool/data/species_batches/` into catalog rows.
 - `tool/generate_species_arb_keys.dart`: adds species name and description
