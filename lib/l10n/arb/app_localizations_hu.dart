@@ -35637,6 +35637,349 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get insights_map_group_routesAndTrips => 'Nyomvonalak és utak';
+
+  @override
+  String get insights_map_group_lifeAndPhotos => 'Élővilág és fotók';
+
+  @override
+  String get insights_map_layer_entryExit => 'Beszállási és kiszállási pontok';
+
+  @override
+  String get insights_map_layer_records => 'Rekordok és szélsőségek';
+
+  @override
+  String get insights_map_layer_planned => 'Tervezett merülések';
+
+  @override
+  String get insights_map_layer_gpsTracks => 'GPS-nyomvonalak';
+
+  @override
+  String get insights_map_layer_routes => 'Víz alatti nyomvonalak';
+
+  @override
+  String get insights_map_layer_coverage => 'Víz alatti lefedettség';
+
+  @override
+  String get insights_map_layer_trips => 'Utak';
+
+  @override
+  String get insights_map_layer_sightings => 'Fajészlelések';
+
+  @override
+  String get insights_map_layer_photos => 'Fotók';
+
+  @override
+  String get insights_map_layer_photoDensity => 'Fotósűrűség';
+
+  @override
+  String get insights_map_legend_none => 'Ebben a nézetben nincs';
+
+  @override
+  String get insights_map_legend_loadFailed =>
+      'Ezt a réteget nem sikerült betölteni';
+
+  @override
+  String insights_map_legend_capped(int shown, int total) {
+    return 'A legújabb $shown látható ennyiből: $total';
+  }
+
+  @override
+  String insights_map_legend_tracksNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nyomvonalnak nincs rögzített pozíciója',
+      one: '$count nyomvonalnak nincs rögzített pozíciója',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_semantics_mark(String layer, String detail) {
+    return '$layer, $detail';
+  }
+
+  @override
+  String insights_map_semantics_area(int count) {
+    return '$count ezen a területen';
+  }
+
+  @override
+  String get insights_map_legend_entry => 'Beszállás';
+
+  @override
+  String get insights_map_legend_exit => 'Kiszállás';
+
+  @override
+  String get insights_map_legend_drift =>
+      'Sodródás a beszállástól a kiszállásig';
+
+  @override
+  String insights_map_legend_fixCount(int fixed, int total) {
+    return '$total merülésből $fixed rendelkezik GPS-pozícióval';
+  }
+
+  @override
+  String insights_map_card_drift(String distance, int bearing) {
+    return 'Sodródás: $distance, irány $bearing°';
+  }
+
+  @override
+  String get insights_map_card_openDive => 'Merülés megnyitása';
+
+  @override
+  String get insights_map_record_northernmost => 'Legészakibb merülés';
+
+  @override
+  String get insights_map_record_southernmost => 'Legdélibb merülés';
+
+  @override
+  String get insights_map_record_highestAltitude => 'Legnagyobb magasság';
+
+  @override
+  String get insights_map_record_short_deepest => 'Legmélyebb';
+
+  @override
+  String get insights_map_record_short_longest => 'Leghosszabb';
+
+  @override
+  String get insights_map_record_short_coldest => 'Leghidegebb';
+
+  @override
+  String get insights_map_record_short_warmest => 'Legmelegebb';
+
+  @override
+  String get insights_map_record_short_shallowest => 'Legsekélyebb';
+
+  @override
+  String get insights_map_record_short_first => 'Első merülés';
+
+  @override
+  String get insights_map_record_short_last => 'Legutóbbi merülés';
+
+  @override
+  String get insights_map_record_short_northernmost => 'Legészakibb';
+
+  @override
+  String get insights_map_record_short_southernmost => 'Legdélibb';
+
+  @override
+  String get insights_map_record_short_highestAltitude => 'Legmagasabb';
+
+  @override
+  String insights_map_record_flag(String record, String value) {
+    return '$record $value';
+  }
+
+  @override
+  String insights_map_record_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String insights_map_cluster_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rekord',
+      one: '$count rekord',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_recordsOffMap(String names) {
+    return 'Nincs a térképen: $names';
+  }
+
+  @override
+  String insights_map_card_planned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tervezett merülés',
+      one: '$count tervezett merülés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_nextPlanned(String date) {
+    return 'Következő: $date';
+  }
+
+  @override
+  String insights_map_legend_plannedOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tervezett merülés nincs a térképen',
+      one: '$count tervezett merülés nincs a térképen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_trackStart => 'Nyomvonal kezdete';
+
+  @override
+  String get insights_map_card_openTrack => 'Nyomvonal megnyitása';
+
+  @override
+  String insights_map_legend_unplacedTracks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count víz alatti nyomvonal nincs elhelyezve a térképen',
+      one: '$count víz alatti nyomvonal nincs elhelyezve a térképen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_routesNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count víz alatti nyomvonalnak nincs rögzített pozíciója',
+      one: '$count víz alatti nyomvonalnak nincs rögzített pozíciója',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_distance(String distance) {
+    return 'Távolság: $distance';
+  }
+
+  @override
+  String insights_map_card_deepest(String depth) {
+    return 'Legnagyobb mélység: $depth';
+  }
+
+  @override
+  String get insights_map_legend_coverageOnce => 'Egy áthaladás';
+
+  @override
+  String get insights_map_legend_coverageMore => 'Több áthaladás';
+
+  @override
+  String insights_map_legend_coverageWidth(String width) {
+    return 'Minden nyomvonaltól $width távolságon belül';
+  }
+
+  @override
+  String get insights_map_legend_coverageZoom =>
+      'A megtekintéshez nagyíts rá egy merülőhelyre';
+
+  @override
+  String get insights_map_legend_tripName => 'Út';
+
+  @override
+  String get insights_map_legend_tripRoute => 'Hajós út útvonala';
+
+  @override
+  String insights_map_legend_tripsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count út nincs a térképen',
+      one: '$count út nincs a térképen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_trips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count út',
+      one: '$count út',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_card_openTrip => 'Út megnyitása';
+
+  @override
+  String get insights_map_sightings_species => 'Fajok';
+
+  @override
+  String get insights_map_sightings_all => 'Minden faj';
+
+  @override
+  String insights_map_card_sightings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count észlelés',
+      one: '$count észlelés',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_seenOnDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count merülésen észlelve',
+      one: '$count merülésen észlelve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_moreSpecies(int count) {
+    return 'és még $count';
+  }
+
+  @override
+  String insights_map_legend_sightingsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count észlelés nincs a térképen',
+      one: '$count észlelés nincs a térképen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_photos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotó',
+      one: '$count fotó',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoSpot => 'Itt készült fotók';
+
+  @override
+  String insights_map_legend_photosOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotónak nincs pozíciója',
+      one: '$count fotónak nincs pozíciója',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoDensityLow => 'Kevesebb fotó';
+
+  @override
+  String get insights_map_legend_photoDensityHigh => 'Több fotó';
+
+  @override
   String get insights_category_marineLife_subtitle => 'Fajok észlelések';
 
   @override

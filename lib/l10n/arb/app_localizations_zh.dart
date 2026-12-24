@@ -33679,6 +33679,333 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get insights_map_group_routesAndTrips => '轨迹与行程';
+
+  @override
+  String get insights_map_group_lifeAndPhotos => '生物与照片';
+
+  @override
+  String get insights_map_layer_entryExit => '入水点和出水点';
+
+  @override
+  String get insights_map_layer_records => '记录与极值';
+
+  @override
+  String get insights_map_layer_planned => '计划的潜水';
+
+  @override
+  String get insights_map_layer_gpsTracks => 'GPS 轨迹';
+
+  @override
+  String get insights_map_layer_routes => '水下轨迹';
+
+  @override
+  String get insights_map_layer_coverage => '水下覆盖范围';
+
+  @override
+  String get insights_map_layer_trips => '行程';
+
+  @override
+  String get insights_map_layer_sightings => '物种观察记录';
+
+  @override
+  String get insights_map_layer_photos => '照片';
+
+  @override
+  String get insights_map_layer_photoDensity => '照片密度';
+
+  @override
+  String get insights_map_legend_none => '此视图中没有';
+
+  @override
+  String get insights_map_legend_loadFailed => '无法加载此图层';
+
+  @override
+  String insights_map_legend_capped(int shown, int total) {
+    return '显示 $total 条中最新的 $shown 条';
+  }
+
+  @override
+  String insights_map_legend_tracksNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条轨迹没有记录的位置',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_semantics_mark(String layer, String detail) {
+    return '$layer，$detail';
+  }
+
+  @override
+  String insights_map_semantics_area(int count) {
+    return '此区域有 $count 个';
+  }
+
+  @override
+  String get insights_map_legend_entry => '入水';
+
+  @override
+  String get insights_map_legend_exit => '出水';
+
+  @override
+  String get insights_map_legend_drift => '从入水到出水的漂移';
+
+  @override
+  String insights_map_legend_fixCount(int fixed, int total) {
+    return '$total 次潜水中有 $fixed 次带 GPS 位置';
+  }
+
+  @override
+  String insights_map_card_drift(String distance, int bearing) {
+    return '漂移：$distance，方位 $bearing°';
+  }
+
+  @override
+  String get insights_map_card_openDive => '打开潜水';
+
+  @override
+  String get insights_map_record_northernmost => '最北的潜水';
+
+  @override
+  String get insights_map_record_southernmost => '最南的潜水';
+
+  @override
+  String get insights_map_record_highestAltitude => '最高海拔';
+
+  @override
+  String get insights_map_record_short_deepest => '最深';
+
+  @override
+  String get insights_map_record_short_longest => '最长';
+
+  @override
+  String get insights_map_record_short_coldest => '最冷';
+
+  @override
+  String get insights_map_record_short_warmest => '最暖';
+
+  @override
+  String get insights_map_record_short_shallowest => '最浅';
+
+  @override
+  String get insights_map_record_short_first => '首次潜水';
+
+  @override
+  String get insights_map_record_short_last => '最近一次潜水';
+
+  @override
+  String get insights_map_record_short_northernmost => '最北';
+
+  @override
+  String get insights_map_record_short_southernmost => '最南';
+
+  @override
+  String get insights_map_record_short_highestAltitude => '最高';
+
+  @override
+  String insights_map_record_flag(String record, String value) {
+    return '$record $value';
+  }
+
+  @override
+  String insights_map_record_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String insights_map_cluster_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_recordsOffMap(String names) {
+    return '不在地图上：$names';
+  }
+
+  @override
+  String insights_map_card_planned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次计划的潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_nextPlanned(String date) {
+    return '下一次：$date';
+  }
+
+  @override
+  String insights_map_legend_plannedOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次计划的潜水不在地图上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_trackStart => '轨迹起点';
+
+  @override
+  String get insights_map_card_openTrack => '打开轨迹';
+
+  @override
+  String insights_map_legend_unplacedTracks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条水下轨迹未放置在地图上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_routesNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条水下轨迹没有记录的位置',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_distance(String distance) {
+    return '距离：$distance';
+  }
+
+  @override
+  String insights_map_card_deepest(String depth) {
+    return '最大深度：$depth';
+  }
+
+  @override
+  String get insights_map_legend_coverageOnce => '经过一次';
+
+  @override
+  String get insights_map_legend_coverageMore => '经过多次';
+
+  @override
+  String insights_map_legend_coverageWidth(String width) {
+    return '每条轨迹两侧 $width 以内';
+  }
+
+  @override
+  String get insights_map_legend_coverageZoom => '放大到潜水点即可查看';
+
+  @override
+  String get insights_map_legend_tripName => '行程';
+
+  @override
+  String get insights_map_legend_tripRoute => '船宿航线';
+
+  @override
+  String insights_map_legend_tripsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个行程不在地图上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_trips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个行程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_card_openTrip => '打开行程';
+
+  @override
+  String get insights_map_sightings_species => '物种';
+
+  @override
+  String get insights_map_sightings_all => '所有物种';
+
+  @override
+  String insights_map_card_sightings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条观察记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_seenOnDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '在 $count 次潜水中见到',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_moreSpecies(int count) {
+    return '另有 $count 种';
+  }
+
+  @override
+  String insights_map_legend_sightingsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条观察记录不在地图上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_photos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张照片',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoSpot => '在此拍摄的照片';
+
+  @override
+  String insights_map_legend_photosOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张照片没有位置',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoDensityLow => '照片较少';
+
+  @override
+  String get insights_map_legend_photoDensityHigh => '照片较多';
+
+  @override
   String get insights_category_marineLife_subtitle => '物种目击';
 
   @override
