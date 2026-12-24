@@ -6713,6 +6713,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get courses_label_cost => 'Kosten';
 
   @override
+  String get courses_label_plannedCost => 'Geplante Kosten';
+
+  @override
+  String courses_costFromTrip(String name) {
+    return 'Aus $name';
+  }
+
+  @override
+  String get courses_costSetByTrip =>
+      'Reisekosten bestimmen die Kosten dieses Kurses. Eine Eingabe hier zählt nicht.';
+
+  @override
   String get courses_label_location => 'Ort';
 
   @override
@@ -22925,7 +22937,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_overlayExport_noVideoHere =>
-      'Videoexport ist unter Linux nicht verfügbar';
+      'Zum Exportieren von Videos wird ffmpeg mit x264 benötigt. Installiere es und versuche es dann erneut.';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {
@@ -29354,6 +29366,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveCount => 'Anzahl Tauchgänge';
+
+  @override
+  String get settings_conflict_field_divesEach => 'Tauchgänge pro Einheit';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'Kostenposten';
 
   @override
   String get settings_conflict_field_diveDetailLayout =>
@@ -73720,7 +73738,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_edit_costFromPriceList => 'Aus der Preisliste der Basis';
 
   @override
+  String diveLog_edit_costSetByPackage(String name, String amount) {
+    return '$name bestimmt die Kosten dieses Tauchgangs ($amount). Eine Eingabe hier zählt nicht.';
+  }
+
+  @override
   String get diveLog_detail_label_cost => 'Kosten';
+
+  @override
+  String get diveLog_detail_label_plannedCost => 'Geplante Kosten';
+
+  @override
+  String diveLog_detail_costFrom(String name) {
+    return 'Aus $name';
+  }
 
   @override
   String get trips_detail_tab_costs => 'Kosten';
@@ -73788,6 +73819,57 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Kosten konnten nicht geladen werden';
 
   @override
+  String trips_costs_diveName(int number) {
+    return 'Tauchgang $number';
+  }
+
+  @override
+  String get trips_costs_diveUnnumbered => 'Ein Tauchgang';
+
+  @override
+  String trips_costs_divesUsedShort(int used, int covered, int left) {
+    return '$used von $covered Tauchgängen genutzt, $left übrig';
+  }
+
+  @override
+  String trips_costs_divesOver(int used, int covered) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: '$used Tauchgänge',
+      one: '$used Tauchgang',
+    );
+    return '$_temp0 bei einem Paket mit $covered';
+  }
+
+  @override
+  String trips_costs_moreAtCenter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere Tauchgänge',
+      one: '$count weiterer Tauchgang',
+    );
+    return '$_temp0 bei dieser Basis';
+  }
+
+  @override
+  String trips_costs_packageDivesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Paket-Tauchgänge',
+      one: '$count Paket-Tauchgang',
+    );
+    return 'Noch $_temp0 übrig';
+  }
+
+  @override
+  String trips_costs_diveOnParentLine(String line, String trip) {
+    return 'Auf $line, $trip';
+  }
+
+  @override
   String get trips_costs_sheetTitleNew => 'Neuer Kostenposten';
 
   @override
@@ -73813,6 +73895,95 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trips_costs_quantityInvalid => 'Eine Menge über null eingeben';
+
+  @override
+  String get trips_costs_divesEachLabel => 'Tauchgänge je Paket';
+
+  @override
+  String get trips_costs_divesEachInvalid => 'Eine ganze Zahl ab 1 eingeben';
+
+  @override
+  String trips_costs_divesEachFromPrice(int count) {
+    return '$count aus der Preisliste übernehmen';
+  }
+
+  @override
+  String trips_costs_divesInAll(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge',
+      one: '$count Tauchgang',
+    );
+    return 'Insgesamt $_temp0, $amount pro Tauchgang';
+  }
+
+  @override
+  String get trips_costs_divesRow => 'Tauchgänge';
+
+  @override
+  String trips_costs_divesUsed(int used, int covered, int left, String amount) {
+    return '$used von $covered genutzt, $left übrig ($amount)';
+  }
+
+  @override
+  String trips_costs_divesReleased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'werden die $count Tauchgänge',
+      one: 'wird der Tauchgang',
+    );
+    return 'Beim Speichern $_temp0 freigegeben';
+  }
+
+  @override
+  String get trips_costs_chooseDives => 'Tauchgänge dieses Pakets';
+
+  @override
+  String trips_costs_chooseCount(int ticked, int covered) {
+    return '$ticked von $covered';
+  }
+
+  @override
+  String get trips_costs_allUsed =>
+      'Alle Tauchgänge sind genutzt. Zum Tauschen einen abwählen.';
+
+  @override
+  String trips_costs_tooMany(int count) {
+    return '$count abwählen, damit es zum Paket passt';
+  }
+
+  @override
+  String get trips_costs_tickCenter => 'Tauchgänge bei dieser Basis auswählen';
+
+  @override
+  String trips_costs_ownCostSetAside(String amount) {
+    return 'Hat eigene Kosten ($amount), die im Paket nicht zählen';
+  }
+
+  @override
+  String trips_costs_ownCostUntilPaid(String amount) {
+    return 'Hat eigene Kosten ($amount), die bis zur Zahlung zählen';
+  }
+
+  @override
+  String trips_costs_onOtherLine(String name) {
+    return 'Auf $name';
+  }
+
+  @override
+  String get trips_costs_noLoggedDives =>
+      'Diese Reise hat noch keine geloggten Tauchgänge';
+
+  @override
+  String get trips_costs_useDives => 'Diese Tauchgänge übernehmen';
+
+  @override
+  String get trips_costs_courseLabel => 'Kurs (optional)';
+
+  @override
+  String get trips_costs_noCourse => 'Keiner';
 
   @override
   String get trips_costs_estimate_center => 'Tauchcenter';

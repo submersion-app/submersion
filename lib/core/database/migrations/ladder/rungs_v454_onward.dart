@@ -89,14 +89,21 @@ extension RungsFromV454 on AppDatabase {
     if (from < 468) await _assertMediaDiverDismissalVideoPosition();
     if (from < 468) await reportProgress();
 
-    // v471 (issue #6075): the diver's two answers at a checklist pause
+    // v477 (issue #5959): trip_costs.dives_each and course_id, and
+    // trip_cost_dives, the dives that used a cost line. Nullable columns and
+    // a new synced table, no backfill, re-asserted in beforeOpen. The floor
+    // does not move. Renumbered from 467 as main passed it.
+    if (from < 477) await _assertTripCostDivesSchema();
+    if (from < 477) await reportProgress();
+
+    // v480 (issue #6075): the diver's two answers at a checklist pause
     // re-check, pre_dive_session_items.reconfirmed_at and
     // recheck_failed_at, nullable with no backfill; and
     // diver_settings.checklist_recheck_minutes, not null, default 10.
-    // Re-asserted in beforeOpen; the floor does not move. Numbered 471:
-    // open #6064 claims 466, #6065 and #6070 467, #6076 469 and #6014 470.
-    if (from < 471) await _assertSessionItemRecheckColumns();
-    if (from < 471) await _assertChecklistRecheckMinutesColumn();
-    if (from < 471) await reportProgress();
+    // Re-asserted in beforeOpen; the floor does not move. Renumbered
+    // from 471 as main passed it.
+    if (from < 480) await _assertSessionItemRecheckColumns();
+    if (from < 480) await _assertChecklistRecheckMinutesColumn();
+    if (from < 480) await reportProgress();
   }
 }

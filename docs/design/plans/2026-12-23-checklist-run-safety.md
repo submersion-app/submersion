@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Schema version: written against main at **465**, with open pull requests claiming up to **470**. This plan uses **471** throughout. Task 2 Step 1 re-checks; if 471 is taken, use the next free number everywhere, including the test file name.
+- Schema version: written against main at **465**, with open pull requests claiming up to **470**. First numbered 471, it was renumbered to **480**, used throughout, when main reached 477. Task 2 Step 1 re-checks; if 480 is taken, use the next free number everywhere, including the test file name.
 - `minimumCompatibleSchemaVersion` stays **442**. Do not raise it.
 - Column DDL must match the Drift declaration exactly: `INTEGER` for the two nullable times, `INTEGER NOT NULL DEFAULT 10` for the setting.
 - Files under `lib/core/database/tables/` and `lib/core/database/migrations/` must stay at or under 800 lines. `tables/diver_settings_tables.dart` is at 792: the new column may add at most 3 lines.
@@ -122,7 +122,7 @@ test('off has no duration, the rest are minutes', () {
 - Create: `lib/features/pre_dive/presentation/helpers/checklist_recheck_pause_label.dart`
 - Modify: all 12 ARB files, and the generated l10n files
 - Regenerate: `sql_column_notes.generated.dart` with `dart run tool/generate_sql_column_notes.dart`
-- Test: `test/core/database/migration_v471_checklist_recheck_test.dart`
+- Test: `test/core/database/migration_v480_checklist_recheck_test.dart`
 
 **Interfaces:**
 - Consumes: `ChecklistRecheckPause` (Task 1).
@@ -133,31 +133,31 @@ test('off has no duration, the rest are minutes', () {
   - `checklistRecheckPauseLabeler` (a `ConflictEnumLabeler`).
   - Strings: `settings_checklistRecheck_off` ("Off"), `settings_checklistRecheck_minutes` (plural on `count`: "{count} minutes"), `settings_conflict_field_reconfirmedAt` ("Re-confirmed"), `settings_conflict_field_recheckFailedAt` ("Found not done at re-check"), `settings_conflict_field_checklistRecheckMinutes` ("Re-check after a pause").
 
-- [ ] **Step 1: Confirm the version number.** Run `git fetch origin main` and read `currentSchemaVersion` on `origin/main`; run `gh pr list --state open --limit 100 --json number,title,files` and check which open pull requests touching `lib/core/database/` claim versions above it. Use the next free number in place of 471 everywhere below.
+- [ ] **Step 1: Confirm the version number.** Run `git fetch origin main` and read `currentSchemaVersion` on `origin/main`; run `gh pr list --state open --limit 100 --json number,title,files` and check which open pull requests touching `lib/core/database/` claim versions above it. Use the next free number in place of 480 everywhere below.
 
 - [ ] **Step 2: Write the failing migration test**, using `test/core/database/migration_v458_dive_detail_order_customised_test.dart` as the harness template and `migration_v187_session_item_overdue_services_test.dart` for the session-item table shape. Tests and their assertions:
 
 ```dart
-test('v471 is in the ladder', () {
-  expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(471));
-  expect(AppDatabase.migrationVersions, contains(471));
+test('v480 is in the ladder', () {
+  expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(480));
+  expect(AppDatabase.migrationVersions, contains(480));
 });
 test('the columns are additive and did not move the sync floor', () {
-  expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(471));
+  expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(480));
 });
-test('upgrade from 470 adds all three columns', () async {
+test('upgrade from 479 adds all three columns', () async {
   // pre_dive_session_items row seeded before the upgrade:
   expect(row['reconfirmed_at'], isNull);
   expect(row['recheck_failed_at'], isNull);
   // diver_settings row seeded before the upgrade:
   expect(settings['checklist_recheck_minutes'], 10);
 });
-test('beforeOpen heals a database already at v471 that lacks them', ...);
-test('the asserts are idempotent at v470 and v471', ...);
+test('beforeOpen heals a database already at v480 that lacks them', ...);
+test('the asserts are idempotent at v479 and v480', ...);
 test('a database with no pre_dive_session_items table is left alone', ...);
 ```
 
-- [ ] **Step 3: Run** `timeout 900 flutter test test/core/database/migration_v471_checklist_recheck_test.dart`. Expected: FAIL on "v471 is in the ladder".
+- [ ] **Step 3: Run** `timeout 900 flutter test test/core/database/migration_v480_checklist_recheck_test.dart`. Expected: FAIL on "v480 is in the ladder".
 
 - [ ] **Step 4: Declare the columns.** In `PreDiveSessionItems`, after `completedAt`:
 
@@ -175,7 +175,7 @@ test('a database with no pre_dive_session_items table is left alone', ...);
 In `DiverSettings`, exactly three lines so the file stays under its limit:
 
 ```dart
-  // v471: checklist pause re-check, minutes; 0 is off (issue #6075).
+  // v480: checklist pause re-check, minutes; 0 is off (issue #6075).
   IntColumn get checklistRecheckMinutes =>
       integer().withDefault(const Constant(10))();
 ```
@@ -185,12 +185,12 @@ In `DiverSettings`, exactly three lines so the file stays under its limit:
 - [ ] **Step 6: Wire the step.** Append to `rungs_v454_onward.dart`, with a comment in the house style naming the issue and why the number was chosen:
 
 ```dart
-    if (from < 471) await _assertSessionItemRecheckColumns();
-    if (from < 471) await _assertChecklistRecheckMinutesColumn();
-    if (from < 471) await reportProgress();
+    if (from < 480) await _assertSessionItemRecheckColumns();
+    if (from < 480) await _assertChecklistRecheckMinutesColumn();
+    if (from < 480) await reportProgress();
 ```
 
-Add `await _assertSessionItemRecheckColumns();` to `_assertChildRowColumns` in `before_open_child_columns.dart` and `await _assertChecklistRecheckMinutesColumn();` to the settings backstop in `before_open_settings_columns.dart`, each with a one-line "v471 backstop" comment. Set `currentSchemaVersion = 471` and append `471` with its comment to `migrationVersions`. Do not touch `before_open.dart`.
+Add `await _assertSessionItemRecheckColumns();` to `_assertChildRowColumns` in `before_open_child_columns.dart` and `await _assertChecklistRecheckMinutesColumn();` to the settings backstop in `before_open_settings_columns.dart`, each with a one-line "v480 backstop" comment. Set `currentSchemaVersion = 480` and append `480` with its comment to `migrationVersions`. Do not touch `before_open.dart`.
 
 - [ ] **Step 7: Sync default.** Add `'checklistRecheckMinutes': 10,` to the map in `_applyDiverSettingDefaults`.
 
@@ -202,7 +202,7 @@ Add `await _assertSessionItemRecheckColumns();` to `_assertChildRowColumns` in `
 
 - [ ] **Step 11: Run the migration test.** Expected: PASS.
 
-- [ ] **Step 12: Commit** `feat(database): columns for recorded checklist re-checks (v471)`.
+- [ ] **Step 12: Commit** `feat(database): columns for recorded checklist re-checks (v480)`.
 
 ---
 

@@ -153,7 +153,7 @@ extension PreDiveMigrations on AppDatabase {
     );
   }
 
-  /// v471: the diver's two answers at a pause re-check (issue #6075).
+  /// v480: the diver's two answers at a pause re-check (issue #6075).
   /// Nullable, no backfill, idempotent; called from the rung and the
   /// beforeOpen backstop.
   Future<void> _assertSessionItemRecheckColumns() async {
@@ -162,7 +162,7 @@ extension PreDiveMigrations on AppDatabase {
     await _addColumnIfMissing(table, 'recheck_failed_at', 'INTEGER');
   }
 
-  /// v471: how long a pause must be before the re-check (issue #6075).
+  /// v480: how long a pause must be before the re-check (issue #6075).
   /// Idempotent; called from the rung and the beforeOpen backstop.
   Future<void> _assertChecklistRecheckMinutesColumn() => _addColumnIfMissing(
     'diver_settings',
