@@ -138,7 +138,8 @@ own page. It never shows a service state.
 - While the status is `notOwned`, "From" is shown, and these are hidden: the
   purchase record (including price and seller), purchase date, serial number,
   service clocks, reminders, value estimate, gear tag, and "installed in".
-  Hidden values are kept, not cleared.
+  Hidden values are kept, not cleared. Reminders already armed when the status
+  is set are cancelled, as they are for retired, sold and wanted gear.
 - Its dives, photos, notes, tags and attributes work as for any item.
 - The condition card is hidden, as rule 2 below has it.
 - **Add to my gear** sets the status to Active, and the purchase date to today
