@@ -147,6 +147,11 @@ class _CatalogueNameFieldState extends State<CatalogueNameField> {
   bool _areGuesses = false;
   bool _movedHighlight = false;
 
+  /// The text the list on screen is for. [RawAutocomplete] asks for options
+  /// on a caret move too, and then keeps the ones it has, so the flags above
+  /// change only with the text.
+  String? _listedFor;
+
   /// The keys [RawAutocomplete] moves its highlight with.
   static final _highlightKeys = {
     LogicalKeyboardKey.arrowUp,
@@ -163,8 +168,11 @@ class _CatalogueNameFieldState extends State<CatalogueNameField> {
 
   Iterable<String> _optionsFor(String typed) {
     final suggestions = widget.suggestionsFor(typed);
-    _areGuesses = suggestions.areGuesses;
-    _movedHighlight = false;
+    if (typed != _listedFor) {
+      _listedFor = typed;
+      _areGuesses = suggestions.areGuesses;
+      _movedHighlight = false;
+    }
     return suggestions.names.take(kCatalogueSuggestionLimit);
   }
 
@@ -182,6 +190,8 @@ class _CatalogueNameFieldState extends State<CatalogueNameField> {
       textEditingController: widget.controller,
       focusNode: _focusNode,
       optionsBuilder: (value) => _optionsFor(value.text),
+      // A pick changes the text without asking for options.
+      onSelected: (picked) => _listedFor = picked,
       fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) =>
           Focus(
             canRequestFocus: false,

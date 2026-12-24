@@ -268,6 +268,49 @@ void main() {
     expect(controller.text, 'Terik');
   });
 
+  testWidgets('moving the caret keeps what the arrow keys chose '
+      '(issue #5770)', (tester) async {
+    final controller = await pump(tester);
+    await tester.enterText(find.byType(TextField), 'Terik');
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    controller.selection = const TextSelection.collapsed(offset: 2);
+    await tester.pumpAndSettle();
+    await submit(tester);
+    expect(controller.text, 'Teric');
+  });
+
+  testWidgets('a list that was a guess stays one when only the caret moves '
+      '(issue #5770)', (tester) async {
+    var areGuesses = true;
+    final controller = await pump(
+      tester,
+      suggestionsFor: (_) => (names: ['Teric'], areGuesses: areGuesses),
+    );
+    await tester.enterText(find.byType(TextField), 'Terik');
+    await tester.pumpAndSettle();
+    // The brand changed since, but the names on screen are the old ones.
+    areGuesses = false;
+    controller.selection = const TextSelection.collapsed(offset: 2);
+    await tester.pumpAndSettle();
+    await submit(tester);
+    expect(controller.text, 'Terik');
+  });
+
+  testWidgets('a name typed again after a pick is judged afresh '
+      '(issue #5770)', (tester) async {
+    final controller = await pump(tester);
+    await tester.enterText(find.byType(TextField), 'Terik');
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await submit(tester);
+    expect(controller.text, 'Teric');
+    await tester.enterText(find.byType(TextField), 'Terik');
+    await tester.pumpAndSettle();
+    await submit(tester);
+    expect(controller.text, 'Terik');
+  });
+
   testWidgets('Enter still takes a suggestion that holds what is typed', (
     tester,
   ) async {
