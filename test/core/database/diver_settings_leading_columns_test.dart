@@ -44,10 +44,10 @@ void main() {
     expect(names.take(3), ['id', 'diver_id', 'depth_unit']);
     expect(
       names.indexOf('safety_review_enabled'),
-      names.indexOf('default_deco_stop_source') + 1,
+      greaterThan(names.indexOf('default_deco_stop_source')),
       reason:
-          'the last mixin column must sit right before the first column '
-          'declared in DiverSettings itself',
+          'the leading columns come before the first column declared in '
+          'DiverSettings itself; another mixin may add its own in between',
     );
     expect(names.last, 'hlc');
   });

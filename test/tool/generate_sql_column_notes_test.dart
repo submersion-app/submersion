@@ -59,6 +59,58 @@ class Renamed extends Table with LegacyColumns {
     });
   });
 
+  test('mixins on a wrapped with clause are found', () {
+    // dart format moves the clause to its own line past 80 columns.
+    write('columns.dart', '''
+mixin FirstColumns on Table {
+  /// The first one.
+  TextColumn get first => text()();
+}
+
+mixin SecondColumns on Table {
+  /// The second one.
+  TextColumn get second => text()();
+}
+''');
+    write('tables.dart', '''
+class Widgets extends Table
+    with FirstColumns, SecondColumns {
+  /// The third one.
+  TextColumn get third => text()();
+}
+''');
+
+    expect(readSqlColumnNotes(tables), {
+      'widgets': {
+        'first': 'The first one',
+        'second': 'The second one',
+        'third': 'The third one',
+      },
+    });
+  });
+
+  test('a mixin two tables share is noted under both', () {
+    write('columns.dart', '''
+mixin SharedColumns on Table {
+  /// When it was made.
+  IntColumn get madeAt => integer()();
+}
+''');
+    write('tables.dart', '''
+class Gadgets extends Table with SharedColumns {}
+
+class Widgets extends Table with SharedColumns {
+  @override
+  String get tableName => 'old_widgets';
+}
+''');
+
+    expect(readSqlColumnNotes(tables), {
+      'gadgets': {'made_at': 'When it was made'},
+      'old_widgets': {'made_at': 'When it was made'},
+    });
+  });
+
   test('a mixin no table uses adds no notes', () {
     write('orphan_columns.dart', '''
 mixin OrphanColumns on Table {

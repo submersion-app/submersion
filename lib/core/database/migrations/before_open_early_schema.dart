@@ -46,7 +46,8 @@ extension BeforeOpenEarlySchema on AppDatabase {
     // disease; createTable is idempotent). Their indexes
     // (idx_dive_plan_tanks_plan_id / idx_dive_plan_segments_plan_id) are
     // in the canonical performance-index set and created by
-    // ensurePerformanceIndexes below, so they are not re-declared here.
+    // ensurePerformanceIndexes, which before_open.dart calls after this,
+    // so they are not re-declared here.
     await Migrator(this).createTable(divePlans);
     await Migrator(this).createTable(divePlanTanks);
     await Migrator(this).createTable(divePlanSegments);
@@ -62,7 +63,7 @@ extension BeforeOpenEarlySchema on AppDatabase {
 
     // v104 backstop: weight prediction tables + columns (same collision
     // disease; all DDL idempotent). Indexes for the new tables are in the
-    // canonical performance-index set below.
+    // canonical performance-index set, as above.
     await Migrator(this).createTable(diverWeightEntries);
     await Migrator(this).createTable(divePlanEquipment);
     Future<void> addColumnIfMissing(
