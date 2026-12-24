@@ -440,6 +440,30 @@ void main() {
       expect(link.expiresAt, at.add(kS3PresignLifetime));
       expect(kS3PresignLifetime, const Duration(hours: 6));
     });
+
+    test('namedLink signs the prefixed key with the file name', () async {
+      final store = S3MediaObjectStore(
+        client: S3ApiClient(
+          S3Config(
+            endpoint: 'http://localhost:9000',
+            bucket: 'test-bucket',
+            accessKeyId: 'AK',
+            secretAccessKey: 'SK',
+          ),
+          httpClient: MockClient((_) async => http.Response('', 200)),
+        ),
+        keyPrefix: 'submersion-media/',
+      );
+      final url = await store.namedLink(
+        'smv1/objects/ab/abc.mp4',
+        fileName: 'GOPR0012.MP4',
+      );
+      expect(url.path, '/test-bucket/submersion-media/smv1/objects/ab/abc.mp4');
+      expect(
+        url.queryParameters['response-content-disposition'],
+        contains('filename="GOPR0012.MP4"'),
+      );
+    });
   });
 
   test('directLink logs where it signed for, never the signature', () async {

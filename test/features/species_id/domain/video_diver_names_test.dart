@@ -217,4 +217,21 @@ void main() {
       expect(labels.single.tag, tag);
     });
   });
+
+  group('nearestInTime (issue #5887)', () {
+    int? msOf(int? v) => v;
+
+    test('picks the nearer moment', () {
+      expect(nearestInTime<int?>([1000, 3000], msOf, 2400), 3000);
+    });
+
+    test('takes the earlier on a tie', () {
+      expect(nearestInTime<int?>([3000, 1000], msOf, 2000), 1000);
+    });
+
+    test('skips an item with no moment, and has none from none', () {
+      expect(nearestInTime<int?>([null, 5000], msOf, 0), 5000);
+      expect(nearestInTime<int?>(const [], msOf, 0), isNull);
+    });
+  });
 }
