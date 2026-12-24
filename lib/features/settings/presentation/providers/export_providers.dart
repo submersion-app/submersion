@@ -772,6 +772,7 @@ class ExportNotifier extends StateNotifier<ExportState>
       profiles: profiles,
       diverPhoto: diverPhoto,
       includeVerificationAreas: exportOptions.includeVerificationAreas,
+      printCenterStamps: exportOptions.printCenterStamps,
       diveTypesById: await _diveTypesById(),
       // The diver's own roles print by name (#1221).
       diveRolesById: await diveRoleMapOrEmpty(

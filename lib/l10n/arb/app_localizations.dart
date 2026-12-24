@@ -11918,6 +11918,144 @@ abstract class AppLocalizations {
   /// **'Logo'**
   String get diveCenters_field_logo;
 
+  /// No description provided for @diveCenters_field_stamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamp'**
+  String get diveCenters_field_stamp;
+
+  /// No description provided for @diveCenters_stamp_editorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust Stamp'**
+  String get diveCenters_stamp_editorTitle;
+
+  /// No description provided for @diveCenters_stamp_photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get diveCenters_stamp_photo;
+
+  /// No description provided for @diveCenters_stamp_traced.
+  ///
+  /// In en, this message translates to:
+  /// **'Traced stamp'**
+  String get diveCenters_stamp_traced;
+
+  /// No description provided for @diveCenters_stamp_ink.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink'**
+  String get diveCenters_stamp_ink;
+
+  /// No description provided for @diveCenters_stamp_inkLighter.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighter'**
+  String get diveCenters_stamp_inkLighter;
+
+  /// No description provided for @diveCenters_stamp_inkBolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolder'**
+  String get diveCenters_stamp_inkBolder;
+
+  /// Stamp editor switch: take the lines printed on the logbook page (ruled lines, a grid, a margin, a printed frame) out of the traced stamp
+  ///
+  /// In en, this message translates to:
+  /// **'Remove paper lines'**
+  String get diveCenters_stamp_paperLines;
+
+  /// No description provided for @diveCenters_stamp_paperLinesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves ruled lines, grids and printed frames out of the stamp.'**
+  String get diveCenters_stamp_paperLinesHint;
+
+  /// No description provided for @diveCenters_stamp_color.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink color'**
+  String get diveCenters_stamp_color;
+
+  /// No description provided for @diveCenters_stamp_color_photo.
+  ///
+  /// In en, this message translates to:
+  /// **'As photographed'**
+  String get diveCenters_stamp_color_photo;
+
+  /// No description provided for @diveCenters_stamp_color_black.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get diveCenters_stamp_color_black;
+
+  /// No description provided for @diveCenters_stamp_color_blue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get diveCenters_stamp_color_blue;
+
+  /// No description provided for @diveCenters_stamp_color_red.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get diveCenters_stamp_color_red;
+
+  /// No description provided for @diveCenters_stamp_color_purple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get diveCenters_stamp_color_purple;
+
+  /// No description provided for @diveCenters_stamp_tracing.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracing the stamp'**
+  String get diveCenters_stamp_tracing;
+
+  /// No description provided for @diveCenters_stamp_error_noInk.
+  ///
+  /// In en, this message translates to:
+  /// **'No stamp found in this photo. Try more light, or crop closer to the stamp.'**
+  String get diveCenters_stamp_error_noInk;
+
+  /// No description provided for @diveCenters_stamp_error_tooComplex.
+  ///
+  /// In en, this message translates to:
+  /// **'This stamp has too much detail to store. Crop closer to the stamp, or move Ink toward Lighter.'**
+  String get diveCenters_stamp_error_tooComplex;
+
+  /// No description provided for @diveCenters_stamp_error_unreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo could not be read. Try another photo.'**
+  String get diveCenters_stamp_error_unreadable;
+
+  /// No description provided for @diveCenters_stamp_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add stamp'**
+  String get diveCenters_stamp_add;
+
+  /// No description provided for @diveCenters_stamp_replace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace stamp'**
+  String get diveCenters_stamp_replace;
+
+  /// No description provided for @diveCenters_stamp_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove stamp'**
+  String get diveCenters_stamp_remove;
+
+  /// No description provided for @diveCenters_stamp_emptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph the stamp this dive center puts in your logbook. The PDF logbook can print it: export with the Detailed template and turn on Include Verification Areas and Print Dive Center Stamps.'**
+  String get diveCenters_stamp_emptyHint;
+
   /// No description provided for @diveCenters_map_addCoordinatesHint.
   ///
   /// In en, this message translates to:
@@ -35724,6 +35862,12 @@ abstract class AppLocalizations {
   /// **'Species names'**
   String get media_overlayExport_layerSpecies;
 
+  /// No description provided for @media_overlayExport_layerDivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Diver names'**
+  String get media_overlayExport_layerDivers;
+
   /// No description provided for @media_overlayExport_size.
   ///
   /// In en, this message translates to:
@@ -35801,6 +35945,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No species named'**
   String get media_overlayExport_reasonNoNames;
+
+  /// No description provided for @media_overlayExport_reasonNoNamedDivers.
+  ///
+  /// In en, this message translates to:
+  /// **'No divers named'**
+  String get media_overlayExport_reasonNoNamedDivers;
+
+  /// Under the export sheet's Diver names switch: how many named divers the selection has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} named diver} other{{count} named divers}}'**
+  String media_overlayExport_namedDivers(int count);
 
   /// No description provided for @media_overlayExport_scanned.
   ///
@@ -41844,6 +42000,24 @@ abstract class AppLocalizations {
   /// **'Equipment Details'**
   String get settings_appearance_header_equipmentDetails;
 
+  /// No description provided for @settings_appearance_header_tripDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip Details'**
+  String get settings_appearance_header_tripDetails;
+
+  /// No description provided for @settings_appearance_autoTripCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic trip photo'**
+  String get settings_appearance_autoTripCover;
+
+  /// No description provided for @settings_appearance_autoTripCover_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show one of the trip\'s photos at the top of its page until you choose a cover photo'**
+  String get settings_appearance_autoTripCover_subtitle;
+
   /// No description provided for @settings_conflict_field_equipmentDetailSections.
   ///
   /// In en, this message translates to:
@@ -47499,6 +47673,12 @@ abstract class AppLocalizations {
   /// **'Logo'**
   String get settings_conflict_field_logo;
 
+  /// No description provided for @settings_conflict_field_stampSvg.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamp'**
+  String get settings_conflict_field_stampSvg;
+
   /// No description provided for @settings_conflict_field_photoBack.
   ///
   /// In en, this message translates to:
@@ -48374,6 +48554,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Country flags (trips)'**
   String get settings_conflict_field_showTripCountryFlags;
+
+  /// No description provided for @settings_conflict_field_autoTripCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic trip photo'**
+  String get settings_conflict_field_autoTripCover;
 
   /// No description provided for @settings_conflict_field_showDiveCenterCountryFlags.
   ///
@@ -61852,6 +62038,18 @@ abstract class AppLocalizations {
   /// **'Add stamp and signature boxes for agency verification'**
   String get transfer_pdfExport_includeVerificationAreasSubtitle;
 
+  /// No description provided for @transfer_pdfExport_printCenterStamps.
+  ///
+  /// In en, this message translates to:
+  /// **'Print Dive Center Stamps'**
+  String get transfer_pdfExport_printCenterStamps;
+
+  /// No description provided for @transfer_pdfExport_printCenterStampsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the stamp box with the dive center\'s saved stamp'**
+  String get transfer_pdfExport_printCenterStampsSubtitle;
+
   /// No description provided for @transfer_pdfExport_languageHeader.
   ///
   /// In en, this message translates to:
@@ -72607,11 +72805,11 @@ abstract class AppLocalizations {
   /// **'When a paired device is open nearby, over Bluetooth'**
   String get settings_nearby_auto_subtitle;
 
-  /// No description provided for @settings_nearby_linuxNote.
+  /// No description provided for @settings_nearby_notFindableNote.
   ///
   /// In en, this message translates to:
-  /// **'Other devices cannot find this computer, so it syncs with any nearby device except another Linux computer'**
-  String get settings_nearby_linuxNote;
+  /// **'This computer\'s Bluetooth can\'t be found by other devices, so it syncs with any nearby device except another computer like it'**
+  String get settings_nearby_notFindableNote;
 
   /// No description provided for @settings_nearby_pair.
   ///
@@ -91257,6 +91455,12 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get common_action_remove;
 
+  /// No description provided for @common_action_removeNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String common_action_removeNamed(String name);
+
   /// No description provided for @equipment_documents_linkedTitle.
   ///
   /// In en, this message translates to:
@@ -109788,6 +109992,12 @@ abstract class AppLocalizations {
   /// **'Choose cover photo'**
   String get media_cover_choose;
 
+  /// No description provided for @media_cover_automatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked automatically'**
+  String get media_cover_automatic;
+
   /// No description provided for @media_cover_remove.
   ///
   /// In en, this message translates to:
@@ -114322,6 +114532,84 @@ abstract class AppLocalizations {
   /// **'Checked off'**
   String get settings_conflict_field_checkedOffAt;
 
+  /// No description provided for @trips_courses_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add course'**
+  String get trips_courses_add;
+
+  /// No description provided for @trips_courses_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Day {days}} other{Days {days}}}'**
+  String trips_courses_days(int count, String days);
+
+  /// No description provided for @trips_courses_dayRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String trips_courses_dayRange(int from, int to);
+
+  /// No description provided for @trips_courses_noDays.
+  ///
+  /// In en, this message translates to:
+  /// **'No days chosen'**
+  String get trips_courses_noDays;
+
+  /// No description provided for @trips_courses_daysOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Its days are outside the trip\'s dates'**
+  String get trips_courses_daysOutside;
+
+  /// No description provided for @trips_courses_fromDives.
+  ///
+  /// In en, this message translates to:
+  /// **'From your dives'**
+  String get trips_courses_fromDives;
+
+  /// No description provided for @trips_courses_sideTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'On {tripName}'**
+  String trips_courses_sideTrip(String tripName);
+
+  /// No description provided for @trips_courses_loggedDay.
+  ///
+  /// In en, this message translates to:
+  /// **'You logged a dive for this course on this day'**
+  String get trips_courses_loggedDay;
+
+  /// No description provided for @trips_courses_errorLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the courses'**
+  String get trips_courses_errorLoading;
+
+  /// No description provided for @courses_trips_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add trip'**
+  String get courses_trips_add;
+
+  /// No description provided for @courses_trips_alreadyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Already added'**
+  String get courses_trips_alreadyAdded;
+
+  /// No description provided for @courses_trips_errorLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the trips'**
+  String get courses_trips_errorLoading;
+
+  /// No description provided for @settings_conflict_field_tripCourses_days.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get settings_conflict_field_tripCourses_days;
+
   /// No description provided for @dashboard_greeting_afternoon.
   ///
   /// In en, this message translates to:
@@ -117274,6 +117562,12 @@ abstract class AppLocalizations {
   /// **'Buddies: grouping'**
   String get settings_conflict_field_buddyListGroupBy;
 
+  /// Sync conflict field: the order the Select Buddies sheet lists buddies in
+  ///
+  /// In en, this message translates to:
+  /// **'Buddy picker sort'**
+  String get settings_conflict_field_buddyPickerSort;
+
   /// Sync conflict field: whether a tag is offered on buddies
   ///
   /// In en, this message translates to:
@@ -117831,6 +118125,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'US'**
   String get training_flags_beachPurple_where;
+
+  /// Title of the Dive day page: one big-button screen for marking dives at the site
+  ///
+  /// In en, this message translates to:
+  /// **'Dive day'**
+  String get diveDay_title;
+
+  /// Big button on the Dive day page: starts the GPS recording for the day
+  ///
+  /// In en, this message translates to:
+  /// **'Start dive day'**
+  String get diveDay_start;
+
+  /// Button on the Dive day page: stops the GPS recording
+  ///
+  /// In en, this message translates to:
+  /// **'End dive day'**
+  String get diveDay_end;
+
+  /// Status line on the Dive day page when no GPS track is being recorded
+  ///
+  /// In en, this message translates to:
+  /// **'Not recording'**
+  String get diveDay_status_notRecording;
+
+  /// Under the timer while a dive is open: the clock time the diver entered the water
+  ///
+  /// In en, this message translates to:
+  /// **'In since {time}'**
+  String diveDay_inSince(String time);
+
+  /// Caption under Entered water: how long since the diver last surfaced today, e.g. Up for 47 min
+  ///
+  /// In en, this message translates to:
+  /// **'Up for {duration}'**
+  String diveDay_surfaceInterval(String duration);
+
+  /// Shown on the Dive day page when no diver is selected, so Entered water is disabled
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a diver to mark dives.'**
+  String get diveDay_chooseDiver;
+
+  /// Notice on the Dive day page when the device's location service is switched off
+  ///
+  /// In en, this message translates to:
+  /// **'Location is off, so dives are marked with their times only, without positions.'**
+  String get diveDay_locationOff;
+
+  /// Notice on the Dive day page when location permission is denied
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion may not use your location, so dives are marked with their times only, without positions. Allow it in system settings.'**
+  String get diveDay_locationDenied;
+
+  /// Message when marking a dive or saving a debrief answer fails
+  ///
+  /// In en, this message translates to:
+  /// **'That could not be saved. Try again.'**
+  String get diveDay_saveFailed;
+
+  /// A dive in the day's list, numbered within the day: Dive 1, Dive 2
+  ///
+  /// In en, this message translates to:
+  /// **'Dive {number}'**
+  String diveDay_diveNumber(int number);
+
+  /// A dive in the day's list that has not surfaced yet
+  ///
+  /// In en, this message translates to:
+  /// **'In the water'**
+  String get diveDay_dive_inWater;
+
+  /// A dive in the day's list whose entry GPS position was captured
+  ///
+  /// In en, this message translates to:
+  /// **'Position saved'**
+  String get diveDay_dive_position;
+
+  /// A dive in the day's list with no entry GPS position
+  ///
+  /// In en, this message translates to:
+  /// **'No position'**
+  String get diveDay_dive_noPosition;
+
+  /// How many of the debrief questions a dive has answers to
+  ///
+  /// In en, this message translates to:
+  /// **'Debrief {answered} of {total}'**
+  String diveDay_dive_debriefProgress(int answered, int total);
+
+  /// Tooltip of the button on a dive in the day's list that opens the dive's page
+  ///
+  /// In en, this message translates to:
+  /// **'Open dive'**
+  String get diveDay_dive_open;
+
+  /// Day summary on the Dive day page: number of dives today
+  ///
+  /// In en, this message translates to:
+  /// **'Dives'**
+  String get diveDay_summary_dives;
+
+  /// Day summary on the Dive day page: number of today's dives with a GPS position
+  ///
+  /// In en, this message translates to:
+  /// **'With position'**
+  String get diveDay_summary_withPosition;
+
+  /// Day summary on the Dive day page: number of today's dives still waiting for dive computer data
+  ///
+  /// In en, this message translates to:
+  /// **'Awaiting download'**
+  String get diveDay_summary_awaitingDownload;
+
+  /// Button under the day summary: opens the dive computer download
+  ///
+  /// In en, this message translates to:
+  /// **'Download from dive computer'**
+  String get diveDay_downloadFromComputer;
+
+  /// Button on the Dive day page: opens a new dive site with the current GPS position filled in
+  ///
+  /// In en, this message translates to:
+  /// **'Save this spot as a site'**
+  String get diveDay_saveSpot;
+
+  /// Message when Save this spot as a site is tapped and the device has no GPS position
+  ///
+  /// In en, this message translates to:
+  /// **'No position yet. Check that location is on, with a clear view of the sky.'**
+  String get diveDay_noFix;
+
+  /// Progress through the after-dive debrief questions, e.g. 2 of 5
+  ///
+  /// In en, this message translates to:
+  /// **'{current} of {total}'**
+  String diveDay_debrief_progress(int current, int total);
+
+  /// Debrief question after a dive, answered with one of four big tiles
+  ///
+  /// In en, this message translates to:
+  /// **'How was the visibility?'**
+  String get diveDay_debrief_visibility;
+
+  /// Debrief question after a dive, answered with one of four big tiles
+  ///
+  /// In en, this message translates to:
+  /// **'How strong was the current?'**
+  String get diveDay_debrief_current;
+
+  /// Debrief question after a dive, answered with one of four big tiles
+  ///
+  /// In en, this message translates to:
+  /// **'How big was the swell?'**
+  String get diveDay_debrief_swell;
+
+  /// Debrief question after a dive, answered with one to five stars
+  ///
+  /// In en, this message translates to:
+  /// **'How was the dive?'**
+  String get diveDay_debrief_rating;
+
+  /// Last debrief question after a dive: an optional free-text note
+  ///
+  /// In en, this message translates to:
+  /// **'Anything to remember?'**
+  String get diveDay_debrief_note;
+
+  /// Hint in the debrief's note field
+  ///
+  /// In en, this message translates to:
+  /// **'A few words about the dive'**
+  String get diveDay_debrief_noteHint;
+
+  /// Under the debrief's note field when the dive already has notes: the new text is appended, not replacing them
+  ///
+  /// In en, this message translates to:
+  /// **'Added to the notes this dive already has.'**
+  String get diveDay_debrief_noteAdded;
+
+  /// Debrief button: return to the previous question
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get diveDay_debrief_back;
+
+  /// Debrief button: move on without answering this question
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get diveDay_debrief_skip;
+
+  /// Tooltip of the debrief's close button
+  ///
+  /// In en, this message translates to:
+  /// **'Close debrief'**
+  String get diveDay_debrief_close;
+
+  /// Big button under the debrief's note field: saves the note and finishes the debrief
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get diveDay_debrief_done;
+
+  /// Screen reader label of a rating star in the debrief
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} star} other{{count} stars}}'**
+  String diveDay_debrief_stars(int count);
+
+  /// Message when a debrief is opened for a dive that was deleted meanwhile
+  ///
+  /// In en, this message translates to:
+  /// **'This dive is no longer in your log.'**
+  String get diveDay_debrief_gone;
+
+  /// Button on the GPS recording card of the Tracks page: opens the Dive day page
+  ///
+  /// In en, this message translates to:
+  /// **'Open dive day'**
+  String get diveDay_open;
+
+  /// Subtitle of the Dive day row in the Add dive sheet
+  ///
+  /// In en, this message translates to:
+  /// **'Big buttons for marking dives and logging conditions at the site'**
+  String get diveDay_addSheet_subtitle;
 
   /// No description provided for @voiceActions_lastDive_today.
   ///

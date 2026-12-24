@@ -24,6 +24,7 @@ import 'package:submersion/features/media_store/data/media_deletion_coordinator.
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_candidate_dives.dart';
 import 'package:submersion/features/trips/data/repositories/trip_cost_repository.dart';
+import 'package:submersion/features/trips/data/repositories/trip_course_repository.dart';
 import 'package:submersion/features/trips/data/repositories/trip_media_cascade.dart';
 import 'package:submersion/features/trips/data/repositories/itinerary_day_repository.dart';
 import 'package:submersion/features/trips/data/repositories/liveaboard_details_repository.dart';
@@ -389,6 +390,8 @@ class TripRepository {
         await TripEquipmentRepository().deleteByTripId(id);
         // Every profile's cost lines (issue #5286), tombstoned.
         await TripCostRepository().deleteByTripId(id);
+        // Every profile's courses on it (issue #5913), tombstoned.
+        await TripCourseRepository().deleteByTripId(id);
 
         // Every profile's hide of the trip (issue #2594), tombstoned.
         await ProfileHidesRepository().deleteHides(SharedItemKind.trip, [id]);
