@@ -5950,6 +5950,12 @@ class SyncService {
     return (terminal: terminal, files: null);
   }
 
+  /// Whether this device has synced, but not with the library [providerId]
+  /// opens now. A restore or a reset clears the sync time, so neither counts.
+  Future<bool> _syncedOnlyElsewhere(String providerId) async =>
+      await _syncRepository.getLastSyncTime() != null &&
+      await _syncRepository.getLastSyncTime(forProvider: providerId) == null;
+
   Future<SyncResult?> _rejoinAfterRetirement({
     required CloudStorageProvider provider,
     required String folderId,
@@ -5958,16 +5964,28 @@ class SyncService {
     required String markerId,
     required Set<String> retiredPeers,
   }) async {
+    final db = DatabaseService.instance.database;
+    final state = await _publishStateStore.get(provider.providerId);
+    if (state == null && await _syncedOnlyElsewhere(provider.providerId)) {
+      // Back from another account of this kind, which dropped where this
+      // device stood here (SyncRepository.retireCursor). Nothing says which
+      // rows this library has never seen, so a rebuild would lose them: join
+      // as on a first contact instead, where both sides' rows are kept.
+      _log.warning(
+        'This device was retired while it synced with another account; '
+        'joining the cloud library as on a first contact',
+      );
+      await provider.deleteFile(markerId);
+      return null;
+    }
     _log.warning(
       'This device was retired while offline; rejoining from the cloud '
       'library (cloud-wins)',
     );
-    final db = DatabaseService.instance.database;
 
     // 1. Snapshot unpublished local changes: everything above our last
     //    published watermark (rows AND deletions). This is exactly what the
     //    pending bookkeeping tracks, expressed as an HLC delta.
-    final state = await _publishStateStore.get(provider.providerId);
     final watermark = state?.publishedHlcHigh;
     SyncPayload? pending;
     if (watermark != null) {

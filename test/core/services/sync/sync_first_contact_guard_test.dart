@@ -7,9 +7,11 @@ import 'package:submersion/core/providers/google_web_client_id_provider.dart';
 import 'package:submersion/core/services/cloud_storage/google_drive/google_web_client_id_store.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/changeset_log/publish_state_store.dart';
+import 'package:submersion/core/services/sync/synced_google_project.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/synced_google_project_provider.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 
 import '../../../helpers/global_test_defaults.dart';
@@ -258,13 +260,17 @@ void main() {
     const alsoInA = '111111111111-other.apps.googleusercontent.com';
     const inB = '222222222222-abc.apps.googleusercontent.com';
 
-    /// A page that starts Google with [id]: a reload is a new container over
-    /// the same preferences and database.
+    /// A page that starts Google with [id]: a reload, or another tab, is a new
+    /// container over the same database and stored preferences, which each
+    /// page reads once and then keeps a copy of. While [otherTabSyncs]
+    /// answers true, another tab holds the lock a sync runs under.
     Future<(ProviderContainer, FakeCloudStorageProvider)> page(
       String? id, {
       bool browser = true,
       String? Function()? readPageId,
+      bool Function()? otherTabSyncs,
     }) async {
+      SharedPreferences.resetStatic();
       final prefs = await SharedPreferences.getInstance();
       final drive = _DriveFake();
       final container = ProviderContainer(
@@ -281,6 +287,20 @@ void main() {
           googleWebClientIdStoreProvider.overrideWithValue(
             GoogleWebClientIdStore(storage: InMemoryKeychain()),
           ),
+          if (otherTabSyncs != null)
+            syncedGoogleProjectProvider.overrideWithValue(
+              SyncedGoogleProject(
+                prefs: prefs,
+                repository: SyncRepository(),
+                currentProject: () async =>
+                    GoogleWebClientIdStore.projectOf(id!),
+                withLockIfAvailable: (_, body) async {
+                  if (otherTabSyncs()) return false;
+                  await body();
+                  return true;
+                },
+              ),
+            ),
         ],
       );
       addTearDown(container.dispose);
@@ -333,6 +353,97 @@ void main() {
       final deviceId = await SyncRepository().getDeviceId();
       expect(await hasPublishedLog(elsewhere, deviceId), isTrue);
       expect((await states.get('googledrive'))?.baseSeq, isNotNull);
+    });
+
+    // Changing the id reloads only the tab it is changed in, and every tab
+    // shares one database.
+    test('is asked again after another tab synced with the old '
+        'project', () async {
+      await seedLocalDive('local-e');
+      final (oldTab, inOld) = await page(inA);
+      await oldTab.read(syncStateProvider.notifier).performSync();
+
+      final (newTab, inNew) = await page(inB);
+      await seedPeerManifest(inNew, 'peer-device');
+      expect(await asks(newTab), isTrue);
+
+      await oldTab.read(syncStateProvider.notifier).performSync();
+      expect(await asks(newTab), isTrue, reason: 'those records are not its');
+
+      // Now they are, so the old tab asks before it goes on.
+      await newTab.read(syncStateProvider.notifier).performSync();
+      expect(await asks(newTab), isFalse);
+      await seedPeerManifest(inOld, 'peer-device');
+      expect(await asks(oldTab), isTrue);
+    });
+
+    test('a sync that finds the records are another project\'s asks, even '
+        'one the user started', () async {
+      await seedLocalDive('local-f');
+      final (oldTab, inOld) = await page(inA);
+      await oldTab.read(syncStateProvider.notifier).performSync();
+      expect(await asks(oldTab), isFalse, reason: 'checked before it moved');
+      await seedPeerManifest(inOld, 'peer-device');
+      await page(inB);
+
+      final before = inOld.operationLog.length;
+      await oldTab.read(syncStateProvider.notifier).performSync();
+      expect(
+        oldTab.read(syncStateProvider).firstSyncAwaitingConfirmation,
+        isTrue,
+      );
+      expect(
+        inOld.operationLog.skip(before).where((o) => o.startsWith('upload:')),
+        isEmpty,
+      );
+    });
+
+    test('a Replace the user confirmed goes ahead all the same', () async {
+      await seedLocalDive('local-h');
+      final (oldTab, inOld) = await page(inA);
+      await oldTab.read(syncStateProvider.notifier).performSync();
+      await seedPeerManifest(inOld, 'peer-device');
+      await page(inB);
+
+      await oldTab
+          .read(syncStateProvider.notifier)
+          .replaceCloudLibraryFromThisDevice();
+      expect(
+        oldTab.read(syncStateProvider).firstSyncAwaitingConfirmation,
+        isFalse,
+      );
+      expect(oldTab.read(libraryEpochStoreProvider).pendingReplace, isNull);
+    });
+
+    test('leaves the records alone while another tab syncs, and still '
+        'asks', () async {
+      await seedLocalDive('local-g');
+      final (before, _) = await page(inA);
+      await before.read(syncStateProvider.notifier).performSync();
+
+      var syncing = true;
+      final (moved, elsewhere) = await page(inB, otherTabSyncs: () => syncing);
+      await seedPeerManifest(elsewhere, 'peer-device');
+      final states = PublishStateStore(DatabaseService.instance.database);
+      expect(
+        await states.get('googledrive'),
+        isNotNull,
+        reason: 'the sync still running would write them back',
+      );
+
+      // The run waits for the lock, so it comes after the other tab's.
+      syncing = false;
+      final notifier = moved.read(syncStateProvider.notifier);
+      await notifier.performSync();
+      expect(
+        moved.read(syncStateProvider).firstSyncAwaitingConfirmation,
+        isTrue,
+      );
+      final deviceId = await SyncRepository().getDeviceId();
+      expect(await hasPublishedLog(elsewhere, deviceId), isFalse);
+
+      await notifier.performSync();
+      expect(await hasPublishedLog(elsewhere, deviceId), isTrue);
     });
 
     test('an installed app has no such project', () async {

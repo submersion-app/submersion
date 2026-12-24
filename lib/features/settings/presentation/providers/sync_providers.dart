@@ -1032,7 +1032,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
     }
     if (!mounted) return;
     // On every page load, so the project is on record before an id changes.
-    await _settleGoogleProject();
+    await _settleGoogleProject(inSync: false);
     if (!mounted) return;
     await refreshState();
     if (!mounted) return;
@@ -1277,10 +1277,14 @@ class SyncNotifier extends StateNotifier<SyncState> {
   /// Google client id moved to another project has not synced with the
   /// library there (issue #4167). Never in the sample logbook, whose
   /// database holds none of these records.
-  Future<void> _settleGoogleProject() async {
-    if (DemoModeGate.instance.isActive) return;
+  ///
+  /// True when a sync ([inSync]) dropped the records of another project.
+  Future<bool> _settleGoogleProject({required bool inSync}) async {
+    if (DemoModeGate.instance.isActive) return false;
     try {
-      await _ref.read(syncedGoogleProjectProvider).settle();
+      final project = _ref.read(syncedGoogleProjectProvider);
+      if (inSync) return await project.settle();
+      await project.settleBetweenSyncs();
     } catch (e, st) {
       _log.warning(
         'Could not check the Google project of the sync records',
@@ -1288,6 +1292,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
         stackTrace: st,
       );
     }
+    return false;
   }
 
   /// Non-null when the NEXT sync would be this device's first contact with
@@ -1299,7 +1304,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
     try {
       final provider = _ref.read(cloudStorageProviderProvider);
       if (provider == null) return null;
-      await _settleGoogleProject();
+      await _settleGoogleProject(inSync: false);
       // An established device is never first-contact: a restore wipes the
       // in-DB cursor (lastSyncTime), but this anchor survives, so the gate
       // must not re-fire for a device that already merged here.
@@ -1855,14 +1860,21 @@ class SyncNotifier extends StateNotifier<SyncState> {
     // must not race the async key load and run unencrypted-eyed.
     await _ref.read(encryptionKeyNotifierProvider.notifier).ensureLoaded();
     if (!mounted) return false;
-    await _settleGoogleProject();
+    final projectMoved = await _settleGoogleProject(inSync: true);
     if (!mounted) return false;
 
-    if (auto) {
+    // A sync the user started was checked before it began, but not against
+    // records another tab moved to its own project since. A Replace joins no
+    // library, so it has nothing to ask.
+    final checkedTooEarly =
+        projectMoved &&
+        _ref.read(libraryEpochStoreProvider).pendingReplace == null;
+    if (auto || checkedTooEarly) {
       final info = await firstSyncMergeInfo();
+      if (!mounted) return false;
       if (info != null) {
         _log.info(
-          'Deferring auto sync: first contact with existing cloud data '
+          'Deferring a sync: first contact with existing cloud data '
           'needs user confirmation',
         );
         state = state.copyWith(
