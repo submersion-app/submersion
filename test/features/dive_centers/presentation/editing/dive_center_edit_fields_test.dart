@@ -67,6 +67,29 @@ void main() {
     expect(session.working.affiliationNumbers, {'SSI': '810100'});
   });
 
+  test('a typed number keeps its affiliation when a sync drops it', () {
+    DiveCenter stored(List<String> affiliations) =>
+        centre().copyWith(affiliations: affiliations);
+    final session = EditSession(stored(['PADI', 'SSI']))
+      ..set(diveCenterAffiliationNumberField('SSI'), '810100')
+      ..rebase(stored(['PADI']));
+    expect(session.working.affiliations, ['PADI', 'SSI']);
+    expect(session.working.affiliationNumbers, {'SSI': '810100'});
+  });
+
+  test('a cleared number does not bring its affiliation back', () {
+    final session =
+        EditSession(centre().copyWith(affiliationNumbers: const {'SSI': '1'}))
+          ..set(diveCenterAffiliationNumberField('SSI'), ' ')
+          ..rebase(
+            centre().copyWith(
+              affiliations: const ['PADI'],
+              affiliationNumbers: const {'SSI': '1'},
+            ),
+          );
+    expect(session.working.affiliations, ['PADI']);
+  });
+
   test('coordinates are one change of Map', () {
     final session = EditSession(centre())
       ..set(diveCenterCoordinatesField, (latitude: 1.0, longitude: 2.0));

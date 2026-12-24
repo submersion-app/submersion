@@ -38,11 +38,15 @@ class DiveCenterAffiliationsEditor extends ConsumerWidget {
 
   final EditSession<DiveCenter> session;
 
+  /// The affiliations as they would be saved, so one that only a typed
+  /// number keeps is chosen too ([diveCenterAffiliationNumberField]).
+  List<String> get _affiliations => session.working.affiliations;
+
   /// Chooses [affiliation] or drops it. The number typed for one dropped is
   /// no longer a change to save, so it is kept as a note of the sitting and
   /// put back when the agency is chosen again.
   void _choose(String affiliation, {required bool chosen}) {
-    final current = session.valueOf(diveCenterAffiliationsField);
+    final current = _affiliations;
     if (current.contains(affiliation) == chosen) return;
     final number = diveCenterAffiliationNumberField(affiliation);
     if (chosen) {
@@ -92,7 +96,7 @@ class DiveCenterAffiliationsEditor extends ConsumerWidget {
     return ListenableBuilder(
       listenable: session,
       builder: (context, _) {
-        final affiliations = session.valueOf(diveCenterAffiliationsField);
+        final affiliations = _affiliations;
         final shown = {...diveCenterAffiliationChoices, ...affiliations};
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

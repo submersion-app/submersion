@@ -105,6 +105,27 @@ void main() {
     expect(chips(tester), diveCenterAffiliationChoices);
   });
 
+  testWidgets('a number being typed stays when a sync drops its agency', (
+    tester,
+  ) async {
+    final session = await pump(tester, affiliations: ['SSI']);
+    await tester.enterText(number('SSI'), '810100');
+    session.rebase(session.stored.copyWith(affiliations: const []));
+    await tester.pumpAndSettle();
+
+    expect(tester.widget<FilterChip>(chip('SSI')).selected, isTrue);
+    expect(tester.widget<TextField>(number('SSI')).controller!.text, '810100');
+
+    // Choosing another agency keeps it, and dropping it still works.
+    await tester.tap(chip('PADI'));
+    await tester.pumpAndSettle();
+    expect(session.working.affiliations, ['SSI', 'PADI']);
+    await tester.tap(chip('SSI'));
+    await tester.pumpAndSettle();
+    expect(session.working.affiliations, ['PADI']);
+    expect(session.working.affiliationNumbers, isEmpty);
+  });
+
   testWidgets('a chosen agency takes a number', (tester) async {
     final session = await pump(tester);
     expect(find.byType(TextField), findsNothing);

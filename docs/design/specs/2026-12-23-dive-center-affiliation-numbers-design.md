@@ -50,9 +50,12 @@ line per affiliation, which takes more space.
   "SSI center number", up to 40 characters.
 - Deselecting an agency hides its field. Selecting it again before saving
   brings the number back; saving without it drops the number.
+- A number being typed keeps its agency chosen if a sync removes that agency
+  from the center meanwhile.
 
 **Center's page:** the chip reads "SSI #810100". An affiliation without a
-number reads "SSI", as today.
+number reads "SSI", as today. A label too long for one line wraps, so the
+number at its end is never cut off.
 
 ## Data
 

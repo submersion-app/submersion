@@ -176,6 +176,9 @@ final diveCenterAffiliationsField = EditField<DiveCenter, List<String>>(
 /// The number [affiliation]'s agency gives the centre (issue #5661), blank
 /// for none. A field of its own for each agency, so changing one number
 /// leaves the others following the stored centre.
+///
+/// A number keeps its affiliation: one a sync drops while the number is
+/// being typed comes back with it, since a number without one is not saved.
 EditField<DiveCenter, String> diveCenterAffiliationNumberField(
   String affiliation,
 ) => EditField<DiveCenter, String>(
@@ -184,6 +187,11 @@ EditField<DiveCenter, String> diveCenterAffiliationNumberField(
   read: (c) => c.affiliationNumbers[affiliation] ?? '',
   write: (c, v) => _with(
     c,
+    affiliations:
+        cleanAffiliationNumber(v).isEmpty ||
+            c.affiliations.contains(affiliation)
+        ? null
+        : List.unmodifiable([...c.affiliations, affiliation]),
     affiliationNumbers: Map.unmodifiable({
       for (final entry in c.affiliationNumbers.entries)
         if (entry.key != affiliation) entry.key: entry.value,
