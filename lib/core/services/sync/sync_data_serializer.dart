@@ -10,6 +10,7 @@ import 'package:uuid/uuid.dart';
 import 'package:submersion/core/platform/compute/compute_jobs.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/trip_site_wish_identity.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_course_links_schema.dart';
@@ -20,6 +21,7 @@ import 'package:submersion/core/database/site_type_seed.dart';
 import 'package:submersion/core/database/snapshot_serial_heal.dart';
 import 'package:submersion/core/database/source_computer_relink.dart';
 import 'package:submersion/core/services/sync/referenced_computer_export.dart';
+import 'package:submersion/core/services/sync/replaced_wish_ids.dart';
 import 'package:submersion/core/database/tag_scope_tables.dart';
 import 'package:submersion/core/database/trip_checklist_default.dart';
 import 'package:submersion/core/services/sync/child_column_clears.dart';
@@ -5927,16 +5929,28 @@ class SyncDataSerializer {
   /// yet published still goes out. When the local copy survives, it takes
   /// the incoming tick if that is newer and the incoming row is not stored.
   /// A row arriving again under its own id updates it, which is how a tick
-  /// travels.
+  /// travels. The id that did not survive is kept with its wish, for a removal
+  /// that names it alone ([ReplacedWishIds]).
   Future<void> _applyTripSiteWishRows(
     List<Map<String, dynamic>> records,
   ) async {
     if (records.isEmpty) return;
+    // The ids that lose here, each with the shared id of its wish.
+    final replaced = <String, String>{};
+    TripSiteWishRow settle(TripSiteWishRow a, TripSiteWishRow b) {
+      final settled = _settleWishes(a, b);
+      final sharedId = tripSiteWishId(settled.tripId, settled.siteId);
+      for (final id in {a.id, b.id}.difference({settled.id, sharedId})) {
+        replaced[id] = sharedId;
+      }
+      return settled;
+    }
+
     final incoming = <(String, String), TripSiteWishRow>{};
     for (final r in records.map(TripSiteWishRow.fromJson)) {
       final pair = (r.tripId, r.siteId);
       final held = incoming[pair];
-      incoming[pair] = held == null ? r : _settleWishes(held, r);
+      incoming[pair] = held == null ? r : settle(held, r);
     }
     final tripIds = {for (final (tripId, _) in incoming.keys) tripId};
     final local = {
@@ -5952,7 +5966,7 @@ class SyncDataSerializer {
           _upsertWish(batch, row);
           continue;
         }
-        final settled = _settleWishes(rival, row);
+        final settled = settle(rival, row);
         if (settled.id == rival.id) {
           if (settled != rival) _upsertWish(batch, settled);
           continue;
@@ -5970,6 +5984,7 @@ class SyncDataSerializer {
         _upsertWish(batch, settled);
       }
     });
+    await ReplacedWishIds(_db).add(replaced);
     // A raw statement tells no watcher; the trip's Dives tab refreshes from
     // these.
     _db.notifyUpdates({TableUpdate.onTable(_db.tripSiteWishes)});

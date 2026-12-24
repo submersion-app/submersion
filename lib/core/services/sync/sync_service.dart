@@ -71,6 +71,7 @@ import 'package:submersion/core/services/shared_library/shared_library_store.dar
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/legacy_wire_keys.dart';
 import 'package:submersion/core/services/sync/recheck_failed_merge.dart';
+import 'package:submersion/core/services/sync/replaced_wish_ids.dart';
 import 'package:submersion/core/services/sync/sync_record_overlay.dart';
 import 'package:submersion/core/services/sync/tag_fill_copy_merge.dart';
 import 'package:submersion/core/services/sync/trip_site_wish_deletions.dart';
@@ -3406,6 +3407,7 @@ class SyncService {
       held: await db.select(db.tripSiteWishes).get(),
       pending: pending,
       contradicted: contradicted,
+      replaced: await ReplacedWishIds(db).load(),
     );
   }
 

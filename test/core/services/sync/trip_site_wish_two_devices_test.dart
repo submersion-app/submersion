@@ -128,6 +128,29 @@ void main() {
     );
   }
 
+  /// Enough beside the wish that each sync publishes a changeset of its own,
+  /// so what a device did before and after a sync is read one after the other.
+  Future<void> haveManyBuddies() async {
+    for (var i = 0; i < 200; i++) {
+      await db().customStatement(
+        'INSERT INTO buddies (id, name, created_at, updated_at) '
+        'VALUES (?, ?, 0, 0)',
+        ['buddy-$i', 'Buddy $i'],
+      );
+    }
+  }
+
+  /// Removes the wish as a version from before the shared id did: under the
+  /// id of its own row alone.
+  Future<void> removeAsOlderVersion() async {
+    final removed = (await wishes()).single;
+    await db().delete(db().tripSiteWishes).go();
+    await SyncRepository().logDeletion(
+      entityType: tripSiteWishEntity,
+      recordId: removed.id,
+    );
+  }
+
   /// Device b wished and published it, then device a did so too, and is the
   /// device at hand. With no ids both wishes have the shared one.
   Future<void> bothWish({String? firstId, String? secondId}) async {
@@ -188,12 +211,50 @@ void main() {
     await onDevice('b');
     await sync();
     await onDevice('a');
-    // As that version removed a wish: under the id of its own row alone.
-    await db().delete(db().tripSiteWishes).go();
-    await SyncRepository().logDeletion(
-      entityType: tripSiteWishEntity,
-      recordId: 'w1',
-    );
+    expect((await wishes()).single.id, 'w1');
+    await removeAsOlderVersion();
+    await sync();
+    await expectNoWishOn('b');
+    await expectNoWishOn('c');
+  });
+
+  test('an older version removing the copy that lost here takes the wish '
+      'along', () async {
+    await onDevice('a');
+    await haveTripAndSite();
+    await haveManyBuddies();
+    await wishFor(id: 'w2');
+    await sync();
+    await onDevice('b');
+    await haveTripAndSite();
+    await wishFor(id: 'w1');
+    await onDevice('a');
+    await removeAsOlderVersion();
+    await sync();
+    await expectNoWishOn('b');
+    await expectNoWishOn('c');
+  });
+
+  test('an older version removing the copy replaced here at an earlier sync '
+      'takes the wish along', () async {
+    await onDevice('a');
+    await haveTripAndSite();
+    await haveManyBuddies();
+    await wishFor(id: 'w2');
+    await sync();
+    await onDevice('b');
+    await haveTripAndSite();
+    await sync();
+    expect((await wishes()).single.id, 'w2');
+    await onDevice('x');
+    await haveTripAndSite();
+    await wishFor(id: 'w1');
+    await sync();
+    await onDevice('b');
+    await sync();
+    expect((await wishes()).single.id, 'w1');
+    await onDevice('a');
+    await removeAsOlderVersion();
     await sync();
     await expectNoWishOn('b');
     await expectNoWishOn('c');
@@ -219,15 +280,7 @@ void main() {
         '($name)', () async {
       await onDevice('a');
       await haveTripAndSite();
-      // Enough beside the wish that each sync publishes a changeset of its
-      // own, so the removal and the new wish are read one after the other.
-      for (var i = 0; i < 200; i++) {
-        await db().customStatement(
-          'INSERT INTO buddies (id, name, created_at, updated_at) '
-          'VALUES (?, ?, 0, 0)',
-          ['buddy-$i', 'Buddy $i'],
-        );
-      }
+      await haveManyBuddies();
       await wishFor(id: id);
       await sync();
       await onDevice('b');
