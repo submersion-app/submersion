@@ -38,6 +38,7 @@ import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/features/courses/domain/models/course_filter_state.dart';
 import 'package:submersion/features/courses/presentation/providers/course_query_providers.dart';
+import 'package:submersion/features/courses/presentation/providers/course_trip_cost_providers.dart';
 import 'package:submersion/features/courses/query/course_query_entity.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_action.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_frame.dart';
@@ -516,7 +517,9 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
               // resettable after switching to the table.
               _buildFilterChips(context),
               Expanded(
-                child: _withQueryChips(_buildTableView(context, coursesAsync)),
+                child: _withQueryChips(
+                  _buildTableView(context, ref.watch(tableCoursesProvider)),
+                ),
               ),
             ],
           );

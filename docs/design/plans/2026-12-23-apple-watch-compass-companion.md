@@ -14,7 +14,7 @@
 
 - Closes #637 and #5686. Release v1.8.9.
 - No em dashes, and no en dashes or spaced hyphens as punctuation, in any file, string, comment or commit. No mention of any AI tool anywhere.
-- Schema v470 (main is v462; open pull requests claim v463 to v469). Renumber if main moves first. Nothing new in `lib/core/database/database.dart` beyond the version and the version list.
+- Schema v470 (main is v462; open pull requests claim v463 to v469). Renumber if main moves first. (It did: the column shipped as v480.) Nothing new in `lib/core/database/database.dart` beyond the version and the version list.
 - The column is nullable with no backfill; the compatibility floor does not move.
 - All bearings shown or stored are magnetic. Stored 0 to 359; input 0 to 360, stored modulo 360.
 - Everything shown follows the bound diver's distance unit and time format, on the phone and the watch.
@@ -98,7 +98,7 @@ No commit.
 - Create: `lib/core/database/migrations/helpers/site_shore_bearing_migrations.dart`
 - Modify: `lib/features/dive_sites/domain/entities/dive_site.dart`, `lib/features/dive_sites/data/mappers/dive_site_row_mapper.dart`, `lib/features/dive_sites/data/repositories/site_repository_impl.dart` (the four write companions: `createSite`, `_writeSiteUpdate`, `_undoMergeInner`, `_updateSiteRow`)
 - Modify: `docs/developer/database.md`, `docs/developer/reference/entities.md`
-- Test: `test/core/database/migration_v470_site_shore_bearing_test.dart`, `test/features/dive_sites/data/repositories/site_repository_shore_bearing_test.dart`
+- Test: `test/core/database/migration_v480_site_shore_bearing_test.dart`, `test/features/dive_sites/data/repositories/site_repository_shore_bearing_test.dart`
 
 **Interfaces:**
 - Produces: table column `RealColumn get shoreBearingDeg => real().nullable()();` (SQL `shore_bearing_deg`); `DiveSite.shoreBearingDeg` (`double?`), `copyWith({double? shoreBearingDeg, bool clearShoreBearingDeg = false})`, in `props`; `DiveSite.hasAccessInfo` true when it is set.

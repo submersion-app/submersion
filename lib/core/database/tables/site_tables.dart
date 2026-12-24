@@ -75,7 +75,7 @@ class DiveSites extends Table {
   TextColumn get exitMethod => text().nullable()();
 
   /// Compass bearing from the water back to shore, magnetic degrees
-  /// 0-359, as read on a diver's compass (v470, issue #5686). Null when
+  /// 0-359, as read on a diver's compass (v480, issue #5686). Null when
   /// not set.
   RealColumn get shoreBearingDeg => real().nullable()();
 

@@ -89,11 +89,18 @@ extension RungsFromV454 on AppDatabase {
     if (from < 468) await _assertMediaDiverDismissalVideoPosition();
     if (from < 468) await reportProgress();
 
-    // v470 (issue #5686): dive_sites.shore_bearing_deg, the compass
+    // v477 (issue #5959): trip_costs.dives_each and course_id, and
+    // trip_cost_dives, the dives that used a cost line. Nullable columns and
+    // a new synced table, no backfill, re-asserted in beforeOpen. The floor
+    // does not move. Renumbered from 467 as main passed it.
+    if (from < 477) await _assertTripCostDivesSchema();
+    if (from < 477) await reportProgress();
+
+    // v480 (issue #5686): dive_sites.shore_bearing_deg, the compass
     // bearing from the water back to shore. Nullable, no backfill,
-    // re-asserted in beforeOpen. The floor does not move. Numbered 470:
-    // main holds 468 and open pull requests claim 466, 467 and 469.
-    if (from < 470) await _assertSiteShoreBearingColumn();
-    if (from < 470) await reportProgress();
+    // re-asserted in beforeOpen. The floor does not move. Renumbered from
+    // 470 as main passed it.
+    if (from < 480) await _assertSiteShoreBearingColumn();
+    if (from < 480) await reportProgress();
   }
 }

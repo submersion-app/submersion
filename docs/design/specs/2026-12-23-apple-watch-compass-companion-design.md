@@ -414,7 +414,7 @@ on which kind of session keeps the app alive, so that part alone is at risk.
 - Everything shown, on the phone and the watch, follows the bound diver's
   units and time format.
 - Schema: main is at v462 and open pull requests claim v463 to v469, so the
-  site column takes v470; renumber if main moves first. The column is
+  site column takes v480 (renumbered from v470 when main passed it); renumber again if main moves first. The column is
   nullable, so the compatibility floor does not move. The rung goes in
   `lib/core/database/migrations/ladder/rungs_v454_onward.dart` with a helper
   under `migrations/helpers/`, and nothing new goes in `database.dart`

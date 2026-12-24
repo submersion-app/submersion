@@ -23,6 +23,7 @@ import 'package:submersion/features/dive_log/data/services/user_event_preservati
 import 'package:submersion/features/dive_log/domain/services/annotation_links.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_credits.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_findings.dart';
+import 'package:submersion/features/dive_log/data/services/dive_fold_trip_costs.dart';
 import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_links.dart';
 import 'package:submersion/features/dive_log/data/services/dive_merge_snapshot.dart';
@@ -1086,6 +1087,12 @@ class DiveConsolidationService {
         _db,
         _sync,
       ).move(fromDiveIds: secondaryDiveIds, toDiveId: targetDiveId, now: now);
+      // The target's own trip cost line, else that of the first secondary on
+      // one, a line that counts the target going first (issue #5959).
+      await DiveFoldTripCosts(
+        _db,
+        _sync,
+      ).move(fromDiveIds: secondaryDiveIds, toDiveId: targetDiveId, now: now);
       // Photo species tags on a secondary's sightings follow them to the
       // target's sighting of the species, before the delete clears them.
       await relinkSightingTags(
@@ -1322,6 +1329,10 @@ class DiveConsolidationService {
         _db,
         _sync,
       ).readCredits([mergedId]);
+      final costLinksNow = await DiveFoldTripCosts(
+        _db,
+        _sync,
+      ).readLinks([mergedId]);
       final tagsNow = await readSightingTagsBeforeUndo(
         _db,
         snapshot.speciesTagRows,
@@ -1767,6 +1778,13 @@ class DiveConsolidationService {
         keptDiveId: mergedId,
         foldOrder: [...snapshot.foldedDives.keys],
         keptCreditsBefore: creditsNow,
+        keptDiveSurvives: true,
+        now: now,
+      );
+      await DiveFoldTripCosts(_db, _sync).restore(
+        links: snapshot.tripCostLinks,
+        keptDiveId: mergedId,
+        keptLinksBefore: costLinksNow,
         keptDiveSurvives: true,
         now: now,
       );

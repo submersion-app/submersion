@@ -33,7 +33,7 @@ import 'csv_test_fixtures.dart';
 /// flattened to spaces, so a round trip brings formatting back. No column
 /// moved.
 ///
-/// The sites golden moved again, for the bearing to shore (v470, issue
+/// The sites golden moved again, for the bearing to shore (v480, issue
 /// #5686): a Shore Bearing column is APPENDED after Opening Hours, so every
 /// earlier column keeps its position.
 ///

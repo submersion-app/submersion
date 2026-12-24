@@ -6734,6 +6734,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get courses_label_cost => 'التكلفة';
 
   @override
+  String get courses_label_plannedCost => 'التكلفة المخططة';
+
+  @override
+  String courses_costFromTrip(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String get courses_costSetByTrip =>
+      'تكاليف الرحلة تحدد تكلفة هذه الدورة. لن يُحتسب ما تكتبه هنا.';
+
+  @override
   String get courses_label_location => 'الموقع';
 
   @override
@@ -23321,7 +23333,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_overlayExport_noVideoHere =>
-      'تصدير الفيديو غير متاح على Linux';
+      'يتطلب تصدير مقاطع الفيديو برنامج ffmpeg مع x264. ثبّته ثم أعد المحاولة.';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {
@@ -29767,6 +29779,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveCount => 'عدد الغوصات';
+
+  @override
+  String get settings_conflict_field_divesEach => 'عدد الغوصات في كل وحدة';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'بند التكلفة';
 
   @override
   String get settings_conflict_field_diveDetailLayout => 'تخطيط تفاصيل الغوصة';
@@ -75011,7 +75029,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_edit_costFromPriceList => 'من قائمة أسعار المركز';
 
   @override
+  String diveLog_edit_costSetByPackage(String name, String amount) {
+    return '$name يحدد تكلفة هذه الغطسة ($amount). لن يُحتسب ما تكتبه هنا.';
+  }
+
+  @override
   String get diveLog_detail_label_cost => 'التكلفة';
+
+  @override
+  String get diveLog_detail_label_plannedCost => 'التكلفة المخططة';
+
+  @override
+  String diveLog_detail_costFrom(String name) {
+    return 'من $name';
+  }
 
   @override
   String get trips_detail_tab_costs => 'التكاليف';
@@ -75084,6 +75115,66 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_costs_errorLoading => 'تعذّر تحميل التكاليف';
 
   @override
+  String trips_costs_diveName(int number) {
+    return 'الغطسة $number';
+  }
+
+  @override
+  String get trips_costs_diveUnnumbered => 'غطسة';
+
+  @override
+  String trips_costs_divesUsedShort(int used, int covered, int left) {
+    return 'استُخدمت $used من $covered غطسات، المتبقي $left';
+  }
+
+  @override
+  String trips_costs_divesOver(int used, int covered) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: '$used غطسة',
+      many: '$used غطسة',
+      few: '$used غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
+    );
+    return '$_temp0 على باقة من $covered';
+  }
+
+  @override
+  String trips_costs_moreAtCenter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
+    );
+    return '$_temp0 أخرى مع هذا المركز';
+  }
+
+  @override
+  String trips_costs_packageDivesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
+    );
+    return 'المتبقي من الباقات: $_temp0';
+  }
+
+  @override
+  String trips_costs_diveOnParentLine(String line, String trip) {
+    return 'ضمن $line، $trip';
+  }
+
+  @override
   String get trips_costs_sheetTitleNew => 'بند تكلفة جديد';
 
   @override
@@ -75109,6 +75200,101 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trips_costs_quantityInvalid => 'أدخل كمية أكبر من صفر';
+
+  @override
+  String get trips_costs_divesEachLabel => 'الغطسات في كل واحدة';
+
+  @override
+  String get trips_costs_divesEachInvalid => 'أدخل عددًا صحيحًا، 1 أو أكثر';
+
+  @override
+  String trips_costs_divesEachFromPrice(int count) {
+    return 'استخدام $count من قائمة الأسعار';
+  }
+
+  @override
+  String trips_costs_divesInAll(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
+    );
+    return 'الإجمالي $_temp0، $amount للغطسة';
+  }
+
+  @override
+  String get trips_costs_divesRow => 'الغطسات';
+
+  @override
+  String trips_costs_divesUsed(int used, int covered, int left, String amount) {
+    return 'استُخدمت $used من $covered، المتبقي $left ($amount)';
+  }
+
+  @override
+  String trips_costs_divesReleased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستين',
+      one: 'غطسة واحدة',
+    );
+    return 'سيؤدي الحفظ إلى تحرير $_temp0';
+  }
+
+  @override
+  String get trips_costs_chooseDives => 'غطسات هذه الباقة';
+
+  @override
+  String trips_costs_chooseCount(int ticked, int covered) {
+    return '$ticked من $covered';
+  }
+
+  @override
+  String get trips_costs_allUsed =>
+      'استُخدمت كل الغطسات. ألغِ تحديد واحدة لتبديلها.';
+
+  @override
+  String trips_costs_tooMany(int count) {
+    return 'ألغِ تحديد $count لتناسب الباقة';
+  }
+
+  @override
+  String get trips_costs_tickCenter => 'تحديد الغطسات مع هذا المركز';
+
+  @override
+  String trips_costs_ownCostSetAside(String amount) {
+    return 'لها تكلفة خاصة ($amount)، ولا تُحتسب ضمن باقة';
+  }
+
+  @override
+  String trips_costs_ownCostUntilPaid(String amount) {
+    return 'لها تكلفة خاصة ($amount)، تُحتسب حتى يتم الدفع';
+  }
+
+  @override
+  String trips_costs_onOtherLine(String name) {
+    return 'ضمن $name';
+  }
+
+  @override
+  String get trips_costs_noLoggedDives =>
+      'لا توجد غطسات مسجلة في هذه الرحلة بعد';
+
+  @override
+  String get trips_costs_useDives => 'استخدام هذه الغطسات';
+
+  @override
+  String get trips_costs_courseLabel => 'الدورة (اختياري)';
+
+  @override
+  String get trips_costs_noCourse => 'لا شيء';
 
   @override
   String get trips_costs_estimate_center => 'مركز الغوص';
