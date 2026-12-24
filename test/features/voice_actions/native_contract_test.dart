@@ -164,8 +164,9 @@ void main() {
     ).allMatches(read(main(['assets', 'voice_app_functions.xml']))).toList();
 
     test('uses the Dart names', () {
-      expectSharedNames(service + kotlin('VoiceActionRunner'));
-      expect(service, contains('"$deviceLockedArgument"'));
+      final runner = kotlin('VoiceActionRunner');
+      expectSharedNames(service + runner);
+      expect(runner, contains('DEVICE_LOCKED = "$deviceLockedArgument"'));
     });
 
     test('starts with the plugins that reading needs, not all of them', () {
