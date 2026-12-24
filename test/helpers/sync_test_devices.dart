@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/changeset_log/changeset_log_layout.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
@@ -11,10 +13,27 @@ import 'package:submersion/core/services/sync/sync_service.dart';
 import 'fake_cloud_storage_provider.dart';
 import 'test_database.dart';
 
+/// A cloud that can leave the files of some devices out of what it lists.
+class _SharedCloud extends FakeCloudStorageProvider {
+  final unseen = <String>{};
+
+  @override
+  Future<List<CloudFileInfo>> listFiles({
+    String? folderId,
+    String? namePattern,
+  }) async => [
+    for (final file in await super.listFiles(
+      folderId: folderId,
+      namePattern: namePattern,
+    ))
+      if (!unseen.contains(ChangesetLogLayout.deviceIdOf(file.name))) file,
+  ];
+}
+
 /// Several devices, each a database of its own, that share one cloud and run
 /// real syncs. One is at hand at a time: the one the app's repositories use.
 class SyncTestDevices {
-  final _cloud = FakeCloudStorageProvider();
+  final _cloud = _SharedCloud();
   final _parked = <String, AppDatabase>{};
   String? _atHand;
 
@@ -51,7 +70,12 @@ class SyncTestDevices {
     );
   }
 
-  Future<void> sync() async {
+  /// Syncs the device at hand. The files of the devices in [unseen] are not
+  /// there for it: not in the cloud yet, or not ones it may read.
+  Future<void> sync({Set<String> unseen = const {}}) async {
+    _cloud.unseen
+      ..clear()
+      ..addAll(unseen);
     final result = await SyncService(
       syncRepository: SyncRepository(),
       serializer: SyncDataSerializer(),

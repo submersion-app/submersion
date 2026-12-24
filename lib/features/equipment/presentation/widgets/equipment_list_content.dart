@@ -1485,6 +1485,8 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
         child: ListView.builder(
           key: _listViewKey,
           controller: _scrollController,
+          // Lets rows that all fit still be pulled to refresh.
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 80),
           itemCount: entries?.length ?? rows.length,
           itemBuilder: (context, index) {

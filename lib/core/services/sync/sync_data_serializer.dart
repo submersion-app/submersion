@@ -331,6 +331,7 @@ class SyncData {
   final List<Map<String, dynamic>> itineraryDays;
   final List<Map<String, dynamic>> tripDayWeather;
   final List<Map<String, dynamic>> tripSiteWishes;
+  final List<Map<String, dynamic>> tripCourses;
   final List<Map<String, dynamic>> siteTypeDiveTypes;
   final List<Map<String, dynamic>> tripCosts;
   final List<Map<String, dynamic>> tripCostDives;
@@ -512,6 +513,7 @@ class SyncData {
     this.itineraryDays = const [],
     this.tripDayWeather = const [],
     this.tripSiteWishes = const [],
+    this.tripCourses = const [],
     this.siteTypeDiveTypes = const [],
     this.tripCosts = const [],
     this.tripCostDives = const [],
@@ -671,6 +673,7 @@ class SyncData {
     'itineraryDays': itineraryDays,
     'tripDayWeather': tripDayWeather,
     'tripSiteWishes': tripSiteWishes,
+    'tripCourses': tripCourses,
     'siteTypeDiveTypes': siteTypeDiveTypes,
     'tripCosts': tripCosts,
     'tripCostDives': tripCostDives,
@@ -837,6 +840,7 @@ class SyncData {
       itineraryDays: _parseList(json['itineraryDays']),
       tripDayWeather: _parseList(json['tripDayWeather']),
       tripSiteWishes: _parseList(json['tripSiteWishes']),
+      tripCourses: _parseList(json['tripCourses']),
       siteTypeDiveTypes: _parseList(json['siteTypeDiveTypes']),
       tripCosts: _parseList(json['tripCosts']),
       tripCostDives: _parseList(json['tripCostDives']),
@@ -1392,6 +1396,7 @@ class SyncDataSerializer {
     ),
     (key: 'tripDayWeather', table: _db.tripDayWeather, blob: false, full: null),
     (key: 'tripSiteWishes', table: _db.tripSiteWishes, blob: false, full: null),
+    (key: 'tripCourses', table: _db.tripCourses, blob: false, full: null),
     (
       key: 'siteTypeDiveTypes',
       table: _db.siteTypeDiveTypes,
@@ -3100,6 +3105,10 @@ class SyncDataSerializer {
         'tripSiteWishes',
         () => _exportTripSiteWishes(hlcSince),
       ),
+      tripCourses: await _safeExport(
+        'tripCourses',
+        () => _exportTripCourses(hlcSince),
+      ),
       siteTypeDiveTypes: await _safeExport(
         'siteTypeDiveTypes',
         () => _exportSiteTypeDiveTypes(hlcSince),
@@ -4309,6 +4318,11 @@ class SyncDataSerializer {
           _db.tripSiteWishes,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'tripCourses':
+        final row = await (_db.select(
+          _db.tripCourses,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
       case 'siteTypeDiveTypes':
         final row = await (_db.select(
           _db.siteTypeDiveTypes,
@@ -5108,6 +5122,11 @@ class SyncDataSerializer {
           _db.tripSiteWishes,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
+      case 'tripCourses':
+        final rows = await (_db.select(
+          _db.tripCourses,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
       case 'siteTypeDiveTypes':
         final rows = await (_db.select(
           _db.siteTypeDiveTypes,
@@ -5677,14 +5696,14 @@ class SyncDataSerializer {
   /// own ([parentGatedChildEntities]) without bumping the dive, which would
   /// risk clobbering a peer's newer edit to that dive under LWW.
   ///
+  /// A device where the two names never met holds the links on the losing
+  /// tag still. The repointed rows move them there ([dropRetaggedLinks]).
+  ///
   /// The residual gap is narrow and known: a junction referencing a tag folded
   /// away in an EARLIER sync run arrives with no alias to rewrite it, so
   /// `repairDanglingForeignKeys` drops it and that one dive loses the tag
-  /// locally until something touches it. The pending export alone does not
-  /// close it, because a receiver that already holds the junction row applies
-  /// `diveTags` with DO NOTHING and keeps the old tag id; closing it means a
-  /// durable alias table or an updating apply for that entity (PR #1033
-  /// review).
+  /// locally until something touches it. Closing it means a durable alias
+  /// table (PR #1033 review).
   Future<void> _foldTagInto({
     required String loser,
     required String survivor,
@@ -5754,6 +5773,7 @@ class SyncDataSerializer {
           entityType: junction.syncEntity,
           recordId: dropped,
         );
+        replacedLinks.add(junction.syncEntity, [parentId, survivor]);
         if (dropped == id) continue;
       }
       covered[parentId] = id;
@@ -6171,6 +6191,8 @@ class SyncDataSerializer {
   ///
   /// Junction rows are immutable (they are deleted and re-inserted with fresh
   /// ids, never edited), so declining to update an existing row loses nothing.
+  /// The one exception, a link moved to another tag, is made room for first
+  /// ([dropRetaggedLinks]).
   /// Which of the two ids survives is settled first by [_reconcileJunctionIds],
   /// so a later tombstone naming either device's id finds the row.
   ///
@@ -6757,25 +6779,46 @@ class SyncDataSerializer {
     _tickDivesForChild(entityType);
   }
 
+  /// The links that lost an id since [resendReplacedLinks] last ran.
+  final replacedLinks = ReplacedLinks();
+
+  /// Marks the rows that took the place of a dropped link for sync
+  /// ([ReplacedLinks.resend]). Call it after a pull.
+  Future<void> resendReplacedLinks() =>
+      replacedLinks.resend(_db, _syncRepository, tableOf: _tableNameFor);
+
+  /// Notes the link that [record] of [entityType] makes, whose id a peer's
+  /// deletion removed or refused, in [replacedLinks].
+  void noteDeletedLink(String entityType, Map<String, dynamic>? record) {
+    if (record == null) return;
+    replacedLinks.addRecord(entityType, _withTagAlias(record));
+  }
+
   /// Runs [apply], which writes [records], and records what settling them
   /// dropped. See [applySettlingLinks].
   Future<void> _settlingLinks(
     String entityType,
     List<Map<String, dynamic>> records,
     Future<void> Function() apply,
-  ) => applySettlingLinks(
-    _db,
-    _syncRepository,
-    entityType,
-    [for (final record in records) _withTagAlias(record)],
-    table: _tableNameFor(entityType),
-    relinked: {
-      for (final record in records)
-        if (_tagIdAliases.containsKey(record['tagId']))
-          if (record['id'] case final String id) id,
-    },
-    apply: apply,
-  );
+  ) async {
+    if (!settledLinkKeys.containsKey(entityType)) return apply();
+    final links = [for (final record in records) _withTagAlias(record)];
+    await dropRetaggedLinks(_db, entityType, links);
+    await applySettlingLinks(
+      _db,
+      _syncRepository,
+      entityType,
+      links,
+      table: _tableNameFor(entityType),
+      relinked: {
+        for (final record in records)
+          if (_tagIdAliases.containsKey(record['tagId']))
+            if (record['id'] case final String id) id,
+      },
+      replaced: replacedLinks,
+      apply: apply,
+    );
+  }
 
   /// The write behind [upsertRecord].
   Future<void> _upsertRecordApply(
@@ -7106,6 +7149,13 @@ class SyncDataSerializer {
         return;
       case 'tripSiteWishes':
         await _applyTripSiteWishRows([data]);
+        return;
+      case 'tripCourses':
+        await _db
+            .into(_db.tripCourses)
+            .insertOnConflictUpdate(
+              TripCourseRow.fromJson(data).toCompanion(false),
+            );
         return;
       case 'siteTypeDiveTypes':
         await _applySiteTypeDiveTypeRows([data]);
@@ -8472,6 +8522,16 @@ class SyncDataSerializer {
         return;
       case 'tripSiteWishes':
         await _applyTripSiteWishRows(records);
+        return;
+      case 'tripCourses':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.tripCourses,
+            records
+                .map((r) => TripCourseRow.fromJson(r).toCompanion(false))
+                .toList(),
+          ),
+        );
         return;
       case 'siteTypeDiveTypes':
         await _applySiteTypeDiveTypeRows(records);
@@ -9909,6 +9969,8 @@ class SyncDataSerializer {
         return plain(_db.tripDayWeather, _db.tripDayWeather.id);
       case 'tripSiteWishes':
         return plain(_db.tripSiteWishes, _db.tripSiteWishes.id);
+      case 'tripCourses':
+        return plain(_db.tripCourses, _db.tripCourses.id);
       case 'siteTypeDiveTypes':
         return plain(_db.siteTypeDiveTypes, _db.siteTypeDiveTypes.id);
       case 'tripCosts':
@@ -10530,6 +10592,8 @@ class SyncDataSerializer {
         return _db.tripDayWeather;
       case 'tripSiteWishes':
         return _db.tripSiteWishes;
+      case 'tripCourses':
+        return _db.tripCourses;
       case 'siteTypeDiveTypes':
         return _db.siteTypeDiveTypes;
       case 'tripCosts':
@@ -11081,6 +11145,11 @@ class SyncDataSerializer {
       case 'tripSiteWishes':
         await (_db.delete(
           _db.tripSiteWishes,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'tripCourses':
+        await (_db.delete(
+          _db.tripCourses,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'siteTypeDiveTypes':
@@ -12494,6 +12563,18 @@ class SyncDataSerializer {
     String? hlcSince,
   ) async {
     final query = _db.select(_db.tripSiteWishes);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// The courses a diver takes on a trip (v520, issue #5913).
+  Future<List<Map<String, dynamic>>> _exportTripCourses(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.tripCourses);
     if (hlcSince != null) {
       query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
     }
@@ -14551,6 +14632,7 @@ class SyncDataSerializer {
       'showBuddyCountryFlags': true,
       'showTripCountryFlags': true,
       'showDiveCenterCountryFlags': true,
+      'autoTripCover': true,
       // Dive profile markers
       'showMaxDepthMarker': true,
       'showPressureThresholdMarkers': false,
@@ -14642,6 +14724,8 @@ class SyncDataSerializer {
       // v281: seed it so payloads predating the column hydrate instead of
       // throwing in DiverSetting.fromJson (issue #3251).
       'trendGapCollapseMonths': 12,
+      // v480: the same, for the checklist pause re-check (issue #6075).
+      'checklistRecheckMinutes': 10,
       'showDataSourceBadges': true,
       'showProfilePanelInTableView': true,
       'showDetailsPaneDives': false,

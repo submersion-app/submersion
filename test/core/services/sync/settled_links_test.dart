@@ -21,6 +21,7 @@ void main() {
     'mediaOwnerLinks': 'the id is made from the pair',
     'documentOwnerLinks': 'the id is made from the pair',
     'diveCourses': 'the id is made from the pair',
+    'tripCourses': 'the id is made from the pair',
     'tripDayWeather': 'the id is made from the trip and the day',
     'siteTypeDiveTypes': 'a removal is an edit of the row, not a delete',
     'viewConfigs': 'a layout is replaced, never removed by itself',

@@ -158,6 +158,17 @@ On the dive's page, unlock it (**Unlock to edit**) and pick the course under
 **Training Courses** on the **Details** card to make the dive one of its
 training dives. The course's **Training Dives** section lists them all.
 
+### Trips a course is taken on
+
+The **Trips** section lists the trips you take the course on, with their dates
+and the course's days there. To plan one, unlock the course, tap **Trips** in
+the row of sections you can add, then **Add trip**. Trips with no dates yet can
+be picked too. You choose the days on the trip; see
+[Courses on a trip](trips.md#courses-on-a-trip).
+
+A trip is also listed, marked **From your dives**, once you log a training dive
+of the course on it.
+
 ### Instructor signatures
 
 A dive that belongs to a course shows a **Training Signature** section on its

@@ -58,6 +58,12 @@ class _MockCourseListNotifier extends StateNotifier<AsyncValue<List<Course>>>
     state = AsyncValue.data(courses);
   }
 
+  /// How often the list was pulled to refresh.
+  int refreshes = 0;
+
+  @override
+  Future<void> refresh() async => refreshes++;
+
   /// Ids bulk delete actually asked to remove.
   final deleted = <String>[];
 
@@ -144,6 +150,36 @@ Future<List<Override>> _buildPhoneOverrides({
 }
 
 void main() {
+  // Rows that all fit leave nothing to scroll, and the list still has to take
+  // the pull.
+  testWidgets('a few courses that fit the screen can be pulled to refresh', (
+    tester,
+  ) async {
+    final overrides = await _buildPhoneOverrides(
+      courses: [
+        _makeCourse(id: 'co1', name: 'Open Water'),
+        _makeCourse(id: 'co2', name: 'Rescue Diver'),
+      ],
+    );
+    await tester.pumpWidget(
+      testApp(
+        overrides: overrides,
+        child: const CourseListContent(showAppBar: true),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final notifier =
+        ProviderScope.containerOf(
+              tester.element(find.byType(CourseListContent)),
+            ).read(courseListNotifierProvider.notifier)
+            as _MockCourseListNotifier;
+
+    await tester.fling(find.text('Open Water'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+
+    expect(notifier.refreshes, 1);
+  });
+
   // Tapping the row already highlighted sets no new highlight, but the
   // diver has opened the record again: its pane is no longer one they
   // emptied (#3301).

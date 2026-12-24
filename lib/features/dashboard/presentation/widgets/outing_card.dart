@@ -7,15 +7,16 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_outings_providers.dart';
 import 'package:submersion/features/dashboard/presentation/widgets/outing_sites_map.dart';
 import 'package:submersion/features/maps/presentation/widgets/locked_map_scroll_passthrough.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/providers/media_thumbnail_scale_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// One postcard on Home's Recent outings panel: a cover, then the outing's
-/// name, dates and numbers. The cover is the outing's chosen photo or video;
-/// without one, or when it cannot be drawn, a map of the sites dived, or the
-/// depth skyline when no site has a position.
+/// name, dates and numbers. The cover is the outing's photo or video, or the
+/// next of them when one cannot be drawn; without one that can, a map of the
+/// sites dived, or the depth skyline when no site has a position.
 class OutingCard extends ConsumerStatefulWidget {
   final HomeOuting outing;
 
@@ -36,21 +37,42 @@ class OutingCard extends ConsumerStatefulWidget {
 }
 
 class _OutingCardState extends ConsumerState<OutingCard> {
-  bool _coverFailed = false;
+  /// The outing's covers that could not be drawn, by photo id: the first of
+  /// the others is shown, and none once they run out.
+  Set<String> _failedCovers = const {};
   bool _coverReady = false;
 
   @override
   void didUpdateWidget(OutingCard oldWidget) {
     super.didUpdateWidget(oldWidget);
-    if (oldWidget.outing.cover?.id != widget.outing.cover?.id) {
-      _coverFailed = false;
-      _coverReady = false;
-    } else if (!identical(oldWidget.outing, widget.outing)) {
-      // Fresh data after a media or dive change: try a failed cover again
-      // (a file back on its drive, a photo a sync delivered).
-      _coverFailed = false;
+    if (identical(oldWidget.outing, widget.outing)) return;
+    final before = _coverOf(oldWidget.outing);
+    // Fresh data after a media or dive change. With nothing to show, every
+    // failed cover is tried again (a file back on its drive). With another
+    // photo in its place only one whose own row changed is (a photo a sync
+    // delivered), so a refresh does not blink the photo on show away.
+    if (before == null) {
+      _failedCovers = const {};
+    } else {
+      final held = _coversOf(oldWidget.outing).toSet();
+      _failedCovers = {
+        for (final cover in _coversOf(widget.outing))
+          if (_failedCovers.contains(cover.id) && held.contains(cover))
+            cover.id,
+      };
     }
+    if (_coverOf(widget.outing)?.id != before?.id) _coverReady = false;
   }
+
+  static List<MediaItem> _coversOf(HomeOuting outing) => [
+    ?outing.cover,
+    ...outing.nextCovers,
+  ];
+
+  /// What the card shows of [outing], or null for its map or skyline.
+  MediaItem? _coverOf(HomeOuting outing) => _coversOf(
+    outing,
+  ).where((cover) => !_failedCovers.contains(cover.id)).firstOrNull;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +84,7 @@ class _OutingCardState extends ConsumerState<OutingCard> {
     final fill = backdropColorOf(context);
     final units = ref.watch(unitFormatterProvider);
     final outing = widget.outing.outing;
-    final cover = widget.outing.cover;
+    final cover = _coverOf(widget.outing);
     final name = outing.name ?? l10n.dashboard_outings_unnamed;
     final dates = outingDates(units, l10n, outing.firstDay, outing.lastDay);
     final stats = [
@@ -95,23 +117,22 @@ class _OutingCardState extends ConsumerState<OutingCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              // The whole cover is part of the card's tap: a photo still
-              // downloading would otherwise take the tap to retry. The map
-              // takes pointers only over its tile credits, whose info
-              // button has to open; the rest of it is the card's.
+              // The whole cover is part of the card's tap. The map takes
+              // pointers only over its tile credits, whose info button has
+              // to open; the rest of it is the card's.
               Expanded(
                 child: LayoutBuilder(
                   builder: (context, box) => Stack(
                     fit: StackFit.expand,
                     children: [
                       // Shown until the cover has drawn, and for good when
-                      // it cannot: a missing file, a photo still on its
-                      // way, a video with no poster. A map of the sites
+                      // none can: a missing file, a download that never
+                      // ends, a video with no poster. A map of the sites
                       // dived, faded into the text strip, or the depth
                       // skyline when no site has a position. Gone once
                       // the photo has drawn, so a photo card holds no map
                       // or tiles it never shows.
-                      if (cover == null || _coverFailed || !_coverReady)
+                      if (cover == null || !_coverReady)
                         if (outing.sites.isNotEmpty)
                           Padding(
                             padding: const EdgeInsets.only(
@@ -135,13 +156,17 @@ class _OutingCardState extends ConsumerState<OutingCard> {
                               scaleMeters: widget.skylineScaleMeters,
                             ),
                           ),
-                      if (cover != null && !_coverFailed)
+                      if (cover != null)
                         IgnorePointer(
                           child: Opacity(
                             opacity: _coverReady ? 1 : 0,
                             child: MediaItemView(
+                              key: ValueKey(cover.id),
                               item: cover,
                               thumbnail: true,
+                              // A tap opens the outing, so no tap can ask
+                              // for a slow download again.
+                              waitsForSlowFetch: true,
                               fit: BoxFit.cover,
                               // In points, at the library's size steps.
                               targetSize: mediaThumbnailDecodeTarget(
@@ -154,7 +179,13 @@ class _OutingCardState extends ConsumerState<OutingCard> {
                               },
                               onImageFailed: () {
                                 if (mounted) {
-                                  setState(() => _coverFailed = true);
+                                  setState(() {
+                                    _failedCovers = {
+                                      ..._failedCovers,
+                                      cover.id,
+                                    };
+                                    _coverReady = false;
+                                  });
                                 }
                               },
                             ),

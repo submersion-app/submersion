@@ -359,6 +359,26 @@ void main() {
     expect(fmt(metric, FieldKind.unknown, 12), '12');
   });
 
+  // Issue #5913: the days of a course on a trip.
+  group('a list of days', () {
+    const units = UnitFormatter(AppSettings());
+
+    test('shows each day as dates are shown', () {
+      expect(
+        fmt(units, FieldKind.dayList, '["2027-03-15","2027-03-16"]'),
+        '${units.formatDate(DateTime(2027, 3, 15))}; '
+        '${units.formatDate(DateTime(2027, 3, 16))}',
+      );
+    });
+
+    test('a value that cannot be read says it changed', () {
+      expect(
+        fmt(units, FieldKind.dayList, 'not json'),
+        l10n.settings_conflict_changed,
+      );
+    });
+  });
+
   // Issue #5073: a site's opening hours are compared as a summary, never as
   // their stored JSON.
   group('opening hours', () {

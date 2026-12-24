@@ -57,6 +57,7 @@ class SyncRepository {
     'itineraryDays': (table: 'trip_itinerary_days', pk: 'id'),
     'tripDayWeather': (table: 'trip_day_weather', pk: 'id'),
     'tripSiteWishes': (table: 'trip_site_wishes', pk: 'id'),
+    'tripCourses': (table: 'trip_courses', pk: 'id'),
     'siteTypeDiveTypes': (table: 'site_type_dive_types', pk: 'id'),
     'tripCosts': (table: 'trip_costs', pk: 'id'),
     'tripCylinders': (table: 'trip_cylinders', pk: 'id'),
@@ -812,6 +813,7 @@ class SyncRepository {
     required String entityType,
     required List<String> recordIds,
     required int localUpdatedAt,
+    bool stampClock = true,
   }) async {
     if (recordIds.isEmpty) return;
     if (!_hasSingleKeyClock(entityType) ||
@@ -821,12 +823,18 @@ class SyncRepository {
           entityType: entityType,
           recordId: recordId,
           localUpdatedAt: localUpdatedAt,
+          stampClock: stampClock,
         );
       }
       return;
     }
     try {
-      await _markAllPending(entityType, recordIds, localUpdatedAt, 'hlc');
+      await _markAllPending(
+        entityType,
+        recordIds,
+        localUpdatedAt,
+        stampClock ? 'hlc' : null,
+      );
     } catch (e, stackTrace) {
       _log.error(
         'Failed to mark records pending: $entityType x${recordIds.length}',
@@ -844,12 +852,13 @@ class SyncRepository {
 
   /// The set-based write behind [markFactsPendingForAll] and
   /// [markRecordsPending]: every row pending, one clock reading in
-  /// [clockColumn]. [entityType] passes [_hasSingleKeyClock].
+  /// [clockColumn], or no clock touched when that is null. [entityType]
+  /// passes [_hasSingleKeyClock].
   Future<void> _markAllPending(
     String entityType,
     List<String> recordIds,
     int localUpdatedAt,
-    String clockColumn,
+    String? clockColumn,
   ) async {
     final target = hlcTargets[entityType]!;
     await _db.transaction(() async {
@@ -868,6 +877,7 @@ class SyncRepository {
             ),
         ]),
       );
+      if (clockColumn == null) return;
       await ensureSyncClockConfigured();
       final hlc = SyncClock.instance.issue();
       if (hlc == null) return;
