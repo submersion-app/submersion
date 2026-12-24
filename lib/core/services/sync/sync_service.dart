@@ -2272,6 +2272,13 @@ class SyncService {
             records: data.connectionMaps,
             hasUpdatedAt: true,
           ),
+          // Named dive profile chart presets (v477, issue #5504): no FK but
+          // the diver, so they can apply anywhere in the order.
+          (
+            type: 'chartPresets',
+            records: data.chartPresets,
+            hasUpdatedAt: true,
+          ),
           // Saved queries reference sites and buddies only inside their
           // JSON (by id, resolved at load), so they carry no FK but the
           // diver and can apply anywhere in the order.
@@ -3743,6 +3750,7 @@ class SyncService {
     'transmitters': true,
     'cylinderFills': true,
     'connectionMaps': true,
+    'chartPresets': true,
     'savedQueries': true,
     'rules': true,
     'ruleRuns': true,

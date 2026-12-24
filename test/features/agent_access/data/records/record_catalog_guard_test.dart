@@ -73,6 +73,8 @@ const _foldedTables = {
 const _unexposedTables = {
   // A host's own connection details, device-local by design.
   'dive_computer_connections',
+  // Which lines the dive profile chart draws (issue #5504): screen state.
+  'chart_presets',
   // A history the app writes; a diver does not edit it.
   'equipment_ownership_events',
   // Layout presets for the app's own lists.

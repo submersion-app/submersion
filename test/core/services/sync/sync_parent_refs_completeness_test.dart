@@ -66,6 +66,7 @@ void main() {
     'transmitters': 'transmitters',
     'cylinder_fills': 'cylinderFills',
     'connection_maps': 'connectionMaps',
+    'chart_presets': 'chartPresets',
     'saved_queries': 'savedQueries',
     'rules': 'rules',
     'rule_runs': 'ruleRuns',
