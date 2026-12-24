@@ -556,6 +556,13 @@ final covered = <String, String>{
     'setCourseCertifications',
   ])
     '$courses/course_repository.dart:$method': 'courses',
+  // A course's instructors, one at a time (issue #5728).
+  for (final method in const [
+    'addInstructor',
+    'updateInstructor',
+    'removeInstructor',
+  ])
+    '$courses/course_instructor_edits.dart:$method': 'course_instructors',
   '$courses/course_requirement_repository.dart:applyTemplate': 'courses',
   for (final method in const [
     'createRequirement',

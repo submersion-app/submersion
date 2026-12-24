@@ -268,4 +268,116 @@ void main() {
       expect(plan.items.single.block!.reason, BlockReason.invalidValue);
     });
   });
+
+  // Several people taught a course (issue #5728).
+  group('instructors (#5728)', () {
+    List<Map<String, Object?>> instructorsOf(Map<String, Object?> course) => [
+      for (final e in course['instructors']! as List) e as Map<String, Object?>,
+    ];
+
+    test('the course document lists its instructors in order', () async {
+      final id = await course();
+      await make('course_instructors', {
+        'course_id': id,
+        'name': 'Anna Lee',
+        'number': '123',
+      });
+      await make('course_instructors', {
+        'course_id': id,
+        'name': 'Sam Okafor',
+        'role': 'assistantInstructor',
+      });
+      final doc = (await h.one('courses', id))!;
+      final list = instructorsOf(doc);
+      expect(list.map((e) => e['name']), ['Anna Lee', 'Sam Okafor']);
+      expect(list.map((e) => e['role']), ['instructor', 'assistantInstructor']);
+      expect(list.map((e) => e['sort_order']), [0, 1]);
+      expect(
+        list.first.keys,
+        containsAll(['id', 'buddy_id', 'name', 'number', 'role', 'sort_order']),
+      );
+      // The single-instructor keys copy the first Instructor.
+      expect(doc['instructor_name'], 'Anna Lee');
+      expect(doc['instructor_number'], '123');
+    });
+
+    test('a course created with instructor_name has one Instructor', () async {
+      final id = await make('courses', {
+        'name': 'Deep',
+        'start_date': '2024-03-01',
+        'instructor_name': 'Anna Lee',
+      });
+      final list = instructorsOf((await h.one('courses', id))!);
+      expect(list, hasLength(1));
+      expect(list.single['name'], 'Anna Lee');
+      expect(list.single['role'], 'instructor');
+    });
+
+    test('instructor_number edits the first Instructor, or adds one', () async {
+      final id = await course();
+      await h.run([
+        updateOp('courses', id, {'instructor_number': '77'}),
+      ]);
+      var list = instructorsOf((await h.one('courses', id))!);
+      expect(list.single['number'], '77');
+
+      await make('course_instructors', {
+        'course_id': id,
+        'name': 'Sam',
+        'role': 'diveMaster',
+      });
+      await h.run([
+        updateOp('courses', id, {'instructor_name': 'Anna Lee'}),
+      ]);
+      list = instructorsOf((await h.one('courses', id))!);
+      expect(list.map((e) => e['name']), ['Anna Lee', 'Sam']);
+      expect(list.first['number'], '77');
+    });
+
+    test('an edit of another course field keeps the instructors', () async {
+      final id = await course();
+      await make('course_instructors', {'course_id': id, 'name': 'Anna'});
+      await h.run([
+        updateOp('courses', id, {'location': 'Reef'}),
+      ]);
+      expect(instructorsOf((await h.one('courses', id))!), hasLength(1));
+    });
+
+    test('an instructor is added, changed and removed, and reverts', () async {
+      final id = await course();
+      final added = await h.run([
+        createOp('course_instructors', {'course_id': id, 'name': 'Kim'}),
+      ]);
+      final entryId = added.created.single.id;
+      expect(instructorsOf((await h.one('courses', id))!), hasLength(1));
+
+      final changed = await h.run([
+        updateOp('course_instructors', entryId, {'role': 'diveMaster'}),
+      ]);
+      expect(
+        instructorsOf((await h.one('courses', id))!).single['role'],
+        'diveMaster',
+      );
+      await h.revert(changed);
+      expect(
+        instructorsOf((await h.one('courses', id))!).single['role'],
+        'instructor',
+      );
+
+      await h.run([deleteOp('course_instructors', entryId)]);
+      expect(instructorsOf((await h.one('courses', id))!), isEmpty);
+    });
+
+    test('an unknown role is refused', () async {
+      final id = await course();
+      final plan = await h.preview([
+        createOp('course_instructors', {
+          'course_id': id,
+          'name': 'Kim',
+          'role': 'examiner',
+        }),
+      ]);
+      expect(plan.items.single.block?.reason, BlockReason.invalidValue);
+    });
+  });
 }

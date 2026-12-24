@@ -10,6 +10,7 @@ import 'package:submersion/features/agent_access/data/writes/families/center_pri
 import 'package:submersion/features/agent_access/data/writes/families/center_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/certification_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/checklist_template_writes.dart';
+import 'package:submersion/features/agent_access/data/writes/families/course_instructor_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/course_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/currency_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/custom_certification_writes.dart';
@@ -164,6 +165,7 @@ class WriteCatalog {
       CurrencyPrefWrites(repositories),
       CurrencyEventWrites(repositories),
       CourseWrites(repositories),
+      CourseInstructorWrites(repositories),
       CourseRequirementWrites(repositories),
       ChecklistTemplateWrites(repositories),
       PreDiveTemplateWrites(repositories),
