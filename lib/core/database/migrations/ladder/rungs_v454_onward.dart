@@ -89,13 +89,19 @@ extension RungsFromV454 on AppDatabase {
     if (from < 468) await _assertMediaDiverDismissalVideoPosition();
     if (from < 468) await reportProgress();
 
-    // v470 (issue #6013): dive_centers.stamp_svg, a center's stamp as a
+    // v477 (issue #5959): trip_costs.dives_each and course_id, and
+    // trip_cost_dives, the dives that used a cost line. Nullable columns and
+    // a new synced table, no backfill, re-asserted in beforeOpen. The floor
+    // does not move. Renumbered from 467 as main passed it.
+    if (from < 477) await _assertTripCostDivesSchema();
+    if (from < 477) await reportProgress();
+
+    // v478 (issue #6013): dive_centers.stamp_svg, a center's stamp as a
     // one-colour SVG. Nullable, no backfill, so the floor does not move.
-    // Re-asserted in beforeOpen. Renumbered from 460 and then 463 as main
-    // passed 462 and 465 (#5963, #6059): a database past a rung never runs
-    // it. Numbered 470: open #6064 claims 466, #6065 and #6070 467 and #6076
-    // 469.
-    if (from < 470) await _assertDiveCenterStampColumn();
-    if (from < 470) await reportProgress();
+    // Re-asserted in beforeOpen. Renumbered from 460, 463 and 470 as main
+    // passed each (#5963, #6059, #6070): a database past a rung never runs
+    // it. Numbered 478: open pull requests claim 469 to 477.
+    if (from < 478) await _assertDiveCenterStampColumn();
+    if (from < 478) await reportProgress();
   }
 }

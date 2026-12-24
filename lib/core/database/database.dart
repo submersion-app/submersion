@@ -272,6 +272,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     SiteTypeDiveTypes,
     // Trip cost lines (v414, issue #5286)
     TripCosts,
+    TripCostDives,
     ChecklistTemplates,
     // Multiple checklists per trip (v336, issue #3356)
     TripChecklists,
@@ -388,7 +389,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 470;
+  static const int currentSchemaVersion = 478;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2219,12 +2220,16 @@ class AppDatabase extends _$AppDatabase {
     // not move. Numbered 468: open #6014, #6043, #6045, #6048 and #6065
     // claim 463, #6018 464, #6064 466 and #6070 467.
     468,
-    // v470: dive_centers.stamp_svg, a dive center's stamp as a one-colour
+    // v477: trip_costs.dives_each and course_id, and trip_cost_dives, the
+    // dives that used a cost line (issue #5959). Nullable columns and a new
+    // synced table; the floor does not move. Renumbered from 467 as main
+    // passed it (#6066); numbered 477: open PRs claim 469 to 476.
+    477,
+    // v478: dive_centers.stamp_svg, a dive center's stamp as a one-colour
     // SVG (issue #6013). Nullable, no backfill; the floor does not move.
-    // Renumbered from 460 and then 463 as main passed 462 and 465 (#5963,
-    // #6059); numbered 470: open #6064 claims 466, #6065 and #6070 467 and
-    // #6076 469.
-    470,
+    // Renumbered from 460, 463 and 470 as main passed each (#5963, #6059,
+    // #6070); numbered 478: open pull requests claim 469 to 477.
+    478,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

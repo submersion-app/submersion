@@ -889,9 +889,11 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'section_id': 'The section this item is grouped under, if any',
   },
   'trip_costs': {
+    'course_id': 'the course this line pays for, for a course line',
     'currency': 'ISO 4217 code',
     'dive_center_id': 'The centre charged, if any',
     'diver_id': 'The diver profile that entered the line and whose money it is',
+    'dives_each': 'how many dives one of quantity covers, for a dive package',
     'kind': 'What the line is for, by `PriceKind` name',
     'paid_on': 'When a paid line was paid, epoch ms',
     'quantity': 'How many of unitAmount',
