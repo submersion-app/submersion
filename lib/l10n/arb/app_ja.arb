@@ -18154,6 +18154,7 @@
   "speciesBatch_nothingToDo": "これらのダイブの写真と動画はすべて確認済みです。",
   "speciesBatch_noMedia": "これらのダイビングには写真も動画もありません。",
   "speciesBatch_notOnDevice": "{count, plural, =1{そのうち1件はこのデバイスにありません。} other{そのうち{count}件はこのデバイスにありません。}}",
+  "speciesBatch_diversOnly": "{count, plural, =1{そのうち1件はダイバーのみを確認します。} other{そのうち{count}件はダイバーのみを確認します。}}",
   "speciesBatch_downloadThem": "ダウンロードして調べる",
   "speciesBatch_downloadAndDiscard": "ダウンロードしてチェックし、その後削除",
   "speciesBatch_downloadAndDiscardNote": "ダウンロードしたコピーは、その写真や動画のチェックが終わるとすぐに削除されます。もともとあったコピーは残ります。写真ライブラリのオリジナルはシステムが管理します。",

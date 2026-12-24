@@ -63123,6 +63123,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منها تُفحص بحثًا عن الغواصين فقط.',
+      many: '$count منها تُفحص بحثًا عن الغواصين فقط.',
+      few: '$count منها تُفحص بحثًا عن الغواصين فقط.',
+      two: 'اثنان منها يُفحصان بحثًا عن الغواصين فقط.',
+      one: 'واحد منها يُفحص بحثًا عن الغواصين فقط.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get speciesBatch_downloadThem => 'تنزيلها وفحصها';
 
   @override

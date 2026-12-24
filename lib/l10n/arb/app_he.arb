@@ -17970,6 +17970,7 @@
   "speciesBatch_nothingToDo": "כל התמונות והסרטונים של הצלילות האלה כבר נבדקו.",
   "speciesBatch_noMedia": "לאף אחת מהצלילות האלה אין תמונה או סרטון.",
   "speciesBatch_notOnDevice": "{count, plural, =1{אחד מהם אינו במכשיר זה.} other{{count} מהם אינם במכשיר זה.}}",
+  "speciesBatch_diversOnly": "{count, plural, =1{אחד מהם נבדק רק לאיתור צוללים.} other{{count} מהם נבדקים רק לאיתור צוללים.}}",
   "speciesBatch_downloadThem": "הורדה ובדיקה",
   "speciesBatch_downloadAndDiscard": "להוריד, לבדוק ואז למחוק שוב",
   "speciesBatch_downloadAndDiscardNote": "כל עותק שהורד נמחק ברגע שהתמונה או הסרטון שלו נבדקו. עותקים שכבר היו כאן נשארים. את המקורות בספריית התמונות מנהלת המערכת.",
