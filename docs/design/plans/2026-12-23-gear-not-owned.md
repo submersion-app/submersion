@@ -2,6 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
+> Carried out for the first version of the design. Replaced by
+> [one status for both](2026-12-23-gear-not-owned-one-status.md).
+
 **Goal:** A diver can log rented, borrowed or tried gear on a dive, reuse it on
 later dives, and turn it into owned gear, without it ever counting as theirs.
 

@@ -1,7 +1,7 @@
 # Gear the diver does not own: one "Not owned" status
 
-Issue: #3326. Builds on #6110 (issue #5838). Status: revised 2026-12-23,
-waiting for approval. The first version, approved the same day, gave this gear
+Issue: #3326. Builds on #6110 (issue #5838). Status: revised and approved
+2026-12-23. The first version, approved the same day, gave this gear
 a status of its own, `notOwned`.
 
 ## Why it was revised
@@ -121,7 +121,7 @@ details."
 | How the item gets the status | Switch starts |
 | --- | --- |
 | **Add gear you don't own** on a dive | Off |
-| Status chosen in the item's editor, for several items at once, or by the agent | On; an item already Not owned keeps its value |
+| Status chosen in the item's editor, or set by the agent | On; an item already Not owned keeps its value |
 | Import | As the file says; on when it says nothing |
 
 - Changing the status away and back in one edit brings back the stored value.
@@ -323,8 +323,7 @@ top of them:
 - **I own it now**: becomes Active, sets an empty purchase date, keeps an
   existing one, and has its default service clocks, not overdue. The same for a
   status changed by hand and by an agent write.
-- A bulk status change and an agent status write leave the switch of an item
-  already Not owned alone.
+- An agent status write leaves the switch of an item already Not owned alone.
 - Devices: a download from a computer or transmitter already logged as Not owned
   keeps that one item, its status and its switch.
 - UDDF and CSV: the status, the switch both ways, and "From" survive an export
