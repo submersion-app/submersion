@@ -23259,6 +23259,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'توقف تجهيز الفيديو عندما انتقل Submersion إلى الخلفية. شارك مرة أخرى للبدء من جديد.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'لا يمكن لنافذة المتصفح هذه تخزين فيديو أثناء تنزيله. جرّب نافذة عادية (غير خاصة).';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'لا توجد مساحة تخزين كافية في المتصفح لتنزيل هذا الفيديو.';
+
+  @override
   String get media_overlayExport_action => 'تصدير مع الطبقات';
 
   @override
@@ -40303,14 +40311,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'اختر المسافات المقيسة التي تُعدّ ممتازة أو جيدة أو متوسطة أو ضعيفة في غوصات هذه الرحلة. عند الحفظ يمكنك إعادة تقييم الغوصات التي قُيّمت بشريحة.';
+      'اختر المسافات المقيسة التي تُعدّ ممتازة أو جيدة أو متوسطة أو ضعيفة في غوصات هذه الرحلة. عند الحفظ يمكنك إعادة تقييم الغوصات التي قُيّمت بنطاق رؤية.';
 
   @override
   String get trips_visibilityReRate_title => 'إعادة تقييم الرؤية؟';
 
   @override
   String get trips_visibilityReRate_body =>
-      'قُيّمت بعض غوصات هذه الرحلة بشريحة رؤية على المقياس القديم. هل تريد إعادة تقييمها على المقياس الجديد؟';
+      'قُيّمت بعض غوصات هذه الرحلة بنطاق رؤية على المقياس القديم. هل تريد إعادة تقييمها على المقياس الجديد؟';
 
   @override
   String trips_visibilityReRate_line(
@@ -47570,6 +47578,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get media_unavailablePlaceholder_accessDenied =>
       'لا يوجد وصول إلى مكتبة الصور';
+
+  @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'لا يوجد وصول إلى هذا الملف';
 
   @override
   String get media_unavailablePlaceholder_limitedAccess =>
@@ -77145,4 +77157,96 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'الولايات المتحدة';
+
+  @override
+  String get voiceActions_lastDive_today => 'اليوم';
+
+  @override
+  String get voiceActions_lastDive_yesterday => 'أمس';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count يوم',
+      many: 'منذ $count يومًا',
+      few: 'منذ $count أيام',
+      two: 'منذ يومين',
+      one: 'منذ يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return 'في $date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when في $site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text، $detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text.';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سجّلت $count غطسة هذا العام.',
+      many: 'سجّلت $count غطسة هذا العام.',
+      few: 'سجّلت $count غطسات هذا العام.',
+      two: 'سجّلت غطستين هذا العام.',
+      one: 'سجّلت غطسة واحدة هذا العام.',
+      zero: 'لم تسجّل أي غطسات هذا العام.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => 'لم تسجّل أي غطسات بعد.';
+
+  @override
+  String get voiceActions_locked =>
+      'Submersion مقفل. افتح التطبيق لرؤية غطساتك.';
+
+  @override
+  String get voiceActions_demoMode =>
+      'يعرض Submersion السجل التجريبي. افتح التطبيق لرؤية غطساتك.';
+
+  @override
+  String get voiceActions_unreadable =>
+      'لا يستطيع Submersion قراءة سجلك الآن. افتح التطبيق وحاول مرة أخرى.';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'لا يستطيع Siri قراءة سجل محفوظ في مجلد اخترته. افتح التطبيق لرؤية غطساتك.';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'افتح Submersion مرة واحدة لإكمال التحديث، ثم اسأل مجددًا.';
 }

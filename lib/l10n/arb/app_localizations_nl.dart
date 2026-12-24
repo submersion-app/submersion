@@ -22665,6 +22665,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Het voorbereiden van de video stopte toen Submersion naar de achtergrond ging. Deel opnieuw om opnieuw te beginnen.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'Dit browservenster kan een video tijdens het downloaden niet opslaan. Probeer het in een normaal venster (geen privévenster).';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'Er is niet genoeg vrije browseropslag om deze video te downloaden.';
+
+  @override
   String get media_overlayExport_action => 'Exporteren met overlays';
 
   @override
@@ -39495,14 +39503,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'Kies welke gemeten afstanden als Uitstekend, Goed, Matig of Slecht tellen voor de duiken van deze reis. Bij opslaan kun je duiken die al met een chip zijn beoordeeld opnieuw beoordelen.';
+      'Kies welke gemeten afstanden als Uitstekend, Goed, Matig of Slecht tellen voor de duiken van deze reis. Bij opslaan kun je duiken die al met een zichtbereik zijn beoordeeld opnieuw beoordelen.';
 
   @override
   String get trips_visibilityReRate_title => 'Zicht opnieuw beoordelen?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Sommige duiken van deze reis zijn met een zichtchip op de oude schaal beoordeeld. Opnieuw beoordelen op de nieuwe?';
+      'Sommige duiken van deze reis zijn met een zichtbereik op de oude schaal beoordeeld. Opnieuw beoordelen op de nieuwe?';
 
   @override
   String trips_visibilityReRate_line(
@@ -46549,6 +46557,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get media_unavailablePlaceholder_accessDenied =>
       'Geen toegang tot fotobibliotheek';
+
+  @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'Geen toegang tot dit bestand';
 
   @override
   String get media_unavailablePlaceholder_limitedAccess =>
@@ -75435,4 +75447,87 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'VS';
+
+  @override
+  String get voiceActions_lastDive_today => 'Vandaag';
+
+  @override
+  String get voiceActions_lastDive_yesterday => 'Gisteren';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dagen geleden',
+      one: '$count dag geleden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return 'Op $date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when bij $site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text, $detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minuten',
+      one: '$count minuut',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text.';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Je hebt dit jaar $count duiken gelogd.',
+      one: 'Je hebt dit jaar $count duik gelogd.',
+      zero: 'Je hebt dit jaar nog geen duiken gelogd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => 'Je hebt nog geen duiken gelogd.';
+
+  @override
+  String get voiceActions_locked =>
+      'Submersion is vergrendeld. Open de app om je duiken te bekijken.';
+
+  @override
+  String get voiceActions_demoMode =>
+      'Submersion toont het voorbeeldlogboek. Open de app om je duiken te bekijken.';
+
+  @override
+  String get voiceActions_unreadable =>
+      'Submersion kan je logboek nu niet lezen. Open de app en probeer het opnieuw.';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'Siri kan geen logboek lezen dat in een door jou gekozen map staat. Open de app om je duiken te bekijken.';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'Open Submersion één keer om het bijwerken af te ronden en vraag het dan opnieuw.';
 }

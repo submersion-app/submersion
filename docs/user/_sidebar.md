@@ -58,6 +58,7 @@
 - [Backups](backup-and-restore.md)
 - [Change Log](change-log.md)
 - [Agent Access](agent-access.md)
+- [Voice Assistants](voice-assistants.md)
 - [Multi-Device Sync](multi-device-sync.md)
 - [Media Sync](media-sync.md)
 - [Encrypted Sync](encrypted-sync.md)

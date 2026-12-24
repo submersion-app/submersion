@@ -22808,6 +22808,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'La preparazione del video si è interrotta quando Submersion è passato in background. Condividi di nuovo per ricominciare.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'Questa finestra del browser non può conservare un video durante il download. Prova con una finestra normale (non privata).';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'Lo spazio di archiviazione libero del browser non basta per scaricare questo video.';
+
+  @override
   String get media_overlayExport_action => 'Esporta con sovrapposizioni';
 
   @override
@@ -39777,14 +39785,14 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'Scegli quali distanze misurate contano come Ottima, Buona, Moderata o Scarsa per le immersioni di questo viaggio. Al salvataggio puoi rivalutare le immersioni già valutate con un chip.';
+      'Scegli quali distanze misurate contano come Ottima, Buona, Moderata o Scarsa per le immersioni di questo viaggio. Al salvataggio puoi rivalutare le immersioni già valutate con un intervallo di visibilità.';
 
   @override
   String get trips_visibilityReRate_title => 'Rivalutare la visibilità?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Alcune immersioni di questo viaggio sono state valutate con un chip di visibilità sulla scala precedente. Rivalutarle sulla nuova?';
+      'Alcune immersioni di questo viaggio sono state valutate con un intervallo di visibilità sulla scala precedente. Rivalutarle sulla nuova?';
 
   @override
   String trips_visibilityReRate_line(
@@ -46873,6 +46881,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get media_unavailablePlaceholder_accessDenied =>
       'Nessun accesso alla libreria foto';
+
+  @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'Nessun accesso a questo file';
 
   @override
   String get media_unavailablePlaceholder_limitedAccess =>
@@ -75901,4 +75913,87 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'Stati Uniti';
+
+  @override
+  String get voiceActions_lastDive_today => 'Oggi';
+
+  @override
+  String get voiceActions_lastDive_yesterday => 'Ieri';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count giorni fa',
+      one: '$count giorno fa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return 'In data $date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when a $site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text, $detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minuti',
+      one: '$count minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text.';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Hai registrato $count immersioni quest\'anno.',
+      one: 'Hai registrato $count immersione quest\'anno.',
+      zero: 'Non hai registrato immersioni quest\'anno.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => 'Non hai ancora registrato immersioni.';
+
+  @override
+  String get voiceActions_locked =>
+      'Submersion è bloccata. Apri l\'app per vedere le tue immersioni.';
+
+  @override
+  String get voiceActions_demoMode =>
+      'Submersion sta mostrando il logbook di esempio. Apri l\'app per vedere le tue immersioni.';
+
+  @override
+  String get voiceActions_unreadable =>
+      'Submersion non riesce a leggere il tuo logbook in questo momento. Apri l\'app e riprova.';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'Siri non può leggere un logbook conservato in una cartella scelta da te. Apri l\'app per vedere le tue immersioni.';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'Apri Submersion una volta per completare l\'aggiornamento, poi chiedi di nuovo.';
 }

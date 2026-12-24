@@ -10,10 +10,12 @@ import 'package:submersion/features/trips/domain/entities/trip_course_link.dart'
 import 'package:submersion/features/trips/domain/entities/trip_day_weather.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story_day.dart';
 import 'package:submersion/features/trips/domain/services/itinerary_day_numbers.dart';
+import 'package:submersion/features/trips/domain/services/return_flight_day.dart';
 import 'package:submersion/features/trips/domain/services/trip_course_merge.dart';
 import 'package:submersion/features/trips/domain/services/trip_dive_days.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_courses_sitting.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_edit_fields.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_itinerary_sitting.dart';
 import 'package:submersion/features/trips/presentation/providers/liveaboard_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_day_weather_providers.dart';
@@ -118,6 +120,8 @@ class TripItineraryTab extends ConsumerWidget {
           onEditDay: (day) => list.set(session, withDayEdited(held, day)),
           onEditCourses: (day, courseIds) =>
               _holdDayCourses(courseList, session, day, courseIds),
+          onReturnFlight: (flight) =>
+              session.set(tripReturnFlightField, flight),
         );
       },
     );
@@ -147,6 +151,7 @@ class TripItineraryTab extends ConsumerWidget {
     ValueChanged<List<ItineraryDay>>? onGenerate,
     ValueChanged<ItineraryDay>? onEditDay,
     void Function(DateTime day, List<String> courseIds)? onEditCourses,
+    ValueChanged<DateTime?>? onReturnFlight,
   }) {
     if (days.isEmpty) {
       return Center(
@@ -225,6 +230,12 @@ class TripItineraryTab extends ConsumerWidget {
             ),
           );
 
+    final flightDay = returnFlightDay(
+      days,
+      trip?.returnFlightAt,
+      tripEnd: trip?.endDate,
+    );
+
     // Worked out once for the whole list.
     return TripCoursesBuilder(
       tripId: tripId,
@@ -233,6 +244,7 @@ class TripItineraryTab extends ConsumerWidget {
           final day = days[index];
           final dayDives = sortedDivesByDate[_dateKey(day.date)] ?? [];
           final storyDay = storyDays[tripDay(day.date)];
+          final carriesFlight = day.id == flightDay?.id;
           // The sheet offers the courses once the sitting has read them, and
           // ticks those of the list its Save changes: [courses] come from
           // another read, which may still be running or have failed.
@@ -258,6 +270,9 @@ class TripItineraryTab extends ConsumerWidget {
                     chosen: courseIdsOnDay(links, day.date),
                     hold: (ids) => onEditCourses(day.date, ids),
                   ),
+            returnFlight: carriesFlight ? trip?.returnFlightAt : null,
+            tripEnd: trip?.endDate,
+            holdReturnFlight: carriesFlight ? onReturnFlight : null,
           );
         }
 

@@ -11,6 +11,7 @@ import 'package:submersion/features/trips/domain/entities/trip_course.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story_day.dart';
 import 'package:submersion/features/trips/domain/services/day_conditions.dart';
 import 'package:submersion/features/trips/domain/services/day_plan_progress.dart';
+import 'package:submersion/features/trips/domain/services/return_flight_day.dart';
 import 'package:submersion/features/trips/domain/services/trip_dive_days.dart';
 import 'package:submersion/features/trips/presentation/helpers/day_type_l10n.dart';
 import 'package:submersion/features/trips/presentation/widgets/courses/day_course_chips.dart';
@@ -61,6 +62,18 @@ class ItineraryDayCard extends ConsumerWidget {
   /// The choice of them the day sheet offers; null leaves it out.
   final DayCourseChoice? courseChoice;
 
+  /// The trip's return flight on the one day that carries it (issue #5837,
+  /// `returnFlightDay`), null on every other: the card names a departure on
+  /// its own date, and the day sheet hands a change to [holdReturnFlight].
+  final DateTime? returnFlight;
+
+  /// The trip's last day, which a flight first set in the day sheet leaves
+  /// on: the itinerary may stop short of it.
+  final DateTime? tripEnd;
+
+  /// Takes the return flight the day sheet sets; null offers none there.
+  final ValueChanged<DateTime?>? holdReturnFlight;
+
   const ItineraryDayCard({
     super.key,
     required this.day,
@@ -74,6 +87,9 @@ class ItineraryDayCard extends ConsumerWidget {
     this.hold,
     this.courses = const [],
     this.courseChoice,
+    this.returnFlight,
+    this.tripEnd,
+    this.holdReturnFlight,
   });
 
   @override
@@ -119,6 +135,9 @@ class ItineraryDayCard extends ConsumerWidget {
               hold: hold,
               courses: courses,
               courseChoice: courseChoice,
+              returnFlight: returnFlight,
+              tripEnd: tripEnd,
+              holdReturnFlight: holdReturnFlight,
             ),
           },
           borderRadius: BorderRadius.circular(12),
@@ -233,6 +252,32 @@ class ItineraryDayCard extends ConsumerWidget {
                         day.portName!,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+
+                if (returnFlight case final flight?
+                    when isReturnFlightOn(flight, day.date)) ...[
+                  const SizedBox(height: Spacing.s8),
+                  Row(
+                    children: [
+                      const SizedBox(width: Spacing.s48),
+                      Icon(
+                        Icons.flight_takeoff,
+                        size: 14,
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                      const SizedBox(width: Spacing.s4),
+                      Expanded(
+                        child: Text(
+                          context.l10n.flightWindow_departs(
+                            units.formatTime(flight),
+                          ),
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
+                          ),
                         ),
                       ),
                     ],
