@@ -101,6 +101,7 @@ void main() {
     List<EquipmentItem> owned = const [_reg, _jets],
     List<NotOwnedGear> rentals = const [],
     bool rentalsFail = false,
+    bool ownedFail = false,
     bool offer = true,
     Set<String> selected = const {},
     EquipmentPickerFilter filter = EquipmentPickerFilter.none,
@@ -116,7 +117,9 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          activeEquipmentProvider.overrideWith((ref) async => owned),
+          activeEquipmentProvider.overrideWith(
+            (ref) async => ownedFail ? throw StateError('disk full') : owned,
+          ),
           notOwnedGearProvider.overrideWith(
             (ref) async =>
                 rentalsFail ? throw StateError('disk full') : rentals,
@@ -366,6 +369,26 @@ void main() {
     expect(addRow, findsOneWidget);
     expect(find.text('Apeks Reg'), findsOneWidget);
     expect(find.text('Not owned'), findsNothing);
+  });
+
+  testWidgets('gear of the diver\'s own that cannot be read leaves the '
+      'rest', (tester) async {
+    final confirmed = await open(
+      tester,
+      ownedFail: true,
+      rentals: _rentals(1),
+      unfold: false,
+    );
+    expect(find.textContaining('disk full'), findsOneWidget);
+    expect(find.text('Rental 1'), findsOneWidget);
+
+    await tester.tap(addRow);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('not-owned-add')), findsOneWidget);
+    expect(confirmed, isEmpty);
+
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
   });
 
   testWidgets('a rental another profile shared names its owner', (

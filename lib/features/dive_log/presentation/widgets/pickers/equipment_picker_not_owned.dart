@@ -27,6 +27,26 @@ mixin _PickerNotOwned on ConsumerState<EquipmentPickerSheet> {
               gear,
         ];
 
+  /// [list] of the diver's own gear once it is read. Until then, or if it
+  /// cannot be, a notice in its place: alone, or for a caller that offers
+  /// gear not owned as the list's notice, since that can still be added.
+  Widget _whenLoaded(
+    BuildContext context,
+    AsyncValue<List<EquipmentItem>> gear, {
+    required Widget Function(List<EquipmentItem> gear, {Widget? notice}) list,
+  }) {
+    Widget instead(Widget notice) => widget.offerNotOwned
+        ? list(const [], notice: Center(child: notice))
+        : Center(child: notice);
+    return gear.when(
+      data: list,
+      loading: () => instead(const CircularProgressIndicator()),
+      error: (error, _) => instead(
+        Text(context.l10n.diveLog_equipmentPicker_errorLoading('$error')),
+      ),
+    );
+  }
+
   /// The section for [gear], what the filter left: its title, the rows, and
   /// Show all when some are held back. A filter lists every match.
   List<_PickerRow> _notOwnedRows(
@@ -110,7 +130,7 @@ class _AddNotOwnedRow extends _PickerRow {
 class _EmptyRow extends _PickerRow {
   const _EmptyRow(this.message);
 
-  final _EmptyState message;
+  final Widget message;
 }
 
 class _NotOwnedRow extends _PickerRow {

@@ -16,6 +16,10 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// Records gear the diver rented, borrowed or tried (issue #3326) as an item
 /// marked Not owned, and returns it, or null when dismissed.
 ///
+/// Dismissed after Add, while the item is still being saved, it returns that
+/// item once it is stored: the diver asked for it on the dive. If that save
+/// fails, a message says so, the sheet being gone.
+///
 /// [diverId] is whose dive it goes on; null means the active diver. The item
 /// is saved at once, a record of its own like a set saved from a dive: it
 /// stays, and is offered next time, even if the dive's edits are cancelled.
@@ -23,21 +27,39 @@ Future<EquipmentItem?> showAddNotOwnedGearSheet(
   BuildContext context, {
   required String? diverId,
   EquipmentType? initialType,
-}) => showModalBottomSheet<EquipmentItem>(
-  context: context,
-  isScrollControlled: true,
-  useSafeArea: true,
-  builder: (context) =>
-      _AddNotOwnedGearSheet(diverId: diverId, initialType: initialType),
-);
+}) async {
+  Future<EquipmentItem?>? saving;
+  final failed = context.l10n.equipment_notOwned_addFailed;
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final item = await showModalBottomSheet<EquipmentItem>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    builder: (context) => _AddNotOwnedGearSheet(
+      diverId: diverId,
+      initialType: initialType,
+      onSaving: (save) => saving = save,
+    ),
+  );
+  final unfinished = saving;
+  if (item != null || unfinished == null) return item;
+  final late = await unfinished;
+  if (late == null) messenger?.showSnackBar(SnackBar(content: Text(failed)));
+  return late;
+}
 
 class _AddNotOwnedGearSheet extends ConsumerStatefulWidget {
   final String? diverId;
   final EquipmentType? initialType;
 
+  /// Given each save as it starts, and null once the sheet has shown how it
+  /// went.
+  final ValueChanged<Future<EquipmentItem?>?> onSaving;
+
   const _AddNotOwnedGearSheet({
     required this.diverId,
     required this.initialType,
+    required this.onSaving,
   });
 
   @override
@@ -78,49 +100,62 @@ class _AddNotOwnedGearSheetState extends ConsumerState<_AddNotOwnedGearSheet> {
       _saving = true;
       _failed = false;
     });
+    final save = _save(type, name);
+    widget.onSaving(save);
+    final item = await save;
+    if (!mounted) return;
+    widget.onSaving(null);
+    if (item != null) {
+      Navigator.of(context).pop(item);
+      return;
+    }
+    setState(() {
+      _saving = false;
+      _failed = true;
+    });
+  }
+
+  /// The stored item, or null when it could not be saved. Reads all it needs
+  /// first: the sheet can be gone before it is done.
+  Future<EquipmentItem?> _save(EquipmentType type, String name) async {
+    final from = _from.trim();
+    final notes = _notes.text.trim();
     try {
-      final diverId =
-          widget.diverId ??
-          await ref.read(validatedCurrentDiverIdProvider.future);
-      final from = _from.trim();
       // The repository rather than the gear list's notifier, which would
       // give the item to the active diver whoever's dive this is. And in one
       // transaction, so a save that fails halfway leaves no item behind for
       // the next try to double.
-      final item = await ref
-          .read(equipmentRepositoryProvider)
-          .createEquipmentWithTags(
-            EquipmentItem(
-              id: '',
-              diverId: diverId,
-              name: name,
-              type: type,
-              status: EquipmentStatus.notOwned,
-              isActive: false,
-              notes: _notes.text.trim(),
-              attributes: [
-                if (from.isNotEmpty)
-                  EquipmentAttribute.curated(
-                    equipmentId: '',
-                    key: EquipmentAttrKeys.borrowedFrom,
-                    valueText: from,
-                  ),
-              ],
-            ),
-            const [],
-          );
-      if (mounted) Navigator.of(context).pop(item);
+      final repository = ref.read(equipmentRepositoryProvider);
+      final diverId =
+          widget.diverId ??
+          await ref.read(validatedCurrentDiverIdProvider.future);
+      return await repository.createEquipmentWithTags(
+        EquipmentItem(
+          id: '',
+          diverId: diverId,
+          name: name,
+          type: type,
+          status: EquipmentStatus.notOwned,
+          isActive: false,
+          notes: notes,
+          attributes: [
+            if (from.isNotEmpty)
+              EquipmentAttribute.curated(
+                equipmentId: '',
+                key: EquipmentAttrKeys.borrowedFrom,
+                valueText: from,
+              ),
+          ],
+        ),
+        const [],
+      );
     } catch (e, stackTrace) {
       _log.error(
         'Failed to add gear not owned',
         error: e,
         stackTrace: stackTrace,
       );
-      if (!mounted) return;
-      setState(() {
-        _saving = false;
-        _failed = true;
-      });
+      return null;
     }
   }
 

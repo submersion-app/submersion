@@ -238,6 +238,57 @@ void main() {
     expect(results, hasLength(1));
   });
 
+  testWidgets('closed while it saves, the item is still handed back', (
+    tester,
+  ) async {
+    final repository = _FakeRepository()..gate = Completer<void>();
+    final results = await open(
+      tester,
+      repository,
+      initialType: EquipmentType.fins,
+    );
+    await tester.enterText(name, 'Avanti');
+    await tester.pumpAndSettle();
+    await tester.tap(add);
+    await tester.pump();
+
+    // A tap beside the sheet.
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    expect(add, findsNothing);
+    repository.gate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(repository.created, hasLength(1));
+    expect(results.single?.id, 'new-1');
+  });
+
+  testWidgets('closed while it saves, a save that fails still says so', (
+    tester,
+  ) async {
+    final repository = _FakeRepository()
+      ..gate = Completer<void>()
+      ..fail = true;
+    final results = await open(
+      tester,
+      repository,
+      initialType: EquipmentType.fins,
+    );
+    await tester.enterText(name, 'Avanti');
+    await tester.pumpAndSettle();
+    await tester.tap(add);
+    await tester.pump();
+    await tester.tapAt(const Offset(10, 10));
+    await tester.pumpAndSettle();
+    repository.gate!.complete();
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Could not add the gear. Try again.'), findsOneWidget);
+    expect(results, [null]);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('a failed save keeps the sheet and all its text', (tester) async {
     final repository = _FakeRepository()..fail = true;
     final results = await open(

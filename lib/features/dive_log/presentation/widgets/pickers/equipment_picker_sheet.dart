@@ -428,8 +428,10 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
           ),
         const Divider(height: 1),
         Expanded(
-          child: equipmentAsync.when(
-            data: (equipmentList) {
+          child: _whenLoaded(
+            context,
+            equipmentAsync,
+            list: (equipmentList, {notice}) {
               // Three narrowings, kept separate because each empties the list
               // for a different reason and the diver deserves to be told
               // which: gear already on the dive (unselected), the caller's
@@ -491,8 +493,9 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
                   if (notOwned.contains(gear.item.id)) gear,
               ];
 
-              _EmptyState? empty;
-              if (available.isEmpty) {
+              // Why none of it can be shown, if the gear is not here yet.
+              Widget? empty = notice;
+              if (empty == null && available.isEmpty) {
                 empty = _EmptyState(
                   message: equipmentList.isEmpty
                       ? context.l10n.diveLog_equipmentPicker_noEquipment
@@ -573,7 +576,7 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
                   )
                 // Under a filter, rentals that match are the answer; no need
                 // to say the diver's own gear has none.
-                else if (!filtered || shownNotOwned.isEmpty)
+                else if (notice != null || !filtered || shownNotOwned.isEmpty)
                   _EmptyRow(empty),
                 ..._notOwnedRows(context, shownNotOwned, filtered: filtered),
               ];
@@ -650,14 +653,6 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
                 },
               );
             },
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => Center(
-              child: Text(
-                context.l10n.diveLog_equipmentPicker_errorLoading(
-                  error.toString(),
-                ),
-              ),
-            ),
           ),
         ),
       ],
