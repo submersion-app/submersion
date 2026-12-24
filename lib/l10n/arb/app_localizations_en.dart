@@ -17358,6 +17358,19 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get equipment_notOwned_addTitle => 'Add gear you don\'t own';
+
+  @override
+  String get equipment_notOwned_addToDive => 'Add to dive';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'Could not add the gear. Try again.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'Please choose a type';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'Serial Number';
 
   @override

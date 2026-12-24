@@ -17556,6 +17556,19 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get equipment_notOwned_addTitle => 'Nem saját felszerelés hozzáadása';
+
+  @override
+  String get equipment_notOwned_addToDive => 'Hozzáadás a merüléshez';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'A felszerelést nem sikerült hozzáadni. Próbáld újra.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'Kérem válasszon típust';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'Sorozatszám';
 
   @override

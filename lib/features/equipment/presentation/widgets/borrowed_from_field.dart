@@ -54,6 +54,9 @@ class _BorrowedFromFieldState extends ConsumerState<BorrowedFromField> {
         textEditingController: _text,
         focusNode: _focus,
         displayStringForOption: (o) => o.name,
+        // Above the field when the keyboard is right under it, as in the
+        // sheet that adds gear from a dive.
+        optionsViewOpenDirection: OptionsViewOpenDirection.mostSpace,
         optionsBuilder: (typed) =>
             suggestContacts(typed.text, buddies: buddies, centers: centers),
         onSelected: (option) => widget.onChanged(option.name),

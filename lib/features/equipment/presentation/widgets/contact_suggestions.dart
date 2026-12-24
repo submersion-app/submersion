@@ -71,6 +71,8 @@ class ContactSuggestionList extends StatelessWidget {
     final theme = Theme.of(context);
     return Align(
       alignment: AlignmentDirectional.topStart,
+      // Only as tall as the list, so one opening upward sits on its field.
+      heightFactor: 1,
       child: Material(
         elevation: 4,
         borderRadius: BorderRadius.circular(8),

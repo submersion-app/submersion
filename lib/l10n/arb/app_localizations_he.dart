@@ -17246,6 +17246,19 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get equipment_notOwned_addTitle => 'הוספת ציוד שאינו שלך';
+
+  @override
+  String get equipment_notOwned_addToDive => 'הוספה לצלילה';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'לא ניתן להוסיף את הציוד. נסה שוב.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'נא לבחור סוג';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'מספר סידורי';
 
   @override

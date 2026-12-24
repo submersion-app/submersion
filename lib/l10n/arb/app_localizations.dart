@@ -27862,6 +27862,30 @@ abstract class AppLocalizations {
   /// **'From {name}'**
   String equipment_notOwned_from(String name);
 
+  /// Row at the top of a dive's gear picker, and the title of the sheet it opens: record gear the diver rented, borrowed or tried on this dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Add gear you don\'t own'**
+  String get equipment_notOwned_addTitle;
+
+  /// Button of the sheet for gear the diver does not own: saves it and puts it on the dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to dive'**
+  String get equipment_notOwned_addToDive;
+
+  /// Shown in the sheet when saving gear the diver does not own failed. The sheet keeps what was typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add the gear. Try again.'**
+  String get equipment_notOwned_addFailed;
+
+  /// Error under the type field of the sheet for gear the diver does not own, when no type was picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a type'**
+  String get equipment_notOwned_typeValidation;
+
   /// No description provided for @equipment_detail_serialNumberLabel.
   ///
   /// In en, this message translates to:

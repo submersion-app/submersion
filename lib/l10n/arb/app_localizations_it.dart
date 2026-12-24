@@ -17601,6 +17601,19 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get equipment_notOwned_addTitle => 'Aggiungi attrezzatura non tua';
+
+  @override
+  String get equipment_notOwned_addToDive => 'Aggiungi all\'immersione';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'Impossibile aggiungere l\'attrezzatura. Riprova.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'Scegli un tipo';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'Numero di serie';
 
   @override

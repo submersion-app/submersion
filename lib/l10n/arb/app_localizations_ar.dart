@@ -17904,6 +17904,19 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get equipment_notOwned_addTitle => 'إضافة معدات لا تملكها';
+
+  @override
+  String get equipment_notOwned_addToDive => 'إضافة إلى الغوصة';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'تعذّرت إضافة المعدات. حاول مرة أخرى.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'يرجى اختيار نوع';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'الرقم التسلسلي';
 
   @override

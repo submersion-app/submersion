@@ -16768,6 +16768,18 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get equipment_notOwned_addTitle => '添加不属于您的装备';
+
+  @override
+  String get equipment_notOwned_addToDive => '添加到潜水';
+
+  @override
+  String get equipment_notOwned_addFailed => '无法添加装备。请重试。';
+
+  @override
+  String get equipment_notOwned_typeValidation => '请选择类型';
+
+  @override
   String get equipment_detail_serialNumberLabel => '序列编号';
 
   @override

@@ -17591,6 +17591,19 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get equipment_notOwned_addTitle => 'Fremde Ausrüstung hinzufügen';
+
+  @override
+  String get equipment_notOwned_addToDive => 'Zum Tauchgang hinzufügen';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'Die Ausrüstung konnte nicht hinzugefügt werden. Versuche es erneut.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'Bitte wähle einen Typ';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'Seriennummer';
 
   @override

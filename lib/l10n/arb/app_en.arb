@@ -10682,6 +10682,22 @@
   "equipment_detail_markPurchased": "Mark as purchased",
   "equipment_detail_addToMyGear": "Add to my gear",
   "equipment_notOwned_from": "From {name}",
+  "equipment_notOwned_addTitle": "Add gear you don't own",
+  "equipment_notOwned_addToDive": "Add to dive",
+  "equipment_notOwned_addFailed": "Could not add the gear. Try again.",
+  "equipment_notOwned_typeValidation": "Please choose a type",
+  "@equipment_notOwned_typeValidation": {
+    "description": "Error under the type field of the sheet for gear the diver does not own, when no type was picked."
+  },
+  "@equipment_notOwned_addFailed": {
+    "description": "Shown in the sheet when saving gear the diver does not own failed. The sheet keeps what was typed."
+  },
+  "@equipment_notOwned_addToDive": {
+    "description": "Button of the sheet for gear the diver does not own: saves it and puts it on the dive."
+  },
+  "@equipment_notOwned_addTitle": {
+    "description": "Row at the top of a dive's gear picker, and the title of the sheet it opens: record gear the diver rented, borrowed or tried on this dive."
+  },
   "@equipment_notOwned_from": {
     "description": "Line under gear the diver does not own, naming where it was rented, borrowed or tried from.",
     "placeholders": {

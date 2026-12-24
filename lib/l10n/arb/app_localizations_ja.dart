@@ -16977,6 +16977,18 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get equipment_notOwned_addTitle => '自分のものではない器材を追加';
+
+  @override
+  String get equipment_notOwned_addToDive => 'ダイビングに追加';
+
+  @override
+  String get equipment_notOwned_addFailed => '器材を追加できませんでした。もう一度お試しください。';
+
+  @override
+  String get equipment_notOwned_typeValidation => '種類を選択してください';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'シリアル番号';
 
   @override
