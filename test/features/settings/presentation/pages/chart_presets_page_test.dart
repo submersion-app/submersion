@@ -274,6 +274,9 @@ void main() {
     expect(find.text('Add preset'), findsNothing);
     expect(find.byTooltip('Delete preset'), findsNothing);
     expect(find.byKey(chartPresetDragHandleKey('b')), findsNothing);
+    // Nothing can be edited, so a row says only that it opens.
+    expect(find.byTooltip('Edit preset'), findsNothing);
+    expect(find.byIcon(Icons.chevron_right), findsNWidgets(4));
 
     // A preset can still be opened, to see what it holds.
     await tester.tap(find.text('Reef'));

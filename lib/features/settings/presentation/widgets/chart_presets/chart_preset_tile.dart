@@ -14,6 +14,10 @@ Key chartPresetDragHandleKey(String id) => Key('chart-preset-drag-$id');
 /// title on one line.
 const double _leadingExtent = 40;
 
+/// What ends a row in a view-only browser (issue #4165), where nothing can
+/// be edited: the mark of a row that only opens a page.
+const Widget _opensOnly = Icon(Icons.chevron_right);
+
 /// A preset's subtitle: what picks it, then how many of its switches are on.
 String _subtitle(BuildContext context, String rule, ChartPresetValues values) =>
     '$rule · '
@@ -25,8 +29,8 @@ String _subtitle(BuildContext context, String rule, ChartPresetValues values) =>
 ///
 /// Lives inside a reorderable list: [index] is its position there, which
 /// the drag handle reports when the diver starts a drag. A view-only
-/// browser (issue #4165) gets the row without the handle and the delete
-/// button: it can open a preset, not move or remove one.
+/// browser (issue #4165) gets the row without the handle and the buttons:
+/// it can open a preset, not move, edit or remove one.
 class ChartPresetTile extends StatelessWidget {
   const ChartPresetTile({
     super.key,
@@ -82,22 +86,23 @@ class ChartPresetTile extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
         onTap: onEdit,
-        trailing: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.edit_outlined),
-              onPressed: onEdit,
-              tooltip: l10n.settings_chartPresets_editTooltip,
-            ),
-            if (offersLogbookChanges)
-              IconButton(
-                icon: const Icon(Icons.delete_outline),
-                onPressed: onDelete,
-                tooltip: l10n.settings_chartPresets_deleteTooltip,
-              ),
-          ],
-        ),
+        trailing: offersLogbookChanges
+            ? Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.edit_outlined),
+                    onPressed: onEdit,
+                    tooltip: l10n.settings_chartPresets_editTooltip,
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.delete_outline),
+                    onPressed: onDelete,
+                    tooltip: l10n.settings_chartPresets_deleteTooltip,
+                  ),
+                ],
+              )
+            : _opensOnly,
       ),
     );
   }
@@ -138,11 +143,13 @@ class DefaultChartPresetTile extends StatelessWidget {
         overflow: TextOverflow.ellipsis,
       ),
       onTap: onEdit,
-      trailing: IconButton(
-        icon: const Icon(Icons.edit_outlined),
-        onPressed: onEdit,
-        tooltip: l10n.settings_chartPresets_editTooltip,
-      ),
+      trailing: offersLogbookChanges
+          ? IconButton(
+              icon: const Icon(Icons.edit_outlined),
+              onPressed: onEdit,
+              tooltip: l10n.settings_chartPresets_editTooltip,
+            )
+          : _opensOnly,
     );
   }
 }
