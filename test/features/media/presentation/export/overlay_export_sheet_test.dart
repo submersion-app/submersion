@@ -470,6 +470,99 @@ void main() {
       expect(find.text('Diver names'), findsNothing);
     });
 
+    testWidgets('a remembered opt-in holds Save and Share until its switch '
+        'can be turned off', (tester) async {
+      tester.view.physicalSize = const Size(420, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final reading = Completer<OverlaySources>();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            colorEncoderProvider.overrideWithValue(_NoEncoder()),
+            transcodeEngineProvider.overrideWithValue(null),
+            resolvedFullResolutionProvider.overrideWith(
+              (ref, item) async => const ResolvedAssetResult(
+                status: ResolutionStatus.unavailable,
+              ),
+            ),
+            overlayExportChoicesProvider.overrideWith(
+              (ref) => OverlayExportChoicesNotifier.unstored()
+                ..set(const OverlayExportChoices(divers: true), persist: false),
+            ),
+          ],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: OverlayExportSheet(
+                items: [_item('p1')],
+                readSources: (ref, item, l10n, {withFace = true}) =>
+                    reading.future,
+                onExport: (choices, destination) async => true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      OutlinedButton save() => tester.widget<OutlinedButton>(
+        find.widgetWithText(OutlinedButton, 'Save'),
+      );
+      expect(save().onPressed, isNull);
+      reading.complete(named(1));
+      await tester.pump();
+      await tester.pump();
+      expect(save().onPressed, isNotNull);
+    });
+
+    testWidgets('with diver names off, Save is ready while items load', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(420, 1000);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final reading = Completer<OverlaySources>();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            colorEncoderProvider.overrideWithValue(_NoEncoder()),
+            transcodeEngineProvider.overrideWithValue(null),
+            resolvedFullResolutionProvider.overrideWith(
+              (ref, item) async => const ResolvedAssetResult(
+                status: ResolutionStatus.unavailable,
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: OverlayExportSheet(
+                items: [_item('p1')],
+                readSources: (ref, item, l10n, {withFace = true}) =>
+                    reading.future,
+                onExport: (choices, destination) async => true,
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+      expect(
+        tester
+            .widget<OutlinedButton>(find.widgetWithText(OutlinedButton, 'Save'))
+            .onPressed,
+        isNotNull,
+      );
+      reading.complete(named(0));
+      await tester.pump();
+    });
+
     testWidgets('an item whose read fails has no named divers', (tester) async {
       exports = [];
       tester.view.physicalSize = const Size(420, 1000);

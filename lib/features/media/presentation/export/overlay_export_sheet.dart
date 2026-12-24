@@ -287,6 +287,15 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
     final namedDivers = _loaded
         ? exportable.fold(0, (n, i) => n + _sources[i.id]!.namedDiverCount)
         : 0;
+    // A remembered opt-in to diver names applies to an export, but its
+    // switch cannot be turned off until every item is read: Save and Share
+    // wait for it, so no name is burned in before the diver can say no.
+    final holdForDivers =
+        !_loaded &&
+        choices.divers &&
+        marineLifeLabelsShown &&
+        diverDetectionEnabled;
+    final canExport = !_exporting && !holdForDivers;
     final previewSources = preview == null ? null : _sources[preview.id];
     final scannedMs = previewSources?.scannedMs;
     final videoMs = previewSources?.videoMs;
@@ -458,7 +467,7 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
                 mainAxisAlignment: MainAxisAlignment.end,
                 children: [
                   OutlinedButton.icon(
-                    onPressed: _exporting
+                    onPressed: !canExport
                         ? null
                         : () => _export(
                             _effective(
@@ -477,7 +486,7 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
                   if (canShareFiles) ...[
                     const SizedBox(width: Spacing.s8),
                     FilledButton.icon(
-                      onPressed: _exporting
+                      onPressed: !canExport
                           ? null
                           : () => _export(
                               _effective(
