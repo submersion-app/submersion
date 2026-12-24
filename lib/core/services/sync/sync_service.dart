@@ -1973,6 +1973,7 @@ class SyncService {
     // skipped below and the live row wins (clearing any local tombstone in the
     // merge heals a peer that already dropped the row on the buggy build).
     final contradictedByEntity = <String, Set<String>>{};
+    final sentComputers = <String, Set<String>>{};
     // toJson omits the inbound-only legacy sample entities, so they are
     // folded back in from the typed fields fromJson already parsed them
     // into, the way the adopt path does. Without them a peer below v183
@@ -2007,7 +2008,12 @@ class SyncService {
     );
     if (payloadScopes != null) {
       for (final rec in remotePayload.data.diveProfileEvents) {
-        _addScopeContradiction(contradictedByEntity, payloadScopes, rec);
+        _noteScopedEvent(
+          contradictedByEntity,
+          sentComputers,
+          payloadScopes,
+          rec,
+        );
       }
     }
 
@@ -2017,6 +2023,7 @@ class SyncService {
       remotePayload.exportedAt,
       pendingByEntity,
       contradictedByEntity,
+      sentComputers,
     );
     recordsApplied += deletionResult.recordsApplied;
     conflictsFound += deletionResult.conflictsFound;
@@ -2030,6 +2037,11 @@ class SyncService {
     // that carries both a delete and a stale live copy of the same record.
     final (deletedAt: tombstonesByEntity, clocks: tombstoneClocks) =
         await _deletionMaps();
+    final contradictedHere = _contradictedHere(
+      contradictedByEntity,
+      deletions: remotePayload.deletions,
+      tombstoneClocks: tombstoneClocks,
+    );
 
     final data = remotePayload.data;
 
@@ -2750,7 +2762,7 @@ class SyncService {
       },
       tombstones: tombstonesByEntity,
       tombstoneClocks: tombstoneClocks,
-      contradicted: contradictedByEntity,
+      contradicted: contradictedHere,
     );
 
     for (final entry in mergeOrder) {
@@ -2763,7 +2775,7 @@ class SyncService {
         allTombstones: tombstonesByEntity,
         tombstoneClocks: tombstoneClocks,
         revivedParents: revivedParents,
-        contradicted: contradictedByEntity[entry.type] ?? const <String>{},
+        contradicted: contradictedHere[entry.type] ?? const <String>{},
       );
       recordsApplied += result.recordsApplied;
       conflictsFound += result.conflictsFound;
@@ -3015,6 +3027,7 @@ class SyncService {
     // Each parent row's stamps, for the revived-parent check.
     final parentStamps = <String, Map<String, _ParentStamp>>{};
     final contradictedByEntity = <String, Set<String>>{};
+    final sentComputers = <String, Set<String>>{};
     final payloadScopes = _payloadEventScopes(deletions, baseExportedAt);
     final pass2Tables = <String>{
       for (final table in _baseApplyEntityFlags.keys)
@@ -3040,7 +3053,12 @@ class SyncService {
           (contradictedByEntity[table] ??= {}).add(id);
         }
         if (payloadScopes != null && table == 'diveProfileEvents') {
-          _addScopeContradiction(contradictedByEntity, payloadScopes, rec);
+          _noteScopedEvent(
+            contradictedByEntity,
+            sentComputers,
+            payloadScopes,
+            rec,
+          );
         }
       }
     }
@@ -3057,6 +3075,7 @@ class SyncService {
         baseExportedAt,
         pendingByEntity,
         contradictedByEntity,
+        sentComputers,
       );
       recordsApplied += delResult.recordsApplied;
       conflictsFound += delResult.conflictsFound;
@@ -3064,13 +3083,18 @@ class SyncService {
 
       final (deletedAt: tombstonesByEntity, clocks: tombstoneClocks) =
           await _deletionMaps();
+      final contradictedHere = _contradictedHere(
+        contradictedByEntity,
+        deletions: deletions,
+        tombstoneClocks: tombstoneClocks,
+      );
 
       final revivedParents = _revivedParents(
         parentTypes: parentTypes,
         stamps: parentStamps,
         tombstones: tombstonesByEntity,
         tombstoneClocks: tombstoneClocks,
-        contradicted: contradictedByEntity,
+        contradicted: contradictedHere,
       );
 
       // ---- Pass 3: batched apply ----
@@ -3100,7 +3124,7 @@ class SyncService {
           allTombstones: tombstonesByEntity,
           tombstoneClocks: tombstoneClocks,
           revivedParents: revivedParents,
-          contradicted: contradictedByEntity[table] ?? const <String>{},
+          contradicted: contradictedHere[table] ?? const <String>{},
         );
         recordsApplied += r.recordsApplied;
         conflictsFound += r.conflictsFound;
@@ -3223,6 +3247,7 @@ class SyncService {
     // Each parent row's stamps, for the revived-parent check.
     final parentStamps = <String, Map<String, _ParentStamp>>{};
     final contradictedByEntity = <String, Set<String>>{};
+    final sentComputers = <String, Set<String>>{};
     final payloadScopes = _payloadEventScopes(deletions, baseExportedAt);
     progress.beginPass(1);
     await BaseJsonStreamReader().parse(
@@ -3245,7 +3270,12 @@ class SyncService {
           (contradictedByEntity[table] ??= {}).add(id);
         }
         if (payloadScopes != null && table == 'diveProfileEvents') {
-          _addScopeContradiction(contradictedByEntity, payloadScopes, rec);
+          _noteScopedEvent(
+            contradictedByEntity,
+            sentComputers,
+            payloadScopes,
+            rec,
+          );
         }
       },
     );
@@ -3262,6 +3292,7 @@ class SyncService {
         baseExportedAt,
         pendingByEntity,
         contradictedByEntity,
+        sentComputers,
       );
       recordsApplied += delResult.recordsApplied;
       conflictsFound += delResult.conflictsFound;
@@ -3271,6 +3302,11 @@ class SyncService {
       // also guards the merge below (mirrors _applyRemotePayloadInner).
       final (deletedAt: tombstonesByEntity, clocks: tombstoneClocks) =
           await _deletionMaps();
+      final contradictedHere = _contradictedHere(
+        contradictedByEntity,
+        deletions: deletions,
+        tombstoneClocks: tombstoneClocks,
+      );
 
       // Revived parents (_revivedParents). Combines pass-2 file data with
       // post-deletion tombstones, so it is complete before any row is merged
@@ -3280,7 +3316,7 @@ class SyncService {
         stamps: parentStamps,
         tombstones: tombstonesByEntity,
         tombstoneClocks: tombstoneClocks,
-        contradicted: contradictedByEntity,
+        contradicted: contradictedHere,
       );
 
       // ---- Pass 3: batched apply ----
@@ -3307,7 +3343,7 @@ class SyncService {
           allTombstones: tombstonesByEntity,
           tombstoneClocks: tombstoneClocks,
           revivedParents: revivedParents,
-          contradicted: contradictedByEntity[table] ?? const <String>{},
+          contradicted: contradictedHere[table] ?? const <String>{},
         );
         recordsApplied += r.recordsApplied;
         conflictsFound += r.conflictsFound;
@@ -3388,16 +3424,27 @@ class SyncService {
     );
   }
 
+  /// Notes a live [event] of a payload that also holds event scopes: the
+  /// computer that recorded it, in [sentComputers] by dive, and whether the
+  /// payload contradicts itself about it.
+  ///
   /// Records [event] as contradicted when a scope in the same payload covers
   /// it. The publisher sends it live beside that scope, so it still holds
   /// it, and the same-payload rule the per-row path follows applies: the
   /// live row is the publisher's current truth and survives both the scope
   /// and the merge guard.
-  static void _addScopeContradiction(
+  static void _noteScopedEvent(
     Map<String, Set<String>> contradictedByEntity,
+    Map<String, Set<String>> sentComputers,
     EventScopeCoverage payloadScopes,
     Map<String, dynamic> event,
   ) {
+    if ((event['diveId'], event['computerId']) case (
+      final String diveId,
+      final String computerId,
+    )) {
+      (sentComputers[diveId] ??= {}).add(computerId);
+    }
     final id = recordIdForEntity('diveProfileEvents', event);
     if (id != null && payloadScopes.covers(event)) {
       (contradictedByEntity['diveProfileEvents'] ??= {}).add(id);
@@ -3464,8 +3511,7 @@ class SyncService {
 
   /// Entities whose id is made from what the row is about, so that two
   /// devices write one row. Unlike a random id, such an id can be deleted
-  /// again after the row was put back, and a row waiting to be published here
-  /// can be one a peer holds and deleted.
+  /// again after the row was put back.
   static const _sharedIdEntities = {'tripCourses', tripSiteWishEntity};
 
   /// Whether an id of [entityType] can be deleted more than once: one of
@@ -3499,15 +3545,19 @@ class SyncService {
         );
 
   /// Whether a peer's [deletion] removes a row still waiting to be published
-  /// here. Only one with a shared id ([_sharedIdEntities]), whose clock is
-  /// what the other devices will judge it by: one changed after the delete
-  /// stays, as does any row without two clocks to compare.
+  /// here. Its clock is what the other devices will judge it by, so one
+  /// changed after the delete stays and any other goes. A peer can well hold
+  /// such a row: a mark ends with a cloud publish, so on a device that syncs
+  /// only nearby it never does. Without two clocks to compare, the row stays.
+  ///
+  /// A row that is gone here has no change left to protect. Its deletion is
+  /// still to be recorded, since it can be later than the one held.
   Future<bool> _removedAfterPendingChange(
     String entityType,
     SyncDeletion deletion,
   ) async {
-    if (!_sharedIdEntities.contains(entityType)) return false;
     final local = await _serializer.fetchRecord(entityType, deletion.id);
+    if (local == null) return true;
     final rowClock = _ownClock(entityType, local);
     final deleteClock = _parseHlc(deletion.hlc);
     return rowClock != null &&
@@ -3521,6 +3571,7 @@ class SyncService {
     int remoteExportedAt,
     Map<String, Set<String>> pendingByEntity,
     Map<String, Set<String>> contradictedByEntity,
+    Map<String, Set<String>> sentComputers,
   ) async {
     var applied = 0;
     var conflicts = 0;
@@ -3566,6 +3617,7 @@ class SyncService {
                   pendingByEntity['diveProfileEvents'] ?? const <String>{},
               contradictedEventIds:
                   contradictedByEntity['diveProfileEvents'] ?? const <String>{},
+              sentComputers: sentComputers,
             );
             continue;
           }
@@ -4849,7 +4901,8 @@ class SyncService {
     // then given a fresh clock (see below).
     final scopeSurvivors = <String>{};
     final factGroups = SyncFactGroups.of(entityType);
-    final localById = hasUpdatedAt || clockGuarded || factGroups.isNotEmpty
+    final localRowsRead = hasUpdatedAt || clockGuarded || factGroups.isNotEmpty;
+    final localById = localRowsRead
         ? await _serializer.fetchRecords(entityType, [
             for (final record in records)
               ?recordIdForEntity(entityType, record),
@@ -4916,16 +4969,13 @@ class SyncService {
         // as the skip intends, and falls through to the per-group merge
         // below, which takes only the groups the peer's clocks win.
         //
-        // Nor is a pending row with a shared id ([_sharedIdEntities]) that is
-        // not here an unpublished edit: a peer's delete took it, and its mark
-        // stays until the publish, so the peer's copy is judged by the
-        // tombstones below.
-        final removedByPeer =
-            _sharedIdEntities.contains(entityType) &&
-            localById[recordId] == null;
+        // Nor is a row that is gone here an unpublished edit, though its mark
+        // stays until the publish: the tombstones below judge the copy. They
+        // may name its parent, its scope or another id in place of the row.
+        final goneHere = localRowsRead && localById[recordId] == null;
         final pendingUnorderable =
             pendingRecordIds.contains(recordId) &&
-            !removedByPeer &&
+            !goneHere &&
             !_orderable(localById[recordId], record);
         if (pendingUnorderable &&
             (localById[recordId] == null ||
@@ -5002,6 +5052,8 @@ class SyncService {
             // current truth, so drop the stale tombstone -- including a local
             // one a prior buggy sync left behind -- and apply the record. This
             // is what self-heals a peer that already dropped the membership.
+            // One later than the payload's is no such leftover, and is
+            // judged by its clock ([_contradictedHere]).
             await _syncRepository.removeDeletion(
               entityType: entityType,
               recordId: recordId,
@@ -5552,6 +5604,31 @@ class SyncService {
       return copyClock.compareTo(deleteClock) > 0;
     }
     return copyUpdatedAt != null && copyUpdatedAt > deletedAt;
+  }
+
+  /// [contradicted], the ids a payload both sends live and deletes, without
+  /// those this device knows a later deletion of than the payload's own
+  /// [deletions] hold. That one is not the leftover the payload contradicts,
+  /// so the merge judges the live copy by its clock, as it does any other.
+  static Map<String, Set<String>> _contradictedHere(
+    Map<String, Set<String>> contradicted, {
+    required Map<String, List<SyncDeletion>> deletions,
+    required Map<String, Map<String, Hlc>> tombstoneClocks,
+  }) {
+    bool deletedLaterHere(String entityType, SyncDeletion deletion) {
+      final here = tombstoneClocks[entityType]?[deletion.id];
+      final theirs = tryParseHlc(deletion.hlc);
+      return here != null && theirs != null && here.compareTo(theirs) > 0;
+    }
+
+    return {
+      for (final MapEntry(key: entityType, value: ids) in contradicted.entries)
+        entityType: ids.difference({
+          for (final deletion
+              in deletions[entityType] ?? const <SyncDeletion>[])
+            if (deletedLaterHere(entityType, deletion)) deletion.id,
+        }),
+    };
   }
 
   /// What [_revivedParents] reads of a peer's copy of a parent row.
