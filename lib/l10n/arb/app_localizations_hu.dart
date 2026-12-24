@@ -61774,6 +61774,16 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ebből $count csak búvárokra lesz átnézve.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get speciesBatch_downloadThem => 'Letöltés és vizsgálat';
 
   @override
