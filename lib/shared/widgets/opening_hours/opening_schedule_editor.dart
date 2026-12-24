@@ -3,9 +3,10 @@ import 'package:intl/intl.dart';
 
 import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/dive_sites/presentation/editing/opening_day_row.dart';
-import 'package:submersion/features/dive_sites/presentation/opening_hours_summary.dart';
+import 'package:submersion/shared/widgets/opening_hours/opening_day_row.dart';
+import 'package:submersion/shared/widgets/opening_hours/opening_hours_summary.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// A season a schedule starts with when made seasonal: 1 April to
@@ -86,9 +87,14 @@ class _OpeningScheduleEditorState extends ConsumerState<OpeningScheduleEditor> {
     final season = schedule.season;
     final units = ref.watch(unitFormatterProvider);
     return Card.outlined(
-      margin: const EdgeInsets.symmetric(vertical: 6),
+      margin: const EdgeInsets.symmetric(vertical: Spacing.s6),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 4, 4, 8),
+        padding: const EdgeInsets.fromLTRB(
+          Spacing.s12,
+          Spacing.s4,
+          Spacing.s4,
+          Spacing.s8,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -131,7 +137,7 @@ class _OpeningScheduleEditorState extends ConsumerState<OpeningScheduleEditor> {
             ),
             if (season != null)
               Wrap(
-                spacing: 8,
+                spacing: Spacing.s8,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   Text(l10n.diveSites_hours_seasonFrom),
@@ -215,7 +221,7 @@ class _MonthDayDialogState extends State<_MonthDayDialog> {
               }),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: Spacing.s12),
           DropdownButton<int>(
             key: const ValueKey('hours_season_day'),
             value: _day,

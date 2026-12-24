@@ -1521,6 +1521,11 @@ class UddfEntityImporter {
         affiliations: affiliations,
         rating: centerData['rating'] as double?,
         notes: centerData['notes'] as String? ?? '',
+        openingHours: decodeOpeningHours(centerData['openingHours'] as String?),
+        fillOpensAt: centerData['fillOpensAt'] as int?,
+        fillClosesAt: centerData['fillClosesAt'] as int?,
+        isPermanentlyClosed:
+            centerData['isPermanentlyClosed'] as bool? ?? false,
         createdAt: now,
         updatedAt: now,
       );

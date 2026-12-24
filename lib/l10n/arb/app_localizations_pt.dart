@@ -7855,6 +7855,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveCenters_section_contact => 'Contato';
 
   @override
+  String get diveCenters_section_openingHours => 'Horário';
+
+  @override
   String get diveCenters_section_fillHours => 'Horário de enchimento';
 
   @override

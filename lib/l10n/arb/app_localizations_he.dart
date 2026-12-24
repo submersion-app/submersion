@@ -7683,6 +7683,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveCenters_section_contact => 'יצירת קשר';
 
   @override
+  String get diveCenters_section_openingHours => 'שעות פתיחה';
+
+  @override
   String get diveCenters_section_fillHours => 'שעות מילוי';
 
   @override

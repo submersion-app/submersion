@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/opening_hours/opening_hours.dart';
-import 'package:submersion/features/dive_sites/presentation/opening_hours_summary.dart';
+import 'package:submersion/shared/widgets/opening_hours/opening_hours_summary.dart';
 
 void main() {
   const mondayFirst = [1, 2, 3, 4, 5, 6, 7];

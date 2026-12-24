@@ -7998,6 +7998,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveCenters_section_contact => 'الاتصال';
 
   @override
+  String get diveCenters_section_openingHours => 'ساعات العمل';
+
+  @override
   String get diveCenters_section_fillHours => 'ساعات التعبئة';
 
   @override

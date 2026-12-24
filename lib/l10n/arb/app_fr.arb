@@ -2360,6 +2360,7 @@
   "diveCenters_tag_closed": "Fermé",
   "diveCenters_editCard_map": "Carte",
   "diveCenters_section_contact": "Contact",
+  "diveCenters_section_openingHours": "Horaires",
   "diveCenters_section_fillHours": "Horaires de remplissage",
   "diveCenters_fillHours_caption": "Quand la station remplit les blocs. La prévision de remplissage du voyage utilise l'heure de fermeture.",
   "diveCenters_fillHours_opens": "Ouverture",
