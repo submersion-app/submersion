@@ -24,10 +24,15 @@ class DiveTankGasSwitches extends ConsumerWidget {
   const DiveTankGasSwitches({
     super.key,
     required this.session,
+    required this.tanks,
     required this.units,
   });
 
   final EditSession<Dive> session;
+
+  /// The sitting's cylinders in the order the card lists them, so a switch
+  /// names each by the number on its row.
+  final List<DiveTank> tanks;
   final UnitFormatter units;
 
   @override
@@ -36,14 +41,13 @@ class DiveTankGasSwitches extends ConsumerWidget {
     if (held == null || !gasSwitchesShown(session)) {
       return const SizedBox.shrink();
     }
-    final dive = session.working;
     final diveId = session.stored.id;
     final profile = session.stored.profile;
     final limits = gasSwitchTimeLimits(session);
     final detected = _detectedEdits(ref, held.current);
     return GasSwitchesEditor(
       switches: held.current,
-      tanks: dive.tanks,
+      tanks: tanks,
       units: units,
       maxTimestamp: limits.max,
       minTimestamp: limits.min,

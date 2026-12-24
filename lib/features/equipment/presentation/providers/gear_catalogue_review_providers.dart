@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/domain/catalogue_seen.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/catalogue_seen_catch_up_gate.dart';
@@ -9,7 +10,11 @@ import 'package:submersion/features/equipment/data/catalogue/gear_catalogue_appl
 import 'package:submersion/features/equipment/data/catalogue/gear_catalogue_seen_catch_up.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_pairing.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_component.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/services/first_stage_specs.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_identity_provider.dart';
@@ -20,6 +25,7 @@ import 'package:submersion/features/settings/presentation/providers/sync_success
 final gearCatalogueApplyServiceProvider = Provider<GearCatalogueApplyService>(
   (ref) => GearCatalogueApplyService(
     repository: ref.watch(equipmentRepositoryProvider),
+    components: ref.watch(equipmentComponentRepositoryProvider),
   ),
 );
 
@@ -32,8 +38,48 @@ final gearCataloguePairsProvider = FutureProvider<List<GearCataloguePair>>((
 ) async {
   final items = await ref.watch(allEquipmentProvider.future);
   final catalogue = await ref.watch(equipmentCatalogueProvider.future);
-  return findGearCataloguePairs(items, catalogue);
+  return findGearCataloguePairs(
+    items,
+    catalogue,
+    firstStages: await _firstStagesBySet(ref, items),
+  );
 });
+
+/// The first stages of each regulator set among [items], by the set's id
+/// (issue #5807). Parts are read only for a diver with a regulator. One that
+/// is not among [items], such as another profile's, is read on its own.
+Future<Map<String, List<EquipmentItem>>> _firstStagesBySet(
+  Ref ref,
+  List<EquipmentItem> items,
+) async {
+  final regulators = [
+    for (final item in items)
+      if (item.type == EquipmentType.regulator) item,
+  ];
+  if (regulators.isEmpty) return const {};
+  final repository = ref.watch(equipmentRepositoryProvider);
+  final index = await ref.watch(equipmentComponentsIndexProvider.future);
+  final known = {for (final item in items) item.id: item};
+  final others = {
+    for (final set in regulators)
+      for (final part in index.byParent[set.id] ?? const <EquipmentComponent>[])
+        if (!known.containsKey(part.componentEquipmentId))
+          part.componentEquipmentId,
+  };
+  if (others.isNotEmpty) {
+    for (final item in await repository.getEquipmentByIds(others.toList())) {
+      known[item.id] = item;
+    }
+  }
+  return {
+    for (final set in regulators)
+      set.id: firstStagesOf(set, [
+        for (final part
+            in index.byParent[set.id] ?? const <EquipmentComponent>[])
+          part.copyWith(component: known[part.componentEquipmentId]),
+      ]),
+  };
+}
 
 /// The one-time catch-up of what the diver saw of their gear's records
 /// (issue #5218), started once after launch: it seeds each link from the

@@ -57,6 +57,7 @@ import 'package:submersion/features/dive_computer/data/services/transmitter_regi
 import 'package:submersion/features/dive_computer/data/services/unused_oc_gas_cleanup.dart';
 import 'package:submersion/features/dive_log/domain/services/tank_pressure_series.dart';
 import 'package:submersion/features/dive_computer/data/services/libdc_sample_units.dart';
+import 'package:submersion/features/dive_log/data/repositories/cylinder_numbers_query.dart';
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
 
 part 'reparse_service_cylinders.dart';
@@ -1756,8 +1757,8 @@ class ReparseService {
     final kept = <CylinderHandSetChange>[];
     final written = <String>{};
     // Get existing tanks
-    final existingTanks = await _tanksInPageOrder(diveId);
-    final cylinderNumbers = _cylinderNumbersOf(existingTanks);
+    final existingTanks = await _tanksInStoredOrder(diveId);
+    final cylinderNumbers = cylinderNumbersOf(existingTanks);
 
     // Build a map of existing tanks by tankOrder
     final matcher = await _loadMatcher();
