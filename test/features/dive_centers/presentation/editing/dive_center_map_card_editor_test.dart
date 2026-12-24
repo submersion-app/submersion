@@ -296,6 +296,28 @@ void main() {
       expect(tester.widget<TextField>(longitude).controller!.text, isEmpty);
     });
 
+    testWidgets('replaces a looked-up place shown again over that text', (
+      tester,
+    ) async {
+      final locations = _SlowLocations()..answer.complete();
+      final session = await pump(tester, locations: locations);
+      final lookUp = find.text(
+        AppLocalizationsEn().diveCenters_action_lookupFromAddress,
+      );
+      await tester.tap(lookUp);
+      await tester.pumpAndSettle();
+      final longitude = find.byType(TextField).at(1);
+      await tester.enterText(longitude, '');
+      await tester.pump();
+      await tester.tap(lookUp);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(longitude).controller!.text, '2.000000');
+
+      fillDiveCenterFrom(session, place);
+
+      expect(session.valueOf(diveCenterCoordinatesField), matched);
+    });
+
     testWidgets('fills them once that latitude is cleared', (tester) async {
       final session = await pump(tester);
       final latitude = find.byType(TextField).at(0);

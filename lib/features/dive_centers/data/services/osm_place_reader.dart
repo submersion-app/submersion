@@ -141,6 +141,7 @@ String? _firstText(Map<Object?, Object?> from, List<String> keys) =>
 /// it, so it counts only at a space, the end, or the start of an address.
 final RegExp _nextWebsite = RegExp(
   r';(?=\s|$|https?://|[^\s/?#=;.]+(?:\.[^\s/?#=;.]+)+(?:[/?#;\s]|$))',
+  caseSensitive: false,
 );
 
 /// The first value under the first of [keys] that has one: OpenStreetMap

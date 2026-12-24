@@ -177,6 +177,10 @@ void main() {
       );
       expect(tagged({'website': 'a.example;b.example/c'}).website, 'a.example');
       expect(tagged({'website': 'a.example;'}).website, 'a.example');
+      expect(
+        tagged({'website': 'https://a.example;HTTPS://b.example'}).website,
+        'https://a.example',
+      );
     });
 
     test('that are blank fall through and are no value', () {

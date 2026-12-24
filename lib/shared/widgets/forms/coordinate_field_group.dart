@@ -37,8 +37,9 @@ class CoordinateFieldGroup extends StatefulWidget {
   /// position. Null disables the validation.
   final CoordinateValidationMessages? messages;
 
-  /// Told on each edit whether the entry is neither blank nor a position.
-  /// The controllers keep their last text then, so they cannot say so.
+  /// Told on each edit whether the entry is neither blank nor a position,
+  /// and that it is not once the controllers' position is shown over it. The
+  /// controllers keep their last text meanwhile, so they cannot say so.
   final ValueChanged<bool>? onHalfTyped;
 
   @override
@@ -114,6 +115,7 @@ class _CoordinateFieldGroupState extends State<CoordinateFieldGroup> {
       latitude: _latitude,
       longitude: _longitude,
       onChanged: _onChanged,
+      onReseeded: () => widget.onHalfTyped?.call(false),
       latitudeLabel: widget.latitudeLabel,
       longitudeLabel: widget.longitudeLabel,
       errorText: widget.errorText,
