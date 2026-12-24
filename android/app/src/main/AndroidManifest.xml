@@ -230,6 +230,20 @@
                 android:name="android.nfc.cardemulation.host_apdu_service"
                 android:resource="@xml/apduservice"/>
         </service>
+        <!-- What an assistant such as Gemini can do in the app (issue #5935).
+             Only the system may bind it, and only from Android 16 on. -->
+        <service
+            android:name=".VoiceAppFunctionService"
+            android:enabled="@bool/voice_app_functions_enabled"
+            android:exported="true"
+            android:permission="android.permission.BIND_APP_FUNCTION_SERVICE">
+            <property
+                android:name="android.app.appfunctions"
+                android:value="voice_app_functions.xml"/>
+            <intent-filter>
+                <action android:name="android.app.appfunctions.AppFunctionService"/>
+            </intent-filter>
+        </service>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data

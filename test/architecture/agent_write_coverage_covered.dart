@@ -6,6 +6,8 @@ part of 'agent_write_coverage_test.dart';
 /// checks each call is still made, so a writer that stops calling it, or
 /// calls another, fails here.
 final reachedThrough = <String, String>{
+  // A course's delete takes its links on trips (issue #5913).
+  '$trips/trip_course_repository.dart:deleteByCourseId': 'deleteCourse',
   // An agent changes a sighting's species through the sightings writer's
   // own update of the same row (issue #5884).
   'lib/features/marine_life/data/repositories/species_repository.dart:setSightingSpecies':
@@ -58,6 +60,8 @@ final reachedThrough = <String, String>{
   'lib/features/tags/data/repositories/tag_repository.dart:setTagColor':
       'updateTag',
   'lib/features/buddies/data/repositories/buddy_repository.dart:setFavorite':
+      'updateFields',
+  'lib/features/buddies/data/repositories/buddy_repository.dart:setFavorites':
       'updateFields',
   'lib/features/buddies/data/repositories/buddy_repository.dart:updateBuddy':
       'updateFields',
@@ -467,6 +471,10 @@ final covered = <String, String>{
   for (final method in const ['saveAll', 'updateDay', 'setPlannedDives'])
     '$trips/itinerary_day_repository.dart:$method': 'itinerary_days',
   '$trips/trip_site_wish_repository.dart:applyChanges': 'trip_site_wishes',
+  '$trips/trip_course_repository.dart:applyChanges': 'trip_courses',
+  // A trip's or a course's delete takes its links (issue #5913).
+  '$trips/trip_course_repository.dart:deleteByTripId': 'trips',
+  '$trips/trip_course_repository.dart:deleteByCourseId': 'courses',
   '$trips/trip_cost_repository.dart:create': 'trip_costs',
   '$trips/trip_cost_repository.dart:update': 'trip_costs',
   '$trips/trip_cost_repository.dart:delete': 'trip_costs',
@@ -818,6 +826,8 @@ final covered = <String, String>{
         'pre_dive_templates',
   // The same record changed by another path the app also takes.
   'lib/features/buddies/data/repositories/buddy_repository.dart:setFavorite':
+      'buddies',
+  'lib/features/buddies/data/repositories/buddy_repository.dart:setFavorites':
       'buddies',
   'lib/features/buddies/data/repositories/buddy_repository.dart:updateBuddy':
       'buddies',

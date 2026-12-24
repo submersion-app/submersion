@@ -198,6 +198,30 @@ void main() {
     expect(() => repository.abortSession(session.id), throwsStateError);
   });
 
+  test('a run with a required step pending is not completed', () async {
+    final session = await repository.startSession(
+      template: template(),
+      items: [draft('A').copyWith(isRequired: true), draft('B', order: 1)],
+    );
+
+    expect(await repository.completeSession(session.id), isFalse);
+
+    final open = (await repository.getSessionById(session.id))!;
+    expect(open.status, domain.PreDiveSessionStatus.inProgress);
+    expect(open.completedAt, isNull);
+
+    await repository.updateItemState(
+      sessionId: session.id,
+      itemId: (await repository.getItemsForSession(session.id)).first.id,
+      state: domain.PreDiveItemState.done,
+    );
+    expect(await repository.completeSession(session.id), isTrue);
+    expect(
+      (await repository.getSessionById(session.id))!.status,
+      domain.PreDiveSessionStatus.completed,
+    );
+  });
+
   test('link and unlink work on locked sessions', () async {
     await insertDive('dive-1');
     final session = await start();
@@ -522,6 +546,265 @@ void main() {
       final item = (await repository.getItemsForSession(session.id)).single;
       expect(item.sourceValueNumber, 10.1);
       expect(item.note, 'cell 1 a little sluggish');
+    });
+  });
+
+  group('re-check (#6075)', () {
+    late domain.PreDiveSession session;
+    late String itemId;
+
+    setUp(() async {
+      session = await repository.startSession(
+        template: template(strict: true),
+        items: [draft('Loop assembled'), draft('Next', order: 1)],
+      );
+      itemId = (await repository.getItemsForSession(session.id)).first.id;
+    });
+
+    Future<domain.PreDiveSessionItem> read() async =>
+        (await repository.getItemsForSession(
+          session.id,
+        )).firstWhere((i) => i.id == itemId);
+
+    /// Stamps are epoch milliseconds, so two writes in one test need a gap.
+    Future<void> tick() =>
+        Future<void>.delayed(const Duration(milliseconds: 5));
+
+    Future<void> resolve({
+      domain.PreDiveItemState state = domain.PreDiveItemState.done,
+      double? valueNumber,
+      String? note,
+      List<OverdueServiceEntry>? overdueServices,
+      double? sourceValueNumber,
+    }) => repository.updateItemState(
+      sessionId: session.id,
+      itemId: itemId,
+      state: state,
+      valueNumber: valueNumber,
+      note: note,
+      overdueServices: overdueServices,
+      sourceValueNumber: sourceValueNumber,
+    );
+
+    /// Both answer about [tickedAt], or about the tick stored now.
+    Future<bool> confirm({DateTime? tickedAt}) async =>
+        repository.recordReconfirmed(
+          sessionId: session.id,
+          itemId: itemId,
+          tickedAt: tickedAt ?? (await read()).completedAt ?? now,
+        );
+
+    Future<bool> sayNo({DateTime? tickedAt}) async =>
+        repository.recordRecheckFailed(
+          sessionId: session.id,
+          itemId: itemId,
+          tickedAt: tickedAt ?? (await read()).completedAt ?? now,
+        );
+
+    test('an answer about an older tick changes nothing', () async {
+      await resolve();
+      final shown = (await read()).completedAt!;
+      await tick();
+      // Reset and ticked again on another device while the question stood.
+      await resolve(state: domain.PreDiveItemState.pending);
+      await resolve();
+      final before = await read();
+
+      expect(await confirm(tickedAt: shown), isFalse);
+      expect(await sayNo(tickedAt: shown), isFalse);
+
+      expect(await read(), before);
+      expect(await confirm(tickedAt: before.completedAt), isTrue);
+      expect(await sayNo(tickedAt: before.completedAt), isTrue);
+    });
+
+    test('a cleared reading is removed, not left as it was', () async {
+      await resolve(state: domain.PreDiveItemState.flagged, valueNumber: 38);
+      await resolve(state: domain.PreDiveItemState.pending);
+      await repository.updateItemState(
+        sessionId: session.id,
+        itemId: itemId,
+        state: domain.PreDiveItemState.done,
+        clearsReading: true,
+      );
+      expect((await read()).valueNumber, isNull);
+    });
+
+    test('clearing the reading of a done step is a new tick', () async {
+      await resolve(valueNumber: 38);
+      final before = await read();
+      await tick();
+      await repository.updateItemState(
+        sessionId: session.id,
+        itemId: itemId,
+        state: domain.PreDiveItemState.done,
+        clearsReading: true,
+      );
+      final after = await read();
+      expect(after.valueNumber, isNull);
+      expect(after.completedAt!.isAfter(before.completedAt!), isTrue);
+    });
+
+    test('a note-only write leaves the audit record alone', () async {
+      const frozen = [
+        OverdueServiceEntry(kindName: 'Visual inspection', divesRemaining: -2),
+      ];
+      await resolve(
+        valueNumber: 48,
+        overdueServices: frozen,
+        sourceValueNumber: 10.1,
+      );
+      final before = await read();
+      await tick();
+
+      // As agent access does it: the source row's reading as it is now.
+      await resolve(note: 'checked twice', sourceValueNumber: 12.5);
+
+      final after = await read();
+      expect(after.note, 'checked twice');
+      expect(after.completedAt, before.completedAt);
+      expect(after.overdueServices, frozen);
+      expect(after.sourceValueNumber, 10.1);
+      expect(after.valueNumber, 48);
+    });
+
+    test('a new reading on the same state stamps a new tick time', () async {
+      await resolve(valueNumber: 11);
+      final before = await read();
+      await tick();
+      await resolve(valueNumber: 12);
+      final after = await read();
+      expect(after.valueNumber, 12);
+      expect(after.completedAt!.isAfter(before.completedAt!), isTrue);
+    });
+
+    test('a change of state stamps a new tick time', () async {
+      await resolve();
+      final before = await read();
+      await tick();
+      await resolve(state: domain.PreDiveItemState.flagged, note: 'torn');
+      expect((await read()).completedAt!.isAfter(before.completedAt!), isTrue);
+    });
+
+    test('recordReconfirmed stores a time and leaves the tick alone', () async {
+      await resolve();
+      final before = await read();
+      await tick();
+      await confirm();
+      final after = await read();
+      expect(after.validReconfirmedAt, isNotNull);
+      expect(after.reconfirmedAfter! > Duration.zero, isTrue);
+      expect(after.completedAt, before.completedAt);
+      expect(after.state, domain.PreDiveItemState.done);
+    });
+
+    test(
+      'recordReconfirmed does nothing to an item that is not done',
+      () async {
+        await confirm();
+        expect((await read()).reconfirmedAt, isNull);
+        await resolve(state: domain.PreDiveItemState.flagged);
+        await confirm();
+        expect((await read()).reconfirmedAt, isNull);
+      },
+    );
+
+    test('a note-only write keeps the re-confirmation', () async {
+      await resolve();
+      await confirm();
+      final before = await read();
+      await resolve(note: 'fine');
+      expect((await read()).reconfirmedAt, before.reconfirmedAt);
+    });
+
+    test(
+      'a reset and a fresh resolve both clear the re-confirmation',
+      () async {
+        await resolve();
+        await confirm();
+        await resolve(state: domain.PreDiveItemState.pending);
+        expect((await read()).reconfirmedAt, isNull);
+
+        await resolve(valueNumber: 11);
+        await confirm();
+        await resolve(valueNumber: 12);
+        expect((await read()).reconfirmedAt, isNull);
+      },
+    );
+
+    test('recordRecheckFailed records the time and resets the item', () async {
+      await resolve(
+        valueNumber: 11.2,
+        overdueServices: const [OverdueServiceEntry(kindName: 'VIP')],
+        sourceValueNumber: 10.1,
+      );
+      await confirm();
+      await sayNo();
+      final after = await read();
+      expect(after.state, domain.PreDiveItemState.pending);
+      expect(after.completedAt, isNull);
+      expect(after.reconfirmedAt, isNull);
+      expect(after.overdueServices, isNull);
+      expect(after.sourceValueNumber, isNull);
+      expect(after.recheckFailedAt, isNotNull);
+      expect(after.valueNumber, 11.2, reason: 'a reset keeps the number');
+    });
+
+    test(
+      'later ticks, resets and answers keep the found-not-done time',
+      () async {
+        await resolve();
+        await sayNo();
+        final failedAt = (await read()).recheckFailedAt;
+        await tick();
+        await resolve();
+        await confirm();
+        await resolve(note: 'redone');
+        expect((await read()).recheckFailedAt, failedAt);
+        expect((await read()).validReconfirmedAt, isNotNull);
+        await resolve(state: domain.PreDiveItemState.pending);
+        expect((await read()).recheckFailedAt, failedAt);
+      },
+    );
+
+    test(
+      'recordRecheckFailed does nothing to an item that is not done',
+      () async {
+        await sayNo();
+        expect((await read()).recheckFailedAt, isNull);
+        await resolve(state: domain.PreDiveItemState.flagged);
+        await sayNo();
+        expect((await read()).state, domain.PreDiveItemState.flagged);
+        expect((await read()).recheckFailedAt, isNull);
+      },
+    );
+
+    test('a locked session rejects both answers', () async {
+      await resolve();
+      await repository.completeSession(session.id);
+      await expectLater(confirm(), throwsStateError);
+      await expectLater(sayNo(), throwsStateError);
+      expect((await read()).state, domain.PreDiveItemState.done);
+    });
+
+    test('both answers advance the row clock, so they sync', () async {
+      Future<String?> hlc() async {
+        final row = await DatabaseService.instance.database
+            .customSelect(
+              'SELECT hlc FROM pre_dive_session_items WHERE id = ?',
+              variables: [Variable(itemId)],
+            )
+            .getSingle();
+        return row.read<String?>('hlc');
+      }
+
+      await resolve();
+      final ticked = await hlc();
+      await confirm();
+      final confirmed = await hlc();
+      expect(confirmed, isNot(ticked));
+      await sayNo();
+      expect(await hlc(), isNot(confirmed));
     });
   });
 }

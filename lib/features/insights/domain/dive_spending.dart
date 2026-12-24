@@ -20,6 +20,13 @@ class SpendingSource {
   /// The dive it is the own cost of, for a dive cost.
   final String? diveId;
 
+  /// For a trip line that covers dives, how many (issue #5959); 0 otherwise.
+  final int divesCovered;
+
+  /// The dives that used the line. Their own costs are not sources: the
+  /// line's amount already holds them.
+  final List<String> lineDiveIds;
+
   const SpendingSource({
     required this.amount,
     required this.currency,
@@ -27,6 +34,8 @@ class SpendingSource {
     this.centerId,
     this.tripId,
     this.diveId,
+    this.divesCovered = 0,
+    this.lineDiveIds = const [],
   });
 }
 

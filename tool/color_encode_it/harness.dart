@@ -153,16 +153,17 @@ Future<File> synthesize(
   expect(gen.exitCode, 0, reason: 'fixture ${c.name}: ${gen.stderr}');
   if (c.rotation == 0) return plain;
   final rotated = target;
+  final turn = await turnArguments(ffmpeg, c.rotation);
   final rot = await Process.run(ffmpeg, [
     '-y',
     '-v',
     'error',
-    '-display_rotation',
-    '${c.rotation}',
+    ...turn.input,
     '-i',
     plain.path,
     '-c',
     'copy',
+    ...turn.output,
     // A stream copy does not carry the movie header date over.
     '-metadata',
     'creation_time=2026-05-01T10:00:00Z',
@@ -172,6 +173,26 @@ Future<File> synthesize(
   await plain.delete();
   return rotated;
 }
+
+/// What [ffmpeg] says of its options.
+Future<String> ffmpegHelp(String ffmpeg) async {
+  final result = await Process.run(ffmpeg, ['-hide_banner', '-h', 'long']);
+  return result.stdout as String;
+}
+
+/// The options that make a copied track display [degrees] counterclockwise,
+/// before and after its `-i`. ffmpeg 6 brought `-display_rotation`; before it
+/// (4.4, on Ubuntu 22.04) a tag did it, written the same way round though read
+/// back clockwise.
+Future<({List<String> input, List<String> output})> turnArguments(
+  String ffmpeg,
+  int degrees,
+) async => (await ffmpegHelp(ffmpeg)).contains('-display_rotation')
+    ? (input: ['-display_rotation', '$degrees'], output: const <String>[])
+    : (
+        input: const <String>[],
+        output: ['-metadata:s:v:0', 'rotate=${degrees % 360}'],
+      );
 
 /// ffprobe's view of [file]: format and streams, plus the first frame's
 /// side data.
@@ -335,6 +356,9 @@ Future<void> solidPng(
     ],
     '-frames:v',
     '1',
+    // The path names one file: ffmpeg 4.4 takes a "%" in it for a number.
+    '-update',
+    '1',
     target.path,
   ]);
   expect(gen.exitCode, 0, reason: 'sprite $colour: ${gen.stderr}');
@@ -377,8 +401,8 @@ Future<({int luma, int width})> lumaAt(
     'error',
     '-select_streams',
     'v',
-    '-show_entries',
-    'stream=width,height:stream_side_data=rotation',
+    // ffmpeg 4.4 has no name for a stream's side data alone.
+    '-show_streams',
     '-of',
     'json',
     file.path,

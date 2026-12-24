@@ -220,6 +220,31 @@ void main() {
     expect(_tileAspect(tester, 'rotated'), closeTo(3 / 4, 0.01));
   });
 
+  testWidgets('a tile that is gone holds on to no pixels', (tester) async {
+    await _pumpGrid(
+      tester,
+      [_asset('rotated', 4000, 3000)],
+      thumbnails: {'rotated': _png(30, 40)},
+    );
+    await _waitForPortrait(tester, 'rotated');
+    final mine = tester
+        .widgetList<RawImage>(find.byType(RawImage))
+        .singleWhere((raw) => raw.image != null)
+        .image!
+        .clone();
+    addTearDown(mine.dispose);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    PaintingBinding.instance.imageCache
+      ..clear()
+      ..clearLiveImages();
+    await tester.pump();
+    await tester.pump();
+
+    // Only this test's own.
+    expect(mine.debugGetOpenHandleStackTraces(), hasLength(1));
+  });
+
   testWidgets('a tap outside selection mode reports the tapped index', (
     tester,
   ) async {
