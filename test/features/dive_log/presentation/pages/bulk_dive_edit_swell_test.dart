@@ -14,6 +14,8 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
+import 'package:submersion/shared/widgets/forms/enum_picker_row.dart';
+import '../../../../helpers/picker_row_tester.dart';
 
 /// Bulk edit sets swell as a band or a height (issue #5197).
 void main() {
@@ -97,7 +99,7 @@ void main() {
       await enable(tester);
 
       // Range is the input a device with nothing remembered opens in.
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Small'));
+      await pickFromRow(tester, find.byType(EnumPickerRow<SwellBand>), 'Small');
       await tester.pumpAndSettle();
       await saveAndApply(tester);
 

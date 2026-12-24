@@ -40303,14 +40303,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'اختر المسافات المقيسة التي تُعدّ ممتازة أو جيدة أو متوسطة أو ضعيفة في غوصات هذه الرحلة. عند الحفظ يمكنك إعادة تقييم الغوصات التي قُيّمت بشريحة.';
+      'اختر المسافات المقيسة التي تُعدّ ممتازة أو جيدة أو متوسطة أو ضعيفة في غوصات هذه الرحلة. عند الحفظ يمكنك إعادة تقييم الغوصات التي قُيّمت بنطاق رؤية.';
 
   @override
   String get trips_visibilityReRate_title => 'إعادة تقييم الرؤية؟';
 
   @override
   String get trips_visibilityReRate_body =>
-      'قُيّمت بعض غوصات هذه الرحلة بشريحة رؤية على المقياس القديم. هل تريد إعادة تقييمها على المقياس الجديد؟';
+      'قُيّمت بعض غوصات هذه الرحلة بنطاق رؤية على المقياس القديم. هل تريد إعادة تقييمها على المقياس الجديد؟';
 
   @override
   String trips_visibilityReRate_line(

@@ -39495,14 +39495,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'Kies welke gemeten afstanden als Uitstekend, Goed, Matig of Slecht tellen voor de duiken van deze reis. Bij opslaan kun je duiken die al met een chip zijn beoordeeld opnieuw beoordelen.';
+      'Kies welke gemeten afstanden als Uitstekend, Goed, Matig of Slecht tellen voor de duiken van deze reis. Bij opslaan kun je duiken die al met een zichtbereik zijn beoordeeld opnieuw beoordelen.';
 
   @override
   String get trips_visibilityReRate_title => 'Zicht opnieuw beoordelen?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Sommige duiken van deze reis zijn met een zichtchip op de oude schaal beoordeeld. Opnieuw beoordelen op de nieuwe?';
+      'Sommige duiken van deze reis zijn met een zichtbereik op de oude schaal beoordeeld. Opnieuw beoordelen op de nieuwe?';
 
   @override
   String trips_visibilityReRate_line(
