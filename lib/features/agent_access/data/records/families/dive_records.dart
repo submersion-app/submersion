@@ -18,12 +18,24 @@ import 'package:submersion/features/dive_log/domain/entities/dive_custom_field.d
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/query/data/query_id_set_runner.dart';
 
-/// A tank read as a record of its own: the tank entity does not name its dive.
-typedef _DiveTankRow = ({String diveId, DiveTank tank});
+/// A tank read as a record of its own: the tank entity does not name its dive,
+/// and its number counts the dive's other cylinders.
+typedef _DiveTankRow = ({String diveId, DiveTank tank, int number});
+
+/// Every tank of [dive] in its stored order, each with its number on the
+/// dive's page.
+List<_DiveTankRow> _numberedTanks(Dive dive) {
+  final numbers = dive.tanks.numbersInGasOrder;
+  return [
+    for (final tank in dive.tanks)
+      (diveId: dive.id, tank: tank, number: numbers[tank.id]!),
+  ];
+}
 
 /// A custom field read as a record of its own, likewise.
 typedef _DiveFieldRow = ({String diveId, DiveCustomField field});
@@ -54,7 +66,8 @@ List<RecordEntry> diveEntries(RecordRepositories r) => [
     summarize: (ids, _) => _diveSummaries(r, ids),
     blocks: {
       'tanks': (dive, _) async => [
-        for (final t in dive.tanks) diveTankDocument(t),
+        for (final (diveId: _, :tank, :number) in _numberedTanks(dive))
+          diveTankDocument(tank, number: number),
       ],
       'buddies': (dive, _) async => [
         for (final b in await r.buddies.getBuddiesForDive(dive.id))
@@ -123,10 +136,18 @@ List<RecordEntry> diveEntries(RecordRepositories r) => [
     idOf: (row) => row.tank.id,
     byDive: (ids) async => {
       for (final dive in await r.dives.getDivesByIdsWithoutSamples(ids))
-        dive.id: [for (final tank in dive.tanks) (diveId: dive.id, tank: tank)],
+        dive.id: _numberedTanks(dive),
     },
-    document: (row) => diveTankDocument(row.tank, diveId: row.diveId),
-    summaryKeys: const ['dive_id', 'name', 'volume_l', 'o2_fraction', 'role'],
+    document: (row) =>
+        diveTankDocument(row.tank, diveId: row.diveId, number: row.number),
+    summaryKeys: const [
+      'dive_id',
+      'number',
+      'name',
+      'volume_l',
+      'o2_fraction',
+      'role',
+    ],
   ),
   _diveChild<DiveWeight>(
     r,

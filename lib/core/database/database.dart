@@ -634,7 +634,17 @@ class AppDatabase extends _$AppDatabase {
   /// 442 are held until they update. Their own payloads still arrive here:
   /// they always carry both dates. The same rung adds the synced
   /// trip_checklist_items.due_offset_days, which older payloads omit.
-  static const int minimumCompatibleSchemaVersion = 442;
+  ///
+  /// Raised 442 -> 540 by animal groups (#5692): v540 adds the synced column
+  /// species.is_group, where false is one species. A peer below 540 drops
+  /// the flag. Once that peer upgrades, the column is false there, and its
+  /// next edit of the entry publishes an explicit false, which the merge
+  /// applies as a real value (only an omitted key is refilled from the local
+  /// row), turning the group into a species on every device. Peers below 540
+  /// are held until they update. Their own payloads still arrive here and
+  /// decode cleanly: a missing flag keeps this device's, or is false for an
+  /// entry new here.
+  static const int minimumCompatibleSchemaVersion = 540;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2263,9 +2273,13 @@ class AppDatabase extends _$AppDatabase {
     // (#6070, #6014); numbered 533: main holds 520, and 521 to 532 are
     // left for the ten open PRs that main has passed.
     533,
+    // v540: species.is_group, whether an entry is a group (issue #5692). A
+    // synced column, and the floor moves to it. Numbered 540: main is at 533,
+    // and open PRs it has passed will take the numbers before it.
+    540,
     // v550: dive_centers.affiliation_numbers (issue #5661). A nullable column
     // an older peer omits, so the floor does not move. Numbered 550: main
-    // is at 533 and other branches claim up to 540.
+    // is at 540, and 541 to 549 are left for other open branches.
     550,
   ];
 

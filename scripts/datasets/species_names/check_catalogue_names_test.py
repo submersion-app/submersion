@@ -467,6 +467,15 @@ class LoadTest(unittest.TestCase):
             self.assertEqual(chk.available_locales(arb_dir), ["de"])
             self.assertEqual(chk.load_arb("de", arb_dir), {"k": "de"})
 
+    def test_load_species_leaves_groups_out(self):
+        # A group ("Octopus") is no one species, so no source names it.
+        group = {"id": "sp_group_octopus", "scientificName": None, "isGroup": True}
+        with tempfile.TemporaryDirectory() as tmp:
+            species = os.path.join(tmp, "species.json")
+            with open(species, "w", encoding="utf-8") as fh:
+                json.dump({"species": [OCTOPUS, group]}, fh)
+            self.assertEqual(chk.load_species(species), [OCTOPUS])
+
     def test_counts_tiers_and_statuses(self):
         rows = [
             {"status": "same", "confidence": ""},

@@ -570,4 +570,46 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Hookah'), findsNothing);
   });
+
+  testWidgets('the save menu lists the plan in gas order (issue #5806)', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_barHarness(_FakeConfigRepository()));
+    await tester.pumpAndSettle();
+    final container = ProviderScope.containerOf(
+      tester.element(find.byType(PlanSavedTanksBar)),
+    );
+    container
+        .read(divePlanNotifierProvider.notifier)
+        .loadPlan(
+          container
+              .read(divePlanNotifierProvider)
+              .copyWith(
+                tanks: const [
+                  DiveTank(id: 'rich', name: 'Rich', gasMix: GasMix(o2: 50)),
+                  DiveTank(
+                    id: 'lean',
+                    name: 'Lean',
+                    gasMix: GasMix(o2: 18, he: 45),
+                    order: 1,
+                  ),
+                ],
+              ),
+        );
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Saved cylinders'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save a cylinder'));
+    await tester.pumpAndSettle();
+
+    expect(
+      [
+        for (final item in tester.widgetList<PopupMenuItem<DiveTank>>(
+          find.byType(PopupMenuItem<DiveTank>),
+        ))
+          item.value!.id,
+      ],
+      ['lean', 'rich'],
+    );
+  });
 }
