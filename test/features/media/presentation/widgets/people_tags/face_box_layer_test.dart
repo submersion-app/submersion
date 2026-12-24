@@ -28,6 +28,7 @@ void main() {
     Size? imageSize = const Size(400, 300),
     bool visible = true,
     Duration? showAt,
+    Set<String> hiddenTagIds = const {},
   }) async {
     await tester.pumpWidget(
       ProviderScope(
@@ -48,6 +49,7 @@ void main() {
                 imageSize: imageSize,
                 visible: visible,
                 showAt: showAt,
+                hiddenTagIds: hiddenTagIds,
               ),
             ),
           ),
@@ -95,6 +97,22 @@ void main() {
     );
     expect(find.text('Alex'), findsOneWidget);
     expect(find.text('Bea'), findsNothing);
+  });
+
+  testWidgets('a tag naming a diver track draws no still box (issue #5887)', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      chips: [
+        chip('alex', 'Alex', at: const Duration(seconds: 42)),
+        chip('bea', 'Bea', at: const Duration(seconds: 42)),
+      ],
+      showAt: const Duration(seconds: 42),
+      hiddenTagIds: const {'alex'},
+    );
+    expect(find.text('Alex'), findsNothing);
+    expect(find.text('Bea'), findsOneWidget);
   });
 
   testWidgets('a tag without a spot draws no box', (tester) async {
