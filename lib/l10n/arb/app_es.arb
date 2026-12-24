@@ -13937,6 +13937,18 @@
       }
     }
   },
+  "surfaceStatus_noFly": "No volar",
+  "surfaceStatus_surfaceIntervalShort": "IS",
+  "surfaceStatus_since": "Desde {time}",
+  "surfaceStatus_guideline_single": "Pauta de {hours} h, una única inmersión",
+  "surfaceStatus_guideline_repetitive": "Pauta de {hours} h, inmersiones sucesivas",
+  "surfaceStatus_guideline_deco": "Pauta de {hours} h, inmersión con descompresión",
+  "surfaceStatus_noRecentDives": "No hay inmersiones recientes",
+  "surfaceStatus_inWater": "Inmersión en curso",
+  "surfaceStatus_didYouSurface": "¿Saliste a la superficie? Abre Submersion",
+  "surfaceStatus_switch_title": "Actividad en directo tras una inmersión",
+  "surfaceStatus_switch_subtitle": "Intervalo en superficie y tiempo de no volar en la pantalla de bloqueo, la Dynamic Island y el Apple Watch",
+  "surfaceStatus_switch_offInSettings": "Las actividades en directo están desactivadas para Submersion en los Ajustes de iOS",
   "safetyHub_noFly_disclaimer": "Pautas DAN/UHMS desde tu última inmersión. No sustituye el tiempo de no volar de tu ordenador de buceo.",
   "diveLog_detail_altitudeMismatch_title": "El punto de buceo está en altitud",
   "diveLog_detail_altitudeMismatch_subtitle": "Este punto registra una altitud pero la inmersión no tiene ninguna, así que el análisis de descompresión asumió nivel del mar. Establece la altitud de la inmersión para corregirlo.",

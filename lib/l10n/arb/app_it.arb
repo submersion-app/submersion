@@ -13937,6 +13937,18 @@
       }
     }
   },
+  "surfaceStatus_noFly": "No-fly",
+  "surfaceStatus_surfaceIntervalShort": "IS",
+  "surfaceStatus_since": "Da {time}",
+  "surfaceStatus_guideline_single": "Linea guida di {hours} h, singola immersione",
+  "surfaceStatus_guideline_repetitive": "Linea guida di {hours} h, immersioni ripetitive",
+  "surfaceStatus_guideline_deco": "Linea guida di {hours} h, immersione con decompressione",
+  "surfaceStatus_noRecentDives": "Nessuna immersione recente",
+  "surfaceStatus_inWater": "Immersione in corso",
+  "surfaceStatus_didYouSurface": "Sei riemerso? Apri Submersion",
+  "surfaceStatus_switch_title": "Attività in tempo reale dopo un'immersione",
+  "surfaceStatus_switch_subtitle": "Intervallo di superficie e tempo no-fly sulla schermata di blocco, nella Dynamic Island e su Apple Watch",
+  "surfaceStatus_switch_offInSettings": "Le attività in tempo reale sono disattivate per Submersion nelle impostazioni di iOS",
   "safetyHub_noFly_disclaimer": "Linee guida DAN/UHMS dall'ultima immersione. Non sostituisce il tempo no-fly del tuo computer subacqueo.",
   "diveLog_detail_altitudeMismatch_title": "Il sito è in quota",
   "diveLog_detail_altitudeMismatch_subtitle": "Questo sito registra un'altitudine ma l'immersione non ne ha una, quindi l'analisi di decompressione ha assunto il livello del mare. Imposta l'altitudine dell'immersione per correggere.",

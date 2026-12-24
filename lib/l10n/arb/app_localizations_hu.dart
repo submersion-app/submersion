@@ -48361,6 +48361,53 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get surfaceStatus_noFly => 'Repülési tilalom';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => 'Felsz.';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return 'Ettől: $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return '$hours ó irányelv, egyetlen merülés';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return '$hours ó irányelv, ismétlő merülések';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return '$hours ó irányelv, dekompressziós merülés';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => 'Nincs friss merülés';
+
+  @override
+  String get surfaceStatus_inWater => 'Merülés folyamatban';
+
+  @override
+  String get surfaceStatus_didYouSurface =>
+      'Felszínre értél? Nyisd meg a Submersiont';
+
+  @override
+  String get surfaceStatus_switch_title => 'Élő tevékenység merülés után';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      'Felszíni idő és repülési tilalom a zárolási képernyőn, a Dynamic Islanden és az Apple Watchon';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'Az élő tevékenységek ki vannak kapcsolva a Submersion számára az iOS beállításaiban';
+
+  @override
   String get safetyHub_noFly_disclaimer =>
       'DAN/UHMS irányelvek az utolsó merüléstől számítva. Nem helyettesíti a búvárkomputer no-fly idejét.';
 

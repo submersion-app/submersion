@@ -13937,6 +13937,18 @@
       }
     }
   },
+  "surfaceStatus_noFly": "Não voar",
+  "surfaceStatus_surfaceIntervalShort": "IS",
+  "surfaceStatus_since": "Desde {time}",
+  "surfaceStatus_guideline_single": "Orientação de {hours} h, mergulho único",
+  "surfaceStatus_guideline_repetitive": "Orientação de {hours} h, mergulhos repetitivos",
+  "surfaceStatus_guideline_deco": "Orientação de {hours} h, mergulho com descompressão",
+  "surfaceStatus_noRecentDives": "Nenhum mergulho recente",
+  "surfaceStatus_inWater": "Mergulho em andamento",
+  "surfaceStatus_didYouSurface": "Você emergiu? Abra o Submersion",
+  "surfaceStatus_switch_title": "Atividade ao Vivo após um mergulho",
+  "surfaceStatus_switch_subtitle": "Intervalo de superfície e tempo de não voar na Tela Bloqueada, na Dynamic Island e no Apple Watch",
+  "surfaceStatus_switch_offInSettings": "As Atividades ao Vivo estão desativadas para o Submersion nos Ajustes do iOS",
   "safetyHub_noFly_disclaimer": "Orientações DAN/UHMS desde o último mergulho. Não substitui o tempo de não voar do seu computador de mergulho.",
   "diveLog_detail_altitudeMismatch_title": "O ponto de mergulho fica em altitude",
   "diveLog_detail_altitudeMismatch_subtitle": "Este ponto registra uma altitude, mas o mergulho não tem nenhuma, então a análise de descompressão assumiu o nível do mar. Defina a altitude do mergulho para corrigir.",

@@ -48612,6 +48612,52 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get surfaceStatus_noFly => 'Não voar';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => 'IS';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return 'Desde $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return 'Orientação de $hours h, mergulho único';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return 'Orientação de $hours h, mergulhos repetitivos';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return 'Orientação de $hours h, mergulho com descompressão';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => 'Nenhum mergulho recente';
+
+  @override
+  String get surfaceStatus_inWater => 'Mergulho em andamento';
+
+  @override
+  String get surfaceStatus_didYouSurface => 'Você emergiu? Abra o Submersion';
+
+  @override
+  String get surfaceStatus_switch_title => 'Atividade ao Vivo após um mergulho';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      'Intervalo de superfície e tempo de não voar na Tela Bloqueada, na Dynamic Island e no Apple Watch';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'As Atividades ao Vivo estão desativadas para o Submersion nos Ajustes do iOS';
+
+  @override
   String get safetyHub_noFly_disclaimer =>
       'Orientações DAN/UHMS desde o último mergulho. Não substitui o tempo de não voar do seu computador de mergulho.';
 

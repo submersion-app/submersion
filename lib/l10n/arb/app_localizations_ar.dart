@@ -49396,6 +49396,52 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get surfaceStatus_noFly => 'حظر الطيران';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => 'فترة السطح';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return 'منذ $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return 'إرشاد $hours ساعة، غطسة واحدة';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return 'إرشاد $hours ساعة، غطسات متكررة';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return 'إرشاد $hours ساعة، غطسة بتخفيف الضغط';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => 'لا توجد غطسات حديثة';
+
+  @override
+  String get surfaceStatus_inWater => 'غطسة جارية';
+
+  @override
+  String get surfaceStatus_didYouSurface => 'هل صعدت؟ افتح Submersion';
+
+  @override
+  String get surfaceStatus_switch_title => 'نشاط مباشر بعد الغطسة';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      'الفاصل السطحي ووقت حظر الطيران على شاشة القفل وفي Dynamic Island وعلى Apple Watch';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'الأنشطة المباشرة متوقفة لتطبيق Submersion في إعدادات iOS';
+
+  @override
   String get safetyHub_noFly_disclaimer =>
       'إرشادات DAN/UHMS منذ آخر غطسة. ليست بديلاً عن وقت حظر الطيران في حاسوب الغوص الخاص بك.';
 

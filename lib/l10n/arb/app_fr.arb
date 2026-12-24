@@ -13937,6 +13937,18 @@
       }
     }
   },
+  "surfaceStatus_noFly": "Interdiction de vol",
+  "surfaceStatus_surfaceIntervalShort": "IS",
+  "surfaceStatus_since": "Depuis {time}",
+  "surfaceStatus_guideline_single": "Recommandation de {hours} h, plongée unique",
+  "surfaceStatus_guideline_repetitive": "Recommandation de {hours} h, plongées successives",
+  "surfaceStatus_guideline_deco": "Recommandation de {hours} h, plongée avec décompression",
+  "surfaceStatus_noRecentDives": "Aucune plongée récente",
+  "surfaceStatus_inWater": "Plongée en cours",
+  "surfaceStatus_didYouSurface": "Êtes-vous sorti de l'eau ? Ouvrez Submersion",
+  "surfaceStatus_switch_title": "Activité en direct après une plongée",
+  "surfaceStatus_switch_subtitle": "Intervalle de surface et interdiction de vol sur l'écran verrouillé, dans la Dynamic Island et sur l'Apple Watch",
+  "surfaceStatus_switch_offInSettings": "Les activités en direct sont désactivées pour Submersion dans les réglages iOS",
   "safetyHub_noFly_disclaimer": "Recommandations DAN/UHMS depuis votre dernière plongée. Ne remplace pas le temps d'interdiction de vol de votre ordinateur de plongée.",
   "diveLog_detail_altitudeMismatch_title": "Le site est en altitude",
   "diveLog_detail_altitudeMismatch_subtitle": "Ce site indique une altitude mais la plongée n'en a aucune : l'analyse de décompression a supposé le niveau de la mer. Définissez l'altitude de la plongée pour corriger.",

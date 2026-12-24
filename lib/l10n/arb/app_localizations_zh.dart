@@ -45713,6 +45713,52 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get surfaceStatus_noFly => '禁飞';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => '间隔';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return '自 $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return '$hours 小时指导值，单次潜水';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return '$hours 小时指导值，重复潜水';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return '$hours 小时指导值，减压潜水';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => '近期无潜水';
+
+  @override
+  String get surfaceStatus_inWater => '潜水进行中';
+
+  @override
+  String get surfaceStatus_didYouSurface => '您出水了吗？请打开 Submersion';
+
+  @override
+  String get surfaceStatus_switch_title => '潜水后的实时活动';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      '在锁屏、灵动岛和 Apple Watch 上显示水面间隔和禁飞时间';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'iOS 设置中已关闭 Submersion 的实时活动';
+
+  @override
   String get safetyHub_noFly_disclaimer =>
       '自最后一次潜水起的 DAN/UHMS 指导值。不能替代潜水电脑的禁飞时间。';
 

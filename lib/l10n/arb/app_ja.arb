@@ -14242,6 +14242,18 @@
       }
     }
   },
+  "surfaceStatus_noFly": "飛行機搭乗制限",
+  "surfaceStatus_surfaceIntervalShort": "水面休息",
+  "surfaceStatus_since": "{time}から",
+  "surfaceStatus_guideline_single": "目安{hours} h、ダイブ1本",
+  "surfaceStatus_guideline_repetitive": "目安{hours} h、反復ダイブ",
+  "surfaceStatus_guideline_deco": "目安{hours} h、減圧ダイブ",
+  "surfaceStatus_noRecentDives": "最近のダイブはありません",
+  "surfaceStatus_inWater": "ダイブ中",
+  "surfaceStatus_didYouSurface": "浮上しましたか？Submersionを開いてください",
+  "surfaceStatus_switch_title": "ダイブ後のライブアクティビティ",
+  "surfaceStatus_switch_subtitle": "水面休息時間と飛行機搭乗制限を、ロック画面、Dynamic Island、Apple Watchに表示します",
+  "surfaceStatus_switch_offInSettings": "iOSの設定でSubmersionのライブアクティビティがオフになっています",
   "safetyHub_noFly_disclaimer": "前回のダイブからのDAN/UHMSガイドラインによる間隔です。ダイブコンピューターの飛行機搭乗禁止時間に代わるものではありません。",
   "diveLog_detail_altitudeMismatch_title": "サイトは高所にあります",
   "diveLog_detail_altitudeMismatch_subtitle": "このサイトには標高が記録されていますが、ダイブには標高が設定されていないため、減圧の解析は海抜0 mを前提にしています。修正するにはダイブの標高を設定してください。",
