@@ -270,7 +270,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TripDayWeather,
     // A trip's site wish list (v409)
     TripSiteWishes,
-    // The courses taken on a trip (v478, issue #5913)
+    // The courses taken on a trip (v493, issue #5913)
     TripCourses,
     // The diver's site type to dive type mapping (v422, issue #2026)
     SiteTypeDiveTypes,
@@ -393,7 +393,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 478;
+  static const int currentSchemaVersion = 493;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2229,10 +2229,17 @@ class AppDatabase extends _$AppDatabase {
     // synced table; the floor does not move. Renumbered from 467 as main
     // passed it (#6066); numbered 477: open PRs claim 469 to 476.
     477,
-    // v478: trip_courses, the courses a diver takes on a trip and the days
+    // v480: pre_dive_session_items.reconfirmed_at and recheck_failed_at,
+    // and diver_settings.checklist_recheck_minutes (issue #6075). Additive,
+    // so the floor does not move. Renumbered from 471 as main passed
+    // it (#6070); numbered 480: open PRs claim up to 477, and two of them
+    // must move past it.
+    480,
+    // v493: trip_courses, the courses a diver takes on a trip and the days
     // they run (issue #5913). A new synced table; the floor does not move.
-    // Renumbered from 469 as main passed it (#6070).
-    478,
+    // Renumbered from 478 as main passed it (#6077); numbered 493: open
+    // PRs claim up to 492.
+    493,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

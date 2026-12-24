@@ -96,10 +96,20 @@ extension RungsFromV454 on AppDatabase {
     if (from < 477) await _assertTripCostDivesSchema();
     if (from < 477) await reportProgress();
 
-    // v478 (issue #5913): trip_courses, the courses a diver takes on a trip
+    // v480 (issue #6075): the diver's two answers at a checklist pause
+    // re-check, pre_dive_session_items.reconfirmed_at and
+    // recheck_failed_at, nullable with no backfill; and
+    // diver_settings.checklist_recheck_minutes, not null, default 10.
+    // Re-asserted in beforeOpen; the floor does not move. Renumbered
+    // from 471 as main passed it.
+    if (from < 480) await _assertSessionItemRecheckColumns();
+    if (from < 480) await _assertChecklistRecheckMinutesColumn();
+    if (from < 480) await reportProgress();
+
+    // v493 (issue #5913): trip_courses, the courses a diver takes on a trip
     // and the days they run. A new synced table, re-asserted in beforeOpen.
-    // The floor does not move. Renumbered from 469 as main passed it.
-    if (from < 478) await _assertTripCoursesTable();
-    if (from < 478) await reportProgress();
+    // The floor does not move. Renumbered from 478 as main passed it.
+    if (from < 493) await _assertTripCoursesTable();
+    if (from < 493) await reportProgress();
   }
 }

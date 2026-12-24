@@ -12490,7 +12490,7 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
-  /// The courses a diver takes on a trip (v478, issue #5913).
+  /// The courses a diver takes on a trip (v493, issue #5913).
   Future<List<Map<String, dynamic>>> _exportTripCourses(
     String? hlcSince,
   ) async {
@@ -14643,6 +14643,8 @@ class SyncDataSerializer {
       // v281: seed it so payloads predating the column hydrate instead of
       // throwing in DiverSetting.fromJson (issue #3251).
       'trendGapCollapseMonths': 12,
+      // v480: the same, for the checklist pause re-check (issue #6075).
+      'checklistRecheckMinutes': 10,
       'showDataSourceBadges': true,
       'showProfilePanelInTableView': true,
       'showDetailsPaneDives': false,
