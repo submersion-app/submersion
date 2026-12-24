@@ -48,7 +48,7 @@ final courseQueryEntity = QueryEntity(
     _text('location', 'location'),
     // Any instructor's name (issue #5728); a course with no entries yet, as
     // an older version wrote it, has only its single-instructor column.
-    QueryField(
+    const QueryField(
       key: 'instructorName',
       type: FieldType.text,
       sql:
