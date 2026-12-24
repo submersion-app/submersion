@@ -48,6 +48,31 @@ The connect flow, the credential stores, the CORS diagnoser and the rest
 of the browser-only code live under `lib/core/platform/web/` and the
 `web/` subfolders of the settings feature.
 
+## View only
+
+A browser connected as **View only** shows the logbook and never changes it
+(issue #4165). `ViewOnlyMode` (`lib/core/view_only/`) is one flag, kept per
+browser, that three locks read, each on its own:
+
+- **The screens.** `lib/core/router/view_only_routes.dart` lists the routes
+  that only change the logbook; they open a page that says so. A control
+  that changes it asks `offersLogbookChanges` where it is built, and a
+  settings row that belongs to the library goes inside `ViewOnlyLock`.
+- **The database.** `ViewOnlyWriteGuard` refuses every write to a library
+  table, except inside `trustedWrites`: a sync applying what it read, a
+  computed result, the rows a sign-in needs. A refusal that a reader caused
+  shows a short message.
+- **The store.** The cloud store classes refuse to upload, delete or create.
+
+Units, language and theme are the browser's own: `ViewOnlySettingsOverlay`
+lays them over the library's settings in memory and never writes the row.
+
+A new page or control needs nothing to be safe, since the database refuses
+it, but it should not be offered: add the route, or ask
+`offersLogbookChanges`. `test/shared/view_only/` opens every page behind the
+real lock and fails on a page that tries to write, and on a settings page
+whose controls answer when they should not.
+
 ## The two workers
 
 Two scripts under `web/` run beside the app, compiled apart from Flutter
@@ -250,8 +275,8 @@ loading every file loses its connection after about nine suites,
 serially too, while each directory passes on its own. Without
 `--allow-skips` it fails on any skipped test.
 
-The tests under `test/web/sync/` that talk to a store skip, saying so,
-without the `MINIO_*` defines. To run them locally against MinIO:
+The tests under `test/web/sync/` and `test/web/view_only/` that talk to a
+store skip, saying so, without the `MINIO_*` defines. To run them locally against MinIO:
 
 ```bash
 docker run -d --name minio -p 9000:9000 \
@@ -265,6 +290,9 @@ docker run -d --name minio-nocors -p 9001:9000 \
 AWS_ACCESS_KEY_ID=minioadmin AWS_SECRET_ACCESS_KEY=minioadmin \
   AWS_DEFAULT_REGION=us-east-1 \
   aws --endpoint-url http://localhost:9000 s3 mb s3://submersion-test
+MINIO_ROOT_USER=minioadmin MINIO_ROOT_PASSWORD=minioadmin \
+  scripts/web/create_read_only_key.sh minio submersion-test \
+  submersion-reader submersion-reader
 ```
 
 Seed the library the round trip pulls (two divers, a site, a buddy, five
@@ -282,18 +310,21 @@ scripts/web/test_web.sh \
   --dart-define=MINIO_NOCORS_ENDPOINT=http://localhost:9001 \
   --dart-define=MINIO_BUCKET=submersion-test \
   --dart-define=MINIO_ACCESS_KEY=minioadmin \
-  --dart-define=MINIO_SECRET_KEY=minioadmin
+  --dart-define=MINIO_SECRET_KEY=minioadmin \
+  --dart-define=MINIO_READ_ACCESS_KEY=submersion-reader \
+  --dart-define=MINIO_READ_SECRET_KEY=submersion-reader
 ```
 
 The seeder is a Flutter test run as a tool, like `tool/demo_data/`,
 because the sync stack needs the Flutter binding.
 
 The browser smoke (`scripts/web/smoke_test.py`) drives Firefox and WebKit
-with Playwright through two first runs against a served
+with Playwright through three first runs against a served
 bundle: one with no store (the connect step's offer, a name, the remaining
 steps, and the first write landing on the dashboard, which is the commit
-drift 2.34.3 hung on the locked OPFS mode), and one that connects to the
-same store, downloads the seeded library, edits a dive and publishes:
+drift 2.34.3 hung on the locked OPFS mode), one that connects to the
+same store, downloads the seeded library, edits a dive and publishes, and
+one that connects view only with a key that can only read:
 
 ```bash
 python3 -m pip install -r scripts/web/requirements-smoke.txt
@@ -301,6 +332,8 @@ python3 -m playwright install --with-deps chromium firefox webkit
 python3 scripts/web/serve_bundle.py --dir build/web --port 8080 &
 MINIO_ENDPOINT=http://localhost:9000 MINIO_BUCKET=submersion-test \
 MINIO_ACCESS_KEY=minioadmin MINIO_SECRET_KEY=minioadmin \
+MINIO_READ_ACCESS_KEY=submersion-reader \
+MINIO_READ_SECRET_KEY=submersion-reader \
 python3 -m pytest scripts/web/smoke_test.py -v
 ```
 

@@ -1105,6 +1105,9 @@ jobs:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadmin
       MINIO_BUCKET: submersion-test
+      # A key that can only read, for the view-only tests (issue #4165).
+      MINIO_READ_ACCESS_KEY: submersion-reader
+      MINIO_READ_SECRET_KEY: submersion-reader
     steps:
       - uses: actions/checkout@v7
         with:
@@ -1142,6 +1145,11 @@ jobs:
         run: |
           aws --endpoint-url http://localhost:9000 s3 mb "s3://$MINIO_BUCKET"
           aws --endpoint-url http://localhost:9001 s3 mb "s3://$MINIO_BUCKET"
+
+      - name: Add a key that can only read
+        run: |
+          scripts/web/create_read_only_key.sh minio "$MINIO_BUCKET" \
+            "$MINIO_READ_ACCESS_KEY" "$MINIO_READ_SECRET_KEY"
 
       - name: Read Flutter version
         id: flutter-ver
@@ -1205,7 +1213,9 @@ jobs:
             --dart-define=MINIO_NOCORS_ENDPOINT=http://localhost:9001 \
             --dart-define=MINIO_BUCKET="$MINIO_BUCKET" \
             --dart-define=MINIO_ACCESS_KEY="$MINIO_ROOT_USER" \
-            --dart-define=MINIO_SECRET_KEY="$MINIO_ROOT_PASSWORD"
+            --dart-define=MINIO_SECRET_KEY="$MINIO_ROOT_PASSWORD" \
+            --dart-define=MINIO_READ_ACCESS_KEY="$MINIO_READ_ACCESS_KEY" \
+            --dart-define=MINIO_READ_SECRET_KEY="$MINIO_READ_SECRET_KEY"
 
   # The bundle in two browsers (issue #4121): Playwright drives Firefox and
   # WebKit through connecting to a MinIO store, the first sync,
@@ -1234,6 +1244,9 @@ jobs:
       MINIO_ROOT_USER: minioadmin
       MINIO_ROOT_PASSWORD: minioadmin
       MINIO_BUCKET: submersion-test
+      # A key that can only read, for the view-only tests (issue #4165).
+      MINIO_READ_ACCESS_KEY: submersion-reader
+      MINIO_READ_SECRET_KEY: submersion-reader
     steps:
       - uses: actions/checkout@v7
         with:
@@ -1263,6 +1276,11 @@ jobs:
           AWS_SECRET_ACCESS_KEY: ${{ env.MINIO_ROOT_PASSWORD }}
           AWS_DEFAULT_REGION: us-east-1
         run: aws --endpoint-url http://localhost:9000 s3 mb "s3://$MINIO_BUCKET"
+
+      - name: Add a key that can only read
+        run: |
+          scripts/web/create_read_only_key.sh minio "$MINIO_BUCKET" \
+            "$MINIO_READ_ACCESS_KEY" "$MINIO_READ_SECRET_KEY"
 
       - name: Read Flutter version
         id: flutter-ver

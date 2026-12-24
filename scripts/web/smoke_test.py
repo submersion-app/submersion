@@ -6,7 +6,8 @@ open the bundle with semantics on
 (`?a11y=1`), connect to the S3 store the environment names, let the first
 sync pull the seeded library, reach the dive list with its seeded dives,
 edit one dive, sync, and check in the bucket that this browser published
-its own changes. Then, from a fresh first run each time, open the sample logbook
+its own changes. A second first run connects view only, with a key that can
+only read, and must publish nothing. Then, from a fresh first run each time, open the sample logbook
 the bundle ships, and restore that same database as a backup file, which is
 older than the app's schema and so runs the upgrade ladder in the browser.
 Every page asks for English, except one first run whose browser reports a
@@ -23,7 +24,8 @@ how the web app uses its database.
 
 Environment: SMOKE_BASE_URL (default http://127.0.0.1:8080), SMOKE_BUNDLE_DIR
 (default build/web), SMOKE_BROWSERS (default firefox,webkit), MINIO_ENDPOINT,
-MINIO_BUCKET, MINIO_ACCESS_KEY, MINIO_SECRET_KEY. Run with
+MINIO_BUCKET, MINIO_ACCESS_KEY, MINIO_SECRET_KEY, and MINIO_READ_ACCESS_KEY
+and MINIO_READ_SECRET_KEY for a key that can only read. Run with
 `python -m pytest scripts/web/smoke_test.py -v`, after
 `python -m playwright install --with-deps firefox webkit` (and chromium to
 run it).
@@ -57,6 +59,9 @@ ENDPOINT = os.environ.get("MINIO_ENDPOINT")
 BUCKET = os.environ.get("MINIO_BUCKET")
 ACCESS_KEY = os.environ.get("MINIO_ACCESS_KEY")
 SECRET_KEY = os.environ.get("MINIO_SECRET_KEY")
+# A key that can list and read and nothing else (create_read_only_key.sh).
+READ_ACCESS_KEY = os.environ.get("MINIO_READ_ACCESS_KEY")
+READ_SECRET_KEY = os.environ.get("MINIO_READ_SECRET_KEY")
 
 # The sync log layout (lib/core/services/sync/changeset_log): every object
 # under the prefix starts with ssv1.<device id>. and a changeset carries .cs.
@@ -306,12 +311,12 @@ def finish_first_run(page, max_steps=12):
     raise AssertionError("the wizard never reached its last step")
 
 
-def connect_to_store(page):
+def connect_to_store(page, access_key=ACCESS_KEY, secret_key=SECRET_KEY):
     click_text(page, "My own server")
     fill_field(page, "Endpoint URL", ENDPOINT)
     fill_field(page, "Bucket", BUCKET)
-    fill_field(page, "Access Key ID", ACCESS_KEY)
-    fill_field(page, "Secret Access Key", SECRET_KEY)
+    fill_field(page, "Access Key ID", access_key)
+    fill_field(page, "Secret Access Key", secret_key)
     button(page, exact("Check connection")).click()
     page.wait_for_timeout(3000)
     button(page, exact("Save")).click()
@@ -666,6 +671,44 @@ def test_round_trip(page, clean_store):
         (".cs.", ".base."), besides=first_publish
     )
     assert published, "the browser published nothing"
+
+
+def choose_view_only(page):
+    """The question above the accounts on a browser's first run."""
+    choice = page.get_by_role("radio", name=re.compile(r"^View only")).first
+    choice.click(timeout=STEP_TIMEOUT_MS)
+    page.wait_for_timeout(500)
+    assert choice.get_attribute("aria-checked") == "true", "View only not taken"
+
+
+def wait_for_view_only_bar(page):
+    """The bar over every page, once an update has finished: its button is
+    away while one runs."""
+    button(page, exact("Update now")).wait_for(timeout=STEP_TIMEOUT_MS)
+
+
+def test_view_only(page, clean_store):
+    """A key that can only read (issue #4165): the browser connects, shows
+    the library, updates and opens again, offers no edit, and the bucket
+    never holds a file of its own."""
+    assert READ_ACCESS_KEY and READ_SECRET_KEY, "the store needs a read key"
+    trace_database(page)
+    wait_for_flutter(page)
+    choose_view_only(page)
+    connect_to_store(page, READ_ACCESS_KEY, READ_SECRET_KEY)
+    download_library(page)
+    rows = open_dive_list(page)
+    wait_for_view_only_bar(page)
+    button(page, exact("Update now")).click(timeout=STEP_TIMEOUT_MS)
+    wait_for_view_only_bar(page)
+
+    rows.first.click(timeout=STEP_TIMEOUT_MS)
+    page.wait_for_timeout(3000)
+    assert not page.get_by_role("button", name=exact("Unlock to edit")).count()
+
+    page.reload(wait_until="load")
+    wait_for_view_only_bar(page)
+    assert browser_objects() == [], "a view-only browser published"
 
 
 def test_sample_logbook(page, tmp_path):

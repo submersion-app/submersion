@@ -296,6 +296,8 @@ Building, serving and testing the browser app.
 - `scripts/web/check_sqlite3_wasm_lock.py`: checks the `sqlite3.wasm` pin.
 - `scripts/web/compile_workers.sh`: compiles the browser workers with
   dart2js.
+- `scripts/web/create_read_only_key.sh`: gives a running MinIO container a
+  key that can only read, for the view-only browser tests.
 - `scripts/web/serve_bundle.py`: serves a built bundle the way a configured
   host would.
 - `scripts/web/stage_hosted_site.py`: stages a release bundle for
