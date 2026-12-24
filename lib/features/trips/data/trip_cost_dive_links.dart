@@ -51,7 +51,7 @@ class TripCostDiveLinks {
 
   /// Makes [diveIds] the dives that count on [costId], taking each from any
   /// line it was on. A link that does not count right now is left alone, and
-  /// a dive that no longer exists is left out.
+  /// a dive that would not count on this line stays on the line it is on.
   ///
   /// [loaded] is the dives the change to [diveIds] was made from, when that
   /// was read earlier: only what differs between the two is written, so a
@@ -73,7 +73,7 @@ class TripCostDiveLinks {
         tripCostDiveId(diveId),
     ]);
     final added = wanted.difference(from).difference(held);
-    for (final diveId in await _existing(added.toList())) {
+    for (final diveId in await _countable(costId, added.toList())) {
       final id = tripCostDiveId(diveId);
       await _db
           .into(_db.tripCostDives)
@@ -97,17 +97,26 @@ class TripCostDiveLinks {
     }
   }
 
-  /// Those of [diveIds] that are still stored.
-  Future<List<String>> _existing(List<String> diveIds) async {
+  /// Those of [diveIds] that would count on [costId]: a dive chosen for it
+  /// may have been deleted or moved to another trip since.
+  Future<List<String>> _countable(String costId, List<String> diveIds) async {
     final found = <String>[];
     for (var i = 0; i < diveIds.length; i += _chunkSize) {
       final chunk = diveIds.skip(i).take(_chunkSize).toList();
-      final query = _db.selectOnly(_db.dives)
-        ..addColumns([_db.dives.id])
-        ..where(_db.dives.id.isIn(chunk));
-      found.addAll([
-        for (final row in await query.get()) row.read(_db.dives.id)!,
-      ]);
+      final marks = List.filled(chunk.length, '?').join(', ');
+      final rows = await _db
+          .customSelect(
+            'SELECT d.id AS dive_id FROM trip_costs tc '
+            'JOIN dives d ON d.id IN ($marks) '
+            'WHERE tc.id = ? '
+            "AND ${countedTripCostDiveSql(cost: 'tc', dive: 'd')}",
+            variables: [
+              for (final id in [...chunk, costId]) Variable<String>(id),
+            ],
+            readsFrom: {_db.tripCosts, _db.dives, _db.trips},
+          )
+          .get();
+      found.addAll([for (final row in rows) row.read<String>('dive_id')]);
     }
     return found;
   }

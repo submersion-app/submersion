@@ -214,6 +214,16 @@ void main() {
       expect(await divesOf('a'), ['early', 'late']);
     });
 
+    test('leaves a dive chosen in it with the trip it has moved to '
+        'since', () async {
+      final there = await repository.create(line(id: 'c', tripId: 'other'));
+      await run("UPDATE dives SET trip_id = 'other' WHERE id = 'third'");
+      await repository.update(there.copyWith(diveIds: ['third']));
+      await save(opened.copyWith(diveIds: ['early', 'late', 'third']));
+      expect(await divesOf('c'), ['third']);
+      expect(await divesOf('a'), ['early', 'late']);
+    });
+
     test('still writes the dives it adds and takes off', () async {
       await save(opened.copyWith(diveIds: ['late', 'third']));
       expect(await divesOf('a'), ['late', 'third']);

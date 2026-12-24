@@ -36,8 +36,9 @@ class DiveCostRows extends ConsumerWidget {
     final cost = session.valueOf(diveCostField);
     final currency = session.valueOf(diveCostCurrencyField);
     final centerId = dive.diveCenter?.id;
-    // The top trip's lines, which hold its side trips' too: a package paid
-    // on the parent covers a dive logged on one of its side trips.
+    // A package paid on the larger trip covers a dive logged on one of its
+    // side trips, but one on a side trip covers only the dives there. The
+    // provider gives the larger trip's lines and all its side trips'.
     final tripId = dive.tripId ?? dive.trip?.id;
     final parent = tripId == null
         ? null
@@ -47,7 +48,11 @@ class DiveCostRows extends ConsumerWidget {
         : ref.watch(diveCenterPricesProvider(centerId)).value ?? const [];
     final tripLines = tripId == null || !parent!.hasValue
         ? null
-        : ref.watch(tripCostsProvider(parent.value ?? tripId)).value;
+        : ref
+              .watch(tripCostsProvider(parent.value ?? tripId))
+              .value
+              ?.where((l) => l.tripId == tripId || l.tripId == parent.value)
+              .toList();
     // While the trip's lines are still being read, a paid package cannot
     // be ruled out, so nothing is offered yet.
     final tripLinesUnknown = tripId != null && tripLines == null;

@@ -129,6 +129,22 @@ void main() {
     expect(chosen, ['dv1', 'dv2', 'dv3']);
   });
 
+  testWidgets('a dive no longer on the trip does not fill the count', (
+    tester,
+  ) async {
+    await open(tester, costLine(quantity: 1, dives: ['gone', 'dv2']), [
+      costDive(2),
+      costDive(3),
+    ]);
+    expect(find.text(l.trips_costs_chooseCount(1, 2)), findsOneWidget);
+    expect(find.text(l.trips_costs_allUsed), findsNothing);
+    expect(tile(tester, 3).value, isFalse);
+    await tester.tap(find.byKey(const ValueKey('cost-dive-dv3')));
+    await tester.pumpAndSettle();
+    await confirm(tester);
+    expect(chosen, ['dv2', 'dv3']);
+  });
+
   testWidgets('a dive says what else already pays for it', (tester) async {
     final other = costLine(
       id: 'other',

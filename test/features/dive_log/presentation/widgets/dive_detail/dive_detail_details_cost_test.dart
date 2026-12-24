@@ -5,6 +5,7 @@ import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_details_section.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
+import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
@@ -22,9 +23,16 @@ void main() {
   setUp(setUpTestDatabase);
   tearDown(tearDownTestDatabase);
 
-  Future<void> pump(WidgetTester tester, TripCostStatus? status) async {
+  /// The dive on [tripId], a side trip of [parentTripId] if it has one, and
+  /// the line it is stored on, on trip t1.
+  Future<void> pump(
+    WidgetTester tester,
+    TripCostStatus? status, {
+    String tripId = 't1',
+    String? parentTripId,
+  }) async {
     final dive = createTestDiveWithBottomTime().copyWith(
-      tripId: 't1',
+      tripId: tripId,
       cost: 45,
       costCurrency: 'EUR',
     );
@@ -69,6 +77,9 @@ void main() {
         overrides: [
           ...overrides,
           diveTripCostProvider(dive.id).overrideWith((ref) async => line),
+          parentTripIdProvider(
+            tripId,
+          ).overrideWith((ref) async => parentTripId),
         ],
       ),
     );
@@ -93,6 +104,22 @@ void main() {
     expect(find.text(typed), findsOneWidget);
     expect(find.text(l.diveLog_detail_label_plannedCost), findsOneWidget);
     expect(find.text(share), findsOneWidget);
+  });
+
+  testWidgets("a line on the larger trip gives a side trip's dive its "
+      'cost', (tester) async {
+    await pump(tester, TripCostStatus.paid, tripId: 'side', parentTripId: 't1');
+    expect(find.text(share), findsOneWidget);
+    expect(find.text(typed), findsNothing);
+  });
+
+  // The page holds the move; the link is as stored until Save.
+  testWidgets('a dive just moved to another trip has its own cost again', (
+    tester,
+  ) async {
+    await pump(tester, TripCostStatus.paid, tripId: 't2');
+    expect(find.text(typed), findsOneWidget);
+    expect(find.text(share), findsNothing);
   });
 
   testWidgets('no line leaves the typed cost', (tester) async {

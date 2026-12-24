@@ -24,6 +24,7 @@ import 'package:submersion/features/dive_log/presentation/formatters/dive_type_l
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
+import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_visibility_scale_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/part_of_trip_link.dart';
@@ -47,10 +48,7 @@ class DiveDetailsSection extends ConsumerWidget {
     final units = ref.watch(unitFormatterProvider);
     final title = context.l10n.diveLog_detail_section_details;
     final defaultCurrency = ref.watch(defaultCurrencyProvider);
-    // Only a dive on a trip can be on one of its cost lines.
-    final tripCost = dive.tripId == null
-        ? null
-        : ref.watch(diveTripCostProvider(dive.id)).value;
+    final tripCost = _tripCost(ref);
 
     return Card(
       child: Padding(
@@ -225,6 +223,18 @@ class DiveDetailsSection extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// The trip cost line the dive is on (issue #5959), while it can still
+  /// count: during a sitting the dive may be held on another trip, and the
+  /// line is as stored until Save.
+  TripCost? _tripCost(WidgetRef ref) {
+    final tripId = dive.tripId;
+    if (tripId == null) return null;
+    final line = ref.watch(diveTripCostProvider(dive.id)).value;
+    if (line == null || line.tripId == tripId) return line;
+    final parent = ref.watch(parentTripIdProvider(tripId)).value;
+    return line.tripId == parent ? line : null;
   }
 
   Widget _buildTripRow(BuildContext context) {

@@ -72,9 +72,10 @@ void main() {
           ),
           tripCostsProvider('s1').overrideWith((ref) async => sideTripLines),
           parentTripIdProvider('t1').overrideWith((ref) async => null),
-          parentTripIdProvider(
-            's1',
-          ).overrideWith((ref) async => sideTripParent),
+          for (final side in ['s1', 's2'])
+            parentTripIdProvider(
+              side,
+            ).overrideWith((ref) async => sideTripParent),
         ].cast(),
         child: MaterialApp(
           locale: const Locale('en'),
@@ -261,6 +262,41 @@ void main() {
       );
       expect(find.text(note), findsOneWidget);
       expect(find.byTooltip(l.diveLog_edit_costFromPriceList), findsNothing);
+    });
+
+    group('of a side trip', () {
+      final offer = find.byTooltip(l.diveLog_edit_costFromPriceList);
+
+      for (final (where, trip, offered) in [
+        ('beside its own', 's1', true),
+        ('of the trip it is on', 't1', true),
+        ('it is on', 's2', false),
+      ]) {
+        testWidgets('$where, with dives left, '
+            '${offered ? 'leaves' : 'holds back'} the offer', (tester) async {
+          await pump(
+            tester,
+            dive: dive.copyWith(tripId: trip),
+            tripLines: [
+              boats(TripCostStatus.paid, ['x']).copyWith(tripId: 's2'),
+            ],
+          );
+          expect(offer, offered ? findsOneWidget : findsNothing);
+        });
+      }
+
+      testWidgets('the dive has just left does not set its cost', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          dive: dive.copyWith(tripId: 's1'),
+          tripLines: [
+            boats(TripCostStatus.paid, [dive.id]).copyWith(tripId: 's2'),
+          ],
+        );
+        expect(find.text(note), findsNothing);
+      });
     });
 
     testWidgets('a ninth dive is offered the single price', (tester) async {

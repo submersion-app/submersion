@@ -244,9 +244,9 @@ class TripCostsTab extends ConsumerWidget {
     );
   }
 
-  /// What the sheets read besides the lines, or null when it is not to be
-  /// had: a failed read is tried again for a while, and a sheet opens without
-  /// it rather than wait for that.
+  /// What the sheets read besides the lines: as read before when a new read
+  /// fails or is slow, or null when there is none. A failed read is tried
+  /// again for a while, and a sheet opens without it rather than wait.
   Future<TripCostInputs?> _inputs(WidgetRef ref) async {
     final provider = tripCostInputsProvider(trip.id);
     final read = ref.read(provider);
@@ -254,9 +254,15 @@ class TripCostsTab extends ConsumerWidget {
     try {
       return await ref.read(provider.future).timeout(_inputsWait);
     } catch (_) {
-      return null;
+      return read.value;
     }
   }
+
+  /// Whether the trip page is still the one in front: a tap waits for what
+  /// its sheet needs, and by then another may have opened one, or the diver
+  /// gone on to another page.
+  static bool _isInFront(BuildContext context) =>
+      ModalRoute.of(context)?.isCurrent ?? true;
 
   /// Opens the line sheet for [cost] of [lines], a new line when null, and
   /// holds what it returns in the sitting.
@@ -269,7 +275,7 @@ class TripCostsTab extends ConsumerWidget {
     final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
     if (diverId == null || !context.mounted) return;
     final inputs = await _inputs(ref);
-    if (!context.mounted) return;
+    if (!context.mounted || !_isInFront(context)) return;
     final edit = await showTripCostLineSheet(
       context,
       trip: trip,
@@ -303,7 +309,7 @@ class TripCostsTab extends ConsumerWidget {
     final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
     if (diverId == null || !context.mounted) return;
     final inputs = await _inputs(ref);
-    if (!context.mounted) return;
+    if (!context.mounted || !_isInFront(context)) return;
     final added = await showTripCostEstimateSheet(
       context,
       trip: trip,

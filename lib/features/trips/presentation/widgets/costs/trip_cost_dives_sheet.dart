@@ -72,9 +72,13 @@ class _TripCostDivesSheetState extends ConsumerState<TripCostDivesSheet> {
   @override
   void initState() {
     super.initState();
-    _ticked = widget.line.diveIds.toSet();
+    // Those in the list: one that has left the trip has no row to untick.
+    _ticked = {
+      for (final dive in widget.dives)
+        if (widget.line.diveIds.contains(dive.id)) dive.id,
+    };
     // Only the first time: a dive the diver took off stays off.
-    if (_ticked.isEmpty) _ticked = _suggested().toSet();
+    if (widget.line.diveIds.isEmpty) _ticked = _suggested().toSet();
   }
 
   /// The dives still worth ticking, given what is ticked now.

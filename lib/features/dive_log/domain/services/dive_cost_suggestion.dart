@@ -36,10 +36,13 @@ DiveCenterPrice? suggestedDivePrice({
   return best;
 }
 
-/// Whether a dive is on one of its trip's cost lines, or may still belong on
-/// one (issue #5959): a package paid at its centre that has dives left, or
-/// that never said how many it covers. Once every such package is used up, a
-/// further dive was paid for some other way.
+/// Whether a dive is on one of [tripLines], or may still belong on one (issue
+/// #5959): a package paid at its centre that has dives left, or that never
+/// said how many it covers. Once every such package is used up, a further
+/// dive was paid for some other way.
+///
+/// [tripLines] are those that can cover the dive: on its trip, or on the
+/// larger trip that one is a side trip of.
 bool mayBelongToPackage({
   required String diveId,
   required String? centerId,
