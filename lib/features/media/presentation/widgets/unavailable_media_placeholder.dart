@@ -25,26 +25,10 @@ class UnavailableMediaPlaceholder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final scheme = theme.colorScheme;
     final onMessageTap = this.onMessageTap;
-    final message = Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(_iconFor(data), size: iconSize, color: scheme.outline),
-        const SizedBox(height: 4),
-        Text(
-          _messageFor(context, data),
-          textAlign: TextAlign.center,
-          style: theme.textTheme.bodySmall?.copyWith(color: scheme.outline),
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-        ),
-      ],
-    );
+    final message = UnavailableMediaMessage(data: data, iconSize: iconSize);
     return Container(
-      color: scheme.surfaceContainerHighest,
+      color: Theme.of(context).colorScheme.surfaceContainerHighest,
       alignment: Alignment.center,
       padding: const EdgeInsets.all(8),
       child: FittedBox(
@@ -53,6 +37,40 @@ class UnavailableMediaPlaceholder extends StatelessWidget {
             ? message
             : FirstTapDetector(onTap: onMessageTap, child: message),
       ),
+    );
+  }
+}
+
+/// The icon and words of an [UnavailableMediaPlaceholder], for a page that
+/// lays something out with them.
+class UnavailableMediaMessage extends StatelessWidget {
+  const UnavailableMediaMessage({
+    super.key,
+    required this.data,
+    this.iconSize = 32,
+  });
+
+  final UnavailableData data;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = theme.colorScheme.outline;
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(_iconFor(data), size: iconSize, color: color),
+        const SizedBox(height: 4),
+        Text(
+          _messageFor(context, data),
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall?.copyWith(color: color),
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+        ),
+      ],
     );
   }
 

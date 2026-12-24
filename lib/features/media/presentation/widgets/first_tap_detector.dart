@@ -9,17 +9,22 @@ import 'package:flutter/widgets.dart';
 /// claims the tap as the finger lifts, before that choice is made. A swipe
 /// or a pinch has ruled a tap out by then, so both still reach the pager.
 class FirstTapDetector extends StatelessWidget {
-  const FirstTapDetector({super.key, required this.onTap, required this.child});
+  const FirstTapDetector({
+    super.key,
+    required this.onTap,
+    this.excludeFromSemantics = false,
+    required this.child,
+  });
 
   final VoidCallback onTap;
+
+  /// For a [child] that already tells screen readers it is a button.
+  final bool excludeFromSemantics;
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    // Said here: a recognizer of its own type gives screen readers no tap.
-    onTap: onTap,
-    child: RawGestureDetector(
+  Widget build(BuildContext context) {
+    final detector = RawGestureDetector(
       behavior: HitTestBehavior.opaque,
       excludeFromSemantics: true,
       gestures: {
@@ -30,8 +35,11 @@ class FirstTapDetector extends StatelessWidget {
             ),
       },
       child: child,
-    ),
-  );
+    );
+    if (excludeFromSemantics) return detector;
+    // Said here: a recognizer of its own type gives screen readers no tap.
+    return Semantics(button: true, onTap: onTap, child: detector);
+  }
 }
 
 class _FirstTapRecognizer extends TapGestureRecognizer {

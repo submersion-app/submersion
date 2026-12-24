@@ -749,19 +749,13 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
             ),
           // The viewer offers the ways back to a photo outside a limited
           // selection (spec 6.3); a grid tile has no room for buttons and
-          // shows the placeholder alone. Only the viewer sets the flag, and
-          // it lays this out in bounded height.
+          // shows the placeholder alone. Only the viewer sets the flag.
           UnavailableData(
             kind: UnavailableKind.accessDenied,
             limitedAccess: true,
           )
               when widget.showAccessActions =>
-            Column(
-              children: [
-                Expanded(child: UnavailableMediaPlaceholder(data: data)),
-                LimitedAccessActions(onChanged: _retry),
-              ],
-            ),
+            LimitedAccessPage(data: data, onChanged: _retry),
           UnavailableData() => UnavailableMediaPlaceholder(data: data),
         };
       },

@@ -15,6 +15,7 @@ import 'package:submersion/features/media/domain/services/media_source_resolver.
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/pages/site_media_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
+import 'package:submersion/features/media/presentation/providers/photo_access_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/site_media_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
@@ -298,6 +299,48 @@ void main() {
 
     expect(resolver.resolvedFullSize, ['m1', 'm1']);
     expect(find.text('1 / 1'), findsOneWidget, reason: 'the controls stay');
+  });
+
+  testWidgets('a photo outside the allowed ones can be allowed from here', (
+    tester,
+  ) async {
+    final actions = RecordingPhotoAccessActions();
+    await pumpViewer(
+      tester,
+      items: [first],
+      resolver: FakeLocalFileResolver(
+        const UnavailableData(
+          kind: UnavailableKind.accessDenied,
+          limitedAccess: true,
+        ),
+      ),
+      extraOverrides: [photoAccessActionsProvider.overrideWithValue(actions)],
+    );
+
+    // Both with the controls showing, whose bar once covered the buttons,
+    // and with them hidden, when the layer that shows them took the tap.
+    for (final hidden in [false, true]) {
+      if (hidden) {
+        await tester.tapAt(const Offset(400, 150));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.text('1 / 1'), findsNothing);
+      }
+      for (final (button, call) in [
+        ('Allow full access', 'settings'),
+        ('Choose photo again', 'choose'),
+      ]) {
+        actions.calls.clear();
+        await tester.tap(find.text(button), warnIfMissed: false);
+        await tester.pump(const Duration(milliseconds: 500));
+
+        expect(actions.calls, [call], reason: '$button, hidden: $hidden');
+        expect(
+          find.text('1 / 1'),
+          hidden ? findsNothing : findsOneWidget,
+          reason: 'the controls stay as they were',
+        );
+      }
+    }
   });
 
   testWidgets('a video keeps its poster and gets no stand-in', (tester) async {

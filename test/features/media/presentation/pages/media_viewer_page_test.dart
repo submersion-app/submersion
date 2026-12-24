@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
+import 'package:submersion/features/media/data/services/photo_access_actions.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
@@ -12,6 +13,7 @@ import 'package:submersion/features/media/domain/value_objects/media_source_data
 import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
 import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
+import 'package:submersion/features/media/presentation/providers/photo_access_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/media/presentation/widgets/media_viewer_still_loading.dart';
 import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
@@ -23,7 +25,7 @@ import '../../../../helpers/marine_life_id_off.dart';
 import '../../../../helpers/system_ui_calls.dart';
 import '../../../media_store/support/fake_local_file_resolver.dart';
 import '../support/media_widget_harness.dart'
-    show ThumbnailOnlyResolver, onePixelPng;
+    show RecordingPhotoAccessActions, ThumbnailOnlyResolver, onePixelPng;
 
 class _UnavailableResolver implements MediaSourceResolver {
   _UnavailableResolver(this.sourceType);
@@ -92,12 +94,15 @@ void main() {
     required String initialMediaId,
     bool showGoToDive = false,
     MediaSourceResolver? resolver,
+    PhotoAccessActions? accessActions,
   }) async {
     await tester.runAsync(() async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             sharedPreferencesProvider.overrideWithValue(prefs),
+            if (accessActions != null)
+              photoAccessActionsProvider.overrideWithValue(accessActions),
             mediaSourceResolverRegistryProvider.overrideWithValue(
               MediaSourceResolverRegistry({
                 MediaSourceType.platformGallery:
@@ -264,6 +269,49 @@ void main() {
       expect(toolbar, findsNothing);
     });
   }
+
+  testWidgets('a photo outside the allowed ones can be allowed from here', (
+    tester,
+  ) async {
+    final actions = RecordingPhotoAccessActions();
+    await pump(
+      tester,
+      mediaList: [item('a')],
+      initialMediaId: 'a',
+      resolver: FakeLocalFileResolver(
+        const UnavailableData(
+          kind: UnavailableKind.accessDenied,
+          limitedAccess: true,
+        ),
+      ),
+      accessActions: actions,
+    );
+
+    // Both with the controls showing, whose bar once covered the buttons,
+    // and with them hidden, when the layer that shows them took the tap.
+    for (final hidden in [false, true]) {
+      if (hidden) {
+        await tester.tapAt(const Offset(400, 150));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.text('1 / 1'), findsNothing);
+      }
+      for (final (button, call) in [
+        ('Allow full access', 'settings'),
+        ('Choose photo again', 'choose'),
+      ]) {
+        actions.calls.clear();
+        await tester.tap(find.text(button), warnIfMissed: false);
+        await tester.pump(const Duration(milliseconds: 500));
+
+        expect(actions.calls, [call], reason: '$button, hidden: $hidden');
+        expect(
+          find.text('1 / 1'),
+          hidden ? findsNothing : findsOneWidget,
+          reason: 'the controls stay as they were',
+        );
+      }
+    }
+  });
 
   testWidgets('a single item gets no arrows', (tester) async {
     await pump(tester, mediaList: [item('a')], initialMediaId: 'a');

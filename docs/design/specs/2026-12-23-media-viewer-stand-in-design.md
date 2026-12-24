@@ -67,6 +67,10 @@ photo-library originals as files (#4700).
   A tap on the words tries again, and they go while it does; a tap anywhere else
   shows or hides the controls as usual. The viewers' own tap layer used to take
   every tap, so the tile never did retry there; the words now claim theirs.
+- **Photos outside a limited selection.** "Allow full access" and "Choose photo
+  again" sat at the bottom of the page, under the viewers' bottom bar, and the
+  same tap layer took their taps once the bar was hidden. They now sit in the
+  middle, right below the message, and claim their own taps like the retry.
 - **Orphaned rows** get no stand-in, matching the gallery's rule: the answer is
   most likely the missing-file message.
 - **Image size and readiness** are still reported by the full image only.

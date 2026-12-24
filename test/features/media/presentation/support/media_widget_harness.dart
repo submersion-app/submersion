@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/features/media/data/repositories/media_aspect_cache_repository.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
+import 'package:submersion/features/media/data/services/photo_access_actions.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
@@ -85,6 +86,18 @@ class ThumbnailOnlyResolver extends FakeLocalFileResolver {
 
   @override
   Future<MediaSourceData> resolve(MediaItem item) => _never.future;
+}
+
+/// Records which system hand-offs a photo outside a limited selection asked
+/// for, instead of leaving the app.
+class RecordingPhotoAccessActions implements PhotoAccessActions {
+  final calls = <String>[];
+
+  @override
+  Future<void> openSettings() async => calls.add('settings');
+
+  @override
+  Future<void> chooseMorePhotos() async => calls.add('choose');
 }
 
 /// Media item factory for widget tests. Defaults to a local-file photo,
