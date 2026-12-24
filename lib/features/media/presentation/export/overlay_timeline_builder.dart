@@ -8,6 +8,7 @@ import 'package:submersion_transcoder/submersion_transcoder.dart';
 
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/media/domain/overlay_export/exported_divers.dart';
 import 'package:submersion/features/media/domain/overlay_export/face_second_runs.dart';
 import 'package:submersion/features/media/domain/overlay_export/layer_availability.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
@@ -40,6 +41,9 @@ class OverlaySources {
     required this.units,
     this.diveReason,
     this.speciesReason,
+    this.diverTracks = const [],
+    this.diverMarks = const [],
+    this.diverReason,
     this.scannedMs,
     this.videoMs,
   });
@@ -71,6 +75,18 @@ class OverlaySources {
 
   /// Why species names cannot be drawn, or null.
   final LayerUnavailable? speciesReason;
+
+  /// A video's named divers (issue #5887).
+  final List<ExportedDiverTrack> diverTracks;
+
+  /// A photo's named divers.
+  final List<ExportedDiverMark> diverMarks;
+
+  /// Why diver names cannot be drawn, or null.
+  final LayerUnavailable? diverReason;
+
+  /// How many named divers the item carries.
+  int get namedDiverCount => diverTracks.length + diverMarks.length;
 
   /// How much of a video its scan has covered, when it has not covered it
   /// all: labels are drawn only there.
