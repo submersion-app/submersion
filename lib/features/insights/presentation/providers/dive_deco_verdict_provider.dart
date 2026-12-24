@@ -20,15 +20,24 @@ import 'package:submersion/features/insights/presentation/providers/insights_pro
 // autoDispose: one per dive opened; released once the preset is picked.
 final diveDecoVerdictProvider = FutureProvider.autoDispose
     .family<bool?, String>((ref, diveId) async {
-      final scan = await ref
-          .read(insightsRepositoryProvider)
-          .scanRecordedDecoSignals(statsScoped: false, onlyDiveIds: {diveId});
-      if (scan.recordedDeco.contains(diveId)) return true;
-      if (scan.recordedNoDeco.contains(diveId)) return false;
-      final revision = scan.needsCompute[diveId];
-      if (revision == null) return null;
-      final verdicts = await const DecoClassificationService().classify(ref, {
-        diveId: revision,
-      });
-      return verdicts[diveId];
+      // Held until the answer is in. The chart state stops listening the
+      // moment another dive is shown, and without the link this provider
+      // would be disposed between its awaits and carry on with a dead ref.
+      // What it finishes is kept in the classification's own cache.
+      final link = ref.keepAlive();
+      try {
+        final scan = await ref
+            .read(insightsRepositoryProvider)
+            .scanRecordedDecoSignals(statsScoped: false, onlyDiveIds: {diveId});
+        if (scan.recordedDeco.contains(diveId)) return true;
+        if (scan.recordedNoDeco.contains(diveId)) return false;
+        final revision = scan.needsCompute[diveId];
+        if (revision == null) return null;
+        final verdicts = await const DecoClassificationService().classify(ref, {
+          diveId: revision,
+        });
+        return verdicts[diveId];
+      } finally {
+        link.close();
+      }
     });

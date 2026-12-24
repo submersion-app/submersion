@@ -106,13 +106,6 @@ final estimatedTankPressuresProvider = FutureProvider.autoDispose
       // recording's length stretch it (#4300). Null is one series of every
       // source, drawn from dive.profile.
       final active = ref.watch(activeSourceProfileProvider(diveId));
-      // Read synchronously, before the first await, so the dependency is
-      // registered while the provider is certainly still alive.
-      // The chart's own switch, which the chart preset in effect sets
-      // (issue #5504); it seeds from the diver's default.
-      final showEstimates = ref.watch(
-        profileLegendProvider.select((s) => s.showEstimatedTankPressure),
-      );
       final real = await realFuture;
       final dive = await diveFuture;
       if (dive == null) {
@@ -122,12 +115,6 @@ final estimatedTankPressuresProvider = FutureProvider.autoDispose
       // pressure trace would be fabricated rather than measured (issue #731).
       // Real transmitter samples, if the dive has any, still pass through.
       if (dive.isGauge) {
-        return EstimatedTankPressures(real, const <String>{});
-      }
-      // The diver can switch estimates off entirely (issue #731). Gating here
-      // rather than at the chart means the series never exists, so no legend
-      // chip, tooltip row, or "(est.)" label survives anywhere.
-      if (!showEstimates) {
         return EstimatedTankPressures(real, const <String>{});
       }
       final inputs = computerGasInputs(
@@ -150,20 +137,40 @@ final estimatedTankPressuresProvider = FutureProvider.autoDispose
 /// series with their estimates) once it has loaded, else the [measured]
 /// series alone, so the chart still draws what was recorded while the
 /// estimates load or if they fail. Null when neither has loaded.
+///
+/// With [showEstimates] off the measured series are all there is: the diver
+/// can switch estimates off entirely (issue #731), and then no estimated
+/// series reaches a chart, so no legend chip, tooltip row or "(est.)" label
+/// survives anywhere.
 EstimatedTankPressures? chartTankSeries(
   EstimatedTankPressures? estimated,
-  Map<String, List<TankPressurePoint>>? measured,
-) =>
-    estimated ??
+  Map<String, List<TankPressurePoint>>? measured, {
+  bool showEstimates = true,
+}) =>
+    (showEstimates ? estimated : null) ??
     (measured == null ? null : EstimatedTankPressures(measured, const {}));
+
+/// Whether the chart in [ref]'s scope draws estimated cylinder pressure:
+/// its own chart state's switch, which seeds from the diver's default and
+/// which a chart preset sets (issue #5504). Read per chart, so one with a
+/// state of its own (Home, the planner) follows that state, not the dive
+/// log's.
+bool watchShowEstimatedTankPressure(WidgetRef ref) =>
+    ref.watch(profileLegendProvider.select((s) => s.showEstimatedTankPressure));
 
 /// [chartTankSeries] for [diveId]. Every profile chart and the Cylinders
 /// card, which follows the chart's cursor (issue #4291), read their lines
 /// through this, so they always draw the same ones.
-EstimatedTankPressures? watchChartTankSeries(WidgetRef ref, String diveId) =>
-    chartTankSeries(
-      ref.watch(estimatedTankPressuresProvider(diveId).select((a) => a.value)),
-      ref.watch(
-        activeSourceTankPressuresProvider(diveId).select((a) => a.value),
-      ),
-    );
+EstimatedTankPressures? watchChartTankSeries(WidgetRef ref, String diveId) {
+  final showEstimates = watchShowEstimatedTankPressure(ref);
+  return chartTankSeries(
+    // Not read at all while the switch is off, so nothing is synthesized.
+    showEstimates
+        ? ref.watch(
+            estimatedTankPressuresProvider(diveId).select((a) => a.value),
+          )
+        : null,
+    ref.watch(activeSourceTankPressuresProvider(diveId).select((a) => a.value)),
+    showEstimates: showEstimates,
+  );
+}

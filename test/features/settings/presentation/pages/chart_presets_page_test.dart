@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -272,6 +274,37 @@ void main() {
         .widgetList<ChartPresetTile>(find.byType(ChartPresetTile))
         .map((tile) => tile.preset.name);
     expect(names, ['Mine', 'Tech CCR', 'Reef']);
+  });
+
+  testWidgets('a dropped row stays where it was dropped while it is saved', (
+    tester,
+  ) async {
+    final repo = await open(tester, presets: _three);
+    final write = Completer<void>();
+    repo.hold = write.future;
+
+    final handle = find.byKey(chartPresetDragHandleKey('c'));
+    final top = tester.getTopLeft(find.byType(ChartPresetTile).first);
+    final gesture = await tester.startGesture(tester.getCenter(handle));
+    await tester.pump();
+    final distance = top.dy - 40 - tester.getCenter(handle).dy;
+    for (var i = 1; i <= 10; i++) {
+      await gesture.moveBy(Offset(0, distance / 10));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await gesture.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    List<String> shown() => tester
+        .widgetList<ChartPresetTile>(find.byType(ChartPresetTile))
+        .map((tile) => tile.preset.name)
+        .toList();
+    expect(shown(), ['Mine', 'Tech CCR', 'Reef'], reason: 'not yet stored');
+
+    write.complete();
+    await tester.pumpAndSettle();
+    expect(shown(), ['Mine', 'Tech CCR', 'Reef']);
   });
 
   testWidgets('thirty presets with 40-character names fit a phone', (

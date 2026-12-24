@@ -149,25 +149,23 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
                 labelText: l10n.settings_chartPresets_nameLabel,
                 border: const OutlineInputBorder(),
               ),
-              onSubmitted: (_) => _rename(preset),
+              onSubmitted: (_) => _rename(),
               onTapOutside: (_) {
                 FocusManager.instance.primaryFocus?.unfocus();
-                _rename(preset);
+                _rename();
               },
             ),
           ),
           ChartPresetRuleSection(
             rule: preset.rule,
-            onChanged: (rule) => _save(preset.copyWith(rule: rule)),
+            onChanged: (rule) => _save((p) => p.copyWith(rule: rule)),
           ),
           ChartPresetSwitchGroups(
             values: preset.values,
             onSwitchChanged: (s, on) =>
-                _save(preset.copyWith(values: preset.values.withSwitch(s, on))),
+                _save((p) => p.copyWith(values: p.values.withSwitch(s, on))),
             onRightAxisChanged: (ProfileRightAxisMetric metric) => _save(
-              preset.copyWith(
-                values: preset.values.withRightAxisMetric(metric),
-              ),
+              (p) => p.copyWith(values: p.values.withRightAxisMetric(metric)),
             ),
           ),
         ],
@@ -192,28 +190,47 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
     body: body,
   );
 
+  /// The preset as this page last left it: an edit still being written, or
+  /// the stored one. Every change starts from this, never from the copy a
+  /// control captured when the page last built, so two changes made before
+  /// a rebuild both land.
+  ChartPreset? get _latest =>
+      _edited ?? _stored(ref.read(chartPresetsProvider).value);
+
   /// Saves the name in the field. An empty one is refused: the field goes
   /// back to the name the preset has.
-  Future<void> _rename(ChartPreset preset) async {
+  Future<void> _rename() async {
+    final current = _latest;
+    if (current == null) return;
     final name = validChartPresetName(_name.text);
-    if (name == null || name == preset.name) {
-      _name.text = preset.name;
+    if (name == null || name == current.name) {
+      _name.text = current.name;
       return;
     }
     _name.text = name;
-    setState(() => _edited = preset.copyWith(name: name));
-    await ref.read(chartPresetRepositoryProvider).rename(preset.id, name);
-    ref.invalidate(chartPresetsProvider);
+    final repository = ref.read(chartPresetRepositoryProvider);
+    setState(() => _edited = current.copyWith(name: name));
+    await repository.rename(current.id, name);
+    // The page may have been left while the write ran.
+    if (mounted) ref.invalidate(chartPresetsProvider);
   }
 
-  /// Writes [next]'s switches, axis metric and rule on top of the config as
-  /// it was stored, so keys a newer version wrote are kept.
-  Future<void> _save(ChartPreset next) async {
+  /// Applies [change] to the preset and writes its switches, axis metric
+  /// and rule on top of the config as it was stored, so keys a newer
+  /// version wrote are kept.
+  Future<void> _save(ChartPreset Function(ChartPreset preset) change) async {
+    final current = _latest;
+    if (current == null) return;
+    final next = change(current);
+    final repository = ref.read(chartPresetRepositoryProvider);
     setState(() => _edited = next);
-    await ref
-        .read(chartPresetRepositoryProvider)
-        .updateConfig(next.id, next.values, next.rule, raw: next.rawConfig);
-    ref.invalidate(chartPresetsProvider);
+    await repository.updateConfig(
+      next.id,
+      next.values,
+      next.rule,
+      raw: next.rawConfig,
+    );
+    if (mounted) ref.invalidate(chartPresetsProvider);
   }
 
   /// Makes a copy named after [preset] ("Tech CCR copy") directly after it,
@@ -238,7 +255,8 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
           values: preset.values,
           afterId: preset.id,
         );
+    if (!mounted) return;
     ref.invalidate(chartPresetsProvider);
-    if (mounted) context.pushReplacement(chartPresetEditorLocation(copy.id));
+    context.pushReplacement(chartPresetEditorLocation(copy.id));
   }
 }

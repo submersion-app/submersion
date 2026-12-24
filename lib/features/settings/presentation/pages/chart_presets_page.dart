@@ -120,10 +120,17 @@ class _ChartPresetsPageState extends ConsumerState<ChartPresetsPage> {
   }
 
   Future<void> _reorder(List<String> orderedIds) async {
-    final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
-    if (diverId == null || !mounted) return;
+    // Shown at once, before anything is awaited: otherwise the dropped row
+    // is drawn back in its old place until the write lands.
     setState(() => _droppedOrder = orderedIds);
-    await ref.read(chartPresetRepositoryProvider).reorder(diverId, orderedIds);
+    final repository = ref.read(chartPresetRepositoryProvider);
+    final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
+    if (diverId != null) await repository.reorder(diverId, orderedIds);
+    if (!mounted) return;
+    if (diverId == null) {
+      setState(() => _droppedOrder = null);
+      return;
+    }
     ref.invalidate(chartPresetsProvider);
   }
 
@@ -145,8 +152,9 @@ class _ChartPresetsPageState extends ConsumerState<ChartPresetsPage> {
           name: name,
           values: ref.read(defaultChartPresetValuesProvider),
         );
+    if (!mounted) return;
     ref.invalidate(chartPresetsProvider);
-    if (mounted) await context.push(chartPresetEditorLocation(created.id));
+    await context.push(chartPresetEditorLocation(created.id));
   }
 
   /// Deletes [preset] at once, with an Undo that puts it back in its place.
@@ -157,7 +165,8 @@ class _ChartPresetsPageState extends ConsumerState<ChartPresetsPage> {
     // outlives the page, so Undo can be tapped after the diver leaves it.
     final container = ProviderScope.containerOf(context, listen: false);
     await ref.read(chartPresetRepositoryProvider).delete(preset.id);
-    ref.invalidate(chartPresetsProvider);
+    // Through the container: the page may have been left meanwhile.
+    container.invalidate(chartPresetsProvider);
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(

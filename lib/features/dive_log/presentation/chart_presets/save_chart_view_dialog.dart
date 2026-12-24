@@ -46,6 +46,9 @@ class _SaveChartViewDialogState extends ConsumerState<_SaveChartViewDialog> {
   var _nameRefused = false;
   var _saving = false;
 
+  /// What went wrong with the last attempt, shown until the next one.
+  Object? _failure;
+
   /// The preset to replace: the one in effect until the diver picks another.
   late String _targetId = ref.read(profileLegendProvider).presetId;
 
@@ -56,58 +59,79 @@ class _SaveChartViewDialogState extends ConsumerState<_SaveChartViewDialog> {
   }
 
   Future<void> _save(List<ChartPreset> named) async {
-    final legend = ref.read(profileLegendProvider.notifier);
-    final values = chartPresetValuesOfLegend(
-      ref.read(profileLegendProvider),
-      fallbackAxis: ref.read(settingsProvider).defaultRightAxisMetric,
-    );
-    final repository = ref.read(chartPresetRepositoryProvider);
     final target = named.where((preset) => preset.id == _targetId).firstOrNull;
-    final String savedId;
-    if (!_replace) {
-      final name = validChartPresetName(_name.text);
-      if (name == null) {
-        setState(() => _nameRefused = true);
-        return;
-      }
-      setState(() => _saving = true);
-      final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
-      if (diverId == null) {
-        if (mounted) Navigator.of(context).pop();
-        return;
-      }
-      final created = await repository.create(
-        diverId: diverId,
-        name: name,
-        values: values,
-      );
-      savedId = created.id;
-    } else if (target == null) {
-      // Default, which is the diver's settings: one write for all of it.
-      setState(() => _saving = true);
-      await ref
-          .read(settingsProvider.notifier)
-          .updateChartDefaults(
-            (settings) => settingsWithChartPresetValues(settings, values),
-          );
-      savedId = kDefaultChartPresetId;
-    } else {
-      setState(() => _saving = true);
-      // The target keeps its name, its rule and any keys a newer version
-      // wrote into its config.
-      await repository.updateConfig(
-        target.id,
-        values,
-        target.rule,
-        raw: target.rawConfig,
-      );
-      savedId = target.id;
+    final name = _replace ? null : validChartPresetName(_name.text);
+    if (!_replace && name == null) {
+      setState(() => _nameRefused = true);
+      return;
     }
-    // The list holds the saved preset before the chart state names it.
-    ref.invalidate(chartPresetsProvider);
-    await ref.read(chartPresetsProvider.future);
-    legend.markSavedAs(savedId);
-    if (mounted) Navigator.of(context).pop();
+    // Everything is read before the first await: the dialog can be closed
+    // while the write runs, and `ref` and `context` go with it.
+    final container = ProviderScope.containerOf(context, listen: false);
+    final navigator = Navigator.of(context);
+    final legend = container.read(profileLegendProvider.notifier);
+    final values = chartPresetValuesOfLegend(
+      container.read(profileLegendProvider),
+      fallbackAxis: container.read(settingsProvider).defaultRightAxisMetric,
+    );
+    final repository = container.read(chartPresetRepositoryProvider);
+
+    setState(() {
+      _saving = true;
+      _failure = null;
+    });
+    try {
+      final String savedId;
+      if (name != null) {
+        final diverId = await container.read(
+          validatedCurrentDiverIdProvider.future,
+        );
+        if (diverId == null) {
+          // No diver to save for: nothing to do but close.
+          if (mounted) navigator.pop();
+          return;
+        }
+        final created = await repository.create(
+          diverId: diverId,
+          name: name,
+          values: values,
+        );
+        savedId = created.id;
+      } else if (target == null) {
+        // Default, which is the diver's settings: one write for all of it.
+        await container
+            .read(settingsProvider.notifier)
+            .updateChartDefaults(
+              (settings) => settingsWithChartPresetValues(settings, values),
+            );
+        savedId = kDefaultChartPresetId;
+      } else {
+        // The target keeps its name, its rule and any keys a newer version
+        // wrote into its config.
+        await repository.updateConfig(
+          target.id,
+          values,
+          target.rule,
+          raw: target.rawConfig,
+        );
+        savedId = target.id;
+      }
+      // The list holds the saved preset before the chart state names it.
+      container.invalidate(chartPresetsProvider);
+      await container.read(chartPresetsProvider.future);
+      legend.markSavedAs(savedId);
+    } catch (error) {
+      // A write that failed leaves the dialog open, saying so, for another
+      // try. Nothing was marked as saved.
+      if (mounted) {
+        setState(() {
+          _saving = false;
+          _failure = error;
+        });
+      }
+      return;
+    }
+    if (mounted) navigator.pop();
   }
 
   @override
@@ -190,6 +214,21 @@ class _SaveChartViewDialogState extends ConsumerState<_SaveChartViewDialog> {
                         child: Text(l10n.settings_chartPresets_defaultName),
                       ),
                     ],
+                  ),
+                ),
+              if (_failure != null)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Spacing.s16,
+                    Spacing.s8,
+                    Spacing.s16,
+                    0,
+                  ),
+                  child: Text(
+                    '${l10n.common_label_error}: $_failure',
+                    style: TextStyle(
+                      color: Theme.of(context).colorScheme.error,
+                    ),
                   ),
                 ),
             ],

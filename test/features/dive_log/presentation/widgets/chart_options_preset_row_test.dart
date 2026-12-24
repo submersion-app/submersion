@@ -113,6 +113,7 @@ void main() {
                       hasPpO2Data: true,
                     ),
                     cylinderNamer: testCylinderNamer(),
+                    showPresetRow: true,
                     anchorOffset: Offset(size.width - 60, 0),
                     anchorSize: const Size(40, 40),
                   ),

@@ -39,6 +39,14 @@ class ChartPresetValues {
   /// How many switches are on.
   int get shownCount => switches.values.where((on) => on).length;
 
+  ChartPresetValues copyWith({
+    Map<ChartPresetSwitch, bool>? switches,
+    ProfileRightAxisMetric? rightAxisMetric,
+  }) => ChartPresetValues(
+    switches: switches ?? this.switches,
+    rightAxisMetric: rightAxisMetric ?? this.rightAxisMetric,
+  );
+
   ChartPresetValues withSwitch(ChartPresetSwitch s, bool on) =>
       ChartPresetValues(
         switches: {...switches, s: on},

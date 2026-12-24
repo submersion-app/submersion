@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -67,7 +69,7 @@ void main() {
     final repo = FakeChartPresetRepository(presets);
     final notifier = MockSettingsNotifier(settings);
     final router = GoRouter(
-      initialLocation: '/settings/chart-presets/$presetId',
+      initialLocation: '/settings/chart-presets',
       routes: [
         GoRoute(
           path: '/settings/chart-presets',
@@ -102,6 +104,9 @@ void main() {
         ),
       ),
     );
+    await tester.pumpAndSettle();
+    // Pushed over the list, as the app does, so Back has somewhere to go.
+    unawaited(router.push('/settings/chart-presets/$presetId'));
     await tester.pumpAndSettle();
     return _Opened(repo, notifier);
   }
@@ -280,6 +285,60 @@ void main() {
 
       expect(t.repo.presets.single.name, 'Tech CCR');
       expect(find.widgetWithText(TextField, 'Tech CCR'), findsOneWidget);
+    });
+
+    testWidgets('a switch tapped with a name still being typed keeps both', (
+      tester,
+    ) async {
+      final t = await open(tester, 'a', presets: [tech]);
+
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      await tester.enterText(find.byType(TextField), 'Trimix');
+      // One tap: the pointer going down outside the field commits the name,
+      // the pointer coming up flips the switch, with no frame in between.
+      await tester.tap(switchFor(ChartPresetSwitch.cns));
+      await tester.pumpAndSettle();
+
+      final saved = t.repo.presets.single;
+      expect(saved.name, 'Trimix');
+      expect(saved.values[ChartPresetSwitch.cns], isTrue);
+      expect(find.widgetWithText(AppBar, 'Trimix'), findsOneWidget);
+      expect(isOn(tester, ChartPresetSwitch.cns), isTrue);
+    });
+
+    testWidgets('two switches flipped in one frame are both saved', (
+      tester,
+    ) async {
+      final t = await open(tester, 'a', presets: [tech]);
+
+      await tester.tap(switchFor(ChartPresetSwitch.cns));
+      await tester.tap(switchFor(ChartPresetSwitch.otu));
+      await tester.pumpAndSettle();
+
+      final saved = t.repo.presets.single.values;
+      expect(saved[ChartPresetSwitch.cns], isTrue);
+      expect(saved[ChartPresetSwitch.otu], isTrue);
+    });
+
+    testWidgets('leaving the page while a change is written throws nothing', (
+      tester,
+    ) async {
+      final t = await open(tester, 'a', presets: [tech]);
+      final write = Completer<void>();
+      t.repo.hold = write.future;
+
+      await tester.tap(switchFor(ChartPresetSwitch.cns));
+      await tester.pump();
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(find.text('the list'), findsOneWidget);
+
+      write.complete();
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(t.repo.presets.single.values[ChartPresetSwitch.cns], isTrue);
     });
 
     testWidgets('a mode chip writes the rule at once', (tester) async {

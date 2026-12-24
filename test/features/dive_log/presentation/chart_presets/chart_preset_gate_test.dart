@@ -233,6 +233,54 @@ void main() {
     expect(find.text('ccr ppO2=true'), findsOneWidget);
   });
 
+  group('isAbove', () {
+    Future<bool> above(
+      WidgetTester tester,
+      ChartPresetSurface surface, {
+      bool gated = true,
+    }) async {
+      final c = await container(named: [_ccr], surface: surface);
+      late bool result;
+      final probe = Builder(
+        builder: (context) {
+          result = ChartPresetGate.isAbove(context);
+          return const SizedBox.shrink();
+        },
+      );
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: c,
+          child: gated
+              ? ChartPresetGate(dive: _dive('a'), child: probe)
+              : probe,
+        ),
+      );
+      await tester.pump();
+      return result;
+    }
+
+    testWidgets('a chart under a gate that picks presets says so', (
+      tester,
+    ) async {
+      expect(await above(tester, ChartPresetSurface.full), isTrue);
+    });
+
+    testWidgets('so does one under a list-only gate', (tester) async {
+      expect(await above(tester, ChartPresetSurface.listOnly), isTrue);
+    });
+
+    testWidgets('a chart that keeps its own lines does not', (tester) async {
+      expect(await above(tester, ChartPresetSurface.none), isFalse);
+    });
+
+    testWidgets('nor does a chart with no gate at all', (tester) async {
+      expect(
+        await above(tester, ChartPresetSurface.full, gated: false),
+        isFalse,
+      );
+    });
+  });
+
   testWidgets('leaving the screen releases the gate', (tester) async {
     final c = await container(named: [_ccr]);
     // Keeps the chart state alive past the gate, as another reader would.

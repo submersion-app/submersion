@@ -30,8 +30,22 @@ class ChartPresetGate extends ConsumerStatefulWidget {
 
   final Widget child;
 
+  /// Whether [context] is inside a chart that picks presets. The chart
+  /// options show the preset row only there: a chart with no gate (the Dive
+  /// Lab's) draws whatever is loaded and offers no presets.
+  static bool isAbove(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<_ChartPresetGateScope>() != null;
+
   @override
   ConsumerState<ChartPresetGate> createState() => _ChartPresetGateState();
+}
+
+/// Marks the subtree of a [ChartPresetGate] that picks presets.
+class _ChartPresetGateScope extends InheritedWidget {
+  const _ChartPresetGateScope({required super.child});
+
+  @override
+  bool updateShouldNotify(_ChartPresetGateScope oldWidget) => false;
 }
 
 class _ChartPresetGateState extends ConsumerState<ChartPresetGate> {
@@ -71,6 +85,8 @@ class _ChartPresetGateState extends ConsumerState<ChartPresetGate> {
     }
     // Always the same wrapper, so the chart keeps its place in the tree, and
     // its zoom and cursor, when a held frame ends.
-    return Visibility.maintain(visible: !hold, child: widget.child);
+    return _ChartPresetGateScope(
+      child: Visibility.maintain(visible: !hold, child: widget.child),
+    );
   }
 }

@@ -12,6 +12,18 @@ class FakeChartPresetRepository implements ChartPresetRepository {
   final restored = <ChartPreset>[];
   var _nextId = 1;
 
+  /// When set, every write waits for it before it lands.
+  Future<void>? hold;
+
+  /// When set, every write throws it.
+  Object? fail;
+
+  Future<void> _gate() async {
+    final error = fail;
+    if (error != null) throw error;
+    await hold;
+  }
+
   List<ChartPreset> _renumbered(List<ChartPreset> list) => [
     for (final (index, preset) in list.indexed)
       preset.copyWith(sortOrder: index),
@@ -34,6 +46,7 @@ class FakeChartPresetRepository implements ChartPresetRepository {
     ChartPresetRule rule = ChartPresetRule.none,
     String? afterId,
   }) async {
+    await _gate();
     final created = ChartPreset(
       id: 'new-${_nextId++}',
       diverId: diverId,
@@ -54,6 +67,7 @@ class FakeChartPresetRepository implements ChartPresetRepository {
 
   @override
   Future<void> rename(String id, String name) async {
+    await _gate();
     presets = [
       for (final preset in presets)
         preset.id == id ? preset.copyWith(name: name) : preset,
@@ -67,6 +81,7 @@ class FakeChartPresetRepository implements ChartPresetRepository {
     ChartPresetRule rule, {
     Map<String, dynamic> raw = const {},
   }) async {
+    await _gate();
     presets = [
       for (final preset in presets)
         preset.id == id
@@ -77,6 +92,7 @@ class FakeChartPresetRepository implements ChartPresetRepository {
 
   @override
   Future<void> reorder(String diverId, List<String> orderedIds) async {
+    await _gate();
     reorders.add(orderedIds);
     presets = _renumbered([
       for (final id in orderedIds)

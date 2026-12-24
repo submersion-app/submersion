@@ -37,12 +37,18 @@ class ChartOptionsDialog extends StatelessWidget {
   final Offset anchorOffset;
   final Size anchorSize;
 
+  /// Whether the chart this dialog belongs to picks chart presets (it sits
+  /// under a ChartPresetGate). Only then does the dialog name the preset in
+  /// effect and offer the preset menu (issue #5504).
+  final bool showPresetRow;
+
   const ChartOptionsDialog({
     super.key,
     required this.config,
     required this.cylinderNamer,
     required this.anchorOffset,
     required this.anchorSize,
+    this.showPresetRow = false,
   });
 
   @override
@@ -108,7 +114,7 @@ class ChartOptionsDialog extends StatelessWidget {
                       children: [
                         // The chart preset in effect, and the menu to pick,
                         // save or manage presets (issue #5504).
-                        const ChartPresetMenuRow(),
+                        if (showPresetRow) const ChartPresetMenuRow(),
                         ..._buildSections(
                           context,
                           palette: palette,

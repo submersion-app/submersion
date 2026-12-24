@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/app_enums.dart' show DiveMode;
@@ -239,6 +241,49 @@ void main() {
     expect(t.repo.presets[1].values, t.shown);
     expect(t.repo.presets[0].values, _values({}));
     expect(t.state.presetId, 'b');
+  });
+
+  testWidgets('a write that fails leaves the dialog usable', (tester) async {
+    final t = await harness(tester);
+    t.repo.fail = StateError('disk full');
+
+    await openDialog(tester);
+    await tester.enterText(find.byType(TextField), 'Mine');
+    await save(tester);
+
+    expect(find.textContaining('disk full'), findsOneWidget);
+    expect(find.byType(AlertDialog), findsOneWidget);
+    expect(t.state.presetId, kDefaultChartPresetId);
+
+    t.repo.fail = null;
+    await save(tester);
+
+    expect(t.repo.presets.single.name, 'Mine');
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('closing the dialog while it saves still finishes the save', (
+    tester,
+  ) async {
+    final t = await harness(tester);
+    final write = Completer<void>();
+    t.repo.hold = write.future;
+
+    await openDialog(tester);
+    await tester.enterText(find.byType(TextField), 'Mine');
+    await tester.tap(find.widgetWithText(FilledButton, 'Save'));
+    await tester.pump();
+    // Dismissed by a tap outside the dialog.
+    await tester.tapAt(const Offset(5, 5));
+    await tester.pumpAndSettle();
+    expect(find.byType(AlertDialog), findsNothing);
+
+    write.complete();
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(t.repo.presets.single.name, 'Mine');
+    expect(t.state.presetId, t.repo.presets.single.id);
   });
 
   testWidgets('Cancel saves nothing', (tester) async {

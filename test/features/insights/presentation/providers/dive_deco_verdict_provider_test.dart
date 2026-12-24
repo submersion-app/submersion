@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,6 +23,9 @@ class _FakeInsightsRepository implements InsightsRepository {
   _FakeInsightsRepository(this.scan);
 
   final DecoSignalScan? scan;
+
+  /// When set, the scan waits for it before it answers.
+  Future<void>? hold;
   Set<String>? askedFor;
   bool? statsScoped;
 
@@ -33,6 +38,7 @@ class _FakeInsightsRepository implements InsightsRepository {
   }) async {
     askedFor = onlyDiveIds;
     this.statsScoped = statsScoped;
+    await hold;
     final answer = scan;
     if (answer == null) throw StateError('scan failed');
     return answer;
@@ -171,6 +177,29 @@ void main() {
       isFalse,
     );
   });
+
+  test(
+    'the verdict is finished once begun, with nobody left listening',
+    () async {
+      // The chart state stops listening the moment another dive is shown. The
+      // provider must not carry on with a ref that was disposed under it.
+      final t = build(_scan(compute: {diveId: 7}), ndlCurve: const [20, -1]);
+      final gate = Completer<void>();
+      t.repo.hold = gate.future;
+
+      final listener = t.container.listen(
+        diveDecoVerdictProvider(diveId),
+        (_, _) {},
+      );
+      await pumpEventQueue();
+      listener.close();
+      await t.container.pump();
+      gate.complete();
+      await pumpEventQueue();
+
+      expect(t.analyses(), 1);
+    },
+  );
 
   test('a scan that fails is an error, not a verdict', () async {
     final t = build(null);
