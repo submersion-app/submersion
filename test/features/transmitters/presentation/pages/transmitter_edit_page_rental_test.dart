@@ -143,6 +143,41 @@ void main() {
     );
   });
 
+  testWidgets('the clear button drops the linked cylinder', (tester) async {
+    await TransmitterRepository().create(
+      Transmitter(
+        id: 'k1',
+        diverId: 'diver-1',
+        transmitterSerial: '555',
+        label: 'Back gas tx',
+        equipmentId: 'cyl',
+        transmitterEquipmentId: 'tx-gear',
+        createdAt: DateTime.utc(2026, 9, 1),
+        updatedAt: DateTime.utc(2026, 9, 1),
+      ),
+    );
+    await pumpTransmitterPage(
+      tester,
+      buildTransmitterPage(diverIdNotifier, prefs, transmitterId: 'k1'),
+    );
+    expect(find.text('Blue AL80'), findsOneWidget);
+
+    await tester.tap(
+      find.descendant(of: gearTile, matching: find.byIcon(Icons.clear)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Blue AL80'), findsNothing);
+    expect(
+      find.descendant(of: gearTile, matching: find.text('None')),
+      findsOneWidget,
+    );
+    await save(tester);
+    final key = await storedKey();
+    expect(key.equipmentId, isNull);
+    expect(key.onRentalCylinders, isFalse);
+  });
+
   testWidgets('a transmitter on a configuration is offered no switch', (
     tester,
   ) async {
