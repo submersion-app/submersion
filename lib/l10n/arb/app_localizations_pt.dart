@@ -15760,6 +15760,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Reserva';
 
   @override
+  String get enum_equipmentStatus_rental => 'Alugado';
+
+  @override
   String get enum_equipmentStatus_wanted => 'Desejado';
 
   @override
@@ -18403,6 +18406,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'Status';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'Equipamento com que você mergulha, mas que não é seu. Não tem prazos de manutenção, localização nem dados de compra.';
 
   @override
   String get equipment_edit_tagsLabel => 'Etiquetas';
@@ -23008,6 +23015,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'Nomes das espécies';
 
   @override
+  String get media_overlayExport_layerDivers => 'Nomes dos mergulhadores';
+
+  @override
   String get media_overlayExport_size => 'Tamanho da sobreposição';
 
   @override
@@ -23047,6 +23057,21 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get media_overlayExport_reasonNoNames =>
       'Nenhuma espécie identificada';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers =>
+      'Nenhum mergulhador identificado';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhadores identificados',
+      one: '$count mergulhador identificado',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
@@ -64820,6 +64845,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get transmitters_noCylinder => 'Nenhum cilindro configurado';
 
   @override
+  String get transmitters_onRentalCylinders => 'Em cilindros alugados';
+
+  @override
   String get transmitters_section_noKey =>
       'Ainda não há número de série nem canal. Adicione o que seu computador de mergulho informa para este transmissor.';
 
@@ -64937,6 +64965,14 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'O cilindro cuja pressão este transmissor reporta';
+
+  @override
+  String get transmitters_field_onRentalCylinders =>
+      'Usado em cilindros alugados';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'Para um transmissor que você passa de um cilindro alugado para outro. Conta como configurado.';
 
   @override
   String get transmitters_field_material => 'Material';

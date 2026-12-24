@@ -137,9 +137,17 @@ extension RungsFromV454 on AppDatabase {
     if (from < 520) await _assertTripCoursesTable();
     if (from < 520) await reportProgress();
 
+    // v533 (issue #5838): transmitters.on_rental_cylinders, whether the
+    // diver moves a transmitter between rented cylinders. Not null, default
+    // false, no backfill, re-asserted in beforeOpen. The floor does not
+    // move. Renumbered from 475 and then 492 as main passed them: a
+    // database past a rung never runs it.
+    if (from < 533) await _assertTransmitterRentalCylindersColumn();
+    if (from < 533) await reportProgress();
+
     // v550 (issue #5661): dive_centers.affiliation_numbers, the number each
     // agency gives a center. Nullable, no backfill, re-asserted in
-    // beforeOpen. The floor does not move. Numbered 550: main is at 520
+    // beforeOpen. The floor does not move. Numbered 550: main is at 533
     // and other branches claim up to 540.
     if (from < 550) await _assertAffiliationNumbersColumn();
     if (from < 550) await reportProgress();

@@ -6,10 +6,12 @@ import 'package:submersion/core/constants/enums.dart';
 
 /// The statuses the Equipment list's default view shows until the diver
 /// picks others (issue #2628): everything but retired and sold gear (#636)
-/// and wishlist gear (#2025).
+/// and wishlist gear (#2025). Rental gear (#5838) is in the kit, so it is
+/// listed; a diver who saved their own set keeps it as saved.
 const Set<EquipmentStatus> factoryDefaultEquipmentStatuses = {
   EquipmentStatus.active,
   EquipmentStatus.spare,
+  EquipmentStatus.rental,
   EquipmentStatus.needsService,
   EquipmentStatus.inService,
   EquipmentStatus.loaned,

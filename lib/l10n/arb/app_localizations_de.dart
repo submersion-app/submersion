@@ -15756,6 +15756,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Ersatz';
 
   @override
+  String get enum_equipmentStatus_rental => 'Leihausrüstung';
+
+  @override
   String get enum_equipmentStatus_wanted => 'Gewünscht';
 
   @override
@@ -18387,6 +18390,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'Status';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'Ausrüstung, mit der du tauchst, die dir aber nicht gehört. Ohne Wartungsintervalle, Standort und Kaufdaten.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';
@@ -22980,6 +22987,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'Artnamen';
 
   @override
+  String get media_overlayExport_layerDivers => 'Tauchernamen';
+
+  @override
   String get media_overlayExport_size => 'Overlay-Größe';
 
   @override
@@ -23019,6 +23029,20 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'Keine Art benannt';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => 'Kein Taucher benannt';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count benannte Taucher',
+      one: '$count benannter Taucher',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
@@ -64694,6 +64718,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get transmitters_noCylinder => 'Keine Flasche eingerichtet';
 
   @override
+  String get transmitters_onRentalCylinders => 'Auf Leihflaschen';
+
+  @override
   String get transmitters_section_noKey =>
       'Noch keine Seriennummer und kein Kanal. Füge den Wert hinzu, den dein Tauchcomputer für diesen Sender meldet.';
 
@@ -64813,6 +64840,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'Die Flasche, deren Druck dieser Sender meldet';
+
+  @override
+  String get transmitters_field_onRentalCylinders =>
+      'Auf Leihflaschen verwendet';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'Für einen Sender, den du zwischen Leihflaschen wechselst. Er gilt als eingerichtet.';
 
   @override
   String get transmitters_field_material => 'Material';

@@ -93,9 +93,12 @@ class EquipmentFindingsPass {
 
   /// The gear a pass visits: active, not retired, scoped to [diverId] when
   /// given. Loaded separately from [run] so a caller can size a progress
-  /// bar before starting.
-  Future<List<EquipmentItem>> activeItems({String? diverId}) =>
-      _equipment.getActiveEquipment(diverId: diverId);
+  /// bar before starting. Rental gear (issue #5838) is left out: it is not
+  /// the diver's to maintain, so no rule is run over it.
+  Future<List<EquipmentItem>> activeItems({String? diverId}) async => [
+    for (final item in await _equipment.getActiveEquipment(diverId: diverId))
+      if (!item.isRental) item,
+  ];
 
   /// The items named by [ids] that still exist, for a pass over just
   /// the gear a write touched. With [diverId], only the items visible to
@@ -112,7 +115,9 @@ class EquipmentFindingsPass {
     return [
       for (final id in ids)
         if (visible == null || visible.contains(id))
-          ?await _equipment.getEquipmentById(id),
+          if (await _equipment.getEquipmentById(id) case final item?
+              when !item.isRental)
+            item,
     ];
   }
 

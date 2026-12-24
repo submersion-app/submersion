@@ -15430,6 +15430,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'רזרבי';
 
   @override
+  String get enum_equipmentStatus_rental => 'מושכר';
+
+  @override
   String get enum_equipmentStatus_wanted => 'רצוי';
 
   @override
@@ -18031,6 +18034,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'סטטוס';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'ציוד שצוללים איתו אך אינו בבעלותך. אין לו שעוני טיפולים, מיקום או פרטי רכישה.';
 
   @override
   String get equipment_edit_tagsLabel => 'תגיות';
@@ -22518,6 +22525,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'שמות מינים';
 
   @override
+  String get media_overlayExport_layerDivers => 'שמות צוללים';
+
+  @override
   String get media_overlayExport_size => 'גודל השכבות';
 
   @override
@@ -22556,6 +22566,20 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'לא זוהה אף מין';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => 'לא זוהה אף צולל';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צוללים עם שם',
+      one: 'צולל $count עם שם',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
@@ -63473,6 +63497,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get transmitters_noCylinder => 'לא הוגדר בלון';
 
   @override
+  String get transmitters_onRentalCylinders => 'על בלונים מושכרים';
+
+  @override
   String get transmitters_section_noKey =>
       'עדיין אין מספר סידורי או ערוץ. הוסף את מה שמחשב הצלילה שלך מדווח עבור משדר זה.';
 
@@ -63588,6 +63615,13 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'הבלון שעבורו משדר זה מדווח על הלחץ';
+
+  @override
+  String get transmitters_field_onRentalCylinders => 'בשימוש על בלונים מושכרים';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'למשדר שמועבר בין בלונים מושכרים. הוא נחשב מוגדר.';
 
   @override
   String get transmitters_field_material => 'חומר';

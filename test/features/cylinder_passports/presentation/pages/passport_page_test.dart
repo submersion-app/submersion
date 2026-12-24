@@ -11,6 +11,8 @@ import 'package:submersion/features/cylinder_passports/presentation/pages/passpo
 import 'package:submersion/features/cylinder_passports/domain/entities/cylinder_pairing.dart';
 import 'package:submersion/features/cylinder_passports/presentation/providers/cylinder_pairing_providers.dart';
 import 'package:submersion/features/cylinder_passports/presentation/providers/cylinder_passport_providers.dart';
+import 'package:submersion/features/cylinder_passports/presentation/widgets/passport_service_card.dart';
+import 'package:submersion/features/cylinder_passports/presentation/widgets/passport_spec_card.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
@@ -123,6 +125,7 @@ void main() {
     AppSettings? settings,
     String? passportId = pid,
     List<PassportUsageDive> usage = const [],
+    EquipmentItem item = tank,
   }) async {
     tester.view.devicePixelRatio = 1.0;
     tester.view.physicalSize = const Size(600, 2800);
@@ -139,7 +142,7 @@ void main() {
       ProviderScope(
         overrides: [
           ...overrides,
-          equipmentItemProvider(id).overrideWith((ref) async => tank),
+          equipmentItemProvider(id).overrideWith((ref) async => item),
           passportIdProvider(id).overrideWith((ref) async => passportId),
           passportUsageProvider(pid).overrideWith((ref) async => usage),
           fillsForEquipmentProvider(id).overrideWith((ref) async => fills),
@@ -313,6 +316,38 @@ void main() {
     expect(find.text(l10n.passport_o2Warning_untracked('50%')), findsOneWidget);
     // Tracking it is in the Service card's editor (issue #4527).
     expect(find.text(l10n.passport_service_trackO2Clean), findsNothing);
+  });
+
+  group('a rental cylinder (issue #5838)', () {
+    final rental = tank.copyWith(status: EquipmentStatus.rental);
+
+    testWidgets('has no service card: its inspections are the shop\'s', (
+      tester,
+    ) async {
+      await pump(tester, item: rental);
+
+      expect(find.byType(PassportServiceCard), findsNothing);
+      expect(find.byType(PassportSpecCard), findsOneWidget);
+    });
+
+    testWidgets('a rich fill raises no O2 clean warning, since tracking it '
+        'is not offered', (tester) async {
+      final l10n = await pump(tester, item: rental, fills: [fill(50)]);
+
+      expect(find.text(l10n.passport_o2Warning_untracked('50%')), findsNothing);
+    });
+
+    testWidgets('the same fill of the diver\'s own cylinder still warns', (
+      tester,
+    ) async {
+      final l10n = await pump(tester, fills: [fill(50)]);
+
+      expect(
+        find.text(l10n.passport_o2Warning_untracked('50%')),
+        findsOneWidget,
+      );
+      expect(find.byType(PassportServiceCard), findsOneWidget);
+    });
   });
 
   testWidgets('an untracked O2 clean row shows the kind name', (tester) async {

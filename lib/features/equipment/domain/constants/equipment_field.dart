@@ -374,13 +374,19 @@ class EquipmentFieldAdapter
       EquipmentField.size => entity.size,
       EquipmentField.status => entity.status,
       EquipmentField.isActive => entity.isActive,
-      EquipmentField.purchaseDate => entity.purchaseDate,
+      // A rental (issue #5838) has no purchase details or service history:
+      // what was stored before it became one is kept and not shown.
+      EquipmentField.purchaseDate =>
+        entity.isRental ? null : entity.purchaseDate,
       // With its currency: gear can be bought in any currency (#5657).
-      EquipmentField.purchasePrice => switch (entity.purchasePrice) {
+      EquipmentField.purchasePrice => switch (entity.isRental
+          ? null
+          : entity.purchasePrice) {
         final price? => MoneyAmount(price, entity.purchaseCurrency),
         null => null,
       },
-      EquipmentField.lastServiceDate => entity.lastServiceDate,
+      EquipmentField.lastServiceDate =>
+        entity.isRental ? null : entity.lastServiceDate,
       // Forecast columns come from the clock ledger, not the legacy interval.
       EquipmentField.nextServiceDue => worstClocks[entity.id]?.dueDate,
       EquipmentField.daysUntilService => worstClocks[entity.id]?.daysUntilDue,
