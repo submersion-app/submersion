@@ -98,8 +98,13 @@ class OnnxWorkerCore {
   PipelineResult analyze(RgbaImage image) =>
       _withFallback((pipeline) => pipeline.analyze(image));
 
-  FrameBoxes detect(RgbaImage frame) =>
-      _withFallback((pipeline) => pipeline.detectFrame(frame));
+  FrameBoxes detect(
+    RgbaImage frame, {
+    bool animals = true,
+    bool people = false,
+  }) => _withFallback(
+    (pipeline) => pipeline.detectFrame(frame, animals: animals, people: people),
+  );
 
   /// The people in [image] alone (issue #5887).
   PeopleAnalysis detectPeople(RgbaImage image) =>

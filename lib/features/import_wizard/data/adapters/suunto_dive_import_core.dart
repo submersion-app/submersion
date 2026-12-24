@@ -298,6 +298,9 @@ abstract class SuuntoDiveImportCore implements ImportSourceAdapter {
     final importedDiveIds = <String>[];
     // Dives already in the log that a download was merged into.
     final updatedExistingDiveIds = <String>[];
+    // The subset whose dives now hold this import's data (merged into or
+    // source replaced), which take the import's tags (issue #5731).
+    final mergedOrReplacedDiveIds = <String>[];
 
     for (var i = 0; i < allIndices.length; i++) {
       if (cancelToken?.isCancelled ?? false) break;
@@ -324,6 +327,7 @@ abstract class SuuntoDiveImportCore implements ImportSourceAdapter {
             case _ConsolidateOutcome.consolidated:
               consolidated++;
               updatedExistingDiveIds.add(matchResult.diveId);
+              mergedOrReplacedDiveIds.add(matchResult.diveId);
               importedCountByComputerId[comp.id] =
                   (importedCountByComputerId[comp.id] ?? 0) + 1;
               // The fold keeps the target's own header, so the notes and
@@ -374,6 +378,7 @@ abstract class SuuntoDiveImportCore implements ImportSourceAdapter {
           );
           updated++;
           updatedExistingDiveIds.add(matchResult.diveId);
+          mergedOrReplacedDiveIds.add(matchResult.diveId);
           await _fillFromWorkout(matchResult.diveId, parsed);
           await _routeWriter.attach(matchResult.diveId, parsed);
         }
@@ -444,6 +449,7 @@ abstract class SuuntoDiveImportCore implements ImportSourceAdapter {
       skippedCount: skipped,
       importedDiveIds: importedDiveIds,
       updatedExistingDiveIds: updatedExistingDiveIds,
+      mergedOrReplacedDiveIds: mergedOrReplacedDiveIds,
       notices: [?numberConflict],
     );
   }

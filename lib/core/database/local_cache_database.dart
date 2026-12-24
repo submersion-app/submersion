@@ -12,7 +12,7 @@ import 'package:submersion/core/database/local_cache_vertical_distance_table.dar
 export 'package:submersion/core/database/local_cache_bathymetry_pins_table.dart'
     show BathymetryRegionPins;
 export 'package:submersion/core/database/local_cache_diver_tables.dart'
-    show DiverChecks, DiverMarks;
+    show DiverChecks, DiverMarks, DiverTracks, DiverVideoChecks;
 export 'package:submersion/core/database/local_cache_identification_table.dart'
     show IdentificationEmbeddings;
 export 'package:submersion/core/database/local_cache_kept_failures_table.dart'
@@ -374,13 +374,15 @@ class RecentQueries extends Table {
     DiverChecks,
     DiverMarks,
     SiteForecastCache,
+    DiverVideoChecks,
+    DiverTracks,
   ],
 )
 class LocalCacheDatabase extends _$LocalCacheDatabase {
   LocalCacheDatabase(super.e);
 
   @override
-  int get schemaVersion => 30;
+  int get schemaVersion => 31;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -597,6 +599,11 @@ class LocalCacheDatabase extends _$LocalCacheDatabase {
       }
       // v30: the last forecast fetched for each place (#6022).
       if (from < 30) await m.createTable(siteForecastCache);
+      // v31: each video's check for divers and its diver tracks (#5887).
+      if (from < 31) {
+        await m.createTable(diverVideoChecks);
+        await m.createTable(diverTracks);
+      }
     },
     beforeOpen: (details) async {
       // Ladder-collision self-heal: a parallel branch that also claimed v7
@@ -771,8 +778,12 @@ class LocalCacheDatabase extends _$LocalCacheDatabase {
       await customStatement(kCreateDiverChecksSql);
       await customStatement(kCreateDiverMarksSql);
       await customStatement(kCreateDiverMarksIndexSql);
-      // v30 mirror, for a colliding branch that stamped it first.
+      // v30 and v31 mirrors, for a colliding branch that stamped them first.
       await customStatement(kCreateSiteForecastCacheSql);
+      await customStatement(kCreateDiverVideoChecksSql);
+      await customStatement(kCreateDiverTracksSql);
+      await customStatement(kCreateDiverTracksIndexSql);
+      await _addMissingColumns('diver_tracks', kDiverTracksLaterColumns);
       // v24 mirror, for a database a colliding branch stamped at v24 first.
       await addSiteCataloguePositionFrom(this);
     },

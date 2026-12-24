@@ -60,6 +60,7 @@ void main() {
     Future<(AppLocalizations, List<Trip>)> pump(
       WidgetTester tester, {
       Set<String>? packedTripIds,
+      String? packedLabel,
       bool undatedA = false,
     }) async {
       final scrollController = ScrollController();
@@ -89,6 +90,7 @@ void main() {
                   scrollController: scrollController,
                   selectedTrip: null,
                   packedTripIds: packedTripIds,
+                  packedLabel: packedLabel,
                   onTripSelected: picked.add,
                   onCreateNewTrip: () {},
                 ),
@@ -114,6 +116,24 @@ void main() {
           of: tile,
           matching: find.byIcon(Icons.luggage_outlined),
         ),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('Trip a'));
+      await tester.pumpAndSettle();
+      expect(picked, isEmpty);
+    });
+
+    testWidgets('a trip marked in other words says those', (tester) async {
+      final (l10n, picked) = await pump(
+        tester,
+        packedTripIds: {'a'},
+        packedLabel: 'Already added',
+      );
+      expect(find.text('Already added'), findsOneWidget);
+      expect(find.text(l10n.trips_picker_alreadyPacked), findsNothing);
+      expect(find.byIcon(Icons.luggage_outlined), findsNothing);
+      expect(
+        find.bySemanticsLabel(RegExp('^Trip a, .*, Already added')),
         findsOneWidget,
       );
       await tester.tap(find.text('Trip a'));

@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
-import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_badge.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/buddies/presentation/buddy_certification_l10n.dart';
@@ -61,11 +61,15 @@ class DenseBuddyListTile extends StatelessWidget {
           ),
           // Buddy name (expanded)
           Expanded(
-            child: BuddyName.of(
-              buddy,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+            child: BuddyNameWithBadge(
+              buddy: buddy,
+              badgeSize: 14,
+              name: BuddyName.of(
+                buddy,
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w600),
+              ),
             ),
           ),
           const SizedBox(width: Spacing.s8),
@@ -109,14 +113,6 @@ class DenseBuddyListTile extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   )
                 : null,
-          ),
-          // The favorite (issue #1336), shown and tappable whatever
-          // the bulk selection; it saves at once.
-          BuddyFavoriteButton(
-            buddyId: buddy.id,
-            isFavorite: buddy.isFavorite,
-            iconSize: 16,
-            unselectedColor: secondaryTextColor,
           ),
           RecordListChevron(
             size: RecordListChevron.denseSize,
