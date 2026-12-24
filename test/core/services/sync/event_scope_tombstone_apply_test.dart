@@ -101,6 +101,28 @@ void main() {
     expect(result.status, isNot(SyncResultStatus.error));
   }
 
+  Future<void> applyChangeset({
+    required List<Map<String, dynamic>> events,
+    required Map<String, List<SyncDeletion>> deletions,
+  }) async {
+    final data = SyncData(diveProfileEvents: events);
+    await SyncService(
+      syncRepository: SyncRepository(),
+      serializer: SyncDataSerializer(),
+    ).debugApplyPayload(
+      SyncPayload(
+        version: syncFormatVersion,
+        exportedAt: deleteMs + 5000,
+        deviceId: 'peer-b',
+        checksum: sha256
+            .convert(utf8.encode(jsonEncode(data.toJson())))
+            .toString(),
+        data: data,
+        deletions: deletions,
+      ),
+    );
+  }
+
   Map<String, List<SyncDeletion>> scope(String recordId, {Hlc? clock}) => {
     EventScopeTombstone.entityType: [
       SyncDeletion(
@@ -209,6 +231,47 @@ void main() {
     expect(await eventIds(), {'e-pending'});
   });
 
+  group('a delete for the whole dive, from a device that never had one of its '
+      'computers', () {
+    // As an older version's re-parse logs it: one delete for the dive, and
+    // fresh events of the one computer it knew.
+    Future<List<Map<String, dynamic>>> seed() async {
+      await addEvent('e-c1', computerId: 'c1');
+      await markPending('e-c1', hlc: at(-1000));
+      await addEvent('e-c2', computerId: 'c2');
+      await markPending('e-c2', hlc: at(-1000));
+      return [
+        {
+          ...(await SyncDataSerializer().fetchRecord(
+            'diveProfileEvents',
+            'e-c1',
+          ))!,
+          'id': 'e-fresh',
+          'hlc': at(1000).toString(),
+        },
+      ];
+    }
+
+    for (final inline in [false, true]) {
+      test('leaves that computer\'s pending events'
+          '${inline ? ', through a base file applied inline' : ''}', () async {
+        final events = await seed();
+
+        await pull(events: events, deletions: scope('d1'), inlineBase: inline);
+
+        expect(await eventIds(), {'e-fresh', 'e-c2'});
+      });
+    }
+
+    test('leaves them through a changeset', () async {
+      final events = await seed();
+
+      await applyChangeset(events: events, deletions: scope('d1'));
+
+      expect(await eventIds(), {'e-fresh', 'e-c2'});
+    });
+  });
+
   test(
     'the scope is stored for relay with the deleting peer\'s clock',
     () async {
@@ -309,22 +372,7 @@ void main() {
 
     test('through a changeset', () async {
       final live = await seedLiveAndOther();
-      final data = SyncData(diveProfileEvents: [live]);
-      await SyncService(
-        syncRepository: SyncRepository(),
-        serializer: SyncDataSerializer(),
-      ).debugApplyPayload(
-        SyncPayload(
-          version: syncFormatVersion,
-          exportedAt: deleteMs + 5000,
-          deviceId: 'peer-b',
-          checksum: sha256
-              .convert(utf8.encode(jsonEncode(data.toJson())))
-              .toString(),
-          data: data,
-          deletions: scope('d1'),
-        ),
-      );
+      await applyChangeset(events: [live], deletions: scope('d1'));
 
       expect(await eventIds(), {'e-live'});
     });
