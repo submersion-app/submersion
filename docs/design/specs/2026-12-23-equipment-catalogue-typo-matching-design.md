@@ -91,9 +91,10 @@ nothing:
   record marked "Not this model" stays out.
 - An item with no brand keeps today's exact rule.
 
-**Applying such a pair corrects the spelling.** Brand and model are ticked
-in its review, over the diver's text, and the row says "Corrects: Brand
-Shearwater, Model Perdix 2". A diver who unticks them keeps their own
+**Applying such a pair corrects the spelling.** The misspelled brand or
+model is ticked in its review, over the diver's text, and the row says
+"Corrects: Brand Shearwater, Model Perdix 2". A name that is right, or an
+alias, is left alone. A diver who unticks a correction keeps their own
 spelling and still gets the link.
 
 For that, a link stays live while the item's names are the record's exactly,
@@ -106,8 +107,10 @@ Names that are exactly another model still name that one.
 Chosen by the maintainer: list the closest models.
 
 - Only when a search finds nothing in the chosen type and maker, the list
-  shows records where every word typed is contained in a name or close to a
-  word of one.
+  shows records where every word typed is a word of a name, close to one, or
+  (for a word that may hold a typo) contained in a name. Digits, short words
+  and Roman numerals must be the same word, so "Scubpro Mk2" does not list
+  the MK25. The last word may be the start of one, as in the editor.
 - They are the usual rows under "No exact match. Closest models:", in place
   of the model count, fewest edits first, then by the sort in use.
 - "Can't find your model? Suggest it" stays at the end. When nothing is
