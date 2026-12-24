@@ -429,6 +429,47 @@ void main() {
       );
     });
 
+    group('beside a model with a shorter name', () {
+      final suits = _catalogue([
+        computer('bz', 'BZ420X'),
+        computer('heated', 'BZ420X Heated'),
+      ]);
+
+      test('a typo of the longer one is offered that one', () {
+        for (final brand in ['Shearwater', 'Shearwatr']) {
+          final pair = pairOf(brand, 'BZ420X Heatd', of: suits);
+          expect(pair?.record.id, 'heated');
+          expect(pair?.kind, GearPairKind.checkThese);
+          expect(ticked(pair), contains('model'));
+        }
+      });
+
+      test('a word that is a typo of nothing is an extra word', () {
+        final pair = pairOf('Shearwater', 'BZ420X black', of: suits);
+        expect(pair?.record.id, 'bz');
+        expect(ticked(pair), isEmpty);
+      });
+
+      test('the shorter one is offered once the longer is rejected', () {
+        final pair = pairOf(
+          'Shearwater',
+          'BZ420X Heatd',
+          of: suits,
+          answers: const EquipmentCatalogueAnswers(notSame: {'heated'}),
+        );
+        expect(pair?.record.id, 'bz');
+      });
+    });
+
+    test('words that are all right are no typo of another model', () {
+      final skins = _catalogue([
+        computer('sleeve', 'Ultra Skin Short Sleeve'),
+        computer('shorts', 'Ultra Skin Shorts'),
+      ]);
+      final pair = pairOf('Shearwater', 'Ultra Skin Short', of: skins);
+      expect(pair?.record.id, 'sleeve');
+    });
+
     test('a tie on extra words is not settled by a typo', () {
       final seawings = _catalogue([
         computer('nova', 'Seawing Nova'),

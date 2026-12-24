@@ -149,6 +149,48 @@ void main() {
       expect(findGearCataloguePairs([item], catalogue), isEmpty);
     });
 
+    test('is linked to the model it misspells, not a shorter one', () async {
+      const heated = EquipmentCatalogueRecord(
+        id: 'santi-bz420x-heated',
+        manufacturer: 'Santi',
+        model: 'BZ420X Heated',
+        type: EquipmentType.undersuit,
+      );
+      final suits = EquipmentCatalogue(
+        EquipmentCatalogueFile(
+          format: 1,
+          generatedAt: DateTime.utc(2026, 12, 23),
+          records: const [
+            EquipmentCatalogueRecord(
+              id: 'santi-bz420x',
+              manufacturer: 'Santi',
+              model: 'BZ420X',
+              type: EquipmentType.undersuit,
+            ),
+            heated,
+          ],
+        ),
+      );
+      await repo.createEquipment(
+        const EquipmentItem(
+          id: 'a',
+          name: 'Undersuit',
+          type: EquipmentType.undersuit,
+          brand: 'Santy',
+          model: 'BZ420X Heatd',
+        ),
+      );
+      final stored = (await repo.getEquipmentById('a'))!;
+      final pair = findGearCataloguePairs([stored], suits).single;
+      final applied = await service.apply(catalogue: suits, [
+        (pair: pair, ticked: const {'brand', 'model'}),
+      ]);
+      expect(applied, 1);
+      final item = (await repo.getEquipmentById('a'))!;
+      expect((item.brand, item.model), ('Santi', 'BZ420X Heated'));
+      expect(item.catalogueId, heated.id);
+    });
+
     test('keeps its spelling without giving up the brand for good', () async {
       final kept = await applied(const {'model'});
       expect((kept.brand, kept.model), ('Shearwatr', 'Perdix 2'));

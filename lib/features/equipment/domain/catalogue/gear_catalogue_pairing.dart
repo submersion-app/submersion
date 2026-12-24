@@ -56,9 +56,9 @@ class GearCataloguePair {
 ///
 /// An unlinked item pairs with the one record its brand and model name
 /// exactly (Same model), or else with a near miss (Check these): the same
-/// maker and a model with extra words (the record sharing the most words;
-/// a tie offers nothing) or else with a typo (the nearest; again no tie),
-/// where a brand that is itself a typo stands for its maker (issue #5770);
+/// maker and a model with a typo (the nearest, issue #5770) or else with
+/// extra words (the record sharing the most words; a tie offers nothing),
+/// where a brand that is itself a typo stands for its maker;
 /// or, with no brand, the one record of the type whose model or alias is
 /// its model (or its name). A linked item pairs
 /// only with its own record, while its names still name it and the record
@@ -145,28 +145,36 @@ _Match? _match(EquipmentItem item, EquipmentCatalogue catalogue) {
         ? (record: exact, kind: GearPairKind.sameModel, misspelled: const {})
         : near(exact, brandTypo);
   }
+  final models = catalogue.models(item.type, maker);
   final records = [
-    for (final record in catalogue.models(item.type, maker))
+    for (final record in models)
       if (!notSame.contains(record.id)) record,
   ];
+  // A typo goes before extra words, whose rule would take the misspelled
+  // word for an extra one: "BZ420X Heatd" is the BZ420X Heated, not the
+  // BZ420X. The names of a record the diver rejected are no typo of another.
+  if (exact == null && !_isWithinAName(model, models)) {
+    if (_nearestSpelling(model, records) case final record?) {
+      return near(record, {...brandTypo, 'model'});
+    }
+  }
   if (_mostSharedWords(model, records) case final record?) {
     return near(record, brandTypo);
   }
-  // The names of a record the diver rejected, or two records tied on extra
-  // words, are no typo of a third.
-  final isNamed =
-      exact != null ||
-      records.any(
-        (record) => [
-          record.model,
-          ...record.aliases,
-        ].any((name) => catalogueExtraWordsMatch(model, name)),
-      );
-  if (isNamed) return null;
-  if (_nearestSpelling(model, records) case final record?) {
-    return near(record, {...brandTypo, 'model'});
-  }
   return null;
+}
+
+/// Whether one of [models] has every word of [model] in its name, so that
+/// [model] is spelled right and only leaves words out: "Seawing", beside the
+/// Seawing Nova, is no typo of "Seawings".
+bool _isWithinAName(String model, List<EquipmentCatalogueRecord> models) {
+  final words = catalogueNameWords(model);
+  return models.any(
+    (record) => [
+      record.model,
+      ...record.aliases,
+    ].any((name) => catalogueNameWords(name).toSet().containsAll(words)),
+  );
 }
 
 /// The record whose model or alias [model] is the fewest edits from, or

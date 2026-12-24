@@ -105,7 +105,7 @@ be checked against it all at once.
   ("MTX-R 2nd stage" for the MTX-R), a brand or model with a small typo
   ("Shearwatr Perdx 2" for the Shearwater Perdix 2), or an item with no
   brand whose model, or name when it has no model, is exactly one catalogue
-  model of its type. When two models fit equally well, nothing is offered:
+  model of its type. A typo is looked for before extra words. When two models fit equally well, nothing is offered:
   to link it, type the model in the item's editor as the catalogue spells
   it (the **Model** field suggests the names). Only words of four letters or
   more may hold a typo: a different number, short code or Roman numeral

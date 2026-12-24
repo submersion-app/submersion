@@ -20,7 +20,8 @@ Goals:
 
 Not goals: typos inside short model codes, missing or extra words combined
 with a typo, a fuzzy "The catalogue has this model" line in the editor, and
-any change to searches or names that match today.
+any change to searches or names that match today, except that a misspelled
+model is no longer offered as a shorter one.
 
 ## The rule: word by word
 
@@ -86,14 +87,17 @@ Chosen by the maintainer: a plain list, with no label on close spellings.
 
 ### Gear review page
 
-For an unlinked item with a brand and a model, after today's rules find
-nothing:
+For an unlinked item with a brand and a model that are not a catalogue
+model exactly:
 
-- A brand close to exactly one maker stands for that maker, and today's
-  exact and extra-words rules run within it.
-- If those find nothing, the one nearest model by spelling is offered. Not
-  when they tie, or when the names are exactly a model marked "Not this
-  model": neither is a typo.
+- A brand close to exactly one maker stands for that maker, and the exact,
+  spelling and extra-words rules run within it, in that order.
+- The one nearest model by spelling is offered before one with extra words
+  (the maintainer's decision): the extra-words rule takes a misspelled word
+  for an extra one, so "BZ420X Heatd" was offered as the BZ420X, not the
+  BZ420X Heated. Two kinds of name are no typo: one that is exactly a model
+  marked "Not this model", and one whose words are all in a longer model
+  name ("Seawing" beside the Seawing Nova).
 - These pairs go under "Check these", unticked. A tie offers nothing, and a
   record marked "Not this model" stays out.
 - An item with no brand keeps today's exact rule.
