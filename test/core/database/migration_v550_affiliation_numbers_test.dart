@@ -64,14 +64,17 @@ void main() {
     return null;
   }
 
-  test('v550 is in the ladder and leaves the sync floor alone', () {
+  test('v550 is in the ladder and raised the floor', () {
     expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(550));
     expect(AppDatabase.migrationVersions, contains(550));
     expect(
       AppDatabase.migrationStepCount(549),
       AppDatabase.migrationStepCount(550) + 1,
     );
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(550));
+    expect(
+      AppDatabase.minimumCompatibleSchemaVersion,
+      greaterThanOrEqualTo(550),
+    );
   });
 
   test(

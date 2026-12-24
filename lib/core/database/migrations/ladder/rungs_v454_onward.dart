@@ -155,7 +155,8 @@ extension RungsFromV454 on AppDatabase {
 
     // v550 (issue #5661): dive_centers.affiliation_numbers, the number each
     // agency gives a center. Nullable, no backfill, re-asserted in
-    // beforeOpen. The floor does not move. Numbered 550: main is at 540,
+    // beforeOpen. The floor moves to 550: an older reader would drop the
+    // numbers and later publish them as null. Numbered 550: main is at 540,
     // and 541 to 549 are left for other open branches.
     if (from < 550) await _assertAffiliationNumbersColumn();
     if (from < 550) await reportProgress();

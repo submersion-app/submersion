@@ -70,6 +70,9 @@ number at its end is never cut off.
   separated. Renaming or deleting the custom agency later does not change
   centers that already use its name.
 - Migration: one additive rung plus its `beforeOpen` backstop, no backfill.
+  The sync floor rises to the same version: an older app drops the numbers,
+  and after it updates, its next edit of the center would send them as none
+  and erase them on every device.
   The version is the first one free of `main` and open PRs, 550 on 2026-12-23,
   checked again before the PR opens.
 

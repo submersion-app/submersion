@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Schema version 550, checked again against `main` and open PRs before the PR opens. Additive: the sync floor does not move, no backfill.
+- Schema version 550, checked again against `main` and open PRs before the PR opens. Additive, no backfill. The sync floor rises to 550 (decided in review), so an app that drops the numbers cannot later erase them.
 - `affiliations` is never rewritten, and "SDI/TDI" stays one choice.
 - A number is at most 40 characters. The page reads `SSI #810100`, or `SSI` with no number.
 - The list, table columns, map, filters and search do not show the number.
