@@ -11,13 +11,16 @@ import 'package:submersion/core/services/accounts/account_provider_adapter.dart'
 import 'package:submersion/core/services/accounts/account_provider_registry.dart';
 import 'package:submersion/core/services/accounts/connected_account.dart'
     as domain;
+import 'package:submersion/core/services/storage/storage_category.dart';
 import 'package:submersion/features/media/data/media_cache_settings.dart';
+import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/features/settings/presentation/pages/connected_accounts_page.dart';
 import 'package:submersion/features/media_store/presentation/widgets/photos_advanced_section.dart';
 import 'package:submersion/features/settings/presentation/widgets/media_cache_settings_card.dart';
 import 'package:submersion/features/settings/presentation/providers/media_badge_settings_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/media_cache_settings_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/media_cache_usage_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/storage_usage_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -67,7 +70,7 @@ void main() {
   late int emptied;
 
   /// What the stand-in clear does; a test swaps in one that fails.
-  late Future<bool> Function() emptyDiskCache;
+  late Future<PoolClearResult> Function() emptyDiskCache;
 
   /// Decoded image bytes the card reports in memory (issue #6008).
   late int memoryInUse;
@@ -86,7 +89,7 @@ void main() {
     emptied = 0;
     emptyDiskCache = () async {
       emptied++;
-      return true;
+      return const PoolClearResult(freedBytes: 0, complete: true);
     };
     memoryInUse = 0;
     diskInUse = null;
@@ -227,8 +230,9 @@ void main() {
     expect(prefs.getBool(SettingsKeys.mediaTagBadges), isFalse);
   });
 
-  testWidgets('the cache settings lead to the full storage usage '
-      '(issue #6008)', (tester) async {
+  testWidgets('the cache settings lead to the full storage usage, measured '
+      'afresh on the way (issue #6008)', (tester) async {
+    var measured = 0;
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -260,7 +264,14 @@ void main() {
             ),
           ),
           imageCacheUsageProvider.overrideWith((ref) => 0),
-          thumbnailCacheUsageProvider.overrideWith((ref) async => null),
+          // The shared figure Storage usage shows as Thumbnails.
+          storageCategoriesProvider.overrideWithValue([
+            StorageCategory(
+              id: StorageCategoryId.mediaCacheThumbs,
+              group: StorageGroup.mediaCache,
+              measure: () async => ++measured,
+            ),
+          ]),
           accountProviderRegistryProvider.overrideWithValue(
             AccountProviderRegistry(const []),
           ),
@@ -284,9 +295,11 @@ void main() {
       find.descendant(of: tile, matching: find.text('Show full storage usage')),
       findsOneWidget,
     );
+    final before = measured;
     await tester.tap(tile);
     await tester.pumpAndSettle();
     expect(find.text('storage usage page'), findsOneWidget);
+    expect(measured, before + 1);
   });
 
   testWidgets('connected accounts page lists an account with status', (
@@ -525,11 +538,13 @@ void main() {
     testWidgets('emptying says how much was freed and measures again', (
       tester,
     ) async {
-      diskInUse = 180 * mb;
+      // The card last showed more than the clear finds: the clear's own
+      // figure is the one named (issue #6008).
+      diskInUse = 500 * mb;
       emptyDiskCache = () async {
         emptied++;
         diskInUse = 0;
-        return true;
+        return const PoolClearResult(freedBytes: 180 * mb, complete: true);
       };
       await pumpHub(tester);
       expect(diskMeasured, 1);
@@ -546,14 +561,13 @@ void main() {
       expect(tester.widget<Text>(diskUsage).data, 'In use: 0 B');
     });
 
-    testWidgets('a locked file that survived leaves the freed size out', (
-      tester,
-    ) async {
+    testWidgets('a locked file that survived is reported, and the usage '
+        'says it is not counted', (tester) async {
       diskInUse = 180 * mb;
       emptyDiskCache = () async {
         emptied++;
         diskInUse = 0;
-        return false;
+        return const PoolClearResult(freedBytes: 170 * mb, complete: false);
       };
       await pumpHub(tester);
 
@@ -561,10 +575,125 @@ void main() {
       await tester.pump();
       await tester.pump();
 
-      expect(find.text('Thumbnail cache emptied'), findsOneWidget);
+      expect(
+        find.text(
+          'Some thumbnails are still in use and could not be removed. Try '
+          'again later.',
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('freed'), findsNothing);
       // The index is empty, so the pool is measured again all the same.
       expect(diskMeasured, 2);
+      expect(
+        tester.widget<Text>(diskUsage).data,
+        'In use: 0 B, plus thumbnails that could not be removed',
+      );
+    });
+
+    testWidgets('a complete empty after a partial one drops the note', (
+      tester,
+    ) async {
+      diskInUse = 180 * mb;
+      var complete = false;
+      emptyDiskCache = () async {
+        diskInUse = 0;
+        return PoolClearResult(freedBytes: 0, complete: complete);
+      };
+      await pumpHub(tester);
+
+      await tester.tap(button);
+      await tester.pump();
+      await tester.pump();
+      complete = true;
+      await tester.tap(button);
+      await tester.pump();
+      await tester.pump();
+
+      expect(tester.widget<Text>(diskUsage).data, 'In use: 0 B');
+    });
+
+    testWidgets('a second tap names no amount', (tester) async {
+      diskInUse = 180 * mb;
+      var freed = 180 * mb;
+      emptyDiskCache = () async {
+        final result = PoolClearResult(freedBytes: freed, complete: true);
+        freed = 0;
+        return result;
+      };
+      await pumpHub(tester);
+
+      await tester.tap(button);
+      await tester.pump();
+      expect(
+        find.text('Thumbnail cache emptied, 180 MB freed'),
+        findsOneWidget,
+      );
+      await tester.tap(button);
+      await tester.pump();
+
+      expect(find.text('Thumbnail cache emptied'), findsOneWidget);
+      expect(find.textContaining('freed'), findsNothing);
+    });
+
+    testWidgets('opening the card measures the shared figure afresh', (
+      tester,
+    ) async {
+      var measured = 0;
+      final container = ProviderContainer(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          mediaCacheSettingsProvider.overrideWith(
+            (ref) => MediaCacheSettingsNotifier(
+              prefs,
+              applyMemoryCap: appliedMemoryBytes.add,
+            ),
+          ),
+          imageCacheUsageProvider.overrideWith((ref) => 0),
+          storageCategoriesProvider.overrideWithValue([
+            StorageCategory(
+              id: StorageCategoryId.mediaCacheThumbs,
+              group: StorageGroup.mediaCache,
+              measure: () async => ++measured * mb,
+            ),
+          ]),
+        ],
+      );
+      addTearDown(container.dispose);
+      // Storage usage measured earlier and keeps that figure.
+      await container.read(
+        storageCategorySizeProvider(StorageCategoryId.mediaCacheThumbs).future,
+      );
+
+      tester.view.physicalSize = const Size(800, 2400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        UncontrolledProviderScope(
+          container: container,
+          child: const MaterialApp(
+            locale: Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: _CacheHost(),
+          ),
+        ),
+      );
+      // First frame, then the refresh it schedules, then the new figure.
+      await tester.pump();
+      await tester.pump();
+      await tester.pump();
+
+      expect(tester.widget<Text>(diskUsage).data, 'In use: 2.0 MB');
+      // The page that keeps it sees the same, fresh figure.
+      expect(
+        container
+            .read(
+              storageCategorySizeProvider(StorageCategoryId.mediaCacheThumbs),
+            )
+            .value,
+        2 * mb,
+      );
     });
 
     testWidgets('an empty pool is emptied without a freed size', (

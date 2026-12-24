@@ -62570,6 +62570,15 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível esvaziar o cache de miniaturas';
 
   @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'Algumas miniaturas ainda estão em uso e não puderam ser removidas. Tente novamente mais tarde.';
+
+  @override
+  String settings_mediaCache_inUseLeftover(String size) {
+    return 'Em uso: $size, mais miniaturas que não puderam ser removidas';
+  }
+
+  @override
   String settings_mediaCache_inUse(String size) {
     return 'Em uso: $size';
   }

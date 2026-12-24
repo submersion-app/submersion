@@ -44,24 +44,28 @@ void main() {
       expect(await container.read(thumbnailCacheUsageProvider.future), isNull);
     });
 
-    test(
-      'measures afresh on every read after the last listener left',
-      () async {
-        var measured = 0;
-        final container = ProviderContainer(
-          overrides: [
-            storageCategoriesProvider.overrideWithValue(
-              _thumbs(() async => ++measured),
-            ),
-          ],
-        );
-        addTearDown(container.dispose);
+    test('shares the figure Storage usage keeps, until it is measured '
+        'again', () async {
+      var measured = 0;
+      final container = ProviderContainer(
+        overrides: [
+          storageCategoriesProvider.overrideWithValue(
+            _thumbs(() async => ++measured),
+          ),
+        ],
+      );
+      addTearDown(container.dispose);
+      final thumbs = storageCategorySizeProvider(
+        StorageCategoryId.mediaCacheThumbs,
+      );
 
-        expect(await container.read(thumbnailCacheUsageProvider.future), 1);
-        await container.pump();
-        expect(await container.read(thumbnailCacheUsageProvider.future), 2);
-      },
-    );
+      expect(await container.read(thumbs.future), 1);
+      expect(await container.read(thumbnailCacheUsageProvider.future), 1);
+
+      container.invalidate(thumbs);
+      expect(await container.read(thumbnailCacheUsageProvider.future), 2);
+      expect(await container.read(thumbs.future), 2);
+    });
   });
 
   test('imageCacheUsageProvider reads the image cache in memory', () {

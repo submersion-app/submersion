@@ -18083,6 +18083,8 @@
   "settings_mediaCache_disk_empty": "Gyorsítótár ürítése",
   "settings_mediaCache_disk_emptied": "A bélyegképek gyorsítótára kiürítve",
   "settings_mediaCache_disk_emptyFailed": "Nem sikerült kiüríteni a bélyegképek gyorsítótárát",
+  "settings_mediaCache_disk_partlyEmptied": "Néhány bélyegkép még használatban van, ezért nem sikerült eltávolítani. Próbáld újra később.",
+  "settings_mediaCache_inUseLeftover": "Foglalt: {size}, plusz a nem eltávolítható bélyegképek",
   "settings_mediaCache_inUse": "Foglalt: {size}",
   "settings_mediaCache_disk_emptiedFreed": "A bélyegképek gyorsítótára kiürítve, {size} felszabadult",
   "settings_mediaCache_storageUsage_title": "Teljes tárhelyhasználat megjelenítése",

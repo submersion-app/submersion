@@ -17,6 +17,7 @@ import 'package:submersion/features/settings/domain/data_health/media_health.dar
 import 'package:submersion/features/settings/presentation/providers/media_badge_settings_provider.dart';
 import 'package:submersion/features/settings/presentation/widgets/data_health/health_marked_title.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/media_cache_usage_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/media_cache_settings_card.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_pane_navigator.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_section_helpers.dart';
@@ -152,7 +153,12 @@ class _PhotosAdvancedSectionState extends ConsumerState<PhotosAdvancedSection> {
           title: Text(l10n.settings_mediaCache_storageUsage_title),
           subtitle: Text(l10n.settings_mediaCache_storageUsage_subtitle),
           trailing: const Icon(Icons.chevron_right),
-          onTap: () => context.pushSettingsPage('/settings/storage-usage'),
+          onTap: () {
+            // Both pages show one shared figure; measure it afresh on the
+            // way, so neither shows a size from before (#6008).
+            refreshThumbnailCacheUsage(ref);
+            context.pushSettingsPage('/settings/storage-usage');
+          },
         ),
         Builder(
           builder: (tileContext) => ListTile(

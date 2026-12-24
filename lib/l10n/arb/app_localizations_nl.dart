@@ -62196,6 +62196,15 @@ class AppLocalizationsNl extends AppLocalizations {
       'De miniaturencache kon niet worden geleegd';
 
   @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'Sommige miniaturen zijn nog in gebruik en konden niet worden verwijderd. Probeer het later opnieuw.';
+
+  @override
+  String settings_mediaCache_inUseLeftover(String size) {
+    return 'In gebruik: $size, plus miniaturen die niet konden worden verwijderd';
+  }
+
+  @override
   String settings_mediaCache_inUse(String size) {
     return 'In gebruik: $size';
   }

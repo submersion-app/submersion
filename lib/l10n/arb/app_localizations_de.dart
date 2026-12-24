@@ -62446,6 +62446,15 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Miniaturen-Cache konnte nicht geleert werden';
 
   @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'Einige Miniaturen sind noch in Gebrauch und konnten nicht entfernt werden. Versuche es später erneut.';
+
+  @override
+  String settings_mediaCache_inUseLeftover(String size) {
+    return 'Belegt: $size, dazu Miniaturen, die nicht entfernt werden konnten';
+  }
+
+  @override
   String settings_mediaCache_inUse(String size) {
     return 'Belegt: $size';
   }

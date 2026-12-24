@@ -63600,6 +63600,15 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذر إفراغ التخزين المؤقت للصور المصغرة';
 
   @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'بعض الصور المصغرة لا تزال قيد الاستخدام وتعذّر حذفها. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String settings_mediaCache_inUseLeftover(String size) {
+    return 'المستخدم: $size، إضافة إلى صور مصغرة تعذّر حذفها';
+  }
+
+  @override
   String settings_mediaCache_inUse(String size) {
     return 'المستخدم: $size';
   }

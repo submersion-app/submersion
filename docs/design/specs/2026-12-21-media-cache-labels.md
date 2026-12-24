@@ -40,12 +40,13 @@ a custom cache manager would orphan the existing cache directory).
 ## Decisions
 
 - **Where the thumbnail figure comes from.** The Storage usage page's own
-  Thumbnails category (`storageCategoriesProvider`), so the two pages cannot
-  disagree. Not through `storageCategorySizeProvider`, which keeps its figure
-  for the session and would show a size from before an empty or a trim; the
-  card measures afresh per visit (auto-dispose) and invalidates both after it
-  changes the pool. Rejected: a second measurement path on `MediaCacheStore`,
-  which would duplicate the inventory's wiring.
+  Thumbnails figure (`storageCategorySizeProvider`), shared rather than
+  measured twice, so the two pages cannot show different sizes for the same
+  cache (maintainer review). That figure is kept for the session, so the
+  card asks for a fresh one on every visit (after its first frame), after it
+  empties or trims the pool, and the row that opens Storage usage does the
+  same on the way. Rejected: a second, per-visit measurement on the card,
+  the first version, which let the two pages drift apart.
 - **Memory figure is a snapshot, not live.** It changes with every scroll
   through a gallery; a live readout would flicker without telling the diver
   more. Read when the card is built, again after Empty cache (which clears
@@ -57,10 +58,23 @@ a custom cache manager would orphan the existing cache directory).
 - **Unmeasurable pool.** Where the thumbnail pool cannot be measured (no cache
   database, a browser without a cache directory) the line is left out rather
   than showing "0 B", which would claim an empty pool.
-- **Freed size.** The figure measured before emptying, shown only when it is
-  known and above zero; otherwise the existing "Thumbnail cache emptied".
-  Decoded images in memory are not added: they are rebuilt from disk or the
-  source, and the slider beside the button is the disk pool's.
+- **Freed size.** Measured by the clear itself: `MediaCacheStore.clear` reads
+  the pool's indexed bytes in the same transaction that drops its rows, so a
+  second tap racing the first finds nothing and names no amount. The message
+  names the size only when it is above zero. Rejected: the figure from the
+  card's last render, which two quick taps would both claim (maintainer
+  review). Decoded images in memory are not added: they are rebuilt from
+  disk or the source, and the slider beside the button is the disk pool's.
+- **A partial empty is reported as such.** A file held open elsewhere (a
+  locked file on Windows) survives the delete while its index row is gone.
+  The clear then says it was incomplete, subtracts the surviving bytes from
+  what it reports as freed, and the card shows "Some thumbnails are still in
+  use and could not be removed" instead of success. The "In use" line adds
+  that thumbnails which could not be removed are not counted, until the next
+  complete empty. The note is kept for the session only: the next empty
+  retries the delete, which is where those files go. Rejected: counting the
+  survivors by walking the pool directory on every visit, a second
+  measurement the Storage usage page does not make.
 - **A new disk size measures again.** Lowering the size trims the pool at
   once, so the "In use" line is refreshed after the change is stored.
 - **Link target.** The existing Storage usage page, opened with

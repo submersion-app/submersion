@@ -62713,6 +62713,15 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de vider le cache des vignettes';
 
   @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'Certaines vignettes sont encore utilisées et n’ont pas pu être supprimées. Réessayez plus tard.';
+
+  @override
+  String settings_mediaCache_inUseLeftover(String size) {
+    return 'Utilisé : $size, plus des vignettes qui n’ont pas pu être supprimées';
+  }
+
+  @override
   String settings_mediaCache_inUse(String size) {
     return 'Utilisé : $size';
   }

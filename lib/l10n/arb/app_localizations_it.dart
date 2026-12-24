@@ -62595,6 +62595,15 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile svuotare la cache delle miniature';
 
   @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'Alcune miniature sono ancora in uso e non è stato possibile rimuoverle. Riprova più tardi.';
+
+  @override
+  String settings_mediaCache_inUseLeftover(String size) {
+    return 'In uso: $size, più miniature che non è stato possibile rimuovere';
+  }
+
+  @override
   String settings_mediaCache_inUse(String size) {
     return 'In uso: $size';
   }

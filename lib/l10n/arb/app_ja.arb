@@ -18268,6 +18268,8 @@
   "settings_mediaCache_disk_empty": "キャッシュを空にする",
   "settings_mediaCache_disk_emptied": "サムネイルのキャッシュを空にしました",
   "settings_mediaCache_disk_emptyFailed": "サムネイルのキャッシュを空にできませんでした",
+  "settings_mediaCache_disk_partlyEmptied": "一部のサムネイルは使用中のため削除できませんでした。後でもう一度お試しください。",
+  "settings_mediaCache_inUseLeftover": "使用中: {size}、ほかに削除できなかったサムネイルがあります",
   "settings_mediaCache_inUse": "使用中: {size}",
   "settings_mediaCache_disk_emptiedFreed": "サムネイルのキャッシュを空にしました（{size} 解放）",
   "settings_mediaCache_storageUsage_title": "ストレージ使用量をすべて表示",

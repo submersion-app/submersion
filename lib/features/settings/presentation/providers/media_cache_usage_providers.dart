@@ -17,30 +17,39 @@ final imageCacheUsageProvider = Provider.autoDispose<int>(
 /// Bytes in the thumbnail disk pool (issue #6008), or null when they cannot
 /// be measured, as where there is no cache database.
 ///
-/// The same measurement the Storage usage page shows as its Thumbnails row,
-/// so the two pages never disagree. Measured afresh per visit rather than
-/// through `storageCategorySizeProvider`, which keeps its figure for the
-/// session: this card changes the pool, by emptying or trimming it, and
-/// must not show a size from before that.
+/// The Storage usage page's own Thumbnails figure, shared rather than
+/// measured again, so the two pages cannot show different sizes for the
+/// same cache. The cache card asks for a fresh one on every visit and after
+/// it changes the pool ([refreshThumbnailCacheUsage]), and so does the row
+/// that opens Storage usage.
 final thumbnailCacheUsageProvider = FutureProvider.autoDispose<int?>((
   ref,
 ) async {
   try {
-    final category = ref
-        .read(storageCategoriesProvider)
-        .firstWhere((c) => c.id == StorageCategoryId.mediaCacheThumbs);
-    return await category.measure();
+    return await ref.watch(
+      storageCategorySizeProvider(StorageCategoryId.mediaCacheThumbs).future,
+    );
   } on Object {
     // A usage line is a hint; without a figure the card leaves it out.
     return null;
   }
 });
 
-/// Measures the thumbnail pool again, here and on the Storage usage page,
-/// after this device emptied or trimmed it.
+/// True after an Empty cache that left files behind (issue #6008): a file
+/// held open elsewhere survived, its index row is gone, and the "In use"
+/// figure no longer counts it. Cleared by the next complete empty.
+///
+/// Kept for the session only. The next empty retries the delete, which is
+/// where those files go.
+final thumbnailFilesLeftOverNotifierProvider = StateProvider<bool>(
+  (ref) => false,
+);
+
+/// Measures the thumbnail pool again, for the cache card and the Storage
+/// usage page alike.
 void refreshThumbnailCacheUsage(WidgetRef ref) {
-  ref.invalidate(thumbnailCacheUsageProvider);
   ref.invalidate(
     storageCategorySizeProvider(StorageCategoryId.mediaCacheThumbs),
   );
+  ref.invalidate(thumbnailCacheUsageProvider);
 }

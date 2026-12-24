@@ -9,6 +9,18 @@ import 'package:submersion/features/media/data/media_cache_settings.dart';
 
 enum MediaCacheKind { original, thumb, rendition }
 
+/// What [MediaCacheStore.clear] did to a pool (issue #6008).
+class PoolClearResult {
+  const PoolClearResult({required this.freedBytes, required this.complete});
+
+  /// The indexed bytes the clear freed: none for a pool already empty,
+  /// less than the pool held when a file survived.
+  final int freedBytes;
+
+  /// False when a file held open elsewhere survived the delete.
+  final bool complete;
+}
+
 /// Content-addressed local cache for store-fetched media (spec section 10).
 /// The pools live under [root]; bookkeeping lives in media_cache_entries.
 /// Separate pools with independent caps so bulk original downloads can never
@@ -504,25 +516,50 @@ class MediaCacheStore {
   /// Empties [kind]'s pool: every file in it, indexed or not, and its index
   /// rows. The other pools are left alone.
   ///
-  /// True when every file went; false when one held open elsewhere (a
-  /// locked file on Windows) survived, so a caller does not report the
-  /// whole pool as freed (issue #6008).
-  Future<bool> clear(MediaCacheKind kind) async {
+  /// Says how much the clear freed and whether every file went (issue
+  /// #6008). The amount is the pool's indexed size, read in the same
+  /// transaction that drops the rows, so a second clear racing the first
+  /// finds nothing left to claim. A file held open elsewhere (a locked file
+  /// on Windows) survives the delete: the clear is then incomplete and its
+  /// bytes are not counted as freed.
+  Future<PoolClearResult> clear(MediaCacheKind kind) async {
     if (kind == MediaCacheKind.thumb) _touches.clear();
-    await (_db.delete(
-      _db.mediaCacheEntries,
-    )..where((t) => t.kind.equals(_kindName(kind)))).go();
+    final indexed = await _db.transaction(() async {
+      final bytes = await _indexedBytes(kind);
+      await (_db.delete(
+        _db.mediaCacheEntries,
+      )..where((t) => t.kind.equals(_kindName(kind)))).go();
+      return bytes;
+    });
     // The directory rather than the indexed paths: a file can be on disk
     // with no row (written, then the app closed before it was indexed).
     final pool = Directory(p.join(_root.path, _poolDirName(kind)));
     try {
       if (await pool.exists()) await pool.delete(recursive: true);
-      return true;
+      return PoolClearResult(freedBytes: indexed, complete: true);
     } on FileSystemException {
       // A file held open elsewhere survives; the rest is gone and the index
       // no longer points at it.
-      return false;
+      final left = await _bytesLeftIn(pool);
+      return PoolClearResult(
+        freedBytes: indexed > left ? indexed - left : 0,
+        complete: false,
+      );
     }
+  }
+
+  /// The bytes of the files still under [dir], zero where it cannot be
+  /// read: the figure only trims what a partial clear reports as freed.
+  Future<int> _bytesLeftIn(Directory dir) async {
+    var total = 0;
+    try {
+      await for (final entity in dir.list(recursive: true)) {
+        if (entity is File) total += await entity.length();
+      }
+    } on FileSystemException {
+      // What could not be read is not subtracted.
+    }
+    return total;
   }
 
   Future<void> evictIfNeeded() async {

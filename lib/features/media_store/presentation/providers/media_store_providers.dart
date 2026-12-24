@@ -156,8 +156,8 @@ MediaCacheStore mediaCacheStoreAt(
 );
 
 /// Empties the thumbnail disk cache, and the decoded images in memory with
-/// it: the "Empty cache" button in Photos & Media settings. False when a
-/// thumbnail file held open elsewhere survived ([MediaCacheStore.clear]).
+/// it: the "Empty cache" button in Photos & Media settings. Says what the
+/// clear freed and whether every file went ([MediaCacheStore.clear]).
 ///
 /// Memory too because a diver who empties the cache to be rid of a wrong
 /// thumbnail would otherwise go on seeing it until it happened to leave
@@ -166,14 +166,14 @@ MediaCacheStore mediaCacheStoreAt(
 // coverage:ignore-start
 // Reaches the process-wide cache database and image cache; each half is
 // tested where it lives (MediaCacheStore.clear, the settings notifier).
-Future<bool> emptyThumbnailCache(SharedPreferences? prefs) async {
-  final complete = await (await openMediaCacheStore(
+Future<PoolClearResult> emptyThumbnailCache(SharedPreferences? prefs) async {
+  final result = await (await openMediaCacheStore(
     prefs,
   )).clear(MediaCacheKind.thumb);
   PaintingBinding.instance.imageCache
     ..clear()
     ..clearLiveImages();
-  return complete;
+  return result;
 }
 // coverage:ignore-end
 

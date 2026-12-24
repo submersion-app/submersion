@@ -18083,6 +18083,8 @@
   "settings_mediaCache_disk_empty": "Vider le cache",
   "settings_mediaCache_disk_emptied": "Cache des vignettes vidé",
   "settings_mediaCache_disk_emptyFailed": "Impossible de vider le cache des vignettes",
+  "settings_mediaCache_disk_partlyEmptied": "Certaines vignettes sont encore utilisées et n’ont pas pu être supprimées. Réessayez plus tard.",
+  "settings_mediaCache_inUseLeftover": "Utilisé : {size}, plus des vignettes qui n’ont pas pu être supprimées",
   "settings_mediaCache_inUse": "Utilisé : {size}",
   "settings_mediaCache_disk_emptiedFreed": "Cache des vignettes vidé, {size} libérés",
   "settings_mediaCache_storageUsage_title": "Voir toute l’utilisation du stockage",
