@@ -1477,6 +1477,44 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get equipment_firstStage_gone => '这些详情要移至的一级头已不存在。请取消后重试。';
+
+  @override
+  String equipment_firstStage_from(String name) {
+    return '来自一级头：$name';
+  }
+
+  @override
+  String get equipment_firstStage_empty => '尚未填写详情';
+
+  @override
+  String equipment_firstStage_ownDetails(String details) {
+    return '此调节器仍保存着自己的一级头详情：$details';
+  }
+
+  @override
+  String get equipment_firstStage_move => '移至一级头';
+
+  @override
+  String get equipment_firstStage_moveTitle => '将详情移至一级头';
+
+  @override
+  String get equipment_firstStage_whichStages => '哪些一级头接收这些详情？';
+
+  @override
+  String equipment_firstStage_onSet(String value) {
+    return '调节器上：$value';
+  }
+
+  @override
+  String equipment_firstStage_onStage(String value) {
+    return '一级头上：$value';
+  }
+
+  @override
+  String get equipment_firstStage_moveAction => '移动';
+
+  @override
   String get equipment_components_totalsSection => '合计';
 
   @override

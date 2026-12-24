@@ -1494,6 +1494,45 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get equipment_firstStage_gone =>
+      'これらの詳細の移動先のファーストステージはもう存在しません。キャンセルしてやり直してください。';
+
+  @override
+  String equipment_firstStage_from(String name) {
+    return 'ファーストステージから: $name';
+  }
+
+  @override
+  String get equipment_firstStage_empty => '詳細はまだ入力されていません';
+
+  @override
+  String equipment_firstStage_ownDetails(String details) {
+    return 'このレギュレーターには独自のファーストステージの詳細が残っています: $details';
+  }
+
+  @override
+  String get equipment_firstStage_move => 'ファーストステージに移動';
+
+  @override
+  String get equipment_firstStage_moveTitle => '詳細をファーストステージに移動';
+
+  @override
+  String get equipment_firstStage_whichStages => 'どのファーストステージに詳細を移動しますか？';
+
+  @override
+  String equipment_firstStage_onSet(String value) {
+    return 'レギュレーター: $value';
+  }
+
+  @override
+  String equipment_firstStage_onStage(String value) {
+    return 'ファーストステージ: $value';
+  }
+
+  @override
+  String get equipment_firstStage_moveAction => '移動';
+
+  @override
   String get equipment_components_totalsSection => '合計';
 
   @override

@@ -1534,6 +1534,46 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get equipment_firstStage_gone =>
+      'The first stage these details move to no longer exists. Cancel and try again.';
+
+  @override
+  String equipment_firstStage_from(String name) {
+    return 'From first stage: $name';
+  }
+
+  @override
+  String get equipment_firstStage_empty => 'No details entered yet';
+
+  @override
+  String equipment_firstStage_ownDetails(String details) {
+    return 'This set still holds its own first-stage details: $details';
+  }
+
+  @override
+  String get equipment_firstStage_move => 'Move to first stage';
+
+  @override
+  String get equipment_firstStage_moveTitle => 'Move details to first stage';
+
+  @override
+  String get equipment_firstStage_whichStages =>
+      'Which first stages get these details?';
+
+  @override
+  String equipment_firstStage_onSet(String value) {
+    return 'On the set: $value';
+  }
+
+  @override
+  String equipment_firstStage_onStage(String value) {
+    return 'On the first stage: $value';
+  }
+
+  @override
+  String get equipment_firstStage_moveAction => 'Move';
+
+  @override
   String get equipment_components_totalsSection => 'Total';
 
   @override

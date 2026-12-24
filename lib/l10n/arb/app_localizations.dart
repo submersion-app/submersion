@@ -2404,6 +2404,66 @@ abstract class AppLocalizations {
   /// **'{total, plural, one{From {count} of {total} component} other{From {count} of {total} components}}'**
   String equipment_components_totalFromParts(int count, int total);
 
+  /// No description provided for @equipment_firstStage_gone.
+  ///
+  /// In en, this message translates to:
+  /// **'The first stage these details move to no longer exists. Cancel and try again.'**
+  String get equipment_firstStage_gone;
+
+  /// No description provided for @equipment_firstStage_from.
+  ///
+  /// In en, this message translates to:
+  /// **'From first stage: {name}'**
+  String equipment_firstStage_from(String name);
+
+  /// No description provided for @equipment_firstStage_empty.
+  ///
+  /// In en, this message translates to:
+  /// **'No details entered yet'**
+  String get equipment_firstStage_empty;
+
+  /// No description provided for @equipment_firstStage_ownDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'This set still holds its own first-stage details: {details}'**
+  String equipment_firstStage_ownDetails(String details);
+
+  /// No description provided for @equipment_firstStage_move.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to first stage'**
+  String get equipment_firstStage_move;
+
+  /// No description provided for @equipment_firstStage_moveTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Move details to first stage'**
+  String get equipment_firstStage_moveTitle;
+
+  /// No description provided for @equipment_firstStage_whichStages.
+  ///
+  /// In en, this message translates to:
+  /// **'Which first stages get these details?'**
+  String get equipment_firstStage_whichStages;
+
+  /// No description provided for @equipment_firstStage_onSet.
+  ///
+  /// In en, this message translates to:
+  /// **'On the set: {value}'**
+  String equipment_firstStage_onSet(String value);
+
+  /// No description provided for @equipment_firstStage_onStage.
+  ///
+  /// In en, this message translates to:
+  /// **'On the first stage: {value}'**
+  String equipment_firstStage_onStage(String value);
+
+  /// No description provided for @equipment_firstStage_moveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Move'**
+  String get equipment_firstStage_moveAction;
+
   /// No description provided for @equipment_components_totalsSection.
   ///
   /// In en, this message translates to:

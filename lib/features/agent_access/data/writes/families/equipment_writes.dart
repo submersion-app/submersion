@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/enums.dart'
     show EquipmentStatus, EquipmentType;
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
+import 'package:submersion/features/agent_access/data/writes/families/equipment_first_stage_rule.dart';
 import 'package:submersion/features/agent_access/data/writes/families/equipment_item_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/equipment_passport_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/equipment_replace_rules.dart';
@@ -111,7 +112,9 @@ class EquipmentWrites extends WritableEntry {
       '(is_custom true), the app\'s own system keys left out; a built-in '
       'number may carry value_unit, the unit the item reads it in (psi, '
       'pounds, cubicFeet, dual on a gauge range, ...), while value_num stays '
-      'metric';
+      'metric; a regulator with a first stage part keeps its connection, '
+      'ports, cold-water and sealed ratings on that part, so write them '
+      'there';
 
   /// The attributes as the plan compares them: the app's system keys left
   /// out, built-in ones by key, custom ones in the diver's order.
@@ -148,6 +151,9 @@ class EquipmentWrites extends WritableEntry {
     if (check.values['attributes'] case final String attributes) {
       final problem = attributeProblem(attributes, type);
       if (problem != null) return PlanBlock(BlockReason.invalidValue, problem);
+      if (await firstStageSpecProblem(check, _r, type) case final block?) {
+        return block;
+      }
     }
     final parentId = check.values.containsKey('parent_equipment_id')
         ? check.values['parent_equipment_id'] as String?

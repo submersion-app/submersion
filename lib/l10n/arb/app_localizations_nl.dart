@@ -1543,6 +1543,47 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get equipment_firstStage_gone =>
+      'De eerste trap waar deze gegevens naartoe gaan bestaat niet meer. Annuleer en probeer het opnieuw.';
+
+  @override
+  String equipment_firstStage_from(String name) {
+    return 'Van de eerste trap: $name';
+  }
+
+  @override
+  String get equipment_firstStage_empty => 'Nog geen gegevens ingevuld';
+
+  @override
+  String equipment_firstStage_ownDetails(String details) {
+    return 'Deze ademautomaat heeft nog eigen gegevens van de eerste trap: $details';
+  }
+
+  @override
+  String get equipment_firstStage_move => 'Naar eerste trap verplaatsen';
+
+  @override
+  String get equipment_firstStage_moveTitle =>
+      'Gegevens naar eerste trap verplaatsen';
+
+  @override
+  String get equipment_firstStage_whichStages =>
+      'Welke eerste trappen krijgen deze gegevens?';
+
+  @override
+  String equipment_firstStage_onSet(String value) {
+    return 'Bij de ademautomaat: $value';
+  }
+
+  @override
+  String equipment_firstStage_onStage(String value) {
+    return 'Bij de eerste trap: $value';
+  }
+
+  @override
+  String get equipment_firstStage_moveAction => 'Verplaatsen';
+
+  @override
   String get equipment_components_totalsSection => 'Totaal';
 
   @override

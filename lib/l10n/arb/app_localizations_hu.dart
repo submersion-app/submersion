@@ -1549,6 +1549,47 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get equipment_firstStage_gone =>
+      'Az első fokozat, amelyhez ezek az adatok kerülnének, már nem létezik. Lépj vissza a Mégse gombbal, és próbáld újra.';
+
+  @override
+  String equipment_firstStage_from(String name) {
+    return 'Az első fokozatból: $name';
+  }
+
+  @override
+  String get equipment_firstStage_empty => 'Még nincsenek adatok';
+
+  @override
+  String equipment_firstStage_ownDetails(String details) {
+    return 'Ez az automata még saját adatokat tárol az első fokozatról: $details';
+  }
+
+  @override
+  String get equipment_firstStage_move => 'Áthelyezés az első fokozathoz';
+
+  @override
+  String get equipment_firstStage_moveTitle =>
+      'Adatok áthelyezése az első fokozathoz';
+
+  @override
+  String get equipment_firstStage_whichStages =>
+      'Mely első fokozatok kapják meg ezeket az adatokat?';
+
+  @override
+  String equipment_firstStage_onSet(String value) {
+    return 'Az automatánál: $value';
+  }
+
+  @override
+  String equipment_firstStage_onStage(String value) {
+    return 'Az első fokozatnál: $value';
+  }
+
+  @override
+  String get equipment_firstStage_moveAction => 'Áthelyezés';
+
+  @override
   String get equipment_components_totalsSection => 'Összesen';
 
   @override
