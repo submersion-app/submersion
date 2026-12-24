@@ -24,6 +24,7 @@ import 'package:submersion/features/marine_life/domain/entities/bundled_species_
 
 import '../sync/minio_round_trip_support.dart';
 import '../web_test_assets.dart';
+import '../web_test_defaults.dart';
 
 /// A view-only browser (issue #4165) on a key that can only read: it
 /// connects, downloads the library, takes a later change, and leaves every
@@ -68,7 +69,7 @@ void main() {
       const BundledSpeciesCatalog(version: 1, species: []),
     );
     addTearDown(() {
-      ViewOnlyMode.instance.debugActive = false;
+      applyGlobalTestDefaults();
       SyncClock.instance.reset();
       DatabaseService.instance.resetForTesting();
       SpeciesSeedService.clearCache();

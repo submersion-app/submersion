@@ -18,6 +18,12 @@ import 'mock_providers.dart';
 import 'test_database.dart';
 import 'view_only_database.dart';
 
+/// Switches the mode for this isolate, until the running test ends at most.
+void _setViewOnly(bool active) {
+  ViewOnlyMode.instance.debugActive = active;
+  addTearDown(applyGlobalTestDefaults);
+}
+
 /// Devices that share one store, each with its own database (issue #4165).
 /// Call [ViewOnlyFleet.close] when done; it closes them all.
 class ViewOnlyFleet {
@@ -62,11 +68,11 @@ class FleetDevice {
         now: () => at.millisecondsSinceEpoch,
       );
     }
-    ViewOnlyMode.instance.debugActive = viewOnly;
+    _setViewOnly(viewOnly);
     try {
       return await body();
     } finally {
-      ViewOnlyMode.instance.debugActive = false;
+      _setViewOnly(false);
     }
   }
 
@@ -75,7 +81,7 @@ class FleetDevice {
   void enter() {
     DatabaseService.instance.setTestDatabase(db);
     SyncClock.instance.reset();
-    ViewOnlyMode.instance.debugActive = viewOnly;
+    _setViewOnly(viewOnly);
   }
 
   SyncService get service => SyncService(
@@ -141,14 +147,14 @@ class FleetDevice {
   /// A dive in this database alone, written behind the lock's back: only
   /// reading the whole library again removes it.
   Future<void> leaveStrayDive() async {
-    ViewOnlyMode.instance.debugActive = false;
+    _setViewOnly(false);
     await addDiveHere('stray');
   }
 
   Future<void> addDiveHere(String id) async {
     DatabaseService.instance.setTestDatabase(db);
     SyncClock.instance.reset();
-    ViewOnlyMode.instance.debugActive = false;
+    _setViewOnly(false);
     await DiveRepository().createDive(
       createTestDiveWithBottomTime(id: id, diveNumber: 900),
     );

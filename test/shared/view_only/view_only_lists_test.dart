@@ -9,13 +9,14 @@ import 'package:submersion/features/settings/data/repositories/app_settings_repo
 import 'package:submersion/features/settings/presentation/widgets/settings_list_content.dart';
 import 'package:submersion/features/transfer/presentation/widgets/transfer_list_content.dart';
 
+import '../../helpers/global_test_defaults.dart';
 import '../../helpers/test_app.dart';
 import '../../helpers/test_database.dart';
 import '../../helpers/view_only_database.dart';
 
 /// What the lists of a view-only browser leave out (issue #4165).
 void main() {
-  tearDown(() => ViewOnlyMode.instance.debugActive = false);
+  tearDown(applyGlobalTestDefaults);
 
   List<String> settings() => [
     for (final s in visibleSettingsSections(

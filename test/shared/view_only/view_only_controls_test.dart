@@ -14,13 +14,14 @@ import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.d
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
 
+import '../../helpers/global_test_defaults.dart';
 import '../../helpers/test_app.dart';
 
 /// The shared controls in a view-only browser (issue #4165). Each is switched
 /// off once, for every page that uses it.
 void main() {
   setUp(() => ViewOnlyMode.instance.debugActive = true);
-  tearDown(() => ViewOnlyMode.instance.debugActive = false);
+  tearDown(applyGlobalTestDefaults);
 
   Widget english(Widget child) =>
       testApp(locale: const Locale('en'), child: child);

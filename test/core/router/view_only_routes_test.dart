@@ -9,6 +9,8 @@ import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_pane_navigator.dart';
 import 'package:submersion/shared/widgets/view_only_page.dart';
 
+import '../../helpers/global_test_defaults.dart';
+
 /// Every full path the router declares, with `:params` kept. These are
 /// URLs, not file paths.
 Set<String> _routerPaths(List<RouteBase> routes, [String parent = '']) {
@@ -31,7 +33,7 @@ Set<String> _routerPaths(List<RouteBase> routes, [String parent = '']) {
 /// What a view-only browser may open (issue #4165).
 void main() {
   setUp(() => ViewOnlyMode.instance.debugActive = true);
-  tearDown(() => ViewOnlyMode.instance.debugActive = false);
+  tearDown(applyGlobalTestDefaults);
 
   group('the tables against the router', () {
     late Set<String> paths;

@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_log/domain/entities/view_field_config.d
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/test_database.dart';
 import '../../../../helpers/view_only_database.dart';
 
@@ -35,7 +36,7 @@ void main() {
   test('a view changed while reading is left out of the library', () async {
     await repository.saveRawConfig('diver', 'table_sites', '{"kept":true}');
     ViewOnlyMode.instance.debugActive = true;
-    addTearDown(() => ViewOnlyMode.instance.debugActive = false);
+    addTearDown(applyGlobalTestDefaults);
 
     await repository.saveRawConfig('diver', 'table_sites', '{}');
     await repository.saveTableConfig(

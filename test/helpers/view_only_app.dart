@@ -19,6 +19,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import 'fake_hosts.dart';
 import 'fake_path_provider.dart';
+import 'global_test_defaults.dart';
 import 'test_database.dart';
 import 'view_only_database.dart';
 import 'view_only_logbook.dart';
@@ -103,7 +104,7 @@ Future<void> withViewOnlyApp(
   });
   ViewOnlyMode.instance.debugActive = true;
   addTearDown(() async {
-    ViewOnlyMode.instance.debugActive = false;
+    applyGlobalTestDefaults();
     await tearDownTestDatabase();
   });
 

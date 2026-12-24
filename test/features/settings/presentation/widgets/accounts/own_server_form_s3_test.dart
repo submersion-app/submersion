@@ -33,6 +33,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/settings/presentation/widgets/accounts/own_server_form.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../../helpers/global_test_defaults.dart';
 import '../../../../../helpers/test_database.dart';
 import '../../../../../support/fake_keychain_storage.dart';
 
@@ -735,7 +736,7 @@ void main() {
       prefs = await SharedPreferences.getInstance();
       apiClient.failPutWith = const CloudStorageException('Access Denied');
     });
-    tearDown(() => ViewOnlyMode.instance.debugActive = false);
+    tearDown(applyGlobalTestDefaults);
 
     Future<void> pumpBrowser(WidgetTester tester, {bool hasDivers = false}) =>
         pumpPage(

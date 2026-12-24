@@ -26,6 +26,8 @@ import 'package:submersion/features/settings/presentation/widgets/set_up_device/
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/set_up_sync_step.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../../helpers/global_test_defaults.dart';
+
 final _drive = groupAccounts(
   rows: [
     ConnectedAccount(
@@ -547,7 +549,7 @@ void main() {
 
   group('in a view-only browser (#4165)', () {
     setUp(() => ViewOnlyMode.instance.debugActive = true);
-    tearDown(() => ViewOnlyMode.instance.debugActive = false);
+    tearDown(applyGlobalTestDefaults);
 
     testWidgets('an empty store connects nothing and offers no new logbook', (
       tester,

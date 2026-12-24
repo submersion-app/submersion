@@ -14,6 +14,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/test_database.dart';
 import '../../../../helpers/view_only_database.dart';
 
@@ -46,7 +47,7 @@ void main() {
     ViewOnlyMode.instance.debugActive = true;
   });
   tearDown(() async {
-    ViewOnlyMode.instance.debugActive = false;
+    applyGlobalTestDefaults();
     await tearDownTestDatabase();
   });
 

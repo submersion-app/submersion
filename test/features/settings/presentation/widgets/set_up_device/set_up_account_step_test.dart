@@ -21,6 +21,8 @@ import 'package:submersion/features/settings/presentation/widgets/set_up_device/
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/set_up_step_navigation.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../../helpers/global_test_defaults.dart';
+
 final _t = DateTime.utc(2026);
 
 AccountGroup _group(
@@ -76,7 +78,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
     calls = [];
-    addTearDown(() => ViewOnlyMode.instance.debugActive = false);
+    addTearDown(applyGlobalTestDefaults);
     await tester.binding.setSurfaceSize(const Size(500, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(

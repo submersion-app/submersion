@@ -12,6 +12,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/set_up_sync_actions.dart';
 
+import '../../../../../helpers/global_test_defaults.dart';
 import '../../../../../helpers/test_database.dart';
 import '../../../../../helpers/view_only_database.dart';
 
@@ -124,7 +125,7 @@ void main() {
       await setUpViewOnlyTestDatabase();
       addTearDown(tearDownTestDatabase);
       ViewOnlyMode.instance.debugActive = true;
-      addTearDown(() => ViewOnlyMode.instance.debugActive = false);
+      addTearDown(applyGlobalTestDefaults);
     });
 
     testWidgets('a download that brings no diver is no logbook', (

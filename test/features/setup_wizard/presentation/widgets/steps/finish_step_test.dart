@@ -12,6 +12,7 @@ import 'package:submersion/features/setup_wizard/domain/setup_wizard_models.dart
 import 'package:submersion/features/setup_wizard/presentation/providers/setup_wizard_providers.dart';
 import 'package:submersion/features/setup_wizard/presentation/widgets/steps/finish_step.dart';
 
+import '../../../../../helpers/global_test_defaults.dart';
 import '../../../../../helpers/test_app.dart';
 import '../../../../../helpers/test_database.dart';
 
@@ -262,7 +263,7 @@ void main() {
   // Issue #4165: importing changes the logbook.
   testWidgets('a view-only browser is not offered an import', (tester) async {
     ViewOnlyMode.instance.debugActive = true;
-    addTearDown(() => ViewOnlyMode.instance.debugActive = false);
+    addTearDown(applyGlobalTestDefaults);
     await tester.pumpWidget(
       testApp(
         overrides: [

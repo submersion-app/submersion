@@ -9,12 +9,13 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/view_only_page.dart';
 
+import '../../helpers/global_test_defaults.dart';
 import '../../helpers/mock_providers.dart';
 
 /// A link to an editor in a view-only browser (issue #4165).
 void main() {
   setUp(() => ViewOnlyMode.instance.debugActive = true);
-  tearDown(() => ViewOnlyMode.instance.debugActive = false);
+  tearDown(applyGlobalTestDefaults);
 
   Widget app(GoRouter router, [ProviderContainer? container]) {
     final app = MaterialApp.router(

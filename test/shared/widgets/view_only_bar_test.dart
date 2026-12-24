@@ -10,6 +10,7 @@ import 'package:submersion/features/settings/presentation/providers/sync_provide
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/view_only_bar.dart';
 
+import '../../helpers/global_test_defaults.dart';
 import '../../helpers/main_scaffold_stubs.dart';
 
 class _Sync extends StateNotifier<SyncState> implements SyncNotifier {
@@ -29,7 +30,7 @@ class _Sync extends StateNotifier<SyncState> implements SyncNotifier {
 /// The bar a view-only browser shows above every page (issue #4165).
 void main() {
   setUp(() => ViewOnlyMode.instance.debugActive = true);
-  tearDown(() => ViewOnlyMode.instance.debugActive = false);
+  tearDown(applyGlobalTestDefaults);
 
   SyncState updated(Duration ago, {ViewOnlyBehind? behind}) => SyncState(
     status: SyncStatus.success,
