@@ -139,6 +139,8 @@ const viewOnlyOpenRoutes = <String>{
   '/unavailable-in-browser',
   '/dashboard',
   '/shortcut/:id',
+  // The same page as /planning/no-fly, opened from the iOS widget.
+  '/no-fly',
   '/search',
   '/records',
   '/media',
