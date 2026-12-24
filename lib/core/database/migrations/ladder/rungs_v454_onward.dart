@@ -153,13 +153,19 @@ extension RungsFromV454 on AppDatabase {
     if (from < 540) await _assertSpeciesGroupColumn();
     if (from < 540) await reportProgress();
 
+    // v570 (issue #4667): dive_centers.opening_hours, when a center is open.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor does not
+    // move. Renumbered from 474 as main passed it.
+    if (from < 570) await _assertDiveCenterOpeningHoursColumn();
+    if (from < 570) await reportProgress();
+
     // v580 (issue #5728): course_instructors, everyone who taught a course.
     // A new synced table, seeded with each course's single instructor under
     // a deterministic id (courseInstructorLegacyId), so every device makes
     // the same row. The schema is re-asserted in beforeOpen; the seed runs
     // here only. The floor does not move. Renumbered from 476, 478 and then
     // 540 as main passed them: a database past a rung never runs it.
-    // Numbered 580: main holds 540, and open PRs claim up to 570.
+    // Numbered 580: main holds 570.
     if (from < 580) {
       await _assertCourseInstructorSchema();
       await _seedCourseInstructorsFromLegacy();

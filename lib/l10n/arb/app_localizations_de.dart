@@ -7878,6 +7878,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveCenters_section_contact => 'Kontakt';
 
   @override
+  String get diveCenters_section_openingHours => 'Öffnungszeiten';
+
+  @override
   String get diveCenters_section_fillHours => 'Füllzeiten';
 
   @override
@@ -38952,6 +38955,10 @@ class AppLocalizationsDe extends AppLocalizations {
   String get importWizard_photos_skip => 'Fotos überspringen';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'Ein Browser kann keinen Fotoordner auf deiner Festplatte lesen. Um die Fotos einzuschließen, führe diesen Import in der Submersion-App auf einem Computer aus. Tauchgänge und Tauchplätze werden normal importiert.';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       'Für den Fotoimport wird ein Ordner auf dem Speicher dieses Geräts benötigt. Führe diesen Import an einem Computer aus, um Fotos einzuschließen. Tauchgänge und Tauchplätze werden normal importiert.';
 
@@ -39897,10 +39904,6 @@ class AppLocalizationsDe extends AppLocalizations {
       '\"Daten importieren\" erkennt Dateiformat und Quell-App automatisch. Unterstützt werden unter anderem CSV, UDDF, Subsurface XML und Garmin FIT sowie die Logbuch-Datenbanken von MacDive, Diving Log, DiveMate und Shearwater Cloud.';
 
   @override
-  String get transfer_import_aboutContentWeb =>
-      '\"Daten importieren\" erkennt Dateiformat und Quell-App automatisch. Unterstützt werden unter anderem CSV, UDDF, Subsurface XML und Garmin FIT.';
-
-  @override
   String get transfer_import_aboutTitle => 'Über Import';
 
   @override
@@ -39910,10 +39913,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get transfer_import_fileImportSubtitle =>
       'CSV, UDDF, Subsurface XML, Garmin FIT sowie Logbücher aus MacDive, Diving Log, DiveMate und Shearwater Cloud';
-
-  @override
-  String get transfer_import_fileImportSubtitleWeb =>
-      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'Daten importieren';
@@ -40011,9 +40010,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get transfer_section_importSubtitle =>
       'CSV, UDDF und Logbücher anderer Apps';
-
-  @override
-  String get transfer_section_importSubtitleWeb => 'CSV-, UDDF-Dateien';
 
   @override
   String get transfer_section_importTitle => 'Dateiimport';
@@ -41867,7 +41863,15 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody =>
-      'Dieses Gerät konnte die Tauchcomputerdaten in der Datei nicht dekodieren, daher wurden diese Tauchgänge ohne Tiefenprofil importiert.';
+      'Dieses Gerät konnte die Tauchcomputerdaten in der Datei nicht dekodieren, daher wurden diese Tauchgänge ohne Tiefenprofil importiert. Die Daten wurden aufbewahrt: Um die Profile zu ergänzen, öffne in Submersion auf einem Smartphone oder Computer Einstellungen > Daten > Datenwerkzeuge > Tauchgänge neu auswerten.';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'Weitere Tauchcomputerdaten aufbewahrt';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'Diese Tauchgänge wurden mit den Tiefenprofilen von MacDive importiert. Die Datei enthält auch ihre Tauchcomputerdaten, die dieses Gerät nicht dekodieren konnte und die mehr enthalten können, zum Beispiel Gaswechsel. Die Daten wurden aufbewahrt: Um die Profile von MacDive durch die des Tauchcomputers zu ersetzen, öffne in Submersion auf einem Smartphone oder Computer Einstellungen > Daten > Datenwerkzeuge > Tauchgänge neu auswerten.';
 
   @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
@@ -42158,10 +42162,6 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get universalImport_description_supportedFormats =>
       'Wähle eine Tauchprotokoll-Datei zum Importieren aus. Unterstützt werden unter anderem CSV, UDDF, Subsurface XML und Garmin FIT sowie die Logbuch-Datenbanken von MacDive, Diving Log, DiveMate und Shearwater Cloud.';
-
-  @override
-  String get universalImport_description_supportedFormatsWeb =>
-      'Wähle eine Tauchprotokoll-Datei zum Importieren aus. Unterstützt werden unter anderem CSV, UDDF, Subsurface XML und Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>

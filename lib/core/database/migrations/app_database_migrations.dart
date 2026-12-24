@@ -152,6 +152,7 @@ part 'helpers/species_group_migrations.dart';
 part 'helpers/rtf_notes_migrations.dart';
 part 'helpers/saved_query_migrations.dart';
 part 'helpers/dive_center_logo_migrations.dart';
+part 'helpers/dive_center_opening_hours_migrations.dart';
 part 'helpers/dive_center_stamp_migrations.dart';
 part 'helpers/scr_flow_migrations.dart';
 part 'helpers/dive_type_favourites_migrations.dart';

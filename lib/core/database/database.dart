@@ -2279,11 +2279,16 @@ class AppDatabase extends _$AppDatabase {
     // synced column, and the floor moves to it. Numbered 540: main is at 533,
     // and open PRs it has passed will take the numbers before it.
     540,
+    // v570: dive_centers.opening_hours (issue #4667). A nullable column an
+    // older peer omits, no backfill; the floor does not move. Renumbered
+    // from 474 as main passed it, last by #6110; numbered 570: main holds
+    // 540, and open PRs have taken the numbers up to 560.
+    570,
     // v580: course_instructors, everyone who taught a course (issue #5728).
     // A new synced table, seeded from each course's single instructor; the
     // floor does not move. Renumbered from 476, 478 and then 540 as main
     // passed them (#6070, #6077, #6111): a database past a rung never runs
-    // it. Numbered 580: main holds 540, and open PRs claim up to 570.
+    // it. Numbered 580: main holds 570.
     580,
   ];
 

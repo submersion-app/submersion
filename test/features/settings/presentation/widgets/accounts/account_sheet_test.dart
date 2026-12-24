@@ -1,19 +1,39 @@
 // Issue #3482 phase 2: one account sheet behind every picker: the accounts the
 // diver has, then the kinds that can be added (spec section 7.4).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/providers/google_web_client_id_provider.dart';
 import 'package:submersion/core/services/accounts/account_group.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/account_location.dart';
 import 'package:submersion/core/services/accounts/account_provider_adapter.dart';
 import 'package:submersion/core/services/accounts/connected_account.dart';
+import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/shared_library/presentation/widgets/library_location_fields.dart';
 import 'package:submersion/features/settings/presentation/widgets/accounts/account_sheet.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../../helpers/fake_cloud_storage_provider.dart';
+
+class _FailingDrive extends FakeCloudStorageProvider {
+  /// Holds the sign-in open, as Google's script does while it loads.
+  Completer<void>? gate;
+
+  @override
+  Future<void> authenticate() async {
+    await gate?.future;
+    throw const CloudStorageException('window blocked');
+  }
+}
 
 final _t = DateTime.utc(2026);
 
@@ -68,10 +88,13 @@ void main() {
     Set<AccountKind>? allowedKinds,
     String? Function(AccountGroup)? consequenceOf,
     Set<String> excludedKeys = const {},
+    Size size = const Size(500, 1200),
+    _FailingDrive? drive,
+    bool browser = false,
   }) async {
     AccountGroup? result;
     var done = false;
-    await tester.binding.setSurfaceSize(const Size(500, 1200));
+    await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       ProviderScope(
@@ -81,6 +104,15 @@ void main() {
             libraryKindsKey,
           ).overrideWith((ref) async => groups),
           offerableAccountKindsProvider.overrideWithValue(offers),
+          cloudStorageProviderForProvider(
+            CloudProviderType.googledrive,
+          ).overrideWithValue(drive ?? _FailingDrive()),
+          if (browser) ...[
+            deviceCapabilitiesProvider.overrideWithValue(
+              DeviceCapabilities.web,
+            ),
+            googleBuiltInWebClientIdProvider.overrideWithValue('built-in'),
+          ],
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -142,6 +174,47 @@ void main() {
     await open(tester);
     // Listed once, as the diver's account, not again under Add.
     expect(find.text('Google Drive'), findsOneWidget);
+  });
+
+  // Issue #4168: on a page outside the app's navigation frame, such as the
+  // first-run wizard, the message was drawn under the sheet.
+  for (final size in const [Size(390, 844), Size(1280, 900)]) {
+    testWidgets('a sign-in that fails says why on the sheet itself, at '
+        '${size.width.round()} wide', (tester) async {
+      await pumpSheet(tester, size: size);
+      await open(tester);
+      await tester.tap(find.text('Google Drive'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('window blocked').hitTestable(),
+        findsOneWidget,
+      );
+      expect(find.text('Add an account'), findsOneWidget);
+    });
+  }
+
+  // A drag closes the sheet whatever PopScope says, and its messenger with it.
+  // In a browser: Linux and Windows cover the sheet with a dialog while the
+  // system browser signs in, and a covered sheet cannot be dragged away.
+  testWidgets('a sign-in that fails after the sheet was dragged away says why '
+      'on the page', (tester) async {
+    final drive = _FailingDrive()..gate = Completer<void>();
+    await pumpSheet(tester, drive: drive, browser: true);
+    await open(tester);
+    await tester.tap(find.text('Google Drive'));
+    await tester.pump();
+    // The list ignores touches while it signs in; the sheet takes the drag.
+    await tester.drag(
+      find.text('Google Drive'),
+      const Offset(0, 900),
+      warnIfMissed: false,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Add an account'), findsNothing);
+
+    drive.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('window blocked').hitTestable(), findsOneWidget);
   });
 
   // Issue #3782: the extra backup copy's picker leaves out the accounts
