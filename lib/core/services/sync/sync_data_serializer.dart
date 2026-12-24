@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart' show IterableExtension;
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show listEquals, visibleForTesting;
@@ -1210,28 +1211,73 @@ class SyncDataSerializer {
 
   /// [deletions] of rows of [settledRowKeys], with every row of the tables
   /// they are from: one of those took the place of each row dropped, and a
-  /// deletion does not say which.
-  Future<SyncPayload> exportDroppedRows({
+  /// deletion does not say which. Of links ([settledLinkKeys]), which can be
+  /// many, only the deletions and rows that [_linksKeptFor] matches. Null
+  /// when nothing is left to send.
+  Future<SyncPayload?> exportDroppedRows({
     required String deviceId,
     required List<DeletionLogData> deletions,
     String? epochId,
   }) async {
-    final entities = {for (final deletion in deletions) deletion.entityType};
-    final data = SyncData.fromJson({
-      if (entities.contains('equipmentAttributes'))
-        'equipmentAttributes': await _exportEquipmentAttributes(null),
-      if (entities.contains('equipmentComponents'))
-        'equipmentComponents': await _exportEquipmentComponents(null),
-    });
+    final byEntity = deletions.groupListsBy((d) => d.entityType);
+    final sent = <DeletionLogData>[];
+    final rows = <String, List<Map<String, dynamic>>>{};
+    for (final MapEntry(key: entity, value: gone) in byEntity.entries) {
+      if (settledLinkKeys.containsKey(entity)) {
+        final kept = await _linksKeptFor(entity, gone);
+        if (kept.isEmpty) continue;
+        rows[entity] = kept;
+        final clocks = {for (final row in kept) row['hlc']};
+        sent.addAll(gone.where((d) => clocks.contains(d.originHlc)));
+        continue;
+      }
+      sent.addAll(gone);
+      rows[entity] = entity == 'equipmentAttributes'
+          ? await _exportEquipmentAttributes(null)
+          : await _exportEquipmentComponents(null);
+    }
+    if (sent.isEmpty) return null;
+    final data = withoutHeldMedia(
+      SyncData.fromJson(rows),
+      await heldMediaIdsForExport(_db, holding: true),
+    );
     return SyncPayload(
       version: syncFormatVersion,
       exportedAt: DateTime.now().millisecondsSinceEpoch,
       deviceId: deviceId,
       checksum: await checksumOfOffIsolate(data),
       data: data,
-      deletions: _groupDeletions(deletions),
+      deletions: _groupDeletions(sent),
       epochId: epochId,
     );
+  }
+
+  /// The links of [entityType] that may stand for ones in [gone] and that no
+  /// clock shows a peer to lack: those with the very clock of a dropped one,
+  /// or without one as it was. A link with a later clock goes out by that.
+  Future<List<Map<String, dynamic>>> _linksKeptFor(
+    String entityType,
+    List<DeletionLogData> gone,
+  ) async {
+    final table = _syncTableFor(entityType).actualTableName;
+    final clocks = {for (final d in gone) d.originHlc};
+    final ids = <String>{};
+    for (final chunk in clocks.slices(400)) {
+      final known = chunk.nonNulls.toList();
+      final where = [
+        if (known.isNotEmpty)
+          'hlc IN (${List.filled(known.length, '?').join(', ')})',
+        if (known.length < chunk.length) 'hlc IS NULL',
+      ].join(' OR ');
+      final found = await _db
+          .customSelect(
+            'SELECT id FROM $table WHERE $where',
+            variables: [for (final hlc in known) Variable.withString(hlc)],
+          )
+          .get();
+      ids.addAll([for (final row in found) row.read<String>('id')]);
+    }
+    return _withPendingChildren(entityType, const [], {entityType: ids});
   }
 
   /// Ordered table descriptors for a base snapshot, matching SyncData.toJson.
@@ -5997,32 +6043,35 @@ class SyncDataSerializer {
       )..where((t) => t.tripId.isIn(tripIds))).get())
         (row.tripId, row.siteId): row,
     };
-    await _db.batch((batch) {
-      for (final MapEntry(key: pair, value: row) in incoming.entries) {
-        final rival = local[pair];
-        if (rival == null || rival.id == row.id) {
-          _upsertWish(batch, row);
-          continue;
+    // Together: a dropped id nobody remembers could not be removed later.
+    await _db.transaction(() async {
+      await _db.batch((batch) {
+        for (final MapEntry(key: pair, value: row) in incoming.entries) {
+          final rival = local[pair];
+          if (rival == null || rival.id == row.id) {
+            _upsertWish(batch, row);
+            continue;
+          }
+          final settled = settle(rival, row);
+          if (settled.id == rival.id) {
+            if (settled != rival) _upsertWish(batch, settled);
+            continue;
+          }
+          batch.customStatement(
+            'UPDATE sync_records SET record_id = ? '
+            "WHERE entity_type = 'tripSiteWishes' AND record_id = ? "
+            'AND NOT EXISTS (SELECT 1 FROM sync_records '
+            "WHERE entity_type = 'tripSiteWishes' AND record_id = ?)",
+            [settled.id, rival.id, settled.id],
+          );
+          batch.customStatement('DELETE FROM trip_site_wishes WHERE id = ?', [
+            rival.id,
+          ]);
+          _upsertWish(batch, settled);
         }
-        final settled = settle(rival, row);
-        if (settled.id == rival.id) {
-          if (settled != rival) _upsertWish(batch, settled);
-          continue;
-        }
-        batch.customStatement(
-          'UPDATE sync_records SET record_id = ? '
-          "WHERE entity_type = 'tripSiteWishes' AND record_id = ? "
-          'AND NOT EXISTS (SELECT 1 FROM sync_records '
-          "WHERE entity_type = 'tripSiteWishes' AND record_id = ?)",
-          [settled.id, rival.id, settled.id],
-        );
-        batch.customStatement('DELETE FROM trip_site_wishes WHERE id = ?', [
-          rival.id,
-        ]);
-        _upsertWish(batch, settled);
-      }
+      });
+      await ReplacedWishIds(_db).add(replaced);
     });
-    await ReplacedWishIds(_db).add(replaced);
     // A raw statement tells no watcher; the trip's Dives tab refreshes from
     // these.
     _db.notifyUpdates({TableUpdate.onTable(_db.tripSiteWishes)});

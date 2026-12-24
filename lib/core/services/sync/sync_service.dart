@@ -536,7 +536,7 @@ class SyncService {
 
   /// The conflicts of a finished pull that counted [found]. One among
   /// [clearable] that settling the row with another has cleared since
-  /// ([applySettlingRows]) leaves nothing to resolve.
+  /// ([applySettlingRows], [applySettlingLinks]) leaves nothing to resolve.
   Future<int> _conflictsLeft(
     int found, {
     required List<_ConflictRow> clearable,
@@ -3754,7 +3754,8 @@ class SyncService {
 
           if (hasConflict) {
             conflicts += 1;
-            if (settledRowKeys.containsKey(entityType)) {
+            if (settledRowKeys.containsKey(entityType) ||
+                settledLinkKeys.containsKey(entityType)) {
               clearable.add((entityType: entityType, recordId: recordId));
             }
             await _syncRepository.markRecordConflict(

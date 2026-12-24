@@ -100,18 +100,22 @@ abstract final class NearbyExportPlanner {
     );
   }
 
-  /// [delta], if there is one, together with [dropped], which has every row
-  /// of the tables it is about.
+  /// [delta], if there is one, together with [dropped], each row once.
   static Future<SyncPayload> withDropped(
     SyncPayload? delta,
     SyncPayload dropped,
   ) async {
     if (delta == null) return dropped;
+    final sent = delta.data.toJson();
     final data = SyncData.fromJson({
-      ...delta.data.toJson(),
+      ...sent,
       for (final MapEntry(key: entity, value: rows)
           in dropped.data.toJson().entries)
-        if (rows is List && rows.isNotEmpty) entity: rows,
+        if (rows is List && rows.isNotEmpty)
+          entity: {
+            for (final row in [...?sent[entity] as List?, ...rows])
+              (row as Map)['id']: row,
+          }.values.toList(),
     });
     return SyncPayload(
       version: delta.version,

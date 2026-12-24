@@ -9,6 +9,7 @@ import 'package:submersion/core/services/sync/changeset_log/publish_state_store.
 import 'package:submersion/core/services/sync/held_media_releaser.dart';
 import 'package:submersion/core/services/sync/library_epoch.dart';
 import 'package:submersion/core/services/sync/library_epoch_store.dart';
+import 'package:submersion/core/services/sync/settled_links.dart';
 import 'package:submersion/core/services/sync/settled_rows.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_device_metadata.dart';
@@ -39,9 +40,9 @@ abstract class NearbySyncEngine {
     bool holdUnplacedMedia = true,
   });
 
-  /// The gear parts and attributes this device dropped for another copy of
-  /// the same one since [since], with the rows that stay, or null when there
-  /// are none. A delta leaves them out: both carry the clock of values the
+  /// The gear parts, attributes and links this device dropped for another copy
+  /// of the same one since [since], with the rows that stay, or null when
+  /// there are none. A delta leaves them out: both carry the clock of values the
   /// peer already has, so its marks do not show that it lacks them (issue
   /// #6125).
   Future<SyncPayload?> exportDropped({required DateTime? since});
@@ -183,7 +184,7 @@ class DatabaseNearbySyncEngine implements NearbySyncEngine {
     final deletions = [
       for (final deletion in await _repo.deletionsLoggedSince(
         since,
-        entityTypes: settledRowKeys.keys,
+        entityTypes: [...settledRowKeys.keys, ...settledLinkKeys.keys],
       ))
         // One removed here is dated when it was logged, above every mark.
         if (deletion.originHlc != deletion.hlc) deletion,

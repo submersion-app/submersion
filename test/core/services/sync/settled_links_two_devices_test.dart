@@ -255,12 +255,70 @@ void main() {
     }
   });
 
-  test('a packed item keeps the bag of the copy that gave way', () async {
-    await devices.use('a');
-    await devices.insert('equipment', {'id': 'bag'});
+  test('a link made again after the older one was removed stays', () async {
     await publishTargets();
     await devices.use('b');
     await devices.sync();
+    await link('w1');
+    await devices.sync();
+    await unlink();
+    await devices.sync();
+    // Device a has read neither; it reads the older link, then its removal.
+    await devices.use('a');
+    await link('w2');
+    for (final device in ['a', 'b', 'c', 'a']) {
+      expect(await otherThan(['w1'], device), isEmpty, reason: device);
+    }
+  });
+
+  test('a link without a clock from another device stays removable', () async {
+    await publishTargets();
+    await devices.use('b');
+    await haveTargets();
+    await link('w1', marked: false);
+    await devices.sync();
+    await devices.use('c');
+    await devices.sync();
+    await devices.use('d');
+    await haveTargets();
+    await link('w2', marked: false);
+    await devices.sync(unseen: {'a', 'b', 'c'});
+    await devices.use('b');
+    await unlink();
+    await devices.sync(unseen: {'d'});
+    // Device c settles the two before it reads the removal.
+    expect(await otherThan(['w1'], 'c', unseen: {'b'}), isEmpty);
+    expect(await otherThan([], 'c'), isEmpty);
+  });
+
+  test('a link that settling drops leaves no conflict to resolve', () async {
+    await publishTargets();
+    await devices.use('b');
+    await haveTargets();
+    await link('w1', marked: false);
+    await devices.sync();
+    await devices.use('c');
+    await haveTargets();
+    await devices.sync(unseen: {'b'});
+    for (final MapEntry(key: entity, value: table) in tables.entries) {
+      await devices.insert(table, {
+        'id': 'w2',
+        ...pairOf(entity),
+        'created_at': DateTime.now().millisecondsSinceEpoch + 60000,
+      });
+      await SyncRepository().markRecordConflict(
+        entityType: entity,
+        recordId: 'w2',
+        conflictDataJson: '{"_deleted": true}',
+        localUpdatedAt: 1,
+      );
+    }
+    // The sync itself expects to find no conflict.
+    expect(await otherThan(['w1'], 'c'), isEmpty);
+    expect(await SyncRepository().getConflictRecords(), isEmpty);
+  });
+
+  group('a packed item keeps the bag of the copy that gave way', () {
     Future<void> pack(String id, {String? bag}) async {
       await devices.insert('trip_equipment', {
         'id': id,
@@ -275,19 +333,88 @@ void main() {
       );
     }
 
-    // Both publish before either reads the other.
-    await pack('w2', bag: 'bag');
-    await devices.sync();
-    await devices.use('a');
-    await pack('w1');
-    await devices.sync(unseen: {'b'});
-    for (final device in ['a', 'b', 'c', 'a', 'b']) {
-      await devices.use(device);
-      await devices.sync();
-      expect(await devices.ids('trip_equipment', {'bag_equipment_id': 'bag'}), [
-        'w1',
-      ], reason: device);
+    /// Puts the packed item in the bag, as the trip page does.
+    Future<void> putInBag(String id) async {
+      final clock = await SyncRepository().issueRowClock();
+      await devices.db.customStatement(
+        "UPDATE trip_equipment SET bag_equipment_id = 'bag', bag_hlc = ?, "
+        'hlc = ? WHERE id = ?',
+        [clock, clock, id],
+      );
+      await SyncRepository().markRecordPending(
+        entityType: 'tripEquipment',
+        recordId: id,
+        localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
+        stampClock: false,
+      );
     }
+
+    Future<void> expectInBag(List<String> order) async {
+      for (final device in order) {
+        await devices.use(device);
+        await devices.sync();
+        expect(
+          await devices.ids('trip_equipment', {'bag_equipment_id': 'bag'}),
+          ['w1'],
+          reason: device,
+        );
+      }
+    }
+
+    setUp(() async {
+      await devices.use('a');
+      await devices.insert('equipment', {'id': 'bag'});
+      await publishTargets();
+      await devices.use('b');
+      await devices.sync();
+    });
+
+    test('when both publish before either reads the other', () async {
+      await pack('w2', bag: 'bag');
+      await devices.sync();
+      await devices.use('a');
+      await pack('w1');
+      await devices.sync(unseen: {'b'});
+      await expectInBag(['a', 'b', 'c', 'a', 'b']);
+    });
+
+    test('when it is put in the bag in a later sync', () async {
+      await pack('w2');
+      await devices.sync();
+      await putInBag('w2');
+      await devices.sync();
+      await devices.use('a');
+      await pack('w1');
+      await expectInBag(['a', 'b', 'a', 'c']);
+    });
+
+    test('when it is put in the bag after the other device settled', () async {
+      await pack('w2');
+      await devices.sync();
+      await devices.use('a');
+      await pack('w1');
+      await devices.sync();
+      await devices.use('b');
+      await putInBag('w2');
+      await devices.sync(unseen: {'a'});
+      await expectInBag(['b', 'a', 'b', 'c']);
+    });
+
+    test('when the row that stays was packed again elsewhere since', () async {
+      await pack('w1');
+      await devices.sync();
+      await devices.use('c');
+      await haveTargets();
+      await devices.sync(unseen: {'b'});
+      await devices.use('b');
+      await putInBag('w1');
+      await devices.sync();
+      // Later than the bag, so that the row that stays is the newer one.
+      await devices.use('c');
+      await pack('w2');
+      await devices.sync(unseen: {'b'});
+      await expectInBag(['a', 'c', 'b', 'd', 'a']);
+    });
   });
 
   group('two tags of one name become one tag', () {
@@ -388,12 +515,13 @@ void main() {
       await makeTag('tag-b');
       await tagAll('tag-b', 'w1');
       await devices.sync();
-      await takeOffOnC();
+      // Both links are older than the removal; one made since would stay.
       await devices.use('a');
       await haveTargets();
       await makeTag('tag-a');
       await nameTag('tag-a', 'tag-B');
       await tagAll('tag-a', 'w2');
+      await takeOffOnC();
       for (final device in ['a', 'b', 'c', 'a']) {
         expect(await tagLinksOtherThan({}, device), isEmpty, reason: device);
       }

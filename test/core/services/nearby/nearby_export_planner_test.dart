@@ -210,6 +210,14 @@ void main() {
       expect(SyncDataSerializer.checksumIsValid(out), isTrue);
     });
 
+    test('keeps the rows of the same table that go out anyway', () async {
+      final out = await NearbyExportPlanner.withDropped(
+        parts(['new']),
+        parts(['w1'], gone: ['w2']),
+      );
+      expect(out.data.equipmentComponents.map((r) => r['id']), ['new', 'w1']);
+    });
+
     test('goes out alone when there is nothing else', () async {
       final dropped = parts(['w1'], gone: ['w2']);
       expect(

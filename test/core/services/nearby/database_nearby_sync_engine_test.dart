@@ -417,6 +417,53 @@ void main() {
     });
   });
 
+  group('a link dropped for another copy of the same one goes out with the '
+      'link that stays, and with no other', () {
+    Map<String, dynamic> link(String id, {String dive = 'd1', String? hlc}) => {
+      'id': id,
+      'diveId': dive,
+      'tagId': 't1',
+      'createdAt': 1,
+      'hlc': hlc,
+    };
+
+    // Neither has a mark or a clock that shows the peer lacks it: the later
+    // clock is the one of the copy the peer has.
+    for (final (name, first, second) in [
+      ('without clocks', null, null),
+      (
+        'under the clock of the dropped one',
+        '000000000000010:000000:phone-b',
+        '000000000000020:000000:phone-b',
+      ),
+    ]) {
+      test(name, () async {
+        for (final dive in ['d1', 'd2']) {
+          await DiveRepository().createDive(
+            createTestDiveWithBottomTime(id: dive, diveNumber: 1),
+          );
+        }
+        await db.customStatement(
+          'INSERT INTO tags (id, name, created_at, updated_at, '
+          "applies_to_dives) VALUES ('t1', 'Wreck', 1, 1, 1)",
+        );
+        await serializer.upsertRecords('diveTags', [
+          link('w1', hlc: first),
+          link('other', dive: 'd2', hlc: '000000000000015:000000:phone-b'),
+        ]);
+        expect(await engine.exportDropped(since: null), isNull);
+        await serializer.upsertRecord('diveTags', link('w2', hlc: second));
+        // As a publish to the cloud leaves it.
+        await repo.clearAllSyncRecords();
+
+        final sent = (await engine.exportDropped(since: null))!;
+        expect(sent.data.diveTags.map((r) => r['id']), ['w1']);
+        expect(sent.deletions['diveTags']!.map((d) => d.id), ['w2']);
+        expect(SyncDataSerializer.checksumIsValid(sent), isTrue);
+      });
+    }
+  });
+
   test('exportFull streams every row to a temp file', () async {
     await DiveRepository().createDive(
       createTestDiveWithBottomTime(id: 'd1', diveNumber: 1),
