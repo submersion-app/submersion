@@ -4801,8 +4801,15 @@ class SyncService {
         // facts for good. Such a row keeps its local user fields, exactly
         // as the skip intends, and falls through to the per-group merge
         // below, which takes only the groups the peer's clocks win.
+        //
+        // A pending wish with no row here is no unpublished edit: a peer's
+        // removal took it (wishDeletionsByPair) and its mark stays until the
+        // publish, so the peer's copy is judged by the tombstones below.
+        final removedWish =
+            entityType == tripSiteWishEntity && localById[recordId] == null;
         final pendingUnorderable =
             pendingRecordIds.contains(recordId) &&
+            !removedWish &&
             !_orderable(localById[recordId], record);
         if (pendingUnorderable &&
             (localById[recordId] == null ||
@@ -4847,7 +4854,9 @@ class SyncService {
         // A wish removed under its shared id is removed whatever id this
         // copy has: one that lost to a lower id before the removal is still
         // in the log of the device that made it, and nothing there cancels
-        // it. A copy changed after the removal brings the wish back.
+        // it. A copy changed after the removal brings the wish back, once its
+        // own tombstone lets it through too.
+        String? revivedSharedId;
         if (entityType == tripSiteWishEntity) {
           final sharedId = sharedIdOfOtherWish(record);
           final deletedAt = selfTombstones[sharedId];
@@ -4861,10 +4870,7 @@ class SyncService {
                 )) {
               continue;
             }
-            await _syncRepository.removeDeletion(
-              entityType: entityType,
-              recordId: sharedId,
-            );
+            revivedSharedId = sharedId;
           }
         }
 
@@ -4917,6 +4923,13 @@ class SyncService {
               recordId: recordId,
             );
           }
+        }
+
+        if (revivedSharedId != null) {
+          await _syncRepository.removeDeletion(
+            entityType: entityType,
+            recordId: revivedSharedId,
+          );
         }
 
         // A scope delete covers this event: the same rule as the per-row

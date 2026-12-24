@@ -51,6 +51,10 @@ class TripSiteWishRepository {
   /// row the site has by now. A removal is logged under the wish's shared id
   /// too ([tripSiteWishId]), which is how it reaches the copies other devices
   /// made of the wish; while a wish for the site stands, none is kept there.
+  ///
+  /// The shared id names the site, not one wish for it: a site taken off and
+  /// wished for again has the id it had. Such a wish is written over the row
+  /// that has its id, or added when a sync has removed that row.
   Future<bool> applyChanges(
     String tripId,
     List<TripSiteWish> loaded,
@@ -69,15 +73,23 @@ class TripSiteWishRepository {
           if (after.contains(w.id) || !removedSites.contains(w.siteId))
             w.siteId,
       };
+      final storedIds = {for (final w in stored) w.siteId: w.id};
+      bool isNew(TripSiteWish w) => switch (before[w.id]) {
+        null => true,
+        final was =>
+          was.createdAt != w.createdAt && !storedIds.containsKey(w.siteId),
+      };
       final added = [
         for (final w in current)
-          if (!before.containsKey(w.id) && storedSites.add(w.siteId)) w,
+          if (isNew(w) && storedSites.add(w.siteId)) w,
       ];
       final changed = [
         for (final w in current)
-          if (before[w.id] case final was? when was != w) w,
+          if (isNew(w)
+              ? removedSites.contains(w.siteId) && storedIds[w.siteId] == w.id
+              : before[w.id] != w)
+            w,
       ];
-      final storedIds = {for (final w in stored) w.siteId: w.id};
       final wished = {for (final w in current) w.siteId};
       final removed = {
         for (final w in [...loaded, ...stored])
