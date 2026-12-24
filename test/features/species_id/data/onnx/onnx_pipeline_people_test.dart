@@ -137,7 +137,7 @@ void main() {
       expect(result.peopleFailure, isNull);
     });
 
-    test('a video frame runs no people detector: no tracker reads it yet', () {
+    test('a video frame runs no people detector unless asked', () {
       final people = _people(_diverBoxes);
       final frame = _pipeline(people: people).detectFrame(_image);
 
@@ -145,6 +145,35 @@ void main() {
       expect(frame.people, isNull);
       expect(people.shapes, isEmpty);
       expect(frame.peopleFailure, isNull);
+    });
+
+    test('detectFrame with people returns the people detector\'s boxes', () {
+      final frame = _pipeline(
+        people: _people(_diverBoxes),
+      ).detectFrame(_image, people: true);
+      final photo = _pipeline(
+        people: _people(_diverBoxes),
+      ).detectPeopleOnly(_image);
+
+      expect(frame.boxes, hasLength(1));
+      expect(frame.people, hasLength(1));
+      final found = frame.people!.single;
+      final same = photo.people!.single;
+      expect(found.x, closeTo(same.box.x, 1e-6));
+      expect(found.y, closeTo(same.box.y, 1e-6));
+      expect(found.w, closeTo(same.box.width, 1e-6));
+      expect(found.h, closeTo(same.box.height, 1e-6));
+      expect(found.score, closeTo(same.score, 1e-6));
+    });
+
+    test('detectFrame without animals runs no animal detector', () {
+      final people = _people(_diverBoxes);
+      final pipeline = _pipeline(people: people);
+
+      final frame = pipeline.detectFrame(_image, animals: false, people: true);
+
+      expect(frame.boxes, isEmpty);
+      expect(frame.people, hasLength(1));
     });
 
     test('the animal result is identical with and without a people runner', () {

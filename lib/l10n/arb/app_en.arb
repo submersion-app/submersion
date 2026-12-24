@@ -37203,6 +37203,8 @@
   "speciesBatch_noMedia": "None of these dives has a photo or video.",
   "speciesBatch_notOnDevice": "{count, plural, =1{1 of them is not on this device.} other{{count} of them are not on this device.}}",
   "@speciesBatch_notOnDevice": {"placeholders": {"count": {"type": "int"}}},
+  "speciesBatch_diversOnly": "{count, plural, =1{1 of them is only checked for divers.} other{{count} of them are only checked for divers.}}",
+  "@speciesBatch_diversOnly": {"description": "Line in the Find species confirmation (issue #5887): how many of the photos and videos to look at already have their species found and are only checked for the divers in them.", "placeholders": {"count": {"type": "int"}}},
   "speciesBatch_downloadThem": "Download and look at them",
   "speciesBatch_downloadAndDiscard": "Download, check, then delete again",
   "speciesBatch_downloadAndDiscardNote": "Each downloaded copy is deleted once its photo or video is checked. Copies that were already here stay. Originals in the photo library are kept by the system.",

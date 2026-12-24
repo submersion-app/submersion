@@ -82,13 +82,19 @@ extension RungsFromV454 on AppDatabase {
     if (from < 465) await _assertOpenCheckSchema();
     if (from < 465) await reportProgress();
 
+    // v468 (issue #5887): media_diver_dismissals.video_position_ms, a
+    // dismissed diver's moment in a video, re-asserted in beforeOpen. A
+    // nullable column: the floor does not move. Numbered 468: open PRs
+    // claim 463, 464, 466 and 467.
+    if (from < 468) await _assertMediaDiverDismissalVideoPosition();
+    if (from < 468) await reportProgress();
+
     // v471 (issue #6075): the diver's two answers at a checklist pause
     // re-check, pre_dive_session_items.reconfirmed_at and
     // recheck_failed_at, nullable with no backfill; and
     // diver_settings.checklist_recheck_minutes, not null, default 10.
     // Re-asserted in beforeOpen; the floor does not move. Numbered 471:
-    // open #6064 claims 466, #6065 and #6070 467, #6066 468, #6076 469 and
-    // #6014 470.
+    // open #6064 claims 466, #6065 and #6070 467, #6076 469 and #6014 470.
     if (from < 471) await _assertSessionItemRecheckColumns();
     if (from < 471) await _assertChecklistRecheckMinutesColumn();
     if (from < 471) await reportProgress();

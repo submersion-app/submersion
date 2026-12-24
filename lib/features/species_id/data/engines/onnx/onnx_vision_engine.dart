@@ -272,6 +272,8 @@ class OnnxVisionEngine
     required int startMs,
     required int endMs,
     required int sampleIntervalMs,
+    bool animals = true,
+    bool people = false,
     void Function(int ms)? onFrame,
   }) async {
     _checkVideoRuns();
@@ -313,16 +315,18 @@ class OnnxVisionEngine
           while (next <= frame.ms) {
             next += sampleIntervalMs;
           }
-          final found = await _ran(worker.detect(frame.image));
-          final people = found.people;
+          final found = await _ran(
+            worker.detect(frame.image, animals: animals, people: people),
+          );
+          final seen = found.people;
           peopleFailure = found.peopleFailure ?? peopleFailure;
           frames.add(
             FrameDetections(
               ms: frame.ms,
               boxes: [for (final b in found.boxes) _detected(b)],
-              people: people == null
+              people: seen == null
                   ? null
-                  : [for (final b in people) _detected(b)],
+                  : [for (final b in seen) _detected(b)],
             ),
           );
           onFrame?.call(frame.ms);

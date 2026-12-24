@@ -18185,6 +18185,7 @@
   "speciesBatch_nothingToDo": "Alle Fotos und Videos dieser Tauchgänge sind bereits geprüft.",
   "speciesBatch_noMedia": "Keiner dieser Tauchgänge hat ein Foto oder Video.",
   "speciesBatch_notOnDevice": "{count, plural, =1{1 davon ist nicht auf diesem Gerät.} other{{count} davon sind nicht auf diesem Gerät.}}",
+  "speciesBatch_diversOnly": "{count, plural, =1{1 davon wird nur nach Tauchern durchsucht.} other{{count} davon werden nur nach Tauchern durchsucht.}}",
   "speciesBatch_downloadThem": "Herunterladen und untersuchen",
   "speciesBatch_downloadAndDiscard": "Herunterladen, untersuchen und wieder löschen",
   "speciesBatch_downloadAndDiscardNote": "Jede heruntergeladene Kopie wird gelöscht, sobald ihr Foto oder Video untersucht ist. Kopien, die schon da waren, bleiben. Originale in der Fotomediathek verwaltet das System.",
