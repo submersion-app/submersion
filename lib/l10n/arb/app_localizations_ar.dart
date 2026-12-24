@@ -6734,6 +6734,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get courses_label_cost => 'التكلفة';
 
   @override
+  String get courses_label_plannedCost => 'التكلفة المخططة';
+
+  @override
+  String courses_costFromTrip(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String get courses_costSetByTrip =>
+      'تكاليف الرحلة تحدد تكلفة هذه الدورة. لن يُحتسب ما تكتبه هنا.';
+
+  @override
   String get courses_label_location => 'الموقع';
 
   @override
@@ -10384,6 +10396,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get diveLog_fetchConditions_noneNeededSelected =>
       'لا تنقص الظروف في أي من الغطسات المحددة.';
+
+  @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'الغطسات التي تنقصها الظروف ليس لها إحداثيات موقع غوص ولا موضع GPS.';
 
   @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
@@ -23303,7 +23319,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_overlayExport_noVideoHere =>
-      'تصدير الفيديو غير متاح على Linux';
+      'يتطلب تصدير مقاطع الفيديو برنامج ffmpeg مع x264. ثبّته ثم أعد المحاولة.';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {
@@ -27054,6 +27070,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'المعالم المحددة على خريطة الموقع';
 
   @override
+  String get siteDetailSection_weather_description =>
+      'الطقس الحالي وتوقعات خمسة أيام';
+
+  @override
   String get siteDetailSection_tide_description =>
       'رسم بياني لدورة المد والجزر والتوقيت';
 
@@ -29745,6 +29765,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveCount => 'عدد الغوصات';
+
+  @override
+  String get settings_conflict_field_divesEach => 'عدد الغوصات في كل وحدة';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'بند التكلفة';
 
   @override
   String get settings_conflict_field_diveDetailLayout => 'تخطيط تفاصيل الغوصة';
@@ -32907,7 +32933,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'ثبّت ffmpeg لتحديد الأنواع في مقاطع الفيديو أيضًا.';
+      'ثبّت النسخة الكاملة من ffmpeg (على Fedora من RPM Fusion) لتحديد الأنواع في جميع مقاطع الفيديو.';
 
   @override
   String get settings_speciesId_model => 'النموذج';
@@ -40277,14 +40303,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'اختر المسافات المقيسة التي تُعدّ ممتازة أو جيدة أو متوسطة أو ضعيفة في غوصات هذه الرحلة. عند الحفظ يمكنك إعادة تقييم الغوصات التي قُيّمت بشريحة.';
+      'اختر المسافات المقيسة التي تُعدّ ممتازة أو جيدة أو متوسطة أو ضعيفة في غوصات هذه الرحلة. عند الحفظ يمكنك إعادة تقييم الغوصات التي قُيّمت بنطاق رؤية.';
 
   @override
   String get trips_visibilityReRate_title => 'إعادة تقييم الرؤية؟';
 
   @override
   String get trips_visibilityReRate_body =>
-      'قُيّمت بعض غوصات هذه الرحلة بشريحة رؤية على المقياس القديم. هل تريد إعادة تقييمها على المقياس الجديد؟';
+      'قُيّمت بعض غوصات هذه الرحلة بنطاق رؤية على المقياس القديم. هل تريد إعادة تقييمها على المقياس الجديد؟';
 
   @override
   String trips_visibilityReRate_line(
@@ -45500,6 +45526,122 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_relinkSources_failed =>
       'تعذّر إعادة ربط مصادر البيانات. لم يتم تغيير أي شيء.';
+
+  @override
+  String get settings_repairDatabase_title => 'إصلاح قاعدة البيانات';
+
+  @override
+  String get settings_repairDatabase_subtitle =>
+      'إصلاح المشكلات التي خلّفتها الإصدارات القديمة أو الاستيراد أو المزامنة';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      'يفحص سجل الغوص ويصلح المشكلات التي خلّفتها الإصدارات القديمة أو الاستيراد أو المزامنة. لا تُحذف غوصاتك وملاحظاتك وصورك.';
+
+  @override
+  String get settings_repairDatabase_backupFirst =>
+      'تُنشأ نسخة احتياطية أولاً.';
+
+  @override
+  String get settings_repairDatabase_downloadFirst =>
+      'تُنزَّل نسخة احتياطية أولاً.';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      'تبقى معظم الإصلاحات على هذا الجهاز. تُجري أجهزتك الأخرى الإصلاحات نفسها عند تحديثها أو عند تشغيل هذا الإجراء عليها.';
+
+  @override
+  String get settings_repairDatabase_action => 'فحص وإصلاح';
+
+  @override
+  String get settings_repairDatabase_waitForSync =>
+      'يتاح بعد انتهاء المزامنة الحالية.';
+
+  @override
+  String get settings_repairDatabase_waitForImport =>
+      'يتاح بعد انتهاء الاستيراد الحالي.';
+
+  @override
+  String get settings_repairDatabase_stepFile => 'ملف قاعدة البيانات';
+
+  @override
+  String get settings_repairDatabase_stepBackup => 'النسخة الاحتياطية';
+
+  @override
+  String get settings_repairDatabase_stepStructure => 'الجداول والفهارس';
+
+  @override
+  String get settings_repairDatabase_stepDives => 'تفاصيل الغوصات';
+
+  @override
+  String get settings_repairDatabase_stepComputers => 'كمبيوترات الغوص';
+
+  @override
+  String get settings_repairDatabase_waiting => 'في الانتظار';
+
+  @override
+  String get settings_repairDatabase_working => 'قيد التنفيذ';
+
+  @override
+  String get settings_repairDatabase_notRun => 'لم يُنفَّذ';
+
+  @override
+  String get settings_repairDatabase_noDamage => 'لم يُعثر على تلف';
+
+  @override
+  String get settings_repairDatabase_backupSaved => 'حُفظت';
+
+  @override
+  String get settings_repairDatabase_failed => 'لم يكتمل';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return 'لم يكتمل. $fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'أُصلحت $countString مشكلة',
+      many: 'أُصلحت $countString مشكلة',
+      few: 'أُصلحت $countString مشكلات',
+      two: 'أُصلحت مشكلتان',
+      one: 'أُصلحت مشكلة واحدة',
+      zero: 'لا شيء يحتاج إلى إصلاح',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean => 'لم يُعثر على مشكلات.';
+
+  @override
+  String get settings_repairDatabase_resultRepaired =>
+      'تم إصلاح قاعدة بياناتك.';
+
+  @override
+  String get settings_repairDatabase_resultPartly =>
+      'تعذّر إكمال بعض الإصلاحات. يمكنك المحاولة مجددًا.';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      'لم يجتز ملف قاعدة البيانات الفحص، لذا لم يتغير شيء. إذا تكرر ذلك، فاستعد نسخة احتياطية.';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup =>
+      'تعذّر حفظ النسخة الاحتياطية، لذا لم يتغير شيء.';
+
+  @override
+  String get settings_repairDatabase_openBackups => 'فتح النسخ الاحتياطية';
+
+  @override
+  String get settings_repairDatabase_backupNote => 'قبل إصلاح قاعدة البيانات';
 
   @override
   String get settings_reparseDives_intro =>
@@ -51508,7 +51650,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'ثبّت ffmpeg لتمكين ضغط الفيديو. حتى ذلك الحين يتم رفع النسخ الأصلية.';
+      'ثبّت النسخة الكاملة من ffmpeg (على Fedora من RPM Fusion) لتمكين ضغط الفيديو. حتى ذلك الحين يتم رفع النسخ الأصلية.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -63010,6 +63152,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منها تُفحص بحثًا عن الغواصين فقط.',
+      many: '$count منها تُفحص بحثًا عن الغواصين فقط.',
+      few: '$count منها تُفحص بحثًا عن الغواصين فقط.',
+      two: 'اثنان منها يُفحصان بحثًا عن الغواصين فقط.',
+      one: 'واحد منها يُفحص بحثًا عن الغواصين فقط.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get speciesBatch_downloadThem => 'تنزيلها وفحصها';
 
   @override
@@ -70851,6 +71007,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => 'أُزيلت صور المعدات';
 
   @override
+  String get changeLog_label_databaseRepair => 'إصلاح قاعدة البيانات';
+
+  @override
   String get changeLog_label_visibilityReRate =>
       'أُعيد تقييم الرؤية وفق مقياس الرحلة';
 
@@ -74830,7 +74989,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_edit_costFromPriceList => 'من قائمة أسعار المركز';
 
   @override
+  String diveLog_edit_costSetByPackage(String name, String amount) {
+    return '$name يحدد تكلفة هذه الغطسة ($amount). لن يُحتسب ما تكتبه هنا.';
+  }
+
+  @override
   String get diveLog_detail_label_cost => 'التكلفة';
+
+  @override
+  String get diveLog_detail_label_plannedCost => 'التكلفة المخططة';
+
+  @override
+  String diveLog_detail_costFrom(String name) {
+    return 'من $name';
+  }
 
   @override
   String get trips_detail_tab_costs => 'التكاليف';
@@ -74903,6 +75075,66 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_costs_errorLoading => 'تعذّر تحميل التكاليف';
 
   @override
+  String trips_costs_diveName(int number) {
+    return 'الغطسة $number';
+  }
+
+  @override
+  String get trips_costs_diveUnnumbered => 'غطسة';
+
+  @override
+  String trips_costs_divesUsedShort(int used, int covered, int left) {
+    return 'استُخدمت $used من $covered غطسات، المتبقي $left';
+  }
+
+  @override
+  String trips_costs_divesOver(int used, int covered) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: '$used غطسة',
+      many: '$used غطسة',
+      few: '$used غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
+    );
+    return '$_temp0 على باقة من $covered';
+  }
+
+  @override
+  String trips_costs_moreAtCenter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
+    );
+    return '$_temp0 أخرى مع هذا المركز';
+  }
+
+  @override
+  String trips_costs_packageDivesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
+    );
+    return 'المتبقي من الباقات: $_temp0';
+  }
+
+  @override
+  String trips_costs_diveOnParentLine(String line, String trip) {
+    return 'ضمن $line، $trip';
+  }
+
+  @override
   String get trips_costs_sheetTitleNew => 'بند تكلفة جديد';
 
   @override
@@ -74928,6 +75160,101 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trips_costs_quantityInvalid => 'أدخل كمية أكبر من صفر';
+
+  @override
+  String get trips_costs_divesEachLabel => 'الغطسات في كل واحدة';
+
+  @override
+  String get trips_costs_divesEachInvalid => 'أدخل عددًا صحيحًا، 1 أو أكثر';
+
+  @override
+  String trips_costs_divesEachFromPrice(int count) {
+    return 'استخدام $count من قائمة الأسعار';
+  }
+
+  @override
+  String trips_costs_divesInAll(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
+    );
+    return 'الإجمالي $_temp0، $amount للغطسة';
+  }
+
+  @override
+  String get trips_costs_divesRow => 'الغطسات';
+
+  @override
+  String trips_costs_divesUsed(int used, int covered, int left, String amount) {
+    return 'استُخدمت $used من $covered، المتبقي $left ($amount)';
+  }
+
+  @override
+  String trips_costs_divesReleased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستين',
+      one: 'غطسة واحدة',
+    );
+    return 'سيؤدي الحفظ إلى تحرير $_temp0';
+  }
+
+  @override
+  String get trips_costs_chooseDives => 'غطسات هذه الباقة';
+
+  @override
+  String trips_costs_chooseCount(int ticked, int covered) {
+    return '$ticked من $covered';
+  }
+
+  @override
+  String get trips_costs_allUsed =>
+      'استُخدمت كل الغطسات. ألغِ تحديد واحدة لتبديلها.';
+
+  @override
+  String trips_costs_tooMany(int count) {
+    return 'ألغِ تحديد $count لتناسب الباقة';
+  }
+
+  @override
+  String get trips_costs_tickCenter => 'تحديد الغطسات مع هذا المركز';
+
+  @override
+  String trips_costs_ownCostSetAside(String amount) {
+    return 'لها تكلفة خاصة ($amount)، ولا تُحتسب ضمن باقة';
+  }
+
+  @override
+  String trips_costs_ownCostUntilPaid(String amount) {
+    return 'لها تكلفة خاصة ($amount)، تُحتسب حتى يتم الدفع';
+  }
+
+  @override
+  String trips_costs_onOtherLine(String name) {
+    return 'ضمن $name';
+  }
+
+  @override
+  String get trips_costs_noLoggedDives =>
+      'لا توجد غطسات مسجلة في هذه الرحلة بعد';
+
+  @override
+  String get trips_costs_useDives => 'استخدام هذه الغطسات';
+
+  @override
+  String get trips_costs_courseLabel => 'الدورة (اختياري)';
+
+  @override
+  String get trips_costs_noCourse => 'لا شيء';
 
   @override
   String get trips_costs_estimate_center => 'مركز الغوص';
@@ -75293,6 +75620,110 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_siteDiveTypeIds => 'أنواع الغوص هنا';
+
+  @override
+  String get siteWeather_title => 'الطقس';
+
+  @override
+  String get siteWeather_now => 'الآن';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'الرياح $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'الرياح $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'الهبات $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'الأمواج $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'الأمواج $height، $seconds ث';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'البحر $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return 'العظمى $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'الصغرى $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'المطر $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => 'الصباح';
+
+  @override
+  String get siteWeather_midday => 'الظهيرة';
+
+  @override
+  String get siteWeather_afternoon => 'بعد الظهر';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'آخر تحديث $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'تعذر التحديث';
+
+  @override
+  String get siteWeather_unavailable => 'التوقعات غير متاحة';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'بيانات الأمواج غير متاحة';
+
+  @override
+  String get siteWeather_offshoreEstimate => 'الأمواج تقدير لعرض البحر.';
+
+  @override
+  String get siteWeather_credit => 'بيانات الطقس من Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'شمال';
+
+  @override
+  String get siteWeather_dir_ne => 'شمال شرق';
+
+  @override
+  String get siteWeather_dir_e => 'شرق';
+
+  @override
+  String get siteWeather_dir_se => 'جنوب شرق';
+
+  @override
+  String get siteWeather_dir_s => 'جنوب';
+
+  @override
+  String get siteWeather_dir_sw => 'جنوب غرب';
+
+  @override
+  String get siteWeather_dir_w => 'غرب';
+
+  @override
+  String get siteWeather_dir_nw => 'شمال غرب';
 
   @override
   String siteTypes_addsDiveTypes(String names) {
@@ -76151,6 +76582,137 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveIncidents_lessonsLearned => 'ما الذي سيساعد في المرة القادمة';
 
   @override
+  String get lakeMap_title => 'خريطة البحيرة ثلاثية الأبعاد';
+
+  @override
+  String get lakeMap_action_open => 'خريطة البحيرة ثلاثية الأبعاد';
+
+  @override
+  String get lakeMap_lakes_title => 'البحيرات ثلاثية الأبعاد';
+
+  @override
+  String get lakeMap_action_home => 'العودة إلى العرض الأولي';
+
+  @override
+  String get lakeMap_controls_title => 'عناصر التحكم';
+
+  @override
+  String get lakeMap_controls_help =>
+      'إصبع واحد للنظر حولك، والقرص للتكبير نحو الأصابع، وإصبعان لسحب الخريطة، وتدوير إصبعين لتدويرها. بالفأرة: الزر الأيسر للنظر حولك، والعجلة للتكبير، والزر الأوسط لسحب الخريطة؛ والمفاتيح W وA وS وD وQ وE للطيران.';
+
+  @override
+  String get lakeMap_controls_invertX => 'عكس اليسار واليمين عند النظر';
+
+  @override
+  String get lakeMap_controls_invertY => 'عكس الأعلى والأسفل عند النظر';
+
+  @override
+  String get lakeMap_controls_invertGrab => 'عكس سحب الخريطة';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return 'بيانات العمق: $sources';
+  }
+
+  @override
+  String get lakeMap_error_load =>
+      'تعذّر تحميل البحيرة. تحقق من الاتصال وحاول مرة أخرى.';
+
+  @override
+  String get lakeMap_error_noPack => 'لا تتوفر بيانات للبحيرة.';
+
+  @override
+  String get lakeMap_error_unsupported =>
+      'لا يمكن لهذا الجهاز عرض خريطة البحيرة ثلاثية الأبعاد.';
+
+  @override
+  String get lakeMap_offline_section => 'خريطة البحيرات ثلاثية الأبعاد';
+
+  @override
+  String get lakeMap_offline_cache_title => 'مربعات البحيرات المعروضة';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '$size على هذا الجهاز';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear => 'حذف مربعات البحيرات المعروضة';
+
+  @override
+  String get lakeMap_offline_cache_cleared => 'تم حذف مربعات البحيرات المعروضة';
+
+  @override
+  String get lakeMap_offline_hint =>
+      'نزّل بحيرة لعرضها ثلاثية الأبعاد دون اتصال.';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return 'دون اتصال · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received من $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => 'تنزيل للاستخدام دون اتصال';
+
+  @override
+  String get lakeMap_offline_cancel => 'إيقاف التنزيل';
+
+  @override
+  String get lakeMap_offline_remove => 'إزالة النسخة دون اتصال';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return 'إزالة $lake؟';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage =>
+      'تُحذف النسخة دون اتصال. ستُحمّل البحيرة عبر الشبكة مرة أخرى.';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return 'تعذّر تنزيل $lake. تحقق من الاتصال والمساحة المتاحة ثم حاول مجددًا.';
+  }
+
+  @override
+  String get lakeMap_action_openFull => 'فتح في خريطة البحيرات ثلاثية الأبعاد';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return 'نسخة دون اتصال أقدم · تحديث: $size';
+  }
+
+  @override
+  String get lakeMap_offline_update => 'تحديث النسخة دون اتصال';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      'بعض مربعات البحيرات قيد الاستخدام ولم تُحذف. أغلق خريطة البحيرات وحاول مجددًا.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake قيد الاستخدام ولم تتم إزالتها بالكامل. أغلق خريطة البحيرات وحاول مجددًا.';
+  }
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake ثلاثي الأبعاد';
+  }
+
+  @override
+  String get lakeMap_action_sites => 'الانتقال إلى موقع غوص';
+
+  @override
   String get buddies_list_groupBy_none => 'بلا';
 
   @override
@@ -76665,4 +77227,96 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get diveDay_addSheet_subtitle =>
       'أزرار كبيرة لتسجيل الغوصات وتدوين الظروف في موقع الغوص';
+
+  @override
+  String get voiceActions_lastDive_today => 'اليوم';
+
+  @override
+  String get voiceActions_lastDive_yesterday => 'أمس';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count يوم',
+      many: 'منذ $count يومًا',
+      few: 'منذ $count أيام',
+      two: 'منذ يومين',
+      one: 'منذ يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return 'في $date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when في $site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text، $detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text.';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سجّلت $count غطسة هذا العام.',
+      many: 'سجّلت $count غطسة هذا العام.',
+      few: 'سجّلت $count غطسات هذا العام.',
+      two: 'سجّلت غطستين هذا العام.',
+      one: 'سجّلت غطسة واحدة هذا العام.',
+      zero: 'لم تسجّل أي غطسات هذا العام.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => 'لم تسجّل أي غطسات بعد.';
+
+  @override
+  String get voiceActions_locked =>
+      'Submersion مقفل. افتح التطبيق لرؤية غطساتك.';
+
+  @override
+  String get voiceActions_demoMode =>
+      'يعرض Submersion السجل التجريبي. افتح التطبيق لرؤية غطساتك.';
+
+  @override
+  String get voiceActions_unreadable =>
+      'لا يستطيع Submersion قراءة سجلك الآن. افتح التطبيق وحاول مرة أخرى.';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'لا يستطيع Siri قراءة سجل محفوظ في مجلد اخترته. افتح التطبيق لرؤية غطساتك.';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'افتح Submersion مرة واحدة لإكمال التحديث، ثم اسأل مجددًا.';
 }

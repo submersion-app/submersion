@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_price_providers.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/ed
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
+import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
@@ -44,6 +46,8 @@ void main() {
     Dive? dive,
     List<TripCost> tripLines = const [],
     bool tripLinesPending = false,
+    List<TripCost> sideTripLines = const [],
+    String? sideTripParent = 't1',
   }) async {
     final shown =
         dive ??
@@ -66,8 +70,12 @@ void main() {
                 ? Completer<List<TripCost>>().future
                 : Future.value(tripLines),
           ),
-          // A side trip of t1 with no lines of its own.
-          tripCostsProvider('s1').overrideWith((ref) async => const []),
+          tripCostsProvider('s1').overrideWith((ref) async => sideTripLines),
+          parentTripIdProvider('t1').overrideWith((ref) async => null),
+          for (final side in ['s1', 's2'])
+            parentTripIdProvider(
+              side,
+            ).overrideWith((ref) async => sideTripParent),
         ].cast(),
         child: MaterialApp(
           locale: const Locale('en'),
@@ -175,5 +183,131 @@ void main() {
   ) async {
     await pump(tester, tripLinesPending: true);
     expect(find.byTooltip(l.diveLog_edit_costFromPriceList), findsNothing);
+  });
+
+  group('a dive on a cost line (issue #5959)', () {
+    TripCost boats(TripCostStatus status, List<String> dives) => TripCost(
+      id: 'k',
+      tripId: 't1',
+      diverId: 'd1',
+      diveCenterId: 'c1',
+      kind: PriceKind.divePackage,
+      description: '2-Tank Boat Dive',
+      quantity: 4,
+      unitAmount: 121.8,
+      currency: 'EUR',
+      status: status,
+      divesEach: 2,
+      diveIds: dives,
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+    final dive = createTestDiveWithBottomTime().copyWith(
+      diveCenter: _center,
+      tripId: 't1',
+    );
+    final note = l.diveLog_edit_costSetByPackage(
+      '2-Tank Boat Dive',
+      formatMoney(60.9, 'EUR'),
+    );
+
+    testWidgets('says a paid line sets its cost, and offers no price', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        dive: dive,
+        tripLines: [
+          boats(TripCostStatus.paid, [dive.id]),
+        ],
+      );
+      expect(find.text(note), findsOneWidget);
+      expect(find.byKey(const ValueKey('dive-cost')), findsOneWidget);
+      expect(find.byTooltip(l.diveLog_edit_costFromPriceList), findsNothing);
+    });
+
+    testWidgets('says nothing while the line is only planned', (tester) async {
+      await pump(
+        tester,
+        dive: dive,
+        tripLines: [
+          boats(TripCostStatus.planned, [dive.id]),
+        ],
+      );
+      expect(find.text(note), findsNothing);
+    });
+
+    // After a sync merge the stored larger trip may itself be a side trip.
+    testWidgets("reads the dive's own trip when its larger trip does not "
+        'hold', (tester) async {
+      final onSide = dive.copyWith(
+        tripId: 's1',
+        trip: Trip(
+          id: 's1',
+          name: 'Day trip',
+          startDate: DateTime(2026, 11, 4),
+          endDate: DateTime(2026, 11, 4),
+          parentTripId: 't1',
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        ),
+      );
+      await pump(
+        tester,
+        dive: onSide,
+        sideTripParent: null,
+        sideTripLines: [
+          boats(TripCostStatus.paid, [dive.id]).copyWith(tripId: 's1'),
+        ],
+      );
+      expect(find.text(note), findsOneWidget);
+      expect(find.byTooltip(l.diveLog_edit_costFromPriceList), findsNothing);
+    });
+
+    group('of a side trip', () {
+      final offer = find.byTooltip(l.diveLog_edit_costFromPriceList);
+
+      for (final (where, trip, offered) in [
+        ('beside its own', 's1', true),
+        ('of the trip it is on', 't1', true),
+        ('it is on', 's2', false),
+      ]) {
+        testWidgets('$where, with dives left, '
+            '${offered ? 'leaves' : 'holds back'} the offer', (tester) async {
+          await pump(
+            tester,
+            dive: dive.copyWith(tripId: trip),
+            tripLines: [
+              boats(TripCostStatus.paid, ['x']).copyWith(tripId: 's2'),
+            ],
+          );
+          expect(offer, offered ? findsOneWidget : findsNothing);
+        });
+      }
+
+      testWidgets('the dive has just left does not set its cost', (
+        tester,
+      ) async {
+        await pump(
+          tester,
+          dive: dive.copyWith(tripId: 's1'),
+          tripLines: [
+            boats(TripCostStatus.paid, [dive.id]).copyWith(tripId: 's2'),
+          ],
+        );
+        expect(find.text(note), findsNothing);
+      });
+    });
+
+    testWidgets('a ninth dive is offered the single price', (tester) async {
+      await pump(
+        tester,
+        dive: dive,
+        tripLines: [
+          boats(TripCostStatus.paid, [for (var i = 0; i < 8; i++) 'x$i']),
+        ],
+      );
+      expect(find.byTooltip(l.diveLog_edit_costFromPriceList), findsOneWidget);
+    });
   });
 }

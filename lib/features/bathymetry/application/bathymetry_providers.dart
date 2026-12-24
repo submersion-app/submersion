@@ -113,7 +113,7 @@ final bathymetryRepositoryProvider = Provider<BathymetryRepository?>((ref) {
         ref.read(lakeLocatorProvider.notifier).refreshIfDue();
         return ref.read(lakeLocatorProvider.future);
       },
-      tiles: () => ref.read(lakeTileRepositoryProvider.future),
+      tiles: () => openLakeTileRepository(ref),
     );
     final repository = BathymetryRepository(
       db: db,

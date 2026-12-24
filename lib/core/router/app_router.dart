@@ -78,6 +78,9 @@ import 'package:submersion/features/dive_sites/presentation/pages/catalogue_gap_
 import 'package:submersion/features/dive_sites/presentation/pages/catalogue_site_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_import_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_map_page.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/pages/lake_list_page.dart';
+import 'package:submersion/features/lake_map/presentation/pages/lake_map_page.dart';
 import 'package:submersion/features/dive_sites/presentation/pages/site_match_review_page.dart';
 import 'package:submersion/features/equipment/presentation/pages/equipment_list_page.dart';
 import 'package:submersion/features/equipment/presentation/catalogue_browser/catalogue_browser_routes.dart';
@@ -136,6 +139,7 @@ import 'package:submersion/features/settings/presentation/pages/immich_settings_
 import 'package:submersion/features/settings/presentation/pages/lightroom_settings_page.dart';
 import 'package:submersion/features/settings/presentation/pages/fix_dive_times_page.dart';
 import 'package:submersion/features/settings/presentation/pages/raw_dive_data_page.dart';
+import 'package:submersion/features/settings/presentation/pages/repair_database_page.dart';
 import 'package:submersion/features/settings/presentation/pages/reparse_dives_page.dart';
 import 'package:submersion/features/settings/presentation/pages/link_buddy_names_page.dart';
 import 'package:submersion/features/settings/presentation/pages/retype_other_gear_page.dart';
@@ -776,6 +780,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 builder: (context, state) => CatalogueSitePage(
                   catalogueId: state.pathParameters['catalogueId']!,
                 ),
+              ),
+              // The 3D lake map (issue #5327), built behind the LAKE_MAP
+              // flag and never in a browser. Before ':siteId', which would
+              // otherwise read "lakes" as a site id.
+              GoRoute(
+                path: 'lakes',
+                name: 'lakeList',
+                redirect: (context, state) =>
+                    lakeMapOffered ? null : '/sites/map',
+                builder: (context, state) => const LakeListPage(),
+                routes: [
+                  GoRoute(
+                    path: ':waterId',
+                    name: 'lakeMap',
+                    builder: (context, state) => LakeMapPage(
+                      waterId: state.pathParameters['waterId']!,
+                      focusSiteId: state.uri.queryParameters['site'],
+                    ),
+                  ),
+                ],
               ),
               GoRoute(
                 path: ':siteId',
@@ -2077,6 +2101,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 path: 'raw-dive-data',
                 name: 'rawDiveData',
                 builder: (context, state) => const RawDiveDataPage(),
+              ),
+              GoRoute(
+                path: 'repair-database',
+                name: 'repairDatabase',
+                // Over the navigation too: a running repair is not to be
+                // left (issue #6053).
+                parentNavigatorKey: rootNavigatorKey,
+                builder: (context, state) => const RepairDatabasePage(),
               ),
               GoRoute(
                 path: 'link-buddy-names',
