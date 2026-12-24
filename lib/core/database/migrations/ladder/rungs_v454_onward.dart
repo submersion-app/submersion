@@ -130,5 +130,11 @@ extension RungsFromV454 on AppDatabase {
     // next few.
     if (from < 513) await _assertAutoTripCoverColumn();
     if (from < 513) await reportProgress();
+
+    // v520 (issue #5913): trip_courses, the courses a diver takes on a trip
+    // and the days they run. A new synced table, re-asserted in beforeOpen.
+    // The floor does not move. Renumbered from 493 as main passed it.
+    if (from < 520) await _assertTripCoursesTable();
+    if (from < 520) await reportProgress();
   }
 }

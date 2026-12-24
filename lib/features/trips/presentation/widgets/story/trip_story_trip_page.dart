@@ -11,6 +11,7 @@ import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dar
 import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_header_card_editor.dart';
 import 'package:submersion/features/trips/presentation/providers/shown_trip_cover.dart';
+import 'package:submersion/features/trips/presentation/widgets/courses/trip_courses_card.dart';
 import 'package:submersion/features/trips/presentation/widgets/overview/trip_overview_summary_card.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_story_day_line.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_story_empty_state.dart';
@@ -218,6 +219,8 @@ class TripStoryTripPage extends ConsumerWidget {
                 ),
               ),
             ),
+          // The courses taken on the trip, planned or dived (issue #5913).
+          TripCoursesCard(trip: trip),
           if (trip.notes.isNotEmpty ||
               (slots?.showsWhileEmpty(TripCardId.notes) ?? false))
             Padding(

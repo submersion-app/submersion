@@ -58216,6 +58216,11 @@ class AppLocalizationsDe extends AppLocalizations {
   String get common_action_remove => 'Entfernen';
 
   @override
+  String common_action_removeNamed(String name) {
+    return '$name entfernen';
+  }
+
+  @override
   String get equipment_documents_linkedTitle => 'Verknüpfte Dateien';
 
   @override
@@ -73519,6 +73524,61 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_checkedOffAt => 'Abgehakt';
+
+  @override
+  String get trips_courses_add => 'Kurs hinzufügen';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Tage $days',
+      one: 'Tag $days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return '$from bis $to';
+  }
+
+  @override
+  String get trips_courses_noDays => 'Keine Tage gewählt';
+
+  @override
+  String get trips_courses_daysOutside =>
+      'Die Tage liegen außerhalb der Reisedaten';
+
+  @override
+  String get trips_courses_fromDives => 'Aus deinen Tauchgängen';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return 'Auf $tripName';
+  }
+
+  @override
+  String get trips_courses_loggedDay =>
+      'An diesem Tag hast du einen Tauchgang für diesen Kurs geloggt';
+
+  @override
+  String get trips_courses_errorLoading =>
+      'Die Kurse konnten nicht geladen werden';
+
+  @override
+  String get courses_trips_add => 'Reise hinzufügen';
+
+  @override
+  String get courses_trips_alreadyAdded => 'Bereits hinzugefügt';
+
+  @override
+  String get courses_trips_errorLoading =>
+      'Die Reisen konnten nicht geladen werden';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => 'Tage';
 
   @override
   String get dashboard_greeting_afternoon => 'Guten Nachmittag';

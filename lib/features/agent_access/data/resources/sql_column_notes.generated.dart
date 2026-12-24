@@ -907,6 +907,9 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'status': 'planned or paid, by `TripCostStatus` name',
     'unit_amount': 'The price of one, in currency',
   },
+  'trip_courses': {
+    'days': 'The days the course runs, as a sorted JSON array of "YYYY-MM-DD" text',
+  },
   'trip_cylinder_events': {
     'analyzed_o2': 'what the analyzer read',
     'bottle_label': 'The operator\'s number for the bottle now in the slot (fills)',
