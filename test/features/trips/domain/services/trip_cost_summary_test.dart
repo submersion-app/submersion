@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
+import 'package:submersion/features/trips/domain/entities/trip_cost_dive.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder_event.dart';
 import 'package:submersion/features/trips/domain/services/trip_cost_summary.dart';
 
@@ -13,11 +14,18 @@ TripCost _line(
   TripCostStatus status = TripCostStatus.paid,
   String tripId = 't1',
   DateTime? paidOn,
+  PriceKind kind = PriceKind.custom,
+  int? divesEach,
+  List<String> dives = const [],
+  String? center,
 }) => TripCost(
   id: id,
   tripId: tripId,
   diverId: 'd1',
-  kind: PriceKind.custom,
+  kind: kind,
+  diveCenterId: center,
+  divesEach: divesEach,
+  diveIds: dives,
   description: id,
   quantity: quantity,
   unitAmount: amount,
@@ -45,6 +53,23 @@ TripCylinderEvent _fill(
   updatedAt: DateTime.utc(2026),
 );
 
+TripCostDive _dive(
+  String id, {
+  int? number,
+  double? cost,
+  String? currency = 'EUR',
+  String tripId = 't1',
+  String? center,
+}) => TripCostDive(
+  id: id,
+  number: number,
+  dateTime: DateTime.utc(2026, 11, 3),
+  tripId: tripId,
+  centerId: center,
+  cost: cost,
+  currency: currency,
+);
+
 void main() {
   test('paid, planned and per dive come out per currency', () {
     final summary = buildTripCostSummary(
@@ -61,10 +86,11 @@ void main() {
         _fill('package-fill', 30, package: true),
         _fill('no-cost', null),
       ],
-      diveCosts: const [
-        (diveId: 'dv', diveNumber: 413, amount: 45, currency: 'EUR'),
+      dives: [
+        _dive('dv', number: 413, cost: 45),
+        for (var i = 0; i < 10; i++) _dive('free$i'),
       ],
-      loggedDives: 11,
+      tabTripId: 't1',
       defaultCurrency: 'EUR',
     );
     final eur = summary.totals.firstWhere((t) => t.currency == 'EUR');
@@ -88,8 +114,8 @@ void main() {
     final summary = buildTripCostSummary(
       lines: [_line('package', 400)],
       fills: const [],
-      diveCosts: const [],
-      loggedDives: 0,
+      dives: const [],
+      tabTripId: 't1',
       defaultCurrency: 'EUR',
     );
     expect(summary.totals.single.perDive, isNull);
@@ -99,8 +125,8 @@ void main() {
     final summary = buildTripCostSummary(
       lines: [_line('x', 10, currency: null), _line('y', 5)],
       fills: const [],
-      diveCosts: const [],
-      loggedDives: 1,
+      dives: [_dive('x0')],
+      tabTripId: 't1',
       defaultCurrency: 'EUR',
     );
     expect(summary.totals.single.paid, 15);
@@ -110,8 +136,8 @@ void main() {
     final summary = buildTripCostSummary(
       lines: [_line('x', 10, status: TripCostStatus.planned, currency: 'USD')],
       fills: const [],
-      diveCosts: const [],
-      loggedDives: 3,
+      dives: [_dive('x0'), _dive('x1'), _dive('x2')],
+      tabTripId: 't1',
       defaultCurrency: 'EUR',
     );
     expect(summary.totals.single.paid, 0);
@@ -123,8 +149,8 @@ void main() {
     final summary = buildTripCostSummary(
       lines: [_line('x', 10, tripId: 'side')],
       fills: const [],
-      diveCosts: const [],
-      loggedDives: 1,
+      dives: [_dive('x0')],
+      tabTripId: 't1',
       defaultCurrency: 'EUR',
       sideTripNames: const {'side': 'Dahab days'},
     );
@@ -140,10 +166,8 @@ void main() {
         _line('New', 20, paidOn: DateTime.utc(2026, 11, 3)),
       ],
       fills: [_fill('f1', 8)],
-      diveCosts: const [
-        (diveId: 'dv', diveNumber: 7, amount: 45.0, currency: 'EUR'),
-      ],
-      loggedDives: 1,
+      dives: [_dive('dv', number: 7, cost: 45)],
+      tabTripId: 't1',
       defaultCurrency: 'EUR',
     );
     expect(
@@ -153,6 +177,7 @@ void main() {
             TripCostLineEntry(:final cost) => cost.description,
             TripCostFillEntry() => 'fills',
             TripCostDiveEntry() => 'dive',
+            TripCostCoveredDiveEntry() => 'covered',
           },
       ],
       ['Nitrox', 'New', 'Old', 'fills', 'dive'],
@@ -166,8 +191,8 @@ void main() {
         _line('b', 1, status: TripCostStatus.planned),
       ],
       fills: const [],
-      diveCosts: const [],
-      loggedDives: 0,
+      dives: const [],
+      tabTripId: 't1',
       defaultCurrency: 'EUR',
       titleOf: (c) => c.id == 'a' ? 'Zodiac' : 'Anchor',
     );
@@ -178,5 +203,142 @@ void main() {
       ],
       ['b', 'a'],
     );
+  });
+
+  group('a dive package', () {
+    /// Four two-tank boat dives, five of the eight dives used.
+    TripCost boats({
+      TripCostStatus status = TripCostStatus.paid,
+      List<String> dives = const ['a', 'b', 'c', 'd', 'e'],
+      String tripId = 't1',
+    }) => _line(
+      'boats',
+      121.8,
+      quantity: 4,
+      status: status,
+      kind: PriceKind.divePackage,
+      divesEach: 2,
+      dives: dives,
+      center: 'blue',
+      tripId: tripId,
+    );
+
+    TripCostSummary summary(
+      List<TripCost> lines,
+      List<TripCostDive> dives, {
+      List<TripCost> parentLines = const [],
+      String? parentTripName = 'Red Sea',
+      String tabTripId = 't1',
+    }) => buildTripCostSummary(
+      lines: lines,
+      fills: const [],
+      dives: dives,
+      parentLines: parentLines,
+      parentTripName: parentTripName,
+      tabTripId: tabTripId,
+      defaultCurrency: 'EUR',
+    );
+
+    final five = [
+      _dive('a', number: 1, cost: 60.9),
+      for (final id in ['b', 'c', 'd', 'e']) _dive(id),
+    ];
+
+    test('counts once, with the dives on it set aside', () {
+      final s = summary([boats()], five);
+      expect(s.totals.single.paid, closeTo(487.2, 1e-9));
+      expect(s.totals.single.perDive, closeTo(97.44, 1e-9));
+      expect(s.packageDivesLeft, 3);
+      expect(s.entries.whereType<TripCostDiveEntry>(), isEmpty);
+    });
+
+    test('that is only planned leaves the typed cost counted', () {
+      final s = summary([boats(status: TripCostStatus.planned)], five);
+      expect(s.totals.single.paid, closeTo(60.9, 1e-9));
+      expect(s.totals.single.planned, closeTo(487.2, 1e-9));
+      expect(s.packageDivesLeft, 0);
+      expect(s.entries.whereType<TripCostDiveEntry>().single.diveId, 'a');
+    });
+
+    test('leaves a dive on no line with its own cost', () {
+      final s = summary([boats()], [...five, _dive('own', cost: 45)]);
+      expect(s.totals.single.paid, closeTo(532.2, 1e-9));
+      expect(s.entries.whereType<TripCostDiveEntry>().single.diveId, 'own');
+    });
+
+    test("on the larger trip shows on the side trip's tab without an "
+        'amount', () {
+      final s = summary(
+        const [],
+        [
+          _dive('a', number: 1, cost: 60.9, tripId: 'side'),
+          _dive('own', cost: 45, tripId: 'side'),
+        ],
+        parentLines: [boats()],
+        tabTripId: 'side',
+      );
+      final covered = s.entries.whereType<TripCostCoveredDiveEntry>().single;
+      expect((covered.diveId, covered.diveNumber), ('a', 1));
+      expect(covered.line.id, 'boats');
+      expect(covered.tripName, 'Red Sea');
+      expect(s.totals.single.paid, 45);
+      expect(s.packageDivesLeft, 0);
+    });
+
+    test('on a larger trip the diver cannot see has no trip to name', () {
+      final s = summary(
+        const [],
+        [_dive('a', cost: 60.9, tripId: 'side')],
+        parentLines: [boats()],
+        parentTripName: null,
+        tabTripId: 'side',
+      );
+      final covered = s.entries.whereType<TripCostCoveredDiveEntry>().single;
+      expect(covered.tripName, isNull);
+      expect(s.totals, isEmpty);
+    });
+
+    test("a planned line on the larger trip does not cover the side trip's "
+        'dives', () {
+      final s = summary(
+        const [],
+        [_dive('a', cost: 60.9, tripId: 'side')],
+        parentLines: [boats(status: TripCostStatus.planned)],
+        tabTripId: 'side',
+      );
+      expect(s.entries.whereType<TripCostCoveredDiveEntry>(), isEmpty);
+      expect(s.totals.single.paid, 60.9);
+    });
+
+    test("a dive just moved to the side trip's own line is not the larger "
+        "trip's", () {
+      final s = summary(
+        [
+          boats(dives: ['a'], tripId: 'side').copyWith(id: 'mine'),
+        ],
+        [_dive('a', tripId: 'side')],
+        parentLines: [boats()],
+        tabTripId: 'side',
+      );
+      expect(s.entries.whereType<TripCostCoveredDiveEntry>(), isEmpty);
+    });
+
+    test('a line says how many more dives at its center could go on it', () {
+      final s = summary(
+        [boats(), _line('park', 20)],
+        [
+          ...five,
+          _dive('f', center: 'blue'),
+          _dive('g', center: 'blue'),
+          _dive('paidBySelf', center: 'blue', cost: 30),
+          _dive('elsewhere', center: 'other'),
+        ],
+      );
+      final lines = {
+        for (final e in s.entries.whereType<TripCostLineEntry>())
+          e.cost.id: e.moreAtCenter,
+      };
+      expect(lines, {'boats': 2, 'park': 0});
+    });
   });
 }

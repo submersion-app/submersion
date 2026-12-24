@@ -22,6 +22,8 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_controller.
 
 import '../../../../../../helpers/mock_providers.dart';
 import '../../../../../../helpers/test_database.dart';
+import 'package:submersion/shared/widgets/forms/enum_picker_row.dart';
+import '../../../../../../helpers/picker_row_tester.dart';
 
 const _cardId = 'details';
 
@@ -140,14 +142,10 @@ void main() {
     await tester.pump();
   }
 
-  ChoiceChip chip(WidgetTester tester, String name) =>
-      tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, name));
+  final bandRow = find.byType(EnumPickerRow<VisibilityBand>);
 
-  String? selectedChip(WidgetTester tester) => tester
-      .widgetList<ChoiceChip>(find.byType(ChoiceChip))
-      .where((c) => c.selected)
-      .map((c) => (c.label as Text).data)
-      .firstOrNull;
+  VisibilityBand? pickedBand(WidgetTester tester) =>
+      tester.widget<EnumPickerRow<VisibilityBand>>(bandRow).value;
 
   group('precise', () {
     testWidgets('a measured dive shows its number, and opening it is no '
@@ -415,8 +413,7 @@ void main() {
         bare.copyWith(visibilityMeters: 12),
       );
       await switchTo(tester, l.diveLog_edit_visibility_modeRange);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
-      await tester.pump();
+      await pickFromRow(tester, bandRow, 'Good');
       expect(value(controller), StoredVisibility(range: good));
 
       await switchTo(tester, l.diveLog_edit_visibility_modePrecise);
@@ -456,7 +453,7 @@ void main() {
   });
 
   group('range', () {
-    testWidgets('a stored range on this scale selects its chip, and the '
+    testWidgets('a stored range on this scale shows its band, and the '
         'sitting is clean', (tester) async {
       final controller = await pumpRow(
         tester,
@@ -466,11 +463,11 @@ void main() {
         ),
       );
 
-      expect(selectedChip(tester), 'Good');
+      expect(pickedBand(tester), VisibilityBand.good);
       expect(controller.isDirty, isFalse);
     });
 
-    testWidgets('turning the chip off clears the visibility; on again is '
+    testWidgets('picking Not set clears the visibility; the band again is '
         'clean', (tester) async {
       final controller = await pumpRow(
         tester,
@@ -480,18 +477,16 @@ void main() {
         ),
       );
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
-      await tester.pump();
+      await pickFromRow(tester, bandRow, l.common_placeholder_notSet);
       expect(value(controller), StoredVisibility.none);
-      expect(selectedChip(tester), isNull);
+      expect(pickedBand(tester), isNull);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
-      await tester.pump();
+      await pickFromRow(tester, bandRow, 'Good');
       expect(controller.isDirty, isFalse);
-      expect(selectedChip(tester), 'Good');
+      expect(pickedBand(tester), VisibilityBand.good);
     });
 
-    testWidgets('a range stored under another scale selects no chip and is '
+    testWidgets('a range stored under another scale shows itself and is '
         'kept', (tester) async {
       const other = VisibilityRange(minM: 7, maxM: 11);
       final controller = await pumpRow(
@@ -502,24 +497,24 @@ void main() {
         ),
       );
 
-      expect(selectedChip(tester), isNull);
+      expect(pickedBand(tester), isNull);
       expect(find.textContaining('7'), findsWidgets);
+      expect(find.text(l.common_placeholder_notSet), findsNothing);
       expect(value(controller), const StoredVisibility(range: other));
       expect(controller.isDirty, isFalse);
     });
 
-    testWidgets('a stored bucket is kept until a chip is tapped', (
+    testWidgets('a stored bucket is kept until a band is picked', (
       tester,
     ) async {
       final controller = await pumpRow(
         tester,
         bare.copyWith(visibility: Visibility.good),
       );
-      expect(selectedChip(tester), isNull);
+      expect(pickedBand(tester), isNull);
       expect(controller.isDirty, isFalse);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Moderate'));
-      await tester.pump();
+      await pickFromRow(tester, bandRow, 'Moderate');
 
       expect(
         value(controller),
@@ -528,32 +523,31 @@ void main() {
       expect(controller.session!.working.visibility, isNull);
     });
 
-    testWidgets('a chip replaces a measurement', (tester) async {
+    testWidgets('a band pick replaces a measurement', (tester) async {
       final controller = await pumpRow(
         tester,
         bare.copyWith(visibilityMeters: 12),
       );
       await switchTo(tester, l.diveLog_edit_visibility_modeRange);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
-      await tester.pump();
+      await pickFromRow(tester, bandRow, 'Good');
 
       expect(value(controller), StoredVisibility(range: good));
       expect(controller.session!.working.visibilityMeters, isNull);
-      expect(chip(tester, 'Good').selected, isTrue);
+      expect(pickedBand(tester), VisibilityBand.good);
     });
   });
 
   group('what Range says of a measured distance', () {
     const units = UnitFormatter(AppSettings());
 
-    testWidgets('a distance the sitting holds is named, since no chip can '
+    testWidgets('a distance the sitting holds is named, since no band can '
         'show it', (tester) async {
       await pumpRow(tester, bare.copyWith(visibilityMeters: 12));
 
       await switchTo(tester, l.diveLog_edit_visibility_modeRange);
 
-      expect(selectedChip(tester), isNull);
+      expect(pickedBand(tester), isNull);
       expect(
         find.text(formatMeasuredVisibility(12, scale, l, units)),
         findsOneWidget,
@@ -575,12 +569,11 @@ void main() {
       );
     });
 
-    testWidgets('with a chip picked there is no such line', (tester) async {
+    testWidgets('with a band picked there is no such line', (tester) async {
       await pumpRow(tester, bare.copyWith(visibilityMeters: 12));
       await switchTo(tester, l.diveLog_edit_visibility_modeRange);
 
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
-      await tester.pump();
+      await pickFromRow(tester, bandRow, 'Good');
 
       expect(
         find.text(formatMeasuredVisibility(12, scale, l, units)),
@@ -663,7 +656,7 @@ void main() {
 
     expect(controller.invalidCardIds, isEmpty);
     // It opens in the input the new sitting's value was entered in.
-    expect(selectedChip(tester), 'Good');
+    expect(pickedBand(tester), VisibilityBand.good);
   });
 
   testWidgets('a row whose first build failed leaves the ended sitting '
@@ -694,7 +687,7 @@ void main() {
     testWidgets('a dive with a measurement opens in Precise', (tester) async {
       await pumpRow(tester, bare.copyWith(visibilityMeters: 12));
 
-      expect(find.byType(ChoiceChip), findsNothing);
+      expect(bandRow, findsNothing);
     });
 
     testWidgets('a dive with a range or a bucket opens in Range', (
@@ -702,7 +695,7 @@ void main() {
     ) async {
       await pumpRow(tester, bare.copyWith(visibility: Visibility.good));
 
-      expect(find.byType(ChoiceChip), findsNWidgets(4));
+      expect(bandRow, findsOneWidget);
     });
 
     testWidgets('a dive with none opens in the remembered mode', (
@@ -710,14 +703,14 @@ void main() {
     ) async {
       await pumpRow(tester, bare, rememberedMode: 'range');
 
-      expect(find.byType(ChoiceChip), findsNWidgets(4));
+      expect(bandRow, findsOneWidget);
     });
 
     testWidgets('with nothing remembered, a dive with none opens in '
         'Precise', (tester) async {
       await pumpRow(tester, bare);
 
-      expect(find.byType(ChoiceChip), findsNothing);
+      expect(bandRow, findsNothing);
     });
 
     testWidgets('switching alone changes nothing', (tester) async {
@@ -742,7 +735,7 @@ void main() {
       await switchTo(tester, l.diveLog_edit_visibility_modeRange);
 
       expect(value(controller), const StoredVisibility(meters: 12));
-      expect(selectedChip(tester), isNull);
+      expect(pickedBand(tester), isNull);
     });
   });
 
@@ -827,7 +820,7 @@ void main() {
     });
   });
 
-  // Issue #5212: the chips stand for bands on the scale of the water type
+  // Issue #5212: the bands are read on the scale of the water type
   // the sitting holds, falling back to the sitting's site's.
   group('a scale per water type', () {
     const perWater = AppSettings(
@@ -844,8 +837,7 @@ void main() {
         settings: perWater,
       );
       await switchTo(tester, l.diveLog_edit_visibility_modeRange);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
-      await tester.pump();
+      await pickFromRow(tester, bandRow, 'Good');
       expect(value(controller), StoredVisibility(range: freshGood));
     });
 
@@ -864,8 +856,7 @@ void main() {
         settings: perWater,
       );
       await switchTo(tester, l.diveLog_edit_visibility_modeRange);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
-      await tester.pump();
+      await pickFromRow(tester, bandRow, 'Good');
       expect(value(controller), StoredVisibility(range: freshGood));
     });
 
@@ -877,15 +868,28 @@ void main() {
         settings: perWater,
       );
       await switchTo(tester, l.diveLog_edit_visibility_modeRange);
-      await tester.tap(find.widgetWithText(ChoiceChip, 'Good'));
-      await tester.pump();
+      await pickFromRow(tester, bandRow, 'Good');
 
       controller.session!.set(diveWaterTypeField, WaterType.salt);
       await tester.pump();
 
       expect(value(controller), StoredVisibility(range: freshGood));
       // 6-12 m is no single band on the tropical scale.
-      expect(selectedChip(tester), isNull);
+      expect(pickedBand(tester), isNull);
+    });
+
+    testWidgets('a band picked after the scale changed under the open sheet '
+        'saves the new scale\'s range', (tester) async {
+      final controller = await pumpRow(tester, bare, settings: perWater);
+      await switchTo(tester, l.diveLog_edit_visibility_modeRange);
+      await openPickerSheet(tester, bandRow);
+
+      controller.session!.set(diveWaterTypeField, WaterType.fresh);
+      await tester.pump();
+      await tester.tap(find.widgetWithText(ListTile, 'Good'));
+      await tester.pumpAndSettle();
+
+      expect(value(controller), StoredVisibility(range: freshGood));
     });
   });
 }

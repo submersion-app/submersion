@@ -138,6 +138,14 @@ from an earlier release needs `Range` added to its allowed headers. Firefox
 gives private windows no service workers, so there Google Drive and WebDAV
 videos say they need a normal window.
 
+Share in the browser downloads photos, videos and documents from the store.
+An S3 video downloads straight from a signed link, which the app reads one
+byte of first, so the store has to allow `Range` as above. A video from
+Dropbox, Google Drive or WebDAV is first put together in the browser's
+private storage for this site, so it needs that much free space and the tab
+left open. A browser that refuses that storage, as private windows may, says
+so; photos still download there.
+
 ## What to know before you share the address
 
 - **Credentials live in the browser.** A full connection holds the store's

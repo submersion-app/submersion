@@ -49,6 +49,9 @@ void main() {
     expect(made.every((l) => l.diveCenterId == 'c1'), isTrue);
     expect(made.first.kind, PriceKind.divePackage);
     expect(made.first.currency, 'EUR');
+    // The package line knows how many dives it covers (issue #5959).
+    expect(made.map((l) => l.divesEach), [10, null]);
+    expect(made.map((l) => l.divesCovered), [10, 2]);
   });
 
   test('extras follow with their quantities', () {
