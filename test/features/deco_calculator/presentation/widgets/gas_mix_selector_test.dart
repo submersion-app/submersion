@@ -71,12 +71,22 @@ void main() {
     expect(find.text('CCR 1.30 bar'), findsOneWidget);
     expect(find.text('Setpoint (bar)'), findsOneWidget);
     expect(find.byType(Slider), findsNWidgets(3));
+    expect(tester.widget<Slider>(find.byType(Slider).first).divisions, 11);
+    expect(find.text('1.30 bar'), findsOneWidget);
 
-    await tester.drag(find.byType(Slider).first, const Offset(80, 0));
+    final setpointSlider = tester.getRect(find.byType(Slider).first);
+    await tester.tapAt(
+      Offset(
+        setpointSlider.left + setpointSlider.width * (0.7 / 1.1),
+        setpointSlider.center.dy,
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('CCR 1.20 bar'), findsOneWidget);
+    expect(find.text('1.20 bar'), findsOneWidget);
+
     await tester.drag(find.byType(Slider).at(1), const Offset(80, 0));
     await tester.drag(find.byType(Slider).at(2), const Offset(80, 0));
     await tester.pumpAndSettle();
-
-    expect(find.text('CCR 1.30 bar'), findsNothing);
   });
 }

@@ -48,7 +48,9 @@ final calcModeProvider = StateProvider<DecoCalculatorMode>(
 );
 
 /// Fixed CCR loop ppO2 setpoint, in bar.
-final calcSetpointProvider = StateProvider<double>((ref) => 1.3);
+final calcSetpointProvider = StateProvider<double>(
+  (ref) => ref.watch(ccrSetpointHighProvider),
+);
 
 /// The dive environment (altitude + salinity) shared with the planner's
 /// engine so the calculator agrees with the planner at altitude.
@@ -244,7 +246,9 @@ void resetCalculator(WidgetRef ref) {
   ref.read(calcO2Provider.notifier).state = 21.0;
   ref.read(calcHeProvider.notifier).state = 0.0;
   ref.read(calcModeProvider.notifier).state = DecoCalculatorMode.oc;
-  ref.read(calcSetpointProvider.notifier).state = 1.3;
+  ref.read(calcSetpointProvider.notifier).state = ref.read(
+    ccrSetpointHighProvider,
+  );
   ref.read(calcAltitudeProvider.notifier).state = null;
   ref.read(calcWaterTypeProvider.notifier).state = null;
 }

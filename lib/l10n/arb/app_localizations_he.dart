@@ -7099,6 +7099,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get decoCalculator_waterType_standard => 'רגיל';
 
   @override
+  String get decoCalculator_ccrSetpointNote =>
+      'On CCR, this quick calculator holds one setpoint throughout the dive; a planner handoff may switch between its configured low and high setpoints.';
+
+  @override
   String diveCenters_accessibility_markerLabel(Object name) {
     return 'מרכז צלילה: $name';
   }

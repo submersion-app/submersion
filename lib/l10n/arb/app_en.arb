@@ -4503,6 +4503,7 @@
   "decoCalculator_waterType": "Water type",
   "decoCalculator_waterType_custom": "Custom",
   "decoCalculator_waterType_standard": "Standard",
+  "decoCalculator_ccrSetpointNote": "On CCR, this quick calculator holds one setpoint throughout the dive; a planner handoff may switch between its configured low and high setpoints.",
   "diveCenters_accessibility_markerLabel": "Dive center: {name}",
   "diveCenters_accessibility_selected": "selected",
   "diveCenters_accessibility_viewDetails": "View details for {name}",

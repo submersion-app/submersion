@@ -11244,6 +11244,12 @@ abstract class AppLocalizations {
   /// **'Standard'**
   String get decoCalculator_waterType_standard;
 
+  /// No description provided for @decoCalculator_ccrSetpointNote.
+  ///
+  /// In en, this message translates to:
+  /// **'On CCR, this quick calculator holds one setpoint throughout the dive; a planner handoff may switch between its configured low and high setpoints.'**
+  String get decoCalculator_ccrSetpointNote;
+
   /// No description provided for @diveCenters_accessibility_markerLabel.
   ///
   /// In en, this message translates to:

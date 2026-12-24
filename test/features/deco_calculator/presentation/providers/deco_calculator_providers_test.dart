@@ -9,8 +9,13 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 
 class _TestSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
-  _TestSettingsNotifier({double? descentRate})
-    : super(const AppSettings().copyWith(plannerDescentRate: descentRate));
+  _TestSettingsNotifier({double? descentRate, double ccrSetpointHigh = 1.3})
+    : super(
+        const AppSettings().copyWith(
+          plannerDescentRate: descentRate,
+          ccrSetpointHigh: ccrSetpointHigh,
+        ),
+      );
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -23,11 +28,15 @@ ProviderContainer _container({
   double? altitude,
   WaterType? waterType,
   double? descentRate,
+  double ccrSetpointHigh = 1.3,
 }) {
   final container = ProviderContainer(
     overrides: [
       settingsProvider.overrideWith(
-        (ref) => _TestSettingsNotifier(descentRate: descentRate),
+        (ref) => _TestSettingsNotifier(
+          descentRate: descentRate,
+          ccrSetpointHigh: ccrSetpointHigh,
+        ),
       ),
     ],
   );
@@ -40,6 +49,13 @@ ProviderContainer _container({
 }
 
 void main() {
+  test('CCR setpoint starts from the Settings high setpoint', () {
+    final container = _container(depth: 30, o2: 21, ccrSetpointHigh: 1.4);
+    addTearDown(container.dispose);
+
+    expect(container.read(calcSetpointProvider), 1.4);
+  });
+
   test('CCR uses the fixed setpoint instead of the diluent composition', () {
     final container = _container(depth: 30, o2: 10, he: 50);
     addTearDown(container.dispose);

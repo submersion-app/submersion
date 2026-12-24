@@ -16,6 +16,7 @@ InfoContent decoCalculatorInfo(AppLocalizations l10n, UnitFormatter units) {
       DiveTerm.decoStops,
       DiveTerm.tts,
     ]),
-    howToUse: l10n.info_decoCalculator_howToUse,
+    howToUse:
+        '${l10n.info_decoCalculator_howToUse} ${l10n.decoCalculator_ccrSetpointNote}',
   );
 }

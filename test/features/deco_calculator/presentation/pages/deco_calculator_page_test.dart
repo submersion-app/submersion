@@ -18,7 +18,8 @@ import '../../../../helpers/info_sheets.dart';
 
 class _FixedSettings extends StateNotifier<AppSettings>
     implements SettingsNotifier {
-  _FixedSettings() : super(const AppSettings());
+  _FixedSettings({double ccrSetpointHigh = 1.3})
+    : super(const AppSettings().copyWith(ccrSetpointHigh: ccrSetpointHigh));
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -27,13 +28,20 @@ class _FixedSettings extends StateNotifier<AppSettings>
 void main() {
   /// Pumps the real calculator page with the planner route replaced by a
   /// placeholder, so the shared planner state can be read after the tap.
-  Future<ProviderContainer> pumpCalculator(WidgetTester tester) async {
+  Future<ProviderContainer> pumpCalculator(
+    WidgetTester tester, {
+    double ccrSetpointHigh = 1.3,
+  }) async {
     tester.view.physicalSize = const Size(1200, 2200);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
     final container = ProviderContainer(
-      overrides: [settingsProvider.overrideWith((ref) => _FixedSettings())],
+      overrides: [
+        settingsProvider.overrideWith(
+          (ref) => _FixedSettings(ccrSetpointHigh: ccrSetpointHigh),
+        ),
+      ],
     );
     addTearDown(container.dispose);
 
@@ -217,6 +225,37 @@ void main() {
     expect(plan.setpointLow, 1.4);
     expect(plan.setpointHigh, 1.4);
     expect(plan.setpointSwitchOff, isTrue);
+  });
+
+  testWidgets('an OC handoff changes a previously CCR plan back to OC', (
+    tester,
+  ) async {
+    final container = await pumpCalculator(tester);
+    container.read(calcModeProvider.notifier).state = DecoCalculatorMode.ccr;
+    await tester.pump();
+    await tapAddToPlanner(tester);
+
+    tester.state<NavigatorState>(find.byType(Navigator).first).pop();
+    await tester.pumpAndSettle();
+    container.read(calcModeProvider.notifier).state = DecoCalculatorMode.oc;
+    await tester.pump();
+    await tapAddToPlanner(tester);
+
+    expect(container.read(divePlanNotifierProvider).mode, PlanMode.oc);
+  });
+
+  testWidgets('CCR setpoint uses Settings at startup and after reset', (
+    tester,
+  ) async {
+    final container = await pumpCalculator(tester, ccrSetpointHigh: 1.4);
+    expect(container.read(calcSetpointProvider), 1.4);
+
+    container.read(calcSetpointProvider.notifier).state = 0.8;
+    await tester.pump();
+    await tester.tap(find.byIcon(Icons.refresh));
+    await tester.pumpAndSettle();
+
+    expect(container.read(calcSetpointProvider), 1.4);
   });
 
   testWidgets('Add to Planner updates an existing tank gas mix', (

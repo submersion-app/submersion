@@ -152,7 +152,9 @@ class _GasMixSelectorState extends ConsumerState<GasMixSelector> {
               value: setpoint,
               min: 0.5,
               max: 1.6,
+              divisions: 11,
               color: Colors.orange,
+              valueLabel: (value) => '${value.toStringAsFixed(2)} bar',
               onChanged: (value) {
                 ref.read(calcSetpointProvider.notifier).state = value;
               },
@@ -258,6 +260,8 @@ class _GasMixSelectorState extends ConsumerState<GasMixSelector> {
     required double min,
     required double max,
     required Color color,
+    int? divisions,
+    String Function(double value)? valueLabel,
     required ValueChanged<double> onChanged,
   }) {
     final textTheme = Theme.of(context).textTheme;
@@ -276,7 +280,7 @@ class _GasMixSelectorState extends ConsumerState<GasMixSelector> {
               ),
             ),
             Text(
-              '${value.toStringAsFixed(0)}%',
+              valueLabel?.call(value) ?? '${value.toStringAsFixed(0)}%',
               style: textTheme.bodyMedium?.copyWith(
                 fontWeight: FontWeight.bold,
                 color: color,
@@ -295,7 +299,7 @@ class _GasMixSelectorState extends ConsumerState<GasMixSelector> {
             value: value,
             min: min,
             max: max,
-            divisions: (max - min).toInt(),
+            divisions: divisions ?? (max - min).toInt(),
             onChanged: AppHaptics.of(
               context,
             ).slider(onChanged, min: min, max: max, stepped: true),

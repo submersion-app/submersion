@@ -132,8 +132,11 @@ class DecoCalculatorPage extends ConsumerWidget {
     // Get the planner notifier
     final planNotifier = ref.read(divePlanNotifierProvider.notifier);
 
-    if (ref.read(calcModeProvider) == DecoCalculatorMode.ccr) {
-      planNotifier.updateMode(PlanMode.ccr);
+    final calculatorMode = ref.read(calcModeProvider);
+    planNotifier.updateMode(
+      calculatorMode == DecoCalculatorMode.ccr ? PlanMode.ccr : PlanMode.oc,
+    );
+    if (calculatorMode == DecoCalculatorMode.ccr) {
       final setpoint = ref.read(calcSetpointProvider);
       planNotifier.updateSetpoints(
         low: setpoint,
