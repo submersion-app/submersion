@@ -87,6 +87,24 @@ CI or a chat. Gitea and Forgejo run from their published containers in CI.
 An adapter is not built until its host's check has run. A result that
 contradicts this document comes back to the maintainer.
 
+### Live check results
+
+`scripts/testing/git_host_api_check.py`, run on 2026-12-23 against an empty
+private repository, with the web app's origin on every request:
+
+| | Gitea 28.5.0 | Forgejo 17.0.5 | GitHub | GitLab |
+| --- | --- | --- | --- | --- |
+| Every reply readable by a browser | Yes | Yes | Not run yet | Not run yet |
+| First commit creates our branch | Yes | Yes | | |
+| Update and delete in one commit | Yes | Yes | | |
+| 8 MB and every byte value identical | Yes | Yes | | |
+| Commit from an old tip | Refused, 422 | Refused, 409 | | |
+| Author and committer | Submersion | Submersion | | |
+
+Gitea and Forgejo word the refusal alike but send different statuses. The
+adapters therefore call a refused commit stale when the branch has moved, not
+by its status or wording.
+
 ## How it works
 
 ### Where it plugs in
