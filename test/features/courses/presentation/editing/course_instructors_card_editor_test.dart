@@ -195,6 +195,33 @@ void main() {
     expect(saved.map((e) => e.name), ['Anna', 'Marco']);
   });
 
+  testWidgets('a row changed elsewhere while another is edited keeps the '
+      'change', (tester) async {
+    final anna = entry('a', 'Anna');
+    final sam = entry('s', 'Sam', number: '1');
+    final harness = await openInstructors(
+      tester,
+      course: rescue.copyWith(instructors: [anna, sam]),
+    );
+    final number = find.byKey(const ValueKey('course-instructor-0-number'));
+    await tester.enterText(number, '5');
+    await tester.pumpAndSettle();
+    harness.stored.state = rescue.copyWith(
+      instructors: [
+        anna,
+        sam.copyWith(number: '2'),
+      ],
+    );
+    await tester.pumpAndSettle();
+    // A second change must not take the newer list as where it began.
+    await tester.enterText(number, '55');
+    await tester.pumpAndSettle();
+    await save(tester);
+
+    final saved = harness.save.calls.single.after.instructors;
+    expect(saved.map((e) => e.number), ['55', '2']);
+  });
+
   group('a buddy picked in a row', () {
     final buddy = Buddy(
       id: 'b9',

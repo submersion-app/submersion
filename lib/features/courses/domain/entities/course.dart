@@ -99,7 +99,8 @@ class Course extends Equatable {
   /// Whether the course has yet to start.
   bool get isUpcoming => isUpcomingOn(clock.now());
 
-  /// Create a copy with updated fields
+  /// Create a copy with updated fields. [clearInstructor] drops the
+  /// single-instructor values that are not given.
   Course copyWith({
     String? id,
     String? diverId,
@@ -118,6 +119,7 @@ class Course extends Equatable {
     String? notes,
     DateTime? createdAt,
     DateTime? updatedAt,
+    bool clearInstructor = false,
   }) {
     return Course(
       id: id ?? this.id,
@@ -126,9 +128,12 @@ class Course extends Equatable {
       agency: agency ?? this.agency,
       startDate: startDate ?? this.startDate,
       completionDate: completionDate ?? this.completionDate,
-      instructorId: instructorId ?? this.instructorId,
-      instructorName: instructorName ?? this.instructorName,
-      instructorNumber: instructorNumber ?? this.instructorNumber,
+      instructorId:
+          instructorId ?? (clearInstructor ? null : this.instructorId),
+      instructorName:
+          instructorName ?? (clearInstructor ? null : this.instructorName),
+      instructorNumber:
+          instructorNumber ?? (clearInstructor ? null : this.instructorNumber),
       instructors: instructors ?? this.instructors,
       certificationId: certificationId ?? this.certificationId,
       location: location ?? this.location,

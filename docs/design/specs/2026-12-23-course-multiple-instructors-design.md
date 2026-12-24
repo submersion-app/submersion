@@ -65,7 +65,7 @@ Shaped after `course_requirements` (a course child with its own clock):
 
 | Column | Type | Notes |
 | --- | --- | --- |
-| `id` | text PK | Random UUID v4 for new entries; deterministic for migrated and legacy-seeded entries (below). Never a composite key. |
+| `id` | text PK | Random UUID v4 for new entries; deterministic for migrated and legacy-seeded entries and for a course's first Instructor (below). Never a composite key. |
 | `course_id` | text, FK `courses.id`, cascade | |
 | `buddy_id` | text nullable, FK `buddies.id`, set null | The linked buddy. |
 | `name` | text nullable | Typed name, the snapshot that survives a buddy delete. |
@@ -104,6 +104,11 @@ when there is none. They exist for:
   instructor;
 - single-value consumers that want one representative.
 
+A course and its entries sync on clocks of their own, so the columns can name
+somebody the list no longer does. A course with stored entries therefore reads
+its three single-instructor values from the first Instructor in the list, never
+from the columns.
+
 ### Reading a course with no entries
 
 A course with no `course_instructors` rows but a non-empty legacy column (a
@@ -112,6 +117,14 @@ entry built from the legacy columns. That synthetic entry's id is
 deterministic: UUIDv5 of `submersion:course-instructor-legacy:<courseId>`, so
 two newer devices that both save the course create the same row, not two.
 **The namespace string never changes once shipped.**
+
+A course's first Instructor is stored under that id too when it is new and no
+entry has the id. The legacy columns carry a copy of that person, and a device
+that upgrades later builds its own entry from them: with one id the two are one
+row, with two the course would list the person twice. A stored entry never
+changes its id. The id can be deleted and used again, so saving an entry drops
+its old tombstone and `courseInstructors` syncs as an entity with shared ids,
+like `tripCourses`.
 
 Known limit, accepted by the maintainer as with dive types: once a device
 has upgraded, the migration gives every course with an instructor a list
@@ -217,11 +230,12 @@ long names; phone and desktop widths; light and dark.
   `course_instructors.buddy_id` to the survivor and restores it on undo, as it
   already does for certification instructors. When the survivor and a
   duplicate are both on one course, the entry with the lower `sort_order` is
-  kept with its role and the other is deleted; the undo snapshot records the
-  re-pointed entries and the deleted ones so undo restores both. Today's merge
-  also skips `courses.instructor_id`; the merge now re-points that column
-  directly (as it does for certifications) and records it in the snapshot,
-  rather than waiting for the next save to rewrite it (design calls).
+  kept with its role and the other is deleted; the kept entry takes a name or
+  number that only the deleted one had. The undo snapshot records the changed
+  entries and the deleted ones so undo restores both. Today's merge also skips
+  the `courses.instructor_*` columns; the merge now rewrites them from the
+  entries left and records them in the snapshot, rather than waiting for the
+  next save to rewrite them (design calls).
 - **Localization**: new strings (card title, role names, Add instructor, the
   list row count) in every locale.
 

@@ -7,7 +7,6 @@ import 'package:submersion/features/change_log/data/repositories/change_log_repo
 import 'package:submersion/features/change_log/data/services/change_log_revert_service.dart';
 import 'package:submersion/features/courses/data/repositories/course_repository.dart';
 import 'package:submersion/features/courses/data/services/course_edit_save_service.dart';
-import 'package:submersion/features/courses/domain/course_instructor_ids.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart'
     as domain;
 import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
@@ -186,14 +185,15 @@ void main() {
   }
 
   test('the instructors are written, the first Instructor copied', () async {
-    final session = EditSession(await stored())
+    final before = await stored();
+    final session = EditSession(before)
       ..set(courseInstructorsField, (
+        // The one its old columns name, whom the diver replaces.
+        base: before.instructors,
         entries: [
           _instructor('i1', CourseInstructorRole.assistantInstructor, 'Kim'),
           _instructor('i2', CourseInstructorRole.instructor, 'Alex', '9', 'b2'),
         ],
-        // The one its old columns name, as the card's remove button does.
-        removed: {courseInstructorLegacyId('k1')},
       ));
 
     await save(session);

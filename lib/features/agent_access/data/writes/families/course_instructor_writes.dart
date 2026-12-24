@@ -24,6 +24,22 @@ class CourseInstructorWrites extends WritableEntry {
   @override
   ChildOf get parent => const ChildOf(entity: 'courses', field: 'course_id');
 
+  /// Every change here can change who the course's first Instructor is, or
+  /// what they are called, and the course's instructor_* keys edit that one.
+  @override
+  Set<ChangeKind> get writesParent => const {
+    ChangeKind.create,
+    ChangeKind.update,
+    ChangeKind.delete,
+  };
+
+  @override
+  Set<String> get parentFieldsWritten => const {
+    'instructor_id',
+    'instructor_name',
+    'instructor_number',
+  };
+
   @override
   String get note =>
       'role is instructor, assistantInstructor or diveMaster. buddy_id links '
@@ -60,6 +76,28 @@ class CourseInstructorWrites extends WritableEntry {
       'an instructor needs a buddy_id, a name or a number.',
     );
   }
+
+  /// A course written by an older version shows the instructor its old
+  /// columns name, with the id the first save stores the entry under.
+  @override
+  Future<Map<String, String>> unstoredParents(Set<String> ids) =>
+      _r.courses.coursesOfUnstoredInstructors(ids);
+
+  /// The name and number a newly linked buddy replaces.
+  @override
+  Future<SideEffects> sideEffects(
+    String id,
+    String? ownerId,
+    RecordUpdate update,
+    Map<String, Object?> document,
+  ) async => SideEffects(
+    fields: {
+      for (final MapEntry(:key, :value) in (await _copied(
+        update.values,
+      )).entries)
+        if (document[key] != value) key: value,
+    },
+  );
 
   @override
   Future<Map<String, Object?>> createDefaults(

@@ -3396,7 +3396,7 @@ class SyncService {
   /// devices write one row. Unlike a random id, such an id can be deleted
   /// again after the row was put back, and a row waiting to be published here
   /// can be one a peer holds and deleted.
-  static const _sharedIdEntities = {'tripCourses'};
+  static const _sharedIdEntities = {'tripCourses', 'courseInstructors'};
 
   /// Keeps an applied tombstone for the devices that read this one's log: the
   /// newest one of an id that can be deleted again ([_sharedIdEntities]), the

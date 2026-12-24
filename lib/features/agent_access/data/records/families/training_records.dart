@@ -15,6 +15,7 @@ import 'package:submersion/features/certifications/domain/entities/certification
 import 'package:submersion/features/certifications/domain/entities/currency_event.dart';
 import 'package:submersion/features/certifications/domain/entities/currency_pref.dart';
 import 'package:submersion/features/certifications/domain/entities/currency_rule.dart';
+import 'package:submersion/features/courses/data/repositories/course_instructor_edits.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
@@ -239,6 +240,7 @@ List<RecordEntry> trainingEntries(RecordRepositories r) => [
       (id) async =>
           (await r.courses.getCourseById(id))?.instructors ?? const [],
     ),
+    unstoredParents: (ids) => r.courses.coursesOfUnstoredInstructors(ids),
     document: courseInstructorDocument,
     summaryKeys: const ['course_id', 'name', 'role'],
   ),

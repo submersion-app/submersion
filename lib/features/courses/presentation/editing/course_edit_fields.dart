@@ -1,7 +1,10 @@
+import 'package:flutter/foundation.dart' show listEquals;
+
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/presentation/editing/course_card_ids.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
+import 'package:submersion/shared/widgets/record_editing/editor_row_merge.dart';
 
 /// The course page's values a sitting edits, and the rules its form keeps
 /// (issue #4527, phase 3).
@@ -114,28 +117,33 @@ final courseCostCurrencyField = EditField<Course, String?>(
   write: (c, v) => _with(c, costCurrency: v),
 );
 
-/// What the Instructors card holds: the entries it shows, and the ids of the
-/// ones the diver removed. An entry in neither was stored by a sync during
-/// the sitting.
+/// What the Instructors card holds: the entries it shows, and [base], the
+/// list as stored when the diver first changed it, which says what they
+/// changed.
 typedef CourseInstructorsEdit = ({
+  List<CourseInstructor> base,
   List<CourseInstructor> entries,
-  Set<String> removed,
 });
 
 /// Everyone who taught the course (issue #5728), edited on the Instructors
-/// card as one list. Writing it keeps an entry stored during the sitting,
-/// after the diver's own, drops blank entries, stores blank text as none and
-/// numbers the entries by their order.
+/// card as one list. Writing it merges the diver's changes onto the list as
+/// stored by then ([mergeEditorRows]), so an entry they left alone keeps what
+/// another device made of it. It drops blank entries, stores blank text as
+/// none and numbers the entries by their order.
 final courseInstructorsField = EditField<Course, CourseInstructorsEdit>(
   id: 'instructors',
   cardId: _instructor,
-  read: (c) => (entries: c.instructors, removed: const {}),
+  read: (c) => (base: c.instructors, entries: c.instructors),
   write: (c, edit) => c.copyWith(
     instructors: [
-      for (final (i, e) in [
-        ...edit.entries,
-        ..._storedMeanwhile(c, edit),
-      ].where((e) => !e.isBlank).indexed)
+      for (final (i, e) in mergeEditorRows(
+        formRows: edit.entries,
+        formDrafts: edit.entries.map(_draftOf).toList(),
+        startDrafts: edit.base.map(_draftOf).toList(),
+        storedRows: c.instructors,
+        rowId: (e) => e.id,
+        draftId: (d) => d.id,
+      ).where((e) => !e.isBlank).indexed)
         CourseInstructor(
           id: e.id,
           courseId: e.courseId,
@@ -152,29 +160,24 @@ final courseInstructorsField = EditField<Course, CourseInstructorsEdit>(
   equals: (a, b) => _sameInstructors(a.entries, b.entries),
 );
 
-/// The instructors of [c] that [edit] neither shows nor removed.
-Iterable<CourseInstructor> _storedMeanwhile(
-  Course c,
-  CourseInstructorsEdit edit,
-) {
-  final known = {for (final e in edit.entries) e.id, ...edit.removed};
-  return c.instructors.where((e) => !known.contains(e.id));
-}
+/// What the card edits of an entry, as it would be stored.
+({
+  String id,
+  String? buddyId,
+  String? name,
+  String? number,
+  CourseInstructorRole role,
+})
+_draftOf(CourseInstructor e) => (
+  id: e.id,
+  buddyId: e.buddyId,
+  name: _orNone(e.name),
+  number: _orNone(e.number),
+  role: e.role,
+);
 
-bool _sameInstructors(List<CourseInstructor> a, List<CourseInstructor> b) {
-  if (a.length != b.length) return false;
-  for (var i = 0; i < a.length; i++) {
-    final x = a[i], y = b[i];
-    if (x.id != y.id ||
-        x.buddyId != y.buddyId ||
-        x.role != y.role ||
-        !_sameText(x.name, y.name) ||
-        !_sameText(x.number, y.number)) {
-      return false;
-    }
-  }
-  return true;
-}
+bool _sameInstructors(List<CourseInstructor> a, List<CourseInstructor> b) =>
+    listEquals(a.map(_draftOf).toList(), b.map(_draftOf).toList());
 
 final courseNotesField = EditField<Course, String>(
   id: 'notes',

@@ -431,6 +431,108 @@ void main() {
       },
     );
 
+    test('linking a buddy lists the name and number it replaces', () async {
+      final id = await course();
+      final entryId = await make('course_instructors', {
+        'course_id': id,
+        'name': 'Sam',
+        'number': '12345',
+      });
+      final kim = await make('buddies', {'name': 'Kim'});
+
+      final plan = await h.preview([
+        updateOp('course_instructors', entryId, {'buddy_id': kim}),
+      ]);
+      final fields = plan.items.single.fields;
+      List<Object?> shown(String key) => [
+        fields[key]?.oldValue,
+        fields[key]?.newValue,
+        fields[key]?.indirect,
+      ];
+      expect(shown('name'), ['Sam', 'Kim', true]);
+      expect(shown('number'), ['12345', null, true]);
+
+      // A value the write gives is the diver's own, not a copy.
+      final named = await h.preview([
+        updateOp('course_instructors', entryId, {
+          'buddy_id': kim,
+          'number': '7',
+        }),
+      ]);
+      expect(named.items.single.fields['number']!.newValue, '7');
+      expect(named.items.single.fields['number']!.indirect, isFalse);
+    });
+
+    // The course's instructor_* keys edit its first Instructor, and the list
+    // decides who that is, so one set cannot hold a change of both.
+    test('a set changing the list and the single instructor is '
+        'refused', () async {
+      final id = await course();
+      final ana = await make('course_instructors', {
+        'course_id': id,
+        'name': 'Ana',
+      });
+      await make('course_instructors', {'course_id': id, 'name': 'Kim'});
+      final single = updateOp('courses', id, {'instructor_name': 'Bob'});
+
+      for (final (label, change) in [
+        (
+          'create',
+          createOp('course_instructors', {'course_id': id, 'name': 'Rui'}),
+        ),
+        ('update', updateOp('course_instructors', ana, {'role': 'diveMaster'})),
+        ('delete', deleteOp('course_instructors', ana)),
+      ]) {
+        final plan = await h.preview([change, single]);
+        expect(
+          plan.items.first.block?.reason,
+          BlockReason.referenceChanged,
+          reason: label,
+        );
+      }
+
+      final apart = await h.preview([
+        deleteOp('course_instructors', ana),
+        updateOp('courses', id, {'location': 'Reef'}),
+      ]);
+      expect(apart.items.map((i) => i.block), [null, null]);
+    });
+
+    // The course shows the instructor its old columns name, with an id, before
+    // any entry is stored for it.
+    group('an instructor an older version wrote', () {
+      Future<(String, String)> older() async {
+        final id = await course();
+        await db.customStatement(
+          "UPDATE courses SET instructor_name = 'Sam', "
+          "instructor_number = '9' WHERE id = ?",
+          [id],
+        );
+        final shown = instructorsOf((await h.one('courses', id))!).single;
+        return (id, shown['id']! as String);
+      }
+
+      test('can be changed', () async {
+        final (id, entryId) = await older();
+        await h.run([
+          updateOp('course_instructors', entryId, {
+            'role': 'assistantInstructor',
+          }),
+        ]);
+        final entry = instructorsOf((await h.one('courses', id))!).single;
+        expect(
+          [entry['id'], entry['name'], entry['number'], entry['role']],
+          [entryId, 'Sam', '9', 'assistantInstructor'],
+        );
+      });
+
+      test('can be removed', () async {
+        final (id, entryId) = await older();
+        await h.run([deleteOp('course_instructors', entryId)]);
+        expect(instructorsOf((await h.one('courses', id))!), isEmpty);
+      });
+    });
+
     test('a write to an instructor that is gone is refused', () async {
       final writes = CourseInstructorWrites(
         RecordRepositories(activeDiverId: () async => kDiverA),

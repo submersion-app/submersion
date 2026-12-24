@@ -37,24 +37,30 @@ void main() {
     ),
   )).id;
 
-  Future<void> course(String id, {String? instructorId}) =>
-      database.customStatement(
-        'INSERT INTO courses (id, diver_id, name, agency, start_date, '
-        'instructor_id, created_at, updated_at) '
-        "VALUES (?, 'd1', 'Course', 'padi', $t, ?, $t, $t)",
-        [id, instructorId],
-      );
+  Future<void> course(
+    String id, {
+    String? instructorId,
+    String? instructorName,
+  }) => database.customStatement(
+    'INSERT INTO courses (id, diver_id, name, agency, start_date, '
+    'instructor_id, instructor_name, created_at, updated_at) '
+    "VALUES (?, 'd1', 'Course', 'padi', $t, ?, ?, $t, $t)",
+    [id, instructorId, instructorName],
+  );
 
   Future<void> entry(
     String id,
     String courseId,
     String buddyId,
     String role,
-    int sortOrder,
-  ) => database.customStatement(
-    'INSERT INTO course_instructors (id, course_id, buddy_id, name, role, '
-    "sort_order, created_at, updated_at) VALUES (?, ?, ?, 'X', ?, ?, $t, $t)",
-    [id, courseId, buddyId, role, sortOrder],
+    int sortOrder, {
+    String? name = 'X',
+    String? number,
+  }) => database.customStatement(
+    'INSERT INTO course_instructors (id, course_id, buddy_id, name, number, '
+    'role, sort_order, created_at, updated_at) '
+    'VALUES (?, ?, ?, ?, ?, ?, ?, $t, $t)',
+    [id, courseId, buddyId, name, number, role, sortOrder],
   );
 
   Future<Map<String, Map<String, Object?>>> entries() async => {
@@ -73,6 +79,19 @@ void main() {
               )
               .getSingle())
           .read<String?>('instructor_id');
+
+  /// The course's old columns: its instructor's buddy, name and number.
+  Future<List<Object?>> courseCopy(String id) async =>
+      (await database
+              .customSelect(
+                'SELECT instructor_id, instructor_name, instructor_number '
+                'FROM courses WHERE id = ?',
+                variables: [Variable.withString(id)],
+              )
+              .getSingle())
+          .data
+          .values
+          .toList();
 
   Future<Set<String>> tombstones() async => {
     for (final r
@@ -137,6 +156,84 @@ void main() {
     expect(rows.keys, ['ed']);
     expect(rows['ed']!['buddy_id'], s);
     expect(rows['ed']!['role'], 'assistantInstructor');
+  });
+
+  test('the entry kept takes the name and number only the other had, and '
+      'undo takes them back', () async {
+    final s = await buddy('Sam');
+    final d = await buddy('Sam D');
+    await course('c1', instructorId: s);
+    await entry('es', 'c1', s, 'instructor', 0, name: null);
+    await entry('ed', 'c1', d, 'instructor', 1, name: 'Sam D', number: '123');
+
+    final result = await repository.mergeBuddies(
+      mergedBuddy: await survivorOf(s),
+      buddyIds: [s, d],
+    );
+
+    final kept = (await entries()).values.single;
+    expect([kept['id'], kept['name'], kept['number']], ['es', 'Sam D', '123']);
+    expect(await courseCopy('c1'), [s, 'Sam D', '123']);
+
+    await repository.undoMerge(result!.snapshot!);
+
+    final rows = await entries();
+    expect([rows['es']!['name'], rows['es']!['number']], [null, null]);
+    expect([rows['ed']!['name'], rows['ed']!['number']], ['Sam D', '123']);
+    expect(await courseCopy('c1'), [s, null, null]);
+  });
+
+  test('a name and number the kept entry has stay', () async {
+    final s = await buddy('Sam');
+    final d = await buddy('Sam D');
+    await course('c1');
+    await entry('es', 'c1', s, 'instructor', 0, name: 'Sam', number: '1');
+    await entry('ed', 'c1', d, 'instructor', 1, name: 'Sam D', number: '2');
+
+    await repository.mergeBuddies(
+      mergedBuddy: await survivorOf(s),
+      buddyIds: [s, d],
+    );
+
+    final kept = (await entries()).values.single;
+    expect([kept['name'], kept['number']], ['Sam', '1']);
+  });
+
+  test('the course copy moves to the first Instructor left, and undo puts '
+      'it back', () async {
+    final s = await buddy('Sam');
+    final d = await buddy('Sam D');
+    final kim = await buddy('Kim');
+    await course('c1', instructorId: s, instructorName: 'Sam');
+    await entry('ed', 'c1', d, 'assistantInstructor', 0, name: 'Sam D');
+    await entry('es', 'c1', s, 'instructor', 1, name: 'Sam');
+    await entry('ek', 'c1', kim, 'instructor', 2, name: 'Kim', number: '7');
+
+    final result = await repository.mergeBuddies(
+      mergedBuddy: await survivorOf(s),
+      buddyIds: [s, d],
+    );
+
+    expect((await entries()).keys.toSet(), {'ed', 'ek'});
+    expect(await courseCopy('c1'), [kim, 'Kim', '7']);
+
+    await repository.undoMerge(result!.snapshot!);
+    expect(await courseCopy('c1'), [s, 'Sam', null]);
+  });
+
+  // Written by an older version: the course names the buddy, and no entry is
+  // stored for it.
+  test('a course with no entry keeps its name and moves its link', () async {
+    final s = await buddy('Sam');
+    final d = await buddy('Sam D');
+    await course('c1', instructorId: d, instructorName: 'Sam D');
+
+    await repository.mergeBuddies(
+      mergedBuddy: await survivorOf(s),
+      buddyIds: [s, d],
+    );
+
+    expect(await courseCopy('c1'), [s, 'Sam D', null]);
   });
 
   test('undo puts every entry and the course link back', () async {

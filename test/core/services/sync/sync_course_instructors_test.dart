@@ -201,6 +201,70 @@ void main() {
     expect(await serializer.recordIdsFor('courseInstructors'), {'ci-2'});
   });
 
+  // The entry the old columns name has the same id on every device, and can be
+  // put back and removed again. The newest removal is the one that counts, for
+  // this row and for the devices that read this one's log.
+  group('an entry removed, put back and removed again', () {
+    Future<void> remove(String hlc) async {
+      final result =
+          await SyncService(
+            syncRepository: SyncRepository(),
+            serializer: serializer,
+          ).debugApplyPayload(
+            SyncPayload(
+              version: syncFormatVersion,
+              exportedAt: 9000,
+              deviceId: 'peer',
+              lastSyncTimestamp: null,
+              checksum: '',
+              data: const SyncData(),
+              deletions: {
+                'courseInstructors': [
+                  SyncDeletion(id: 'ci-1', deletedAt: 5000, hlc: hlc),
+                ],
+              },
+            ),
+          );
+      expect(result.recordsFailed, 0);
+    }
+
+    test('is relayed with its newest removal', () async {
+      await seedFixture();
+      final sync = SyncRepository();
+      await sync.logDeletion(
+        entityType: 'courseInstructors',
+        recordId: 'ci-1',
+        deletedAt: 1500,
+        relayed: true,
+        originHlc: '0000000001500:0000:peer',
+      );
+
+      await remove('0000000005000:0000:peer');
+
+      final marks = [
+        for (final d in await sync.getAllDeletions())
+          if (d.entityType == 'courseInstructors') d.originHlc,
+      ];
+      expect(marks, ['0000000005000:0000:peer']);
+    });
+
+    test('goes though its last change here is still unsent', () async {
+      await seedFixture();
+      await SyncRepository().markRecordPending(
+        entityType: 'courseInstructors',
+        recordId: 'ci-1',
+        localUpdatedAt: 1000,
+      );
+      await DatabaseService.instance.database.customStatement(
+        "UPDATE course_instructors SET hlc = '0000000002000:0000:dev-1'",
+      );
+
+      await remove('0000000005000:0000:peer');
+
+      expect(await serializer.recordIdsFor('courseInstructors'), {'ci-2'});
+    });
+  });
+
   test('it merges by its own clock, not through its course', () {
     expect(SyncService.entityHasUpdatedAt['courseInstructors'], isTrue);
     expect(

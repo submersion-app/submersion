@@ -78,12 +78,10 @@ class _CourseInstructorsCardEditorState
     return rows.isEmpty ? [_draft] : rows;
   }
 
-  void _set(List<CourseInstructor> rows, {String? removed}) {
+  /// Holds [rows], keeping the base the sitting's first change took.
+  void _set(List<CourseInstructor> rows) {
     if (_session.isDisposed || _session.isFrozen) return;
-    _session.set(courseInstructorsField, (
-      entries: rows,
-      removed: {..._edit.removed, ?removed},
-    ));
+    _session.set(courseInstructorsField, (base: _edit.base, entries: rows));
   }
 
   void _replace(CourseInstructor updated) =>
@@ -92,7 +90,7 @@ class _CourseInstructorsCardEditorState
   void _remove(CourseInstructor removed) => _set([
     for (final e in _edit.entries)
       if (e.id != removed.id) e,
-  ], removed: removed.id);
+  ]);
 
   @override
   Widget build(BuildContext context) {

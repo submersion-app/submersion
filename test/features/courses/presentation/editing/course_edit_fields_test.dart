@@ -126,12 +126,12 @@ void main() {
 
     test('blank entries are dropped and positions renumbered', () {
       final written = courseInstructorsField.write(course, (
+        base: const [],
         entries: [
           entry('blank', name: '  ', sortOrder: 4),
           entry('m', name: ' Marco ', number: ' ', sortOrder: 7),
           entry('s', name: 'Sam', role: CourseInstructorRole.diveMaster),
         ],
-        removed: const {},
       ));
       expect(written.instructors.map((e) => e.id), ['m', 's']);
       expect(written.instructors.map((e) => e.sortOrder), [0, 1]);
@@ -143,8 +143,8 @@ void main() {
     test('equality ignores surrounding spaces, not roles', () {
       bool same(List<CourseInstructor> a, List<CourseInstructor> b) =>
           courseInstructorsField.equals!(
-            (entries: a, removed: const {}),
-            (entries: b, removed: const {}),
+            (base: const [], entries: a),
+            (base: const [], entries: b),
           );
       final a = [entry('m', name: 'Marco')];
       expect(same(a, [entry('m', name: 'Marco  ')]), isTrue);
@@ -166,8 +166,8 @@ void main() {
       final opened = course.copyWith(instructors: [anna, gone]);
       final session = EditSession(opened)
         ..set(courseInstructorsField, (
+          base: opened.instructors,
           entries: [anna.copyWith(number: '5')],
-          removed: const {'g'},
         ));
 
       final saved = session.applyTo(
@@ -177,6 +177,52 @@ void main() {
       expect(saved.instructors.map((e) => e.id), ['a', 'm']);
       expect(saved.instructors.first.number, '5');
       expect(saved.instructors.map((e) => e.sortOrder), [0, 1]);
+    });
+
+    // An entry the diver left alone follows what a sync stored meanwhile:
+    // writing it back would undo the other device's change everywhere.
+    test('an entry left alone follows its stored copy', () {
+      final anna = entry('a', name: 'Anna');
+      final sam = entry('s', name: 'Sam', number: '1');
+      final gone = entry('g', name: 'Gone');
+      final opened = course.copyWith(instructors: [anna, sam, gone]);
+      final session = EditSession(opened)
+        ..set(courseInstructorsField, (
+          base: opened.instructors,
+          entries: [
+            anna.copyWith(number: '5'),
+            sam,
+            gone,
+          ],
+        ));
+
+      final saved = session.applyTo(
+        opened.copyWith(
+          instructors: [
+            anna,
+            sam.copyWith(number: '2'),
+          ],
+        ),
+      );
+
+      expect(saved.instructors.map((e) => (e.id, e.number)), [
+        ('a', '5'),
+        ('s', '2'),
+      ]);
+    });
+
+    test('an entry changed here is written though it was removed there', () {
+      final anna = entry('a', name: 'Anna');
+      final opened = course.copyWith(instructors: [anna]);
+      final session = EditSession(opened)
+        ..set(courseInstructorsField, (
+          base: opened.instructors,
+          entries: [anna.copyWith(number: '5')],
+        ));
+
+      final saved = session.applyTo(opened.copyWith(instructors: const []));
+
+      expect(saved.instructors.single.number, '5');
     });
 
     test('another field keeps the instructors', () {

@@ -45,9 +45,7 @@ class CourseRepository {
     final stored = await _instructors.forCourses(courses.map((c) => c.id));
     return [
       for (final c in courses)
-        c.copyWith(
-          instructors: courseInstructorsOrLegacy(c, stored[c.id] ?? const []),
-        ),
+        courseWithInstructors(c, stored[c.id] ?? const []),
     ];
   }
 
@@ -330,6 +328,7 @@ class CourseRepository {
       final id = course.id.isEmpty ? _uuid.v4() : course.id;
       final now = DateTime.now();
       final lead = _representative(course);
+      var instructors = course.instructors;
 
       await _db.transaction(() async {
         await _db
@@ -363,7 +362,7 @@ class CourseRepository {
           recordId: id,
           localUpdatedAt: now.millisecondsSinceEpoch,
         );
-        await _instructors.write(
+        instructors = await _instructors.write(
           id,
           course.instructors,
           now: now.millisecondsSinceEpoch,
@@ -372,7 +371,12 @@ class CourseRepository {
       SyncEventBus.notifyLocalChange();
 
       _log.info('Created course with id: $id');
-      return course.copyWith(id: id, createdAt: now, updatedAt: now);
+      return course.copyWith(
+        id: id,
+        instructors: instructors,
+        createdAt: now,
+        updatedAt: now,
+      );
     } catch (e, stackTrace) {
       _log.error(
         'Failed to create course: ${course.name}',

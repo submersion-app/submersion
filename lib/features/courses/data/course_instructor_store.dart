@@ -39,14 +39,16 @@ class CourseInstructorStore {
   /// Makes [courseId]'s stored entries [wanted], in that order: updates an
   /// entry whose id is stored and whose values changed, inserts a new one,
   /// deletes and tombstones one no longer wanted. Only inserted and changed
-  /// entries are marked pending. Blank entries are dropped.
+  /// entries are marked pending. Blank entries are dropped, and a new first
+  /// Instructor is stored under [courseInstructorLegacyId]
+  /// ([withCourseInstructorLegacyId]). Returns the entries as stored.
   ///
   /// [hadLegacy] says the course named an instructor in its old columns
   /// before this save. With no entry stored, that is the one the diver saw,
   /// under [courseInstructorLegacyId]: when [wanted] leaves it out, its
   /// deletion is logged though there is no row here, because another
   /// device's migration may have made that row.
-  Future<void> write(
+  Future<List<CourseInstructor>> write(
     String courseId,
     List<CourseInstructor> wanted, {
     required int now,
@@ -58,10 +60,10 @@ class CourseInstructorStore {
       )..where((t) => t.courseId.equals(courseId))).get())
         row.id: row,
     };
-    final kept = [
+    final kept = withCourseInstructorLegacyId(courseId, [
       for (final e in wanted)
         if (!e.isBlank) e,
-    ];
+    ], storedIds: stored.keys.toSet());
     final keptIds = {for (final e in kept) e.id};
 
     final legacyId = courseInstructorLegacyId(courseId);
@@ -89,6 +91,13 @@ class CourseInstructorStore {
       final roleChanged =
           old != null && CourseInstructorRole.fromSlug(old.role) != e.role;
       if (old == null) {
+        // An id can be stored again: the one the old columns stand for, or
+        // one another device deleted during the sitting. Its old deletion
+        // must go, or a later one would be judged by it.
+        await _sync.removeDeletion(
+          entityType: 'courseInstructors',
+          recordId: e.id,
+        );
         await _db
             .into(_db.courseInstructors)
             .insert(
@@ -133,6 +142,10 @@ class CourseInstructorStore {
         );
       }
     }
+    return [
+      for (final (i, e) in kept.indexed)
+        e.copyWith(courseId: courseId, sortOrder: i),
+    ];
   }
 
   /// Tombstones [courseId]'s entries, for a course being deleted: the FK

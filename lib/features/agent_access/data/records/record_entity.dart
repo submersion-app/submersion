@@ -182,6 +182,7 @@ Map<String, T> byId<T>(Iterable<T> records, String Function(T) idOf) => {
 /// An entity read by id through a repository that only reads by parent. Its
 /// rows list under [parentColumn]. Pass [byParents], or [byParentsAs] for
 /// rows that read differently depending on who asks ([RecordLoad.diverId]).
+/// [unstoredParents] names the parents of records that have no row yet.
 RecordEntity<T> childEntity<T>(
   RecordRepositories r, {
   required String name,
@@ -192,6 +193,7 @@ RecordEntity<T> childEntity<T>(
   required String Function(T) idOf,
   Future<Map<String, List<T>>> Function(List<String>)? byParents,
   Future<Map<String, List<T>>> Function(List<String>, RecordLoad)? byParentsAs,
+  Future<Map<String, String>> Function(Set<String> ids)? unstoredParents,
   required Map<String, Object?> Function(T) document,
   required List<String> summaryKeys,
   String? orderBy,
@@ -216,6 +218,7 @@ RecordEntity<T> childEntity<T>(
       ids: ids,
       idOf: idOf,
       byParents: byParents ?? (parents) => byParentsAs!(parents, load),
+      unstoredParents: unstoredParents,
     ),
     document: document,
     summaryKeys: summaryKeys,
@@ -262,7 +265,8 @@ Future<Map<String, List<T>>> eachParent<T>(
 
 /// Loads children by id through a repository that only reads by parent: finds
 /// each child's parent, reads those parents' children once, and keeps the
-/// ones asked for.
+/// ones asked for. [unstoredParents] finds the parent of a child that has no
+/// row in [table] yet.
 Future<Map<String, T>> loadChildren<T>(
   AppDatabase db, {
   required String table,
@@ -270,8 +274,11 @@ Future<Map<String, T>> loadChildren<T>(
   required List<String> ids,
   required String Function(T) idOf,
   required Future<Map<String, List<T>>> Function(List<String>) byParents,
+  Future<Map<String, String>> Function(Set<String> ids)? unstoredParents,
 }) async {
-  final parents = <String>{};
+  final parents = <String>{
+    ...?(await unstoredParents?.call(ids.toSet()))?.values,
+  };
   for (final chunk in seriesIdChunks(ids)) {
     final marks = List.filled(chunk.length, '?').join(', ');
     final rows = await db
