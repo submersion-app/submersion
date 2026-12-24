@@ -6,6 +6,7 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_codec.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_writer.dart';
 import 'package:submersion/core/services/sync/changeset_log/publish_state_store.dart';
+import 'package:submersion/core/services/sync/library_epoch_store.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
@@ -32,12 +33,13 @@ class ViewOnlyFleet {
 
   Future<FleetDevice> device() async => _add(await setUpTestDatabase(), false);
 
-  Future<FleetDevice> browser() async =>
-      _add(await setUpViewOnlyTestDatabase(), true);
+  /// With [memory], what the browser remembers between two updates.
+  Future<FleetDevice> browser({LibraryEpochStore? memory}) async =>
+      _add(await setUpViewOnlyTestDatabase(), true, memory: memory);
 
-  FleetDevice _add(AppDatabase db, bool viewOnly) {
+  FleetDevice _add(AppDatabase db, bool viewOnly, {LibraryEpochStore? memory}) {
     _databases.add(db);
-    return FleetDevice(store, db, viewOnly: viewOnly);
+    return FleetDevice(store, db, viewOnly: viewOnly, memory: memory);
   }
 
   Future<void> close() async {
@@ -51,11 +53,12 @@ class ViewOnlyFleet {
 }
 
 class FleetDevice {
-  FleetDevice(this.store, this.db, {required this.viewOnly});
+  FleetDevice(this.store, this.db, {required this.viewOnly, this.memory});
 
   final FakeCloudStorageProvider store;
   final AppDatabase db;
   final bool viewOnly;
+  final LibraryEpochStore? memory;
 
   /// Runs [body] as this device, its clock set to [at] when given.
   Future<T> run<T>(Future<T> Function() body, {DateTime? at}) async {
@@ -88,6 +91,7 @@ class FleetDevice {
     syncRepository: SyncRepository(),
     serializer: SyncDataSerializer(),
     cloudProvider: store,
+    epochStore: memory,
   );
 
   Future<SyncResult> sync() async {

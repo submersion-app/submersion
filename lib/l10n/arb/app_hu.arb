@@ -20013,6 +20013,7 @@
   "viewOnly_useViewOnly": "Csak megtekintés használata",
   "viewOnly_cannotWrite": "Ez a kapcsolat olvasni tudja a fájljaidat, módosítani nem. A megtekintéshez ennyi elég.",
   "viewOnly_noLogbook": "Itt még nincs napló, így nincs mit megtekinteni. Semmi sem lett csatlakoztatva.",
+  "viewOnly_moved": "A(z) {deviceName} áthelyezte ezt a könyvtárat ide: {destination}, ezért az új merülések talán már nem érkeznek meg ide. Az áthelyezés követéséhez felejtsd el ezt az eszközt a Beállításokban, majd csatlakoztasd ehhez: {destination}.",
   "viewOnly_settings_note": "A mértékegységek, a nyelv és a téma csak erre a böngészőre vonatkoznak. Minden más beállítás a naplódat követi.",
   "web_unavailable_title": "Böngészőben nem érhető el",
   "web_unavailable_reason_hardware": "Ehhez olyan hardver kell, amelyet egy weboldal nem ér el, például Bluetooth, USB, NFC vagy a kamera. Ehhez használd a Submersion alkalmazást telefonon vagy számítógépen.",

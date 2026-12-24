@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/services/sync/library_epoch.dart';
+import 'package:submersion/core/services/sync/library_moved.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/services/sync/sync_service.dart'
     show ViewOnlyBehind;
@@ -115,6 +116,39 @@ void main() {
     fleet.store.failDownloadsWhere = null;
     await notifier().performSync();
     expect(state().behind, isNull);
+  });
+
+  test('says so when the library moved to another account', () async {
+    await notifier().performSync();
+    expect(state().movedMarker, isNull);
+    await phone.run(
+      () => phone.service.writeLibraryMovedMarker(
+        fleet.store,
+        const LibraryMovedMarker(
+          movedAt: 1,
+          toProviderId: 'googledrive',
+          deviceId: 'phone',
+        ),
+      ),
+    );
+    browser.enter();
+
+    await notifier().performSync();
+
+    expect(state().movedMarker?.toProviderId, 'googledrive');
+  });
+
+  test('asked for by hand, reads files again that were found damaged; by '
+      'itself, it waits', () async {
+    final memory = container.read(libraryEpochStoreProvider);
+    final refused = (at: DateTime.now(), files: {'part': '1/2'});
+    await memory.setRefusedRead(refused);
+
+    await notifier().performSync(auto: true);
+    expect(memory.refusedRead?.files, refused.files);
+
+    await notifier().performSync();
+    expect(memory.refusedRead, isNull);
   });
 
   test('a result saved here starts no update', () async {

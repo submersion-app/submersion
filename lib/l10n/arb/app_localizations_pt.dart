@@ -69720,6 +69720,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Ainda não há nenhum registo aqui, por isso não há nada para ver. Nada foi ligado.';
 
   @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceName moveu esta biblioteca para $destination, por isso os novos mergulhos podem já não chegar aqui. Para acompanhar a mudança, esqueça este dispositivo nas Configurações e ligue-o a $destination.';
+  }
+
+  @override
   String get viewOnly_settings_note =>
       'As unidades, o idioma e o tema aplicam-se só a este navegador. Todas as outras configurações seguem o seu registo.';
 

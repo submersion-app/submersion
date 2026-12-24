@@ -69757,6 +69757,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Qui non c\'è ancora un logbook, quindi non c\'è nulla da vedere. Non è stato collegato nulla.';
 
   @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceName ha spostato questa libreria su $destination, quindi le nuove immersioni potrebbero non arrivare più qui. Per seguire lo spostamento, dimentica questo dispositivo nelle impostazioni e collegalo a $destination.';
+  }
+
+  @override
   String get viewOnly_settings_note =>
       'Unità, lingua e tema valgono solo per questo browser. Tutte le altre impostazioni seguono il tuo logbook.';
 

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/core/services/sync/changeset_log/changeset_log_layout
 import 'package:submersion/core/services/sync/changeset_log/sync_manifest.dart';
 import 'package:submersion/core/services/sync/crypto/sync_envelope.dart';
 import 'package:submersion/core/services/sync/library_epoch.dart';
+import 'package:submersion/core/services/sync/library_epoch_store.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/core/view_only/trusted_writes.dart';
@@ -41,12 +43,13 @@ void main() {
     expect(result.behind, isNull);
   }
 
-  Future<void> lastCompleteWas(Duration ago) => browser.run(
-    () => SyncRepository().updateLastSyncTime(
-      DateTime.now().subtract(ago),
-      providerId: fleet.store.providerId,
-    ),
-  );
+  Future<void> lastCompleteWas(Duration ago, {FleetDevice? of}) =>
+      (of ?? browser).run(
+        () => SyncRepository().updateLastSyncTime(
+          DateTime.now().subtract(ago),
+          providerId: fleet.store.providerId,
+        ),
+      );
 
   Future<void> writeMarker(String epochId) => phone.run(
     () => phone.service.writeLibraryEpochMarker(
@@ -435,6 +438,104 @@ void main() {
 
       expectUpToDate(await browser.sync());
       expect(await browser.dives(), {'a', 'b'});
+    });
+  });
+
+  group('a library that would be refused is not downloaded', () {
+    late LibraryEpochStore memory;
+    late FleetDevice reader;
+    late FleetDevice laptop;
+
+    setUp(() async {
+      SharedPreferences.setMockInitialValues({});
+      memory = LibraryEpochStore(await SharedPreferences.getInstance());
+      // After the phone, so the phone's full copy would be fetched first.
+      laptop = await fleet.device();
+      await laptop.addDive('l');
+      await laptop.publishFullCopy();
+      reader = await fleet.browser(memory: memory);
+      expectUpToDate(await reader.sync());
+      await lastCompleteWas(const Duration(days: 22), of: reader);
+      fleet.store.resetDownloadLog();
+    });
+
+    Iterable<String> fullCopies() =>
+        fleet.store.downloadedNames.where((n) => n.contains('.base.'));
+
+    /// Damages the laptop's full copy; the result puts it right again.
+    Future<Future<void> Function()> damageLaptop() async {
+      final id = await laptop.id();
+      final part = (await fleet.store.listFiles()).firstWhere(
+        (f) => f.name.contains(id) && f.name.contains('.base.'),
+      );
+      final bytes = await fleet.store.downloadFile(part.id);
+      await fleet.store.uploadFile(
+        Uint8List.fromList(utf8.encode('damaged')),
+        part.name,
+      );
+      fleet.store.resetDownloadLog();
+      return () => fleet.store.uploadFile(bytes, part.name);
+    }
+
+    test('when a device publishes from a newer version', () async {
+      await restampPeerSchemaVersion(
+        fleet.store,
+        await laptop.id(),
+        schemaVersion: AppDatabase.currentSchemaVersion + 1,
+      );
+      fleet.store.resetDownloadLog();
+
+      final result = await reader.sync();
+
+      expect(result.behind, ViewOnlyBehind.newerVersion);
+      expect(result.newerSchemaPeerDeviceIds, {await laptop.id()});
+      expect(fullCopies(), isEmpty);
+    });
+
+    test('twice while the same files are damaged', () async {
+      final repair = await damageLaptop();
+      expect((await reader.sync()).behind, ViewOnlyBehind.incomplete);
+      final id = await laptop.id();
+      expect(
+        fullCopies().where((n) => n.contains(id)),
+        isNotEmpty,
+        reason: 'read once to find out',
+      );
+      await phone.addDive('c');
+      await phone.sync();
+      fleet.store.resetDownloadLog();
+
+      expect((await reader.sync()).behind, ViewOnlyBehind.incomplete);
+
+      expect(fullCopies().where((n) => n.contains(id)), isEmpty);
+      expect(await reader.dives(), contains('c'));
+
+      await repair();
+      expectUpToDate(await reader.sync());
+      expect(await reader.dives(), {'a', 'b', 'c', 'l'});
+      expect(memory.refusedRead, isNull);
+    });
+
+    test('until the device publishes a full copy that is whole', () async {
+      await damageLaptop();
+      await reader.sync();
+      await laptop.publishFullCopy();
+
+      expectUpToDate(await reader.sync());
+    });
+
+    test('for a day at most', () async {
+      await damageLaptop();
+      await reader.sync();
+      await memory.setRefusedRead((
+        at: DateTime.now().subtract(const Duration(hours: 25)),
+        files: memory.refusedRead!.files,
+      ));
+      fleet.store.resetDownloadLog();
+
+      await reader.sync();
+
+      expect(fullCopies(), isNotEmpty);
     });
   });
 

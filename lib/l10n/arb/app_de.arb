@@ -20138,6 +20138,7 @@
   "viewOnly_useViewOnly": "Nur ansehen verwenden",
   "viewOnly_cannotWrite": "Diese Verbindung kann deine Dateien lesen, aber nicht ändern. Zum Ansehen genügt das.",
   "viewOnly_noLogbook": "Hier gibt es noch kein Logbuch, also nichts anzusehen. Es wurde nichts verbunden.",
+  "viewOnly_moved": "{deviceName} hat diese Bibliothek nach {destination} verschoben, daher kommen neue Tauchgänge hier möglicherweise nicht mehr an. Um dem Wechsel zu folgen, vergiss dieses Gerät in den Einstellungen und verbinde es mit {destination}.",
   "viewOnly_settings_note": "Einheiten, Sprache und Design gelten nur für diesen Browser. Alle anderen Einstellungen folgen deinem Logbuch.",
   "web_unavailable_title": "Im Browser nicht verfügbar",
   "web_unavailable_reason_hardware": "Dafür wird Hardware benötigt, die eine Webseite nicht erreichen kann, etwa Bluetooth, USB, NFC oder die Kamera. Nutze dafür die Submersion-App auf einem Telefon oder Computer.",

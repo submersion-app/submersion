@@ -55,6 +55,7 @@ class _ViewOnlyBarState extends ConsumerState<ViewOnlyBar> {
     final outOfDate =
         !updating &&
         (sync.behind != null ||
+            sync.movedMarker != null ||
             sync.needsPassphrase ||
             sync.status == SyncStatus.error);
     final lastSync = sync.lastSync;

@@ -41410,6 +41410,11 @@
   "@viewOnly_cannotWrite": {"description": "View-only browser (issue #4165)"},
   "viewOnly_noLogbook": "There is no logbook here yet, so there is nothing to view. Nothing was connected.",
   "@viewOnly_noLogbook": {"description": "View-only browser (issue #4165)"},
+  "viewOnly_moved": "{deviceName} moved this library to {destination}, so new dives may no longer arrive here. To follow the move, forget this device in Settings and connect to {destination}.",
+  "@viewOnly_moved": {
+    "description": "View-only browser (issue #4165): another device moved the library to another account; destination is the account's service",
+    "placeholders": {"deviceName": {"type": "String"}, "destination": {"type": "String"}}
+  },
   "viewOnly_settings_note": "Units, language and theme apply to this browser only. Every other setting follows your logbook.",
   "@viewOnly_settings_note": {"description": "View-only browser (issue #4165)"},
   "web_unavailable_title": "Not available in a browser",

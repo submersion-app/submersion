@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/platform/page_reload.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/core/view_only/view_only_providers.dart';
@@ -53,6 +54,14 @@ class WebAccessChoice extends ConsumerWidget {
   }
 }
 
-/// Keeps what this browser may do, and puts it in force.
-Future<void> setViewOnly(WidgetRef ref, bool viewOnly) =>
-    ViewOnlyMode.instance.set(ref.read(sharedPreferencesProvider), viewOnly);
+/// Keeps what this browser may do, and puts it in force: here at once, and in
+/// the tabs already open by having them reload. They share the logbook, so
+/// one left as it was would still offer to change it.
+Future<void> setViewOnly(WidgetRef ref, bool viewOnly) async {
+  final reloadOtherTabs = ref.read(otherTabsReloaderProvider);
+  await ViewOnlyMode.instance.set(
+    ref.read(sharedPreferencesProvider),
+    viewOnly,
+  );
+  reloadOtherTabs();
+}

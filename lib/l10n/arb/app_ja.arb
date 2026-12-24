@@ -20137,6 +20137,7 @@
   "viewOnly_useViewOnly": "閲覧のみで使う",
   "viewOnly_cannotWrite": "この接続ではファイルの読み取りはできますが、変更はできません。閲覧のみであればこれで十分です。",
   "viewOnly_noLogbook": "ここにはまだログブックがないため、表示するものがありません。何も接続されていません。",
+  "viewOnly_moved": "{deviceName}がこのライブラリを{destination}に移動したため、新しいダイブがここに届かなくなる可能性があります。移動先に合わせるには、設定でこのデバイスを登録解除してから{destination}に接続してください。",
   "viewOnly_settings_note": "単位、言語、テーマはこのブラウザにのみ適用されます。その他の設定はログブックに従います。",
   "web_unavailable_title": "ブラウザでは利用できません",
   "web_unavailable_reason_hardware": "この機能には、Bluetooth、USB、NFC、カメラなど、Webページからアクセスできないハードウェアが必要です。スマートフォンまたはコンピューターのSubmersionアプリをご利用ください。",

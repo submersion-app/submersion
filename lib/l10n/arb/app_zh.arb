@@ -20013,6 +20013,7 @@
   "viewOnly_useViewOnly": "使用仅查看",
   "viewOnly_cannotWrite": "此连接可以读取您的文件，但无法更改。仅查看不需要更多权限。",
   "viewOnly_noLogbook": "这里还没有日志，因此没有可查看的内容。未连接任何内容。",
+  "viewOnly_moved": "{deviceName} 已将此资料库移至 {destination}，因此新的潜水可能不会再出现在这里。如需跟随此次移动，请在设置中忘记此设备，然后连接到 {destination}。",
   "viewOnly_settings_note": "单位、语言和主题仅适用于此浏览器。其他所有设置均以您的日志为准。",
   "web_unavailable_title": "浏览器中不可用",
   "web_unavailable_reason_hardware": "这需要网页无法访问的硬件，例如蓝牙、USB、NFC 或相机。请在手机或电脑上使用 Submersion 应用。",

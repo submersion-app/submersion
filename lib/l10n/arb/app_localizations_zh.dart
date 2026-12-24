@@ -65454,6 +65454,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get viewOnly_noLogbook => '这里还没有日志，因此没有可查看的内容。未连接任何内容。';
 
   @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceName 已将此资料库移至 $destination，因此新的潜水可能不会再出现在这里。如需跟随此次移动，请在设置中忘记此设备，然后连接到 $destination。';
+  }
+
+  @override
   String get viewOnly_settings_note => '单位、语言和主题仅适用于此浏览器。其他所有设置均以您的日志为准。';
 
   @override

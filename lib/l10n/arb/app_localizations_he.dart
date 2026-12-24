@@ -68307,6 +68307,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'עדיין אין כאן יומן, ולכן אין במה לצפות. דבר לא חובר.';
 
   @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceName העביר ספרייה זו אל $destination, ולכן ייתכן שצלילות חדשות כבר לא יגיעו לכאן. כדי לעקוב אחר ההעברה, יש לשכוח את המכשיר הזה בהגדרות ולחבר אותו אל $destination.';
+  }
+
+  @override
   String get viewOnly_settings_note =>
       'היחידות, השפה וערכת הנושא חלות על הדפדפן הזה בלבד. כל שאר ההגדרות תואמות את היומן שלך.';
 

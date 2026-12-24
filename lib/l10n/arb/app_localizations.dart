@@ -108418,6 +108418,12 @@ abstract class AppLocalizations {
   /// **'There is no logbook here yet, so there is nothing to view. Nothing was connected.'**
   String get viewOnly_noLogbook;
 
+  /// View-only browser (issue #4165): another device moved the library to another account; destination is the account's service
+  ///
+  /// In en, this message translates to:
+  /// **'{deviceName} moved this library to {destination}, so new dives may no longer arrive here. To follow the move, forget this device in Settings and connect to {destination}.'**
+  String viewOnly_moved(String deviceName, String destination);
+
   /// View-only browser (issue #4165)
   ///
   /// In en, this message translates to:

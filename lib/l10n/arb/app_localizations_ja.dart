@@ -66832,6 +66832,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get viewOnly_noLogbook => 'ここにはまだログブックがないため、表示するものがありません。何も接続されていません。';
 
   @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceNameがこのライブラリを$destinationに移動したため、新しいダイブがここに届かなくなる可能性があります。移動先に合わせるには、設定でこのデバイスを登録解除してから$destinationに接続してください。';
+  }
+
+  @override
   String get viewOnly_settings_note =>
       '単位、言語、テーマはこのブラウザにのみ適用されます。その他の設定はログブックに従います。';
 

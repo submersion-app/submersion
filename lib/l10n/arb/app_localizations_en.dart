@@ -68678,6 +68678,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'There is no logbook here yet, so there is nothing to view. Nothing was connected.';
 
   @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceName moved this library to $destination, so new dives may no longer arrive here. To follow the move, forget this device in Settings and connect to $destination.';
+  }
+
+  @override
   String get viewOnly_settings_note =>
       'Units, language and theme apply to this browser only. Every other setting follows your logbook.';
 

@@ -69595,6 +69595,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Hier gibt es noch kein Logbuch, also nichts anzusehen. Es wurde nichts verbunden.';
 
   @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceName hat diese Bibliothek nach $destination verschoben, daher kommen neue Tauchgänge hier möglicherweise nicht mehr an. Um dem Wechsel zu folgen, vergiss dieses Gerät in den Einstellungen und verbinde es mit $destination.';
+  }
+
+  @override
   String get viewOnly_settings_note =>
       'Einheiten, Sprache und Design gelten nur für diesen Browser. Alle anderen Einstellungen folgen deinem Logbuch.';
 

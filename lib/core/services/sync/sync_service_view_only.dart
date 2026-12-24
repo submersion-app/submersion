@@ -23,6 +23,12 @@ extension SyncServiceViewOnly on SyncService {
   /// this has seen every deletion.
   static const wholeReadAfter = Duration(days: 21);
 
+  /// A whole re-read downloads the library, often hundreds of megabytes. One
+  /// that was refused over files the store still holds unchanged is not
+  /// repeated at every update, but once in this long, or when the diver asks
+  /// for an update (which forgets the refusal).
+  static const damagedReadAgainAfter = Duration(days: 1);
+
   /// Brings the logbook up to date, or says why part of it is not
   /// ([SyncResult.behind]).
   Future<SyncResult> viewOnlyUpdate() =>
@@ -146,8 +152,13 @@ extension SyncServiceViewOnly on SyncService {
       }
     }
 
-    final whole = _hasEveryFile(files, live.manifests.values, epochId)
-        ? await _readWholeLibrary(provider, keptEpochId: accepted)
+    final stored = _storedFiles(files, live.manifests.values, epochId);
+    final whole = stored != null && !_refusedBefore(stored)
+        ? await _readWholeLibrary(
+            provider,
+            keptEpochId: accepted,
+            stored: stored,
+          )
         : _behind(ViewOnlyBehind.incomplete);
     if (missed || !whole.isSuccess || whole.behind == null) return whole;
     // Only time asked for the whole library, and no change was missed. A
@@ -174,26 +185,64 @@ extension SyncServiceViewOnly on SyncService {
     return row.read<bool>('held');
   }
 
-  /// Whether the store lists everything the devices of [epochId] say they
-  /// published. Checked first: downloading a library of hundreds of
-  /// megabytes only to refuse it would repeat at every update.
-  static bool _hasEveryFile(
+  /// Everything the devices of [epochId] say they published, by name, with
+  /// what the store says of each file; null when it does not list them all.
+  /// Checked first: downloading a library only to refuse it would repeat at
+  /// every update.
+  static Map<String, String>? _storedFiles(
     List<CloudFileInfo> files,
     Iterable<SyncManifest> manifests,
     String? epochId,
   ) {
-    final names = {for (final f in files) f.name};
-    return manifests.where((m) => m.epochId == epochId).every((m) {
-      final baseSeq = m.baseSeq;
-      final needed = [
-        if (baseSeq != null)
-          for (var part = 0; part < (m.basePartCount ?? 0); part++)
-            ChangesetLogLayout.basePartName(m.deviceId, baseSeq, part),
-        for (var seq = (baseSeq ?? 0) + 1; seq <= m.headSeq; seq++)
+    final listed = {
+      for (final f in files)
+        f.name: '${f.modifiedTime.millisecondsSinceEpoch}/${f.sizeBytes}',
+    };
+    final stored = <String, String>{};
+    for (final m in manifests.where((m) => m.epochId == epochId)) {
+      final fullCopy = _fullCopyOf(m);
+      if (m.baseSeq != null && fullCopy.isEmpty) return null;
+      for (final name in [
+        ...fullCopy,
+        for (var seq = (m.baseSeq ?? 0) + 1; seq <= m.headSeq; seq++)
           ChangesetLogLayout.changesetName(m.deviceId, seq),
-      ];
-      return needed.every(names.contains);
-    });
+      ]) {
+        final about = listed[name];
+        if (about == null) return null;
+        stored[name] = about;
+      }
+    }
+    return stored;
+  }
+
+  /// The names of the files that hold [manifest]'s full copy.
+  static Set<String> _fullCopyOf(SyncManifest manifest) => {
+    if (manifest.baseSeq case final baseSeq?)
+      for (var part = 0; part < (manifest.basePartCount ?? 0); part++)
+        ChangesetLogLayout.basePartName(manifest.deviceId, baseSeq, part),
+  };
+
+  /// Whether the last whole re-read was refused over files that are still
+  /// in [stored], unchanged.
+  bool _refusedBefore(Map<String, String> stored) {
+    final refused = _epochStore?.refusedRead;
+    if (refused == null) return false;
+    final age = DateTime.now().difference(refused.at);
+    return !age.isNegative &&
+        age < SyncServiceViewOnly.damagedReadAgainAfter &&
+        refused.files.entries.every((f) => stored[f.key] == f.value);
+  }
+
+  /// Remembers that a whole re-read was refused over [names]; with none,
+  /// there is nothing to wait for.
+  Future<void> _rememberRefused(
+    Iterable<String> names,
+    Map<String, String> stored,
+  ) async {
+    final files = {for (final name in names) name: ?stored[name]};
+    await _epochStore?.setRefusedRead(
+      files.isEmpty ? null : (at: DateTime.now(), files: files),
+    );
   }
 
   static Set<String> _retiredIn(List<CloudFileInfo> files) => {
@@ -283,10 +332,12 @@ extension SyncServiceViewOnly on SyncService {
   /// Everything is downloaded and checked first. Then one transaction empties
   /// the library and merges every device's log into it, as a first update
   /// would, so deletions and the newest edits decide what is there. When
-  /// anything is missing or fails, nothing changes.
+  /// anything is missing or fails, nothing changes. [stored] is what
+  /// [_storedFiles] gave.
   Future<SyncResult> _readWholeLibrary(
     CloudStorageProvider provider, {
     required String? keptEpochId,
+    required Map<String, String> stored,
   }) async {
     _reportProgress(
       SyncPhase.downloading,
@@ -298,6 +349,7 @@ extension SyncServiceViewOnly on SyncService {
     if (prepared == null) {
       final refused = step.refused!;
       _log.info('Whole re-read refused: ${refused.outcome.name}');
+      await _rememberRefused(refused.unreadFiles, stored);
       return switch (refused.outcome) {
         ReplaceJoinOutcome.needsPassphrase => _lockedOut(),
         ReplaceJoinOutcome.newerSchema => _behind(
@@ -364,11 +416,13 @@ extension SyncServiceViewOnly on SyncService {
       );
     } on _WholeReadFailed catch (e) {
       _log.warning('Whole re-read undone: $e');
+      await _rememberRefused(stored.keys, stored);
       return _behind(ViewOnlyBehind.incomplete);
     } finally {
       _serializer.endAdoptRefill();
       await prepared.dispose();
     }
+    await _epochStore?.setRefusedRead(null);
     if (marker != null) await _acceptEpoch(marker);
     return _complete(records, now);
   }

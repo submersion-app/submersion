@@ -69345,6 +69345,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Itt még nincs napló, így nincs mit megtekinteni. Semmi sem lett csatlakoztatva.';
 
   @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return 'A(z) $deviceName áthelyezte ezt a könyvtárat ide: $destination, ezért az új merülések talán már nem érkeznek meg ide. Az áthelyezés követéséhez felejtsd el ezt az eszközt a Beállításokban, majd csatlakoztasd ehhez: $destination.';
+  }
+
+  @override
   String get viewOnly_settings_note =>
       'A mértékegységek, a nyelv és a téma csak erre a böngészőre vonatkoznak. Minden más beállítás a naplódat követi.';
 

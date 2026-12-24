@@ -69316,6 +69316,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Hier staat nog geen logboek, dus er valt niets te bekijken. Er is niets verbonden.';
 
   @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceName heeft deze bibliotheek naar $destination verplaatst, dus nieuwe duiken komen hier mogelijk niet meer aan. Wil je de verplaatsing volgen, vergeet dit apparaat dan bij Instellingen en verbind het met $destination.';
+  }
+
+  @override
   String get viewOnly_settings_note =>
       'Eenheden, taal en thema gelden alleen voor deze browser. Alle andere instellingen volgen je logboek.';
 

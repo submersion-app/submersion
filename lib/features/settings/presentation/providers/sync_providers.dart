@@ -1917,6 +1917,11 @@ class SyncNotifier extends StateNotifier<SyncState> {
     // been.
     final autoSyncWasArmed = _autoSyncTimer?.isActive ?? false;
     _autoSyncTimer?.cancel();
+    // Files found damaged are read again when the diver asks (issue #4165).
+    if (!auto && ViewOnlyMode.instance.isActive) {
+      await _ref.read(libraryEpochStoreProvider).setRefusedRead(null);
+      if (!mounted) return false;
+    }
     // Load any stored encryption key BEFORE resolving the sync service:
     // the provider wrap watches the session, so a launch-triggered sync
     // must not race the async key load and run unencrypted-eyed.
@@ -2119,6 +2124,11 @@ class SyncNotifier extends StateNotifier<SyncState> {
         // runs.
         SensorSummaryScheduler.instance.scheduleStaleSweep();
         DerivedMetricsScheduler.instance.scheduleStaleSweep();
+        // A device syncing with a backend another one moved away from learns
+        // of the move here, the moment it is using the now-orphaned copy. It
+        // only reads, so a view-only browser hears of it too.
+        await checkLibraryMoved();
+        if (!mounted) return false;
         if (!viewOnly) {
           await _writingPostSyncJobs();
           if (!mounted) return false;
@@ -2182,10 +2192,6 @@ class SyncNotifier extends StateNotifier<SyncState> {
   /// The jobs after a successful sync that write to the logbook, so its
   /// other devices get the results at the next one.
   Future<void> _writingPostSyncJobs() async {
-    // A straggler syncing into a backend another device moved away from
-    // learns of the move here -- the moment it is actively writing into
-    // the now-orphaned copy.
-    await checkLibraryMoved();
     // A GPS track that just synced in may cover dives imported earlier
     // on this device (phone-records/desktop-imports race): sweep
     // GPS-less dives against the freshly merged tracks. Best-effort.

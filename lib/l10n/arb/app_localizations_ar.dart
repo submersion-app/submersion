@@ -70916,6 +70916,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا يوجد سجل هنا بعد، فلا شيء لعرضه. لم يُربط أي شيء.';
 
   @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return 'قام $deviceName بنقل هذه المكتبة إلى $destination، لذا قد لا تصل الغوصات الجديدة إلى هنا بعد الآن. لمتابعة النقل، انسَ هذا الجهاز من الإعدادات ثم اربطه بـ $destination.';
+  }
+
+  @override
   String get viewOnly_settings_note =>
       'تنطبق الوحدات واللغة والمظهر على هذا المتصفح فقط. تتبع كل الإعدادات الأخرى سجلك.';
 

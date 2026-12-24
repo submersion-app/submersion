@@ -46,8 +46,10 @@ do?** above the list of accounts:
 In a view-only browser a bar at the top of every page says **View only** and
 when the logbook was last updated. **Update now**, at the end of the bar,
 fetches what is new; the browser also updates by itself when you open it
-and when you come back to its tab. If the bar says **Not fully up to date**, tap it to
-see why.
+and when you come back to its tab. If the bar says **Not fully up to date**,
+tap it to see why. It also says so after another device moves the logbook to
+a different account: forget this device and connect to the new account to
+follow.
 
 You can look at everything, search, filter, compare, plan and export.
 Buttons that would add, edit or delete are left out, and so are imports.

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/sync/library_moved.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -134,6 +135,17 @@ void main() {
     ),
     ('the last update failed', const SyncState(status: SyncStatus.error)),
     ('the passphrase is missing', const SyncState(needsPassphrase: true)),
+    (
+      'the library moved to another account',
+      const SyncState(
+        status: SyncStatus.success,
+        movedMarker: LibraryMovedMarker(
+          movedAt: 1,
+          toProviderId: 'googledrive',
+          deviceId: 'd1',
+        ),
+      ),
+    ),
   ]) {
     testWidgets('says it is not up to date when $reason', (tester) async {
       await pumpShell(tester, state);

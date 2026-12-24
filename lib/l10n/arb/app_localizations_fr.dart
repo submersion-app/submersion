@@ -69880,6 +69880,11 @@ class AppLocalizationsFr extends AppLocalizations {
       'Il n\'y a pas encore de carnet ici, donc rien à consulter. Rien n\'a été connecté.';
 
   @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceName a déplacé cette bibliothèque vers $destination : les nouvelles plongées n\'arrivent peut-être plus ici. Pour suivre le déplacement, oubliez cet appareil dans les réglages, puis connectez-le à $destination.';
+  }
+
+  @override
   String get viewOnly_settings_note =>
       'Les unités, la langue et le thème ne concernent que ce navigateur. Tous les autres réglages suivent votre carnet.';
 

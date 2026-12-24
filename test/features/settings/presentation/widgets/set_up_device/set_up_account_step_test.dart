@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/platform/page_reload.dart';
 import 'package:submersion/core/platform/web/remember_credentials_provider.dart';
 import 'package:submersion/core/platform/web_database_status.dart';
 import 'package:submersion/core/services/accounts/account_group.dart';
@@ -66,6 +67,9 @@ void main() {
   late ProviderContainer container;
   late List<String> calls;
 
+  /// What the preference held each time the other tabs were asked to reload.
+  late List<bool> toldOtherTabs;
+
   Future<void> pump(
     WidgetTester tester, {
     List<AccountGroup> groups = const [],
@@ -78,6 +82,7 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
     calls = [];
+    toldOtherTabs = [];
     addTearDown(applyGlobalTestDefaults);
     await tester.binding.setSurfaceSize(const Size(500, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -85,6 +90,9 @@ void main() {
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          otherTabsReloaderProvider.overrideWithValue(
+            () => toldOtherTabs.add(prefs.getBool(viewOnlyPrefsKey) ?? false),
+          ),
           if (browser) ...[
             deviceCapabilitiesProvider.overrideWithValue(
               DeviceCapabilities.web,
@@ -406,6 +414,21 @@ void main() {
       await tester.pumpAndSettle();
       expect(ViewOnlyMode.instance.isActive, isFalse);
       expect(prefs.containsKey(viewOnlyPrefsKey), isFalse);
+    });
+
+    testWidgets('the choice reaches the tabs already open, once it is kept', (
+      tester,
+    ) async {
+      await pumpFirstRun(tester);
+      expect(toldOtherTabs, isEmpty);
+
+      await tester.tap(find.text('View only'));
+      await tester.pumpAndSettle();
+      expect(toldOtherTabs, [true]);
+
+      await tester.tap(find.text('View and edit'));
+      await tester.pumpAndSettle();
+      expect(toldOtherTabs, [true, false]);
     });
 
     testWidgets('View only leaves connecting as the only way on', (

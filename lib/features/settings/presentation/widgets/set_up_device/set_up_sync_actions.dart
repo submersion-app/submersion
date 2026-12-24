@@ -110,11 +110,13 @@ class SetUpSyncActions {
       return SetUpFirstSync.blocked;
     }
     if (state.status == SyncStatus.error) return SetUpFirstSync.failed;
-    if (ViewOnlyMode.instance.isActive) {
-      if (state.behind != null) return SetUpFirstSync.failed;
-      if (await ref.read(diverRepositoryProvider).getDiverCount() == 0) {
-        return SetUpFirstSync.noLogbook;
-      }
+    // With a diver here there is a logbook to show, even if one device's
+    // part of it is still to come: the bar above every page says so.
+    if (ViewOnlyMode.instance.isActive &&
+        await ref.read(diverRepositoryProvider).getDiverCount() == 0) {
+      return state.behind == null
+          ? SetUpFirstSync.noLogbook
+          : SetUpFirstSync.failed;
     }
     if (keepInStep) await _keepInStep(ref);
     if (realignDiver) {

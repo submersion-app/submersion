@@ -69791,6 +69791,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'Aquí todavía no hay ningún cuaderno, así que no hay nada que ver. No se ha conectado nada.';
 
   @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceName movió esta biblioteca a $destination, así que es posible que las nuevas inmersiones ya no lleguen aquí. Para seguir el cambio, olvida este dispositivo en Ajustes y conéctalo a $destination.';
+  }
+
+  @override
   String get viewOnly_settings_note =>
       'Las unidades, el idioma y el tema se aplican solo a este navegador. Los demás ajustes siguen los de tu cuaderno.';
 

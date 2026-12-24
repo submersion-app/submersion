@@ -20013,6 +20013,7 @@
   "viewOnly_useViewOnly": "Utiliser en lecture seule",
   "viewOnly_cannotWrite": "Cette connexion peut lire vos fichiers, mais pas les modifier. La lecture seule n'a besoin de rien de plus.",
   "viewOnly_noLogbook": "Il n'y a pas encore de carnet ici, donc rien à consulter. Rien n'a été connecté.",
+  "viewOnly_moved": "{deviceName} a déplacé cette bibliothèque vers {destination} : les nouvelles plongées n'arrivent peut-être plus ici. Pour suivre le déplacement, oubliez cet appareil dans les réglages, puis connectez-le à {destination}.",
   "viewOnly_settings_note": "Les unités, la langue et le thème ne concernent que ce navigateur. Tous les autres réglages suivent votre carnet.",
   "web_unavailable_title": "Indisponible dans un navigateur",
   "web_unavailable_reason_hardware": "Ceci nécessite du matériel qu'une page web ne peut pas atteindre, comme le Bluetooth, l'USB, le NFC ou l'appareil photo. Utilisez l'application Submersion sur un téléphone ou un ordinateur.",

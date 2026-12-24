@@ -20013,6 +20013,7 @@
   "viewOnly_useViewOnly": "Usar solo ver",
   "viewOnly_cannotWrite": "Esta conexión puede leer tus archivos, pero no cambiarlos. Para solo ver no hace falta más.",
   "viewOnly_noLogbook": "Aquí todavía no hay ningún cuaderno, así que no hay nada que ver. No se ha conectado nada.",
+  "viewOnly_moved": "{deviceName} movió esta biblioteca a {destination}, así que es posible que las nuevas inmersiones ya no lleguen aquí. Para seguir el cambio, olvida este dispositivo en Ajustes y conéctalo a {destination}.",
   "viewOnly_settings_note": "Las unidades, el idioma y el tema se aplican solo a este navegador. Los demás ajustes siguen los de tu cuaderno.",
   "web_unavailable_title": "No disponible en un navegador",
   "web_unavailable_reason_hardware": "Esto necesita hardware al que una página web no puede acceder, como Bluetooth, USB, NFC o la cámara. Usa la app de Submersion en un teléfono u ordenador.",

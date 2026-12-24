@@ -154,7 +154,7 @@ void main() {
       expect(await firstSync(keepInStep: true), SetUpFirstSync.failed);
     });
 
-    testWidgets('one that brings a diver is', (tester) async {
+    Future<void> diverArrives(WidgetTester tester) async {
       ViewOnlyMode.instance.debugActive = false;
       final now = DateTime(2026);
       await tester.runAsync(
@@ -163,10 +163,28 @@ void main() {
         ),
       );
       ViewOnlyMode.instance.debugActive = true;
+    }
+
+    testWidgets('one that brings a diver is', (tester) async {
+      await diverArrives(tester);
       await pump(tester, const SyncState(status: SyncStatus.success));
 
       expect(await firstSync(keepInStep: true), SetUpFirstSync.synced);
       expect(behavior().autoSyncEnabled, isTrue);
+    });
+
+    testWidgets('and so is one that brings a diver while another device is '
+        'still behind', (tester) async {
+      await diverArrives(tester);
+      for (final behind in ViewOnlyBehind.values) {
+        await pump(
+          tester,
+          SyncState(status: SyncStatus.success, behind: behind),
+        );
+
+        expect(await firstSync(keepInStep: true), SetUpFirstSync.synced);
+        expect(behavior().autoSyncEnabled, isTrue);
+      }
     });
   });
 }
