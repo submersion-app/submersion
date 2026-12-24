@@ -13,7 +13,7 @@ import '../../../helpers/changeset_test_helpers.dart';
 import '../../../helpers/fake_cloud_storage_provider.dart';
 import '../../../helpers/test_database.dart';
 
-/// Which dives used a trip cost line (v467, issue #5959): a clocked child of
+/// Which dives used a trip cost line (v477, issue #5959): a clocked child of
 /// the line that travels without its line or its dive, and one row per dive
 /// so two devices settle on one line.
 void main() {

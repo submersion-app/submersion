@@ -65,11 +65,11 @@ class TripCosts extends Table {
   /// Hybrid Logical Clock for cross-device conflict resolution.
   TextColumn get hlc => text().nullable()();
 
-  /// v467 (issue #5959): how many dives one of [quantity] covers, for a dive
+  /// v477 (issue #5959): how many dives one of [quantity] covers, for a dive
   /// package. Null means the diver has not said, so the line covers none.
   IntColumn get divesEach => integer().nullable()();
 
-  /// v467 (issue #5959): the course this line pays for, for a course line.
+  /// v477 (issue #5959): the course this line pays for, for a course line.
   TextColumn get courseId =>
       text().nullable().references(Courses, #id, onDelete: KeyAction.setNull)();
 
@@ -78,7 +78,7 @@ class TripCosts extends Table {
   // coverage:ignore-end
 }
 
-/// A dive that used one of a trip cost line's dives (v467, issue #5959).
+/// A dive that used one of a trip cost line's dives (v477, issue #5959).
 ///
 /// A dive is on one line at most, so the id is derived from the dive alone
 /// (`tripCostDiveId`): moving it to another line updates its row, and two

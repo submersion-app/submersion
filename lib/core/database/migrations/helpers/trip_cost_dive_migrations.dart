@@ -2,7 +2,7 @@ part of '../app_database_migrations.dart';
 
 /// The dives and the course of a trip cost line (issue #5959).
 extension TripCostDiveMigrations on AppDatabase {
-  /// v467: trip_costs.dives_each and trip_costs.course_id, both nullable and
+  /// v477: trip_costs.dives_each and trip_costs.course_id, both nullable and
   /// not backfilled, and the trip_cost_dives table with its lookup indexes.
   /// Safe from both the rung and the beforeOpen backstop. Idempotent.
   Future<void> _assertTripCostDivesSchema() async {

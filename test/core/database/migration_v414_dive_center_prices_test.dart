@@ -83,7 +83,7 @@ void main() {
         'created_at',
         'updated_at',
         'hlc',
-        // v467 (issue #5959).
+        // v477 (issue #5959).
         'dives_each',
         'course_id',
       });

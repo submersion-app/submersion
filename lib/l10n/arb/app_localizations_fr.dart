@@ -10247,6 +10247,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Les conditions ne manquent pour aucune des plongées sélectionnées.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'Les plongées sans conditions n\'ont ni coordonnées de site ni position GPS.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'Les plongées sélectionnées sans conditions n\'ont ni coordonnées de site ni position GPS.';
 
@@ -62255,6 +62259,17 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other: '$count ne sont pas sur cet appareil.',
       one: '$count n\'est pas sur cet appareil.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ne sont examinés que pour les plongeurs.',
+      one: '$count n\'est examiné que pour les plongeurs.',
     );
     return '$_temp0';
   }

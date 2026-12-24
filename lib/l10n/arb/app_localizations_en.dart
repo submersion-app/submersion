@@ -10061,6 +10061,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'None of the selected dives are missing conditions.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'The dives that are missing conditions have no site location or GPS fix.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'The selected dives that are missing conditions have no site location or GPS fix.';
 
@@ -61185,6 +61189,17 @@ class AppLocalizationsEn extends AppLocalizations {
       locale: localeName,
       other: '$count of them are not on this device.',
       one: '1 of them is not on this device.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count of them are only checked for divers.',
+      one: '1 of them is only checked for divers.',
     );
     return '$_temp0';
   }

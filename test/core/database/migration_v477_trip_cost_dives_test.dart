@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v467 (issue #5959): how many dives one of a trip cost line covers,
+/// Schema v477 (issue #5959): how many dives one of a trip cost line covers,
 /// the course a line pays for, and trip_cost_dives, the dives that used a
 /// line. A new synced table and two nullable columns, so the floor holds.
 void main() {
@@ -12,13 +12,13 @@ void main() {
           .map((c) => c.read<String>('name'))
           .toList();
 
-  test('v467 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(467));
-    expect(AppDatabase.migrationVersions, contains(467));
+  test('v477 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(477));
+    expect(AppDatabase.migrationVersions, contains(477));
   });
 
   test('this rung did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(467));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(477));
   });
 
   test('a fresh database has the table and the columns', () async {
@@ -66,17 +66,25 @@ void main() {
     },
   );
 
-  test('upgrading from v462 keeps the lines and fills nothing in', () async {
-    final db = AppDatabase(dbAt(462));
-    addTearDown(db.close);
+  // v468 reached main first, so a database can hold it without this rung.
+  for (final version in [462, 468]) {
+    test(
+      'upgrading from v$version keeps the lines, fills nothing in',
+      () async {
+        final db = AppDatabase(dbAt(version));
+        addTearDown(db.close);
 
-    final row = await db.customSelect('SELECT * FROM trip_costs').getSingle();
-    expect(row.data['unit_amount'], 121.8);
-    expect(row.data['quantity'], 4);
-    expect(row.data, containsPair('dives_each', null));
-    expect(row.data, containsPair('course_id', null));
-    expect(await columns(db, 'trip_cost_dives'), contains('dive_id'));
-  });
+        final row = await db
+            .customSelect('SELECT * FROM trip_costs')
+            .getSingle();
+        expect(row.data['unit_amount'], 121.8);
+        expect(row.data['quantity'], 4);
+        expect(row.data, containsPair('dives_each', null));
+        expect(row.data, containsPair('course_id', null));
+        expect(await columns(db, 'trip_cost_dives'), contains('dive_id'));
+      },
+    );
+  }
 
   test('beforeOpen adds them to a current database missing them', () async {
     final db = AppDatabase(dbAt(AppDatabase.currentSchemaVersion));

@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Schema rung **v467** (main is at 462; open PRs claim 461 and 463 to 466). Re-check main and open PRs before the first push. `minimumCompatibleSchemaVersion` does not move. Nothing is backfilled.
+- Schema rung **v477**, renumbered from 467 when main passed it (main is at 468; open PRs claim 469 to 476). Re-check main and open PRs before the first push. `minimumCompatibleSchemaVersion` does not move. Nothing is backfilled.
 - Tables go in `lib/core/database/tables/`, the rung in `ladder/rungs_v454_onward.dart`, the helper in its own part file. No logic in `database.dart`; `before_open.dart` is at the 800-line guard.
 - A link change never re-stamps the dive or the cost line.
 - Totals add line prices, never shares. Amounts never add across currencies. Planned lines are never spent money.
@@ -35,7 +35,7 @@
 | --- | --- |
 | `lib/core/database/tables/trip_cost_tables.dart` | `TripCosts.divesEach`, `.courseId`; `TripCostDives` |
 | `lib/core/database/trip_cost_dive_identity.dart` | `tripCostDiveId(diveId)` |
-| `lib/core/database/migrations/helpers/trip_cost_dive_migrations.dart` | idempotent DDL for v467 |
+| `lib/core/database/migrations/helpers/trip_cost_dive_migrations.dart` | idempotent DDL for v477 |
 | `lib/features/trips/data/trip_cost_dive_sql.dart` | which links count, in SQL |
 | `lib/features/trips/data/trip_cost_dive_links.dart` | read, set and release links |
 | `lib/features/trips/domain/entities/trip_cost.dart` | new fields, coverage and share getters |
@@ -48,20 +48,20 @@
 
 ---
 
-### Task 1: Schema v467 and sync
+### Task 1: Schema v477 and sync
 
 **Files:**
 - Modify: `trip_cost_tables.dart`, `database.dart` (table list, version, `migrationVersions`), `app_database_migrations.dart` (part), `rungs_v454_onward.dart`, `before_open_table_backstops.dart` (directly after `_assertDiveCenterPricesSchema()`), `change_log_policy.dart`, `sync_repository.dart`, `sync_service.dart`, `sync_data_serializer.dart`, `sync_migrations.dart`
 - Create: `trip_cost_dive_identity.dart`, `trip_cost_dive_migrations.dart`
 - Modify (settings): `presentation/conflicts/catalogue/site_trip_fields.dart`
-- Test: `test/core/database/migration_v467_trip_cost_dives_test.dart`, `test/core/services/sync/trip_cost_dives_sync_test.dart`; entries in `sync_parent_refs_completeness_test.dart`, `sync_data_serializer_batch_coverage_test.dart`, `sync_serializer_upsert_test.dart`, `sync_serializer_fetch_record_test.dart`, `record_catalog_guard_test.dart` (`_linkTables`)
+- Test: `test/core/database/migration_v477_trip_cost_dives_test.dart`, `test/core/services/sync/trip_cost_dives_sync_test.dart`; entries in `sync_parent_refs_completeness_test.dart`, `sync_data_serializer_batch_coverage_test.dart`, `sync_serializer_upsert_test.dart`, `sync_serializer_fetch_record_test.dart`, `record_catalog_guard_test.dart` (`_linkTables`)
 
 **Interfaces:**
 - Produces: Drift row `TripCostDiveRow`, table getter `tripCostDives`; columns `tripCosts.divesEach` (`dives_each` INTEGER null), `tripCosts.courseId` (`course_id` TEXT null, FK `courses` set null); `String tripCostDiveId(String diveId)`; sync entity type `'tripCostDives'`.
 
 `TripCostDives`: `id` (PK), `tripCostId` (FK `trip_costs` cascade), `diveId` (FK `dives` cascade), `createdAt` int, `hlc` text null. Index `idx_trip_cost_dives_trip_cost` on `trip_cost_id`; index `idx_trip_costs_course` on `trip_costs.course_id`.
 
-- [ ] **Step 1: Write the migration test**, modelled on `migration_v462_media_diver_dismissals_test.dart`: `v467 is in the ladder`; `this rung did not move the sync floor`; `a fresh database has the table` (columns `id, trip_cost_id, dive_id, created_at, hlc`); `upgrading from v462 adds the columns and the table and keeps existing lines` (a line stored before has `dives_each` and `course_id` null and its amount unchanged); `beforeOpen adds them to a current database missing them`.
+- [ ] **Step 1: Write the migration test**, modelled on `migration_v462_media_diver_dismissals_test.dart`: `v477 is in the ladder`; `this rung did not move the sync floor`; `a fresh database has the table` (columns `id, trip_cost_id, dive_id, created_at, hlc`); `upgrading from v462 adds the columns and the table and keeps existing lines` (a line stored before has `dives_each` and `course_id` null and its amount unchanged); `beforeOpen adds them to a current database missing them`.
 - [ ] **Step 2: Write the sync test**, modelled on `sync_course_requirements_test.dart`:
 
 ```dart
