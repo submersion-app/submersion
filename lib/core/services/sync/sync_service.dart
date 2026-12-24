@@ -540,7 +540,7 @@ class SyncService {
     if (debt == null) return;
     _arrivals = null;
     if (quiet) {
-      _serializer.replacedLinks.clear();
+      _serializer.clearReplacedLinks();
       await ChangeLogScope.suppressed(
         debt.database,
         label: ChangeLogLabels.libraryReplaced,

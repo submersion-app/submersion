@@ -86,9 +86,12 @@ void main() {
   }
 
   /// Syncs [device] and answers its rows as "id value", by table.
-  Future<Map<String, List<String>>> rowsOn(String device) async {
+  Future<Map<String, List<String>>> rowsOn(
+    String device, {
+    Set<String> unseen = const {},
+  }) async {
     await devices.use(device);
-    await devices.sync();
+    await devices.sync(unseen: unseen);
     return {
       for (final kind in kinds.values)
         kind.table: [
@@ -104,9 +107,13 @@ void main() {
     };
   }
 
-  Future<void> expectOn(Iterable<String> order, List<String> rows) async {
+  Future<void> expectOn(
+    Iterable<String> order,
+    List<String> rows, {
+    Set<String> unseen = const {},
+  }) async {
     for (final device in order) {
-      expect(await rowsOn(device), {
+      expect(await rowsOn(device, unseen: unseen), {
         for (final kind in kinds.values) kind.table: rows,
       }, reason: device);
     }
@@ -160,6 +167,54 @@ void main() {
       await expectOn(['a', 'c', 'b', 'a'], ['w1 edited on b']);
     });
   }
+
+  group('a device that cannot read the file of the row that stays '
+      'has it from another', () {
+    // Device c adds w2 and never reads device b, which adds w1. The files of
+    // the one that joins first are read first; the one that adds last has
+    // the values that stay. Device a passes on by itself only what is newer
+    // than all it has published, so it publishes something else after both.
+    for (final (name, joins, adds, stays) in [
+      ('they meet on a, b saved last', ['b', 'c'], ['c', 'b'], 'from b'),
+      ('they meet on a, c saved last', ['b', 'c'], ['b', 'c'], 'from c'),
+      ('they met on b, read last', ['c', 'b'], ['c', 'c-sync', 'b'], 'from b'),
+      ('they met on b, read first', ['b', 'c'], ['c', 'c-sync', 'b'], 'from b'),
+    ]) {
+      test(name, () async {
+        Future<void> syncOf(String device, {Set<String> unseen = const {}}) =>
+            devices.sync(unseen: {...unseen, if (device == 'c') 'b'});
+        await devices.use('a');
+        await haveGear();
+        await devices.sync();
+        for (final device in joins) {
+          await devices.use(device);
+          await syncOf(device);
+        }
+        for (final step in adds) {
+          final device = step[0];
+          await devices.use(device);
+          if (step == device) {
+            await add(device == 'b' ? 'w1' : 'w2', 'from $device');
+          } else {
+            await syncOf(device);
+          }
+        }
+        await devices.use('a');
+        await devices.insert('buddies', {'id': 'later'});
+        await mark('buddies', 'later');
+        await syncOf('a', unseen: {'b', 'c'});
+        // Those that have not published yet do so now, b before c reads a.
+        await devices.use('b');
+        await syncOf('b', unseen: {if (!adds.contains('c-sync')) 'c'});
+        if (!adds.contains('c-sync')) {
+          await devices.use('c');
+          await syncOf('c');
+        }
+        await expectOn(['a'], ['w1 $stays']);
+        await expectOn(['c'], ['w1 $stays'], unseen: {'b'});
+      });
+    }
+  });
 
   test('two parts that swap places are still two parts', () async {
     Future<Map<String, String>> parts(String device) async {

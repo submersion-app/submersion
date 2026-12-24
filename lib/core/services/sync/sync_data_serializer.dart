@@ -6782,16 +6782,31 @@ class SyncDataSerializer {
   /// The links that lost an id since [resendReplacedLinks] last ran.
   final replacedLinks = ReplacedLinks();
 
-  /// Marks the rows that took the place of a dropped link for sync
-  /// ([ReplacedLinks.resend]). Call it after a pull.
-  Future<void> resendReplacedLinks() =>
-      replacedLinks.resend(_db, _syncRepository, tableOf: _tableNameFor);
+  /// The same for the rows of [settledRowKeys].
+  final replacedRows = ReplacedRows();
 
-  /// Notes the link that [record] of [entityType] makes, whose id a peer's
-  /// deletion removed or refused, in [replacedLinks].
+  /// Marks the rows that took the place of a dropped one for sync
+  /// ([ReplacedLinks.resend], [ReplacedRows.resend]). Call it after a pull.
+  Future<void> resendReplacedLinks() async {
+    await replacedLinks.resend(_db, _syncRepository, tableOf: _tableNameFor);
+    await replacedRows.resend(_db, _syncRepository, tableOf: _tableNameFor);
+  }
+
+  /// Forgets what [resendReplacedLinks] would send.
+  void clearReplacedLinks() {
+    replacedLinks.clear();
+    replacedRows.clear();
+  }
+
+  /// Notes the link or row that [record] of [entityType] makes, whose id a
+  /// peer's deletion removed or refused, in [replacedLinks] or
+  /// [replacedRows].
   void noteDeletedLink(String entityType, Map<String, dynamic>? record) {
     if (record == null) return;
     replacedLinks.addRecord(entityType, _withTagAlias(record));
+    if (settledRowKeys.containsKey(entityType)) {
+      replacedRows.add(entityType, _withSchemaDefaults(entityType, record));
+    }
   }
 
   /// Runs [apply], which writes [records], and records what settling them
@@ -8198,6 +8213,7 @@ class SyncDataSerializer {
           entityType,
           records,
           table: _db.equipmentAttributes,
+          replaced: replacedRows,
           write: (rows) => _db.batch(
             (b) => b.insertAllOnConflictUpdate(_db.equipmentAttributes, [
               for (final row in rows)
@@ -8213,6 +8229,7 @@ class SyncDataSerializer {
           entityType,
           records,
           table: _db.equipmentComponents,
+          replaced: replacedRows,
           write: (rows) => _db.batch(
             (b) => b.insertAllOnConflictUpdate(_db.equipmentComponents, [
               for (final row in rows)
