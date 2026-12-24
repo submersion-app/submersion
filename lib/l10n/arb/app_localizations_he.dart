@@ -22361,7 +22361,8 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get media_overlayExport_noVideoHere => 'ייצוא וידאו אינו זמין ב-Linux';
+  String get media_overlayExport_noVideoHere =>
+      'כדי לייצא סרטונים נדרש ffmpeg עם x264. יש להתקין אותו ולנסות שוב.';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {
