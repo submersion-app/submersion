@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+import 'package:submersion/core/services/images/profile_photo_codec.dart';
 import 'package:submersion/core/services/images/transparent_backing.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_dialog.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_photo_crop_mask.dart';
@@ -395,6 +396,67 @@ void main() {
 
     expect(find.text('Save'), findsOneWidget);
     expect(find.byKey(profilePhotoCropBackingKey), findsNothing);
+  });
+
+  group('zooming out', () {
+    /// Opens the dialog on a 1200x400 photo, pinches it as small as it goes
+    /// and returns what Save stores.
+    Future<img.Image> pinchAndSave(
+      WidgetTester tester,
+      ImageEncodeSpec spec,
+    ) async {
+      Uint8List? result;
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          child: Builder(
+            builder: (context) => ElevatedButton(
+              onPressed: () async {
+                result = await showProfilePhotoCropDialog(
+                  context: context,
+                  sourceBytes: _jpeg(1200, 400),
+                  declaredName: 'wide.jpg',
+                  spec: spec,
+                );
+              },
+              child: const Text('open'),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await _settle(tester);
+
+      final centre = tester.getCenter(find.byKey(profilePhotoCropMaskKey));
+      final left = await tester.startGesture(centre - const Offset(150, 0));
+      final right = await tester.startGesture(centre + const Offset(150, 0));
+      for (var i = 0; i < 14; i++) {
+        await left.moveBy(const Offset(10, 0));
+        await right.moveBy(const Offset(-10, 0));
+        await tester.pump();
+      }
+      await left.up();
+      await right.up();
+      await tester.pump(const Duration(seconds: 1));
+
+      await tester.tap(find.text('Save'));
+      await _settle(tester, rounds: 30);
+      return img.decodeImage(result!)!;
+    }
+
+    testWidgets('a photo not stored square can be kept whole', (tester) async {
+      final out = await pinchAndSave(tester, ImageEncodeSpec.stampSource);
+
+      expect(out.width, 1200);
+      expect(out.height, 400);
+    });
+
+    testWidgets('an avatar still fills its square', (tester) async {
+      final out = await pinchAndSave(tester, ImageEncodeSpec.avatar);
+
+      expect(out.width, 400);
+      expect(out.height, 400);
+    });
   });
 
   testWidgets('undecodable bytes report the reason instead of hanging', (

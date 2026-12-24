@@ -3,6 +3,8 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/nearby/ble/ble_nearby_carrier.dart';
 import 'package:submersion/core/services/nearby/ble/nearby_gatt.dart';
+import 'package:submersion/core/services/nearby/nearby_carrier.dart';
+import 'package:universal_ble/universal_ble.dart';
 
 import '../../../../helpers/wait_until.dart';
 import '../../../../support/fake_ble_radio.dart';
@@ -20,6 +22,24 @@ void main() {
   setUp(() {
     central = FakeAppleCentral(serviceUuid: nearbyServiceUuid);
     useFakeBleRadio(central: central);
+  });
+
+  test('scans and follows Bluetooth through the plugin where no other '
+      'client is given', () async {
+    final carrier = BleNearbyCarrier(needsPermission: false);
+    addTearDown(carrier.dispose);
+
+    await carrier.startScanning();
+    expect(central.scanningFor?.withServices, [nearbyServiceUuid]);
+    await carrier.stopScanning();
+    expect(central.scanningFor, isNull);
+
+    expect(await carrier.checkAvailability(), NearbyAvailability.ready);
+    final off = carrier.availability.firstWhere(
+      (state) => state == NearbyAvailability.bluetoothOff,
+    );
+    central.updateAvailability(AvailabilityState.poweredOff);
+    await off;
   });
 
   test('subscribes to the doorbell, never to the outbox it reads', () async {

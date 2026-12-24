@@ -61,6 +61,9 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // #5940).
     await _assertDiveDetailOrderCustomisedColumn();
 
+    // v513 backstop: diver_settings.auto_trip_cover (issue #6062).
+    await _assertAutoTripCoverColumn();
+
     // v360 backstop: diver_settings.show_country_flags (issue #4426).
     await _assertShowCountryFlagsColumn();
 
@@ -135,7 +138,7 @@ extension BeforeOpenSettingsColumns on AppDatabase {
 
     // v480 backstop: diver_settings.checklist_recheck_minutes (issue #6075).
     await _assertChecklistRecheckMinutesColumn();
-    // v496 backstop: diver_settings.auto_assign_site_on_download and
+    // v551 backstop: diver_settings.auto_assign_site_on_download and
     // use_phone_location_for_site (issue #5967).
     await _assertAutoSiteAssignmentColumns();
   }

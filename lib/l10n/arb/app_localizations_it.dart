@@ -7702,6 +7702,80 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveCenters_field_logo => 'Logo';
 
   @override
+  String get diveCenters_field_stamp => 'Timbro';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'Regola timbro';
+
+  @override
+  String get diveCenters_stamp_photo => 'Foto';
+
+  @override
+  String get diveCenters_stamp_traced => 'Timbro ricalcato';
+
+  @override
+  String get diveCenters_stamp_ink => 'Inchiostro';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'Più chiaro';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'Più marcato';
+
+  @override
+  String get diveCenters_stamp_paperLines => 'Rimuovi le righe del foglio';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'Esclude dal timbro righe, quadretti e cornici stampate.';
+
+  @override
+  String get diveCenters_stamp_color => 'Colore dell\'inchiostro';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'Come nella foto';
+
+  @override
+  String get diveCenters_stamp_color_black => 'Nero';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'Blu';
+
+  @override
+  String get diveCenters_stamp_color_red => 'Rosso';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'Viola';
+
+  @override
+  String get diveCenters_stamp_tracing => 'Ricalco del timbro';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'Nessun timbro trovato in questa foto. Prova con più luce o ritaglia più vicino al timbro.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'Questo timbro ha troppi dettagli per essere salvato. Ritaglia più vicino al timbro o sposta Inchiostro verso Più chiaro.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'Impossibile leggere questa foto. Prova con un\'altra foto.';
+
+  @override
+  String get diveCenters_stamp_add => 'Aggiungi timbro';
+
+  @override
+  String get diveCenters_stamp_replace => 'Sostituisci timbro';
+
+  @override
+  String get diveCenters_stamp_remove => 'Rimuovi timbro';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'Fotografa il timbro che questo diving mette sul tuo logbook. Viene stampato nel logbook PDF se esporti con il modello Dettagliato e attivi Includi aree di verifica e Stampa i timbri dei diving.';
+
+  @override
   String get diveCenters_map_addCoordinatesHint =>
       'Aggiungi coordinate ai tuoi centri immersioni per vederli sulla mappa';
 
@@ -22932,6 +23006,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'Nomi delle specie';
 
   @override
+  String get media_overlayExport_layerDivers => 'Nomi dei subacquei';
+
+  @override
   String get media_overlayExport_size => 'Dimensione sovrapposizione';
 
   @override
@@ -22971,6 +23048,21 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'Nessuna specie indicata';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers =>
+      'Nessun subacqueo indicato';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subacquei indicati',
+      one: '$count subacqueo indicato',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
@@ -26793,6 +26885,16 @@ class AppLocalizationsIt extends AppLocalizations {
       'Dettagli attrezzatura';
 
   @override
+  String get settings_appearance_header_tripDetails => 'Dettagli viaggio';
+
+  @override
+  String get settings_appearance_autoTripCover => 'Foto del viaggio automatica';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'Mostra una delle foto del viaggio in cima alla sua pagina finché non scegli una foto di copertina';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'Sezioni del dettaglio attrezzatura';
 
@@ -30335,6 +30437,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_conflict_field_logo => 'Logo';
 
   @override
+  String get settings_conflict_field_stampSvg => 'Timbro';
+
+  @override
   String get settings_conflict_field_photoBack => 'Retro della tessera';
 
   @override
@@ -30837,6 +30942,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'Bandiere dei paesi (viaggi)';
+
+  @override
+  String get settings_conflict_field_autoTripCover =>
+      'Foto del viaggio automatica';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -39531,6 +39640,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'Aggiungi caselle timbro e firma per la verifica';
 
   @override
+  String get transfer_pdfExport_printCenterStamps =>
+      'Stampa i timbri dei diving';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'Riempi la casella timbro con il timbro salvato del diving';
+
+  @override
   String get transfer_pdfExport_languageHeader => 'Lingua';
 
   @override
@@ -46877,8 +46994,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'Quando un dispositivo associato è aperto nelle vicinanze, tramite Bluetooth';
 
   @override
-  String get settings_nearby_linuxNote =>
-      'Gli altri dispositivi non possono trovare questo computer, quindi si sincronizza con qualsiasi dispositivo vicino tranne un altro computer Linux';
+  String get settings_nearby_notFindableNote =>
+      'Gli altri dispositivi non possono trovare il Bluetooth di questo computer, quindi si sincronizza con qualsiasi dispositivo vicino tranne un altro computer come questo';
 
   @override
   String get settings_nearby_pair => 'Associa un dispositivo';
@@ -58312,6 +58429,11 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get common_action_remove => 'Rimuovi';
+
+  @override
+  String common_action_removeNamed(String name) {
+    return 'Rimuovi $name';
+  }
 
   @override
   String get equipment_documents_linkedTitle => 'File collegati';
@@ -70732,6 +70854,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_cover_choose => 'Scegli foto di copertina';
 
   @override
+  String get media_cover_automatic => 'Scelta automaticamente';
+
+  @override
   String get media_cover_remove => 'Rimuovi foto di copertina';
 
   @override
@@ -73638,6 +73763,59 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_conflict_field_checkedOffAt => 'Spuntato';
+
+  @override
+  String get trips_courses_add => 'Aggiungi corso';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Giorni $days',
+      one: 'Giorno $days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return 'da $from a $to';
+  }
+
+  @override
+  String get trips_courses_noDays => 'Nessun giorno scelto';
+
+  @override
+  String get trips_courses_daysOutside =>
+      'I suoi giorni sono fuori dalle date del viaggio';
+
+  @override
+  String get trips_courses_fromDives => 'Dalle tue immersioni';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return 'In $tripName';
+  }
+
+  @override
+  String get trips_courses_loggedDay =>
+      'Hai registrato un\'immersione per questo corso in questo giorno';
+
+  @override
+  String get trips_courses_errorLoading => 'Impossibile caricare i corsi';
+
+  @override
+  String get courses_trips_add => 'Aggiungi viaggio';
+
+  @override
+  String get courses_trips_alreadyAdded => 'Già aggiunto';
+
+  @override
+  String get courses_trips_errorLoading => 'Impossibile caricare i viaggi';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => 'Giorni';
 
   @override
   String get dashboard_greeting_afternoon => 'Buon pomeriggio';

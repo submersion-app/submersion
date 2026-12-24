@@ -11,7 +11,7 @@ library;
 import 'package:drift/drift.dart';
 
 /// Whether a dive computer download links its new dives to the nearest own
-/// site, and whether it may use the phone's position for it (v496, issue
+/// site, and whether it may use the phone's position for it (v551, issue
 /// #5967).
 mixin DiverSettingsSiteLinkColumns on Table {
   /// Link a download's new dives to the nearest own site.

@@ -7586,6 +7586,80 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveCenters_field_logo => 'Logo';
 
   @override
+  String get diveCenters_field_stamp => 'Stamp';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'Adjust Stamp';
+
+  @override
+  String get diveCenters_stamp_photo => 'Photo';
+
+  @override
+  String get diveCenters_stamp_traced => 'Traced stamp';
+
+  @override
+  String get diveCenters_stamp_ink => 'Ink';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'Lighter';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'Bolder';
+
+  @override
+  String get diveCenters_stamp_paperLines => 'Remove paper lines';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'Leaves ruled lines, grids and printed frames out of the stamp.';
+
+  @override
+  String get diveCenters_stamp_color => 'Ink color';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'As photographed';
+
+  @override
+  String get diveCenters_stamp_color_black => 'Black';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'Blue';
+
+  @override
+  String get diveCenters_stamp_color_red => 'Red';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'Purple';
+
+  @override
+  String get diveCenters_stamp_tracing => 'Tracing the stamp';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'No stamp found in this photo. Try more light, or crop closer to the stamp.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'This stamp has too much detail to store. Crop closer to the stamp, or move Ink toward Lighter.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'This photo could not be read. Try another photo.';
+
+  @override
+  String get diveCenters_stamp_add => 'Add stamp';
+
+  @override
+  String get diveCenters_stamp_replace => 'Replace stamp';
+
+  @override
+  String get diveCenters_stamp_remove => 'Remove stamp';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'Photograph the stamp this dive center puts in your logbook. The PDF logbook can print it: export with the Detailed template and turn on Include Verification Areas and Print Dive Center Stamps.';
+
+  @override
   String get diveCenters_map_addCoordinatesHint =>
       'Add coordinates to your dive centers to see them on the map';
 
@@ -22594,6 +22668,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'Species names';
 
   @override
+  String get media_overlayExport_layerDivers => 'Diver names';
+
+  @override
   String get media_overlayExport_size => 'Overlay size';
 
   @override
@@ -22633,6 +22710,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'No species named';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => 'No divers named';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count named divers',
+      one: '$count named diver',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
@@ -26401,6 +26492,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_appearance_header_equipmentDetails => 'Equipment Details';
 
   @override
+  String get settings_appearance_header_tripDetails => 'Trip Details';
+
+  @override
+  String get settings_appearance_autoTripCover => 'Automatic trip photo';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'Show one of the trip\'s photos at the top of its page until you choose a cover photo';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'Equipment detail sections';
 
@@ -29844,6 +29945,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_logo => 'Logo';
 
   @override
+  String get settings_conflict_field_stampSvg => 'Stamp';
+
+  @override
   String get settings_conflict_field_photoBack => 'Card back';
 
   @override
@@ -30325,6 +30429,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'Country flags (trips)';
+
+  @override
+  String get settings_conflict_field_autoTripCover => 'Automatic trip photo';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -38872,6 +38979,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Add stamp and signature boxes for agency verification';
 
   @override
+  String get transfer_pdfExport_printCenterStamps => 'Print Dive Center Stamps';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'Fill the stamp box with the dive center\'s saved stamp';
+
+  @override
   String get transfer_pdfExport_languageHeader => 'Language';
 
   @override
@@ -46100,8 +46214,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'When a paired device is open nearby, over Bluetooth';
 
   @override
-  String get settings_nearby_linuxNote =>
-      'Other devices cannot find this computer, so it syncs with any nearby device except another Linux computer';
+  String get settings_nearby_notFindableNote =>
+      'This computer\'s Bluetooth can\'t be found by other devices, so it syncs with any nearby device except another computer like it';
 
   @override
   String get settings_nearby_pair => 'Pair a device';
@@ -57442,6 +57556,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get common_action_remove => 'Remove';
+
+  @override
+  String common_action_removeNamed(String name) {
+    return 'Remove $name';
+  }
 
   @override
   String get equipment_documents_linkedTitle => 'Linked files';
@@ -69636,6 +69755,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_cover_choose => 'Choose cover photo';
 
   @override
+  String get media_cover_automatic => 'Picked automatically';
+
+  @override
   String get media_cover_remove => 'Remove cover photo';
 
   @override
@@ -72517,6 +72639,59 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_conflict_field_checkedOffAt => 'Checked off';
+
+  @override
+  String get trips_courses_add => 'Add course';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Days $days',
+      one: 'Day $days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return '$from to $to';
+  }
+
+  @override
+  String get trips_courses_noDays => 'No days chosen';
+
+  @override
+  String get trips_courses_daysOutside =>
+      'Its days are outside the trip\'s dates';
+
+  @override
+  String get trips_courses_fromDives => 'From your dives';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return 'On $tripName';
+  }
+
+  @override
+  String get trips_courses_loggedDay =>
+      'You logged a dive for this course on this day';
+
+  @override
+  String get trips_courses_errorLoading => 'Could not load the courses';
+
+  @override
+  String get courses_trips_add => 'Add trip';
+
+  @override
+  String get courses_trips_alreadyAdded => 'Already added';
+
+  @override
+  String get courses_trips_errorLoading => 'Could not load the trips';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => 'Days';
 
   @override
   String get dashboard_greeting_afternoon => 'Good afternoon';

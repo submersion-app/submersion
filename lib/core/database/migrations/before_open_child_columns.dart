@@ -198,6 +198,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // whole row.
     await _assertDiveCenterLogoColumn();
 
+    // v500: dive_centers.stamp_svg (issue #6013). Every center read selects
+    // the whole row.
+    await _assertDiveCenterStampColumn();
+
     // v405: equipment.catalogue_id and equipment.catalogue_answers (issue
     // #5118). Every equipment read selects the whole row.
     await _assertEquipmentCatalogueColumns();

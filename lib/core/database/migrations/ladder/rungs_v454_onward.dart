@@ -114,13 +114,36 @@ extension RungsFromV454 on AppDatabase {
     if (from < 491) await _assertListArrangementColumns();
     if (from < 491) await reportProgress();
 
-    // v496 (issue #5967): diver_settings.auto_assign_site_on_download and
+    // v500 (issue #6013): dive_centers.stamp_svg, a center's stamp as a
+    // one-colour SVG. Nullable, no backfill, so the floor does not move.
+    // Re-asserted in beforeOpen. Renumbered five times as main passed it,
+    // last from 485 (#6065): a database past a rung never runs it. Numbered
+    // 500: open pull requests claim 492 to 495, and others that main has
+    // passed will take the next few.
+    if (from < 500) await _assertDiveCenterStampColumn();
+    if (from < 500) await reportProgress();
+
+    // v513 (issue #6062): diver_settings.auto_trip_cover, whether a trip
+    // with no chosen cover shows one of its own photos. Not null, default
+    // true, re-asserted in beforeOpen; the floor does not move. Numbered
+    // 513: main holds 500, and open PRs that main has passed will take the
+    // next few.
+    if (from < 513) await _assertAutoTripCoverColumn();
+    if (from < 513) await reportProgress();
+
+    // v520 (issue #5913): trip_courses, the courses a diver takes on a trip
+    // and the days they run. A new synced table, re-asserted in beforeOpen.
+    // The floor does not move. Renumbered from 493 as main passed it.
+    if (from < 520) await _assertTripCoursesTable();
+    if (from < 520) await reportProgress();
+
+    // v551 (issue #5967): diver_settings.auto_assign_site_on_download and
     // use_phone_location_for_site, whether a dive computer download links
     // each new dive to the nearest own site and may use the phone's
     // position for it. Both defaulted on, no backfill; re-asserted in
-    // beforeOpen. The floor does not move. Renumbered from 461 as main
-    // passed it; numbered 496: open PRs claim up to 495.
-    if (from < 496) await _assertAutoSiteAssignmentColumns();
-    if (from < 496) await reportProgress();
+    // beforeOpen. The floor does not move. Renumbered from 461 and 496
+    // as main passed them; numbered 551: open PRs claim up to 550.
+    if (from < 551) await _assertAutoSiteAssignmentColumns();
+    if (from < 551) await reportProgress();
   }
 }

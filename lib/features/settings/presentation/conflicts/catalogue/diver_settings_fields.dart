@@ -855,6 +855,10 @@ final Map<String, ConflictField> diverSettingsFields = {
     (l) => l.settings_conflict_field_showTripCountryFlags,
     FieldKind.boolean,
   ),
+  'autoTripCover': ConflictField(
+    (l) => l.settings_conflict_field_autoTripCover,
+    FieldKind.boolean,
+  ),
   'showDiveCenterCountryFlags': ConflictField(
     (l) => l.settings_conflict_field_showDiveCenterCountryFlags,
     FieldKind.boolean,

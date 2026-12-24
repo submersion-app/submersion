@@ -5575,6 +5575,7 @@ class DiveRepository {
         notes: center.notes,
         isPermanentlyClosed: center.isPermanentlyClosed,
         logo: center.logo,
+        stampSvg: center.stampSvg,
         createdAt: DateTime.fromMillisecondsSinceEpoch(center.createdAt),
         updatedAt: DateTime.fromMillisecondsSinceEpoch(center.updatedAt),
       );
@@ -6027,6 +6028,7 @@ class DiveRepository {
           notes: centerRow.notes,
           isPermanentlyClosed: centerRow.isPermanentlyClosed,
           logo: centerRow.logo,
+          stampSvg: centerRow.stampSvg,
           createdAt: DateTime.fromMillisecondsSinceEpoch(centerRow.createdAt),
           updatedAt: DateTime.fromMillisecondsSinceEpoch(centerRow.updatedAt),
         );

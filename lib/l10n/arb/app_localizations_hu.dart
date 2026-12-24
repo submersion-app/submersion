@@ -7680,6 +7680,80 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveCenters_field_logo => 'Logó';
 
   @override
+  String get diveCenters_field_stamp => 'Pecsét';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'Pecsét igazítása';
+
+  @override
+  String get diveCenters_stamp_photo => 'Fotó';
+
+  @override
+  String get diveCenters_stamp_traced => 'Átrajzolt pecsét';
+
+  @override
+  String get diveCenters_stamp_ink => 'Tinta';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'Világosabb';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'Erősebb';
+
+  @override
+  String get diveCenters_stamp_paperLines => 'Papírvonalak eltávolítása';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'A vonalakat, rácsokat és nyomtatott kereteket kihagyja a bélyegzőből.';
+
+  @override
+  String get diveCenters_stamp_color => 'Tintaszín';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'Ahogy a fotón';
+
+  @override
+  String get diveCenters_stamp_color_black => 'Fekete';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'Kék';
+
+  @override
+  String get diveCenters_stamp_color_red => 'Piros';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'Lila';
+
+  @override
+  String get diveCenters_stamp_tracing => 'Pecsét átrajzolása';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'Nem található pecsét ezen a fotón. Próbáld több fénnyel, vagy vágd szorosabban a pecsét köré.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'Ez a pecsét túl részletes a mentéshez. Vágd szorosabban a pecsét köré, vagy húzd a Tinta csúszkát a Világosabb felé.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'Ez a fotó nem olvasható. Próbálj egy másik fotót.';
+
+  @override
+  String get diveCenters_stamp_add => 'Pecsét hozzáadása';
+
+  @override
+  String get diveCenters_stamp_replace => 'Pecsét cseréje';
+
+  @override
+  String get diveCenters_stamp_remove => 'Pecsét eltávolítása';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'Fényképezd le a pecsétet, amelyet ez a merülőközpont a merülési naplódba tesz. A PDF-naplóba akkor kerül be, ha a Részletes sablonnal exportálsz, és bekapcsolod a Hitelesítési mezők hozzáadása és a Merülőközpontok pecsétjeinek nyomtatása beállítást.';
+
+  @override
   String get diveCenters_map_addCoordinatesHint =>
       'Add hozzá a koordinátákat a búvárközpontjaidhoz, hogy lásd őket a térképen';
 
@@ -22826,6 +22900,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'Fajnevek';
 
   @override
+  String get media_overlayExport_layerDivers => 'Búvárnevek';
+
+  @override
   String get media_overlayExport_size => 'Rárétegek mérete';
 
   @override
@@ -22864,6 +22941,21 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'Nincs megnevezett faj';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers =>
+      'Nincs megnevezett búvár';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count megnevezett búvár',
+      one: '$count megnevezett búvár',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
@@ -26678,6 +26770,16 @@ class AppLocalizationsHu extends AppLocalizations {
       'Felszerelés részletei';
 
   @override
+  String get settings_appearance_header_tripDetails => 'Utazás részletei';
+
+  @override
+  String get settings_appearance_autoTripCover => 'Automatikus utazási fotó';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'Az utazás egyik fotójának megjelenítése az oldala tetején, amíg borítófotót nem választasz';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'Felszerelés-részletek szakaszai';
 
@@ -30174,6 +30276,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_conflict_field_logo => 'Logó';
 
   @override
+  String get settings_conflict_field_stampSvg => 'Pecsét';
+
+  @override
   String get settings_conflict_field_photoBack => 'Kártya hátoldala';
 
   @override
@@ -30664,6 +30769,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'Országzászlók (utazások)';
+
+  @override
+  String get settings_conflict_field_autoTripCover =>
+      'Automatikus utazási fotó';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -39301,6 +39410,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Bélyegző- és aláírásmezők a hitelesítéshez';
 
   @override
+  String get transfer_pdfExport_printCenterStamps =>
+      'Merülőközpontok pecsétjeinek nyomtatása';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'A bélyegzőmező kitöltése a merülőközpont mentett pecsétjével';
+
+  @override
   String get transfer_pdfExport_languageHeader => 'Nyelv';
 
   @override
@@ -46586,8 +46703,8 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ha egy párosított eszközön a közelben nyitva van az alkalmazás, Bluetooth-on';
 
   @override
-  String get settings_nearby_linuxNote =>
-      'Más eszközök nem találják meg ezt a számítógépet, ezért bármely közeli eszközzel szinkronizál, kivéve egy másik Linux számítógépet';
+  String get settings_nearby_notFindableNote =>
+      'Más eszközök nem találják meg ennek a számítógépnek a Bluetooth-ját, ezért bármely közeli eszközzel szinkronizál, kivéve egy másik ilyen számítógépet';
 
   @override
   String get settings_nearby_pair => 'Eszköz párosítása';
@@ -57971,6 +58088,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get common_action_remove => 'Eltávolítás';
+
+  @override
+  String common_action_removeNamed(String name) {
+    return '$name eltávolítása';
+  }
 
   @override
   String get equipment_documents_linkedTitle => 'Csatolt fájlok';
@@ -70303,6 +70425,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_cover_choose => 'Borítófotó kiválasztása';
 
   @override
+  String get media_cover_automatic => 'Automatikusan kiválasztva';
+
+  @override
   String get media_cover_remove => 'Borítófotó eltávolítása';
 
   @override
@@ -73200,6 +73325,60 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_conflict_field_checkedOffAt => 'Kipipálva';
+
+  @override
+  String get trips_courses_add => 'Tanfolyam hozzáadása';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$days. nap',
+      one: '$days. nap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return '$from–$to';
+  }
+
+  @override
+  String get trips_courses_noDays => 'Nincs kiválasztott nap';
+
+  @override
+  String get trips_courses_daysOutside =>
+      'A napjai az utazás dátumain kívül esnek';
+
+  @override
+  String get trips_courses_fromDives => 'A merüléseid alapján';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return 'Itt: $tripName';
+  }
+
+  @override
+  String get trips_courses_loggedDay =>
+      'Ezen a napon merülést naplóztál ehhez a tanfolyamhoz';
+
+  @override
+  String get trips_courses_errorLoading =>
+      'A tanfolyamok betöltése nem sikerült';
+
+  @override
+  String get courses_trips_add => 'Utazás hozzáadása';
+
+  @override
+  String get courses_trips_alreadyAdded => 'Már hozzáadva';
+
+  @override
+  String get courses_trips_errorLoading => 'Az utazások betöltése nem sikerült';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => 'Napok';
 
   @override
   String get dashboard_greeting_afternoon => 'Jó délutánt';

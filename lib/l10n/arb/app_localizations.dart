@@ -11918,6 +11918,144 @@ abstract class AppLocalizations {
   /// **'Logo'**
   String get diveCenters_field_logo;
 
+  /// No description provided for @diveCenters_field_stamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamp'**
+  String get diveCenters_field_stamp;
+
+  /// No description provided for @diveCenters_stamp_editorTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust Stamp'**
+  String get diveCenters_stamp_editorTitle;
+
+  /// No description provided for @diveCenters_stamp_photo.
+  ///
+  /// In en, this message translates to:
+  /// **'Photo'**
+  String get diveCenters_stamp_photo;
+
+  /// No description provided for @diveCenters_stamp_traced.
+  ///
+  /// In en, this message translates to:
+  /// **'Traced stamp'**
+  String get diveCenters_stamp_traced;
+
+  /// No description provided for @diveCenters_stamp_ink.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink'**
+  String get diveCenters_stamp_ink;
+
+  /// No description provided for @diveCenters_stamp_inkLighter.
+  ///
+  /// In en, this message translates to:
+  /// **'Lighter'**
+  String get diveCenters_stamp_inkLighter;
+
+  /// No description provided for @diveCenters_stamp_inkBolder.
+  ///
+  /// In en, this message translates to:
+  /// **'Bolder'**
+  String get diveCenters_stamp_inkBolder;
+
+  /// Stamp editor switch: take the lines printed on the logbook page (ruled lines, a grid, a margin, a printed frame) out of the traced stamp
+  ///
+  /// In en, this message translates to:
+  /// **'Remove paper lines'**
+  String get diveCenters_stamp_paperLines;
+
+  /// No description provided for @diveCenters_stamp_paperLinesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves ruled lines, grids and printed frames out of the stamp.'**
+  String get diveCenters_stamp_paperLinesHint;
+
+  /// No description provided for @diveCenters_stamp_color.
+  ///
+  /// In en, this message translates to:
+  /// **'Ink color'**
+  String get diveCenters_stamp_color;
+
+  /// No description provided for @diveCenters_stamp_color_photo.
+  ///
+  /// In en, this message translates to:
+  /// **'As photographed'**
+  String get diveCenters_stamp_color_photo;
+
+  /// No description provided for @diveCenters_stamp_color_black.
+  ///
+  /// In en, this message translates to:
+  /// **'Black'**
+  String get diveCenters_stamp_color_black;
+
+  /// No description provided for @diveCenters_stamp_color_blue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get diveCenters_stamp_color_blue;
+
+  /// No description provided for @diveCenters_stamp_color_red.
+  ///
+  /// In en, this message translates to:
+  /// **'Red'**
+  String get diveCenters_stamp_color_red;
+
+  /// No description provided for @diveCenters_stamp_color_purple.
+  ///
+  /// In en, this message translates to:
+  /// **'Purple'**
+  String get diveCenters_stamp_color_purple;
+
+  /// No description provided for @diveCenters_stamp_tracing.
+  ///
+  /// In en, this message translates to:
+  /// **'Tracing the stamp'**
+  String get diveCenters_stamp_tracing;
+
+  /// No description provided for @diveCenters_stamp_error_noInk.
+  ///
+  /// In en, this message translates to:
+  /// **'No stamp found in this photo. Try more light, or crop closer to the stamp.'**
+  String get diveCenters_stamp_error_noInk;
+
+  /// No description provided for @diveCenters_stamp_error_tooComplex.
+  ///
+  /// In en, this message translates to:
+  /// **'This stamp has too much detail to store. Crop closer to the stamp, or move Ink toward Lighter.'**
+  String get diveCenters_stamp_error_tooComplex;
+
+  /// No description provided for @diveCenters_stamp_error_unreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'This photo could not be read. Try another photo.'**
+  String get diveCenters_stamp_error_unreadable;
+
+  /// No description provided for @diveCenters_stamp_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add stamp'**
+  String get diveCenters_stamp_add;
+
+  /// No description provided for @diveCenters_stamp_replace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace stamp'**
+  String get diveCenters_stamp_replace;
+
+  /// No description provided for @diveCenters_stamp_remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove stamp'**
+  String get diveCenters_stamp_remove;
+
+  /// No description provided for @diveCenters_stamp_emptyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Photograph the stamp this dive center puts in your logbook. The PDF logbook can print it: export with the Detailed template and turn on Include Verification Areas and Print Dive Center Stamps.'**
+  String get diveCenters_stamp_emptyHint;
+
   /// No description provided for @diveCenters_map_addCoordinatesHint.
   ///
   /// In en, this message translates to:
@@ -35724,6 +35862,12 @@ abstract class AppLocalizations {
   /// **'Species names'**
   String get media_overlayExport_layerSpecies;
 
+  /// No description provided for @media_overlayExport_layerDivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Diver names'**
+  String get media_overlayExport_layerDivers;
+
   /// No description provided for @media_overlayExport_size.
   ///
   /// In en, this message translates to:
@@ -35801,6 +35945,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No species named'**
   String get media_overlayExport_reasonNoNames;
+
+  /// No description provided for @media_overlayExport_reasonNoNamedDivers.
+  ///
+  /// In en, this message translates to:
+  /// **'No divers named'**
+  String get media_overlayExport_reasonNoNamedDivers;
+
+  /// Under the export sheet's Diver names switch: how many named divers the selection has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} named diver} other{{count} named divers}}'**
+  String media_overlayExport_namedDivers(int count);
 
   /// No description provided for @media_overlayExport_scanned.
   ///
@@ -41844,6 +42000,24 @@ abstract class AppLocalizations {
   /// **'Equipment Details'**
   String get settings_appearance_header_equipmentDetails;
 
+  /// No description provided for @settings_appearance_header_tripDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip Details'**
+  String get settings_appearance_header_tripDetails;
+
+  /// No description provided for @settings_appearance_autoTripCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic trip photo'**
+  String get settings_appearance_autoTripCover;
+
+  /// No description provided for @settings_appearance_autoTripCover_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show one of the trip\'s photos at the top of its page until you choose a cover photo'**
+  String get settings_appearance_autoTripCover_subtitle;
+
   /// No description provided for @settings_conflict_field_equipmentDetailSections.
   ///
   /// In en, this message translates to:
@@ -47499,6 +47673,12 @@ abstract class AppLocalizations {
   /// **'Logo'**
   String get settings_conflict_field_logo;
 
+  /// No description provided for @settings_conflict_field_stampSvg.
+  ///
+  /// In en, this message translates to:
+  /// **'Stamp'**
+  String get settings_conflict_field_stampSvg;
+
   /// No description provided for @settings_conflict_field_photoBack.
   ///
   /// In en, this message translates to:
@@ -48374,6 +48554,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Country flags (trips)'**
   String get settings_conflict_field_showTripCountryFlags;
+
+  /// No description provided for @settings_conflict_field_autoTripCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic trip photo'**
+  String get settings_conflict_field_autoTripCover;
 
   /// No description provided for @settings_conflict_field_showDiveCenterCountryFlags.
   ///
@@ -61852,6 +62038,18 @@ abstract class AppLocalizations {
   /// **'Add stamp and signature boxes for agency verification'**
   String get transfer_pdfExport_includeVerificationAreasSubtitle;
 
+  /// No description provided for @transfer_pdfExport_printCenterStamps.
+  ///
+  /// In en, this message translates to:
+  /// **'Print Dive Center Stamps'**
+  String get transfer_pdfExport_printCenterStamps;
+
+  /// No description provided for @transfer_pdfExport_printCenterStampsSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill the stamp box with the dive center\'s saved stamp'**
+  String get transfer_pdfExport_printCenterStampsSubtitle;
+
   /// No description provided for @transfer_pdfExport_languageHeader.
   ///
   /// In en, this message translates to:
@@ -72673,11 +72871,11 @@ abstract class AppLocalizations {
   /// **'When a paired device is open nearby, over Bluetooth'**
   String get settings_nearby_auto_subtitle;
 
-  /// No description provided for @settings_nearby_linuxNote.
+  /// No description provided for @settings_nearby_notFindableNote.
   ///
   /// In en, this message translates to:
-  /// **'Other devices cannot find this computer, so it syncs with any nearby device except another Linux computer'**
-  String get settings_nearby_linuxNote;
+  /// **'This computer\'s Bluetooth can\'t be found by other devices, so it syncs with any nearby device except another computer like it'**
+  String get settings_nearby_notFindableNote;
 
   /// No description provided for @settings_nearby_pair.
   ///
@@ -91323,6 +91521,12 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get common_action_remove;
 
+  /// No description provided for @common_action_removeNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String common_action_removeNamed(String name);
+
   /// No description provided for @equipment_documents_linkedTitle.
   ///
   /// In en, this message translates to:
@@ -109866,6 +110070,12 @@ abstract class AppLocalizations {
   /// **'Choose cover photo'**
   String get media_cover_choose;
 
+  /// No description provided for @media_cover_automatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked automatically'**
+  String get media_cover_automatic;
+
   /// No description provided for @media_cover_remove.
   ///
   /// In en, this message translates to:
@@ -114387,6 +114597,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checked off'**
   String get settings_conflict_field_checkedOffAt;
+
+  /// No description provided for @trips_courses_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add course'**
+  String get trips_courses_add;
+
+  /// No description provided for @trips_courses_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Day {days}} other{Days {days}}}'**
+  String trips_courses_days(int count, String days);
+
+  /// No description provided for @trips_courses_dayRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String trips_courses_dayRange(int from, int to);
+
+  /// No description provided for @trips_courses_noDays.
+  ///
+  /// In en, this message translates to:
+  /// **'No days chosen'**
+  String get trips_courses_noDays;
+
+  /// No description provided for @trips_courses_daysOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Its days are outside the trip\'s dates'**
+  String get trips_courses_daysOutside;
+
+  /// No description provided for @trips_courses_fromDives.
+  ///
+  /// In en, this message translates to:
+  /// **'From your dives'**
+  String get trips_courses_fromDives;
+
+  /// No description provided for @trips_courses_sideTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'On {tripName}'**
+  String trips_courses_sideTrip(String tripName);
+
+  /// No description provided for @trips_courses_loggedDay.
+  ///
+  /// In en, this message translates to:
+  /// **'You logged a dive for this course on this day'**
+  String get trips_courses_loggedDay;
+
+  /// No description provided for @trips_courses_errorLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the courses'**
+  String get trips_courses_errorLoading;
+
+  /// No description provided for @courses_trips_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add trip'**
+  String get courses_trips_add;
+
+  /// No description provided for @courses_trips_alreadyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Already added'**
+  String get courses_trips_alreadyAdded;
+
+  /// No description provided for @courses_trips_errorLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the trips'**
+  String get courses_trips_errorLoading;
+
+  /// No description provided for @settings_conflict_field_tripCourses_days.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get settings_conflict_field_tripCourses_days;
 
   /// No description provided for @dashboard_greeting_afternoon.
   ///

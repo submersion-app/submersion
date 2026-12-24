@@ -7847,6 +7847,80 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveCenters_field_logo => 'الشعار';
 
   @override
+  String get diveCenters_field_stamp => 'الختم';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'ضبط الختم';
+
+  @override
+  String get diveCenters_stamp_photo => 'الصورة';
+
+  @override
+  String get diveCenters_stamp_traced => 'الختم المرسوم';
+
+  @override
+  String get diveCenters_stamp_ink => 'الحبر';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'أفتح';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'أغمق';
+
+  @override
+  String get diveCenters_stamp_paperLines => 'إزالة خطوط الورق';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'يستبعد الأسطر المسطرة والشبكات والإطارات المطبوعة من الختم.';
+
+  @override
+  String get diveCenters_stamp_color => 'لون الحبر';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'كما في الصورة';
+
+  @override
+  String get diveCenters_stamp_color_black => 'أسود';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'أزرق';
+
+  @override
+  String get diveCenters_stamp_color_red => 'أحمر';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'أرجواني';
+
+  @override
+  String get diveCenters_stamp_tracing => 'جارٍ رسم الختم';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'لم يُعثر على ختم في هذه الصورة. جرّب إضاءة أكثر، أو اقتصّ الصورة أقرب إلى الختم.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'يحتوي هذا الختم على تفاصيل كثيرة جدًا لحفظه. اقتصّ الصورة أقرب إلى الختم، أو حرّك الحبر نحو أفتح.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'تعذّرت قراءة هذه الصورة. جرّب صورة أخرى.';
+
+  @override
+  String get diveCenters_stamp_add => 'إضافة ختم';
+
+  @override
+  String get diveCenters_stamp_replace => 'استبدال الختم';
+
+  @override
+  String get diveCenters_stamp_remove => 'إزالة الختم';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'صوّر الختم الذي يضعه مركز الغوص هذا في سجلك. يُطبع في سجل PDF عند التصدير بقالب «مفصل» مع تفعيل «تضمين مناطق التحقق» و«طباعة أختام مراكز الغوص».';
+
+  @override
   String get diveCenters_map_addCoordinatesHint =>
       'أضف الإحداثيات إلى مراكز الغوص لرؤيتها على الخريطة';
 
@@ -23382,6 +23456,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'أسماء الأنواع';
 
   @override
+  String get media_overlayExport_layerDivers => 'أسماء الغواصين';
+
+  @override
   String get media_overlayExport_size => 'حجم الطبقات';
 
   @override
@@ -23419,6 +23496,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'لم يُسمَّ أي نوع';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => 'لم يُسمَّ أي غواص';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غواص مُسمّى',
+      many: '$count غواصًا مُسمّى',
+      few: '$count غواصين مُسمّين',
+      two: 'غواصان مُسمّيان',
+      one: '$count غواص مُسمّى',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
@@ -27256,6 +27350,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_appearance_header_equipmentDetails => 'تفاصيل المعدات';
 
   @override
+  String get settings_appearance_header_tripDetails => 'تفاصيل الرحلة';
+
+  @override
+  String get settings_appearance_autoTripCover => 'صورة الرحلة التلقائية';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'عرض إحدى صور الرحلة في أعلى صفحتها حتى تختار صورة الغلاف';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'أقسام تفاصيل المعدات';
 
@@ -30730,6 +30834,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_logo => 'الشعار';
 
   @override
+  String get settings_conflict_field_stampSvg => 'الختم';
+
+  @override
   String get settings_conflict_field_photoBack => 'ظهر البطاقة';
 
   @override
@@ -31212,6 +31319,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'أعلام الدول (الرحلات)';
+
+  @override
+  String get settings_conflict_field_autoTripCover => 'صورة الرحلة التلقائية';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -40034,6 +40144,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'إضافة مربعات الختم والتوقيع للتحقق';
 
   @override
+  String get transfer_pdfExport_printCenterStamps => 'طباعة أختام مراكز الغوص';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'ملء مربع الختم بالختم المحفوظ لمركز الغوص';
+
+  @override
   String get transfer_pdfExport_languageHeader => 'اللغة';
 
   @override
@@ -47582,8 +47699,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'عندما يكون جهاز مقترن مفتوحًا بالقرب، عبر البلوتوث';
 
   @override
-  String get settings_nearby_linuxNote =>
-      'لا يمكن للأجهزة الأخرى العثور على هذا الكمبيوتر، لذا يتزامن مع أي جهاز قريب باستثناء كمبيوتر لينكس آخر';
+  String get settings_nearby_notFindableNote =>
+      'لا يمكن للأجهزة الأخرى العثور على بلوتوث هذا الكمبيوتر، لذا يتزامن مع أي جهاز قريب باستثناء كمبيوتر آخر مثله';
 
   @override
   String get settings_nearby_pair => 'إقران جهاز';
@@ -59182,6 +59299,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get common_action_remove => 'إزالة';
+
+  @override
+  String common_action_removeNamed(String name) {
+    return 'إزالة $name';
+  }
 
   @override
   String get equipment_documents_linkedTitle => 'ملفات مرتبطة';
@@ -71911,6 +72033,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_cover_choose => 'اختيار صورة الغلاف';
 
   @override
+  String get media_cover_automatic => 'اختيرت تلقائيًا';
+
+  @override
   String get media_cover_remove => 'إزالة صورة الغلاف';
 
   @override
@@ -74838,6 +74963,60 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_checkedOffAt => 'مؤشَّر عليه';
+
+  @override
+  String get trips_courses_add => 'إضافة دورة';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الأيام $days',
+      many: 'الأيام $days',
+      few: 'الأيام $days',
+      two: 'اليومان $days',
+      one: 'اليوم $days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return '$from إلى $to';
+  }
+
+  @override
+  String get trips_courses_noDays => 'لم يتم اختيار أيام';
+
+  @override
+  String get trips_courses_daysOutside => 'أيامها خارج تواريخ الرحلة';
+
+  @override
+  String get trips_courses_fromDives => 'من غطساتك';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return 'في $tripName';
+  }
+
+  @override
+  String get trips_courses_loggedDay => 'سجّلت غطسة لهذه الدورة في هذا اليوم';
+
+  @override
+  String get trips_courses_errorLoading => 'تعذر تحميل الدورات';
+
+  @override
+  String get courses_trips_add => 'إضافة رحلة';
+
+  @override
+  String get courses_trips_alreadyAdded => 'مضافة بالفعل';
+
+  @override
+  String get courses_trips_errorLoading => 'تعذر تحميل الرحلات';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => 'الأيام';
 
   @override
   String get dashboard_greeting_afternoon => 'مساء الخير';

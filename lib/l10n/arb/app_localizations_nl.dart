@@ -7656,6 +7656,80 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveCenters_field_logo => 'Logo';
 
   @override
+  String get diveCenters_field_stamp => 'Stempel';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'Stempel aanpassen';
+
+  @override
+  String get diveCenters_stamp_photo => 'Foto';
+
+  @override
+  String get diveCenters_stamp_traced => 'Overgetrokken stempel';
+
+  @override
+  String get diveCenters_stamp_ink => 'Inkt';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'Lichter';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'Vetter';
+
+  @override
+  String get diveCenters_stamp_paperLines => 'Papierlijnen verwijderen';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'Laat lijnen, ruitjes en gedrukte kaders weg uit de stempel.';
+
+  @override
+  String get diveCenters_stamp_color => 'Inktkleur';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'Zoals gefotografeerd';
+
+  @override
+  String get diveCenters_stamp_color_black => 'Zwart';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'Blauw';
+
+  @override
+  String get diveCenters_stamp_color_red => 'Rood';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'Paars';
+
+  @override
+  String get diveCenters_stamp_tracing => 'Stempel wordt overgetrokken';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'Geen stempel gevonden op deze foto. Probeer meer licht, of snijd dichter rond de stempel bij.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'Deze stempel heeft te veel details om op te slaan. Snijd dichter rond de stempel bij, of schuif Inkt richting Lichter.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'Deze foto kan niet worden gelezen. Probeer een andere foto.';
+
+  @override
+  String get diveCenters_stamp_add => 'Stempel toevoegen';
+
+  @override
+  String get diveCenters_stamp_replace => 'Stempel vervangen';
+
+  @override
+  String get diveCenters_stamp_remove => 'Stempel verwijderen';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'Fotografeer de stempel die dit duikcentrum in je logboek zet. Hij wordt in het PDF-logboek afgedrukt als je exporteert met de sjabloon Gedetailleerd en Verificatievelden toevoegen en Stempels van duikcentra afdrukken aanzet.';
+
+  @override
   String get diveCenters_map_addCoordinatesHint =>
       'Voeg coördinaten toe aan je duikcentra om ze op de kaart te zien';
 
@@ -22789,6 +22863,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'Soortnamen';
 
   @override
+  String get media_overlayExport_layerDivers => 'Duikernamen';
+
+  @override
   String get media_overlayExport_size => 'Grootte van de overlay';
 
   @override
@@ -22828,6 +22905,20 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'Geen soort benoemd';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => 'Geen duiker benoemd';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count benoemde duikers',
+      one: '$count benoemde duiker',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
@@ -26626,6 +26717,16 @@ class AppLocalizationsNl extends AppLocalizations {
       'Uitrustingsdetails';
 
   @override
+  String get settings_appearance_header_tripDetails => 'Reisdetails';
+
+  @override
+  String get settings_appearance_autoTripCover => 'Automatische reisfoto';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'Toon een van de foto\'s van de reis bovenaan de pagina totdat je een omslagfoto kiest';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'Secties van uitrustingsdetails';
 
@@ -30139,6 +30240,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_logo => 'Logo';
 
   @override
+  String get settings_conflict_field_stampSvg => 'Stempel';
+
+  @override
   String get settings_conflict_field_photoBack => 'Achterkant van de kaart';
 
   @override
@@ -30630,6 +30734,9 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'Landvlaggen (reizen)';
+
+  @override
+  String get settings_conflict_field_autoTripCover => 'Automatische reisfoto';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -39250,6 +39357,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Stempel- en handtekeningvakken voor verificatie toevoegen';
 
   @override
+  String get transfer_pdfExport_printCenterStamps =>
+      'Stempels van duikcentra afdrukken';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'Vul het stempelvak met de opgeslagen stempel van het duikcentrum';
+
+  @override
   String get transfer_pdfExport_languageHeader => 'Taal';
 
   @override
@@ -46553,8 +46668,8 @@ class AppLocalizationsNl extends AppLocalizations {
       'Als een gekoppeld apparaat in de buurt open is, via Bluetooth';
 
   @override
-  String get settings_nearby_linuxNote =>
-      'Andere apparaten kunnen deze computer niet vinden, dus synchroniseert hij met elk apparaat in de buurt behalve een andere Linux-computer';
+  String get settings_nearby_notFindableNote =>
+      'Andere apparaten kunnen de Bluetooth van deze computer niet vinden, dus synchroniseert hij met elk apparaat in de buurt behalve een andere computer zoals deze';
 
   @override
   String get settings_nearby_pair => 'Apparaat koppelen';
@@ -57927,6 +58042,11 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get common_action_remove => 'Verwijderen';
+
+  @override
+  String common_action_removeNamed(String name) {
+    return '$name verwijderen';
+  }
 
   @override
   String get equipment_documents_linkedTitle => 'Gekoppelde bestanden';
@@ -70288,6 +70408,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_cover_choose => 'Omslagfoto kiezen';
 
   @override
+  String get media_cover_automatic => 'Automatisch gekozen';
+
+  @override
   String get media_cover_remove => 'Omslagfoto verwijderen';
 
   @override
@@ -73185,6 +73308,60 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_conflict_field_checkedOffAt => 'Afgevinkt';
+
+  @override
+  String get trips_courses_add => 'Cursus toevoegen';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Dagen $days',
+      one: 'Dag $days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return '$from t/m $to';
+  }
+
+  @override
+  String get trips_courses_noDays => 'Geen dagen gekozen';
+
+  @override
+  String get trips_courses_daysOutside => 'De dagen vallen buiten de reisdata';
+
+  @override
+  String get trips_courses_fromDives => 'Uit je duiken';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return 'Op $tripName';
+  }
+
+  @override
+  String get trips_courses_loggedDay =>
+      'Je hebt op deze dag een duik voor deze cursus gelogd';
+
+  @override
+  String get trips_courses_errorLoading =>
+      'De cursussen konden niet worden geladen';
+
+  @override
+  String get courses_trips_add => 'Reis toevoegen';
+
+  @override
+  String get courses_trips_alreadyAdded => 'Al toegevoegd';
+
+  @override
+  String get courses_trips_errorLoading =>
+      'De reizen konden niet worden geladen';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => 'Dagen';
 
   @override
   String get dashboard_greeting_afternoon => 'Goedemiddag';

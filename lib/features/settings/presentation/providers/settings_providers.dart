@@ -255,6 +255,7 @@ class SettingsKeys {
   static const String overlayExportFace = 'overlay_export_face';
   static const String overlayExportProfile = 'overlay_export_profile';
   static const String overlayExportSpecies = 'overlay_export_species';
+  static const String overlayExportDivers = 'overlay_export_divers';
   static const String overlayExportSize = 'overlay_export_size';
   static const String overlayExportResolution = 'overlay_export_resolution';
   static const String overlayExportFaceX = 'overlay_export_face_x';
@@ -793,6 +794,10 @@ class AppSettings implements UnitFormatterSettings {
   /// The flags of each trip's countries (issue #5001).
   final bool showTripCountryFlags;
 
+  /// Whether a trip with no chosen cover shows one of its own photos at the
+  /// top of its page (issue #6062).
+  final bool autoTripCover;
+
   /// A flag beside each dive center's location (issue #5333).
   final bool showDiveCenterCountryFlags;
 
@@ -1248,6 +1253,7 @@ class AppSettings implements UnitFormatterSettings {
     this.showDiveCountryFlags = true,
     this.showBuddyCountryFlags = true,
     this.showTripCountryFlags = true,
+    this.autoTripCover = true,
     this.showDiveCenterCountryFlags = true,
     // Dive profile marker defaults
     this.showMaxDepthMarker = true,
@@ -1528,6 +1534,7 @@ class AppSettings implements UnitFormatterSettings {
     bool? showDiveCountryFlags,
     bool? showBuddyCountryFlags,
     bool? showTripCountryFlags,
+    bool? autoTripCover,
     bool? showDiveCenterCountryFlags,
     bool? showMaxDepthMarker,
     bool? showPressureThresholdMarkers,
@@ -1823,6 +1830,7 @@ class AppSettings implements UnitFormatterSettings {
       showBuddyCountryFlags:
           showBuddyCountryFlags ?? this.showBuddyCountryFlags,
       showTripCountryFlags: showTripCountryFlags ?? this.showTripCountryFlags,
+      autoTripCover: autoTripCover ?? this.autoTripCover,
       showDiveCenterCountryFlags:
           showDiveCenterCountryFlags ?? this.showDiveCenterCountryFlags,
       showMaxDepthMarker: showMaxDepthMarker ?? this.showMaxDepthMarker,
@@ -3846,6 +3854,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   Future<void> setShowTripCountryFlags(bool value) =>
       _update((s) => s.copyWith(showTripCountryFlags: value));
 
+  Future<void> setAutoTripCover(bool value) =>
+      _update((s) => s.copyWith(autoTripCover: value));
+
   Future<void> setShowDiveCenterCountryFlags(bool value) =>
       _update((s) => s.copyWith(showDiveCenterCountryFlags: value));
 
@@ -4659,6 +4670,12 @@ final showBuddyCountryFlagsProvider = Provider<bool>((ref) {
 /// Whether flags show on trip rows and trip pages (issue #5001).
 final showTripCountryFlagsProvider = Provider<bool>((ref) {
   return ref.watch(settingsProvider.select((s) => s.showTripCountryFlags));
+});
+
+/// Whether a trip with no chosen cover shows one of its own photos (issue
+/// #6062).
+final autoTripCoverProvider = Provider<bool>((ref) {
+  return ref.watch(settingsProvider.select((s) => s.autoTripCover));
 });
 
 /// Whether flags show on dive center rows and the dive center page (issue
