@@ -124,6 +124,21 @@ void main() {
     expect(doc['equipment_id'], 'al80');
   });
 
+  test('a cylinder for a transmitter on rental cylinders is refused until '
+      'the switch is turned off', () async {
+    final id = await created({
+      'transmitter_serial': '123456',
+      'on_rental_cylinders': true,
+    });
+
+    final plan = await h.preview([
+      updateOp('transmitters', id, {'equipment_id': 'al80'}),
+    ]);
+
+    expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+    expect(plan.items.single.block!.detail, contains('on_rental_cylinders'));
+  });
+
   test('the transmitter write codec rejects surfaceSupply (#5753)', () async {
     // A surface supply hose has no transmitter.
     final plan = await h.preview([

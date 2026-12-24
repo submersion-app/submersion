@@ -113,10 +113,11 @@ class Transmitter extends Equatable {
 
   /// The canonical serials of the configured entries in [entries] that are
   /// used on rental cylinders (issue #5838): a tank reporting one is rented,
-  /// so it is never proposed as a cylinder to add to the diver's gear.
+  /// so it is never proposed as a cylinder to add to the diver's gear. Not
+  /// one on a configuration's cylinder, whose setup is not used.
   static Set<String> rentalCylinderSerials(Iterable<Transmitter> entries) => {
     for (final t in entries)
-      if (t.isConfigured && t.onRentalCylinders)
+      if (t.isConfigured && t.onRentalCylinders && !t.onConfiguration)
         ?normalizeTransmitterSerial(t.transmitterSerial),
   };
 

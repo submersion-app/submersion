@@ -194,6 +194,34 @@ void main() {
     expect(gearTile, findsOneWidget);
   });
 
+  testWidgets('on a configuration, a key stored with the switch on still '
+      'shows the cylinder row', (tester) async {
+    await TransmitterRepository().create(
+      Transmitter(
+        id: 'k1',
+        diverId: 'diver-1',
+        transmitterSerial: '555',
+        label: 'Back gas tx',
+        transmitterEquipmentId: 'tx-gear',
+        onRentalCylinders: true,
+        createdAt: DateTime.utc(2026, 9, 1),
+        updatedAt: DateTime.utc(2026, 9, 1),
+      ),
+    );
+    await pumpTransmitterPage(
+      tester,
+      buildTransmitterPage(
+        diverIdNotifier,
+        prefs,
+        transmitterId: 'k1',
+        repository: _OnConfiguration(),
+      ),
+    );
+
+    expect(rentalSwitch, findsNothing);
+    expect(gearTile, findsOneWidget);
+  });
+
   testWidgets('the switch row fits a narrow phone', (tester) async {
     tester.view.physicalSize = const Size(320, 1800);
     tester.view.devicePixelRatio = 1.0;

@@ -5,7 +5,8 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 /// The items in [items] that the buddy [buddyId] or the dive centre
 /// [centerId] sold the diver (issue #5140): newest purchase first, undated
 /// ones last by name. A wishlist item is left out, since nothing has been
-/// bought yet. Empty when neither is named.
+/// bought yet, and so is a rental (issue #5838), which never was. Empty when
+/// neither is named.
 List<EquipmentItem> gearBoughtFrom(
   List<EquipmentItem> items, {
   String? buddyId,
@@ -15,6 +16,7 @@ List<EquipmentItem> gearBoughtFrom(
   final bought = [
     for (final item in items)
       if (item.status != EquipmentStatus.wanted &&
+          !item.isRental &&
           ((buddyId != null && item.sellerBuddyId == buddyId) ||
               (centerId != null && item.sellerDiveCenterId == centerId)))
         item,
