@@ -463,6 +463,24 @@ void main() {
       });
     });
 
+    test('a typo of two models alike is not offered as a third', () {
+      final suits = _catalogue([
+        computer('bz', 'BZ420X'),
+        computer('heated', 'BZ420X Heated'),
+        computer('heats', 'BZ420X Heats'),
+      ]);
+      expect(pairOf('Shearwater', 'BZ420X Heatd', of: suits), isNull);
+      expect(
+        pairOf(
+          'Shearwater',
+          'BZ420X Heatd',
+          of: suits,
+          answers: const EquipmentCatalogueAnswers(notSame: {'heats'}),
+        )?.record.id,
+        'heated',
+      );
+    });
+
     test('words that are all right are no typo of another model', () {
       final skins = _catalogue([
         computer('sleeve', 'Ultra Skin Short Sleeve'),

@@ -74,7 +74,8 @@ one size, is left out rather than guessed.
   linked as "MTX-R 2nd stage". So does a small typo in a longer word, such
   as "Perdx 2" for the Perdix 2. A name that is exactly another catalogue
   model is that model, so an item linked to the XTX50 Nitrox and renamed
-  "XTX50" is unlinked.
+  "XTX50" is unlinked. So is one renamed to a typo of another model, such as
+  "BZ420X Heatd" for an item linked to the BZ420X.
 - Under an empty **Dry weight** or **Buoyancy**, the editor may offer an
   estimate: "About 2 kg, like the Apeks WTX-D40", from the closest catalogue
   model of the same type (same maker first, then the most matching specs).

@@ -128,6 +128,31 @@ void main() {
       expect(catalogueTypedEdits('Mrak II', ['Mark III']), isNull);
     });
 
+    test('keeps a model code together', () {
+      const mk17 = ['Scubapro', 'MK17 EVO 2/C370'];
+      expect(catalogueTypedEdits('Scubpro Mk2', mk17), isNull);
+      expect(catalogueTypedEdits('Scubpro Mk-2', mk17), isNull);
+      expect(catalogueTypedEdits('Scubpro Mk17', mk17), 1);
+      expect(catalogueTypedEdits('Scubpro evo2', mk17), 1);
+      for (final model in ['MK2', 'MK 2 EVO', 'MK2/R095']) {
+        expect(catalogueTypedEdits('Scubpro Mk2', ['Scubapro', model]), 1);
+        expect(catalogueTypedEdits('Scubpro Mk-2', ['Scubapro', model]), 1);
+      }
+      // A code may still be being typed, or hold a typo in a longer word.
+      expect(catalogueTypedEdits('Scubpro mk17ev', mk17), 1);
+      expect(catalogueTypedEdits('Perdx2', ['Perdix 2']), 1);
+      expect(catalogueTypedEdits('Perdx2', ['Perdix 25']), isNull);
+    });
+
+    test('a code may run together words the name spaces', () {
+      const pro = ['Mares', 'Smart Pro 2'];
+      expect(catalogueTypedEdits('Maress smartpro2', pro), 1);
+      expect(
+        catalogueTypedEdits('Maress smartpro2', ['Mares', 'Smart Pro 25']),
+        isNull,
+      );
+    });
+
     test('is null for no words and for text no name is near', () {
       expect(catalogueTypedEdits('...', ['Perdix']), isNull);
       expect(catalogueTypedEdits('', ['Perdix']), isNull);

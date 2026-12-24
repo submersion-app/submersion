@@ -66,8 +66,8 @@ class GearCataloguePair {
 /// An unlinked item pairs with the one record its brand and model name
 /// exactly (Same model), or else with a near miss (Check these): the same
 /// maker and a model with a typo (the nearest, issue #5770) or else with
-/// extra words (the record sharing the most words; a tie offers nothing),
-/// where a brand that is itself a typo stands for its maker;
+/// extra words (the record sharing the most words), where a tie of either
+/// kind offers nothing and a brand that is itself a typo stands for its maker;
 /// or, with no brand, the one record of the type whose model or alias is
 /// its model (or its name). A linked item pairs
 /// only with its own record, while its names still name it and the record
@@ -181,10 +181,13 @@ _Match? _match(EquipmentItem item, EquipmentCatalogue catalogue) {
   // A typo goes before extra words, whose rule would take the misspelled
   // word for an extra one: "BZ420X Heatd" is the BZ420X Heated, not the
   // BZ420X. The names of a record the diver rejected are no typo of another.
-  if (exact == null && !_isWithinAName(model, models)) {
-    if (_nearestSpelling(model, records) case final record?) {
-      return near(record, {...brandTypo, 'model'});
+  if (exact == null && !catalogueIsWithinAName(model, models)) {
+    final nearest = _nearestSpellings(model, records);
+    if (nearest.length == 1) {
+      return near(nearest.single, {...brandTypo, 'model'});
     }
+    // A typo of two models alike is no third one with an extra word.
+    if (nearest.isNotEmpty) return null;
   }
   if (_mostSharedWords(model, records) case final record?) {
     return near(record, brandTypo);
@@ -192,38 +195,24 @@ _Match? _match(EquipmentItem item, EquipmentCatalogue catalogue) {
   return null;
 }
 
-/// Whether one of [models] has every word of [model] in its name, so that
-/// [model] is spelled right and only leaves words out: "Seawing", beside the
-/// Seawing Nova, is no typo of "Seawings".
-bool _isWithinAName(String model, List<EquipmentCatalogueRecord> models) {
-  final words = catalogueNameWords(model);
-  return models.any(
-    (record) => [
-      record.model,
-      ...record.aliases,
-    ].any((name) => catalogueNameWords(name).toSet().containsAll(words)),
-  );
-}
-
-/// The record whose model or alias [model] is the fewest edits from, or
-/// null when it is a typo of none or as near to two (issue #5770).
-EquipmentCatalogueRecord? _nearestSpelling(
+/// The records whose model or alias [model] is the fewest edits from: more
+/// than one when they tie, none when it is a typo of none (issue #5770).
+List<EquipmentCatalogueRecord> _nearestSpellings(
   String model,
   List<EquipmentCatalogueRecord> records,
 ) {
-  EquipmentCatalogueRecord? nearest;
+  var nearest = <EquipmentCatalogueRecord>[];
   int? fewest;
-  var tied = false;
   for (final record in records) {
     final edits = catalogueModelTypoEdits(model, [
       record.model,
       ...record.aliases,
     ]);
     if (edits == null || (fewest != null && edits > fewest)) continue;
-    tied = edits == fewest;
-    (nearest, fewest) = (record, edits);
+    nearest = edits == fewest ? [...nearest, record] : [record];
+    fewest = edits;
   }
-  return tied ? null : nearest;
+  return nearest;
 }
 
 /// The record whose model or alias shares the most words with [model]

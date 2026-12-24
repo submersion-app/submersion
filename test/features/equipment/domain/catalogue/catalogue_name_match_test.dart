@@ -213,5 +213,58 @@ void main() {
         isTrue,
       );
     });
+
+    group('beside a model with a longer name', () {
+      EquipmentCatalogueRecord suit(String id, String model) =>
+          EquipmentCatalogueRecord(
+            id: id,
+            manufacturer: 'Santi',
+            model: model,
+            type: EquipmentType.drysuit,
+          );
+      final plain = suit('plain', 'BZ420X');
+      final heated = suit('heated', 'BZ420X Heated');
+      final sleeve = suit('sleeve', 'Ultra Skin Short Sleeve');
+      final shorts = suit('shorts', 'Ultra Skin Shorts');
+      final suits = EquipmentCatalogue(
+        EquipmentCatalogueFile(
+          format: 1,
+          generatedAt: DateTime.utc(2026, 12, 24),
+          records: [plain, heated, sleeve, shorts],
+        ),
+      );
+      String? linkAfter(
+        String model,
+        EquipmentCatalogueRecord linked, {
+        Set<String> notSame = const {},
+      }) => catalogueIdAfterRename(
+        _item(
+          brand: 'Santi',
+          model: model,
+          type: EquipmentType.drysuit,
+          link: linked.id,
+        ).copyWith(
+          catalogueAnswers: EquipmentCatalogueAnswers(notSame: notSame),
+        ),
+        suits,
+      );
+
+      test('a typo of the longer one ends a link to the shorter', () {
+        expect(linkAfter('BZ420X Heatd', plain), isNull);
+        expect(linkAfter('BZ420X Heatd', heated), heated.id);
+      });
+
+      test('extra words, or a rejected longer one, keep it', () {
+        expect(linkAfter('BZ420X black', plain), plain.id);
+        expect(
+          linkAfter('BZ420X Heatd', plain, notSame: {heated.id}),
+          plain.id,
+        );
+      });
+
+      test('words that are all right are no typo of another model', () {
+        expect(linkAfter('Ultra Skin Short', sleeve), sleeve.id);
+      });
+    });
   });
 }

@@ -98,8 +98,9 @@ model exactly:
   BZ420X Heated. Two kinds of name are no typo: one that is exactly a model
   marked "Not this model", and one whose words are all in a longer model
   name ("Seawing" beside the Seawing Nova).
-- These pairs go under "Check these", unticked. A tie offers nothing, and a
-  record marked "Not this model" stays out.
+- These pairs go under "Check these", unticked. A tie offers nothing, not
+  even a shorter model with extra words, and a record marked "Not this model"
+  stays out.
 - An item with no brand keeps today's exact rule.
 
 **Applying such a pair corrects the spelling.** The misspelled brand or
@@ -113,7 +114,11 @@ For that, a link stays live while the item's names are the record's exactly,
 with extra words, or by a close spelling. Today a link needs one of the
 first two, so applying a misspelled pair would be skipped without a word.
 Names that are exactly another model, or a typo nearer to one, name that
-one.
+one. That holds over extra words too, in the review page's order: an item
+linked to the BZ420X and renamed "BZ420X Heatd" loses the link.
+
+A tick in the open list never agrees to a correction the diver has not seen:
+when a sync gives a listed item a misspelled name, its row is un-ticked.
 
 ### Catalogue browser search
 
@@ -123,7 +128,9 @@ Chosen by the maintainer: list the closest models.
   shows records where every word typed is a word of a name, close to one, or
   (for a word that may hold a typo) contained in a name. Digits, short words
   and Roman numerals must be the same word, so "Scubpro Mk2" does not list
-  the MK25. The last word may be the start of one, as in the editor.
+  the MK25. The parts of a code written together stay together, so it does
+  not list the MK17 EVO 2 either. The last word may be the start of one, as
+  in the editor.
 - They are the usual rows under "No exact match. Closest models:", in place
   of the model count, fewest edits first, then by the sort in use.
 - "Can't find your model? Suggest it" stays at the end. When nothing is

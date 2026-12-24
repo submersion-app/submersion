@@ -26,6 +26,22 @@ bool catalogueExtraWordsMatch(String a, String b) {
   return shorter.every(longer.contains);
 }
 
+/// Whether one of [models] has every word of [model] in its name, so that
+/// [model] is spelled right and only leaves words out: "Seawing", beside the
+/// Seawing Nova, is no typo of "Seawings".
+bool catalogueIsWithinAName(
+  String model,
+  Iterable<EquipmentCatalogueRecord> models,
+) {
+  final words = catalogueNameWords(model);
+  return models.any(
+    (record) => [
+      record.model,
+      ...record.aliases,
+    ].any((name) => catalogueNameWords(name).toSet().containsAll(words)),
+  );
+}
+
 /// Whether [item]'s brand and model name [record]: the same type, a brand
 /// that is the record's maker by name or alias, and a model that is the
 /// record's model or an alias, exactly or with extra words
@@ -36,8 +52,10 @@ bool catalogueExtraWordsMatch(String a, String b) {
 ///
 /// Names that are exactly another model of [catalogue] name that one
 /// instead: "XTX50" is the XTX50, not the XTX50 Nitrox it shares a word
-/// with. So does a typo nearer another of the maker's models, unless the
-/// diver said that one is not the item.
+/// with. So does a typo nearer another of the maker's models, even one with
+/// [record]'s name and more ("BZ420X Heatd" is the BZ420X Heated, not the
+/// BZ420X), unless the diver said that one is not the item. The review list
+/// pairs gear in the same order.
 bool catalogueNamesRecord(
   EquipmentItem item,
   EquipmentCatalogueRecord record,
@@ -59,22 +77,25 @@ bool catalogueNamesRecord(
   if (!isMaker) return false;
   final modelKey = catalogueNameKey(model);
   final names = [record.model, ...record.aliases];
-  final isNamed = names.any(
-    (name) =>
-        (modelKey.isNotEmpty && catalogueNameKey(name) == modelKey) ||
-        catalogueExtraWordsMatch(model, name),
+  if (modelKey.isNotEmpty &&
+      names.any((name) => catalogueNameKey(name) == modelKey)) {
+    return true;
+  }
+  final models = catalogue.models(item.type, maker);
+  final hasExtraWords = names.any(
+    (name) => catalogueExtraWordsMatch(model, name),
   );
-  if (isNamed) return true;
+  if (hasExtraWords && catalogueIsWithinAName(model, models)) return true;
   final edits = catalogueModelTypoEdits(model, names);
-  if (edits == null) return false;
+  if (edits == null && !hasExtraWords) return false;
   bool isNearer(EquipmentCatalogueRecord other) {
     if (item.catalogueAnswers.notSame.contains(other.id)) return false;
     final others = catalogueModelTypoEdits(model, [
       other.model,
       ...other.aliases,
     ]);
-    return others != null && others < edits;
+    return others != null && (edits == null || others < edits);
   }
 
-  return !catalogue.models(item.type, maker).any(isNearer);
+  return !models.any(isNearer);
 }

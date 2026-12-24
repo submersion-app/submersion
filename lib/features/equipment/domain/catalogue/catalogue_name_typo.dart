@@ -12,6 +12,10 @@ import 'package:submersion/features/equipment/domain/catalogue/equipment_catalog
 // code or a Roman numeral is the same or it is another model.
 
 final RegExp _wordRuns = RegExp(r'\p{N}+|\p{L}+', unicode: true);
+final RegExp _codes = RegExp(
+  r'[\p{L}\p{N}]+(?:-\p{N}[\p{L}\p{N}]*)*',
+  unicode: true,
+);
 final RegExp _digits = RegExp(r'\p{N}', unicode: true);
 final RegExp _roman = RegExp(r'^[ivx]+$');
 
@@ -28,6 +32,15 @@ List<String> catalogueTypoWords(String value) => [
     run[0]!,
 ];
 
+/// [catalogueTypoWords] of [value], those written as one code together: "Mk2"
+/// and "Mk-2" are each `mk`, `2`.
+List<List<String>> _typoCodes(String value) => [
+  for (final code in _codes.allMatches(
+    value.toLowerCase().replaceAll('+', ' plus '),
+  ))
+    catalogueTypoWords(code[0]!),
+];
+
 /// How many edits a word of [length] letters may hold.
 int _allowedEdits(int length) => switch (length) {
   < _shortestTypoWord => 0,
@@ -35,10 +48,11 @@ int _allowedEdits(int length) => switch (length) {
   _ => 2,
 };
 
+bool _mustBeWhole(String word) =>
+    _digits.hasMatch(word) || _roman.hasMatch(word);
+
 bool _mayHoldTypo(String word) =>
-    word.length >= _shortestTypoWord &&
-    !_digits.hasMatch(word) &&
-    !_roman.hasMatch(word);
+    word.length >= _shortestTypoWord && !_mustBeWhole(word);
 
 /// The edits between [a] and [b], or null past what the shorter allows.
 int? _editsWithinLimit(String a, String b) {
@@ -125,21 +139,21 @@ String? catalogueClosestMaker(
 ///
 /// Every word is matched on its own, in any order. A longer word may also be
 /// part of a name, and the last one the start of a word, itself with a typo
-/// ("Shearwt"). Numbers and Roman numerals must be whole: "mk2" is not the
-/// MK25.
+/// ("Shearwt"). Numbers and Roman numerals must be whole, and the parts of a
+/// model code stay together in one name: "mk2" is neither the MK25 nor the
+/// MK17 EVO 2.
 int? catalogueTypedEdits(String typed, Iterable<String> names) {
-  final words = catalogueTypoWords(typed);
-  if (words.isEmpty) return null;
+  final codes = _typoCodes(typed);
+  if (codes.isEmpty) return null;
   final keys = names.map(catalogueNameKey).toList();
-  final others = {...names.expand(catalogueTypoWords), ...keys};
+  final nameWords = names.map(catalogueTypoWords).toList();
+  final others = {...nameWords.expand((words) => words), ...keys};
   var total = 0;
-  for (final (index, word) in words.indexed) {
-    final edits = _typedWordEdits(
-      word,
-      others,
-      keys,
-      isLast: index == words.length - 1,
-    );
+  for (final (index, code) in codes.indexed) {
+    final isLast = index == codes.length - 1;
+    final edits = code.length == 1
+        ? _typedWordEdits(code.single, others, keys, isLast: isLast)
+        : _typedCodeEdits(code, nameWords, keys, isLast: isLast);
     if (edits == null) return null;
     total += edits;
   }
@@ -153,16 +167,60 @@ int? _typedWordEdits(
   required bool isLast,
 }) {
   if (others.contains(word)) return 0;
-  final exactOnly = _digits.hasMatch(word) || _roman.hasMatch(word);
-  if (exactOnly) return null;
-  if (isLast && others.any((other) => other.startsWith(word))) return 0;
-  if (!_mayHoldTypo(word)) return null;
-  if (keys.any((key) => key.contains(word))) return 0;
+  if (_mayHoldTypo(word) && keys.any((key) => key.contains(word))) return 0;
+  return _least(
+    others.map((other) => _typedEditsTo(word, other, isLast: isLast)),
+  );
+}
+
+/// The edits of a code's words, in order and side by side in one name; or 0
+/// when the name spaces words the code runs together ("smartpro2").
+int? _typedCodeEdits(
+  List<String> code,
+  List<List<String>> nameWords,
+  List<String> keys, {
+  required bool isLast,
+}) {
+  if (_mayHoldTypo(code.first)) {
+    final end = _digits.hasMatch(code.last)
+        ? r'(?!\p{N})'
+        : isLast
+        ? ''
+        : r'(?!\p{L})';
+    final joined = RegExp('${code.join()}$end', unicode: true);
+    if (keys.any(joined.hasMatch)) return 0;
+  }
+  int? editsAt(List<String> words, int start) {
+    var total = 0;
+    for (final (i, word) in code.indexed) {
+      final edits = _typedEditsTo(
+        word,
+        words[start + i],
+        isLast: isLast && i == code.length - 1,
+      );
+      if (edits == null) return null;
+      total += edits;
+    }
+    return total;
+  }
+
   return _least([
-    for (final other in others) ...[
-      _wordEdits(word, other),
-      if (isLast && _mayHoldTypo(other)) _startEdits(word, other),
-    ],
+    for (final words in nameWords)
+      for (var start = 0; start + code.length <= words.length; start++)
+        editsAt(words, start),
+  ]);
+}
+
+/// The edits between the typed [word] and [other], or, for the last word
+/// typed, the start of it.
+int? _typedEditsTo(String word, String other, {required bool isLast}) {
+  if (word == other) return 0;
+  if (_mustBeWhole(word)) return null;
+  if (isLast && other.startsWith(word)) return 0;
+  return _least([
+    _wordEdits(word, other),
+    if (isLast && _mayHoldTypo(word) && _mayHoldTypo(other))
+      _startEdits(word, other),
   ]);
 }
 
