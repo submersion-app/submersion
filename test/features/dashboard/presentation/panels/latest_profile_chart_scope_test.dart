@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/panels/latest_profile_chart_scope.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -32,6 +33,18 @@ void main() {
     addTearDown(sub.close);
     return c;
   }
+
+  // Issue #5504: Home's fixed set is never replaced by a chart preset.
+  test('Home loads no chart preset, the dive page does', () {
+    expect(
+      container().read(chartPresetSurfaceProvider),
+      ChartPresetSurface.none,
+    );
+    expect(
+      container(scoped: false).read(chartPresetSurfaceProvider),
+      ChartPresetSurface.full,
+    );
+  });
 
   test('Home draws depth, NDL, stops, ceiling, events, switches, photos', () {
     final c = container();

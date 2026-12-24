@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_gate.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/species_profile_providers.dart';
 import 'package:submersion/features/pop_out/presentation/widgets/pop_out_cursor_bridge.dart';
@@ -616,7 +617,10 @@ class DiveProfileChartHost extends ConsumerWidget {
     return PopOutCursorBridge(
       diveId: diveId,
       chartProfile: chartProfile,
-      child: chart,
+      // Tells the chart state which dive this is, so its chart preset loads
+      // (issue #5504). Inert on Home and in the planner, which keep their
+      // own lines.
+      child: ChartPresetGate(dive: dive, child: chart),
     );
   }
 }

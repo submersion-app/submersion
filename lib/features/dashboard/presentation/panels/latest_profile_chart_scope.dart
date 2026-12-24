@@ -1,4 +1,5 @@
 import 'package:submersion/core/constants/profile_metrics.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 
 /// The curves the Home "Latest profile" panel draws (issue #5401): depth,
@@ -7,6 +8,8 @@ import 'package:submersion/features/dive_log/presentation/providers/profile_lege
 /// keeps the diver's own toggles and Home never changes them.
 final latestProfileChartOverrides = [
   profileLegendProvider.overrideWith(_HomeLatestProfileLegend.new),
+  // Home keeps this fixed set of lines: no chart preset is loaded here.
+  chartPresetSurfaceProvider.overrideWithValue(ChartPresetSurface.none),
 ];
 
 /// Starts from the diver's legend so per-dive rules the base applies (which
