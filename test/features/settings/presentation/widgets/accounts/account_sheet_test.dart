@@ -1,6 +1,8 @@
 // Issue #3482 phase 2: one account sheet behind every picker: the accounts the
 // diver has, then the kinds that can be added (spec section 7.4).
 
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -21,9 +23,14 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import '../../../../../helpers/fake_cloud_storage_provider.dart';
 
 class _FailingDrive extends FakeCloudStorageProvider {
+  /// Holds the sign-in open, as Google's script does while it loads.
+  Completer<void>? gate;
+
   @override
-  Future<void> authenticate() async =>
-      throw const CloudStorageException('window blocked');
+  Future<void> authenticate() async {
+    await gate?.future;
+    throw const CloudStorageException('window blocked');
+  }
 }
 
 final _t = DateTime.utc(2026);
@@ -80,6 +87,7 @@ void main() {
     String? Function(AccountGroup)? consequenceOf,
     Set<String> excludedKeys = const {},
     Size size = const Size(500, 1200),
+    _FailingDrive? drive,
   }) async {
     AccountGroup? result;
     var done = false;
@@ -95,7 +103,7 @@ void main() {
           offerableAccountKindsProvider.overrideWithValue(offers),
           cloudStorageProviderForProvider(
             CloudProviderType.googledrive,
-          ).overrideWithValue(_FailingDrive()),
+          ).overrideWithValue(drive ?? _FailingDrive()),
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -175,6 +183,28 @@ void main() {
       expect(find.text('Add an account'), findsOneWidget);
     });
   }
+
+  // A drag closes the sheet whatever PopScope says, and its messenger with it.
+  testWidgets('a sign-in that fails after the sheet was dragged away says why '
+      'on the page', (tester) async {
+    final drive = _FailingDrive()..gate = Completer<void>();
+    await pumpSheet(tester, drive: drive);
+    await open(tester);
+    await tester.tap(find.text('Google Drive'));
+    await tester.pump();
+    // The list ignores touches while it signs in; the sheet takes the drag.
+    await tester.drag(
+      find.text('Google Drive'),
+      const Offset(0, 900),
+      warnIfMissed: false,
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Add an account'), findsNothing);
+
+    drive.gate!.complete();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('window blocked').hitTestable(), findsOneWidget);
+  });
 
   // Issue #3782: the extra backup copy's picker leaves out the accounts
   // that already get a copy, without offering their kind again.

@@ -29,6 +29,7 @@ import 'package:submersion/features/settings/presentation/widgets/google_web_cli
 import 'package:submersion/features/settings/presentation/widgets/sync/sync_account_switch.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/sheet_messenger_scope.dart';
 
 final _log = LoggerService.forClass(OwnServerForm);
 
@@ -437,6 +438,8 @@ Future<bool> _signInGoogle(
     cloudStorageProviderForProvider(CloudProviderType.googledrive),
   );
   final messenger = ScaffoldMessenger.maybeOf(context);
+  final pageMessenger = SheetMessengerScope.pageMessengerOf(context);
+  final route = ModalRoute.of(context);
   final l10n = context.l10n;
   // A browser signs in with Submersion's own web client where the site is
   // one it is authorised for, else with the user's own client id, asked
@@ -474,8 +477,10 @@ Future<bool> _signInGoogle(
   } catch (e, stack) {
     _log.warning('Google sign-in failed', error: e, stackTrace: stack);
     // Said, as the provider tile said it: a failed sign-in must not look
-    // like nothing happened.
-    messenger?.showSnackBar(
+    // like nothing happened. The account sheet can be dragged away during the
+    // sign-in, and its messenger with it; the page under it says it then.
+    final sheetOpen = route?.isActive ?? true;
+    (sheetOpen ? messenger : pageMessenger)?.showSnackBar(
       SnackBar(
         content: Text(
           connectionErrorMessage(
