@@ -432,6 +432,11 @@ final Map<String, ConflictField> diverSettingsFields = {
     FieldKind.enumValue,
     enumLabel: buddyListSortLabeler,
   ),
+  'buddyPickerSort': ConflictField(
+    (l) => l.settings_conflict_field_buddyPickerSort,
+    FieldKind.enumValue,
+    enumLabel: buddyListSortLabeler,
+  ),
   'diveCenterListSort': ConflictField(
     (l) => l.settings_conflict_field_diveCenterListSort,
     FieldKind.enumValue,
@@ -844,6 +849,10 @@ final Map<String, ConflictField> diverSettingsFields = {
   ),
   'showTripCountryFlags': ConflictField(
     (l) => l.settings_conflict_field_showTripCountryFlags,
+    FieldKind.boolean,
+  ),
+  'autoTripCover': ConflictField(
+    (l) => l.settings_conflict_field_autoTripCover,
     FieldKind.boolean,
   ),
   'showDiveCenterCountryFlags': ConflictField(

@@ -67,7 +67,7 @@ number reads "SSI", as today.
   separated. Renaming or deleting the custom agency later does not change
   centers that already use its name.
 - Migration: one additive rung plus its `beforeOpen` backstop, no backfill.
-  The version is the first one free of `main` and open PRs, 495 on 2026-12-23,
+  The version is the first one free of `main` and open PRs, 550 on 2026-12-23,
   checked again before the PR opens.
 
 ## Everywhere a center is copied or listed

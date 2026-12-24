@@ -114,6 +114,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'is_permanently_closed': 'the center is out of business',
     'logo': 'logo, a 512x512 square JPEG produced by `lib/core/services/images/profile_photo_codec.dart`',
     'prices_as_of': 'when the diver last checked the centre\'s price list, epoch ms',
+    'stamp_svg': 'the center\'s stamp, a one-colour SVG document written by the stamp vectorizer, at most 64 KB',
     'state_province': 'State, province, or region',
     'street': 'Street address',
   },
@@ -355,7 +356,9 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'accent_nav_icons': 'Color accents (optional per-surface icon tinting',
     'auto_color_correction': 'the automatic underwater colour correction',
     'auto_tag_imports': 'Pre-populate every import with a "{source} Import {date}" tag',
+    'auto_trip_cover': 'Whether a trip with no chosen cover shows one of its own photos at the top of its page',
     'buddy_list_group_by': 'the Buddies list\'s grouping (none, group, tag',
+    'buddy_picker_sort': 'the order the Select Buddies sheet lists buddies in, apart from the Buddies list\'s own sort',
     'card_color_attribute': 'Card coloring settings',
     'card_photo_overlay_dark': 'Opacity (0..1) of the black overlay over a dive card\'s photo on the dark theme',
     'card_photo_overlay_light': 'Opacity (0..1) of the white overlay over a dive card\'s photo on the light theme',
@@ -904,6 +907,9 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'source_price_id': 'The `dive_center_prices` row the line was made from',
     'status': 'planned or paid, by `TripCostStatus` name',
     'unit_amount': 'The price of one, in currency',
+  },
+  'trip_courses': {
+    'days': 'The days the course runs, as a sorted JSON array of "YYYY-MM-DD" text',
   },
   'trip_cylinder_events': {
     'analyzed_o2': 'what the analyzer read',

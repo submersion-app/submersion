@@ -342,6 +342,11 @@ class DiverSettings extends Table {
   BoolColumn get showTripCountryFlags =>
       boolean().withDefault(const Constant(true))();
 
+  /// Whether a trip with no chosen cover shows one of its own photos at the
+  /// top of its page (v513, issue #6062). Only this choice is stored, never
+  /// the photo.
+  BoolColumn get autoTripCover => boolean().withDefault(const Constant(true))();
+
   /// A small flag beside each dive center's location (v413, issue #5333),
   /// seeded from [showCountryFlags] on upgrade.
   BoolColumn get showDiveCenterCountryFlags =>
@@ -423,6 +428,10 @@ class DiverSettings extends Table {
   /// v451: the Buddies list's grouping (none, group, tag; issue #5814).
   /// Null reads as none.
   TextColumn get buddyListGroupBy => text().nullable()();
+
+  /// v491: the order the Select Buddies sheet lists buddies in (issue
+  /// #6026), apart from the Buddies list's own sort. Null reads as dive count.
+  TextColumn get buddyPickerSort => text().nullable()();
 
   /// v323: the gear arrangement as JSON, moved here from the app-wide
   /// `equipment_arrangement` settings key. Null falls back to that key.

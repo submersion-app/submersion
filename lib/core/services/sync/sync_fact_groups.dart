@@ -127,6 +127,7 @@ abstract final class SyncFactGroups {
       'siteListGroupBy': 'site_list_group_by',
       'certificationListGroupBy': 'certification_list_group_by',
       'buddyListGroupBy': 'buddy_list_group_by',
+      'buddyPickerSort': 'buddy_picker_sort',
       'equipmentArrangement': 'equipment_arrangement',
       'equipmentGroupByLocation': 'equipment_group_by_location',
       'equipmentCollapsedGroups': 'equipment_collapsed_groups',

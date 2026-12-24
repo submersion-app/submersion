@@ -395,9 +395,15 @@ void main() {
         const MediaCompanion(siteCategory: Value('siteMap')),
       ),
     );
-    await settleViewer(tester, rounds: 10);
 
-    expect(find.text('Site map'), findsOneWidget);
+    // The page hears of the change only once its debounce has run, so wait
+    // for the change itself rather than for a time (issue #6079).
+    await settleViewerUntil(
+      tester,
+      () => find.text('Site map').evaluate().isNotEmpty,
+      reason: 'the page shows the stored category',
+    );
+    expect(find.text('Uncategorized'), findsNothing);
   });
 
   // Review Focus 5: a browser changes no media.

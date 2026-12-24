@@ -21,7 +21,7 @@ class DiveCenter extends Equatable {
   final String? website;
   final List<String> affiliations; // PADI, SSI, etc.
 
-  /// The number each agency gives this center (v495, issue #5661), by its
+  /// The number each agency gives this center (v550, issue #5661), by its
   /// name in [affiliations]. An affiliation with no number has no entry.
   final Map<String, String> affiliationNumbers;
   final double? rating;
@@ -40,6 +40,12 @@ class DiveCenter extends Equatable {
   /// or null to draw the store icon. Pass the repository's instance through
   /// unchanged: avatar image caching is keyed by its identity.
   final Uint8List? logo;
+
+  /// Stamp (v500, #6013): the center's stamp as a one-colour SVG document
+  /// written by the stamp vectorizer, or null when the diver has none.
+  /// Validate it with `StampSvg.parse` before drawing it: it can arrive by
+  /// sync or restore.
+  final String? stampSvg;
 
   /// When the diver last checked the price list (v414, issue #5286): UTC
   /// midnight of that day, or null when never set.
@@ -69,6 +75,7 @@ class DiveCenter extends Equatable {
     this.fillClosesAt,
     this.isPermanentlyClosed = false,
     this.logo,
+    this.stampSvg,
     this.pricesAsOf,
     required this.createdAt,
     required this.updatedAt,
@@ -151,6 +158,7 @@ class DiveCenter extends Equatable {
     Object? fillClosesAt = _undefined,
     bool? isPermanentlyClosed,
     Object? logo = _undefined,
+    Object? stampSvg = _undefined,
     Object? pricesAsOf = _undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -181,6 +189,7 @@ class DiveCenter extends Equatable {
           : fillClosesAt as int?,
       isPermanentlyClosed: isPermanentlyClosed ?? this.isPermanentlyClosed,
       logo: logo == _undefined ? this.logo : logo as Uint8List?,
+      stampSvg: stampSvg == _undefined ? this.stampSvg : stampSvg as String?,
       pricesAsOf: pricesAsOf == _undefined
           ? this.pricesAsOf
           : pricesAsOf as DateTime?,
@@ -218,6 +227,7 @@ class DiveCenter extends Equatable {
     fillClosesAt,
     isPermanentlyClosed,
     logo,
+    stampSvg,
     pricesAsOf,
     createdAt,
     updatedAt,

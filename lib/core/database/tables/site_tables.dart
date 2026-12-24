@@ -178,11 +178,16 @@ class DiveCenters extends Table {
   /// Stored on the row so it syncs with the center, as a buddy's photo does.
   BlobColumn get logo => blob().nullable()();
 
+  /// v500: the center's stamp, a one-colour SVG document written by the
+  /// stamp vectorizer, at most 64 KB (issue #6013). Stored on the row so it
+  /// syncs with the center, as the logo does.
+  TextColumn get stampSvg => text().nullable()();
+
   /// v414: when the diver last checked the centre's price list, epoch ms
   /// (issue #5286); null when never set.
   IntColumn get pricesAsOf => integer().nullable()();
 
-  /// v495: the number each agency gives the center (issue #5661), a JSON
+  /// v550: the number each agency gives the center (issue #5661), a JSON
   /// object from a name in [affiliations] to its number; null when none.
   TextColumn get affiliationNumbers => text().nullable()();
   IntColumn get createdAt => integer()();

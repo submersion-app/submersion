@@ -20,6 +20,9 @@ class ListArrangements {
   final String? tripSort;
   final String? courseSort;
   final String? buddySort;
+
+  /// The Select Buddies sheet's order (issue #6026), apart from [buddySort].
+  final String? buddyPickerSort;
   final String? diveCenterSort;
   final String? siteSort;
   final String? certificationSort;
@@ -46,6 +49,7 @@ class ListArrangements {
     this.tripSort,
     this.courseSort,
     this.buddySort,
+    this.buddyPickerSort,
     this.diveCenterSort,
     this.siteSort,
     this.certificationSort,
@@ -70,6 +74,7 @@ class ListArrangements {
     String? tripSort,
     String? courseSort,
     String? buddySort,
+    String? buddyPickerSort,
     String? diveCenterSort,
     String? siteSort,
     String? certificationSort,
@@ -88,6 +93,7 @@ class ListArrangements {
       tripSort: tripSort ?? this.tripSort,
       courseSort: courseSort ?? this.courseSort,
       buddySort: buddySort ?? this.buddySort,
+      buddyPickerSort: buddyPickerSort ?? this.buddyPickerSort,
       diveCenterSort: diveCenterSort ?? this.diveCenterSort,
       siteSort: siteSort ?? this.siteSort,
       certificationSort: certificationSort ?? this.certificationSort,
@@ -111,6 +117,7 @@ class ListArrangements {
     tripSort,
     courseSort,
     buddySort,
+    buddyPickerSort,
     diveCenterSort,
     siteSort,
     certificationSort,

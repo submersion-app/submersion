@@ -106,11 +106,42 @@ extension RungsFromV454 on AppDatabase {
     if (from < 480) await _assertChecklistRecheckMinutesColumn();
     if (from < 480) await reportProgress();
 
-    // v495 (issue #5661): dive_centers.affiliation_numbers, the number each
+    // v491 (issue #6026): diver_settings.buddy_picker_sort, the order the
+    // diver left the Select Buddies sheet in. Nullable, no backfill (null
+    // reads as the sheet's starting order), re-asserted in beforeOpen with
+    // the other list arrangement columns. The floor does not move.
+    // Numbered 491: main is at 480, and open #6110 claims 492.
+    if (from < 491) await _assertListArrangementColumns();
+    if (from < 491) await reportProgress();
+
+    // v500 (issue #6013): dive_centers.stamp_svg, a center's stamp as a
+    // one-colour SVG. Nullable, no backfill, so the floor does not move.
+    // Re-asserted in beforeOpen. Renumbered five times as main passed it,
+    // last from 485 (#6065): a database past a rung never runs it. Numbered
+    // 500: open pull requests claim 492 to 495, and others that main has
+    // passed will take the next few.
+    if (from < 500) await _assertDiveCenterStampColumn();
+    if (from < 500) await reportProgress();
+
+    // v513 (issue #6062): diver_settings.auto_trip_cover, whether a trip
+    // with no chosen cover shows one of its own photos. Not null, default
+    // true, re-asserted in beforeOpen; the floor does not move. Numbered
+    // 513: main holds 500, and open PRs that main has passed will take the
+    // next few.
+    if (from < 513) await _assertAutoTripCoverColumn();
+    if (from < 513) await reportProgress();
+
+    // v520 (issue #5913): trip_courses, the courses a diver takes on a trip
+    // and the days they run. A new synced table, re-asserted in beforeOpen.
+    // The floor does not move. Renumbered from 493 as main passed it.
+    if (from < 520) await _assertTripCoursesTable();
+    if (from < 520) await reportProgress();
+
+    // v550 (issue #5661): dive_centers.affiliation_numbers, the number each
     // agency gives a center. Nullable, no backfill, re-asserted in
-    // beforeOpen. The floor does not move. Numbered 495: main is at 480
-    // and other branches claim up to 494.
-    if (from < 495) await _assertAffiliationNumbersColumn();
-    if (from < 495) await reportProgress();
+    // beforeOpen. The floor does not move. Numbered 550: main is at 520
+    // and other branches claim up to 540.
+    if (from < 550) await _assertAffiliationNumbersColumn();
+    if (from < 550) await reportProgress();
   }
 }

@@ -222,6 +222,25 @@ void main() {
         expect(verdicts, [VerifyResult.available]);
       });
 
+      // A header that picks its own photo changes nothing (issue #6062).
+      test('that cannot be checked in time leaves the row alone for a caller '
+          'that asks for no look', () async {
+        final answer = Completer<void>();
+        openFile = () => answer.future;
+        final resolver = build(wait: const Duration(milliseconds: 10));
+
+        expect(
+          await resolver.resolveThumbnailUnchecked(
+            row(type),
+            target: const Size(200, 200),
+          ),
+          thumbnail(untouched: true),
+        );
+        answer.complete();
+        await pumpEventQueue();
+        expect(verdicts, isEmpty);
+      });
+
       test('answered in time leaves the row to its tile', () async {
         await tileOf(row(type));
         await pumpEventQueue();

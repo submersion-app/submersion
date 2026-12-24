@@ -8,6 +8,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/features/dive_centers/domain/affiliation_numbers.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_field.dart';
+import 'package:submersion/features/trips/domain/services/trip_course_days.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// Litres in a cubic foot, for a capacity stored in cubic feet.
@@ -89,6 +90,13 @@ String _format(
               for (final MapEntry(:key, :value) in numbers.entries)
                 affiliationWithNumber(key, value),
             ].join(', ');
+    case FieldKind.dayList:
+      final days = value is String
+          ? decodeCourseDays(value)
+          : const <DateTime>[];
+      return days.isEmpty
+          ? l10n.settings_conflict_changed
+          : days.map(units.formatDate).join('; ');
     case FieldKind.timeOfDay:
       if (value is int) return units.formatMinutesOfDay(value);
       return value.toString();

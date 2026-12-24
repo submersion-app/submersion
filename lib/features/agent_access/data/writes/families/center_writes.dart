@@ -246,6 +246,8 @@ class CenterWrites extends WritableEntry {
           v['is_permanently_closed'] as bool? ?? center.isPermanentlyClosed,
       // Agents cannot set a logo; an edit keeps the one the diver picked.
       logo: center.logo,
+      // Nor a stamp; an edit keeps the one the diver made.
+      stampSvg: center.stampSvg,
       // The codec hands the day over as YYYY-MM-DD, not as a DateTime.
       pricesAsOf: v.containsKey('prices_as_of')
           ? utcCalendarDay(v['prices_as_of'])
