@@ -82,16 +82,16 @@ extension RungsFromV454 on AppDatabase {
     if (from < 465) await _assertOpenCheckSchema();
     if (from < 465) await reportProgress();
 
-    // v475 (issue #5728): course_instructors, everyone who taught a course.
+    // v476 (issue #5728): course_instructors, everyone who taught a course.
     // A new synced table, seeded with each course's single instructor under
     // a deterministic id (courseInstructorLegacyId), so every device makes
     // the same row. The schema is re-asserted in beforeOpen; the seed runs
-    // here only. The floor does not move. Numbered 475: open #6064 to #6087
-    // claim 466 to 474.
-    if (from < 475) {
+    // here only. The floor does not move. Numbered 476: open #6064 to #6111
+    // claim 466 to 475.
+    if (from < 476) {
       await _assertCourseInstructorSchema();
       await _seedCourseInstructorsFromLegacy();
     }
-    if (from < 475) await reportProgress();
+    if (from < 476) await reportProgress();
   }
 }

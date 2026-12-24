@@ -12,7 +12,7 @@ extension BeforeOpenCourseLinks on AppDatabase {
     await _assertCourseRequirementConditionColumns();
     // v460 backstop: every course read selects the whole row.
     await _assertCourseCostColumns();
-    // v475 backstop: every course read joins its instructors. The seed is
+    // v476 backstop: every course read joins its instructors. The seed is
     // the rung's alone.
     await _assertCourseInstructorSchema();
   }

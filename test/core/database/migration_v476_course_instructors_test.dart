@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/courses/domain/course_instructor_ids.dart';
 
-/// Schema v475: course_instructors (issue #5728), everyone who taught a
+/// Schema v476: course_instructors (issue #5728), everyone who taught a
 /// course. The rung moves each course's single instructor into the table
 /// under a deterministic id, so every device makes the same row.
 void main() {
@@ -46,17 +46,17 @@ void main() {
       row.data,
   ];
 
-  test('v475 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(475));
-    expect(AppDatabase.migrationVersions, contains(475));
+  test('v476 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(476));
+    expect(AppDatabase.migrationVersions, contains(476));
   });
 
   test('the new table kept the floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(475));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(476));
   });
 
   test('upgrading moves each single instructor into the list', () async {
-    final db = AppDatabase(dbAt(474));
+    final db = AppDatabase(dbAt(475));
     addTearDown(db.close);
 
     final rows = await entries(db);
@@ -81,7 +81,7 @@ void main() {
   });
 
   test('upgrading leaves the single-instructor columns as they were', () async {
-    final db = AppDatabase(dbAt(474));
+    final db = AppDatabase(dbAt(475));
     addTearDown(db.close);
     final row = await db
         .customSelect(
@@ -97,7 +97,7 @@ void main() {
   });
 
   test('seeding again adds nothing', () async {
-    final db = AppDatabase(dbAt(474));
+    final db = AppDatabase(dbAt(475));
     addTearDown(db.close);
     await entries(db);
     await db.seedCourseInstructorsFromLegacyForTesting();
