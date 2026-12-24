@@ -92,7 +92,8 @@ const double _dialogWidth = 560;
 
 /// The Export with overlays sheet's content (issue #5143): a preview with
 /// the layers drawn as the export draws them, the layer switches (off, with
-/// the reason, where no selected item has the layer), the overlay size, a
+/// the reason, where no selected item has the layer; diver names off until
+/// turned on, issue #5887), the overlay size, a
 /// video's resolution, and Save and Share.
 class OverlayExportSheet extends ConsumerStatefulWidget {
   const OverlayExportSheet({
@@ -222,6 +223,7 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
         units: AppSettings(),
         diveReason: LayerUnavailable.noDive,
         speciesReason: LayerUnavailable.notAnalysed,
+        diverReason: LayerUnavailable.noNamedDivers,
       );
     }
   }
@@ -272,6 +274,10 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
     final anyVideo = exportable.any((i) => i.isVideo);
     final diveReason = _reason((s) => s.diveReason);
     final speciesReason = _reason((s) => s.speciesReason);
+    final diverReason = _reason((s) => s.diverReason);
+    final namedDivers = _loaded
+        ? exportable.fold(0, (n, i) => n + _sources[i.id]!.namedDiverCount)
+        : 0;
     final previewSources = preview == null ? null : _sources[preview.id];
     final scannedMs = previewSources?.scannedMs;
     final videoMs = previewSources?.videoMs;
@@ -375,6 +381,17 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
                       : null,
                   onChanged: (v) => _set(choices.copyWith(species: v)),
                 ),
+              if (marineLifeLabelsShown && diverDetectionEnabled)
+                _LayerSwitch(
+                  title: l10n.media_overlayExport_layerDivers,
+                  value: choices.divers,
+                  reason: diverReason,
+                  enabled: _loaded,
+                  note: namedDivers > 0
+                      ? l10n.media_overlayExport_namedDivers(namedDivers)
+                      : null,
+                  onChanged: (v) => _set(choices.copyWith(divers: v)),
+                ),
               const SizedBox(height: Spacing.s12),
               Text(
                 l10n.media_overlayExport_size,
@@ -435,7 +452,12 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
                     onPressed: _exporting
                         ? null
                         : () => _export(
-                            _effective(choices, diveReason, speciesReason),
+                            _effective(
+                              choices,
+                              diveReason,
+                              speciesReason,
+                              diverReason,
+                            ),
                             OverlayExportDestination.save,
                           ),
                     icon: const Icon(Icons.download_outlined),
@@ -449,7 +471,12 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
                       onPressed: _exporting
                           ? null
                           : () => _export(
-                              _effective(choices, diveReason, speciesReason),
+                              _effective(
+                                choices,
+                                diveReason,
+                                speciesReason,
+                                diverReason,
+                              ),
                               OverlayExportDestination.share,
                             ),
                       icon: const Icon(Icons.share_outlined),
@@ -471,10 +498,16 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
     OverlayExportChoices choices,
     LayerUnavailable? diveReason,
     LayerUnavailable? speciesReason,
+    LayerUnavailable? diverReason,
   ) => choices.copyWith(
     face: choices.face && diveReason == null,
     profile: choices.profile && diveReason == null,
     species: choices.species && speciesReason == null && marineLifeLabelsShown,
+    divers:
+        choices.divers &&
+        diverReason == null &&
+        marineLifeLabelsShown &&
+        diverDetectionEnabled,
   );
 }
 
