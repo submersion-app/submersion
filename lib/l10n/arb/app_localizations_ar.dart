@@ -9334,6 +9334,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سيُستبعد $count عنصر لا تملكها.',
+      many: 'سيُستبعد $count عنصرًا لا تملكها.',
+      few: 'ستُستبعد $count عناصر لا تملكها.',
+      two: 'سيُستبعد عنصران لا تملكهما.',
+      one: 'سيُستبعد عنصر واحد لا تملكه.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'اسم الطقم';
 
   @override

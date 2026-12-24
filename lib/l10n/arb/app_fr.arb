@@ -2923,6 +2923,7 @@
   "diveLog_edit_saveAsSetDialog_description": "Description (facultatif)",
   "diveLog_edit_saveAsSetDialog_descriptionHint": "ex. Équipement léger pour eau chaude",
   "diveLog_edit_saveAsSetDialog_error": "Erreur lors de la création de l'ensemble : {error}",
+  "diveLog_edit_saveAsSetDialog_leftOut": "{count, plural, =1{1 équipement qui ne vous appartient pas n'est pas inclus.} other{{count} équipements qui ne vous appartiennent pas ne sont pas inclus.}}",
   "diveLog_edit_saveAsSetDialog_setName": "Nom de l'ensemble",
   "diveLog_edit_saveAsSetDialog_setNameHint": "ex. Plongée tropicale",
   "diveLog_edit_saveAsSetDialog_success": "Ensemble d'équipement \"{name}\" créé",

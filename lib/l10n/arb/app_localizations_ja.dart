@@ -8810,6 +8810,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '自分の所有でない$count点は含まれません。',
+      one: '自分の所有でない1点は含まれません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'セット名';
 
   @override

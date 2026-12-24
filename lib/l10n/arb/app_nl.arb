@@ -3206,6 +3206,7 @@
   "diveLog_edit_saveAsSetDialog_description": "Beschrijving (optioneel)",
   "diveLog_edit_saveAsSetDialog_descriptionHint": "bijv. Lichte uitrusting voor warm water",
   "diveLog_edit_saveAsSetDialog_error": "Fout bij aanmaken set: {error}",
+  "diveLog_edit_saveAsSetDialog_leftOut": "{count, plural, =1{1 item dat niet van jou is, wordt weggelaten.} other{{count} items die niet van jou zijn, worden weggelaten.}}",
   "diveLog_edit_saveAsSetDialog_setName": "Setnaam",
   "diveLog_edit_saveAsSetDialog_setNameHint": "bijv. Tropisch duiken",
   "diveLog_edit_saveAsSetDialog_success": "Uitrustingsset \"{name}\" aangemaakt",

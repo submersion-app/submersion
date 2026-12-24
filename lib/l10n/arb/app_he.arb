@@ -2923,6 +2923,7 @@
   "diveLog_edit_saveAsSetDialog_description": "תיאור (אופציונלי)",
   "diveLog_edit_saveAsSetDialog_descriptionHint": "למשל, ציוד קל למים חמים",
   "diveLog_edit_saveAsSetDialog_error": "שגיאה ביצירת סט: {error}",
+  "diveLog_edit_saveAsSetDialog_leftOut": "{count, plural, =1{פריט אחד שאינו שלך לא ייכלל.} other{{count} פריטים שאינם שלך לא ייכללו.}}",
   "diveLog_edit_saveAsSetDialog_setName": "שם הסט",
   "diveLog_edit_saveAsSetDialog_setNameHint": "למשל, צלילה טרופית",
   "diveLog_edit_saveAsSetDialog_success": "סט הציוד \"{name}\" נוצר",

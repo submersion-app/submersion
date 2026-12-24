@@ -5482,6 +5482,14 @@
   "diveLog_edit_saveAsSetDialog_description": "Description (optional)",
   "diveLog_edit_saveAsSetDialog_descriptionHint": "e.g., Light gear for warm water",
   "diveLog_edit_saveAsSetDialog_error": "Error creating set: {error}",
+  "diveLog_edit_saveAsSetDialog_leftOut": "{count, plural, =1{1 item you don't own is left out.} other{{count} items you don't own are left out.}}",
+  "@diveLog_edit_saveAsSetDialog_leftOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "diveLog_edit_saveAsSetDialog_setName": "Set Name",
   "diveLog_edit_saveAsSetDialog_setNameHint": "e.g., Tropical Diving",
   "diveLog_edit_saveAsSetDialog_success": "Equipment set \"{name}\" created",

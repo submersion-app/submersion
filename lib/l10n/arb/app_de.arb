@@ -3232,6 +3232,7 @@
   "diveLog_edit_saveAsSetDialog_description": "Beschreibung (optional)",
   "diveLog_edit_saveAsSetDialog_descriptionHint": "z.B. Leichte Ausrüstung für warmes Wasser",
   "diveLog_edit_saveAsSetDialog_error": "Fehler beim Erstellen des Sets: {error}",
+  "diveLog_edit_saveAsSetDialog_leftOut": "{count, plural, =1{1 Gegenstand, der dir nicht gehört, wird ausgelassen.} other{{count} Gegenstände, die dir nicht gehören, werden ausgelassen.}}",
   "diveLog_edit_saveAsSetDialog_setName": "Set-Name",
   "diveLog_edit_saveAsSetDialog_setNameHint": "z.B. Tropentauchen",
   "diveLog_edit_saveAsSetDialog_success": "Ausrüstungsset \"{name}\" erstellt",

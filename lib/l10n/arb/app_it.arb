@@ -2923,6 +2923,7 @@
   "diveLog_edit_saveAsSetDialog_description": "Descrizione (opzionale)",
   "diveLog_edit_saveAsSetDialog_descriptionHint": "es. Attrezzatura leggera per acque calde",
   "diveLog_edit_saveAsSetDialog_error": "Errore nella creazione del set: {error}",
+  "diveLog_edit_saveAsSetDialog_leftOut": "{count, plural, =1{1 elemento non di tua proprietà viene escluso.} other{{count} elementi non di tua proprietà vengono esclusi.}}",
   "diveLog_edit_saveAsSetDialog_setName": "Nome del set",
   "diveLog_edit_saveAsSetDialog_setNameHint": "es. Immersione tropicale",
   "diveLog_edit_saveAsSetDialog_success": "Set di attrezzatura \"{name}\" creato",

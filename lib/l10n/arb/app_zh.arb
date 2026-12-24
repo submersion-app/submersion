@@ -3315,6 +3315,7 @@
   "diveLog_edit_saveAsSetDialog_description": "描述（可选）",
   "diveLog_edit_saveAsSetDialog_descriptionHint": "例如，温暖水域轻装备",
   "diveLog_edit_saveAsSetDialog_error": "创建套装出错：{error}",
+  "diveLog_edit_saveAsSetDialog_leftOut": "{count, plural, =1{1 件不属于你的装备不会包含在内。} other{{count} 件不属于你的装备不会包含在内。}}",
   "diveLog_edit_saveAsSetDialog_setName": "套装名称",
   "diveLog_edit_saveAsSetDialog_setNameHint": "例如，热带潜水",
   "diveLog_edit_saveAsSetDialog_success": "装备套装「{name}」已创建",

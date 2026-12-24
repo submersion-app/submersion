@@ -200,6 +200,15 @@ class _DiveEquipmentCardEditorState
       builder: (context, _) {
         final dive = _session.working;
         final links = _session.valueOf(diveGearField);
+        // What Save as set would save, and what it leaves out (#3326).
+        final topLevel = [
+          for (final link in links)
+            if (link.isTopLevel) link.item,
+        ];
+        final setIds = [
+          for (final item in topLevel)
+            if (!item.isNotOwned) item.id,
+        ];
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           mainAxisSize: MainAxisSize.min,
@@ -275,13 +284,13 @@ class _DiveEquipmentCardEditorState
                       spacing: 8,
                       children: [
                         TextButton.icon(
-                          onPressed: () => showSaveGearAsSetDialog(
-                            context,
-                            topLevelIds: [
-                              for (final link in links)
-                                if (link.isTopLevel) link.item.id,
-                            ],
-                          ),
+                          onPressed: setIds.isEmpty
+                              ? null
+                              : () => showSaveGearAsSetDialog(
+                                  context,
+                                  topLevelIds: setIds,
+                                  leftOut: topLevel.length - setIds.length,
+                                ),
                           icon: const Icon(Icons.save_alt, size: 18),
                           label: Text(l10n.diveLog_edit_saveAsSet),
                         ),

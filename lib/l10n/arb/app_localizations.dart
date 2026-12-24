@@ -14188,6 +14188,12 @@ abstract class AppLocalizations {
   /// **'Error creating set: {error}'**
   String diveLog_edit_saveAsSetDialog_error(Object error);
 
+  /// No description provided for @diveLog_edit_saveAsSetDialog_leftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item you don\'t own is left out.} other{{count} items you don\'t own are left out.}}'**
+  String diveLog_edit_saveAsSetDialog_leftOut(int count);
+
   /// No description provided for @diveLog_edit_saveAsSetDialog_setName.
   ///
   /// In en, this message translates to:

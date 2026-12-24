@@ -3206,6 +3206,7 @@
   "diveLog_edit_saveAsSetDialog_description": "Descripción (opcional)",
   "diveLog_edit_saveAsSetDialog_descriptionHint": "ej., Equipo ligero para aguas cálidas",
   "diveLog_edit_saveAsSetDialog_error": "Error al crear el conjunto: {error}",
+  "diveLog_edit_saveAsSetDialog_leftOut": "{count, plural, =1{Se omite 1 elemento que no es tuyo.} other{Se omiten {count} elementos que no son tuyos.}}",
   "diveLog_edit_saveAsSetDialog_setName": "Nombre del conjunto",
   "diveLog_edit_saveAsSetDialog_setNameHint": "ej., Buceo tropical",
   "diveLog_edit_saveAsSetDialog_success": "Conjunto de equipo \"{name}\" creado",

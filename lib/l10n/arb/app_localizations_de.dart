@@ -9150,6 +9150,17 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gegenstände, die dir nicht gehören, werden ausgelassen.',
+      one: '1 Gegenstand, der dir nicht gehört, wird ausgelassen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'Set-Name';
 
   @override

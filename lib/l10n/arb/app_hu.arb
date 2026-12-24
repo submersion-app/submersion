@@ -2923,6 +2923,7 @@
   "diveLog_edit_saveAsSetDialog_description": "Leírás (opcionális)",
   "diveLog_edit_saveAsSetDialog_descriptionHint": "pl. Könnyű felszerelés meleg vízhez",
   "diveLog_edit_saveAsSetDialog_error": "Hiba a készlet létrehozásakor: {error}",
+  "diveLog_edit_saveAsSetDialog_leftOut": "{count, plural, =1{1 nem saját tárgy kimarad.} other{{count} nem saját tárgy kimarad.}}",
   "diveLog_edit_saveAsSetDialog_setName": "Készlet neve",
   "diveLog_edit_saveAsSetDialog_setNameHint": "pl. Trópusi merülés",
   "diveLog_edit_saveAsSetDialog_success": "\"{name}\" felszereléskészlet létrehozva",
