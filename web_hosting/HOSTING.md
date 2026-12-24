@@ -98,16 +98,46 @@ no custom headers, so the app runs on the slower storage path.
 
 ### A container
 
-`Dockerfile` builds an nginx image with the folder inside. From this folder:
+Every stable release is published as an image, for 64-bit Intel/AMD and
+64-bit ARM machines (most home servers, a Raspberry Pi with a 64-bit
+system):
+
+```
+docker run -d --name submersion-web --restart unless-stopped \
+  -p 8080:80 ghcr.io/submersion-app/submersion-web:latest
+```
+
+Then open `http://localhost:8080`. Anywhere but your own machine, put a
+TLS-terminating proxy in front. The container keeps no data, so it needs no
+volume: your dives live in the browser and in your sync store.
+
+**Choosing a tag.** `latest` is the newest stable release. `1.8.9` stays on
+that version, and `1.8.9.10100` on that exact build. There is no beta image.
+
+**Update, but do not go back.** An update upgrades the library each
+visitor's browser keeps for your address, and an older release cannot open
+it afterwards. Replacing the image with an older one at the same address
+locks those visitors out until you update again.
+
+**Google Drive in a container.** The image sends the headers for the fastest
+storage, which stop Google's sign-in (see above). Save a copy of
+`nginx.conf` with every `same-origin` opener policy changed to
+`same-origin-allow-popups`, and add it to the command:
+
+```
+-v ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+```
+
+Your users also need a client id of your own, as on any copy you host; the
+user guide has the steps.
+
+**Building it yourself.** `Dockerfile` is what the published image is built
+from. From this folder:
 
 ```
 docker build -t submersion-web .
 docker run --rm -p 8080:80 submersion-web
 ```
-
-Then open `http://localhost:8080`. Anywhere but your own machine, put a
-TLS-terminating proxy in front. No image is published; you build it from
-the bundle.
 
 ## Letting the app reach your store
 
