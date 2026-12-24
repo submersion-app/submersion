@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_fields.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_fill_hours_section.dart';
@@ -51,6 +52,22 @@ void main() {
 
   test('closing before opening is a problem', () {
     expect(fillHoursProblem(600, 480), FillHoursProblem.closesBeforeOpens);
+  });
+
+  group('opening hours (#4667)', () {
+    final hours = OpeningHours(alwaysOpen: true, note: 'Ring the bell');
+
+    test('editing another field keeps them', () {
+      final session = EditSession(centre().copyWith(openingHours: hours))
+        ..set(diveCenterAffiliationsField, ['BSAC']);
+      expect(session.working.openingHours, hours);
+    });
+
+    test('hours with nothing in them are written as none', () {
+      final session = EditSession(centre().copyWith(openingHours: hours))
+        ..set(diveCenterOpeningHoursField, OpeningHours.empty);
+      expect(session.working.openingHours, isNull);
+    });
   });
 
   test('affiliations in another order are no change', () {

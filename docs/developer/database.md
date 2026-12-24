@@ -462,6 +462,7 @@ CREATE TABLE dive_centers (
   affiliations TEXT,
   rating REAL,
   notes TEXT DEFAULT '',
+  opening_hours TEXT,     -- OpeningHours as versioned JSON (v474)
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );

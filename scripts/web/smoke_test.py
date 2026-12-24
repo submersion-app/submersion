@@ -12,6 +12,8 @@ the bundle ships, and restore that same database as a backup file, which is
 older than the app's schema and so runs the upgrade ladder in the browser.
 Every page asks for English, except one first run whose browser reports a
 language that is not a language tag, as Linux does under LANG=C.UTF-8.
+Every page also fails if it contacted Google's sign-in, which only a Google
+Drive user's browser may (issue #4168).
 A browser that never renders fails on the wait for the semantics tree
 rather than passing on nothing.
 
@@ -37,6 +39,7 @@ import re
 import sqlite3
 import time
 from contextlib import contextmanager
+from urllib.parse import urlsplit
 
 import boto3
 import pytest
@@ -68,6 +71,9 @@ READ_SECRET_KEY = os.environ.get("MINIO_READ_SECRET_KEY")
 SYNC_PREFIX = "submersion-sync/"
 SEED_DEVICE = "seed-device"
 OBJECT = re.compile(r"^ssv1\.(?P<device>[^.]+)\.")
+
+# Where the web plugin of google_sign_in loads its script from.
+GOOGLE_SIGN_IN_HOST = "accounts.google.com"
 
 RENDER_TIMEOUT_MS = 60_000
 STEP_TIMEOUT_MS = 30_000
@@ -603,10 +609,20 @@ def open_page(request, locale):
             "requestfailed",
             lambda r: heard.append("failed: %s %s" % (r.url, r.failure)),
         )
+        to_google = []
+        page.on(
+            "request",
+            lambda r: to_google.append(r.url)
+            if urlsplit(r.url).hostname == GOOGLE_SIGN_IN_HOST
+            else None,
+        )
         try:
             yield page
             if getattr(request.node, "call_failed", False):
                 report_failure(page, request, heard)
+            else:
+                # No test here uses Google Drive (issue #4168).
+                assert not to_google, "the page contacted Google: %s" % to_google
         finally:
             context.close()
             browser.close()

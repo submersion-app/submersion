@@ -7833,6 +7833,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveCenters_section_contact => 'Kapcsolat';
 
   @override
+  String get diveCenters_section_openingHours => 'Nyitvatartás';
+
+  @override
   String get diveCenters_section_fillHours => 'Töltési idő';
 
   @override

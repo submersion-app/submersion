@@ -2440,6 +2440,7 @@
   "diveCenters_tag_closed": "已关闭",
   "diveCenters_editCard_map": "地图",
   "diveCenters_section_contact": "联系人",
+  "diveCenters_section_openingHours": "营业时间",
   "diveCenters_section_fillHours": "充气时间",
   "diveCenters_fillHours_caption": "气站充气的时间。行程充气预测使用关门时间。",
   "diveCenters_fillHours_opens": "开门",

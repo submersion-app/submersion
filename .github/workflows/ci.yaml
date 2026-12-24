@@ -788,7 +788,7 @@ jobs:
       - name: Run Python guard tests with coverage
         run: |
           mkdir -p coverage
-          guards='scripts/checks/check_proguard_serial_keep.py,scripts/checks/check_apk_signing_cert.py,scripts/checks/check_native_libs_present.py,scripts/checks/check_bundled_native_assets.py,scripts/checks/check_glibc_floor.py,scripts/checks/check_jni_local_refs.py,scripts/checks/check_dc_process_isolation.py,scripts/checks/check_ci_success_gate.py,scripts/checks/check_flutter_setup_retried.py,scripts/checks/check_pr_issue_link.py,scripts/ci/fix_macho_symbol_order.py,scripts/release/sanitize_apple_store_notes.py,scripts/testing/bundle_tests.py,scripts/testing/filter_trivial_coverage.py,scripts/bots/beta_failure_alert.py,scripts/release/play_beta_cooldown.py,scripts/testing/report_inherited_failures.py,scripts/bots/export_support_matrix_catalog.py,scripts/checks/check_no_skipped_tests.py,scripts/checks/check_docs_links.py,scripts/checks/check_dependabot_gemfiles.py,scripts/bots/dependabot_failure_alert.py,scripts/checks/check_ruby_versions.py,scripts/checks/check_apt_mirror.py,scripts/ci/apt_mirror.py,scripts/ci/pull_image.py,scripts/demo_data/fetch_demo_db.py,scripts/bots/demo_package_age_alert.py,scripts/demo_data/fetch_published_manifest.py,scripts/bots/snapshot_downloads.py,scripts/checks/check_web_bundle.py,scripts/web/check_sqlite3_wasm_lock.py,scripts/web/check_junit_ran.py,scripts/web/serve_bundle.py,scripts/web/stage_hosted_site.py,scripts/bots/wiki_howto_index.py,scripts/datasets/geography/generate_country_names.py,scripts/datasets/site_catalogue/site_catalogue_intake.py,scripts/checks/check_scripts_index.py,scripts/datasets/equipment_catalogue/equipment_catalogue_intake.py,scripts/datasets/species_names/check_catalogue_names.py,scripts/bots/rerun_failed_ci.py'
+          guards='scripts/checks/check_proguard_serial_keep.py,scripts/checks/check_apk_signing_cert.py,scripts/checks/check_native_libs_present.py,scripts/checks/check_bundled_native_assets.py,scripts/checks/check_glibc_floor.py,scripts/checks/check_jni_local_refs.py,scripts/checks/check_dc_process_isolation.py,scripts/checks/check_ci_success_gate.py,scripts/checks/check_flutter_setup_retried.py,scripts/checks/check_pr_issue_link.py,scripts/ci/fix_macho_symbol_order.py,scripts/release/sanitize_apple_store_notes.py,scripts/testing/bundle_tests.py,scripts/testing/filter_trivial_coverage.py,scripts/bots/beta_failure_alert.py,scripts/release/play_beta_cooldown.py,scripts/testing/report_inherited_failures.py,scripts/bots/export_support_matrix_catalog.py,scripts/checks/check_no_skipped_tests.py,scripts/checks/check_docs_links.py,scripts/checks/check_dependabot_gemfiles.py,scripts/bots/dependabot_failure_alert.py,scripts/checks/check_ruby_versions.py,scripts/checks/check_apt_mirror.py,scripts/ci/apt_mirror.py,scripts/ci/pull_image.py,scripts/demo_data/fetch_demo_db.py,scripts/bots/demo_package_age_alert.py,scripts/demo_data/fetch_published_manifest.py,scripts/bots/snapshot_downloads.py,scripts/checks/check_web_bundle.py,scripts/web/check_sqlite3_wasm_lock.py,scripts/web/check_junit_ran.py,scripts/web/serve_bundle.py,scripts/web/stage_hosted_site.py,scripts/web/web_image_tags.py,scripts/bots/wiki_howto_index.py,scripts/datasets/geography/generate_country_names.py,scripts/datasets/site_catalogue/site_catalogue_intake.py,scripts/checks/check_scripts_index.py,scripts/datasets/equipment_catalogue/equipment_catalogue_intake.py,scripts/datasets/species_names/check_catalogue_names.py,scripts/bots/rerun_failed_ci.py'
           python3 -m coverage run --include="$guards" \
             scripts/checks/check_proguard_serial_keep_test.py
           python3 -m coverage run --append --include="$guards" \
@@ -863,6 +863,8 @@ jobs:
             scripts/web/serve_bundle_test.py
           python3 -m coverage run --append --include="$guards" \
             scripts/web/stage_hosted_site_test.py
+          python3 -m coverage run --append --include="$guards" \
+            scripts/web/web_image_tags_test.py
           python3 -m coverage run --append --include="$guards" \
             scripts/bots/wiki_howto_index_test.py
           python3 -m coverage run --append --include="$guards" \
@@ -997,6 +999,12 @@ jobs:
         # limit turned busy merge days into red macOS betas (issue #3715).
         run: ./scripts/release/distribute_testflight_beta_test.sh
 
+      - name: Run web image build test
+        # Drives the web app image's build, check and push with a stub docker
+        # and a small local server. The push first runs on a real release, so
+        # this is what proves a broken image is never pushed (issue #4164).
+        run: ./scripts/web/build_web_image_test.sh
+
       - name: Run pre-push hook test
         # Guards two hook bugs that both rejected pushes for reasons unrelated
         # to the change being pushed: running the checks against the main
@@ -1027,9 +1035,9 @@ jobs:
           fail_ci_if_error: false
 
   # The browser app (issue #4121): a release web build with the hosting
-  # files, checked by scripts/checks/check_web_bundle.py, and its Dockerfile built
-  # once per run so it cannot rot. Nothing is pushed or published; the
-  # bundle is an artifact the smoke job serves.
+  # files, checked by scripts/checks/check_web_bundle.py, and its container
+  # image built and checked as a release's is (issue #4164). Nothing is pushed
+  # or published; the bundle is an artifact the smoke job serves.
   web-build:
     name: Web Build
     needs: [changes, codegen]
@@ -1075,8 +1083,11 @@ jobs:
       - name: Build the web bundle
         run: scripts/web/build_web.sh
 
-      - name: Build the hosting image (never pushed)
-        run: docker build -f build/web/Dockerfile -t submersion-web:ci build/web
+      # The script publish-web-image.yml publishes a release's image with,
+      # here without the push: both machine types build, and the image is
+      # started and checked for its page, headers and wasm type.
+      - name: Build and check the hosting image (never pushed)
+        run: scripts/web/build_web_image.sh build/web
 
       - name: Upload the web bundle
         uses: actions/upload-artifact@v7

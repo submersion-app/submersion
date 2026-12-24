@@ -112,6 +112,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'fill_opens_at': 'fill hours for the trip fill forecast, minutes after local midnight',
     'is_permanently_closed': 'the center is out of business',
     'logo': 'logo, a 512x512 square JPEG produced by `lib/core/services/images/profile_photo_codec.dart`',
+    'opening_hours': 'when the center is open, as versioned JSON (OpeningHours, issue #4667)',
     'prices_as_of': 'when the diver last checked the centre\'s price list, epoch ms',
     'stamp_svg': 'the center\'s stamp, a one-colour SVG document written by the stamp vectorizer, at most 64 KB',
     'state_province': 'State, province, or region',

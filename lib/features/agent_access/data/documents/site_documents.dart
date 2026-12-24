@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center_price.dart';
+import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/features/agent_access/data/documents/document_dates.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
@@ -8,6 +9,13 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/site_types/domain/entities/site_type_entity.dart';
+
+/// [hours] as the object writes take, or null.
+Object? _openingHoursDocument(OpeningHours? hours) =>
+    switch (encodeOpeningHours(hours)) {
+      final String json => jsonDecode(json),
+      null => null,
+    };
 
 /// The agent-facing document for a dive site. Metric, unit-named keys.
 Map<String, Object?> siteDocument(DiveSite s) => {
@@ -38,10 +46,7 @@ Map<String, Object?> siteDocument(DiveSite s) => {
   'phone': s.phone,
   'email': s.email,
   'website': s.website,
-  'opening_hours': switch (encodeOpeningHours(s.openingHours)) {
-    final String json => jsonDecode(json),
-    null => null,
-  },
+  'opening_hours': _openingHoursDocument(s.openingHours),
   'altitude_m': s.altitude,
   'entry_methods': [for (final m in s.entryMethods) m.name],
   'exit_methods': [for (final m in s.exitMethods) m.name],
@@ -99,6 +104,7 @@ Map<String, Object?> centerDocument(DiveCenter c) => {
   'notes': c.notes,
   'fill_opens_at_min': c.fillOpensAt,
   'fill_closes_at_min': c.fillClosesAt,
+  'opening_hours': _openingHoursDocument(c.openingHours),
   'is_permanently_closed': c.isPermanentlyClosed,
   'prices_as_of': calendarDate(c.pricesAsOf),
 };

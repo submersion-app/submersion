@@ -152,5 +152,11 @@ extension RungsFromV454 on AppDatabase {
     // 540: main is at 533, and open PRs it has passed took lower numbers.
     if (from < 540) await _assertSpeciesGroupColumn();
     if (from < 540) await reportProgress();
+
+    // v570 (issue #4667): dive_centers.opening_hours, when a center is open.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor does not
+    // move. Renumbered from 474 as main passed it.
+    if (from < 570) await _assertDiveCenterOpeningHoursColumn();
+    if (from < 570) await reportProgress();
   }
 }

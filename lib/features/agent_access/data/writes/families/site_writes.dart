@@ -1,11 +1,8 @@
-import 'dart:convert';
 import 'package:drift/drift.dart' show QueryRow, Variable;
 
-import 'package:submersion/core/opening_hours/opening_hours.dart';
-import 'package:submersion/features/agent_access/data/writes/json_object_codec.dart';
+import 'package:submersion/features/agent_access/data/writes/opening_hours_field.dart';
 import 'package:submersion/features/dive_sites/domain/entry_method_list.dart';
 import 'package:submersion/features/dive_sites/domain/services/site_contact_rules.dart';
-import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart'
     show SharedItemKind;
@@ -80,11 +77,7 @@ class SiteWrites extends WritableEntry {
       // A booking page's address can run long; the app stores any length.
       maxLength: 2000,
     ),
-    'opening_hours': const JsonObjectCodec(
-      shape: 'an opening hours object',
-      normalize: _openingHoursJson,
-      nullable: true,
-    ),
+    'opening_hours': openingHoursField,
     // What a dive here takes from the site (issue #5778). An empty list of
     // exits means the same as the entry.
     'entry_methods': FieldCodec.enumSet(EntryMethod.values),
@@ -577,39 +570,10 @@ class SiteWrites extends WritableEntry {
       clearDiveTypeIds: clears('dive_type_ids'),
       altitude: value<double>('altitude_m'),
       clearAltitude: clears('altitude_m'),
-      openingHours: _openingHoursOf(v['opening_hours']),
+      openingHours: openingHoursFromWrite(v['opening_hours']),
       clearOpeningHours: clears('opening_hours'),
     );
   }
-}
-
-/// An agent's opening hours object, validated and written back in the
-/// stored form. Refused when any part cannot be read (rather than saved
-/// without it, which would change what the site says unseen), when it is
-/// not this version (a newer one is stored as sent), or when it holds
-/// nothing, since null is how hours are cleared.
-Map<String, Object?> _openingHoursJson(Map<String, Object?> raw) {
-  final version = raw['v'];
-  if (version != null && version != 1) {
-    throw FieldRefusal(
-      'Opening hours are written as version 1; this is version $version.',
-    );
-  }
-  final dropped = <String>[];
-  final hours = decodeOpeningHours(jsonEncode(raw), onDrop: dropped.add);
-  if (dropped.isNotEmpty) {
-    throw FieldRefusal(
-      'These opening hours have parts that cannot be read: '
-      '${dropped.join('; ')}.',
-    );
-  }
-  final encoded = encodeOpeningHours(hours);
-  if (encoded == null) {
-    throw const FieldRefusal(
-      'These opening hours hold nothing readable; send null to clear them.',
-    );
-  }
-  return (jsonDecode(encoded) as Map).cast<String, Object?>();
 }
 
 /// Entry or exit methods as sent (a list) or as parsed (names joined with
@@ -617,13 +581,6 @@ Map<String, Object?> _openingHoursJson(Map<String, Object?> raw) {
 List<EntryMethod>? _methodsOf(Object? raw) => switch (raw) {
   final String joined => decodeEntryMethods(joined),
   final List<Object?> names => decodeEntryMethods(names.join(',')),
-  _ => null,
-};
-
-/// Opening hours as sent (an object) or as parsed (its JSON text).
-OpeningHours? _openingHoursOf(Object? raw) => switch (raw) {
-  final String json => decodeOpeningHours(json),
-  final Map<Object?, Object?> map => decodeOpeningHours(jsonEncode(map)),
   _ => null,
 };
 

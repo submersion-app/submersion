@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/opening_hours/opening_hours.dart';
-import 'package:submersion/features/dive_sites/presentation/editing/opening_hours_validation.dart';
+import 'package:submersion/core/opening_hours/opening_hours_validation.dart';
 
 void main() {
   OpeningHours sat(List<TimeRange> ranges) => OpeningHours(

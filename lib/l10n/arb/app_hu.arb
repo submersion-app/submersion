@@ -2360,6 +2360,7 @@
   "diveCenters_tag_closed": "Bezárt",
   "diveCenters_editCard_map": "Térkép",
   "diveCenters_section_contact": "Kapcsolat",
+  "diveCenters_section_openingHours": "Nyitvatartás",
   "diveCenters_section_fillHours": "Töltési idő",
   "diveCenters_fillHours_caption": "Mikor tölt palackot az állomás. Az út töltési előrejelzése a zárási időt használja.",
   "diveCenters_fillHours_opens": "Nyit",

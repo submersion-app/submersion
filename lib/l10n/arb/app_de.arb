@@ -2386,6 +2386,7 @@
   "diveCenters_tag_closed": "Geschlossen",
   "diveCenters_editCard_map": "Karte",
   "diveCenters_section_contact": "Kontakt",
+  "diveCenters_section_openingHours": "Öffnungszeiten",
   "diveCenters_section_fillHours": "Füllzeiten",
   "diveCenters_fillHours_caption": "Wann die Station Flaschen füllt. Die Füllprognose der Reise nutzt die Schließzeit.",
   "diveCenters_fillHours_opens": "Öffnet",

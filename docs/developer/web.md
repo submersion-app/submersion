@@ -73,6 +73,18 @@ it, but it should not be offered: add the route, or ask
 real lock and fails on a page that tries to write, and on a settings page
 whose controls answer when they should not.
 
+## Google's sign-in script
+
+Only a Google Drive user's browser contacts Google. `google_sign_in_web`
+loads Google's script in its constructor, which Flutter's plugin
+registration runs before `main()`, so `packages/submersion_google_sign_in_web`
+registers in its place and creates the real plugin on first use: when a
+library lists a Google Drive account and the app checks its sign-in, when
+someone chooses Google Drive, or when the client id dialog opens. The
+registration depends on the app naming that package in `pubspec.yaml`
+itself; the browser smoke fails if a page without Drive contacts
+`accounts.google.com`.
+
 ## The two workers
 
 Two scripts under `web/` run beside the app, compiled apart from Flutter
@@ -184,6 +196,17 @@ build-time value, because promotion re-hosts the beta's files; it spells
 host names only, and `test/architecture/hosted_web_site_literals_test.dart`
 keeps full `https://` addresses out of `lib/` so the staging script's
 origin check stays meaningful.
+
+## The container image
+
+Each stable release is also published as
+`ghcr.io/submersion-app/submersion-web` (issue #4164):
+`publish-web-image.yml`, called beside the deploy by `promote.yml` and
+`release.yml`, builds it from the release's `Web.zip`, never from a rebuild.
+`scripts/web/web_image_tags.py` chooses the tags and
+`scripts/web/build_web_image.sh` starts and checks the image before it
+pushes. Setup and publishing by hand:
+[Submersion's Own Web Site](web-site-setup.md#the-container-image).
 
 ## Storage
 
@@ -339,7 +362,8 @@ python3 -m pytest scripts/web/smoke_test.py -v
 
 It opens the page with `?a11y=1`, which the web bootstrap reads to keep
 Flutter's semantics tree on from the first frame; Playwright finds every
-tile, field and button through that tree.
+tile, field and button through that tree. Every page it opens also fails
+if it contacted Google's sign-in.
 
 Chromium is left out unless `SMOKE_BROWSERS` names it
 (`SMOKE_BROWSERS=chromium,firefox,webkit`). CI's runners give it only
@@ -350,9 +374,10 @@ changing how the web app uses its database.
 
 ## CI
 
-- `web-build` runs `scripts/web/build_web.sh`, builds the bundle's Dockerfile
-  once so it cannot rot (never pushed) and uploads `build/web` as the
-  `web-bundle` artifact.
+- `web-build` runs `scripts/web/build_web.sh`, builds the container image
+  from it with `scripts/web/build_web_image.sh` (both machine types, started
+  and checked, never pushed) and uploads `build/web` as the `web-bundle`
+  artifact.
 - `web-tests` starts two MinIO containers (one admitting every origin, one
   admitting only another site, which proves the CORS diagnoser's failure
   shape in a real browser), seeds the library and runs the browser suite,

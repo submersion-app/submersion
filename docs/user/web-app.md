@@ -17,6 +17,10 @@ site as on any other. You can also host a copy yourself, or use one
 someone you trust hosts; that is described in the guide shipped inside
 the bundle (`HOSTING.md` in `Submersion-<version>-Web.zip` on the
 [releases page](https://github.com/submersion-app/submersion/releases)).
+If you run containers, every stable release is also ready to run as
+`ghcr.io/submersion-app/submersion-web`; the
+[hosting guide](https://github.com/submersion-app/submersion/blob/main/web_hosting/HOSTING.md#a-container)
+has the command.
 
 ## Opening it
 
@@ -328,6 +332,11 @@ uses the slower storage path). The browser's Google sign-in
 lasts about an hour and cannot be kept across visits, so Google asks you
 to sign in to the site on each visit; while the tab is open the app renews
 quietly, and when it cannot, the sync status asks you to sign in again.
+
+The app loads Google's sign-in script only when Google Drive is used, so
+syncing any other way, or not at all, sends nothing to Google's sign-in. If
+the browser blocks Google's sign-in window the first time, choose Google
+Drive again, or allow pop-ups for the site.
 
 ## Encrypted libraries
 

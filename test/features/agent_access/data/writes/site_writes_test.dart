@@ -242,6 +242,29 @@ void main() {
         );
       });
 
+      // The editor refuses these too; ranges that only touch are fine.
+      test('ranges that overlap, naming the day', () {
+        Map<String, Object?> sat(int secondOpens) => withSchedule({
+          'days': {
+            'sat': [
+              [480, 720],
+              [secondOpens, 1020],
+            ],
+          },
+        });
+        expect(
+          () => parse(sat(660)),
+          throwsA(
+            isA<FieldRefusal>().having(
+              (e) => e.reason,
+              'reason',
+              contains('sat'),
+            ),
+          ),
+        );
+        expect(parse(sat(720)), isA<String>());
+      });
+
       // A newer version would be stored as sent, unchecked.
       test('a version other than this one', () {
         expect(

@@ -12182,6 +12182,12 @@ abstract class AppLocalizations {
   /// **'Contact'**
   String get diveCenters_section_contact;
 
+  /// No description provided for @diveCenters_section_openingHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening hours'**
+  String get diveCenters_section_openingHours;
+
   /// No description provided for @diveCenters_section_fillHours.
   ///
   /// In en, this message translates to:
