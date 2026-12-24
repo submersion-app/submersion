@@ -759,7 +759,9 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
     final access = _libraryAccess(ref, site);
     // A connected library site needs none: an editor unlocks it, and a
     // reader suggests changes through the same control (plan 5).
-    if (!access.isLibrary || access.connected) return const [];
+    if (!access.isLibrary || access.connected || !offersLogbookChanges) {
+      return const [];
+    }
     return [
       TextButton.icon(
         icon: const Icon(Icons.link, size: 18),

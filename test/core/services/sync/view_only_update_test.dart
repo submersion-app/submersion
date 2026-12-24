@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_log_layout.dart';
 import 'package:submersion/core/services/sync/changeset_log/sync_manifest.dart';
 import 'package:submersion/core/services/sync/crypto/sync_envelope.dart';
@@ -181,6 +182,52 @@ void main() {
       await browser.sync();
 
       expect(await browser.notesOf('a'), 'Newest');
+    });
+
+    test("keeps an older device's transmitter labels off the cylinder "
+        'names', () async {
+      final tablet = await fleet.device();
+      await tablet.run(
+        () => tablet.db.customStatement(
+          'INSERT INTO transmitters (id, transmitter_serial, label, '
+          'tank_role, created_at, updated_at) '
+          "VALUES ('swift', '173691', 'Swift GPS', 'backGas', 0, 0)",
+        ),
+      );
+      await tablet.publishFullCopy();
+      await browser.sync();
+      Future<String?> name() async {
+        final row = await browser.db
+            .customSelect("SELECT tank_name FROM dive_tanks WHERE id = 't'")
+            .getSingle();
+        return row.readNullable<String>('tank_name');
+      }
+
+      // An older build files the label as the cylinder's name.
+      await phone.run(
+        () => phone.db.customStatement(
+          'INSERT INTO dive_tanks (id, dive_id, tank_name, '
+          "transmitter_serial) VALUES ('t', 'a', 'Swift GPS', '173691')",
+        ),
+      );
+      await phone.publishFullCopy();
+      await restampPeerWriterSchemaVersion(
+        fleet.store,
+        await phone.id(),
+        writerSchemaVersion: transmitterLabelClearSchemaVersion - 1,
+      );
+      expectUpToDate(await browser.sync());
+      expect(await name(), isNull, reason: 'an ordinary update clears it');
+
+      // The tablet's copy, with the transmitter, is now read after the
+      // phone's.
+      await tablet.publishFullCopy();
+      await browser.leaveStrayDive();
+      await lastCompleteWas(const Duration(days: 22));
+      expectUpToDate(await browser.sync());
+
+      expect(await browser.dives(), isNot(contains('stray')));
+      expect(await name(), isNull);
     });
 
     test('keeps the dives of a device that has no full copy', () async {

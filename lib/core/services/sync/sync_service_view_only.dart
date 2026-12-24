@@ -323,6 +323,7 @@ extension SyncServiceViewOnly on SyncService {
             count(await _applyPayloadRows(changeset, null));
           }
           if (failed > 0) throw _WholeReadFailed(failed);
+          await _clearRereadTankLabels(db);
           await _putBackAccounts(db, roster);
           final store = PeerCursorStore(db);
           await store.resetForProvider(provider.providerId);
@@ -349,6 +350,24 @@ extension SyncServiceViewOnly on SyncService {
     }
     if (marker != null) await _acceptEpoch(marker);
     return _complete(records, now);
+  }
+
+  /// Clears the transmitter labels an older device filed as cylinder names,
+  /// now that every device's transmitters are here: one can arrive after the
+  /// cylinder it names. [_sweepPeerTankLabels] cannot do it here, as it goes
+  /// by the change log and a re-read writes none. Every row is new, so the
+  /// rows' own clocks decide, as they do for a first update. Best-effort, as
+  /// that clear is.
+  Future<void> _clearRereadTankLabels(AppDatabase db) async {
+    try {
+      await clearTransmitterLabelTankNames(db, writerSchemas: _writerSchemas);
+    } catch (e, st) {
+      _log.warning(
+        'Clearing transmitter labels after a re-read failed (non-fatal)',
+        error: e,
+        stackTrace: st,
+      );
+    }
   }
 
   /// Remembers which library is being read, in both places a sync looks.

@@ -52,16 +52,17 @@ class CertificationWalletPage extends ConsumerWidget {
                   context.push('/certifications/${certification.id}');
                 },
               ),
-              ListTile(
-                leading: const Icon(Icons.edit),
-                title: Text(context.l10n.certifications_wallet_options_edit),
-                onTap: () {
-                  Navigator.pop(context);
-                  // A card has no lock to tap: Edit opens the
-                  // certification unlocked (issue #4527).
-                  context.push(certificationEditLocation(certification.id));
-                },
-              ),
+              if (offersLogbookChanges)
+                ListTile(
+                  leading: const Icon(Icons.edit),
+                  title: Text(context.l10n.certifications_wallet_options_edit),
+                  onTap: () {
+                    Navigator.pop(context);
+                    // A card has no lock to tap: Edit opens the
+                    // certification unlocked (issue #4527).
+                    context.push(certificationEditLocation(certification.id));
+                  },
+                ),
             ],
           ),
         );
