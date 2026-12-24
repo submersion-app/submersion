@@ -21608,6 +21608,7 @@
   "buddies_list_groupBy_group": "Grupo de companheiros",
   "buddies_list_groupBy_tag": "Etiqueta",
   "settings_conflict_field_buddyListGroupBy": "Companheiros: agrupamento",
+  "settings_conflict_field_buddyPickerSort": "Seleção de companheiros: ordenação",
   "settings_conflict_field_appliesToBuddies": "Disponível para companheiros",
   "settings_conflict_field_groupId": "Grupo de companheiros",
   "tags_manage_scope_buddies": "Companheiros",

@@ -74498,6 +74498,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_buddyListGroupBy => 'Buddies: grouping';
 
   @override
+  String get settings_conflict_field_buddyPickerSort => 'Buddy picker sort';
+
+  @override
   String get settings_conflict_field_appliesToBuddies => 'Offered on buddies';
 
   @override

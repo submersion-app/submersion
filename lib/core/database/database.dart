@@ -389,7 +389,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 481;
+  static const int currentSchemaVersion = 500;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2231,11 +2231,17 @@ class AppDatabase extends _$AppDatabase {
     // it (#6070); numbered 480: open PRs claim up to 477, and two of them
     // must move past it.
     480,
-    // v481: diver_settings.auto_trip_cover, whether a trip with no chosen
+    // v491: diver_settings.buddy_picker_sort, the order the diver left the
+    // Select Buddies sheet in (issue #6026). A nullable column an older peer
+    // omits, no backfill; the floor does not move. Numbered 491: main is at
+    // 480, open PRs that must pass it will take the next few, and open #6110
+    // claims 492.
+    491,
+    // v500: diver_settings.auto_trip_cover, whether a trip with no chosen
     // cover shows one of its own photos (issue #6062). Not null, default
-    // true; the floor does not move. Numbered 481: main holds 480, and open
-    // PRs claim up to 479.
-    481,
+    // true; the floor does not move. Numbered 500: main holds 491, and open
+    // PRs claim up to 495.
+    500,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

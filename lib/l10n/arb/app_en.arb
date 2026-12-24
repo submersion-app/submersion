@@ -43669,6 +43669,8 @@
   "@buddies_list_groupBy_tag": {"description": "Buddies list grouping option: by tag"},
   "settings_conflict_field_buddyListGroupBy": "Buddies: grouping",
   "@settings_conflict_field_buddyListGroupBy": {"description": "Sync conflict field: how the Buddies list is grouped"},
+  "settings_conflict_field_buddyPickerSort": "Buddy picker sort",
+  "@settings_conflict_field_buddyPickerSort": {"description": "Sync conflict field: the order the Select Buddies sheet lists buddies in"},
   "settings_conflict_field_appliesToBuddies": "Offered on buddies",
   "@settings_conflict_field_appliesToBuddies": {"description": "Sync conflict field: whether a tag is offered on buddies"},
   "settings_conflict_field_groupId": "Buddy group",

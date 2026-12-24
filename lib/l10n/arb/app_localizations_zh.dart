@@ -70871,6 +70871,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_buddyListGroupBy => '潜伴：分组';
 
   @override
+  String get settings_conflict_field_buddyPickerSort => '选择潜伴：排序';
+
+  @override
   String get settings_conflict_field_appliesToBuddies => '可用于潜伴';
 
   @override

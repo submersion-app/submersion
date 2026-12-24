@@ -75180,6 +75180,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_buddyListGroupBy => 'Buddies: groepering';
 
   @override
+  String get settings_conflict_field_buddyPickerSort =>
+      'Buddykiezer: sortering';
+
+  @override
   String get settings_conflict_field_appliesToBuddies =>
       'Aangeboden bij buddies';
 

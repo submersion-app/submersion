@@ -76881,6 +76881,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_buddyListGroupBy => 'الرفاق: التجميع';
 
   @override
+  String get settings_conflict_field_buddyPickerSort =>
+      'الرفاق: ترتيب قائمة الاختيار';
+
+  @override
   String get settings_conflict_field_appliesToBuddies => 'متاح للرفاق';
 
   @override

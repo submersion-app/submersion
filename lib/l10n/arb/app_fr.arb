@@ -21608,6 +21608,7 @@
   "buddies_list_groupBy_group": "Groupe de binômes",
   "buddies_list_groupBy_tag": "Étiquette",
   "settings_conflict_field_buddyListGroupBy": "Binômes : regroupement",
+  "settings_conflict_field_buddyPickerSort": "Sélection des binômes : tri",
   "settings_conflict_field_appliesToBuddies": "Proposée pour les binômes",
   "settings_conflict_field_groupId": "Groupe de binômes",
   "tags_manage_scope_buddies": "Binômes",

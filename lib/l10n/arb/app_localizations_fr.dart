@@ -75786,6 +75786,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Binômes : regroupement';
 
   @override
+  String get settings_conflict_field_buddyPickerSort =>
+      'Sélection des binômes : tri';
+
+  @override
   String get settings_conflict_field_appliesToBuddies =>
       'Proposée pour les binômes';
 

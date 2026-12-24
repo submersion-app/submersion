@@ -21608,6 +21608,7 @@
   "buddies_list_groupBy_group": "Buddygroep",
   "buddies_list_groupBy_tag": "Tag",
   "settings_conflict_field_buddyListGroupBy": "Buddies: groepering",
+  "settings_conflict_field_buddyPickerSort": "Buddykiezer: sortering",
   "settings_conflict_field_appliesToBuddies": "Aangeboden bij buddies",
   "settings_conflict_field_groupId": "Buddygroep",
   "tags_manage_scope_buddies": "Buddies",

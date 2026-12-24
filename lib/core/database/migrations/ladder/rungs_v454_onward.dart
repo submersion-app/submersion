@@ -106,11 +106,19 @@ extension RungsFromV454 on AppDatabase {
     if (from < 480) await _assertChecklistRecheckMinutesColumn();
     if (from < 480) await reportProgress();
 
-    // v481 (issue #6062): diver_settings.auto_trip_cover, whether a trip
+    // v491 (issue #6026): diver_settings.buddy_picker_sort, the order the
+    // diver left the Select Buddies sheet in. Nullable, no backfill (null
+    // reads as the sheet's starting order), re-asserted in beforeOpen with
+    // the other list arrangement columns. The floor does not move.
+    // Numbered 491: main is at 480, and open #6110 claims 492.
+    if (from < 491) await _assertListArrangementColumns();
+    if (from < 491) await reportProgress();
+
+    // v500 (issue #6062): diver_settings.auto_trip_cover, whether a trip
     // with no chosen cover shows one of its own photos. Not null, default
     // true, re-asserted in beforeOpen; the floor does not move. Numbered
-    // 481: main holds 480, and open PRs claim up to 479.
-    if (from < 481) await _assertAutoTripCoverColumn();
-    if (from < 481) await reportProgress();
+    // 500: main holds 491, and open PRs claim up to 495.
+    if (from < 500) await _assertAutoTripCoverColumn();
+    if (from < 500) await reportProgress();
   }
 }

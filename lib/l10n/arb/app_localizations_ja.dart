@@ -72444,6 +72444,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_buddyListGroupBy => 'バディ一覧のグループ化';
 
   @override
+  String get settings_conflict_field_buddyPickerSort => 'バディ選択の並べ替え';
+
+  @override
   String get settings_conflict_field_appliesToBuddies => 'バディで使用';
 
   @override
