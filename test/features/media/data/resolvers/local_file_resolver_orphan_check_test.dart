@@ -199,6 +199,12 @@ void main() {
         expect(await tileOf(row(type)), thumbnail(untouched: true));
       });
 
+      test('whose check breaks keeps its thumbnail', () async {
+        openFile = () async => throw StateError('not a file error');
+        expect(await tileOf(row(type)), thumbnail(untouched: true));
+        expect(verdicts, isEmpty);
+      });
+
       test('that cannot be checked in time keeps its thumbnail, and the '
           'answer still arrives', () async {
         final answer = Completer<void>();
@@ -281,6 +287,17 @@ void main() {
           await tileOf(row(type, bookmark: 'b')),
           thumbnail(untouched: false),
         );
+      });
+
+      test('on Android whose link opens again is back, unread', () async {
+        expect(
+          await tileOf(
+            row(type, localPath: null, bookmark: 'content://media/1'),
+            on: build(contentUris: true),
+          ),
+          thumbnail(untouched: false),
+        );
+        expect(platform.wholeFileReads, 0);
       });
 
       test('on Android whose link is dead is found in the library', () async {

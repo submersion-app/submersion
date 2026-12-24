@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:path/path.dart' as p;
 import 'package:submersion/features/media/data/services/local_failure.dart';
 import 'package:submersion/features/media/data/services/missing_file_check.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
@@ -240,6 +241,23 @@ void main() {
       expect(await confirm(), UnavailableKind.networkError);
       File.fromUri(dir.uri.resolve('other.jpg')).writeAsStringSync('x');
       expect(await confirm(), UnavailableKind.notFound);
+    });
+
+    test('a root that cannot be listed proves nothing', () async {
+      final root = Directory.fromUri(dir.uri.resolve('unlisted')).path;
+      final check = MissingFileCheck(
+        volumeOnline: (_) async => true,
+        lookUpFolder: (_) async {},
+      );
+
+      expect(
+        await check.confirm(
+          p.join(root, 'reef.jpg'),
+          root: root,
+          again: () async => LocalFailure.noSuchFile,
+        ),
+        UnavailableKind.networkError,
+      );
     });
   });
 }
