@@ -1595,6 +1595,47 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get equipment_firstStage_gone =>
+      'المرحلة الأولى التي ستُنقل إليها هذه التفاصيل لم تعد موجودة. ألغِ وحاول مرة أخرى.';
+
+  @override
+  String equipment_firstStage_from(String name) {
+    return 'من المرحلة الأولى: $name';
+  }
+
+  @override
+  String get equipment_firstStage_empty => 'لم تُدخل أي تفاصيل بعد';
+
+  @override
+  String equipment_firstStage_ownDetails(String details) {
+    return 'لا يزال هذا المنظم يحتفظ بتفاصيل المرحلة الأولى الخاصة به: $details';
+  }
+
+  @override
+  String get equipment_firstStage_move => 'نقل إلى المرحلة الأولى';
+
+  @override
+  String get equipment_firstStage_moveTitle =>
+      'نقل التفاصيل إلى المرحلة الأولى';
+
+  @override
+  String get equipment_firstStage_whichStages =>
+      'أي المراحل الأولى تأخذ هذه التفاصيل؟';
+
+  @override
+  String equipment_firstStage_onSet(String value) {
+    return 'في المنظم: $value';
+  }
+
+  @override
+  String equipment_firstStage_onStage(String value) {
+    return 'في المرحلة الأولى: $value';
+  }
+
+  @override
+  String get equipment_firstStage_moveAction => 'نقل';
+
+  @override
   String get equipment_components_totalsSection => 'المجموع';
 
   @override
@@ -2530,13 +2571,13 @@ class AppLocalizationsAr extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'فقط الغطسات التي تحتوي على $count أسطوانة بالضبط تحصل على هذه الأدوار، بترتيب الأسطوانات.',
+          'فقط الغطسات التي تحتوي على $count أسطوانة بالضبط تحصل على هذه الأدوار، بترتيب تسجيلها.',
       many:
-          'فقط الغطسات التي تحتوي على $count أسطوانة بالضبط تحصل على هذه الأدوار، بترتيب الأسطوانات.',
+          'فقط الغطسات التي تحتوي على $count أسطوانة بالضبط تحصل على هذه الأدوار، بترتيب تسجيلها.',
       few:
-          'فقط الغطسات التي تحتوي على $count أسطوانات بالضبط تحصل على هذه الأدوار، بترتيب الأسطوانات.',
+          'فقط الغطسات التي تحتوي على $count أسطوانات بالضبط تحصل على هذه الأدوار، بترتيب تسجيلها.',
       two:
-          'فقط الغطسات التي تحتوي على أسطوانتين بالضبط تحصل على هذين الدورين، بترتيب الأسطوانات.',
+          'فقط الغطسات التي تحتوي على أسطوانتين بالضبط تحصل على هذين الدورين، بترتيب تسجيلها.',
       one:
           'فقط الغطسات التي تحتوي على أسطوانة واحدة بالضبط تحصل على هذا الدور.',
     );

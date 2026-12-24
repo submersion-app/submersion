@@ -7,6 +7,7 @@ import 'package:submersion/core/deco/deco_ppo2_limits.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tank_enum_display.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_result.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
@@ -192,7 +193,7 @@ class PlanTankList extends ConsumerWidget {
     return Wrap(
       spacing: 8,
       runSpacing: 8,
-      children: tanks.map((tank) {
+      children: tanks.inGasOrder.map((tank) {
         final isLoopSlot =
             isCcr &&
             (tank.role == TankRole.diluent ||

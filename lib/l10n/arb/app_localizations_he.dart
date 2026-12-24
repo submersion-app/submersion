@@ -1525,6 +1525,46 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get equipment_firstStage_gone =>
+      'השלב הראשון שאליו עוברים הפרטים כבר לא קיים. בטלו ונסו שוב.';
+
+  @override
+  String equipment_firstStage_from(String name) {
+    return 'מהשלב הראשון: $name';
+  }
+
+  @override
+  String get equipment_firstStage_empty => 'עדיין לא הוזנו פרטים';
+
+  @override
+  String equipment_firstStage_ownDetails(String details) {
+    return 'הרגולטור הזה עדיין שומר פרטי שלב ראשון משלו: $details';
+  }
+
+  @override
+  String get equipment_firstStage_move => 'העברה לשלב הראשון';
+
+  @override
+  String get equipment_firstStage_moveTitle => 'העברת הפרטים לשלב הראשון';
+
+  @override
+  String get equipment_firstStage_whichStages =>
+      'אילו שלבים ראשונים יקבלו את הפרטים?';
+
+  @override
+  String equipment_firstStage_onSet(String value) {
+    return 'ברגולטור: $value';
+  }
+
+  @override
+  String equipment_firstStage_onStage(String value) {
+    return 'בשלב הראשון: $value';
+  }
+
+  @override
+  String get equipment_firstStage_moveAction => 'העברה';
+
+  @override
   String get equipment_components_totalsSection => 'סה״כ';
 
   @override
@@ -2419,7 +2459,7 @@ class AppLocalizationsHe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'רק צלילות עם בדיוק $count בלונים יקבלו את התפקידים האלה, לפי סדר הבלונים.',
+          'רק צלילות עם בדיוק $count בלונים יקבלו את התפקידים האלה, לפי הסדר שבו נרשמו.',
       one: 'רק צלילות עם בלון אחד בדיוק יקבלו את התפקיד הזה.',
     );
     return '$_temp0';
