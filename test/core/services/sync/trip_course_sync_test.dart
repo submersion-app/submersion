@@ -116,106 +116,37 @@ void main() {
     expect(await changesetCount('2026-11-30T00:00:00.000-0000'), 1);
   });
 
-  group('two devices that put a course on the same trip', () {
-    Future<List<String>> linkIds() async => [
-      for (final r in await db.select(db.tripCourses).get()) r.id,
-    ];
+  test('a batch writes over the links it holds and adds the rest', () async {
+    final record = await serializer.fetchRecord('tripCourses', 'link-1');
+    await db
+        .into(db.trips)
+        .insert(
+          TripsCompanion.insert(
+            id: 'trip-2',
+            name: 'Malta',
+            startDate: const Value(0),
+            endDate: const Value(0),
+            createdAt: 1,
+            updatedAt: 1,
+          ),
+        );
 
-    Map<String, dynamic> peerCopy(String id, {String? days}) => {
-      'id': id,
-      'tripId': 'trip-1',
-      'courseId': 'course-1',
-      'days': days,
-      'createdAt': 2,
-      'updatedAt': 2,
-      'hlc': null,
-    };
+    await serializer.upsertRecords('tripCourses', [
+      {...record!, 'days': '["2027-03-09"]', 'updatedAt': 3},
+      {...record, 'id': 'link-2', 'tripId': 'trip-2'},
+    ]);
 
-    test('settle on the peer copy when its id is lower', () async {
-      await serializer.upsertRecord(
-        'tripCourses',
-        peerCopy('link-0', days: '["2027-03-07"]'),
-      );
-      expect(await linkIds(), ['link-0']);
-      final kept = await serializer.fetchRecord('tripCourses', 'link-0');
-      expect(kept!['days'], '["2027-03-07"]');
-    });
+    final held = await serializer.fetchRecords('tripCourses', [
+      'link-1',
+      'link-2',
+    ]);
+    expect(held['link-1']!['days'], '["2027-03-09"]');
+    expect(held['link-2']!['tripId'], 'trip-2');
 
-    test('keep the local copy when its id is lower', () async {
-      await serializer.upsertRecord('tripCourses', peerCopy('link-9'));
-      expect(await linkIds(), ['link-1']);
-    });
-
-    test('settle on the lowest id within one batch too', () async {
-      await serializer.upsertRecords('tripCourses', [
-        peerCopy('link-5'),
-        peerCopy('link-0', days: '["2027-03-07"]'),
-      ]);
-      expect(await linkIds(), ['link-0']);
-    });
-
-    Future<void> stampLocal({String? days, String? hlc}) async {
-      await (db.update(db.tripCourses)..where((t) => t.id.equals('link-1')))
-          .write(TripCoursesCompanion(days: Value(days), hlc: Value(hlc)));
-    }
-
-    const older = '2026-12-01T00:00:00.000-0000';
-    const newer = '2026-12-02T00:00:00.000-0000';
-
-    test('keep newer days from the copy that gives way', () async {
-      // Marking stamps the row's own clock, so the stamp comes after it.
-      await SyncRepository().markRecordPending(
-        entityType: 'tripCourses',
-        recordId: 'link-1',
-        localUpdatedAt: 1,
-      );
-      await stampLocal(days: '["2027-03-04"]', hlc: newer);
-      await serializer.upsertRecord('tripCourses', {
-        ...peerCopy('link-0'),
-        'hlc': older,
-      });
-      expect(await linkIds(), ['link-0']);
-      final kept = await serializer.fetchRecord('tripCourses', 'link-0');
-      expect(kept!['days'], '["2027-03-04"]');
-      // The days chosen here still go out, under the id that survived.
-      final marks = await db
-          .customSelect(
-            'SELECT record_id FROM sync_records '
-            "WHERE entity_type = 'tripCourses'",
-          )
-          .get();
-      expect(marks.map((r) => r.read<String>('record_id')), ['link-0']);
-    });
-
-    test('take newer days from the copy that is skipped', () async {
-      await stampLocal(hlc: older);
-      await serializer.upsertRecord('tripCourses', {
-        ...peerCopy('link-9', days: '["2027-03-07"]'),
-        'hlc': newer,
-      });
-      expect(await linkIds(), ['link-1']);
-      final kept = await serializer.fetchRecord('tripCourses', 'link-1');
-      expect(kept!['days'], '["2027-03-07"]');
-    });
-
-    test('take the newest days within one batch', () async {
-      await stampLocal(hlc: older);
-      await serializer.upsertRecords('tripCourses', [
-        {...peerCopy('link-0'), 'hlc': older},
-        {...peerCopy('link-5', days: '["2027-03-08"]'), 'hlc': newer},
-      ]);
-      expect(await linkIds(), ['link-0']);
-      final kept = await serializer.fetchRecord('tripCourses', 'link-0');
-      expect(kept!['days'], '["2027-03-08"]');
-    });
-
-    test('still update a copy arriving again under its own id', () async {
-      await serializer.upsertRecords('tripCourses', [
-        {...peerCopy('link-1'), 'days': '["2027-03-09"]', 'updatedAt': 3},
-      ]);
-      final row = await serializer.fetchRecord('tripCourses', 'link-1');
-      expect(row!['days'], '["2027-03-09"]');
-    });
+    // Days cleared on the other device are cleared here.
+    await serializer.upsertRecords('tripCourses', [record]);
+    final cleared = await serializer.fetchRecord('tripCourses', 'link-1');
+    expect(cleared!['days'], isNull);
   });
 
   test('the payload carries the links under its key', () {

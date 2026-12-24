@@ -165,7 +165,7 @@ class TripCourseRepository {
 
 - [ ] **Step 1: Write the failing tests.** Sync: every case of `trip_site_wish_sync_test.dart`, with `days` in place of the tick. Agent: link, set days, clear days, unlink; linking a linked pair answers the stored id; a day that is not a date is refused. Records: another diver's link on a shared trip is never read.
 - [ ] **Step 2: Run them.** Expected: FAIL, unknown entity.
-- [ ] **Step 3: Implement.** The lowest id survives with the days and clocks of the copy changed last. The read entity's scope goes through the course's owner, not the trip. Add the three coverage entries for `applyChanges`, `deleteByTripId` and `deleteByCourseId`.
+- [ ] **Step 3: Implement.** A link's id is made from its trip and course, so two devices write one row and the copy changed last stands. The read entity's scope goes through the course's owner, not the trip. Add the three coverage entries for `applyChanges`, `deleteByTripId` and `deleteByCourseId`.
 - [ ] **Step 4: Run them**, with `conflict_field_catalogue_coverage_test.dart`, `record_catalog_guard_test.dart`, `media_clock_guard_test.dart` and `test/tool/demo_data/coverage_test.dart`, since a new table must be listed in each. Expected: PASS.
 - [ ] **Step 5: Commit.** `feat(sync): sync the courses of a trip, and let agents set them`
 
@@ -206,10 +206,10 @@ SittingList<Trip, TripCourseLink> tripCourseLinks({
   required Future<String?> Function() viewer,
 });
 List<TripCourseLink> withCoursesSet(List<TripCourseLink> links, List<String> courseIds,
-    {required String tripId, required String Function() newId, required DateTime now});
+    {required String tripId, required DateTime now});
 List<TripCourseLink> withCourseDay(List<TripCourseLink> links, String courseId, DateTime day, {required bool on});
 List<TripCourseLink> withDayCourses(List<TripCourseLink> links, DateTime day, List<String> courseIds,
-    {required String tripId, required String Function() newId, required DateTime now});
+    {required String tripId, required DateTime now});
 String? tripCourseDayText(AppLocalizations l10n, TripCourse course, DaySpan? span, {required bool dated});
 
 /// Rebuilds with the trip's courses and day span: the sitting's while

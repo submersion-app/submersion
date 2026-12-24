@@ -9,7 +9,6 @@ DateTime _mar(int day) => DateTime(2027, 3, day);
 
 TripCourseLink _link(String courseId, [List<DateTime> days = const []]) =>
     TripCourseLink(
-      id: 'l-$courseId',
       tripId: 'trip',
       courseId: courseId,
       days: days,
@@ -19,10 +18,6 @@ TripCourseLink _link(String courseId, [List<DateTime> days = const []]) =>
 
 /// The courses of a trip as its sitting changes them (issue #5913).
 void main() {
-  var minted = 0;
-  String newId() => 'new-${minted++}';
-  setUp(() => minted = 0);
-
   group('withCoursesSet', () {
     test('keeps the days of courses that stay, adds new ones with none, and '
         'drops the rest', () {
@@ -33,13 +28,12 @@ void main() {
         ],
         ['rescue', 'deep'],
         tripId: 'trip',
-        newId: newId,
         now: _now,
       );
       expect(next.map((l) => l.courseId), ['rescue', 'deep']);
       expect(next.first, _link('rescue', [_mar(13)]));
       expect(next.last.days, isEmpty);
-      expect(next.last.id, 'new-0');
+      expect(next.last.id, _link('deep').id);
       expect(next.last.tripId, 'trip');
       expect(next.last.createdAt, _now);
     });
@@ -51,15 +45,8 @@ void main() {
       String courseId,
       DateTime day, {
       required bool on,
-    }) => withCourseDay(
-      links,
-      courseId,
-      day,
-      on: on,
-      tripId: 'trip',
-      newId: newId,
-      now: _now,
-    );
+    }) =>
+        withCourseDay(links, courseId, day, on: on, tripId: 'trip', now: _now);
 
     test('adds a day in order, and takes one off', () {
       final links = [
@@ -97,7 +84,6 @@ void main() {
         _mar(13),
         ['rescue', 'deep'],
         tripId: 'trip',
-        newId: newId,
         now: _now,
       );
       expect(next.map((l) => l.courseId), ['rescue', 'deep']);
@@ -114,7 +100,6 @@ void main() {
         _mar(13),
         const [],
         tripId: 'trip',
-        newId: newId,
         now: _now,
       );
       expect(next[0].days, [_mar(14)]);

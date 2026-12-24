@@ -1,7 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
@@ -27,8 +26,6 @@ import 'package:submersion/features/trips/presentation/widgets/itinerary/trip_it
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/sitting_list.dart';
-
-const _uuid = Uuid();
 
 /// Itinerary tab showing the day-by-day timeline of a trip, any type
 /// (#2845): Generate fills the dates, each day opens its edit sheet.
@@ -137,14 +134,7 @@ class TripItineraryTab extends ConsumerWidget {
     if (links == null) return;
     list.set(
       session,
-      withDayCourses(
-        links,
-        day,
-        courseIds,
-        tripId: tripId,
-        newId: _uuid.v4,
-        now: clock.now(),
-      ),
+      withDayCourses(links, day, courseIds, tripId: tripId, now: clock.now()),
     );
   }
 

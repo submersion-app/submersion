@@ -1,7 +1,6 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
@@ -13,8 +12,6 @@ import 'package:submersion/features/trips/presentation/providers/trip_course_pro
 import 'package:submersion/features/trips/presentation/widgets/trip_picker_sheet.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
-
-const _uuid = Uuid();
 
 /// What the trip picker closes with when the diver asks for a new trip.
 const _newTrip = '';
@@ -79,7 +76,6 @@ class _CourseTripsEditorState extends ConsumerState<CourseTripsEditor> {
     _list.set(_session, [
       ...links,
       TripCourseLink(
-        id: _uuid.v4(),
         tripId: tripId,
         courseId: _session.stored.id,
         createdAt: now,

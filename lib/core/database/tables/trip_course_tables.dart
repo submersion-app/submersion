@@ -12,8 +12,8 @@ import 'package:submersion/core/database/tables/trip_tables.dart';
 /// issue #5913). A course is also on a trip through the dives logged for it
 /// there, which is read from the dives and never stored here. Both parents
 /// cascade: a link means nothing without its trip or its course. A course is
-/// on a trip once, and sync settles two devices' copies of one pair on the
-/// lowest id.
+/// on a trip once, and its id is made from the two (`tripCourseLinkId`), so
+/// two devices that put it there write one row.
 @DataClassName('TripCourseRow')
 class TripCourses extends Table {
   // coverage:ignore-start

@@ -77,7 +77,6 @@ void main() {
     List<DateTime> days = const [],
   }) => container.read(tripCourseRepositoryProvider).applyChanges(const [], [
     TripCourseLink(
-      id: '$tripId-$course',
       tripId: tripId,
       courseId: course,
       days: days,
@@ -197,7 +196,7 @@ void main() {
       expect(found.map((t) => t.trip.id), ['someday', 'later', 'red']);
       expect(found[0].days, isEmpty);
       expect(found[1].link, isNull);
-      expect(found[2].link!.id, 'red-rescue');
+      expect(found[2].link!.tripId, 'red');
       expect(found[2].days, {mar(13), mar(14)});
     });
 

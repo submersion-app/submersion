@@ -65,12 +65,17 @@ already logged for a course on a trip connect the two by themselves.
 are chosen. Dates are written as text so that a day never shifts with the
 time zone, and are not tied to itinerary rows.
 
-It follows `trip_site_wishes` (v409) throughout: a full synced entity
-(`tripCourses`) with its own clock, tracked by the change log under its trip,
-tombstoned when its trip, course or diver is deleted. When two devices link
-the same pair while apart, the lowest id survives and carries the days of
-whichever copy changed last. The change is additive, so the compatibility
-floor does not move.
+It follows `trip_site_wishes` (v409): a full synced entity (`tripCourses`)
+with its own clock, tracked by the change log under its trip, tombstoned when
+its trip, course or diver is deleted. The change is additive, so the
+compatibility floor does not move.
+
+Unlike a wish, a link's id is made from its trip and its course, as the id of
+a dive's course link is. Two devices that link the same pair while apart
+write one row, and the copy changed last stands with its days; the days of the
+other copy are not joined to it. An id of its own per device would leave the
+copy that gave way in that device's log, where a new device could read it
+after the link was removed and put the course back.
 
 The schema version is the next one free of both main and the open PRs when
 the branch is pushed. On 2026-12-22 main is at 462 and several open PRs claim

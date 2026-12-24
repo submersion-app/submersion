@@ -26,7 +26,6 @@ void main() {
     String tripId = 't',
     List<DateTime> days = const [],
   }) => TripCourseLink(
-    id: '$tripId-$courseId',
     tripId: tripId,
     courseId: courseId,
     days: days,
@@ -56,7 +55,7 @@ void main() {
     ).single;
 
     expect(only.course.id, 'a');
-    expect(only.link?.id, 't-a');
+    expect(only.link?.tripId, 't');
     expect(only.fromDivesOnly, isFalse);
     expect(only.sideTripId, isNull);
     expect(only.days, {mar(15)});

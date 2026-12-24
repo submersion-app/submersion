@@ -126,14 +126,12 @@ class TripCourseRepository {
 
   /// Writes [current] over [loaded], as a trip's or a course's sitting saves
   /// its links: those missing from [current] are deleted, those with other
-  /// days updated and new ones added, keeping their ids. Answers whether any
-  /// row changed.
+  /// days updated and new ones added. Answers whether any row changed.
   ///
   /// What another device did meanwhile stands: a course already put on the
   /// trip there takes the new link's days rather than a second row, days added
   /// or taken off there stay so, and a link, course or trip deleted there
-  /// stays deleted. A link found under another id, as a sync leaves it when
-  /// two devices made the same one, is still the link meant here.
+  /// stays deleted.
   Future<bool> applyChanges(
     List<TripCourseLink> loaded,
     List<TripCourseLink> current,
@@ -166,8 +164,6 @@ class TripCourseRepository {
     }
     final now = DateTime.now().millisecondsSinceEpoch;
     var wrote = removed.isNotEmpty;
-    // Removals first: a course taken off and put back in one save frees its
-    // pair before the new link claims it.
     if (removed.isNotEmpty) await _delete((t) => t.id.isIn(removed));
     for (final link in current) {
       final was = before[link.id];
@@ -180,16 +176,9 @@ class TripCourseRepository {
     return wrote;
   }
 
-  /// The row of [link]: by its id, else by its trip and course.
-  Future<TripCourseRow?> _stored(TripCourseLink link) async =>
-      await (_db.select(
-        _db.tripCourses,
-      )..where((t) => t.id.equals(link.id))).getSingleOrNull() ??
-      await (_db.select(_db.tripCourses)..where(
-            (t) =>
-                t.tripId.equals(link.tripId) & t.courseId.equals(link.courseId),
-          ))
-          .getSingleOrNull();
+  Future<TripCourseRow?> _stored(TripCourseLink link) => (_db.select(
+    _db.tripCourses,
+  )..where((t) => t.id.equals(link.id))).getSingleOrNull();
 
   /// Takes the days off that [link] no longer has of [was], and adds its new
   /// ones; the row's others stay.
@@ -225,6 +214,12 @@ class TripCourseRepository {
       _db.courses,
     )..where((c) => c.id.equals(link.courseId))).getSingleOrNull();
     if (trip == null || course == null) return false;
+    // A link put back has the id it had, whose old removal must not go on
+    // taking it off other devices.
+    await _syncRepository.removeDeletion(
+      entityType: tripCourseEntity,
+      recordId: link.id,
+    );
     await _db
         .into(_db.tripCourses)
         .insert(
@@ -352,7 +347,6 @@ class TripCourseRepository {
       tripDay(DateTime.fromMillisecondsSinceEpoch(millis, isUtc: true));
 
   TripCourseLink _fromRow(TripCourseRow row) => TripCourseLink(
-    id: row.id,
     tripId: row.tripId,
     courseId: row.courseId,
     days: decodeCourseDays(row.days),

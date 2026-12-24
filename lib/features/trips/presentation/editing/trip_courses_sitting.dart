@@ -33,7 +33,6 @@ List<TripCourseLink> withCoursesSet(
   List<TripCourseLink> links,
   List<String> courseIds, {
   required String tripId,
-  required String Function() newId,
   required DateTime now,
 }) {
   final wanted = courseIds.toSet();
@@ -42,7 +41,7 @@ List<TripCourseLink> withCoursesSet(
     for (final l in links)
       if (wanted.contains(l.courseId)) l,
     for (final id in wanted)
-      if (!held.contains(id)) _newLink(newId(), tripId, id, const [], now),
+      if (!held.contains(id)) _newLink(tripId, id, const [], now),
   ];
 }
 
@@ -55,7 +54,6 @@ List<TripCourseLink> withCourseDay(
   DateTime day, {
   required bool on,
   required String tripId,
-  required String Function() newId,
   required DateTime now,
 }) => [
   for (final l in links)
@@ -64,7 +62,7 @@ List<TripCourseLink> withCourseDay(
     else
       l,
   if (on && !links.any((l) => l.courseId == courseId))
-    _newLink(newId(), tripId, courseId, [tripDay(day)], now),
+    _newLink(tripId, courseId, [tripDay(day)], now),
 ];
 
 /// The courses [links] have on the calendar day [day], for a choice of them
@@ -82,7 +80,6 @@ List<TripCourseLink> withDayCourses(
   DateTime day,
   List<String> courseIds, {
   required String tripId,
-  required String Function() newId,
   required DateTime now,
 }) {
   final wanted = courseIds.toSet();
@@ -96,8 +93,7 @@ List<TripCourseLink> withDayCourses(
           days: _withDay(l.days, day, on: wanted.contains(l.courseId)),
         ),
     for (final id in wanted)
-      if (!held.contains(id))
-        _newLink(newId(), tripId, id, [tripDay(day)], now),
+      if (!held.contains(id)) _newLink(tripId, id, [tripDay(day)], now),
   ];
 }
 
@@ -111,13 +107,11 @@ List<DateTime> _withDay(List<DateTime> days, DateTime day, {required bool on}) {
 }
 
 TripCourseLink _newLink(
-  String id,
   String tripId,
   String courseId,
   List<DateTime> days,
   DateTime now,
 ) => TripCourseLink(
-  id: id,
   tripId: tripId,
   courseId: courseId,
   days: days,

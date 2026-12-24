@@ -18,18 +18,19 @@ void main() {
   DateTime mar(int day) => DateTime(2027, 3, day);
 
   TripCourseLink link(
-    String id,
     String courseId, {
     String tripId = 'trip',
     List<DateTime> days = const [],
   }) => TripCourseLink(
-    id: id,
     tripId: tripId,
     courseId: courseId,
     days: days,
     createdAt: t0,
     updatedAt: t0,
   );
+
+  String idOf(String courseId, {String tripId = 'trip'}) =>
+      tripCourseLinkId(tripId: tripId, courseId: courseId);
 
   Future<List<String>> ids(String sql) async => [
     for (final r
@@ -40,7 +41,7 @@ void main() {
             )
             .get())
       r.read<String>('record_id'),
-  ]..sort();
+  ];
 
   Future<List<String>> pendingIds() => ids(
     'SELECT record_id FROM sync_records '
@@ -146,26 +147,29 @@ void main() {
   tearDown(tearDownTestDatabase);
 
   group('applyChanges', () {
-    test('adds links with their days, keeping their ids', () async {
+    test('adds links with their days', () async {
       final wrote = await repository.applyChanges(const [], [
-        link('a', 'rescue', days: [mar(16), mar(15)]),
-        link('b', 'deep'),
+        link('rescue', days: [mar(16), mar(15)]),
+        link('deep'),
       ]);
 
       expect(wrote, isTrue);
-      final rows = await stored();
-      expect(rows.map((l) => l.id), ['a', 'b']);
-      expect(rows.first.days, [mar(15), mar(16)]);
-      expect(rows.last.days, isEmpty);
-      expect(rows.first.createdAt, t0);
-      expect(await pendingIds(), ['a', 'b']);
-      expect(await repository.getById('a'), rows.first);
+      final rows = {for (final l in await stored()) l.courseId: l};
+      expect(rows.keys, unorderedEquals(['rescue', 'deep']));
+      expect(rows['rescue']!.days, [mar(15), mar(16)]);
+      expect(rows['deep']!.days, isEmpty);
+      expect(rows['rescue']!.createdAt, t0);
+      expect(
+        await pendingIds(),
+        unorderedEquals([idOf('rescue'), idOf('deep')]),
+      );
+      expect(await repository.getById(idOf('rescue')), rows['rescue']);
       expect(await repository.getById('none'), isNull);
     });
 
     test('changes the days, and clears them', () async {
       await repository.applyChanges(const [], [
-        link('a', 'rescue', days: [mar(15)]),
+        link('rescue', days: [mar(15)]),
       ]);
       var rows = await stored();
       expect(
@@ -184,20 +188,20 @@ void main() {
     });
 
     test('removes a link and tombstones it', () async {
-      await repository.applyChanges(const [], [
-        link('a', 'rescue'),
-        link('b', 'deep'),
-      ]);
+      await repository.applyChanges(const [], [link('rescue'), link('deep')]);
       final loaded = await stored();
 
-      await repository.applyChanges(loaded, [loaded.last]);
+      await repository.applyChanges(loaded, [
+        for (final l in loaded)
+          if (l.courseId == 'deep') l,
+      ]);
 
-      expect((await stored()).map((l) => l.id), ['b']);
-      expect(await tombstones(), ['a']);
+      expect((await stored()).single.courseId, 'deep');
+      expect(await tombstones(), [idOf('rescue')]);
     });
 
     test('an unchanged list writes nothing', () async {
-      await repository.applyChanges(const [], [link('a', 'rescue')]);
+      await repository.applyChanges(const [], [link('rescue')]);
       final loaded = await stored();
 
       expect(await repository.applyChanges(loaded, loaded), isFalse);
@@ -205,62 +209,31 @@ void main() {
 
     test('a pair stored meanwhile is joined, not added twice', () async {
       await repository.applyChanges(const [], [
-        link('theirs', 'rescue', days: [mar(15)]),
+        link('rescue', days: [mar(15)]),
       ]);
 
       await repository.applyChanges(const [], [
-        link('mine', 'rescue', days: [mar(16)]),
+        link('rescue', days: [mar(16)]),
       ]);
 
-      final only = (await stored()).single;
-      expect(only.id, 'theirs');
-      expect(only.days, [mar(15), mar(16)]);
-      expect(await pendingIds(), ['theirs']);
+      expect((await stored()).single.days, [mar(15), mar(16)]);
+      expect(await pendingIds(), [idOf('rescue')]);
     });
 
     test('a pair stored meanwhile with those days writes nothing', () async {
       await repository.applyChanges(const [], [
-        link('theirs', 'rescue', days: [mar(15)]),
+        link('rescue', days: [mar(15)]),
       ]);
 
       expect(
-        await repository.applyChanges(const [], [link('mine', 'rescue')]),
+        await repository.applyChanges(const [], [link('rescue')]),
         isFalse,
       );
     });
 
-    group('when sync settled the pair on another id', () {
-      late List<TripCourseLink> loaded;
-      setUp(() async {
-        await repository.applyChanges(const [], [
-          link('mine', 'rescue', days: [mar(14)]),
-        ]);
-        loaded = await stored();
-        await (db.update(db.tripCourses)..where((t) => t.id.equals('mine')))
-            .write(const TripCoursesCompanion(id: Value('lower')));
-      });
-
-      test('days chosen here reach the row that stayed', () async {
-        final wrote = await repository.applyChanges(loaded, [
-          loaded.single.copyWith(days: [mar(14), mar(15)]),
-        ]);
-
-        expect(wrote, isTrue);
-        final only = (await stored()).single;
-        expect(only.id, 'lower');
-        expect(only.days, [mar(14), mar(15)]);
-      });
-
-      test('a removal takes that row off', () async {
-        expect(await repository.applyChanges(loaded, const []), isTrue);
-        expect(await stored(), isEmpty);
-        expect(await tombstones(), ['lower']);
-      });
-    });
-
     test('a day another device added or removed stands', () async {
       await repository.applyChanges(const [], [
-        link('a', 'rescue', days: [mar(13), mar(14)]),
+        link('rescue', days: [mar(13), mar(14)]),
       ]);
       final loaded = await stored();
       await repository.applyChanges(loaded, [
@@ -275,7 +248,7 @@ void main() {
     });
 
     test('removing a link already gone writes nothing', () async {
-      await repository.applyChanges(const [], [link('a', 'rescue')]);
+      await repository.applyChanges(const [], [link('rescue')]);
       final loaded = await stored();
       await repository.applyChanges(loaded, const []);
 
@@ -283,18 +256,34 @@ void main() {
     });
 
     test('a course removed and added again in one save is kept', () async {
-      await repository.applyChanges(const [], [link('a', 'rescue')]);
+      await repository.applyChanges(const [], [
+        link('rescue', days: [mar(15)]),
+      ]);
 
-      await repository.applyChanges(await stored(), [link('b', 'rescue')]);
+      await repository.applyChanges(await stored(), [link('rescue')]);
 
-      expect((await stored()).map((l) => l.id), ['b']);
-      expect(await tombstones(), ['a']);
+      expect((await stored()).single.days, isEmpty);
+      expect(await tombstones(), isEmpty);
+    });
+
+    test('a course removed and put back later is removed nowhere', () async {
+      await repository.applyChanges(const [], [link('rescue')]);
+      await repository.applyChanges(await stored(), const []);
+      expect(await tombstones(), [idOf('rescue')]);
+
+      await repository.applyChanges(const [], [
+        link('rescue', days: [mar(16)]),
+      ]);
+
+      expect((await stored()).single.days, [mar(16)]);
+      expect(await tombstones(), isEmpty);
+      expect(await pendingIds(), [idOf('rescue')]);
     });
 
     test('a course or trip deleted meanwhile is skipped', () async {
       final wrote = await repository.applyChanges(const [], [
-        link('a', 'gone'),
-        link('b', 'rescue', tripId: 'gone'),
+        link('gone'),
+        link('rescue', tripId: 'gone'),
       ]);
 
       expect(wrote, isFalse);
@@ -302,7 +291,7 @@ void main() {
     });
 
     test('a link deleted meanwhile is not brought back by a day', () async {
-      await repository.applyChanges(const [], [link('a', 'rescue')]);
+      await repository.applyChanges(const [], [link('rescue')]);
       final loaded = await stored();
       await repository.applyChanges(loaded, const []);
 
@@ -316,35 +305,35 @@ void main() {
 
     test("another diver's link is not read or touched", () async {
       await repository.applyChanges(const [], [
-        link('bens', 'bens', days: [mar(14)]),
-        link('a', 'rescue'),
+        link('bens', days: [mar(14)]),
+        link('rescue'),
       ]);
-      expect((await stored()).map((l) => l.id), ['a']);
+      expect((await stored()).single.courseId, 'rescue');
 
       await repository.applyChanges(await stored(), const []);
 
       final bens = (await stored('ben')).single;
-      expect(bens.id, 'bens');
+      expect(bens.courseId, 'bens');
       expect(bens.days, [mar(14)]);
-      expect(await tombstones(), ['a']);
+      expect(await tombstones(), [idOf('rescue')]);
     });
   });
 
   test("a trip's links with its side trips'", () async {
     await repository.applyChanges(const [], [
-      link('a', 'rescue'),
-      link('s', 'deep', tripId: 'side'),
-      link('sb', 'bens', tripId: 'side'),
+      link('rescue'),
+      link('deep', tripId: 'side'),
+      link('bens', tripId: 'side'),
     ]);
 
     final links = await repository.getWithSideTrips('trip', diverId: 'ana');
-    expect(links.map((l) => l.id), unorderedEquals(['a', 's']));
+    expect(links.map((l) => l.courseId), unorderedEquals(['rescue', 'deep']));
     expect(
       (await repository.getWithSideTrips(
         'side',
         diverId: 'ana',
-      )).map((l) => l.id),
-      ['s'],
+      )).map((l) => l.courseId),
+      ['deep'],
     );
     expect((await repository.getByCourseId('rescue')).map((l) => l.tripId), [
       'trip',
@@ -420,7 +409,7 @@ void main() {
       await db.customStatement('DROP TABLE trip_courses');
 
       await expectLater(
-        repository.applyChanges(const [], [link('a', 'rescue')]),
+        repository.applyChanges(const [], [link('rescue')]),
         failure,
       );
     });
@@ -428,26 +417,23 @@ void main() {
 
   test("deleting the trip tombstones every diver's links", () async {
     await repository.applyChanges(const [], [
-      link('a', 'rescue'),
-      link('b', 'bens'),
-      link('s', 'deep', tripId: 'side'),
+      link('rescue'),
+      link('bens'),
+      link('deep', tripId: 'side'),
     ]);
 
     await TripRepository().deleteTrip('trip');
 
-    expect(await tombstones(), ['a', 'b']);
-    expect(await repository.getById('s'), isNotNull);
+    expect(await tombstones(), unorderedEquals([idOf('rescue'), idOf('bens')]));
+    expect(await repository.getById(idOf('deep', tripId: 'side')), isNotNull);
   });
 
   test('deleting the course tombstones its links', () async {
-    await repository.applyChanges(const [], [
-      link('a', 'rescue'),
-      link('b', 'deep'),
-    ]);
+    await repository.applyChanges(const [], [link('rescue'), link('deep')]);
 
     await CourseRepository().deleteCourse('rescue');
 
-    expect(await tombstones(), ['a']);
-    expect((await stored()).map((l) => l.id), ['b']);
+    expect(await tombstones(), [idOf('rescue')]);
+    expect((await stored()).single.courseId, 'deep');
   });
 }

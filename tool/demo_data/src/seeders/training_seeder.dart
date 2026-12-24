@@ -249,7 +249,6 @@ class TrainingLinksSeeder implements DemoSeeder {
       for (final MapEntry(key: (tripId, courseId), value: chosen)
           in days.entries)
         TripCourseLink(
-          id: 'demo-trip-course-$tripId-$courseId',
           tripId: tripId,
           courseId: courseId,
           days: chosen.toList()..sort(),

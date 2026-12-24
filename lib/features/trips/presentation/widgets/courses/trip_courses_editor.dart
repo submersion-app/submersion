@@ -1,6 +1,5 @@
 import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
-import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
@@ -16,8 +15,6 @@ import 'package:submersion/features/trips/presentation/widgets/courses/trip_cour
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
-
-const _uuid = Uuid();
 
 /// The Courses card open (issue #5913): each course with a chip per day of
 /// the trip, and Add course, which opens the course checklist. A day with a
@@ -77,7 +74,6 @@ class _TripCoursesEditorState extends ConsumerState<TripCoursesEditor> {
           before,
           ids,
           tripId: _session.stored.id,
-          newId: _uuid.v4,
           now: clock.now(),
         ),
       ),
@@ -235,7 +231,6 @@ class _TripCoursesEditorState extends ConsumerState<TripCoursesEditor> {
                 day,
                 on: on,
                 tripId: _session.stored.id,
-                newId: _uuid.v4,
                 now: clock.now(),
               ),
             ),

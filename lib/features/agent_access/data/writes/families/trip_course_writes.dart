@@ -1,15 +1,11 @@
 import 'dart:convert';
 
-import 'package:uuid/uuid.dart';
-
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
 import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/trips/domain/entities/trip_course_link.dart';
 import 'package:submersion/features/trips/domain/services/trip_course_days.dart';
-
-const _uuid = Uuid();
 
 /// The courses of a trip (issue #5913), one at a time, through the
 /// repository the trip and course pages save them with. A course is on a
@@ -74,7 +70,6 @@ class TripCourseWrites extends WritableEntry {
     final courseId = values['course_id']! as String;
     final now = DateTime.now();
     final link = TripCourseLink(
-      id: _uuid.v4(),
       tripId: tripId,
       courseId: courseId,
       days: decodeCourseDays(values['days'] as String?),

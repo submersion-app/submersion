@@ -107,7 +107,6 @@ TripCourseLink fakeLink(
   String tripId = 't1',
   List<DateTime> days = const [],
 }) => TripCourseLink(
-  id: 'l-$tripId-$courseId',
   tripId: tripId,
   courseId: courseId,
   days: days,
