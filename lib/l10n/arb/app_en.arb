@@ -43444,7 +43444,7 @@
   "diveDay_inSince": "In since {time}",
   "@diveDay_inSince": {"description": "Under the timer while a dive is open: the clock time the diver entered the water", "placeholders": {"time": {"type": "String"}}},
   "diveDay_surfaceInterval": "Up for {duration}",
-  "@diveDay_surfaceInterval": {"description": "Caption under Entered water: how long since the diver last surfaced today, e.g. Up for 47min", "placeholders": {"duration": {"type": "String"}}},
+  "@diveDay_surfaceInterval": {"description": "Caption under Entered water: how long since the diver last surfaced today, e.g. Up for 47 min", "placeholders": {"duration": {"type": "String"}}},
   "diveDay_chooseDiver": "Choose a diver to mark dives.",
   "@diveDay_chooseDiver": {"description": "Shown on the Dive day page when no diver is selected, so Entered water is disabled"},
   "diveDay_locationOff": "Location is off, so dives are marked with their times only, without positions.",

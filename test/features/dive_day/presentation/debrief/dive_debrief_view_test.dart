@@ -6,13 +6,16 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/debrief_store.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/dive_debrief_view.dart';
+import 'package:submersion/features/dive_day/presentation/debrief/dive_owner_visibility_scales.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_choice_tile.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_tap_guard.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_details_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/domain/services/trip_visibility_scale.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_visibility_scale_providers.dart';
@@ -77,6 +80,7 @@ Future<_Debrief> _pump(
   Size size = const Size(390, 844),
   double textScale = 1,
   AppSettings? settings,
+  String diverId = 'a',
   List<dynamic> overrides = const [],
 }) async {
   tester.view.physicalSize = size;
@@ -119,6 +123,10 @@ Future<_Debrief> _pump(
       ),
     ),
   );
+  // The diver whose settings the page holds; [dayDive] makes dives of 'a'.
+  await ProviderScope.containerOf(
+    tester.element(find.byType(DiveDebriefView)),
+  ).read(currentDiverIdProvider.notifier).setCurrentDiver(diverId);
   await tester.pumpAndSettle();
   return debrief;
 }
@@ -172,6 +180,72 @@ void main() {
 
     expect(debrief.store.dive!.visibilityMinMeters, 6);
     expect(debrief.store.dive!.visibilityMaxMeters, 12);
+  });
+
+  testWidgets('a dive of another diver saves Good on its owner\'s scale, '
+      'not the active diver\'s', (tester) async {
+    final debrief = await _pump(
+      tester,
+      dive: dayDive('d', entry: wall(9), exit: wall(10)).copyWith(diverId: 'b'),
+      overrides: [
+        diveOwnerVisibilityScalesProvider('b').overrideWith(
+          (ref) async =>
+              const VisibilityScales.uniform(VisibilityScale.coldWater),
+        ),
+      ],
+    );
+
+    await tester.tap(_tile('Good'));
+    await tester.pumpAndSettle();
+
+    expect(debrief.store.dive!.visibilityMinMeters, 6);
+    expect(debrief.store.dive!.visibilityMaxMeters, 12);
+  });
+
+  testWidgets('a dive of another diver offers no answer until its owner\'s '
+      'scale is read', (tester) async {
+    final read = Completer<VisibilityScales>();
+    addTearDown(() {
+      if (!read.isCompleted) {
+        read.complete(const VisibilityScales.uniform(VisibilityScale.tropical));
+      }
+    });
+    final debrief = _Debrief(
+      _Store(
+        dayDive('d', entry: wall(9), exit: wall(10)).copyWith(diverId: 'b'),
+      ),
+    );
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          ...await getBaseOverrides(),
+          debriefStoreProvider.overrideWithValue(debrief.store),
+          debriefRulesCaptureProvider.overrideWithValue(
+            (context, ref, diveId) async => () async {},
+          ),
+          diveOwnerVisibilityScalesProvider(
+            'b',
+          ).overrideWith((ref) => read.future),
+        ].cast(),
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: DiveDebriefView(diveId: 'd', onClose: () {}),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('How was the visibility?'), findsOneWidget);
+    expect(_tile('Good'), findsNothing);
+
+    read.complete(const VisibilityScales.uniform(VisibilityScale.coldWater));
+    await tester.pumpAndSettle();
+    expect(_tile('Good'), findsOneWidget);
   });
 
   testWidgets('captions are in metres for a metric diver', (tester) async {

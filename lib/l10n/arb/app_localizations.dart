@@ -116873,7 +116873,7 @@ abstract class AppLocalizations {
   /// **'In since {time}'**
   String diveDay_inSince(String time);
 
-  /// Caption under Entered water: how long since the diver last surfaced today, e.g. Up for 47min
+  /// Caption under Entered water: how long since the diver last surfaced today, e.g. Up for 47 min
   ///
   /// In en, this message translates to:
   /// **'Up for {duration}'**

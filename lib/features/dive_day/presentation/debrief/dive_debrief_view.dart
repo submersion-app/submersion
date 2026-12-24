@@ -7,17 +7,20 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/domain/swell/swell_band.dart';
 import 'package:submersion/core/domain/visibility/effective_visibility_scale.dart';
 import 'package:submersion/core/domain/visibility/visibility_scale.dart';
+import 'package:submersion/core/domain/visibility/visibility_scales.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/debrief_answers.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/debrief_question_pages.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/debrief_store.dart';
+import 'package:submersion/features/dive_day/presentation/debrief/dive_owner_visibility_scales.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_tap_guard.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/swell_display.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_visibility_scale_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -244,10 +247,22 @@ class _DiveDebriefViewState extends ConsumerState<DiveDebriefView> {
 
   /// The scale [dive]'s visibility reads on, or null while its trip's scale
   /// is still being read: a tile must not save the wrong scale's metres.
+  ///
+  /// The diver's own scales are those of the dive's owner. A dive left open
+  /// by one diver can be surfaced after switching to another, and the
+  /// active diver's bands would then save the wrong metres on it.
   VisibilityScale? _visibilityScale(Dive dive) {
-    final scales = ref.watch(
-      settingsProvider.select((s) => s.visibilityScales),
-    );
+    final owner = dive.diverId;
+    final VisibilityScales scales;
+    if (owner == null || owner == ref.watch(currentDiverIdProvider)) {
+      scales = ref.watch(settingsProvider.select((s) => s.visibilityScales));
+    } else {
+      final read = ref.watch(diveOwnerVisibilityScalesProvider(owner));
+      if (read.isLoading && !read.hasValue) return null;
+      // An owner whose settings cannot be read is rated on the defaults,
+      // which are theirs until they choose otherwise.
+      scales = read.value ?? const AppSettings().visibilityScales;
+    }
     final tripId = dive.tripId ?? dive.trip?.id;
     VisibilityScale? tripScale;
     if (tripId != null) {

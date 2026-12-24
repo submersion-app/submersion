@@ -267,7 +267,7 @@ void main() {
         dives: [dayDive('a', entry: wall(9), exit: wall(10), rating: 3)],
       );
 
-      expect(find.text('Up for 47min'), findsOneWidget);
+      expect(find.text('Up for 47 min'), findsOneWidget);
     });
 
     testWidgets('the time since surfacing counts a dive logged by hand, '
@@ -286,7 +286,7 @@ void main() {
         ],
       );
 
-      expect(find.text('Up for 17min'), findsOneWidget);
+      expect(find.text('Up for 17 min'), findsOneWidget);
     });
 
     testWidgets('no current diver disables Entered water and says why', (

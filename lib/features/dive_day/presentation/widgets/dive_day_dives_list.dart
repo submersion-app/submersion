@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_day/domain/dive_day_dives.dart';
 import 'package:submersion/features/dive_day/presentation/debrief/debrief_answers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
-import 'package:submersion/features/gps_log/presentation/widgets/track_row_labels.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The least height of a row in the day's list: taller than a list tile,
@@ -116,7 +116,7 @@ class _DiveRow extends StatelessWidget {
                           )
                         else if (runtime != null)
                           Text(
-                            formatCompactDuration(runtime),
+                            formatElapsed(l10n, runtime),
                             style: theme.textTheme.titleMedium,
                           ),
                       ],

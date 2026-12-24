@@ -22,6 +22,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_draft_p
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/gps_log/presentation/gps_recording_actions.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_log_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The widest the page's content grows: on a tablet or a phone on its side
@@ -193,6 +194,15 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
     });
   }
 
+  /// What to tell the diver about a recording that did not start, or null
+  /// when it did.
+  String? _startNotice(GpsStartOutcome? outcome, AppLocalizations l10n) =>
+      switch (outcome) {
+        GpsStartOutcome.locationOff => l10n.diveDay_locationOff,
+        GpsStartOutcome.permissionDenied => l10n.diveDay_locationDenied,
+        GpsStartOutcome.started || null => null,
+      };
+
   /// Starts the day's recording. A start that throws (the track could not
   /// be written, the location plugin refused) says so: the big button would
   /// otherwise come back with nothing to show for the tap.
@@ -238,15 +248,23 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
   Future<void> _enterWaterFromReady(String diverId) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
+    var marked = true;
     try {
-      _noteStart(
-        await enterWaterStartingRecording(
-          ref,
-          l10n,
-          diverId,
-          onMarkFailed: () => _say(messenger, l10n.diveDay_saveFailed),
-        ),
+      final outcome = await enterWaterStartingRecording(
+        ref,
+        l10n,
+        diverId,
+        onMarkFailed: () {
+          marked = false;
+          _say(messenger, l10n.diveDay_saveFailed);
+        },
       );
+      _noteStart(outcome);
+      // The lasting notice sits on Ready, which a marked dive has just
+      // left: said here too, or the diver goes in not knowing the dive
+      // has its times only.
+      final notice = _startNotice(outcome, l10n);
+      if (marked && notice != null) _say(messenger, notice);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to start the recording',
@@ -341,11 +359,7 @@ class _DiveDayPageState extends ConsumerState<DiveDayPage> {
           onEnterWater: diverId == null
               ? null
               : () => _enterWaterFromReady(diverId),
-          notice: switch (_startProblem) {
-            GpsStartOutcome.locationOff => l10n.diveDay_locationOff,
-            GpsStartOutcome.permissionDenied => l10n.diveDay_locationDenied,
-            GpsStartOutcome.started || null => null,
-          },
+          notice: _startNotice(_startProblem, l10n),
           summary: dives.isEmpty
               ? null
               : DiveDaySummaryCard(

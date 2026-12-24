@@ -62,7 +62,7 @@ void main() {
 
     expect(find.text('Dive 1'), findsOneWidget);
     expect(find.textContaining('9:05'), findsOneWidget);
-    expect(find.textContaining('47min'), findsOneWidget);
+    expect(find.textContaining('47 min'), findsOneWidget);
     expect(find.text('Position saved'), findsOneWidget);
     expect(find.byIcon(Icons.location_on), findsOneWidget);
     expect(find.text('Debrief 2 of 5'), findsOneWidget);
@@ -117,7 +117,7 @@ void main() {
     ]);
 
     expect(find.text('In the water'), findsNothing);
-    expect(find.textContaining('47min'), findsOneWidget);
+    expect(find.textContaining('47 min'), findsOneWidget);
     expect(find.text('Debrief 0 of 5'), findsOneWidget);
     await tester.tap(find.text('Dive 1'));
     expect(log.debriefs, ['a']);

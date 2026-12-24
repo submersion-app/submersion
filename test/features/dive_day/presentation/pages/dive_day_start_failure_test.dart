@@ -31,6 +31,48 @@ void main() {
     );
   });
 
+  testWidgets('with location off the dive is still marked, and the diver '
+      'is told it has no positions', (tester) async {
+    final day = await pumpDiveDay(
+      tester,
+      geolocator: FakeDayGeolocator(serviceOn: false),
+    );
+
+    await tester.tap(_button('Entered water'));
+    await tester.pumpAndSettle();
+
+    expect(day.marks.calls, ['entered:a']);
+    expect(day.recorder.log, isEmpty);
+    // The lasting notice sits on Ready, which the mark has just left.
+    expect(_button('Surfaced'), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byType(SnackBar),
+        matching: find.textContaining('Location is off'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('with location off and a mark that fails, Ready keeps its '
+      'notice and only the mark is said', (tester) async {
+    final day = await pumpDiveDay(
+      tester,
+      geolocator: FakeDayGeolocator(serviceOn: false),
+    );
+    day.marks.fail = true;
+
+    await tester.tap(_button('Entered water'));
+    await tester.pumpAndSettle();
+
+    expect(_button('Start dive day'), findsOneWidget);
+    expect(find.text('That could not be saved. Try again.'), findsOneWidget);
+    expect(find.textContaining('Location is off'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+    await tester.pumpAndSettle();
+    expect(find.byType(SnackBar), findsNothing);
+  });
+
   testWidgets('when the mark fails as well, each failure is said', (
     tester,
   ) async {

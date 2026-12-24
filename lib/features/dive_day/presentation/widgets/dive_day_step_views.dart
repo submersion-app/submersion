@@ -5,11 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/theme/status_colors.dart';
+import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_day/presentation/providers/dive_day_providers.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_action_button.dart';
 import 'package:submersion/features/dive_day/presentation/widgets/dive_day_status_line.dart';
-import 'package:submersion/features/gps_log/presentation/widgets/track_row_labels.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The height a step needs before its controls can stay put above a list
@@ -252,7 +252,7 @@ class _EnterWaterButton extends ConsumerWidget {
       caption: minutes == null || minutes < 0
           ? null
           : l10n.diveDay_surfaceInterval(
-              formatCompactDuration(Duration(minutes: minutes)),
+              formatElapsed(l10n, Duration(minutes: minutes)),
             ),
       onPressed: onPressed,
     );
