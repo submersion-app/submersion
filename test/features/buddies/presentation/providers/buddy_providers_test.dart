@@ -398,6 +398,58 @@ void main() {
 
       expect((await buddyRepo.getBuddyById(buddy.id))!.isFavorite, isFalse);
     });
+
+    // A list under the buddy's page is paused, and hears of the write only
+    // after it resumes: its first frame back must know its rows are old
+    // (issue #6081).
+    test('setFavorite leaves a paused list knowing its rows are old', () async {
+      final diver = await seedCurrentDiver();
+      final buddy = await buddyRepo.createBuddy(
+        _makeBuddy(name: 'Ann', diverId: diver.id),
+      );
+      final container = makeContainer();
+      addTearDown(container.dispose);
+      final list = container.listen(allBuddiesWithDiveCountProvider, (_, _) {});
+      addTearDown(list.close);
+      await container.read(allBuddiesWithDiveCountProvider.future);
+
+      list.pause();
+      await container
+          .read(buddyListNotifierProvider.notifier)
+          .setFavorite(buddy.id, true);
+      list.resume();
+
+      expect(list.read().isLoading, isTrue);
+      final rows = await container.read(allBuddiesWithDiveCountProvider.future);
+      expect(rows.single.buddy.isFavorite, isTrue);
+    });
+
+    test('setFavorites saves every buddy and refreshes their pages '
+        '(issue #6081)', () async {
+      final diver = await seedCurrentDiver();
+      final ids = [
+        for (final name in ['Ann', 'Bo'])
+          (await buddyRepo.createBuddy(
+            _makeBuddy(name: name, diverId: diver.id),
+          )).id,
+      ];
+      final container = makeContainer();
+      addTearDown(container.dispose);
+      for (final id in ids) {
+        await container.read(buddyByIdProvider(id).future);
+      }
+
+      await container
+          .read(buddyListNotifierProvider.notifier)
+          .setFavorites(ids, true);
+
+      for (final id in ids) {
+        expect(
+          (await container.read(buddyByIdProvider(id).future))!.isFavorite,
+          isTrue,
+        );
+      }
+    });
   });
 
   group('applyBuddyWithDiveCountSorting (issue #638)', () {

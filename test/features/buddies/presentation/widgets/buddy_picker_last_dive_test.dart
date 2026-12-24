@@ -7,6 +7,7 @@ import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_group_providers.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_badge.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_picker.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
@@ -131,7 +132,7 @@ void main() {
   /// The buddy names as the sheet renders them, top to bottom.
   List<String> names(WidgetTester tester) => [
     for (final tile in tester.widgetList<ListTile>(find.byType(ListTile)))
-      if (tile.title case final BuddyName name) name.name,
+      if (tile.title case final BuddyNameWithBadge title) title.buddy.name,
   ];
 
   Finder inRow(String name, String text) => find.descendant(
@@ -321,14 +322,26 @@ void main() {
       saved: 'lastDive:descending',
       size: const Size(320, 1400),
     );
-    final star = find.descendant(
-      of: find.widgetWithText(ListTile, 'Mia Karlsson'),
-      matching: find.byIcon(Icons.star_border),
+    final title = tester.getRect(
+      find.descendant(
+        of: find.widgetWithText(ListTile, 'Mia Karlsson'),
+        matching: find.byType(BuddyName),
+      ),
     );
     final stat = tester.getRect(inRow('Mia Karlsson', 'Dec 22, 2026'));
-    final starRect = tester.getRect(star);
-    expect(stat.right, lessThanOrEqualTo(starRect.left));
-    expect(stat.center.dy, closeTo(starRect.center.dy, 4));
+    expect(stat.left, greaterThanOrEqualTo(title.right));
+    expect(stat.center.dy, closeTo(title.center.dy, 4));
+  });
+
+  testWidgets('a buddy with no dives leaves the row end to the name', (
+    tester,
+  ) async {
+    await open(tester, buddies: [entry('z', 'Zoe')]);
+    final row = find.widgetWithText(ListTile, 'Zoe');
+    expect(tester.widget<ListTile>(row).trailing, isNull);
+
+    await pick(tester, 'Dive Count', 'Last Dive');
+    expect(tester.widget<ListTile>(row).trailing, isNull);
   });
 
   group('leaving the open sort menu', () {

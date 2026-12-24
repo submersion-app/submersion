@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/providers/provider.dart';
-import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -26,6 +25,15 @@ class BuddyPickerRowStat extends ConsumerWidget {
   /// name.
   static const double _minWidthBeside = 300;
 
+  /// Whether [entry] has anything to show: a buddy with no dives has not, and
+  /// its row keeps the room for the name.
+  static bool hasStat({
+    required BuddyWithDiveCount entry,
+    required BuddySortField sortField,
+  }) => sortField == BuddySortField.lastDive
+      ? entry.lastDiveAt != null
+      : entry.diveCount > 0;
+
   /// Whether [entry]'s row has its date under the name: on a phone with
   /// large text, a date beside it leaves the name a letter or two per line.
   /// A dive count is short enough to stay beside it.
@@ -34,7 +42,8 @@ class BuddyPickerRowStat extends ConsumerWidget {
     required BuddyWithDiveCount entry,
     required BuddySortField sortField,
   }) {
-    if (sortField != BuddySortField.lastDive || entry.lastDiveAt == null) {
+    if (sortField != BuddySortField.lastDive ||
+        !hasStat(entry: entry, sortField: sortField)) {
       return false;
     }
     final textScale = MediaQuery.textScalerOf(context).scale(1);
@@ -57,14 +66,11 @@ class BuddyPickerRowStat extends ConsumerWidget {
     }
 
     final theme = Theme.of(context);
-    return Padding(
-      padding: const EdgeInsetsDirectional.only(end: Spacing.s4),
-      child: Text(
-        text,
-        semanticsLabel: semanticsLabel,
-        style: theme.textTheme.bodySmall?.copyWith(
-          color: theme.colorScheme.onSurfaceVariant,
-        ),
+    return Text(
+      text,
+      semanticsLabel: semanticsLabel,
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
       ),
     );
   }

@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart'
     show BuddyWithDiveCount;
@@ -11,6 +10,7 @@ import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/presentation/providers/dive_role_providers.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_badge.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_picker.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -130,16 +130,23 @@ void main() {
       expect(find.text('Advanced Open Water'), findsOneWidget);
     });
 
-    testWidgets('the star saves a favourite without picking the buddy '
-        '(issue #5298)', (tester) async {
+    testWidgets('a star shows on favourites only and sets nothing '
+        '(issue #6081)', (tester) async {
       final notifier = FakeBuddyListNotifier();
-      final picks = <List<BuddyWithRole>>[];
       await tester.pumpWidget(
         _buildPicker(
-          onChanged: picks.add,
+          onChanged: (_) {},
           overrides: [
             allBuddiesWithDiveCountProvider.overrideWith(
-              (ref) async => _testBuddiesWithCount,
+              (ref) async => [
+                BuddyWithDiveCount(
+                  buddy: _testBuddiesWithCount.first.buddy.copyWith(
+                    isFavorite: true,
+                  ),
+                  diveCount: 0,
+                ),
+                ..._testBuddiesWithCount.skip(1),
+              ],
             ),
             buddyListNotifierProvider.overrideWith((ref) => notifier),
           ],
@@ -148,11 +155,17 @@ void main() {
       await tester.pumpAndSettle();
       await _openSheet(tester);
 
-      await tester.tap(find.byIcon(Icons.star_border).first);
-      await tester.pumpAndSettle();
+      expect(find.byIcon(Icons.star), findsOneWidget);
+      expect(find.byIcon(Icons.star_border), findsNothing);
 
-      expect(notifier.favoriteWrites, [('1', true)]);
-      expect(picks, isEmpty);
+      // A tap there picks the buddy, as anywhere on the row.
+      await tester.tap(find.byIcon(Icons.star));
+      await tester.pumpAndSettle();
+      expect(notifier.favoriteWrites, isEmpty);
+      expect(
+        find.text('Select Role for ${_testBuddiesWithCount.first.buddy.name}'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('debounces search input by 300ms', (tester) async {
@@ -559,7 +572,7 @@ void main() {
     /// The buddy names as the sheet actually renders them, top to bottom.
     List<String> renderedNames(WidgetTester tester) => [
       for (final tile in tester.widgetList<ListTile>(find.byType(ListTile)))
-        (tile.title! as BuddyName).name,
+        (tile.title! as BuddyNameWithBadge).buddy.name,
     ];
 
     Future<void> pumpSheet(WidgetTester tester) async {

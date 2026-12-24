@@ -199,18 +199,25 @@ List<BuddyWithDiveCount> applyBuddyWithDiveCountSorting(
 /// by [sort] (issue #1336). Favorites are rendered first by callers,
 /// pinning them to the top regardless of the chosen sort field -- the same
 /// rule the "Add buddy" picker sheet already applies.
+///
+/// [placedFirst] says who goes among the favourites when that is not simply
+/// who is one now: the list keeps a buddy in place while it shows (issue
+/// #6081).
 ({List<BuddyWithDiveCount> favorites, List<BuddyWithDiveCount> others})
 pinFavoriteBuddiesToTop(
   List<BuddyWithDiveCount> buddies,
-  SortState<BuddySortField> sort,
-) {
+  SortState<BuddySortField> sort, {
+  bool Function(Buddy buddy)? placedFirst,
+}) {
+  bool isFirst(BuddyWithDiveCount b) =>
+      placedFirst?.call(b.buddy) ?? b.buddy.isFavorite;
   return (
     favorites: applyBuddyWithDiveCountSorting(
-      buddies.where((b) => b.buddy.isFavorite).toList(),
+      buddies.where(isFirst).toList(),
       sort,
     ),
     others: applyBuddyWithDiveCountSorting(
-      buddies.where((b) => !b.buddy.isFavorite).toList(),
+      buddies.where((b) => !isFirst(b)).toList(),
       sort,
     ),
   );
@@ -484,11 +491,25 @@ class BuddyListNotifier extends StateNotifier<AsyncValue<List<Buddy>>> {
   }
 
   /// Saves [buddyId]'s favourite at once, without a sitting (issue #5298).
-  /// The lists reload on the buddies table's tick, silently; only the
-  /// buddy's own page is read again here, so its star turns at once.
+  /// The lists reload on the buddies table's tick, silently; the buddy's own
+  /// page is read again here, so its star turns at once. So is the Buddies
+  /// list: under the buddy's page it is paused and would hear of the tick
+  /// only after its first frame back, which would place the buddy by its old
+  /// favourite (issue #6081).
   Future<void> setFavorite(String buddyId, bool isFavorite) async {
     await _repository.setFavorite(buddyId, isFavorite);
     _ref.invalidate(buddyByIdProvider(buddyId));
+    _ref.invalidate(allBuddiesWithDiveCountProvider);
+  }
+
+  /// Saves the favourite of every buddy in [buddyIds] at once, from the
+  /// list's selection bar (issue #6081). Like [setFavorite], the lists
+  /// reload on the table's tick.
+  Future<void> setFavorites(List<String> buddyIds, bool isFavorite) async {
+    await _repository.setFavorites(buddyIds, isFavorite);
+    for (final id in buddyIds) {
+      _ref.invalidate(buddyByIdProvider(id));
+    }
   }
 
   Future<void> deleteBuddy(String id) async {
