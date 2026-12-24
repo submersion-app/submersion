@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/not_owned_gear_provider.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_type_icon.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -102,6 +103,8 @@ class NavTrackEquipmentPickerSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final equipmentAsync = ref.watch(activeEquipmentProvider);
+    // A rented scooter records a route too (#3326).
+    final notOwned = ref.watch(notOwnedGearProvider).value ?? const [];
 
     return Column(
       children: [
@@ -129,9 +132,12 @@ class NavTrackEquipmentPickerSheet extends ConsumerWidget {
         Expanded(
           child: equipmentAsync.when(
             data: (equipmentList) {
-              final offered = equipmentList
-                  .where((e) => navTrackEquipmentPickerTypes.contains(e.type))
-                  .toList();
+              final offered =
+                  [...equipmentList, for (final gear in notOwned) gear.item]
+                      .where(
+                        (e) => navTrackEquipmentPickerTypes.contains(e.type),
+                      )
+                      .toList();
               return ListView.builder(
                 controller: scrollController,
                 itemCount: offered.length + 1,
@@ -158,7 +164,12 @@ class NavTrackEquipmentPickerSheet extends ConsumerWidget {
                       ),
                     ),
                     title: Text(item.name),
-                    subtitle: Text(item.type.localizedName(l10n)),
+                    subtitle: Text(
+                      [
+                        item.type.localizedName(l10n),
+                        if (item.isNotOwned) l10n.enum_equipmentStatus_notOwned,
+                      ].join(' · '),
+                    ),
                     selected: item.id == selectedEquipmentId,
                     onTap: () => onEquipmentSelected(item),
                   );

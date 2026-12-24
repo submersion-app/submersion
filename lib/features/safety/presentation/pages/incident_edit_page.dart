@@ -13,6 +13,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_observat
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_observation_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/not_owned_gear_provider.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_observation_sheet.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
 import 'package:submersion/features/safety/domain/entities/incident.dart';
@@ -516,7 +517,7 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
   }
 
   /// The dive's own gear first (when the incident has a dive), then the
-  /// rest of the active items, so the item that was in the water is one tap
+  /// rest of the active items and gear not owned (#3326), so the item that was in the water is one tap
   /// away and each item is listed once.
   Future<void> _pickEquipment() async {
     final l10n = context.l10n;
@@ -526,10 +527,11 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
         : await ref.read(diveProvider(diveId).future);
     final onDive = await _gearOnDive(dive);
     final active = await ref.read(activeEquipmentProvider.future);
+    final notOwned = await ref.read(notOwnedGearProvider.future);
     if (!mounted) return;
     final onDiveIds = {for (final item in onDive) item.id};
     final rest = [
-      for (final item in active)
+      for (final item in [...active, for (final g in notOwned) g.item])
         if (!onDiveIds.contains(item.id)) item,
     ];
     final chosen = await showDialog<_EquipmentChoice>(

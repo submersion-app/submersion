@@ -8,7 +8,8 @@ class _EquipmentChoice {
 }
 
 /// One row of the gear picker: the item's name with its service status, so
-/// a diver linking an incident sees whether that gear is also overdue.
+/// a diver linking an incident sees whether that gear is also overdue, or
+/// that it was not theirs (#3326).
 class _GearOption extends StatelessWidget {
   final EquipmentItem item;
   const _GearOption({required this.item});
@@ -16,7 +17,13 @@ class _GearOption extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      Flexible(child: Text(item.name)),
+      Flexible(
+        child: Text(
+          item.isNotOwned
+              ? '${item.name} · ${context.l10n.enum_equipmentStatus_notOwned}'
+              : item.name,
+        ),
+      ),
       const SizedBox(width: Spacing.s8),
       ServiceStatusIndicatorFor(
         equipmentId: item.id,

@@ -14,6 +14,7 @@ import 'package:submersion/features/equipment/domain/constants/equipment_attribu
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/not_owned_gear_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
 import 'package:submersion/features/tank_presets/presentation/providers/tank_preset_providers.dart';
@@ -88,6 +89,12 @@ Future<void> _pump(
           return equipment.where((e) => e.isFitted).toList();
         }),
         allEquipmentProvider.overrideWith((ref) async => equipment),
+        notOwnedGearProvider.overrideWith(
+          (ref) async => [
+            for (final e in equipment)
+              if (e.isNotOwned) (item: e, dives: 0, lastDive: null),
+          ],
+        ),
         if (repository != null)
           equipmentRepositoryProvider.overrideWithValue(repository),
       ].cast(),
@@ -301,6 +308,66 @@ void main() {
         label.indexOf('ID Right'),
         lessThan(label.indexOf('Apeks XTX50 Tungsten')),
       );
+    });
+  });
+
+  group('regulators not owned (#3326)', () {
+    const rental = EquipmentItem(
+      id: 'reg-rental',
+      name: 'Shop reg',
+      type: EquipmentType.regulator,
+      status: EquipmentStatus.notOwned,
+      isActive: false,
+    );
+    final rentalOption = find.textContaining(
+      'Shop reg · Not owned',
+      findRichText: true,
+    );
+
+    testWidgets('follow the diver\'s own, and are not created here', (
+      tester,
+    ) async {
+      DiveTank? changed;
+      await _pump(
+        tester,
+        equipment: const [rental, _apeks],
+        onChanged: (tank) => changed = tank,
+      );
+      await _openRegulatorPicker(tester);
+
+      expect(
+        tester.getTopLeft(rentalOption.last).dy,
+        greaterThan(tester.getTopLeft(find.text('Apeks XTX').last).dy),
+      );
+      expect(find.text("Add gear you don't own"), findsNothing);
+      await tester.tap(rentalOption.last);
+      await tester.pumpAndSettle();
+      expect(changed?.regulatorEquipmentId, 'reg-rental');
+    });
+
+    testWidgets('are offered to a diver who owns none', (tester) async {
+      await _pump(tester, equipment: const [rental]);
+      await _openRegulatorPicker(tester);
+      expect(rentalOption.hitTestable(), findsOneWidget);
+    });
+
+    testWidgets('one already chosen reads its name', (tester) async {
+      await _pump(
+        tester,
+        equipment: const [_apeks, rental],
+        tank: const DiveTank(id: 'tank-1', regulatorEquipmentId: 'reg-rental'),
+      );
+      expect(rentalOption, findsOneWidget);
+      expect(find.text('None'), findsNothing);
+    });
+
+    testWidgets('one can be added as a second regulator', (tester) async {
+      await _pump(
+        tester,
+        equipment: const [_apeks, rental],
+        tank: const DiveTank(id: 'tank-1', regulatorEquipmentId: 'reg-a'),
+      );
+      expect(find.byKey(const Key('tank-add-regulator')), findsOneWidget);
     });
   });
 

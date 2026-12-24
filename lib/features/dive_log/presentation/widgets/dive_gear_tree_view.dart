@@ -25,6 +25,7 @@ import 'package:submersion/features/equipment/presentation/utils/equipment_row_l
 import 'package:submersion/features/equipment/presentation/utils/equipment_type_icon.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_group_header.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_owner_chip.dart';
+import 'package:submersion/features/equipment/presentation/widgets/not_owned_badge.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/shared_gear_note_line.dart';
@@ -469,6 +470,11 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
         shortfall != null && shortfall.partsAvailable > shortfall.partsOnDive;
     final subtitleParts = <String>[
       ...?labels[item.id]?.subtitleParts,
+      // Where a rental came from (issue #3326). An item bought since keeps
+      // the text, which then says nothing about it.
+      if (item.isNotOwned)
+        if (item.borrowedFrom case final from?)
+          l10n.equipment_notOwned_from(from),
       if (fewerParts)
         l10n.equipment_components_countOfTotal(
           shortfall.partsOnDive,
@@ -516,7 +522,7 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
           ),
         ),
         title: Text(item.name),
-        subtitle: _rowSubtitle(subtitleParts, item.id, muted),
+        subtitle: _rowSubtitle(subtitleParts, item, muted),
         onTap: widget.onTap == null ? null : () => widget.onTap!(item),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
@@ -534,7 +540,7 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
             ServiceStatusIndicatorFor(
               equipmentId: item.id,
               density: ServiceIndicatorDensity.dot,
-              enabled: widget.showServiceStatus,
+              enabled: widget.showServiceStatus && !item.isNotOwned,
             ),
             if (widget.rowTrailing case final trailing?) trailing(item),
             // Redundant under a group heading, which already names the
@@ -600,12 +606,24 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
   }
 
   /// The row's details, and under them the shared gear note when there is
-  /// one (issue #2853). Plain text when there is no note, as before.
-  Widget? _rowSubtitle(List<String> parts, String itemId, TextStyle? muted) {
-    final note = widget.overlapNote?.call(itemId);
-    final details = parts.isEmpty
-        ? null
-        : Text(parts.join(' · '), style: muted);
+  /// one (issue #2853). Plain text when there is no note, as before. Gear
+  /// not owned leads with its badge (issue #3326): here rather than in the
+  /// trailing slot, where it would take its width from the name.
+  Widget? _rowSubtitle(
+    List<String> parts,
+    EquipmentItem item,
+    TextStyle? muted,
+  ) {
+    final note = widget.overlapNote?.call(item.id);
+    final text = parts.isEmpty ? null : Text(parts.join(' · '), style: muted);
+    final details = item.isNotOwned
+        ? Wrap(
+            spacing: Spacing.s6,
+            runSpacing: Spacing.s2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [const NotOwnedBadge(), ?text],
+          )
+        : text;
     if (note == null) return details;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
