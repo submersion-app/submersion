@@ -82,11 +82,74 @@ extension RungsFromV454 on AppDatabase {
     if (from < 465) await _assertOpenCheckSchema();
     if (from < 465) await reportProgress();
 
-    // v473: local active-energy candidates and HealthKit export receipts.
+    // v468 (issue #5887): media_diver_dismissals.video_position_ms, a
+    // dismissed diver's moment in a video, re-asserted in beforeOpen. A
+    // nullable column: the floor does not move. Numbered 468: open PRs
+    // claim 463, 464, 466 and 467.
+    if (from < 468) await _assertMediaDiverDismissalVideoPosition();
+    if (from < 468) await reportProgress();
+
+    // v477 (issue #5959): trip_costs.dives_each and course_id, and
+    // trip_cost_dives, the dives that used a cost line. Nullable columns and
+    // a new synced table, no backfill, re-asserted in beforeOpen. The floor
+    // does not move. Renumbered from 467 as main passed it.
+    if (from < 477) await _assertTripCostDivesSchema();
+    if (from < 477) await reportProgress();
+
+    // v480 (issue #6075): the diver's two answers at a checklist pause
+    // re-check, pre_dive_session_items.reconfirmed_at and
+    // recheck_failed_at, nullable with no backfill; and
+    // diver_settings.checklist_recheck_minutes, not null, default 10.
+    // Re-asserted in beforeOpen; the floor does not move. Renumbered
+    // from 471 as main passed it.
+    if (from < 480) await _assertSessionItemRecheckColumns();
+    if (from < 480) await _assertChecklistRecheckMinutesColumn();
+    if (from < 480) await reportProgress();
+
+    // v491 (issue #6026): diver_settings.buddy_picker_sort, the order the
+    // diver left the Select Buddies sheet in. Nullable, no backfill (null
+    // reads as the sheet's starting order), re-asserted in beforeOpen with
+    // the other list arrangement columns. The floor does not move.
+    // Numbered 491: main is at 480, and open #6110 claims 492.
+    if (from < 491) await _assertListArrangementColumns();
+    if (from < 491) await reportProgress();
+
+    // v500 (issue #6013): dive_centers.stamp_svg, a center's stamp as a
+    // one-colour SVG. Nullable, no backfill, so the floor does not move.
+    // Re-asserted in beforeOpen. Renumbered five times as main passed it,
+    // last from 485 (#6065): a database past a rung never runs it. Numbered
+    // 500: open pull requests claim 492 to 495, and others that main has
+    // passed will take the next few.
+    if (from < 500) await _assertDiveCenterStampColumn();
+    if (from < 500) await reportProgress();
+
+    // v513 (issue #6062): diver_settings.auto_trip_cover, whether a trip
+    // with no chosen cover shows one of its own photos. Not null, default
+    // true, re-asserted in beforeOpen; the floor does not move. Numbered
+    // 513: main holds 500, and open PRs that main has passed will take the
+    // next few.
+    if (from < 513) await _assertAutoTripCoverColumn();
+    if (from < 513) await reportProgress();
+
+    // v520 (issue #5913): trip_courses, the courses a diver takes on a trip
+    // and the days they run. A new synced table, re-asserted in beforeOpen.
+    // The floor does not move. Renumbered from 493 as main passed it.
+    if (from < 520) await _assertTripCoursesTable();
+    if (from < 520) await reportProgress();
+
+    // v533 (issue #5838): transmitters.on_rental_cylinders, whether the
+    // diver moves a transmitter between rented cylinders. Not null, default
+    // false, no backfill, re-asserted in beforeOpen. The floor does not
+    // move. Renumbered from 475 and then 492 as main passed them: a
+    // database past a rung never runs it.
+    if (from < 533) await _assertTransmitterRentalCylindersColumn();
+    if (from < 533) await reportProgress();
+
+    // v536: local active-energy candidates and HealthKit export receipts.
     // These tables are local-only and re-asserted in beforeOpen; the floor
-    // does not move. Slots v466-v472 are reserved by the related migration
-    // queue; this PR is third in the requested merge order.
-    if (from < 473) await _assertDiveEnergyTables();
-    if (from < 473) await reportProgress();
+    // does not move. v534 and v535 are the first two slots for the related
+    // course and HealthKit PRs in the coordinated merge order.
+    if (from < 536) await _assertDiveEnergyTables();
+    if (from < 536) await reportProgress();
   }
 }

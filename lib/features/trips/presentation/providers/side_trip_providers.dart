@@ -37,6 +37,18 @@ final parentTripProvider = FutureProvider.family<Trip?, String>((
   return repository.getParentTrip(tripId, diverId: diverId);
 });
 
+/// The id of the larger trip a trip is a side trip of, whether or not the
+/// active profile can see it: a diver's own cost lines there pay for their
+/// dives here all the same (issue #5959).
+final parentTripIdProvider = FutureProvider.family<String?, String>((
+  ref,
+  tripId,
+) async {
+  final repository = ref.watch(sideTripRepositoryProvider);
+  ref.invalidateSelfWhen(_tripsChanges(ref));
+  return (await repository.getParentTrip(tripId))?.id;
+});
+
 /// A trip when the active profile can see it, else null: what the trip form
 /// may name as a larger trip (issue #3658).
 final visibleTripProvider = FutureProvider.family<Trip?, String>((

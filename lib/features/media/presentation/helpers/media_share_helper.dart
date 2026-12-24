@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/export/shared/file_export_utils.dart';
@@ -12,6 +13,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/features/media/data/services/taken_share_files.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/helpers/browser_media_share.dart';
 import 'package:submersion/features/media/presentation/helpers/share_preparation.dart';
 import 'package:submersion/features/media/presentation/widgets/video_correction_failed_dialog.dart';
 import 'package:submersion/features/media/presentation/widgets/video_share_progress_dialog.dart';
@@ -38,30 +40,37 @@ final _log = LoggerService.forClass(SharePreparation);
 /// would make the bar behave differently on desktop for no gain. Where the
 /// sheet takes no files (Linux), they are saved to a folder instead (issue
 /// #3606), and a cancelled folder picker does count as not done.
+///
+/// A browser downloads each item instead ([shareMediaItemsInBrowser]).
 Future<bool> shareMediaItems(
   BuildContext context,
   WidgetRef ref,
   List<MediaItem> items, {
   Rect? anchor,
-}) => runShareFlow(
-  context,
-  anchor: anchor,
-  // Only mobile systems stop an app's encoding when it leaves the screen;
-  // a minimised desktop window keeps encoding.
-  systemStopsEncodes: HostPlatform.isIOS || HostPlatform.isAndroid,
-  // With its Cancel for a photo service's video too, whose original takes
-  // minutes to download.
-  showVideoProgress: shareShowsVideoProgress(ref, items),
-  prepare: (onProgress, cancel, backgroundEntries) => prepareShareFiles(
-    ref,
-    items,
-    onProgress: onProgress,
-    cancel: cancel,
-    backgroundEntries: backgroundEntries,
-  ),
-  originals: (failed) => originalShareFiles(ref, failed),
-  requested: items.length,
-);
+}) {
+  if (ref.read(deviceCapabilitiesProvider).isBrowser) {
+    return shareMediaItemsInBrowser(context, ref, items);
+  }
+  return runShareFlow(
+    context,
+    anchor: anchor,
+    // Only mobile systems stop an app's encoding when it leaves the screen;
+    // a minimised desktop window keeps encoding.
+    systemStopsEncodes: HostPlatform.isIOS || HostPlatform.isAndroid,
+    // With its Cancel for a photo service's video too, whose original takes
+    // minutes to download.
+    showVideoProgress: shareShowsVideoProgress(ref, items),
+    prepare: (onProgress, cancel, backgroundEntries) => prepareShareFiles(
+      ref,
+      items,
+      onProgress: onProgress,
+      cancel: cancel,
+      backgroundEntries: backgroundEntries,
+    ),
+    originals: (failed) => originalShareFiles(ref, failed),
+    requested: items.length,
+  );
+}
 
 /// The dialogs around a share (issue #3521): a spinner, or the video
 /// progress dialog with Cancel when [showVideoProgress], while [prepare]

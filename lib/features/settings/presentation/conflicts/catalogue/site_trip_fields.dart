@@ -71,6 +71,14 @@ final Map<String, ConflictField> siteTripFields = {
     (l) => l.settings_conflict_field_quantity,
     FieldKind.number,
   ),
+  'divesEach': ConflictField(
+    (l) => l.settings_conflict_field_divesEach,
+    FieldKind.number,
+  ),
+  'tripCostId': ConflictField(
+    (l) => l.settings_conflict_field_tripCostId,
+    FieldKind.reference,
+  ),
   'unitAmount': ConflictField(
     (l) => l.settings_conflict_field_unitAmount,
     FieldKind.number,
@@ -470,6 +478,10 @@ final Map<String, ConflictField> siteTripFields = {
     (l) => l.settings_conflict_field_sourceRef,
     FieldKind.shortText,
   ),
+  'stampSvg': ConflictField(
+    (l) => l.settings_conflict_field_stampSvg,
+    FieldKind.opaque,
+  ),
   'startDate': ConflictField(
     (l) => TripField.startDate.localizedDisplayName(l),
     FieldKind.date,
@@ -669,5 +681,9 @@ final Map<String, ConflictField> siteTripOverrides = {
   'tripSiteWishes.checkedOffAt': ConflictField(
     (l) => l.settings_conflict_field_checkedOffAt,
     FieldKind.dateTime,
+  ),
+  'tripCourses.days': ConflictField(
+    (l) => l.settings_conflict_field_tripCourses_days,
+    FieldKind.dayList,
   ),
 };

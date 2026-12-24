@@ -36,6 +36,10 @@ const demoCoverageExclusions = <String, String>{
   'media_fetch_diagnostics': 'device diagnostics',
   'media_repair_log': 'device repair history',
   'open_check': 'what launch remembers about the last full check',
+  'dive_energy_records':
+      'local energy candidates are derived or imported device bookkeeping',
+  'dive_energy_exports':
+      'HealthKit export receipts are device bookkeeping, not logbook data',
   'imported_files': 'import history; imports are sealed in demo mode',
   'csv_presets': 'import presets; imports are sealed in demo mode',
   'pending_photo_suggestions':

@@ -1,6 +1,11 @@
 /// Active energy candidates and HealthKit export receipts for dives.
 library;
 
+// Table classes are pure drift DSL. build_runner reads the column getter
+// bodies to generate the `$<Table>Table` subclasses, whose fields override the
+// getters, so the bodies never run and no test can cover them.
+// coverage:ignore-file
+
 import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/tables/dive_tables.dart';

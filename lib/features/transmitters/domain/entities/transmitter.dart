@@ -32,6 +32,11 @@ class Transmitter extends Equatable {
   /// not saved yet (issue #3676).
   final bool isConfigured;
 
+  /// Whether the diver moves this transmitter between rented cylinders
+  /// (issue #5838). It then names no cylinder and is set up all the same;
+  /// [equipmentId] is null while this is set.
+  final bool onRentalCylinders;
+
   /// Whether a cylinder of one of the diver's configurations names this
   /// transmitter (issue #5323). Read alongside the entry, never stored on
   /// it: such a transmitter moves between cylinders, so downloads set it up
@@ -55,6 +60,7 @@ class Transmitter extends Equatable {
     this.equipmentId,
     this.transmitterEquipmentId,
     this.isConfigured = true,
+    this.onRentalCylinders = false,
     this.onConfiguration = false,
     required this.createdAt,
     required this.updatedAt,
@@ -68,12 +74,14 @@ class Transmitter extends Equatable {
   bool get hasChannel => diveComputerId != null && channelIndex != null;
 
   /// Whether the diver set this transmitter up (issue #3676): saved it, and
-  /// named the cylinder it feeds by a gear link or a size, or placed it on a
-  /// configuration's cylinder (issue #5323). A transmitter that is not set
-  /// up is what the unknown-transmitter nudge asks about.
+  /// named the cylinder it feeds by a gear link or a size, said it goes on
+  /// rental cylinders (issue #5838), or placed it on a configuration's
+  /// cylinder (issue #5323). A transmitter that is not set up is what the
+  /// unknown-transmitter nudge asks about.
   bool get isSetUp =>
       onConfiguration ||
-      (isConfigured && (equipmentId != null || (volumeL ?? 0) > 0));
+      (isConfigured &&
+          (onRentalCylinders || equipmentId != null || (volumeL ?? 0) > 0));
 
   /// The canonical serials of [entries], for membership checks against tank
   /// serials that are normalized the same way. Rows can arrive raw through a
@@ -103,6 +111,16 @@ class Transmitter extends Equatable {
       if (t.isSetUp) ?normalizeTransmitterSerial(t.transmitterSerial),
   };
 
+  /// The canonical serials of the configured entries in [entries] that are
+  /// used on rental cylinders (issue #5838): a tank reporting one is rented,
+  /// so it is never proposed as a cylinder to add to the diver's gear. Not
+  /// one on a configuration's cylinder, whose setup is not used.
+  static Set<String> rentalCylinderSerials(Iterable<Transmitter> entries) => {
+    for (final t in entries)
+      if (t.isConfigured && t.onRentalCylinders && !t.onConfiguration)
+        ?normalizeTransmitterSerial(t.transmitterSerial),
+  };
+
   Transmitter copyWith({
     String? id,
     String? diverId,
@@ -128,6 +146,7 @@ class Transmitter extends Equatable {
     String? transmitterEquipmentId,
     bool clearTransmitterEquipmentId = false,
     bool? isConfigured,
+    bool? onRentalCylinders,
     bool? onConfiguration,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -156,6 +175,7 @@ class Transmitter extends Equatable {
         ? null
         : (transmitterEquipmentId ?? this.transmitterEquipmentId),
     isConfigured: isConfigured ?? this.isConfigured,
+    onRentalCylinders: onRentalCylinders ?? this.onRentalCylinders,
     onConfiguration: onConfiguration ?? this.onConfiguration,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
@@ -163,7 +183,8 @@ class Transmitter extends Equatable {
 
   /// This key with a transmitter's cylinder setup, marked configured: what
   /// saving one key writes onto the transmitter's other keys. A setup value
-  /// left empty clears the key's own.
+  /// left empty clears the key's own. On rental cylinders (issue #5838) the
+  /// transmitter names no cylinder, so [cylinderId] is dropped.
   Transmitter withSetup({
     required TankRole role,
     String? cylinderId,
@@ -171,10 +192,12 @@ class Transmitter extends Equatable {
     double? workingPressureBar,
     TankMaterial? material,
     String? presetName,
+    bool onRentalCylinders = false,
   }) => copyWith(
     role: role,
-    equipmentId: cylinderId,
-    clearEquipmentId: cylinderId == null,
+    equipmentId: onRentalCylinders ? null : cylinderId,
+    clearEquipmentId: onRentalCylinders || cylinderId == null,
+    onRentalCylinders: onRentalCylinders,
     volumeL: volumeL,
     clearVolumeL: volumeL == null,
     workingPressureBar: workingPressureBar,
@@ -194,6 +217,7 @@ class Transmitter extends Equatable {
     workingPressureBar: source.workingPressureBar,
     material: source.material,
     presetName: source.presetName,
+    onRentalCylinders: source.onRentalCylinders,
   );
 
   /// Timestamps are excluded: they churn on every write and would defeat
@@ -214,6 +238,7 @@ class Transmitter extends Equatable {
     equipmentId,
     transmitterEquipmentId,
     isConfigured,
+    onRentalCylinders,
     onConfiguration,
   ];
 }

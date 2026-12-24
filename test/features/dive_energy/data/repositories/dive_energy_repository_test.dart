@@ -161,6 +161,61 @@ void main() {
     expect(result.status, DiveEnergyExportStatus.skippedExternal);
     expect(sink.writes, 0);
   });
+
+  test('measured and manual candidates can be cleared and inspected', () async {
+    await repository.upsertMeasured(
+      diveId: 'dive-1',
+      activeKilocalories: 190,
+      sourceId: 'watch-1',
+      sourceName: 'Dive computer',
+      inputs: {'sampleCount': 12},
+    );
+    await repository.setManualOverride(
+      diveId: 'dive-1',
+      activeKilocalories: 200,
+      parameters: {'reason': 'dive log correction'},
+    );
+
+    expect(await repository.exportedFingerprint('dive-1'), isNull);
+    expect(await repository.exportedExternalRecordId('dive-1'), isNull);
+    expect(
+      (await repository.candidatesForDive(
+        'dive-1',
+      )).map((candidate) => candidate.provenance),
+      containsAll([DiveEnergyProvenance.measured, DiveEnergyProvenance.manual]),
+    );
+
+    await repository.clearManualOverride('dive-1');
+    expect(
+      (await repository.candidatesForDive(
+        'dive-1',
+      )).map((candidate) => candidate.provenance),
+      [DiveEnergyProvenance.measured],
+    );
+  });
+
+  test('rejects non-positive or non-finite energy values', () async {
+    expect(
+      () => repository.upsertEstimate(
+        diveId: 'dive-1',
+        activeKilocalories: 0,
+        method: 'met',
+        algorithmVersion: 'met-v1',
+        inputs: const {},
+        parameters: const {},
+      ),
+      throwsArgumentError,
+    );
+    expect(
+      () => repository.upsertImported(
+        diveId: 'dive-1',
+        activeKilocalories: double.infinity,
+        sourceId: 'source',
+        sourceName: 'Health',
+      ),
+      throwsArgumentError,
+    );
+  });
 }
 
 class _FakeSink implements DiveEnergyExportSink {

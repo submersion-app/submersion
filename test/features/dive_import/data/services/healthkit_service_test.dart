@@ -351,6 +351,100 @@ void main() {
       });
     });
 
+    group('energy export', () {
+      test('requests write access for workouts and active energy', () async {
+        when(mockHealth.configure()).thenAnswer((_) async {});
+        when(
+          mockHealth.requestAuthorization(
+            any,
+            permissions: anyNamed('permissions'),
+          ),
+        ).thenAnswer((_) async => true);
+
+        expect(await service.requestEnergyWritePermissions(), isTrue);
+
+        final requested = verify(
+          mockHealth.requestAuthorization(
+            captureAny,
+            permissions: captureAnyNamed('permissions'),
+          ),
+        ).captured;
+        expect(requested.first as List<HealthDataType>, [
+          HealthDataType.WORKOUT,
+          HealthDataType.ACTIVE_ENERGY_BURNED,
+        ]);
+        expect(requested[1] as List<HealthDataAccess>, [
+          HealthDataAccess.WRITE,
+          HealthDataAccess.WRITE,
+        ]);
+      });
+
+      test('writes a positive, ordered underwater workout', () async {
+        when(
+          mockHealth.writeWorkoutDataUUID(
+            activityType: anyNamed('activityType'),
+            start: anyNamed('start'),
+            end: anyNamed('end'),
+            totalEnergyBurned: anyNamed('totalEnergyBurned'),
+            totalEnergyBurnedUnit: anyNamed('totalEnergyBurnedUnit'),
+            title: anyNamed('title'),
+            recordingMethod: anyNamed('recordingMethod'),
+          ),
+        ).thenAnswer((_) async => 'owned-workout');
+
+        final start = DateTime.utc(2026, 1, 1, 9);
+        final end = start.add(const Duration(hours: 1));
+        expect(
+          await service.writeDiveEnergyWorkout(
+            start: start,
+            end: end,
+            activeKilocalories: 275.6,
+          ),
+          'owned-workout',
+        );
+        verify(
+          mockHealth.writeWorkoutDataUUID(
+            activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+            start: start,
+            end: end,
+            totalEnergyBurned: 276,
+            totalEnergyBurnedUnit: HealthDataUnit.KILOCALORIE,
+            title: 'Submersion dive',
+            recordingMethod: RecordingMethod.manual,
+          ),
+        ).called(1);
+      });
+
+      test('refuses invalid writes and only deletes a returned UUID', () async {
+        expect(
+          await service.writeDiveEnergyWorkout(
+            start: DateTime(2026, 1, 1, 10),
+            end: DateTime(2026, 1, 1, 9),
+            activeKilocalories: 100,
+          ),
+          isNull,
+        );
+        expect(await service.deleteOwnedDiveEnergyWorkout(''), isFalse);
+
+        when(
+          mockHealth.deleteByUUID(
+            uuid: anyNamed('uuid'),
+            type: anyNamed('type'),
+          ),
+        ).thenAnswer((_) async => true);
+        expect(
+          await service.deleteOwnedDiveEnergyWorkout('owned-workout'),
+          isTrue,
+        );
+        verify(
+          mockHealth.deleteByUUID(
+            uuid: 'owned-workout',
+            type: HealthDataType.WORKOUT,
+          ),
+        ).called(1);
+      });
+    });
+
     group('fetchDives', () {
       /// Stub every per-type query the service issues.
       void stubReads({

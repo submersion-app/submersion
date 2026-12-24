@@ -105,6 +105,8 @@ class ChannelVisionEngine implements VisionEngine {
     required int startMs,
     required int endMs,
     required int sampleIntervalMs,
+    bool animals = true,
+    bool people = false,
     // The native pass replies once for the chunk: no frame to tell.
     void Function(int ms)? onFrame,
   }) => _guard(() async {
@@ -113,6 +115,8 @@ class ChannelVisionEngine implements VisionEngine {
       'startMs': startMs,
       'endMs': endMs,
       'sampleIntervalMs': sampleIntervalMs,
+      'animals': animals,
+      'people': people,
     });
     if (reply == null) {
       throw const VisionEngineException('inference_failed', 'no reply');

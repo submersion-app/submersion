@@ -53,6 +53,8 @@ abstract class PdfTemplateBuilder {
   ///   never touch the file system.
   /// - [includeVerificationAreas]: Adds an official stamp box and large
   ///   signature blocks, for logbooks presented to an agency.
+  /// - [printCenterStamps]: Fills those stamp boxes with the stamp saved for
+  ///   each dive's center. Off, they stay empty for a hand stamp (#6013).
   /// - [diveTypesById]: The diver's `dive_types` rows, so each type prints
   ///   under the name the diver gave it (#1834). An id with no row falls
   ///   back to a name rebuilt from the id.
@@ -86,6 +88,7 @@ abstract class PdfTemplateBuilder {
     Map<String, PdfProfileSeries>? profiles,
     Uint8List? diverPhoto,
     bool includeVerificationAreas = false,
+    bool printCenterStamps = false,
     EquipmentArrangement gearArrangement = EquipmentArrangement.defaults,
     Map<String, DiveTypeEntity> diveTypesById = const {},
     Map<String, DiveRole> diveRolesById = const {},

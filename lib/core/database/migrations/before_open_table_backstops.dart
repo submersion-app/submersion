@@ -151,7 +151,7 @@ extension TableBackstopsFromV217 on AppDatabase {
 
     // v462 backstop: found divers not to be asked about (synced,
     // idempotent, issue #5887).
-    await _assertMediaDiverDismissalSchema();
+    await _assertMediaDiverDismissalVideoPosition();
 
     // v336 backstop: trip_checklists and the checklist_id backfill+drop of
     // trip_id on trip_checklist_sections/trip_checklist_items (idempotent;
@@ -164,7 +164,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v354 backstop: the dive_health_records table (issue #637; idempotent).
     await _assertDiveHealthRecordsTable();
 
-    // v463 backstop: active-energy candidates and HealthKit export receipts.
+    // v536 backstop: active-energy candidates and HealthKit export receipts.
     await _assertDiveEnergyTables();
 
     // v345 backstop: twin set pairings and their two columns (issue #4242;
@@ -178,7 +178,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v397 backstop: who sold a gear item (issue #5140; idempotent).
     await _assertEquipmentSellerColumns();
 
-    // v375 backstop: the marine life identification tables (issue #4668;
+    // v375 backstop: the marine life identification tables (issue #4678;
     // local, idempotent).
     await _assertMediaIdentificationTables();
 
@@ -222,6 +222,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v409 backstop: a trip's site wish list (synced, idempotent).
     await _assertTripSiteWishesTable();
 
+    // v520 backstop: the courses taken on a trip (synced, idempotent, issue
+    // #5913).
+    await _assertTripCoursesTable();
+
     // v422 backstop: the site type to dive type mapping (synced,
     // idempotent, issue #2026).
     await _assertSiteTypeDiveTypesTable();
@@ -230,6 +234,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // prices-as-of columns, and the centre tag junction (synced,
     // idempotent). _beforeOpen asserts the tag scope columns earlier.
     await _assertDiveCenterPricesSchema();
+
+    // v477 backstop: a cost line's dives and course (synced, idempotent,
+    // issue #5959). After the v414 backstop, which makes trip_costs.
+    await _assertTripCostDivesSchema();
 
     // v451 backstop: buddy groups, their members, buddy tags and the
     // Buddies list's grouping column (synced, idempotent, issue #5814).
