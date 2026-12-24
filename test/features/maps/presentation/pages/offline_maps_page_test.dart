@@ -14,10 +14,11 @@ void main() {
     WidgetTester tester, {
     void Function()? onRegionsRead,
     void Function()? onStatsRead,
+    // Tall enough that both sections are laid out on screen, so the order
+    // assertions below compare real positions.
+    Size size = const Size(800, 3000),
   }) async {
-    // Tall enough that the lazily built list lays out both sections, so the
-    // order assertions below compare real positions.
-    tester.view.physicalSize = const Size(800, 3000);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
 
@@ -96,6 +97,8 @@ void main() {
       tester,
       onRegionsRead: () => regionReads++,
       onStatsRead: () => statsReads++,
+      // The height of a phone: how far to pull depends on it.
+      size: const Size(800, 800),
     );
     expect(regionReads, 1);
     expect(statsReads, 1);

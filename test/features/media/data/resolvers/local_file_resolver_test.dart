@@ -8,6 +8,7 @@ import 'package:submersion/features/media/data/resolvers/local_file_resolver.dar
 import 'package:submersion/features/media/data/resolvers/media_fetch_gate.dart';
 import 'package:submersion/features/media/data/services/local_bookmark_storage.dart';
 import 'package:submersion/features/media/data/services/local_media_platform.dart';
+import 'package:submersion/features/media/data/services/missing_file_check.dart';
 import 'package:submersion/features/media/data/services/volume_status.dart';
 import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -311,7 +312,8 @@ void main() {
     );
     final data = await r.resolve(_localFile(bookmarkRef: 'ref-1'));
     expect(data, isA<UnavailableData>());
-    expect((data as UnavailableData).kind, UnavailableKind.notFound);
+    // It did not say the file is gone (#5589).
+    expect((data as UnavailableData).kind, UnavailableKind.networkError);
   });
 
   // Regression: a sandboxed macOS build can STAT a user file (~/Downloads)
@@ -379,7 +381,7 @@ void main() {
         final r = _resolver();
         final data = await r.resolve(_localFile(localPath: f.path));
         expect(data, isA<UnavailableData>());
-        expect((data as UnavailableData).kind, UnavailableKind.notFound);
+        expect((data as UnavailableData).kind, UnavailableKind.accessDenied);
       },
     );
 
@@ -414,6 +416,11 @@ void main() {
           platform: LocalMediaPlatform(),
           volumeStatus: VolumeStatus(
             directoryExists: (_) async => volumeOnline,
+          ),
+          // The share's folder answers whenever the share is there.
+          missingCheck: MissingFileCheck(
+            volumeOnline: (_) async => volumeOnline,
+            lookUpFolder: (_) async {},
           ),
         );
 

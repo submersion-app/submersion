@@ -11,6 +11,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/helpers/media_share_helper.dart';
+import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart'
     show ResolutionStatus;
@@ -95,7 +96,7 @@ void main() {
   }) {
     return ProviderScope(
       overrides: [
-        resolvedFullResolutionProvider.overrideWith(
+        exportBytesProvider.overrideWith(
           (ref, MediaItem arg) async => resolve(arg),
         ),
       ],
@@ -128,9 +129,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          resolvedFullResolutionProvider.overrideWith(
-            (ref, MediaItem arg) => gate.future,
-          ),
+          exportBytesProvider.overrideWith((ref, MediaItem arg) => gate.future),
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -258,7 +257,7 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          resolvedFullResolutionProvider.overrideWith(
+          exportBytesProvider.overrideWith(
             (ref, MediaItem arg) async => throw StateError('disk gone'),
           ),
         ],
@@ -298,7 +297,7 @@ void main() {
     }) {
       return ProviderScope(
         overrides: [
-          resolvedFullResolutionProvider.overrideWith(
+          exportBytesProvider.overrideWith(
             (ref, MediaItem arg) async => resolve(arg),
           ),
         ],
@@ -349,7 +348,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            resolvedFullResolutionProvider.overrideWith(
+            exportBytesProvider.overrideWith(
               (ref, MediaItem arg) async => throw StateError('disk gone'),
             ),
           ],
@@ -424,7 +423,7 @@ void main() {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
-            resolvedFullResolutionProvider.overrideWith(
+            exportBytesProvider.overrideWith(
               (ref, MediaItem arg) async => resolved(),
             ),
           ],

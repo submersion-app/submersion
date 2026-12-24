@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:submersion/core/utils/utf8_or_latin1.dart';
+
 /// The Seacraft ENC console's line protocol over its Bluetooth serial
 /// characteristic (design spec 2026-12-09-seacraft-enc-ble-import-design.md,
 /// "The console protocol"). Pure: no Bluetooth, no timing.
@@ -81,7 +83,9 @@ class EncLineFramer {
     for (final byte in chunk) {
       if (byte == 0x0A && _buffer.isNotEmpty && _buffer.last == 0x0D) {
         _buffer.removeLast();
-        lines.add(latin1.decode(_buffer));
+        // Decoded only once the line is whole, so a multi-byte UTF-8
+        // character split across notifications stays intact.
+        lines.add(decodeUtf8OrLatin1(_buffer));
         _buffer.clear();
       } else {
         _buffer.add(byte);

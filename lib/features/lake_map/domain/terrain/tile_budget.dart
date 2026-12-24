@@ -20,10 +20,12 @@ class TileBudget {
     required this.max,
     this.memoryCeilingBytes,
     this.step = 50,
-  }) : value = start.clamp(min, max);
+  }) : value = start.clamp(min, max),
+       _cap = max;
 
   /// Budget for [memoryCeilingBytes] on this platform: a quarter of the
   /// physical memory on Android (read from /proc/meminfo), none elsewhere.
+  /// iOS brakes on the memory it still allows instead (see [frame]).
   static int? deviceCeiling() {
     if (kIsWeb || !HostPlatform.isAndroid) return null;
     try {
@@ -42,8 +44,17 @@ class TileBudget {
   final int max;
   final int step;
 
+  /// Where growth ends: [max], or less after a [memoryWarning].
+  int _cap;
+
   /// Resident memory the app may reach; null = no memory limit.
   final int? memoryCeilingBytes;
+
+  /// Below this much memory left before the system ends the app (iOS's
+  /// `os_proc_available_memory`, see [frame]), the budget shrinks; growing
+  /// needs twice as much. A step adds at most a tenth of [max] tiles,
+  /// around 100 MB at the cap, so the margin holds a step and the app.
+  static const int lowAvailableBytes = 384 * 1024 * 1024;
 
   double _windowMs = 0;
   int _frames = 0;
@@ -85,11 +96,34 @@ class TileBudget {
   /// size a little either way, and ending on any rise shrank every second.
   static const memoryGrowthMargin = 0.02;
 
+  /// A frame this long is a pause (another page or app was in front and the
+  /// ticker stood still), not a slow frame.
+  static const double pauseMs = 1000;
+
+  /// The system is short of memory and may end the app: shrinks at once and
+  /// never grows past that again. Where no ceiling is known (iOS) this is
+  /// the only limit memory sets. Returns true when the budget changed.
+  bool memoryWarning() {
+    final before = value;
+    value = _cap = math.max(min, (value * 0.7).round());
+    reason = TileBudgetReason.memory;
+    return value != before;
+  }
+
   /// Records one frame; evaluates once a second and returns true when the
   /// budget changed. [limiting]: the terrain had to coarsen its detail to
   /// stay within the budget, so more tiles would show more. (A gate on "no
-  /// tiles pending" never opened while moving.)
-  bool frame(double ms, {required int rssBytes, required bool limiting}) {
+  /// tiles pending" never opened while moving.) [availableBytes]: memory the
+  /// system still lets the app use before it ends it, where the platform
+  /// tells (iOS, which has no [memoryCeilingBytes] and keeps frames fast
+  /// until it ends the app); null where unknown.
+  bool frame(
+    double ms, {
+    required int rssBytes,
+    required bool limiting,
+    int? availableBytes,
+  }) {
+    if (ms >= pauseMs) return false;
     _frames++;
     _sumMs += ms;
     _worstMs = math.max(_worstMs, ms);
@@ -106,19 +140,29 @@ class TileBudget {
       reason = TileBudgetReason.start;
       return false;
     }
-    return _decide(avg, worst, rssBytes, limiting);
+    return _decide(avg, worst, rssBytes, limiting, availableBytes);
   }
 
-  bool _decide(double avg, double worst, int rss, bool limiting) {
+  bool _decide(
+    double avg,
+    double worst,
+    int rss,
+    bool limiting,
+    int? available,
+  ) {
     final before = value;
     final ceiling = memoryCeilingBytes;
-    if (ceiling == null || rss <= ceiling) _memorySettle = 0;
+    // Over the ceiling, or little left before iOS ends the app.
+    final short =
+        (ceiling != null && rss > ceiling) ||
+        (available != null && available < lowAvailableBytes);
+    if (!short) _memorySettle = 0;
     // Still settling after a memory shrink: shrink again only if the
     // resident size kept growing clearly past where it was then.
     final settling =
         _memorySettle > 0 && rss <= _rssAtShrink * (1 + memoryGrowthMargin);
     if (_memorySettle > 0) _memorySettle--;
-    if (ceiling != null && rss > ceiling && !settling) {
+    if (short && !settling) {
       value = math.max(min, (value * 0.85).round());
       reason = TileBudgetReason.memory;
       _memorySettle = memorySettleWindows;
@@ -131,10 +175,11 @@ class TileBudget {
     } else if (avg < vsyncMs * 1.15 &&
         worst < vsyncMs * 3 &&
         limiting &&
-        (ceiling == null || rss < ceiling * 0.85)) {
+        (ceiling == null || rss < ceiling * 0.85) &&
+        (available == null || available > lowAvailableBytes * 2)) {
       // Grow by a tenth (at least [step]): from 500 to the cap in about
       // half the time of fixed 50-tile steps.
-      value = math.min(max, value + math.max(step, value ~/ 10));
+      value = math.min(_cap, value + math.max(step, value ~/ 10));
       reason = TileBudgetReason.headroom;
     } else {
       reason = TileBudgetReason.hold;

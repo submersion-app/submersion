@@ -337,6 +337,41 @@ void main() {
     });
   });
 
+  test('a cancel while the archive is verified keeps the lake unpublished, '
+      'and the next download only verifies it', () async {
+    final temp = await Directory.systemTemp.createTemp('lake_verify_');
+    addTearDown(() => temp.delete(recursive: true));
+    final water = _water();
+    // Everything is on disk already, so only the verification is left.
+    final part = _partOf(temp, water);
+    await part.writeAsBytes(_archive);
+    final server = _RangeServer({water.asset.url.path: _archive});
+    final store = LakeOfflineStore(
+      temp,
+      client: MockClient.streaming((req, _) => server.handle(req)),
+    );
+    // Not cancelled when asked before the hashing, cancelled from then on.
+    var cancel = false;
+    await expectLater(
+      store.download(
+        water,
+        manifest: _manifestFor(water),
+        cancelled: () {
+          final now = cancel;
+          cancel = true;
+          return now;
+        },
+      ),
+      _fails(LakeDownloadFailure.cancelled),
+    );
+    expect(await _archiveOf(temp, water).exists(), isFalse);
+    expect(await part.exists(), isTrue);
+
+    await store.download(water, manifest: _manifestFor(water));
+    expect(await _archiveOf(temp, water).exists(), isTrue);
+    expect(server.requests, 0);
+  });
+
   test('a cancel on the last progress keeps the lake unpublished', () async {
     final water = _water();
     final server = _RangeServer({water.asset.url.path: _archive});
@@ -387,6 +422,46 @@ void main() {
       await body.close();
     },
   );
+
+  test('a lake of a loopback test pack is listed in a debug build', () async {
+    // What a debug build downloads from the pipeline's local test server.
+    final base = _water();
+    final water = base.copyWith(
+      asset: base.asset.copyWith(
+        url: Uri.parse('http://127.0.0.1:8765/v0/ch-tiny-r1.pmtiles'),
+      ),
+    );
+    await root.create(recursive: true);
+    final archive = _archiveOf(root, water);
+    await archive.writeAsBytes(_archive);
+    await File(
+      '${archive.path.substring(0, archive.path.length - 8)}.json',
+    ).writeAsString(encodeLakeOfflineMetadata(_manifestFor(water), water));
+    final offline = await LakeOfflineStore(root).offlineManifest();
+    expect(offline?.waters.single.asset.url, water.asset.url);
+  });
+
+  test('the copy of one lake is found without reading the others', () async {
+    final other = _water().copyWith(id: 'ch-tiny-ober');
+    await root.create(recursive: true);
+    for (final water in [_water(), other]) {
+      final archive = _archiveOf(root, water);
+      await archive.writeAsBytes(_archive);
+      await File(
+        '${archive.path.substring(0, archive.path.length - 8)}.json',
+      ).writeAsString(encodeLakeOfflineMetadata(_manifestFor(water), water));
+    }
+    // Damaged, which only a check of the whole archive finds: it is deleted
+    // then, so a file still there was not read.
+    final damaged = _archiveOf(root, other);
+    await damaged.writeAsBytes(Uint8List(_archive.length));
+
+    final store = LakeOfflineStore(root);
+    expect(await store.copyOf('ch-tiny'), _water());
+    expect(await damaged.exists(), isTrue);
+    expect(await store.copyOf('ch-tiny-ober'), isNull);
+    expect(await damaged.exists(), isFalse);
+  });
 
   test('a file that vanishes while it is read counts as absent', () async {
     final water = _water();
@@ -460,10 +535,13 @@ void main() {
             return HttpRangeSource(url, client: client);
           },
         );
-        // The old revision from its copy, the new one over the network.
+        // Both from the old copy: an older revision still beats the network
+        // until the lake is updated, and says which revision it is.
         expect(_text(await repo.tile(old, 0, 0, 0)), 'tile 0/0/0');
-        expect(_text(await repo.tile(newer, 0, 0, 0)), 'tile 0/0/0');
-        expect(opens, 1);
+        final early = await repo.tileWithRevision(newer, 0, 0, 0);
+        expect(_text(early.bytes), 'tile 0/0/0');
+        expect(early.revision, old.asset.revision);
+        expect(opens, 0);
 
         final file = await repo.downloadOffline(
           newer,
@@ -472,13 +550,19 @@ void main() {
         expect(file!.path, _archiveOf(root, newer).path);
         expect(await _archiveOf(root, old).exists(), isFalse);
 
-        // The new revision is read from its copy now.
+        // The new revision is read from its own copy now, not the old file
+        // its reader had open.
         final requests = server.requests;
-        expect(_text(await repo.tile(newer, 1, 0, 0)), 'tile 1/0/0');
+        final read = await repo.tileWithRevision(newer, 1, 0, 0);
+        expect(_text(read.bytes), 'tile 1/0/0');
+        expect(read.revision, newer.asset.revision);
         expect(server.requests, requests);
-        // The old revision's reader was closed: it opens again, remotely.
-        expect(_text(await repo.tile(old, 1, 1, 0)), 'tile 1/1/0');
-        expect(opens, 2);
+        // The old revision's reader was closed with its file; it opens again
+        // on the lake's copy there is now.
+        final stale = await repo.tileWithRevision(old, 1, 1, 0);
+        expect(_text(stale.bytes), 'tile 1/1/0');
+        expect(stale.revision, newer.asset.revision);
+        expect(opens, 0);
         await repo.cache.sizeBytes();
         await repo.close();
         store.close();

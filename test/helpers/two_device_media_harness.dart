@@ -72,6 +72,18 @@ class _ForeignFile extends Fake implements File {
   @override
   bool existsSync() => false;
 
+  /// The system's own "no such file", which is what tells the resolvers the
+  /// path is absent rather than out of reach. Code 2 on every platform.
+  @override
+  Future<RandomAccessFile> open({FileMode mode = FileMode.read}) =>
+      Future.error(
+        PathNotFoundException(
+          path,
+          const OSError('No such file or directory', 2),
+          'On another device',
+        ),
+      );
+
   @override
   Future<Uint8List> readAsBytes() =>
       Future.error(FileSystemException('On another device', path));

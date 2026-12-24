@@ -31,6 +31,12 @@ class _FakeNotificationService implements NotificationService {
     return 1;
   }
 
+  /// Platform notification ids cancelled one by one, in order.
+  final cancelled = <int>[];
+
+  @override
+  Future<void> cancelNotification(int id) async => cancelled.add(id);
+
   @override
   Future<Map<String, String?>> pendingDocumentReminders() async => const {};
 
@@ -98,6 +104,66 @@ void main() {
       // Re-running is idempotent (already-scheduled check is per clock).
       await NotificationScheduler().scheduleAll(settings: const AppSettings());
       expect(await db.select(db.scheduledNotifications).get(), hasLength(4));
+    },
+  );
+
+  /// A tank with hydro due in 20 days and VIP in 25, so four reminders
+  /// (7 and 14 days before each) are pending once scheduled.
+  Future<EquipmentItem> tankWithPendingReminders() async {
+    final now = DateTime.now();
+    final tank = await equipmentRepo.createEquipment(
+      const EquipmentItem(id: '', name: 'AL80', type: EquipmentType.tank),
+    );
+    final schedules = await scheduleRepo.getSchedulesForEquipment(tank.id);
+    final hydro = schedules.firstWhere((s) => s.serviceKindId == 'hydro');
+    await scheduleRepo.updateSchedule(
+      hydro.copyWith(anchorDate: now.add(const Duration(days: 20 - 1825))),
+    );
+    final vip = schedules.firstWhere((s) => s.serviceKindId == 'vip');
+    await scheduleRepo.updateSchedule(
+      vip.copyWith(anchorDate: now.add(const Duration(days: 25 - 365))),
+    );
+    return tank;
+  }
+
+  // Rental gear (issue #5838). The status can change on another device and
+  // arrive by sync, so the pass itself has to clear what is pending.
+  test(
+    'scheduleAll cancels the reminders of gear that became a rental',
+    () async {
+      final tank = await tankWithPendingReminders();
+      final fake = _FakeNotificationService();
+      final scheduler = NotificationScheduler(notificationService: fake);
+      await scheduler.scheduleAll(settings: const AppSettings());
+      expect(await db.select(db.scheduledNotifications).get(), hasLength(4));
+
+      await equipmentRepo.updateEquipment(
+        tank.copyWith(status: EquipmentStatus.rental),
+      );
+      await scheduler.scheduleAll(settings: const AppSettings());
+
+      expect(await db.select(db.scheduledNotifications).get(), isEmpty);
+      expect(fake.cancelled, hasLength(4));
+    },
+  );
+
+  test(
+    'updateForEquipment cancels a new rental\'s reminders and arms none',
+    () async {
+      final tank = await tankWithPendingReminders();
+      final fake = _FakeNotificationService();
+      final scheduler = NotificationScheduler(notificationService: fake);
+      await scheduler.scheduleAll(settings: const AppSettings());
+
+      final rental = tank.copyWith(status: EquipmentStatus.rental);
+      await equipmentRepo.updateEquipment(rental);
+      await scheduler.updateForEquipment(
+        item: rental,
+        globalSettings: const AppSettings(),
+      );
+
+      expect(await db.select(db.scheduledNotifications).get(), isEmpty);
+      expect(fake.cancelled, hasLength(4));
     },
   );
 

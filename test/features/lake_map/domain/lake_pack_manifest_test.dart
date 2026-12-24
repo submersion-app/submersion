@@ -136,6 +136,41 @@ void main() {
       }
     });
 
+    test('takes a loopback test server over http only when allowed', () {
+      Map<String, Object?> at(String url) {
+        final water = _water();
+        water['asset'] = {'url': url, 'size': 1, 'sha256': _sha};
+        return _manifest(
+          waters: [water],
+          outlines: {'url': url, 'size': 1, 'sha256': _sha},
+        );
+      }
+
+      for (final url in [
+        'http://127.0.0.1:8765/a.pmtiles',
+        'http://localhost:8765/a.pmtiles',
+      ]) {
+        final manifest = LakePackManifest.parse(
+          jsonEncode(at(url)),
+          allowLoopbackHttp: true,
+        );
+        expect(manifest.waters.single.asset.url, Uri.parse(url));
+        expect(manifest.outlines!.url, Uri.parse(url));
+        expect(
+          () => _parse(at(url)),
+          _fails(LakePackManifestFailure.malformed),
+          reason: 'release builds stay on https: $url',
+        );
+      }
+      expect(
+        () => LakePackManifest.parse(
+          jsonEncode(at('http://example.org/a.pmtiles')),
+          allowLoopbackHttp: true,
+        ),
+        _fails(LakePackManifestFailure.malformed),
+      );
+    });
+
     test('rejects an asset that is not https or has a bad checksum', () {
       final plain = _water();
       plain['asset'] = {

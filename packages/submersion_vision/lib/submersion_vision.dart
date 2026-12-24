@@ -43,6 +43,12 @@ class SubmersionVision {
   static Future<Map<Object?, Object?>?> memory() =>
       _channel.invokeMethod<Map<Object?, Object?>>('memory');
 
+  /// The same reading as [memory], taken at once (Apple platforms only):
+  /// [memory] waits for the vision work queued before it, which a video
+  /// scan or a model load can hold for minutes.
+  static Future<Map<Object?, Object?>?> memoryNow() =>
+      _channel.invokeMethod<Map<Object?, Object?>>('memoryNow');
+
   static Future<void> excludeFromBackup(String path) =>
       _channel.invokeMethod<void>('excludeFromBackup', {'path': path});
 }

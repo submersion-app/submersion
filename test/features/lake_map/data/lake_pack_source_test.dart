@@ -39,16 +39,36 @@ Uint8List _tile() {
 }
 
 class _Repo extends LakeTileRepository {
-  _Repo({this.fail, Uint8List? bytes, this.damaged = false})
-    : _bytes = bytes ?? _tile(),
-      super(cache: LakeTileCache(Directory.systemTemp));
+  _Repo({
+    this.fail,
+    Uint8List? bytes,
+    this.olderAt,
+    this.damaged = false,
+    this.missingAt,
+    this.served,
+  }) : _bytes = bytes ?? _tile(),
+       super(cache: LakeTileCache(Directory.systemTemp));
 
-  final Exception? fail;
+  Exception? fail;
+
+  /// Tiles an outdated offline copy serves; the rest are current.
+  final bool Function(int x, int y)? olderAt;
 
   /// Every other tile is damaged: bytes the decoder throws on.
   final bool damaged;
+
+  /// Tiles the archive read does not have.
+  final bool Function(int x, int y)? missingAt;
+
+  /// The older copy the lake is read from.
+  final LakeWater? served;
+
+  /// The zoom levels asked for.
+  final zooms = <int>{};
   int reads = 0;
   final Uint8List _bytes;
+
+  static final older = 'b' * 12;
 
   /// The tiles dropped from the cache, as z/x/y.
   final forgotten = <String>[];
@@ -59,13 +79,26 @@ class _Repo extends LakeTileRepository {
   }
 
   @override
-  Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async {
+  Future<LakeWater> servedAs(LakeWater water) async => served ?? water;
+
+  @override
+  Future<LakeTileRead> tileWithRevision(
+    LakeWater water,
+    int z,
+    int x,
+    int y,
+  ) async {
     reads++;
+    zooms.add(z);
     if (fail != null) throw fail!;
-    if (damaged && (x + y).isOdd) {
-      return Uint8List.fromList(_bytes)..fillRange(60, 200, 0xff);
+    final old = olderAt?.call(x, y) ?? false;
+    if (missingAt?.call(x, y) ?? false) {
+      return (bytes: null, revision: old ? older : water.asset.revision);
     }
-    return _bytes;
+    final bytes = damaged && (x + y).isOdd
+        ? (Uint8List.fromList(_bytes)..fillRange(60, 200, 0xff))
+        : _bytes;
+    return (bytes: bytes, revision: old ? older : water.asset.revision);
   }
 }
 
@@ -124,12 +157,17 @@ void main() {
   const inLake = GeoPoint(47.05, 9.05);
   const outside = GeoPoint(46.5, 8.0);
 
-  LakePackSource source({_Repo? repo, Object? locatorError}) => LakePackSource(
+  LakePackSource source({
+    _Repo? repo,
+    Object? locatorError,
+    DateTime Function()? clock,
+  }) => LakePackSource(
     locator: () async {
       if (locatorError != null) throw locatorError;
       return _locator();
     },
     tiles: () async => repo ?? _Repo(),
+    clock: clock,
   );
 
   test('declines outside its lakes, names the survey inside', () async {
@@ -207,6 +245,67 @@ void main() {
     expect(grid.resolutionMeters, lessThan(2000 / 1024 * 1.5));
   });
 
+  test('a grid read from an outdated offline copy, even in part, carries '
+      'that copy\'s revision', () async {
+    final current = LakePackSource.gridSourceIds(_locator().manifest);
+    expect(
+      (await source().fetch(inLake, spanMeters: 2000)).sourceId,
+      isIn(current),
+    );
+    // Every tile from the older copy.
+    final old = await source(
+      repo: _Repo(olderAt: (_, _) => true),
+    ).fetch(inLake, spanMeters: 2000);
+    expect(old.sourceId, endsWith(':${_Repo.older}-$_level'));
+    // So the stale sweep drops it once the current archive is read.
+    expect(current, isNot(contains(old.sourceId)));
+    // Some tiles cached from the current archive, some from the older copy.
+    final mixed = await source(
+      repo: _Repo(olderAt: (x, _) => x.isOdd),
+    ).fetch(inLake, spanMeters: 2000);
+    expect(mixed.sourceId, old.sourceId);
+  });
+
+  test('an older copy is asked for the zooms it has', () async {
+    final older = _water().copyWith(maxZoom: 12, sourceId: 'oldsurvey');
+    final repo = _Repo(
+      olderAt: (_, _) => true,
+      served: older.copyWith(
+        asset: older.asset.copyWith(sha256: _Repo.older.padRight(64, 'b')),
+      ),
+    );
+    final grid = await source(repo: repo).fetch(inLake, spanMeters: 2000);
+    // The published release goes to zoom 17, which that archive lacks.
+    expect(repo.zooms, {12});
+    // And it names the survey that was read, not the published one.
+    expect(grid.sourceId, startsWith('lakepack:oldsurvey:ch-test:'));
+  });
+
+  test('an older copy without tiles in the span fails for now', () async {
+    // As "no data" a coarser source would be cached for the lake under the
+    // current revision and stay after the copy is updated.
+    await expectLater(
+      source(
+        repo: _Repo(olderAt: (_, _) => true, missingAt: (_, _) => true),
+      ).fetch(inLake, spanMeters: 2000),
+      throwsA(isA<BathymetryFetchException>()),
+    );
+    // The current archive has the last word on its own tiles.
+    await expectLater(
+      source(
+        repo: _Repo(missingAt: (_, _) => true),
+      ).fetch(inLake, spanMeters: 2000),
+      throwsA(isA<BathymetryNoDataException>()),
+    );
+  });
+
+  test('a hole left by an older copy marks the grid as that copy\'s', () async {
+    final grid = await source(
+      repo: _Repo(olderAt: (x, _) => x.isOdd, missingAt: (x, _) => x.isOdd),
+    ).fetch(inLake, spanMeters: 2000);
+    expect(grid.sourceId, endsWith(':${_Repo.older}-$_level'));
+  });
+
   test('the zoom follows the span', () {
     final s = source();
     final w = _water();
@@ -275,6 +374,86 @@ void main() {
 
   test('network failures are transient, not "no data"', () async {
     final s = source(repo: _Repo(fail: const RangeReadException('offline')));
+    await expectLater(
+      s.fetch(inLake, spanMeters: 2000),
+      throwsA(
+        isA<BathymetryFetchException>().having(
+          (e) => e is BathymetryNoDataException,
+          'no data',
+          isFalse,
+        ),
+      ),
+    );
+  });
+
+  group('a missing archive', () {
+    const missing = RangeReadException(
+      'HTTP 404',
+      transient: false,
+      status: 404,
+    );
+    final failsForNow = throwsA(
+      isA<BathymetryFetchException>().having(
+        (e) => e is BathymetryNoDataException,
+        'no data',
+        isFalse,
+      ),
+    );
+    final noData = throwsA(isA<BathymetryNoDataException>());
+
+    test('is a failure at first: a release being replaced answers that way '
+        'for a few minutes, and a fallback cached then would stay', () async {
+      var now = DateTime(2026);
+      final repo = _Repo(fail: missing);
+      final s = source(repo: repo, clock: () => now);
+      await expectLater(s.fetch(inLake, spanMeters: 2000), failsForNow);
+      now = now.add(const Duration(minutes: 5));
+      await expectLater(s.fetch(inLake, spanMeters: 2000), failsForNow);
+      // Back again: the wait starts over at the next time it is missing.
+      repo.fail = null;
+      expect((await s.fetch(inLake, spanMeters: 2000)).wetFraction, isPositive);
+      repo.fail = missing;
+      now = now.add(const Duration(minutes: 30));
+      await expectLater(s.fetch(inLake, spanMeters: 2000), failsForNow);
+    });
+
+    test('that stays so is "no data", so the source behind it can be cached '
+        'instead of every lookup retrying for good', () async {
+      var now = DateTime(2026);
+      final s = source(
+        repo: _Repo(fail: missing),
+        clock: () => now,
+      );
+      await expectLater(s.fetch(inLake, spanMeters: 2000), failsForNow);
+      now = now.add(s.goneAfter);
+      await expectLater(s.fetch(inLake, spanMeters: 2000), noData);
+    });
+
+    test('is "no data" at once when the server says it is gone', () async {
+      final s = source(
+        repo: _Repo(
+          fail: const RangeReadException(
+            'HTTP 410',
+            transient: false,
+            status: 410,
+          ),
+        ),
+      );
+      await expectLater(s.fetch(inLake, spanMeters: 2000), noData);
+    });
+  });
+
+  test('a refused archive stays a failure: a fallback cached for it would '
+      'outlast the refusal', () async {
+    final s = source(
+      repo: _Repo(
+        fail: const RangeReadException(
+          'HTTP 403',
+          transient: false,
+          status: 403,
+        ),
+      ),
+    );
     await expectLater(
       s.fetch(inLake, spanMeters: 2000),
       throwsA(

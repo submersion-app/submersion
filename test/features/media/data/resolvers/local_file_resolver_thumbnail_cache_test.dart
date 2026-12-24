@@ -164,6 +164,25 @@ void main() {
     expect(decoded.width, 512);
   });
 
+  test('a caller that asks for no look at the original leaves it to the next '
+      'tile', () async {
+    final source = writePng('reef.png');
+    await resolver.resolveThumbnail(item(source), target: tile);
+    source.deleteSync();
+
+    final data = await resolver.resolveThumbnailUnchecked(
+      item(source),
+      target: tile,
+    );
+    await quietWindow();
+    expect(inThumbPool((data as FileData).file), isTrue);
+    expect(verdicts, isEmpty);
+
+    await resolver.resolveThumbnail(item(source), target: tile);
+    await waitForVerdict();
+    expect(verdicts, [('m1', VerifyResult.notFound)]);
+  });
+
   test('every gallery size gets the same 512px thumbnail', () async {
     final source = writePng('reef.png');
 

@@ -256,10 +256,12 @@ EquipmentItem nextItem(
   final status = values['status'] == null
       ? seededStatus(current)
       : EquipmentStatus.values.byName(values['status']! as String);
+  // Renting a wishlist item is no purchase (issue #5838).
   final purchased =
       current.id.isNotEmpty &&
       current.status == EquipmentStatus.wanted &&
       status != EquipmentStatus.wanted &&
+      status != EquipmentStatus.rental &&
       current.purchaseDate == null &&
       !values.containsKey('purchase_date');
   final ofType = {
@@ -304,7 +306,14 @@ EquipmentItem nextItem(
     brand: kept('brand', current.brand),
     model: kept('model', current.model),
     serialNumber: kept('serial_number', current.serialNumber),
-    status: status,
+    // A rental that is retired keeps Rental underneath (issue #5838), as a
+    // row retired by is_active alone keeps its status: it reads Retired,
+    // and reactivating it brings back a rental, not owned gear.
+    status:
+        status == EquipmentStatus.retired &&
+            current.status == EquipmentStatus.rental
+        ? EquipmentStatus.rental
+        : status,
     purchaseDate: purchased
         ? today()
         : values.containsKey('purchase_date')
