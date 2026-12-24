@@ -10285,6 +10285,24 @@ abstract class AppLocalizations {
   /// **'Cost'**
   String get courses_label_cost;
 
+  /// Course Details card: what planned trip cost lines come to for the course
+  ///
+  /// In en, this message translates to:
+  /// **'Planned cost'**
+  String get courses_label_plannedCost;
+
+  /// Course Details card: the trip whose cost lines pay for the course
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String courses_costFromTrip(String name);
+
+  /// Course Details editor: paid trip cost lines set the course's cost
+  ///
+  /// In en, this message translates to:
+  /// **'Trip costs set this course\'s cost. What you type here isn\'t counted.'**
+  String get courses_costSetByTrip;
+
   /// No description provided for @courses_label_location.
   ///
   /// In en, this message translates to:
@@ -35632,7 +35650,7 @@ abstract class AppLocalizations {
   /// No description provided for @media_overlayExport_noVideoHere.
   ///
   /// In en, this message translates to:
-  /// **'Video export isn\'t available on Linux'**
+  /// **'Exporting videos needs ffmpeg with x264. Install it, then try again.'**
   String get media_overlayExport_noVideoHere;
 
   /// No description provided for @media_overlayExport_done.
@@ -45765,6 +45783,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dive count'**
   String get settings_conflict_field_diveCount;
+
+  /// No description provided for @settings_conflict_field_divesEach.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives in each'**
+  String get settings_conflict_field_divesEach;
+
+  /// No description provided for @settings_conflict_field_tripCostId.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost line'**
+  String get settings_conflict_field_tripCostId;
 
   /// No description provided for @settings_conflict_field_diveDetailLayout.
   ///
@@ -62144,10 +62174,10 @@ abstract class AppLocalizations {
   /// Intro at the top of the trip visibility scale picker
   ///
   /// In en, this message translates to:
-  /// **'Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip\'s dives. Saving offers to re-rate dives already rated with a chip.'**
+  /// **'Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip\'s dives. Saving offers to re-rate dives already rated with a visibility range.'**
   String get trips_visibilityScale_intro;
 
-  /// Title of the dialog offered after a trip's visibility scale changes, asking whether to re-rate dives rated with chips on the old scale
+  /// Title of the dialog offered after a trip's visibility scale changes, asking whether to re-rate dives rated with a visibility range on the old scale
   ///
   /// In en, this message translates to:
   /// **'Re-rate visibility?'**
@@ -62156,7 +62186,7 @@ abstract class AppLocalizations {
   /// Body of the dialog offered after a trip's visibility scale changes
   ///
   /// In en, this message translates to:
-  /// **'Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?'**
+  /// **'Some dives on this trip were rated with a visibility range on the old scale. Re-rate them on the new one?'**
   String get trips_visibilityReRate_body;
 
   /// One line of the re-rate dialog: dives rated {band} whose stored range {from} becomes {to} on the trip's new visibility scale
@@ -96679,6 +96709,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 of them is not on this device.} other{{count} of them are not on this device.}}'**
   String speciesBatch_notOnDevice(int count);
 
+  /// Line in the Find species confirmation (issue #5887): how many of the photos and videos to look at already have their species found and are only checked for the divers in them.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of them is only checked for divers.} other{{count} of them are only checked for divers.}}'**
+  String speciesBatch_diversOnly(int count);
+
   /// No description provided for @speciesBatch_downloadThem.
   ///
   /// In en, this message translates to:
@@ -114653,11 +114689,29 @@ abstract class AppLocalizations {
   /// **'From the center\'s price list'**
   String get diveLog_edit_costFromPriceList;
 
+  /// Dive Details editor: a paid trip cost line sets the dive's cost
+  ///
+  /// In en, this message translates to:
+  /// **'{name} sets this dive\'s cost ({amount}). What you type here isn\'t counted.'**
+  String diveLog_edit_costSetByPackage(String name, String amount);
+
   /// Dive detail: label of the dive's own cost
   ///
   /// In en, this message translates to:
   /// **'Cost'**
   String get diveLog_detail_label_cost;
+
+  /// Dive Details card: what a planned trip cost line would make the dive cost
+  ///
+  /// In en, this message translates to:
+  /// **'Planned cost'**
+  String get diveLog_detail_label_plannedCost;
+
+  /// Dive Details card: the trip cost line the dive's cost comes from
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String diveLog_detail_costFrom(String name);
 
   /// Trip page tab: the trip's costs
   ///
@@ -114737,6 +114791,48 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load the costs'**
   String get trips_costs_errorLoading;
 
+  /// Trip Costs tab and its dives sheet: a dive by its number
+  ///
+  /// In en, this message translates to:
+  /// **'Dive {number}'**
+  String trips_costs_diveName(int number);
+
+  /// Trip Costs tab: a dive with no number
+  ///
+  /// In en, this message translates to:
+  /// **'A dive'**
+  String get trips_costs_diveUnnumbered;
+
+  /// Trip Costs tab: how many of the dives a line covers have been used
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {covered} dives used, {left} left'**
+  String trips_costs_divesUsedShort(int used, int covered, int left);
+
+  /// Trip cost line: more dives are on it than it covers
+  ///
+  /// In en, this message translates to:
+  /// **'{used, plural, =1{{used} dive} other{{used} dives}} on a package of {covered}'**
+  String trips_costs_divesOver(int used, int covered);
+
+  /// Trip Costs tab: dives at the line's center that could go on it
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} more dive} other{{count} more dives}} at this center'**
+  String trips_costs_moreAtCenter(int count);
+
+  /// Trip Costs tab totals: unused dives over all paid lines
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} package dive} other{{count} package dives}} left'**
+  String trips_costs_packageDivesLeft(int count);
+
+  /// Side trip Costs tab: the line on the larger trip that pays for this dive
+  ///
+  /// In en, this message translates to:
+  /// **'On {line}, {trip}'**
+  String trips_costs_diveOnParentLine(String line, String trip);
+
   /// Trip cost line sheet title when adding
   ///
   /// In en, this message translates to:
@@ -114790,6 +114886,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a quantity above zero'**
   String get trips_costs_quantityInvalid;
+
+  /// Trip cost line sheet: how many dives one of the quantity covers
+  ///
+  /// In en, this message translates to:
+  /// **'Dives in each'**
+  String get trips_costs_divesEachLabel;
+
+  /// Trip cost line sheet: error for the dives in each
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number of 1 or more'**
+  String get trips_costs_divesEachInvalid;
+
+  /// Trip cost line sheet: fills the dives in each from the center's price
+  ///
+  /// In en, this message translates to:
+  /// **'Use {count} from the price list'**
+  String trips_costs_divesEachFromPrice(int count);
+
+  /// Trip cost line sheet: the dives the line covers and what one costs
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} dive} other{{count} dives}} in all, {amount} a dive'**
+  String trips_costs_divesInAll(int count, String amount);
+
+  /// Trip cost line sheet: the row that opens the dives that used the line
+  ///
+  /// In en, this message translates to:
+  /// **'Dives'**
+  String get trips_costs_divesRow;
+
+  /// Trip cost line sheet: the line's dives used and left, and what the unused ones are worth
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {covered} used, {left} left ({amount})'**
+  String trips_costs_divesUsed(int used, int covered, int left, String amount);
+
+  /// Trip cost line sheet: the line no longer covers dives, so those on it are taken off
+  ///
+  /// In en, this message translates to:
+  /// **'Saving this releases {count, plural, =1{its dive} other{its {count} dives}}'**
+  String trips_costs_divesReleased(int count);
+
+  /// Dives sheet: title
+  ///
+  /// In en, this message translates to:
+  /// **'Dives on this package'**
+  String get trips_costs_chooseDives;
+
+  /// Dives sheet: dives ticked against the dives covered
+  ///
+  /// In en, this message translates to:
+  /// **'{ticked} of {covered}'**
+  String trips_costs_chooseCount(int ticked, int covered);
+
+  /// Dives sheet: no more dives can be ticked
+  ///
+  /// In en, this message translates to:
+  /// **'All dives are used. Untick one to swap it.'**
+  String get trips_costs_allUsed;
+
+  /// Dives sheet: more dives are ticked than the line covers
+  ///
+  /// In en, this message translates to:
+  /// **'Untick {count} to fit the package'**
+  String trips_costs_tooMany(int count);
+
+  /// Dives sheet: ticks the remaining dives at the line's center
+  ///
+  /// In en, this message translates to:
+  /// **'Tick dives at this center'**
+  String get trips_costs_tickCenter;
+
+  /// Dives sheet: a dive with a cost typed on it, on a paid line
+  ///
+  /// In en, this message translates to:
+  /// **'Has its own cost ({amount}), not counted while on a package'**
+  String trips_costs_ownCostSetAside(String amount);
+
+  /// Dives sheet: a dive with a cost typed on it, on a planned line
+  ///
+  /// In en, this message translates to:
+  /// **'Has its own cost ({amount}), counted until this is paid'**
+  String trips_costs_ownCostUntilPaid(String amount);
+
+  /// Dives sheet: the dive is on another cost line, which it would leave
+  ///
+  /// In en, this message translates to:
+  /// **'On {name}'**
+  String trips_costs_onOtherLine(String name);
+
+  /// Dives sheet: nothing to choose from
+  ///
+  /// In en, this message translates to:
+  /// **'This trip has no logged dives yet'**
+  String get trips_costs_noLoggedDives;
+
+  /// Dives sheet: the button that confirms the ticked dives
+  ///
+  /// In en, this message translates to:
+  /// **'Use these dives'**
+  String get trips_costs_useDives;
+
+  /// Trip cost line sheet: the course a course line pays for
+  ///
+  /// In en, this message translates to:
+  /// **'Course (optional)'**
+  String get trips_costs_courseLabel;
+
+  /// Trip cost line sheet: the line pays for no course on record
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get trips_costs_noCourse;
 
   /// Estimate sheet: the dive center whose prices are used
   ///
@@ -117484,6 +117694,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'US'**
   String get training_flags_beachPurple_where;
+
+  /// No description provided for @voiceActions_lastDive_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get voiceActions_lastDive_today;
+
+  /// No description provided for @voiceActions_lastDive_yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get voiceActions_lastDive_yesterday;
+
+  /// No description provided for @voiceActions_lastDive_daysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
+  String voiceActions_lastDive_daysAgo(int count);
+
+  /// No description provided for @voiceActions_lastDive_onDate.
+  ///
+  /// In en, this message translates to:
+  /// **'On {date}'**
+  String voiceActions_lastDive_onDate(String date);
+
+  /// Spoken by a voice assistant. when is a phrase such as '3 days ago'; site is a dive site name
+  ///
+  /// In en, this message translates to:
+  /// **'{when} at {site}'**
+  String voiceActions_lastDive_atSite(String when, String site);
+
+  /// Adds a depth or a runtime to the sentence so far, with this language's comma
+  ///
+  /// In en, this message translates to:
+  /// **'{text}, {detail}'**
+  String voiceActions_lastDive_withDetail(String text, String detail);
+
+  /// No description provided for @voiceActions_lastDive_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String voiceActions_lastDive_minutes(int count);
+
+  /// Closes a spoken sentence with this language's full stop
+  ///
+  /// In en, this message translates to:
+  /// **'{text}.'**
+  String voiceActions_lastDive_sentence(String text);
+
+  /// No description provided for @voiceActions_yearCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{You haven\'t logged any dives this year.} =1{You\'ve logged 1 dive this year.} other{You\'ve logged {count} dives this year.}}'**
+  String voiceActions_yearCount(int count);
+
+  /// No description provided for @voiceActions_noDives.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t logged any dives yet.'**
+  String get voiceActions_noDives;
+
+  /// No description provided for @voiceActions_locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion is locked. Open the app to see your dives.'**
+  String get voiceActions_locked;
+
+  /// No description provided for @voiceActions_demoMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion is showing the sample logbook. Open the app to see your dives.'**
+  String get voiceActions_demoMode;
+
+  /// No description provided for @voiceActions_unreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion can\'t read your logbook right now. Open the app and try again.'**
+  String get voiceActions_unreadable;
+
+  /// Spoken by Siri on iPhone only
+  ///
+  /// In en, this message translates to:
+  /// **'Siri can\'t read a logbook kept in a folder you chose. Open the app to see your dives.'**
+  String get voiceActions_folderUnreachable;
+
+  /// No description provided for @voiceActions_upgradePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Submersion once to finish updating, then ask again.'**
+  String get voiceActions_upgradePending;
 }
 
 class _AppLocalizationsDelegate

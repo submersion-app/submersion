@@ -33,6 +33,10 @@ import 'package:submersion/core/services/sync/sync_service.dart'
     show ConflictResolution;
 import 'package:submersion/features/backup/presentation/pages/restore_complete_page.dart';
 import 'package:submersion/features/cylinder_passports/presentation/services/passport_link_dispatcher.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_times.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_service_status_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/dive_deco_status_providers.dart';
@@ -48,6 +52,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/settings/presentation/providers/storage_gc_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_sync_notifier.dart';
+import 'package:submersion/features/voice_actions/presentation/services/last_dive_link_dispatcher.dart';
 
 import 'helpers/fake_nfc.dart';
 import 'helpers/mock_providers.dart';
@@ -232,6 +237,21 @@ class _PushableLinks implements IncomingLinkSource {
 
   @override
   Stream<String> get links => controller.stream;
+}
+
+/// A logbook of one dive, belonging to the diver `me`.
+class _OneDiveLog extends Fake implements DiveRepository {
+  final _dateTime = DateTime.utc(2026);
+
+  @override
+  Future<DiveTimes?> getMostRecentDiveTimes({
+    required String? diverId,
+    required DateTime notAfter,
+  }) async => diverId == 'me' ? DiveTimes(id: 'd1', dateTime: _dateTime) : null;
+
+  @override
+  Future<Dive?> getDiveById(String id) async =>
+      Dive(id: id, dateTime: _dateTime);
 }
 
 /// A route import whose parse never finishes, so the review page it opens
@@ -610,6 +630,78 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(find.text('That is not a Submersion tag'), findsOneWidget);
+  });
+
+  testWidgets('a last dive link opens the dive list when there is no dive, '
+      'and is not taken for a tag', (tester) async {
+    final links = _PushableLinks();
+    addTearDown(links.controller.close);
+    final router = GoRouter(
+      navigatorKey: rootNavigatorKey,
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (context, state) => const Scaffold(body: SizedBox.shrink()),
+        ),
+        GoRoute(
+          path: '/dives',
+          builder: (context, state) => const Scaffold(body: Text('dive list')),
+        ),
+      ],
+    );
+    await pumpApp(
+      tester,
+      _DrivableSyncNotifier(const SyncState()),
+      links: links,
+      router: router,
+      extraOverrides: [
+        diverCountProvider.overrideWith((ref) async => 1),
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+      ],
+    );
+
+    links.controller.add(lastDiveLink);
+    await tester.pumpAndSettle();
+
+    expect(find.text('dive list'), findsOneWidget);
+    expect(find.text('That is not a Submersion tag'), findsNothing);
+  });
+
+  testWidgets("a last dive link opens the active diver's last dive", (
+    tester,
+  ) async {
+    final links = _PushableLinks();
+    addTearDown(links.controller.close);
+    await pumpApp(
+      tester,
+      _DrivableSyncNotifier(const SyncState()),
+      links: links,
+      router: GoRouter(
+        navigatorKey: rootNavigatorKey,
+        routes: [
+          GoRoute(
+            path: '/',
+            builder: (context, state) =>
+                const Scaffold(body: SizedBox.shrink()),
+          ),
+          GoRoute(
+            path: '/dives/:diveId',
+            builder: (context, state) =>
+                Scaffold(body: Text('dive ${state.pathParameters['diveId']}')),
+          ),
+        ],
+      ),
+      extraOverrides: [
+        diverCountProvider.overrideWith((ref) async => 1),
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => 'me'),
+        diveRepositoryProvider.overrideWithValue(_OneDiveLog()),
+      ],
+    );
+
+    links.controller.add(lastDiveLink);
+    await tester.pumpAndSettle();
+
+    expect(find.text('dive d1'), findsOneWidget);
   });
 
   /// The app's router in small: tabs in a shell, a page over them, and the

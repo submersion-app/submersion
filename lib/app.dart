@@ -17,6 +17,7 @@ import 'package:submersion/features/dive_import/presentation/health_auto_export.
 import 'package:submersion/features/dive_import/presentation/providers/health_export_scheduler_provider.dart';
 import 'package:submersion/features/dive_import/presentation/health_auto_import_feedback.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/stale_open_draft_prompt.dart';
 import 'package:submersion/features/documents/presentation/providers/equipment_file_conversion_provider.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_catalogue_providers.dart';
@@ -62,6 +63,10 @@ import 'package:submersion/features/dive_computer/presentation/services/dive_cab
 import 'package:submersion/features/dive_computer/presentation/services/dive_cable_attach_source.dart';
 import 'package:submersion/features/dive_computer/presentation/services/open_dive_cable_import.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
+import 'package:submersion/features/voice_actions/data/last_done_dive.dart';
+import 'package:submersion/features/voice_actions/presentation/services/last_dive_link_dispatcher.dart';
+import 'package:submersion/features/voice_actions/presentation/services/open_last_dive.dart';
 import 'package:submersion/features/query/presentation/providers/query_caches_keeper.dart';
 import 'package:submersion/features/safety/presentation/providers/surface_status_providers.dart';
 import 'package:submersion/features/safety/presentation/services/no_fly_link_dispatcher.dart';
@@ -168,6 +173,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   late final PassportLinkDispatcher _passportLinks;
   late final SharedIncomingLinks _incomingLinks;
   late final BuddyCardLinkDispatcher _buddyCardLinks;
+  late final LastDiveLinkDispatcher _lastDiveLinks;
 
   /// Taps on the iOS widget and Live Activity (issue #5255).
   late final NoFlyLinkDispatcher _noFlyLinks;
@@ -241,14 +247,19 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       onFilesReceived: (paths) => shareGate.run(SharedFileBatch(paths)),
       onError: _reportShareError,
     );
-    // Passport, buddy card and no-fly links share one platform subscription,
-    // made once every dispatcher listens, so none misses the launch link.
+    // Passport, buddy card, last dive and no-fly links share one platform
+    // subscription, made once every dispatcher listens, so none misses the
+    // launch link.
     _incomingLinks = SharedIncomingLinks(ref.read(incomingLinkSourceProvider));
     _buddyCardLinks = BuddyCardLinkDispatcher(
       source: _incomingLinks,
       open: _openBuddyCardLink,
       alreadyHandled: (text) =>
           ref.read(recentBuddyCardLinksProvider).takeJustHandled(text),
+    );
+    _lastDiveLinks = LastDiveLinkDispatcher(
+      source: _incomingLinks,
+      open: _openLastDive,
     );
     _passportLinks = PassportLinkDispatcher(
       source: _incomingLinks,
@@ -329,6 +340,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       _fileShareHandler.initialize();
       _passportLinks.start();
       _buddyCardLinks.start();
+      _lastDiveLinks.start();
       _noFlyLinks.start();
       _diveCables.start();
       _incomingLinks.connect();
@@ -399,6 +411,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     _shares.release();
     unawaited(_passportLinks.dispose());
     unawaited(_buddyCardLinks.dispose());
+    unawaited(_lastDiveLinks.dispose());
     unawaited(_noFlyLinks.dispose());
     _surfaceStatus?.dispose();
     unawaited(_diveCables.dispose());
@@ -910,6 +923,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     final ready = settled && navigatorBuilt;
     _passportLinks.setReady(ready);
     _buddyCardLinks.setReady(ready);
+    _lastDiveLinks.setReady(ready);
     _noFlyLinks.setReady(ready);
     _diveCables.setReady(ready);
     _shares.setReady(ready);
@@ -938,6 +952,21 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     if (context == null || !context.mounted) return;
     await openBuddyCard(context, BuddyCardCodec.decodeLink(text));
   }
+
+  /// Shows the last dive for a voice assistant (issue #5935): the one it
+  /// would name when asked.
+  Future<void> _openLastDive() => openLastDive(
+    router: _linkRouter,
+    lastDive: () async {
+      final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
+      if (diverId == null) return null;
+      return lastDoneDive(
+        dives: ref.read(diveRepositoryProvider),
+        diverId: diverId,
+        nowWallClockUtc: NoFlyService.wallClockNowUtc(),
+      );
+    },
+  );
 
   /// Opens a passport tag that arrived as a link. The root navigator's
   /// context sits under the router and the scaffold messenger, which is all

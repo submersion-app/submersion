@@ -185,7 +185,7 @@ class IdentificationLabels extends ConsumerWidget {
       ),
       Positioned.fill(
         child: CustomSingleChildLayout(
-          delegate: _PillLayout(centre: at.pillCentre, picture: picture),
+          delegate: TrackPillLayout(centre: at.pillCentre, picture: picture),
           child: _faded(
             label.opacity,
             _target(
@@ -314,30 +314,4 @@ class IdentificationLabels extends ConsumerWidget {
     final top = found.top;
     return top == null ? '' : candidateDisplayName(l10n, top.candidate, names);
   }
-}
-
-/// Puts a pill centred on [centre], moved in only as far as needed to stay
-/// inside [picture], at most as wide as the picture.
-class _PillLayout extends SingleChildLayoutDelegate {
-  const _PillLayout({required this.centre, required this.picture});
-
-  final Offset centre;
-  final Rect picture;
-
-  @override
-  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
-      BoxConstraints.loose(Size(picture.width, constraints.maxHeight));
-
-  @override
-  Offset getPositionForChild(Size size, Size childSize) {
-    final left = math.min(
-      math.max(centre.dx - childSize.width / 2, picture.left),
-      math.max(picture.left, picture.right - childSize.width),
-    );
-    return Offset(left, centre.dy - childSize.height / 2);
-  }
-
-  @override
-  bool shouldRelayout(_PillLayout oldDelegate) =>
-      centre != oldDelegate.centre || picture != oldDelegate.picture;
 }

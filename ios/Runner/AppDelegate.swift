@@ -213,8 +213,8 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
     }
     guard sink != nil else { return }
     let edge = traitCollection.verticalBarEdge
-    // The system edge is hardware-aligned; it is not the app's text direction.
-    let left = edge == .leading
+    let left = systemBarIsOnTheLeft(
+      leading: edge == .leading, direction: traitCollection.layoutDirection)
     let vertical = edge != .unspecified
     let insets = root.safeAreaInsets
     let statusFrame = window.windowScene.flatMap { scene -> CGRect? in
@@ -248,6 +248,15 @@ private final class SystemBarLayoutView: UIView, FlutterStreamHandler {
     previous = value
     sink(value)
   }
+}
+
+/// Which side of the screen the system bar is on. The hardware fixes that side,
+/// but UIKit names it by the layout direction, so in Arabic and Hebrew the bar
+/// on the right is the leading one.
+func systemBarIsOnTheLeft(
+  leading: Bool, direction: UITraitEnvironmentLayoutDirection
+) -> Bool {
+  leading != (direction == .rightToLeft)
 }
 
 /// A side status column can extend beyond the safe area. Ignore the empty

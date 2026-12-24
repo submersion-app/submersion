@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App functions need Android 16; see values-v36. -->
+<resources>
+    <bool name="voice_app_functions_enabled">false</bool>
+</resources>

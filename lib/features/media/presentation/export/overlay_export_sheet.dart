@@ -264,6 +264,12 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
 
   @override
   Widget build(BuildContext context) {
+    // On Linux an encoder can come (or go) while this is open: the diver
+    // installs ffmpeg and returns. What can be exported is then read anew.
+    ref.listen(colorEncoderProvider.select((e) => e != null), (_, _) {
+      setState(() {});
+      WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    });
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final choices = ref.watch(overlayExportChoicesProvider);
@@ -293,7 +299,7 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: Spacing.s16),
                 child: Text(
-                  // Linux is named only where its missing encoder is why.
+                  // ffmpeg is named only where the missing encoder is why.
                   !_hasEncoder &&
                           widget.items.any(
                             (i) => canExportWithOverlays(i, hasEncoder: true),

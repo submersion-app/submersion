@@ -6463,6 +6463,18 @@ class AppLocalizationsHe extends AppLocalizations {
   String get courses_label_cost => 'עלות';
 
   @override
+  String get courses_label_plannedCost => 'עלות מתוכננת';
+
+  @override
+  String courses_costFromTrip(String name) {
+    return 'מתוך $name';
+  }
+
+  @override
+  String get courses_costSetByTrip =>
+      'עלויות הטיול קובעות את עלות הקורס. מה שמוקלד כאן אינו נספר.';
+
+  @override
   String get courses_label_location => 'מיקום';
 
   @override
@@ -22361,7 +22373,8 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
-  String get media_overlayExport_noVideoHere => 'ייצוא וידאו אינו זמין ב-Linux';
+  String get media_overlayExport_noVideoHere =>
+      'כדי לייצא סרטונים נדרש ffmpeg עם x264. יש להתקין אותו ולנסות שוב.';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {
@@ -28631,6 +28644,12 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveCount => 'מספר צלילות';
+
+  @override
+  String get settings_conflict_field_divesEach => 'צלילות בכל יחידה';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'שורת עלות';
 
   @override
   String get settings_conflict_field_diveDetailLayout => 'פריסת פרטי הצלילה';
@@ -38768,14 +38787,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'בחר אילו מרחקים שנמדדו נחשבים מצוינים, טובים, בינוניים או חלשים בצלילות של הטיול הזה. בשמירה תוצע אפשרות לדרג מחדש צלילות שכבר דורגו עם שבב.';
+      'בחר אילו מרחקים שנמדדו נחשבים מצוינים, טובים, בינוניים או חלשים בצלילות של הטיול הזה. בשמירה תוצע אפשרות לדרג מחדש צלילות שכבר דורגו עם טווח ראות.';
 
   @override
   String get trips_visibilityReRate_title => 'לדרג מחדש את הראות?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'חלק מהצלילות בטיול הזה דורגו עם שבב ראות בסולם הישן. לדרג אותן מחדש בסולם החדש?';
+      'חלק מהצלילות בטיול הזה דורגו עם טווח ראות בסולם הישן. לדרג אותן מחדש בסולם החדש?';
 
   @override
   String trips_visibilityReRate_line(
@@ -60871,6 +60890,17 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מהם נבדקים רק לאיתור צוללים.',
+      one: 'אחד מהם נבדק רק לאיתור צוללים.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get speciesBatch_downloadThem => 'הורדה ובדיקה';
 
   @override
@@ -72275,7 +72305,20 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveLog_edit_costFromPriceList => 'ממחירון המרכז';
 
   @override
+  String diveLog_edit_costSetByPackage(String name, String amount) {
+    return '$name קובע את עלות הצלילה ($amount). מה שמוקלד כאן אינו נספר.';
+  }
+
+  @override
   String get diveLog_detail_label_cost => 'עלות';
+
+  @override
+  String get diveLog_detail_label_plannedCost => 'עלות מתוכננת';
+
+  @override
+  String diveLog_detail_costFrom(String name) {
+    return 'מתוך $name';
+  }
 
   @override
   String get trips_detail_tab_costs => 'עלויות';
@@ -72342,6 +72385,57 @@ class AppLocalizationsHe extends AppLocalizations {
   String get trips_costs_errorLoading => 'לא ניתן לטעון את העלויות';
 
   @override
+  String trips_costs_diveName(int number) {
+    return 'צלילה $number';
+  }
+
+  @override
+  String get trips_costs_diveUnnumbered => 'צלילה';
+
+  @override
+  String trips_costs_divesUsedShort(int used, int covered, int left) {
+    return 'נוצלו $used מתוך $covered צלילות, נותרו $left';
+  }
+
+  @override
+  String trips_costs_divesOver(int used, int covered) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: '$used צלילות',
+      one: 'צלילה אחת',
+    );
+    return '$_temp0 בחבילה של $covered';
+  }
+
+  @override
+  String trips_costs_moreAtCenter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'עוד $count צלילות',
+      one: 'עוד צלילה אחת',
+    );
+    return '$_temp0 במרכז הזה';
+  }
+
+  @override
+  String trips_costs_packageDivesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'נותרו $count צלילות בחבילות',
+      one: 'נותרה צלילה אחת בחבילות',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_costs_diveOnParentLine(String line, String trip) {
+    return 'על $line, $trip';
+  }
+
+  @override
   String get trips_costs_sheetTitleNew => 'שורת עלות חדשה';
 
   @override
@@ -72367,6 +72461,94 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get trips_costs_quantityInvalid => 'יש להזין כמות גדולה מאפס';
+
+  @override
+  String get trips_costs_divesEachLabel => 'צלילות בכל אחת';
+
+  @override
+  String get trips_costs_divesEachInvalid => 'יש להזין מספר שלם, 1 ומעלה';
+
+  @override
+  String trips_costs_divesEachFromPrice(int count) {
+    return 'שימוש ב־$count מהמחירון';
+  }
+
+  @override
+  String trips_costs_divesInAll(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות',
+      one: 'צלילה אחת',
+    );
+    return '$_temp0 בסך הכול, $amount לצלילה';
+  }
+
+  @override
+  String get trips_costs_divesRow => 'צלילות';
+
+  @override
+  String trips_costs_divesUsed(int used, int covered, int left, String amount) {
+    return 'נוצלו $used מתוך $covered, נותרו $left ($amount)';
+  }
+
+  @override
+  String trips_costs_divesReleased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'את $count הצלילות',
+      one: 'את הצלילה',
+    );
+    return 'השמירה תשחרר $_temp0';
+  }
+
+  @override
+  String get trips_costs_chooseDives => 'צלילות בחבילה הזו';
+
+  @override
+  String trips_costs_chooseCount(int ticked, int covered) {
+    return '$ticked מתוך $covered';
+  }
+
+  @override
+  String get trips_costs_allUsed =>
+      'כל הצלילות נוצלו. בטלו סימון של אחת כדי להחליף.';
+
+  @override
+  String trips_costs_tooMany(int count) {
+    return 'בטלו סימון של $count כדי להתאים לחבילה';
+  }
+
+  @override
+  String get trips_costs_tickCenter => 'סימון הצלילות במרכז הזה';
+
+  @override
+  String trips_costs_ownCostSetAside(String amount) {
+    return 'יש לה עלות עצמית ($amount), שאינה נספרת בחבילה';
+  }
+
+  @override
+  String trips_costs_ownCostUntilPaid(String amount) {
+    return 'יש לה עלות עצמית ($amount), שנספרת עד לתשלום';
+  }
+
+  @override
+  String trips_costs_onOtherLine(String name) {
+    return 'על $name';
+  }
+
+  @override
+  String get trips_costs_noLoggedDives => 'אין עדיין צלילות מתועדות בטיול הזה';
+
+  @override
+  String get trips_costs_useDives => 'שימוש בצלילות אלה';
+
+  @override
+  String get trips_costs_courseLabel => 'קורס (לא חובה)';
+
+  @override
+  String get trips_costs_noCourse => 'ללא';
 
   @override
   String get trips_costs_estimate_center => 'מרכז צלילה';
@@ -74146,4 +74328,90 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'ארה״ב';
+
+  @override
+  String get voiceActions_lastDive_today => 'היום';
+
+  @override
+  String get voiceActions_lastDive_yesterday => 'אתמול';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'לפני $count ימים',
+      two: 'לפני יומיים',
+      one: 'לפני יום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return 'ב-$date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when ב-$site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text, $detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count דקות',
+      two: 'שתי דקות',
+      one: 'דקה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text.';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'רשמתם $count צלילות השנה.',
+      two: 'רשמתם שתי צלילות השנה.',
+      one: 'רשמתם צלילה אחת השנה.',
+      zero: 'לא רשמתם צלילות השנה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => 'עדיין לא רשמתם צלילות.';
+
+  @override
+  String get voiceActions_locked =>
+      'Submersion נעולה. פתחו את האפליקציה כדי לראות את הצלילות שלכם.';
+
+  @override
+  String get voiceActions_demoMode =>
+      'Submersion מציגה את יומן הדוגמה. פתחו את האפליקציה כדי לראות את הצלילות שלכם.';
+
+  @override
+  String get voiceActions_unreadable =>
+      'Submersion לא יכולה לקרוא את היומן שלכם כרגע. פתחו את האפליקציה ונסו שוב.';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'Siri לא יכולה לקרוא יומן שנשמר בתיקייה שבחרתם. פתחו את האפליקציה כדי לראות את הצלילות שלכם.';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'פתחו את Submersion פעם אחת כדי להשלים את העדכון, ואז שאלו שוב.';
 }

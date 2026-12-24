@@ -1,11 +1,12 @@
 # iOS Runner Tests
 #
 # Runs the XCTest target of the iOS app (ios/RunnerTests). They pin the
-# iPhone Duo geometry helpers in AppDelegate.swift: how wide the system bar
-# column is (systemBarColumnWidth), which the Flutter shell uses to place its
-# rail, and whether a window fills its screen (windowFillsScreen), which keeps
-# the portrait lock off Split View windows. They also read the document Dart
-# writes for the surface interval widget (ios/Shared/SurfacePayload.swift).
+# iPhone Duo geometry helpers in AppDelegate.swift: which side the system bar is
+# on (systemBarIsOnTheLeft) and how wide its column is (systemBarColumnWidth),
+# which the Flutter shell uses to place its rail, and whether a window fills its
+# screen (windowFillsScreen), which keeps the portrait lock off Split View
+# windows. They also read the document Dart writes for the surface interval
+# widget (ios/Shared/SurfacePayload.swift).
 
 name: iOS Runner Tests
 

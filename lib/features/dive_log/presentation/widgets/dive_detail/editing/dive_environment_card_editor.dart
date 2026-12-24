@@ -327,6 +327,7 @@ class _DiveEnvironmentCardEditorState
       WeatherConditionsRow(
         label: l10n.diveLog_edit_label_weatherConditions,
         value: session.valueOf(diveWeatherConditionsField),
+        currentValue: () => session.valueOf(diveWeatherConditionsField),
         onChanged: (value) {
           session.set(diveWeatherConditionsField, value);
           weatherSkyEdited(session);

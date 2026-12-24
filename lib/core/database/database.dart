@@ -272,6 +272,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     SiteTypeDiveTypes,
     // Trip cost lines (v414, issue #5286)
     TripCosts,
+    TripCostDives,
     ChecklistTemplates,
     // Multiple checklists per trip (v336, issue #3356)
     TripChecklists,
@@ -388,7 +389,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 465;
+  static const int currentSchemaVersion = 477;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2214,6 +2215,16 @@ class AppDatabase extends _$AppDatabase {
     // move. Numbered 465: open #6014, #6043, #6045 and #6048 claim 463 and
     // #6018 464.
     465,
+    // v468: media_diver_dismissals.video_position_ms, a dismissed diver's
+    // moment in a video (issue #5887). A nullable column; the floor does
+    // not move. Numbered 468: open #6014, #6043, #6045, #6048 and #6065
+    // claim 463, #6018 464, #6064 466 and #6070 467.
+    468,
+    // v477: trip_costs.dives_each and course_id, and trip_cost_dives, the
+    // dives that used a cost line (issue #5959). Nullable columns and a new
+    // synced table; the floor does not move. Renumbered from 467 as main
+    // passed it (#6066); numbered 477: open PRs claim 469 to 476.
+    477,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

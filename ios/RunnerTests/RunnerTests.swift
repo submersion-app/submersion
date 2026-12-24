@@ -19,6 +19,13 @@ class RunnerTests: XCTestCase {
     }
   }
 
+  func testTheSystemBarKeepsItsSideInARightToLeftLanguage() {
+    XCTAssertTrue(systemBarIsOnTheLeft(leading: true, direction: .leftToRight))
+    XCTAssertFalse(systemBarIsOnTheLeft(leading: false, direction: .leftToRight))
+    XCTAssertFalse(systemBarIsOnTheLeft(leading: true, direction: .rightToLeft))
+    XCTAssertTrue(systemBarIsOnTheLeft(leading: false, direction: .rightToLeft))
+  }
+
   func testOnlyAFullScreenWindowCountsAsTheOuterDisplay() {
     let screen = CGSize(width: 466, height: 678)
     XCTAssertTrue(windowFillsScreen(screen, screen: screen))

@@ -42,6 +42,8 @@ void main() {
     List<BuddyGroup> groups = const [],
     Map<String, Set<String>> membership = const {},
     Map<String, List<Tag>> tags = const {},
+    ScrollController? controller,
+    Future<void> Function()? onRefresh,
   }) async {
     final built = <String>[];
     await tester.pumpWidget(
@@ -59,7 +61,8 @@ void main() {
           currentBuddyId: null,
           onMove: (_) {},
           onActivate: (_, _) {},
-          onRefresh: () async {},
+          controller: controller,
+          onRefresh: onRefresh ?? () async {},
           tileBuilder: (context, e, _) {
             built.add(e.buddy.id);
             return ListTile(title: Text('tile ${e.buddy.id}'));
@@ -111,6 +114,23 @@ void main() {
       expect(navigator.keys, hasLength(7));
     },
   );
+
+  testWidgets('a few buddies that fit the screen can be pulled to refresh', (
+    tester,
+  ) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    var refreshes = 0;
+    await pump(
+      tester,
+      groups: [group('g1', 'Club')],
+      controller: controller,
+      onRefresh: () async => refreshes++,
+    );
+    await tester.fling(find.text('tile Ana'), const Offset(0, 400), 1000);
+    await tester.pumpAndSettle();
+    expect(refreshes, 1);
+  });
 
   testWidgets('tapping a header folds it and tapping again opens it', (
     tester,

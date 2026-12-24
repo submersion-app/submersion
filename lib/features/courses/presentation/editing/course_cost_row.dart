@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/presentation/editing/course_edit_fields.dart';
+import 'package:submersion/features/courses/presentation/providers/course_trip_cost_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/currency_picker.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -60,11 +62,20 @@ class _CourseCostRowState extends ConsumerState<CourseCostRow>
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final fallback = ref.watch(defaultCurrencyProvider);
+    // Paid trip cost lines set the cost (issue #5959): what is typed here is
+    // kept but not counted.
+    final setByTrip =
+        ref
+            .watch(courseTripCostsProvider(widget.session.stored.id))
+            .value
+            ?.paid
+            .isEmpty ==
+        false;
     return ListenableBuilder(
       listenable: Listenable.merge([widget.session, _cost.controller]),
       builder: (context, _) {
         final currency = widget.session.valueOf(courseCostCurrencyField);
-        return Row(
+        final row = Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Expanded(
@@ -101,6 +112,21 @@ class _CourseCostRowState extends ConsumerState<CourseCostRow>
                 label: l10n.courses_field_costCurrency,
                 onChanged: (code) =>
                     widget.session.set(courseCostCurrencyField, code),
+              ),
+            ),
+          ],
+        );
+        if (!setByTrip) return row;
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            row,
+            const SizedBox(height: Spacing.s8),
+            Text(
+              l10n.courses_costSetByTrip,
+              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                color: Theme.of(context).colorScheme.onSurfaceVariant,
               ),
             ),
           ],
