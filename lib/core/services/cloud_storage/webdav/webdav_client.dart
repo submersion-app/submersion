@@ -442,9 +442,12 @@ class WebDavClient {
     } on WebDavException catch (e) {
       if (e.code != WebDavErrorCode.conflict && e.statusCode != 405) rethrow;
       final parent = parentOf(path);
-      // 405 is also how a server refuses the PUT itself. With the parent
-      // there, a second try would only send the whole body again.
-      if (e.statusCode == 405 && await _hasCollection(parent)) rethrow;
+      // 405 is also how a server refuses the PUT itself. Unless the parent
+      // is known to be missing, a second try would only send the whole body
+      // again.
+      if (e.statusCode == 405 && await _hasCollection(parent) != false) {
+        rethrow;
+      }
       _knownCollections.removeWhere(
         (c) =>
             c == parent || parent.startsWith('$c/') || c.startsWith('$parent/'),
@@ -462,7 +465,7 @@ class WebDavClient {
   }
 
   /// Creates every missing level of [path]. Results are cached for the
-  /// client's life, so a level is cached only once it is known to be there.
+  /// client's life, so a level that a look finds missing is never cached.
   Future<void> ensureCollection(String path) async {
     final normalized = _segments(path).join('/');
     if (normalized.isEmpty || _knownCollections.contains(normalized)) return;
@@ -496,7 +499,7 @@ class WebDavClient {
       // there (a shared site library shared for reading, issue #2567): one that
       // exists is all a reader needs.
       if (e.code != WebDavErrorCode.forbidden) rethrow;
-      if (!await _hasCollection(path)) rethrow;
+      if (await _hasCollection(path) != true) rethrow;
       return true;
     }
     await response.stream.drain<void>();
@@ -505,22 +508,26 @@ class WebDavClient {
       // RFC 4918 keeps 405 for a collection that already exists, but some
       // servers (a UGREEN NAS, issue #6078) answer it for a missing parent
       // too. Taken on trust, the level was cached as made and every upload
-      // into it failed, so a 405 counts only once the collection is seen.
-      405 => await _hasCollection(path),
+      // into it failed, so a 405 does not count when a look finds nothing. A
+      // look that is refused leaves the RFC's meaning: a login may use a
+      // folder inside one that it cannot see.
+      405 => await _hasCollection(path) ?? true,
       _ => true,
     };
   }
 
-  /// Whether a collection is at [path]. Asks for the address with its
-  /// trailing slash, unlike [stat]: Apache redirects a collection's address
-  /// without one, and this client follows no redirect.
-  Future<bool> _hasCollection(String path) async {
+  /// Whether a collection is at [path], or null when this login may not look.
+  /// Asks for the address with its trailing slash, unlike [stat]: Apache
+  /// redirects a collection's address without one, and this client follows no
+  /// redirect.
+  Future<bool?> _hasCollection(String path) async {
     try {
       final resources = await propfindRaw(uriFor(path, collection: true), 0);
       return resources.map(_toEntry).nonNulls.firstOrNull?.isCollection ??
           false;
     } on WebDavException catch (e) {
       if (e.code == WebDavErrorCode.notFound) return false;
+      if (e.accessRefused) return null;
       rethrow;
     }
   }

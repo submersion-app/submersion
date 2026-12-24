@@ -240,6 +240,42 @@ void main() {
     await readOnly.ensureCollection('Submersion');
   });
 
+  for (final refusal in [401, 403]) {
+    test('a folder the login may use but not look at still counts as there '
+        '(PROPFIND $refusal)', () async {
+      // The parent of a shared library, say: MKCOL says 405, it exists, and
+      // the look that would confirm it is refused.
+      server
+        ..seedCollection('/dav/shared')
+        ..methodStatuses['PROPFIND'] = refusal;
+      await client.ensureCollection('shared');
+      await client.ensureCollection('shared/site-sync');
+      expect(server.collections, contains('/dav/shared/site-sync'));
+
+      server.methodStatuses['PUT'] = 405;
+      await expectLater(
+        client.putBytes('shared/x.json', Uint8List.fromList([7])),
+        throwsA(
+          isA<WebDavException>().having((e) => e.statusCode, 'status', 405),
+        ),
+      );
+      expect(server.count('PUT'), 1);
+
+      // A refused MKCOL proves nothing, so there the refusal stands.
+      server.methodStatuses['MKCOL'] = 403;
+      await expectLater(
+        client.ensureCollection('unknown'),
+        throwsA(
+          isA<WebDavException>().having(
+            (e) => e.code,
+            'code',
+            WebDavErrorCode.forbidden,
+          ),
+        ),
+      );
+    });
+  }
+
   test('putFile streams with Content-Length and reports progress', () async {
     // MockClient re-buffers every request, so record the ORIGINAL request
     // to see that it was streamed with an explicit length.
