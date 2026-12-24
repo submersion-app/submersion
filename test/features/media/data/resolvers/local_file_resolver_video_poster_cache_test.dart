@@ -195,6 +195,27 @@ void main() {
       expect(verdicts, [('v1', VerifyResult.notFound)]);
     });
 
+    // A header that picks its own photo must not write one down as missing
+    // (issue #6062), nor use up the look the next tile would take.
+    test('is left to the next tile by a caller that asks for none', () async {
+      final file = writeVideo();
+      final resolver = build();
+      await resolver.resolveThumbnail(video(file), target: tile);
+      file.deleteSync();
+
+      final data = await resolver.resolveThumbnailUnchecked(
+        video(file),
+        target: tile,
+      );
+      await pumpEventQueue();
+      expect((data as FileData).isPoster, isTrue);
+      expect(verdicts, isEmpty);
+
+      await resolver.resolveThumbnail(video(file), target: tile);
+      await waitUntil(() async => verdicts.isNotEmpty);
+      expect(verdicts, [('v1', VerifyResult.notFound)]);
+    });
+
     test(
       'drops every poster of a video changed since they were made',
       () async {

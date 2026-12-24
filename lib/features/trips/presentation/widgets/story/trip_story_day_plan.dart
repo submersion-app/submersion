@@ -3,16 +3,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/trips/domain/entities/trip_course.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story_day.dart';
 import 'package:submersion/features/trips/domain/services/day_plan_progress.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_story_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/courses/day_course_chips.dart';
 import 'package:submersion/features/trips/presentation/widgets/day/day_plan_line.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_day_sections.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_view.dart';
 
 /// The plan part of a story day card, on every day: the itinerary notes, the
-/// day's part of the trip's Notes (#4625), the planned dives (as progress
+/// day's part of the trip's Notes (#4625), its courses, the planned dives (as progress
 /// once the day has come), and, for a day ahead, the diver's history at its
 /// port or site.
 class TripStoryDayPlan extends StatelessWidget {
@@ -30,6 +32,9 @@ class TripStoryDayPlan extends StatelessWidget {
   /// Opens the whole trip's Notes, from the caption over [tripNotes].
   final VoidCallback? onOpenTripNotes;
 
+  /// The courses on the day (issue #5913).
+  final List<TripCourse> courses;
+
   static const tripNotesKey = Key('trip-day-trip-notes');
   static const fromTripNotesKey = Key('trip-day-from-trip-notes');
 
@@ -40,6 +45,7 @@ class TripStoryDayPlan extends StatelessWidget {
     required this.hasHistory,
     this.tripNotes,
     this.onOpenTripNotes,
+    this.courses = const [],
   });
 
   /// Whether the section would draw anything. Blank is not content: sync and
@@ -51,7 +57,9 @@ class TripStoryDayPlan extends StatelessWidget {
     TripStoryDay day, {
     required bool hasHistory,
     String? tripNotes,
+    List<TripCourse> courses = const [],
   }) =>
+      courses.isNotEmpty ||
       (day.itineraryDay?.notes.trim().isNotEmpty ?? false) ||
       (tripNotes?.trim().isNotEmpty ?? false) ||
       _progress(day) != null ||
@@ -89,6 +97,7 @@ class TripStoryDayPlan extends StatelessWidget {
           _FromTripNotesCaption(onTap: onOpenTripNotes),
           MarkdownNotesView(fromTrip, key: tripNotesKey, style: bodySmall),
         ],
+        if (courses.isNotEmpty) DayCourseChips(courses: courses),
         if (progress != null) DayPlanLine(progress: progress),
         if (site != null && hasHistory)
           _HistoryPills(siteName: site, units: units),

@@ -297,6 +297,7 @@ class PdfExportService {
       diver: diver,
       diverPhoto: diverPhoto,
       includeVerificationAreas: options.includeVerificationAreas,
+      printCenterStamps: options.printCenterStamps,
       diveTypesById: diveTypesById,
       diveRolesById: diveRolesById,
       localization: localization,

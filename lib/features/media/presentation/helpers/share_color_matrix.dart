@@ -56,6 +56,26 @@ Future<ColorMatrix> shareColorMatrixFor(
   return composeCorrection(adjustment: adjustment, auto: auto);
 }
 
+/// A corrected JPEG copy of the photo [item] from its [bytes], or null when
+/// no correction is in effect or the copy cannot be made: the original is
+/// shared then. [mime] is what [bytes] are, where that is not what the item's
+/// name says.
+Future<CorrectedPhoto?> correctedShareCopy(
+  WidgetRef ref,
+  MediaItem item,
+  Uint8List bytes, {
+  String? mime,
+}) async {
+  final matrix = await shareColorMatrixFor(ref, item, bytes);
+  if (matrix.isIdentity) return null;
+  return encodeCorrectedPhoto(
+    bytes: bytes,
+    matrix: matrix,
+    filename: item.shareFilename,
+    mime: mime ?? item.shareMimeType,
+  );
+}
+
 /// Writes the share sheet's temp file for [item]: a corrected JPEG copy
 /// when a correction is in effect, otherwise the original [bytes] exactly.
 /// The original file and every cached copy are never touched.
@@ -64,22 +84,14 @@ Future<XFile> writeShareFileFor(
   MediaItem item,
   Uint8List bytes,
 ) async {
-  final matrix = await shareColorMatrixFor(ref, item, bytes);
-  if (!matrix.isIdentity) {
-    final corrected = await encodeCorrectedPhoto(
-      bytes: bytes,
-      matrix: matrix,
-      filename: item.shareFilename,
-      mime: item.shareMimeType,
+  final corrected = await correctedShareCopy(ref, item, bytes);
+  if (corrected != null) {
+    final file = await writeShareTempFile(
+      item,
+      corrected.bytes,
+      filename: corrected.filename,
     );
-    if (corrected != null) {
-      final file = await writeShareTempFile(
-        item,
-        corrected.bytes,
-        filename: corrected.filename,
-      );
-      return XFile(file.path, mimeType: 'image/jpeg', name: corrected.filename);
-    }
+    return XFile(file.path, mimeType: 'image/jpeg', name: corrected.filename);
   }
   final file = await writeShareTempFile(item, bytes);
   return XFile(

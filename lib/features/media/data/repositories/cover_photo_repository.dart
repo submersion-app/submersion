@@ -8,10 +8,13 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
+import 'package:submersion/features/dive_log/domain/card_photo/card_photo_tuning.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_row_mapper.dart';
 import 'package:submersion/features/media/domain/cover_owner.dart';
+import 'package:submersion/features/media/domain/cover_ranking.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 
 /// The photo or video a diver chose to stand for a site, a dive or a trip
@@ -56,6 +59,21 @@ class CoverPhotoRepository {
       'm.file_type NOT IN '
       "(${kNonBrowsableFileTypes.map((type) => "'$type'").join(', ')})";
 
+  /// Whether the media store holds a copy of the row `m` that a cover can
+  /// draw, so one whose original is gone still shows. As `storeConfirmed`
+  /// asks for the header's request: a video draws only its poster, the stored
+  /// thumbnail, and a photo only its original or the smaller upload, save a
+  /// connected service's, whose thumbnail stands in. Drawing such a copy
+  /// anywhere else, as in the photo grid, flags the row as missing, so the
+  /// flag alone does not say there is nothing to show.
+  static final _inMediaStore =
+      '(m.content_hash IS NOT NULL AND CASE '
+      "WHEN m.file_type = 'video' THEN m.remote_thumb_uploaded_at IS NOT NULL "
+      'ELSE m.remote_uploaded_at IS NOT NULL '
+      'OR m.remote_compressed_uploaded_at IS NOT NULL '
+      "OR (m.source_type = '${MediaSourceType.serviceConnector.name}' "
+      'AND m.remote_thumb_uploaded_at IS NOT NULL) END)';
+
   /// The rule for [owner] as SQL over the media row `m`, with [ownerId] the
   /// SQL expression naming the owner: a numbered parameter such as `?2`, or
   /// a column of the owner row. The trip rule names it more than once.
@@ -86,7 +104,13 @@ class CoverPhotoRepository {
   /// Ticks when a cover can have changed: a media row, or a site, dive or
   /// trip row (its cover, or a dive moving to another site or trip), or a
   /// trip's sharing, which decides what a viewer sees.
-  Stream<void> watchChanges() => _db
+  Stream<void> watchChanges() => _watch(const []);
+
+  /// Ticks when [tripCovers] or [automaticTripCovers] can have changed: as
+  /// [watchChanges], and a species tag, which lifts a photo in the ranking.
+  Stream<void> watchTripCoverChanges() => _watch([_db.mediaSpecies]);
+
+  Stream<void> _watch(List<TableInfo<Table, Object?>> also) => _db
       .tableUpdates(
         TableUpdateQuery.onAllTables([
           _db.media,
@@ -97,6 +121,7 @@ class CoverPhotoRepository {
           _db.trips,
           _db.tripShares,
           _db.tripHides,
+          ...also,
         ]),
       )
       .debounce(MediaRepository.changeTickDebounce);
@@ -169,6 +194,94 @@ class CoverPhotoRepository {
     }
     items.sort((a, b) => b.takenAt.compareTo(a.takenAt));
     return items;
+  }
+
+  /// The photos and videos a trip with no chosen cover may show (issue
+  /// #6062), best first as [rankCovers] orders them, at most [limit]: one is
+  /// shown, and the rest are there for when it cannot be drawn. The same
+  /// ones a diver could choose, less those known to be missing with no copy
+  /// in the media store. Nothing is stored, so a pick never syncs.
+  Future<List<MediaItem>> automaticTripCovers(
+    String tripId, {
+    String? viewerId,
+    int limit = CardPhotoTuning.maxPhotoAttempts,
+  }) async {
+    final rule = _qualifies(
+      CoverOwner.trip,
+      '?1',
+      viewer: viewerId == null ? null : '?2',
+    );
+    final rows = await _db
+        .customSelect(
+          'SELECT m.id AS id, m.file_type AS file_type, '
+          'm.is_favorite AS is_favorite, m.taken_at AS taken_at, '
+          'EXISTS (SELECT 1 FROM media_species ms WHERE ms.media_id = m.id '
+          'AND COALESCE(ms.unconfirmed, 0) = 0) AS tagged '
+          // The rule alone asks every photo in the library; naming the
+          // trip's own links first reads them through their indexes.
+          'FROM media m WHERE m.id IN ('
+          'SELECT tl.media_id FROM media_owner_links tl WHERE tl.trip_id IN '
+          '(SELECT ?1 UNION ALL ${sideTripIdsSql('?1')}) '
+          'UNION SELECT dl.media_id FROM dives d '
+          'JOIN media_owner_links dl ON dl.dive_id = d.id '
+          'WHERE ${tripDivesScopeSql('d', '?1')}) '
+          'AND (m.is_orphaned = 0 OR $_inMediaStore) AND $rule',
+          variables: [
+            Variable(tripId),
+            if (viewerId != null) Variable(viewerId),
+          ],
+          readsFrom: {
+            _db.media,
+            _db.mediaOwnerLinks,
+            _db.mediaSpecies,
+            _db.dives,
+            _db.trips,
+          },
+        )
+        .get();
+    final ids = [
+      for (final candidate in rankCovers([
+        for (final row in rows)
+          CoverCandidate(
+            mediaId: row.read<String>('id'),
+            isVideo:
+                parseMediaType(row.read<String>('file_type')) ==
+                MediaType.video,
+            isFavorite: row.read<bool>('is_favorite'),
+            hasSpeciesTag: row.read<bool>('tagged'),
+            takenAt: switch (row.readNullable<int>('taken_at')) {
+              final int ms => DateTime.fromMillisecondsSinceEpoch(
+                ms,
+                isUtc: true,
+              ),
+              null => null,
+            },
+          ),
+      ]).take(limit))
+        candidate.mediaId,
+    ];
+    if (ids.isEmpty) return const [];
+    final items = {
+      for (final row in await (_db.select(
+        _db.media,
+      )..where((t) => t.id.isIn(ids))).get())
+        row.id: mediaItemFromRow(row),
+    };
+    return [for (final id in ids) ?items[id]];
+  }
+
+  /// What stands for [tripId] wherever it is pictured: the cover its diver
+  /// chose, alone, else [automaticTripCovers].
+  Future<List<MediaItem>> tripCovers(String tripId, {String? viewerId}) async {
+    final chosen = await coverFor(
+      CoverOwner.trip,
+      tripId,
+      await _coverIdOf(CoverOwner.trip, tripId),
+      viewerId: viewerId,
+    );
+    return chosen != null
+        ? [chosen]
+        : automaticTripCovers(tripId, viewerId: viewerId);
   }
 
   /// Every [owner] record whose cover passes the rule, as record id to

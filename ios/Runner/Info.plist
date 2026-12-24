@@ -259,7 +259,7 @@
 	</array>
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array>
-		<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+		<string>com.submersion.backup</string>
 		<string>com.submersion.notificationRefresh</string>
 	</array>
 	<key>UTExportedTypeDeclarations</key>

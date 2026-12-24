@@ -32,6 +32,7 @@ import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart
 import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
 import 'package:submersion/features/insights/domain/observations/observation_rule_id.dart';
 import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
+import 'package:submersion/features/pre_dive/domain/checklist_recheck_pause.dart';
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
@@ -578,6 +579,9 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setTrendGapThreshold(TrendGapThreshold value) async =>
       state = state.copyWith(trendGapThreshold: value);
   @override
+  Future<void> setChecklistRecheckPause(ChecklistRecheckPause value) async =>
+      state = state.copyWith(checklistRecheckPause: value);
+  @override
   Future<void> setEquipmentDefaultStatuses(Set<EquipmentStatus> value) async {
     if (value.isEmpty) return;
     state = state.copyWith(equipmentDefaultStatuses: value);
@@ -727,6 +731,9 @@ class MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setShowTripCountryFlags(bool value) async =>
       state = state.copyWith(showTripCountryFlags: value);
+  @override
+  Future<void> setAutoTripCover(bool value) async =>
+      state = state.copyWith(autoTripCover: value);
 
   @override
   Future<void> setShowDiveCenterCountryFlags(bool value) async =>

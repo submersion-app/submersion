@@ -6019,6 +6019,99 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'لقد غبت لبعض الوقت';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return 'كانت آخر خطوة أكملتها قبل $elapsed:';
+  }
+
+  @override
+  String get preDive_recheck_question => 'هل أكملت هذه الخطوة؟';
+
+  @override
+  String get preDive_recheck_yes => 'نعم، اكتملت';
+
+  @override
+  String get preDive_recheck_no => 'لا، أعدني إليها';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return 'أُعيد التأكيد في $time بعد توقف $elapsed';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return 'تبيّن عند إعادة التحقق أنها لم تُنفَّذ، $time';
+  }
+
+  @override
+  String get preDive_outOfRange_title => 'خارج النطاق المتوقع';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label: أدخلت $value. المتوقع من $min إلى $max.';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label: أدخلت $value. المتوقع $min على الأقل.';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label: أدخلت $value. المتوقع $max على الأكثر.';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => 'الخطية';
+
+  @override
+  String get preDive_outOfRange_fix => 'تصحيح';
+
+  @override
+  String get preDive_outOfRange_keep => 'الاحتفاظ ووضع علامة';
+
+  @override
+  String get preDive_runner_valueRequired => 'أدخل قراءة';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get preDive_runner_hideDone => 'إخفاء المكتمل';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'تمت معالجة جميع الخطوات.';
+
+  @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return 'المتوقع من $min إلى $max';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return 'المتوقع $min على الأقل';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return 'المتوقع $max على الأكثر';
+  }
+
+  @override
   String get preDive_runner_locked => 'قائمة التحقق هذه مقفلة';
 
   @override
@@ -6286,6 +6379,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String preDive_sessions_abortedAt(String when) {
     return 'أُلغيت $when';
   }
+
+  @override
+  String get settings_manage_checklistRecheck => 'إعادة التحقق بعد توقف';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle =>
+      'لقوائم التحقق ذات الترتيب الصارم';
 
   @override
   String get settings_manage_preDiveChecklists => 'قوائم تحقق ما قبل الغوص';
@@ -7745,6 +7845,80 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveCenters_field_logo => 'الشعار';
+
+  @override
+  String get diveCenters_field_stamp => 'الختم';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'ضبط الختم';
+
+  @override
+  String get diveCenters_stamp_photo => 'الصورة';
+
+  @override
+  String get diveCenters_stamp_traced => 'الختم المرسوم';
+
+  @override
+  String get diveCenters_stamp_ink => 'الحبر';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'أفتح';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'أغمق';
+
+  @override
+  String get diveCenters_stamp_paperLines => 'إزالة خطوط الورق';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'يستبعد الأسطر المسطرة والشبكات والإطارات المطبوعة من الختم.';
+
+  @override
+  String get diveCenters_stamp_color => 'لون الحبر';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'كما في الصورة';
+
+  @override
+  String get diveCenters_stamp_color_black => 'أسود';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'أزرق';
+
+  @override
+  String get diveCenters_stamp_color_red => 'أحمر';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'أرجواني';
+
+  @override
+  String get diveCenters_stamp_tracing => 'جارٍ رسم الختم';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'لم يُعثر على ختم في هذه الصورة. جرّب إضاءة أكثر، أو اقتصّ الصورة أقرب إلى الختم.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'يحتوي هذا الختم على تفاصيل كثيرة جدًا لحفظه. اقتصّ الصورة أقرب إلى الختم، أو حرّك الحبر نحو أفتح.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'تعذّرت قراءة هذه الصورة. جرّب صورة أخرى.';
+
+  @override
+  String get diveCenters_stamp_add => 'إضافة ختم';
+
+  @override
+  String get diveCenters_stamp_replace => 'استبدال الختم';
+
+  @override
+  String get diveCenters_stamp_remove => 'إزالة الختم';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'صوّر الختم الذي يضعه مركز الغوص هذا في سجلك. يُطبع في سجل PDF عند التصدير بقالب «مفصل» مع تفعيل «تضمين مناطق التحقق» و«طباعة أختام مراكز الغوص».';
 
   @override
   String get diveCenters_map_addCoordinatesHint =>
@@ -23259,6 +23433,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'توقف تجهيز الفيديو عندما انتقل Submersion إلى الخلفية. شارك مرة أخرى للبدء من جديد.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'لا يمكن لنافذة المتصفح هذه تخزين فيديو أثناء تنزيله. جرّب نافذة عادية (غير خاصة).';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'لا توجد مساحة تخزين كافية في المتصفح لتنزيل هذا الفيديو.';
+
+  @override
   String get media_overlayExport_action => 'تصدير مع الطبقات';
 
   @override
@@ -23272,6 +23454,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_overlayExport_layerSpecies => 'أسماء الأنواع';
+
+  @override
+  String get media_overlayExport_layerDivers => 'أسماء الغواصين';
 
   @override
   String get media_overlayExport_size => 'حجم الطبقات';
@@ -23311,6 +23496,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'لم يُسمَّ أي نوع';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => 'لم يُسمَّ أي غواص';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غواص مُسمّى',
+      many: '$count غواصًا مُسمّى',
+      few: '$count غواصين مُسمّين',
+      two: 'غواصان مُسمّيان',
+      one: '$count غواص مُسمّى',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
@@ -27148,6 +27350,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_appearance_header_equipmentDetails => 'تفاصيل المعدات';
 
   @override
+  String get settings_appearance_header_tripDetails => 'تفاصيل الرحلة';
+
+  @override
+  String get settings_appearance_autoTripCover => 'صورة الرحلة التلقائية';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'عرض إحدى صور الرحلة في أعلى صفحتها حتى تختار صورة الغلاف';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'أقسام تفاصيل المعدات';
 
@@ -30622,6 +30834,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_logo => 'الشعار';
 
   @override
+  String get settings_conflict_field_stampSvg => 'الختم';
+
+  @override
   String get settings_conflict_field_photoBack => 'ظهر البطاقة';
 
   @override
@@ -31106,6 +31321,9 @@ class AppLocalizationsAr extends AppLocalizations {
       'أعلام الدول (الرحلات)';
 
   @override
+  String get settings_conflict_field_autoTripCover => 'صورة الرحلة التلقائية';
+
+  @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
       'أعلام الدول (مراكز الغوص)';
 
@@ -31244,6 +31462,17 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_conflict_field_startTimestamp =>
       'يبدأ عند (الوقت داخل الغوصة)';
+
+  @override
+  String get settings_conflict_field_checklistRecheckMinutes =>
+      'إعادة التحقق بعد توقف';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt =>
+      'تبيّن عند إعادة التحقق أنها لم تُنفَّذ';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => 'أُعيد التأكيد';
 
   @override
   String get settings_conflict_field_startedAt => 'بدأ';
@@ -39915,6 +40144,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'إضافة مربعات الختم والتوقيع للتحقق';
 
   @override
+  String get transfer_pdfExport_printCenterStamps => 'طباعة أختام مراكز الغوص';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'ملء مربع الختم بالختم المحفوظ لمركز الغوص';
+
+  @override
   String get transfer_pdfExport_languageHeader => 'اللغة';
 
   @override
@@ -45093,6 +45329,23 @@ class AppLocalizationsAr extends AppLocalizations {
       'عرض مخطط ملف الغوصة فوق الجدول بشكل افتراضي';
 
   @override
+  String get settings_checklistRecheck_off => 'إيقاف';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_appearance_trendGaps => 'طي الفجوات في مخططات الاتجاه';
 
   @override
@@ -47394,8 +47647,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'عندما يكون جهاز مقترن مفتوحًا بالقرب، عبر البلوتوث';
 
   @override
-  String get settings_nearby_linuxNote =>
-      'لا يمكن للأجهزة الأخرى العثور على هذا الكمبيوتر، لذا يتزامن مع أي جهاز قريب باستثناء كمبيوتر لينكس آخر';
+  String get settings_nearby_notFindableNote =>
+      'لا يمكن للأجهزة الأخرى العثور على بلوتوث هذا الكمبيوتر، لذا يتزامن مع أي جهاز قريب باستثناء كمبيوتر آخر مثله';
 
   @override
   String get settings_nearby_pair => 'إقران جهاز';
@@ -47570,6 +47823,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get media_unavailablePlaceholder_accessDenied =>
       'لا يوجد وصول إلى مكتبة الصور';
+
+  @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'لا يوجد وصول إلى هذا الملف';
 
   @override
   String get media_unavailablePlaceholder_limitedAccess =>
@@ -59036,6 +59293,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get common_action_remove => 'إزالة';
+
+  @override
+  String common_action_removeNamed(String name) {
+    return 'إزالة $name';
+  }
 
   @override
   String get equipment_documents_linkedTitle => 'ملفات مرتبطة';
@@ -71757,6 +72019,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_cover_choose => 'اختيار صورة الغلاف';
 
   @override
+  String get media_cover_automatic => 'اختيرت تلقائيًا';
+
+  @override
   String get media_cover_remove => 'إزالة صورة الغلاف';
 
   @override
@@ -74686,6 +74951,60 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_checkedOffAt => 'مؤشَّر عليه';
 
   @override
+  String get trips_courses_add => 'إضافة دورة';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الأيام $days',
+      many: 'الأيام $days',
+      few: 'الأيام $days',
+      two: 'اليومان $days',
+      one: 'اليوم $days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return '$from إلى $to';
+  }
+
+  @override
+  String get trips_courses_noDays => 'لم يتم اختيار أيام';
+
+  @override
+  String get trips_courses_daysOutside => 'أيامها خارج تواريخ الرحلة';
+
+  @override
+  String get trips_courses_fromDives => 'من غطساتك';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return 'في $tripName';
+  }
+
+  @override
+  String get trips_courses_loggedDay => 'سجّلت غطسة لهذه الدورة في هذا اليوم';
+
+  @override
+  String get trips_courses_errorLoading => 'تعذر تحميل الدورات';
+
+  @override
+  String get courses_trips_add => 'إضافة رحلة';
+
+  @override
+  String get courses_trips_alreadyAdded => 'مضافة بالفعل';
+
+  @override
+  String get courses_trips_errorLoading => 'تعذر تحميل الرحلات';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => 'الأيام';
+
+  @override
   String get dashboard_greeting_afternoon => 'مساء الخير';
 
   @override
@@ -76771,6 +77090,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_conflict_field_buddyListGroupBy => 'الرفاق: التجميع';
 
   @override
+  String get settings_conflict_field_buddyPickerSort =>
+      'الرفاق: ترتيب قائمة الاختيار';
+
+  @override
   String get settings_conflict_field_appliesToBuddies => 'متاح للرفاق';
 
   @override
@@ -77132,6 +77455,147 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'الولايات المتحدة';
+
+  @override
+  String get diveDay_title => 'يوم الغوص';
+
+  @override
+  String get diveDay_start => 'بدء يوم الغوص';
+
+  @override
+  String get diveDay_end => 'إنهاء يوم الغوص';
+
+  @override
+  String get diveDay_status_notRecording => 'لا يوجد تسجيل';
+
+  @override
+  String diveDay_inSince(String time) {
+    return 'في الماء منذ $time';
+  }
+
+  @override
+  String diveDay_surfaceInterval(String duration) {
+    return 'على السطح منذ $duration';
+  }
+
+  @override
+  String get diveDay_chooseDiver => 'اختر غواصًا لتسجيل الغوصات.';
+
+  @override
+  String get diveDay_locationOff =>
+      'خدمة الموقع متوقفة، لذلك تُسجَّل الغوصات بوقتها فقط دون موقع.';
+
+  @override
+  String get diveDay_locationDenied =>
+      'لا يمكن لـ Submersion استخدام موقعك، لذلك تُسجَّل الغوصات بوقتها فقط دون موقع. اسمح بذلك من إعدادات النظام.';
+
+  @override
+  String get diveDay_saveFailed => 'تعذّر الحفظ. حاول مرة أخرى.';
+
+  @override
+  String diveDay_diveNumber(int number) {
+    return 'الغوصة $number';
+  }
+
+  @override
+  String get diveDay_dive_inWater => 'في الماء';
+
+  @override
+  String get diveDay_dive_position => 'تم حفظ الموقع';
+
+  @override
+  String get diveDay_dive_noPosition => 'بلا موقع';
+
+  @override
+  String diveDay_dive_debriefProgress(int answered, int total) {
+    return 'الملخص $answered من $total';
+  }
+
+  @override
+  String get diveDay_dive_open => 'فتح الغوصة';
+
+  @override
+  String get diveDay_summary_dives => 'الغوصات';
+
+  @override
+  String get diveDay_summary_withPosition => 'مع موقع';
+
+  @override
+  String get diveDay_summary_awaitingDownload => 'بانتظار التنزيل';
+
+  @override
+  String get diveDay_downloadFromComputer => 'تنزيل من حاسوب الغوص';
+
+  @override
+  String get diveDay_saveSpot => 'حفظ هذا المكان كموقع غوص';
+
+  @override
+  String get diveDay_noFix =>
+      'لا يوجد موقع بعد. تأكد من تشغيل خدمة الموقع ومن أن السماء مكشوفة.';
+
+  @override
+  String diveDay_debrief_progress(int current, int total) {
+    return '$current من $total';
+  }
+
+  @override
+  String get diveDay_debrief_visibility => 'كيف كانت الرؤية؟';
+
+  @override
+  String get diveDay_debrief_current => 'ما قوة التيار؟';
+
+  @override
+  String get diveDay_debrief_swell => 'ما ارتفاع الموج؟';
+
+  @override
+  String get diveDay_debrief_rating => 'كيف كانت الغوصة؟';
+
+  @override
+  String get diveDay_debrief_note => 'هل من شيء تود تذكّره؟';
+
+  @override
+  String get diveDay_debrief_noteHint => 'بضع كلمات عن الغوصة';
+
+  @override
+  String get diveDay_debrief_noteAdded =>
+      'تُضاف إلى ملاحظات هذه الغوصة الموجودة.';
+
+  @override
+  String get diveDay_debrief_back => 'رجوع';
+
+  @override
+  String get diveDay_debrief_skip => 'تخطٍّ';
+
+  @override
+  String get diveDay_debrief_close => 'إغلاق الملخص';
+
+  @override
+  String get diveDay_debrief_done => 'تم';
+
+  @override
+  String diveDay_debrief_stars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count نجمة',
+      many: '$count نجمة',
+      few: '$count نجوم',
+      two: 'نجمتان',
+      one: 'نجمة واحدة',
+      zero: 'بلا نجوم',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveDay_debrief_gone => 'هذه الغوصة لم تعد في سجلك.';
+
+  @override
+  String get diveDay_open => 'فتح يوم الغوص';
+
+  @override
+  String get diveDay_addSheet_subtitle =>
+      'أزرار كبيرة لتسجيل الغوصات وتدوين الظروف في موقع الغوص';
 
   @override
   String get voiceActions_lastDive_today => 'اليوم';

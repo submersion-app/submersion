@@ -11,6 +11,7 @@ import 'package:submersion/core/services/cloud_storage/webdav/webdav_client.dart
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_config.dart';
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_errors.dart';
 import 'package:submersion/core/services/media_store/media_object_store.dart';
+import 'package:submersion/core/services/media_store/media_streaming.dart';
 import 'package:submersion/core/services/media_store/webdav_media_object_store.dart';
 
 import '../../../helpers/fake_webdav_server.dart';
@@ -302,6 +303,29 @@ void main() {
       await putVideo();
       final bytes = await store.readRange(key, start: 95, endInclusive: 120);
       expect(bytes, [95, 96, 97, 98, 99]);
+    });
+
+    test('readHonouredRange tells a whole answer from a range', () async {
+      await putVideo();
+      await expectLater(
+        store.readHonouredRange(key, start: 10, endInclusive: 19),
+        throwsA(isA<RangeIgnored>()),
+      );
+      server.honorsRange = true;
+      expect(
+        await store.readHonouredRange(key, start: 10, endInclusive: 19),
+        List<int>.generate(10, (i) => 10 + i),
+      );
+    });
+
+    test('readWhole gives the object as it comes', () async {
+      await putVideo();
+      final chunks = await store.readWhole(key).toList();
+      expect(chunks.expand((c) => c), List<int>.generate(100, (i) => i));
+      await expectLater(
+        store.readWhole('smv1/objects/zz/none.mp4').toList(),
+        throwsA(isA<MediaStoreException>()),
+      );
     });
 
     test('missing key throws notFound', () async {
