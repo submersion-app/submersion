@@ -1833,6 +1833,18 @@ void main() {
       );
     });
 
+    testWidgets("explains the logs kept beside MacDive's profiles", (
+      tester,
+    ) async {
+      await expectCard(
+        tester,
+        const ImportNotice(kind: ImportNoticeKind.macdiveLogKept, count: 6),
+        title: 'More dive computer data kept',
+        bodyFragment: 'can hold more, such as gas switches',
+        countLine: 'Affects 6 dives',
+      );
+    });
+
     testWidgets('counts CSV values left blank', (tester) async {
       await expectCard(
         tester,

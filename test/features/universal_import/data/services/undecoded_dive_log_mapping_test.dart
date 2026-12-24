@@ -184,12 +184,35 @@ void main() {
       );
     });
 
-    test("a dive read from MacDive's own samples keeps no raw log", () async {
+    test("a dive read from MacDive's own samples keeps the raw log "
+        'too', () async {
+      // The samples carry no gas switches; the raw log does.
       final payload = await map(
         MacDiveRawDive(
           pk: 1,
           uuid: 'd',
           computer: 'Suunto EON Steel',
+          rawDataBlob: download,
+          samplesBlob: encodeZSamples([
+            (0.0, 0.0, 200.0, 99, 0.21, 24.0, 0),
+            (60.0, 12.0, 190.0, 99, 0.4, 23.0, 1),
+          ]),
+        ),
+      );
+
+      final dive = payload.entitiesOf(ImportEntityType.dives).single;
+      expect(dive['profile'], isNotEmpty);
+      expect(logOf(dive)?.bytes, download);
+      expect(counts(payload), {ImportWarningCode.macdiveLogKept: 1});
+    });
+
+    test('a dive with samples and a log nothing can decode is complete as '
+        'it is', () async {
+      final payload = await map(
+        MacDiveRawDive(
+          pk: 1,
+          uuid: 'd',
+          computer: 'No Computer',
           rawDataBlob: download,
           samplesBlob: encodeZSamples([
             (0.0, 0.0, 200.0, 99, 0.21, 24.0, 0),

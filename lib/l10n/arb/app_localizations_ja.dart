@@ -39676,6 +39676,14 @@ class AppLocalizationsJa extends AppLocalizations {
       'このデバイスではファイル内のダイブコンピューターのデータをデコードできなかったため、これらのダイブは水深プロファイルなしでインポートされました。データは保存されています。プロファイルを追加するには、スマートフォンまたはパソコンの Submersion で「設定 > データ > データツール > ダイブを再解析」を開いてください。';
 
   @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'ダイブコンピューターの追加データを保存しました';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'これらのダイブは MacDive 独自の水深プロファイルでインポートされました。ファイルにはダイブコンピューターのデータも含まれていますが、このデバイスではデコードできませんでした。このデータには、ガス切り替えなど、より多くの情報が含まれている場合があります。データは保存されています。MacDive のプロファイルをダイブコンピューターのものに置き換えるには、スマートフォンまたはパソコンの Submersion で「設定 > データ > データツール > ダイブを再解析」を開いてください。';
+
+  @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
       '一部の列はインポートされませんでした';
 

@@ -41451,6 +41451,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dieses Gerät konnte die Tauchcomputerdaten in der Datei nicht dekodieren, daher wurden diese Tauchgänge ohne Tiefenprofil importiert. Die Daten wurden aufbewahrt: Um die Profile zu ergänzen, öffne in Submersion auf einem Smartphone oder Computer Einstellungen > Daten > Datenwerkzeuge > Tauchgänge neu auswerten.';
 
   @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'Weitere Tauchcomputerdaten aufbewahrt';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'Diese Tauchgänge wurden mit den Tiefenprofilen von MacDive importiert. Die Datei enthält auch ihre Tauchcomputerdaten, die dieses Gerät nicht dekodieren konnte und die mehr enthalten können, zum Beispiel Gaswechsel. Die Daten wurden aufbewahrt: Um die Profile von MacDive durch die des Tauchcomputers zu ersetzen, öffne in Submersion auf einem Smartphone oder Computer Einstellungen > Daten > Datenwerkzeuge > Tauchgänge neu auswerten.';
+
+  @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
       'Einige Spalten wurden nicht importiert';
 

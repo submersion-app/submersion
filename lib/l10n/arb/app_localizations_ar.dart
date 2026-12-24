@@ -42196,6 +42196,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر على هذا الجهاز فك ترميز بيانات حاسوب الغوص في الملف، لذا تم استيراد هذه الغطسات بدون ملفات العمق. تم الاحتفاظ بالبيانات: لإضافة ملفات العمق، افتح الإعدادات > البيانات > أدوات البيانات > إعادة تحليل الغطسات في Submersion على هاتف أو حاسوب.';
 
   @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'تم الاحتفاظ ببيانات إضافية من حاسوب الغوص';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'تم استيراد هذه الغطسات بملفات العمق الخاصة بـ MacDive. يحتوي الملف أيضًا على بيانات حاسوب الغوص الخاصة بها، والتي تعذّر على هذا الجهاز فك ترميزها وقد تتضمن معلومات أكثر، مثل تبديلات الغاز. تم الاحتفاظ بالبيانات: لاستبدال ملفات العمق الخاصة بـ MacDive بملفات حاسوب الغوص، افتح الإعدادات > البيانات > أدوات البيانات > إعادة تحليل الغطسات في Submersion على هاتف أو حاسوب.';
+
+  @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
       'لم يتم استيراد بعض الأعمدة';
 

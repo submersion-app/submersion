@@ -11876,6 +11876,8 @@
   "universalImport_summary_noticeMacdiveProfileUndecodableBody": "MacDive שמר את הפרופילים האלה בפורמט ש-Submersion לא יכול לקרוא. כדי לייבא אותם, יש לייצא מ-MacDive כ-XML (File > Export > MacDive XML) ולייבא את הקובץ הזה במקום.",
   "universalImport_summary_noticeProfileUndecodableOnPlatformTitle": "פרופילים לא פוענחו במכשיר זה",
   "universalImport_summary_noticeProfileUndecodableOnPlatformBody": "המכשיר הזה לא הצליח לפענח את נתוני מחשב הצלילה שבקובץ, ולכן הצלילות האלה יובאו ללא פרופיל עומק. הנתונים נשמרו: כדי להוסיף את הפרופילים, פתחו ב-Submersion בטלפון או במחשב את 'הגדרות > נתונים > כלי נתונים > נתח צלילות מחדש'.",
+  "universalImport_summary_noticeMacdiveLogKeptTitle": "נשמרו נתונים נוספים ממחשב הצלילה",
+  "universalImport_summary_noticeMacdiveLogKeptBody": "הצלילות האלה יובאו עם פרופילי העומק של MacDive. הקובץ מכיל גם את נתוני מחשב הצלילה שלהן, שהמכשיר הזה לא הצליח לפענח ושיכולים לכלול מידע נוסף, כמו החלפות גז. הנתונים נשמרו: כדי להחליף את הפרופילים של MacDive בפרופילים של מחשב הצלילה, פתחו ב-Submersion בטלפון או במחשב את 'הגדרות > נתונים > כלי נתונים > נתח צלילות מחדש'.",
   "universalImport_summary_noticeColumnsNotImportedTitle": "חלק מהעמודות לא יובאו",
   "universalImport_summary_noticeColumnsNotImportedBody": "העמודות האלה התאימו לשדה שעמודה אחרת כבר ממלאת, ולכן הושמטו: {names}. כדי להשתמש באחת מהן במקום, יש לייבא את הקובץ שוב ולבחור בה בשלב \"Map Fields\".",
   "universalImport_summary_noticeValuesNotConvertedTitle": "חלק מהערכים נשארו ריקים",

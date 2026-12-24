@@ -41567,6 +41567,14 @@ class AppLocalizationsEs extends AppLocalizations {
       'Este dispositivo no pudo decodificar los datos del ordenador de buceo del archivo, así que estas inmersiones se importaron sin perfil de profundidad. Los datos se han conservado: para añadir los perfiles, abre Configuración > Datos > Herramientas de datos > Reanalizar inmersiones en Submersion en un teléfono u ordenador.';
 
   @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'Se conservaron más datos del ordenador de buceo';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'Estas inmersiones se importaron con los perfiles de profundidad propios de MacDive. El archivo también contiene los datos de su ordenador de buceo, que este dispositivo no pudo decodificar y que pueden incluir más información, como los cambios de gas. Los datos se han conservado: para sustituir los perfiles de MacDive por los del ordenador de buceo, abre Configuración > Datos > Herramientas de datos > Reanalizar inmersiones en Submersion en un teléfono u ordenador.';
+
+  @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
       'Algunas columnas no se importaron';
 

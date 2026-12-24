@@ -41527,6 +41527,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'Este dispositivo não conseguiu decodificar os dados do computador de mergulho no arquivo, então esses mergulhos foram importados sem perfil de profundidade. Os dados foram mantidos: para adicionar os perfis, abra Configurações > Dados > Ferramentas de dados > Reanalisar mergulhos no Submersion em um celular ou computador.';
 
   @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'Mais dados do computador de mergulho mantidos';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'Esses mergulhos foram importados com os perfis de profundidade do próprio MacDive. O arquivo também contém os dados do computador de mergulho, que este dispositivo não conseguiu decodificar e que podem trazer mais informações, como as trocas de gás. Os dados foram mantidos: para substituir os perfis do MacDive pelos do computador de mergulho, abra Configurações > Dados > Ferramentas de dados > Reanalisar mergulhos no Submersion em um celular ou computador.';
+
+  @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
       'Algumas colunas não foram importadas';
 

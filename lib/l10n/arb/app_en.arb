@@ -24210,6 +24210,8 @@
   "universalImport_summary_noticeMacdiveProfileUndecodableBody": "MacDive stored these profiles in a form Submersion cannot read. To import them, export from MacDive as XML (File > Export > MacDive XML) and import that file instead.",
   "universalImport_summary_noticeProfileUndecodableOnPlatformTitle": "Profiles not decoded on this device",
   "universalImport_summary_noticeProfileUndecodableOnPlatformBody": "This device could not decode the dive computer data in the file, so these dives were imported without depth profiles. The data was kept: to add the profiles, open Settings > Data > Data tools > Re-parse dives in Submersion on a phone or computer.",
+  "universalImport_summary_noticeMacdiveLogKeptTitle": "More dive computer data kept",
+  "universalImport_summary_noticeMacdiveLogKeptBody": "These dives were imported with MacDive's own depth profiles. The file also has their dive computer data, which this device could not decode and which can hold more, such as gas switches. The data was kept: to replace MacDive's profiles with the dive computer's, open Settings > Data > Data tools > Re-parse dives in Submersion on a phone or computer.",
   "universalImport_summary_noticeColumnsNotImportedTitle": "Some columns were not imported",
   "universalImport_summary_noticeColumnsNotImportedBody": "These columns matched a field that another column already fills, so they were left out: {names}. To use one of them instead, import the file again and choose it on the Map Fields step.",
   "@universalImport_summary_noticeColumnsNotImportedBody": {

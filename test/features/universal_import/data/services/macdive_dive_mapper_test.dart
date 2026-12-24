@@ -1237,7 +1237,7 @@ void main() {
           ),
           fetchDescriptors: () async => throw MissingPluginException('none'),
         );
-        expect(payload.warnings, isEmpty);
+        expect(payload.warnings.single.code, ImportWarningCode.macdiveLogKept);
         final dive = payload.entitiesOf(ImportEntityType.dives).single;
         expect(dive['profile'], hasLength(2));
       });

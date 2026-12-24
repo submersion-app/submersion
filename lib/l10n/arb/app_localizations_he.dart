@@ -40554,6 +40554,14 @@ class AppLocalizationsHe extends AppLocalizations {
       'המכשיר הזה לא הצליח לפענח את נתוני מחשב הצלילה שבקובץ, ולכן הצלילות האלה יובאו ללא פרופיל עומק. הנתונים נשמרו: כדי להוסיף את הפרופילים, פתחו ב-Submersion בטלפון או במחשב את \'הגדרות > נתונים > כלי נתונים > נתח צלילות מחדש\'.';
 
   @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'נשמרו נתונים נוספים ממחשב הצלילה';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'הצלילות האלה יובאו עם פרופילי העומק של MacDive. הקובץ מכיל גם את נתוני מחשב הצלילה שלהן, שהמכשיר הזה לא הצליח לפענח ושיכולים לכלול מידע נוסף, כמו החלפות גז. הנתונים נשמרו: כדי להחליף את הפרופילים של MacDive בפרופילים של מחשב הצלילה, פתחו ב-Submersion בטלפון או במחשב את \'הגדרות > נתונים > כלי נתונים > נתח צלילות מחדש\'.';
+
+  @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
       'חלק מהעמודות לא יובאו';
 
