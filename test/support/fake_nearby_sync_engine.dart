@@ -105,17 +105,25 @@ class FakeNearbySyncEngine implements NearbySyncEngine {
     return since == null || (at != null && at.isAfter(since)) ? dropped : null;
   }
 
-  /// What [parentsRevivedBy] answers for any delta.
+  /// The rows any delta brings back here after they were deleted.
   Map<String, Set<String>> revived = {};
+
+  /// Runs each time a delta is not applied for want of their children.
+  void Function()? onChildrenMissing;
 
   /// What [exportChildrenOf] answers, and what it was asked for.
   SyncPayload? children;
   final childrenRequests = <Map<String, Set<String>>>[];
 
+  /// What [childrenBlobBytes] answers.
+  int childBytes = 0;
+
   @override
-  Future<Map<String, Set<String>>> parentsRevivedBy(
-    SyncPayload payload,
-  ) async => revived;
+  Future<int> childrenBlobBytes(Map<String, Set<String>> parents) async =>
+      childBytes;
+
+  @override
+  Future<T> atOneMoment<T>(Future<T> Function() read) => read();
 
   @override
   Future<SyncPayload> exportChildrenOf(
@@ -170,14 +178,37 @@ class FakeNearbySyncEngine implements NearbySyncEngine {
     SyncPayload payload, {
     required String peerDeviceId,
     int? peerSchemaVersion,
+    Map<String, Set<String>>? childrenOf,
   }) async {
     final error = applyError;
     if (error != null) throw error;
+    if (childrenOf != null) {
+      final missing = {
+        for (final MapEntry(key: type, value: ids) in revived.entries)
+          type: ids.difference(childrenOf[type] ?? const {}),
+      }..removeWhere((_, ids) => ids.isEmpty);
+      if (missing.isNotEmpty) {
+        onChildrenMissing?.call();
+        return (
+          recordsApplied: 0,
+          conflictsFound: 0,
+          recordsFailed: 0,
+          childrenMissingOf: missing,
+        );
+      }
+    }
     appliedPayloads.add(payload);
     appliedPeerSchemas.add(peerSchemaVersion);
     _moveMarks();
-    return (recordsApplied: 1, conflictsFound: 0, recordsFailed: recordsFailed);
+    return _applied();
   }
+
+  NearbyApplyResult _applied() => (
+    recordsApplied: 1,
+    conflictsFound: 0,
+    recordsFailed: recordsFailed,
+    childrenMissingOf: const {},
+  );
 
   @override
   Future<NearbyApplyResult> applyBaseFile(
@@ -195,7 +226,7 @@ class FakeNearbySyncEngine implements NearbySyncEngine {
     ]);
     appliedFiles.add(utf8.decode(gzip.decode(await file.readAsBytes())));
     _moveMarks();
-    return (recordsApplied: 1, conflictsFound: 0, recordsFailed: recordsFailed);
+    return _applied();
   }
 
   @override

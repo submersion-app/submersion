@@ -478,6 +478,87 @@ void main() {
       expect(phone.temp.listSync(), isEmpty);
     });
 
+    test('is made again, so it has what changed on the sender since', () async {
+      final (laptop, phone) = await devices();
+      // The children are read by now, and one can be as new as this.
+      phone.engine.onChildrenMissing = () => laptop.engine
+        ..marks = {'L': fakeHlc(60, 'L')}
+        ..delta = fakeTagsPayload([
+          ('parent', fakeHlc(50, 'L')),
+          ('changed since', fakeHlc(60, 'L')),
+        ]);
+
+      await session(laptop, phone);
+
+      expect(
+        phone.engine.appliedPayloads.single.data.tags.map((t) => t['id']),
+        ['parent', 'changed since', 'child', 'other child'],
+      );
+    });
+
+    test('is asked for again when it brings back one more by then', () async {
+      final (laptop, phone) = await devices();
+      phone.engine.onChildrenMissing = () => phone.engine.revived = {
+        'dives': {'d1'},
+        'trips': {'t1'},
+      };
+
+      final (lOut, pOut) = await session(laptop, phone);
+
+      expect((lOut.error, pOut.error), (null, null));
+      expect(laptop.engine.childrenRequests, [
+        {
+          'dives': {'d1'},
+        },
+        {
+          'dives': {'d1'},
+          'trips': {'t1'},
+        },
+      ]);
+      expect(phone.engine.appliedPayloads, hasLength(1));
+    });
+
+    test('goes as a full copy when the children are too large, and resumes '
+        'after a cut', () async {
+      final (laptop, phone) = await devices();
+      laptop.engine
+        ..childBytes = 1 << 30
+        ..fullContent = incompressibleJson(60000);
+      hub.cutAfterBytes('L', 30000);
+      final (cut, _) = await session(laptop, phone, partSize: 4096);
+      expect(cut.error, NearbyPeerError.unreachable);
+      expect((await phone.peers.get('L'))!.resumePartIndex, greaterThan(0));
+
+      hub.heal('L');
+      final (lOut, pOut) = await session(laptop, phone, partSize: 4096);
+
+      expect((lOut.error, pOut.error), (null, null));
+      expect(laptop.engine.exportFullCalls, 1, reason: 'the same copy');
+      expect(laptop.engine.childrenRequests, isEmpty);
+      expect(phone.engine.appliedPayloads, isEmpty);
+      expect(phone.engine.appliedFiles.single, laptop.engine.fullContent);
+    });
+
+    test('goes as a full copy when a request cannot name every row', () async {
+      final (laptop, phone) = await devices();
+      laptop.engine.fullContent = '{"all":true}';
+      phone.engine.revived = {
+        'media': {
+          for (var i = 0; i < 30000; i++) i.toString().padLeft(36, '0'),
+        },
+      };
+
+      final (lOut, pOut) = await session(laptop, phone);
+
+      expect((lOut.error, pOut.error), (null, null));
+      expect(phone.engine.appliedFiles.single, '{"all":true}');
+      // Nothing tells the children apart in it, so the cloud gets it all.
+      expect(
+        phone.engine.recordedApplied.single.low,
+        '000000000000000:000000:',
+      );
+    });
+
     test('changes nothing when the link drops before they arrive', () async {
       final (laptop, phone) = await devices();
       laptop.engine.children = SyncPayload(

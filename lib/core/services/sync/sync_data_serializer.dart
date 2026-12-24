@@ -1286,11 +1286,9 @@ class SyncDataSerializer {
     return _withPendingChildren(entityType, const [], {entityType: ids});
   }
 
-  /// The rows a delete of [parents] (record ids by entity type) takes with it,
-  /// and those that go with them in turn, whatever their clocks: for a peer
-  /// that lost them so and is getting the parents back. [refs] names each
-  /// type's parents (SyncService.parentRefs). [holdUnplacedMedia] as in
-  /// [exportChangeset].
+  /// The rows a delete of [parents] takes with it ([cascadeChildIds]),
+  /// whatever their clocks: for a peer that lost them so and is getting the
+  /// parents back. [holdUnplacedMedia] as in [exportChangeset].
   Future<SyncPayload> exportCascadeChildren({
     required String deviceId,
     required Map<String, Set<String>> parents,
@@ -1298,23 +1296,7 @@ class SyncDataSerializer {
     bool holdUnplacedMedia = true,
     String? epochId,
   }) async {
-    final found = <String, Set<String>>{};
-    var level = parents;
-    while (level.isNotEmpty) {
-      final next = <String, Set<String>>{};
-      for (final MapEntry(key: child, value: childRefs) in refs.entries) {
-        final ids = <String>{
-          for (final ref in childRefs)
-            if (!ref.nullable)
-              if (level[ref.parent] case final above?)
-                ...await _idsUnder(child, ref.field, above),
-        }.difference(found[child] ?? const {});
-        if (ids.isNotEmpty) next[child] = ids;
-      }
-      next.forEach((child, ids) => (found[child] ??= {}).addAll(ids));
-      level = next;
-    }
-
+    final found = await cascadeChildIds(parents: parents, refs: refs);
     final libraryDocuments = await libraryDocumentIds(_db);
     final rows = <String, List<Map<String, dynamic>>>{};
     for (final child in found.keys) {
@@ -1340,6 +1322,59 @@ class SyncDataSerializer {
       deletions: const {},
       epochId: epochId,
     );
+  }
+
+  /// The ids of the rows a delete of [parents] (record ids by entity type)
+  /// takes with it, and of those that go with them in turn. [refs] names each
+  /// type's parents (SyncService.parentRefs).
+  Future<Map<String, Set<String>>> cascadeChildIds({
+    required Map<String, Set<String>> parents,
+    required Map<String, List<ParentRef>> refs,
+  }) async {
+    final found = <String, Set<String>>{};
+    var level = parents;
+    while (level.isNotEmpty) {
+      final next = <String, Set<String>>{};
+      for (final MapEntry(key: child, value: childRefs) in refs.entries) {
+        final ids = <String>{
+          for (final ref in childRefs)
+            if (!ref.nullable)
+              if (level[ref.parent] case final above?)
+                ...await _idsUnder(child, ref.field, above),
+        }.difference(found[child] ?? const {});
+        if (ids.isNotEmpty) next[child] = ids;
+      }
+      next.forEach((child, ids) => (found[child] ??= {}).addAll(ids));
+      level = next;
+    }
+    return found;
+  }
+
+  /// The bytes of the blobs in the rows with [ids], by entity type. Read from
+  /// the record headers, as [pendingSeriesBlobBytes] does.
+  Future<int> blobBytesOf(Map<String, Set<String>> ids) async {
+    var total = 0;
+    for (final MapEntry(key: entityType, value: rows) in ids.entries) {
+      final table = _syncTableFor(entityType);
+      final lengths = [
+        for (final column in table.$columns)
+          if (column.type == DriftSqlType.blob)
+            'COALESCE(LENGTH(${column.name}), 0)',
+      ];
+      if (lengths.isEmpty) continue;
+      for (final chunk in rows.slices(400)) {
+        final row = await _db
+            .customSelect(
+              'SELECT COALESCE(SUM(${lengths.join(' + ')}), 0) AS n '
+              'FROM ${table.actualTableName} '
+              'WHERE id IN (${List.filled(chunk.length, '?').join(', ')})',
+              variables: [for (final id in chunk) Variable.withString(id)],
+            )
+            .getSingle();
+        total += row.read<int>('n');
+      }
+    }
+    return total;
   }
 
   /// The record ids of the [entityType] rows whose [field] is one of [above].

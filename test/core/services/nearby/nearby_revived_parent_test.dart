@@ -1,12 +1,15 @@
+import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/services/nearby/nearby_delta_reader.dart';
 import 'package:submersion/core/services/nearby/nearby_export_planner.dart';
 import 'package:submersion/core/services/nearby/nearby_peer_store.dart';
 import 'package:submersion/core/services/nearby/nearby_sync_engine.dart';
-import 'package:submersion/core/services/nearby/nearby_watermarks.dart';
 import 'package:submersion/core/services/sync/changeset_log/peer_cursor_store.dart';
 import 'package:submersion/core/services/sync/changeset_log/publish_state_store.dart';
 import 'package:submersion/core/services/sync/library_epoch_store.dart';
@@ -48,23 +51,36 @@ void main() {
     await devices.use(id);
   }
 
-  DatabaseNearbySyncEngine engine() => DatabaseNearbySyncEngine(
-    syncService: () =>
-        SyncService(syncRepository: sync, serializer: serializer),
-    serializer: serializer,
-    syncRepository: sync,
-    peerCursors: PeerCursorStore(devices.db),
-    publishStates: PublishStateStore(devices.db),
-    peers: NearbyPeerStore(devices.db),
-    epochStore: epochs,
-    database: devices.db,
-    resolveIdentity: () async =>
-        (id: await sync.getDeviceId(), name: null, appVersion: null),
-  );
+  DatabaseNearbySyncEngine engine({int maxDeltaBlobBytes = 16 * 1024 * 1024}) =>
+      DatabaseNearbySyncEngine(
+        syncService: () =>
+            SyncService(syncRepository: sync, serializer: serializer),
+        serializer: serializer,
+        syncRepository: sync,
+        peerCursors: PeerCursorStore(devices.db),
+        publishStates: PublishStateStore(devices.db),
+        peers: NearbyPeerStore(devices.db),
+        epochStore: epochs,
+        database: devices.db,
+        resolveIdentity: () async =>
+            (id: await sync.getDeviceId(), name: null, appVersion: null),
+        maxDeltaBlobBytes: maxDeltaBlobBytes,
+      );
 
-  Future<void> receive(SyncPayload payload, String from) async {
-    final result = await engine().applyPayload(payload, peerDeviceId: from);
+  /// Applies [payload], or names the rows it brings back whose children were
+  /// not asked for yet ([childrenOf]).
+  Future<Map<String, Set<String>>> receive(
+    SyncPayload payload,
+    String from, {
+    Map<String, Set<String>>? childrenOf,
+  }) async {
+    final result = await engine().applyPayload(
+      payload,
+      peerDeviceId: from,
+      childrenOf: childrenOf,
+    );
     expect(result.recordsFailed, 0);
+    return result.childrenMissingOf;
   }
 
   /// Everything [from] holds, as in a first sync.
@@ -79,34 +95,40 @@ void main() {
     await receive(payload, from);
   }
 
-  /// Has [to] sync from [from] when each knows every writer of the other, and
-  /// returns the delta sent first, before anything [to] asks for on top.
-  Future<SyncPayload> sendDelta(String from, String to) async {
+  /// What [from] sends [to] when each knows every writer of the other, and
+  /// [to] asked for the children of [childrenOf]. Leaves [to] at hand.
+  Future<SyncPayload> delta(
+    String from,
+    String to, {
+    Map<String, Set<String>> childrenOf = const {},
+  }) async {
     await onDevice(to);
     final theirs = await engine().watermarks();
     await onDevice(from);
-    final mine = await engine().watermarks();
-    expect(
-      NearbyExportPlanner.decide(mine: mine, peers: theirs),
-      NearbyExportKind.delta,
+    final read = await readNearbyDelta(
+      engine(),
+      theirs: theirs,
+      lastSyncedAt: DateTime.now(),
+      childrenOf: childrenOf,
     );
-    final delta = await NearbyExportPlanner.filterByWriter(
-      await engine().exportDelta(
-        NearbyExportPlanner.deltaWatermark(mine: mine, peers: theirs)!,
-      ),
-      NearbyWatermarks(theirs.highByWriter),
-    );
+    expect(read.kind, NearbyExportKind.delta);
     await onDevice(to);
-    final revived = await engine().parentsRevivedBy(delta);
-    if (revived.isEmpty) {
-      await receive(delta, from);
-      return delta;
+    return read.payload!;
+  }
+
+  /// Has [to] sync from [from], and returns the rows it asked for the
+  /// children of.
+  Future<Map<String, Set<String>>> sendDelta(String from, String to) async {
+    final asked = await receive(
+      await delta(from, to),
+      from,
+      childrenOf: const {},
+    );
+    if (asked.isNotEmpty) {
+      final again = await delta(from, to, childrenOf: asked);
+      expect(await receive(again, from, childrenOf: asked), isEmpty);
     }
-    await onDevice(from);
-    final children = await engine().exportChildrenOf(revived);
-    await onDevice(to);
-    await receive(await NearbyExportPlanner.joined(delta, children), from);
-    return delta;
+    return asked;
   }
 
   const regulator = EquipmentItem(
@@ -224,11 +246,10 @@ void main() {
     await onDevice('tablet');
     await editNotes('dive-1', 'later');
 
-    final delta = await sendDelta('tablet', 'phone');
-
-    expect(delta.data.dives.map((d) => d['id']), ['dive-1']);
-    expect(delta.data.diveProfileSeries, isEmpty);
-    expect(await engine().parentsRevivedBy(delta), isEmpty);
+    final sent = await delta('tablet', 'phone');
+    expect(sent.data.dives.map((d) => d['id']), ['dive-1']);
+    expect(sent.data.diveProfileSeries, isEmpty);
+    expect(await receive(sent, 'tablet', childrenOf: const {}), isEmpty);
     expect((await dives.getDiveById('dive-1'))!.notes, 'later');
   });
 
@@ -239,11 +260,88 @@ void main() {
     await dives.deleteDive('dive-1');
     await sendAll('laptop', 'phone');
 
-    final delta = await sendDelta('tablet', 'phone');
-
-    expect(delta.data.dives, isNotEmpty);
-    expect(await engine().parentsRevivedBy(delta), isEmpty);
+    final sent = await delta('tablet', 'phone');
+    expect(sent.data.dives, isNotEmpty);
+    expect(await receive(sent, 'tablet', childrenOf: const {}), isEmpty);
     expect(await dives.getDiveById('dive-1'), isNull);
+  });
+
+  test('a removal that a running sync brings while the edit waits is seen, '
+      'and nothing is applied without the children', () async {
+    await onDevice('tablet');
+    await editNotes('dive-1', 'older than the removal');
+    await onDevice('laptop');
+    await dives.deleteDive('dive-1');
+    final removal = await serializer.exportChangeset(
+      deviceId: 'laptop',
+      hlcWatermark: null,
+      deletions: await sync.getAllDeletions(),
+    );
+    await onDevice('tablet');
+    await editNotes('dive-1', 'later');
+    final edit = await delta('tablet', 'phone');
+    expect(await dives.getDiveById('dive-1'), isNotNull);
+
+    final running = receive(removal, 'laptop');
+    final waiting = receive(edit, 'tablet', childrenOf: const {});
+
+    await running;
+    expect(await waiting, {
+      'dives': {'dive-1'},
+    });
+    expect(await dives.getDiveById('dive-1'), isNull);
+  });
+
+  test('the samples of the children count toward what a delta may '
+      'hold', () async {
+    final samples = await engine().childrenBlobBytes({
+      'dives': {'dive-1'},
+    });
+    expect(samples, greaterThan(0));
+
+    final read = await readNearbyDelta(
+      engine(maxDeltaBlobBytes: samples - 1),
+      theirs: await engine().watermarks(),
+      lastSyncedAt: DateTime.now(),
+      childrenOf: {
+        'dives': {'dive-1'},
+      },
+    );
+
+    expect(read, (kind: NearbyExportKind.full, payload: null));
+  });
+
+  test('the pages of a document are left out: they have removals of their '
+      'own', () async {
+    await devices.insert('documents', {'id': 'manual'});
+    await devices.insert('document_pages', {
+      'id': 'page',
+      'document_id': 'manual',
+      'bytes': Uint8List(64),
+    });
+    const parents = {
+      'documents': {'manual'},
+    };
+
+    expect(await engine().childrenBlobBytes(parents), 0);
+    final payload = await engine().exportChildrenOf(parents);
+    expect(payload.data.documentPages, isEmpty);
+  });
+
+  test('what is read at one moment has no write in between', () async {
+    Future<String> notes() async => (await dives.getDiveById('dive-1'))!.notes;
+    late Future<void> edit;
+
+    final read = await engine().atOneMoment(() async {
+      final first = await notes();
+      edit = Zone.root.run(() => editNotes('dive-1', 'meanwhile'));
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      return (first, await notes());
+    });
+
+    expect(read.$2, read.$1);
+    await edit;
+    expect(await notes(), 'meanwhile');
   });
 
   test('every table with a parent can be read by it', () async {

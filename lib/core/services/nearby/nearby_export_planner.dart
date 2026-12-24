@@ -59,12 +59,7 @@ abstract final class NearbyExportPlanner {
     SyncPayload payload,
     NearbyWatermarks peers,
   ) async {
-    bool covered(Object? clock) {
-      if (clock is! String) return false;
-      final writer = NearbyWatermarks.writerOf(clock);
-      final mark = writer == null ? null : peers.highByWriter[writer];
-      return mark != null && clock.compareTo(mark) <= 0;
-    }
+    bool covered(Object? clock) => _isCovered(clock, peers);
 
     final json = payload.data.toJson();
     final data = <String, dynamic>{
@@ -102,16 +97,25 @@ abstract final class NearbyExportPlanner {
     );
   }
 
-  /// The oldest row clock in [payload], or null when no row has one.
-  static String? lowestClock(SyncPayload payload) {
+  static bool _isCovered(Object? clock, NearbyWatermarks marks) {
+    if (clock is! String) return false;
+    final writer = NearbyWatermarks.writerOf(clock);
+    final mark = writer == null ? null : marks.highByWriter[writer];
+    return mark != null && clock.compareTo(mark) <= 0;
+  }
+
+  /// The oldest clock among the rows of [payload] that move none of [marks],
+  /// or null when each does.
+  static String? lowestCovered(SyncPayload payload, NearbyWatermarks marks) {
+    bool covered(Object? clock) => _isCovered(clock, marks);
     String? low;
-    for (final rows in payload.data.toJson().values) {
+    for (final MapEntry(key: entity, value: rows)
+        in payload.data.toJson().entries) {
       if (rows is! List) continue;
-      for (final row in rows) {
-        final clock = (row as Map)['hlc'];
-        if (clock is String && (low == null || clock.compareTo(low) < 0)) {
-          low = clock;
-        }
+      for (final row in rows.cast<Map<String, dynamic>>()) {
+        if (!_rowCovered(entity, row, covered)) continue;
+        final clock = row['hlc'] as String;
+        if (low == null || clock.compareTo(low) < 0) low = clock;
       }
     }
     return low;
