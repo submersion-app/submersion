@@ -56,9 +56,10 @@ class PeopleTagSession {
   final void Function(MediaPersonTag tag) onSelect;
   final void Function(MediaPersonTag tag, FaceBox box) onMove;
 
-  /// A diver the app found at [box] on a photo was tapped (issue #5887):
-  /// asks who it is, or holds a dismissal.
-  final void Function(MediaItem item, FaceBox box)? onNameDiver;
+  /// A diver the app found at [box] on a photo, or on a video at the
+  /// moment [at], was tapped (issue #5887): asks who it is, or holds a
+  /// dismissal.
+  final void Function(MediaItem item, FaceBox box, Duration? at)? onNameDiver;
 
   /// The photo's sitting (issue #4527): the boxes and chips show its held
   /// tags. Null while the photo is locked.
@@ -129,6 +130,7 @@ mixin PeopleTagViewerMixin<T extends ConsumerStatefulWidget>
     EditSession<PhotoRecord> session,
     MediaItem item,
     FaceBox box,
+    Duration? at,
   ) => session.set(
     photoDiverDismissalsField,
     session
@@ -143,6 +145,7 @@ mixin PeopleTagViewerMixin<T extends ConsumerStatefulWidget>
               width: box.width,
               height: box.height,
             ),
+            videoPosition: at,
           ),
         ),
   );
@@ -172,7 +175,7 @@ mixin PeopleTagViewerMixin<T extends ConsumerStatefulWidget>
     },
     onSelect: selectPeopleTag,
     onMove: (tag, box) => unawaited(movePeopleTag(tag, box)),
-    onNameDiver: (item, box) => unawaited(nameDiverMark(item, box)),
+    onNameDiver: (item, box, at) => unawaited(nameDiverMark(item, box, at: at)),
     sitting: peopleSitting,
   );
 
@@ -257,11 +260,11 @@ mixin PeopleTagViewerMixin<T extends ConsumerStatefulWidget>
   /// Tags someone on [item] without a spot.
   Future<void> tagWithoutSpot(MediaItem item) => _tagWith(item);
 
-  /// A diver the app found at [box] on [item] (issue #5887): asks who it
-  /// is and holds the tag on that spot, as a placed box is, or holds a
-  /// dismissal when the diver is not to be asked about again.
-  Future<void> nameDiverMark(MediaItem item, FaceBox box) =>
-      _tagWith(item, box: box, allowDismiss: true);
+  /// A diver the app found at [box] on [item] (issue #5887), at [at] on a
+  /// video: asks who it is and holds the tag on that spot, as a placed box
+  /// is, or holds a dismissal when the diver is not to be asked about again.
+  Future<void> nameDiverMark(MediaItem item, FaceBox box, {Duration? at}) =>
+      _tagWith(item, box: box, at: at, allowDismiss: true);
 
   Future<void> _tagWith(
     MediaItem item, {
@@ -297,7 +300,7 @@ mixin PeopleTagViewerMixin<T extends ConsumerStatefulWidget>
     }
     if (choice == null || !_stillOpen(session, item.id)) return;
     if (choice is DismissChoice) {
-      if (box != null) _holdDismissal(session, item, box);
+      if (box != null) _holdDismissal(session, item, box, at);
       return;
     }
     final now = DateTime.now();

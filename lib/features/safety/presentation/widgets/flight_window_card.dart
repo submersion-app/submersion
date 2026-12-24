@@ -21,6 +21,9 @@ class FlightWindowCard extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
     final now = clock.now().toUtc();
     final units = ref.watch(unitFormatterProvider);
+    final departs = l10n.flightWindow_departs(
+      formatNoFlyWhen(status.flightAt, units),
+    );
 
     final (
       IconData icon,
@@ -40,13 +43,13 @@ class FlightWindowCard extends ConsumerWidget {
         Icons.airplanemode_inactive,
         scheme.tertiary,
         l10n.flightWindow_closed,
-        l10n.flightWindow_departs(formatNoFlyWhen(status.flightAt, units)),
+        departs,
       ),
       FlightWindowState.conflict => (
         Icons.warning_amber,
         scheme.error,
         l10n.flightWindow_conflict,
-        l10n.flightWindow_departs(formatNoFlyWhen(status.flightAt, units)),
+        departs,
       ),
     };
 
@@ -70,6 +73,10 @@ class FlightWindowCard extends ConsumerWidget {
             ),
             const SizedBox(height: 4),
             Text(subtitle, style: Theme.of(context).textTheme.bodyMedium),
+            // Open, the subtitle is the deadline: name the flight it is
+            // worked out from too (issue #5837).
+            if (status.state == FlightWindowState.open)
+              Text(departs, style: Theme.of(context).textTheme.bodyMedium),
           ],
         ),
       ),

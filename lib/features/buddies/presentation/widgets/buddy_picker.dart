@@ -5,10 +5,11 @@ import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart
 import 'package:submersion/core/built_ins/built_in_catalog.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/settings/presentation/providers/hidden_built_ins_provider.dart';
+import 'package:submersion/features/settings/presentation/providers/list_arrangement_writes.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/widgets/profile_photo/profile_avatar.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/sort_options.dart';
-import 'package:submersion/core/constants/sort_options_display.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:go_router/go_router.dart';
@@ -27,8 +28,11 @@ import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/features/buddies/domain/services/buddy_picker_sections.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_group_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_picker_rows.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_picker_row_stat.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_picker_section_header.dart';
-import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_picker_sort_menu.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_badge.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_list_heading.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/dive_roles/presentation/widgets/dive_role_selector_sheet.dart';
@@ -470,9 +474,18 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    context.l10n.buddies_picker_selectBuddies,
-                    style: Theme.of(context).textTheme.titleLarge,
+                  // Shrinks rather than pushing Done off a narrow phone: the
+                  // title is long in several languages. Not wrapped, as with
+                  // large text more lines would leave the list no height.
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: Text(
+                        context.l10n.buddies_picker_selectBuddies,
+                        style: Theme.of(context).textTheme.titleLarge,
+                      ),
+                    ),
                   ),
                   TextButton(
                     onPressed: () =>
@@ -539,34 +552,30 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
             ),
             const SizedBox(height: 4),
 
-            // Sort toggle (issue #638): alternates between dive-count-desc
-            // (the default -- who do I dive with most) and alphabetical.
-            // Favorites are pinned to the top regardless of this choice.
+            // The order (issues #638, #6026): dive count (the default: who do
+            // I dive with most), name, or last dive.
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Align(
                 alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  onPressed: () {
-                    final next = sort.field == BuddySortField.diveCount
-                        // Text fields invert direction throughout this
-                        // codebase: descending is what renders A->Z. Ascending
-                        // here would flip the alphabetical toggle to Z->A.
-                        ? const SortState(
-                            field: BuddySortField.name,
+                child: BuddyPickerSortMenu(
+                  current: sort.field,
+                  // Descending for all three: text fields invert direction
+                  // throughout this codebase, so it is also what renders
+                  // names A to Z.
+                  onSelected: (field) {
+                    ref
+                        .read(settingsProvider.notifier)
+                        .setBuddyPickerSort(
+                          SortState(
+                            field: field,
                             direction: SortDirection.descending,
-                          )
-                        : const SortState(
-                            field: BuddySortField.diveCount,
-                            direction: SortDirection.descending,
-                          );
-                    ref.read(buddyPickerSortProvider.notifier).state = next;
+                          ),
+                        );
+                    // The new order opens at its top, not at the offset the
+                    // old one was scrolled to.
+                    if (scrollController.hasClients) scrollController.jumpTo(0);
                   },
-                  icon: Icon(sort.field.icon, size: 18),
-                  label: Text(
-                    '${context.l10n.buddies_action_sort}: '
-                    '${sort.field.localizedName(context.l10n)}',
-                  ),
                 ),
               ),
             ),
@@ -648,20 +657,18 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
     Map<String, List<Certification>> certsByBuddy,
     SortState<BuddySortField> sort,
   ) {
-    // Favorites are pinned to the top regardless of the chosen sort field
-    // (issue #638); each partition is sorted independently so the toggle
-    // still reorders within both groups.
-    final (:favorites, :others) = pinFavoriteBuddiesToTop(buddies, sort);
-    // The dive centre's people first (issue #5814).
+    // The dive centre's people first (issue #5814), then the favorites
+    // (issue #638), except by last dive: one list, newest first (#6026).
     final linked = _linkedGroups;
     final rows = buddyPickerRows(
       buildBuddyPickerSections(
-        ordered: [...favorites, ...others],
+        ordered: orderBuddiesForPicker(buddies, sort),
         linkedGroups: linked,
         foldedGroupIds: _foldedGroupIds,
         // The query the rows shown were filtered by, so the layout changes
         // when the results do.
         searching: _debouncedQuery.isNotEmpty,
+        flat: sort.field == BuddySortField.lastDive,
       ),
       favoritesLabel: context.l10n.diveLog_filterChip_favorites,
       allLabel: context.l10n.buddies_picker_allBuddies,
@@ -689,20 +696,10 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
           );
         }
         if (row.header != null) {
-          return Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
-            child: Text(
-              row.header!,
-              style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                color: Theme.of(context).colorScheme.primary,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-          );
+          return BuddyListHeading(row.header!);
         }
 
         final buddy = row.entry!.buddy;
-        final diveCount = row.entry!.diveCount;
         final isSelected = _localSelectedBuddies.any(
           (b) => b.buddy.id == buddy.id,
         );
@@ -714,6 +711,19 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
           buddy,
           context.l10n,
           catalog: context.certificationCatalog,
+        );
+        final stat = BuddyPickerRowStat(
+          entry: row.entry!,
+          sortField: sort.field,
+        );
+        final hasStat = BuddyPickerRowStat.hasStat(
+          entry: row.entry!,
+          sortField: sort.field,
+        );
+        final statBelow = BuddyPickerRowStat.isBelowName(
+          context,
+          entry: row.entry!,
+          sortField: sort.field,
         );
 
         return ListTile(
@@ -739,18 +749,22 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
                     context,
                   ).colorScheme.onSurfaceVariant,
                 ),
-          title: BuddyName.of(buddy, maxLines: null),
+          title: BuddyNameWithBadge(
+            buddy: buddy,
+            name: BuddyName.of(buddy, maxLines: null),
+          ),
           isThreeLine: certLine != null && isSelected,
           // The role chip sits under the name rather than in trailing: a
           // ListTile measures trailing before the title, so a text-bearing
           // chip there squeezes the name to one fragment per line on a
           // phone or in a longer translation (issue #2717).
-          subtitle: certLine == null && !isSelected
+          subtitle: certLine == null && !isSelected && !statBelow
               ? null
               : Column(
                   mainAxisSize: MainAxisSize.min,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
+                    if (statBelow) stat,
                     if (certLine != null) Text(certLine),
                     if (isSelected)
                       Chip(
@@ -763,27 +777,7 @@ class _BuddySelectionSheetState extends ConsumerState<_BuddySelectionSheet> {
                       ),
                   ],
                 ),
-          trailing: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (diveCount > 0)
-                Padding(
-                  padding: const EdgeInsets.only(right: 4),
-                  child: Text(
-                    context.l10n.buddies_label_diveCount(diveCount),
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Theme.of(context).colorScheme.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              BuddyFavoriteButton(
-                buddyId: buddy.id,
-                isFavorite: buddy.isFavorite,
-                iconSize: 20,
-                unselectedColor: Theme.of(context).colorScheme.onSurfaceVariant,
-              ),
-            ],
-          ),
+          trailing: hasStat && !statBelow ? stat : null,
           onTap: () {
             if (isSelected) {
               _removeBuddy(buddy.id);

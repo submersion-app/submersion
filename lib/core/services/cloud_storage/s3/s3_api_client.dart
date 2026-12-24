@@ -12,6 +12,7 @@ import 'package:submersion/core/network/platform_http_client.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/s3/s3_config.dart';
 import 'package:submersion/core/services/cloud_storage/s3/sigv4_signer.dart';
+import 'package:submersion/core/utils/content_disposition.dart';
 import 'package:submersion/core/utils/off_isolate.dart';
 
 /// SHA-256 of [payload] for its SigV4 signature, off the calling isolate when
@@ -500,7 +501,14 @@ class S3ApiClient {
   /// valid for [expiresIn]: the link a browser's video player streams from
   /// (issue #4162). Same addressing and effective region as a signed
   /// request, so path-style endpoints and a corrected region carry over.
-  Uri presignGet(String key, {required Duration expiresIn}) {
+  ///
+  /// With a [downloadName] the server answers as an attachment under that
+  /// name, so a browser that follows the link saves the file (issue #4169).
+  Uri presignGet(
+    String key, {
+    required Duration expiresIn,
+    String? downloadName,
+  }) {
     final target = _target(key);
     return SigV4Signer.presign(
       method: 'GET',
@@ -512,6 +520,10 @@ class S3ApiClient {
       region: _region,
       requestTime: _now(),
       expiresIn: expiresIn,
+      responseParams: {
+        if (downloadName != null)
+          'response-content-disposition': attachmentDisposition(downloadName),
+      },
     );
   }
 

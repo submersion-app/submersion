@@ -31,7 +31,9 @@ final class VideoScanner {
 
   /// `{width, height, durationMs, frames: [{ms, boxes: [{x, y, width,
   /// height, score}], people?}], peopleFailure?}`; a frame's `people` is
-  /// absent where the people detector did not run (issue #5887). Throws `notForeground` when [stillWanted] turns
+  /// absent where the people detector did not run (issue #5887). `animals`
+  /// false runs no animal detector (each frame's boxes are empty); `people`
+  /// true runs the people detector on each sampled frame. Throws `notForeground` when [stillWanted] turns
   /// false (the app left the foreground) and `decodeFailed` when the reader
   /// fails: a chunk cut short is never returned as if it were whole.
   func detect(_ args: [String: Any], stillWanted: () -> Bool) throws -> [String: Any] {
@@ -41,6 +43,10 @@ final class VideoScanner {
           let interval = (args["sampleIntervalMs"] as? NSNumber)?.intValue, interval > 0 else {
       throw VisionError.badArguments("path, startMs, endMs or sampleIntervalMs")
     }
+    // Which detectors run on each sampled frame (issue #5887): the animals
+    // unless told not to, the people only when asked.
+    let wantsAnimals = args["animals"] as? Bool ?? true
+    let wantsPeople = args["people"] as? Bool ?? false
     let asset = AVURLAsset(url: URL(fileURLWithPath: path))
     guard let track = asset.tracks(withMediaType: .video).first else {
       throw VisionError.decodeFailed("no video track")
@@ -96,16 +102,20 @@ final class VideoScanner {
         guard ms >= next, let pixels = CMSampleBufferGetImageBuffer(sample) else { return .skip }
         while next <= ms { next += interval }
         guard let image = frameImage(pixels, orientation: orientation) else { return .skip }
-        let boxes = try pipeline.detectBoxes(in: image)
-        let frame: [String: Any] = [
+        let boxes = wantsAnimals ? try pipeline.detectBoxes(in: image) : []
+        var frame: [String: Any] = [
           "ms": ms,
           "boxes": boxes.map { box -> [String: Any] in
             ["x": box.x, "y": box.y, "width": box.w, "height": box.h, "score": Double(box.score)]
           },
         ]
-        // No people detector over a video frame (issue #5887): no video
-        // tracker reads its boxes yet, and each sampled frame would pay for
-        // one more inference.
+        // The people on the same frame, when asked (issue #5887); absent
+        // where the people detector did not run.
+        if wantsPeople, let people = pipeline.detectPeople(in: image) {
+          frame["people"] = people.map { box -> [String: Any] in
+            ["x": box.x, "y": box.y, "width": box.w, "height": box.h, "score": Double(box.score)]
+          }
+        }
         return .frame(frame)
       }
       switch step {

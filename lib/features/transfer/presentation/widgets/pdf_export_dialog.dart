@@ -14,6 +14,7 @@ import 'package:submersion/features/transfer/presentation/pdf_page_size_display.
 /// - The language the PDF prints in (#2252)
 /// - Whether to include certification cards
 /// - Whether to include verification areas (stamp and signature blocks)
+/// - Whether each stamp block holds the dive center's saved stamp (#6013)
 class PdfExportDialog extends ConsumerStatefulWidget {
   const PdfExportDialog({super.key});
 
@@ -47,6 +48,11 @@ class _PdfExportDialogState extends ConsumerState<PdfExportDialog> {
   PdfPageSize _selectedPageSize = PdfPageSize.a4;
   bool _includeCertCards = false;
   bool _includeVerificationAreas = false;
+  bool _printCenterStamps = false;
+
+  /// Only the detailed template draws the stamp and large signature boxes.
+  bool get _hasVerificationAreas =>
+      _selectedTemplate == PdfTemplate.detailed && _includeVerificationAreas;
 
   /// Starts on the language the app is shown in, so a French diver gets a
   /// French logbook unless they choose otherwise (#2252).
@@ -207,7 +213,7 @@ class _PdfExportDialogState extends ConsumerState<PdfExportDialog> {
                     ],
                     // Verification areas: only the detailed template renders
                     // the stamp and large signature boxes.
-                    if (_selectedTemplate == PdfTemplate.detailed)
+                    if (_selectedTemplate == PdfTemplate.detailed) ...[
                       SwitchListTile(
                         title: Text(
                           context
@@ -225,6 +231,27 @@ class _PdfExportDialogState extends ConsumerState<PdfExportDialog> {
                         },
                         contentPadding: EdgeInsets.zero,
                       ),
+                      // Greyed out rather than hidden without the boxes it
+                      // fills: on a phone it would appear below the visible
+                      // part of the sheet, where a diver could miss it.
+                      SwitchListTile(
+                        title: Text(
+                          context.l10n.transfer_pdfExport_printCenterStamps,
+                        ),
+                        subtitle: Text(
+                          context
+                              .l10n
+                              .transfer_pdfExport_printCenterStampsSubtitle,
+                        ),
+                        value: _hasVerificationAreas && _printCenterStamps,
+                        onChanged: _hasVerificationAreas
+                            ? (value) {
+                                setState(() => _printCenterStamps = value);
+                              }
+                            : null,
+                        contentPadding: EdgeInsets.zero,
+                      ),
+                    ],
                   ],
                 ),
               ),
@@ -392,9 +419,8 @@ class _PdfExportDialogState extends ConsumerState<PdfExportDialog> {
       pageSize: _selectedPageSize,
       includeCertificationCards:
           _selectedTemplate.supportsCertificationCards && _includeCertCards,
-      includeVerificationAreas:
-          _selectedTemplate == PdfTemplate.detailed &&
-          _includeVerificationAreas,
+      includeVerificationAreas: _hasVerificationAreas,
+      printCenterStamps: _hasVerificationAreas && _printCenterStamps,
       languageCode: _languageCode,
     );
     Navigator.of(context).pop(options);

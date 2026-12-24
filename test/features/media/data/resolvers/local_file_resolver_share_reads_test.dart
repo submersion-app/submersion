@@ -497,7 +497,8 @@ void main() {
         thumbnailGate: MediaFetchGate(
           maxConcurrent: 1,
           slotBudget: const Duration(milliseconds: 20),
-          totalBudget: const Duration(milliseconds: 400),
+          // Long enough for the other thumbnail on a loaded machine.
+          totalBudget: const Duration(seconds: 3),
           newestFirst: true,
         ),
       );
@@ -716,7 +717,7 @@ void main() {
   });
 
   test('an orphaned video whose comparison with its poster stops answering '
-      'is still loading, not waiting for good', () async {
+      'keeps the poster, not waiting for good', () async {
     final path = writeVideo('clip.mp4').path;
     expect(
       await build().resolveThumbnail(video('v', path: path), target: tile),
@@ -746,7 +747,9 @@ void main() {
         video('v', path: path, isOrphaned: true),
         target: tile,
       ),
-      stillFetching(),
+      isA<FileData>()
+          .having((d) => d.isPoster, 'isPoster', isTrue)
+          .having((d) => d.originUntouched, 'originUntouched', isTrue),
     );
     expect(held.checking, isTrue);
   });

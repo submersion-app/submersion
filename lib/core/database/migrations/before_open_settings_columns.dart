@@ -61,6 +61,9 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // #5940).
     await _assertDiveDetailOrderCustomisedColumn();
 
+    // v513 backstop: diver_settings.auto_trip_cover (issue #6062).
+    await _assertAutoTripCoverColumn();
+
     // v360 backstop: diver_settings.show_country_flags (issue #4426).
     await _assertShowCountryFlagsColumn();
 
@@ -132,5 +135,8 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // v411 backstop: dive_plans.summary_printed_runtime_minutes (issue
     // #5240). Every saved plans read selects the whole row.
     await _assertPlanPrintedRuntimeColumn();
+
+    // v480 backstop: diver_settings.checklist_recheck_minutes (issue #6075).
+    await _assertChecklistRecheckMinutesColumn();
   }
 }

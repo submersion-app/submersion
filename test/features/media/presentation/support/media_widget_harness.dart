@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
@@ -5,8 +6,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/features/media/data/repositories/media_aspect_cache_repository.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
+import 'package:submersion/features/media/data/services/photo_access_actions.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
 import 'package:submersion/features/media/domain/value_objects/learned_aspect.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
@@ -32,18 +35,20 @@ Uint8List onePixelPng() => base64Decode(onePixelPngBase64);
 /// host machine (flutter_test forwards the host's locale list).
 ///
 /// [resolverData] is what every media item resolves to; the default is a
-/// decodable 1x1 PNG. Pass [UnavailableData] to exercise placeholder paths.
+/// decodable 1x1 PNG. Pass [UnavailableData] to exercise placeholder paths,
+/// or a [resolver] to answer each request itself.
 Future<Widget> mediaTestApp({
   required Widget home,
   List<Override> overrides = const [],
   MediaSourceData? resolverData,
+  MediaSourceResolver? resolver,
   Locale locale = const Locale('en'),
 }) async {
   final base = await getBaseOverrides();
   return ProviderScope(
     overrides: [
       ...base,
-      mediaResolverOverride(resolverData: resolverData),
+      mediaResolverOverride(resolverData: resolverData, resolver: resolver),
       ...overrides,
     ],
     child: MaterialApp(
@@ -57,16 +62,42 @@ Future<Widget> mediaTestApp({
 
 /// The registry override [mediaTestApp] installs, for tests that build their
 /// own scope (a routed page, say) but still render thumbnails.
-Override mediaResolverOverride({MediaSourceData? resolverData}) {
-  final resolver = FakeLocalFileResolver(
-    resolverData ?? BytesData(bytes: onePixelPng()),
-  );
+Override mediaResolverOverride({
+  MediaSourceData? resolverData,
+  MediaSourceResolver? resolver,
+}) {
+  final serving =
+      resolver ??
+      FakeLocalFileResolver(resolverData ?? BytesData(bytes: onePixelPng()));
   return mediaSourceResolverRegistryProvider.overrideWithValue(
     MediaSourceResolverRegistry({
-      MediaSourceType.localFile: resolver,
-      MediaSourceType.platformGallery: resolver,
+      MediaSourceType.localFile: serving,
+      MediaSourceType.platformGallery: serving,
     }),
   );
+}
+
+/// Serves every thumbnail at once and never the full image, which stops the
+/// full-size viewers mid-load (issue #3338).
+class ThumbnailOnlyResolver extends FakeLocalFileResolver {
+  ThumbnailOnlyResolver() : super(BytesData(bytes: onePixelPng()));
+
+  final _never = Completer<MediaSourceData>();
+
+  @override
+  Future<MediaSourceData> resolve(MediaItem item) => _never.future;
+}
+
+/// Records which system hand-offs a photo outside a limited selection asked
+/// for, instead of leaving the app.
+class RecordingPhotoAccessActions implements PhotoAccessActions {
+  final calls = <String>[];
+
+  @override
+  Future<void> openSettings() async => calls.add('settings');
+
+  @override
+  Future<void> chooseMorePhotos() async => calls.add('choose');
 }
 
 /// Media item factory for widget tests. Defaults to a local-file photo,
