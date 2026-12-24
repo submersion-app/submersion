@@ -77,9 +77,7 @@ class Dive3dSceneData {
       ceilings: [for (final p in sorted) p.ceiling],
       ttss: [for (final p in sorted) p.tts],
       tankPressures: tankPressures,
-      tankNumbers: {
-        for (final (i, tank) in tanks.inGasOrder.indexed) tank.id: i + 1,
-      },
+      tankNumbers: tanks.numbersInGasOrder,
       gasSwitches: gasSwitches,
       bookmarkEvents: [
         for (final e in events)

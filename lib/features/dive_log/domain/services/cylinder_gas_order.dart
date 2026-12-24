@@ -60,4 +60,10 @@ extension CylinderGasOrder on Iterable<DiveTank> {
       order: tank.order,
     ),
   );
+
+  /// Each cylinder's number as the dive page shows it, from 1, by tank id:
+  /// its place in [inGasOrder]. These are all of the dive's cylinders.
+  Map<String, int> get numbersInGasOrder => {
+    for (final (index, tank) in inGasOrder.indexed) tank.id: index + 1,
+  };
 }
