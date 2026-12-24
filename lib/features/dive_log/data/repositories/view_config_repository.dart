@@ -8,6 +8,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/view_only/trusted_writes.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/view_field_config.dart'
     as domain;
 
@@ -267,6 +268,9 @@ class ViewConfigRepository {
     required String viewMode,
     required String configJson,
   }) async {
+    // A view-only browser (issue #4165) shows the change until the page is
+    // left, and tells no one: resizing a column is reading, not editing.
+    if (!offersLogbookChanges) return;
     final now = DateTime.now().millisecondsSinceEpoch;
 
     final existing = await _rowFor(diverId, viewMode);

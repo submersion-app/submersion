@@ -1,26 +1,7 @@
-import 'dart:convert';
-import 'dart:io';
-
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:submersion/core/database/view_only_write_guard.dart';
-import 'package:submersion/core/platform/device_capabilities.dart';
-import 'package:submersion/core/router/app_router.dart';
-import 'package:submersion/core/services/log_file_service.dart';
-import 'package:submersion/core/view_only/view_only_mode.dart';
-import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
-import 'package:submersion/features/settings/presentation/providers/debug_log_providers.dart';
-import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
-import 'package:submersion/l10n/arb/app_localizations.dart';
 
-import '../../helpers/fake_hosts.dart';
-import '../../helpers/fake_path_provider.dart';
-import '../../helpers/test_database.dart';
-import '../../helpers/view_only_database.dart';
-import '../../helpers/view_only_logbook.dart';
+import '../../helpers/view_only_app.dart';
 
 /// The pages a view-only browser opens (issue #4165), through the app's own
 /// router and on a full logbook behind the real write lock: none offers a
@@ -90,111 +71,26 @@ const _readingTooltips = {'Zoom in'};
 /// The planner, which works from a copy of the dive.
 const _readingEntries = {'planRepetitive'};
 
-/// A transparent pixel, for every map tile.
-const _tile =
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA'
-    '60e6kgAAAABJRU5ErkJggg==';
-
-/// Where the map tiles look for their cache.
-class _CacheFolder extends PathProviderPlatform {
-  @override
-  Future<String?> getApplicationCachePath() async => Directory.systemTemp.path;
-}
-
 void main() {
-  setUp(() {
-    serveFakeHost(
-      'tile.openstreetmap.org',
-      FakeResponse.bytes(base64Decode(_tile), contentType: 'image/png'),
-    );
-    // The weather a site page asks for, which it does without.
-    serveFakeHost('archive-api.open-meteo.com');
-  });
-  tearDown(() async {
-    ViewOnlyMode.instance.debugActive = false;
-    await tearDownTestDatabase();
-  });
-
   for (final (name, size) in [
     ('phone', const Size(400, 4000)),
     // No taller than a world map can fill.
     ('desktop', const Size(1280, 900)),
   ]) {
-    testWidgets('no page offers to change the logbook, on a $name', (
-      tester,
-    ) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = size;
-      addTearDown(tester.view.reset);
-      useFakePathProvider(_CacheFolder());
-      SharedPreferences.setMockInitialValues({
-        currentDiverIdKey: viewOnlyDiverId,
-      });
-      final prefs = await SharedPreferences.getInstance();
-      final refused = <String>[];
-      final refusals = ViewOnlyRefusals.instance.stream.listen(refused.add);
-      addTearDown(refusals.cancel);
-      late final Map<String, String> ids;
-      await tester.runAsync(() async {
-        await setUpViewOnlyTestDatabase();
-        ids = await seedViewOnlyLogbook();
-      });
-      ViewOnlyMode.instance.debugActive = true;
-
-      final container = ProviderContainer(
-        overrides: [
-          sharedPreferencesProvider.overrideWithValue(prefs),
-          deviceCapabilitiesProvider.overrideWithValue(DeviceCapabilities.web),
-          logFileServiceProvider.overrideWithValue(
-            LogFileService(logDirectory: Directory.systemTemp.path),
-          ),
-        ],
-      );
-      final router = container.read(appRouterProvider);
-      await tester.pumpWidget(
-        UncontrolledProviderScope(
-          container: container,
-          child: MaterialApp.router(
-            locale: const Locale('en'),
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            routerConfig: router,
-          ),
-        ),
-      );
-      await _settle(tester, 20);
-
-      final offered = <String>[];
-      for (final page in _pages) {
-        final location = [
-          for (final part in page.split('/'))
-            part.startsWith(':') ? ids[part.substring(1)]! : part,
-        ].join('/');
-        router.go(location);
-        await _settle(tester, 10);
-        expect(find.byType(ErrorWidget), findsNothing, reason: page);
-        offered.addAll([
-          for (final control in _changingControls(tester)) '$page: $control',
-          for (final table in refused) '$page: wrote $table',
-        ]);
-        refused.clear();
-      }
-      expect(offered, isEmpty);
-
-      // Left at once, so no page's timer outlives the test.
-      await tester.pumpWidget(const SizedBox());
-      container.dispose();
-      await tester.pump(const Duration(seconds: 10));
-    });
-  }
-}
-
-Future<void> _settle(WidgetTester tester, int rounds) async {
-  for (var i = 0; i < rounds; i++) {
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 10)),
+    testWidgets(
+      'no page offers to change the logbook, on a $name',
+      (tester) => withViewOnlyApp(tester, size, (app) async {
+        final offered = <String>[];
+        for (final page in _pages) {
+          await app.open(page);
+          offered.addAll([
+            for (final control in _changingControls(tester)) '$page: $control',
+            for (final table in app.takeRefused()) '$page: wrote $table',
+          ]);
+        }
+        expect(offered, isEmpty);
+      }),
     );
-    await tester.pump(const Duration(milliseconds: 100));
   }
 }
 
