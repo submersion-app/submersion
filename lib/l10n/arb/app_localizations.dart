@@ -108442,6 +108442,12 @@ abstract class AppLocalizations {
   /// **'Keep the sign-in details and passphrase in this browser. Off, they are forgotten when the tab closes. This browser keeps no dives after the tab closes, whether this is on or off.'**
   String get web_rememberOnThisDevice_subtitleInMemory;
 
+  /// Web app, message when the browser refuses to keep the sign-in details (issue #4167)
+  ///
+  /// In en, this message translates to:
+  /// **'This browser could not store your sign-in details, so they last only until the tab closes.'**
+  String get web_rememberOnThisDevice_failed;
+
   /// Web app (issue #4121)
   ///
   /// In en, this message translates to:
@@ -108463,7 +108469,7 @@ abstract class AppLocalizations {
   /// Web app (issue #4121)
   ///
   /// In en, this message translates to:
-  /// **'A web page signs in to Google with a client id from your own Google Cloud project: type Web application, with this site\'s address as an authorised JavaScript origin. Paste it here. It is kept with your other sign-in details.'**
+  /// **'A web page signs in to Google with a client id from your own Google Cloud project: type Web application, with this site\'s address as an authorised JavaScript origin. Paste it here. It is kept in this browser until you forget this device.'**
   String get web_googleClientId_body;
 
   /// Web app (issue #4121)
@@ -108489,6 +108495,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'How to create one'**
   String get web_googleClientId_help;
+
+  /// Web app (issue #4167)
+  ///
+  /// In en, this message translates to:
+  /// **'Change client id'**
+  String get web_googleClientId_change;
+
+  /// Web app (issue #4167)
+  ///
+  /// In en, this message translates to:
+  /// **'This id is from a different Google Cloud project, so it opens a different Google Drive library. Anything synced with the current id stays in the old project.'**
+  String get web_googleClientId_otherProject;
+
+  /// Web app (issue #4167)
+  ///
+  /// In en, this message translates to:
+  /// **'Reload to use the new client id?'**
+  String get web_googleClientId_reloadTitle;
+
+  /// Web app (issue #4167)
+  ///
+  /// In en, this message translates to:
+  /// **'Google sign-in has already started on this page with the old id.'**
+  String get web_googleClientId_reloadBody;
+
+  /// Web app (issue #4167)
+  ///
+  /// In en, this message translates to:
+  /// **'Reloading also forgets your other sign-in details and the passphrase.'**
+  String get web_googleClientId_reloadForgets;
+
+  /// Web app (issue #4167)
+  ///
+  /// In en, this message translates to:
+  /// **'This browser cannot keep dives, so the ones on this page are lost.'**
+  String get web_googleClientId_reloadLosesDives;
+
+  /// Web app (issue #4167)
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get web_googleClientId_reloadLater;
 
   /// Web app (issue #4121)
   ///

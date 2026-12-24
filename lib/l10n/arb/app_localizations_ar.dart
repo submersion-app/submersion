@@ -70932,6 +70932,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'احتفظ ببيانات تسجيل الدخول وعبارة المرور في هذا المتصفح. عند الإيقاف تُنسى عند إغلاق علامة التبويب. لا يحتفظ هذا المتصفح بأي غوصات بعد إغلاق علامة التبويب، سواء كان هذا مفعّلاً أم لا.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'تعذّر على هذا المتصفح حفظ بيانات تسجيل الدخول، لذلك تبقى فقط حتى إغلاق علامة التبويب.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'لا يصل إلى iCloud سوى تطبيق Submersion على جهاز Apple.';
 
@@ -70944,7 +70948,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      'تسجّل صفحة الويب الدخول إلى Google بمعرّف عميل من مشروع Google Cloud الخاص بك: من نوع تطبيق ويب، مع عنوان هذا الموقع كأصل JavaScript مصرّح به. ألصقه هنا. يُحفظ مع بيانات تسجيل الدخول الأخرى.';
+      'تسجّل صفحة الويب الدخول إلى Google بمعرّف عميل من مشروع Google Cloud الخاص بك: من نوع تطبيق ويب، مع عنوان هذا الموقع كأصل JavaScript مصرّح به. ألصقه هنا. يبقى في هذا المتصفح حتى تنسى هذا الجهاز.';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -70960,6 +70964,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => 'كيفية إنشاء واحد';
+
+  @override
+  String get web_googleClientId_change => 'تغيير معرّف العميل';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      'هذا المعرّف من مشروع Google Cloud مختلف، لذلك يفتح مكتبة Google Drive مختلفة. يبقى كل ما تمت مزامنته بالمعرّف الحالي في المشروع القديم.';
+
+  @override
+  String get web_googleClientId_reloadTitle =>
+      'هل تريد إعادة التحميل لاستخدام معرّف العميل الجديد؟';
+
+  @override
+  String get web_googleClientId_reloadBody =>
+      'بدأ تسجيل الدخول إلى Google في هذه الصفحة بالمعرّف القديم.';
+
+  @override
+  String get web_googleClientId_reloadForgets =>
+      'تؤدي إعادة التحميل أيضًا إلى نسيان بيانات تسجيل الدخول الأخرى وعبارة المرور.';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      'لا يستطيع هذا المتصفح الاحتفاظ بالغوصات، لذلك ستفقد الغوصات الموجودة في هذه الصفحة.';
+
+  @override
+  String get web_googleClientId_reloadLater => 'لاحقًا';
 
   @override
   String get web_cors_title_blockedByCors => 'المخزن يحظر طلبات المتصفح';
