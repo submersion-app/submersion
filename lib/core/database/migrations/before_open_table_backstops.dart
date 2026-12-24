@@ -164,7 +164,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v354 backstop: the dive_health_records table (issue #637; idempotent).
     await _assertDiveHealthRecordsTable();
 
-    // v536 backstop: active-energy candidates and HealthKit export receipts.
+    // v543 backstop: active-energy candidates and HealthKit export receipts.
     await _assertDiveEnergyTables();
 
     // v345 backstop: twin set pairings and their two columns (issue #4242;

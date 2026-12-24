@@ -26,7 +26,9 @@ extension InsightsRepositoryMapLife on InsightsRepository {
 
   /// For each site the map can draw, the sightings on its dives under
   /// [filter], with the number of sightings it cannot place. With
-  /// [speciesId], only that species' sightings count.
+  /// [speciesId], only that species' sightings count. A group of animals
+  /// (issue #5692) is a sighting and not a species: it is counted apart and
+  /// listed after them.
   Future<MapSightings> getMapSightings({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -39,7 +41,10 @@ extension InsightsRepositoryMapLife on InsightsRepository {
         SELECT s.id AS site_id, s.name AS name, s.latitude AS lat,
           s.longitude AS lon, COUNT(*) AS sightings,
           COUNT(DISTINCT p.dive_id) AS dives,
-          COUNT(DISTINCT p.species_id) AS species
+          COUNT(DISTINCT CASE WHEN ${notGroupSql('p.species_id')}
+                              THEN p.species_id END) AS species,
+          COUNT(DISTINCT CASE WHEN ${notGroupSql('p.species_id')}
+                              THEN NULL ELSE p.species_id END) AS animal_groups
         FROM (${pairs.sql}) p JOIN dive_sites s ON s.id = p.site_id
         WHERE ${_siteOnMapSql('s')}
         GROUP BY s.id
@@ -53,7 +58,7 @@ extension InsightsRepositoryMapLife on InsightsRepository {
         JOIN species sp ON sp.id = p.species_id
         WHERE ${_siteOnMapSql('s')}
         GROUP BY p.site_id, p.species_id
-        ORDER BY p.site_id, n DESC, sp.common_name, p.species_id
+        ORDER BY p.site_id, sp.is_group, n DESC, sp.common_name, p.species_id
         ''', variables: variables).get();
       final unplaced = await _db.customSelect('''
         SELECT COUNT(*) AS n
@@ -83,6 +88,7 @@ extension InsightsRepositoryMapLife on InsightsRepository {
             dives: r.read<int>('dives'),
             top: top[r.read<String>('site_id')] ?? const [],
             speciesCount: r.read<int>('species'),
+            groupCount: r.read<int>('animal_groups'),
           ),
       ], unplaced.read<int>('n'));
     } catch (e, stackTrace) {
@@ -96,7 +102,8 @@ extension InsightsRepositoryMapLife on InsightsRepository {
   }
 
   /// The species sighted on the dives under [filter], most sighted first,
-  /// then by name: what the Species sightings layer's picker offers.
+  /// then by name, with the groups of animals after them: what the Species
+  /// sightings layer's picker offers.
   Future<List<MapSpeciesCount>> getMapSightedSpecies({
     String? diverId,
     DiveFilterState filter = const DiveFilterState(),
@@ -110,7 +117,7 @@ extension InsightsRepositoryMapLife on InsightsRepository {
           COUNT(*) AS n
         FROM (${pairs.sql}) p JOIN species sp ON sp.id = p.species_id
         GROUP BY p.species_id
-        ORDER BY n DESC, sp.common_name, p.species_id
+        ORDER BY sp.is_group, n DESC, sp.common_name, p.species_id
         ''',
             variables: [for (final p in pairs.params) Variable(p)],
           )

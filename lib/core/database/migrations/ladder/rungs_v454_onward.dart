@@ -145,11 +145,19 @@ extension RungsFromV454 on AppDatabase {
     if (from < 533) await _assertTransmitterRentalCylindersColumn();
     if (from < 533) await reportProgress();
 
-    // v536: local active-energy candidates and HealthKit export receipts.
+    // v540 (issue #5692): species.is_group, whether an entry stands for a
+    // kind of animal rather than one species. Not null, default false, no
+    // backfill, re-asserted in beforeOpen. The floor moves to 540: an older
+    // reader would drop the flag and later publish it as false. Numbered
+    // 540: main is at 533, and open PRs it has passed took lower numbers.
+    if (from < 540) await _assertSpeciesGroupColumn();
+    if (from < 540) await reportProgress();
+
+    // v543: local active-energy candidates and HealthKit export receipts.
     // These tables are local-only and re-asserted in beforeOpen; the floor
-    // does not move. v534 and v535 are the first two slots for the related
+    // remains 540. v541 and v542 are the first two slots for the related
     // course and HealthKit PRs in the coordinated merge order.
-    if (from < 536) await _assertDiveEnergyTables();
-    if (from < 536) await reportProgress();
+    if (from < 543) await _assertDiveEnergyTables();
+    if (from < 543) await reportProgress();
   }
 }

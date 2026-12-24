@@ -21,6 +21,7 @@ Future<Map<String, List<MarineSighting>>> loadMarineSightings(
             id: s.id,
             speciesId: s.speciesId,
             speciesName: s.speciesName,
+            isGroup: s.isGroup,
             abundance: s.abundance,
             count: s.count,
             notes: s.notes,

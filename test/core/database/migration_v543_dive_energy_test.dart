@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/change_log/change_log_policy.dart';
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v536: local active-energy candidates and HealthKit export receipts.
+/// Schema v543: local active-energy candidates and HealthKit export receipts.
 /// Neither table syncs, so the compatibility floor remains unchanged.
 void main() {
   Future<Set<String>> tables(AppDatabase db) async => {
@@ -18,10 +18,10 @@ void main() {
       row.read<String>('name'),
   };
 
-  test('v536 is in the migration ladder and leaves the floor alone', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(536));
-    expect(AppDatabase.migrationVersions, contains(536));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(536));
+  test('v543 is in the migration ladder and leaves the v540 floor alone', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(543));
+    expect(AppDatabase.migrationVersions, contains(543));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, 540);
   });
 
   test('a fresh database has both energy tables', () async {
@@ -33,12 +33,19 @@ void main() {
     expect(changeLogTables['dive_energy_exports'], ChangeLogClass.excluded);
   });
 
-  test('upgrading from v533 creates both energy tables', () async {
+  test('upgrading from v540 creates both energy tables', () async {
     final db = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) {
-          raw.execute('PRAGMA user_version = 533');
+          raw.execute('PRAGMA user_version = 540');
           raw.execute('CREATE TABLE dives (id TEXT NOT NULL PRIMARY KEY)');
+          raw.execute(
+            'CREATE TABLE species (id TEXT NOT NULL PRIMARY KEY, '
+            'common_name TEXT NOT NULL, scientific_name TEXT, '
+            'category TEXT NOT NULL, taxonomy_class TEXT, description TEXT, '
+            'photo_path TEXT, is_built_in INTEGER NOT NULL DEFAULT 0, '
+            'hlc TEXT, is_group INTEGER NOT NULL DEFAULT 0)',
+          );
         },
       ),
     );
@@ -51,8 +58,15 @@ void main() {
     final db = AppDatabase(
       NativeDatabase.memory(
         setup: (raw) {
-          raw.execute('PRAGMA user_version = 536');
+          raw.execute('PRAGMA user_version = 543');
           raw.execute('CREATE TABLE dives (id TEXT NOT NULL PRIMARY KEY)');
+          raw.execute(
+            'CREATE TABLE species (id TEXT NOT NULL PRIMARY KEY, '
+            'common_name TEXT NOT NULL, scientific_name TEXT, '
+            'category TEXT NOT NULL, taxonomy_class TEXT, description TEXT, '
+            'photo_path TEXT, is_built_in INTEGER NOT NULL DEFAULT 0, '
+            'hlc TEXT, is_group INTEGER NOT NULL DEFAULT 0)',
+          );
         },
       ),
     );
