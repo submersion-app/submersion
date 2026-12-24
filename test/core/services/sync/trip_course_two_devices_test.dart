@@ -24,21 +24,36 @@ void main() {
 
   AppDatabase db() => DatabaseService.instance.database;
 
+  /// The database of each device that is not at hand.
+  final parked = <String, AppDatabase>{};
+  late String atHand;
+
   setUp(() async {
     // Process-wide: a stamp an earlier file received would outrank these.
     SyncClock.instance.reset();
     cloud = FakeCloudStorageProvider();
+    parked.clear();
+    atHand = 'none';
     await setUpTestDatabase();
   });
 
   tearDown(() async {
     SyncClock.instance.reset();
+    for (final database in parked.values) {
+      await database.close();
+    }
     await tearDownTestDatabase();
   });
 
-  /// Leaves the device at hand for the new, empty device [id].
+  /// Leaves the device at hand for [id], a new and empty one at first.
   Future<void> onDevice(String id) async {
-    await tearDownTestDatabase();
+    parked[atHand] = db();
+    atHand = id;
+    final known = parked.remove(id);
+    if (known != null) {
+      DatabaseService.instance.setTestDatabase(known);
+      return;
+    }
     await setUpTestDatabase();
     await SyncRepository().getDeviceId();
     await db().customStatement(
@@ -169,5 +184,75 @@ void main() {
     await onDevice('device-c');
     await sync();
     expect((await links()).single.days, [mar(9)]);
+  });
+
+  Future<void> takeOff() async =>
+      repository.applyChanges(await links(), const []);
+
+  Future<void> expectDaysOn(String device, List<DateTime>? days) async {
+    await onDevice(device);
+    await sync();
+    expect(await db().select(db().courses).get(), hasLength(1));
+    expect([for (final l in await links()) l.days], [?days], reason: device);
+  }
+
+  test('a course taken off a second time stays off every device', () async {
+    await bothPutItOn();
+    await sync();
+    await takeOff();
+    await sync();
+    // These two read the first removal; the devices that come later do not.
+    await expectDaysOn('device-c', null);
+    await expectDaysOn('device-b', null);
+
+    await onDevice('device-a');
+    await putOnTrip([mar(9)]);
+    await sync();
+    await expectDaysOn('device-d', [mar(9)]);
+    await expectDaysOn('device-b', [mar(9)]);
+    // Device b takes it off: its log is read before the one of device a,
+    // which put it back on.
+    await takeOff();
+    await sync();
+
+    for (final device in ['device-c', 'device-a', 'device-d', 'device-e']) {
+      await expectDaysOn(device, null);
+    }
+  });
+
+  test('a link not yet published goes with a later removal', () async {
+    await onDevice('device-b');
+    await haveTripAndCourse();
+    await putOnTrip([mar(7)]);
+    await onDevice('device-a');
+    await haveTripAndCourse();
+    await putOnTrip([mar(4)]);
+    await sync();
+    await takeOff();
+    await sync();
+
+    for (final device in ['device-b', 'device-a', 'device-c']) {
+      await expectDaysOn(device, null);
+    }
+  });
+
+  test('days chosen after a removal keep the course, before they are '
+      'published too', () async {
+    await bothPutItOn();
+    await sync();
+    await onDevice('device-b');
+    await sync();
+    await onDevice('device-a');
+    await takeOff();
+    await sync();
+    await onDevice('device-b');
+    final loaded = await links();
+    await repository.applyChanges(loaded, [
+      loaded.single.copyWith(days: [mar(8)]),
+    ]);
+
+    for (final device in ['device-b', 'device-a', 'device-c']) {
+      await expectDaysOn(device, [mar(8)]);
+    }
   });
 }

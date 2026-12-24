@@ -77,6 +77,11 @@ other copy are not joined to it. An id of its own per device would leave the
 copy that gave way in that device's log, where a new device could read it
 after the link was removed and put the course back.
 
+The same id can be removed, put back and removed again, so the change made
+last decides between a removal and a link too, whether or not the link was
+published, and without a conflict to resolve. A device keeps the newest
+removal it has seen for the devices that read its log.
+
 The schema version is the next one free of both main and the open PRs when
 the branch is pushed. On 2026-12-22 main is at 462 and several open PRs claim
 463, one of them #6043.
