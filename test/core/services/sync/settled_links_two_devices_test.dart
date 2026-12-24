@@ -1,0 +1,283 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/database/tag_scope_tables.dart';
+import 'package:submersion/core/services/sync/settled_links.dart';
+
+import '../../../helpers/sync_test_devices.dart';
+
+/// The same link made on two devices before they meet, for every table that
+/// keeps one of the two ids. All tables go through each sync together.
+void main() {
+  late SyncTestDevices devices;
+
+  setUp(() => devices = SyncTestDevices()..open());
+
+  /// The row every link of a kind points at, by the column that names it.
+  const targets = {
+    'diver_id': ('divers', 'diver'),
+    'dive_id': ('dives', 'dive'),
+    'tag_id': ('tags', 'tag'),
+    'dive_type_id': ('dive_types', 'my-type'),
+    'site_id': ('dive_sites', 'site'),
+    'site_type_id': ('site_types', 'my-site-type'),
+    'equipment_id': ('equipment', 'gear'),
+    'media_id': ('media', 'photo'),
+    'document_id': ('documents', 'document'),
+    'dive_center_id': ('dive_centers', 'center'),
+    'buddy_id': ('buddies', 'buddy'),
+    'group_id': ('buddy_groups', 'group'),
+    'role_id': ('dive_roles', 'my-role'),
+    'trip_id': ('trips', 'trip'),
+    'set_id': ('equipment_sets', 'set'),
+    'included_set_id': ('equipment_sets', 'other-set'),
+    'preset_id': ('weight_presets', 'preset'),
+    'config_id': ('cylinder_configs', 'config'),
+  };
+
+  final tables = {
+    for (final entity in settledLinkKeys.keys)
+      entity: SyncRepository.hlcTargets[entity]!.table,
+  };
+
+  Map<String, Object?> pairOf(String entity) => {
+    for (final column in settledLinkKeys[entity]!) column: targets[column]!.$2,
+  };
+
+  /// What the links point at, which both devices already have.
+  Future<void> haveTargets() async {
+    for (final (table, id) in targets.values.toSet()) {
+      await devices.insert(table, {
+        'id': id,
+        if (table == 'tags') ...{
+          for (final scope in [
+            'dives',
+            'sites',
+            'equipment',
+            'media',
+            'documents',
+            'centers',
+            'buddies',
+          ])
+            'applies_to_$scope': 1,
+        },
+        if (table == 'equipment_sets' ||
+            table == 'dive_types' ||
+            table == 'site_types' ||
+            table == 'dive_roles')
+          'name': id,
+      });
+    }
+  }
+
+  /// Links every pair under [id]. A link the app makes is [marked] for sync
+  /// and gets a clock; one an old migration seeded is not and has none.
+  Future<void> link(String id, {bool marked = true}) async {
+    for (final MapEntry(key: entity, value: table) in tables.entries) {
+      await devices.insert(table, {'id': id, ...pairOf(entity)});
+      if (!marked) continue;
+      await SyncRepository().markRecordPending(
+        entityType: entity,
+        recordId: id,
+        localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
+      );
+    }
+  }
+
+  /// Removes every pair as the app does: by the id its row has now.
+  Future<void> unlink() async {
+    for (final MapEntry(key: entity, value: table) in tables.entries) {
+      for (final id in await devices.ids(table, pairOf(entity))) {
+        await devices.db.customStatement('DELETE FROM "$table" WHERE id = ?', [
+          id,
+        ]);
+        await SyncRepository().logDeletion(entityType: entity, recordId: id);
+      }
+    }
+  }
+
+  /// Syncs [device] and answers the ids it holds, by entity; the entities
+  /// holding [expected] are left out, so a failure names only the others.
+  Future<Map<String, List<String>>> otherThan(
+    List<String> expected,
+    String device,
+  ) async {
+    await devices.use(device);
+    await devices.sync();
+    return {
+      for (final MapEntry(key: entity, value: table) in tables.entries)
+        if (await devices.ids(table, pairOf(entity)) case final held
+            when held.join() != expected.join())
+          entity: held,
+    };
+  }
+
+  /// Device b links and publishes, then device a does so and is at hand.
+  Future<void> bothLink({required String bId, required String aId}) async {
+    await devices.use('b');
+    await haveTargets();
+    await link(bId);
+    await devices.sync();
+    await devices.use('a');
+    await haveTargets();
+    await link(aId);
+    expect(await otherThan(['w1'], 'a'), isEmpty);
+  }
+
+  for (final (bId, aId) in [('w2', 'w1'), ('w1', 'w2')]) {
+    test('a link removed after they met stays off a new device '
+        '($bId, then $aId)', () async {
+      await bothLink(bId: bId, aId: aId);
+      await unlink();
+      await devices.sync();
+      expect(await otherThan([], 'c'), isEmpty);
+      expect(await otherThan([], 'b'), isEmpty);
+      expect(await otherThan([], 'a'), isEmpty);
+    });
+  }
+
+  test('the link itself stays, under one id everywhere', () async {
+    await bothLink(bId: 'w2', aId: 'w1');
+    for (final device in ['b', 'c', 'a', 'b']) {
+      expect(await otherThan(['w1'], device), isEmpty, reason: device);
+    }
+  });
+
+  test('a link only an old migration made here replaces a published one '
+      'on every device', () async {
+    // Device a has published before, so only what is marked goes out next.
+    // The other rows keep that small beside the base, which would otherwise
+    // be written again, whole.
+    await devices.use('a');
+    await haveTargets();
+    for (var i = 0; i < 300; i++) {
+      await devices.insert('buddies', {'id': 'other-$i'});
+    }
+    await devices.sync();
+    await devices.use('b');
+    await devices.sync();
+    await link('w2');
+    await devices.sync();
+    await devices.use('a');
+    await link('w1', marked: false);
+    for (final device in ['a', 'b', 'c', 'a']) {
+      expect(await otherThan(['w1'], device), isEmpty, reason: device);
+    }
+  });
+
+  test('a link made again is on every device until it is removed '
+      'again', () async {
+    await bothLink(bId: 'w2', aId: 'w1');
+    await unlink();
+    await devices.sync();
+    expect(await otherThan([], 'c'), isEmpty);
+    expect(await otherThan([], 'b'), isEmpty);
+    await devices.use('a');
+    await link('w3');
+    await devices.sync();
+    for (final device in ['d', 'c', 'b']) {
+      expect(await otherThan(['w3'], device), isEmpty, reason: device);
+    }
+    await unlink();
+    await devices.sync();
+    for (final device in ['c', 'a', 'd', 'e']) {
+      expect(await otherThan([], device), isEmpty, reason: device);
+    }
+  });
+
+  test('a link not yet published ends the same on every device after a '
+      'removal elsewhere', () async {
+    await devices.use('b');
+    await haveTargets();
+    await link('w2');
+    await devices.use('a');
+    await haveTargets();
+    await link('w1');
+    await devices.sync();
+    await unlink();
+    await devices.sync();
+    // Made apart from the one removed, so it stands.
+    for (final device in ['b', 'a', 'c']) {
+      expect(await otherThan(['w2'], device), isEmpty, reason: device);
+    }
+  });
+
+  group('two tags of one name become one tag', () {
+    /// Makes tag [id], under a name of its own.
+    Future<void> makeTag(String id) => devices.insert('tags', {
+      'id': id,
+      'name': id,
+      for (final scope in tagScopeTables) scope.scopeColumn: 1,
+    });
+
+    /// Links the item of every tag table to [tagId] under [id].
+    Future<void> tagAll(String tagId, String id) async {
+      for (final scope in tagScopeTables) {
+        await devices.insert(scope.junctionTable, {
+          'id': id,
+          scope.parentColumn: targets[scope.parentColumn]!.$2,
+          'tag_id': tagId,
+        });
+        await SyncRepository().markRecordPending(
+          entityType: scope.syncEntity,
+          recordId: id,
+          localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
+        );
+      }
+    }
+
+    /// Syncs [device] and answers its links, by table, other than [expected].
+    Future<Map<String, List<String>>> tagLinksOtherThan(
+      List<String> expected,
+      String device,
+    ) async {
+      await devices.use(device);
+      await devices.sync();
+      return {
+        for (final scope in tagScopeTables)
+          if (await devices.ids(scope.junctionTable, const {}) case final held
+              when held.join() != expected.join())
+            scope.junctionTable: held,
+      };
+    }
+
+    Future<void> nameTag(String id, String name) async {
+      await devices.db.customStatement(
+        'UPDATE tags SET name = ? WHERE id = ?',
+        [name, id],
+      );
+      await SyncRepository().markRecordPending(
+        entityType: 'tags',
+        recordId: id,
+        localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
+      );
+    }
+
+    // The tag that stays is tag-a; its link has the lower or the higher id.
+    for (final (linkA, linkB) in [('w1', 'w2'), ('w2', 'w1')]) {
+      test('an item that carried both keeps one link '
+          '($linkA on the tag that stays)', () async {
+        await devices.use('a');
+        await haveTargets();
+        await makeTag('tag-a');
+        await makeTag('tag-b');
+        await tagAll('tag-a', linkA);
+        await tagAll('tag-b', linkB);
+        await devices.sync();
+        expect(await tagLinksOtherThan(['w1', 'w2'], 'b'), isEmpty);
+        // Named apart on a, so the two names meet only at the sync.
+        await nameTag('tag-a', 'Wreck');
+        await devices.use('a');
+        await nameTag('tag-b', 'wreck');
+        await devices.sync();
+        for (final device in ['b', 'a', 'c', 'b', 'a']) {
+          expect(
+            await tagLinksOtherThan(['w1'], device),
+            isEmpty,
+            reason: device,
+          );
+        }
+      });
+    }
+  });
+}

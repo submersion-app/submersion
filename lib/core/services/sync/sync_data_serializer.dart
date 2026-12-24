@@ -32,6 +32,7 @@ import 'package:submersion/core/services/sync/held_media_export.dart';
 import 'package:submersion/core/services/sync/held_media_store.dart';
 import 'package:submersion/core/services/sync/held_references.dart';
 import 'package:submersion/core/services/sync/legacy_wire_keys.dart';
+import 'package:submersion/core/services/sync/settled_links.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/core/services/sync/sync_json_weight.dart';
 import 'package:submersion/core/services/sync/sync_record_overlay.dart';
@@ -5645,8 +5646,8 @@ class SyncDataSerializer {
   /// scope registry (#1942), drops the losing tag row and remembers the
   /// alias.
   ///
-  /// A link the survivor already covers is deleted outright rather than
-  /// tombstoned -- it is a local identity fold, not a user deleting a tag.
+  /// An item that carries both tags keeps the link with the lower id, as
+  /// [_reconcileJunctionIds] would, and the other id is logged as deleted.
   ///
   /// Convergence does NOT depend on republishing these rows, and deliberately
   /// so: the survivor rule is deterministic, so every device that sees both
@@ -5683,9 +5684,11 @@ class SyncDataSerializer {
   }
 
   /// Repoints [junction]'s links from [loser] to [survivor], each marked
-  /// pending. An item that already carries the survivor loses its loser link
-  /// outright instead. Without the repoint, deleting the loser would cascade
-  /// every link away. No parent is re-stamped (see [_foldTagInto]).
+  /// pending. An item that carries both keeps the link with the lower id: a
+  /// device that meets both links after the fold settles them by id, and two
+  /// devices that kept different ones would delete each other's. Without the
+  /// repoint, deleting the loser would cascade every link away. No parent is
+  /// re-stamped (see [_foldTagInto]).
   Future<void> _foldTagLinks(
     TagScopeTable junction, {
     required String loser,
@@ -5705,26 +5708,34 @@ class SyncDataSerializer {
       for (final row
           in await _db
               .customSelect(
-                'SELECT $parent AS parent_id FROM $table WHERE tag_id = ?',
+                'SELECT id, $parent AS parent_id FROM $table WHERE tag_id = ?',
                 variables: [Variable.withString(survivor)],
               )
               .get())
-        row.read<String>('parent_id'),
+        row.read<String>('parent_id'): row.read<String>('id'),
     };
     // Named so Drift refreshes the streams over this junction.
     final updates = {_tableNamed(table)};
     final now = DateTime.now().millisecondsSinceEpoch;
     for (final row in moving) {
       final id = row.read<String>('id');
-      if (!covered.add(row.read<String>('parent_id'))) {
+      final parentId = row.read<String>('parent_id');
+      final rival = covered[parentId];
+      if (rival != null) {
+        final dropped = rival.compareTo(id) < 0 ? id : rival;
         await _db.customUpdate(
           'DELETE FROM $table WHERE id = ?',
-          variables: [Variable.withString(id)],
+          variables: [Variable.withString(dropped)],
           updates: updates,
           updateKind: UpdateKind.delete,
         );
-        continue;
+        await _syncRepository.logDeletion(
+          entityType: junction.syncEntity,
+          recordId: dropped,
+        );
+        if (dropped == id) continue;
       }
+      covered[parentId] = id;
       await _db.customUpdate(
         'UPDATE $table SET tag_id = ? WHERE id = ?',
         variables: [Variable.withString(survivor), Variable.withString(id)],
@@ -5760,10 +5771,10 @@ class SyncDataSerializer {
   /// Lowest id wins, the rule [_applyTagRecord] already uses for rival tags:
   /// the survivor has to be a property of the rows rather than of this device,
   /// or the two would flip-flop forever, each adopting the other's id on every
-  /// sync. Both sides run the identical comparison from their own copy, so the
-  /// fleet converges without republishing anything and the losing row needs no
-  /// tombstone -- it is a local identity reconciliation, not a user deleting a
-  /// link. SQLite compares TEXT byte by byte and Dart `compareTo` compares
+  /// sync. Both sides run the identical comparison from their own copy. The id
+  /// that loses is logged as deleted by [applySettlingLinks], which every
+  /// apply runs through, because the file of the device that made it still
+  /// lists it for a device that joins later. SQLite compares TEXT byte by byte and Dart `compareTo` compares
   /// code units, which agree on the ASCII uuids these ids are.
   ///
   /// The caller still inserts with DO NOTHING afterwards: that insert now
@@ -6719,9 +6730,31 @@ class SyncDataSerializer {
     String entityType,
     Map<String, dynamic> data,
   ) async {
-    await _upsertRecordApply(entityType, data);
+    await _settlingLinks(entityType, [
+      data,
+    ], () => _upsertRecordApply(entityType, data));
     _tickDivesForChild(entityType);
   }
+
+  /// Runs [apply], which writes [records], and records what settling them
+  /// dropped. See [applySettlingLinks].
+  Future<void> _settlingLinks(
+    String entityType,
+    List<Map<String, dynamic>> records,
+    Future<void> Function() apply,
+  ) => applySettlingLinks(
+    _db,
+    _syncRepository,
+    entityType,
+    [for (final record in records) _withTagAlias(record)],
+    table: _tableNameFor(entityType),
+    relinked: {
+      for (final record in records)
+        if (_tagIdAliases.containsKey(record['tagId']))
+          if (record['id'] case final String id) id,
+    },
+    apply: apply,
+  );
 
   /// The write behind [upsertRecord].
   Future<void> _upsertRecordApply(
@@ -7912,7 +7945,11 @@ class SyncDataSerializer {
     List<Map<String, dynamic>> records,
   ) async {
     if (records.isEmpty) return;
-    await _upsertRecordsApply(entityType, records);
+    await _settlingLinks(
+      entityType,
+      records,
+      () => _upsertRecordsApply(entityType, records),
+    );
     _tickDivesForChild(entityType);
   }
 
