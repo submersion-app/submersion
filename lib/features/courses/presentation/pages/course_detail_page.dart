@@ -20,6 +20,8 @@ import 'package:submersion/features/certifications/domain/entities/certification
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/courses/data/services/course_edit_save_service.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
+import 'package:submersion/features/courses/presentation/course_instructor_role_display.dart';
 import 'package:submersion/features/courses/presentation/course_status_colors.dart';
 import 'package:submersion/features/courses/presentation/course_status_text.dart';
 import 'package:submersion/features/courses/presentation/editing/course_card_ids.dart';

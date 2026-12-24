@@ -138,14 +138,10 @@ extension _CourseDetailSections on _CourseDetailContent {
       course.instructors.any((e) => !e.isBlank) ||
       _shows(CourseCardId.instructor);
 
+  /// One row per person who taught the course (issue #5728), labelled with
+  /// their role, then their number when they have one.
   Widget _buildInstructorCard(BuildContext context, WidgetRef ref) {
-    final instructorId = course.instructorId;
-    // With no name written, the buddy picked names the instructor.
-    final name =
-        course.instructorName ??
-        (instructorId != null
-            ? ref.watch(buddyByIdProvider(instructorId)).value?.name
-            : null);
+    final l10n = context.l10n;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -155,31 +151,42 @@ extension _CourseDetailSections on _CourseDetailContent {
             children: [
               _sectionHeader(
                 context,
-                context.l10n.courses_section_instructors,
+                l10n.courses_section_instructors,
                 Icons.person,
                 editing: true,
               ),
               const SizedBox(height: 12),
-              if (name != null)
-                _buildDetailRow(
-                  context,
-                  context.l10n.courses_label_name,
-                  name,
-                  Icons.badge,
-                ),
-              if (course.instructorNumber != null)
-                _buildDetailRow(
-                  context,
-                  context.l10n.courses_label_instructorNumber,
-                  course.instructorNumber!,
-                  Icons.numbers,
-                  copyable: true,
-                ),
+              for (final entry in course.instructors)
+                if (!entry.isBlank) ...[
+                  _buildDetailRow(
+                    context,
+                    entry.role.label(l10n),
+                    _instructorName(entry, ref) ?? '',
+                    Icons.badge,
+                  ),
+                  if (entry.number != null)
+                    _buildDetailRow(
+                      context,
+                      l10n.courses_label_instructorNumber,
+                      entry.number!,
+                      Icons.numbers,
+                      copyable: true,
+                    ),
+                ],
             ],
           ),
         ),
       ),
     );
+  }
+
+  /// The name written down, or with none the linked buddy's current name.
+  String? _instructorName(CourseInstructor entry, WidgetRef ref) {
+    final buddyId = entry.buddyId;
+    return entry.name ??
+        (buddyId != null
+            ? ref.watch(buddyByIdProvider(buddyId)).value?.name
+            : null);
   }
 
   Widget _buildTrainingDivesCard(
