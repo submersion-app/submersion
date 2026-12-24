@@ -12,6 +12,7 @@ import 'package:submersion/features/cylinder_configs/domain/services/dive_tank_c
 import 'package:submersion/features/cylinder_configs/domain/services/tank_config_capture.dart';
 import 'package:submersion/features/cylinder_configs/presentation/providers/cylinder_config_providers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/planner/domain/services/dive_plan_state_mapper.dart';
@@ -148,7 +149,7 @@ class PlanSavedTanksBar extends ConsumerWidget {
                         tooltip: l10n.divePlanner_savedTanks_save,
                         onSelected: (tank) => _saveTank(context, ref, tank),
                         itemBuilder: (context) => [
-                          for (final tank in planTanks)
+                          for (final tank in planTanks.inGasOrder)
                             PopupMenuItem<DiveTank>(
                               value: tank,
                               child: Text(

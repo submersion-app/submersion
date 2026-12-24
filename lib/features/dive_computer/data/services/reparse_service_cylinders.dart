@@ -89,8 +89,8 @@ extension _ReparseCylinders on ReparseService {
     pigeon.ParsedDive parsed,
     String? descriptorVendor,
   ) async {
-    final stored = await _tanksInPageOrder(diveId);
-    final numbers = _cylinderNumbersOf(stored);
+    final stored = await _tanksInStoredOrder(diveId);
+    final numbers = cylinderNumbersOf(stored);
     if (!stored.any(
       (row) => HandSetMarks.decode(row.handSetFields).isNotEmpty,
     )) {
@@ -158,10 +158,10 @@ extension _ReparseCylinders on ReparseService {
     ];
   }
 
-  /// [diveId]'s cylinders in the order the dive page lists them: by
-  /// `tank_order`, then by when each was stored, since a legacy import can
-  /// leave several at one order.
-  Future<List<DiveTank>> _tanksInPageOrder(String diveId) =>
+  /// [diveId]'s cylinders in their stored order: by `tank_order`, then by
+  /// when each was stored, since a legacy import can leave several at one
+  /// order. [cylinderNumbersOf] numbers them as the dive page does.
+  Future<List<DiveTank>> _tanksInStoredOrder(String diveId) =>
       (db.select(db.diveTanks)
             ..where((t) => t.diveId.equals(diveId))
             ..orderBy([
@@ -262,13 +262,6 @@ DiveTanksCompanion _computerCylinderValues(TankData tank) => DiveTanksCompanion(
   o2Percent: tank.mixRecorded ? Value(tank.o2Percent) : const Value.absent(),
   hePercent: tank.mixRecorded ? Value(tank.hePercent) : const Value.absent(),
 );
-
-/// Each of [rows]' number as the dive page shows it, from 1: its place in
-/// [_tanksInPageOrder], never `tank_order + 1`, which two cylinders at one
-/// order would share.
-Map<String, int> _cylinderNumbersOf(List<DiveTank> rows) => {
-  for (final (i, row) in rows.indexed) row.id: i + 1,
-};
 
 /// The parsed cylinders the samples carry pressure readings for, so one
 /// whose tank header reports none still counts as read, not gas-only.

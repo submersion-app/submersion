@@ -324,7 +324,7 @@ void main() {
             diveId: 'd7',
             entryTime: at,
             siteName: 'Klein Bonaire',
-            tankOrder: 1,
+            tankNumber: 2,
           ),
         ],
       ),
@@ -358,7 +358,7 @@ void main() {
           diveId: 'd7',
           entryTime: at,
           siteName: 'Klein Bonaire',
-          tankOrder: order,
+          tankNumber: order + 1,
           computerId: computerId,
         );
     await pump(
@@ -491,7 +491,7 @@ void main() {
             diveId: 'd7',
             entryTime: at,
             siteName: 'Klein Bonaire',
-            tankOrder: 1,
+            tankNumber: 2,
             sourceId: 'src-b',
           ),
         ],
@@ -553,7 +553,7 @@ void main() {
       diverId: 'x',
       diverName: diverName,
       siteName: 'Klein Bonaire',
-      tankOrder: 1,
+      tankNumber: 2,
     );
     var record = recordOf(unlinked: [gap('Ana')], multipleDivers: true);
     await pump(tester, record, current: () => record);
@@ -599,7 +599,7 @@ void main() {
             diveId: 'd7',
             entryTime: at,
             siteName: 'Klein Bonaire',
-            tankOrder: 1,
+            tankNumber: 2,
           ),
         ],
       ),

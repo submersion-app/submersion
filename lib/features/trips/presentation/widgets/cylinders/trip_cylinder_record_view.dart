@@ -326,7 +326,7 @@ class _UnlinkedTankTile extends ConsumerWidget {
       ),
       subtitle: Text(
         [
-          l10n.trips_cylinders_record_tank(tank.tankOrder + 1),
+          l10n.trips_cylinders_record_tank(tank.tankNumber),
           ...computers,
         ].join(' · '),
       ),

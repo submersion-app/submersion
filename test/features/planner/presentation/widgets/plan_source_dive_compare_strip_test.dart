@@ -355,4 +355,43 @@ void main() {
     expect(find.text('15%'), findsOneWidget); // planned
     expect(find.text('22%'), findsOneWidget); // actual: the last reading
   });
+
+  testWidgets('the cylinders compare in gas order (issue #5806)', (
+    tester,
+  ) async {
+    DiveTank used(String name, double o2, int order) => DiveTank(
+      id: name,
+      name: name,
+      volume: 12,
+      startPressure: 200,
+      endPressure: 100,
+      gasMix: GasMix(o2: o2),
+      order: order,
+    );
+    final dive = Dive(
+      id: 'd1',
+      dateTime: DateTime.utc(2026),
+      maxDepth: 28,
+      tanks: [used('Rich', 50, 0), used('Lean', 21, 1)],
+    );
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+          sourceDiveForPlanProvider.overrideWith((ref) async => dive),
+          sourceDiveTtsSecondsProvider.overrideWith((ref) async => null),
+          sourceDiveDecoSecondsProvider.overrideWith((ref) async => null),
+          activePlanOutcomeProvider.overrideWithValue(_outcome()),
+        ],
+        child: const PlanSourceDiveCompareStrip(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getTopLeft(find.textContaining('Lean')).dy,
+      lessThan(tester.getTopLeft(find.textContaining('Rich')).dy),
+    );
+  });
 }
