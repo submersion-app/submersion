@@ -281,7 +281,7 @@ class GitHub(Host):
             ]
             payload = {"tree": entries}
             if parent:
-                payload["base_tree"] = parent
+                payload["base_tree"] = self.tree_of(parent)
             tree = self.json("POST", self.root + "/git/trees", payload)["sha"]
         return self.json(
             "POST",
@@ -303,6 +303,10 @@ class GitHub(Host):
             {"sha": sha, "force": False},
         )
         return sha
+
+    def tree_of(self, commit):
+        info = self.json("GET", "%s/git/commits/%s" % (self.root, commit))
+        return info["tree"]["sha"]
 
     def tip(self):
         reply = self.call(
@@ -358,8 +362,7 @@ class GitHub(Host):
     def extras(self, tip, older):
         self.unrelated_branch(SPARE_BRANCH, {MARKER: b"{}"})
         self.out.ok("a branch sharing no history can be added beside other content")
-        tree = self.json("GET", "%s/git/commits/%s" % (self.root, tip))["tree"]["sha"]
-        fresh = self._commit_object(None, {}, [], tree=tree)
+        fresh = self._commit_object(None, {}, [], tree=self.tree_of(tip))
         errors = self.replace_history(older, fresh)
         self.out.expect(
             bool(errors) and self.tip() == tip,
