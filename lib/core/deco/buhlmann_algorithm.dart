@@ -522,11 +522,25 @@ class BuhlmannAlgorithm {
       final onDecoWalk =
           decoStart > 0 && currentStopDepth <= decoStart + _levelEpsilon;
 
+      final arrivalSeconds =
+          clockSeconds +
+          p.ascentSeconds(
+            fromDepth: clockDepth,
+            toDepth: currentStopDepth,
+            phase: clockPhase,
+          );
+      // Snapping, the search tests the clearance at whole minutes of the
+      // dive clock, the first one after the arrival and every minute after
+      // it, as Subsurface's wait_until() does: one rounding, so a stop is
+      // never a minute or more over the model (#5929).
       final decoSeconds = _calculateStopTime(
         currentStopDepth,
         plan,
         p,
         clockPhase,
+        firstStepSeconds: p.snapStopsToWholeMinutes
+            ? 60 - (clockStartSeconds + arrivalSeconds) % 60
+            : 60,
       );
       int stopTime = decoSeconds;
       if (switched && p.gasSwitchStopSeconds > 0) {
@@ -545,19 +559,14 @@ class BuhlmannAlgorithm {
       // switch time, not a longer stop minimum the diver set, is what sets
       // its length.
       final gasSwitchOnly = heldForSwitch && stopTime == p.gasSwitchStopSeconds;
-      final arrivalSeconds =
-          clockSeconds +
-          p.ascentSeconds(
-            fromDepth: clockDepth,
-            toDepth: currentStopDepth,
-            phase: clockPhase,
-          );
       if (p.snapStopsToWholeMinutes && stopTime > 0 && !gasSwitchOnly) {
-        // The stop absorbs the odd seconds of the leg that led to it, so it
-        // ends on a whole minute of the dive clock. Only a decompression
-        // stop that is actually held snaps: a level cleared on arrival is not
-        // a stop, and a switch stop is held for exactly as long as the diver
-        // asked, the next deco stop absorbing its odd seconds instead.
+        // A decompression stop already ends on a whole minute of the dive
+        // clock, its search having tested only those. A stop lengthened past
+        // it, by a stop minimum or a gas switch, is not, so it absorbs the
+        // odd seconds here. Only a stop that is actually held snaps: a level
+        // cleared on arrival is not a stop, and a switch stop is held for
+        // exactly as long as the diver asked, the next deco stop absorbing
+        // its odd seconds instead.
         stopTime +=
             (60 - (clockStartSeconds + arrivalSeconds + stopTime) % 60) % 60;
       }
@@ -718,12 +727,18 @@ class BuhlmannAlgorithm {
   /// (calculateDecoSchedule) applies the stop's loading once via
   /// _loadStopMinutes. Snapshot the entry state and restore it before
   /// returning so those search minutes do not persist and get double-counted.
+  ///
+  /// The search tests the clearance every minute, the first test
+  /// [firstStepSeconds] after the arrival: a whole minute counted from the
+  /// arrival by default, or what is left of the dive clock's minute when
+  /// the planner lands stops on its minutes (#5929).
   int _calculateStopTime(
     double stopDepth,
     AscentGasPlan ascentGas,
     SchedulePolicy policy,
-    AscentPhase walked,
-  ) {
+    AscentPhase walked, {
+    int firstStepSeconds = 60,
+  }) {
     final nextStopDepth = _nextLevel(stopDepth, policy);
     int stopTime = 0;
     const maxStopTime = 120 * 60;
@@ -758,19 +773,15 @@ class BuhlmannAlgorithm {
         break;
       }
 
-      final minuteGas = _gasForStopMinute(
+      final step = stopTime == 0 ? firstStepSeconds : 60;
+      _loadStopInterval(
         stopDepth,
-        stopTime ~/ 60,
+        stopTime,
+        stopTime + step,
         ascentGas,
         policy,
       );
-      calculateSegment(
-        depthMeters: stopDepth,
-        durationSeconds: 60,
-        fN2: minuteGas.fN2,
-        fHe: minuteGas.fHe,
-      );
-      stopTime += 60;
+      stopTime += step;
     }
 
     // Undo the search loading; the caller applies the stop's loading once.
@@ -886,6 +897,32 @@ class BuhlmannAlgorithm {
       ));
     }
     return chunks;
+  }
+
+  /// Loads seconds [fromSeconds] to [toSeconds] of a stop at [stopDepth],
+  /// counted from the arrival, on the gas of each minute of the stop they
+  /// fall in: the same minutes, and so the same air-break cycle, as
+  /// [_stopGasChunks] gives the whole stop.
+  void _loadStopInterval(
+    double stopDepth,
+    int fromSeconds,
+    int toSeconds,
+    AscentGasPlan plan,
+    SchedulePolicy policy,
+  ) {
+    var seconds = fromSeconds;
+    while (seconds < toSeconds) {
+      final minute = seconds ~/ 60;
+      final end = math.min(toSeconds, (minute + 1) * 60);
+      final gas = _gasForStopMinute(stopDepth, minute, plan, policy);
+      calculateSegment(
+        depthMeters: stopDepth,
+        durationSeconds: end - seconds,
+        fN2: gas.fN2,
+        fHe: gas.fHe,
+      );
+      seconds = end;
+    }
   }
 
   /// Seconds of a stop of [stopSeconds] at [stopDepth] spent breathing a break

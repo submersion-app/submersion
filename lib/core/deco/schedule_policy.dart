@@ -144,10 +144,15 @@ class SchedulePolicy {
   /// Travel between stops rarely takes a whole number of minutes (3 m at
   /// 6 m/min is thirty seconds), so without this every stop would start and
   /// end at odd seconds and a slate could not be read against a watch. With
-  /// it, the stop absorbs the odd seconds of the leg that led to it - at most
-  /// 59 s more at each stop, always in the conservative direction - and the
-  /// schedule reads as whole minutes from the first stop on. Subsurface does
-  /// the same (its first stop chunk is sized to land the clock on a minute).
+  /// it, a stop ends at the first whole minute of the dive clock at which the
+  /// ascent to the next level clears - at most 59 s over the model, always
+  /// in the conservative direction - and the schedule reads as whole minutes
+  /// from the first stop on. This is Subsurface's `wait_until()`, which tests
+  /// the clearance at whole minutes of the dive clock for every stop. The
+  /// stop is rounded once: the search tests only those minutes, rather than
+  /// counting minutes from the arrival and then extending the stop to the
+  /// clock's minute (#5929). A stop a minimum or a gas switch lengthens is
+  /// still extended to the clock's minute.
   ///
   /// Off by default so live decompression numbers in the dive log and on the
   /// profile keep their exact values; the planner turns it on.
