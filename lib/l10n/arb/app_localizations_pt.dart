@@ -5903,6 +5903,99 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'Esteve ausente durante algum tempo';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return 'A sua última marcação foi há $elapsed, em:';
+  }
+
+  @override
+  String get preDive_recheck_question => 'Concluiu este passo?';
+
+  @override
+  String get preDive_recheck_yes => 'Sim, está feito';
+
+  @override
+  String get preDive_recheck_no => 'Não, voltar ao passo';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return 'Reconfirmado às $time após uma pausa de $elapsed';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return 'Não estava feito na nova verificação, $time';
+  }
+
+  @override
+  String get preDive_outOfRange_title => 'Fora do intervalo esperado';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label: introduziu $value. Esperado de $min a $max.';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label: introduziu $value. Esperado pelo menos $min.';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label: introduziu $value. Esperado no máximo $max.';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => 'Linearidade';
+
+  @override
+  String get preDive_outOfRange_fix => 'Corrigir';
+
+  @override
+  String get preDive_outOfRange_keep => 'Manter e sinalizar';
+
+  @override
+  String get preDive_runner_valueRequired => 'Introduza uma leitura';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get preDive_runner_hideDone => 'Ocultar concluídos';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'Todos os passos estão tratados.';
+
+  @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return 'Esperado de $min a $max';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return 'Esperado pelo menos $min';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return 'Esperado no máximo $max';
+  }
+
+  @override
   String get preDive_runner_locked =>
       'Esta lista de verificação está bloqueada';
 
@@ -6175,6 +6268,14 @@ class AppLocalizationsPt extends AppLocalizations {
   String preDive_sessions_abortedAt(String when) {
     return 'Cancelada $when';
   }
+
+  @override
+  String get settings_manage_checklistRecheck =>
+      'Verificar novamente após uma pausa';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle =>
+      'Para listas de verificação com ordem estrita';
 
   @override
   String get settings_manage_preDiveChecklists =>
@@ -6615,6 +6716,18 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get courses_label_cost => 'Custo';
+
+  @override
+  String get courses_label_plannedCost => 'Custo previsto';
+
+  @override
+  String courses_costFromTrip(String name) {
+    return 'De $name';
+  }
+
+  @override
+  String get courses_costSetByTrip =>
+      'Os custos da viagem definem o custo deste curso. O que você digitar aqui não é contado.';
 
   @override
   String get courses_label_location => 'Local';
@@ -22790,6 +22903,14 @@ class AppLocalizationsPt extends AppLocalizations {
       'A preparação do vídeo parou quando o Submersion foi para segundo plano. Compartilhe novamente para recomeçar.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'Esta janela do navegador não consegue armazenar um vídeo durante o download. Tente em uma janela normal (não privada).';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'Não há armazenamento livre suficiente no navegador para baixar este vídeo.';
+
+  @override
   String get media_overlayExport_action => 'Exportar com sobreposições';
 
   @override
@@ -22852,7 +22973,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get media_overlayExport_noVideoHere =>
-      'A exportação de vídeo não está disponível no Linux';
+      'Para exportar vídeos é preciso o ffmpeg com x264. Instale-o e tente novamente.';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {
@@ -29440,6 +29561,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_conflict_field_diveCount => 'Número de mergulhos';
 
   @override
+  String get settings_conflict_field_divesEach => 'Mergulhos por unidade';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'Linha de custo';
+
+  @override
   String get settings_conflict_field_diveDetailLayout =>
       'Layout dos detalhes do mergulho';
 
@@ -30969,6 +31096,17 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_conflict_field_startTimestamp =>
       'Começa em (tempo no mergulho)';
+
+  @override
+  String get settings_conflict_field_checklistRecheckMinutes =>
+      'Verificar novamente após uma pausa';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt =>
+      'Não estava feito na nova verificação';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => 'Reconfirmado';
 
   @override
   String get settings_conflict_field_startedAt => 'Iniciado';
@@ -39866,14 +40004,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'Escolha que distâncias medidas contam como Excelente, Boa, Moderada ou Fraca nos mergulhos desta viagem. Ao guardar, pode reavaliar os mergulhos já avaliados com um chip.';
+      'Escolha que distâncias medidas contam como Excelente, Boa, Moderada ou Fraca nos mergulhos desta viagem. Ao guardar, pode reavaliar os mergulhos já avaliados com uma faixa de visibilidade.';
 
   @override
   String get trips_visibilityReRate_title => 'Reavaliar a visibilidade?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Alguns mergulhos desta viagem foram avaliados com um chip de visibilidade na escala antiga. Reavaliá-los na nova?';
+      'Alguns mergulhos desta viagem foram avaliados com uma faixa de visibilidade na escala antiga. Reavaliá-los na nova?';
 
   @override
   String trips_visibilityReRate_line(
@@ -44537,6 +44675,20 @@ class AppLocalizationsPt extends AppLocalizations {
       'Exibir gráfico de perfil de mergulho acima da tabela por padrão';
 
   @override
+  String get settings_checklistRecheck_off => 'Desativado';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutos',
+      one: '$count minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_appearance_trendGaps =>
       'Recolher pausas nos gráficos de tendência';
 
@@ -46960,6 +47112,10 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get media_unavailablePlaceholder_accessDenied =>
       'Sem acesso à biblioteca de fotos';
+
+  @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'Sem acesso a este arquivo';
 
   @override
   String get media_unavailablePlaceholder_limitedAccess =>
@@ -73864,7 +74020,20 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveLog_edit_costFromPriceList => 'Da lista de preços do centro';
 
   @override
+  String diveLog_edit_costSetByPackage(String name, String amount) {
+    return '$name define o custo deste mergulho ($amount). O que você digitar aqui não é contado.';
+  }
+
+  @override
   String get diveLog_detail_label_cost => 'Custo';
+
+  @override
+  String get diveLog_detail_label_plannedCost => 'Custo previsto';
+
+  @override
+  String diveLog_detail_costFrom(String name) {
+    return 'De $name';
+  }
 
   @override
   String get trips_detail_tab_costs => 'Custos';
@@ -73931,6 +74100,57 @@ class AppLocalizationsPt extends AppLocalizations {
   String get trips_costs_errorLoading => 'Não foi possível carregar os custos';
 
   @override
+  String trips_costs_diveName(int number) {
+    return 'Mergulho $number';
+  }
+
+  @override
+  String get trips_costs_diveUnnumbered => 'Um mergulho';
+
+  @override
+  String trips_costs_divesUsedShort(int used, int covered, int left) {
+    return '$used de $covered mergulhos usados, restam $left';
+  }
+
+  @override
+  String trips_costs_divesOver(int used, int covered) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: '$used mergulhos',
+      one: '$used mergulho',
+    );
+    return '$_temp0 em um pacote de $covered';
+  }
+
+  @override
+  String trips_costs_moreAtCenter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos',
+      one: '$count mergulho',
+    );
+    return 'Mais $_temp0 neste centro';
+  }
+
+  @override
+  String trips_costs_packageDivesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Restam $count mergulhos de pacote',
+      one: 'Resta $count mergulho de pacote',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_costs_diveOnParentLine(String line, String trip) {
+    return 'Em $line, $trip';
+  }
+
+  @override
   String get trips_costs_sheetTitleNew => 'Nova linha de custo';
 
   @override
@@ -73957,6 +74177,96 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get trips_costs_quantityInvalid =>
       'Insira uma quantidade maior que zero';
+
+  @override
+  String get trips_costs_divesEachLabel => 'Mergulhos em cada';
+
+  @override
+  String get trips_costs_divesEachInvalid =>
+      'Insira um número inteiro de 1 ou mais';
+
+  @override
+  String trips_costs_divesEachFromPrice(int count) {
+    return 'Usar $count da lista de preços';
+  }
+
+  @override
+  String trips_costs_divesInAll(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count mergulhos',
+      one: '$count mergulho',
+    );
+    return '$_temp0 no total, $amount por mergulho';
+  }
+
+  @override
+  String get trips_costs_divesRow => 'Mergulhos';
+
+  @override
+  String trips_costs_divesUsed(int used, int covered, int left, String amount) {
+    return '$used de $covered usados, restam $left ($amount)';
+  }
+
+  @override
+  String trips_costs_divesReleased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'os $count mergulhos são liberados',
+      one: 'o mergulho é liberado',
+    );
+    return 'Ao salvar, $_temp0';
+  }
+
+  @override
+  String get trips_costs_chooseDives => 'Mergulhos deste pacote';
+
+  @override
+  String trips_costs_chooseCount(int ticked, int covered) {
+    return '$ticked de $covered';
+  }
+
+  @override
+  String get trips_costs_allUsed =>
+      'Todos os mergulhos foram usados. Desmarque um para trocá-lo.';
+
+  @override
+  String trips_costs_tooMany(int count) {
+    return 'Desmarque $count para caber no pacote';
+  }
+
+  @override
+  String get trips_costs_tickCenter => 'Marcar mergulhos neste centro';
+
+  @override
+  String trips_costs_ownCostSetAside(String amount) {
+    return 'Tem custo próprio ($amount), não contado em um pacote';
+  }
+
+  @override
+  String trips_costs_ownCostUntilPaid(String amount) {
+    return 'Tem custo próprio ($amount), contado até isto ser pago';
+  }
+
+  @override
+  String trips_costs_onOtherLine(String name) {
+    return 'Em $name';
+  }
+
+  @override
+  String get trips_costs_noLoggedDives =>
+      'Esta viagem ainda não tem mergulhos registrados';
+
+  @override
+  String get trips_costs_useDives => 'Usar estes mergulhos';
+
+  @override
+  String get trips_costs_courseLabel => 'Curso (opcional)';
+
+  @override
+  String get trips_costs_noCourse => 'Nenhum';
 
   @override
   String get trips_costs_estimate_center => 'Centro de mergulho';
@@ -75777,4 +76087,88 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'EUA';
+
+  @override
+  String get voiceActions_lastDive_today => 'Hoje';
+
+  @override
+  String get voiceActions_lastDive_yesterday => 'Ontem';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dias atrás',
+      one: '$count dia atrás',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return 'Em $date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when em $site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text, $detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutos',
+      one: '$count minuto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text.';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Você registrou $count mergulhos este ano.',
+      one: 'Você registrou $count mergulho este ano.',
+      zero: 'Você não registrou nenhum mergulho este ano.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives =>
+      'Você ainda não registrou nenhum mergulho.';
+
+  @override
+  String get voiceActions_locked =>
+      'O Submersion está bloqueado. Abra o app para ver seus mergulhos.';
+
+  @override
+  String get voiceActions_demoMode =>
+      'O Submersion está mostrando o diário de exemplo. Abra o app para ver seus mergulhos.';
+
+  @override
+  String get voiceActions_unreadable =>
+      'O Submersion não consegue ler seu diário agora. Abra o app e tente novamente.';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'A Siri não consegue ler um diário guardado em uma pasta que você escolheu. Abra o app para ver seus mergulhos.';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'Abra o Submersion uma vez para concluir a atualização e pergunte de novo.';
 }

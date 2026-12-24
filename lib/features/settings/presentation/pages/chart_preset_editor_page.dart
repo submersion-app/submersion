@@ -216,8 +216,8 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
     ref.invalidate(chartPresetsProvider);
   }
 
-  /// Makes a copy named after [preset] ("Tech CCR copy") directly after it, with the same values and
-  /// no rule, and opens it in place of this page.
+  /// Makes a copy named after [preset] ("Tech CCR copy") directly after it,
+  /// with the same values and no rule, and opens it in place of this page.
   Future<void> _duplicate(ChartPreset preset) async {
     final l10n = context.l10n;
     // The copy's name keeps the word that marks it as one, within the limit.

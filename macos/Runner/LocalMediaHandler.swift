@@ -25,6 +25,12 @@ import Foundation
 ///       Resolves, reads and releases in one call, and returns:
 ///         - bytes: the file's contents
 ///         - refreshedBookmark: as for resolveBookmark
+///       A failed read's error details say what went wrong and where the file
+///       was: see BookmarkFacts.
+///
+///   - checkBookmark(bookmarkBlob: FlutterStandardTypedData) -> Void
+///       Opens and closes the file without reading it, and without mounting
+///       its volume. Fails as readBookmarkBytes does.
 ///
 ///   - releaseBookmark(bookmarkRef: String) -> Void
 ///       Stops the security-scoped resource access for the given session ref.
@@ -145,6 +151,19 @@ class LocalMediaHandler: NSObject {
                 return
             }
             readBookmarkBytes(blob: blob.data, result: result)
+        case "checkBookmark":
+            guard let args = call.arguments as? [String: Any],
+                let blob = args["bookmarkBlob"] as? FlutterStandardTypedData
+            else {
+                result(
+                    FlutterError(
+                        code: "INVALID_ARGS",
+                        message: "bookmarkBlob required",
+                        details: nil
+                    ))
+                return
+            }
+            checkBookmark(blob: blob.data, result: result)
         case "generateVideoThumbnail":
             guard let args = call.arguments as? [String: Any] else {
                 result(nil)
@@ -400,13 +419,16 @@ class LocalMediaHandler: NSObject {
                 do {
                     data = try Data(contentsOf: url)
                 } catch {
+                    var facts = BookmarkFacts.details(of: error, blob: blob)
+                    facts["refreshedBookmark"] = fresh
+                    let details = facts
                     DispatchQueue.main.async {
                         result(
                             FlutterError(
                                 code: "READ_FAILED",
                                 message:
                                     "Could not read bookmark bytes: \(error.localizedDescription)",
-                                details: fresh.map { ["refreshedBookmark": $0] }
+                                details: details
                             ))
                     }
                     return
@@ -420,16 +442,53 @@ class LocalMediaHandler: NSObject {
                     result(answer)
                 }
             } catch {
+                let details = BookmarkFacts.details(of: error, blob: blob)
                 DispatchQueue.main.async {
                     result(
                         FlutterError(
                             code: "READ_FAILED",
                             message:
                                 "Could not read bookmark bytes: \(error.localizedDescription)",
-                            details: nil
+                            details: details
                         ))
                 }
             }
+        }
+    }
+
+    /// Whether a linked file is there and may be read, without reading it
+    /// (issue #5589): for a grid tile, which must neither load a whole file
+    /// nor mount a network share. Fails as readBookmarkBytes does.
+    private func checkBookmark(blob: Data, result: @escaping FlutterResult) {
+        DispatchQueue.global(qos: .userInitiated).async {
+            var stale = false
+            let answer: FlutterError?
+            do {
+                let url = try URL(
+                    resolvingBookmarkData: blob,
+                    options: [.withSecurityScope, .withoutMounting],
+                    relativeTo: nil,
+                    bookmarkDataIsStale: &stale
+                )
+                if url.startAccessingSecurityScopedResource() {
+                    defer { url.stopAccessingSecurityScopedResource() }
+                    try BookmarkFacts.open(url)
+                    answer = nil
+                } else {
+                    answer = FlutterError(
+                        code: "ACCESS_DENIED",
+                        message: "Security-scoped resource access denied",
+                        details: nil
+                    )
+                }
+            } catch {
+                answer = FlutterError(
+                    code: "READ_FAILED",
+                    message: "Could not open bookmark: \(error.localizedDescription)",
+                    details: BookmarkFacts.details(of: error, blob: blob)
+                )
+            }
+            DispatchQueue.main.async { result(answer) }
         }
     }
 }

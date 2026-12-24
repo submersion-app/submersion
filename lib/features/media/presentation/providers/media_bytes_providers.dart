@@ -137,8 +137,12 @@ final mediaOriginalOnlyBytesProvider =
 /// The original of [item] for sharing and export
 /// ([mediaOriginalOnlyBytesProvider]); where there is none to be had, the
 /// same bytes as [mediaBytesProvider].
+///
+/// Held while it resolves: a share reads it once, with no listener, and the
+/// ref is used after the photo service answers.
 final mediaOriginalBytesProvider =
     FutureProvider.family<ResolvedAssetResult, MediaItem>((ref, item) async {
+      retainFor(ref, fullResolutionRetention);
       final original = await ref.watch(
         mediaOriginalOnlyBytesProvider(item).future,
       );

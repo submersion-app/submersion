@@ -34,6 +34,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_finding.
 import 'package:submersion/features/insights/domain/observations/observation_rule_id.dart';
 import 'package:submersion/features/insights/domain/trend_gap_threshold.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
+import 'package:submersion/features/pre_dive/domain/checklist_recheck_pause.dart';
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -174,6 +175,7 @@ Future<void> _changeEverySetting(SettingsNotifier n) {
     n.setPscrRatio(8),
     n.setO2Narcotic(!d.o2Narcotic),
     n.setTrendGapThreshold(TrendGapThreshold.values.last),
+    n.setChecklistRecheckPause(ChecklistRecheckPause.values.last),
     n.setEquipmentDefaultStatuses({EquipmentStatus.values.first}),
     n.setEquipmentDefaultStatusIncluded(EquipmentStatus.values.last, true),
     n.setProfileMetricColor(

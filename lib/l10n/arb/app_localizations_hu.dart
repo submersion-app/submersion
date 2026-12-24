@@ -5877,6 +5877,99 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'Egy ideje nem voltál itt';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return 'Az utolsó kipipált lépés $elapsed ezelőtt:';
+  }
+
+  @override
+  String get preDive_recheck_question => 'Elvégezted ezt a lépést?';
+
+  @override
+  String get preDive_recheck_yes => 'Igen, kész';
+
+  @override
+  String get preDive_recheck_no => 'Nem, vissza a lépéshez';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return 'Újra megerősítve: $time, $elapsed szünet után';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return 'Újraellenőrzéskor nem volt kész, $time';
+  }
+
+  @override
+  String get preDive_outOfRange_title => 'A várt tartományon kívül';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label: a megadott érték $value. Várt: $min és $max között.';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label: a megadott érték $value. Várt: legalább $min.';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label: a megadott érték $value. Várt: legfeljebb $max.';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => 'Linearitás';
+
+  @override
+  String get preDive_outOfRange_fix => 'Javítás';
+
+  @override
+  String get preDive_outOfRange_keep => 'Megtartás és megjelölés';
+
+  @override
+  String get preDive_runner_valueRequired => 'Adj meg egy mért értéket';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get preDive_runner_hideDone => 'Készek elrejtése';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'Minden lépés rendezve.';
+
+  @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return 'Várt: $min és $max között';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return 'Várt: legalább $min';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return 'Várt: legfeljebb $max';
+  }
+
+  @override
   String get preDive_runner_locked => 'Ez az ellenőrzőlista zárolva van';
 
   @override
@@ -6152,6 +6245,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String preDive_sessions_abortedAt(String when) {
     return 'Megszakítva: $when';
   }
+
+  @override
+  String get settings_manage_checklistRecheck => 'Újraellenőrzés szünet után';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle =>
+      'Kötött sorrendű ellenőrzőlistákhoz';
 
   @override
   String get settings_manage_preDiveChecklists =>
@@ -6596,6 +6696,18 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get courses_label_cost => 'Költség';
+
+  @override
+  String get courses_label_plannedCost => 'Tervezett költség';
+
+  @override
+  String courses_costFromTrip(String name) {
+    return 'Forrás: $name';
+  }
+
+  @override
+  String get courses_costSetByTrip =>
+      'A tanfolyam költségét az út költségei határozzák meg. Az itt megadott érték nem számít.';
 
   @override
   String get courses_label_location => 'Helyszín';
@@ -22691,6 +22803,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'A videó előkészítése leállt, amikor a Submersion a háttérbe került. Oszd meg újra az újrakezdéshez.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'Ez a böngészőablak nem tud videót tárolni letöltés közben. Próbáld meg egy normál (nem privát) ablakban.';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'Nincs elég szabad tárhely a böngészőben a videó letöltéséhez.';
+
+  @override
   String get media_overlayExport_action => 'Exportálás rárétegekkel';
 
   @override
@@ -22752,7 +22872,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_overlayExport_noVideoHere =>
-      'A videoexportálás Linuxon nem érhető el';
+      'A videók exportálásához x264-et tartalmazó ffmpeg szükséges. Telepítsd, majd próbáld újra.';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {
@@ -29332,6 +29452,12 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_conflict_field_diveCount => 'Merülések száma';
 
   @override
+  String get settings_conflict_field_divesEach => 'Merülés egységenként';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'Költségtétel';
+
+  @override
   String get settings_conflict_field_diveDetailLayout =>
       'Merülésrészletek elrendezése';
 
@@ -30826,6 +30952,17 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_conflict_field_startTimestamp => 'Kezdete (merülési idő)';
+
+  @override
+  String get settings_conflict_field_checklistRecheckMinutes =>
+      'Újraellenőrzés szünet után';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt =>
+      'Újraellenőrzéskor nem volt kész';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => 'Újra megerősítve';
 
   @override
   String get settings_conflict_field_startedAt => 'Elkezdve';
@@ -39666,14 +39803,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'Válaszd ki, mely mért távolság számít Kiválónak, Jónak, Közepesnek vagy Gyengének az út merülésein. Mentéskor újraértékelheted a címkével már értékelt merüléseket.';
+      'Válaszd ki, mely mért távolság számít Kiválónak, Jónak, Közepesnek vagy Gyengének az út merülésein. Mentéskor újraértékelheted a látótávolság-tartománnyal már értékelt merüléseket.';
 
   @override
   String get trips_visibilityReRate_title => 'Újraértékeled a látótávolságot?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Az út néhány merülését a régi skálán, látótávolság-címkével értékelted. Újraértékeled őket az újon?';
+      'Az út néhány merülését a régi skálán, látótávolság-tartománnyal értékelted. Újraértékeled őket az újon?';
 
   @override
   String trips_visibilityReRate_line(
@@ -44314,6 +44451,20 @@ class AppLocalizationsHu extends AppLocalizations {
       'Merülési profil diagram megjelenítése a táblázat felett alapértelmezetten';
 
   @override
+  String get settings_checklistRecheck_off => 'Ki';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perc',
+      one: '1 perc',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_appearance_trendGaps =>
       'Szünetek összevonása a trenddiagramokon';
 
@@ -46708,6 +46859,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get media_unavailablePlaceholder_accessDenied =>
       'Nincs hozzáférés a fotókönyvtárhoz';
+
+  @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'Nincs hozzáférés ehhez a fájlhoz';
 
   @override
   String get media_unavailablePlaceholder_limitedAccess =>
@@ -73464,7 +73619,20 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveLog_edit_costFromPriceList => 'A központ árlistájából';
 
   @override
+  String diveLog_edit_costSetByPackage(String name, String amount) {
+    return 'A merülés költségét a(z) $name határozza meg ($amount). Az itt megadott érték nem számít.';
+  }
+
+  @override
   String get diveLog_detail_label_cost => 'Költség';
+
+  @override
+  String get diveLog_detail_label_plannedCost => 'Tervezett költség';
+
+  @override
+  String diveLog_detail_costFrom(String name) {
+    return 'Forrás: $name';
+  }
 
   @override
   String get trips_detail_tab_costs => 'Költségek';
@@ -73519,6 +73687,39 @@ class AppLocalizationsHu extends AppLocalizations {
   String get trips_costs_errorLoading => 'A költségek nem tölthetők be';
 
   @override
+  String trips_costs_diveName(int number) {
+    return '$number. merülés';
+  }
+
+  @override
+  String get trips_costs_diveUnnumbered => 'Egy merülés';
+
+  @override
+  String trips_costs_divesUsedShort(int used, int covered, int left) {
+    return '$covered merülésből $used felhasználva, $left maradt';
+  }
+
+  @override
+  String trips_costs_divesOver(int used, int covered) {
+    return '$used merülés egy $covered merüléses csomagon';
+  }
+
+  @override
+  String trips_costs_moreAtCenter(int count) {
+    return 'Még $count merülés ennél a központnál';
+  }
+
+  @override
+  String trips_costs_packageDivesLeft(int count) {
+    return '$count csomagos merülés maradt';
+  }
+
+  @override
+  String trips_costs_diveOnParentLine(String line, String trip) {
+    return '$line, $trip';
+  }
+
+  @override
   String get trips_costs_sheetTitleNew => 'Új költségtétel';
 
   @override
@@ -73545,6 +73746,85 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get trips_costs_quantityInvalid =>
       'Adj meg nullánál nagyobb mennyiséget';
+
+  @override
+  String get trips_costs_divesEachLabel => 'Merülés darabonként';
+
+  @override
+  String get trips_costs_divesEachInvalid =>
+      'Adj meg egy egész számot, legalább 1';
+
+  @override
+  String trips_costs_divesEachFromPrice(int count) {
+    return '$count átvétele az árlistából';
+  }
+
+  @override
+  String trips_costs_divesInAll(int count, String amount) {
+    return 'Összesen $count merülés, merülésenként $amount';
+  }
+
+  @override
+  String get trips_costs_divesRow => 'Merülések';
+
+  @override
+  String trips_costs_divesUsed(int used, int covered, int left, String amount) {
+    return '$covered közül $used felhasználva, $left maradt ($amount)';
+  }
+
+  @override
+  String trips_costs_divesReleased(int count) {
+    return 'Mentéskor $count merülés felszabadul';
+  }
+
+  @override
+  String get trips_costs_chooseDives => 'A csomag merülései';
+
+  @override
+  String trips_costs_chooseCount(int ticked, int covered) {
+    return '$ticked / $covered';
+  }
+
+  @override
+  String get trips_costs_allUsed =>
+      'Minden merülés felhasználva. Cseréhez törölj egy jelölést.';
+
+  @override
+  String trips_costs_tooMany(int count) {
+    return 'Törölj $count jelölést, hogy beleférjen a csomagba';
+  }
+
+  @override
+  String get trips_costs_tickCenter =>
+      'Ennél a központnál végzett merülések kijelölése';
+
+  @override
+  String trips_costs_ownCostSetAside(String amount) {
+    return 'Saját költsége van ($amount), csomagban nem számít';
+  }
+
+  @override
+  String trips_costs_ownCostUntilPaid(String amount) {
+    return 'Saját költsége van ($amount), a kifizetésig számít';
+  }
+
+  @override
+  String trips_costs_onOtherLine(String name) {
+    return 'Itt: $name';
+  }
+
+  @override
+  String get trips_costs_noLoggedDives =>
+      'Ehhez az úthoz még nincs rögzített merülés';
+
+  @override
+  String get trips_costs_useDives => 'Ezek a merülések';
+
+  @override
+  String get trips_costs_courseLabel => 'Tanfolyam (nem kötelező)';
+
+  @override
+  String get trips_costs_noCourse => 'Nincs';
 
   @override
   String get trips_costs_estimate_center => 'Búvárközpont';
@@ -75346,4 +75626,87 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'USA';
+
+  @override
+  String get voiceActions_lastDive_today => 'Ma';
+
+  @override
+  String get voiceActions_lastDive_yesterday => 'Tegnap';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count napja',
+      one: '$count napja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return '$date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when, helyszín: $site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text, $detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perc',
+      one: '$count perc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text.';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Idén $count merülést rögzítettél.',
+      one: 'Idén $count merülést rögzítettél.',
+      zero: 'Idén még nem rögzítettél merülést.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => 'Még nem rögzítettél merülést.';
+
+  @override
+  String get voiceActions_locked =>
+      'A Submersion zárolva van. Nyisd meg az alkalmazást a merüléseid megtekintéséhez.';
+
+  @override
+  String get voiceActions_demoMode =>
+      'A Submersion a mintanaplót mutatja. Nyisd meg az alkalmazást a merüléseid megtekintéséhez.';
+
+  @override
+  String get voiceActions_unreadable =>
+      'A Submersion most nem tudja olvasni a naplódat. Nyisd meg az alkalmazást, és próbáld újra.';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'A Siri nem tudja olvasni az általad választott mappában tárolt naplót. Nyisd meg az alkalmazást a merüléseid megtekintéséhez.';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'Nyisd meg egyszer a Submersiont a frissítés befejezéséhez, majd kérdezz újra.';
 }

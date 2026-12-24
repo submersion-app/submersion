@@ -596,7 +596,7 @@ const List<PerformanceIndex> kPerformanceIndexes = [
         'CREATE INDEX IF NOT EXISTS idx_connection_maps_diver '
         'ON connection_maps(diver_id, sort_order)',
   ),
-  // Named dive profile chart presets, a diver's list in order (v477, issue
+  // Named dive profile chart presets, a diver's list in order (v494, issue
   // #5504).
   (
     name: 'idx_chart_presets_diver',

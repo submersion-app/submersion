@@ -274,6 +274,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     SiteTypeDiveTypes,
     // Trip cost lines (v414, issue #5286)
     TripCosts,
+    TripCostDives,
     ChecklistTemplates,
     // Multiple checklists per trip (v336, issue #3356)
     TripChecklists,
@@ -339,7 +340,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TripCylinderEvents,
     // Saved Connections maps (v235, issue #2322)
     ConnectionMaps,
-    // Named dive profile chart presets (v477, issue #5504)
+    // Named dive profile chart presets (v494, issue #5504)
     ChartPresets,
     // Gear packed for a trip (v248, issue #2338)
     TripEquipment,
@@ -392,7 +393,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 477;
+  static const int currentSchemaVersion = 494;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2223,12 +2224,22 @@ class AppDatabase extends _$AppDatabase {
     // not move. Numbered 468: open #6014, #6043, #6045, #6048 and #6065
     // claim 463, #6018 464, #6064 466 and #6070 467.
     468,
-    // v477: chart_presets, a diver's named dive profile chart presets
-    // (issue #5504). A new synced table; the floor does not move. Numbered
-    // 477: open #6076 claims 469, #6106 and #6014 470, #6077 and #6043 471,
-    // #6045 472, #6048 473, #6087 474, #6102, #6110 and #6111 475, and
-    // #6118 474 to 476.
+    // v477: trip_costs.dives_each and course_id, and trip_cost_dives, the
+    // dives that used a cost line (issue #5959). Nullable columns and a new
+    // synced table; the floor does not move. Renumbered from 467 as main
+    // passed it (#6066); numbered 477: open PRs claim 469 to 476.
     477,
+    // v480: pre_dive_session_items.reconfirmed_at and recheck_failed_at,
+    // and diver_settings.checklist_recheck_minutes (issue #6075). Additive,
+    // so the floor does not move. Renumbered from 471 as main passed
+    // it (#6070); numbered 480: open PRs claim up to 477, and two of them
+    // must move past it.
+    480,
+    // v494: chart_presets, a diver's named dive profile chart presets
+    // (issue #5504). A new synced table; the floor does not move.
+    // Renumbered from 477 as main passed it (#5959, #6075); numbered 494:
+    // open PRs claim up to 492 (#6110) and one more branch holds 493.
+    494,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

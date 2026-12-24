@@ -5867,6 +5867,99 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'Je was een tijdje weg';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return 'Je laatste vinkje was $elapsed geleden, bij:';
+  }
+
+  @override
+  String get preDive_recheck_question => 'Heb je deze stap voltooid?';
+
+  @override
+  String get preDive_recheck_yes => 'Ja, het is gedaan';
+
+  @override
+  String get preDive_recheck_no => 'Nee, breng me terug';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return 'Opnieuw bevestigd om $time na een pauze van $elapsed';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return 'Bij hercontrole niet gedaan, $time';
+  }
+
+  @override
+  String get preDive_outOfRange_title => 'Buiten het verwachte bereik';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label: je hebt $value ingevoerd. Verwacht: $min tot $max.';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label: je hebt $value ingevoerd. Verwacht: minstens $min.';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label: je hebt $value ingevoerd. Verwacht: hoogstens $max.';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => 'Lineariteit';
+
+  @override
+  String get preDive_outOfRange_fix => 'Corrigeren';
+
+  @override
+  String get preDive_outOfRange_keep => 'Behouden en markeren';
+
+  @override
+  String get preDive_runner_valueRequired => 'Voer een meting in';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get preDive_runner_hideDone => 'Verberg voltooide';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'Alle stappen zijn afgehandeld.';
+
+  @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return 'Verwacht: $min tot $max';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return 'Verwacht: minstens $min';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return 'Verwacht: hoogstens $max';
+  }
+
+  @override
   String get preDive_runner_locked => 'Deze checklist is vergrendeld';
 
   @override
@@ -6134,6 +6227,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String preDive_sessions_abortedAt(String when) {
     return 'Afgebroken $when';
   }
+
+  @override
+  String get settings_manage_checklistRecheck =>
+      'Opnieuw controleren na een pauze';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle =>
+      'Voor checklists met een vaste volgorde';
 
   @override
   String get settings_manage_preDiveChecklists => 'Pre-dive checklists';
@@ -6575,6 +6676,18 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get courses_label_cost => 'Kosten';
+
+  @override
+  String get courses_label_plannedCost => 'Geplande kosten';
+
+  @override
+  String courses_costFromTrip(String name) {
+    return 'Van $name';
+  }
+
+  @override
+  String get courses_costSetByTrip =>
+      'Reiskosten bepalen de kosten van deze cursus. Wat je hier typt, telt niet mee.';
 
   @override
   String get courses_label_location => 'Locatie';
@@ -22653,6 +22766,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Het voorbereiden van de video stopte toen Submersion naar de achtergrond ging. Deel opnieuw om opnieuw te beginnen.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'Dit browservenster kan een video tijdens het downloaden niet opslaan. Probeer het in een normaal venster (geen privévenster).';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'Er is niet genoeg vrije browseropslag om deze video te downloaden.';
+
+  @override
   String get media_overlayExport_action => 'Exporteren met overlays';
 
   @override
@@ -22715,7 +22836,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_overlayExport_noVideoHere =>
-      'Video-export is niet beschikbaar op Linux';
+      'Voor het exporteren van video\'s is ffmpeg met x264 nodig. Installeer het en probeer het opnieuw.';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {
@@ -29276,6 +29397,12 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_diveCount => 'Aantal duiken';
 
   @override
+  String get settings_conflict_field_divesEach => 'Duiken per eenheid';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'Kostenregel';
+
+  @override
   String get settings_conflict_field_diveDetailLayout =>
       'Indeling van duikdetails';
 
@@ -30796,6 +30923,17 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_conflict_field_startTimestamp =>
       'Begint op (tijd in de duik)';
+
+  @override
+  String get settings_conflict_field_checklistRecheckMinutes =>
+      'Opnieuw controleren na een pauze';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt =>
+      'Bij hercontrole niet gedaan';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => 'Opnieuw bevestigd';
 
   @override
   String get settings_conflict_field_startedAt => 'Gestart';
@@ -39623,14 +39761,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'Kies welke gemeten afstanden als Uitstekend, Goed, Matig of Slecht tellen voor de duiken van deze reis. Bij opslaan kun je duiken die al met een chip zijn beoordeeld opnieuw beoordelen.';
+      'Kies welke gemeten afstanden als Uitstekend, Goed, Matig of Slecht tellen voor de duiken van deze reis. Bij opslaan kun je duiken die al met een zichtbereik zijn beoordeeld opnieuw beoordelen.';
 
   @override
   String get trips_visibilityReRate_title => 'Zicht opnieuw beoordelen?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Sommige duiken van deze reis zijn met een zichtchip op de oude schaal beoordeeld. Opnieuw beoordelen op de nieuwe?';
+      'Sommige duiken van deze reis zijn met een zichtbereik op de oude schaal beoordeeld. Opnieuw beoordelen op de nieuwe?';
 
   @override
   String trips_visibilityReRate_line(
@@ -44262,6 +44400,20 @@ class AppLocalizationsNl extends AppLocalizations {
       'Duikprofielgrafiek standaard boven de tabel weergeven';
 
   @override
+  String get settings_checklistRecheck_off => 'Uit';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minuten',
+      one: '1 minuut',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_appearance_trendGaps =>
       'Pauzes in trendgrafieken inkorten';
 
@@ -46677,6 +46829,10 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get media_unavailablePlaceholder_accessDenied =>
       'Geen toegang tot fotobibliotheek';
+
+  @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'Geen toegang tot dit bestand';
 
   @override
   String get media_unavailablePlaceholder_limitedAccess =>
@@ -73449,7 +73605,20 @@ class AppLocalizationsNl extends AppLocalizations {
       'Uit de prijslijst van het centrum';
 
   @override
+  String diveLog_edit_costSetByPackage(String name, String amount) {
+    return '$name bepaalt de kosten van deze duik ($amount). Wat je hier typt, telt niet mee.';
+  }
+
+  @override
   String get diveLog_detail_label_cost => 'Kosten';
+
+  @override
+  String get diveLog_detail_label_plannedCost => 'Geplande kosten';
+
+  @override
+  String diveLog_detail_costFrom(String name) {
+    return 'Van $name';
+  }
 
   @override
   String get trips_detail_tab_costs => 'Kosten';
@@ -73516,6 +73685,57 @@ class AppLocalizationsNl extends AppLocalizations {
   String get trips_costs_errorLoading => 'De kosten konden niet worden geladen';
 
   @override
+  String trips_costs_diveName(int number) {
+    return 'Duik $number';
+  }
+
+  @override
+  String get trips_costs_diveUnnumbered => 'Een duik';
+
+  @override
+  String trips_costs_divesUsedShort(int used, int covered, int left) {
+    return '$used van $covered duiken gebruikt, $left over';
+  }
+
+  @override
+  String trips_costs_divesOver(int used, int covered) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: '$used duiken',
+      one: '$used duik',
+    );
+    return '$_temp0 op een pakket van $covered';
+  }
+
+  @override
+  String trips_costs_moreAtCenter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken',
+      one: '$count duik',
+    );
+    return 'Nog $_temp0 bij dit duikcentrum';
+  }
+
+  @override
+  String trips_costs_packageDivesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pakketduiken',
+      one: '$count pakketduik',
+    );
+    return 'Nog $_temp0 over';
+  }
+
+  @override
+  String trips_costs_diveOnParentLine(String line, String trip) {
+    return 'Op $line, $trip';
+  }
+
+  @override
   String get trips_costs_sheetTitleNew => 'Nieuwe kostenregel';
 
   @override
@@ -73541,6 +73761,96 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get trips_costs_quantityInvalid => 'Voer een aantal boven nul in';
+
+  @override
+  String get trips_costs_divesEachLabel => 'Duiken per stuk';
+
+  @override
+  String get trips_costs_divesEachInvalid =>
+      'Voer een heel getal in, 1 of meer';
+
+  @override
+  String trips_costs_divesEachFromPrice(int count) {
+    return '$count uit de prijslijst gebruiken';
+  }
+
+  @override
+  String trips_costs_divesInAll(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count duiken',
+      one: '$count duik',
+    );
+    return 'In totaal $_temp0, $amount per duik';
+  }
+
+  @override
+  String get trips_costs_divesRow => 'Duiken';
+
+  @override
+  String trips_costs_divesUsed(int used, int covered, int left, String amount) {
+    return '$used van $covered gebruikt, $left over ($amount)';
+  }
+
+  @override
+  String trips_costs_divesReleased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'komen de $count duiken',
+      one: 'komt de duik',
+    );
+    return 'Bij opslaan $_temp0 vrij';
+  }
+
+  @override
+  String get trips_costs_chooseDives => 'Duiken op dit pakket';
+
+  @override
+  String trips_costs_chooseCount(int ticked, int covered) {
+    return '$ticked van $covered';
+  }
+
+  @override
+  String get trips_costs_allUsed =>
+      'Alle duiken zijn gebruikt. Vink er een uit om te wisselen.';
+
+  @override
+  String trips_costs_tooMany(int count) {
+    return 'Vink er $count uit om binnen het pakket te blijven';
+  }
+
+  @override
+  String get trips_costs_tickCenter => 'Duiken bij dit duikcentrum aanvinken';
+
+  @override
+  String trips_costs_ownCostSetAside(String amount) {
+    return 'Heeft eigen kosten ($amount), telt niet mee op een pakket';
+  }
+
+  @override
+  String trips_costs_ownCostUntilPaid(String amount) {
+    return 'Heeft eigen kosten ($amount), telt mee tot dit is betaald';
+  }
+
+  @override
+  String trips_costs_onOtherLine(String name) {
+    return 'Op $name';
+  }
+
+  @override
+  String get trips_costs_noLoggedDives =>
+      'Deze reis heeft nog geen gelogde duiken';
+
+  @override
+  String get trips_costs_useDives => 'Deze duiken gebruiken';
+
+  @override
+  String get trips_costs_courseLabel => 'Cursus (optioneel)';
+
+  @override
+  String get trips_costs_noCourse => 'Geen';
 
   @override
   String get trips_costs_estimate_center => 'Duikcentrum';
@@ -75350,4 +75660,87 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'VS';
+
+  @override
+  String get voiceActions_lastDive_today => 'Vandaag';
+
+  @override
+  String get voiceActions_lastDive_yesterday => 'Gisteren';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dagen geleden',
+      one: '$count dag geleden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return 'Op $date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when bij $site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text, $detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minuten',
+      one: '$count minuut',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text.';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Je hebt dit jaar $count duiken gelogd.',
+      one: 'Je hebt dit jaar $count duik gelogd.',
+      zero: 'Je hebt dit jaar nog geen duiken gelogd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => 'Je hebt nog geen duiken gelogd.';
+
+  @override
+  String get voiceActions_locked =>
+      'Submersion is vergrendeld. Open de app om je duiken te bekijken.';
+
+  @override
+  String get voiceActions_demoMode =>
+      'Submersion toont het voorbeeldlogboek. Open de app om je duiken te bekijken.';
+
+  @override
+  String get voiceActions_unreadable =>
+      'Submersion kan je logboek nu niet lezen. Open de app en probeer het opnieuw.';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'Siri kan geen logboek lezen dat in een door jou gekozen map staat. Open de app om je duiken te bekijken.';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'Open Submersion één keer om het bijwerken af te ronden en vraag het dan opnieuw.';
 }

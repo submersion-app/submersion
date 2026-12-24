@@ -19,6 +19,8 @@ const _linkTables = {
   'buddy_group_members',
   'buddy_tags',
   'course_requirement_dives',
+  // The dives that used a trip cost line (issue #5959).
+  'trip_cost_dives',
   'dive_buddies',
   'dive_buddy_roles',
   'dive_center_tags',

@@ -567,6 +567,67 @@ void main() {
     );
   });
 
+  group("a dive's trip cost line link (issue #5959)", () {
+    setUp(() async {
+      await insertDiver(db, 'owner');
+      for (final sql in [
+        "INSERT INTO trips (id, name, start_date, end_date, diver_id, "
+            "is_shared, created_at, updated_at) "
+            "VALUES ('trip', 'Bonaire', 0, 0, 'owner', 1, 0, 0)",
+        "INSERT INTO trip_costs (id, trip_id, diver_id, kind, unit_amount, "
+            "status, dives_each, created_at, updated_at) VALUES ('line', "
+            "'trip', 'diver', 'divePackage', 400, 'paid', 10, 0, 0)",
+        "INSERT INTO trip_cost_dives (id, trip_cost_id, dive_id, created_at) "
+            "VALUES ('link', 'line', 'dive', 0)",
+      ]) {
+        await db.customStatement(sql);
+      }
+      await clearLog(db);
+    });
+
+    test('goes with the dive when the dive is deleted', () async {
+      await db.customStatement("DELETE FROM dives WHERE id = 'dive'");
+      await settler.settle();
+
+      final operation = (await _operations(db)).single;
+      expect((operation.rootTable, operation.rootId), ('dives', 'dive'));
+      expect(operation.diverId, 'diver');
+      expect(
+        (await logEvents(db)).map((e) => e['table_name']),
+        containsAll(['dives', 'trip_cost_dives']),
+      );
+    });
+
+    for (final (how, sql) in [
+      ('it is taken off', "DELETE FROM trip_cost_dives WHERE id = 'link'"),
+      ('its line is deleted', "DELETE FROM trip_costs WHERE id = 'line'"),
+    ]) {
+      test('goes with the trip when $how', () async {
+        await db.customStatement(sql);
+        await settler.settle();
+        final operation = (await _operations(db)).single;
+        expect((operation.rootTable, operation.rootId), ('trips', 'trip'));
+        expect(
+          (await logEvents(db)).map((e) => e['table_name']),
+          contains('trip_cost_dives'),
+        );
+      });
+    }
+
+    test('stays with the trip when it was taken off well before the dive '
+        'went', () async {
+      await db.customStatement("DELETE FROM trip_cost_dives WHERE id = 'link'");
+      await db.customStatement("DELETE FROM dives WHERE id = 'dive'");
+      await _stampEvents(db, [1000, 60000]);
+      await settler.settle();
+
+      expect((await _operations(db)).map((o) => o.rootTable), [
+        'trips',
+        'dives',
+      ]);
+    });
+  });
+
   test('settling is resumable after a batch limit', () async {
     await _editNotes(db, 'One');
     await _editNotes(db, 'Two');

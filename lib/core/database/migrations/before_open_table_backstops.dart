@@ -153,7 +153,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // idempotent, issue #5887).
     await _assertMediaDiverDismissalVideoPosition();
 
-    // v477 backstop: named dive profile chart presets (synced, idempotent,
+    // v494 backstop: named dive profile chart presets (synced, idempotent,
     // issue #5504).
     await _assertChartPresetSchema();
 
@@ -179,7 +179,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v397 backstop: who sold a gear item (issue #5140; idempotent).
     await _assertEquipmentSellerColumns();
 
-    // v375 backstop: the marine life identification tables (issue #4668;
+    // v375 backstop: the marine life identification tables (issue #4678;
     // local, idempotent).
     await _assertMediaIdentificationTables();
 
@@ -231,6 +231,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // prices-as-of columns, and the centre tag junction (synced,
     // idempotent). _beforeOpen asserts the tag scope columns earlier.
     await _assertDiveCenterPricesSchema();
+
+    // v477 backstop: a cost line's dives and course (synced, idempotent,
+    // issue #5959). After the v414 backstop, which makes trip_costs.
+    await _assertTripCostDivesSchema();
 
     // v451 backstop: buddy groups, their members, buddy tags and the
     // Buddies list's grouping column (synced, idempotent, issue #5814).
