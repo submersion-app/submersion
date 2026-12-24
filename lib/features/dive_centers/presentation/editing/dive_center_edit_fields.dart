@@ -13,6 +13,7 @@ final String _map = DiveCenterCardId.map.name;
 final String _contact = DiveCenterCardId.contact.name;
 final String _notes = DiveCenterCardId.notes.name;
 final String _prices = DiveCenterCardId.prices.name;
+final String _stamp = DiveCenterCardId.stamp.name;
 
 const Object _keep = Object();
 
@@ -41,6 +42,7 @@ DiveCenter _with(
   Object? fillClosesAt = _keep,
   bool? isPermanentlyClosed,
   Object? logo = _keep,
+  Object? stampSvg = _keep,
   Object? pricesAsOf = _keep,
 }) => DiveCenter(
   id: c.id,
@@ -63,6 +65,7 @@ DiveCenter _with(
   fillClosesAt: _or<int>(fillClosesAt, c.fillClosesAt),
   isPermanentlyClosed: isPermanentlyClosed ?? c.isPermanentlyClosed,
   logo: _or<Uint8List>(logo, c.logo),
+  stampSvg: _or<String>(stampSvg, c.stampSvg),
   pricesAsOf: _or<DateTime>(pricesAsOf, c.pricesAsOf),
   createdAt: c.createdAt,
   updatedAt: c.updatedAt,
@@ -96,6 +99,15 @@ final diveCenterLogoField = EditField<DiveCenter, Uint8List?>(
   write: (c, v) => _with(c, logo: v),
   equals: (a, b) =>
       identical(a, b) || (a != null && b != null && listEquals(a, b)),
+);
+
+/// The center's stamp (issue #6013): an SVG document from the stamp
+/// editor, or null for none.
+final diveCenterStampField = EditField<DiveCenter, String?>(
+  id: 'stampSvg',
+  cardId: _stamp,
+  read: (c) => c.stampSvg,
+  write: (c, v) => _with(c, stampSvg: v),
 );
 
 /// Required: a sitting with it blank cannot be saved.

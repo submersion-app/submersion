@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v478: species.is_group (issue #5692), whether an entry stands for
+/// Schema v540: species.is_group (issue #5692), whether an entry stands for
 /// a kind of animal rather than one species. Not null, default false.
 void main() {
   NativeDatabase dbAt(int version, {bool withColumn = false}) =>
@@ -37,26 +37,26 @@ void main() {
     return row.data;
   }
 
-  test('v478 is in the ladder and raised the floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(478));
-    expect(AppDatabase.migrationVersions, contains(478));
+  test('v540 is in the ladder and raised the floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(540));
+    expect(AppDatabase.migrationVersions, contains(540));
     expect(
       AppDatabase.minimumCompatibleSchemaVersion,
-      greaterThanOrEqualTo(478),
+      greaterThanOrEqualTo(540),
     );
   });
 
   test(
-    'upgrading from v477 adds the flag as false and keeps the row',
+    'upgrading from v520 adds the flag as false and keeps the row',
     () async {
-      final db = AppDatabase(dbAt(477));
+      final db = AppDatabase(dbAt(520));
       addTearDown(db.close);
       expect(await storedRow(db), {'common_name': 'Turtle', 'is_group': 0});
     },
   );
 
   test('a database already carrying the flag keeps its value', () async {
-    final db = AppDatabase(dbAt(477, withColumn: true));
+    final db = AppDatabase(dbAt(520, withColumn: true));
     addTearDown(db.close);
     expect(await storedRow(db), {'common_name': 'Turtle', 'is_group': 1});
   });
@@ -64,7 +64,7 @@ void main() {
   test(
     'beforeOpen adds the column when the rung was passed without it',
     () async {
-      final db = AppDatabase(dbAt(478));
+      final db = AppDatabase(dbAt(540));
       addTearDown(db.close);
       expect(await storedRow(db), {'common_name': 'Turtle', 'is_group': 0});
     },

@@ -62,7 +62,7 @@
 // peer's plan edit arriving here without the key, is covered through the
 // real merge path by sync_plan_printed_runtime_old_peer_test.dart.
 //
-// The floor moved 442 -> 478 with animal groups (#5692): v478 adds the
+// The floor moved 442 -> 540 with animal groups (#5692): v540 adds the
 // synced column species.is_group. The direction the floor cannot reach, an
 // older peer's edit of a group arriving here without the key, is the last
 // group below: the flag this device holds must survive it.
@@ -1357,6 +1357,107 @@ void main() {
         );
         expect(after!['note'], 'Edited on old device');
         expect(after['sectionId'], sections.single.id);
+      });
+
+      // v480 (issue #6075): the same peer knows neither re-check time.
+      Future<pre_dive_session.PreDiveSessionItem> afterPeerEdit(
+        Map<String, dynamic> Function(Map<String, dynamic> row) edit,
+      ) async {
+        final template = await PreDiveTemplateRepository().createTemplate(
+          pre_dive_template.PreDiveChecklistTemplate(
+            id: '',
+            name: 'Custom',
+            createdAt: DateTime.now(),
+            updatedAt: DateTime.now(),
+          ),
+        );
+        final repository = PreDiveSessionRepository();
+        final session = await repository.startSession(
+          template: template,
+          items: [
+            pre_dive_session.PreDiveSessionItem(
+              id: '',
+              sessionId: '',
+              title: 'Loop assembled',
+              createdAt: DateTime.now(),
+              updatedAt: DateTime.now(),
+            ),
+          ],
+        );
+        final id = (await repository.getItemsForSession(session.id)).single.id;
+        Future<void> tick() => repository.updateItemState(
+          sessionId: session.id,
+          itemId: id,
+          state: pre_dive_session.PreDiveItemState.done,
+        );
+        await tick();
+        Future<DateTime> ticked() async => (await repository.getItemsForSession(
+          session.id,
+        )).single.completedAt!;
+        await repository.recordRecheckFailed(
+          sessionId: session.id,
+          itemId: id,
+          tickedAt: await ticked(),
+        );
+        await tick();
+        await repository.recordReconfirmed(
+          sessionId: session.id,
+          itemId: id,
+          tickedAt: await ticked(),
+        );
+        final row = (await SyncDataSerializer().fetchRecord(
+          'preDiveSessionItems',
+          id,
+        ))!;
+        expect(row['reconfirmedAt'], isNotNull, reason: 'precondition');
+        expect(row['recheckFailedAt'], isNotNull, reason: 'precondition');
+        await SyncRepository().resetSyncState();
+
+        final peerRow = edit(Map<String, dynamic>.from(row))
+          ..remove('reconfirmedAt')
+          ..remove('recheckFailedAt')
+          ..['hlc'] = Hlc(
+            Hlc.parse(row['hlc'] as String).physicalTime + 60000,
+            0,
+            'peer-pre480',
+          ).toString()
+          ..['updatedAt'] = (row['updatedAt'] as int) + 60000;
+        final data = SyncData(preDiveSessionItems: [peerRow]);
+        await seedPeerBaseFromPayload(
+          cloud,
+          'peer-pre480',
+          SyncPayload(
+            version: syncFormatVersion,
+            exportedAt: 9000,
+            deviceId: 'peer-pre480',
+            checksum: sha256
+                .convert(utf8.encode(jsonEncode(data.toJson())))
+                .toString(),
+            data: data,
+            deletions: const {},
+          ),
+        );
+        final result = await buildService().performSync();
+        expect(result.status, isNot(SyncResultStatus.error));
+        return (await repository.getItemsForSession(session.id)).single;
+      }
+
+      test('a note edited there keeps both local re-check times', () async {
+        final item = await afterPeerEdit(
+          (row) => row..['note'] = 'Edited on old device',
+        );
+        expect(item.note, 'Edited on old device');
+        expect(item.validReconfirmedAt, isNotNull);
+        expect(item.recheckFailedAt, isNotNull);
+      });
+
+      test('a step re-ticked there no longer counts as re-confirmed', () async {
+        final item = await afterPeerEdit(
+          (row) => row..['completedAt'] = (row['reconfirmedAt'] as int) + 30000,
+        );
+        expect(item.reconfirmedAt, isNotNull, reason: 'the peer cannot clear');
+        expect(item.validReconfirmedAt, isNull);
+        expect(item.recheckFailedAt, isNotNull);
       });
     },
   );

@@ -185,7 +185,8 @@ Each has a name and a one-sentence description in all 12 app languages.
 
 - One new column on `species`, not null, default false. No existing row is
   rewritten, and no existing catalogue entry becomes a group. It needs a schema
-  rung (478: main is at 477 and open pull requests claim up to it).
+  rung (540: main is at 520, and open pull requests that it has passed will
+  take the next few).
 - The catalogue asset goes to version 6, which re-applies it on every device.
   Built-in group ids keep the `sp_` prefix the name lookup relies on.
 - Text comes from the app's translations; colours, type and spacing from the UI

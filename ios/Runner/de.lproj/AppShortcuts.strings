@@ -1,0 +1,7 @@
+/* What Siri listens for. The keys are the phrases in VoiceActionIntents.swift. */
+"Show my last dive in ${applicationName}" = "Zeig meinen letzten Tauchgang in ${applicationName}";
+"Open my last dive in ${applicationName}" = "Öffne meinen letzten Tauchgang in ${applicationName}";
+"When did I last dive in ${applicationName}" = "Wann war ich zuletzt tauchen in ${applicationName}";
+"What was my last dive in ${applicationName}" = "Was war mein letzter Tauchgang in ${applicationName}";
+"How many dives this year in ${applicationName}" = "Wie viele Tauchgänge dieses Jahr in ${applicationName}";
+"How many dives have I logged this year in ${applicationName}" = "Wie viele Tauchgänge habe ich dieses Jahr erfasst in ${applicationName}";

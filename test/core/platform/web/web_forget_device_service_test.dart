@@ -40,6 +40,7 @@ void main() {
       'closeDatabase',
       'deleteDatabase',
       'remove submersion-sync-tmp',
+      'remove submersion-download-tmp',
       'announce',
       'reload',
     ]);

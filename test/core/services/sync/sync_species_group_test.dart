@@ -14,8 +14,8 @@ import 'package:submersion/features/marine_life/domain/entities/species.dart'
 import '../../../helpers/in_memory_seed_version_store.dart';
 import '../../../helpers/test_database.dart';
 
-/// Issue #5692. species.is_group (v478) syncs like any other column. The
-/// floor holds readers below 478, but their payloads still arrive here,
+/// Issue #5692. species.is_group (v540) syncs like any other column. The
+/// floor holds readers below 540, but their payloads still arrive here,
 /// without the key.
 void main() {
   const greenTurtle = domain.Species(
