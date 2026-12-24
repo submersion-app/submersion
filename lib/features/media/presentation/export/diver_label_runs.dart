@@ -1,7 +1,9 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:submersion/features/media/domain/overlay_export/exported_divers.dart';
 import 'package:submersion/features/media/presentation/export/species_label_runs.dart';
+import 'package:submersion/features/species_id/domain/entities/track_sample.dart';
 import 'package:submersion/features/species_id/domain/services/track_labels.dart';
 
 /// One named diver's name through a stretch of an exported clip where it
@@ -44,6 +46,11 @@ List<(String, LabelKey)> diverKeysAt({
 /// [stepMs]. A run ends where its diver goes out of view, its pill moves to
 /// the other side of them (so it is never drawn sliding through the
 /// diver), or the name changes (a second tag on the same diver).
+///
+/// Where the diver comes into or goes out of view, the run starts and ends
+/// with the tracked stretch itself, its first and last sample, not on the
+/// step's beat: a name never shows before the diver is tracked or after
+/// the tracker stops, as at a crossing it could not follow.
 List<DiverLabelRun> diverLabelRuns({
   required List<ExportedDiverTrack> tracks,
   required int clipMs,
@@ -55,43 +62,68 @@ List<DiverLabelRun> diverLabelRuns({
   for (final track in tracks) {
     String? name;
     var keys = <LabelKey>[];
-    void close() {
+    var startMs = 0;
+    var inView = false;
+    void close({required bool leavesView}) {
       if (keys.isEmpty) return;
       final last = keys.last.ms;
+      var endMs = last + stepMs;
+      if (leavesView) {
+        endMs = math.min(endMs, _stretchAround(track.path, last).$2 + 1);
+      }
+      if (clipMs > 0) endMs = endMs.clamp(0, clipMs);
       runs.add(
-        DiverLabelRun(
-          name: name!,
-          keys: keys,
-          startMs: keys.first.ms,
-          endMs: clipMs > 0 ? (last + stepMs).clamp(0, clipMs) : last + stepMs,
-        ),
+        DiverLabelRun(name: name!, keys: keys, startMs: startMs, endMs: endMs),
       );
       keys = <LabelKey>[];
     }
 
     for (var ms = 0; ms < clipMs; ms += stepMs) {
       final box = smoothedPathBoxAt(track.path, ms);
-      if (box == null) {
-        close();
-        continue;
-      }
-      final here = track.nameAt(ms);
-      if (here == null) {
-        close();
+      final here = box == null ? null : track.nameAt(ms);
+      if (box == null || here == null) {
+        close(leavesView: true);
+        inView = false;
         continue;
       }
       final key = labelKeyFor(box, ms, frame: frame, scale: scale);
       if (keys.isNotEmpty &&
           (keys.last.pillBelow != key.pillBelow || here != name)) {
-        close();
+        close(leavesView: false);
+      }
+      if (keys.isEmpty) {
+        // Handed over in view, the next run takes up at once; come into
+        // view, it starts with the stretch's first sample.
+        startMs = inView ? ms : math.max(0, _stretchAround(track.path, ms).$1);
       }
       name = here;
       keys.add(key);
+      inView = true;
     }
-    close();
+    close(leavesView: true);
   }
   runs.sort((a, b) => a.startMs.compareTo(b.startMs));
   return runs;
+}
+
+/// The first and last sample times of the unbroken stretch of [path]
+/// around [ms], which lies within it: neighbouring samples no further
+/// apart than a label rides over ([labelMaxGapMs]).
+(int, int) _stretchAround(List<TrackSample> path, int ms) {
+  var at = 0;
+  while (at + 1 < path.length && path[at + 1].ms <= ms) {
+    at++;
+  }
+  var first = at;
+  while (first > 0 && path[first].ms - path[first - 1].ms <= labelMaxGapMs) {
+    first--;
+  }
+  var last = at;
+  while (last + 1 < path.length &&
+      path[last + 1].ms - path[last].ms <= labelMaxGapMs) {
+    last++;
+  }
+  return (path[first].ms, path[last].ms);
 }
 
 /// The names of named divers an exported photo carries: one run each,

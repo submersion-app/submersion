@@ -358,7 +358,7 @@ void main() {
         expect(placements, hasLength(3));
         for (final p in placements) {
           expect(p.startMs, 1000);
-          expect(p.endMs, 3100);
+          expect(p.endMs, 3001);
         }
         final pill = placements[2].keys.first.rect;
         expect(pill.left, greaterThanOrEqualTo(0));

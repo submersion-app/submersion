@@ -71,7 +71,40 @@ void main() {
     expect(run.keys.last.ms, 3000);
     expect(run.keys, hasLength(21));
     expect(run.startMs, 1000);
-    expect(run.endMs, 3100);
+    // Shown through its last sample, not a step past it.
+    expect(run.endMs, 3001);
+  });
+
+  test('a run spans exactly the tracked stretch, off the 100 ms beat', () {
+    // Samples from 1010 to 3010: keyed from 1100 to 3000, shown from the
+    // first sample to the last, as the player shows the diver.
+    final runs = diverLabelRuns(
+      tracks: [
+        ExportedDiverTrack(
+          trackId: 't',
+          path: [
+            for (var ms = 1010; ms <= 3010; ms += 250)
+              TrackSample(
+                ms: ms,
+                box: const IdentificationBox(
+                  x: 0.4,
+                  y: 0.4,
+                  width: 0.2,
+                  height: 0.3,
+                ),
+              ),
+          ],
+          names: const [DiverNameMoment(ms: 2000, name: 'Sam')],
+        ),
+      ],
+      clipMs: 4000,
+      frame: _frame,
+      scale: 1,
+    );
+    expect(runs.single.keys.first.ms, 1100);
+    expect(runs.single.keys.last.ms, 3000);
+    expect(runs.single.startMs, 1010);
+    expect(runs.single.endMs, 3011);
   });
 
   test('the last run ends with the clip', () {
@@ -101,6 +134,10 @@ void main() {
         expect(key.ms < 1600 || key.ms >= 3000, isTrue, reason: '${key.ms}');
       }
     }
+    // Each ends with its stretch's last sample, never into the gap.
+    expect(runs.first.endMs, 1501);
+    expect(runs.last.startMs, 3000);
+    expect(runs.last.endMs, 3751);
   });
 
   test('a pill moving to the other side starts a new run', () {
@@ -138,6 +175,8 @@ void main() {
     expect(runs.map((r) => r.name), ['Sam', 'Alex']);
     expect(runs.first.keys.last.ms, 2000);
     expect(runs.last.keys.first.ms, 2100);
+    // A hand-over in view leaves no gap.
+    expect(runs.first.endMs, runs.last.startMs);
   });
 
   test('a track with no names draws nothing', () {
