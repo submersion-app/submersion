@@ -7,21 +7,21 @@ import 'package:submersion/core/services/cloud_storage/git/git_tree_editor.dart'
 /// Tree entry mode of an executable file (octal 100755).
 const int _kGitModeExecutable = 0x81ED;
 
-/// [index] made to describe exactly the files in the tree at [root], so a
-/// file another tool added, edited or removed on the branch is listed as it
-/// is. An entry whose blob matches the tree is kept as written. Any other
-/// file gets [tipMs] as its time and an unknown size, since the branch is
-/// fetched without blobs. Entries for paths the tree lacks are dropped.
-///
-/// Only regular files count; Submersion's own folder and root README are
-/// never files. Throws [GitObjectMissing] when the store lacks a tree.
+/// A file as a tree or a host's listing names it. [size] is null where the
+/// source does not say.
+typedef GitListedFile = ({String path, GitObjectId id, int mode, int? size});
+
+/// [index] made to describe exactly the files in the tree at [root]; see
+/// [reconcileGitIndexEntries]. Sizes stay unknown, since the branch is
+/// fetched without blobs. Throws [GitObjectMissing] when the store lacks a
+/// tree.
 Future<GitIndex> reconcileGitIndex(
   GitObjectStore store,
   GitObjectId root,
   GitIndex index, {
   required int tipMs,
 }) async {
-  final entries = <String, GitIndexEntry>{};
+  final files = <GitListedFile>[];
   Future<void> walk(GitObjectId treeId, String prefix) async {
     final stored = await store.get(treeId);
     if (stored == null) throw GitObjectMissing(treeId);
@@ -31,15 +31,34 @@ Future<GitIndex> reconcileGitIndex(
         if (path != kGitOwnFolder) await walk(e.id, '$path/');
         continue;
       }
-      if (e.mode != kGitModeFile && e.mode != _kGitModeExecutable) continue;
-      if (path == kGitReadmePath) continue;
-      final known = index.entries[path];
-      entries[path] = known != null && known.blobId == e.id
-          ? known
-          : GitIndexEntry(blobId: e.id, size: null, modifiedMs: tipMs);
+      files.add((path: path, id: e.id, mode: e.mode, size: null));
     }
   }
 
   await walk(root, '');
+  return reconcileGitIndexEntries(files, index, tipMs: tipMs);
+}
+
+/// [index] made to describe exactly [files], so a file another tool added,
+/// edited or removed on the branch is listed as it is. An entry whose blob
+/// matches is kept as written. Any other file gets [tipMs] as its time.
+/// Entries for paths not in [files] are dropped.
+///
+/// Only regular files count; Submersion's own folder and root README are
+/// never files.
+GitIndex reconcileGitIndexEntries(
+  Iterable<GitListedFile> files,
+  GitIndex index, {
+  required int tipMs,
+}) {
+  final entries = <String, GitIndexEntry>{};
+  for (final (:path, :id, :mode, :size) in files) {
+    if (mode != kGitModeFile && mode != _kGitModeExecutable) continue;
+    if (path == kGitReadmePath || path.startsWith('$kGitOwnFolder/')) continue;
+    final known = index.entries[path];
+    entries[path] = known != null && known.blobId == id
+        ? known
+        : GitIndexEntry(blobId: id, size: size, modifiedMs: tipMs);
+  }
   return GitIndex(Map.unmodifiable(entries));
 }

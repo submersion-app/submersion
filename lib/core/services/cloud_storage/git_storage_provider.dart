@@ -31,6 +31,13 @@ import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 
 typedef GitTransportFactory = GitHttpTransport Function(GitConfig config);
 typedef GitStoreFactory = Future<GitObjectStore> Function(GitConfig config);
+
+/// Builds the client for one repository and branch.
+typedef GitClientFactory =
+    GitBranchClient Function(
+      GitConfig config,
+      Future<GitCommitIdentity> Function() identity,
+    );
 typedef GitDeviceSource =
     Future<({String deviceId, String? deviceName})> Function();
 
@@ -83,6 +90,7 @@ class GitStorageProvider
     GitCredentialsStore? store,
     GitTransportFactory? transportFactory,
     GitStoreFactory? storeFactory,
+    GitClientFactory? clientFactory,
     GitDeviceSource? device,
     Future<bool> Function()? encryptionEnabled,
     this.deleteQuietPeriod = const Duration(seconds: 5),
@@ -95,6 +103,7 @@ class GitStorageProvider
        _transportFactory =
            transportFactory ?? ((c) => GitHttpTransport(c.toRemote())),
        _storeFactory = storeFactory ?? _defaultStore,
+       _clientFactory = clientFactory,
        _device = device ?? _defaultDevice,
        _encryptionEnabled = encryptionEnabled ?? _defaultEncryptionEnabled;
 
@@ -113,6 +122,9 @@ class GitStorageProvider
   final GitCredentialsStore _store;
   final GitTransportFactory _transportFactory;
   final GitStoreFactory _storeFactory;
+
+  /// Replaces the Git protocol client built from the two factories above.
+  final GitClientFactory? _clientFactory;
   final GitDeviceSource _device;
   final Future<bool> Function() _encryptionEnabled;
   final Duration deleteQuietPeriod;
@@ -131,8 +143,8 @@ class GitStorageProvider
   final bool allowLoopbackHttp;
 
   GitConfig? _cachedConfig;
-  GitBranchSession? _session;
-  Future<GitBranchSession>? _starting;
+  GitBranchClient? _session;
+  Future<GitBranchClient>? _starting;
   int _generation = 0;
   bool? _knownPublic;
   ({String deviceId, String? deviceName})? _knownDevice;
@@ -229,7 +241,7 @@ class GitStorageProvider
     return config == null ? null : lastKnownResetFor(config);
   }
 
-  void _noteSnapshot(GitBranchSession session) {
+  void _noteSnapshot(GitBranchClient session) {
     final ms = session.current?.meta.lastResetAtMs;
     final config = _cachedConfig;
     if (ms == null || config == null) return;
@@ -267,7 +279,7 @@ class GitStorageProvider
   }
 
   /// The session, built once however many callers arrive first.
-  Future<GitBranchSession> _requireSession() async {
+  Future<GitBranchClient> _requireSession() async {
     final existing = _session;
     if (existing != null) return existing;
     final pending = _starting;
@@ -281,23 +293,33 @@ class GitStorageProvider
     }
   }
 
-  Future<GitBranchSession> _startSession() async {
+  Future<GitBranchClient> _startSession() async {
     while (true) {
       final generation = _generation;
       final config = await _requireConfig();
       final existing = _session;
       if (existing != null) return existing;
+      final build = _clientFactory;
+      if (build != null) return _session = build(config, _identity);
       final store = await _storeFactory(config);
       if (generation != _generation) continue;
-      return _session = GitBranchSession(
+      return _session = _protocolClient(config, store);
+    }
+  }
+
+  GitBranchClient _protocolClient(GitConfig config, GitObjectStore store) =>
+      GitBranchSession(
         transport: _transportFactory(config),
         store: store,
         branch: config.branch,
         identity: _identity,
         resetThresholdBytes: resetThresholdBytes,
       );
-    }
-  }
+
+  /// A client for one check of [config], which the caller closes.
+  GitBranchClient _probe(GitConfig config) =>
+      _clientFactory?.call(config, _identity) ??
+      _protocolClient(config, MemoryGitObjectStore());
 
   /// Who commits say they are from. The device is looked up once per
   /// session; the encryption setting every time, since it decides whether
@@ -314,7 +336,7 @@ class GitStorageProvider
   /// The session with its branch open. Opening may create the branch, but a
   /// new branch holds only the README and Submersion's own marker files, so
   /// it needs no public-repository check; data uploads do.
-  Future<GitBranchSession> _opened() async {
+  Future<GitBranchClient> _opened() async {
     final session = await _requireSession();
     if (session.current == null) await session.open();
     return session;
@@ -322,7 +344,7 @@ class GitStorageProvider
 
   /// The branch as the host has it now: opened on a new session, refreshed
   /// otherwise, so either way the refs are read once.
-  Future<(GitBranchSession, GitBranchSnapshot)> _latest() async {
+  Future<(GitBranchClient, GitBranchView)> _latest() async {
     final session = await _requireSession();
     final snap = session.current == null
         ? await session.open()
@@ -332,7 +354,7 @@ class GitStorageProvider
 
   void _invalidate() {
     _generation++;
-    _session?.transport.close();
+    _session?.close();
     _session = null;
     _starting = null;
     _cachedConfig = null;
@@ -364,7 +386,7 @@ class GitStorageProvider
   /// error, timeout) holds the upload back and is asked again next time,
   /// since guessing "private" could publish the data.
   Future<void> _ensurePublicSafe(
-    GitBranchSession session,
+    GitBranchClient session,
     String path,
     GitPut put,
   ) async {
@@ -383,7 +405,7 @@ class GitStorageProvider
     if (SyncEnvelope.hasMagic(head)) return;
     final bool public;
     try {
-      public = _knownPublic ??= await session.transport.checkPubliclyReadable();
+      public = _knownPublic ??= await session.checkPubliclyReadable();
     } on GitException catch (e) {
       throw GitException(
         'Could not check whether the repository is public, so nothing '
@@ -427,24 +449,18 @@ class GitStorageProvider
     if (error != null) {
       throw GitException(error, code: GitErrorCode.invalidConfig);
     }
-    final transport = _transportFactory(config);
+    final client = _probe(config);
     try {
-      await transport.checkPushAccess();
-      final session = GitBranchSession(
-        transport: transport,
-        store: MemoryGitObjectStore(),
-        branch: config.branch,
-        identity: _identity,
-      );
-      final found = await session.inspect();
-      final public = await transport.isPubliclyReadable();
+      await client.checkPushAccess();
+      final found = await client.inspect();
+      final public = await client.isPubliclyReadable();
       return GitConnectionReport(
         branchExists: found.exists,
         willBecomeDefault: found.willBecomeDefault,
         isPublic: public == true,
       );
     } finally {
-      transport.close();
+      client.close();
     }
   }
 
@@ -453,11 +469,11 @@ class GitStorageProvider
   Future<bool?> isPubliclyReadable() async {
     final config = await _loadConfig();
     if (config == null) return null;
-    final transport = _transportFactory(config);
+    final client = _probe(config);
     try {
-      return await transport.isPubliclyReadable();
+      return await client.isPubliclyReadable();
     } finally {
-      transport.close();
+      client.close();
     }
   }
 
@@ -538,7 +554,7 @@ class GitStorageProvider
   /// Commits [puts] together with every pending delete. Deletes that landed
   /// are done; when the push fails they stay pending and are listed again.
   Future<void> _commitWithDeletes(
-    GitBranchSession session, {
+    GitBranchClient session, {
     Map<String, GitPut> puts = const {},
     required String messagePrefix,
   }) async {
@@ -662,7 +678,7 @@ class GitStorageProvider
   /// records the outcome for the Cloud sync page: a reset the host refuses
   /// as a protected branch is shown there, since it otherwise only logs.
   Future<void> _resetIfDue(
-    GitBranchSession session, {
+    GitBranchClient session, {
     required bool force,
   }) async {
     final config = _cachedConfig;
@@ -752,7 +768,7 @@ class GitStorageProvider
   Future<bool> fileExists(String fileId) async =>
       (await getFileInfo(fileId)) != null;
 
-  Future<GitBranchSession> _sessionHolding(String fileId) async {
+  Future<GitBranchClient> _sessionHolding(String fileId) async {
     if (_hidden(fileId)) {
       throw GitException('$fileId was deleted.', code: GitErrorCode.notFound);
     }
