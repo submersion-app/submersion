@@ -78,6 +78,28 @@ class ProblemsTest(unittest.TestCase):
         )
         self.assertEqual(guard.problems(workflow(body)), [])
 
+    def test_a_workflow_level_release_secret_is_reported(self):
+        # Workflow-level env reaches every job, named environment or not.
+        env = "env:\n  KEY: ${{ secrets.STORE_KEY }}\n"
+        message = (
+            "workflow level: uses STORE_KEY; bind it in the job that needs it,"
+            " which can set `environment: release`"
+        )
+        covered = workflow("    environment: release\n" + STEP)
+        self.assertEqual(guard.problems(env + covered), [message])
+        self.assertEqual(guard.problems(covered + env), [message])
+
+    def test_a_workflow_level_repository_secret_passes(self):
+        env = "env:\n  # ${{ secrets.STORE_KEY }}\n  T: ${{ secrets.CODECOV_TOKEN }}\n"
+        self.assertEqual(
+            guard.problems(env + workflow("    environment: release\n" + STEP)), []
+        )
+
+    def test_declaring_a_called_workflows_secret_is_not_a_use(self):
+        declared = "on:\n  workflow_call:\n    secrets:\n      STORE_KEY:\n"
+        jobs = workflow("    environment: release\n" + STEP).partition("\n")[2]
+        self.assertEqual(guard.problems(declared + jobs), [])
+
     def test_names_are_listed_once_and_sorted(self):
         body = (
             "    steps:\n"

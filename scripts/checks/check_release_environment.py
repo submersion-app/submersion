@@ -9,6 +9,9 @@ a forgotten line would only show up as a failed or unsigned release build.
 A job that calls a reusable workflow is exempt: GitHub does not allow
 `environment` there. The called workflow's own jobs name it.
 
+A release secret at the workflow level (a top-level `env:`) is refused
+outright: it reaches every job, including those that name no environment.
+
 Pure stdlib, like check_ci_success_gate.py, whose job parser this reuses.
 
 Usage: check_release_environment.py [workflow.yml ...]
@@ -59,6 +62,23 @@ def _environment(body):
     return None
 
 
+def _release_secrets(lines):
+    """Return the sorted release secrets the lines use, comments aside."""
+    code = [line for line in lines if not line.lstrip().startswith("#")]
+    return sorted(set(_SECRET.findall("\n".join(code))) - REPOSITORY_SECRETS)
+
+
+def workflow_level_secrets(text):
+    """Return the release secrets used outside the `jobs:` block."""
+    outside, in_jobs = [], False
+    for line in text.splitlines():
+        if re.match(r"[^\s#]", line):
+            in_jobs = line.startswith("jobs:")
+        if not in_jobs:
+            outside.append(line)
+    return _release_secrets(outside)
+
+
 def release_jobs(text):
     """Return (job, [secret names], environment) for each job that uses one."""
     found = []
@@ -66,15 +86,20 @@ def release_jobs(text):
         body = [ln for ln in lines if not ln.lstrip().startswith("#")]
         if any(_USES.match(line) for line in body):
             continue
-        names = set(_SECRET.findall("\n".join(body))) - REPOSITORY_SECRETS
+        names = _release_secrets(body)
         if names:
-            found.append((job, sorted(names), _environment(body)))
+            found.append((job, names, _environment(body)))
     return found
 
 
 def problems(text):
-    """Return one message per job that uses a release secret unprotected."""
-    return [
+    """Return one message per place that uses a release secret unprotected."""
+    names = workflow_level_secrets(text)
+    found = [
+        f"workflow level: uses {', '.join(names)}; bind it in the job that"
+        f" needs it, which can set `environment: {ENVIRONMENT}`"
+    ] if names else []
+    return found + [
         f"{job}: uses {', '.join(names)} but does not set"
         f" `environment: {ENVIRONMENT}`"
         for job, names, environment in release_jobs(text)

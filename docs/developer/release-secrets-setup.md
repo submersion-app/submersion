@@ -25,7 +25,8 @@ environment:
 `deployment: false` keeps each build out of the repository's deployment list.
 A job that uses a release secret without naming the environment gets an empty
 value and no error from GitHub, so
-`scripts/checks/check_release_environment.py` fails CI for it. A job that
+`scripts/checks/check_release_environment.py` fails CI for it, and for a
+release secret in a workflow-level `env:`, which reaches every job. A job that
 calls a reusable workflow cannot name an environment; it passes the secrets
 on (`secrets: inherit`, or by name) and the called workflow's jobs name it.
 
@@ -37,9 +38,11 @@ builds use them:
 - `APPLE_DEVELOPMENT_CERTIFICATE_BASE64` and
   `APPLE_DEVELOPMENT_CERTIFICATE_PASSWORD`
 
-To run `build-all.yml` by hand from another branch, first add that branch
-under the environment's "Deployment branches and tags", and remove it
-afterwards.
+To run `build-all.yml` or `beta.yml` by hand from another branch, first add
+that branch under the environment's "Deployment branches and tags", and
+remove it afterwards. This includes a build-only Beta trial (`skip-publish`):
+its first job uses the environment too, so it is refused before the build
+starts.
 
 The web app's own site, <https://web.submersion.app>, needs the secret
 `WEB_DEPLOY_TOKEN` and the variable `GOOGLE_WEB_CLIENT_ID`; its setup is in
