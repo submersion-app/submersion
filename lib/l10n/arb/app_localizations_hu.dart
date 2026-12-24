@@ -58024,6 +58024,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get common_action_remove => 'Eltávolítás';
 
   @override
+  String common_action_removeNamed(String name) {
+    return '$name eltávolítása';
+  }
+
+  @override
   String get equipment_documents_linkedTitle => 'Csatolt fájlok';
 
   @override
@@ -73246,6 +73251,60 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_conflict_field_checkedOffAt => 'Kipipálva';
+
+  @override
+  String get trips_courses_add => 'Tanfolyam hozzáadása';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$days. nap',
+      one: '$days. nap',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return '$from–$to';
+  }
+
+  @override
+  String get trips_courses_noDays => 'Nincs kiválasztott nap';
+
+  @override
+  String get trips_courses_daysOutside =>
+      'A napjai az utazás dátumain kívül esnek';
+
+  @override
+  String get trips_courses_fromDives => 'A merüléseid alapján';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return 'Itt: $tripName';
+  }
+
+  @override
+  String get trips_courses_loggedDay =>
+      'Ezen a napon merülést naplóztál ehhez a tanfolyamhoz';
+
+  @override
+  String get trips_courses_errorLoading =>
+      'A tanfolyamok betöltése nem sikerült';
+
+  @override
+  String get courses_trips_add => 'Utazás hozzáadása';
+
+  @override
+  String get courses_trips_alreadyAdded => 'Már hozzáadva';
+
+  @override
+  String get courses_trips_errorLoading => 'Az utazások betöltése nem sikerült';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => 'Napok';
 
   @override
   String get dashboard_greeting_afternoon => 'Jó délutánt';

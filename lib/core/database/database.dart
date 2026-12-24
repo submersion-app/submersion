@@ -46,6 +46,7 @@ import 'package:submersion/core/database/tables/site_tables.dart';
 import 'package:submersion/core/database/tables/sync_tables.dart';
 import 'package:submersion/core/database/tables/tag_tables.dart';
 import 'package:submersion/core/database/tables/track_tables.dart';
+import 'package:submersion/core/database/tables/trip_course_tables.dart';
 import 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
 import 'package:submersion/core/database/tables/site_type_dive_type_tables.dart';
 import 'package:submersion/core/database/tables/dive_center_price_tables.dart';
@@ -98,6 +99,7 @@ export 'package:submersion/core/database/tables/site_tables.dart';
 export 'package:submersion/core/database/tables/sync_tables.dart';
 export 'package:submersion/core/database/tables/tag_tables.dart';
 export 'package:submersion/core/database/tables/track_tables.dart';
+export 'package:submersion/core/database/tables/trip_course_tables.dart';
 export 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
 export 'package:submersion/core/database/tables/site_type_dive_type_tables.dart';
 export 'package:submersion/core/database/tables/dive_center_price_tables.dart';
@@ -268,6 +270,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TripDayWeather,
     // A trip's site wish list (v409)
     TripSiteWishes,
+    // The courses taken on a trip (v520, issue #5913)
+    TripCourses,
     // The diver's site type to dive type mapping (v422, issue #2026)
     SiteTypeDiveTypes,
     // Trip cost lines (v414, issue #5286)
@@ -2248,10 +2252,15 @@ class AppDatabase extends _$AppDatabase {
     // true; the floor does not move. Numbered 513: main holds 500, and open
     // PRs that main has passed will take the next few.
     513,
+    // v520: trip_courses, the courses a diver takes on a trip and the days
+    // they run (issue #5913). A new synced table; the floor does not move.
+    // Renumbered from 493 as main passed it (#6014); numbered 520: PRs
+    // that main has passed will take the numbers before it.
+    520,
     // v530: dive_centers.opening_hours (issue #4667). A nullable column an
     // older peer omits, no backfill; the floor does not move. Renumbered
     // from 474 as main passed it, last by #6064; numbered 530: main holds
-    // 513 and open #6076 claims 520.
+    // 520.
     530,
   ];
 

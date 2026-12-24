@@ -59232,6 +59232,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get common_action_remove => 'إزالة';
 
   @override
+  String common_action_removeNamed(String name) {
+    return 'إزالة $name';
+  }
+
+  @override
   String get equipment_documents_linkedTitle => 'ملفات مرتبطة';
 
   @override
@@ -74881,6 +74886,60 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_checkedOffAt => 'مؤشَّر عليه';
+
+  @override
+  String get trips_courses_add => 'إضافة دورة';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'الأيام $days',
+      many: 'الأيام $days',
+      few: 'الأيام $days',
+      two: 'اليومان $days',
+      one: 'اليوم $days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return '$from إلى $to';
+  }
+
+  @override
+  String get trips_courses_noDays => 'لم يتم اختيار أيام';
+
+  @override
+  String get trips_courses_daysOutside => 'أيامها خارج تواريخ الرحلة';
+
+  @override
+  String get trips_courses_fromDives => 'من غطساتك';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return 'في $tripName';
+  }
+
+  @override
+  String get trips_courses_loggedDay => 'سجّلت غطسة لهذه الدورة في هذا اليوم';
+
+  @override
+  String get trips_courses_errorLoading => 'تعذر تحميل الدورات';
+
+  @override
+  String get courses_trips_add => 'إضافة رحلة';
+
+  @override
+  String get courses_trips_alreadyAdded => 'مضافة بالفعل';
+
+  @override
+  String get courses_trips_errorLoading => 'تعذر تحميل الرحلات';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => 'الأيام';
 
   @override
   String get dashboard_greeting_afternoon => 'مساء الخير';

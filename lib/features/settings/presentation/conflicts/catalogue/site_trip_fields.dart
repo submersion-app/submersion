@@ -682,4 +682,8 @@ final Map<String, ConflictField> siteTripOverrides = {
     (l) => l.settings_conflict_field_checkedOffAt,
     FieldKind.dateTime,
   ),
+  'tripCourses.days': ConflictField(
+    (l) => l.settings_conflict_field_tripCourses_days,
+    FieldKind.dayList,
+  ),
 };

@@ -91443,6 +91443,12 @@ abstract class AppLocalizations {
   /// **'Remove'**
   String get common_action_remove;
 
+  /// No description provided for @common_action_removeNamed.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove {name}'**
+  String common_action_removeNamed(String name);
+
   /// No description provided for @equipment_documents_linkedTitle.
   ///
   /// In en, this message translates to:
@@ -114501,6 +114507,84 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Checked off'**
   String get settings_conflict_field_checkedOffAt;
+
+  /// No description provided for @trips_courses_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add course'**
+  String get trips_courses_add;
+
+  /// No description provided for @trips_courses_days.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{Day {days}} other{Days {days}}}'**
+  String trips_courses_days(int count, String days);
+
+  /// No description provided for @trips_courses_dayRange.
+  ///
+  /// In en, this message translates to:
+  /// **'{from} to {to}'**
+  String trips_courses_dayRange(int from, int to);
+
+  /// No description provided for @trips_courses_noDays.
+  ///
+  /// In en, this message translates to:
+  /// **'No days chosen'**
+  String get trips_courses_noDays;
+
+  /// No description provided for @trips_courses_daysOutside.
+  ///
+  /// In en, this message translates to:
+  /// **'Its days are outside the trip\'s dates'**
+  String get trips_courses_daysOutside;
+
+  /// No description provided for @trips_courses_fromDives.
+  ///
+  /// In en, this message translates to:
+  /// **'From your dives'**
+  String get trips_courses_fromDives;
+
+  /// No description provided for @trips_courses_sideTrip.
+  ///
+  /// In en, this message translates to:
+  /// **'On {tripName}'**
+  String trips_courses_sideTrip(String tripName);
+
+  /// No description provided for @trips_courses_loggedDay.
+  ///
+  /// In en, this message translates to:
+  /// **'You logged a dive for this course on this day'**
+  String get trips_courses_loggedDay;
+
+  /// No description provided for @trips_courses_errorLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the courses'**
+  String get trips_courses_errorLoading;
+
+  /// No description provided for @courses_trips_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add trip'**
+  String get courses_trips_add;
+
+  /// No description provided for @courses_trips_alreadyAdded.
+  ///
+  /// In en, this message translates to:
+  /// **'Already added'**
+  String get courses_trips_alreadyAdded;
+
+  /// No description provided for @courses_trips_errorLoading.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load the trips'**
+  String get courses_trips_errorLoading;
+
+  /// No description provided for @settings_conflict_field_tripCourses_days.
+  ///
+  /// In en, this message translates to:
+  /// **'Days'**
+  String get settings_conflict_field_tripCourses_days;
 
   /// No description provided for @dashboard_greeting_afternoon.
   ///

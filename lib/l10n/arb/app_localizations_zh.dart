@@ -54771,6 +54771,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get common_action_remove => '移除';
 
   @override
+  String common_action_removeNamed(String name) {
+    return '移除$name';
+  }
+
+  @override
   String get equipment_documents_linkedTitle => '已链接的文件';
 
   @override
@@ -69053,6 +69058,57 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_checkedOffAt => '已勾选';
+
+  @override
+  String get trips_courses_add => '添加课程';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '第 $days 天',
+      one: '第 $days 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return '$from 至 $to';
+  }
+
+  @override
+  String get trips_courses_noDays => '未选择日期';
+
+  @override
+  String get trips_courses_daysOutside => '其日期不在行程日期内';
+
+  @override
+  String get trips_courses_fromDives => '来自你的潜水记录';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return '在 $tripName';
+  }
+
+  @override
+  String get trips_courses_loggedDay => '你在这一天记录了该课程的潜水';
+
+  @override
+  String get trips_courses_errorLoading => '无法加载课程';
+
+  @override
+  String get courses_trips_add => '添加行程';
+
+  @override
+  String get courses_trips_alreadyAdded => '已添加';
+
+  @override
+  String get courses_trips_errorLoading => '无法加载行程';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => '天数';
 
   @override
   String get dashboard_greeting_afternoon => '下午好';

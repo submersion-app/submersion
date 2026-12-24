@@ -57111,6 +57111,11 @@ class AppLocalizationsHe extends AppLocalizations {
   String get common_action_remove => 'הסר';
 
   @override
+  String common_action_removeNamed(String name) {
+    return 'הסרת $name';
+  }
+
+  @override
   String get equipment_documents_linkedTitle => 'קבצים מקושרים';
 
   @override
@@ -72172,6 +72177,57 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_checkedOffAt => 'סומן';
+
+  @override
+  String get trips_courses_add => 'הוסף קורס';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ימים $days',
+      one: 'יום $days',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return '$from עד $to';
+  }
+
+  @override
+  String get trips_courses_noDays => 'לא נבחרו ימים';
+
+  @override
+  String get trips_courses_daysOutside => 'הימים שלו מחוץ לתאריכי הטיול';
+
+  @override
+  String get trips_courses_fromDives => 'מהצלילות שלך';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return 'ב-$tripName';
+  }
+
+  @override
+  String get trips_courses_loggedDay => 'רשמת צלילה לקורס הזה ביום זה';
+
+  @override
+  String get trips_courses_errorLoading => 'לא ניתן לטעון את הקורסים';
+
+  @override
+  String get courses_trips_add => 'הוסף טיול';
+
+  @override
+  String get courses_trips_alreadyAdded => 'כבר נוסף';
+
+  @override
+  String get courses_trips_errorLoading => 'לא ניתן לטעון את הטיולים';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => 'ימים';
 
   @override
   String get dashboard_greeting_afternoon => 'צהריים טובים';
