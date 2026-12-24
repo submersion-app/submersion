@@ -145,11 +145,14 @@ simply prefer margin.
   "No-fly 0:00" when you are clear. See [The Dashboard](dashboard.md).
 - **Outside the app, on iPhone and iPad:** see the next section.
 
-Dive times are kept as the clock showed them at the dive site. Submersion reads
-them in the time zone of the dive's own position, or of its site, so the
-countdown stays right when you travel to another zone. A dive with no position
-is read in your device's current zone, so give it a site with a position before
-you fly across time zones.
+Dive times are kept as the clock showed them, without a time zone. Submersion
+reads them both in the zone of the dive's position (or of its site) and in your
+device's current zone, and counts from the later of the two. A flight east
+therefore takes nothing off your no-fly time, and neither does a phone that was
+still on home time when you surfaced. After a flight west, the countdown can run
+too long by the hours between the zones. A dive with no position is read in your
+device's zone alone, so give it a site with a position before you fly across
+time zones.
 
 ### On the Lock Screen, Home Screen and Apple Watch
 

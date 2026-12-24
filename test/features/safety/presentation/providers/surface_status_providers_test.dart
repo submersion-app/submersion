@@ -2,6 +2,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -34,14 +35,15 @@ class _FailedSettings extends MockSettingsNotifier {
   Future<void> get settingsLoaded async => throw StateError('no settings');
 }
 
-/// A dive in Cancun (UTC-5), given by its true end.
+/// A dive in American Samoa (UTC-11), given by its true end. No phone reads
+/// its digits as a later instant, whatever zone the suite runs in.
 NoFlyDiveInput _dive(DateTime endUtc, {bool deco = false, DateTime? since}) =>
     NoFlyDiveInput(
-      endTime: endUtc.subtract(const Duration(hours: 5)),
+      endTime: endUtc.subtract(const Duration(hours: 11)),
       hadDecoObligation: deco,
-      latitude: 21.16,
-      longitude: -86.85,
-      inWaterSince: since?.subtract(const Duration(hours: 5)),
+      latitude: -14.28,
+      longitude: -170.70,
+      inWaterSince: since?.subtract(const Duration(hours: 11)),
     );
 
 void main() {
@@ -95,6 +97,28 @@ void main() {
       expect(status.inWaterSince, isNull);
     },
   );
+
+  test('knows the last dive by its end on the site clock', () async {
+    // Kiritimati (UTC+14) reads no later than any phone.
+    final digits = DateTime.utc(2026, 12, 23, 12);
+    final onPhone = fromWallClockUtc(digits).toUtc();
+    final container = containerWith([
+      NoFlyDiveInput(
+        endTime: digits,
+        hadDecoObligation: true,
+        latitude: 1.87,
+        longitude: -157.43,
+      ),
+    ]);
+
+    final status = await withClock(
+      Clock.fixed(onPhone.add(const Duration(minutes: 5))),
+      () => container.read(surfaceStatusProvider.future),
+    );
+
+    expect(status!.lastDiveEnd, onPhone);
+    expect(status.lastDiveSiteEnd, DateTime.utc(2026, 12, 22, 22));
+  });
 
   test('keeps the last dive end once the window is over', () async {
     final status = await read(containerWith([_dive(ago(20))]));

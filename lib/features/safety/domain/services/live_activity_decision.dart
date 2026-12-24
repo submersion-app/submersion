@@ -18,7 +18,8 @@ enum LiveActivityAction { nothing, start, update, end }
 class LiveActivityMemory extends Equatable {
   final DateTime? startedAt;
 
-  /// The end of the dive the running one was last shown for.
+  /// The end of the dive the running one was last shown for, by the clock of
+  /// its site, as is [dismissedDiveEnd].
   final DateTime? shownDiveEnd;
 
   /// The end of the dive whose activity the diver swiped away.
@@ -57,7 +58,8 @@ LiveActivityDecision decideLiveActivity({
   required LiveActivityMemory memory,
   required DateTime now,
 }) {
-  final diveEnd = status.lastDiveEnd;
+  // By the site's clock: the phone landing in another zone is no new dive.
+  final diveEnd = status.lastDiveSiteEnd;
   final wanted = enabled && status.phaseAt(now) == SurfacePhase.noFly;
   if (!wanted || diveEnd == null) {
     if (presence == LiveActivityPresence.none) {

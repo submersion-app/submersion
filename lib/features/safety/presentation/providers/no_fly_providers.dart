@@ -81,9 +81,8 @@ const _zoneSpread = Duration(days: 2);
 /// before a guideline interval is added: compared against the true UTC
 /// instant as stored, a dive that just surfaced east of UTC looked like a
 /// future dive and was ignored (issue #2587), and interval arithmetic on
-/// clock digits is an hour off across a DST change. Each is read in the zone
-/// it took place in, not the phone's, or a flight would move the deadline
-/// (issue #5255).
+/// clock digits is an hour off across a DST change. [noFlyEndInstant] says in
+/// which zone each is read (issue #5255).
 ///
 /// The query compares stored digits, so its bound is padded to cover any two
 /// zones; [NoFlyService.evaluate] applies the exact lookback.
@@ -106,7 +105,8 @@ Future<List<NoFlyDiveInput>> recentNoFlyDives(
         hadDecoObligation: dive.hadDecoObligation,
         latitude: dive.latitude,
         longitude: dive.longitude,
-        inWaterSince: noFlyInWaterInstant(dive),
+        inWaterSince: noFlyInWaterInstant(dive, now: now),
+        siteEndTime: noFlySiteEndInstant(dive),
       ),
   ];
 }

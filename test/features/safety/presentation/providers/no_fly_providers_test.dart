@@ -170,36 +170,60 @@ void main() {
   });
 
   group('after a flight', () {
-    // Surfaced at 14:20 in Cancun (UTC-5), 19:20 UTC. The expectations are
-    // true instants, so they mean the same whatever zone the suite runs in:
-    // that is the zone the phone has flown to.
+    // Surfaced at 14:20 in American Samoa (UTC-11), 01:20 UTC the next day.
+    // No phone reads those digits as a later instant, so the expectations
+    // hold in whatever zone the suite runs: the one the phone has flown to.
     final dive = NoFlyDiveInput(
       endTime: DateTime.utc(2026, 12, 23, 14, 20),
       hadDecoObligation: true,
-      latitude: 21.16,
-      longitude: -86.85,
+      latitude: -14.28,
+      longitude: -170.70,
     );
 
     test('the deadline stays where it was', () async {
       final container = containerFor(_StubDiveRepository([dive]));
 
       final status = await withClock(
-        Clock.fixed(DateTime.utc(2026, 12, 24, 8)),
+        Clock.fixed(DateTime.utc(2026, 12, 24, 14)),
         () => container.read(noFlyStatusProvider.future),
       );
 
-      expect(status!.until, DateTime.utc(2026, 12, 24, 19, 20));
+      expect(status!.until, DateTime.utc(2026, 12, 25, 1, 20));
     });
 
     test('a dive minutes ago is not taken for one in the future', () async {
       final container = containerFor(_StubDiveRepository([dive]));
 
       final status = await withClock(
-        Clock.fixed(DateTime.utc(2026, 12, 23, 19, 25)),
+        Clock.fixed(DateTime.utc(2026, 12, 24, 1, 25)),
         () => container.read(noFlyStatusProvider.future),
       );
 
-      expect(status!.until, DateTime.utc(2026, 12, 24, 19, 20));
+      expect(status!.until, DateTime.utc(2026, 12, 25, 1, 20));
+    });
+
+    test('a phone behind the site gives the later end', () async {
+      // Kiritimati (UTC+14): every phone zone reads the digits as the same
+      // instant or a later one.
+      final surfaced = DateTime.utc(2026, 12, 23, 14, 20);
+      final onPhone = fromWallClockUtc(surfaced).toUtc();
+      final container = containerFor(
+        _StubDiveRepository([
+          NoFlyDiveInput(
+            endTime: surfaced,
+            hadDecoObligation: true,
+            latitude: 1.87,
+            longitude: -157.43,
+          ),
+        ]),
+      );
+
+      final status = await withClock(
+        Clock.fixed(onPhone.add(const Duration(minutes: 5))),
+        () => container.read(noFlyStatusProvider.future),
+      );
+
+      expect(status!.until, onPhone.add(const Duration(hours: 24)));
     });
 
     test('the query reaches back across any two zones', () async {

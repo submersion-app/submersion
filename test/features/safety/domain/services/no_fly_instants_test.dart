@@ -7,8 +7,13 @@ import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 void main() {
   final now = DateTime.utc(2026, 12, 23, 22);
 
+  /// The clock of a phone [hours] ahead of UTC, whatever zone the suite runs
+  /// in.
+  DateTime Function(DateTime) phoneAt(int hours) =>
+      (wallClock) => wallClock.subtract(Duration(hours: hours));
+
   test('reads the end in the zone of the dive position', () {
-    // 14:20 in Cancun (UTC-5) is 19:20 UTC, whatever zone the phone is in.
+    // 14:20 in Cancun (UTC-5) is 19:20 UTC.
     final dive = NoFlyDiveInput(
       endTime: DateTime.utc(2026, 12, 23, 14, 20),
       hadDecoObligation: true,
@@ -16,7 +21,10 @@ void main() {
       longitude: -86.85,
     );
 
-    expect(noFlyEndInstant(dive, now: now), DateTime.utc(2026, 12, 23, 19, 20));
+    expect(
+      noFlyEndInstant(dive, now: now, onPhone: phoneAt(-5)),
+      DateTime.utc(2026, 12, 23, 19, 20),
+    );
   });
 
   test('falls back to the phone zone without a position', () {
@@ -65,7 +73,10 @@ void main() {
       longitude: 177.4,
     );
 
-    expect(noFlyEndInstant(dive, now: now), DateTime.utc(2026, 12, 23, 20));
+    expect(
+      noFlyEndInstant(dive, now: now, onPhone: phoneAt(12)),
+      DateTime.utc(2026, 12, 23, 20),
+    );
   });
 
   test('reads the entry of an open draft in the zone of its position', () {
@@ -77,7 +88,10 @@ void main() {
       inWaterSince: DateTime.utc(2026, 12, 23, 16),
     );
 
-    expect(noFlyInWaterInstant(dive), DateTime.utc(2026, 12, 23, 21));
+    expect(
+      noFlyInWaterInstant(dive, now: now, onPhone: phoneAt(-5)),
+      DateTime.utc(2026, 12, 23, 21),
+    );
   });
 
   test('a surfaced dive has no in-water time', () {
@@ -86,6 +100,87 @@ void main() {
       hadDecoObligation: false,
     );
 
-    expect(noFlyInWaterInstant(dive), isNull);
+    expect(noFlyInWaterInstant(dive, now: now), isNull);
+  });
+
+  group('where the site and the phone are on different clocks', () {
+    // Off the Maldives (UTC+5).
+    NoFlyDiveInput maldives({DateTime? end, DateTime? since}) => NoFlyDiveInput(
+      endTime: end ?? DateTime.utc(2026, 12, 23, 11),
+      hadDecoObligation: true,
+      latitude: 4.17,
+      longitude: 73.51,
+      inWaterSince: since,
+    );
+
+    test('a dive timed by a phone still on home time keeps its end', () {
+      // Surfaced tapped at 11:00 on a phone at UTC-5: 16:00 UTC, not the
+      // 06:00 UTC the site's clock would make it.
+      expect(
+        noFlyEndInstant(maldives(), now: now, onPhone: phoneAt(-5)),
+        DateTime.utc(2026, 12, 23, 16),
+      );
+    });
+
+    test('a site taken for the country across the water loses no hour', () {
+      // Jackson Reef, Egypt (UTC+2 in winter), resolves to Saudi time.
+      final dive = NoFlyDiveInput(
+        endTime: DateTime.utc(2026, 12, 23, 14, 20),
+        hadDecoObligation: false,
+        latitude: 28.0075,
+        longitude: 34.4720,
+      );
+
+      expect(
+        noFlyEndInstant(dive, now: now, onPhone: phoneAt(2)),
+        DateTime.utc(2026, 12, 23, 12, 20),
+      );
+    });
+
+    test('a flight east takes nothing off', () {
+      expect(
+        noFlyEndInstant(maldives(), now: now, onPhone: phoneAt(9)),
+        DateTime.utc(2026, 12, 23, 6),
+      );
+    });
+
+    test('a phone reading later than now cannot be the end', () {
+      expect(
+        noFlyEndInstant(
+          maldives(end: DateTime.utc(2026, 12, 23, 18)),
+          now: now,
+          onPhone: phoneAt(-5),
+        ),
+        DateTime.utc(2026, 12, 23, 13),
+      );
+    });
+
+    test('a phone reading of exactly now counts', () {
+      expect(
+        noFlyEndInstant(
+          maldives(end: DateTime.utc(2026, 12, 23, 17)),
+          now: now,
+          onPhone: phoneAt(-5),
+        ),
+        now,
+      );
+    });
+
+    test('an open draft began when the phone says it did', () {
+      // Entered water tapped an hour ago: the site's clock would make it
+      // eleven, and the widget would ask whether the diver surfaced.
+      expect(
+        noFlyInWaterInstant(
+          maldives(since: DateTime.utc(2026, 12, 23, 16)),
+          now: now,
+          onPhone: phoneAt(-5),
+        ),
+        DateTime.utc(2026, 12, 23, 21),
+      );
+    });
+
+    test('the end by the site alone does not follow the phone', () {
+      expect(noFlySiteEndInstant(maldives()), DateTime.utc(2026, 12, 23, 6));
+    });
   });
 }

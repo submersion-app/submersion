@@ -16,8 +16,8 @@ Screen, in the Dynamic Island and in the Apple Watch Smart Stack.
   surface interval for up to 48 h.
 - An opt-in Live Activity for the first hours after a dive.
 - Both numbers tick on their own, without the app running.
-- No-fly time that stays right after a flight across time zones, here and on the
-  screens that already show it.
+- No-fly time that never comes out too short after a flight across time zones,
+  here and on the screens that already show it.
 
 **Not in this change**
 
@@ -142,8 +142,18 @@ them in the phone's current zone, so a flight moves the result: a dive ending at
 west adds time or, if the shift is larger than the time since surfacing, puts the
 dive in the future and drops the restriction.
 
-- Read the digits in the zone of the dive's entry position, else its site, else
-  the phone's zone. A stored 0,0 (or a pair off the globe) is no position.
+- Read the digits twice: in the zone of the dive's entry position (else its
+  site), and in the phone's zone. The later reading counts, unless the phone's is
+  still to come. With no position there is only the phone's. A stored 0,0 (or a
+  pair off the globe) is no position.
+- Decided by the maintainer after review, in place of the site's zone alone. That
+  one ended a restriction early in two cases: a dive timed by a phone that was on
+  another zone's time (a liveaboard with no signal), and a position that resolves
+  to the country across the water (Jackson Reef, Egypt, to Saudi time).
+- **The price.** After a flight west the phone's reading is the later one, so the
+  restriction runs long by the difference between the zones, as it did before.
+- The Live Activity tells one dive from the next by the site's reading alone, so
+  landing in the west does not bring back one that was swiped away.
   `DiveWorkoutMapper` already does this for Apple Health, with
   `SiteTimeZone`.
 - The fix sits in `activeNoFlyStatus`, so the no-fly page, the home screen, the
@@ -245,7 +255,8 @@ Activities are off for Submersion in iOS Settings, the row says so.
 - **Dart unit tests:** the status (open draft, window over, 48 h edge, diver
   switch, DST and zones east and west of UTC), every row of the rules table, and
   the never-publish cases.
-- **Time-zone tests:** the phone moving east and west after a dive with an entry
+- **Time-zone tests:** a phone on another zone's time during the dive; the phone
+  moving east and west after a dive with an entry
   position, with only a site, and with neither; and across the date line.
 - **Agreement test:** for the same dives, the published deadline equals
   `noFlyStatusProvider`'s.

@@ -33,12 +33,17 @@ class NoFlyDiveInput {
   /// (issue #637). Null for a dive that is over.
   final DateTime? inWaterSince;
 
+  /// [endTime] by the clock of the dive site alone, once the stored times
+  /// have been read as instants. Null before.
+  final DateTime? siteEndTime;
+
   const NoFlyDiveInput({
     required this.endTime,
     required this.hadDecoObligation,
     this.latitude,
     this.longitude,
     this.inWaterSince,
+    this.siteEndTime,
   });
 }
 

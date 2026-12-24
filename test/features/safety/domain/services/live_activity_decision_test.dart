@@ -118,6 +118,19 @@ void main() {
       );
     });
 
+    test('and when the phone lands further west, where it reads the end '
+        'later', () {
+      final landed = surfaced(
+        end.add(const Duration(hours: 7)),
+      ).copyWith(lastDiveSiteEnd: () => end);
+      final later = after(const Duration(hours: 10));
+
+      expect(
+        decide(status: landed, memory: dismissed, now: later).action,
+        LiveActivityAction.nothing,
+      );
+    });
+
     test('until the next dive', () {
       final decision = decide(
         status: surfaced(end.add(const Duration(minutes: 11))),

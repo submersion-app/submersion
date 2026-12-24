@@ -48,13 +48,17 @@ SurfaceStatus _surfaceStatus(
   required DateTime now,
 }) {
   final inWaterSince = _latest(dives.map((dive) => dive.inWaterSince));
+  NoFlyDiveInput? last;
+  for (final dive in dives) {
+    if (dive.inWaterSince == null &&
+        NoFlyService.isRecent(dive.endTime, now: now) &&
+        (last == null || dive.endTime.isAfter(last.endTime))) {
+      last = dive;
+    }
+  }
   return SurfaceStatus(
-    lastDiveEnd: _latest([
-      for (final dive in dives)
-        if (dive.inWaterSince == null &&
-            NoFlyService.isRecent(dive.endTime, now: now))
-          dive.endTime,
-    ]),
+    lastDiveEnd: last?.endTime,
+    lastDiveSiteEnd: last?.siteEndTime,
     noFly: inWaterSince != null
         ? null
         : const NoFlyService().evaluate(dives: dives, preset: preset, now: now),
