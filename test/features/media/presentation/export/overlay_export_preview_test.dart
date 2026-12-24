@@ -19,6 +19,10 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import 'package:submersion/features/media/domain/overlay_export/exported_divers.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/entities/track_sample.dart';
+
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 import '../../../species_id/data/identification_fixtures.dart';
@@ -265,6 +269,134 @@ void main() {
       await pumpAt(tester, 1500);
       expect(find.byType(TrackPill), findsOneWidget);
       expect(pillOpacities(tester).where((o) => o < 1), isEmpty);
+    });
+  });
+
+  group('named divers in the preview (issue #5887)', () {
+    const box = IdentificationBox(x: 0.5, y: 0.3, width: 0.2, height: 0.5);
+    final diver = ExportedDiverTrack(
+      trackId: 't',
+      path: [
+        for (var ms = 1000; ms <= 3000; ms += 250)
+          TrackSample(ms: ms, box: box),
+      ],
+      names: const [DiverNameMoment(ms: 2000, name: 'Sam')],
+    );
+
+    Future<void> pump(
+      WidgetTester tester, {
+      required MediaItem item,
+      required OverlaySources sources,
+      required bool divers,
+    }) async {
+      final overrides = await getBaseOverrides();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            ...overrides.cast<Override>(),
+            transcodeEngineProvider.overrideWithValue(_FakeEngine()),
+            resolvedFilePathProvider.overrideWith(
+              (ref, item) async => item.localPath,
+            ),
+            videoFileAccessProvider.overrideWithValue(
+              <R>({path, bookmarkRef, required read}) async =>
+                  path == null ? null : read(path),
+            ),
+            resolvedFullResolutionProvider.overrideWith(
+              (ref, item) async => const ResolvedAssetResult(
+                status: ResolutionStatus.unavailable,
+              ),
+            ),
+          ],
+          child: MaterialApp(
+            locale: const Locale('en'),
+            localizationsDelegates: AppLocalizations.localizationsDelegates,
+            supportedLocales: AppLocalizations.supportedLocales,
+            home: Scaffold(
+              body: SizedBox(
+                width: 300,
+                child: OverlayExportPreview(
+                  item: item,
+                  sources: sources,
+                  choices: OverlayExportChoices(
+                    face: false,
+                    profile: false,
+                    divers: divers,
+                  ),
+                  positionMs: 2000,
+                  onFaceMoved: (_) {},
+                  onProfileMoved: (_) {},
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      for (var i = 0; i < 3; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 50)),
+        );
+        await tester.pump();
+      }
+    }
+
+    Finder personMarker() =>
+        find.byWidgetPredicate((w) => w is TrackDot && w.icon == Icons.person);
+
+    testWidgets('a named diver in a clip, with diver names on', (tester) async {
+      await pump(
+        tester,
+        item: _video('a'),
+        sources: OverlaySources(
+          diverTracks: [diver],
+          species: [track('f', confident: true, startMs: 1500, endMs: 2500)],
+          units: const AppSettings(),
+        ),
+        divers: true,
+      );
+      expect(find.widgetWithText(TrackPill, 'Sam'), findsOneWidget);
+      expect(personMarker(), findsOneWidget);
+      // The fish keeps its own pill beside the diver's.
+      expect(find.byType(TrackPill), findsNWidgets(2));
+    });
+
+    testWidgets('none with diver names off; the fish stays', (tester) async {
+      await pump(
+        tester,
+        item: _video('a'),
+        sources: OverlaySources(
+          diverTracks: [diver],
+          species: [track('f', confident: true, startMs: 1500, endMs: 2500)],
+          units: const AppSettings(),
+        ),
+        divers: false,
+      );
+      expect(find.widgetWithText(TrackPill, 'Sam'), findsNothing);
+      expect(personMarker(), findsNothing);
+      expect(find.byType(TrackPill), findsOneWidget);
+    });
+
+    testWidgets('a photo\'s named diver', (tester) async {
+      await pump(
+        tester,
+        item: MediaItem(
+          id: 'p1',
+          mediaType: MediaType.photo,
+          sourceType: MediaSourceType.platformGallery,
+          takenAt: DateTime.utc(2026),
+          createdAt: DateTime.utc(2026),
+          updatedAt: DateTime.utc(2026),
+          width: 1600,
+          height: 900,
+        ),
+        sources: const OverlaySources(
+          diverMarks: [ExportedDiverMark(box: box, name: 'Me')],
+          units: AppSettings(),
+        ),
+        divers: true,
+      );
+      expect(find.widgetWithText(TrackPill, 'Me'), findsOneWidget);
+      expect(personMarker(), findsOneWidget);
     });
   });
 }

@@ -10,12 +10,14 @@ import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_layout.dart';
 import 'package:submersion/features/media/presentation/export/overlay_timeline_builder.dart';
+import 'package:submersion/features/media/presentation/export/diver_label_runs.dart';
 import 'package:submersion/features/media/presentation/export/species_label_runs.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
 import 'package:submersion/features/media/presentation/widgets/color_corrected.dart';
 import 'package:submersion/features/media/presentation/widgets/mini_dive_profile_overlay.dart';
 import 'package:submersion/features/media/presentation/widgets/perdix_overlay/perdix_face.dart';
+import 'package:submersion/features/species_id/domain/services/track_labels.dart';
 import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -173,6 +175,7 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
                   ),
                 ),
                 ..._species(frame, layout),
+                ..._divers(frame, layout),
                 if (widget.choices.profile) ?_profile(frame, layout, scheme),
                 if (widget.choices.face) ?_face(frame, layout, scheme),
               ],
@@ -234,59 +237,92 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
               (run.label, run.keys.single),
           ];
     final l10n = context.l10n;
-    final scale = layout.scale;
     return [
-      for (final (label, key) in keys) ...[
-        Positioned(
-          left: key.dot.dx - 0.75 * scale,
-          top: key.pillBelow
-              ? key.dot.dy
-              : key.pillCentre.dy + TrackLabelGeometry.pillHeight * scale / 2,
-          // None when the pill sits over its dot (held at the frame's edge).
-          height: math.max(
-            0,
-            (key.dot.dy - key.pillCentre.dy).abs() -
-                TrackLabelGeometry.pillHeight * scale / 2,
-          ),
-          width: 1.5 * scale,
-          child: _faded(label.opacity, const TrackLine()),
-        ),
-        Positioned(
-          left: key.dot.dx,
-          top: key.dot.dy,
-          child: FractionalTranslation(
-            translation: const Offset(-0.5, -0.5),
-            child: _faded(
-              label.opacity,
-              Transform.scale(scale: scale, child: const TrackDot()),
+      for (final (label, key) in keys)
+        ..._labelParts(
+          key,
+          layout.scale,
+          label.opacity,
+          const TrackDot(),
+          TrackPill(
+            name: exportPillName(
+              l10n,
+              label,
+              sources.speciesNames,
+              sources.packNames,
             ),
+            kind: label.kind,
           ),
         ),
-        Positioned(
-          left: key.pillCentre.dx,
-          top: key.pillCentre.dy,
-          child: FractionalTranslation(
-            translation: const Offset(-0.5, -0.5),
-            child: _faded(
-              label.opacity,
-              Transform.scale(
-                scale: scale,
-                child: TrackPill(
-                  name: exportPillName(
-                    l10n,
-                    label,
-                    sources.speciesNames,
-                    sources.packNames,
-                  ),
-                  kind: label.kind,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
     ];
   }
+
+  /// The named divers (issue #5887), as the export draws them: a person
+  /// marker, a line and the name in a pill, never faded.
+  List<Widget> _divers(Size frame, OverlayLayout layout) {
+    final sources = widget.sources;
+    if (!widget.choices.divers || sources == null) return const [];
+    final scale = layout.scale;
+    final keys = widget.item.isVideo
+        ? diverKeysAt(
+            tracks: sources.diverTracks,
+            ms: widget.positionMs,
+            frame: frame,
+            scale: scale,
+          )
+        : [
+            for (final run in photoDiverRuns(
+              marks: sources.diverMarks,
+              frame: frame,
+              scale: scale,
+            ))
+              (run.name, run.keys.single),
+          ];
+    return [
+      for (final (name, key) in keys)
+        ..._labelParts(
+          key,
+          scale,
+          1,
+          const TrackDot(icon: Icons.person),
+          TrackPill(name: name, kind: TrackLabelKind.accepted),
+        ),
+    ];
+  }
+
+  /// One label at [key]: the line from its [marker] to its [pill], each
+  /// drawn at [scale] and [opacity].
+  List<Widget> _labelParts(
+    LabelKey key,
+    double scale,
+    double opacity,
+    Widget marker,
+    Widget pill,
+  ) => [
+    Positioned(
+      left: key.dot.dx - 0.75 * scale,
+      top: key.pillBelow
+          ? key.dot.dy
+          : key.pillCentre.dy + TrackLabelGeometry.pillHeight * scale / 2,
+      // None when the pill sits over its dot (held at the frame's edge).
+      height: math.max(
+        0,
+        (key.dot.dy - key.pillCentre.dy).abs() -
+            TrackLabelGeometry.pillHeight * scale / 2,
+      ),
+      width: 1.5 * scale,
+      child: _faded(opacity, const TrackLine()),
+    ),
+    for (final (centre, child) in [(key.dot, marker), (key.pillCentre, pill)])
+      Positioned(
+        left: centre.dx,
+        top: centre.dy,
+        child: FractionalTranslation(
+          translation: const Offset(-0.5, -0.5),
+          child: _faded(opacity, Transform.scale(scale: scale, child: child)),
+        ),
+      ),
+  ];
 
   /// [child] at [opacity], as the viewer draws a label fading in or out
   /// (issue #5375).
