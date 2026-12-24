@@ -6245,6 +6245,17 @@ class AppLocalizationsZh extends AppLocalizations {
   String get courses_label_cost => '费用';
 
   @override
+  String get courses_label_plannedCost => '计划费用';
+
+  @override
+  String courses_costFromTrip(String name) {
+    return '来自 $name';
+  }
+
+  @override
+  String get courses_costSetByTrip => '行程费用决定了此课程的费用。此处输入的金额不会计算。';
+
+  @override
   String get courses_label_location => '位置';
 
   @override
@@ -21629,6 +21640,13 @@ class AppLocalizationsZh extends AppLocalizations {
       'Submersion 转入后台时视频准备已停止。请重新分享以重新开始。';
 
   @override
+  String get media_share_browserNoStorage =>
+      '此浏览器窗口无法在下载过程中存储视频。请在普通(非隐私)窗口中重试。';
+
+  @override
+  String get media_share_browserNoRoom => '浏览器可用存储空间不足,无法下载此视频。';
+
+  @override
   String get media_overlayExport_action => '带叠加层导出';
 
   @override
@@ -21688,7 +21706,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get media_overlayExport_noVideoHere => 'Linux 上不支持导出视频';
+  String get media_overlayExport_noVideoHere => '导出视频需要带 x264 的 ffmpeg。请安装后重试。';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {
@@ -27658,6 +27676,12 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveCount => '潜水次数';
+
+  @override
+  String get settings_conflict_field_divesEach => '每份潜水次数';
+
+  @override
+  String get settings_conflict_field_tripCostId => '费用项目';
 
   @override
   String get settings_conflict_field_diveDetailLayout => '潜水详情布局';
@@ -43978,6 +44002,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_unavailablePlaceholder_accessDenied => '无照片库访问权限';
+
+  @override
+  String get media_unavailablePlaceholder_fileAccessDenied => '无此文件的访问权限';
 
   @override
   String get media_unavailablePlaceholder_limitedAccess => '不在已允许的照片中';
@@ -69145,7 +69172,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_costFromPriceList => '来自中心的价格表';
 
   @override
+  String diveLog_edit_costSetByPackage(String name, String amount) {
+    return '$name 决定了此次潜水的费用（$amount）。此处输入的金额不会计算。';
+  }
+
+  @override
   String get diveLog_detail_label_cost => '费用';
+
+  @override
+  String get diveLog_detail_label_plannedCost => '计划费用';
+
+  @override
+  String diveLog_detail_costFrom(String name) {
+    return '来自 $name';
+  }
 
   @override
   String get trips_detail_tab_costs => '费用';
@@ -69199,6 +69239,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_costs_errorLoading => '无法加载费用';
 
   @override
+  String trips_costs_diveName(int number) {
+    return '潜水 $number';
+  }
+
+  @override
+  String get trips_costs_diveUnnumbered => '一次潜水';
+
+  @override
+  String trips_costs_divesUsedShort(int used, int covered, int left) {
+    return '已用 $used/$covered 次潜水，剩余 $left';
+  }
+
+  @override
+  String trips_costs_divesOver(int used, int covered) {
+    return '$covered 潜套餐用了 $used 次';
+  }
+
+  @override
+  String trips_costs_moreAtCenter(int count) {
+    return '该中心还有 $count 次潜水';
+  }
+
+  @override
+  String trips_costs_packageDivesLeft(int count) {
+    return '套餐剩余 $count 次潜水';
+  }
+
+  @override
+  String trips_costs_diveOnParentLine(String line, String trip) {
+    return '计入 $line，$trip';
+  }
+
+  @override
   String get trips_costs_sheetTitleNew => '新费用项';
 
   @override
@@ -69224,6 +69297,81 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trips_costs_quantityInvalid => '请输入大于零的数量';
+
+  @override
+  String get trips_costs_divesEachLabel => '每份潜水次数';
+
+  @override
+  String get trips_costs_divesEachInvalid => '请输入 1 或以上的整数';
+
+  @override
+  String trips_costs_divesEachFromPrice(int count) {
+    return '使用价目表中的 $count';
+  }
+
+  @override
+  String trips_costs_divesInAll(int count, String amount) {
+    return '共 $count 次潜水，每潜 $amount';
+  }
+
+  @override
+  String get trips_costs_divesRow => '潜水';
+
+  @override
+  String trips_costs_divesUsed(int used, int covered, int left, String amount) {
+    return '已用 $used/$covered，剩余 $left（$amount）';
+  }
+
+  @override
+  String trips_costs_divesReleased(int count) {
+    return '保存后将释放 $count 次潜水';
+  }
+
+  @override
+  String get trips_costs_chooseDives => '此套餐的潜水';
+
+  @override
+  String trips_costs_chooseCount(int ticked, int covered) {
+    return '$ticked / $covered';
+  }
+
+  @override
+  String get trips_costs_allUsed => '所有潜水均已使用。取消勾选一次即可更换。';
+
+  @override
+  String trips_costs_tooMany(int count) {
+    return '取消勾选 $count 次以符合套餐';
+  }
+
+  @override
+  String get trips_costs_tickCenter => '勾选该中心的潜水';
+
+  @override
+  String trips_costs_ownCostSetAside(String amount) {
+    return '有单独费用（$amount），计入套餐时不计算';
+  }
+
+  @override
+  String trips_costs_ownCostUntilPaid(String amount) {
+    return '有单独费用（$amount），付款前仍计算';
+  }
+
+  @override
+  String trips_costs_onOtherLine(String name) {
+    return '已计入 $name';
+  }
+
+  @override
+  String get trips_costs_noLoggedDives => '此行程还没有已记录的潜水';
+
+  @override
+  String get trips_costs_useDives => '使用这些潜水';
+
+  @override
+  String get trips_costs_courseLabel => '课程（可选）';
+
+  @override
+  String get trips_costs_noCourse => '无';
 
   @override
   String get trips_costs_estimate_center => '潜水中心';
@@ -70931,4 +71079,80 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => '美国';
+
+  @override
+  String get voiceActions_lastDive_today => '今天';
+
+  @override
+  String get voiceActions_lastDive_yesterday => '昨天';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return '$date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when，$site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text，$detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 分钟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text。';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你今年记录了 $count 次潜水。',
+      zero: '你今年还没有记录潜水。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => '你还没有记录任何潜水。';
+
+  @override
+  String get voiceActions_locked => 'Submersion 已锁定。请打开应用查看你的潜水记录。';
+
+  @override
+  String get voiceActions_demoMode => 'Submersion 正在显示示例日志。请打开应用查看你的潜水记录。';
+
+  @override
+  String get voiceActions_unreadable => 'Submersion 现在无法读取你的日志。请打开应用后重试。';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'Siri 无法读取保存在你所选文件夹中的日志。请打开应用查看你的潜水记录。';
+
+  @override
+  String get voiceActions_upgradePending => '请先打开一次 Submersion 完成更新，然后再问一次。';
 }

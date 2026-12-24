@@ -89,11 +89,18 @@ extension RungsFromV454 on AppDatabase {
     if (from < 468) await _assertMediaDiverDismissalVideoPosition();
     if (from < 468) await reportProgress();
 
-    // v477 (issue #6062): diver_settings.auto_trip_cover, whether a trip
+    // v477 (issue #5959): trip_costs.dives_each and course_id, and
+    // trip_cost_dives, the dives that used a cost line. Nullable columns and
+    // a new synced table, no backfill, re-asserted in beforeOpen. The floor
+    // does not move. Renumbered from 467 as main passed it.
+    if (from < 477) await _assertTripCostDivesSchema();
+    if (from < 477) await reportProgress();
+
+    // v478 (issue #6062): diver_settings.auto_trip_cover, whether a trip
     // with no chosen cover shows one of its own photos. Not null, default
     // true, re-asserted in beforeOpen; the floor does not move. Numbered
-    // 477: main holds 468, and open PRs claim 467 and 469 to 476.
-    if (from < 477) await _assertAutoTripCoverColumn();
-    if (from < 477) await reportProgress();
+    // 478: main holds 477, and open PRs claim 469 to 476.
+    if (from < 478) await _assertAutoTripCoverColumn();
+    if (from < 478) await reportProgress();
   }
 }

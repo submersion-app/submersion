@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/core/services/database_file_turn.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/security/database_encryption_migrator.dart';
 import 'package:submersion/core/services/security/database_security_key_store.dart';
@@ -276,21 +277,27 @@ class DatabaseSecurityService {
         'pre_encrypt_${_timestamp()}.db',
       );
       await DatabaseService.instance.backup(backupPath);
-      await DatabaseService.instance.close(strict: true);
     }
 
-    onPhase?.call('encrypt');
-    final keyHex = await deriveDbKeyHex(mlk);
-    await m.encryptInPlace(dbPath: dbPath, keyHex: keyHex);
+    // A voice question may be reading the file from an engine of its own.
+    await inDatabaseFileTurn(dbPath, () async {
+      if (!skipReopenForTesting) {
+        await DatabaseService.instance.close(strict: true);
+      }
 
-    await _p.setDbEncryptionEnabled(true);
-    await refreshDerivedKey();
+      onPhase?.call('encrypt');
+      final keyHex = await deriveDbKeyHex(mlk);
+      await m.encryptInPlace(dbPath: dbPath, keyHex: keyHex);
 
-    if (!skipReopenForTesting) {
-      onPhase?.call('reopen');
-      DatabaseService.instance.databaseKeyHex = _databaseKeyHex;
-      await DatabaseService.instance.reinitializeAtPath(dbPath);
-    }
+      await _p.setDbEncryptionEnabled(true);
+      await refreshDerivedKey();
+
+      if (!skipReopenForTesting) {
+        onPhase?.call('reopen');
+        DatabaseService.instance.databaseKeyHex = _databaseKeyHex;
+        await DatabaseService.instance.reinitializeAtPath(dbPath);
+      }
+    });
   }
 
   /// Decrypts in place; mirror image of [enableEncryption]. When App Lock is
@@ -327,25 +334,28 @@ class DatabaseSecurityService {
     final dbPath =
         dbPathOverride ?? await DatabaseService.instance.databasePath;
 
-    if (!skipReopenForTesting) {
-      await DatabaseService.instance.close(strict: true);
-    }
+    // As in [_enableEncryption].
+    await inDatabaseFileTurn(dbPath, () async {
+      if (!skipReopenForTesting) {
+        await DatabaseService.instance.close(strict: true);
+      }
 
-    onPhase?.call('decrypt');
-    final keyHex = await deriveDbKeyHex(mlk);
-    await m.decryptInPlace(dbPath: dbPath, keyHex: keyHex);
+      onPhase?.call('decrypt');
+      final keyHex = await deriveDbKeyHex(mlk);
+      await m.decryptInPlace(dbPath: dbPath, keyHex: keyHex);
 
-    await _p.setDbEncryptionEnabled(false);
-    await refreshDerivedKey();
-    if (!appLockEnabled) {
-      await disableSecurity(dbPath: dbPath);
-    }
+      await _p.setDbEncryptionEnabled(false);
+      await refreshDerivedKey();
+      if (!appLockEnabled) {
+        await disableSecurity(dbPath: dbPath);
+      }
 
-    if (!skipReopenForTesting) {
-      onPhase?.call('reopen');
-      DatabaseService.instance.databaseKeyHex = null;
-      await DatabaseService.instance.reinitializeAtPath(dbPath);
-    }
+      if (!skipReopenForTesting) {
+        onPhase?.call('reopen');
+        DatabaseService.instance.databaseKeyHex = null;
+        await DatabaseService.instance.reinitializeAtPath(dbPath);
+      }
+    });
   }
 
   static String _timestamp() {

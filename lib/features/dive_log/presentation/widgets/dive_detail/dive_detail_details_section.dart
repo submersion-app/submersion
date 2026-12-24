@@ -23,6 +23,9 @@ import 'package:submersion/features/equipment/presentation/utils/equipment_attri
 import 'package:submersion/features/dive_log/presentation/formatters/dive_type_label_resolver.dart';
 import 'package:submersion/features/dive_types/presentation/providers/dive_type_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
+import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_visibility_scale_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/part_of_trip_link.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -30,6 +33,7 @@ import 'package:submersion/shared/widgets/detail_row/detail_row_group.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
+import 'package:submersion/features/dive_centers/presentation/price_labels.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_avatar.dart';
 
 /// The Details card, the same one in the normal section flow and beside
@@ -43,6 +47,8 @@ class DiveDetailsSection extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final units = ref.watch(unitFormatterProvider);
     final title = context.l10n.diveLog_detail_section_details;
+    final defaultCurrency = ref.watch(defaultCurrencyProvider);
+    final tripCost = _tripCost(ref);
 
     return Card(
       child: Padding(
@@ -116,15 +122,21 @@ class DiveDetailsSection extends ConsumerWidget {
               ])
                 if (trimmedOrNull(value) case final text?)
                   DiveDetailRow(label: label, value: text),
-              // What the dive cost on its own (issue #5286).
-              if (dive.cost case final cost?)
+              // What the dive cost: its share of the trip cost line it is on
+              // (issue #5959), else its own cost (issue #5286). A planned
+              // line only stands beside it.
+              if (tripCost != null && tripCost.setsDiveCost)
+                _buildTripCostRow(context, tripCost, defaultCurrency)
+              else if (dive.cost case final cost?)
                 DiveDetailRow(
                   label: context.l10n.diveLog_detail_label_cost,
                   value: formatMoney(
                     cost,
-                    dive.costCurrency ?? ref.watch(defaultCurrencyProvider),
+                    dive.costCurrency ?? defaultCurrency,
                   ),
                 ),
+              if (tripCost != null && !tripCost.setsDiveCost)
+                _buildTripCostRow(context, tripCost, defaultCurrency),
               // From the dive as the page holds it, which during a sitting
               // is ahead of what is stored.
               if (dive.courseIds.isNotEmpty)
@@ -185,6 +197,44 @@ class DiveDetailsSection extends ConsumerWidget {
         ),
       ),
     );
+  }
+
+  /// The dive's share of [line], naming it and opening its trip.
+  Widget _buildTripCostRow(
+    BuildContext context,
+    TripCost line,
+    String defaultCurrency,
+  ) {
+    final l10n = context.l10n;
+    final share = line.diveShare;
+    if (share == null) return const SizedBox.shrink();
+    // A node of its own: in the Card it would merge into the card's.
+    return Semantics(
+      container: true,
+      button: true,
+      child: InkWell(
+        onTap: () => context.push('/trips/${line.tripId}'),
+        child: DiveDetailLinkRow(
+          label: line.isPaid
+              ? l10n.diveLog_detail_label_cost
+              : l10n.diveLog_detail_label_plannedCost,
+          title: formatMoney(share, line.currency ?? defaultCurrency),
+          subtitle: l10n.diveLog_detail_costFrom(tripCostTitle(l10n, line)),
+        ),
+      ),
+    );
+  }
+
+  /// The trip cost line the dive is on (issue #5959), while it can still
+  /// count: during a sitting the dive may be held on another trip, and the
+  /// line is as stored until Save.
+  TripCost? _tripCost(WidgetRef ref) {
+    final tripId = dive.tripId;
+    if (tripId == null) return null;
+    final line = ref.watch(diveTripCostProvider(dive.id)).value;
+    if (line == null || line.tripId == tripId) return line;
+    final parent = ref.watch(parentTripIdProvider(tripId)).value;
+    return line.tripId == parent ? line : null;
   }
 
   Widget _buildTripRow(BuildContext context) {

@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/core/utils/minutes_seconds.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/data/services/profile_analysis_service.dart';
@@ -9,7 +10,6 @@ import 'package:submersion/features/dive_log/presentation/profile_colors/profile
 import 'package:submersion/features/dive_log/presentation/widgets/deco_stop_band.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart'
     show TooltipRow;
-import 'package:submersion/features/dive_log/presentation/widgets/profile_cursor_tooltip.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// What the pinned strip's tooltip shows for deco at the cursor: the no-deco
@@ -176,7 +176,7 @@ List<TooltipRow> pinnedStripTooltipRows(
     TooltipRow(
       label: l10n.diveLog_tooltip_time,
       value: formatMinutesSeconds(values.runtimeSeconds),
-      bulletColor: tooltipTextColor.withValues(alpha: 0.5),
+      bulletColor: ChartTooltipColors.text.withValues(alpha: 0.5),
     ),
     TooltipRow(
       label: l10n.diveLog_tooltip_depth,

@@ -3,10 +3,10 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v477: diver_settings gains auto_trip_cover, whether a trip with no
+/// Schema v478: diver_settings gains auto_trip_cover, whether a trip with no
 /// chosen cover shows one of its own photos (issue #6062). Not null, default
-/// true, so an existing diver gets it too. Numbered 477: main holds 468, and
-/// open PRs claim 467 and 469 to 476.
+/// true, so an existing diver gets it too. Numbered 478: main holds 477, and
+/// open PRs claim 469 to 476.
 void main() {
   NativeDatabase dbAt(int version, {int? stored}) => NativeDatabase.memory(
     setup: (rawDb) {
@@ -33,20 +33,20 @@ void main() {
               .getSingle())
           .read<bool?>('auto_trip_cover');
 
-  test('v477 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(477));
-    expect(AppDatabase.migrationVersions, contains(477));
+  test('v478 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(478));
+    expect(AppDatabase.migrationVersions, contains(478));
     expect(
-      AppDatabase.migrationStepCount(468),
-      AppDatabase.migrationStepCount(477) + 1,
+      AppDatabase.migrationStepCount(477),
+      AppDatabase.migrationStepCount(478) + 1,
     );
   });
 
   test('the column is additive and did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(477));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(478));
   });
 
-  for (final version in [462, 468]) {
+  for (final version in [462, 477]) {
     test('upgrade from $version adds the column reading true', () async {
       final db = AppDatabase(dbAt(version));
       addTearDown(db.close);
@@ -54,13 +54,13 @@ void main() {
     });
   }
 
-  test('beforeOpen heals a database already at v477 that lacks it', () async {
-    final db = AppDatabase(dbAt(477));
+  test('beforeOpen heals a database already at v478 that lacks it', () async {
+    final db = AppDatabase(dbAt(478));
     addTearDown(db.close);
     expect(await autoCover(db), isTrue);
   });
 
-  for (final version in [462, 477]) {
+  for (final version in [462, 478]) {
     test('a stored off survives the assert at v$version', () async {
       final db = AppDatabase(dbAt(version, stored: 0));
       addTearDown(db.close);

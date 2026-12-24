@@ -23,6 +23,7 @@ import 'package:submersion/features/trips/presentation/providers/shown_trip_cove
 import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
 import 'package:submersion/features/trips/presentation/widgets/automatic_trip_cover_band.dart';
 import 'package:submersion/features/trips/presentation/widgets/part_of_trip_field.dart';
+import 'package:submersion/features/trips/presentation/widgets/return_flight_tile.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/app_date_picker.dart';
@@ -487,7 +488,6 @@ class _TripHeaderCardEditorState extends ConsumerState<TripHeaderCardEditor> {
     final type = _session.valueOf(tripTypeField);
     final dates = _dates;
     final endLocked = dates != null && tripEndLocked(type, dates);
-    final returnFlight = _session.valueOf(tripReturnFlightField);
     // One level deep: a trip with side trips of its own cannot be one
     // (issue #3658).
     final hasSideTrips =
@@ -629,26 +629,11 @@ class _TripHeaderCardEditorState extends ConsumerState<TripHeaderCardEditor> {
         // The return flight drives the no-fly countdown, from the trip's
         // last day: none for a trip with no dates.
         if (dates != null)
-          ListTile(
+          ReturnFlightTile(
             key: const Key('trip-edit-return-flight'),
-            leading: const Icon(Icons.flight_land),
-            title: Text(l10n.trips_edit_label_returnFlight),
-            subtitle: Text(
-              returnFlight == null
-                  ? l10n.trips_edit_returnFlightNotSet
-                  // The diver's time format, not the platform's (#1512).
-                  : '${units.formatDate(returnFlight)}, '
-                        '${units.formatTime(returnFlight)}',
-            ),
-            trailing: returnFlight == null
-                ? const Icon(Icons.edit)
-                : IconButton(
-                    tooltip: l10n.trips_edit_returnFlightClear,
-                    icon: const Icon(Icons.clear),
-                    onPressed: () => _session.set(tripReturnFlightField, null),
-                  ),
-            contentPadding: EdgeInsets.zero,
+            flight: _session.valueOf(tripReturnFlightField),
             onTap: _pickReturnFlight,
+            onClear: () => _session.set(tripReturnFlightField, null),
           ),
         const SizedBox(height: 8),
         TextField(

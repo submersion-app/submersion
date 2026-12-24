@@ -6612,6 +6612,18 @@ class AppLocalizationsDe extends AppLocalizations {
   String get courses_label_cost => 'Kosten';
 
   @override
+  String get courses_label_plannedCost => 'Geplante Kosten';
+
+  @override
+  String courses_costFromTrip(String name) {
+    return 'Aus $name';
+  }
+
+  @override
+  String get courses_costSetByTrip =>
+      'Reisekosten bestimmen die Kosten dieses Kurses. Eine Eingabe hier zählt nicht.';
+
+  @override
   String get courses_label_location => 'Ort';
 
   @override
@@ -22762,6 +22774,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Videovorbereitung wurde angehalten, als Submersion in den Hintergrund wechselte. Teile erneut, um neu zu beginnen.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'Dieses Browserfenster kann ein Video während des Herunterladens nicht zwischenspeichern. Versuche es in einem normalen (nicht privaten) Fenster.';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'Im Browser ist nicht genug Speicherplatz frei, um dieses Video herunterzuladen.';
+
+  @override
   String get media_overlayExport_action => 'Mit Overlays exportieren';
 
   @override
@@ -22824,7 +22844,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_overlayExport_noVideoHere =>
-      'Videoexport ist unter Linux nicht verfügbar';
+      'Zum Exportieren von Videos wird ffmpeg mit x264 benötigt. Installiere es und versuche es dann erneut.';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {
@@ -29263,6 +29283,12 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveCount => 'Anzahl Tauchgänge';
+
+  @override
+  String get settings_conflict_field_divesEach => 'Tauchgänge pro Einheit';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'Kostenposten';
 
   @override
   String get settings_conflict_field_diveDetailLayout =>
@@ -39661,14 +39687,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'Wähle, welche gemessenen Sichtweiten bei den Tauchgängen dieser Reise als Ausgezeichnet, Gut, Mäßig oder Schlecht gelten. Beim Speichern kannst du bereits mit einem Chip bewertete Tauchgänge neu bewerten.';
+      'Wähle, welche gemessenen Sichtweiten bei den Tauchgängen dieser Reise als Ausgezeichnet, Gut, Mäßig oder Schlecht gelten. Beim Speichern kannst du bereits mit einem Sichtweiten-Bereich bewertete Tauchgänge neu bewerten.';
 
   @override
   String get trips_visibilityReRate_title => 'Sichtweite neu bewerten?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Einige Tauchgänge dieser Reise wurden mit einem Sichtweiten-Chip auf der alten Skala bewertet. Auf der neuen Skala neu bewerten?';
+      'Einige Tauchgänge dieser Reise wurden mit einem Sichtweiten-Bereich auf der alten Skala bewertet. Auf der neuen Skala neu bewerten?';
 
   @override
   String trips_visibilityReRate_line(
@@ -46749,6 +46775,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get media_unavailablePlaceholder_accessDenied =>
       'Kein Zugriff auf die Fotomediathek';
+
+  @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'Kein Zugriff auf diese Datei';
 
   @override
   String get media_unavailablePlaceholder_limitedAccess =>
@@ -73610,7 +73640,20 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveLog_edit_costFromPriceList => 'Aus der Preisliste der Basis';
 
   @override
+  String diveLog_edit_costSetByPackage(String name, String amount) {
+    return '$name bestimmt die Kosten dieses Tauchgangs ($amount). Eine Eingabe hier zählt nicht.';
+  }
+
+  @override
   String get diveLog_detail_label_cost => 'Kosten';
+
+  @override
+  String get diveLog_detail_label_plannedCost => 'Geplante Kosten';
+
+  @override
+  String diveLog_detail_costFrom(String name) {
+    return 'Aus $name';
+  }
 
   @override
   String get trips_detail_tab_costs => 'Kosten';
@@ -73678,6 +73721,57 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Kosten konnten nicht geladen werden';
 
   @override
+  String trips_costs_diveName(int number) {
+    return 'Tauchgang $number';
+  }
+
+  @override
+  String get trips_costs_diveUnnumbered => 'Ein Tauchgang';
+
+  @override
+  String trips_costs_divesUsedShort(int used, int covered, int left) {
+    return '$used von $covered Tauchgängen genutzt, $left übrig';
+  }
+
+  @override
+  String trips_costs_divesOver(int used, int covered) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: '$used Tauchgänge',
+      one: '$used Tauchgang',
+    );
+    return '$_temp0 bei einem Paket mit $covered';
+  }
+
+  @override
+  String trips_costs_moreAtCenter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count weitere Tauchgänge',
+      one: '$count weiterer Tauchgang',
+    );
+    return '$_temp0 bei dieser Basis';
+  }
+
+  @override
+  String trips_costs_packageDivesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Paket-Tauchgänge',
+      one: '$count Paket-Tauchgang',
+    );
+    return 'Noch $_temp0 übrig';
+  }
+
+  @override
+  String trips_costs_diveOnParentLine(String line, String trip) {
+    return 'Auf $line, $trip';
+  }
+
+  @override
   String get trips_costs_sheetTitleNew => 'Neuer Kostenposten';
 
   @override
@@ -73703,6 +73797,95 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trips_costs_quantityInvalid => 'Eine Menge über null eingeben';
+
+  @override
+  String get trips_costs_divesEachLabel => 'Tauchgänge je Paket';
+
+  @override
+  String get trips_costs_divesEachInvalid => 'Eine ganze Zahl ab 1 eingeben';
+
+  @override
+  String trips_costs_divesEachFromPrice(int count) {
+    return '$count aus der Preisliste übernehmen';
+  }
+
+  @override
+  String trips_costs_divesInAll(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tauchgänge',
+      one: '$count Tauchgang',
+    );
+    return 'Insgesamt $_temp0, $amount pro Tauchgang';
+  }
+
+  @override
+  String get trips_costs_divesRow => 'Tauchgänge';
+
+  @override
+  String trips_costs_divesUsed(int used, int covered, int left, String amount) {
+    return '$used von $covered genutzt, $left übrig ($amount)';
+  }
+
+  @override
+  String trips_costs_divesReleased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'werden die $count Tauchgänge',
+      one: 'wird der Tauchgang',
+    );
+    return 'Beim Speichern $_temp0 freigegeben';
+  }
+
+  @override
+  String get trips_costs_chooseDives => 'Tauchgänge dieses Pakets';
+
+  @override
+  String trips_costs_chooseCount(int ticked, int covered) {
+    return '$ticked von $covered';
+  }
+
+  @override
+  String get trips_costs_allUsed =>
+      'Alle Tauchgänge sind genutzt. Zum Tauschen einen abwählen.';
+
+  @override
+  String trips_costs_tooMany(int count) {
+    return '$count abwählen, damit es zum Paket passt';
+  }
+
+  @override
+  String get trips_costs_tickCenter => 'Tauchgänge bei dieser Basis auswählen';
+
+  @override
+  String trips_costs_ownCostSetAside(String amount) {
+    return 'Hat eigene Kosten ($amount), die im Paket nicht zählen';
+  }
+
+  @override
+  String trips_costs_ownCostUntilPaid(String amount) {
+    return 'Hat eigene Kosten ($amount), die bis zur Zahlung zählen';
+  }
+
+  @override
+  String trips_costs_onOtherLine(String name) {
+    return 'Auf $name';
+  }
+
+  @override
+  String get trips_costs_noLoggedDives =>
+      'Diese Reise hat noch keine geloggten Tauchgänge';
+
+  @override
+  String get trips_costs_useDives => 'Diese Tauchgänge übernehmen';
+
+  @override
+  String get trips_costs_courseLabel => 'Kurs (optional)';
+
+  @override
+  String get trips_costs_noCourse => 'Keiner';
 
   @override
   String get trips_costs_estimate_center => 'Tauchcenter';
@@ -75525,4 +75708,87 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'USA';
+
+  @override
+  String get voiceActions_lastDive_today => 'Heute';
+
+  @override
+  String get voiceActions_lastDive_yesterday => 'Gestern';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vor $count Tagen',
+      one: 'Vor $count Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return 'Am $date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when bei $site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text, $detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Minuten',
+      one: '$count Minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text.';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Du hast dieses Jahr $count Tauchgänge erfasst.',
+      one: 'Du hast dieses Jahr $count Tauchgang erfasst.',
+      zero: 'Du hast dieses Jahr noch keine Tauchgänge erfasst.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => 'Du hast noch keine Tauchgänge erfasst.';
+
+  @override
+  String get voiceActions_locked =>
+      'Submersion ist gesperrt. Öffne die App, um deine Tauchgänge zu sehen.';
+
+  @override
+  String get voiceActions_demoMode =>
+      'Submersion zeigt gerade das Beispiel-Logbuch. Öffne die App, um deine Tauchgänge zu sehen.';
+
+  @override
+  String get voiceActions_unreadable =>
+      'Submersion kann dein Logbuch gerade nicht lesen. Öffne die App und versuche es erneut.';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'Siri kann kein Logbuch lesen, das in einem von dir gewählten Ordner liegt. Öffne die App, um deine Tauchgänge zu sehen.';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'Öffne Submersion einmal, um die Aktualisierung abzuschließen, und frag dann noch einmal.';
 }
