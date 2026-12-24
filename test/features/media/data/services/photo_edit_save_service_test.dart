@@ -37,6 +37,8 @@ import 'package:submersion/features/media/domain/value_objects/media_owners.dart
 import 'package:submersion/features/media/domain/value_objects/photo_tag_edits.dart';
 import 'package:submersion/features/media/domain/value_objects/sighting_timing.dart';
 import 'package:submersion/features/media/presentation/editing/photo_edit_fields.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/media/domain/entities/diver_dismissal.dart';
 import 'package:submersion/features/media/presentation/editing/photo_held_writes.dart';
 import 'package:submersion/features/media_store/data/media_transfer_queue_repository.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -44,7 +46,10 @@ import 'package:submersion/features/tags/data/repositories/tag_link_repository.d
 import 'package:submersion/features/tags/data/repositories/tag_repository.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 
+import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import '../../../../helpers/test_database.dart';
+import '../../../species_id/data/identification_fixtures.dart'
+    show identification, run;
 import '../repositories/species_photo_fixtures.dart';
 
 /// Dives whose media time shift cannot be written.
@@ -174,6 +179,32 @@ void main() {
 
   tearDown(tearDownTestDatabase);
 
+  test(
+    'a held video dismissal is saved with its moment (issue #5887)',
+    () async {
+      final session = await sitting('p1');
+      session.set(
+        photoDiverDismissalsField,
+        session
+            .valueOf(photoDiverDismissalsField)
+            .add(
+              const DiverDismissal(
+                id: 'dd-1',
+                mediaId: 'p1',
+                box: IdentificationBox(x: 0.4, y: 0.2, width: 0.2, height: 0.5),
+                videoPosition: Duration(milliseconds: 12250),
+              ),
+            ),
+      );
+
+      await save(session);
+
+      final row = await db.select(db.mediaDiverDismissals).getSingle();
+      expect(row.id, 'dd-1');
+      expect(row.videoPositionMs, 12250);
+    },
+  );
+
   test('a sitting that tags a species, a person and a colour is one '
       'operation, labelled', () async {
     final session = await sitting('p1');
@@ -209,6 +240,305 @@ void main() {
     // The tag logged the species on the dive.
     final sightings = await species.getSightingsForDive('d1');
     expect(sightings.single.speciesId, 'sp_turtle');
+  });
+
+  test('a species changed in the sitting rewrites the same tag row, and its '
+      'sighting follows (issue #5884)', () async {
+    final tagging = SpeciesTaggingService(
+      tags: MediaSpeciesRepository(),
+      media: media,
+      species: species,
+    );
+    final tag = await tagging.tagPhoto(mediaId: 'p1', speciesId: 'sp_turtle');
+    final session = await sitting('p1');
+    session.set(
+      photoSpeciesField,
+      SpeciesTagEdits.none.changing(
+        session.stored.species.single,
+        const SpeciesTagChip(
+          speciesId: 'sp_ray',
+          storedName: 'Ray',
+          category: SpeciesCategory.fish,
+          isBuiltIn: false,
+        ),
+      ),
+    );
+
+    await save(session);
+
+    final after = await stored('p1');
+    expect(after.species.map((c) => c.speciesId), ['sp_ray']);
+    final row = (await MediaSpeciesRepository().findTag('p1', 'sp_ray'))!;
+    expect(row.id, tag.id, reason: 'the row is rewritten, not re-created');
+    final sightings = await species.getSightingsForDive('d1');
+    expect(sightings.single.id, tag.sightingId);
+    expect(sightings.single.speciesId, 'sp_ray');
+  });
+
+  test('a changed tag moves the animals accepted as its species to the new '
+      'one, so the label names it after Save (issue #5884)', () async {
+    final tagging = SpeciesTaggingService(
+      tags: MediaSpeciesRepository(),
+      media: media,
+      species: species,
+    );
+    await tagging.tagPhoto(mediaId: 'p1', speciesId: 'sp_turtle');
+    final identifications = MediaIdentificationRepository();
+    await identifications.storeRun(
+      run(mediaId: 'p1', count: 2),
+      insert: [
+        identification(
+          'i1',
+          mediaId: 'p1',
+          decision: IdentificationDecision.accepted,
+          decidedSpeciesId: 'sp_turtle',
+        ),
+        identification(
+          'i2',
+          mediaId: 'p1',
+          decision: IdentificationDecision.accepted,
+          decidedSpeciesId: 'sp_other',
+        ),
+      ],
+      deleteIds: const [],
+    );
+    final session = await sitting('p1');
+    session.set(
+      photoSpeciesField,
+      SpeciesTagEdits.none.changing(
+        session.stored.species.single,
+        const SpeciesTagChip(
+          speciesId: 'sp_ray',
+          storedName: 'Ray',
+          category: SpeciesCategory.fish,
+          isBuiltIn: false,
+        ),
+      ),
+    );
+
+    await save(session);
+
+    final rows = {
+      for (final i in await identifications.forMedia('p1')) i.id: i,
+    };
+    expect(rows['i1']!.decidedSpeciesId, 'sp_ray');
+    expect(rows['i1']!.decision, IdentificationDecision.accepted);
+    expect(rows['i2']!.decidedSpeciesId, 'sp_other');
+  });
+
+  group('several species changes in one sitting (issue #5884)', () {
+    const ray = SpeciesTagChip(
+      speciesId: 'sp_ray',
+      storedName: 'Ray',
+      category: SpeciesCategory.fish,
+      isBuiltIn: false,
+    );
+    const eel = SpeciesTagChip(
+      speciesId: 'sp_eel',
+      storedName: 'Eel',
+      category: SpeciesCategory.fish,
+      isBuiltIn: false,
+    );
+    late SpeciesTaggingService tagging;
+
+    setUp(() async {
+      await insertTestSpecies(id: 'sp_eel', name: 'Eel');
+      tagging = SpeciesTaggingService(
+        tags: MediaSpeciesRepository(),
+        media: media,
+        species: species,
+      );
+    });
+
+    test('a chain keeps both tags: B to C, then A to B', () async {
+      final turtleTag = await tagging.tagPhoto(
+        mediaId: 'p1',
+        speciesId: 'sp_turtle',
+      );
+      final rayTag = await tagging.tagPhoto(mediaId: 'p1', speciesId: 'sp_ray');
+      final session = await sitting('p1');
+      session.set(
+        photoSpeciesField,
+        SpeciesTagEdits(
+          changed: {
+            'sp_ray': eel.copyWith(changedFrom: 'sp_ray'),
+            'sp_turtle': ray.copyWith(changedFrom: 'sp_turtle'),
+          },
+        ),
+      );
+
+      await save(session);
+
+      final repo = MediaSpeciesRepository();
+      expect((await repo.findTag('p1', 'sp_ray'))!.id, turtleTag.id);
+      expect((await repo.findTag('p1', 'sp_eel'))!.id, rayTag.id);
+      expect(await repo.getTagsForMedia('p1'), hasLength(2));
+    });
+
+    test(
+      'a chain renames each accepted animal once: B to C, then A to B',
+      () async {
+        await tagging.tagPhoto(mediaId: 'p1', speciesId: 'sp_turtle');
+        await tagging.tagPhoto(mediaId: 'p1', speciesId: 'sp_ray');
+        final identifications = MediaIdentificationRepository();
+        await identifications.storeRun(
+          run(mediaId: 'p1', count: 2),
+          insert: [
+            identification(
+              'i_turtle',
+              mediaId: 'p1',
+              decision: IdentificationDecision.accepted,
+              decidedSpeciesId: 'sp_turtle',
+            ),
+            identification(
+              'i_ray',
+              mediaId: 'p1',
+              decision: IdentificationDecision.accepted,
+              decidedSpeciesId: 'sp_ray',
+            ),
+          ],
+          deleteIds: const [],
+        );
+        final session = await sitting('p1');
+        session.set(
+          photoSpeciesField,
+          SpeciesTagEdits(
+            changed: {
+              'sp_ray': eel.copyWith(changedFrom: 'sp_ray'),
+              'sp_turtle': ray.copyWith(changedFrom: 'sp_turtle'),
+            },
+          ),
+        );
+
+        await save(session);
+
+        final rows = {
+          for (final i in await identifications.forMedia('p1')) i.id: i,
+        };
+        expect(rows['i_turtle']!.decidedSpeciesId, 'sp_ray');
+        expect(rows['i_ray']!.decidedSpeciesId, 'sp_eel');
+      },
+    );
+
+    test('two tags changed to one species merge into one: notes joined, '
+        'confirmed if either', () async {
+      final turtleTag = await tagging.tagPhoto(
+        mediaId: 'p1',
+        speciesId: 'sp_turtle',
+      );
+      final rayTag = await tagging.tagPhoto(mediaId: 'p1', speciesId: 'sp_ray');
+      await db.customStatement(
+        "UPDATE media_species SET notes = 'turtle note', unconfirmed = 1 "
+        'WHERE id = ?',
+        [turtleTag.id],
+      );
+      await db.customStatement(
+        "UPDATE media_species SET notes = 'ray note' WHERE id = ?",
+        [rayTag.id],
+      );
+      final session = await sitting('p1');
+      session.set(
+        photoSpeciesField,
+        SpeciesTagEdits.none
+            .changing(turtle.copyWith(unconfirmed: true), eel)
+            .changing(ray, eel),
+      );
+
+      await save(session);
+
+      final tags = await MediaSpeciesRepository().getTagsForMedia('p1');
+      expect(tags, hasLength(1));
+      expect(tags.single.speciesId, 'sp_eel');
+      expect(tags.single.notes?.split('\n').toSet(), {
+        'turtle note',
+        'ray note',
+      });
+      expect(tags.single.unconfirmed, isFalse);
+      final gone = await db
+          .customSelect(
+            'SELECT record_id FROM deletion_log '
+            "WHERE entity_type = 'mediaSpecies'",
+          )
+          .get();
+      expect(gone, hasLength(1));
+    });
+
+    test('a swap ends with the two tags swapped, not merged', () async {
+      final turtleTag = await tagging.tagPhoto(
+        mediaId: 'p1',
+        speciesId: 'sp_turtle',
+      );
+      final rayTag = await tagging.tagPhoto(mediaId: 'p1', speciesId: 'sp_ray');
+      final session = await sitting('p1');
+      session.set(
+        photoSpeciesField,
+        SpeciesTagEdits(
+          changed: {
+            'sp_turtle': ray.copyWith(changedFrom: 'sp_turtle'),
+            'sp_ray': turtle.copyWith(changedFrom: 'sp_ray'),
+          },
+        ),
+      );
+
+      await save(session);
+
+      final repo = MediaSpeciesRepository();
+      expect((await repo.findTag('p1', 'sp_ray'))!.id, turtleTag.id);
+      expect((await repo.findTag('p1', 'sp_turtle'))!.id, rayTag.id);
+      expect(await repo.getTagsForMedia('p1'), hasLength(2));
+    });
+
+    test('a tag removed in the sitting does not survive a change to its '
+        'species: the changed tag renames in place', () async {
+      final turtleTag = await tagging.tagPhoto(
+        mediaId: 'p1',
+        speciesId: 'sp_turtle',
+      );
+      await tagging.tagPhoto(mediaId: 'p1', speciesId: 'sp_ray');
+      final session = await sitting('p1');
+      session.set(
+        photoSpeciesField,
+        SpeciesTagEdits(
+          removed: const {'sp_ray'},
+          changed: {'sp_turtle': ray.copyWith(changedFrom: 'sp_turtle')},
+        ),
+      );
+
+      await save(session);
+
+      final repo = MediaSpeciesRepository();
+      final tags = await repo.getTagsForMedia('p1');
+      expect(tags.single.id, turtleTag.id);
+      expect(tags.single.speciesId, 'sp_ray');
+      // The removed tag's own sighting went with it; the changed tag's
+      // sighting follows to ray.
+      final sightings = await species.getSightingsForDive('d1');
+      expect(sightings.single.speciesId, 'sp_ray');
+    });
+
+    test('a tag added of a species whose stored tag changed away is written '
+        'next to the changed tag', () async {
+      final turtleTag = await tagging.tagPhoto(
+        mediaId: 'p1',
+        speciesId: 'sp_turtle',
+      );
+      final session = await sitting('p1');
+      session.set(
+        photoSpeciesField,
+        SpeciesTagEdits(
+          added: const {'sp_turtle': turtle},
+          changed: {'sp_turtle': ray.copyWith(changedFrom: 'sp_turtle')},
+        ),
+      );
+
+      await save(session);
+
+      final repo = MediaSpeciesRepository();
+      final tags = await repo.getTagsForMedia('p1');
+      expect({for (final t in tags) t.speciesId}, {'sp_ray', 'sp_turtle'});
+      expect((await repo.findTag('p1', 'sp_ray'))!.id, turtleTag.id);
+      expect((await repo.findTag('p1', 'sp_turtle'))!.unconfirmed, isFalse);
+    });
   });
 
   test('only what changed is written: a colour stored meanwhile survives a '
@@ -1057,6 +1387,31 @@ void main() {
 
       final tag = await MediaSpeciesRepository().findTag('p1', 'sp_turtle');
       expect(tag!.unconfirmed, isFalse);
+    });
+
+    test('changed onto a species tagged by hand in the sitting, the tag is '
+        'saved confirmed', () async {
+      await appTag('p1', 'sp_turtle');
+      final session = await sitting('p1');
+      final app = (await stored('p1')).species.single;
+      const ray = SpeciesTagChip(
+        speciesId: 'sp_ray',
+        storedName: 'Ray',
+        category: SpeciesCategory.fish,
+        isBuiltIn: false,
+      );
+      session.set(
+        photoSpeciesField,
+        SpeciesTagEdits.none
+            .toggled(ray, tagged: true, stored: [app])
+            .changing(app, ray, stored: [app]),
+      );
+
+      await save(session);
+
+      final tags = await MediaSpeciesRepository().getTagsForMedia('p1');
+      expect(tags.single.speciesId, 'sp_ray');
+      expect(tags.single.unconfirmed, isFalse);
     });
 
     test('untagging an unconfirmed tag in a sitting rejects it, '

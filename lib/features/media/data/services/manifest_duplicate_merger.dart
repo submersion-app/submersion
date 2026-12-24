@@ -6,7 +6,9 @@ import 'package:submersion/features/equipment/data/repositories/gear_photo_repos
 import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_gear_repository.dart';
+import 'package:submersion/features/media/data/repositories/media_diver_dismissal_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_people_repository.dart';
+import 'package:submersion/features/species_id/domain/services/diver_rules.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
 import 'package:submersion/features/media/data/services/manifest_duplicate_merge.dart';
@@ -44,6 +46,15 @@ String mergedPersonTagId(String twinId, String person, int? positionMs) =>
       'submersion:merged-person-tag:$twinId:$person:${positionMs ?? '-'}',
     );
 
+/// The id of the diver dismissal a merge carries onto [twinId] (issue
+/// #5887), the same on every polling device as [mergedSpeciesTagId] is:
+/// one per dismissal of the missing row ([dismissalId]). The name string
+/// is frozen.
+String mergedDismissalId(String twinId, String dismissalId) => const Uuid().v5(
+  Namespace.url.value,
+  'submersion:merged-diver-dismissal:$twinId:$dismissalId',
+);
+
 /// The id of the sighting a merge logs for [speciesId] on [diveId] (issue
 /// #5404), when a confirmed tag moves to a dive without one: the same on
 /// every polling device as [mergedSpeciesTagId] is, so sync keeps one
@@ -64,8 +75,8 @@ String mergedSightingId(String diveId, String speciesId) => const Uuid().v5(
 ///   confirmed tag otherwise links the twin dive's sighting, as tagging by
 ///   hand does, and what an app tag created on another dive goes as
 ///   dismissing it would take it;
-/// - people (a box only fills a tag of the twin's without one), tags and
-///   gear;
+/// - people (a box only fills a tag of the twin's without one), the
+///   divers the diver asked not to be asked about, tags and gear;
 /// - caption when the twin has none, favourite when either is, and the
 ///   moment set on the profile when both rows are on the same dive;
 /// - the site and gear item the row stands for, when the twin has none,
@@ -91,6 +102,7 @@ class ManifestDuplicateMerger {
     MediaRepository? media,
     MediaSpeciesRepository? species,
     MediaPeopleRepository? people,
+    MediaDiverDismissalRepository? dismissals,
     TagLinkRepository? tags,
     MediaGearRepository? gear,
     MediaIdentificationRepository? identifications,
@@ -105,6 +117,7 @@ class ManifestDuplicateMerger {
        _media = media ?? MediaRepository(),
        _species = species ?? MediaSpeciesRepository(),
        _people = people ?? MediaPeopleRepository(),
+       _dismissals = dismissals ?? MediaDiverDismissalRepository(),
        _tags = tags ?? TagLinkRepository(TagScope.media),
        _gear = gear ?? MediaGearRepository(),
        _identifications = identifications ?? MediaIdentificationRepository(),
@@ -142,6 +155,7 @@ class ManifestDuplicateMerger {
   final MediaRepository _media;
   final MediaSpeciesRepository _species;
   final MediaPeopleRepository _people;
+  final MediaDiverDismissalRepository _dismissals;
   final TagLinkRepository _tags;
   final MediaGearRepository _gear;
   final MediaIdentificationRepository _identifications;
@@ -249,6 +263,7 @@ class ManifestDuplicateMerger {
 
     await _carrySpeciesTags(missing, twin, sameDive: sameDive);
     if (db != null) await _carryPeople(db, missing, twin);
+    await _carryDismissals(missing, twin);
 
     final tagIds = (await _tags.getTagIdsByItem([missing.id]))[missing.id];
     if (tagIds != null && tagIds.isNotEmpty) {
@@ -404,6 +419,23 @@ class ManifestDuplicateMerger {
             ? Duration(milliseconds: p.videoPositionMs!)
             : null,
       );
+    }
+  }
+
+  /// The missing row's diver dismissals that match none of the twin's
+  /// by overlap, as a device matches its own marks to them.
+  Future<void> _carryDismissals(MediaItem missing, MediaItem twin) async {
+    final carried = await _dismissals.forMedia(missing.id);
+    if (carried.isEmpty) return;
+    final onTwin = [for (final d in await _dismissals.forMedia(twin.id)) d.box];
+    for (final d in carried) {
+      if (onTwin.any((b) => b.iou(d.box) >= diverMatchOverlap)) continue;
+      await _dismissals.add(
+        twin.id,
+        d.box,
+        id: mergedDismissalId(twin.id, d.id),
+      );
+      onTwin.add(d.box);
     }
   }
 

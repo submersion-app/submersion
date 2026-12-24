@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
+import 'package:submersion/features/media/data/services/photo_access_actions.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
@@ -12,12 +13,19 @@ import 'package:submersion/features/media/domain/value_objects/media_source_data
 import 'package:submersion/features/media/domain/value_objects/verify_result.dart';
 import 'package:submersion/features/media/presentation/pages/media_viewer_page.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
+import 'package:submersion/features/media/presentation/providers/photo_access_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
+import 'package:submersion/features/media/presentation/widgets/media_viewer_still_loading.dart';
+import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/test_database.dart';
 import '../../../../helpers/marine_life_id_off.dart';
+import '../../../../helpers/system_ui_calls.dart';
+import '../../../media_store/support/fake_local_file_resolver.dart';
+import '../support/media_widget_harness.dart'
+    show RecordingPhotoAccessActions, ThumbnailOnlyResolver, onePixelPng;
 
 class _UnavailableResolver implements MediaSourceResolver {
   _UnavailableResolver(this.sourceType);
@@ -85,17 +93,21 @@ void main() {
     required List<MediaItem> mediaList,
     required String initialMediaId,
     bool showGoToDive = false,
+    MediaSourceResolver? resolver,
+    PhotoAccessActions? accessActions,
   }) async {
     await tester.runAsync(() async {
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
             sharedPreferencesProvider.overrideWithValue(prefs),
+            if (accessActions != null)
+              photoAccessActionsProvider.overrideWithValue(accessActions),
             mediaSourceResolverRegistryProvider.overrideWithValue(
               MediaSourceResolverRegistry({
-                MediaSourceType.platformGallery: _UnavailableResolver(
-                  MediaSourceType.platformGallery,
-                ),
+                MediaSourceType.platformGallery:
+                    resolver ??
+                    _UnavailableResolver(MediaSourceType.platformGallery),
               }),
             ),
           ],
@@ -187,6 +199,118 @@ void main() {
         )
         .map((v) => v.item.id);
     expect(ids, containsAll(['a', 'b', 'c']));
+  });
+
+  // Issue #3338: a photo not ready yet left the page black.
+  testWidgets('a photo still loading shows its thumbnail', (tester) async {
+    await pump(
+      tester,
+      mediaList: [item('a')],
+      initialMediaId: 'a',
+      resolver: ThumbnailOnlyResolver(),
+    );
+
+    expect(find.byKey(const ValueKey('viewer_stand_in')), findsOneWidget);
+  });
+
+  // Issue #3338: the layer that shows and hides the controls lies over the
+  // photo and took this tap.
+  for (final (name, thumbnail, shown) in [
+    (
+      'over a thumbnail',
+      BytesData(bytes: onePixelPng()),
+      MediaViewerStillLoading,
+    ),
+    (
+      'on the grey tile',
+      const UnavailableData(kind: UnavailableKind.notFound),
+      UnavailableMediaPlaceholder,
+    ),
+  ]) {
+    testWidgets('a slow photo is asked for again $name', (tester) async {
+      final resolver = FakeLocalFileResolver(
+        const UnavailableData(kind: UnavailableKind.stillFetching),
+      )..thumbnailData = thumbnail;
+      await pump(
+        tester,
+        mediaList: [item('a')],
+        initialMediaId: 'a',
+        resolver: resolver,
+      );
+      // The thumbnail decodes in real time, and its label waits for it.
+      final label = find.descendant(
+        of: find.descendant(
+          of: find.byKey(const ValueKey('viewer_full_image')),
+          matching: find.byType(shown),
+        ),
+        matching: find.text('Still loading. Tap to retry.'),
+      );
+      for (var i = 0; i < 400 && label.evaluate().isEmpty; i++) {
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 25)),
+        );
+        await tester.pump();
+      }
+      expect(label, findsOneWidget);
+      final toolbar = find.text('1 / 1');
+      expect(resolver.resolvedFullSize, ['a']);
+
+      await tester.tap(label, warnIfMissed: false);
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(resolver.resolvedFullSize, ['a', 'a']);
+      expect(toolbar, findsOneWidget, reason: 'the controls stay');
+
+      // Anywhere else still hides them.
+      await tester.tapAt(const Offset(400, 150));
+      await tester.pump(const Duration(milliseconds: 500));
+
+      expect(resolver.resolvedFullSize, ['a', 'a']);
+      expect(toolbar, findsNothing);
+    });
+  }
+
+  testWidgets('a photo outside the allowed ones can be allowed from here', (
+    tester,
+  ) async {
+    final actions = RecordingPhotoAccessActions();
+    await pump(
+      tester,
+      mediaList: [item('a')],
+      initialMediaId: 'a',
+      resolver: FakeLocalFileResolver(
+        const UnavailableData(
+          kind: UnavailableKind.accessDenied,
+          limitedAccess: true,
+        ),
+      ),
+      accessActions: actions,
+    );
+
+    // Both with the controls showing, whose bar once covered the buttons,
+    // and with them hidden, when the layer that shows them took the tap.
+    for (final hidden in [false, true]) {
+      if (hidden) {
+        await tester.tapAt(const Offset(400, 150));
+        await tester.pump(const Duration(milliseconds: 500));
+        expect(find.text('1 / 1'), findsNothing);
+      }
+      for (final (button, call) in [
+        ('Allow full access', 'settings'),
+        ('Choose photo again', 'choose'),
+      ]) {
+        actions.calls.clear();
+        await tester.tap(find.text(button), warnIfMissed: false);
+        await tester.pump(const Duration(milliseconds: 500));
+
+        expect(actions.calls, [call], reason: '$button, hidden: $hidden');
+        expect(
+          find.text('1 / 1'),
+          hidden ? findsNothing : findsOneWidget,
+          reason: 'the controls stay as they were',
+        );
+      }
+    }
   });
 
   testWidgets('a single item gets no arrows', (tester) async {
@@ -317,6 +441,76 @@ void main() {
 
     expect(find.byType(MediaViewerPage), findsNothing);
     expect(find.text('Open viewer'), findsOneWidget);
+  });
+
+  testWidgets('closing hands the system bars back, on Android 8 and 9 too', (
+    tester,
+  ) async {
+    final calls = recordSystemUiCalls(tester);
+    await tester.pumpWidget(
+      host(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => MediaViewerPage(
+                  mediaList: [item('a'), item('b')],
+                  initialMediaId: 'a',
+                ),
+              ),
+            ),
+            child: const Text('Open viewer'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open viewer'));
+    await tester.pumpAndSettle();
+    expect(calls.last, contains('SystemUiMode.immersiveSticky'));
+
+    final opened = calls.length;
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pumpAndSettle();
+
+    // edgeToEdge alone is skipped below Android 10 (#5987).
+    expect(calls.skip(opened), restoreSystemUiCalls);
+  });
+
+  testWidgets('a viewer reopened while the last one closes keeps the bars '
+      'hidden', (tester) async {
+    final calls = recordSystemUiCalls(tester);
+    await tester.pumpWidget(
+      host(
+        Builder(
+          builder: (context) => TextButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => MediaViewerPage(
+                  mediaList: [item('a'), item('b')],
+                  initialMediaId: 'a',
+                ),
+              ),
+            ),
+            child: const Text('Open viewer'),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Open viewer'));
+    await tester.pumpAndSettle();
+
+    // Close the viewer and open the next one while the first is still
+    // animating out: the first viewer's dispose then runs after the second
+    // viewer has entered immersive mode.
+    await tester.sendKeyEvent(LogicalKeyboardKey.escape);
+    await tester.pump(const Duration(milliseconds: 50));
+    await tester.tap(find.text('Open viewer'), warnIfMissed: false);
+    await tester.pumpAndSettle();
+
+    expect(find.byType(MediaViewerPage), findsOneWidget);
+    expect(calls.last, contains('SystemUiMode.immersiveSticky'));
   });
 
   testWidgets('empty list shows the localized empty message', (tester) async {

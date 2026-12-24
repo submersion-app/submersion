@@ -245,4 +245,150 @@ void main() {
       expect(stats.maxMinutes, isNull);
     });
   });
+
+  // ---------------------------------------------------------------------------
+  // getSurfaceIntervalPerDive: Dive focus series (issue #5999)
+  // ---------------------------------------------------------------------------
+
+  group('getSurfaceIntervalPerDive', () {
+    Future<Map<String, double>> series({String? diverId}) async => {
+      for (final p in await repository.getSurfaceIntervalPerDive(
+        diverId: diverId,
+      ))
+        p.diveId!: p.value,
+    };
+
+    test('a dive with no stored interval gets the gap from the previous dive, '
+        'as the dive page shows it', () async {
+      final base = DateTime(2023, 1, 1).millisecondsSinceEpoch;
+      const day = 24 * 60 * 60 * 1000;
+      await insertDive(
+        id: 'first',
+        entryTimeMs: base,
+        exitTimeMs: base + 30 * 60 * 1000,
+      );
+      // 90 days after the first dive's exit, nothing stored.
+      await insertDive(
+        id: 'long-gap',
+        entryTimeMs: base + 30 * 60 * 1000 + 90 * day,
+        exitTimeMs: base + 30 * 60 * 1000 + 90 * day + 20 * 60 * 1000,
+      );
+
+      final values = await series();
+
+      expect(values.keys, ['long-gap']);
+      expect(values['long-gap'], closeTo(90 * 24 * 60.0, 0.1));
+    });
+
+    test('a stored interval wins over the computed gap', () async {
+      final base = DateTime(2023, 2, 1).millisecondsSinceEpoch;
+      await insertDive(
+        id: 'first',
+        entryTimeMs: base,
+        exitTimeMs: base + 30 * 60 * 1000,
+      );
+      await insertDive(
+        id: 'stored',
+        entryTimeMs: base + 5 * 60 * 60 * 1000,
+        surfaceIntervalSeconds: 600,
+      );
+
+      expect((await series())['stored'], closeTo(10.0, 0.1));
+    });
+
+    test('an overlapping dive keeps a zero gap, as the dive page shows it, '
+        'though the stats card leaves it out', () async {
+      final base = DateTime(2023, 2, 15).millisecondsSinceEpoch;
+      await insertDive(
+        id: 'first',
+        entryTimeMs: base,
+        exitTimeMs: base + 60 * 60 * 1000,
+      );
+      // Starts 30 minutes into the first dive.
+      await insertDive(id: 'overlap', entryTimeMs: base + 30 * 60 * 1000);
+
+      expect(await series(), {'overlap': 0.0});
+      expect((await repository.getSurfaceIntervalStats()).minMinutes, isNull);
+    });
+
+    test('the first dive, with no previous dive, is absent', () async {
+      await insertDive(
+        id: 'alone',
+        entryTimeMs: DateTime(2023, 3, 1).millisecondsSinceEpoch,
+      );
+
+      expect(await series(), isEmpty);
+    });
+
+    test("measures from the diver's own previous dive", () async {
+      final a = await insertDiver(id: 'diver-a');
+      final b = await insertDiver(id: 'diver-b');
+      final base = DateTime(2023, 4, 1).millisecondsSinceEpoch;
+      await insertDive(
+        id: 'a1',
+        diverId: a,
+        entryTimeMs: base,
+        exitTimeMs: base + 30 * 60 * 1000,
+      );
+      await insertDive(
+        id: 'b1',
+        diverId: b,
+        entryTimeMs: base + 60 * 60 * 1000,
+        exitTimeMs: base + 90 * 60 * 1000,
+      );
+      await insertDive(
+        id: 'a2',
+        diverId: a,
+        entryTimeMs: base + 120 * 60 * 1000,
+      );
+
+      final values = await series(diverId: a);
+
+      expect(values.keys, ['a2']);
+      expect(values['a2'], closeTo(90.0, 0.1));
+    });
+
+    test('a previous dive excluded from statistics is skipped, '
+        'like the surface interval stats', () async {
+      final base = DateTime(2023, 5, 1).millisecondsSinceEpoch;
+      await insertDive(
+        id: 'kept',
+        entryTimeMs: base,
+        exitTimeMs: base + 30 * 60 * 1000,
+      );
+      await insertDive(
+        id: 'excluded',
+        entryTimeMs: base + 60 * 60 * 1000,
+        exitTimeMs: base + 90 * 60 * 1000,
+      );
+      await (db.update(db.dives)..where((t) => t.id.equals('excluded'))).write(
+        const DivesCompanion(excludedFromStats: Value(true)),
+      );
+      await insertDive(id: 'next', entryTimeMs: base + 120 * 60 * 1000);
+
+      final values = await series();
+
+      // The excluded dive is out of the series itself, and 'next' measures
+      // from 'kept' (90 min), not from 'excluded' (30 min).
+      expect(values.keys, ['next']);
+      expect(values['next'], closeTo(90.0, 0.1));
+    });
+
+    test('a dive whose only previous dive is excluded from statistics '
+        'has no gap, like the surface interval stats', () async {
+      final base = DateTime(2023, 6, 1).millisecondsSinceEpoch;
+      await insertDive(
+        id: 'excluded',
+        entryTimeMs: base,
+        exitTimeMs: base + 30 * 60 * 1000,
+      );
+      await (db.update(db.dives)..where((t) => t.id.equals('excluded'))).write(
+        const DivesCompanion(excludedFromStats: Value(true)),
+      );
+      await insertDive(id: 'next', entryTimeMs: base + 120 * 60 * 1000);
+
+      expect(await series(), isEmpty);
+      expect((await repository.getSurfaceIntervalStats()).maxMinutes, isNull);
+    });
+  });
 }

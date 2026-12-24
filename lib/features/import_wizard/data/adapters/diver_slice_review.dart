@@ -111,6 +111,11 @@ UddfEntityImportResult addSliceResult(
       ...total.diveIdByIndex,
       ...slice.toGlobalMap(ui.ImportEntityType.dives, result.diveIdByIndex),
     },
+    siteIdByUddfId: {...total.siteIdByUddfId, ...result.siteIdByUddfId},
+    equipmentIdByUddfId: {
+      ...total.equipmentIdByUddfId,
+      ...result.equipmentIdByUddfId,
+    },
     restoredDataSources: total.restoredDataSources + result.restoredDataSources,
   );
 }

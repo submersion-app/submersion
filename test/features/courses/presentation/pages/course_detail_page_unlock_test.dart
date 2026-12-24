@@ -134,6 +134,42 @@ void main() {
     expect(find.text('Blue Hole'), findsOneWidget);
   });
 
+  testWidgets('a cost typed on Details saves with the course (#5912)', (
+    tester,
+  ) async {
+    final harness = await pumpCoursePage(tester);
+    await unlock(tester);
+    await openCard(tester, details);
+    await tester.enterText(
+      find.byKey(const ValueKey('course-edit-cost')),
+      '450.5',
+    );
+    await tester.pumpAndSettle();
+
+    await save(tester);
+
+    expect(harness.save.calls, hasLength(1));
+    expect(harness.save.calls.single.cards, {'details'});
+    expect(harness.save.calls.single.after.cost, 450.5);
+  });
+
+  testWidgets('an unreadable cost cannot be saved (#5912)', (tester) async {
+    final harness = await pumpCoursePage(tester);
+    await unlock(tester);
+    await openCard(tester, details);
+    final cost = find.byKey(const ValueKey('course-edit-cost'));
+    // A readable cost first, so the sitting has a change Save would write.
+    await tester.enterText(cost, '450');
+    await tester.pump();
+    await tester.enterText(cost, '1.2.3');
+    await tester.pumpAndSettle();
+    expect(find.text(l.numberInput_invalidNumber('.')), findsOneWidget);
+
+    await save(tester);
+
+    expect(harness.save.calls, isEmpty);
+  });
+
   testWidgets('a blank name cannot be saved', (tester) async {
     final harness = await pumpCoursePage(tester);
     await unlock(tester);

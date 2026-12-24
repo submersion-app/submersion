@@ -87,6 +87,9 @@ abstract final class ChangeLogLabels {
   /// #5543).
   static const visibilityReRate = 'visibility_re_rate';
 
+  /// Settings > Data tools > Repair database (issue #6053).
+  static const databaseRepair = 'database_repair';
+
   /// A download's new dives linked to the nearest own site, and the summary
   /// undoing it (issue #5967).
   static const autoSiteLink = 'auto_site_link';

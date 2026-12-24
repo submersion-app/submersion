@@ -23,7 +23,7 @@ Future<bool> _exists(
 }
 
 /// Whether [table] exists and has every one of [columns]. The backstops run
-/// on every open, including on partial or very old schemas.
+/// on a full pass, including on partial or very old schemas.
 Future<bool> _hasColumns(
   DatabaseConnectionUser db,
   String table,
@@ -59,7 +59,7 @@ Future<void> assertDiveCourseUniqueness(DatabaseConnectionUser db) async {
 /// Copies each dive's representative `dives.course_id` into `dive_courses`
 /// when that pair has no row yet. Returns how many rows it inserted.
 ///
-/// Runs in the v288 rung, on every open, and after every sync apply. It only
+/// Runs in the v288 rung, on a full pass, and after every sync apply. It only
 /// ever ADDS: an older app version writes just the representative column, and
 /// this is how its link reaches the set without stripping the dive's other
 /// courses. A local removal of a dive's representative course rewrites

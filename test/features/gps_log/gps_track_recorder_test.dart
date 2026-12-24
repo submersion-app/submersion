@@ -6,6 +6,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/gps_log/data/repositories/gps_track_repository.dart';
 import 'package:submersion/features/gps_log/data/services/gps_track_recorder.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/gps_log/domain/entities/gps_track.dart';
 
 import '../../helpers/test_database.dart';
@@ -100,6 +101,27 @@ Future<void> _waitUntil(bool Function() condition) async {
       fail('condition not met within 10 seconds');
     }
     await Future<void>.delayed(const Duration(milliseconds: 5));
+  }
+}
+
+/// Holds every track insert open until [gate] completes, and counts them.
+class _GatedStartRepository extends GpsTrackRepository {
+  final gate = Completer<void>();
+  int starts = 0;
+
+  @override
+  Future<String> startTrack({
+    required int startTimeMs,
+    required int tzOffsetMinutes,
+    String? deviceName,
+  }) async {
+    starts++;
+    await gate.future;
+    return super.startTrack(
+      startTimeMs: startTimeMs,
+      tzOffsetMinutes: tzOffsetMinutes,
+      deviceName: deviceName,
+    );
   }
 }
 
@@ -204,6 +226,81 @@ void main() {
     expect(await repo.getTrack(trackId), isNull);
   });
 
+  test('two starts while the first track insert is pending make one '
+      'recording, which stop then ends', () async {
+    final gated = _GatedStartRepository();
+    final fixes = StreamController<Position>.broadcast();
+    var streams = 0;
+    final r = GpsTrackRecorder(
+      repository: gated,
+      positionStreamFactory: (_) {
+        streams++;
+        return fixes.stream;
+      },
+    );
+    // A failed expectation must not leave a start waiting on the gate, or
+    // the recorder's timers running into later tests.
+    addTearDown(() async {
+      if (!gated.gate.isCompleted) gated.gate.complete();
+      await r.stop();
+      await fixes.close();
+    });
+
+    // Start dive day and Entered water tapped a moment apart: the second
+    // arrives before the first has its track.
+    final first = r.start(notificationTitle: 't', notificationText: 'x');
+    final second = r.start(notificationTitle: 't', notificationText: 'x');
+    gated.gate.complete();
+    await Future.wait([first, second]);
+
+    expect(gated.starts, 1);
+    expect(streams, 1);
+    expect(r.isRecording, isTrue);
+    final trackId = r.state.trackId!;
+
+    fixes.add(fix(lat: 10, lon: 20));
+    await pumpEventQueue();
+    expect(r.state.pointCount, 1);
+
+    await r.stop();
+    expect(r.isRecording, isFalse);
+    // Nothing is left listening: a fix after the stop is recorded nowhere.
+    expect(fixes.hasListener, isFalse);
+    expect((await gated.getTrack(trackId))?.endTime, isNotNull);
+  });
+
+  test('a start that fails leaves nothing recording, and does not block '
+      'the next one', () async {
+    var fail = true;
+    final r = GpsTrackRecorder(
+      repository: repo,
+      positionStreamFactory: (_) {
+        if (fail) throw StateError('no location plugin');
+        return controller.stream;
+      },
+    );
+    // A failed expectation must not leave the recorder's timers running
+    // into later tests.
+    addTearDown(r.stop);
+
+    await expectLater(
+      r.start(notificationTitle: 't', notificationText: 'x'),
+      throwsStateError,
+    );
+    // No recording that takes no fixes, and no empty track left behind:
+    // the page that asked would show a day under way, and the next start
+    // would be taken for a repeat of this one.
+    expect(r.isRecording, isFalse);
+    expect(r.state.trackId, isNull);
+    expect(await db.select(db.gpsTracks).get(), isEmpty);
+
+    fail = false;
+    await r.start(notificationTitle: 't', notificationText: 'x');
+
+    expect(r.isRecording, isTrue);
+    await r.stop();
+  });
+
   test('start while recording is a no-op', () async {
     await recorder.start(notificationTitle: 't', notificationText: 'x');
     final id = recorder.state.trackId;
@@ -218,6 +315,86 @@ void main() {
     await pumpEventQueue();
     expect(recorder.isRecording, isTrue);
     expect(recorder.state.pointCount, 1);
+  });
+
+  group('lastRealFix (#6052)', () {
+    test('is null before any fix and after stop', () async {
+      expect(recorder.lastRealFix, isNull);
+      await recorder.start(notificationTitle: 't', notificationText: 'x');
+      expect(recorder.lastRealFix, isNull);
+      controller.add(fix(lat: 10, lon: 20));
+      await pumpEventQueue();
+      expect(recorder.lastRealFix, isNotNull);
+      await recorder.stop();
+      expect(recorder.lastRealFix, isNull);
+    });
+
+    test('is the last position the stream delivered', () async {
+      await recorder.start(notificationTitle: 't', notificationText: 'x');
+      final before = DateTime.now().toUtc();
+      controller.add(fix(lat: 10, lon: 20));
+      controller.add(fix(lat: 10.5, lon: 20.5));
+      await pumpEventQueue();
+      final last = recorder.lastRealFix!;
+      expect(last.position, const GeoPoint(10.5, 20.5));
+      expect(last.at.isUtc, isTrue);
+      expect(last.at.isBefore(before), isFalse);
+    });
+
+    test('a cached position handed over as the stream starts keeps its own '
+        'age, not the moment it arrived', () async {
+      await recorder.start(notificationTitle: 't', notificationText: 'x');
+      // iOS hands a stream its last known position first: where the phone
+      // was an hour ago, at the harbour.
+      final taken = DateTime.now().toUtc().subtract(const Duration(hours: 1));
+      controller.add(fix(lat: 10, lon: 20, time: taken));
+      await pumpEventQueue();
+
+      expect(recorder.lastRealFix!.position, const GeoPoint(10, 20));
+      expect(recorder.lastRealFix!.at, taken);
+    });
+
+    test('a fix stamped ahead of the clock is as old as its arrival', () async {
+      await recorder.start(notificationTitle: 't', notificationText: 'x');
+      final ahead = DateTime.now().toUtc().add(const Duration(hours: 1));
+      controller.add(fix(lat: 10, lon: 20, time: ahead));
+      await pumpEventQueue();
+
+      expect(recorder.lastRealFix!.at.isBefore(ahead), isTrue);
+    });
+
+    test('ignores a fix too inaccurate to record', () async {
+      await recorder.start(notificationTitle: 't', notificationText: 'x');
+      controller.add(fix(lat: 10, lon: 20));
+      controller.add(fix(lat: 50, lon: 60, accuracy: 250));
+      await pumpEventQueue();
+      expect(recorder.lastRealFix!.position, const GeoPoint(10, 20));
+    });
+
+    test('a keepalive point does not move it', () async {
+      final r = GpsTrackRecorder(
+        repository: repo,
+        positionStreamFactory: (_) => controller.stream,
+        keepaliveInterval: const Duration(milliseconds: 40),
+      );
+      // A failed expectation must not leave the keepalive timer running
+      // into later tests.
+      addTearDown(r.stop);
+      await r.start(notificationTitle: 't', notificationText: 'x');
+      controller.add(fix(lat: 10, lon: 20));
+      await pumpEventQueue();
+      final real = r.lastRealFix!;
+      final firstFixAt = r.state.lastFixAt!;
+
+      // Waited for, not slept through: a loaded runner delays the timer.
+      await _waitUntil(() => r.state.pointCount >= 2);
+      // The fabricated point refreshed the state's fix time, not the real
+      // fix.
+      expect(r.state.lastFixAt!.isAfter(firstFixAt), isTrue);
+      expect(r.lastRealFix!.at, real.at);
+      expect(r.lastRealFix!.position, real.position);
+      await r.stop();
+    });
   });
 
   test('keepalive re-records the last position while fixes are fresh, '

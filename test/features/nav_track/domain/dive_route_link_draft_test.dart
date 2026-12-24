@@ -49,6 +49,7 @@ void main() {
     sourceFile: Uint8List.fromList([1, 2]),
     anchor: null,
     sourceMetadata: null,
+    sourceRef: null,
   );
 
   test('updated stages a file update for Save on a route already here', () {

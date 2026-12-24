@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_repair/unlinked_dives.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/event_scope_tombstone.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
@@ -586,6 +587,7 @@ class DiveSplitService {
         localUpdatedAt: now,
       );
       await repairStartAfterSourceLeft(_db, diveId);
+      await leaveUnlinkedDivesToNextOpen(_db, [diveId, newDiveId]);
       // A promoted source that starts the dive on another day takes its
       // trip along, as the dive editor's Save does.
       await stretchTripForMovedDive(_db, _sync, before: diveRow, now: now);

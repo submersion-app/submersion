@@ -217,7 +217,10 @@ or `<nnn>.zip` (any case, any prefix such as the PC software's
 therefore offered for update when the same recording arrives over Bluetooth.
 A bundle saved under a name without its route number (`logs.zip`) is kept as
 `<nnn>.zip`, after the recording it holds, so it keys the same way; a dialog
-that names the file still shows the name the diver picked.
+that names the file still shows the name the diver picked. *(That renaming is
+superseded by D15 of
+[2026-12-19-seacraft-enc-plan-and-source-names-design.md](2026-12-19-seacraft-enc-plan-and-source-names-design.md):
+the bundle keeps its name, and matching reads the route from the bundle.)*
 
 D7. **Update keeps the anchor.** Updating a stored route from a bundle keeps
 every setting, as for a CSV (issue #4231). The only addition: a route with no
@@ -348,7 +351,9 @@ the downloads by console; rejected because the old console's routes are no
 longer listed, so its unsaved downloads could neither be reviewed nor
 discarded, only warned about on leaving.
 
-D25. **A bundle replacing a CSV renames the route's source.** When the
+D25. *(Superseded by D10 of
+[2026-12-19-seacraft-enc-plan-and-source-names-design.md](2026-12-19-seacraft-enc-plan-and-source-names-design.md):
+every update now takes the new source's name.)* **A bundle replacing a CSV renames the route's source.** When the
 console's files replace a route imported from the official CSV and the caller
 gives no name (the review page's update, the dive edit page's staged update),
 the stored name drops its `.csv` (`... 013.DAT.csv` to `... 013.DAT`). The

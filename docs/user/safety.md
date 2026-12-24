@@ -40,6 +40,7 @@ result is a short, quiet list on the dive, not a score.
 | **High surfacing gradient factor** | Surfacing above your configured GF high | Informational |
 | **Late gas switch** | A deco gas switched to later than it could have been, or not at all | Significant when it added 5 minutes or more of deco, caution when it added any, otherwise informational |
 | **Isobaric counterdiffusion** | A tissue compartment that already holds more inert gas than is breathed still takes gas up, because helium enters faster than nitrogen leaves; or a gas switch breaks the rule of fifths | Caution |
+| **Gas sharing** | Two divers breathing from one cylinder for 2 minutes or more, found when a buddy logged the same dive in another diver profile with cylinder pressure: one cylinder stops dropping while the other drops at 1.5 times its usual rate or more, both divers within 3 m of depth. Not judged on rebreather dives, on a dive with a gas switch to another cylinder, or without the buddy's copy | Informational |
 
 Each finding records when in the dive it happened and by how much, so the list
 reads like "Ascent exceeded 11 m/min for 40 s" rather than a bare label. Short

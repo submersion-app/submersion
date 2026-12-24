@@ -76,6 +76,10 @@ class CourseWrites extends WritableEntry {
       nullable: true,
       trim: true,
     ),
+    // A course in rupiah or dong runs to tens of millions, so the bound is a
+    // sanity check rather than a per-dive price's.
+    'cost': const FieldCodec.number(min: 0, max: 1000000000, nullable: true),
+    'cost_currency': currencyCodec,
     'notes': const FieldCodec.text(allowBlank: true, trim: true),
     _from: const FieldCodec.text(maxLength: 100),
   };
@@ -315,6 +319,10 @@ class CourseWrites extends WritableEntry {
       instructorNumber: kept('instructor_number', course.instructorNumber),
       certificationId: course.certificationId,
       location: kept('location', course.location),
+      cost: values.containsKey('cost')
+          ? (values['cost'] as num?)?.toDouble()
+          : course.cost,
+      costCurrency: kept('cost_currency', course.costCurrency),
       notes: kept('notes', course.notes)!,
       createdAt: course.createdAt,
       updatedAt: course.updatedAt,

@@ -53,7 +53,7 @@ class _UnifiedImportWizardState extends State<UnifiedImportWizard> {
   @override
   Widget build(BuildContext context) {
     return RunningImportGate(
-      title: _adapter.displayName,
+      title: importWizardTitle(_adapter, context.l10n),
       child: ProviderScope(
         overrides: [
           importWizardNotifierProvider.overrideWith(

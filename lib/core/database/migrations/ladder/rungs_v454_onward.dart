@@ -61,13 +61,66 @@ extension RungsFromV454 on AppDatabase {
     if (from < 459) await _applyVdstCourseListToCurrencyRules();
     if (from < 459) await reportProgress();
 
-    // v461 (issue #5967): diver_settings.auto_assign_site_on_download and
+    // v460 (issue #5912): courses.cost and courses.cost_currency, what the
+    // diver paid for a course. Nullable, no backfill, re-asserted in
+    // beforeOpen. The floor does not move.
+    if (from < 460) await _assertCourseCostColumns();
+    if (from < 460) await reportProgress();
+
+    // v462 (issue #5887): media_diver_dismissals, the found divers the
+    // diver asked not to be asked about. A new synced table, re-asserted in
+    // beforeOpen. The floor does not move. Renumbered from 458 and then 460
+    // as main passed 458 and 459 (#5940, #5735): a database past a rung
+    // never runs it. Numbered 462: open #5962 claims 460 and #5975 461.
+    if (from < 462) await _assertMediaDiverDismissalSchema();
+    if (from < 462) await reportProgress();
+
+    // v465 (issue #6053): the device-local open_check table, what launch
+    // remembers about the last full check. Never synced; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 465: open #6014, #6043,
+    // #6045 and #6048 claim 463 and #6018 464.
+    if (from < 465) await _assertOpenCheckSchema();
+    if (from < 465) await reportProgress();
+
+    // v468 (issue #5887): media_diver_dismissals.video_position_ms, a
+    // dismissed diver's moment in a video, re-asserted in beforeOpen. A
+    // nullable column: the floor does not move. Numbered 468: open PRs
+    // claim 463, 464, 466 and 467.
+    if (from < 468) await _assertMediaDiverDismissalVideoPosition();
+    if (from < 468) await reportProgress();
+
+    // v477 (issue #5959): trip_costs.dives_each and course_id, and
+    // trip_cost_dives, the dives that used a cost line. Nullable columns and
+    // a new synced table, no backfill, re-asserted in beforeOpen. The floor
+    // does not move. Renumbered from 467 as main passed it.
+    if (from < 477) await _assertTripCostDivesSchema();
+    if (from < 477) await reportProgress();
+
+    // v480 (issue #6075): the diver's two answers at a checklist pause
+    // re-check, pre_dive_session_items.reconfirmed_at and
+    // recheck_failed_at, nullable with no backfill; and
+    // diver_settings.checklist_recheck_minutes, not null, default 10.
+    // Re-asserted in beforeOpen; the floor does not move. Renumbered
+    // from 471 as main passed it.
+    if (from < 480) await _assertSessionItemRecheckColumns();
+    if (from < 480) await _assertChecklistRecheckMinutesColumn();
+    if (from < 480) await reportProgress();
+
+    // v491 (issue #6026): diver_settings.buddy_picker_sort, the order the
+    // diver left the Select Buddies sheet in. Nullable, no backfill (null
+    // reads as the sheet's starting order), re-asserted in beforeOpen with
+    // the other list arrangement columns. The floor does not move.
+    // Numbered 491: main is at 480, and open #6110 claims 492.
+    if (from < 491) await _assertListArrangementColumns();
+    if (from < 491) await reportProgress();
+
+    // v496 (issue #5967): diver_settings.auto_assign_site_on_download and
     // use_phone_location_for_site, whether a dive computer download links
     // each new dive to the nearest own site and may use the phone's
     // position for it. Both defaulted on, no backfill; re-asserted in
-    // beforeOpen. The floor does not move. Numbered 461: open #5962 and
-    // #5963 claim 460.
-    if (from < 461) await _assertAutoSiteAssignmentColumns();
-    if (from < 461) await reportProgress();
+    // beforeOpen. The floor does not move. Renumbered from 461 as main
+    // passed it; numbered 496: open PRs claim up to 495.
+    if (from < 496) await _assertAutoSiteAssignmentColumns();
+    if (from < 496) await reportProgress();
   }
 }

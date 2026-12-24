@@ -54,6 +54,10 @@ const _diver = PipelineBox(0.5, 0.1, 0.2, 0.6, 0.8);
 /// A worker whose people detector fails from frame [failFrom] on (counted
 /// from 0), and whose photos find one diver unless [photoFailure] is set.
 class _Worker implements OnnxWorkerHandle {
+  @override
+  Future<PeopleAnalysis> detectPeople(RgbaImage image) =>
+      throw UnimplementedError();
+
   int? failFrom;
   String? photoFailure;
   int _frames = 0;
@@ -88,7 +92,11 @@ class _Worker implements OnnxWorkerHandle {
   );
 
   @override
-  Future<FrameBoxes> detect(RgbaImage frame) async {
+  Future<FrameBoxes> detect(
+    RgbaImage frame, {
+    bool animals = true,
+    bool people = false,
+  }) async {
     final failed = failFrom != null && _frames >= failFrom!;
     _frames++;
     return FrameBoxes(

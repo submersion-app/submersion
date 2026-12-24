@@ -77,6 +77,11 @@ class ImportSummaryStep extends ConsumerWidget {
       return _ErrorView(errorMessage: result.errorMessage!, onDone: onDone);
     }
 
+    // Beside a result, state.error is the tagging failure (issue #5731): the
+    // dives landed, so it joins what did not finish instead of replacing the
+    // counts.
+    final unfinished = [?result.errorMessage, ?state.error];
+
     return _SuccessView(
       importedCounts: result.importedCounts,
       consolidatedCount: result.consolidatedCount,
@@ -91,7 +96,7 @@ class ImportSummaryStep extends ConsumerWidget {
       fileOutcomes: result.fileOutcomes,
       notices: result.notices,
       diverOutcomes: result.diverOutcomes,
-      partialError: result.errorMessage,
+      partialError: unfinished.isEmpty ? null : unfinished.join('\n'),
       onDone: onDone,
       onViewDives: onViewDives,
     );

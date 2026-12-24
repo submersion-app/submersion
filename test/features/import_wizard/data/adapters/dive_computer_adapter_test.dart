@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -19,6 +21,7 @@ import 'package:submersion/features/import_wizard/domain/models/import_bundle.da
 import 'package:submersion/features/import_wizard/domain/models/import_cancellation_token.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_notice.dart';
 import 'package:submersion/features/import_wizard/domain/models/import_phase.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 @GenerateNiceMocks([
   MockSpec<DiveImportService>(),
@@ -1658,6 +1661,11 @@ void main() {
       expect(adapter.acquisitionSteps, hasLength(1));
       expect(adapter.acquisitionSteps.first.label, equals('Download'));
       expect(adapter.acquisitionSteps.first.autoAdvance, isTrue);
+      final de = lookupAppLocalizations(const Locale('de'));
+      expect(
+        adapter.acquisitionSteps.first.labelFor(de),
+        de.importWizard_step_download,
+      );
     });
 
     test('discovery adapter has three acquisition steps', () {
@@ -1677,6 +1685,12 @@ void main() {
       expect(discoveryAdapter.acquisitionSteps[1].hideBottomBar, isTrue);
       expect(discoveryAdapter.acquisitionSteps[2].label, equals('Download'));
       expect(discoveryAdapter.acquisitionSteps[2].autoAdvance, isTrue);
+      final de = lookupAppLocalizations(const Locale('de'));
+      expect(discoveryAdapter.acquisitionSteps.map((s) => s.labelFor(de)), [
+        de.importWizard_step_scan,
+        de.importWizard_step_confirm,
+        de.importWizard_step_download,
+      ]);
     });
 
     test('isKnownComputer returns true when knownComputer is provided', () {

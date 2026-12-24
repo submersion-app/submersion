@@ -543,7 +543,8 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   /// Add a new tank to the plan. A suit inflation bottle is not breathing
   /// gas, so it never joins a plan (issue #4243): the plan is left as it is.
   void addTank(DiveTank tank) {
-    if (!tank.role.isBreathingGas) return;
+    // Nor does a surface supply hose (issue #5753).
+    if (!tank.role.isPlannable) return;
     final tanks = [...state.tanks, tank];
     state = _withMissionSegments(
       state.copyWith(tanks: tanks, isDirty: true, updatedAt: DateTime.now()),
@@ -564,7 +565,9 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   void addSetCylinders(List<CylinderConfigItem> items) {
     final breathing = [
       for (final item in items)
-        if (item.tankRole.isBreathingGas) item,
+        // Nor a surface supply hose (issue #5753): a hose and pony set keeps
+        // the default tank, since the plan cannot hold the hose.
+        if (item.tankRole.isPlannable) item,
     ];
     if (breathing.isEmpty) return;
     const adapter = DiveTankConfigAdapter();
@@ -685,7 +688,8 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     final original = state.tanks.where((t) => t.id == id).firstOrNull;
     // A plan never holds a suit inflation bottle (issue #4243): an edit that
     // would make one keeps the tank's role.
-    if (!updated.role.isBreathingGas) {
+    // Nor a surface supply hose (issue #5753).
+    if (!updated.role.isPlannable) {
       updated = updated.copyWith(role: original?.role ?? TankRole.backGas);
     }
     if (state.mode == domain.PlanMode.ccr) {

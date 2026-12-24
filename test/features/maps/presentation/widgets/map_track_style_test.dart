@@ -93,6 +93,24 @@ void main() {
       expect(underlay.single.borderStrokeWidth, 0);
     });
 
+    test('is solid by default and follows the pattern of a dashed line, so '
+        'its edge leaves the dashes\' gaps open', () {
+      expect(
+        MapTrackStyle.underlay([_points], strokeWidth: 3).single.pattern,
+        const StrokePattern.solid(),
+      );
+      final dashed = StrokePattern.dashed(segments: [10, 6]);
+      for (final darkEdge in [true, false]) {
+        final edge = MapTrackStyle.underlay(
+          [_points],
+          strokeWidth: 3,
+          darkEdge: darkEdge,
+          pattern: dashed,
+        ).single;
+        expect(edge.pattern, dashed);
+      }
+    });
+
     test('skips an empty stretch', () {
       final underlay = MapTrackStyle.underlay([
         const <LatLng>[],

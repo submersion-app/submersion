@@ -47,6 +47,12 @@ abstract final class MapTrackColors {
     Color(0xFFFFEB3B),
   );
 
+  /// The outline of a lake of the 3D lake map, and its light fill: a deep
+  /// water blue, unlike the lines above, because it marks the water itself.
+  /// Dark, so it reads on the pale water of street maps, with the light
+  /// [halo] outside it for satellite water.
+  static const Color lakeOutline = Color(0xFF0D3B66);
+
   /// Elapsed-time colouring: start (light amber) to end (magenta, the
   /// [track] colour). Lightness falls steadily from start to end.
   static const (Color, Color) elapsedRamp = (Color(0xFFFFD54F), track);

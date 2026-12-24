@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/changed_columns.dart';
+import 'package:submersion/features/dive_log/data/services/hose_row_values.dart';
 import 'package:submersion/features/dive_log/data/services/user_event_preservation.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/starting_gas_switch_repair.dart';
@@ -34,12 +35,15 @@ import 'package:submersion/features/dive_log/domain/services/hydrotank_role_upgr
 import 'package:submersion/features/dive_import/domain/dive_resync_failure.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_depth_summary.dart';
 import 'package:submersion/features/dive_log/domain/services/source_ownership.dart';
+import 'package:submersion/features/dive_log/domain/services/supply_role_upgrade.dart';
 import 'package:submersion/features/dive_log/data/repositories/stored_tank_serial_fill.dart';
 import 'package:submersion/features/dive_log/domain/services/transmitter_serial.dart';
 import 'package:submersion/features/tank_presets/domain/entities/tank_preset_entity.dart';
 import 'package:submersion/features/transmitters/data/services/transmitter_auto_registrar.dart';
 import 'package:submersion/features/universal_import/data/services/import_tank_defaults.dart';
 import 'package:submersion/features/universal_import/data/services/imported_tank_pressure_clean_up.dart';
+import 'package:submersion/features/universal_import/data/services/shearwater_transmitter_serials.dart'
+    show readingsMovedOffKey;
 import 'package:submersion/features/dive_import/data/services/resync_tank_identity.dart';
 import 'package:submersion/features/dive_import/data/services/stored_source_dive_finder.dart';
 import 'package:submersion/features/trips/data/repositories/trip_date_stretch.dart';
@@ -993,10 +997,27 @@ class DiveReimportService {
       // The file's role, as a parser writes it (an enum or its name); a name
       // this build does not know is none.
       final fileRole = parsedTankRoleName(t['role']);
+      // Where the parser says that role came from, such as a transmitter's
+      // name (#2595); a source this build does not know is none.
+      final fileRoleSource = TankRoleSource.fromName(
+        t['roleSource'] as String?,
+      )?.name;
 
       final row = matched[i];
       if (row != null) {
         idsByIndex.add(row.id);
+        // A rebreather supply cylinder the file now reads by its name, stored
+        // as back gas before that role (issue #5933), under the same guards
+        // as the Hydrotank below.
+        final supplyRole =
+            !roleSetByHand(row) &&
+            identifiesStoredCylinder(row, serials[i], starts[i]) &&
+            upgradesToSupplyRole(
+              storedRole: row.tankRole,
+              storedRoleSource: row.roleSource,
+              parsedRole: fileRole,
+              parsedRoleSource: fileRoleSource,
+            );
         final guarded = keepCylinderHandSetFields(
           _fileCylinderValues(t),
           row,
@@ -1031,14 +1052,20 @@ class DiveReimportService {
                     parsedRole: fileRole,
                   )
               ? Value(TankRole.hydrotank.name)
+              : supplyRole
+              ? Value(fileRole!)
               : const Value.absent(),
+          roleSource: supplyRole ? Value(fileRoleSource) : const Value.absent(),
         );
+        // A hose row stores no cylinder data, whatever the file says of it
+        // (issue #5753).
+        final values = withHoseRowRule(write, storedRole: row.tankRole);
         // A cylinder the file leaves as it is keeps its clock (issue #5529).
-        if (changedColumns(write, row).isEmpty) continue;
+        if (changedColumns(values, row).isEmpty) continue;
         written.add(row.id);
         await (db.update(
           db.diveTanks,
-        )..where((tank) => tank.id.equals(row.id))).write(write);
+        )..where((tank) => tank.id.equals(row.id))).write(values);
         // Stamps the row's clock too, so a peer's older copy cannot put
         // back a mark this write took away.
         await _syncRepository.markRecordPending(
@@ -1091,28 +1118,34 @@ class DiveReimportService {
         await db
             .into(db.diveTanks)
             .insert(
-              DiveTanksCompanion.insert(
-                id: newId,
-                diveId: diveId,
-                tankOrder: Value(orderFor(t['order'] as int? ?? i)),
-                tankName: Value.absentIfNull(_asString(spec['name'])),
-                presetName: Value.absentIfNull(_asString(spec['presetName'])),
-                volume: Value.absentIfNull(_positive(spec['volume'])),
-                workingPressure: Value.absentIfNull(
-                  _positive(spec['workingPressure']),
+              // A hose the file brings stores no cylinder data (#5753).
+              withHoseRowRule(
+                DiveTanksCompanion.insert(
+                  id: newId,
+                  diveId: diveId,
+                  tankOrder: Value(orderFor(t['order'] as int? ?? i)),
+                  tankName: Value.absentIfNull(_asString(spec['name'])),
+                  presetName: Value.absentIfNull(_asString(spec['presetName'])),
+                  volume: Value.absentIfNull(_positive(spec['volume'])),
+                  workingPressure: Value.absentIfNull(
+                    _positive(spec['workingPressure']),
+                  ),
+                  tankMaterial: Value.absentIfNull(
+                    _materialName(spec['material']),
+                  ),
+                  startPressure: Value(filledStart),
+                  endPressure: Value(endPressure),
+                  o2Percent: Value(o2Percent ?? 21.0),
+                  hePercent: Value(hePercent ?? 0.0),
+                  usageDuration: Value(usageSeconds),
+                  transmitterSerial: Value(serial),
+                  tankRole: fileRole != null
+                      ? Value(fileRole)
+                      : const Value.absent(),
+                  roleSource: fileRole != null
+                      ? Value(fileRoleSource)
+                      : const Value.absent(),
                 ),
-                tankMaterial: Value.absentIfNull(
-                  _materialName(spec['material']),
-                ),
-                startPressure: Value(filledStart),
-                endPressure: Value(endPressure),
-                o2Percent: Value(o2Percent ?? 21.0),
-                hePercent: Value(hePercent ?? 0.0),
-                usageDuration: Value(usageSeconds),
-                transmitterSerial: Value(serial),
-                tankRole: fileRole != null
-                    ? Value(fileRole)
-                    : const Value.absent(),
               ),
             );
         await _syncRepository.markRecordPending(
@@ -1269,7 +1302,12 @@ class DiveReimportService {
   /// parse reports: [_carryOverTanks] keeps a tank the parse no longer
   /// mentions, and a parsed tank can have no pressure sample of its own (only
   /// one cylinder carried a transmitter), so a wider delete scope takes a
-  /// history nothing replaces.
+  /// history nothing replaces. The one exception is this source's own older
+  /// readings on a cylinder the file marks as having had them moved off
+  /// ([readingsMovedOffKey]): a parser fix put them on the cylinder that
+  /// logged them (issue #5931), so the old copy goes, and every other
+  /// source's series stays. A reading the parser now drops as uncertain is
+  /// no such mark, so the cylinder it sat on keeps it.
   Future<void> _replaceTankPressures({
     required String diveId,
     required Map<String, dynamic> diveData,
@@ -1286,15 +1324,35 @@ class DiveReimportService {
     if (fresh.isEmpty) return;
 
     // The dive row is stamped only when a value on it changed (#5529).
-    await _tankPressureRepository.replaceTankSeriesForTanks(diveId, [
-      for (final (tankId, samples) in fresh)
-        (
-          tankId: tankId,
-          sourceId: sourceId,
-          computerId: null,
-          samples: samples,
-        ),
-    ], touchDive: false);
+    await _tankPressureRepository.replaceTankSeriesForTanks(
+      diveId,
+      [
+        for (final (tankId, samples) in fresh)
+          (
+            tankId: tankId,
+            sourceId: sourceId,
+            computerId: null,
+            samples: samples,
+          ),
+      ],
+      touchDive: false,
+      retired: sourceId == null
+          ? null
+          : (sourceId: sourceId, tankIds: _readingsMovedOff(diveData, tanks)),
+    );
+  }
+
+  /// The stored cylinders the file's tanks marked with [readingsMovedOffKey]
+  /// stand for.
+  static Set<String> _readingsMovedOff(
+    Map<String, dynamic> diveData,
+    _ParsedTanks tanks,
+  ) {
+    final tanksData = _tanksDataOf(diveData);
+    return {
+      for (var i = 0; i < tanksData.length; i++)
+        if (tanksData[i][readingsMovedOffKey] == true) ?tanks.idAt(i),
+    };
   }
 
   /// The per-tank readings in `diveData['profile']`'s `allTankPressures`

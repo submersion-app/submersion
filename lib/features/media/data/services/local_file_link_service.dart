@@ -4,6 +4,8 @@ import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/data/services/document_import_service.dart';
+import 'package:submersion/features/media/data/services/media_file_types.dart';
 import 'package:submersion/features/media/data/services/local_file_handle_factory.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
@@ -158,6 +160,117 @@ class LocalFileLinkService {
           now,
       latitude: latitude ?? metadata?.latitude,
       longitude: longitude ?? metadata?.longitude,
+      width: metadata?.width,
+      height: metadata?.height,
+      durationSeconds: metadata?.durationSeconds,
+      createdAt: now,
+      updatedAt: now,
+    );
+
+    final saved = await _mediaRepository.createMedia(item);
+    linkedPaths.add(path);
+    onMediaCreated?.call(saved.id);
+    return saved;
+  }
+
+  /// The local paths already linked to [siteId], the dedupe key for
+  /// [linkFileForOwner] on a site (#5944).
+  ///
+  /// Bookmark-only iOS rows are invisible here, as for [linkedPathsForDive]:
+  /// fine while the Photos step that feeds [linkFileForOwner] is
+  /// desktop-only (macOS keeps the path beside its bookmark). A mobile
+  /// Photos step needs a bookmark-aware dedupe for dives, sites and gear
+  /// alike before it ships.
+  Future<Set<String>> linkedPathsForSite(String siteId) =>
+      _mediaRepository.getLinkedLocalPathsForSite(siteId);
+
+  /// The local paths already linked to [equipmentId], the dedupe key for
+  /// [linkFileForOwner] on a piece of gear (#5944). The same desktop-only
+  /// condition as [linkedPathsForSite] applies.
+  Future<Set<String>> linkedPathsForEquipment(String equipmentId) =>
+      _mediaRepository.getLinkedLocalPathsForEquipment(equipmentId);
+
+  /// Whether [path] is one of the formats the app attaches as a document,
+  /// the list the document picker offers, so the two cannot drift.
+  static bool _isDocumentPath(String path) => DocumentImportService
+      .allowedExtensions
+      .contains(p.extension(path).toLowerCase().replaceFirst('.', ''));
+
+  /// A site or gear file's type: a photo or video only when its mime type
+  /// or a known photo or video extension says so, otherwise a document,
+  /// which the app opens externally rather than trying to draw it.
+  static MediaType _ownerMediaTypeFor(
+    String path,
+    MediaSourceMetadata? metadata,
+  ) {
+    final mimeType = metadata?.mimeType ?? '';
+    if (mimeType.startsWith('video/')) return MediaType.video;
+    if (mimeType.startsWith('image/')) return MediaType.photo;
+    final extension = p.extension(path).toLowerCase();
+    if (_videoExtensions.contains(extension)) return MediaType.video;
+    if (linkableMediaExtensions.contains(extension)) return MediaType.photo;
+    return MediaType.document;
+  }
+
+  /// Links [path] in place to a site or a piece of gear, exactly one of
+  /// [siteId] and [equipmentId] (#5944). A logbook's site and gear pictures
+  /// are photos, and its gear files are often manuals, receipts or tracks:
+  /// anything that is not a photo or a video is linked as a document, which
+  /// the app opens rather than shows.
+  ///
+  /// Returns null when [linkedPaths] already holds the path, and throws a
+  /// [FileSystemException] when nothing exists at [path], as
+  /// [linkFileForDive] does.
+  Future<MediaItem?> linkFileForOwner({
+    required String path,
+    String? siteId,
+    String? equipmentId,
+    required Set<String> linkedPaths,
+    String? caption,
+  }) async {
+    if ((siteId == null) == (equipmentId == null)) {
+      throw ArgumentError(
+        'linkFileForOwner needs exactly one of siteId and equipmentId',
+      );
+    }
+    DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.mediaImport);
+    if (linkedPaths.contains(path)) {
+      _log.info('Skipping already-linked $path');
+      return null;
+    }
+    final file = File(path);
+    if (!await file.exists()) {
+      throw FileSystemException('File not found', path);
+    }
+
+    final isDocument = _isDocumentPath(path);
+    MediaSourceMetadata? metadata;
+    if (!isDocument) {
+      try {
+        metadata = await _readMetadata(file);
+      } catch (e) {
+        _log.warning('Could not read metadata for $path: $e');
+      }
+    }
+
+    final handle = await _handles.create(path);
+    final now = DateTime.now();
+    final item = MediaItem(
+      // Empty id triggers UUID generation in MediaRepository.createMedia.
+      id: '',
+      siteId: siteId,
+      equipmentId: equipmentId,
+      mediaType: isDocument
+          ? MediaType.document
+          : _ownerMediaTypeFor(path, metadata),
+      sourceType: MediaSourceType.localFile,
+      originalFilename: p.basename(path),
+      localPath: handle.localPath,
+      bookmarkRef: handle.bookmarkRef,
+      caption: caption,
+      takenAt: _capturedAt(metadata) ?? metadata?.takenAt ?? now,
+      latitude: metadata?.latitude,
+      longitude: metadata?.longitude,
       width: metadata?.width,
       height: metadata?.height,
       durationSeconds: metadata?.durationSeconds,

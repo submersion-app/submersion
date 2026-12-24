@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -7,6 +8,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart'
     show CloudProviderType;
 import 'package:submersion/core/database/database_version_exception.dart';
 import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/platform/data_isolation/data_isolation.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/headless_cloud_provider.dart';
@@ -22,8 +24,8 @@ import 'package:submersion/features/backup/data/repositories/backup_preferences.
 import 'package:submersion/features/backup/data/services/backup_encryption_key_store.dart';
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
-import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
-import 'package:submersion/features/notifications/data/repositories/scheduled_notification_repository.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart'
+    show loadActiveDiverId;
 import 'package:submersion/features/notifications/data/services/notification_scheduler.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/demo_mode/data/demo_paths.dart';
@@ -165,6 +167,8 @@ void callbackDispatcher() {
     final log = backgroundTaskLogger(task);
 
     try {
+      // Before any storage (order pinned by data_isolation_entry_points_test).
+      await installDataIsolation(); // coverage:ignore-line
       final prefs = await SharedPreferences.getInstance();
       // First, so everything below reaches the debug log (issue #4572).
       await attachHeadlessFileLogging(prefs);
@@ -211,7 +215,7 @@ void callbackDispatcher() {
       await NotificationService.instance.initialize();
 
       if (task == kNotificationRefreshTask) {
-        await _refreshNotifications(log);
+        await refreshNotifications(prefs: prefs, log: log);
       } else if (task == kBackupTask) {
         await runScheduledBackup(
           prefs: prefs,
@@ -235,28 +239,38 @@ void callbackDispatcher() {
   Workmanager().executeTask(flushingLogs(runTask));
 }
 
-Future<void> _refreshNotifications(LoggerService log) async {
+/// Schedules the active diver's reminders again, as the open app does, so
+/// those that came into range while it was closed are set.
+///
+/// [scheduler] is a seam for tests; production passes none.
+@visibleForTesting
+Future<void> refreshNotifications({
+  required SharedPreferences prefs,
+  required LoggerService log,
+  NotificationScheduler? scheduler,
+}) async {
   log.info('Refreshing notification schedule');
 
-  final settingsRepository = DiverSettingsRepository();
-  final equipmentRepository = EquipmentRepository();
-  final scheduledNotificationRepository = ScheduledNotificationRepository();
+  final diverId = await loadActiveDiverId(prefs);
+  if (diverId == null) {
+    log.info('No diver yet, skipping refresh');
+    return;
+  }
 
-  // Get the default diver's settings
-  // In background, we use the most recently active diver
-  final settings = await settingsRepository.getSettingsForDiver('default');
-  if (settings == null || !settings.notificationsEnabled) {
+  final settings = await DiverSettingsRepository().getSettingsForDiver(diverId);
+  if (settings == null) {
+    log.info('The active diver has no settings yet, skipping refresh');
+    return;
+  }
+  if (!settings.notificationsEnabled) {
     log.info('Notifications disabled, skipping refresh');
     return;
   }
 
-  final scheduler = NotificationScheduler(
-    notificationService: NotificationService.instance,
-    equipmentRepository: equipmentRepository,
-    scheduledNotificationRepository: scheduledNotificationRepository,
+  await (scheduler ?? NotificationScheduler()).scheduleAll(
+    settings: settings,
+    diverId: diverId,
   );
-
-  await scheduler.scheduleAll(settings: settings);
 }
 
 /// The [BackupService] the scheduled backup runs on.

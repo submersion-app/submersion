@@ -100,6 +100,55 @@ GeoPoint? _divePathAnchor(
 }) =>
     path.provenance == PathProvenance.measured ? (routeAnchor ?? entry) : entry;
 
+/// The reconstructed paths of the newest dives at [siteId] (at most
+/// [_maxDivePaths]), each with its anchor as an offset from the site's
+/// [center]. Shared by the site's seascape and the lake renderer, so both
+/// draw the same paths.
+Future<List<SiteDivePathInput>> siteDivePathInputs(
+  Ref ref,
+  String siteId,
+  GeoPoint center,
+) async {
+  final divePaths = <SiteDivePathInput>[];
+  final allDives = await ref.watch(divesProvider.future);
+  final atSite = allDives.where((d) => d.site?.id == siteId).toList()
+    ..sort(
+      (a, b) =>
+          (b.entryTime ?? b.dateTime).compareTo(a.entryTime ?? a.dateTime),
+    );
+  // Reconstruct all paths concurrently: each resolution touches the DB
+  // and does dead-reckoning work, so N sequential awaits would stack
+  // latency.
+  final kept = atSite.take(_maxDivePaths).toList();
+  final paths = await Future.wait(
+    kept.map((d) => ref.watch(spatialReckonedPathProvider(d.id).future)),
+  );
+  // Each dive's linked primary route, for its anchor (see
+  // _divePathAnchor).
+  final routes = await Future.wait(
+    kept.map((d) => ref.watch(primaryNavTrackForDiveProvider(d.id).future)),
+  );
+  for (var i = 0; i < kept.length; i++) {
+    final path = paths[i];
+    if (path == null || path.points.length < 2) continue;
+    final anchorPoint = _divePathAnchor(
+      path,
+      routeAnchor: routes[i]?.anchor,
+      entry: kept[i].entryLocation,
+    );
+    divePaths.add(
+      SiteDivePathInput(
+        diveId: kept[i].id,
+        path: path,
+        anchor: anchorPoint == null
+            ? (east: 0.0, north: 0.0)
+            : enuOffsetMeters(center, anchorPoint),
+      ),
+    );
+  }
+  return divePaths;
+}
+
 /// How long a site's scene is kept once built, whether or not anything
 /// still watches it. See [siteSeascapeProvider].
 const Duration siteSeascapeRetention = Duration(minutes: 2);
@@ -149,48 +198,9 @@ final siteSeascapeProvider = FutureProvider.autoDispose
       // via SiteActivePathOverlay): every other dive at the site would
       // otherwise be reconstructed here only to be hidden again, the exact
       // wasted work issue #3571 is about.
-      final divePaths = <SiteDivePathInput>[];
-      if (!request.isolatePaths) {
-        final allDives = await ref.watch(divesProvider.future);
-        final atSite = allDives.where((d) => d.site?.id == siteId).toList()
-          ..sort(
-            (a, b) => (b.entryTime ?? b.dateTime).compareTo(
-              a.entryTime ?? a.dateTime,
-            ),
-          );
-        // Reconstruct all paths concurrently: each resolution touches the DB
-        // and does dead-reckoning work, so N sequential awaits would stack
-        // latency.
-        final kept = atSite.take(_maxDivePaths).toList();
-        final paths = await Future.wait(
-          kept.map((d) => ref.watch(spatialReckonedPathProvider(d.id).future)),
-        );
-        // Each dive's linked primary route, for its anchor (see
-        // _divePathAnchor).
-        final routes = await Future.wait(
-          kept.map(
-            (d) => ref.watch(primaryNavTrackForDiveProvider(d.id).future),
-          ),
-        );
-        for (var i = 0; i < kept.length; i++) {
-          final path = paths[i];
-          if (path == null || path.points.length < 2) continue;
-          final anchorPoint = _divePathAnchor(
-            path,
-            routeAnchor: routes[i]?.anchor,
-            entry: kept[i].entryLocation,
-          );
-          divePaths.add(
-            SiteDivePathInput(
-              diveId: kept[i].id,
-              path: path,
-              anchor: anchorPoint == null
-                  ? (east: 0.0, north: 0.0)
-                  : enuOffsetMeters(center, anchorPoint),
-            ),
-          );
-        }
-      }
+      final divePaths = request.isolatePaths
+          ? const <SiteDivePathInput>[]
+          : await siteDivePathInputs(ref, siteId, center);
 
       final box = BathymetryTerrainBuilder.enuBounds(grid, center);
       final sites = await ref.watch(sitesProvider.future);
@@ -547,37 +557,20 @@ typedef SiteActivePathOverlayRequest = ({
   bool isolatePaths,
 });
 
-/// The one dive's or route's path that `SiteTerrainPane` is playing back on
-/// top of the site scene, placed with the SAME projection as the site's own
-/// terrain (reconstructed from [SiteSeascapeReady.axisInputs], exactly how
-/// [siteSeascapePatchLayerProvider] above reconstructs it for the LOD patch)
-/// -- never the path's own, differently-scaled projection, or the path would
-/// land in the wrong place relative to the site's terrain and markers.
+/// The one dive's or route's own path and where it starts, plus whether the
+/// dive has a linked route to switch to: the part of the played-back path
+/// that does not depend on how a renderer projects it. Shared by
+/// [siteActivePathOverlayProvider] (the seascape) and the lake renderer.
 ///
-/// Also reports [hasLinkedRoute]: the dive case's "show measured route"
-/// toggle only makes sense when a linked route actually exists to switch to.
-/// Always false for [PathOverlaySource.navTrack] -- a route IS the recorded
-/// path, there is no alternative to toggle.
-final siteActivePathOverlayProvider = FutureProvider.autoDispose
+/// [hasLinkedRoute]: the dive case's "show measured route" toggle only
+/// makes sense when a linked route actually exists to switch to. Always
+/// false for [PathOverlaySource.navTrack] -- a route IS the recorded path,
+/// there is no alternative to toggle.
+final siteActivePathSourceProvider = FutureProvider.autoDispose
     .family<
-      ({SiteActivePathOverlay overlay, bool hasLinkedRoute})?,
+      ({ReckonedPath path, GeoPoint? anchorPoint, bool hasLinkedRoute})?,
       SiteActivePathOverlayRequest
     >((ref, request) async {
-      // Matches whichever SiteSeascapeRequest.isolatePaths SiteTerrainPane's
-      // own base-scene watch is using -- see siteSeascapePatchLayerProvider
-      // above for why.
-      final base = await ref.watch(
-        siteSeascapeProvider((
-          siteId: request.siteId,
-          isolatePaths: request.isolatePaths,
-        )).future,
-      );
-      if (base is! SiteSeascapeReady) return null;
-
-      final site = await ref.watch(siteProvider(request.siteId).future);
-      final center = site?.location;
-      if (center == null) return null;
-
       ReckonedPath? path;
       GeoPoint? anchorPoint;
       var hasLinkedRoute = false;
@@ -619,16 +612,56 @@ final siteActivePathOverlayProvider = FutureProvider.autoDispose
           if (path.points.length < 2) return null;
           anchorPoint = track.anchor;
       }
+      return (
+        path: path,
+        anchorPoint: anchorPoint,
+        hasLinkedRoute: hasLinkedRoute,
+      );
+    });
+
+/// The one dive's or route's path that `SiteTerrainPane` is playing back on
+/// top of the site scene, placed with the SAME projection as the site's own
+/// terrain (reconstructed from [SiteSeascapeReady.axisInputs], exactly how
+/// [siteSeascapePatchLayerProvider] above reconstructs it for the LOD patch)
+/// -- never the path's own, differently-scaled projection, or the path would
+/// land in the wrong place relative to the site's terrain and markers.
+///
+/// Also reports [hasLinkedRoute] (see [siteActivePathSourceProvider]).
+final siteActivePathOverlayProvider = FutureProvider.autoDispose
+    .family<
+      ({SiteActivePathOverlay overlay, bool hasLinkedRoute})?,
+      SiteActivePathOverlayRequest
+    >((ref, request) async {
+      // Matches whichever SiteSeascapeRequest.isolatePaths SiteTerrainPane's
+      // own base-scene watch is using -- see siteSeascapePatchLayerProvider
+      // above for why.
+      final base = await ref.watch(
+        siteSeascapeProvider((
+          siteId: request.siteId,
+          isolatePaths: request.isolatePaths,
+        )).future,
+      );
+      if (base is! SiteSeascapeReady) return null;
+
+      final site = await ref.watch(siteProvider(request.siteId).future);
+      final center = site?.location;
+      if (center == null) return null;
+
+      final source = await ref.watch(
+        siteActivePathSourceProvider(request).future,
+      );
+      if (source == null) return null;
 
       final proj = seascapeProjection(base.axisInputs);
+      final anchorPoint = source.anchorPoint;
       final anchor = anchorPoint == null
           ? (east: 0.0, north: 0.0)
           : enuOffsetMeters(center, anchorPoint);
       final overlay = buildSiteActivePathOverlay(
-        path: path,
+        path: source.path,
         anchor: anchor,
         projection: proj,
       );
       if (overlay == null) return null;
-      return (overlay: overlay, hasLinkedRoute: hasLinkedRoute);
+      return (overlay: overlay, hasLinkedRoute: source.hasLinkedRoute);
     });

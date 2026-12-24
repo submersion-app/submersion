@@ -687,4 +687,5 @@ const Map<String, String> kBuiltInSpeciesScientificNames = {
   'sp_red_scorpionfish': 'Scorpaena scrofa',
   'sp_mediterranean_parrotfish': 'Sparisoma cretense',
   'sp_two_banded_seabream': 'Diplodus vulgaris',
+  'sp_bowmouth_guitarfish': 'Rhina ancylostomus',
 };

@@ -133,7 +133,9 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // #5240). Every saved plans read selects the whole row.
     await _assertPlanPrintedRuntimeColumn();
 
-    // v461 backstop: diver_settings.auto_assign_site_on_download and
+    // v480 backstop: diver_settings.checklist_recheck_minutes (issue #6075).
+    await _assertChecklistRecheckMinutesColumn();
+    // v496 backstop: diver_settings.auto_assign_site_on_download and
     // use_phone_location_for_site (issue #5967).
     await _assertAutoSiteAssignmentColumns();
   }

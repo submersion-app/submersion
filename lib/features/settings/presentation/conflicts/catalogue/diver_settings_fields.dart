@@ -94,6 +94,11 @@ final Map<String, ConflictField> diverSettingsFields = {
     FieldKind.enumValue,
     enumLabel: listViewModeLabeler,
   ),
+  'checklistRecheckMinutes': ConflictField(
+    (l) => l.settings_conflict_field_checklistRecheckMinutes,
+    FieldKind.enumValue,
+    enumLabel: checklistRecheckPauseLabeler,
+  ),
   'cnsCalculationMethod': ConflictField(
     (l) => l.settings_decompression_cnsMethodTitle,
     FieldKind.enumValue,
@@ -428,6 +433,11 @@ final Map<String, ConflictField> diverSettingsFields = {
   ),
   'buddyListSort': ConflictField(
     (l) => l.settings_conflict_field_buddyListSort,
+    FieldKind.enumValue,
+    enumLabel: buddyListSortLabeler,
+  ),
+  'buddyPickerSort': ConflictField(
+    (l) => l.settings_conflict_field_buddyPickerSort,
     FieldKind.enumValue,
     enumLabel: buddyListSortLabeler,
   ),

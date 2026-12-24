@@ -27,6 +27,13 @@ abstract class VisionEngine {
   /// Detects, crops and embeds. Exactly one of [path] and [bytes] is set.
   Future<VisionAnalysis> analyze({String? path, Uint8List? bytes});
 
+  /// Runs only the loaded people detector over a photo (issue #5887): the
+  /// diver check of a photo already scanned for animals. Exactly one of
+  /// [path] and [bytes] is set. Read as [analyze] reads its people. Throws
+  /// `not_loaded` with no models loaded; with no people detector loaded its
+  /// people are null.
+  Future<PeopleAnalysis> detectPeople({String? path, Uint8List? bytes});
+
   /// Runs the detector over the video at [path] from [startMs] to [endMs],
   /// one frame every [sampleIntervalMs] (issue #4675). Boxes are
   /// normalised against the video as the player displays it.
@@ -34,11 +41,18 @@ abstract class VisionEngine {
   /// [onFrame] is told each frame's time as its detection is done, so a
   /// slow device shows the chunk moving (issue #5141); an engine whose
   /// native pass replies once for the whole chunk tells it nothing.
+  ///
+  /// [animals] false runs no animal detector: each frame's boxes are
+  /// empty. [people] runs the people detector on the same frame (issue
+  /// #5887): each frame carries its people, null where the detector did
+  /// not run, with the reason in [VideoDetections.peopleFailure].
   Future<VideoDetections> detectVideo({
     required String path,
     required int startMs,
     required int endMs,
     required int sampleIntervalMs,
+    bool animals = true,
+    bool people = false,
     void Function(int ms)? onFrame,
   });
 

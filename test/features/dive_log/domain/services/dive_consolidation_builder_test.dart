@@ -809,6 +809,44 @@ void main() {
       });
     });
 
+    group('a surface supply hose (issue #5753)', () {
+      // A hand-logged hose on air and a computer's air cylinder: the hose
+      // has no pressures to tell them apart, so the gas alone would pair them.
+      const hose = DiveTank(
+        id: 'p1',
+        gasMix: GasMix(o2: 21.0, he: 0.0),
+        role: TankRole.surfaceSupply,
+      );
+      const cylinder = DiveTank(
+        id: 's1',
+        gasMix: GasMix(o2: 21.0, he: 0.0),
+        startPressure: 200,
+        transmitterSerial: '180777',
+      );
+
+      Map<String, String> merges(DiveTank p, DiveTank s) => builder.build([
+        makeDive('p', entry: t, runtimeMin: 40, tanks: [p]),
+        makeDive(
+          's',
+          entry: t.add(const Duration(minutes: 10)),
+          runtimeMin: 30,
+          tanks: [s],
+        ),
+      ]).tankMerges;
+
+      test('never merges with a cylinder on its mix, either way round', () {
+        expect(merges(hose, cylinder), isEmpty);
+        expect(
+          merges(cylinder.copyWith(id: 'p1'), hose.copyWith(id: 's1')),
+          isEmpty,
+        );
+      });
+
+      test('merges with another hose on its mix', () {
+        expect(merges(hose, hose.copyWith(id: 's1')), {'s1': 'p1'});
+      });
+    });
+
     test('a zero sentinel serial on both sides is no identity at all', () {
       // "0" is libdivecomputer's "no transmitter"; two such tanks must fall
       // back to the gas-mix rule, which here keeps them apart.

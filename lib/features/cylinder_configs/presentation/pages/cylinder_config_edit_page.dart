@@ -7,6 +7,7 @@ import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/cylinder_configs/domain/services/taken_transmitters.dart';
 import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config.dart';
 import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config_item.dart';
 import 'package:submersion/features/cylinder_configs/presentation/pages/cylinder_config_draft.dart';
@@ -341,10 +342,7 @@ class _CylinderConfigEditPageState extends ConsumerState<CylinderConfigEditPage>
                             number: i + 1,
                             units: units,
                             reserveDragHandle: dragHandleShown,
-                            takenTransmitters: {
-                              for (final (j, other) in _items.indexed)
-                                if (j != i) ?other.transmitterEquipmentId,
-                            },
+                            takenTransmitters: takenTransmitters(_items, i),
                             onChanged: (updated) => _change(() {
                               final next = [..._items];
                               next[i] = updated;

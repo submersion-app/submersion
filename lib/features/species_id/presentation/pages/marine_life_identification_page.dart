@@ -13,6 +13,7 @@ import 'package:submersion/features/species_id/presentation/providers/species_ba
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_pack_controller.dart';
+import 'package:submersion/features/species_id/presentation/widgets/diver_model_offer_row.dart';
 import 'package:submersion/features/species_id/presentation/widgets/naming_level_section.dart';
 import 'package:submersion/features/species_id/presentation/widgets/auto_apply_settings_section.dart';
 import 'package:submersion/features/species_id/presentation/widgets/box_limit_section.dart';
@@ -57,9 +58,10 @@ class _MarineLifeIdentificationPageState
     final count = ref.watch(identificationCountProvider).value;
     final cropBytes = ref.watch(identificationCropBytesProvider).value;
     final credits = controller.credits;
-    // Linux scans videos only with ffmpeg (#5195): looked for on each open,
-    // and the page rebuilds with the answer.
-    final ffmpegMissing =
+    // Linux scans videos only with ffmpeg (#5195), and most cameras' videos
+    // only with the full one: looked for on each open, and the page rebuilds
+    // with the answer.
+    final needsFullFfmpeg =
         ref.watch(linuxFfmpegCheckProvider).value == false &&
         ref.watch(isLinuxPlatformProvider);
 
@@ -76,7 +78,7 @@ class _MarineLifeIdentificationPageState
                   : l10n.settings_speciesId_introPhotos,
             ),
           ),
-          if (ffmpegMissing)
+          if (needsFullFfmpeg)
             Padding(
               padding: const EdgeInsets.fromLTRB(
                 Spacing.s16,
@@ -114,6 +116,8 @@ class _MarineLifeIdentificationPageState
               children: _actions(context, l10n, state, controller),
             ),
           ),
+          // The diver model a republish adds, when there is one (#5887).
+          const DiverModelOfferRow(),
           const Divider(),
           SwitchListTile(
             key: const ValueKey('species_id_toggle'),
