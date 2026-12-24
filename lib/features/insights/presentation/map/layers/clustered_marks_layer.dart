@@ -7,6 +7,11 @@ import 'package:submersion/features/insights/presentation/map/insights_map_frame
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/maps/presentation/widgets/world_copies.dart';
 
+/// The most marks a merged mark spreads in place. The cluster plugin lays
+/// up to this many out in a circle and any more in a spiral, which runs
+/// off the screen long before it holds a home site's dives.
+const int kMapFanOutLimit = 8;
+
 /// One mark of a record layer: its key within the layer, where it sits,
 /// the marker box it needs and the widget that draws it.
 @immutable
@@ -39,13 +44,16 @@ class MapMarkSpec {
 /// [identity] changes, because the cluster plugin re-clusters every marker
 /// it is handed; a tapped merged mark is framed by the page, with its
 /// padding, and spreads in place only once zooming can no longer separate
-/// its members.
+/// its members. With an [onGroupTap], a merged mark of more than
+/// [kMapFanOutLimit] members opens one card for them all at that point
+/// instead.
 class ClusteredMarksLayer extends StatefulWidget {
   const ClusteredMarksLayer({
     super.key,
     required this.marks,
     required this.identity,
     required this.clusterBuilder,
+    this.onGroupTap,
     this.placement = MapMarkSlot.own,
     this.clusterSize = const Size.square(32),
     this.clusterRadius = 36,
@@ -59,6 +67,12 @@ class ClusteredMarksLayer extends StatefulWidget {
 
   /// The merged mark for the marks with these keys.
   final Widget Function(BuildContext context, List<String> keys) clusterBuilder;
+
+  /// Opens one card for the marks with these keys. Called for a tap on a
+  /// merged mark that zooming can no longer separate and that holds more
+  /// than [kMapFanOutLimit] marks; without it such a mark spreads them
+  /// all, as a smaller one always does.
+  final void Function(List<String> keys)? onGroupTap;
 
   /// Where a mark's box sits relative to its position.
   final MapMarkPlacement placement;
@@ -116,9 +130,29 @@ class _ClusteredMarksLayerState extends State<ClusteredMarksLayer> {
         spiderfyCluster: spiderfy,
         onClusterTap: (node) =>
             InsightsMapFrame.maybeOf(context)?.zoomToBounds(node.bounds),
-        builder: (context, markers) => widget.clusterBuilder(context, [
-          for (final m in markers) (m.key! as ValueKey<String>).value,
-        ]),
+        builder: (context, markers) {
+          final keys = [
+            for (final m in markers) (m.key! as ValueKey<String>).value,
+          ];
+          final mark = widget.clusterBuilder(context, keys);
+          final openGroup = widget.onGroupTap;
+          if (!spiderfy ||
+              openGroup == null ||
+              keys.length <= kMapFanOutLimit) {
+            return mark;
+          }
+          // The plugin spreads every merged mark of a layer or none, and
+          // asks nobody which. This tap target sits inside the plugin's
+          // own, so it takes the tap and the plugin never hears it: the
+          // group opens, nothing is framed and nothing is spread. The
+          // plugin's target stays around this one as a node with no name
+          // of its own, which nothing in its API takes away.
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => openGroup(keys),
+            child: mark,
+          );
+        },
       );
     }
     return WorldWrappedMarkerClusterLayer(options: _options!);

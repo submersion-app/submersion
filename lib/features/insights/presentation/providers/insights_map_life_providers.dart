@@ -80,14 +80,16 @@ final mapPhotosProvider = FutureProvider<MapPhotos>((ref) async {
   return buildMapPhotos(placements, scope);
 });
 
-/// The media items a photo spot's card shows as thumbnails, in the spot's
-/// own order, by spot key. Read only while a spot's card is open.
+/// The media items a photo card shows as thumbnails, in the spot's own
+/// order, by spot key; for a merged mark's card, by the key of its spots
+/// (see mapPhotoSpotsKey) and in the order mergedMapPhotoSpot gives. Read
+/// only while a card is open.
 // no-tick: rebuilds through mapPhotosProvider, which subscribes to the
 // library's map change stream (the media table and its owner links).
 final mapPhotoSpotItemsProvider = FutureProvider.autoDispose
     .family<List<MediaItem>, String>((ref, spotKey) async {
       final photos = await ref.watch(mapPhotosProvider.future);
-      final spot = photos.spots.where((s) => s.key == spotKey).firstOrNull;
+      final spot = mergedMapPhotoSpot(spotsForKey(photos.spots, spotKey));
       if (spot == null) return const [];
       final items = await ref
           .watch(mediaRepositoryProvider)

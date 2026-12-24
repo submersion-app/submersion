@@ -178,7 +178,10 @@ class MapMark extends StatelessWidget {
     final badge = label != null && !_labelInside
         ? Positioned(
             top: -Spacing.s8,
-            right: -Spacing.s8,
+            // From the shape's corner outward, so a count of any length
+            // covers that corner and no more: set from the right, "214"
+            // reached back across a small shape and hid it.
+            left: size - Spacing.s8,
             child: Container(
               padding: const EdgeInsets.symmetric(
                 horizontal: Spacing.s4,

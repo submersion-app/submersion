@@ -171,4 +171,70 @@ void main() {
       expect(two.spots.single.key, one.spots.single.key);
     });
   });
+
+  group('mergedMapPhotoSpot', () {
+    MapPhotoSpot spot(
+      double lon,
+      int count, {
+      DateTime? first,
+      DateTime? last,
+      Set<String> dives = const {},
+      List<String> samples = const [],
+    }) => MapPhotoSpot(
+      position: LatLng(12.1, lon),
+      count: count,
+      first: first,
+      last: last,
+      diveIds: dives,
+      sampleIds: samples,
+    );
+    final march = DateTime.utc(2025, 3, 1);
+    final may = DateTime.utc(2025, 5, 1);
+    final july = DateTime.utc(2025, 7, 1);
+
+    test('no spot merges to nothing, and one spot is itself', () {
+      expect(mergedMapPhotoSpot(const []), isNull);
+      final one = spot(-68.3, 4, samples: const ['a']);
+      expect(mergedMapPhotoSpot([one]), same(one));
+    });
+
+    test('several add their photos and dives and span all their dates', () {
+      final merged = mergedMapPhotoSpot([
+        spot(-68.3, 4, first: may, last: may, dives: const {'d1', 'd2'}),
+        spot(-68.31, 6, first: march, last: july, dives: const {'d2', 'd3'}),
+        spot(-68.32, 1),
+      ])!;
+      expect(merged.count, 11);
+      expect(merged.first, march);
+      expect(merged.last, july);
+      expect(merged.diveIds, {'d1', 'd2', 'd3'});
+    });
+
+    test('samples come from the newest spots first, capped, with an '
+        'undated spot last', () {
+      final merged = mergedMapPhotoSpot([
+        spot(-68.3, 2, samples: const ['none1', 'none2']),
+        spot(-68.31, 2, last: march, samples: const ['old1', 'old2']),
+        spot(-68.32, 2, last: july, samples: const ['new1', 'new2']),
+      ], samples: 5)!;
+      expect(merged.sampleIds, ['new1', 'new2', 'old1', 'old2', 'none1']);
+    });
+
+    test('the same spots in another order merge to the same samples', () {
+      final a = spot(-68.3, 1, last: may, samples: const ['a']);
+      final b = spot(-68.31, 1, last: may, samples: const ['b']);
+      expect(
+        mergedMapPhotoSpot([a, b])!.sampleIds,
+        mergedMapPhotoSpot([b, a])!.sampleIds,
+      );
+    });
+
+    test('a key of several spots names each of them', () {
+      final a = spot(-68.3, 1), b = spot(-68.31, 1), c = spot(-68.32, 1);
+      final key = mapPhotoSpotsKey([a.key, c.key]);
+      expect(spotsForKey([a, b, c], key), [a, c]);
+      expect(spotsForKey([a, b, c], b.key), [b]);
+      expect(spotsForKey([a, b, c], 'nowhere'), isEmpty);
+    });
+  });
 }

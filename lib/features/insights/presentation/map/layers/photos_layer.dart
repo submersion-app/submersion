@@ -61,7 +61,11 @@ class PhotosLayer extends InsightsMapLayer {
 
   @override
   Widget buildSelectionCard(BuildContext context, String key) =>
-      _PhotoSpotCard(spotKey: key, openViewer: openViewer);
+      _PhotoSpotCard(spotKeys: [key], openViewer: openViewer);
+
+  @override
+  Widget buildGroupCard(BuildContext context, List<String> keys) =>
+      _PhotoSpotCard(spotKeys: keys, openViewer: openViewer);
 
   @override
   List<LatLng>? watchFramePoints(WidgetRef ref) => framePointsOf(
@@ -104,19 +108,27 @@ class _PhotosMapLayer extends ConsumerWidget {
             ),
           ),
       ],
+      // Photos carrying their own GPS position sit a few metres apart, so
+      // one dive's can stay merged at any zoom.
+      onGroupTap: (keys) => toggleMapGroupSelection(ref, kPhotosLayerId, keys),
       clusterBuilder: (context, keys) {
         final count = keys.fold<int>(
           0,
           (n, key) => n + (byKey[key]?.count ?? 0),
         );
-        return MapMark(
-          shape: MapMarkShape.square,
-          color: MapDataColors.photos,
-          size: _markSize,
-          label: mapMarkCount(l10n, count),
-          semanticsLabel: semantics(
-            count,
-            l10n.insights_map_semantics_area(keys.length),
+        return MapGroupSelected(
+          layerId: kPhotosLayerId,
+          keys: keys,
+          builder: (context, selected) => MapMark(
+            shape: MapMarkShape.square,
+            color: MapDataColors.photos,
+            size: _markSize,
+            label: mapMarkCount(l10n, count),
+            selected: selected,
+            semanticsLabel: semantics(
+              count,
+              l10n.insights_map_semantics_area(keys.length),
+            ),
           ),
         );
       },
@@ -149,16 +161,22 @@ class _PhotoMark extends ConsumerWidget {
   );
 }
 
+/// The card of one spot, or of the spots a merged mark holds when there
+/// are more than can be spread in place: then it is the card of them all
+/// as one spot, with the newest of their photos.
 class _PhotoSpotCard extends ConsumerWidget {
-  const _PhotoSpotCard({required this.spotKey, required this.openViewer});
+  const _PhotoSpotCard({required this.spotKeys, required this.openViewer});
 
-  final String spotKey;
+  final List<String> spotKeys;
   final MediaViewerOpener openViewer;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final async = ref.watch(mapPhotosProvider);
-    final spot = async.value?.spots.where((s) => s.key == spotKey).firstOrNull;
+    final spotKey = mapPhotoSpotsKey(spotKeys);
+    final spot = mergedMapPhotoSpot(
+      spotsForKey(async.value?.spots ?? const [], spotKey),
+    );
     if (spot == null) {
       return async.hasValue && !async.isLoading
           ? const ClearMapSelection()

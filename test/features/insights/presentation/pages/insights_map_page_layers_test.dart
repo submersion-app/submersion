@@ -14,6 +14,7 @@ import 'package:submersion/features/insights/domain/map/map_route_records.dart';
 import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_panel.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
@@ -488,6 +489,49 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.byType(MapMark).evaluate().length, lessThan(400));
+  });
+
+  testWidgets('two thousand dives from one shore open one card at the '
+      'closest zoom and spread no marks', (tester) async {
+    final container = await pumpAt(
+      tester,
+      desktop,
+      enabled: const {'entryExit'},
+      fixes: [
+        for (var i = 0; i < 2000; i++)
+          MapDiveFix(
+            diveId: 'd$i',
+            date: _date.subtract(Duration(days: i)),
+            siteName: 'Salt Pier',
+            entry: _home,
+          ),
+      ],
+    );
+    controllerOf(tester).move(_home, kInsightsClusterMaxZoom);
+    await settle(tester);
+    // The merged mark is the one that carries a count.
+    final merged = find.byWidgetPredicate(
+      (w) => w is MapMark && w.label != null,
+    );
+    expect(merged, findsOneWidget);
+
+    await tester.tap(merged);
+    await settle(tester);
+
+    expect(tester.takeException(), isNull);
+    expect(container.read(selectedMapItemProvider)!.members, hasLength(2000));
+    expect(
+      find.descendant(
+        of: find.byType(MapRecordCard),
+        matching: find.text('2000 dives'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('View dives'), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('fix_mark_triangleDown_d0')),
+      findsNothing,
+    );
   });
 
   testWidgets('with every layer off, fit-all still returns to the sites', (

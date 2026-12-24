@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/features/insights/domain/map/map_life_records.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
+import 'package:submersion/features/insights/presentation/map/layers/clustered_marks_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/heat_legend_strip.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/layers/photo_density_layer.dart';
@@ -61,7 +63,7 @@ void main() {
       return MapPhotos(spots, unplaced);
     }),
     mapPhotoSpotItemsProvider.overrideWith((ref, key) async {
-      final match = spots.where((s) => s.key == key).firstOrNull;
+      final match = mergedMapPhotoSpot(spotsForKey(spots, key));
       return [for (final id in match?.sampleIds ?? const <String>[]) item(id)];
     }),
     // What a thumbnail tile reads, as the photo strip's own test stubs it.
@@ -291,5 +293,112 @@ void main() {
     expect(mark.label, '12K');
     // A screen reader still hears the whole number.
     expect(mark.semanticsLabel, contains('12400'));
+  });
+
+  group('spots a few metres apart, which no zoom separates', () {
+    // Each a metre or so further east, each a day newer than the last, two
+    // photos apiece.
+    List<MapPhotoSpot> walk(int count) => [
+      for (var i = 0; i < count; i++)
+        MapPhotoSpot(
+          position: LatLng(saltPier.latitude, saltPier.longitude + i * 0.00001),
+          count: 2,
+          first: taken.add(Duration(days: i)),
+          last: taken.add(Duration(days: i)),
+          diveIds: {'d$i'},
+          sampleIds: ['m${i}a', 'm${i}b'],
+        ),
+    ];
+    final merged = find.byWidgetPredicate(
+      (w) => w is MapMark && w.label == '${(kMapFanOutLimit + 1) * 2}',
+    );
+
+    testWidgets('more than the limit open one card of all their photos', (
+      tester,
+    ) async {
+      final spots = walk(kMapFanOutLimit + 1);
+      String? opened;
+      List<MediaItem>? openedIn;
+      final container = await pumpMapLayer(
+        tester,
+        PhotosLayer(
+          openViewer: (context, items, id) {
+            opened = id;
+            openedIn = items;
+          },
+        ),
+        overrides: data(spots),
+        center: saltPier,
+        zoom: kInsightsClusterMaxZoom,
+      );
+      await tester.tap(merged);
+      await settleMap(tester);
+
+      expect(
+        container.read(selectedMapItemProvider),
+        InsightsMapSelection.group(kPhotosLayerId, [
+          for (final s in spots) s.key,
+        ]),
+      );
+      expect(mark(spots.first), findsNothing);
+      expect(tester.widget<MapMark>(merged).selected, isTrue);
+
+      final card = find.byType(MapRecordCard);
+      expect(card, findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.text('18 photos')),
+        findsOneWidget,
+      );
+      expect(find.text('View dives'), findsOneWidget);
+      // The newest spot's photos lead the strip.
+      final newest = find.byKey(const ValueKey('photo_spot_tile_m8a'));
+      expect(newest, findsOneWidget);
+      await tester.tap(newest);
+      expect(opened, 'm8a');
+      expect(openedIn!.take(4).map((i) => i.id), ['m8a', 'm8b', 'm7a', 'm7b']);
+      expect(openedIn, hasLength(kMapPhotoSamples));
+    });
+
+    testWidgets('up to the limit they spread, each with its own card', (
+      tester,
+    ) async {
+      final spots = walk(kMapFanOutLimit);
+      final container = await pumpMapLayer(
+        tester,
+        const PhotosLayer(),
+        overrides: data(spots),
+        center: saltPier,
+        zoom: kInsightsClusterMaxZoom,
+      );
+      await tester.tap(
+        find.byWidgetPredicate(
+          (w) => w is MapMark && w.label == '${kMapFanOutLimit * 2}',
+        ),
+      );
+      await settleMap(tester);
+
+      expect(container.read(selectedMapItemProvider), isNull);
+      expect(mark(spots.first), findsOneWidget);
+      expect(mark(spots.last), findsOneWidget);
+    });
+
+    testWidgets('a group whose spots left the data closes', (tester) async {
+      final container = await pumpMapLayer(
+        tester,
+        const PhotosLayer(),
+        overrides: data(walk(2)),
+        center: saltPier,
+        zoom: kInsightsClusterMaxZoom,
+      );
+      container
+          .read(selectedMapItemProvider.notifier)
+          .state = InsightsMapSelection.group(kPhotosLayerId, const [
+        '0.00000,0.00000',
+        '1.00000,1.00000',
+      ]);
+      await settleMap(tester);
+      expect(container.read(selectedMapItemProvider), isNull);
+      expect(find.byType(MapRecordCard), findsNothing);
+    });
   });
 }

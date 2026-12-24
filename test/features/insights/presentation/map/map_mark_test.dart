@@ -97,6 +97,37 @@ void main() {
       }
     });
 
+    testWidgets('a corner count of any length sits beside a small shape, '
+        'not across it', (tester) async {
+      // A merged mark's count: 2 dives, 214, or 15,000 shortened.
+      for (final label in ['2', '214', '15K']) {
+        await pump(
+          tester,
+          SizedBox.square(
+            dimension: MapMark.extentFor(18),
+            child: MapMark(
+              shape: MapMarkShape.triangleDown,
+              color: MapDataColors.entryExit,
+              semanticsLabel: 'x',
+              size: 18,
+              label: label,
+            ),
+          ),
+        );
+        final shape = tester.getRect(
+          find.descendant(
+            of: find.byType(MapMark),
+            matching: find.byType(CustomPaint),
+          ),
+        );
+        final badge = tester.getRect(
+          find.ancestor(of: find.text(label), matching: find.byType(Container)),
+        );
+        // It covers the shape's top right corner and grows away from it.
+        expect(badge.left, shape.right - 8, reason: label);
+      }
+    });
+
     testWidgets('an icon is drawn for a glyph', (tester) async {
       await pump(
         tester,

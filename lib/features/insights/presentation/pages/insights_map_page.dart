@@ -300,7 +300,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
         : layers
               .where((l) => l.id == selection.layerId)
               .firstOrNull
-              ?.buildSelectionCard(context, selection.key);
+              ?.buildCardFor(context, selection);
     final points = _points(sites);
     // What fit-all frames and what the empty state looks for: everything
     // the layers that are on draw, not the sites alone.

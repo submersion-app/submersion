@@ -28,6 +28,18 @@ class _Layer extends InsightsMapLayer {
   List<LatLng>? watchFramePoints(WidgetRef ref) => points;
 }
 
+class _CardLayer extends _Layer {
+  const _CardLayer() : super('cards', const []);
+
+  @override
+  Widget buildSelectionCard(BuildContext context, String key) =>
+      Text('one $key');
+
+  @override
+  Widget buildGroupCard(BuildContext context, List<String> keys) =>
+      Text('group ${keys.join(',')}');
+}
+
 void main() {
   group('selection', () {
     test('toggle selects, then clears the same mark', () {
@@ -79,6 +91,130 @@ void main() {
       );
       toggleMapSelection(captured, 'trips', 't1');
       expect(captured.read(selectedMapItemProvider), isNull);
+    });
+
+    test('a group is the same group whatever order its members come in', () {
+      final group = InsightsMapSelection.group('photos', const ['a', 'b', 'c']);
+      expect(group.isGroup, isTrue);
+      expect(group.members, ['a', 'b', 'c']);
+      expect(
+        group,
+        InsightsMapSelection.group('photos', const ['c', 'a', 'b']),
+      );
+      expect(
+        group.hashCode,
+        InsightsMapSelection.group('photos', const ['c', 'a', 'b']).hashCode,
+      );
+      expect(
+        group,
+        isNot(InsightsMapSelection.group('photos', const ['a', 'b', 'd'])),
+      );
+      expect(
+        group,
+        isNot(InsightsMapSelection.group('photos', const ['a', 'b'])),
+      );
+      expect(
+        group,
+        isNot(InsightsMapSelection.group('sites', const ['a', 'b', 'c'])),
+      );
+    });
+
+    test('a single mark is no group, and no mark is selected by a group', () {
+      const one = InsightsMapSelection('photos', 'a');
+      expect(one.isGroup, isFalse);
+      expect(one.members, isEmpty);
+
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      container.read(selectedMapItemProvider.notifier).state =
+          InsightsMapSelection.group('photos', const ['a', 'b']);
+      expect(container.read(isMapItemSelected('photos', 'a')), isFalse);
+      expect(
+        container.read(isMapGroupSelected('photos', const ['b', 'a'])),
+        isTrue,
+      );
+      expect(
+        container.read(isMapGroupSelected('photos', const ['a'])),
+        isFalse,
+      );
+      expect(
+        container.read(isMapGroupSelected('sites', const ['a', 'b'])),
+        isFalse,
+      );
+    });
+
+    testWidgets('a tap on a group selects it, a second closes it, and its '
+        'mark is told which', (tester) async {
+      late WidgetRef captured;
+      final drawn = <bool>[];
+      await tester.pumpWidget(
+        ProviderScope(
+          child: Consumer(
+            builder: (context, ref, _) {
+              captured = ref;
+              return MapGroupSelected(
+                layerId: 'photos',
+                keys: const ['a', 'b'],
+                builder: (context, selected) {
+                  drawn.add(selected);
+                  return const SizedBox.shrink();
+                },
+              );
+            },
+          ),
+        ),
+      );
+      expect(drawn.last, isFalse);
+
+      toggleMapGroupSelection(captured, 'photos', const ['b', 'a']);
+      await tester.pump();
+      expect(
+        captured.read(selectedMapItemProvider),
+        InsightsMapSelection.group('photos', const ['a', 'b']),
+      );
+      expect(drawn.last, isTrue);
+
+      toggleMapGroupSelection(captured, 'photos', const ['a', 'b']);
+      await tester.pump();
+      expect(captured.read(selectedMapItemProvider), isNull);
+      expect(drawn.last, isFalse);
+    });
+
+    testWidgets('a layer answers a group with its group card and a mark '
+        'with its own', (tester) async {
+      const layer = _CardLayer();
+      late BuildContext context;
+      await tester.pumpWidget(
+        Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox.shrink();
+          },
+        ),
+      );
+      expect(
+        (layer.buildCardFor(context, const InsightsMapSelection('cards', 'a'))!
+                as Text)
+            .data,
+        'one a',
+      );
+      expect(
+        (layer.buildCardFor(
+                  context,
+                  InsightsMapSelection.group('cards', const ['a', 'b']),
+                )!
+                as Text)
+            .data,
+        'group a,b',
+      );
+      // A layer with no group card shows none.
+      expect(
+        const _Layer('plain', []).buildCardFor(
+          context,
+          InsightsMapSelection.group('plain', const ['a', 'b']),
+        ),
+        isNull,
+      );
     });
 
     testWidgets('a selection whose key is gone clears itself', (tester) async {

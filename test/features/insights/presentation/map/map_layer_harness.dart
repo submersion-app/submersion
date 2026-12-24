@@ -70,7 +70,7 @@ Future<ProviderContainer> pumpMapLayer(
                   if (selection == null || selection.layerId != layer.id) {
                     return const SizedBox.shrink();
                   }
-                  return layer.buildSelectionCard(context, selection.key) ??
+                  return layer.buildCardFor(context, selection) ??
                       const SizedBox.shrink();
                 },
               ),

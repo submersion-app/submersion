@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:path/path.dart' as p;
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
+import 'package:submersion/features/insights/domain/map/map_life_records.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_filter_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_life_providers.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
@@ -153,6 +154,21 @@ void main() {
         await container.read(mapPhotoSpotItemsProvider('nowhere').future),
         isEmpty,
       );
+    });
+
+    test("several spots' card items are the photos of them all", () async {
+      final wall = await seed.site(lat: 12.1, lon: -68.3);
+      final reef = await seed.site(lat: 12.4, lon: -68.6);
+      final onWall = await photo(await seed.dive(siteId: wall));
+      final onReef = await photo(await seed.dive(siteId: reef));
+
+      final spots = (await container.read(mapPhotosProvider.future)).spots;
+      expect(spots, hasLength(2));
+      final key = mapPhotoSpotsKey([for (final s in spots) s.key]);
+      final shown = container.listen(mapPhotoSpotItemsProvider(key), (_, _) {});
+      addTearDown(shown.close);
+      final items = await container.read(mapPhotoSpotItemsProvider(key).future);
+      expect({for (final item in items) item.id}, {onWall, onReef});
     });
   });
 }

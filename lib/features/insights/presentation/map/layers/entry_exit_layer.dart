@@ -13,6 +13,7 @@ import 'package:submersion/features/insights/presentation/map/insights_map_frame
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/clustered_marks_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/entry_exit_group_card.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
@@ -36,7 +37,10 @@ const double _driftWidth = 3;
 /// Where each dive started and ended, from its dive computer's GPS fixes,
 /// with a dotted line for the drift between them (issue #6086).
 class EntryExitLayer extends InsightsMapLayer {
-  const EntryExitLayer();
+  const EntryExitLayer({this.openDives = openEntryExitDives});
+
+  /// Opens the dive list from a group's card; replaced in tests.
+  final MapGroupDivesOpener openDives;
 
   @override
   String get id => kEntryExitLayerId;
@@ -62,6 +66,10 @@ class EntryExitLayer extends InsightsMapLayer {
   @override
   Widget buildSelectionCard(BuildContext context, String key) =>
       _FixCard(diveId: key);
+
+  @override
+  Widget buildGroupCard(BuildContext context, List<String> keys) =>
+      EntryExitGroupCard(diveIds: keys, openDives: openDives);
 
   @override
   List<LatLng>? watchFramePoints(WidgetRef ref) => framePointsOf(
@@ -131,14 +139,23 @@ class _EntryExitMapLayer extends ConsumerWidget {
               ),
           ],
           clusterSize: _fixExtent,
-          clusterBuilder: (context, keys) => MapMark(
-            shape: MapMarkShape.triangleDown,
-            color: MapDataColors.entryExit,
-            size: _markSize,
-            label: mapMarkCount(l10n, keys.length),
-            semanticsLabel: l10n.insights_map_semantics_mark(
-              l10n.insights_map_layer_entryExit,
-              l10n.insights_map_semantics_area(keys.length),
+          // Every dive from a home site shares a position, so a mark there
+          // can hold more dives than can be spread around it.
+          onGroupTap: (keys) =>
+              toggleMapGroupSelection(ref, kEntryExitLayerId, keys),
+          clusterBuilder: (context, keys) => MapGroupSelected(
+            layerId: kEntryExitLayerId,
+            keys: keys,
+            builder: (context, selected) => MapMark(
+              shape: MapMarkShape.triangleDown,
+              color: MapDataColors.entryExit,
+              size: _markSize,
+              label: mapMarkCount(l10n, keys.length),
+              selected: selected,
+              semanticsLabel: l10n.insights_map_semantics_mark(
+                l10n.insights_map_layer_entryExit,
+                l10n.insights_map_semantics_area(keys.length),
+              ),
             ),
           ),
         ),

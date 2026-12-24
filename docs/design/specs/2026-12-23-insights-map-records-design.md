@@ -737,3 +737,16 @@ Settled in review:
   today, so a dive planned for this morning is still next this afternoon.
 - The Trips legend shows the route mark only when a route is drawn, and
   Photo density's legend says "None in this view" when it has no photo.
+- A merged mark that zooming can no longer separate spreads its marks in
+  place only up to 8 of them. With more, on Entry and exit points and on
+  Photos, a tap opens one card for them all: the dives (with their site
+  when they share one, the days they span and View dives), or the photos
+  as one spot with the newest of them. Those are the two layers whose
+  marks pile up at one position: every dive from a home site, and photos
+  carrying their own GPS position a few metres apart. The limit is where
+  the cluster plugin's circle becomes a spiral; a spiral of a home site's
+  dives runs far off the screen. The other layers hold few marks at a
+  point and keep spreading them, as Sites does.
+- A count beside a small mark (a triangle, a ring, a glyph) starts at
+  the mark's corner and grows away from it, so a three digit count does
+  not cover the mark it counts.

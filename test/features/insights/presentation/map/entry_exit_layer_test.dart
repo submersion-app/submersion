@@ -3,6 +3,7 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/clustered_marks_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/entry_exit_layer.dart';
@@ -229,5 +230,164 @@ void main() {
     expect(entry, isNot(exit));
     expect(entry, contains(', Entry, Dive #12'));
     expect(exit, contains(', Exit, Dive #12'));
+  });
+
+  group('dives from one spot, which no zoom separates', () {
+    const spot = LatLng(12.0, -68.0);
+
+    // Newest first, as the provider gives them: one dive a day back from
+    // 20 March 2025.
+    List<MapDiveFix> home(int count, {String? Function(int i)? site}) => [
+      for (var i = 0; i < count; i++)
+        MapDiveFix(
+          diveId: 'h$i',
+          diveNumber: 100 - i,
+          date: DateTime.utc(2025, 3, 20 - i, 9),
+          siteName: site == null ? 'Salt Pier' : site(i),
+          entry: spot,
+        ),
+    ];
+
+    // The merged mark is the one that carries a count.
+    final merged = find.byWidgetPredicate(
+      (w) => w is MapMark && w.label != null,
+    );
+    String facts(WidgetTester tester) => tester
+        .widgetList<Text>(
+          find.descendant(
+            of: find.byType(MapRecordCard),
+            matching: find.byType(Text),
+          ),
+        )
+        .map((t) => t.data ?? '')
+        .join('\n');
+
+    testWidgets('more than the limit open one card for them all', (
+      tester,
+    ) async {
+      final fixes = home(kMapFanOutLimit + 1);
+      final ids = [for (final f in fixes) f.diveId];
+      String? openedRow;
+      List<String>? openedIds;
+      final container = await pumpMapLayer(
+        tester,
+        EntryExitLayer(
+          openDives: (context, ref, row, diveIds) {
+            openedRow = row;
+            openedIds = diveIds;
+          },
+        ),
+        overrides: data(fixes),
+        center: spot,
+        zoom: kInsightsClusterMaxZoom,
+      );
+      await tester.tap(merged);
+      await settleMap(tester);
+
+      expect(
+        container.read(selectedMapItemProvider),
+        InsightsMapSelection.group(kEntryExitLayerId, ids),
+      );
+      // Nothing is spread: the card is how these dives are reached.
+      expect(mark(MapMarkShape.triangleDown, 'h0'), findsNothing);
+      expect(tester.widget<MapMark>(merged).selected, isTrue);
+
+      final card = find.byType(MapRecordCard);
+      expect(card, findsOneWidget);
+      expect(
+        find.descendant(of: card, matching: find.text('9 dives')),
+        findsOneWidget,
+      );
+      // Every dive is from one site, so the card names it, with the days
+      // the dives span.
+      expect(facts(tester), contains('Salt Pier'));
+      expect(facts(tester), contains(' - '));
+
+      await tester.tap(find.text('View dives'));
+      expect(openedRow, '9 dives');
+      expect(openedIds, ids);
+
+      // A second tap on the mark closes its card.
+      await tester.tap(merged);
+      await settleMap(tester);
+      expect(container.read(selectedMapItemProvider), isNull);
+      expect(find.byType(MapRecordCard), findsNothing);
+      expect(tester.widget<MapMark>(merged).selected, isFalse);
+    });
+
+    testWidgets('up to the limit they spread, each with its own card', (
+      tester,
+    ) async {
+      final container = await pumpMapLayer(
+        tester,
+        layer,
+        overrides: data(home(kMapFanOutLimit)),
+        center: spot,
+        zoom: kInsightsClusterMaxZoom,
+      );
+      await tester.tap(merged);
+      await settleMap(tester);
+
+      expect(container.read(selectedMapItemProvider), isNull);
+      expect(mark(MapMarkShape.triangleDown, 'h0'), findsOneWidget);
+      expect(mark(MapMarkShape.triangleDown, 'h7'), findsOneWidget);
+    });
+
+    testWidgets('dives from several sites name no site, and dives of one '
+        'day show that day', (tester) async {
+      final mixed = [
+        for (final f in home(3, site: (i) => i.isEven ? 'Salt Pier' : null))
+          MapDiveFix(
+            diveId: f.diveId,
+            date: DateTime.utc(2025, 3, 20, 9 + f.diveNumber! % 3),
+            siteName: f.siteName,
+            entry: f.entry,
+          ),
+      ];
+      final container = await pumpMapLayer(
+        tester,
+        layer,
+        overrides: data(mixed),
+        center: spot,
+        zoom: kInsightsClusterMaxZoom,
+      );
+      container
+          .read(selectedMapItemProvider.notifier)
+          .state = InsightsMapSelection.group(kEntryExitLayerId, [
+        for (final f in mixed) f.diveId,
+      ]);
+      await settleMap(tester);
+
+      expect(find.text('3 dives'), findsOneWidget);
+      expect(facts(tester), isNot(contains('Salt Pier')));
+      expect(facts(tester), isNot(contains(' - ')));
+    });
+
+    testWidgets('a group counts the dives still in the data, and closes '
+        'once none is left', (tester) async {
+      final container = await pumpMapLayer(
+        tester,
+        layer,
+        overrides: data(home(2)),
+        center: spot,
+        zoom: kInsightsClusterMaxZoom,
+      );
+      final selection = container.read(selectedMapItemProvider.notifier);
+      selection.state = InsightsMapSelection.group(kEntryExitLayerId, const [
+        'h0',
+        'h1',
+        'gone',
+      ]);
+      await settleMap(tester);
+      expect(find.text('2 dives'), findsOneWidget);
+
+      selection.state = InsightsMapSelection.group(kEntryExitLayerId, const [
+        'gone',
+        'also gone',
+      ]);
+      await settleMap(tester);
+      expect(selection.state, isNull);
+      expect(find.byType(MapRecordCard), findsNothing);
+    });
   });
 }

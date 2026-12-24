@@ -115,6 +115,67 @@ class MapPhotoSpot {
       '${position.longitude.toStringAsFixed(5)}';
 }
 
+/// What joins the keys of several spots into the key of them all. A spot's
+/// key holds digits, a comma, a point and a minus sign, never this.
+const String _spotKeySeparator = '|';
+
+/// One key for the spots with these keys: what a merged mark's card and its
+/// thumbnails are read by. The key of one spot is that spot's own.
+String mapPhotoSpotsKey(Iterable<String> keys) => keys.join(_spotKeySeparator);
+
+/// The spots of [spots] that [key] names, in their own order: one for a
+/// spot's key, several for a key from [mapPhotoSpotsKey].
+List<MapPhotoSpot> spotsForKey(Iterable<MapPhotoSpot> spots, String key) {
+  final wanted = key.split(_spotKeySeparator).toSet();
+  return [
+    for (final spot in spots)
+      if (wanted.contains(spot.key)) spot,
+  ];
+}
+
+/// [spots] as one spot, for the card of a merged mark: their photos and
+/// dives added up, the dates they span, and the newest of their samples.
+/// Null for no spots; one spot is returned as it is.
+///
+/// A spot knows the date of its newest photo and not of each sample, so
+/// the samples are taken spot by spot, the spot with the newest photo
+/// first, until there are [samples]. Spots with no date come last, and
+/// equal dates fall back to the key, so the same spots always show the
+/// same thumbnails.
+MapPhotoSpot? mergedMapPhotoSpot(
+  Iterable<MapPhotoSpot> spots, {
+  int samples = kMapPhotoSamples,
+}) {
+  final newestFirst = [...spots]
+    ..sort((a, b) {
+      final at = a.last, bt = b.last;
+      if (at != null && bt != null && at != bt) return bt.compareTo(at);
+      if ((at == null) != (bt == null)) return at == null ? 1 : -1;
+      return a.key.compareTo(b.key);
+    });
+  if (newestFirst.isEmpty) return null;
+  if (newestFirst.length == 1) return newestFirst.single;
+
+  DateTime? first, last;
+  var count = 0;
+  for (final spot in newestFirst) {
+    count += spot.count;
+    final from = spot.first, to = spot.last;
+    if (from != null && (first == null || from.isBefore(first))) first = from;
+    if (to != null && (last == null || to.isAfter(last))) last = to;
+  }
+  return MapPhotoSpot(
+    position: newestFirst.first.position,
+    count: count,
+    first: first,
+    last: last,
+    diveIds: {for (final spot in newestFirst) ...spot.diveIds},
+    sampleIds: [
+      for (final spot in newestFirst) ...spot.sampleIds,
+    ].take(samples).toList(),
+  );
+}
+
 /// The photo spots the map draws, and how many items the filter keeps that
 /// have no position.
 class MapPhotos {
