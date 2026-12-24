@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 import 'package:submersion/features/equipment/data/repositories/service_record_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/service_schedule_repository.dart';
@@ -39,9 +40,11 @@ void main() {
   });
 
   Future<void> linkDive(String id, String equipmentId, int daysAgo) async {
-    final ms = DateTime.now()
-        .subtract(Duration(days: daysAgo))
-        .millisecondsSinceEpoch;
+    // Dive times are stored as wall clock flagged UTC. A true instant lands on
+    // the next day in the evening west of UTC, making yesterday's dive today's.
+    final ms = asWallClockUtc(
+      DateTime.now(),
+    ).subtract(Duration(days: daysAgo)).millisecondsSinceEpoch;
     await db
         .into(db.dives)
         .insert(
