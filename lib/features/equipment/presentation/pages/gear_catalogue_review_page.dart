@@ -278,6 +278,7 @@ class _PairRow extends StatelessWidget {
           Text(described),
           if (names != recordName)
             Text(l10n.equipment_catalogueReview_record(recordName)),
+          if (_correctsLine(l10n) case final corrects?) Text(corrects),
           if (_addsLine(l10n) case final adds?) Text(adds),
           if (pair.offer.hasUpdates) Text(_changedLine(l10n)),
         ],
@@ -292,6 +293,25 @@ class _PairRow extends StatelessWidget {
     );
   }
 
+  /// Whether [row] replaces a misspelled brand or model (issue #5770).
+  static bool _isCorrection(CatalogueOfferRow row) =>
+      row.kind != CatalogueOfferFieldKind.attribute &&
+      row.itemValue != null &&
+      !row.isUpdate;
+
+  /// "Corrects: Brand Shearwater, Model Perdix 2"; null when the item's
+  /// names are spelled as they should be.
+  String? _correctsLine(AppLocalizations l10n) {
+    final corrections = [
+      for (final row in pair.offer.rows)
+        if (fields.contains(row.fieldName) && _isCorrection(row))
+          _rowText(l10n, row),
+    ];
+    return corrections.isEmpty
+        ? null
+        : l10n.equipment_catalogueReview_corrects(corrections.join(', '));
+  }
+
   /// "Adds: manufacturer links, Cold water rated, Dry weight 0.4 lb", in
   /// the order the record offers them; null for a row that only updates.
   String? _addsLine(AppLocalizations l10n) {
@@ -300,7 +320,9 @@ class _PairRow extends StatelessWidget {
       if (offer.addsLink && !pair.record.links.isEmpty)
         l10n.equipment_catalogueReview_addsLinks,
       for (final row in offer.rows)
-        if (fields.contains(row.fieldName) && !row.isUpdate)
+        if (fields.contains(row.fieldName) &&
+            !row.isUpdate &&
+            !_isCorrection(row))
           _rowText(l10n, row),
     ];
     if (items.isEmpty) {

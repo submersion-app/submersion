@@ -68260,6 +68260,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return '将更正：$fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return '将添加：$fields';
   }
@@ -68374,6 +68379,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · $date 的目录';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest => '没有完全匹配。最接近的型号：';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {

@@ -72406,6 +72406,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return 'Javítja: $fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return 'Hozzáadja: $fields';
   }
@@ -72526,6 +72531,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · katalógus: $date';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest =>
+      'Nincs pontos egyezés. Leghasonlóbb modellek:';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {
