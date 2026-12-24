@@ -407,7 +407,7 @@ void main() {
   test('the version sidecar is the hash of the file', () {
     final hash = sha256.convert(catalogueFile.readAsBytesSync()).toString();
 
-    expect(versionFile.readAsStringSync(), hash);
+    expect(versionFile.readAsStringSync().trim(), hash);
   });
 
   test('the shipped file imports whole and answers a real query', () async {
