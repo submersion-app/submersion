@@ -148,7 +148,7 @@ void main() {
     },
   );
 
-  test('a transmitter from a pre-v475 peer arrives off rental cylinders, and '
+  test('a transmitter from a pre-v492 peer arrives off rental cylinders, and '
       'leaves a switch this device set alone (#5838)', () async {
     final now = DateTime.now().millisecondsSinceEpoch;
     await db

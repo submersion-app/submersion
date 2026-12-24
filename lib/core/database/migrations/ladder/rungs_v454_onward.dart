@@ -89,11 +89,19 @@ extension RungsFromV454 on AppDatabase {
     if (from < 468) await _assertMediaDiverDismissalVideoPosition();
     if (from < 468) await reportProgress();
 
-    // v475 (issue #5838): transmitters.on_rental_cylinders, whether the
+    // v477 (issue #5959): trip_costs.dives_each and course_id, and
+    // trip_cost_dives, the dives that used a cost line. Nullable columns and
+    // a new synced table, no backfill, re-asserted in beforeOpen. The floor
+    // does not move. Renumbered from 467 as main passed it.
+    if (from < 477) await _assertTripCostDivesSchema();
+    if (from < 477) await reportProgress();
+
+    // v492 (issue #5838): transmitters.on_rental_cylinders, whether the
     // diver moves a transmitter between rented cylinders. Not null, default
     // false, no backfill, re-asserted in beforeOpen. The floor does not
-    // move. Numbered 475: open #6064 to #6087 claim 466 to 474.
-    if (from < 475) await _assertTransmitterRentalCylindersColumn();
-    if (from < 475) await reportProgress();
+    // move. Renumbered from 475 as main passed it; 478 to 491 are left for
+    // the open PRs that main also passed.
+    if (from < 492) await _assertTransmitterRentalCylindersColumn();
+    if (from < 492) await reportProgress();
   }
 }

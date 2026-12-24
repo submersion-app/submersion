@@ -6616,6 +6616,18 @@ class AppLocalizationsIt extends AppLocalizations {
   String get courses_label_cost => 'Costo';
 
   @override
+  String get courses_label_plannedCost => 'Costo previsto';
+
+  @override
+  String courses_costFromTrip(String name) {
+    return 'Da $name';
+  }
+
+  @override
+  String get courses_costSetByTrip =>
+      'I costi del viaggio determinano il costo di questo corso. Quanto scrivi qui non viene conteggiato.';
+
+  @override
   String get courses_label_location => 'Località';
 
   @override
@@ -22865,7 +22877,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_overlayExport_noVideoHere =>
-      'L’esportazione video non è disponibile su Linux';
+      'Per esportare i video serve ffmpeg con x264. Installalo, poi riprova.';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {
@@ -29323,6 +29335,12 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveCount => 'Numero di immersioni';
+
+  @override
+  String get settings_conflict_field_divesEach => 'Immersioni per unità';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'Voce di costo';
 
   @override
   String get settings_conflict_field_diveDetailLayout =>
@@ -73773,7 +73791,20 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveLog_edit_costFromPriceList => 'Dal listino del centro';
 
   @override
+  String diveLog_edit_costSetByPackage(String name, String amount) {
+    return '$name determina il costo di questa immersione ($amount). Quanto scrivi qui non viene conteggiato.';
+  }
+
+  @override
   String get diveLog_detail_label_cost => 'Costo';
+
+  @override
+  String get diveLog_detail_label_plannedCost => 'Costo previsto';
+
+  @override
+  String diveLog_detail_costFrom(String name) {
+    return 'Da $name';
+  }
 
   @override
   String get trips_detail_tab_costs => 'Costi';
@@ -73840,6 +73871,57 @@ class AppLocalizationsIt extends AppLocalizations {
   String get trips_costs_errorLoading => 'Impossibile caricare i costi';
 
   @override
+  String trips_costs_diveName(int number) {
+    return 'Immersione $number';
+  }
+
+  @override
+  String get trips_costs_diveUnnumbered => 'Un\'immersione';
+
+  @override
+  String trips_costs_divesUsedShort(int used, int covered, int left) {
+    return '$used immersioni usate su $covered, ne restano $left';
+  }
+
+  @override
+  String trips_costs_divesOver(int used, int covered) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: '$used immersioni',
+      one: '$used immersione',
+    );
+    return '$_temp0 su un pacchetto da $covered';
+  }
+
+  @override
+  String trips_costs_moreAtCenter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count altre immersioni',
+      one: '$count altra immersione',
+    );
+    return '$_temp0 con questo centro';
+  }
+
+  @override
+  String trips_costs_packageDivesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Restano $count immersioni dai pacchetti',
+      one: 'Resta $count immersione dai pacchetti',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_costs_diveOnParentLine(String line, String trip) {
+    return 'Su $line, $trip';
+  }
+
+  @override
   String get trips_costs_sheetTitleNew => 'Nuova voce di costo';
 
   @override
@@ -73866,6 +73948,97 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get trips_costs_quantityInvalid =>
       'Inserisci una quantità maggiore di zero';
+
+  @override
+  String get trips_costs_divesEachLabel => 'Immersioni in ciascuno';
+
+  @override
+  String get trips_costs_divesEachInvalid =>
+      'Inserisci un numero intero, almeno 1';
+
+  @override
+  String trips_costs_divesEachFromPrice(int count) {
+    return 'Usa $count dal listino prezzi';
+  }
+
+  @override
+  String trips_costs_divesInAll(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni',
+      one: '$count immersione',
+    );
+    return '$_temp0 in tutto, $amount a immersione';
+  }
+
+  @override
+  String get trips_costs_divesRow => 'Immersioni';
+
+  @override
+  String trips_costs_divesUsed(int used, int covered, int left, String amount) {
+    return '$used usate su $covered, ne restano $left ($amount)';
+  }
+
+  @override
+  String trips_costs_divesReleased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'liberano le sue $count immersioni',
+      one: 'libera la sua immersione',
+    );
+    return 'Salvando si $_temp0';
+  }
+
+  @override
+  String get trips_costs_chooseDives => 'Immersioni di questo pacchetto';
+
+  @override
+  String trips_costs_chooseCount(int ticked, int covered) {
+    return '$ticked di $covered';
+  }
+
+  @override
+  String get trips_costs_allUsed =>
+      'Tutte le immersioni sono usate. Deselezionane una per sostituirla.';
+
+  @override
+  String trips_costs_tooMany(int count) {
+    return 'Deselezionane $count per rientrare nel pacchetto';
+  }
+
+  @override
+  String get trips_costs_tickCenter =>
+      'Seleziona le immersioni con questo centro';
+
+  @override
+  String trips_costs_ownCostSetAside(String amount) {
+    return 'Ha un costo proprio ($amount), non conteggiato in un pacchetto';
+  }
+
+  @override
+  String trips_costs_ownCostUntilPaid(String amount) {
+    return 'Ha un costo proprio ($amount), conteggiato fino al pagamento';
+  }
+
+  @override
+  String trips_costs_onOtherLine(String name) {
+    return 'Su $name';
+  }
+
+  @override
+  String get trips_costs_noLoggedDives =>
+      'Questo viaggio non ha ancora immersioni registrate';
+
+  @override
+  String get trips_costs_useDives => 'Usa queste immersioni';
+
+  @override
+  String get trips_costs_courseLabel => 'Corso (facoltativo)';
+
+  @override
+  String get trips_costs_noCourse => 'Nessuno';
 
   @override
   String get trips_costs_estimate_center => 'Centro immersioni';

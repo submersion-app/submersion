@@ -6613,6 +6613,18 @@ class AppLocalizationsEs extends AppLocalizations {
   String get courses_label_cost => 'Coste';
 
   @override
+  String get courses_label_plannedCost => 'Coste previsto';
+
+  @override
+  String courses_costFromTrip(String name) {
+    return 'De $name';
+  }
+
+  @override
+  String get courses_costSetByTrip =>
+      'Los gastos del viaje fijan el coste de este curso. Lo que escribas aquí no cuenta.';
+
+  @override
   String get courses_label_location => 'Ubicación';
 
   @override
@@ -22849,7 +22861,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get media_overlayExport_noVideoHere =>
-      'La exportación de vídeo no está disponible en Linux';
+      'Para exportar vídeos se necesita ffmpeg con x264. Instálalo y vuelve a intentarlo.';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {
@@ -29312,6 +29324,12 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveCount => 'Número de inmersiones';
+
+  @override
+  String get settings_conflict_field_divesEach => 'Inmersiones por unidad';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'Línea de coste';
 
   @override
   String get settings_conflict_field_diveDetailLayout =>
@@ -73800,7 +73818,20 @@ class AppLocalizationsEs extends AppLocalizations {
       'De la lista de precios del centro';
 
   @override
+  String diveLog_edit_costSetByPackage(String name, String amount) {
+    return '$name fija el coste de esta inmersión ($amount). Lo que escribas aquí no cuenta.';
+  }
+
+  @override
   String get diveLog_detail_label_cost => 'Coste';
+
+  @override
+  String get diveLog_detail_label_plannedCost => 'Coste previsto';
+
+  @override
+  String diveLog_detail_costFrom(String name) {
+    return 'De $name';
+  }
 
   @override
   String get trips_detail_tab_costs => 'Gastos';
@@ -73867,6 +73898,57 @@ class AppLocalizationsEs extends AppLocalizations {
   String get trips_costs_errorLoading => 'No se pudieron cargar los gastos';
 
   @override
+  String trips_costs_diveName(int number) {
+    return 'Inmersión $number';
+  }
+
+  @override
+  String get trips_costs_diveUnnumbered => 'Una inmersión';
+
+  @override
+  String trips_costs_divesUsedShort(int used, int covered, int left) {
+    return '$used de $covered inmersiones usadas, quedan $left';
+  }
+
+  @override
+  String trips_costs_divesOver(int used, int covered) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: '$used inmersiones',
+      one: '$used inmersión',
+    );
+    return '$_temp0 en un paquete de $covered';
+  }
+
+  @override
+  String trips_costs_moreAtCenter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inmersiones más',
+      one: '$count inmersión más',
+    );
+    return '$_temp0 en este centro';
+  }
+
+  @override
+  String trips_costs_packageDivesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Quedan $count inmersiones de paquete',
+      one: 'Queda $count inmersión de paquete',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_costs_diveOnParentLine(String line, String trip) {
+    return 'En $line, $trip';
+  }
+
+  @override
   String get trips_costs_sheetTitleNew => 'Nueva línea de gasto';
 
   @override
@@ -73893,6 +73975,96 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get trips_costs_quantityInvalid =>
       'Introduce una cantidad mayor que cero';
+
+  @override
+  String get trips_costs_divesEachLabel => 'Inmersiones en cada uno';
+
+  @override
+  String get trips_costs_divesEachInvalid =>
+      'Introduce un número entero de 1 o más';
+
+  @override
+  String trips_costs_divesEachFromPrice(int count) {
+    return 'Usar $count de la lista de precios';
+  }
+
+  @override
+  String trips_costs_divesInAll(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count inmersiones',
+      one: '$count inmersión',
+    );
+    return '$_temp0 en total, $amount por inmersión';
+  }
+
+  @override
+  String get trips_costs_divesRow => 'Inmersiones';
+
+  @override
+  String trips_costs_divesUsed(int used, int covered, int left, String amount) {
+    return '$used de $covered usadas, quedan $left ($amount)';
+  }
+
+  @override
+  String trips_costs_divesReleased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'liberan sus $count inmersiones',
+      one: 'libera su inmersión',
+    );
+    return 'Al guardar se $_temp0';
+  }
+
+  @override
+  String get trips_costs_chooseDives => 'Inmersiones de este paquete';
+
+  @override
+  String trips_costs_chooseCount(int ticked, int covered) {
+    return '$ticked de $covered';
+  }
+
+  @override
+  String get trips_costs_allUsed =>
+      'Todas las inmersiones están usadas. Desmarca una para cambiarla.';
+
+  @override
+  String trips_costs_tooMany(int count) {
+    return 'Desmarca $count para ajustarte al paquete';
+  }
+
+  @override
+  String get trips_costs_tickCenter => 'Marcar inmersiones en este centro';
+
+  @override
+  String trips_costs_ownCostSetAside(String amount) {
+    return 'Tiene coste propio ($amount), no cuenta mientras esté en un paquete';
+  }
+
+  @override
+  String trips_costs_ownCostUntilPaid(String amount) {
+    return 'Tiene coste propio ($amount), cuenta hasta que esto se pague';
+  }
+
+  @override
+  String trips_costs_onOtherLine(String name) {
+    return 'En $name';
+  }
+
+  @override
+  String get trips_costs_noLoggedDives =>
+      'Este viaje aún no tiene inmersiones registradas';
+
+  @override
+  String get trips_costs_useDives => 'Usar estas inmersiones';
+
+  @override
+  String get trips_costs_courseLabel => 'Curso (opcional)';
+
+  @override
+  String get trips_costs_noCourse => 'Ninguno';
 
   @override
   String get trips_costs_estimate_center => 'Centro de buceo';
