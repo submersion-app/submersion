@@ -118,11 +118,10 @@ class DiverSettings extends Table {
   /// legacy device-local pref exactly once (see SettingsNotifier).
   TextColumn get seascapeAppearance => text().nullable()();
 
-  /// v222: per-site manual override of the site terrain's vertical
-  /// exaggeration (issue #2141 follow-up), keyed by dive site id, JSON
-  /// object of `siteId` to `factor`. Per-diver so it syncs, like
-  /// [seascapeAppearance]. Null/missing key means "use the automatic
-  /// value" for that site.
+  /// v222: per-site manual override of the site terrain's vertical exaggeration
+  /// (issue #2141 follow-up), keyed by dive site id, JSON object of `siteId` to
+  /// `factor`. Per-diver so it syncs, like [seascapeAppearance]. Null/missing
+  /// key means "use the automatic value" for that site.
   TextColumn get seascapeVerticalExaggerationOverrides => text().nullable()();
   // Time/Date format settings
   TextColumn get timeFormat =>
@@ -174,21 +173,19 @@ class DiverSettings extends Table {
   IntColumn get gfHigh => integer().withDefault(const Constant(85))();
   RealColumn get ppO2MaxWorking => real().withDefault(const Constant(1.4))();
   RealColumn get ppO2MaxDeco => real().withDefault(const Constant(1.6))();
-  // Per-O2-band deco ppO2 limits (v319, issue #3580): an optional,
-  // finer-grained alternative to the single ppO2MaxDeco above, scoped to
-  // the Dive Planner only. Off by default; ppO2MaxDeco keeps governing
-  // every deco gas until the diver turns this on. Defaults match
-  // ppO2MaxDeco so turning it on changes nothing until adjusted.
+  // Per-O2-band deco ppO2 limits (v319, issue #3580): an optional, finer
+  // alternative to the single ppO2MaxDeco above, for the Dive Planner only.
+  // Off by default, when ppO2MaxDeco governs every deco gas. Defaults match
+  // ppO2MaxDeco, so turning it on changes nothing until adjusted.
   BoolColumn get ppO2DecoBandsEnabled =>
       boolean().withDefault(const Constant(false))();
   RealColumn get ppO2DecoBand1 => real().withDefault(const Constant(1.6))();
   RealColumn get ppO2DecoBand2 => real().withDefault(const Constant(1.6))();
   RealColumn get ppO2DecoBand3 => real().withDefault(const Constant(1.6))();
-  // Explicit MOD for 100% O2 (v319, issue #3580): bypasses the ppO2 formula
-  // (and any environment adjustment) for a pure-O2 deco gas when on. Off
-  // by default; a pure-O2 gas keeps following ppO2MaxDeco/the bands until
-  // the diver turns this on. 6.0 m matches ppO2MaxDeco's default (1.6) on
-  // the flat model, so turning it on changes nothing until adjusted.
+  // Explicit MOD for 100% O2 (v319, issue #3580): when on, bypasses the ppO2
+  // formula (and any environment adjustment) for a pure-O2 deco gas. Off by
+  // default, when such a gas follows ppO2MaxDeco or the bands. 6.0 m matches
+  // ppO2MaxDeco's default (1.6) on the flat model: no change until adjusted.
   BoolColumn get maxO2DepthEnabled =>
       boolean().withDefault(const Constant(false))();
   RealColumn get maxO2DepthMeters => real().withDefault(const Constant(6.0))();
@@ -196,9 +193,8 @@ class DiverSettings extends Table {
   // the ppO2 a diluent may reach on a flush, which sets its MOD.
   RealColumn get ccrSetpointLow => real().withDefault(const Constant(0.7))();
   RealColumn get ccrSetpointHigh => real().withDefault(const Constant(1.3))();
-  // The depth (m) a CCR plan switches from the low to the high setpoint
-  // (v387, issue #3793). A plan's own switch depth, or its switch-off flag,
-  // overrides it.
+  // The depth (m) a CCR plan switches from the low to the high setpoint (v387,
+  // issue #3793), unless the plan sets its own depth or switches it off.
   RealColumn get ccrSetpointSwitchDepth =>
       real().withDefault(const Constant(10.0))();
   RealColumn get ccrDiluentModPpO2 => real().withDefault(const Constant(1.6))();
@@ -470,11 +466,10 @@ class DiverSettings extends Table {
   BoolColumn get profileZoomTimeOnly => boolean().nullable()();
 
   /// v456 (issue #5844): how readily marine life identification suggests a
-  /// species, a NamingLevel id. It was a per-device preference, so two
-  /// synced devices named, and counted to review, different species.
-  /// Nullable ON PURPOSE, like the columns above: null marks a row that has
-  /// never held a value, which adopts this device's pref. Null reads as the
-  /// default level.
+  /// species, a NamingLevel id. It was a per-device preference, so two synced
+  /// devices named, and counted to review, different species. Nullable ON
+  /// PURPOSE, like the columns above: null marks a row that has never held a
+  /// value, which adopts this device's pref. Null reads as the default level.
   TextColumn get marineLifeNamingLevel => text().nullable()();
 
   /// v456 (issue #5844): the clock [marineLifeNamingLevel] syncs under, its
@@ -583,17 +578,24 @@ class DiverSettings extends Table {
   // v452: this diver's own order of dive roles, a JSON list of ids (issue
   // #5581). Null means the default order: built-ins, then custom roles.
   TextColumn get diveRoleOrder => text().nullable()();
-  // Drift column declarations are codegen inputs shadowed by the generated
-  // table at runtime, so these lines are never executed; their defaults are
-  // verified by the migration and settings tests.
-  // coverage:ignore-start
   // v163: whether synthesized ("(est.)") tank pressure lines are drawn on the
-  // profile chart at all (issue #731). The default, true, is pinned by
-  // migration_v163_estimated_tank_pressure_default_test.
+  // profile chart at all (issue #731). Defaults to true, preserving the
+  // behavior estimates shipped with. Ignored for coverage for the reason
+  // given below: the declaration is a codegen input, never executed. Its
+  // default is pinned by migration_v163_estimated_tank_pressure_default_test.
+  // coverage:ignore-start
   BoolColumn get defaultShowEstimatedTankPressure =>
       boolean().withDefault(const Constant(true))();
+  // coverage:ignore-end
+  // Drift column declarations are codegen inputs shadowed by the generated
+  // table at runtime, so this line is never executed (every sibling column
+  // getter is likewise uncovered). The default is verified via the migration
+  // and settings tests, not by exercising this declaration.
+  // coverage:ignore-start
   BoolColumn get defaultShowAscentRateLine =>
       boolean().withDefault(const Constant(false))();
+  // coverage:ignore-end
+  // coverage:ignore-start
   BoolColumn get defaultShowPhotoMarkers =>
       boolean().withDefault(const Constant(true))();
   // coverage:ignore-end
