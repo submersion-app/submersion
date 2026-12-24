@@ -12,19 +12,50 @@ struct CompassView: View {
         let reading = location.heading
         let trusted = reading.map { HeadingTrust.assess($0) == .trusted } ?? false
         VStack(spacing: 2) {
-            ZStack {
-                CompassRing(heading: reading?.magnetic, bearing: model.setBearing, trusted: trusted)
-                HeadingReadout(reading: reading, trusted: trusted, bearing: model.setBearing)
+            // The digits are sized from the ring, which is as large as the
+            // watch allows: a fixed size ran over the ring's marks on a
+            // small watch. The way back goes under the ring: three lines
+            // do not fit inside it.
+            GeometryReader { proxy in
+                let side = min(proxy.size.width, proxy.size.height)
+                ZStack {
+                    CompassRing(
+                        heading: reading?.magnetic, bearing: model.setBearing, trusted: trusted)
+                    HeadingReadout(
+                        reading: reading, trusted: trusted, bearing: model.setBearing,
+                        headingSize: side * 0.28, showsReturn: false, spellsOutWarning: false
+                    )
+                    .frame(width: side * 0.58)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
             }
-            if model.setBearing == nil {
-                Button(L.useCurrentHeading) { setBearing(reading?.magnetic) }
-                    .font(.footnote)
-                    .disabled(reading == nil)
-            } else {
-                Button(L.clearBearing) { model.setBearing = nil }
-                    .font(.footnote)
+            .padding(.top, 6)
+            // Under the ring, at the screen's full width: the warning first,
+            // since a way back worked out from a bad reading is no use.
+            if reading != nil, !trusted {
+                Label(L.compassUnreliable, systemImage: "exclamationmark.triangle")
+                    .font(.caption2)
+                    .foregroundStyle(.yellow)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+            } else if let bearing = model.setBearing {
+                Text(L.returnHeading(L.degrees(Bearings.reciprocal(bearing))))
+                    .font(.caption2)
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
+            Group {
+                if model.setBearing == nil {
+                    Button(L.useCurrentHeading) { setBearing(reading?.magnetic) }
+                        .disabled(reading == nil)
+                } else {
+                    Button(L.clearBearing) { model.setBearing = nil }
+                }
+            }
+            .buttonStyle(ActionButtonStyle(prominent: false))
         }
+        .padding(.horizontal, 4)
         .focusable()
         .digitalCrownRotation(
             $crown, from: 0, through: 359, by: 1, sensitivity: .low, isContinuous: true,
@@ -70,24 +101,48 @@ struct HeadingReadout: View {
     let bearing: Double?
     var large = false
 
+    /// The size of the heading's digits, where the screen works it out
+    /// from the room it has. Nil is the size for [large] or not.
+    var headingSize: CGFloat?
+
+    /// Whether the way back is shown under the off-course line. Off where
+    /// the screen shows it somewhere else.
+    var showsReturn = true
+
+    /// Whether an unreliable reading is said in words here. Off where there
+    /// is only room for the sign and the screen says it somewhere else.
+    var spellsOutWarning = true
+
     var body: some View {
         VStack(spacing: 0) {
             if let reading {
                 Text(L.degrees(reading.magnetic))
-                    .font(.system(size: large ? 52 : 34, weight: .semibold, design: .rounded))
+                    .font(
+                        .system(
+                            size: headingSize ?? (large ? 52 : 34), weight: .semibold,
+                            design: .rounded))
                     .monospacedDigit()
                     .opacity(trusted ? 1 : 0.45)
                 if !trusted {
-                    Label(L.compassUnreliable, systemImage: "exclamationmark.triangle")
-                        .font(.caption2)
-                        .foregroundStyle(.yellow)
+                    if spellsOutWarning {
+                        Label(L.compassUnreliable, systemImage: "exclamationmark.triangle")
+                            .font(.caption2)
+                            .foregroundStyle(.yellow)
+                    } else {
+                        Image(systemName: "exclamationmark.triangle")
+                            .font(.caption)
+                            .foregroundStyle(.yellow)
+                            .accessibilityLabel(L.compassUnreliable)
+                    }
                 } else if let bearing {
                     Text(offCourse(reading.magnetic, bearing))
                         .font(large ? .body.weight(.semibold) : .caption.weight(.semibold))
                         .foregroundStyle(.teal)
-                    Text(L.returnHeading(L.degrees(Bearings.reciprocal(bearing))))
-                        .font(large ? .footnote : .caption2)
-                        .foregroundStyle(.secondary)
+                    if showsReturn {
+                        Text(L.returnHeading(L.degrees(Bearings.reciprocal(bearing))))
+                            .font(large ? .footnote : .caption2)
+                            .foregroundStyle(.secondary)
+                    }
                 } else {
                     Text(L.cardinal(reading.magnetic))
                         .font(.caption)

@@ -28,7 +28,7 @@ struct TargetDetailView: View {
                     model.setBearing = Bearings.normalize(bearing.rounded())
                     dismiss()
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(ActionButtonStyle())
             } else {
                 Text(L.noPosition)
                     .font(.footnote)

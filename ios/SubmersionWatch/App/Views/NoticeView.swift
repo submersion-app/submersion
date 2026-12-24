@@ -14,8 +14,9 @@ struct NoticeView: View {
                 Text(message)
                     .font(.footnote)
                 Button(L.ok, action: onDone)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(ActionButtonStyle())
             }
+            .padding(.horizontal, 8)
         }
     }
 }

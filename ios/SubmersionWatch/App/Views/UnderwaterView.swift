@@ -18,17 +18,22 @@ struct UnderwaterView: View {
                 Text(L.recording)
                 Spacer()
                 if let dive = model.openDive {
-                    Text(dive.at, style: .timer)
-                        .monospacedDigit()
+                    TimelineView(.periodic(from: .now, by: 1)) { context in
+                        Text(ElapsedClock.text(context.date.timeIntervalSince(dive.at)))
+                            .monospacedDigit()
+                    }
                 }
             }
             .font(.caption2)
             .foregroundStyle(.secondary)
-            Spacer(minLength: 0)
+            // The heading is what this screen is for: it takes the room,
+            // and the button, used once, is kept small.
             HeadingReadout(
-                reading: reading, trusted: trusted, bearing: model.setBearing, large: true)
-            Spacer(minLength: 0)
+                reading: reading, trusted: trusted, bearing: model.setBearing, large: true
+            )
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             Button(L.surfaced) { model.surface() }
+                .buttonStyle(ActionButtonStyle())
                 .disabled(model.waitingForFix)
         }
         .padding(.horizontal, 4)

@@ -20,7 +20,14 @@ struct RootView: View {
                 .tabViewStyle(.verticalPage)
             }
         }
-        .sheet(isPresented: .constant(!noticeShown)) {
+        // The teal of the compass's own marks: with no accent colour the
+        // main button is grey and does not read as the thing to tap.
+        .tint(.teal)
+        // Closing the notice with the system's own button reads it too: a
+        // binding that could not be set left that button dead.
+        .sheet(
+            isPresented: Binding(get: { !noticeShown }, set: { if !$0 { noticeShown = true } })
+        ) {
             NoticeView(title: L.navigationAidTitle, message: L.navigationAidBody) {
                 noticeShown = true
             }

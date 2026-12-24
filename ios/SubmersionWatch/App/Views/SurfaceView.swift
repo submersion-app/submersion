@@ -7,7 +7,13 @@ struct SurfaceView: View {
 
     var body: some View {
         VStack(spacing: 4) {
-            statusBlock
+            // The clocks are worked out here each second from the stored
+            // instants: the system's own timer text reserves room for far
+            // more digits than it shows and is shrunk to fit, and it counts
+            // up again once a countdown has passed zero.
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                VStack(spacing: 4) { statusBlock(now: context.date) }
+            }
             Spacer(minLength: 2)
             if model.waitingForFix {
                 HStack(spacing: 6) {
@@ -24,7 +30,7 @@ struct SurfaceView: View {
                         model.surface()
                     }
                 }
-                .buttonStyle(.borderedProminent)
+                .buttonStyle(ActionButtonStyle())
                 // A dive already open can always be closed, link or not.
                 .disabled(!model.isLinked && model.openDive == nil)
             }
@@ -33,7 +39,7 @@ struct SurfaceView: View {
     }
 
     @ViewBuilder
-    private var statusBlock: some View {
+    private func statusBlock(now: Date) -> some View {
         switch model.status {
         case .notLinked:
             Text(L.notLinkedTitle)
@@ -45,11 +51,12 @@ struct SurfaceView: View {
                 .minimumScaleFactor(0.7)
         case .inWater(let since):
             caption(L.inTheWater)
-            timer(since)
+            clock(now.timeIntervalSince(since))
         case .surface(let since, let noFly):
             caption(L.surfaceInterval)
-            timer(since)
-            noFlyLine(noFly)
+            clock(now.timeIntervalSince(since))
+            // A deadline that passes between two refreshes is over at once.
+            noFlyLine(noFly.flatMap { $0.until > now ? $0 : nil }, now: now)
         case .idle:
             Image(systemName: "water.waves")
                 .font(.title2)
@@ -65,23 +72,25 @@ struct SurfaceView: View {
             .foregroundStyle(.secondary)
     }
 
-    /// Ticks on its own from [since], with no work from the app.
-    private func timer(_ since: Date) -> some View {
-        Text(since, style: .timer)
-            .font(.system(size: 38, weight: .semibold, design: .rounded))
+    private func clock(_ seconds: TimeInterval) -> some View {
+        Text(ElapsedClock.text(seconds))
+            .font(.system(size: 40, weight: .semibold, design: .rounded))
             .monospacedDigit()
             .lineLimit(1)
-            .minimumScaleFactor(0.5)
+            .minimumScaleFactor(0.6)
+            // The clock is what the screen is for: the lines around it give
+            // way first when a small watch runs out of room.
+            .layoutPriority(2)
     }
 
     @ViewBuilder
-    private func noFlyLine(_ line: NoFlyLine?) -> some View {
+    private func noFlyLine(_ line: NoFlyLine?, now: Date) -> some View {
         if let line {
             // Never colour alone: the icon and the words carry it too.
             HStack(spacing: 4) {
                 Image(systemName: "airplane")
                 Text(L.noFly)
-                Text(line.until, style: .timer)
+                Text(ElapsedClock.text(line.until.timeIntervalSince(now)))
                     .monospacedDigit()
             }
             .font(.footnote.weight(.semibold))
@@ -96,8 +105,8 @@ struct SurfaceView: View {
             Text(L.guideline)
                 .font(.caption2)
                 .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .minimumScaleFactor(0.7)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
         } else {
             Label(L.okToFly, systemImage: "airplane")
                 .font(.footnote.weight(.semibold))

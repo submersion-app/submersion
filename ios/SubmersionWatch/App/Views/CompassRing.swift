@@ -17,10 +17,15 @@ struct CompassRing: View {
                 // The card: turned against the heading.
                 ZStack {
                     ForEach(0..<12, id: \.self) { tick in
+                        // Sized from the ring, so they leave the same
+                        // share of it clear on every watch.
                         Capsule()
                             .fill(tick == 0 ? Color.red : Color.secondary)
-                            .frame(width: tick == 0 ? 4 : 2, height: tick % 3 == 0 ? 10 : 6)
-                            .offset(y: -size / 2 + 8)
+                            .frame(
+                                width: tick == 0 ? 4 : 2,
+                                height: size * (tick % 3 == 0 ? 0.08 : 0.05)
+                            )
+                            .offset(y: -size / 2 + size * 0.075)
                             .rotationEffect(.degrees(Double(tick) * 30))
                     }
                     if let bearing {
@@ -35,8 +40,8 @@ struct CompassRing: View {
                 // The lubber line: where the top of the watch points.
                 Capsule()
                     .fill(.primary)
-                    .frame(width: 3, height: 14)
-                    .offset(y: -size / 2 + 10)
+                    .frame(width: 3, height: size * 0.11)
+                    .offset(y: -size / 2 + size * 0.075)
             }
             .frame(width: size, height: size)
             .frame(maxWidth: .infinity, maxHeight: .infinity)

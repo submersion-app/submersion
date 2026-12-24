@@ -18,18 +18,14 @@ struct RecordingSummaryView: View {
                     L.headingTrusted,
                     L.percent(Int((summary.trustedHeadingShare * 100).rounded())))
                 Button(L.done, action: onDone)
-                    .buttonStyle(.borderedProminent)
+                    .buttonStyle(ActionButtonStyle())
             }
+            .padding(.horizontal, 8)
         }
     }
 
-    private var duration: String {
-        let formatter = DateComponentsFormatter()
-        formatter.allowedUnits = [.hour, .minute, .second]
-        formatter.unitsStyle = .positional
-        formatter.zeroFormattingBehavior = .pad
-        return formatter.string(from: summary.durationSeconds) ?? ""
-    }
+    /// As the app's other clocks read.
+    private var duration: String { ElapsedClock.text(summary.durationSeconds) }
 
     private func row(_ label: String, _ value: String) -> some View {
         HStack {
