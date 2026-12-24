@@ -251,7 +251,7 @@ void main() {
       ]);
 
       expect(stored.items.single.block!.reason, BlockReason.invalidValue);
-      expect(stored.items.single.block!.detail, contains('rented gear'));
+      expect(stored.items.single.block!.detail, contains('does not own'));
       expect(inSet.items.last.block!.reason, BlockReason.invalidValue);
     },
   );

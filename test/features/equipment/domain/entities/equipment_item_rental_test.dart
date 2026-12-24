@@ -71,7 +71,7 @@ void main() {
 
   test('the status is stored as rental and sits after Spare', () {
     expect(EquipmentStatus.rental.name, 'rental');
-    expect(EquipmentStatus.rental.displayName, 'Rental');
+    expect(EquipmentStatus.rental.displayName, 'Not Owned');
     expect(
       EquipmentStatus.values.indexOf(EquipmentStatus.rental),
       EquipmentStatus.values.indexOf(EquipmentStatus.spare) + 1,

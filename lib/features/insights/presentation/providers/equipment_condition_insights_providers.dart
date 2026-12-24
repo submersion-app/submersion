@@ -165,7 +165,7 @@ final issueTagRankingProvider =
       final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
       final notOwned = {
         for (final e in await repository.getEquipmentByStatus(
-          EquipmentStatus.notOwned,
+          EquipmentStatus.rental,
           diverId: diverId,
         ))
           e.id,

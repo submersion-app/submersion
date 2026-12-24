@@ -81,14 +81,14 @@ void main() {
   });
 
   test('gear not owned is left out until it joins the kit (#3326)', () async {
-    Future<void> status(String id, String name) =>
+    Future<void> status(String id, String name, {bool isActive = true}) =>
         (db.update(db.equipment)..where((t) => t.id.equals(id))).write(
-          EquipmentCompanion(status: Value(name)),
+          EquipmentCompanion(status: Value(name), isActive: Value(isActive)),
         );
     for (final id in ['bcd', 'rental', 'old', 'wish']) {
       await equipment(id, 'bcd');
     }
-    await status('rental', 'notOwned');
+    await status('rental', 'rental', isActive: false);
     await status('old', 'retired');
     await status('wish', 'wanted');
     for (var day = 1; day <= 3; day++) {
@@ -108,9 +108,12 @@ void main() {
     // The left-out item takes no place in a limited list either.
     expect((await repository.getMostUsedGear(limit: 1)).single.id, 'bcd');
 
-    await status('rental', 'active');
-    final first = (await repository.getMostUsedGear()).first;
-    expect('${first.id}:${first.count}', 'rental:3');
+    // Kept with the diver's own gear, and then bought.
+    for (final name in ['rental', 'active']) {
+      await status('rental', name);
+      final first = (await repository.getMostUsedGear()).first;
+      expect('${first.id}:${first.count}', 'rental:3', reason: name);
+    }
   });
 
   test('reports hours in value, each dive once', () async {

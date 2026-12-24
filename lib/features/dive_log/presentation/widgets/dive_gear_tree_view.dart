@@ -472,7 +472,7 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
       ...?labels[item.id]?.subtitleParts,
       // Where a rental came from (issue #3326). An item bought since keeps
       // the text, which then says nothing about it.
-      if (item.isNotOwned)
+      if (item.isRental)
         if (item.borrowedFrom case final from?)
           l10n.equipment_notOwned_from(from),
       if (fewerParts)
@@ -540,7 +540,7 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
             ServiceStatusIndicatorFor(
               equipmentId: item.id,
               density: ServiceIndicatorDensity.dot,
-              enabled: widget.showServiceStatus && !item.isNotOwned,
+              enabled: widget.showServiceStatus && !item.isRental,
             ),
             if (widget.rowTrailing case final trailing?) trailing(item),
             // Redundant under a group heading, which already names the
@@ -616,7 +616,7 @@ class _DiveGearTreeViewState extends ConsumerState<DiveGearTreeView> {
   ) {
     final note = widget.overlapNote?.call(item.id);
     final text = parts.isEmpty ? null : Text(parts.join(' · '), style: muted);
-    final details = item.isNotOwned
+    final details = item.isRental
         ? Wrap(
             spacing: Spacing.s6,
             runSpacing: Spacing.s2,

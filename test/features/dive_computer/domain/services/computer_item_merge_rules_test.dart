@@ -212,11 +212,14 @@ void main() {
       );
     });
 
-    test('an item not owned needs a registration behind it (#3326)', () {
+    test('an item outside the kit needs a registration behind it (#3326)', () {
       for (final registered in [false, true]) {
         expect(
           computerItemQualifies(
-            item: computer.copyWith(status: EquipmentStatus.notOwned),
+            item: computer.copyWith(
+              status: EquipmentStatus.rental,
+              isActive: false,
+            ),
             hasRegistration: registered,
             activeDiverId: 'me',
           ),

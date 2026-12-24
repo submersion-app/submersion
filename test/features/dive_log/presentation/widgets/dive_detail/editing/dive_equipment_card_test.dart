@@ -234,7 +234,7 @@ void main() {
     await settle();
 
     final added = c.session!.valueOf(diveGearField).single.item;
-    expect((added.name, added.status), ('Avanti', EquipmentStatus.notOwned));
+    expect((added.name, added.status), ('Avanti', EquipmentStatus.rental));
     expect(find.byType(EquipmentPickerSheet), findsNothing);
 
     // The dive's edits go; the item is a record of its own, and stays.
@@ -284,7 +284,7 @@ void main() {
       id: 'rental',
       name: 'Rented BCD',
       type: EquipmentType.bcd,
-      status: EquipmentStatus.notOwned,
+      status: EquipmentStatus.rental,
       isActive: false,
     );
 
@@ -357,7 +357,7 @@ void main() {
           wing,
           fins.copyWith(
             id: 'returned',
-            status: EquipmentStatus.notOwned,
+            status: EquipmentStatus.rental,
             isActive: false,
           ),
         ],

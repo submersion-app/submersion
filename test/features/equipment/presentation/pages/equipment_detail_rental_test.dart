@@ -35,26 +35,26 @@ void main() {
     expect(find.text('Purchase Date'), findsOneWidget);
     expect(find.text('Purchase Price'), findsOneWidget);
     expect(find.text('Owned For'), findsOneWidget);
+    expect(find.text('Gear passport'), findsOneWidget);
     expect(find.text('No service recorded'), findsOneWidget);
-    expect(find.widgetWithText(Chip, 'Rental'), findsNothing);
+    expect(find.widgetWithText(Chip, 'Not owned'), findsNothing);
   });
 
   testWidgets('a rental says so and keeps its own values', (tester) async {
     await pumpGearPage(tester, item: rental);
 
-    expect(find.widgetWithText(Chip, 'Rental'), findsOneWidget);
+    expect(find.widgetWithText(Chip, 'Not owned'), findsOneWidget);
     expect(find.text('Aqualung'), findsOneWidget);
   });
 
-  testWidgets('a rental has no service clocks or location card', (
+  testWidgets('a rental has no service, location or passport card', (
     tester,
   ) async {
     await pumpGearPage(tester, item: rental);
 
     expect(find.byType(ServiceClocksCard), findsNothing);
     expect(find.byType(EquipmentLocationCard), findsNothing);
-    // The passport entry stays, without a word on service.
-    expect(find.text('Gear passport'), findsOneWidget);
+    expect(find.text('Gear passport'), findsNothing);
     expect(find.text('No service recorded'), findsNothing);
   });
 

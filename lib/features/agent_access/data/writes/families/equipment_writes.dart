@@ -161,9 +161,13 @@ class EquipmentWrites extends WritableEntry {
       type,
       parent,
       check.id,
+      // A rental is fitted to gear only while it is kept with the diver's
+      // own (#3326), as one that becomes a rental starts out.
       outsideKit:
           status == EquipmentStatus.wanted.name ||
-          status == EquipmentStatus.notOwned.name,
+          status == EquipmentStatus.rental.name &&
+              check.document?['status'] == status &&
+              check.document?['is_active'] == false,
     );
   }
 

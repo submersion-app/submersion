@@ -264,14 +264,14 @@ void main() {
       await item('rental');
       await item('mine');
       await (db.update(db.equipment)..where((t) => t.id.equals('rental')))
-          .write(const EquipmentCompanion(status: Value('notOwned')));
+          .write(const EquipmentCompanion(status: Value('rental')));
       await dive('d1', day: 1);
       await link('d1', 'rental');
       await link('d1', 'mine');
 
       final use = await repository.getDiveUse(
         diverId: 'me',
-        status: EquipmentStatus.notOwned,
+        status: EquipmentStatus.rental,
       );
       expect(use.keys, ['rental']);
     });

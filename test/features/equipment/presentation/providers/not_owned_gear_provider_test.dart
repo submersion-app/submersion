@@ -31,13 +31,14 @@ void main() {
   EquipmentItem item(
     String id, {
     String? name,
-    EquipmentStatus status = EquipmentStatus.notOwned,
+    EquipmentStatus status = EquipmentStatus.rental,
+    bool? isActive,
   }) => EquipmentItem(
     id: id,
     name: name ?? id,
     type: EquipmentType.bcd,
     status: status,
-    isActive: status == EquipmentStatus.active,
+    isActive: isActive ?? status == EquipmentStatus.active,
   );
 
   final gear = [
@@ -46,6 +47,8 @@ void main() {
     item('a', name: 'Alpha'),
     item('dec', name: 'Used in December'),
     item('mine', status: EquipmentStatus.active),
+    // With the diver's own gear, where the pickers find it.
+    item('kept', isActive: true),
     item('wish', status: EquipmentStatus.wanted),
     item('old', status: EquipmentStatus.retired),
   ];

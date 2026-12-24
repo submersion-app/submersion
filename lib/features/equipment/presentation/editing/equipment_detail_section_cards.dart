@@ -57,20 +57,20 @@ bool equipmentDetailSectionApplies(
     ),
     EquipmentDetailSectionId.transmitter =>
       item.type == EquipmentType.transmitter,
-    // Upkeep is the owner's: gear the diver only used (#3326) has no tag,
-    // no clocks and no condition of theirs to watch.
+    // Upkeep is the owner's: gear the diver does not own (#3326) has no tag,
+    // no clocks and no condition of theirs to watch. A cylinder keeps its
+    // card for its fills.
     EquipmentDetailSectionId.passport =>
-      !item.isNotOwned && (item.type == EquipmentType.tank || !item.isWanted),
+      item.type == EquipmentType.tank || item.isOwnGear,
     EquipmentDetailSectionId.twinSet => item.type == EquipmentType.tank,
     // Wishlist gear (#2025) is out of service clocks, and so is gear the
     // diver does not own (#3326, #5838).
-    EquipmentDetailSectionId.serviceClocks =>
-      !item.isOutsideKit && !item.isRental,
+    EquipmentDetailSectionId.serviceClocks => item.isOwnGear,
     EquipmentDetailSectionId.serviceHistory => !item.isRental,
     // A rental is not tracked by place (#5838).
     EquipmentDetailSectionId.location => !item.isRental,
     // Nor are findings raised about it; its check-ins stay.
-    EquipmentDetailSectionId.condition => !item.isNotOwned && !item.isRental,
+    EquipmentDetailSectionId.condition => !item.isRental,
     EquipmentDetailSectionId.childItems => childHostTypes.contains(item.type),
     EquipmentDetailSectionId.unitConfigurations =>
       item.type == EquipmentType.rebreather,

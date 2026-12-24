@@ -69,7 +69,11 @@ void main() {
               ('rent-tx', EquipmentType.transmitter),
               ('rent-tx-kept', EquipmentType.transmitter),
             ])
-              item(id, type, status: EquipmentStatus.notOwned),
+              item(
+                id,
+                type,
+                status: EquipmentStatus.rental,
+              ).copyWith(isActive: false),
           ],
         ),
         allDiveComputersProvider.overrideWith(

@@ -1621,7 +1621,7 @@ Future<void> _confirmAndBulkShareEquipment(
   if (diverId == null) return;
   final visible = await ref.read(allEquipmentProvider.future);
   final ownedCount = visible
-      .where((e) => e.diverId == diverId && !e.isNotOwned)
+      .where((e) => e.diverId == diverId && !e.isRental)
       .length;
   if (ownedCount == 0) {
     if (!context.mounted) return;

@@ -151,8 +151,8 @@ void main() {
     await reg('retired', status: 'retired', active: false);
     await reg('sold', status: 'sold', active: false);
     await reg('legacy', active: false);
-    // Rented for one trip (#3326); isActive left true, as an import may.
-    await reg('rented', status: 'notOwned');
+    // Rented for one trip (#3326).
+    await reg('rented', status: 'rental', active: false);
     await dive('e', 5000, 'rented');
     await dive('a', 1000, 'kept');
     await dive('b', 2000, 'retired');
@@ -161,6 +161,11 @@ void main() {
 
     final repo = EquipmentRepository();
     expect(await repo.getLastRegulatorsForPreset('al80'), ['kept']);
+
+    // One the diver keeps with their own gear is offered like any other.
+    await reg('shop', status: 'rental');
+    await dive('f', 6000, 'shop');
+    expect(await repo.getLastRegulatorsForPreset('al80'), ['shop']);
   });
 
   group('scoped to one diver (#5233)', () {

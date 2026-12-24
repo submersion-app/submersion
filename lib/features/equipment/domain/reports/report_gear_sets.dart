@@ -25,7 +25,7 @@ bool isServiceable(EquipmentItem item) =>
 /// Cost of ownership: sold and retired gear still cost that money, and gear
 /// that is not the diver's (wanted, rented, or only used) never did.
 bool isEverOwned(EquipmentItem item, String? diverId) =>
-    isOwnedByDiver(item, diverId) && !item.isOutsideKit && !item.isRental;
+    isOwnedByDiver(item, diverId) && item.isOwnGear;
 
 /// Idle gear: a spare is meant to sit on the shelf.
 bool isIdleCandidate(EquipmentItem item, String? diverId) =>
@@ -169,7 +169,7 @@ List<EquipmentItem> gearWithParts(
   };
   return [
     for (final item in all)
-      if (!item.isOutsideKit &&
+      if (item.isOwnGear &&
           (rootIds.contains(item.id) ||
               (fitted.contains(item.id) && isServiceable(item))))
         item,

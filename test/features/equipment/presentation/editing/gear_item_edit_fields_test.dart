@@ -197,7 +197,6 @@ void main() {
       EquipmentStatus.retired,
       EquipmentStatus.sold,
       EquipmentStatus.wanted,
-      EquipmentStatus.notOwned,
     ]) {
       test('gear out of the kit is stored inactive: $status', () {
         final session = EditSession(regulator)..set(gearStatusField, status);

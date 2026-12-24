@@ -13,7 +13,7 @@ void main() {
     updatedAt: DateTime(2026),
   );
 
-  for (final status in [EquipmentStatus.wanted, EquipmentStatus.notOwned]) {
+  for (final status in [EquipmentStatus.wanted, EquipmentStatus.rental]) {
     test('a session leaves out a ${status.name} set member (#2025, #3326)', () {
       final all = [
         const EquipmentItem(

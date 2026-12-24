@@ -672,8 +672,9 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
         id: 'retire',
         icon: Icons.archive,
         label: context.l10n.equipment_menu_retireEquipment,
-        // Gear that is not the diver's (#2025, #3326) cannot be retired,
-        // even on an imported row whose isActive was left true.
+        // Gear on the wishlist (#2025) cannot be retired, even on an imported
+        // row whose isActive was left true. Gear not owned (#3326) can while
+        // it is kept with the diver's own.
         isEnabled: (ids) =>
             everyChecked(ids, (e) => e.isActive && !e.isOutsideKit),
         onInvoke: () => _applyRetirement(retire: true),
@@ -684,7 +685,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
         label: context.l10n.equipment_menu_reactivate,
         // Wanted and not owned gear is inactive too, but getting it is not
         // reactivating it (#2025, #3326): the detail page's Mark as
-        // purchased and Add to my gear do that.
+        // purchased and I own it now do that.
         isEnabled: (ids) =>
             everyChecked(ids, (e) => !e.isActive && !e.isOutsideKit),
         onInvoke: () => _applyRetirement(retire: false),
@@ -735,7 +736,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
         icon: Icons.qr_code_2,
         label: context.l10n.passport_tag_printLabels,
         // Any gear the diver owns takes a label (issue #2652).
-        isEnabled: (ids) => everyChecked(ids, (e) => !e.isOutsideKit),
+        isEnabled: (ids) => everyChecked(ids, takesPassportLabel),
         onInvoke: () async {
           final ids = _selectedIds.toList();
           final messenger = ScaffoldMessenger.of(context);

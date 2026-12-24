@@ -30,7 +30,7 @@ void main() {
 
   test('the status is the last column, in English', () {
     final table = const CsvToListConverter(shouldParseNumbers: false).convert(
-      csvOf([item(EquipmentStatus.notOwned), item(EquipmentStatus.loaned)]),
+      csvOf([item(EquipmentStatus.rental), item(EquipmentStatus.loaned)]),
     );
 
     expect(table.first.last, 'Status');

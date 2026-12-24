@@ -186,8 +186,14 @@ void main() {
       expect(await updatedAtOf('a'), stamp);
     });
 
-    for (final status in ['wanted', 'notOwned']) {
-      test('a $status member stays off the dive (#2025, #3326)', () async {
+    for (final (status, isActive) in [
+      ('wanted', true),
+      ('rental', false),
+      ('rental', true),
+    ]) {
+      final joins = status == 'rental' && isActive;
+      test('a $status member, active: $isActive, joins the dive: $joins '
+          '(#2025, #3326)', () async {
         await db
             .into(db.equipment)
             .insert(
@@ -199,6 +205,7 @@ void main() {
                 updatedAt: 1,
                 diverId: const Value('d1'),
                 status: Value(status),
+                isActive: Value(isActive),
               ),
             );
         await db
@@ -214,7 +221,7 @@ void main() {
 
         expect(
           (await rowsOf('a')).keys,
-          unorderedEquals(['reg', 'first', 'bcd']),
+          unorderedEquals(['reg', 'first', 'bcd', if (joins) 'wish']),
         );
       });
     }

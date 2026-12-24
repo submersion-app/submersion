@@ -24406,10 +24406,10 @@ abstract class AppLocalizations {
   /// **'Spare'**
   String get enum_equipmentStatus_spare;
 
-  /// No description provided for @enum_equipmentStatus_rental.
+  /// Status of gear the diver used but does not own: rented, borrowed or tried. Also the title of its section in the dive gear picker.
   ///
   /// In en, this message translates to:
-  /// **'Rental'**
+  /// **'Not owned'**
   String get enum_equipmentStatus_rental;
 
   /// No description provided for @enum_equipmentStatus_wanted.
@@ -24417,12 +24417,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Wanted'**
   String get enum_equipmentStatus_wanted;
-
-  /// Status of gear the diver used but does not own: rented, borrowed or tried. Also the title of its section in the dive gear picker.
-  ///
-  /// In en, this message translates to:
-  /// **'Not owned'**
-  String get enum_equipmentStatus_notOwned;
 
   /// No description provided for @enum_equipmentType_backplate.
   ///

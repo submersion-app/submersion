@@ -412,7 +412,7 @@ void main() {
         id: 'rental',
         name: 'Rented BCD',
         type: EquipmentType.bcd,
-        status: EquipmentStatus.notOwned,
+        status: EquipmentStatus.rental,
         isActive: false,
       );
       final dive = Dive(

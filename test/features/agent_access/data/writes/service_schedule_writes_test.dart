@@ -168,7 +168,7 @@ void main() {
         contains('no interval'),
         contains('hidden'),
         contains('does not own'),
-        contains('rented gear has no service clocks'),
+        contains('does not own'),
         contains('1950-01-01'),
       ],
     );
@@ -209,7 +209,7 @@ void main() {
   });
 
   // The clocks card is hidden for gear that is not the diver's, whatever the change.
-  for (final status in ['wanted', 'notOwned']) {
+  for (final status in ['wanted', 'rental']) {
     test('a clock on $status gear is not changed or removed', () async {
       final seals = await kind();
       final id = (await h.run([
@@ -229,29 +229,6 @@ void main() {
       expect(remove.items.last.block!.reason, BlockReason.invalidValue);
     });
   }
-
-  // The clocks card is hidden for a rental too (issue #5838).
-  test(
-    'a clock on gear that became a rental is not changed or removed',
-    () async {
-      final seals = await kind();
-      final id = (await h.run([
-        createOp('service_schedules', clock('suit', seals)),
-      ])).created.single.id;
-
-      final edit = await h.preview([
-        updateOp('equipment', 'suit', {'status': 'rental'}),
-        updateOp('service_schedules', id, {'interval_days': 30}),
-      ]);
-      final remove = await h.preview([
-        updateOp('equipment', 'suit', {'status': 'rental'}),
-        deleteOp('service_schedules', id),
-      ]);
-
-      expect(edit.items.last.block!.reason, BlockReason.invalidValue);
-      expect(remove.items.last.block!.reason, BlockReason.invalidValue);
-    },
-  );
 
   test('a clock added after the preview refuses the apply', () async {
     final seals = await kind();

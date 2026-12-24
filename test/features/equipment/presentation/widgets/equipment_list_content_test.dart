@@ -927,10 +927,9 @@ void main() {
       );
     });
 
-    testWidgets('gear not owned is neither retired nor reactivated (#3326)', (
+    testWidgets('gear not owned is retired only from the kit (#3326)', (
       tester,
     ) async {
-      // isActive both ways: an import can leave it true.
       for (final isActive in [false, true]) {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpWidget(
@@ -938,7 +937,7 @@ void main() {
             _makeEquipment(
               id: 'n1',
               name: 'Rental BCD',
-              status: EquipmentStatus.notOwned,
+              status: EquipmentStatus.rental,
               isActive: isActive,
             ),
           ]),
@@ -956,7 +955,7 @@ void main() {
                   find.byKey(ValueKey('selection_action_$action')),
                 )
                 .onPressed,
-            isNull,
+            action == 'retire' && isActive ? isNotNull : isNull,
             reason: '$action, isActive $isActive',
           );
         }
@@ -1116,7 +1115,7 @@ void main() {
       expect(entry.enabled, isTrue);
     });
 
-    for (final status in [EquipmentStatus.wanted, EquipmentStatus.notOwned]) {
+    for (final status in [EquipmentStatus.wanted, EquipmentStatus.rental]) {
       testWidgets('print labels is refused when an item is ${status.name}', (
         tester,
       ) async {
@@ -3557,7 +3556,7 @@ void main() {
               _makeEquipment(
                 id: 'n1',
                 name: 'Rental BCD',
-                status: EquipmentStatus.notOwned,
+                status: EquipmentStatus.rental,
                 isActive: false,
               ),
             ],

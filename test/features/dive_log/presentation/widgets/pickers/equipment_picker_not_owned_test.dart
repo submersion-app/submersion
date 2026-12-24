@@ -45,7 +45,7 @@ EquipmentItem _rental(
   name: name ?? id,
   type: type,
   diverId: diverId,
-  status: EquipmentStatus.notOwned,
+  status: EquipmentStatus.rental,
   isActive: false,
   attributes: [
     if (from != null)

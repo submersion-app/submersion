@@ -125,7 +125,7 @@ void main() {
     );
   });
 
-  for (final status in [EquipmentStatus.wanted, EquipmentStatus.notOwned]) {
+  for (final status in [EquipmentStatus.wanted, EquipmentStatus.rental]) {
     testWidgets('a ${status.name} item is never minted', (tester) async {
       await seed(tester, status: status.name);
       await pumpPage(tester, item: () => _regulator.copyWith(status: status));

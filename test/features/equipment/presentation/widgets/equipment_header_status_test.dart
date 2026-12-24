@@ -43,17 +43,10 @@ void main() {
     test('gear not owned is named, active flag or not (#3326)', () {
       for (final isActive in [false, true]) {
         expect(
-          headerStatusOf(_item(EquipmentStatus.notOwned, isActive: isActive)),
-          EquipmentStatus.notOwned,
+          headerStatusOf(_item(EquipmentStatus.rental, isActive: isActive)),
+          EquipmentStatus.rental,
         );
       }
-    });
-
-    test('a rental is in the kit and still says what it is (#5838)', () {
-      expect(
-        headerStatusOf(_item(EquipmentStatus.rental)),
-        EquipmentStatus.rental,
-      );
     });
 
     test('a legacy inactive row reads as retired', () {
@@ -94,15 +87,9 @@ void main() {
     });
 
     testWidgets('gear not owned shows Not owned (#3326)', (tester) async {
-      await pump(tester, _item(EquipmentStatus.notOwned, isActive: false));
+      await pump(tester, _item(EquipmentStatus.rental, isActive: false));
 
       expect(find.text('Not owned'), findsOneWidget);
-    });
-
-    testWidgets('rental gear shows a Rental chip (#5838)', (tester) async {
-      await pump(tester, _item(EquipmentStatus.rental));
-
-      expect(find.widgetWithText(Chip, 'Rental'), findsOneWidget);
     });
 
     testWidgets('active gear renders nothing', (tester) async {

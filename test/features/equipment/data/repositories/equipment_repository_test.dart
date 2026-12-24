@@ -524,7 +524,7 @@ void main() {
           repository.createEquipment(
             createTestEquipment(
               name: name,
-              status: EquipmentStatus.notOwned,
+              status: EquipmentStatus.rental,
               isActive: isActive,
             ),
           );
@@ -532,35 +532,46 @@ void main() {
         for (final e in await items) e.name,
       ];
 
-      test('is neither active nor retired, whatever isActive says', () async {
-        await repository.createEquipment(createTestEquipment(name: 'Owned'));
-        await repository.createEquipment(
-          createTestEquipment(name: 'Retired Reg', isActive: false),
-        );
-        await rental('Rental BCD');
-        await rental('Odd Row', isActive: true);
+      test(
+        'is active while kept with the diver\'s gear, never retired',
+        () async {
+          await repository.createEquipment(createTestEquipment(name: 'Owned'));
+          await repository.createEquipment(
+            createTestEquipment(name: 'Retired Reg', isActive: false),
+          );
+          await rental('Rental BCD');
+          await rental('Training Suit', isActive: true);
 
-        expect(await names(repository.getActiveEquipment()), ['Owned']);
-        expect(await names(repository.getRetiredEquipment()), ['Retired Reg']);
-        expect(
-          await names(repository.getEquipmentByStatus(EquipmentStatus.retired)),
-          ['Retired Reg'],
-        );
-        expect(
-          await names(repository.getEquipmentByStatus(EquipmentStatus.active)),
-          isNot(contains('Rental BCD')),
-        );
-      });
+          expect(await names(repository.getActiveEquipment()), [
+            'Owned',
+            'Training Suit',
+          ]);
+          expect(await names(repository.getRetiredEquipment()), [
+            'Retired Reg',
+          ]);
+          expect(
+            await names(
+              repository.getEquipmentByStatus(EquipmentStatus.retired),
+            ),
+            ['Retired Reg'],
+          );
+          expect(
+            await names(
+              repository.getEquipmentByStatus(EquipmentStatus.active),
+            ),
+            isNot(contains('Rental BCD')),
+          );
+        },
+      );
 
       test('is listed under its own status alone', () async {
         await repository.createEquipment(createTestEquipment(name: 'Owned'));
         await rental('Rental BCD');
+        await rental('Training Suit', isActive: true);
 
         expect(
-          await names(
-            repository.getEquipmentByStatus(EquipmentStatus.notOwned),
-          ),
-          ['Rental BCD'],
+          await names(repository.getEquipmentByStatus(EquipmentStatus.rental)),
+          ['Rental BCD', 'Training Suit'],
         );
       });
 
@@ -570,7 +581,7 @@ void main() {
         await repository.reactivateEquipment(item.id);
 
         final stored = await repository.getEquipmentById(item.id);
-        expect(stored!.status, EquipmentStatus.notOwned);
+        expect(stored!.status, EquipmentStatus.rental);
         expect(stored.isActive, isFalse);
       });
     });

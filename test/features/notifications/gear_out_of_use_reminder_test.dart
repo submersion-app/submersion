@@ -61,7 +61,7 @@ void main() {
           .then((_) async => (await equipment.getEquipmentById(item.id))!);
 
   for (final status in [
-    EquipmentStatus.notOwned,
+    EquipmentStatus.rental,
     EquipmentStatus.retired,
     EquipmentStatus.sold,
     EquipmentStatus.wanted,
@@ -100,7 +100,7 @@ void main() {
 
   test('bought, its reminders are armed', () async {
     final shop = await cylinder('Shop');
-    await setStatus(shop, EquipmentStatus.notOwned);
+    await setStatus(shop, EquipmentStatus.rental);
     await scheduleAll();
     expect(await armed(), isEmpty);
 

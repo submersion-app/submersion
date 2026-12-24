@@ -3,7 +3,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 
 /// The items in [items] that the buddy [buddyId] or the dive centre
 /// [centerId] sold the diver (issue #5140): newest purchase first, undated
-/// ones last by name. Gear that is not the diver's (wanted, or only used) is
+/// ones last by name. Gear that is not the diver's (wanted, or not owned) is
 /// left out, since it was not bought. Empty when neither is named.
 List<EquipmentItem> gearBoughtFrom(
   List<EquipmentItem> items, {
@@ -13,7 +13,7 @@ List<EquipmentItem> gearBoughtFrom(
   if (buddyId == null && centerId == null) return const [];
   final bought = [
     for (final item in items)
-      if (!item.isOutsideKit &&
+      if (item.isOwnGear &&
           ((buddyId != null && item.sellerBuddyId == buddyId) ||
               (centerId != null && item.sellerDiveCenterId == centerId)))
         item,

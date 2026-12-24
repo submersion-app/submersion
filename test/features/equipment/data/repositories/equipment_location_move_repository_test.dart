@@ -328,7 +328,7 @@ void main() {
 
   test('partsOf leaves out parts that are not the diver\'s', () async {
     await item('wantedCell', parent: 'reg', status: 'wanted');
-    await item('rentedCell', parent: 'reg', status: 'notOwned');
+    await item('rentedCell', parent: 'reg', status: 'rental');
     await item('cell', parent: 'reg');
     expect((await moves.partsOf(['reg'])).keys.toSet(), {'cell'});
   });

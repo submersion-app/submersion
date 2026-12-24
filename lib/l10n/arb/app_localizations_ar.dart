@@ -15863,13 +15863,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'احتياطي';
 
   @override
-  String get enum_equipmentStatus_rental => 'مستأجر';
+  String get enum_equipmentStatus_rental => 'ليست ملكي';
 
   @override
   String get enum_equipmentStatus_wanted => 'مرغوب';
-
-  @override
-  String get enum_equipmentStatus_notOwned => 'ليست ملكي';
 
   @override
   String get enum_equipmentType_backplate => 'لوحة ظهر';

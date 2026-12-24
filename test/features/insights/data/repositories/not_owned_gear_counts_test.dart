@@ -25,7 +25,7 @@ void main() {
         id: 'suit',
         name: 'Rented suit',
         type: EquipmentType.wetsuit,
-        status: EquipmentStatus.notOwned,
+        status: EquipmentStatus.rental,
         isActive: false,
         attributes: [
           EquipmentAttribute.curated(

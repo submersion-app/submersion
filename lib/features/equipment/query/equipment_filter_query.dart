@@ -137,22 +137,18 @@ List<QueryNode> _retiredView() => [
   ]),
   _c('status', QueryOp.neq, EnumValue(EquipmentStatus.sold.name)),
   _c('status', QueryOp.neq, EnumValue(EquipmentStatus.wanted.name)),
-  _c('status', QueryOp.neq, EnumValue(EquipmentStatus.notOwned.name)),
+  _c('status', QueryOp.neq, EnumValue(EquipmentStatus.rental.name)),
 ];
 
 /// Statuses whose rows are stored inactive by design, so their view reads
-/// the status alone.
-const _inactiveByDesign = {
-  EquipmentStatus.sold,
-  EquipmentStatus.wanted,
-  EquipmentStatus.notOwned,
-};
+/// the status alone. Not owned is none of them: a rental the diver does not
+/// keep with their gear (#3326) is inactive so that this view leaves it out.
+const _inactiveByDesign = {EquipmentStatus.sold, EquipmentStatus.wanted};
 
 /// The default view for [statuses] (#2628). The factory set (and an empty
 /// one, which the setting never stores) keeps getActiveEquipment's exact
 /// conditions: legacy rows can be retired with is_active still set, sold
-/// gear has left the kit, and wanted or not owned gear never joined it. A
-/// custom set
+/// gear has left the kit, and wanted gear never joined it. A custom set
 /// ORs each status's own view, so the legacy retired rule still holds.
 List<QueryNode> _defaultViewParts(Set<EquipmentStatus> statuses) {
   if (statuses.isEmpty || isFactoryDefaultEquipmentStatuses(statuses)) {
@@ -161,7 +157,6 @@ List<QueryNode> _defaultViewParts(Set<EquipmentStatus> statuses) {
       _c('status', QueryOp.neq, EnumValue(EquipmentStatus.retired.name)),
       _c('status', QueryOp.neq, EnumValue(EquipmentStatus.sold.name)),
       _c('status', QueryOp.neq, EnumValue(EquipmentStatus.wanted.name)),
-      _c('status', QueryOp.neq, EnumValue(EquipmentStatus.notOwned.name)),
     ];
   }
   final owned = [

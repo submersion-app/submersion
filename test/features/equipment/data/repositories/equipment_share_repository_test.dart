@@ -213,7 +213,7 @@ void main() {
     // Share all shares the kit; one item picked by hand is the diver's
     // own choice (#3326).
     await (db.update(db.equipment)..where((t) => t.id.equals('reg'))).write(
-      const EquipmentCompanion(status: Value('notOwned')),
+      const EquipmentCompanion(status: Value('rental')),
     );
     Future<Set<String>> shared() async => {
       for (final r in await db.select(db.equipmentShares).get()) r.equipmentId,

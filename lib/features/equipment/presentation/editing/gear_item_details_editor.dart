@@ -49,7 +49,7 @@ const String _priceUnreadableKey = 'equipment.priceUnreadable';
 /// owned (issue #3326) shows no price, so none can hold up its Save.
 bool gearDetailsValid(EditSession<EquipmentItem> session) =>
     session.recall<bool>(_priceUnreadableKey) != true ||
-    session.valueOf(gearStatusField) == EquipmentStatus.notOwned;
+    session.valueOf(gearStatusField) == EquipmentStatus.rental;
 
 /// The Details card's editor: status, what the item is fitted to, brand,
 /// model, serial, its specification and appearance, its purchase, its
@@ -192,7 +192,7 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
         final type = working.type;
         final wanted = working.isWanted;
         // Hides all that belongs to owning it (issue #3326).
-        final notOwned = working.isNotOwned;
+        final notOwned = working.isRental;
         final attributes = _attributes(type);
         final purchaseDate = _session.valueOf(gearPurchaseDateField);
         final estimateOffers = <String, GearValueEstimate>{};
@@ -249,7 +249,7 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
                 labelText: l10n.equipment_edit_statusLabel,
                 prefixIcon: const Icon(Icons.flag),
                 // What a rental is, said where it is chosen (issue #5838).
-                helperText: working.isRental
+                helperText: notOwned
                     ? l10n.equipment_edit_statusRentalHelper
                     : null,
                 helperMaxLines: 4,
@@ -282,7 +282,7 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
             ],
             const SizedBox(height: 16),
             // What the item is fitted to, for the child types only (v202).
-            // Gear that is not the diver's (#2025, #3326) is fitted into
+            // Gear outside the diver's kit (#2025, #3326) is fitted into
             // nothing of theirs.
             if (!working.isOutsideKit && parentTypesFor(type).isNotEmpty) ...[
               _ParentPicker(session: _session, type: type),
@@ -312,7 +312,7 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
             // The item's colour and its place on the figure (#2326, #4493).
             attributeSection(AttributeGroup.appearance),
             // A serial once the gear is the diver's (#2025, #3326).
-            if (!working.isOutsideKit)
+            if (working.isOwnGear)
               TextField(
                 key: const ValueKey('gear-edit-serial'),
                 controller: _serial.controller,
@@ -328,7 +328,7 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
             ],
             // Gear the diver does not own (issues #3326, #5838) has no purchase
             // to record; values stored before stay as they are.
-            if (!notOwned && !working.isRental) ...[
+            if (!notOwned) ...[
               const SizedBox(height: 24),
               Text(
                 l10n.equipment_edit_purchaseInfoTitle,

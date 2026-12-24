@@ -168,7 +168,7 @@ void main() {
         _item(
           'rent',
           'MTX-R',
-        ).copyWith(status: EquipmentStatus.notOwned, isActive: false),
+        ).copyWith(status: EquipmentStatus.rental, isActive: false),
       ],
       catalogue: _catalogue([mtx]),
     );

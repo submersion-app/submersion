@@ -61,7 +61,7 @@ mixin _PickerNotOwned on ConsumerState<EquipmentPickerSheet> {
     }
     final showAll = filtered || _allNotOwned || gear.length <= _notOwnedShown;
     return [
-      _SectionRow(context.l10n.enum_equipmentStatus_notOwned),
+      _SectionRow(context.l10n.enum_equipmentStatus_rental),
       for (final g in showAll ? gear : gear.take(_notOwnedShown))
         _NotOwnedRow(g),
       if (!showAll) _ShowAllNotOwnedRow(gear.length),

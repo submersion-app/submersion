@@ -15540,13 +15540,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Tartalék';
 
   @override
-  String get enum_equipmentStatus_rental => 'Bérelt';
+  String get enum_equipmentStatus_rental => 'Nem saját';
 
   @override
   String get enum_equipmentStatus_wanted => 'Kívánt';
-
-  @override
-  String get enum_equipmentStatus_notOwned => 'Nem saját';
 
   @override
   String get enum_equipmentType_backplate => 'Hátlemez';

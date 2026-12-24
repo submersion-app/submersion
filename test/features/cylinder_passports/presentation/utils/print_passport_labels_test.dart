@@ -214,7 +214,14 @@ void main() {
     expect(labels!.single.specLine, '${rated.round()} cuft, 3002 psi');
   });
 
-  for (final status in ['wanted', 'notOwned']) {
+  testWidgets('a cylinder not owned prints from its passport (#5838)', (
+    tester,
+  ) async {
+    await tester.runAsync(() => seed('shop', 'tank', status: 'rental'));
+    expect(await printVia(tester, ['shop']), hasLength(1));
+  });
+
+  for (final status in ['wanted', 'rental']) {
     testWidgets('a selection of only $status gear exports nothing', (
       tester,
     ) async {

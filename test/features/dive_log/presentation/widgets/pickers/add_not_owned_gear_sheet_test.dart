@@ -181,7 +181,7 @@ void main() {
     final item = repository.created.single;
     expect(item.name, 'Avanti');
     expect(item.type, EquipmentType.fins);
-    expect(item.status, EquipmentStatus.notOwned);
+    expect(item.status, EquipmentStatus.rental);
     expect(item.isActive, isFalse);
     expect(item.diverId, 'reed');
     expect(item.borrowedFrom, 'Reef Divers');

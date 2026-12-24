@@ -20,7 +20,7 @@ NotOwnedGear _rental(String id, String name, EquipmentType type) => (
     id: id,
     name: name,
     type: type,
-    status: EquipmentStatus.notOwned,
+    status: EquipmentStatus.rental,
     isActive: false,
   ),
   dives: 1,

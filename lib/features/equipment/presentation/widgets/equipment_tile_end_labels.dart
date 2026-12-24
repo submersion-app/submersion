@@ -49,7 +49,7 @@ EquipmentEndLabels equipmentEndLabels(
   // Gear the diver does not own (#3326) is not theirs to look after, so
   // nothing outranks its status in the slot, not even a finding left from
   // when the item was thought owned.
-  final rollup = item.isNotOwned
+  final rollup = item.isRental
       ? null
       : ref
             .watch(
@@ -64,7 +64,7 @@ EquipmentEndLabels equipmentEndLabels(
       : rollup;
   // A condition finding competes with the clock for the one badge slot
   // (condition phase 4b); a significant finding lights the avatar too.
-  final shownFinding = item.isNotOwned
+  final shownFinding = item.isRental
       ? null
       : ref.watch(conditionBadgeProvider).value?[item.id];
   final source = pickBadgeSource(

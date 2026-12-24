@@ -207,7 +207,7 @@ class _DiveEquipmentCardEditorState
         ];
         final setIds = [
           for (final item in topLevel)
-            if (!item.isNotOwned) item.id,
+            if (!item.isOutsideKit) item.id,
         ];
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

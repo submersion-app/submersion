@@ -630,7 +630,7 @@ void main() {
   ) async {
     // The template remembers g1, since set to Not owned.
     final rental = primaryComputer.copyWith(
-      status: EquipmentStatus.notOwned,
+      status: EquipmentStatus.rental,
       isActive: false,
     );
     await pumpSheet(tester, gear: [rental, backupComputer]);

@@ -72,7 +72,8 @@ class _TankRegulatorPickersState extends ConsumerState<TankRegulatorPickers> {
         (ref.watch(leftKitEquipmentProvider).value ?? const <EquipmentItem>[])
             .where((e) => e.type == EquipmentType.regulator)
             .toList();
-    // Rented and borrowed ones after the diver's own (#3326). They are added
+    // Rented and borrowed ones not kept with the diver's own, after it
+    // (#3326). They are added
     // through the dive's gear picker, not here.
     final rentals = [
       for (final gear
@@ -136,7 +137,7 @@ class _TankRegulatorPickersState extends ConsumerState<TankRegulatorPickers> {
               child: EquipmentDropdownLabel(
                 item: r,
                 label: labels[r.id],
-                note: r.hasLeftKit || r.isNotOwned
+                note: r.hasLeftKit || r.isRental
                     ? r.effectiveStatus.localizedName(context.l10n)
                     : null,
               ),

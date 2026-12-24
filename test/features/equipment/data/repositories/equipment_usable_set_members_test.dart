@@ -63,17 +63,19 @@ void main() {
     expect(ids, ['mine']);
   });
 
-  test('drops a member the diver does not own (#3326)', () async {
+  test('drops a member not owned unless it is in the kit (#3326)', () async {
     await db.customStatement(
       'INSERT INTO equipment (id, name, type, created_at, updated_at, '
       "diver_id, status, is_active) VALUES ('rent', 'rent', 'bcd', 0, 0, "
-      "'me', 'notOwned', 0)",
+      "'me', 'rental', 0), ('kept', 'kept', 'bcd', 0, 0, "
+      "'me', 'rental', 1)",
     );
 
     final ids = await EquipmentRepository().usableSetMemberIds([
       'mine',
       'rent',
+      'kept',
     ], 'me');
-    expect(ids, ['mine']);
+    expect(ids, ['mine', 'kept']);
   });
 }

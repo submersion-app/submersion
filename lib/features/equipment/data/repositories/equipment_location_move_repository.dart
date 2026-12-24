@@ -255,7 +255,6 @@ class EquipmentLocationMoveRepository {
           if (status == EquipmentStatus.retired ||
               status == EquipmentStatus.sold ||
               status == EquipmentStatus.wanted ||
-              status == EquipmentStatus.notOwned ||
               status == EquipmentStatus.rental) {
             continue;
           }

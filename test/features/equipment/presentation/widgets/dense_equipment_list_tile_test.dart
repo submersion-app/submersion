@@ -399,7 +399,7 @@ void main() {
     }
 
     final owned = await texts(EquipmentStatus.active);
-    final rental = await texts(EquipmentStatus.notOwned);
+    final rental = await texts(EquipmentStatus.rental);
     // The finding's label is the one text the two rows do not share.
     expect(owned.difference(rental), hasLength(1));
   });

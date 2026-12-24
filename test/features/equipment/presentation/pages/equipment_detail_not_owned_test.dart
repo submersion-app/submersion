@@ -118,7 +118,7 @@ void main() {
     id: id,
     name: 'Zeagle',
     type: EquipmentType.bcd,
-    status: EquipmentStatus.notOwned,
+    status: EquipmentStatus.rental,
     isActive: false,
     serialNumber: 'SN-77',
     purchasePrice: 900,

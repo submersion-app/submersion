@@ -83,7 +83,7 @@ void main() {
     for (final isActive in [false, true]) {
       expect(
         item(
-          status: EquipmentStatus.notOwned,
+          status: EquipmentStatus.rental,
           isActive: isActive,
         ).hasEndedOwnership,
         isFalse,

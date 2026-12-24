@@ -35,7 +35,7 @@ final gearCataloguePairsProvider = FutureProvider<List<GearCataloguePair>>((
   final catalogue = await ref.watch(equipmentCatalogueProvider.future);
   return findGearCataloguePairs([
     for (final item in items)
-      if (!item.isNotOwned) item,
+      if (!item.isRental) item,
   ], catalogue);
 });
 

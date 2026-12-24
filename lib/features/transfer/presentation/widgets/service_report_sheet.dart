@@ -84,7 +84,7 @@ class _ServiceReportSheetState extends ConsumerState<ServiceReportSheet> {
   /// main reason to print its history.
   List<EquipmentItem> _items() => [
     for (final item in ref.watch(allEquipmentProvider).value ?? const [])
-      if (!item.isOutsideKit) item,
+      if (item.isOwnGear) item,
   ]..sort((a, b) => compareTextForSort(a.name, b.name));
 
   void _finish() => Navigator.of(context).pop(

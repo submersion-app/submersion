@@ -92,7 +92,8 @@ Future<void> _pump(
         notOwnedGearProvider.overrideWith(
           (ref) async => [
             for (final e in equipment)
-              if (e.isNotOwned) (item: e, dives: 0, lastDive: null),
+              if (e.isRental && !e.isActive)
+                (item: e, dives: 0, lastDive: null),
           ],
         ),
         if (repository != null)
@@ -316,7 +317,7 @@ void main() {
       id: 'reg-rental',
       name: 'Shop reg',
       type: EquipmentType.regulator,
-      status: EquipmentStatus.notOwned,
+      status: EquipmentStatus.rental,
       isActive: false,
     );
     final rentalOption = find.textContaining(

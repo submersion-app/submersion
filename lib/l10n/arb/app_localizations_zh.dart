@@ -14800,13 +14800,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_equipmentStatus_spare => '备用';
 
   @override
-  String get enum_equipmentStatus_rental => '租用';
+  String get enum_equipmentStatus_rental => '非自有';
 
   @override
   String get enum_equipmentStatus_wanted => '想要';
-
-  @override
-  String get enum_equipmentStatus_notOwned => '非自有';
 
   @override
   String get enum_equipmentType_backplate => '背板';

@@ -408,8 +408,7 @@ bool gearIsActive(EquipmentStatus status, {bool kept = true}) =>
     (kept || status != EquipmentStatus.rental) &&
     status != EquipmentStatus.retired &&
     status != EquipmentStatus.sold &&
-    status != EquipmentStatus.wanted &&
-    status != EquipmentStatus.notOwned;
+    status != EquipmentStatus.wanted;
 
 /// The status the item is shown with: a legacy row out of the kit with a status
 /// that does not say so shows as Retired, so saving it does not bring it back

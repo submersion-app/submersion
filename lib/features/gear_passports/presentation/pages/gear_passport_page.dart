@@ -124,7 +124,7 @@ class _GearPassportPageState extends ConsumerState<GearPassportPage>
       if (!mounted ||
           item == null ||
           item.type == EquipmentType.tank ||
-          item.isOutsideKit) {
+          !item.isOwnGear) {
         return;
       }
       final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
@@ -216,7 +216,7 @@ class _GearPassportPageState extends ConsumerState<GearPassportPage>
           const SizedBox(height: 16),
           // Gear the diver does not own (issues #3326, #5838) is not theirs to
           // service or keep track of: no clocks, service history or location.
-          if (!equipment.isOutsideKit && !equipment.isRental) ...[
+          if (equipment.isOwnGear) ...[
             _framed(
               _clocksCard,
               ServiceClocksCard(equipmentId: equipment.id, shown: session),
@@ -248,7 +248,7 @@ class _GearPassportPageState extends ConsumerState<GearPassportPage>
               isBag: equipment.type == EquipmentType.bag,
             ),
           ),
-          if (!equipment.isOutsideKit) ...[
+          if (equipment.isOwnGear) ...[
             const SizedBox(height: 16),
             _framed(
               _tagCard,

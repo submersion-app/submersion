@@ -89,7 +89,7 @@ void main() {
     },
   );
 
-  test('gear not owned is out of the kit until it is bought (#3326)', () async {
+  test('gear not owned is dated once it is bought (#3326)', () async {
     final now = DateTime.now();
     final today =
         '${now.year.toString().padLeft(4, '0')}-'
@@ -98,12 +98,12 @@ void main() {
     Future<String> rental(String name, {String? purchased}) => created({
       'name': name,
       'type': 'bcd',
-      'status': 'notOwned',
+      'status': 'rental',
       'purchase_date': ?purchased,
     });
 
     final undated = await rental('Zeagle');
-    expect((await doc(undated))['is_active'], isFalse);
+    expect((await doc(undated))['is_active'], isTrue);
     await h.apply(
       await h.preview([
         updateOp('equipment', undated, {'status': 'active'}),

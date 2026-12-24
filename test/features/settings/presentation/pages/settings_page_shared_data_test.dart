@@ -1353,7 +1353,7 @@ void main() {
             diverId: 'diver-1',
             name: 'Rental wing',
             type: EquipmentType.bcd,
-            status: EquipmentStatus.notOwned,
+            status: EquipmentStatus.rental,
             isActive: false,
           ),
         ];

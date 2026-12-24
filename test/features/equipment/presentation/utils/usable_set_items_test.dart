@@ -41,7 +41,7 @@ void main() {
     expect(kept.map((i) => i.id), ['mine', 'legacy', 'shared']);
   });
 
-  for (final status in [EquipmentStatus.wanted, EquipmentStatus.notOwned]) {
+  for (final status in [EquipmentStatus.wanted, EquipmentStatus.rental]) {
     test('setItemsUsableBy drops a ${status.name} member (#2025, #3326)', () {
       final outside = EquipmentItem(
         id: 'outside',

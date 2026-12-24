@@ -164,10 +164,7 @@ void main() {
       wrap(
         InstalledInRow(
           part: part,
-          host: host.copyWith(
-            status: EquipmentStatus.notOwned,
-            isActive: false,
-          ),
+          host: host.copyWith(status: EquipmentStatus.rental, isActive: false),
           units: const UnitFormatter(AppSettings()),
         ),
         map: const {},

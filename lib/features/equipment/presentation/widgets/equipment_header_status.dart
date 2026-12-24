@@ -11,7 +11,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// and gear the diver does not own (#3326, #5838) are named whatever their
 /// isActive says: a rental in the kit is still not the diver's.
 EquipmentStatus? headerStatusOf(EquipmentItem item) {
-  if (item.isOutsideKit || item.isRental) return item.status;
+  if (!item.isOwnGear) return item.status;
   if (item.isActive) return null;
   return switch (item.status) {
     EquipmentStatus.sold || EquipmentStatus.lost => item.status,

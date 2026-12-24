@@ -122,8 +122,9 @@ class EquipmentSummaryWidget extends ConsumerWidget {
 
     // Wishlist gear (#2025) is not owned: it gets its own count and value
     // cards and stays out of the kit's totals and recent list. Gear the
-    // diver does not own (#3326) is in none of them.
-    final owned = [
+    // diver does not own (#3326) is counted while they keep it with their
+    // own, and never adds to a value.
+    final kit = [
       for (final e in equipment)
         if (!e.isOutsideKit) e,
     ];
@@ -135,7 +136,7 @@ class EquipmentSummaryWidget extends ConsumerWidget {
 
     // Calculate stats
     int activeCount = 0;
-    for (final item in owned) {
+    for (final item in kit) {
       if (item.isActive) {
         activeCount++;
       }
@@ -144,7 +145,10 @@ class EquipmentSummaryWidget extends ConsumerWidget {
     // Equipment can be priced in different currencies, so totals are kept
     // per currency rather than added into one figure under a single symbol.
     final totalsByCurrency = sumByCurrency<dynamic>(
-      owned,
+      [
+        for (final e in kit)
+          if (e.isOwnGear) e,
+      ],
       amountOf: (item) => item.purchasePrice as double?,
       currencyOf: (item) => item.purchaseCurrency as String,
       fallbackCode: fallbackCurrency,
@@ -173,7 +177,7 @@ class EquipmentSummaryWidget extends ConsumerWidget {
             _buildStatCard(
               context,
               icon: Icons.backpack,
-              value: '${owned.length}',
+              value: '${kit.length}',
               label: context.l10n.equipment_summary_totalItems,
               color: Colors.blue,
             ),
@@ -235,9 +239,9 @@ class EquipmentSummaryWidget extends ConsumerWidget {
             ref.watch(unitFormatterProvider),
           ),
         ],
-        if (owned.isNotEmpty) ...[
+        if (kit.isNotEmpty) ...[
           const SizedBox(height: 24),
-          _buildEquipmentListPreview(context, owned),
+          _buildEquipmentListPreview(context, kit),
         ],
       ],
     );

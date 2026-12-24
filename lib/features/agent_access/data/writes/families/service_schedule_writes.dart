@@ -80,17 +80,11 @@ class ServiceScheduleWrites extends WritableEntry {
         check.document!['equipment_id']! as String,
       );
       if (status == EquipmentStatus.wanted.name ||
-          status == EquipmentStatus.notOwned.name) {
+          status == EquipmentStatus.rental.name) {
         return const PlanBlock(
           BlockReason.invalidValue,
           'equipment_id: gear the diver does not own shows no service clocks '
           'to change.',
-        );
-      }
-      if (status == EquipmentStatus.rental.name) {
-        return const PlanBlock(
-          BlockReason.invalidValue,
-          'equipment_id: rented gear shows no service clocks to change.',
         );
       }
     }
@@ -147,17 +141,10 @@ class ServiceScheduleWrites extends WritableEntry {
     }
     final status = await _statusOf(check, itemId);
     if (status == EquipmentStatus.wanted.name ||
-        status == EquipmentStatus.notOwned.name) {
+        status == EquipmentStatus.rental.name) {
       return const PlanBlock(
         BlockReason.invalidValue,
         'equipment_id: gear the diver does not own has no service clocks.',
-      );
-    }
-    // A rental is not the diver's to service (issue #5838).
-    if (status == EquipmentStatus.rental.name) {
-      return const PlanBlock(
-        BlockReason.invalidValue,
-        'equipment_id: rented gear has no service clocks.',
       );
     }
     if (!kind.appliesTo(type)) {

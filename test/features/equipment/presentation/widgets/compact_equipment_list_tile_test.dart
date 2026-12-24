@@ -131,7 +131,7 @@ void main() {
     // when the item was thought owned must not take the badge.
     await pump(
       tester,
-      retired.copyWith(status: EquipmentStatus.notOwned, isActive: false),
+      retired.copyWith(status: EquipmentStatus.rental, isActive: false),
       finding: (
         severity: ConditionSeverity.significant,
         rule: ConditionRuleId.values.first,

@@ -48,7 +48,7 @@ void main() {
               _item('Regulator'),
               _item('Retired reg', status: EquipmentStatus.retired),
               _item('Wish reg', status: EquipmentStatus.wanted),
-              _item('Rental reg', status: EquipmentStatus.notOwned),
+              _item('Rental reg', status: EquipmentStatus.rental),
             ],
           ),
         ],

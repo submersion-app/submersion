@@ -97,7 +97,7 @@ void main() {
           id: 'rent',
           name: 'rent',
           type: EquipmentType.regulator,
-          status: EquipmentStatus.notOwned,
+          status: EquipmentStatus.rental,
         ),
       ],
     );

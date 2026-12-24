@@ -76,9 +76,8 @@ void _fillPurchaseDate(
   EquipmentStatus status,
   DateTime now,
 ) {
-  if (!session.stored.isNotOwned && !session.stored.isRental) return;
+  if (!session.stored.isRental) return;
   final theirs =
-      status != EquipmentStatus.notOwned &&
       status != EquipmentStatus.rental &&
       status != EquipmentStatus.wanted &&
       !endsOwnership(status);

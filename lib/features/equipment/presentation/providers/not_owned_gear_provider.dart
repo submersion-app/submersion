@@ -10,16 +10,17 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_u
 /// One item the diver used without owning it, with how much they dived it.
 typedef NotOwnedGear = ({EquipmentItem item, int dives, DateTime? lastDive});
 
-/// The gear the active diver marked Not owned (issue #3326), newest use
-/// first, since a rental is most often put on the next dive of the same
-/// trip; what was never dived follows by name.
+/// The gear the active diver marked Not owned and does not keep with their
+/// own (issue #3326), newest use first, since a rental is most often put on
+/// the next dive of the same trip; what was never dived follows by name. What
+/// they do keep is in [activeEquipmentProvider], with the rest of the kit.
 final notOwnedGearProvider = FutureProvider<List<NotOwnedGear>>((ref) async {
   final usage = ref.watch(equipmentUsageRepositoryProvider);
   ref.invalidateSelfWhen(usage.watchChanges());
   final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
   final items = [
     for (final item in await ref.watch(allEquipmentProvider.future))
-      if (item.isNotOwned) item,
+      if (item.isRental && !item.isActive) item,
   ];
   if (items.isEmpty) return const [];
 
@@ -27,7 +28,7 @@ final notOwnedGearProvider = FutureProvider<List<NotOwnedGear>>((ref) async {
   try {
     use = await usage.getDiveUse(
       diverId: diverId,
-      status: EquipmentStatus.notOwned,
+      status: EquipmentStatus.rental,
     );
   } catch (_) {
     // Logged by the repository. The gear can still be picked without its

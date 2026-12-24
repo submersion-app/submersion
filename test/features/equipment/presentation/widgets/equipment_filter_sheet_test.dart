@@ -142,7 +142,7 @@ void main() {
       final container = await _container();
 
       await _openSheet(tester, container);
-      final chip = _statusChip(EquipmentStatus.notOwned);
+      final chip = _statusChip(EquipmentStatus.rental);
       expect(
         find.descendant(of: chip, matching: find.text('Not owned')),
         findsOneWidget,

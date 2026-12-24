@@ -77,7 +77,7 @@ class DenseEquipmentListTile extends ConsumerWidget {
     // A condition finding competes with the clock for the one badge slot
     // (condition phase 4b); info findings never reach the map. One left on
     // gear the diver does not own (#3326) is not theirs to act on.
-    final finding = item.isNotOwned
+    final finding = item.isRental
         ? null
         : ref.watch(conditionBadgeProvider).value?[item.id];
     final source = pickBadgeSource(
@@ -173,7 +173,7 @@ class DenseEquipmentListTile extends ConsumerWidget {
                     context,
                     worstClock,
                     firmwareUpdate:
-                        !item.isNotOwned && hasFirmwareUpdate(ref, item.id),
+                        !item.isRental && hasFirmwareUpdate(ref, item.id),
                   ),
           ),
           RecordListChevron(

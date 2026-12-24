@@ -156,7 +156,7 @@ void main() {
 
     await tester.tap(statusField);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Rental').last);
+    await tester.tap(find.text('Not owned').last);
     await tester.pumpAndSettle();
 
     expect(find.text(helper), findsOneWidget);
@@ -188,7 +188,7 @@ void main() {
 
       await tester.tap(statusField);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Rental').last);
+      await tester.tap(find.text('Not owned').last);
       await tester.pumpAndSettle();
 
       expect(find.text('Purchase Information'), findsNothing);

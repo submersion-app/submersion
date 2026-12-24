@@ -14998,13 +14998,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_equipmentStatus_spare => '予備';
 
   @override
-  String get enum_equipmentStatus_rental => 'レンタル';
+  String get enum_equipmentStatus_rental => '所有していない';
 
   @override
   String get enum_equipmentStatus_wanted => '欲しいもの';
-
-  @override
-  String get enum_equipmentStatus_notOwned => '所有していない';
 
   @override
   String get enum_equipmentType_backplate => 'バックプレート';

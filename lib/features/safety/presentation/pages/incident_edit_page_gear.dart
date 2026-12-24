@@ -19,8 +19,8 @@ class _GearOption extends StatelessWidget {
     children: [
       Flexible(
         child: Text(
-          item.isNotOwned
-              ? '${item.name} · ${context.l10n.enum_equipmentStatus_notOwned}'
+          item.isRental
+              ? '${item.name} · ${context.l10n.enum_equipmentStatus_rental}'
               : item.name,
         ),
       ),

@@ -22,7 +22,7 @@ void main() {
         name: 'Zeagle',
         type: EquipmentType.bcd,
         status: status,
-        isActive: gearIsActive(status),
+        isActive: gearIsActive(status, kept: false),
         purchaseDate: purchased,
       ),
     );
@@ -49,7 +49,7 @@ void main() {
       EquipmentStatus.loaned,
     ]) {
       expect(
-        dateAfter(sitting(EquipmentStatus.notOwned), [to]),
+        dateAfter(sitting(EquipmentStatus.rental), [to]),
         today,
         reason: to.name,
       );
@@ -64,7 +64,7 @@ void main() {
       EquipmentStatus.lost,
     ]) {
       expect(
-        dateAfter(sitting(EquipmentStatus.notOwned), [to]),
+        dateAfter(sitting(EquipmentStatus.rental), [to]),
         isNull,
         reason: to.name,
       );
@@ -74,9 +74,9 @@ void main() {
   test('a stored purchase date is kept', () {
     final stored = DateTime(2024, 5, 6);
     expect(
-      dateAfter(sitting(EquipmentStatus.notOwned, purchased: stored), [
+      dateAfter(sitting(EquipmentStatus.rental, purchased: stored), [
         EquipmentStatus.active,
-        EquipmentStatus.notOwned,
+        EquipmentStatus.rental,
       ]),
       stored,
     );
@@ -86,7 +86,7 @@ void main() {
     expect(
       dateAfter(sitting(EquipmentStatus.active), [
         EquipmentStatus.spare,
-        EquipmentStatus.notOwned,
+        EquipmentStatus.rental,
         EquipmentStatus.active,
       ]),
       isNull,
@@ -94,9 +94,9 @@ void main() {
   });
 
   test('changing back takes the filled-in date back', () {
-    final session = sitting(EquipmentStatus.notOwned);
+    final session = sitting(EquipmentStatus.rental);
     expect(
-      dateAfter(session, [EquipmentStatus.active, EquipmentStatus.notOwned]),
+      dateAfter(session, [EquipmentStatus.active, EquipmentStatus.rental]),
       isNull,
     );
     expect(session.isDirty, isFalse);
@@ -108,12 +108,12 @@ void main() {
 
   test('a date the diver picked, or cleared, stands', () {
     final picked = DateTime(2025, 1, 2);
-    final session = sitting(EquipmentStatus.notOwned);
+    final session = sitting(EquipmentStatus.rental);
     dateAfter(session, [EquipmentStatus.active]);
     session.set(gearPurchaseDateField, picked);
-    expect(dateAfter(session, [EquipmentStatus.notOwned]), picked);
+    expect(dateAfter(session, [EquipmentStatus.rental]), picked);
 
-    final cleared = sitting(EquipmentStatus.notOwned);
+    final cleared = sitting(EquipmentStatus.rental);
     dateAfter(cleared, [EquipmentStatus.active]);
     cleared.set(gearPurchaseDateField, null);
     expect(dateAfter(cleared, [EquipmentStatus.spare]), isNull);

@@ -9626,10 +9626,9 @@
   "enum_equipmentStatus_retired": "Retired",
   "enum_equipmentStatus_sold": "Sold",
   "enum_equipmentStatus_spare": "Spare",
-  "enum_equipmentStatus_rental": "Rental",
+  "enum_equipmentStatus_rental": "Not owned",
   "enum_equipmentStatus_wanted": "Wanted",
-  "enum_equipmentStatus_notOwned": "Not owned",
-  "@enum_equipmentStatus_notOwned": {
+  "@enum_equipmentStatus_rental": {
     "description": "Status of gear the diver used but does not own: rented, borrowed or tried. Also the title of its section in the dive gear picker."
   },
   "enum_equipmentType_backplate": "Backplate",

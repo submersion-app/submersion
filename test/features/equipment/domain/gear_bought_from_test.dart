@@ -36,7 +36,7 @@ void main() {
       status: EquipmentStatus.sold,
     ),
     item('wish', buddy: 'b1', status: EquipmentStatus.wanted),
-    item('rent', buddy: 'b1', status: EquipmentStatus.notOwned),
+    item('rent', buddy: 'b1', status: EquipmentStatus.rental),
   ];
 
   test('newest purchase first, undated last by name', () {
@@ -49,7 +49,7 @@ void main() {
     ]);
   });
 
-  test('gear wanted or only used was not bought', () {
+  test('gear wanted or not owned was not bought', () {
     final ids = gearBoughtFrom(items, buddyId: 'b1').map((i) => i.id);
     expect(ids, isNot(contains('wish')));
     expect(ids, isNot(contains('rent')));

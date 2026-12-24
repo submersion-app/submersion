@@ -44,30 +44,31 @@ void main() {
   });
 
   group('gear the diver does not own (#3326)', () {
-    test('is outside the kit, active flag or not, and never fitted', () {
-      // isActive left true is an import's odd row.
+    test('is in the kit while active, and has never left it', () {
       for (final isActive in [false, true]) {
-        final item = _item(EquipmentStatus.notOwned, isActive: isActive);
-        expect(item.isNotOwned, isTrue);
-        expect(item.isOutsideKit, isTrue);
+        final item = _item(EquipmentStatus.rental, isActive: isActive);
+        expect(item.isRental, isTrue);
+        expect(item.isOutsideKit, !isActive);
         expect(item.isWanted, isFalse);
-        expect(item.isFitted, isFalse);
-        // It never joined the kit, so it has not left it.
+        expect(item.isFitted, isActive);
         expect(item.hasLeftKit, isFalse);
-        expect(item.effectiveStatus, EquipmentStatus.notOwned);
+        expect(item.effectiveStatus, EquipmentStatus.rental);
       }
     });
 
-    test('wishlist gear is outside the kit too; every other status is not', () {
+    test('is not the diver\'s own, as wishlist gear is not', () {
       for (final status in EquipmentStatus.values) {
-        final item = _item(status);
-        expect(
-          item.isOutsideKit,
-          status == EquipmentStatus.wanted ||
-              status == EquipmentStatus.notOwned,
-          reason: status.name,
-        );
-        expect(item.isNotOwned, status == EquipmentStatus.notOwned);
+        for (final isActive in [false, true]) {
+          final item = _item(status, isActive: isActive);
+          final wanted = status == EquipmentStatus.wanted;
+          final rental = status == EquipmentStatus.rental;
+          expect(item.isOwnGear, !wanted && !rental, reason: status.name);
+          expect(
+            item.isOutsideKit,
+            wanted || rental && !isActive,
+            reason: '${status.name} $isActive',
+          );
+        }
       }
     });
   });

@@ -15575,13 +15575,10 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Di scorta';
 
   @override
-  String get enum_equipmentStatus_rental => 'A noleggio';
+  String get enum_equipmentStatus_rental => 'Non mio';
 
   @override
   String get enum_equipmentStatus_wanted => 'Desiderato';
-
-  @override
-  String get enum_equipmentStatus_notOwned => 'Non mio';
 
   @override
   String get enum_equipmentType_backplate => 'Piastra dorsale';

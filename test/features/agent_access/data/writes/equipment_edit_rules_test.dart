@@ -71,6 +71,7 @@ void main() {
     () async {
       await gear('torch', 'light');
       await gear('old', 'light', status: 'retired', active: false);
+      await gear('rented', 'light', status: 'rental', active: false);
 
       final plan = await h.preview([
         createOp('equipment', {
@@ -82,8 +83,7 @@ void main() {
         createOp('equipment', {
           'name': 'Rented',
           'type': 'battery',
-          'status': 'notOwned',
-          'parent_equipment_id': 'torch',
+          'parent_equipment_id': 'rented',
         }),
         createOp('equipment', {
           'name': 'Cell',
@@ -102,7 +102,7 @@ void main() {
     await gear('torch', 'light');
     await gear('cell', 'battery');
 
-    for (final status in ['retired', 'notOwned']) {
+    for (final status in ['retired', 'wanted']) {
       final plan = await h.preview([
         updateOp('equipment', 'torch', {'status': status}),
         updateOp('equipment', 'cell', {'parent_equipment_id': 'torch'}),

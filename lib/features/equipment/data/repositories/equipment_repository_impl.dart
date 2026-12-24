@@ -117,14 +117,13 @@ class EquipmentRepository {
         // "Sold" is the same kind of terminal status -- gear that has left
         // the kit -- so it drops out of the active list the same way, and
         // "Wanted" gear has not joined the kit yet (#2025). Gear the diver
-        // does not own (#3326) is never part of it.
+        // does not own (#3326) is part of it while it is active.
         ..where(
           (t) =>
               t.isActive.equals(true) &
               t.status.isNotValue(EquipmentStatus.retired.name) &
               t.status.isNotValue(EquipmentStatus.sold.name) &
-              t.status.isNotValue(EquipmentStatus.wanted.name) &
-              t.status.isNotValue(EquipmentStatus.notOwned.name),
+              t.status.isNotValue(EquipmentStatus.wanted.name),
         )
         ..orderBy([
           (t) => OrderingTerm.asc(t.type),
@@ -162,7 +161,7 @@ class EquipmentRepository {
                   t.status.equals(EquipmentStatus.retired.name)) &
               t.status.isNotValue(EquipmentStatus.sold.name) &
               t.status.isNotValue(EquipmentStatus.wanted.name) &
-              t.status.isNotValue(EquipmentStatus.notOwned.name),
+              t.status.isNotValue(EquipmentStatus.rental.name),
         )
         ..orderBy([(t) => OrderingTerm.asc(t.name.collate(Collate.noCase))]);
 
@@ -251,7 +250,7 @@ class EquipmentRepository {
               ? (t.status.equals(status.name) | t.isActive.equals(false)) &
                     t.status.isNotValue(EquipmentStatus.sold.name) &
                     t.status.isNotValue(EquipmentStatus.wanted.name) &
-                    t.status.isNotValue(EquipmentStatus.notOwned.name)
+                    t.status.isNotValue(EquipmentStatus.rental.name)
               : t.status.equals(status.name),
         )
         ..orderBy([
@@ -1221,10 +1220,11 @@ class EquipmentRepository {
       // Wanted gear is not owned yet (#2025): reactivating would leave a
       // wishlist row flagged active. Buying it is the header block's Mark
       // purchased, saved with the item's sitting. Gear not owned (#3326)
-      // joins the kit the same way, by Add to my gear.
+      // was never retired: its own switch puts it with the diver's gear, and
+      // I own it now makes it theirs.
       if (current == null ||
           current.status == EquipmentStatus.wanted.name ||
-          current.status == EquipmentStatus.notOwned.name) {
+          current.status == EquipmentStatus.rental.name) {
         return;
       }
       final clearsTerminalStatus =
@@ -2063,14 +2063,13 @@ class EquipmentRepository {
   }) async {
     final inKit =
         '''
-      e.is_active = 1 AND e.status NOT IN (?2, ?3, ?4, ?5)
-        AND (?6 IS NULL OR ${VisibilityFilter.equipmentOwnerOrSharedSql('e', '?6')})
+      e.is_active = 1 AND e.status NOT IN (?2, ?3, ?4)
+        AND (?5 IS NULL OR ${VisibilityFilter.equipmentOwnerOrSharedSql('e', '?5')})
     ''';
     final kitVars = [
       Variable.withString(EquipmentStatus.retired.name),
       Variable.withString(EquipmentStatus.sold.name),
       Variable.withString(EquipmentStatus.wanted.name),
-      Variable.withString(EquipmentStatus.notOwned.name),
     ];
     final tank = await _db
         .customSelect(
@@ -2079,7 +2078,7 @@ class EquipmentRepository {
       FROM dive_tanks t
       JOIN dives d ON d.id = t.dive_id
       WHERE t.preset_name = ?1
-        AND (?6 IS NULL OR d.diver_id = ?6)
+        AND (?5 IS NULL OR d.diver_id = ?5)
         AND (EXISTS (SELECT 1 FROM equipment e
                      WHERE e.id = t.regulator_equipment_id AND $inKit)
           OR EXISTS (SELECT 1 FROM json_each(${tankExtraRegulatorsJson('t')}) j
@@ -2101,8 +2100,8 @@ class EquipmentRepository {
     );
     final ids = [?named.first, ...named.extras];
     // The same variables as the tank pick, so the same in-kit test reads
-    // ?2-?6; the ids follow from ?7.
-    final marks = [for (var i = 0; i < ids.length; i++) '?${i + 7}'].join(', ');
+    // ?2-?5; the ids follow from ?6.
+    final marks = [for (var i = 0; i < ids.length; i++) '?${i + 6}'].join(', ');
     final kept = {
       for (final r
           in await _db

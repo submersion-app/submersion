@@ -22,7 +22,7 @@ class NotOwnedBadge extends StatelessWidget {
           vertical: Spacing.s2,
         ),
         child: Text(
-          context.l10n.enum_equipmentStatus_notOwned,
+          context.l10n.enum_equipmentStatus_rental,
           style: theme.textTheme.labelSmall?.copyWith(
             color: theme.colorScheme.onSurfaceVariant,
           ),

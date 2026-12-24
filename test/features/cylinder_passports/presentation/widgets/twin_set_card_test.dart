@@ -631,14 +631,14 @@ void main() {
     expect(find.textContaining(l10n.enum_equipmentStatus_sold), findsOneWidget);
   });
 
-  for (final status in [EquipmentStatus.wanted, EquipmentStatus.notOwned]) {
+  for (final status in [EquipmentStatus.wanted, EquipmentStatus.rental]) {
     testWidgets('a ${status.name} cylinder has no twin set card', (
       tester,
     ) async {
       await pump(
         tester,
         gear: [
-          cylinder('A', status: status),
+          cylinder('A', status: status).copyWith(isActive: false),
           cylinder('B'),
         ],
       );

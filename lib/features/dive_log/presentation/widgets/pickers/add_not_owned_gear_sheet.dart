@@ -135,7 +135,7 @@ class _AddNotOwnedGearSheetState extends ConsumerState<_AddNotOwnedGearSheet> {
           diverId: diverId,
           name: name,
           type: type,
-          status: EquipmentStatus.notOwned,
+          status: EquipmentStatus.rental,
           isActive: false,
           notes: notes,
           attributes: [

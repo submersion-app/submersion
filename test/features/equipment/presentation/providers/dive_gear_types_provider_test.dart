@@ -44,7 +44,7 @@ void main() {
               id: 'r',
               name: 'Rental BCD',
               type: EquipmentType.bcd,
-              status: EquipmentStatus.notOwned,
+              status: EquipmentStatus.rental,
               isActive: false,
             ),
           ],

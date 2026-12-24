@@ -87,7 +87,10 @@ void main() {
       final container = containerWith(
         edges: [edge('rented-twin', 'left')],
         gear: Future.value([
-          tank('rented-twin', status: EquipmentStatus.notOwned),
+          tank(
+            'rented-twin',
+            status: EquipmentStatus.rental,
+          ).copyWith(isActive: false),
           tank('left'),
         ]),
       );

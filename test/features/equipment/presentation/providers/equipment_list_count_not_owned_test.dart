@@ -27,6 +27,7 @@ void main() {
     );
     for (final (id, type) in [
       ('bcd', 'bcd'),
+      // The one kept with the diver's own gear.
       ('suit', 'wetsuit'),
       ('reg', 'regulator'),
       ('fins1', 'fins'),
@@ -35,7 +36,7 @@ void main() {
       await db.customStatement(
         'INSERT INTO equipment (id, name, type, created_at, updated_at, '
         "diver_id, status, is_active) VALUES ('$id', '$id', '$type', 0, 0, "
-        "'me', 'notOwned', 0)",
+        "'me', 'rental', ${id == 'suit' ? 1 : 0})",
       );
     }
     await prefs.setString(currentDiverIdKey, 'me');
@@ -64,8 +65,8 @@ void main() {
     return count;
   }
 
-  test('no filter counts the diver\'s own gear alone', () async {
-    const expected = ListEntryCount.unfiltered(0);
+  test('no filter counts what is kept with the diver\'s own gear', () async {
+    const expected = ListEntryCount.unfiltered(1);
     expect(await countFor(const EquipmentFilterState(), expected), expected);
   });
 
@@ -73,7 +74,7 @@ void main() {
     const expected = ListEntryCount.unfiltered(5);
     expect(
       await countFor(
-        const EquipmentFilterState(status: EquipmentStatus.notOwned),
+        const EquipmentFilterState(status: EquipmentStatus.rental),
         expected,
       ),
       expected,
@@ -85,7 +86,7 @@ void main() {
     expect(
       await countFor(
         const EquipmentFilterState(
-          status: EquipmentStatus.notOwned,
+          status: EquipmentStatus.rental,
           type: EquipmentType.fins,
         ),
         expected,

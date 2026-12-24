@@ -161,13 +161,13 @@ void main() {
     expect(called, isFalse);
   });
 
-  testWidgets('a set tile counts and applies no member that is not owned '
+  testWidgets('a set tile counts and applies no member kept out of the kit '
       '(#3326)', (tester) async {
     const rental = EquipmentItem(
       id: 'e4',
       name: 'Rental BCD',
       type: EquipmentType.bcd,
-      status: EquipmentStatus.notOwned,
+      status: EquipmentStatus.rental,
       isActive: false,
     );
     List<EquipmentItem>? pickedItems;

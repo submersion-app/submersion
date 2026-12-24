@@ -176,7 +176,7 @@ void main() {
     );
 
     testWidgets('an item not owned (#3326)', (tester) async {
-      await seedOut(tester, 'notOwned', isActive: false);
+      await seedOut(tester, 'rental', isActive: false);
       final (item, l10n) = await scan(tester, link(outId));
       expect(item, isNull);
       expect(

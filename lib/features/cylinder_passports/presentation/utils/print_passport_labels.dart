@@ -44,7 +44,13 @@ Future<void> _shareLabelPdf(
   localization: localization,
 );
 
-/// Builds one label per selected item not on the wishlist, in selection
+/// Whether [item] takes a label: the diver's own gear, and any cylinder that
+/// is not on the wishlist. A cylinder they do not own (#5838) keeps its card
+/// for its fills, which is where its label is printed.
+bool takesPassportLabel(EquipmentItem item) =>
+    item.isOwnGear || item.type == EquipmentType.tank && !item.isWanted;
+
+/// Builds one label per selected item that [takesPassportLabel], in selection
 /// order: the cylinder label for a tank, the gear label for anything else
 /// (issue #2652). Mints passport ids where missing and passes the labels to
 /// [export], the PDF share sheet by default. Exports nothing when no item
@@ -76,7 +82,7 @@ Future<void> printPassportLabels(
   };
   final items = [
     for (final id in equipmentIds)
-      if (byId[id] case final item? when !item.isOutsideKit) item,
+      if (byId[id] case final item? when takesPassportLabel(item)) item,
   ];
   if (items.isEmpty || !context.mounted) return;
   final recordsById = await ref

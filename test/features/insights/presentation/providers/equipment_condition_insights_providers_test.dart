@@ -300,7 +300,7 @@ void main() {
         id: '',
         name: 'Rental reg',
         type: EquipmentType.regulator,
-        status: EquipmentStatus.notOwned,
+        status: EquipmentStatus.rental,
         isActive: false,
       ),
     );

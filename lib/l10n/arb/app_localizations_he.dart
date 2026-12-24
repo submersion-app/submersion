@@ -15247,13 +15247,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'רזרבי';
 
   @override
-  String get enum_equipmentStatus_rental => 'מושכר';
+  String get enum_equipmentStatus_rental => 'לא שלי';
 
   @override
   String get enum_equipmentStatus_wanted => 'רצוי';
-
-  @override
-  String get enum_equipmentStatus_notOwned => 'לא שלי';
 
   @override
   String get enum_equipmentType_backplate => 'פלטת גב';

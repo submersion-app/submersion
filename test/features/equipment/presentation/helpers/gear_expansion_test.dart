@@ -228,14 +228,15 @@ void main() {
     expect(isGearActive(wish), isFalse);
   });
 
-  test('isGearActive refuses gear not owned even if flagged active', () {
+  test('isGearActive takes gear not owned while it is in the kit', () {
     const rental = EquipmentItem(
       id: 'r',
       name: 'r',
       type: EquipmentType.hose,
-      status: EquipmentStatus.notOwned,
+      status: EquipmentStatus.rental,
     );
-    expect(isGearActive(rental), isFalse);
+    expect(isGearActive(rental), isTrue);
+    expect(isGearActive(rental.copyWith(isActive: false)), isFalse);
   });
 
   test('isGearActive refuses a sold row left flagged active', () {

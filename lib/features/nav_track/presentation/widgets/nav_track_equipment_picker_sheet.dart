@@ -167,7 +167,7 @@ class NavTrackEquipmentPickerSheet extends ConsumerWidget {
                     subtitle: Text(
                       [
                         item.type.localizedName(l10n),
-                        if (item.isNotOwned) l10n.enum_equipmentStatus_notOwned,
+                        if (item.isRental) l10n.enum_equipmentStatus_rental,
                       ].join(' · '),
                     ),
                     selected: item.id == selectedEquipmentId,

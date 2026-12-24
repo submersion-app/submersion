@@ -19,7 +19,7 @@ void main() {
         id: 'bcd',
         name: 'Rented BCD',
         type: EquipmentType.bcd,
-        status: EquipmentStatus.notOwned,
+        status: EquipmentStatus.rental,
         isActive: false,
         attributes: [
           EquipmentAttribute.curated(
@@ -35,7 +35,7 @@ void main() {
       Uint8List.fromList(utf8.encode(csv)),
     )).entitiesOf(ImportEntityType.equipment).single;
 
-    expect(item['status'], EquipmentStatus.notOwned.name);
+    expect(item['status'], EquipmentStatus.rental.name);
     expect(item['isActive'], isFalse);
     final from = (item['attributes'] as List)
         .cast<Map<String, dynamic>>()

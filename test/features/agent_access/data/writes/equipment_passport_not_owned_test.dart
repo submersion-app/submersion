@@ -24,8 +24,12 @@ void main() {
   });
   tearDown(tearDownTestDatabase);
 
-  // isActive left true, as an import may, so only the status says it.
-  Future<void> holder(String id, String owner, String status) async {
+  Future<void> holder(
+    String id,
+    String owner,
+    String status, {
+    bool isActive = true,
+  }) async {
     await db
         .into(db.equipment)
         .insert(
@@ -35,6 +39,7 @@ void main() {
             type: 'tank',
             diverId: Value(owner),
             status: Value(status),
+            isActive: Value(isActive),
             createdAt: 1,
             updatedAt: 1,
           ),
@@ -54,10 +59,12 @@ void main() {
   }
 
   test('counts only the diver\'s own out-of-kit holders', () async {
-    await holder('rental', 'me', 'notOwned');
+    await holder('rental', 'me', 'rental', isActive: false);
+    await holder('kept-rental', 'me', 'rental');
+    // isActive left true, as an import may, so only the status says it.
     await holder('wish', 'me', 'wanted');
     await holder('fitted', 'me', 'active');
-    await holder('hers', 'them', 'notOwned');
+    await holder('hers', 'them', 'rental', isActive: false);
 
     expect(await passportTouched('new', passport, null, 'me'), {
       'equipment': 2,

@@ -173,7 +173,7 @@ void main() {
     expect(find.text(l10n.passport_tag_stale), findsNothing);
   });
 
-  testWidgets('a rental has no service or location cards, and keeps the '
+  testWidgets('a rental has no service, location or tag card, and keeps the '
       'rest (issue #5838)', (tester) async {
     final l10n = await pump(
       tester,
@@ -186,22 +186,18 @@ void main() {
     expect(find.byType(EquipmentLocationCard), findsNothing);
     expect(find.byType(ExposureCard), findsOneWidget);
     expect(find.byType(PassportTripCard), findsOneWidget);
-    expect(find.text(l10n.passport_tag_title), findsOneWidget);
+    expect(find.text(l10n.passport_tag_title), findsNothing);
   });
 
-  for (final status in [EquipmentStatus.wanted, EquipmentStatus.notOwned]) {
-    testWidgets('a ${status.name} item has no tag or clocks card', (
+  testWidgets('a wanted item has no tag or clocks card', (tester) async {
+    final l10n = await pump(
       tester,
-    ) async {
-      final l10n = await pump(
-        tester,
-        regulator.copyWith(status: status),
-        records: const [],
-      );
-      expect(find.text(l10n.passport_tag_title), findsNothing);
-      expect(find.byType(ServiceClocksCard), findsNothing);
-    });
-  }
+      regulator.copyWith(status: EquipmentStatus.wanted),
+      records: const [],
+    );
+    expect(find.text(l10n.passport_tag_title), findsNothing);
+    expect(find.byType(ServiceClocksCard), findsNothing);
+  });
 
   testWidgets('a tank id shows the cylinder passport', (tester) async {
     await pump(tester, tank, records: const []);

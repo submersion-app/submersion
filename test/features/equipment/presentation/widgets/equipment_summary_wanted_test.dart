@@ -13,13 +13,14 @@ EquipmentItem _item(
   String id,
   double? price, {
   EquipmentStatus status = EquipmentStatus.active,
+  bool? isActive,
   String currency = 'USD',
 }) => EquipmentItem(
   id: id,
   name: 'Item $id',
   type: EquipmentType.regulator,
   status: status,
-  isActive: status != EquipmentStatus.wanted,
+  isActive: isActive ?? status != EquipmentStatus.wanted,
   purchasePrice: price,
   purchaseCurrency: currency,
 );
@@ -108,20 +109,23 @@ void main() {
     expect(find.textContaining('Wanted Value'), findsNothing);
   });
 
-  testWidgets('gear not owned is in no total, value or Wanted card (#3326)', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    await pumpSummary(tester, [
-      _item('a', 300),
-      _item('r', 900, status: EquipmentStatus.notOwned),
-    ]);
+  testWidgets(
+    'gear not owned is counted while kept, and never valued (#3326)',
+    (tester) async {
+      final handle = tester.ensureSemantics();
+      await pumpSummary(tester, [
+        _item('a', 300),
+        _item('k', 300, status: EquipmentStatus.rental),
+        _item('r', 300, status: EquipmentStatus.rental, isActive: false),
+      ]);
 
-    expect(find.bySemanticsLabel('Total Items: 1'), findsWidgets);
-    expect(find.bySemanticsLabel('Active: 1'), findsWidgets);
-    expect(find.bySemanticsLabel('Total Value (USD): \$300'), findsWidgets);
-    expect(find.text('Item r'), findsNothing);
-    expect(find.text('Wanted'), findsNothing);
-    handle.dispose();
-  });
+      expect(find.bySemanticsLabel('Total Items: 2'), findsWidgets);
+      expect(find.bySemanticsLabel('Active: 2'), findsWidgets);
+      expect(find.bySemanticsLabel('Total Value (USD): \$300'), findsWidgets);
+      expect(find.text('Item k'), findsOneWidget);
+      expect(find.text('Item r'), findsNothing);
+      expect(find.text('Wanted'), findsNothing);
+      handle.dispose();
+    },
+  );
 }

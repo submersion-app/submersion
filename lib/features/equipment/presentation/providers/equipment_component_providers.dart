@@ -46,15 +46,15 @@ final equipmentInServiceComponentsIndexProvider =
       final gear = ref.watch(allEquipmentProvider).value;
       if (gear == null) return index;
       // Classified as the departed badge reads them: Lost gear is gone even
-      // on a row still marked active, and gear that is not the diver's
-      // (wanted, not owned) is in neither set.
+      // on a row still marked active, and gear outside the kit without having
+      // left it (wanted, or a rental kept apart) is in neither set.
       final inService = <String>{};
       final leftKit = <String>{};
       for (final item in gear) {
         switch (departedStatusOf(item)) {
           case null:
             inService.add(item.id);
-          case EquipmentStatus.wanted || EquipmentStatus.notOwned:
+          case EquipmentStatus.wanted || EquipmentStatus.rental:
             break;
           case _:
             leftKit.add(item.id);

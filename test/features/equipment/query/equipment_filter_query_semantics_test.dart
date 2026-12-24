@@ -194,17 +194,20 @@ void main() {
 
   group('gear not owned (#3326)', () {
     setUp(() async {
-      // One row as it is saved, one whose is_active was left set.
+      // Only the second is kept with the diver's own gear.
       await db.customStatement(
         'INSERT INTO equipment (id, name, type, created_at, updated_at, '
         "diver_id, status, is_active) VALUES ('rent', 'rent', 'bcd', 0, 0, "
-        "'me', 'notOwned', 0), ('rent2', 'rent2', 'fins', 0, 0, 'me', "
-        "'notOwned', 1)",
+        "'me', 'rental', 0), ('rent2', 'rent2', 'fins', 0, 0, 'me', "
+        "'rental', 1)",
       );
     });
 
-    test('stays out of the default and Retired views', () async {
-      expect(await selected(const EquipmentFilterState()), defaultView);
+    test('joins the default view by its switch, never Retired', () async {
+      expect(await selected(const EquipmentFilterState()), {
+        ...defaultView,
+        'rent2',
+      });
       expect(
         await selected(
           const EquipmentFilterState(status: EquipmentStatus.retired),
@@ -216,7 +219,7 @@ void main() {
     test('is what its own view selects', () async {
       expect(
         await selected(
-          const EquipmentFilterState(status: EquipmentStatus.notOwned),
+          const EquipmentFilterState(status: EquipmentStatus.rental),
         ),
         {'rent', 'rent2'},
       );
@@ -226,9 +229,9 @@ void main() {
       expect(
         await selected(
           const EquipmentFilterState(),
-          defaults: {EquipmentStatus.loaned, EquipmentStatus.notOwned},
+          defaults: {EquipmentStatus.loaned, EquipmentStatus.rental},
         ),
-        {'loan', 'rent', 'rent2'},
+        {'loan', 'rent2'},
       );
       expect(
         await selected(

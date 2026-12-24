@@ -188,14 +188,16 @@ void main() {
     });
 
     test('gear not owned is never owned, even as a root (#3326)', () {
-      final rental = _item(
-        'rental',
-        status: EquipmentStatus.notOwned,
-        isActive: false,
-      );
-      expect(isEverOwned(rental, 'me'), isFalse);
-      expect(isOwnedNow(rental, 'me'), isFalse);
-      expect(gearWithParts({'rental'}, [rental], _index(const [])), isEmpty);
+      for (final isActive in [false, true]) {
+        final rental = _item(
+          'rental',
+          status: EquipmentStatus.rental,
+          isActive: isActive,
+        );
+        expect(isEverOwned(rental, 'me'), isFalse);
+        expect(isOwnedNow(rental, 'me'), isFalse);
+        expect(gearWithParts({'rental'}, [rental], _index(const [])), isEmpty);
+      }
     });
 
     test('idle candidates drop spares', () {

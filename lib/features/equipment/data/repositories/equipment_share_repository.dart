@@ -245,7 +245,7 @@ class EquipmentShareRepository {
               ..where(
                 _db.equipment.diverId.equals(ownerId) &
                     _db.equipment.status.isNotValue(
-                      EquipmentStatus.notOwned.name,
+                      EquipmentStatus.rental.name,
                     ),
               ))
             .map((r) => r.read(_db.equipment.id)!)

@@ -30,7 +30,7 @@ void main() {
     id: 'bcd',
     name: 'Rented BCD',
     type: EquipmentType.bcd,
-    status: EquipmentStatus.notOwned,
+    status: EquipmentStatus.rental,
     isActive: false,
     attributes: [
       EquipmentAttribute.curated(
@@ -58,7 +58,7 @@ void main() {
       'Reef Divers',
     );
     final shared = item(backup: false);
-    expect(shared.findElements('status').single.innerText, 'notOwned');
+    expect(shared.findElements('status').single.innerText, 'rental');
     expect(shared.findElements('borrowedfrom'), isEmpty);
   });
 
@@ -90,11 +90,11 @@ void main() {
     );
 
     final restored = (await EquipmentRepository().getAllEquipment()).single;
-    expect(restored.status, EquipmentStatus.notOwned);
+    expect(restored.status, EquipmentStatus.rental);
     expect(restored.isActive, isFalse);
     expect(restored.borrowedFrom, 'Reef Divers');
     final dive = (await DiveRepository().getAllDives()).single;
     expect(dive.gear.single.item.id, restored.id);
-    expect(dive.gear.single.item.isNotOwned, isTrue);
+    expect(dive.gear.single.item.isRental, isTrue);
   });
 }

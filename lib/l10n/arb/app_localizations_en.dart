@@ -15352,13 +15352,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Spare';
 
   @override
-  String get enum_equipmentStatus_rental => 'Rental';
+  String get enum_equipmentStatus_rental => 'Not owned';
 
   @override
   String get enum_equipmentStatus_wanted => 'Wanted';
-
-  @override
-  String get enum_equipmentStatus_notOwned => 'Not owned';
 
   @override
   String get enum_equipmentType_backplate => 'Backplate';

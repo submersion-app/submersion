@@ -171,19 +171,20 @@ class EquipmentItem extends Equatable {
   /// On the diver's wishlist rather than in the kit (#2025).
   bool get isWanted => status == EquipmentStatus.wanted;
 
-  /// Rented, borrowed or tried gear: on the diver's dives, never in their
-  /// kit (#3326).
-  bool get isNotOwned => status == EquipmentStatus.notOwned;
-
   /// Not in the diver's kit: wanted, or a rental they do not keep with their
   /// own gear. What every surface about the kit leaves out. One about what
   /// happened on a dive leaves out [isWanted] alone.
-  bool get isOutsideKit => isWanted || isNotOwned || isRental && !isActive;
+  bool get isOutsideKit => isWanted || isRental && !isActive;
 
   /// Dived but not owned: rented, borrowed or tried gear (#5838, #3326). In
   /// the kit while [isActive], the editor's "Keep with my gear" switch, and
   /// outside it otherwise. Never [isMaintained].
   bool get isRental => status == EquipmentStatus.rental;
+
+  /// Gear that is, or once was, the diver's own: neither wanted nor a rental.
+  /// What every surface about owning and looking after gear starts from,
+  /// whatever a rental's switch says.
+  bool get isOwnGear => !isWanted && !isRental;
 
   /// Gear the diver looks after: in the kit and their own (#5838). What
   /// service clocks, reminders, location, the ownership reports and
@@ -219,7 +220,6 @@ class EquipmentItem extends Equatable {
     EquipmentStatus.sold,
     EquipmentStatus.lost,
     EquipmentStatus.wanted,
-    EquipmentStatus.notOwned,
     EquipmentStatus.rental,
   };
 
@@ -276,7 +276,7 @@ class EquipmentItem extends Equatable {
 
   /// Where gear the diver does not own came from (issue #3326): a dive
   /// center, a friend, a test event. Null when blank. Kept once the item is
-  /// theirs, but shown only while [isNotOwned].
+  /// theirs, but shown only while [isRental].
   String? get borrowedFrom {
     final from = attrText(EquipmentAttrKeys.borrowedFrom)?.trim();
     return from == null || from.isEmpty ? null : from;
@@ -341,7 +341,6 @@ class EquipmentItem extends Equatable {
   /// for gear that was never the diver's (issues #3326, #5838), whatever
   /// purchase date its row still holds.
   Duration? get ownershipDuration {
-    if (isNotOwned) return null;
     final bought = purchaseDate;
     if (bought == null || isRental) return null;
     if (!hasEndedOwnership) return DateTime.now().difference(bought);

@@ -246,9 +246,12 @@ void main() {
     },
   );
 
-  for (final status in ['wanted', 'notOwned']) {
+  for (final (status, isActive) in [
+    // Its is_active was left set, as an import may.
+    ('wanted', true),
+    ('rental', false),
+  ]) {
     test('bulkAddEquipment skips a $status part (#2025, #3326)', () async {
-      // Its is_active was left set, as an import may.
       await db
           .into(db.equipment)
           .insert(
@@ -259,7 +262,7 @@ void main() {
               createdAt: 1,
               updatedAt: 1,
               diverId: const Value('d1'),
-              isActive: const Value(true),
+              isActive: Value(isActive),
               status: Value(status),
             ),
           );

@@ -37,8 +37,15 @@ void main() {
     String name, {
     EquipmentType type = EquipmentType.bcd,
     EquipmentStatus status = EquipmentStatus.active,
+    bool isActive = true,
   }) => EquipmentRepository().createEquipment(
-    EquipmentItem(id: '', name: name, type: type, status: status),
+    EquipmentItem(
+      id: '',
+      name: name,
+      type: type,
+      status: status,
+      isActive: isActive,
+    ),
   );
 
   setUp(() async {
@@ -160,13 +167,50 @@ void main() {
     );
   });
 
-  for (final status in [EquipmentStatus.wanted, EquipmentStatus.notOwned]) {
+  test('a gear item of gear not owned packs while it is kept with the '
+      'diver\'s own (#3326)', () async {
+    final repo = EquipmentRepository();
+    final suit = await repo.createEquipment(
+      const EquipmentItem(
+        id: '',
+        name: 'Rented suit',
+        type: EquipmentType.drysuit,
+        status: EquipmentStatus.rental,
+      ),
+    );
+    final planned = await repository.createItem(
+      item(suit.name, equipmentId: suit.id),
+    );
+    await repository.toggleDone(planned.id, isDone: true);
+    expect(await packs.equipmentIdsForTrip(testTrip.id), {suit.id});
+
+    Future<(String?, bool)> read() async {
+      final row = (await repository.getByChecklistId(testChecklist.id)).single;
+      return (row.equipmentId, row.isDone);
+    }
+
+    expect(await read(), (suit.id, true));
+    await repo.updateEquipment(suit.copyWith(isActive: false));
+    expect(await read(), (null, false));
+    expect(await repository.getProgressForTrips([testTrip.id]), {
+      testTrip.id: (done: 0, total: 1),
+    });
+    // The row keeps its gear, so it is back once switched on.
+    await repo.updateEquipment(suit);
+    expect(await read(), (suit.id, true));
+    expect(await repository.getProgressForTrips([testTrip.id]), {
+      testTrip.id: (done: 1, total: 1),
+    });
+  });
+
+  for (final status in [EquipmentStatus.wanted, EquipmentStatus.rental]) {
     test('a gear item whose equipment is ${status.name} reads and ticks as a '
         'plain item, packing nothing', () async {
       final drysuit = await gear(
         'Drysuit',
         type: EquipmentType.drysuit,
         status: status,
+        isActive: false,
       );
       final planned = await repository.createItem(
         item(drysuit.name, equipmentId: drysuit.id),

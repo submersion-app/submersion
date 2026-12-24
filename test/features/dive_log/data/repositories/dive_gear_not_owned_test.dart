@@ -32,7 +32,7 @@ void main() {
 
     await equipment.updateEquipment(
       item.copyWith(
-        status: EquipmentStatus.notOwned,
+        status: EquipmentStatus.rental,
         isActive: false,
         attributes: [
           EquipmentAttribute.curated(
@@ -46,7 +46,7 @@ void main() {
 
     final onDive = (await dives.getDiveById('d1'))!.gear.single.item;
     expect(onDive.id, item.id);
-    expect(onDive.isNotOwned, isTrue);
+    expect(onDive.isRental, isTrue);
     expect(onDive.borrowedFrom, 'Reef Divers');
   });
 }

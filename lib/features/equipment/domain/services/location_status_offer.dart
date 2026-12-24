@@ -16,7 +16,6 @@ EquipmentStatus? offeredStatusAfterMove(
     EquipmentStatus.retired,
     EquipmentStatus.sold,
     EquipmentStatus.wanted,
-    EquipmentStatus.notOwned,
     EquipmentStatus.rental,
   };
   switch (kind) {

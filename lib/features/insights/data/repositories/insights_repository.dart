@@ -46,6 +46,7 @@ import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_dive_statistics.dart';
 import 'package:submersion/features/dive_sites/query/site_query_entity.dart'
     show dartWhitespaceSqlChars;
+import 'package:submersion/features/equipment/data/kit_status_sql.dart';
 import 'package:submersion/features/equipment/data/repositories/dive_gear_usage_sql.dart';
 import 'package:submersion/features/insights/data/repositories/site_entry_method_sql.dart';
 import 'package:submersion/features/insights/data/repositories/visibility_band_sql.dart';
@@ -2568,12 +2569,7 @@ class InsightsRepository with InsightsChartDives {
     try {
       final diverFilter = diverId != null ? 'AND d.diver_id = ?' : '';
       final df = _diveFilter(filter, alias: 'd');
-      final params = [
-        EquipmentStatus.notOwned.name,
-        ?diverId,
-        ...df.params,
-        ?limit,
-      ];
+      final params = [?diverId, ...df.params, ?limit];
 
       final results = await _db.customSelect('''
         WITH RECURSIVE up(dive_id, start_id, via_id) AS (
@@ -2596,7 +2592,7 @@ class InsightsRepository with InsightsChartDives {
         FROM equipment e
         JOIN ($distinctDiveGearPairsSql) u ON u.equipment_id = e.id
         JOIN dives d ON d.id = u.dive_id
-        WHERE e.status != ? AND (NOT EXISTS (
+        WHERE NOT ${rentalNotKeptSql('e')} AND (NOT EXISTS (
             SELECT 1 FROM dive_equipment part
             WHERE part.dive_id = u.dive_id
               AND part.via_equipment_id = u.equipment_id

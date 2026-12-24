@@ -12,6 +12,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_attribut
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_details_editor.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_status_change.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
@@ -193,7 +194,8 @@ void main() {
         expect(finder, findsOneWidget);
       }
 
-      session.set(gearStatusField, EquipmentStatus.notOwned);
+      setGearStatus(session, EquipmentStatus.rental);
+      session.set(gearKeptField, false);
       await tester.pumpAndSettle();
       expect(find.byKey(from), findsOneWidget);
       for (final finder in hidden) {
@@ -202,7 +204,7 @@ void main() {
       expect(find.text(l.equipment_detail_ownedForLabel), findsNothing);
 
       // Back to owned: every hidden value is still there.
-      session.set(gearStatusField, EquipmentStatus.active);
+      setGearStatus(session, EquipmentStatus.active);
       await tester.pumpAndSettle();
       for (final finder in hidden) {
         expect(finder, findsOneWidget);
@@ -219,7 +221,7 @@ void main() {
     ) async {
       final session = await pumpEditor(
         tester,
-        regulator.copyWith(status: EquipmentStatus.notOwned, isActive: false),
+        regulator.copyWith(status: EquipmentStatus.rental, isActive: false),
       );
 
       await tester.enterText(find.byKey(from), 'Reef Divers ');
@@ -244,7 +246,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(gearDetailsValid(session), isFalse);
 
-      session.set(gearStatusField, EquipmentStatus.notOwned);
+      session.set(gearStatusField, EquipmentStatus.rental);
       await tester.pumpAndSettle();
       expect(gearDetailsValid(session), isTrue);
     });

@@ -263,10 +263,8 @@ EquipmentItem nextItem(
       current.id.isNotEmpty &&
       (current.status == EquipmentStatus.wanted &&
               status != EquipmentStatus.wanted &&
-              status != EquipmentStatus.rental &&
-              status != EquipmentStatus.notOwned ||
-          (current.isNotOwned || current.isRental) &&
-              status != EquipmentStatus.notOwned &&
+              status != EquipmentStatus.rental ||
+          current.isRental &&
               status != EquipmentStatus.rental &&
               status != EquipmentStatus.wanted &&
               !endsOwnership(status)) &&
@@ -330,7 +328,6 @@ EquipmentItem nextItem(
         status != EquipmentStatus.retired &&
         status != EquipmentStatus.sold &&
         status != EquipmentStatus.wanted &&
-        status != EquipmentStatus.notOwned &&
         // Gear not owned keeps the switch it is stored with (#3326), and
         // gear that becomes it starts in the kit, as in the editor.
         (status != EquipmentStatus.rental ||

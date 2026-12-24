@@ -231,7 +231,7 @@ class _GearItemHeaderEditorState extends ConsumerState<GearItemHeaderEditor> {
             // Gear only used so far that is now the diver's (issue #3326):
             // Active, and dated today unless a purchase date is set. Nothing
             // is asked: Cancel takes it back.
-            if (working.isNotOwned) ...[
+            if (working.isRental) ...[
               const SizedBox(height: Spacing.s16),
               Align(
                 alignment: AlignmentDirectional.centerStart,

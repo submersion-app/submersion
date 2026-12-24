@@ -395,7 +395,7 @@ void main() {
   group('Add to my gear (#3326)', () {
     const button = ValueKey('gear-edit-add-to-my-gear');
     final rental = apex.copyWith(
-      status: EquipmentStatus.notOwned,
+      status: EquipmentStatus.rental,
       isActive: false,
       attributes: [
         EquipmentAttribute.curated(
@@ -442,7 +442,7 @@ void main() {
 
     testWidgets('is offered for no other status', (tester) async {
       for (final status in EquipmentStatus.values) {
-        if (status == EquipmentStatus.notOwned) continue;
+        if (status == EquipmentStatus.rental) continue;
         await tester.pumpWidget(const SizedBox.shrink());
         await pumpEditor(tester, item: apex.copyWith(status: status));
         expect(find.byKey(button), findsNothing, reason: status.name);

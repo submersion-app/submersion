@@ -21,13 +21,13 @@ import 'package:submersion/shared/models/subtitle_text.dart';
 /// the factory kit whatever the diver's default view (#2628), so it totals
 /// that kit.
 ///
-/// The Not owned status (#3326) shows gear outside that kit, which a total
-/// of the kit would call "5 of 0 items". It counts these items alone, and
+/// The Not owned status (#3326) also shows gear outside that kit, which a
+/// total of the kit would call "5 of 0 items". It counts these items alone, and
 /// reads as filtered only once another axis narrows them.
 final equipmentListCountProvider = Provider<ListEntryCount?>((ref) {
   final filter = ref.watch(effectiveEquipmentFilterProvider);
   final diverId = ref.watch(validatedCurrentDiverIdProvider).value;
-  final notOwnedView = filter.status == EquipmentStatus.notOwned;
+  final notOwnedView = filter.status == EquipmentStatus.rental;
   return listEntryCount(
     shown: ref.watch(filteredEquipmentProvider),
     isFiltered: notOwnedView

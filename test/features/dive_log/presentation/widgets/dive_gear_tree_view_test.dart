@@ -848,7 +848,7 @@ void main() {
     List<GearLink> rented({
       String name = 'Avanti',
       String from = 'Reef Divers',
-      EquipmentStatus status = EquipmentStatus.notOwned,
+      EquipmentStatus status = EquipmentStatus.rental,
     }) => gearLinksFor([
       EquipmentItem(
         id: 'r1',

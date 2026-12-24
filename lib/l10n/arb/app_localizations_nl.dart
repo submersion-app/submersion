@@ -15487,13 +15487,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Reserve';
 
   @override
-  String get enum_equipmentStatus_rental => 'Gehuurd';
+  String get enum_equipmentStatus_rental => 'Niet van mij';
 
   @override
   String get enum_equipmentStatus_wanted => 'Gewenst';
-
-  @override
-  String get enum_equipmentStatus_notOwned => 'Niet van mij';
 
   @override
   String get enum_equipmentType_backplate => 'Backplate';

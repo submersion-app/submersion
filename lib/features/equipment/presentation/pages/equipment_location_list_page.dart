@@ -142,7 +142,7 @@ List<EquipmentItem> itemsAtPlaces(WidgetRef ref) {
     for (final item in items)
       if (item.status != EquipmentStatus.retired &&
           item.status != EquipmentStatus.sold &&
-          !item.isOutsideKit &&
+          item.isOwnGear &&
           current.containsKey(item.id))
         item,
   ];

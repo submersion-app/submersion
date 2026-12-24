@@ -101,10 +101,13 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
     final tripCountAsync = ref.watch(equipmentTripCountProvider(equipmentId));
     // The item this one is installed in. A parent id naming nothing (a
     // parent row that never arrived) resolves to null and shows no row. Gear
-    // not owned (#3326) keeps what it holds about being fitted, bought and
-    // owned, shown again once it is the diver's.
-    final notOwned = equipment.isNotOwned;
-    final parentId = notOwned ? null : equipment.parentEquipmentId;
+    // not owned (#3326) keeps what it holds about being bought and owned,
+    // shown again once it is the diver's, and about being fitted while it is
+    // not kept with their own gear.
+    final notOwned = equipment.isRental;
+    final parentId = notOwned && equipment.isOutsideKit
+        ? null
+        : equipment.parentEquipmentId;
     final host = parentId == null
         ? null
         : ref.watch(equipmentItemProvider(parentId)).value;
@@ -280,7 +283,7 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
                   _buildDetailRow(context, attr.key, attr.valueText ?? ''),
               // Gear the diver does not own (issues #3326, #5838) was never
               // bought: purchase values stored before are kept, not shown.
-              if (!notOwned && !equipment.isRental) ...[
+              if (!notOwned) ...[
                 if (equipment.purchaseDate != null)
                   _buildDetailRow(
                     context,
