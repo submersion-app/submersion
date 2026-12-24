@@ -72,17 +72,37 @@ class SyncTestDevices {
 
   /// Syncs the device at hand. The files of the devices in [unseen] are not
   /// there for it: not in the cloud yet, or not ones it may read.
-  Future<void> sync({Set<String> unseen = const {}}) async {
+  Future<void> sync({
+    Set<String> unseen = const {},
+    SyncDataSerializer? serializer,
+  }) async {
     _cloud.unseen
       ..clear()
       ..addAll(unseen);
     final result = await SyncService(
       syncRepository: SyncRepository(),
-      serializer: SyncDataSerializer(),
+      serializer: serializer ?? SyncDataSerializer(),
       cloudProvider: _cloud,
     ).performSync();
     expect(result.status, SyncResultStatus.success);
     expect(result.conflictsFound, 0);
+  }
+
+  /// As [sync], but the cloud takes no upload: the device at hand reads the
+  /// others and publishes nothing.
+  Future<void> syncWithFailedUpload() async {
+    _cloud.unseen.clear();
+    _cloud.failUploads = true;
+    try {
+      final result = await SyncService(
+        syncRepository: SyncRepository(),
+        serializer: SyncDataSerializer(),
+        cloudProvider: _cloud,
+      ).performSync();
+      expect(result.isSuccess, isFalse);
+    } finally {
+      _cloud.failUploads = false;
+    }
   }
 
   /// Inserts a row into [table] of the device at hand, with [values] and a

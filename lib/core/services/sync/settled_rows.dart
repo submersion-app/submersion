@@ -5,6 +5,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/sync/event_scope_tombstone.dart'
     show tryParseHlc;
+import 'package:submersion/core/services/sync/resend_marks.dart';
 
 /// The columns only one row may have, by sync entity, for the synced tables
 /// whose rows have random ids, their own clock and values a diver edits:
@@ -26,21 +27,20 @@ typedef _Row = Map<String, dynamic>;
 /// settled table keeps, with the values and the clock of the row saved last.
 ///
 /// Every device decides from the same rows, so all of them end with the same
-/// one. The clock is kept, not renewed: a renewed one would beat an edit
-/// another device made to the row and has not sent yet. The kept row is
-/// marked for sync at once when its published copy may be missing or older,
-/// and is noted in [replaced] in any case.
+/// one. The clock is kept, not renewed, even by a row that has none: a
+/// renewed one would beat an edit another device made to the row and has not
+/// sent yet. The kept row is marked for sending ([markForResend]).
 ///
 /// Every id dropped is logged as deleted, dated with the clock of the values
-/// it had. A later edit under that id, from a device that has not settled
-/// yet, thus still arrives and is settled in turn.
+/// it had, or for a row without one with the time they were saved. A later
+/// edit under that id, from a device that has not settled yet, thus still
+/// arrives and is settled in turn.
 Future<void> applySettlingRows(
   AppDatabase db,
   SyncRepository sync,
   String entityType,
   List<Map<String, dynamic>> records, {
   required TableInfo<Table, dynamic> table,
-  required ReplacedRows replaced,
   required Future<void> Function(List<Map<String, dynamic>> rows) write,
 }) async {
   final columns = settledRowKeys[entityType]!;
@@ -54,19 +54,15 @@ Future<void> applySettlingRows(
 
   final writes = <_Row>[];
   final dropped = <_Row>[];
-  final toSend = <_Row>[];
+  final settled = <String>[];
   for (final rows in byKey.values) {
     if (!rows.any((row) => incoming.containsKey(row['id']))) continue;
     final newest = rows.reduce(_newerOf);
-    final kept = minBy(rows, _idOf)!;
-    final settled = {...newest, 'id': kept['id']};
-    writes.add(settled);
+    final kept = _idOf(minBy(rows, _idOf)!);
+    writes.add({...newest, 'id': kept});
     if (rows.length == 1) continue;
-    replaced.add(entityType, settled);
-    dropped.addAll(rows.where((row) => row['id'] != kept['id']));
-    final neverPublished =
-        kept['hlc'] == null && !incoming.containsKey(kept['id']);
-    if (neverPublished || newest['id'] != kept['id']) toSend.add(settled);
+    settled.add(kept);
+    dropped.addAll(rows.where((row) => row['id'] != kept));
   }
 
   // Gone before the writes, which only give way to a row with their own id.
@@ -93,70 +89,15 @@ Future<void> applySettlingRows(
       await sync.logDeletion(
         entityType: entityType,
         recordId: _idOf(row),
-        relayed: clock != null,
+        deletedAt: clock == null ? row['updatedAt'] as int : null,
+        relayed: true,
         originHlc: clock,
       );
       // An edit of the dropped id may have met its deletion first.
       await sync.clearConflict(entityType: entityType, recordId: _idOf(row));
     }
-    for (final row in toSend) {
-      await sync.markRecordPending(
-        entityType: entityType,
-        recordId: _idOf(row),
-        localUpdatedAt: row['updatedAt'] as int,
-        stampClock: row['hlc'] == null,
-      );
-    }
+    await markForResend(db, entityType, settled);
   });
-}
-
-/// The rows that lost one of their ids in this device's pull, as
-/// `ReplacedLinks` keeps them for plain links: whoever passes the deletion of
-/// an id on passes the row that took its place on too, since a device may
-/// read the one and not the other. By itself a device passes on only a row
-/// newer than all it has published.
-class ReplacedRows {
-  final _rows = <String, Map<String, _Row>>{};
-
-  /// Notes what [record] stands for, if [entityType] is one of
-  /// [settledRowKeys].
-  void add(String entityType, Map<String, dynamic> record) {
-    final columns = settledRowKeys[entityType];
-    if (columns == null) return;
-    (_rows[entityType] ??= {})[_keyOf(columns, record)] = record;
-  }
-
-  void clear() => _rows.clear();
-
-  /// Marks every noted row that still stands for sync under the clock it has,
-  /// and forgets them all. Call it after a pull: a row marked before that
-  /// ignores a removal the pull has yet to read.
-  Future<void> resend(
-    AppDatabase db,
-    SyncRepository sync, {
-    required String? Function(String entityType) tableOf,
-  }) async {
-    final noted = {..._rows};
-    _rows.clear();
-    for (final MapEntry(key: entityType, value: rows) in noted.entries) {
-      final columns = settledRowKeys[entityType]!;
-      final name = tableOf(entityType);
-      final table = db.allTables.firstWhereOrNull(
-        (table) => table.actualTableName == name,
-      );
-      if (table == null) continue;
-      final held = await _localRows(db, table, columns.first, rows.values);
-      await sync.markRecordsPending(
-        entityType: entityType,
-        recordIds: [
-          for (final row in held.values)
-            if (rows.containsKey(_keyOf(columns, row))) _idOf(row),
-        ],
-        localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
-        stampClock: false,
-      );
-    }
-  }
 }
 
 /// Bound values per statement, under SQLite's limit.
@@ -171,7 +112,7 @@ Future<Map<String, _Row>> _localRows(
 ) async {
   final found = <String, _Row>{};
   for (final (column, values) in [
-    (parentColumn, {for (final r in incoming) r[_wireKey(parentColumn)]}),
+    (parentColumn, {for (final r in incoming) r[wireKeyOf(parentColumn)]}),
     ('id', {for (final r in incoming) r['id']}),
   ]) {
     for (final chunk in values.whereType<String>().slices(_chunkSize)) {
@@ -209,13 +150,8 @@ _Row _newerOf(_Row a, _Row b) {
 
 /// The values of [columns] in [row], as one key.
 String _keyOf(List<String> columns, _Row row) =>
-    [for (final column in columns) row[_wireKey(column)]].join('\n');
+    keyValuesOf(columns, row).join('\n');
 
 String _idOf(_Row row) => row['id'] as String;
 
 String _marks(int count) => List.filled(count, '?').join(', ');
-
-String _wireKey(String column) => column.replaceAllMapped(
-  RegExp('_([a-z])'),
-  (match) => match[1]!.toUpperCase(),
-);

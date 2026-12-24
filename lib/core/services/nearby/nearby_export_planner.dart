@@ -100,6 +100,47 @@ abstract final class NearbyExportPlanner {
     );
   }
 
+  /// [delta], if there is one, together with [dropped], which has every row
+  /// of the tables it is about.
+  static Future<SyncPayload> withDropped(
+    SyncPayload? delta,
+    SyncPayload dropped,
+  ) async {
+    if (delta == null) return dropped;
+    final data = SyncData.fromJson({
+      ...delta.data.toJson(),
+      for (final MapEntry(key: entity, value: rows)
+          in dropped.data.toJson().entries)
+        if (rows is List && rows.isNotEmpty) entity: rows,
+    });
+    return SyncPayload(
+      version: delta.version,
+      exportedAt: delta.exportedAt,
+      deviceId: delta.deviceId,
+      lastSyncTimestamp: delta.lastSyncTimestamp,
+      checksum: await SyncDataSerializer.checksumOfOffIsolate(data),
+      data: data,
+      deletions: {
+        ...delta.deletions,
+        for (final MapEntry(key: entity, value: gone)
+            in dropped.deletions.entries)
+          entity: [
+            ...?delta.deletions[entity],
+            for (final deletion in gone)
+              if (delta.deletions[entity]?.any((d) => d.id == deletion.id) !=
+                  true)
+                deletion,
+          ],
+      },
+      uploadNonce: delta.uploadNonce,
+      epochId: delta.epochId,
+      seq: delta.seq,
+      baseSeq: delta.baseSeq,
+      sinceHlc: delta.sinceHlc,
+      toHlc: delta.toHlc,
+    );
+  }
+
   static bool _rowCovered(
     String entityType,
     Map<String, dynamic> row,

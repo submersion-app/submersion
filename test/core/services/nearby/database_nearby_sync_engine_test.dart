@@ -6,6 +6,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/nearby/nearby_peer_store.dart';
@@ -18,6 +19,9 @@ import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_component_repository.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
@@ -263,6 +267,102 @@ void main() {
 
     expect(newer.data.media.map((m) => m['id']), ['clip']);
     expect(await HeldMediaStore().isHeld('clip'), isFalse);
+  });
+
+  group('a gear part dropped for another copy (issue #6125)', () {
+    const entity = 'equipmentComponents';
+    const peerClock = '000000000000020:000000:phone-b';
+
+    Map<String, dynamic> part(String id, String hlc) => {
+      'id': id,
+      'parentEquipmentId': 'g1',
+      'componentEquipmentId': 'g2',
+      'role': 'peer',
+      'sortOrder': 0,
+      'createdAt': 1,
+      'updatedAt': 1,
+      'hlc': hlc,
+    };
+
+    Future<List<String>> parts() async => [
+      for (final row in await db.select(db.equipmentComponents).get()) row.id,
+    ];
+
+    setUp(() async {
+      for (final id in ['g1', 'g2']) {
+        await EquipmentRepository().createEquipment(
+          EquipmentItem(id: id, name: id, type: EquipmentType.regulator),
+        );
+      }
+      await serializer.upsertRecord(
+        entity,
+        part('w1', '000000000000010:000000:laptop-a'),
+      );
+    });
+
+    test('is exported with the row that stays, and only until the peer heard '
+        'of it', () async {
+      expect(await engine.exportDropped(since: null), isNull);
+      final before = DateTime.now().subtract(const Duration(minutes: 1));
+      await serializer.upsertRecord(entity, part('w2', peerClock));
+
+      final sent = (await engine.exportDropped(since: before))!;
+      expect(sent.deletions[entity]!.map((d) => (d.id, d.hlc)), [
+        ('w2', peerClock),
+      ]);
+      expect(sent.data.equipmentComponents.map((r) => (r['id'], r['hlc'])), [
+        ('w1', peerClock),
+      ]);
+      expect(SyncDataSerializer.checksumIsValid(sent), isTrue);
+      expect(
+        await engine.exportDropped(
+          since: DateTime.now().add(const Duration(minutes: 1)),
+        ),
+        isNull,
+      );
+    });
+
+    test('a part the diver removed is not one', () async {
+      await EquipmentComponentRepository().removeComponent('w1');
+      expect(await engine.exportDropped(since: null), isNull);
+    });
+
+    test('reaches a device that has the other copy, so a removal does '
+        'too', () async {
+      await serializer.upsertRecord(entity, part('w2', peerClock));
+      final sent = (await engine.exportDropped(since: null))!;
+      // The same database as that device: it got w2 from its phone.
+      await db.delete(db.equipmentComponents).go();
+      await db.delete(db.deletionLog).go();
+      await repo.clearAllSyncRecords();
+      await serializer.upsertRecord(entity, part('w2', peerClock));
+      expect(await parts(), ['w2']);
+
+      await engine.applyPayload(sent, peerDeviceId: 'laptop-a');
+      expect(await parts(), ['w1']);
+
+      final data = SyncData.fromJson(const {});
+      await engine.applyPayload(
+        SyncPayload(
+          version: syncFormatVersion,
+          exportedAt: DateTime.now().millisecondsSinceEpoch,
+          deviceId: 'laptop-a',
+          checksum: SyncDataSerializer.checksumOf(data),
+          data: data,
+          deletions: const {
+            entity: [
+              SyncDeletion(
+                id: 'w1',
+                deletedAt: 30,
+                hlc: '000000000000030:000000:laptop-a',
+              ),
+            ],
+          },
+        ),
+        peerDeviceId: 'laptop-a',
+      );
+      expect(await parts(), isEmpty);
+    });
   });
 
   test('exportFull streams every row to a temp file', () async {

@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/data/repositories/sync_mark_status.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -813,7 +814,6 @@ class SyncRepository {
     required String entityType,
     required List<String> recordIds,
     required int localUpdatedAt,
-    bool stampClock = true,
   }) async {
     if (recordIds.isEmpty) return;
     if (!_hasSingleKeyClock(entityType) ||
@@ -823,18 +823,12 @@ class SyncRepository {
           entityType: entityType,
           recordId: recordId,
           localUpdatedAt: localUpdatedAt,
-          stampClock: stampClock,
         );
       }
       return;
     }
     try {
-      await _markAllPending(
-        entityType,
-        recordIds,
-        localUpdatedAt,
-        stampClock ? 'hlc' : null,
-      );
+      await _markAllPending(entityType, recordIds, localUpdatedAt, 'hlc');
     } catch (e, stackTrace) {
       _log.error(
         'Failed to mark records pending: $entityType x${recordIds.length}',
@@ -852,13 +846,12 @@ class SyncRepository {
 
   /// The set-based write behind [markFactsPendingForAll] and
   /// [markRecordsPending]: every row pending, one clock reading in
-  /// [clockColumn], or no clock touched when that is null. [entityType]
-  /// passes [_hasSingleKeyClock].
+  /// [clockColumn]. [entityType] passes [_hasSingleKeyClock].
   Future<void> _markAllPending(
     String entityType,
     List<String> recordIds,
     int localUpdatedAt,
-    String? clockColumn,
+    String clockColumn,
   ) async {
     final target = hlcTargets[entityType]!;
     await _db.transaction(() async {
@@ -877,7 +870,6 @@ class SyncRepository {
             ),
         ]),
       );
-      if (clockColumn == null) return;
       await ensureSyncClockConfigured();
       final hlc = SyncClock.instance.issue();
       if (hlc == null) return;
@@ -1757,8 +1749,9 @@ class SyncRepository {
     return pending + await getUnpublishedDeletionCount(upToHlc: watermark);
   }
 
-  /// Clear pending sync records; with [markedBefore], only those marked
-  /// before it.
+  /// Clear pending sync records, and the marks to send a row once more
+  /// ([SyncMarkStatus.doneWhenPublished]); with [markedBefore], only those
+  /// marked before it.
   ///
   /// A publish passes the time its export snapshot was read. Pending marks
   /// are an export source for clockless children (they travel on their own,
@@ -1768,7 +1761,7 @@ class SyncRepository {
     try {
       await (_db.delete(_db.syncRecords)..where(
             (t) =>
-                t.syncStatus.equals('pending') &
+                t.syncStatus.isIn(SyncMarkStatus.doneWhenPublished) &
                 (markedBefore == null
                     ? const Constant(true)
                     : t.updatedAt.isSmallerThanValue(markedBefore)),
@@ -2073,6 +2066,21 @@ class SyncRepository {
       );
       rethrow;
     }
+  }
+
+  /// The tombstones of [entityTypes] this device logged after [since], or all
+  /// of them, whenever the rows were deleted.
+  Future<List<DeletionLogData>> deletionsLoggedSince(
+    DateTime? since, {
+    required Iterable<String> entityTypes,
+  }) {
+    final query = _db.select(_db.deletionLog)
+      ..where((t) => t.entityType.isIn(entityTypes));
+    if (since != null) {
+      final from = Hlc(since.millisecondsSinceEpoch, 0, '').toString();
+      query.where((t) => t.hlc.isBiggerThanValue(from));
+    }
+    return query.get();
   }
 
   /// Get all deletions

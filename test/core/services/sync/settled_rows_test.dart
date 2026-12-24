@@ -66,6 +66,12 @@ void main() {
 
   String clock(int time) => '${'$time'.padLeft(15, '0')}:000000:peer';
 
+  /// [id] with the values and clock a second row of the part brings.
+  Future<void> settleOn(String id) async {
+    await hold(id, hlc: clock(10));
+    await receive('z-$id', hlc: clock(20));
+  }
+
   test('the kept row takes the later values with their clock, and the '
       'dropped id is gone as of its own clock', () async {
     await hold('w2', hlc: clock(20));
@@ -80,31 +86,85 @@ void main() {
     expect(await held(), ('w1', 'here', clock(20)));
     final gone = (await SyncRepository().getAllDeletions()).single;
     expect((gone.recordId, gone.originHlc), ('w2', clock(20)));
-    expect(await marks('w1'), ['pending']);
+    expect(await marks('w1'), ['resend']);
     expect(await marks('w2'), isEmpty);
   });
 
-  test('a peer copy that loses both ways changes nothing here', () async {
+  test('a peer copy that loses both ways changes nothing here, and the row '
+      'goes out with its deletion', () async {
     await hold('w1', hlc: clock(20));
     await receive('w2', hlc: clock(10));
 
     expect(await held(), ('w1', 'here', clock(20)));
-    expect(await marks('w1'), isEmpty);
+    expect(await marks('w1'), ['resend']);
     expect(
       (await SyncRepository().getAllDeletions()).single.originHlc,
       clock(10),
     );
   });
 
-  test('without clocks the row updated last wins, and a kept row that was '
-      'never sent is', () async {
+  test('without clocks the row updated last wins, and nothing gets a clock '
+      'that an edit elsewhere would lose to', () async {
     await hold('w1', updatedAt: 5);
     await receive('w2', updatedAt: 9);
 
-    final (id, role, hlc) = await held();
-    expect((id, role), ('w1', 'peer'));
-    expect(hlc, isNotNull);
+    expect(await held(), ('w1', 'peer', null));
+    expect(await marks('w1'), ['resend']);
+    final gone = (await SyncRepository().getAllDeletions()).single;
+    expect((gone.deletedAt, gone.originHlc), (9, null));
+  });
+
+  test('the mark to send a row again is not an unpublished edit, and an edit '
+      'made here since is', () async {
+    await settleOn('w1');
+    final repository = SyncRepository();
+    expect(await repository.getPendingRecords(), isEmpty);
+    expect(await repository.getPendingCount(), 0);
+
+    await repository.markRecordPending(
+      entityType: entity,
+      recordId: 'w1',
+      localUpdatedAt: 1,
+    );
+    await receive('w3', hlc: clock(30));
     expect(await marks('w1'), ['pending']);
+  });
+
+  test('a conflict the diver has to answer stays', () async {
+    await hold('w1', hlc: clock(10));
+    await SyncRepository().markRecordConflict(
+      entityType: entity,
+      recordId: 'w1',
+      conflictDataJson: '{"_deleted": true}',
+      localUpdatedAt: 1,
+    );
+    await receive('w2', hlc: clock(20));
+
+    expect(
+      (await SyncRepository().getConflictRecords()).single.conflictData,
+      '{"_deleted": true}',
+    );
+  });
+
+  test('a published mark is done with, an answer still open is not', () async {
+    await settleOn('w1');
+    await SyncDataSerializer().noteDeletedRow('diveTags', {
+      'id': 'w5',
+      'diveId': 'dive',
+      'tagId': 'tag',
+    });
+    await SyncRepository().markRecordConflict(
+      entityType: entity,
+      recordId: 'other',
+      conflictDataJson: '{}',
+      localUpdatedAt: 1,
+    );
+
+    await SyncRepository().clearPendingRecords();
+
+    expect(await marks('w1'), isEmpty);
+    expect(await marks('w5'), isEmpty);
+    expect(await marks('other'), ['conflict']);
   });
 
   test('a row that meets no other leaves no deletion behind', () async {

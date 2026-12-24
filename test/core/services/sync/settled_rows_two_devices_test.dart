@@ -1,9 +1,20 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Variable;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
+import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 
 import '../../../helpers/sync_test_devices.dart';
+
+/// As on a full disk.
+class _NoMarks extends SyncDataSerializer {
+  @override
+  Future<void> settlePullMarks({bool keepAwaited = true}) =>
+      throw StateError('disk full');
+}
 
 /// The same gear part, or the same custom attribute, added to one item on
 /// two devices before they meet (issue #6125). Both kinds go through each
@@ -167,6 +178,95 @@ void main() {
       await expectOn(['a', 'c', 'b', 'a'], ['w1 edited on b']);
     });
   }
+
+  test('a removal read in the same sync as the row it is about is not '
+      'missed', () async {
+    // Device a adds, device b adds later, and neither has read the other.
+    await bothAdd(bId: 'w1', aId: 'w2');
+    await devices.sync(unseen: {'b'});
+    // Device b settles on w1 with the values of device a, then removes it.
+    await expectOn(['b'], ['w1 from a']);
+    await remove();
+    await expectOn(['b', 'a', 'c', 'b', 'a'], []);
+  });
+
+  test('a removal is not missed after an upload that failed', () async {
+    await bothAdd(bId: 'w1', aId: 'w2');
+    await devices.sync(unseen: {'b'});
+    // Device a settles the two and cannot publish it.
+    await devices.syncWithFailedUpload();
+    await devices.use('b');
+    await remove();
+    await devices.sync(unseen: {'a'});
+    await expectOn(['a', 'b', 'c', 'a'], []);
+  });
+
+  test('a removal stays on a new device after the row was edited under its '
+      'dropped id', () async {
+    await bothAdd(bId: 'w2', aId: 'w1');
+    await devices.sync();
+    await devices.use('b');
+    await edit('edited on b');
+    await devices.sync(unseen: {'a'});
+    await expectOn(['a'], ['w1 edited on b']);
+    await remove();
+    await devices.sync();
+    // Device a logged "w2 deleted" twice, the second time after the edit.
+    // Device c reads both before the edit itself.
+    await expectOn(['c'], [], unseen: {'b'});
+    await expectOn(['c', 'b', 'a'], []);
+  });
+
+  test('an edit already published under the dropped id raises no '
+      'conflict', () async {
+    await bothAdd(bId: 'w2', aId: 'w1');
+    await devices.sync();
+    await devices.use('b');
+    await edit('edited on b');
+    await devices.sync(unseen: {'a'});
+    // Reads "w2 deleted", older than its edit, and then w1.
+    await expectOn(['b', 'a', 'b', 'c'], ['w1 edited on b']);
+  });
+
+  test('a sync that cannot mark the rows to send leaves no repair '
+      'waiting', () async {
+    await bothAdd(bId: 'w1', aId: 'w2');
+    await devices.sync(serializer: _NoMarks());
+
+    final debt = RepairDebt.open(devices.db);
+    addTearDown(() => debt.close(repaired: false));
+    var waited = false;
+    unawaited(debt.runAlone(() async {}, onWait: () => waited = true));
+    await pumpEventQueue();
+    expect(waited, isFalse);
+  });
+
+  test('an edit is not lost to a row that never had a clock', () async {
+    await devices.use('b');
+    await haveGear();
+    // From before these rows had clocks, so nothing marks it for sync.
+    for (final kind in kinds.values) {
+      await devices.insert(kind.table, {
+        'id': 'w2',
+        ...kind.key,
+        kind.value: 'old on b',
+      });
+    }
+    await devices.sync();
+    await devices.use('a');
+    await haveGear();
+    for (final kind in kinds.values) {
+      await devices.insert(kind.table, {
+        'id': 'w1',
+        ...kind.key,
+        kind.value: 'old on a',
+      });
+    }
+    await devices.use('b');
+    await edit('edited on b');
+    await expectOn(['a'], ['w1 old on a']);
+    await expectOn(['b', 'a', 'c'], ['w1 edited on b']);
+  });
 
   group('a device that cannot read the file of the row that stays '
       'has it from another', () {

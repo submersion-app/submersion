@@ -236,6 +236,25 @@ void main() {
     }
   });
 
+  test('a removal is not missed after an upload that failed', () async {
+    await devices.use('b');
+    await haveTargets();
+    await link('w1');
+    await devices.sync();
+    await devices.use('a');
+    await haveTargets();
+    await devices.sync(unseen: {'b'});
+    await link('w2');
+    // Device a settles the two and cannot publish it.
+    await devices.syncWithFailedUpload();
+    await devices.use('b');
+    await unlink();
+    await devices.sync();
+    for (final device in ['a', 'b', 'c', 'a']) {
+      expect(await otherThan([], device), isEmpty, reason: device);
+    }
+  });
+
   test('a packed item keeps the bag of the copy that gave way', () async {
     await devices.use('a');
     await devices.insert('equipment', {'id': 'bag'});
@@ -344,6 +363,60 @@ void main() {
       await nameTag('tag-b', 'wreck');
       await devices.sync();
     }
+
+    /// Takes link w1 off the item of every tag table on device c, which
+    /// reads it from device b and has never met the other tag.
+    Future<void> takeOffOnC() async {
+      await devices.use('c');
+      await devices.sync(unseen: {'a', 'd'});
+      for (final scope in tagScopeTables) {
+        expect(await devices.ids(scope.junctionTable, const {}), ['w1']);
+        await devices.db.customStatement('DELETE FROM ${scope.junctionTable}');
+        await SyncRepository().logDeletion(
+          entityType: scope.syncEntity,
+          recordId: 'w1',
+        );
+      }
+      await devices.sync(unseen: {'a', 'd'});
+    }
+
+    // In both, device a reads the two tags of one name before the removal.
+    test('a link taken off stays off where its tag is replaced as it '
+        'arrives', () async {
+      await devices.use('b');
+      await haveTargets();
+      await makeTag('tag-b');
+      await tagAll('tag-b', 'w1');
+      await devices.sync();
+      await takeOffOnC();
+      await devices.use('a');
+      await haveTargets();
+      await makeTag('tag-a');
+      await nameTag('tag-a', 'tag-B');
+      await tagAll('tag-a', 'w2');
+      for (final device in ['a', 'b', 'c', 'a']) {
+        expect(await tagLinksOtherThan({}, device), isEmpty, reason: device);
+      }
+    });
+
+    test('a link taken off stays off where its tag is replaced after it '
+        'arrived', () async {
+      await devices.use('b');
+      await haveTargets();
+      await makeTag('tag-b');
+      await tagAll('tag-b', 'w1');
+      await devices.sync();
+      expect(await tagLinksOtherThan({'w1': 'tag-b'}, 'a'), isEmpty);
+      await devices.use('d');
+      await haveTargets();
+      await makeTag('tag-a');
+      await nameTag('tag-a', 'tag-B');
+      await devices.sync(unseen: {'a', 'b'});
+      await takeOffOnC();
+      for (final device in ['a', 'b', 'c', 'd', 'a']) {
+        expect(await tagLinksOtherThan({}, device), isEmpty, reason: device);
+      }
+    });
 
     for (final publishes in [false, true]) {
       final meet = publishes ? 'on one device' : 'on both devices';
