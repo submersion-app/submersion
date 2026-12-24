@@ -159,9 +159,9 @@ so; photos still download there.
   wipes the database, the credentials and the device identity.
 - **The site is static.** There is no server code, no account and no data
   at the host: dive data travels only between the browser and the user's
-  store. The page does load two things from Google: its sign-in script, which
-  the Google Drive support brings in on every visit, and fallback fonts for
-  characters the app's own fonts lack. Neither carries dive data.
+  store. The page can load two things from Google: its sign-in script, only
+  once Google Drive is used, and fallback fonts for characters the app's own
+  fonts lack. Neither carries dive data.
 - **The Google client id is public by design.** A web client id has no
   secret; restricting it to this site's address in Google Cloud is what
   protects it.

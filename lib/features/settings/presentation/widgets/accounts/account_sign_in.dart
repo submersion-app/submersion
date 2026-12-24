@@ -30,6 +30,7 @@ import 'package:submersion/features/settings/presentation/widgets/sync/sync_acco
 import 'package:submersion/features/settings/presentation/widgets/web/google_client_id_change.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/sheet_messenger_scope.dart';
 
 final _log = LoggerService.forClass(OwnServerForm);
 
@@ -438,6 +439,8 @@ Future<bool> _signInGoogle(
     cloudStorageProviderForProvider(CloudProviderType.googledrive),
   );
   final messenger = ScaffoldMessenger.maybeOf(context);
+  final pageMessenger = SheetMessengerScope.pageMessengerOf(context);
+  final route = ModalRoute.of(context);
   final l10n = context.l10n;
   final colors = Theme.of(context).colorScheme;
   // The failure message can outlive the sheet or page that asked.
@@ -464,7 +467,9 @@ Future<bool> _signInGoogle(
     if (!await googleClientIdReady(context)) return false;
     if (!context.mounted) return false;
     // An earlier failure stays up for a while: not over this sign-in.
-    messenger?.hideCurrentSnackBar();
+    for (final m in {messenger, pageMessenger}) {
+      m?.hideCurrentSnackBar();
+    }
   }
   try {
     await authenticateWithBrowserWait(
@@ -486,8 +491,10 @@ Future<bool> _signInGoogle(
   } catch (e, stack) {
     _log.warning('Google sign-in failed', error: e, stackTrace: stack);
     // Said, as the provider tile said it: a failed sign-in must not look
-    // like nothing happened.
-    messenger?.showSnackBar(
+    // like nothing happened. The account sheet can be dragged away during the
+    // sign-in, and its messenger with it; the page under it says it then.
+    final sheetOpen = route?.isActive ?? true;
+    (sheetOpen ? messenger : pageMessenger)?.showSnackBar(
       SnackBar(
         content: Text(
           connectionErrorMessage(
