@@ -4,6 +4,7 @@ import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/unit_formatter_settings.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/gas_calculators/domain/blending/billed_fill.dart';
 import 'package:submersion/features/gas_calculators/domain/blending/blend_billing.dart';
 import 'package:submersion/features/gas_calculators/domain/blending/blender_gas_role.dart';
@@ -91,15 +92,16 @@ class _BlenderBillingCardState extends ConsumerState<BlenderBillingCard> {
                 ),
               ),
               const SizedBox(height: 8),
-              Align(
-                alignment: Alignment.centerRight,
-                child: TextButton.icon(
-                  key: const Key('blender-save-fill'),
-                  onPressed: () => _saveFill(context, billing, currency),
-                  icon: const Icon(Icons.playlist_add, size: 18),
-                  label: Text(context.l10n.gasCalculators_blender_saveFill),
+              if (offersLogbookChanges)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    key: const Key('blender-save-fill'),
+                    onPressed: () => _saveFill(context, billing, currency),
+                    icon: const Icon(Icons.playlist_add, size: 18),
+                    label: Text(context.l10n.gasCalculators_blender_saveFill),
+                  ),
                 ),
-              ),
             ],
           ],
         ),

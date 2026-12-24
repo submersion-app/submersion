@@ -215,6 +215,7 @@ void main() {
     });
     expect(ExploreRepository.subjectCountTables(ParsedSubject.species), {
       'sightings',
+      'species',
     });
   });
 }

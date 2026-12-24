@@ -36,6 +36,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'connection_maps': ChangeLogClass.tracked,
   'course_requirement_dives': ChangeLogClass.tracked,
   'course_requirements': ChangeLogClass.tracked,
+  'course_instructors': ChangeLogClass.tracked,
   'courses': ChangeLogClass.tracked,
   'csv_presets': ChangeLogClass.tracked,
   'custom_certification_agencies': ChangeLogClass.tracked,
@@ -150,6 +151,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'trip_checklist_items': ChangeLogClass.tracked,
   'trip_checklist_sections': ChangeLogClass.tracked,
   'trip_checklists': ChangeLogClass.tracked,
+  'trip_courses': ChangeLogClass.tracked,
   'trip_cylinder_events': ChangeLogClass.tracked,
   'trip_cylinders': ChangeLogClass.tracked,
   'trip_equipment': ChangeLogClass.tracked,
@@ -270,6 +272,10 @@ const Map<String, ChangeLogParent> changeLogParents = {
     column: 'cylinder_a_id',
   ),
   'dive_buddies': ChangeLogParent(rootTable: 'dives', column: 'dive_id'),
+  'course_instructors': ChangeLogParent(
+    rootTable: 'courses',
+    column: 'course_id',
+  ),
   'dive_buddy_roles': ChangeLogParent(rootTable: 'dives', column: 'dive_id'),
   'dive_center_gear_notes': ChangeLogParent(
     rootTable: 'dive_centers',
@@ -469,6 +475,7 @@ const Map<String, ChangeLogParent> changeLogParents = {
     column: 'checklist_id',
   ),
   'trip_checklists': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
+  'trip_courses': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
   'trip_cylinder_events': ChangeLogParent(
     rootTable: 'trip_cylinders',
     column: 'trip_cylinder_id',

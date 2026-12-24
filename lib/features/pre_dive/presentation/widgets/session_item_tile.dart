@@ -5,6 +5,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
 import 'package:submersion/features/equipment/domain/entities/overdue_service_entry.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
@@ -145,15 +146,15 @@ class SessionItemTile extends ConsumerWidget {
       (entry) => entry.severity == ServiceClockSeverity.overdue,
     );
     final significantFindings = _significantFindings(ref);
-    final actionable = ChecklistSessionEngine.isItemActionable(
-      session,
-      sortedItems,
-      item,
-    );
+    // A view-only browser shows how far the run got (issue #4165).
+    final readOnly = session.isLocked || !offersLogbookChanges;
+    final actionable =
+        !readOnly &&
+        ChecklistSessionEngine.isItemActionable(session, sortedItems, item);
     // The overflow menu must respect strict-order gating too: a pending item
     // that is not yet actionable cannot be skipped/flagged/noted out of order.
     // Resolved items keep their menu so Reset/Note stay reachable.
-    final showMenu = !session.isLocked && (actionable || item.isResolved);
+    final showMenu = !readOnly && (actionable || item.isResolved);
 
     final (stateIcon, stateColor) = switch (item.state) {
       PreDiveItemState.pending => (

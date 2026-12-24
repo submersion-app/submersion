@@ -44,5 +44,6 @@ abstract final class UddfSightingSpecies {
     ('category', 'speciesCategory'),
     ('taxonomyClass', 'speciesTaxonomyClass'),
     ('description', 'speciesDescription'),
+    ('isGroup', 'speciesIsGroup'),
   ];
 }

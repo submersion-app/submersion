@@ -1,4 +1,5 @@
 import 'package:submersion/features/agent_access/data/diver_context.dart';
+import 'package:submersion/features/agent_access/data/documents/dive_document.dart';
 import 'package:submersion/features/agent_access/data/documents/document_dates.dart';
 import 'package:submersion/features/agent_access/data/records/record_catalog.dart';
 import 'package:submersion/features/agent_access/data/records/record_entity.dart';
@@ -32,7 +33,7 @@ class ListRecordsTool implements AgentTool {
       'child entity to one parent (a dive id for dive_tanks). Use query for '
       'dives, sites, equipment, trips, buddies, centers, certifications, '
       'courses and species, and get_records for full documents. '
-      '$kDocumentDateRule';
+      '$kDocumentDateRule $kTankNumberRule';
 
   @override
   Map<String, Object?> get inputSchema => {

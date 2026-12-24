@@ -7,7 +7,10 @@ import 'package:submersion/features/certifications/domain/entities/currency_pref
 import 'package:submersion/features/courses/data/repositories/course_repository.dart';
 import 'package:submersion/features/courses/data/repositories/course_requirement_repository.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
+import 'package:submersion/features/trips/data/repositories/trip_course_repository.dart';
+import 'package:submersion/features/trips/domain/entities/trip_course_link.dart';
 
 import '../story/story_plan.dart';
 import 'demo_images.dart';
@@ -45,6 +48,51 @@ class TrainingSeeder implements DemoSeeder {
   static String _people(DemoSeedContext ctx, String? id) =>
       ctx.plan.people.firstWhere((p) => p.id == id).name;
 
+  /// Who taught [course] (issue #5728): its planned instructor, and on the
+  /// [first] course a helper too, another instructor assisting or a guide
+  /// as Divemaster, so the demo shows a course taught by more than one.
+  static List<CourseInstructor> _instructors(
+    DemoSeedContext ctx,
+    PlannedCourse course, {
+    required bool first,
+  }) {
+    CourseInstructor entry(
+      String personId,
+      CourseInstructorRole role,
+      int sortOrder,
+    ) => CourseInstructor(
+      id: 'demo-course-instructor-${course.id}-$sortOrder',
+      courseId: course.id,
+      buddyId: ctx.buddyId(personId),
+      name: _people(ctx, personId),
+      role: role,
+      sortOrder: sortOrder,
+      createdAt: course.start,
+      updatedAt: course.start,
+    );
+    final helper = first
+        ? ctx.plan.people
+              .where(
+                (p) =>
+                    p.id != course.instructorId &&
+                    (p.role == PersonRole.instructor ||
+                        p.role == PersonRole.guide),
+              )
+              .firstOrNull
+        : null;
+    return [
+      entry(course.instructorId, CourseInstructorRole.instructor, 0),
+      if (helper != null)
+        entry(
+          helper.id,
+          helper.role == PersonRole.instructor
+              ? CourseInstructorRole.assistantInstructor
+              : CourseInstructorRole.diveMaster,
+          1,
+        ),
+    ];
+  }
+
   @override
   Future<void> seed(DemoSeedContext ctx) async {
     final certs = CertificationRepository();
@@ -63,6 +111,7 @@ class TrainingSeeder implements DemoSeeder {
           completionDate: c.end,
           instructorId: ctx.buddyId(c.instructorId),
           instructorName: _people(ctx, c.instructorId),
+          instructors: _instructors(ctx, c, first: c == ctx.plan.courses.first),
           certificationId: 'demo-cert-${c.level.name}',
           location: ctx.plan.dives
               .firstWhere((d) => d.courseId == c.id)
@@ -212,11 +261,11 @@ class TrainingSeeder implements DemoSeeder {
   }
 }
 
-/// Links each course's training dives to its dive requirement, once the
-/// dives exist.
+/// Links each course's training dives to its dive requirement, and puts the
+/// course on the trips it was taken on, once the dives and trips exist.
 class TrainingLinksSeeder implements DemoSeeder {
   @override
-  String get name => 'course requirement dives';
+  String get name => 'course requirement dives and trips';
 
   @override
   Future<void> seed(DemoSeedContext ctx) async {
@@ -230,5 +279,29 @@ class TrainingLinksSeeder implements DemoSeeder {
         );
       }
     }
+    await TripCourseRepository().applyChanges(const [], _tripCourses(ctx));
+  }
+
+  /// Each course on each trip it has dives on, with the days of those dives.
+  static List<TripCourseLink> _tripCourses(DemoSeedContext ctx) {
+    final days = <(String, String), Set<DateTime>>{};
+    for (final d in ctx.plan.dives) {
+      if ((d.tripId, d.courseId) case (final tripId?, final courseId?)) {
+        days
+            .putIfAbsent((tripId, courseId), () => {})
+            .add(DateTime(d.start.year, d.start.month, d.start.day));
+      }
+    }
+    return [
+      for (final MapEntry(key: (tripId, courseId), value: chosen)
+          in days.entries)
+        TripCourseLink(
+          tripId: tripId,
+          courseId: courseId,
+          days: chosen.toList()..sort(),
+          createdAt: ctx.anchor,
+          updatedAt: ctx.anchor,
+        ),
+    ];
   }
 }

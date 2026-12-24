@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/router/view_only_routes.dart';
 import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/legacy_buddy_text_section.dart';
 import 'package:submersion/features/dive_computer/presentation/navigation/dive_computer_location.dart';
@@ -41,6 +43,7 @@ class DiveDetailLinkRow extends StatelessWidget {
     required this.title,
     this.subtitle,
     this.leading,
+    this.linked = true,
   });
 
   final String label;
@@ -49,6 +52,9 @@ class DiveDetailLinkRow extends StatelessWidget {
 
   /// Drawn before the title, such as a dive center's logo (#4460).
   final Widget? leading;
+
+  /// Whether the row leads anywhere, which its chevron says.
+  final bool linked;
 
   @override
   Widget build(BuildContext context) {
@@ -82,14 +88,16 @@ class DiveDetailLinkRow extends StatelessWidget {
               ],
             ),
           ),
-          const SizedBox(width: 4),
-          ExcludeSemantics(
-            child: Icon(
-              Icons.chevron_right,
-              size: 16,
-              color: theme.colorScheme.onSurfaceVariant,
+          if (linked) ...[
+            const SizedBox(width: 4),
+            ExcludeSemantics(
+              child: Icon(
+                Icons.chevron_right,
+                size: 16,
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
             ),
-          ),
+          ],
         ],
       ),
     );
@@ -287,8 +295,21 @@ class DiveDetailsDerivedRows extends ConsumerWidget {
   }
 
   /// Build a tappable row for a linked dive computer that navigates to
-  /// the device detail page.
+  /// the device detail page. In a view-only browser a computer with no page
+  /// to open there is named only.
   Widget _buildLinkedComputerRow(BuildContext context, DiveComputer computer) {
+    final location = diveComputerLocation(computer);
+    final linked = offersLogbookChanges || !viewOnlySeals(location);
+    final row = DiveDetailLinkRow(
+      label: context.l10n.diveLog_detail_label_diveComputer,
+      title: computer.displayName,
+      subtitle:
+          computer.serialNumber != null && computer.serialNumber!.isNotEmpty
+          ? context.l10n.diveLog_detail_serialNumber(computer.serialNumber!)
+          : null,
+      linked: linked,
+    );
+    if (!linked) return row;
     // A node of its own: in the Card it would merge into the card's.
     return Semantics(
       container: true,
@@ -296,17 +317,7 @@ class DiveDetailsDerivedRows extends ConsumerWidget {
       label: context.l10n.diveLog_detail_semantics_viewDiveComputer(
         computer.displayName,
       ),
-      child: InkWell(
-        onTap: () => context.push(diveComputerLocation(computer)),
-        child: DiveDetailLinkRow(
-          label: context.l10n.diveLog_detail_label_diveComputer,
-          title: computer.displayName,
-          subtitle:
-              computer.serialNumber != null && computer.serialNumber!.isNotEmpty
-              ? context.l10n.diveLog_detail_serialNumber(computer.serialNumber!)
-              : null,
-        ),
-      ),
+      child: InkWell(onTap: () => context.push(location), child: row),
     );
   }
 }

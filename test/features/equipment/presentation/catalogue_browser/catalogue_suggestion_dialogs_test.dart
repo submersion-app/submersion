@@ -3,12 +3,27 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_component_repository.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_component.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/helpers/catalogue_suggestion_actions.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 
+import '../../../../helpers/first_stage_fixtures.dart';
 import 'catalogue_browser_test_kit.dart';
+
+/// Answers with fixed parts, or fails when it has none.
+class _Parts extends EquipmentComponentRepository {
+  _Parts(this.parts);
+
+  final List<EquipmentComponent>? parts;
+
+  @override
+  Future<List<EquipmentComponent>> getComponents(String parentId) async =>
+      parts ?? (throw StateError('unreadable'));
+}
 
 void main() {
   final light = catalogueLight(
@@ -375,6 +390,83 @@ void main() {
       await tester.pumpAndSettle();
       final specs = harness.launched.single.queryParameters['specs'];
       expect(specs, 'Lumens: 3000');
+    });
+
+    group('from a regulator (issue #5807)', () {
+      final dst = gearWith(
+        'dst',
+        EquipmentType.firstStage,
+        attrs: {'connection': 'din', 'lp_ports': 4},
+      );
+
+      /// The specs the public issue would open with, for a regulator that
+      /// stores 5 ports and a weight itself.
+      Future<List<String>> specsWith(
+        WidgetTester tester,
+        List<EquipmentItem>? parts,
+      ) async {
+        final harness = await pumpCatalogueWidget(
+          tester,
+          catalogue: catalogue,
+          extraOverrides: [
+            equipmentComponentRepositoryProvider.overrideWithValue(
+              _Parts(parts == null ? null : partsOf('set', parts)),
+            ),
+          ],
+          child: Consumer(
+            builder: (context, ref, _) => Scaffold(
+              body: TextButton(
+                onPressed: () => suggestCatalogueModel(
+                  context,
+                  ref,
+                  item: gearWith(
+                    'set',
+                    EquipmentType.regulator,
+                    brand: 'Apeks',
+                    model: 'XTX999',
+                    attrs: {'lp_ports': 5, 'dry_weight_kg': 1.0},
+                  ),
+                ),
+                child: const Text('go'),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('go'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('suggest-open')));
+        await tester.pumpAndSettle();
+        final specs = harness.launched.single.queryParameters['specs'] ?? '';
+        return specs.split('\n');
+      }
+
+      testWidgets("its first stage's values, not its own", (tester) async {
+        final specs = await specsWith(tester, [dst]);
+
+        expect(specs, contains('Connection: DIN'));
+        expect(specs, contains('LP ports: 4'));
+        expect(specs, isNot(contains('LP ports: 5')));
+        expect(specs, contains(startsWith('Dry weight')));
+      });
+
+      testWidgets('none of them with several first stages, or with parts that '
+          'cannot be read', (tester) async {
+        for (final parts in [
+          [dst, gearWith('mk25', EquipmentType.firstStage)],
+          null,
+        ]) {
+          final specs = await specsWith(tester, parts);
+
+          expect(specs, [startsWith('Dry weight')], reason: '$parts');
+          await tester.pumpWidget(const SizedBox());
+        }
+      });
+
+      testWidgets('its own without a first stage', (tester) async {
+        final second = gearWith('xtx', EquipmentType.secondStage);
+
+        expect(await specsWith(tester, [second]), contains('LP ports: 5'));
+      });
     });
   });
 }

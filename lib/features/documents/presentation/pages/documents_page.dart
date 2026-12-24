@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/query/domain/query_subject.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/documents/query/document_query_entity.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_header.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -53,28 +54,33 @@ class DocumentsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final fab = FloatingActionButton.extended(
-      onPressed: () {
-        // Adding from a filtered list (the insurance chip's) starts the
-        // new document as that type.
-        final type = initialType;
-        if (ResponsiveBreakpoints.isMasterDetail(context)) {
-          final uri = GoRouterState.of(context).uri;
-          context.go(
-            uri
-                .replace(
-                  queryParameters: {...uri.queryParameters, 'mode': 'new'},
-                )
-                .toString(),
+    final fab = !offersLogbookChanges
+        ? null
+        : FloatingActionButton.extended(
+            onPressed: () {
+              // Adding from a filtered list (the insurance chip's) starts the
+              // new document as that type.
+              final type = initialType;
+              if (ResponsiveBreakpoints.isMasterDetail(context)) {
+                final uri = GoRouterState.of(context).uri;
+                context.go(
+                  uri
+                      .replace(
+                        queryParameters: {
+                          ...uri.queryParameters,
+                          'mode': 'new',
+                        },
+                      )
+                      .toString(),
+                );
+              } else {
+                openNewDocument(context, type: type);
+              }
+            },
+            tooltip: l10n.documents_add,
+            icon: const Icon(Icons.note_add_outlined),
+            label: Text(l10n.documents_add),
           );
-        } else {
-          openNewDocument(context, type: type);
-        }
-      },
-      tooltip: l10n.documents_add,
-      icon: const Icon(Icons.note_add_outlined),
-      label: Text(l10n.documents_add),
-    );
     Widget list({
       required bool showAppBar,
       void Function(String?)? onSelected,

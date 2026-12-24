@@ -7,6 +7,7 @@ import 'package:submersion/features/marine_life/domain/entities/bundled_species_
 /// Each custom species whose scientific name (trimmed, any case) is a
 /// [catalog] row's, mapped to that row's id: a diver who logged an animal
 /// before the catalog carried it would otherwise see it twice (issue #5274).
+/// A group is no one species, so it is nobody's twin (issue #5692).
 Future<Map<String, String>> customSpeciesTwins(
   AppDatabase db,
   BundledSpeciesCatalog catalog,
@@ -18,7 +19,7 @@ Future<Map<String, String>> customSpeciesTwins(
   };
   final rows = await db.customSelect('''
     SELECT id, scientific_name FROM species
-    WHERE is_built_in = 0 AND scientific_name IS NOT NULL
+    WHERE is_built_in = 0 AND is_group = 0 AND scientific_name IS NOT NULL
   ''').get();
   return {
     for (final row in rows)

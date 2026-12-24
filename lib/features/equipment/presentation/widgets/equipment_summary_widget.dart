@@ -6,6 +6,7 @@ import 'package:submersion/core/accessibility/semantic_helpers.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_filter_state.dart';
@@ -50,8 +51,10 @@ class EquipmentSummaryWidget extends ConsumerWidget {
               error: (e, _) =>
                   Center(child: Text('${context.l10n.common_label_error}: $e')),
             ),
-            const SizedBox(height: 24),
-            _buildQuickActions(context),
+            if (offersLogbookChanges) ...[
+              const SizedBox(height: 24),
+              _buildQuickActions(context),
+            ],
             const SizedBox(height: 32),
           ],
         ),
@@ -143,8 +146,13 @@ class EquipmentSummaryWidget extends ConsumerWidget {
 
     // Equipment can be priced in different currencies, so totals are kept
     // per currency rather than added into one figure under a single symbol.
+    // A rental (issue #5838) is in the kit and counted, but was never
+    // bought: a price stored before it became one adds nothing.
     final totalsByCurrency = sumByCurrency<dynamic>(
-      owned,
+      [
+        for (final e in owned)
+          if (!e.isRental) e,
+      ],
       amountOf: (item) => item.purchasePrice as double?,
       currencyOf: (item) => item.purchaseCurrency as String,
       fallbackCode: fallbackCurrency,

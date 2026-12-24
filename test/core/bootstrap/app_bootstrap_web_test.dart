@@ -11,14 +11,18 @@ import 'package:submersion/core/bootstrap/app_bootstrap_web.dart';
 import 'package:submersion/core/presentation/pages/startup_page.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/data_quality/domain/detectors/quality_detector_toggles.dart';
+
+import '../../helpers/global_test_defaults.dart';
 
 /// The browser bootstrap, imported directly and run on the VM with its side
 /// effects injected: no real `runApp`, no platform directory, no platform
 /// channel for the session environment line.
 void main() {
   testWidgets('bootstrapWeb hands runApp a StartupWrapper', (tester) async {
-    SharedPreferences.setMockInitialValues({});
+    SharedPreferences.setMockInitialValues({viewOnlyPrefsKey: true});
+    addTearDown(applyGlobalTestDefaults);
     final dir = Directory.systemTemp.createTempSync('bootstrap_web_test');
     addTearDown(() => dir.deleteSync(recursive: true));
 
@@ -41,12 +45,16 @@ void main() {
 
     Widget? handed;
     var environmentLogged = 0;
+    bool? viewOnlyAtRun;
     final swept = <String>[];
     // Real I/O (the log directory, the first log line) never completes in
     // the fake-async zone a widget test runs in; runAsync lets it finish.
     await tester.runAsync(() async {
       await bootstrapWeb(
-        run: (app) => handed = app,
+        run: (app) {
+          handed = app;
+          viewOnlyAtRun = ViewOnlyMode.instance.isActive;
+        },
         supportDirectory: () async => dir.path,
         logEnvironment: () async => environmentLogged++,
         sweepLibraries: (activePath) async => swept.add(activePath),
@@ -66,6 +74,11 @@ void main() {
       wrapper.demoPaths?.root,
       p.join(dir.path, 'demo_mode'),
       reason: 'a browser resumes demo mode too (#4121)',
+    );
+    expect(
+      viewOnlyAtRun,
+      isTrue,
+      reason: 'a view-only browser is locked before the first frame (#4165)',
     );
     expect(environmentLogged, 1);
     expect(swept, [

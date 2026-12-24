@@ -2,6 +2,9 @@
 
 Status: design in review 2026-10-26, release v1.8.4.
 
+Linux scanned only in this version. Since issue #3732 it advertises too; see
+[Nearby sync: advertise on Linux](2026-12-22-nearby-advertise-on-linux-design.md).
+
 ## Why
 
 A diver on an island with a phone and a laptop and no Wi-Fi cannot get the
@@ -323,6 +326,26 @@ direction. The initiator (the connecting device) sends first.
    populated devices that never shared a cloud is always a full copy, in
    both directions, and every later one is a delta. A full copy is applied
    with the merge rules like any payload; it never wipes the receiver.
+   A delta can bring back a row the receiver had deleted: a later edit wins
+   over a removal. What went with that row (a dive's profile, cylinders, tags
+   and gear) is not in it, because the receiver's marks still cover those
+   clocks. The offer of a delta therefore says `children: true` when the
+   sender can send them on request. The receiver looks for such rows in the
+   turn of the merge itself, since a cloud sync that ran before it can have
+   deleted one. When it finds any it applies nothing and answers with a
+   `baseRequest` that names them (`children: {type: [ids]}`) in place of
+   `applied`. The sender then makes the delta again, together with those
+   children, and offers it in place of the first. Both are read at one
+   moment: a child can be newer than the first delta, and alone it would move
+   the receiver's mark past another change made by then. The answer is a full
+   copy when the blobs of the children take it over the limit in **Size**, or
+   when the ids do not fit in one message (`children: 'all'`). Its next
+   session would start with a small delta again, so the receiver's watermarks
+   also name the copy it holds a part of (`resume`), and the sender goes on
+   with that one. An older app on either side leaves the keys out or ignores
+   them, and the row arrives alone as before. The children move no mark, so
+   the relay floor (see **Relay**) also takes in their oldest clock, or
+   everything after a full copy.
 3. **Size.** A delta whose blob bytes (`pendingSeriesBlobBytes` over the
    same watermark) are under the in-memory limit the cloud writer uses goes
    as one `changeset` message: the same JSON the cloud changeset uses
