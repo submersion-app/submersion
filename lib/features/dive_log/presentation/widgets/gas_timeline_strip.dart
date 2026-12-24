@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/features/dive_log/data/services/gas_usage_segments_service.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/chart_tooltip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
 
@@ -135,7 +136,7 @@ class GasTimelineStrip extends StatelessWidget {
       top: 0,
       width: blockWidth,
       height: height,
-      child: Tooltip(
+      child: ChartTooltip(
         message: label,
         waitDuration: const Duration(milliseconds: 400),
         child: Container(
