@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_log/data/services/profile_analysis_serv
 import 'package:submersion/features/dive_log/data/services/profile_surface_lead_in.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/app_colors.dart';
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 
 import 'package:submersion/features/dive_log/data/services/gas_usage_segments_service.dart';
 import 'package:submersion/features/dive_log/data/services/profile_markers_service.dart';
@@ -2711,7 +2712,35 @@ void main() {
       final barData = LineChartBarData(spots: const [FlSpot(0, 0)]);
       final barSpot = LineBarSpot(barData, 0, const FlSpot(0, 0));
       expect(tooltip.getTooltipColor(barSpot), Colors.transparent);
+      expect(tooltip.tooltipBorder, BorderSide.none);
       expect(tooltip.getTooltipItems([barSpot]), [null]);
+    });
+
+    testWidgets('the native bubble (dive details page) is the fixed dark '
+        'tooltip colour, not the theme inverseSurface (#6068)', (tester) async {
+      await tester.pumpWidget(_buildChart(tooltipNativeBubble: true));
+      await tester.pumpAndSettle();
+
+      final data = tester.widget<LineChart>(find.byType(LineChart).first).data;
+      final tooltip = data.lineTouchData.touchTooltipData;
+      final depthBar = data.lineBarsData.first;
+      final depthSpot = LineBarSpot(depthBar, 0, depthBar.spots[3]);
+
+      expect(tooltip.getTooltipColor(depthSpot), ChartTooltipColors.background);
+      expect(tooltip.tooltipBorder.color, ChartTooltipColors.outline);
+      final item = tooltip.getTooltipItems([depthSpot]).single!;
+      expect(item.textStyle.color, ChartTooltipColors.text);
+      final rowColors = item.children!
+          .map((span) => span.style?.color)
+          .whereType<Color>()
+          .toSet();
+      expect(rowColors, contains(ChartTooltipColors.text));
+      // The Time row's bullet is a quiet tint of the bubble's text, not a
+      // theme colour that turns dark on the dark bubble in a dark theme.
+      expect(
+        item.children!.first.style?.color,
+        ChartTooltipColors.text.withValues(alpha: 0.5),
+      );
     });
   });
 

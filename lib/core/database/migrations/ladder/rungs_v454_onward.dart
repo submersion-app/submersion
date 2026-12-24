@@ -89,12 +89,19 @@ extension RungsFromV454 on AppDatabase {
     if (from < 468) await _assertMediaDiverDismissalVideoPosition();
     if (from < 468) await reportProgress();
 
-    // v475 (issue #5692): species.is_group, whether an entry stands for a
+    // v477 (issue #5959): trip_costs.dives_each and course_id, and
+    // trip_cost_dives, the dives that used a cost line. Nullable columns and
+    // a new synced table, no backfill, re-asserted in beforeOpen. The floor
+    // does not move. Renumbered from 467 as main passed it.
+    if (from < 477) await _assertTripCostDivesSchema();
+    if (from < 477) await reportProgress();
+
+    // v478 (issue #5692): species.is_group, whether an entry stands for a
     // kind of animal rather than one species. Not null, default false, no
-    // backfill, re-asserted in beforeOpen. The floor moves to 475: an older
+    // backfill, re-asserted in beforeOpen. The floor moves to 478: an older
     // reader would drop the flag and later publish it as false. Numbered
-    // 475: open PRs claim up to 474.
-    if (from < 475) await _assertSpeciesGroupColumn();
-    if (from < 475) await reportProgress();
+    // 478: open PRs claim up to 477.
+    if (from < 478) await _assertSpeciesGroupColumn();
+    if (from < 478) await reportProgress();
   }
 }

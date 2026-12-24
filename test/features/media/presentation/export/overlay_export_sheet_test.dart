@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
@@ -44,6 +44,10 @@ MediaItem _item(String id, {MediaType type = MediaType.photo}) => MediaItem(
   durationSeconds: type == MediaType.video ? 30 : null,
 );
 
+const _needsFfmpeg =
+    'Exporting videos needs ffmpeg with x264. '
+    'Install it, then try again.';
+
 const _units = AppSettings();
 const _ready = OverlaySources(units: _units);
 
@@ -59,6 +63,7 @@ void main() {
     List<MediaItem> items, {
     Map<String, OverlaySources> sources = const {},
     bool encoder = true,
+    Override? encoderOverride,
     Size size = const Size(420, 1000),
   }) async {
     exports = [];
@@ -69,7 +74,10 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
-          colorEncoderProvider.overrideWithValue(encoder ? _NoEncoder() : null),
+          encoderOverride ??
+              colorEncoderProvider.overrideWithValue(
+                encoder ? _NoEncoder() : null,
+              ),
           transcodeEngineProvider.overrideWithValue(null),
           resolvedFullResolutionProvider.overrideWith(
             (ref, item) async =>
@@ -176,9 +184,32 @@ void main() {
     tester,
   ) async {
     await pump(tester, [_item('v1', type: MediaType.video)], encoder: false);
-    expect(find.text("Video export isn't available on Linux"), findsOneWidget);
+    expect(find.text(_needsFfmpeg), findsOneWidget);
     expect(find.text('Save'), findsNothing);
     expect(find.text('Share'), findsNothing);
+  });
+
+  testWidgets('an encoder installed while the sheet is open is taken up', (
+    tester,
+  ) async {
+    final installed = StateProvider((ref) => false);
+    final container = await pump(
+      tester,
+      [_item('v1', type: MediaType.video)],
+      sources: {
+        'v1': const OverlaySources(units: _units, faceAt: _face, profile: []),
+      },
+      encoderOverride: colorEncoderProvider.overrideWith(
+        (ref) => ref.watch(installed) ? _NoEncoder() : null,
+      ),
+    );
+    expect(find.text(_needsFfmpeg), findsOneWidget);
+    container.read(installed.notifier).state = true;
+    await tester.pumpAndSettle();
+    expect(find.text(_needsFfmpeg), findsNothing);
+    expect(find.text('Resolution'), findsOneWidget);
+    // Its layers were read too: their switches are on offer.
+    expect(layer(tester, 'Dive computer').onChanged, isNotNull);
   });
 
   testWidgets('a partly scanned video says how much was scanned', (
@@ -241,7 +272,7 @@ void main() {
     expect(find.bySemanticsLabel(RegExp('Preview position')), findsOneWidget);
   });
 
-  testWidgets('a Lightroom-only video selection does not blame Linux', (
+  testWidgets('a Lightroom-only video selection does not blame ffmpeg', (
     tester,
   ) async {
     await pump(tester, [
@@ -255,7 +286,7 @@ void main() {
         updatedAt: DateTime.utc(2026),
       ),
     ]);
-    expect(find.text("Video export isn't available on Linux"), findsNothing);
+    expect(find.text(_needsFfmpeg), findsNothing);
     expect(find.text('Nothing here can be exported'), findsOneWidget);
   });
 

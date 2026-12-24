@@ -272,6 +272,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     SiteTypeDiveTypes,
     // Trip cost lines (v414, issue #5286)
     TripCosts,
+    TripCostDives,
     ChecklistTemplates,
     // Multiple checklists per trip (v336, issue #3356)
     TripChecklists,
@@ -388,7 +389,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 475;
+  static const int currentSchemaVersion = 478;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -630,16 +631,16 @@ class AppDatabase extends _$AppDatabase {
   /// they always carry both dates. The same rung adds the synced
   /// trip_checklist_items.due_offset_days, which older payloads omit.
   ///
-  /// Raised 442 -> 475 by animal groups (#5692): v475 adds the synced column
-  /// species.is_group, where false is one species. A peer below 475 drops
+  /// Raised 442 -> 478 by animal groups (#5692): v478 adds the synced column
+  /// species.is_group, where false is one species. A peer below 478 drops
   /// the flag. Once that peer upgrades, the column is false there, and its
   /// next edit of the entry publishes an explicit false, which the merge
   /// applies as a real value (only an omitted key is refilled from the local
-  /// row), turning the group into a species on every device. Peers below 475
+  /// row), turning the group into a species on every device. Peers below 478
   /// are held until they update. Their own payloads still arrive here and
   /// decode cleanly: a missing flag keeps this device's, or is false for an
   /// entry new here.
-  static const int minimumCompatibleSchemaVersion = 475;
+  static const int minimumCompatibleSchemaVersion = 478;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2229,10 +2230,15 @@ class AppDatabase extends _$AppDatabase {
     // not move. Numbered 468: open #6014, #6043, #6045, #6048 and #6065
     // claim 463, #6018 464, #6064 466 and #6070 467.
     468,
-    // v475: species.is_group, whether an entry is a group (issue #5692). A
-    // synced column, and the floor moves to it. Numbered 475: open PRs claim
-    // up to 474.
-    475,
+    // v477: trip_costs.dives_each and course_id, and trip_cost_dives, the
+    // dives that used a cost line (issue #5959). Nullable columns and a new
+    // synced table; the floor does not move. Renumbered from 467 as main
+    // passed it (#6066); numbered 477: open PRs claim 469 to 476.
+    477,
+    // v478: species.is_group, whether an entry is a group (issue #5692). A
+    // synced column, and the floor moves to it. Numbered 478: open PRs claim
+    // up to 477.
+    478,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
