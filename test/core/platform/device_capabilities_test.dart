@@ -31,7 +31,6 @@ void main() {
         ('databaseEncryption', caps.databaseEncryption),
         ('backgroundTasks', caps.backgroundTasks),
         ('offlineMapTiles', caps.offlineMapTiles),
-        ('sqliteImport', caps.sqliteImport),
         ('agentAccess', caps.agentAccess),
         ('autoUpdate', caps.autoUpdate),
         ('ocrImport', caps.ocrImport),

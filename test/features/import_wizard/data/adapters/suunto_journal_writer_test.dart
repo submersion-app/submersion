@@ -15,7 +15,6 @@ import 'package:submersion/features/dive_computer/domain/entities/downloaded_div
 import 'package:submersion/features/import_wizard/data/adapters/suunto_journal_writer.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
-import 'package:submersion/core/constants/enums.dart' show SpeciesCategory;
 
 import '../../../../helpers/test_database.dart';
 
@@ -286,6 +285,27 @@ void main() {
     );
   });
 
+  // Suunto gives a bare name, so nothing says it is a species (issue #5692).
+  test('an animal named like a group is logged as the group', () async {
+    await db.customStatement(
+      'INSERT INTO species (id, common_name, category, is_built_in, is_group) '
+      "VALUES ('g-eel', 'Aal', 'fish', 1, 1)",
+    );
+
+    await attach();
+
+    expect(
+      await rows("SELECT id FROM species WHERE lower(common_name) = 'aal'"),
+      [
+        {'id': 'g-eel'},
+      ],
+    );
+    expect(
+      await rows("SELECT dive_id FROM sightings WHERE species_id = 'g-eel'"),
+      hasLength(1),
+    );
+  });
+
   test('a second attach adds nothing', () async {
     await attach();
     final before = [
@@ -382,16 +402,8 @@ class _FailingSpecies extends SpeciesRepository {
   final String failingName;
 
   @override
-  Future<Species> getOrCreateSpecies({
-    required String commonName,
-    String? scientificName,
-    required SpeciesCategory category,
-  }) async {
+  Future<List<Species>> findSpeciesByCommonName(String commonName) async {
     if (commonName == failingName) throw StateError('disk full');
-    return super.getOrCreateSpecies(
-      commonName: commonName,
-      scientificName: scientificName,
-      category: category,
-    );
+    return super.findSpeciesByCommonName(commonName);
   }
 }

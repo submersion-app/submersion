@@ -79,6 +79,15 @@ void main() {
           'settings_mediaStorage_quality_linuxFfmpegHint',
         },
       ),
+      'duro': _Homograph(
+        'the adjective duro, hard, and the past tense duró, it lasted',
+        keys: {
+          'species_group_crab_desc',
+          'species_group_lobster_desc',
+          'species_group_hard_coral_name',
+          'species_group_soft_coral_desc',
+        },
+      ),
       'fallo': _Homograph(
         'the noun fallo, and the past tense falló',
         keys: {
@@ -228,7 +237,11 @@ void main() {
       ),
       'vem': _Homograph(
         'the singular vem, and the plural vêm',
-        keys: {'settings_media_provenanceBadgesSubtitle'},
+        keys: {
+          'settings_media_provenanceBadgesSubtitle',
+          'species_group_dolphin_desc',
+          'species_group_whale_desc',
+        },
       ),
       'le': _Homograph(
         'Bluetooth LE, and the verb lê',

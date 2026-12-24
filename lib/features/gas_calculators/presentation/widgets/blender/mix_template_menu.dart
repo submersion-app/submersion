@@ -9,6 +9,7 @@ import 'package:submersion/features/gas_calculators/presentation/widgets/blender
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 
 /// Two quick actions offered below the saved templates, distinct from the
 /// [MixTemplate] values the same menu also lists.
@@ -44,7 +45,7 @@ class MixTemplateMenu extends ConsumerWidget {
     return PopupMenuButton<Object>(
       tooltip: context.l10n.gasCalculators_blender_templates,
       position: PopupMenuPosition.under,
-      itemBuilder: (context) => [
+      itemBuilder: (context) => logbookMenuEntries([
         if (templates.isEmpty)
           PopupMenuItem<Object>(
             enabled: false,
@@ -63,7 +64,7 @@ class MixTemplateMenu extends ConsumerWidget {
           value: _TemplateAction.saveCurrent,
           child: Text(context.l10n.gasCalculators_blender_saveTemplate),
         ),
-      ],
+      ], changing: _TemplateAction.values.toSet()),
       onSelected: (value) {
         switch (value) {
           case final MixTemplate t:

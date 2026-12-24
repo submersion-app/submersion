@@ -1733,7 +1733,7 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
             // Hidden beside an open form: it reads as the form's submit button
             // but only reopens the create form (issue #3192).
             if (!filter.hasActiveFilters &&
-                !MasterDetailFormScope.isFormOpenOf(context)) ...[
+                !MasterDetailFormScope.hidesCreateOf(context)) ...[
               const SizedBox(height: Spacing.s24),
               FilledButton.icon(
                 onPressed: () {

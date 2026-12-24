@@ -1339,12 +1339,46 @@ class UddfImportParsers {
           .toList();
     }
 
+    // The number each agency gives the center (issue #5661).
+    final numbers = centerElement
+        .findElements('affiliationnumbers')
+        .firstOrNull;
+    if (numbers != null) {
+      center['affiliationNumbers'] = <String, String>{
+        for (final number in numbers.findElements('number'))
+          if (number.getAttribute('agency') case final agency?)
+            agency.trim(): number.innerText.trim(),
+      };
+    }
+
     final rating = getElementText(centerElement, 'rating');
     if (rating != null) {
       center['rating'] = double.tryParse(rating);
     }
 
     center['notes'] = getElementText(centerElement, 'notes') ?? '';
+    center['openingHours'] = getElementText(centerElement, 'openinghours');
+    // A pair the Contact card would refuse to save is left out whole.
+    final opens = int.tryParse(
+      getElementText(centerElement, 'fillopensat') ?? '',
+    );
+    final closes = int.tryParse(
+      getElementText(centerElement, 'fillclosesat') ?? '',
+    );
+    if (opens != null &&
+        closes != null &&
+        opens >= 0 &&
+        opens < closes &&
+        closes < Duration.minutesPerDay) {
+      center['fillOpensAt'] = opens;
+      center['fillClosesAt'] = closes;
+    }
+    // Set only when marked: files imported together fill what an earlier one
+    // left out, and a false here would hide a later file's mark.
+    if (getElementText(centerElement, 'permanentlyclosed')?.toLowerCase() ==
+        'true') {
+      center['isPermanentlyClosed'] = true;
+    }
 
     return center;
   }
@@ -1365,6 +1399,15 @@ class UddfImportParsers {
         categoryStr,
         enums.SpeciesCategory.values,
       );
+    }
+
+    // Left unset when the file does not say (issue #5692): files from
+    // before groups, and from other apps, then match by name as they did.
+    switch (getElementText(specElement, 'isgroup')?.trim().toLowerCase()) {
+      case 'true':
+        spec['isGroup'] = true;
+      case 'false':
+        spec['isGroup'] = false;
     }
 
     spec['taxonomyClass'] = getElementText(specElement, 'taxonomyclass');

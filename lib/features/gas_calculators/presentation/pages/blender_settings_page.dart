@@ -8,6 +8,7 @@ import 'package:submersion/features/gas_calculators/presentation/widgets/blender
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/mix_template_manager.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// The Trimix Mixer's own settings, reached both from the calculator's
 /// settings gear and from the global Settings page (issue #1335 follow-up):
@@ -109,20 +110,23 @@ class _BlenderSettingsBodyState extends ConsumerState<_BlenderSettingsBody> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                BlenderFillGasesCard(
-                  topupO2Controller: _topupO2,
-                  priceControllers: _gasPrices,
-                  flushVolumeControllers: _flushVolumes,
-                ),
-                const SizedBox(height: 16),
-                const BlenderConditionsCard(),
-                const SizedBox(height: 16),
-                const Card(
-                  child: Padding(
-                    padding: EdgeInsets.all(16),
-                    child: MixTemplateManager(),
+                const ViewOnlySettingsNote(),
+                ...viewOnlyLocked([
+                  BlenderFillGasesCard(
+                    topupO2Controller: _topupO2,
+                    priceControllers: _gasPrices,
+                    flushVolumeControllers: _flushVolumes,
                   ),
-                ),
+                  const SizedBox(height: 16),
+                  const BlenderConditionsCard(),
+                  const SizedBox(height: 16),
+                  const Card(
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: MixTemplateManager(),
+                    ),
+                  ),
+                ]),
               ],
             ),
           ),

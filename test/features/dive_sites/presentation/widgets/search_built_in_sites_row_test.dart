@@ -8,6 +8,7 @@ import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/core/query/names/name_index.dart';
 import 'package:submersion/core/query/units/unit_prefs.dart';
 import 'package:submersion/core/ui/app_actions.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/buddies/query/buddy_query_entity.dart';
 import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/search_built_in_sites_row.dart';
@@ -18,6 +19,8 @@ import 'package:submersion/features/query/presentation/providers/query_unit_pref
 import 'package:submersion/features/query/presentation/widgets/entity_search_header.dart';
 import 'package:submersion/features/query/presentation/widgets/search_everywhere_row.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/global_test_defaults.dart';
 
 const _subject = QuerySubject.sites;
 final _field = entitySearchFieldKey(_subject);
@@ -282,6 +285,18 @@ void main() {
     );
 
     expect(find.byKey(kSearchEverywhereRowKey), findsOneWidget);
+    expect(find.byKey(kSearchBuiltInSitesRowKey), findsNothing);
+  });
+
+  testWidgets('a view-only browser has no built-in search (issue #4165)', (
+    tester,
+  ) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+    await _type(tester, 'blue hole');
+
     expect(find.byKey(kSearchBuiltInSitesRowKey), findsNothing);
   });
 }

@@ -478,6 +478,12 @@ abstract class WritableEntry {
   /// tank's size holds.
   Set<String> get displayContext => const {};
 
+  /// Reference fields that also take what the profile in use sees, on a
+  /// record another profile shares with it: the app offers that profile its
+  /// own photos as the cover of a shared site. Any other reference is judged
+  /// by what the record's owner sees.
+  Set<String> get viewerReferences => const {};
+
   /// Fields whose write does something even when it equals the row, so a
   /// plan cannot drop one as unchanged.
   Set<String> get effectFields => const {};

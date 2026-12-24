@@ -47,6 +47,7 @@ const harnessDefaults = [
   'debugCanShareFiles',
   'GoogleFonts.config.allowRuntimeFetching',
   'DemoModeGate.instance.debugActive',
+  'ViewOnlyMode.instance.debugActive',
   'OnnxVisionEngine.debugLibraryLoadsOverride',
   'debugLinuxFfmpegProbeOverride',
 ];

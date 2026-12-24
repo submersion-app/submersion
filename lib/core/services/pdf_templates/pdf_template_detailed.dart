@@ -44,6 +44,7 @@ import 'package:submersion/features/equipment/presentation/utils/equipment_enum_
 import 'package:submersion/features/weight_planner/presentation/widgets/weight_enum_display.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_notes_markdown.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 
 /// Detailed PDF template: one dive per page with the full field set.
 ///
@@ -440,7 +441,8 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
   }
 
   /// Every cylinder, not just the first: a technical dive carries stage and
-  /// deco bottles whose pressures matter as much as the back gas.
+  /// deco bottles whose pressures matter as much as the back gas. In gas
+  /// order and numbered in it, as the dive page lists them (issue #5806).
   List<pw.Widget> _cylinderSection(
     Dive dive, {
     required UnitFormatter units,
@@ -451,15 +453,15 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
     return [
       _sectionTitle(l10n.pdf_sectionCylinders),
       pw.SizedBox(height: 6),
-      ...dive.tanks.map(
-        (tank) => _buildCylinderRow(tank, units: units, l10n: l10n),
-      ),
+      for (final (index, tank) in dive.tanks.inGasOrder.indexed)
+        _buildCylinderRow(tank, number: index + 1, units: units, l10n: l10n),
       pw.SizedBox(height: 14),
     ];
   }
 
   pw.Widget _buildCylinderRow(
     DiveTank tank, {
+    required int number,
     required UnitFormatter units,
     required AppLocalizations l10n,
   }) {
@@ -493,7 +495,7 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
             child: pw.Text(
               tank.name ??
                   tank.presetName ??
-                  l10n.pdf_cylinderNumber('${tank.order + 1}'),
+                  l10n.pdf_cylinderNumber('$number'),
               style: const pw.TextStyle(
                 fontSize: 10,
                 fontWeight: pw.FontWeight.bold,
@@ -859,12 +861,16 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
       _sectionTitle(l10n.pdf_sectionMarineLife),
       pw.SizedBox(height: 6),
       // By the names printed (issue #656). A dive's sightings carry no
-      // category here, and the list shows none, so one alphabetical run.
-      ...inSpeciesNameOrder(
-        dive.sightings,
-        l10n,
-        idOf: (s) => s.speciesId,
-        nameOf: (s) => s.speciesName,
+      // category here, and the list shows none, so one alphabetical run of
+      // species, then one of groups (issue #5692).
+      ...groupsLast(
+        inSpeciesNameOrder(
+          dive.sightings,
+          l10n,
+          idOf: (s) => s.speciesId,
+          nameOf: (s) => s.speciesName,
+        ),
+        isGroup: (s) => s.isGroup,
       ).expand((s) => _sightingLines(s, l10n)),
       pw.SizedBox(height: 14),
     ];

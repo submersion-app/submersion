@@ -176,6 +176,64 @@ void main() {
     expect([for (final p in state.pairs) p.item.id], ['a']);
   });
 
+  group('a refresh while the review is open (issue #5770)', () {
+    late ProviderContainer container;
+    late _FakeService service;
+    GearCatalogueReviewState state() =>
+        container.read(gearCatalogueReviewNotifierProvider);
+
+    /// The list for one item, found again after each [rename].
+    Future<void> open(String model) async {
+      (:container, :service) = setUpContainer(
+        items: [_item('e1', model)],
+        catalogue: _catalogue([_record('tericas', 'Tericas')]),
+      );
+      container.listen(gearCatalogueReviewNotifierProvider, (_, _) {});
+      await container.read(gearCataloguePairsProvider.future);
+      await pumpEventQueue();
+    }
+
+    Future<void> rename(String model) async {
+      service.items = [_item('e1', model)];
+      container.invalidate(allEquipmentProvider);
+      await container.read(gearCataloguePairsProvider.future);
+      await pumpEventQueue();
+      expect(state().pairs.single.item.model, model);
+    }
+
+    void toggle() => container
+        .read(gearCatalogueReviewNotifierProvider.notifier)
+        .toggle('e1');
+
+    test('a row that gains a correction loses its tick', () async {
+      await open('Tericas');
+      expect(state().ticked, {'e1'});
+
+      await rename('Tericos');
+      expect(state().pairs.single.kind, GearPairKind.checkThese);
+      expect(state().ticked, isEmpty);
+    });
+
+    test('a correction the diver ticked stays ticked until it is over '
+        'another spelling', () async {
+      await open('Tericos');
+      toggle();
+      await rename('Tericos');
+      expect(state().ticked, {'e1'});
+
+      await rename('Tericus');
+      expect(state().ticked, isEmpty);
+    });
+
+    test('a row the diver un-ticked stays so through a correction', () async {
+      await open('Tericas');
+      toggle();
+      await rename('Tericos');
+      await rename('Tericas');
+      expect(state().ticked, isEmpty);
+    });
+  });
+
   test('applyTicked writes ticked rows and refreshes', () async {
     final (:container, :service) = setUpContainer(
       items: [_item('a', 'MTX-R'), _item('b', 'MTX-R 2nd stage')],
