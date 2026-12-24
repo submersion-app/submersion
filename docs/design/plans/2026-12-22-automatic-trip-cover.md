@@ -20,7 +20,7 @@ photo the page shows. Home reads the same shortlist.
 - Nothing writes `trips.cover_media_id` or marks a trip pending for a pick.
 - Only the trip page header and Home's Recent outings change. Trip list cards,
   sites and dives look exactly as before.
-- Setting default: on. Column `diver_settings.auto_trip_cover`, schema v466 (shipped as v500: main moved past it first)
+- Setting default: on. Column `diver_settings.auto_trip_cover`, schema v466 (shipped as v513: main moved past it first)
   (open PRs hold 463 to 465; check again before merge). The sync floor does
   not move.
 - At most `CardPhotoTuning.maxPhotoAttempts` (3) photos are tried.

@@ -146,6 +146,12 @@ const _gates = <(String, String, String, _Kind)>[
     _Kind.ensure,
   ),
   (
+    'lib/features/backup/data/services/backup_service_unfinished_copies.dart',
+    'Future<BackupRecord?> _finishCopies(',
+    'backup',
+    _Kind.ensure,
+  ),
+  (
     'lib/features/backup/data/services/backup_service.dart',
     ' exportBackupToPath(',
     'backup',

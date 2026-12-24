@@ -218,6 +218,7 @@ class DiveCenterRepository {
               fillClosesAt: Value(center.fillClosesAt),
               isPermanentlyClosed: Value(center.isPermanentlyClosed),
               logo: Value(center.logo),
+              stampSvg: Value(center.stampSvg),
               pricesAsOf: Value(center.pricesAsOf?.millisecondsSinceEpoch),
               createdAt: Value(now),
               updatedAt: Value(now),
@@ -343,6 +344,7 @@ class DiveCenterRepository {
           fillClosesAt: Value(center.fillClosesAt),
           isPermanentlyClosed: Value(center.isPermanentlyClosed),
           logo: Value(center.logo),
+          stampSvg: Value(center.stampSvg),
           pricesAsOf: Value(center.pricesAsOf?.millisecondsSinceEpoch),
           updatedAt: Value(now),
         ),
@@ -611,6 +613,7 @@ class DiveCenterRepository {
       fillClosesAt: row.fillClosesAt,
       isPermanentlyClosed: row.isPermanentlyClosed,
       logo: row.logo,
+      stampSvg: row.stampSvg,
       pricesAsOf: _utcOrNull(row.pricesAsOf),
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
@@ -642,6 +645,7 @@ class DiveCenterRepository {
       isPermanentlyClosed:
           (row.data['is_permanently_closed'] as int? ?? 0) == 1,
       logo: row.data['logo'] as Uint8List?,
+      stampSvg: row.data['stamp_svg'] as String?,
       pricesAsOf: _utcOrNull(row.data['prices_as_of'] as int?),
       createdAt: DateTime.fromMillisecondsSinceEpoch(
         row.data['created_at'] as int,

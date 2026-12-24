@@ -142,6 +142,23 @@ Tap **+** (or **Add Center** on desktop). The new center opens on its own page, 
 | **Fill hours** | When the station fills cylinders (**Opens** and **Closes**). The trip fill forecast uses the closing time. |
 | **Notes** | Free text. |
 
+### A dive center's stamp
+
+Many dive centers stamp your paper logbook to confirm a dive. You can keep that stamp with the center: photograph it once and the app traces it into a clean, one-colour image.
+
+1. Open the dive center and tap the lock.
+2. Tap **Stamp** in the **Add** strip (or the pencil on the **Stamp** card if the center already has one).
+3. Tap **Add stamp**, then take a photo of the stamp (on a phone) or choose a photo or file. Crop it close around the stamp, with a little paper left on every side. If a wide stamp does not fit the square, zoom out until all of it shows.
+4. On **Adjust Stamp**, compare the **Traced stamp** with the **Photo**. Move **Ink** toward **Lighter** if specks of paper show up as ink, or toward **Bolder** if thin lines or small letters break up. Under **Ink color**, keep **As photographed** or pick **Black**, **Blue**, **Red** or **Purple**. If the stamp sits on a lined or squared page, or inside a printed box, the app leaves those lines out and shows **Remove paper lines**: turn it off if it took away part of the stamp itself.
+5. Tap **Save** on **Adjust Stamp**, then **Save** on the center.
+
+A center has one stamp. **Replace stamp** swaps it for a new one and **Remove stamp** takes it away. Only the traced stamp is kept, not the photo. The stamp is always shown on a light, paper-coloured background, also in dark mode, so its ink stays readable.
+
+The stamp can also be printed in your PDF logbook. Export with the **Detailed** template and turn on **Include Verification Areas**, then **Print Dive Center Stamps**: the **Official Stamp** box of each dive at this center then holds its stamp. The second switch is off unless you turn it on, so the boxes stay empty to stamp by hand. So does the box of a dive at a center without a stamp, or with no dive center.
+
+> [!TIP]
+> Photograph the stamp flat, in even daylight, and fill most of the frame with it. Leave a little paper around it: the app tells ink from paper by comparing the two. If the app says it found no stamp, try more light or crop closer; if it says the stamp has too much detail, crop closer.
+
 ### Importing dive centers from the built-in database
 
 Rather than typing everything by hand, use the import tool to pull a center from the bundled global directory.

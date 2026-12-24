@@ -7286,6 +7286,77 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_field_logo => '徽标';
 
   @override
+  String get diveCenters_field_stamp => '印章';
+
+  @override
+  String get diveCenters_stamp_editorTitle => '调整印章';
+
+  @override
+  String get diveCenters_stamp_photo => '照片';
+
+  @override
+  String get diveCenters_stamp_traced => '描摹的印章';
+
+  @override
+  String get diveCenters_stamp_ink => '墨水';
+
+  @override
+  String get diveCenters_stamp_inkLighter => '更浅';
+
+  @override
+  String get diveCenters_stamp_inkBolder => '更深';
+
+  @override
+  String get diveCenters_stamp_paperLines => '去除纸张线条';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint => '从印章中去除横线、方格和印刷的边框。';
+
+  @override
+  String get diveCenters_stamp_color => '墨水颜色';
+
+  @override
+  String get diveCenters_stamp_color_photo => '照片原色';
+
+  @override
+  String get diveCenters_stamp_color_black => '黑色';
+
+  @override
+  String get diveCenters_stamp_color_blue => '蓝色';
+
+  @override
+  String get diveCenters_stamp_color_red => '红色';
+
+  @override
+  String get diveCenters_stamp_color_purple => '紫色';
+
+  @override
+  String get diveCenters_stamp_tracing => '正在描摹印章';
+
+  @override
+  String get diveCenters_stamp_error_noInk => '此照片中未找到印章。请在更亮的光线下拍摄，或裁剪得更贴近印章。';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      '此印章细节过多，无法保存。请裁剪得更贴近印章，或将墨水滑块移向“更浅”。';
+
+  @override
+  String get diveCenters_stamp_error_unreadable => '无法读取此照片。请换一张照片。';
+
+  @override
+  String get diveCenters_stamp_add => '添加印章';
+
+  @override
+  String get diveCenters_stamp_replace => '替换印章';
+
+  @override
+  String get diveCenters_stamp_remove => '移除印章';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      '拍下此潜水中心盖在你日志上的印章。使用“详细”模板并开启“包含验证区域”和“打印潜水中心印章”导出时，它会打印在 PDF 日志中。';
+
+  @override
   String get diveCenters_map_addCoordinatesHint => '为您的潜水中心添加坐标以在地图上显示';
 
   @override
@@ -28578,6 +28649,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_logo => '徽标';
 
   @override
+  String get settings_conflict_field_stampSvg => '印章';
+
+  @override
   String get settings_conflict_field_photoBack => '证卡背面';
 
   @override
@@ -37139,6 +37213,12 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get transfer_pdfExport_includeVerificationAreasSubtitle =>
       '添加机构验证所需的印章和签名框';
+
+  @override
+  String get transfer_pdfExport_printCenterStamps => '打印潜水中心印章';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle => '用潜水中心已保存的印章填充印章框';
 
   @override
   String get transfer_pdfExport_languageHeader => '语言';

@@ -36,6 +36,10 @@ class SecurityScopedBookmarkHandler: NSObject, UIDocumentPickerDelegate {
         }
     }
 
+    deinit {
+        cleanup()
+    }
+
     private func handleMethodCall(_ call: FlutterMethodCall, result: @escaping FlutterResult) {
         switch call.method {
         case "createBookmark":
