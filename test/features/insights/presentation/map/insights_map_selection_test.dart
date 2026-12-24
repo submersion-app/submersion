@@ -98,11 +98,11 @@ void main() {
   });
 
   group('frame points', () {
-    Future<List<LatLng>?> union(
+    Future<EnabledFramePoints> union(
       WidgetTester tester,
       List<InsightsMapLayer> layers,
     ) async {
-      List<LatLng>? result;
+      late EnabledFramePoints result;
       await tester.pumpWidget(
         ProviderScope(
           child: Consumer(
@@ -121,19 +121,25 @@ void main() {
         _Layer('a', [LatLng(1, 2)]),
         _Layer('b', [LatLng(3, 4), LatLng(5, 6)]),
       ]);
-      expect(points, const [LatLng(1, 2), LatLng(3, 4), LatLng(5, 6)]);
+      expect(points.ready, const [LatLng(1, 2), LatLng(3, 4), LatLng(5, 6)]);
+      expect(points.pending, isFalse);
     });
 
-    testWidgets('is null while any layer is loading', (tester) async {
+    testWidgets('keeps what has loaded while another layer is loading', (
+      tester,
+    ) async {
       final points = await union(tester, const [
         _Layer('a', [LatLng(1, 2)]),
         _Layer('b', null),
       ]);
-      expect(points, isNull);
+      expect(points.ready, const [LatLng(1, 2)]);
+      expect(points.pending, isTrue);
     });
 
-    testWidgets('is empty with no layers on', (tester) async {
-      expect(await union(tester, const []), isEmpty);
+    testWidgets('is empty and settled with no layers on', (tester) async {
+      final points = await union(tester, const []);
+      expect(points.ready, isEmpty);
+      expect(points.pending, isFalse);
     });
   });
 }

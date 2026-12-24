@@ -7,9 +7,12 @@ import 'package:latlong2/latlong.dart';
 import 'package:submersion/features/gps_log/domain/entities/gps_track.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_track_map_providers.dart';
 import 'package:submersion/features/insights/domain/map/map_route_records.dart';
+import 'package:submersion/features/insights/domain/map/site_map_values.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/gps_tracks_layer.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_route_providers.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -223,5 +226,86 @@ void main() {
       ),
     );
     expect(find.text('2 tracks have no recorded positions'), findsOneWidget);
+  });
+
+  testWidgets('a start that sits on a site in scope moves clear of the '
+      'site\'s bubble', (tester) async {
+    // A site whose coordinates were taken from the track's first fix: at
+    // every zoom the two would share one point, and the bubble, drawn on
+    // top, would take every tap meant for the track.
+    Offset glyph() =>
+        tester.getCenter(find.byKey(const ValueKey('gps_track_glyph_a')));
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([track('a')], {'a': lineA}),
+      center: const LatLng(12.10, -68.30),
+      zoom: 16,
+    );
+    final onStart = glyph();
+
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: [
+        ...data([track('a')], {'a': lineA}),
+        siteMapAggregatesProvider.overrideWith(
+          (ref) async => const [
+            SiteMapAggregate(
+              siteId: 's',
+              name: 'Salt Pier',
+              latitude: 12.10,
+              longitude: -68.30,
+              values: SiteMapValues(diveCount: 64, runtimeSeconds: 600),
+            ),
+          ],
+        ),
+      ],
+      center: const LatLng(12.10, -68.30),
+      zoom: 16,
+    );
+    final besideSite = glyph();
+    expect(besideSite.dx, closeTo(onStart.dx, 0.5));
+    // Above the largest bubble (28) and the underwater track's place.
+    expect(onStart.dy - besideSite.dy, greaterThan(44));
+  });
+
+  testWidgets('with the Sites layer off, a start on a site stays on its '
+      'position', (tester) async {
+    Offset glyph() =>
+        tester.getCenter(find.byKey(const ValueKey('gps_track_glyph_a')));
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([track('a')], {'a': lineA}),
+      center: const LatLng(12.10, -68.30),
+      zoom: 16,
+    );
+    final onStart = glyph();
+
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: [
+        ...data([track('a')], {'a': lineA}),
+        enabledInsightsMapLayersProvider.overrideWith(
+          (ref) => const {'gpsTracks'},
+        ),
+        siteMapAggregatesProvider.overrideWith(
+          (ref) async => const [
+            SiteMapAggregate(
+              siteId: 's',
+              name: 'Salt Pier',
+              latitude: 12.10,
+              longitude: -68.30,
+              values: SiteMapValues(diveCount: 64, runtimeSeconds: 600),
+            ),
+          ],
+        ),
+      ],
+      center: const LatLng(12.10, -68.30),
+      zoom: 16,
+    );
+    expect(glyph().dy, closeTo(onStart.dy, 0.5));
   });
 }

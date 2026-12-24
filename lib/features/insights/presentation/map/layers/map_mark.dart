@@ -27,6 +27,7 @@ typedef MapMarkPlacement = Alignment Function(Size box);
 /// one would hide the rest and take every tap, so each layer has a place:
 ///
 /// ```
+///            GPS track
 ///   photos   track   records flag
 ///           (site)
 ///   planned          sightings
@@ -49,6 +50,10 @@ abstract final class MapMarkSlot {
   /// below left and below right.
   static const double _nameDrop = 60;
 
+  /// How far above the position the second row starts: clear of the mark
+  /// directly above it (its box and the gap under it).
+  static const double _secondRow = 44;
+
   /// The alignment that puts the centre of [box] at [centre] from the
   /// position. flutter_map places a marker's centre at half its size times
   /// its alignment, so an alignment past 1 moves it further out.
@@ -61,6 +66,12 @@ abstract final class MapMarkSlot {
   /// Above the position: an underwater track anchored at a site.
   static Alignment routes(Size box) =>
       _at(Offset(0, -(gap + box.height / 2)), box);
+
+  /// Above that: a GPS track that starts on a site. Most start elsewhere
+  /// and sit on their own position; this is for the one that would share
+  /// its point with the site's bubble at every zoom.
+  static Alignment tracks(Size box) =>
+      _at(Offset(0, -(_secondRow + box.height / 2)), box);
 
   /// Above left.
   static Alignment photos(Size box) =>

@@ -710,6 +710,14 @@ Settled in review:
   Records page's records, the species list a picked species is checked
   against), and a failed site load reports no frame points rather than
   a load still in progress, so it cannot hold fit-all back.
+- A GPS track that starts on a site in view (within about 28 m, which
+  zooming never separates) has its glyph in a place of its own above the
+  site, since the site's bubble is drawn on top and would take its tap.
+  Every other track keeps its glyph on its start.
+- Fit-all frames whatever the layers that are on have drawn so far, and
+  does not wait for one still loading. Only the empty state waits.
+- A planned site's "Next" is read again when the day turns, with no
+  table written: it is counted from the start of today.
 - A count on a mark is written in the language's short form (12K, 60K,
   1.2M) wherever that is shorter than the number; a screen reader hears
   the whole number. German writes thousands whole and Arabic's short form

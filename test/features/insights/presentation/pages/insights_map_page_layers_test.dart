@@ -669,4 +669,45 @@ void main() {
       'View dives',
     );
   });
+
+  testWidgets('fit-all frames what has loaded while another layer is '
+      'still loading', (tester) async {
+    // No sited dive, a photo spot on the map, and GPS lines that never
+    // arrive: the photos must not wait for the tracks.
+    final gate = Completer<List<GpsTrackPoint>>();
+    addTearDown(() {
+      if (!gate.isCompleted) gate.complete(const []);
+    });
+    const spot = LatLng(40, -20);
+    tester.view.physicalSize = desktop;
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...await overrides(
+            sites: const [],
+            photos: [_spot(spot, 3)],
+            geometry: () => gate.future,
+          ),
+          enabledInsightsMapLayersProvider.overrideWith(
+            (ref) => const {'photos', 'gpsTracks'},
+          ),
+        ],
+        child: const Scaffold(body: InsightsMapPage(embedded: true)),
+      ),
+    );
+    await settle(tester);
+    final controller = controllerOf(tester);
+    final opened = controller.camera.zoom;
+
+    await tester.tap(find.byTooltip('Fit All Sites'));
+    await settle(tester);
+    expect(controller.camera.zoom, greaterThan(opened));
+    expect(controller.camera.center.latitude, closeTo(40, 0.5));
+    expect(controller.camera.center.longitude, closeTo(-20, 0.5));
+    // Still loading, so the map is not called empty.
+    expect(find.text('No dives on the map yet'), findsNothing);
+  });
 }

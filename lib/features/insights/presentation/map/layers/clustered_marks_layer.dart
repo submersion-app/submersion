@@ -16,12 +16,18 @@ class MapMarkSpec {
     required this.point,
     required this.size,
     required this.child,
+    this.placement,
   });
 
   final String key;
   final LatLng point;
   final Size size;
   final Widget child;
+
+  /// Where this mark's box sits relative to its position, when it is not
+  /// where the layer puts its marks: a mark that would otherwise share a
+  /// point with another layer's.
+  final MapMarkPlacement? placement;
 }
 
 /// One record layer's marks on the Insights map (issue #6086): merged when
@@ -91,7 +97,7 @@ class _ClusteredMarksLayerState extends State<ClusteredMarksLayer> {
             point: mark.point,
             width: mark.size.width,
             height: mark.size.height,
-            alignment: widget.placement(mark.size),
+            alignment: (mark.placement ?? widget.placement)(mark.size),
             child: mark.child,
           ),
       ];

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/providers/retain_for.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
@@ -86,10 +88,20 @@ final mapPlannedSitesProvider = FutureProvider<MapPlannedSites>((ref) async {
   final filter = ref.watch(insightsFilterProvider);
   ref.invalidateSelfWhen(repository.watchInsightsChanges(filter: filter));
   retainFor(ref, const Duration(minutes: 5));
+  // "Next" is counted from the start of today, so the answer goes stale at
+  // midnight with no table written. Read again once the day has turned: a
+  // map opened on Tuesday must not still call Monday's plan the next one.
+  final now = ref.watch(siteMapClockProvider)();
+  final tomorrow = DateTime.utc(now.year, now.month, now.day + 1);
+  final dayTurns = Timer(
+    tomorrow.difference(now) + const Duration(seconds: 1),
+    ref.invalidateSelf,
+  );
+  ref.onDispose(dayTurns.cancel);
   await awaitInsightsFilterCaches(ref);
   return repository.getMapPlannedSites(
     diverId: diverId,
     filter: filter,
-    now: ref.watch(siteMapClockProvider)(),
+    now: now,
   );
 });

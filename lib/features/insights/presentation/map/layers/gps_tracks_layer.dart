@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:go_router/go_router.dart';
@@ -9,13 +11,17 @@ import 'package:submersion/core/theme/map_data_colors.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/gps_log/presentation/widgets/track_row_labels.dart';
 import 'package:submersion/features/insights/domain/map/map_route_records.dart';
+import 'package:submersion/features/insights/domain/map/site_map_values.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame_points.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/clustered_marks_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_legend_block.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
+import 'package:submersion/features/insights/presentation/map/layers/sites_layer.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_route_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -28,6 +34,22 @@ const String kGpsTracksLayerId = 'gpsTracks';
 const double kMapTrackLineWidth = 3;
 const double kMapTrackGlyphSize = 22;
 const IconData _glyph = Icons.directions_boat_outlined;
+
+/// How close a track's start is to a site, in degrees (about 28 m), for the
+/// two to overlap even at the closest zoom: the largest bubble and the
+/// glyph together reach about that far there.
+const double _onSiteDegrees = 0.00025;
+
+/// Whether [start] sits on one of [sites]: zooming in would never pull
+/// the track's glyph clear of that site's bubble.
+bool _startsOnSite(LatLng start, List<SiteMapAggregate> sites) {
+  final across = math.cos(start.latitudeInRad);
+  return sites.any(
+    (s) =>
+        (s.latitude - start.latitude).abs() < _onSiteDegrees &&
+        (s.longitude - start.longitude).abs() * across < _onSiteDegrees,
+  );
+}
 
 /// A track's title: the diver's label, else when it started, as the Tracks
 /// list titles it.
@@ -96,6 +118,16 @@ class _GpsTracksMapLayer extends ConsumerWidget {
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
     final extent = Size.square(MapMark.extentFor(kMapTrackGlyphSize));
+    // A site's bubble is drawn above this layer, and takes the tap, so a
+    // track that starts on a site in view has its glyph moved clear of it.
+    // Read only while Sites is on: with it off there is no bubble.
+    final sitesOn = ref.watch(
+      enabledInsightsMapLayersProvider.select((l) => l.contains(kSitesLayerId)),
+    );
+    final sites = sitesOn
+        ? ref.watch(siteMapAggregatesProvider).value ??
+              const <SiteMapAggregate>[]
+        : const <SiteMapAggregate>[];
 
     return Stack(
       children: [
@@ -119,13 +151,16 @@ class _GpsTracksMapLayer extends ConsumerWidget {
         ClusteredMarksLayer(
           // The glyphs move when a line loads or is trimmed, so the lines
           // are part of what the marks were built from.
-          identity: (tracks, lines, l10n, units),
+          identity: (tracks, lines, l10n, units, sites),
           marks: [
             for (final t in drawn)
               MapMarkSpec(
                 key: t.id,
                 point: lines[t.id]!.first,
                 size: extent,
+                placement: _startsOnSite(lines[t.id]!.first, sites)
+                    ? MapMarkSlot.tracks
+                    : null,
                 child: _TrackGlyph(
                   trackId: t.id,
                   semanticsLabel: l10n.insights_map_semantics_mark(

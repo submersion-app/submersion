@@ -143,4 +143,25 @@ void main() {
     // The 10th is already past on the 15th, so the 20th is next.
     expect(only.next, day(20));
   });
+
+  test("a planned site's next dive is counted again once the day has "
+      'turned', () async {
+    final site = await seed.site(name: 'Hilma Hooker');
+    await seed.dive(siteId: site, at: day(15), planned: true);
+    await seed.dive(siteId: site, at: day(20), planned: true);
+    // Late on the 15th: that morning's plan is still the next one.
+    var now = DateTime.utc(2025, 3, 15, 23, 59, 59, 700);
+    final container = await containerWith([
+      siteMapClockProvider.overrideWithValue(() => now),
+    ]);
+    final before = await container.read(mapPlannedSitesProvider.future);
+    expect(before.sites.single.next, day(15));
+
+    // Nothing is written; only the date changes. The map is opened again
+    // on the 16th and must not still call the 15th's plan the next one.
+    now = DateTime.utc(2025, 3, 16, 0, 0, 2);
+    await Future<void>.delayed(const Duration(milliseconds: 1700));
+    final after = await container.read(mapPlannedSitesProvider.future);
+    expect(after.sites.single.next, day(20));
+  });
 }

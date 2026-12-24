@@ -304,7 +304,7 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
     final points = _points(sites);
     // What fit-all frames and what the empty state looks for: everything
     // the layers that are on draw, not the sites alone.
-    final framePoints = watchEnabledFramePoints(ref, layers);
+    final frame = watchEnabledFramePoints(ref, layers);
     // With a filter on, an empty map means the filter matched nothing,
     // unless the dives it matched are all off the map: then, as without a
     // filter, their sites lack coordinates. Decided once the off-map count
@@ -364,14 +364,12 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                     onPressed: togglePanel,
                   ),
                 ),
-                // What the layers that are on draw; with none on, or none
-                // of them drawing anything, the sites in scope, so the
-                // button never does nothing.
-                onFitAll: () => _fitAll(
-                  framePoints != null && framePoints.isNotEmpty
-                      ? framePoints
-                      : points,
-                ),
+                // What the layers that are on have drawn so far, without
+                // waiting for one still loading; with none on, or none of
+                // them drawing anything, the sites in scope, so the button
+                // never does nothing.
+                onFitAll: () =>
+                    _fitAll(frame.ready.isNotEmpty ? frame.ready : points),
               ),
             ),
             if (offMap.isNotEmpty)
@@ -471,8 +469,8 @@ class _InsightsMapPageState extends ConsumerState<InsightsMapPage>
                 !sitesAsync.isLoading &&
                 sites.isEmpty &&
                 emptyStateReady &&
-                framePoints != null &&
-                framePoints.isEmpty)
+                !frame.pending &&
+                frame.ready.isEmpty)
               Center(
                 child: Card(
                   margin: const EdgeInsets.all(Spacing.s32),
