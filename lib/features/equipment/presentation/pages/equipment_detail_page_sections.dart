@@ -219,25 +219,20 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
                   equipment.serialNumber!,
                   copyable: true,
                 ),
-              // Curated specs in catalog order, then custom fields. The
-              // purchase group is held back to the purchase block below, and
-              // the install date to the installed-in row while it shows one.
-              for (final def
-                  in EquipmentAttributeCatalog.attributesFor(
-                    equipment.type,
-                  ).where(
-                    (d) =>
-                        d.group == AttributeGroup.spec &&
-                        !(showsInstallAge &&
-                            d.key == EquipmentAttrKeys.installedDate) &&
-                        // A DIN thread only under a DIN connection (#5808).
-                        attributeDependencyMet(d, equipment.attrText),
-                  ))
-                if (equipment.attributes.firstWhereOrNull(
-                      (a) => !a.isCustom && a.key == def.key,
-                    )
-                    case final attr? when attr.hasValue)
-                  _buildSpecRow(context, ref, equipment, def, attr, units),
+              // The specification, a regulator set's first-stage values
+              // from its first stage (issue #5807).
+              FirstStagesBuilder(
+                item: equipment,
+                session: _session,
+                builder: (context, stages) => _buildSpecs(
+                  context,
+                  ref,
+                  equipment,
+                  units,
+                  stages: stages,
+                  showsInstallAge: showsInstallAge,
+                ),
+              ),
               // The item's colour (issue #2326): its own row with a swatch,
               // only when the stored value is a colour code and the type has
               // a colour. On a type without one it shows as a custom field
@@ -538,6 +533,70 @@ extension _EquipmentDetailSections on _EquipmentDetailContent {
         ],
       ),
     );
+  }
+
+  /// Curated specs in catalog order. The purchase group is held back to the
+  /// purchase block, and the install date to the installed-in row while it
+  /// shows one.
+  ///
+  /// [stages] are the first stages a regulator is assembled from, null
+  /// while they are being read. With any, the first-stage values are
+  /// theirs, in blocks after the item's own.
+  Widget _buildSpecs(
+    BuildContext context,
+    WidgetRef ref,
+    EquipmentItem equipment,
+    UnitFormatter units, {
+    required List<EquipmentItem>? stages,
+    required bool showsInstallAge,
+  }) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      for (final def
+          in EquipmentAttributeCatalog.attributesFor(equipment.type).where(
+            (d) =>
+                d.group == AttributeGroup.spec &&
+                !(showsInstallAge &&
+                    d.key == EquipmentAttrKeys.installedDate) &&
+                !((stages == null || stages.isNotEmpty) &&
+                    kFirstStageSpecKeys.contains(d.key)) &&
+                // A DIN thread only under a DIN connection (#5808).
+                attributeDependencyMet(d, equipment.attrText),
+          ))
+        if (equipment.attributes.firstWhereOrNull(
+              (a) => !a.isCustom && a.key == def.key,
+            )
+            case final attr? when attr.hasValue)
+          _buildSpecRow(context, ref, equipment, def, attr, units),
+      if (stages != null && stages.isNotEmpty)
+        FirstStageSpecsSection(
+          set: equipment,
+          stages: stages,
+          units: units,
+          onMove: () => _moveToFirstStage(context, stages),
+        ),
+    ],
+  );
+
+  /// Moves the set's own first-stage values to [stages], once the diver has
+  /// settled what to keep where the two differ: starts editing if the page
+  /// is locked, opens Details and holds the change for Save. Dismissing the
+  /// question leaves the page as it was.
+  Future<void> _moveToFirstStage(
+    BuildContext context,
+    List<EquipmentItem> stages,
+  ) async {
+    final targets = await chooseFirstStageMove(
+      context,
+      set: equipment,
+      stages: stages,
+    );
+    if (targets == null || !host.mounted) return;
+    final controller = host.editController..unlock(equipment);
+    final session = controller.session;
+    if (session == null) return;
+    holdFirstStageMove(session, targets);
+    controller.openCard(GearItemCardId.details.name, focus: false);
   }
 
   /// A curated spec's row. A value the diver took as an estimate from a

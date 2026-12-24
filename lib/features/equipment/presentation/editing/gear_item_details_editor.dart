@@ -11,9 +11,11 @@ import 'package:submersion/features/equipment/domain/constants/equipment_attribu
 import 'package:submersion/features/equipment/domain/constants/equipment_fitting.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/services/first_stage_specs.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_pick.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_first_stage_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_ownership_end_field.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_status_change.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
@@ -21,6 +23,9 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_p
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_owned_for.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_attribute_form_section.dart';
+import 'package:submersion/features/equipment/presentation/widgets/first_stage_move_sheet.dart';
+import 'package:submersion/features/equipment/presentation/widgets/first_stage_specs_section.dart';
+import 'package:submersion/features/equipment/presentation/widgets/first_stages_builder.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_name_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_offer_line.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_value_estimate_line.dart';
@@ -176,6 +181,17 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
   void _attributeCleared(String key) =>
       _session.set(gearAttributeField(key), null);
 
+  /// Holds the set's own first-stage values for [stages], once the diver
+  /// has settled what to keep where the two differ.
+  Future<void> _moveToFirstStage(List<EquipmentItem> stages) async {
+    final targets = await chooseFirstStageMove(
+      context,
+      set: _session.working,
+      stages: stages,
+    );
+    if (targets != null) holdFirstStageMove(_session, targets);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -204,33 +220,36 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
             }
           }
         }
-        Widget attributeSection(AttributeGroup group) =>
-            EquipmentAttributeFormSection(
-              // A catalogue review sets values the inputs took once: a new
-              // revision rebuilds them (issue #5118).
-              key: ValueKey(
-                'gear-attrs-${group.name}-${type.name}-'
-                '${gearCatalogueRevision(_session)}',
-              ),
-              type: type,
-              group: group,
-              values: attributes,
-              units: units,
-              onChanged: _attributeChanged,
-              onCleared: _attributeCleared,
-              estimateOffers: estimateOffers,
-              estimatedFrom: estimatedFrom,
-              onUseEstimate: (estimate) =>
-                  holdGearValueEstimate(_session, estimate),
-              fieldOverrides: {
-                // Who sold it: a buddy, a dive centre or a typed name
-                // (issue #5140).
-                EquipmentAttrKeys.retailer: EquipmentSellerField(
-                  value: _session.valueOf(gearSellerField),
-                  onChanged: (v) => _session.set(gearSellerField, v),
-                ),
-              },
-            );
+        Widget attributeSection(
+          AttributeGroup group, {
+          Set<String> hiddenKeys = const {},
+        }) => EquipmentAttributeFormSection(
+          // A catalogue review sets values the inputs took once: a new
+          // revision rebuilds them (issue #5118).
+          key: ValueKey(
+            'gear-attrs-${group.name}-${type.name}-'
+            '${gearCatalogueRevision(_session)}',
+          ),
+          type: type,
+          group: group,
+          values: attributes,
+          units: units,
+          onChanged: _attributeChanged,
+          onCleared: _attributeCleared,
+          estimateOffers: estimateOffers,
+          estimatedFrom: estimatedFrom,
+          onUseEstimate: (estimate) =>
+              holdGearValueEstimate(_session, estimate),
+          hiddenKeys: hiddenKeys,
+          fieldOverrides: {
+            // Who sold it: a buddy, a dive centre or a typed name
+            // (issue #5140).
+            EquipmentAttrKeys.retailer: EquipmentSellerField(
+              value: _session.valueOf(gearSellerField),
+              onChanged: (v) => _session.set(gearSellerField, v),
+            ),
+          },
+        );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -289,7 +308,35 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
             // The catalogue has the model typed (issue #5118).
             GearCatalogueOfferLine(session: _session),
             const SizedBox(height: 16),
-            attributeSection(AttributeGroup.spec),
+            // A regulator set has its first stage's connection, ports and
+            // ratings, read only, in place of the inputs (issue #5807).
+            FirstStagesBuilder(
+              item: working,
+              session: _session,
+              builder: (context, stages) {
+                final firstStages = stages ?? const <EquipmentItem>[];
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    attributeSection(
+                      AttributeGroup.spec,
+                      hiddenKeys: {
+                        if (firstStages.isNotEmpty) ...kFirstStageSpecKeys,
+                      },
+                    ),
+                    if (firstStages.isNotEmpty) ...[
+                      FirstStageSpecsSection(
+                        set: working,
+                        stages: firstStages,
+                        units: units,
+                        onMove: () => _moveToFirstStage(firstStages),
+                      ),
+                      const SizedBox(height: Spacing.s16),
+                    ],
+                  ],
+                );
+              },
+            ),
             // The item's colour and its place on the figure (#2326, #4493).
             attributeSection(AttributeGroup.appearance),
             // A serial once the gear is in hand (#2025).

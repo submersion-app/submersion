@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/gas_mix_display.dart';
@@ -101,6 +102,8 @@ class ApplyConfigurationConfirmDialog extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final theme = Theme.of(context);
+    int numberOf(OverwriteTank change) =>
+        tanks.indexWhere((t) => t.id == change.tankId) + 1;
 
     return AlertDialog(
       title: Text(l10n.cylinderConfigs_overwriteTitle),
@@ -110,11 +113,11 @@ class ApplyConfigurationConfirmDialog extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l10n.cylinderConfigs_overwriteBody(configName)),
-            for (final change in overwrites) ...[
+            for (final change in overwrites.sortedBy<num>(numberOf)) ...[
               const SizedBox(height: 12),
               Text(
                 l10n.cylinderConfigs_overwriteTank(
-                  tanks.indexWhere((t) => t.id == change.tankId) + 1,
+                  numberOf(change),
                   change.tankRole.localizedName(l10n),
                 ),
                 style: theme.textTheme.titleSmall,

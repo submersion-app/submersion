@@ -28,12 +28,21 @@ class GearCataloguePair {
     required this.record,
     required this.kind,
     required this.offer,
+    this.firstStages = const [],
   });
 
   final EquipmentItem item;
   final EquipmentCatalogueRecord record;
   final GearPairKind kind;
   final CatalogueOffer offer;
+
+  /// The first stages a regulator set was made of when it was paired (issue
+  /// #5807). Empty for any other item.
+  final List<EquipmentItem> firstStages;
+
+  /// The one first stage [offer] compares with and applying it writes to,
+  /// or null when the item's own values are.
+  EquipmentItem? get firstStage => firstStageFor(record, firstStages);
 
   /// The item, the record, the fields offered ticked and each update with
   /// its new value. A record that later offers more, or changes a value
@@ -62,18 +71,29 @@ class GearCataloguePair {
 /// has a value for a field the item has empty (Same model), or has changed
 /// a value the item holds since the diver last saw it (Updated, issue
 /// #5218). Records the diver said are not the item are never offered.
+///
+/// [firstStages] holds each regulator set's first stages, by its id: what
+/// the set has is then theirs (issue #5807, [offerForGear]).
 List<GearCataloguePair> findGearCataloguePairs(
   List<EquipmentItem> items,
-  EquipmentCatalogue catalogue,
-) {
-  final pairs = [for (final item in items) ?_pairFor(item, catalogue)];
+  EquipmentCatalogue catalogue, {
+  Map<String, List<EquipmentItem>> firstStages = const {},
+}) {
+  final pairs = [
+    for (final item in items)
+      ?_pairFor(item, catalogue, firstStages[item.id] ?? const []),
+  ];
   return pairs.sorted((a, b) {
     final byName = compareTextForSort(a.item.name, b.item.name);
     return byName != 0 ? byName : a.item.id.compareTo(b.item.id);
   });
 }
 
-GearCataloguePair? _pairFor(EquipmentItem item, EquipmentCatalogue catalogue) {
+GearCataloguePair? _pairFor(
+  EquipmentItem item,
+  EquipmentCatalogue catalogue,
+  List<EquipmentItem> firstStages,
+) {
   final linked = item.catalogueId;
   if (linked != null) {
     final record = catalogue.byId(linked);
@@ -82,13 +102,19 @@ GearCataloguePair? _pairFor(EquipmentItem item, EquipmentCatalogue catalogue) {
         !catalogueNamesRecord(item, record, catalogue)) {
       return null;
     }
-    final offer = offerFor(item, record, catalogueDate: catalogue.generatedAt);
+    final offer = offerForGear(
+      item,
+      record,
+      firstStages: firstStages,
+      catalogueDate: catalogue.generatedAt,
+    );
     if (offer.tickedByDefault == 0 && !offer.hasUpdates) return null;
     return GearCataloguePair(
       item: item,
       record: record,
       kind: offer.hasUpdates ? GearPairKind.updated : GearPairKind.sameModel,
       offer: offer,
+      firstStages: firstStages,
     );
   }
   final (record, kind) = _match(item, catalogue);
@@ -97,7 +123,13 @@ GearCataloguePair? _pairFor(EquipmentItem item, EquipmentCatalogue catalogue) {
     item: item,
     record: record,
     kind: kind,
-    offer: offerFor(item, record, catalogueDate: catalogue.generatedAt),
+    offer: offerForGear(
+      item,
+      record,
+      firstStages: firstStages,
+      catalogueDate: catalogue.generatedAt,
+    ),
+    firstStages: firstStages,
   );
 }
 
