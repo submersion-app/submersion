@@ -33,6 +33,7 @@
 		C507DEAA18B2C2BBCAA8F79D /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 777A6CC8C816F9057D0180DB /* Pods_Runner.framework */; };
 		DEAD1234BEEF56780011AABC /* MetadataWriteHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEAD1234BEEF56780011AABB /* MetadataWriteHandler.swift */; };
 		E9F0A1B42F0D4567001F5061 /* LocalMediaHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9F0A1B32F0D4567001F5061 /* LocalMediaHandler.swift */; };
+		C0DE558900000000000000A2 /* BookmarkFacts.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0DE558900000000000000A1 /* BookmarkFacts.swift */; };
 		DEAD1234BEEF56780022AABC /* PhotoMetadataHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = DEAD1234BEEF56780022AABB /* PhotoMetadataHandler.swift */; };
 		BB05C0DEBB05C0DE00000012 /* BackupBookmarkHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = BB05C0DEBB05C0DE00000011 /* BackupBookmarkHandler.swift */; };
 		5E5C0DE05E5C0DE000000012 /* SystemProxyHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E5C0DE05E5C0DE000000011 /* SystemProxyHandler.swift */; };
@@ -111,6 +112,7 @@
 		AABBCC001122334455667789 /* SecurityScopedBookmarkHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SecurityScopedBookmarkHandler.swift; sourceTree = "<group>"; };
 		DEAD1234BEEF56780011AABB /* MetadataWriteHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MetadataWriteHandler.swift; sourceTree = "<group>"; };
 		E9F0A1B32F0D4567001F5061 /* LocalMediaHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalMediaHandler.swift; sourceTree = "<group>"; };
+		C0DE558900000000000000A1 /* BookmarkFacts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BookmarkFacts.swift; sourceTree = "<group>"; };
 		DEAD1234BEEF56780022AABB /* PhotoMetadataHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoMetadataHandler.swift; sourceTree = "<group>"; };
 		BB05C0DEBB05C0DE00000011 /* BackupBookmarkHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupBookmarkHandler.swift; sourceTree = "<group>"; };
 		5E5C0DE05E5C0DE000000011 /* SystemProxyHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemProxyHandler.swift; sourceTree = "<group>"; };
@@ -237,6 +239,7 @@
 				F00D1234ABCDEF0011223344 /* ICloudContainerHandler.swift */,
 				DEAD1234BEEF56780011AABB /* MetadataWriteHandler.swift */,
 				E9F0A1B32F0D4567001F5061 /* LocalMediaHandler.swift */,
+				C0DE558900000000000000A1 /* BookmarkFacts.swift */,
 				DEAD1234BEEF56780022AABB /* PhotoMetadataHandler.swift */,
 				BB05C0DEBB05C0DE00000011 /* BackupBookmarkHandler.swift */,
 				5E5C0DE05E5C0DE000000011 /* SystemProxyHandler.swift */,
@@ -543,6 +546,7 @@
 				DEAD1234BEEF56780011AABC /* MetadataWriteHandler.swift in Sources */,
 				DEAD1234BEEF56780022AABC /* PhotoMetadataHandler.swift in Sources */,
 				E9F0A1B42F0D4567001F5061 /* LocalMediaHandler.swift in Sources */,
+				C0DE558900000000000000A2 /* BookmarkFacts.swift in Sources */,
 				BB05C0DEBB05C0DE00000012 /* BackupBookmarkHandler.swift in Sources */,
 				5E5C0DE05E5C0DE000000012 /* SystemProxyHandler.swift in Sources */,
 				D5A6E570D5A6E57000000012 /* DeviceStorageHandler.swift in Sources */,

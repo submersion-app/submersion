@@ -86,6 +86,8 @@ class UnavailableMediaMessage extends StatelessWidget {
     // allowed (spec 6.3), which is not the same as no access at all.
     UnavailableKind.accessDenied when d.limitedAccess =>
       Icons.photo_library_outlined,
+    // One linked file, not the photo library (issue #5589).
+    UnavailableKind.accessDenied when d.deniedFile => Icons.lock_outline,
     UnavailableKind.accessDenied => Icons.no_photography_outlined,
   };
 
@@ -113,6 +115,8 @@ class UnavailableMediaMessage extends StatelessWidget {
         l10n.media_unavailablePlaceholder_stillFetching,
       UnavailableKind.accessDenied when d.limitedAccess =>
         l10n.media_unavailablePlaceholder_limitedAccess,
+      UnavailableKind.accessDenied when d.deniedFile =>
+        l10n.media_unavailablePlaceholder_fileAccessDenied,
       UnavailableKind.accessDenied =>
         l10n.media_unavailablePlaceholder_accessDenied,
     };

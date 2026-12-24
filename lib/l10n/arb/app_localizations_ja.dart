@@ -44781,6 +44781,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '写真ライブラリへのアクセス権がありません';
 
   @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'このファイルへのアクセス権がありません';
+
+  @override
   String get media_unavailablePlaceholder_limitedAccess => '許可された写真に含まれていません';
 
   @override

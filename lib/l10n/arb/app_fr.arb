@@ -13170,6 +13170,7 @@
   "media_unavailablePlaceholder_volumeOffline": "Volume non monté",
   "media_unavailablePlaceholder_stillFetching": "Chargement en cours. Touchez pour réessayer.",
   "media_unavailablePlaceholder_accessDenied": "Aucun accès à la photothèque",
+  "media_unavailablePlaceholder_fileAccessDenied": "Aucun accès à ce fichier",
   "media_unavailablePlaceholder_limitedAccess": "Hors des photos autorisées",
   "media_limitedAccess_allowFullAccess": "Autoriser l'accès complet",
   "media_limitedAccess_choosePhotoAgain": "Choisir à nouveau la photo",

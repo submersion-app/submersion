@@ -13170,6 +13170,7 @@
   "media_unavailablePlaceholder_volumeOffline": "Volume niet gekoppeld",
   "media_unavailablePlaceholder_stillFetching": "Nog aan het laden. Tik om opnieuw te proberen.",
   "media_unavailablePlaceholder_accessDenied": "Geen toegang tot fotobibliotheek",
+  "media_unavailablePlaceholder_fileAccessDenied": "Geen toegang tot dit bestand",
   "media_unavailablePlaceholder_limitedAccess": "Niet bij de toegestane foto's",
   "media_limitedAccess_allowFullAccess": "Volledige toegang toestaan",
   "media_limitedAccess_choosePhotoAgain": "Foto opnieuw kiezen",

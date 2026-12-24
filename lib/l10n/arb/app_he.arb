@@ -13170,6 +13170,7 @@
   "media_unavailablePlaceholder_volumeOffline": "הכונן אינו מחובר",
   "media_unavailablePlaceholder_stillFetching": "עדיין נטען. הקש כדי לנסות שוב.",
   "media_unavailablePlaceholder_accessDenied": "אין גישה לספריית התמונות",
+  "media_unavailablePlaceholder_fileAccessDenied": "אין גישה לקובץ הזה",
   "media_unavailablePlaceholder_limitedAccess": "לא בין התמונות המורשות",
   "media_limitedAccess_allowFullAccess": "אפשר גישה מלאה",
   "media_limitedAccess_choosePhotoAgain": "בחר את התמונה שוב",

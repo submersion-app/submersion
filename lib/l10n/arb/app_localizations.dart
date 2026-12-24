@@ -72716,6 +72716,12 @@ abstract class AppLocalizations {
   /// **'No photo library access'**
   String get media_unavailablePlaceholder_accessDenied;
 
+  /// No description provided for @media_unavailablePlaceholder_fileAccessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'No access to this file'**
+  String get media_unavailablePlaceholder_fileAccessDenied;
+
   /// No description provided for @media_unavailablePlaceholder_limitedAccess.
   ///
   /// In en, this message translates to:

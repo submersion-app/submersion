@@ -46843,6 +46843,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Sem acesso à biblioteca de fotos';
 
   @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'Sem acesso a este arquivo';
+
+  @override
   String get media_unavailablePlaceholder_limitedAccess =>
       'Fora das fotos permitidas';
 

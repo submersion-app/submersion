@@ -13170,6 +13170,7 @@
   "media_unavailablePlaceholder_volumeOffline": "A kötet nincs csatlakoztatva",
   "media_unavailablePlaceholder_stillFetching": "Még töltődik. Koppintson az újrapróbálkozáshoz.",
   "media_unavailablePlaceholder_accessDenied": "Nincs hozzáférés a fotókönyvtárhoz",
+  "media_unavailablePlaceholder_fileAccessDenied": "Nincs hozzáférés ehhez a fájlhoz",
   "media_unavailablePlaceholder_limitedAccess": "Nincs az engedélyezett fotók között",
   "media_limitedAccess_allowFullAccess": "Teljes hozzáférés engedélyezése",
   "media_limitedAccess_choosePhotoAgain": "Fotó újbóli kiválasztása",

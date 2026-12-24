@@ -46591,6 +46591,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nincs hozzáférés a fotókönyvtárhoz';
 
   @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'Nincs hozzáférés ehhez a fájlhoz';
+
+  @override
   String get media_unavailablePlaceholder_limitedAccess =>
       'Nincs az engedélyezett fotók között';
 

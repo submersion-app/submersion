@@ -36,3 +36,72 @@ class RunnerTests: XCTestCase {
     XCTAssertFalse(windowFillsScreen(CGSize(width: 669, height: 470), screen: inner))
   }
 }
+
+/// What a failed read of a linked file reports (issue #5589).
+class BookmarkFactsTests: XCTestCase {
+  private var folder: URL!
+
+  override func setUpWithError() throws {
+    folder = FileManager.default.temporaryDirectory
+      .appendingPathComponent("BookmarkFacts-\(UUID().uuidString)")
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+  }
+
+  override func tearDownWithError() throws {
+    try FileManager.default.removeItem(at: folder)
+  }
+
+  private func write(_ name: String) throws -> URL {
+    let file = folder.appendingPathComponent(name)
+    try Data([1, 2, 3]).write(to: file)
+    return file
+  }
+
+  func testADeletedFileReportsItsCodeAndWhereItWas() throws {
+    let file = try write("reef.jpg")
+    let blob = try file.bookmarkData()
+    try FileManager.default.removeItem(at: file)
+
+    var stale = false
+    XCTAssertThrowsError(
+      try URL(resolvingBookmarkData: blob, bookmarkDataIsStale: &stale)
+    ) { error in
+      let facts = BookmarkFacts.details(of: error, blob: blob)
+      XCTAssertEqual(facts["domain"] as? String, NSCocoaErrorDomain)
+      XCTAssertEqual(facts["code"] as? Int, NSFileNoSuchFileError)
+      XCTAssertEqual((facts["path"] as? String)?.hasSuffix("/reef.jpg"), true)
+      checkVolume(facts)
+    }
+  }
+
+  private func checkVolume(_ facts: [String: Any]) {
+    XCTAssertNil(facts["volumeIsMounted"])
+  }
+
+  func testAnUnderlyingPosixCodeIsReported() {
+    let pipe = NSError(domain: NSPOSIXErrorDomain, code: Int(EPIPE))
+    let error = NSError(
+      domain: NSCocoaErrorDomain, code: NSFileReadUnknownError,
+      userInfo: [NSUnderlyingErrorKey: pipe])
+
+    let facts = BookmarkFacts.details(of: error, blob: Data())
+
+    XCTAssertEqual(facts["code"] as? Int, NSFileReadUnknownError)
+    XCTAssertEqual(facts["posixCode"] as? Int, Int(EPIPE))
+    XCTAssertNil(facts["path"])
+  }
+
+  func testOpensAFileThatIsThere() throws {
+    XCTAssertNoThrow(try BookmarkFacts.open(try write("reef.jpg")))
+  }
+
+  func testAFileThatRefusesAccessSaysSo() throws {
+    let file = try write("locked.jpg")
+    try FileManager.default.setAttributes([.posixPermissions: 0], ofItemAtPath: file.path)
+
+    XCTAssertThrowsError(try BookmarkFacts.open(file)) { error in
+      let facts = BookmarkFacts.details(of: error, blob: Data())
+      XCTAssertEqual(facts["posixCode"] as? Int, Int(EACCES))
+    }
+  }
+}

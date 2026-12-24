@@ -28697,6 +28697,7 @@
   "media_unavailablePlaceholder_volumeOffline": "Volume not mounted",
   "media_unavailablePlaceholder_stillFetching": "Still loading. Tap to retry.",
   "media_unavailablePlaceholder_accessDenied": "No photo library access",
+  "media_unavailablePlaceholder_fileAccessDenied": "No access to this file",
   "media_unavailablePlaceholder_limitedAccess": "Not in your allowed photos",
   "media_limitedAccess_allowFullAccess": "Allow full access",
   "media_limitedAccess_choosePhotoAgain": "Choose photo again",
