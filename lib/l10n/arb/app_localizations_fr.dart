@@ -7713,6 +7713,80 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveCenters_field_logo => 'Logo';
 
   @override
+  String get diveCenters_field_stamp => 'Tampon';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'Ajuster le tampon';
+
+  @override
+  String get diveCenters_stamp_photo => 'Photo';
+
+  @override
+  String get diveCenters_stamp_traced => 'Tampon vectorisé';
+
+  @override
+  String get diveCenters_stamp_ink => 'Encre';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'Plus clair';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'Plus marqué';
+
+  @override
+  String get diveCenters_stamp_paperLines => 'Retirer les lignes du papier';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'Exclut du tampon les lignes, quadrillages et cadres imprimés.';
+
+  @override
+  String get diveCenters_stamp_color => 'Couleur de l\'encre';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'Comme sur la photo';
+
+  @override
+  String get diveCenters_stamp_color_black => 'Noir';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'Bleu';
+
+  @override
+  String get diveCenters_stamp_color_red => 'Rouge';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'Violet';
+
+  @override
+  String get diveCenters_stamp_tracing => 'Vectorisation du tampon';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'Aucun tampon trouvé sur cette photo. Essayez avec plus de lumière, ou recadrez plus près du tampon.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'Ce tampon contient trop de détails pour être enregistré. Recadrez plus près du tampon, ou déplacez Encre vers Plus clair.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'Impossible de lire cette photo. Essayez une autre photo.';
+
+  @override
+  String get diveCenters_stamp_add => 'Ajouter un tampon';
+
+  @override
+  String get diveCenters_stamp_replace => 'Remplacer le tampon';
+
+  @override
+  String get diveCenters_stamp_remove => 'Supprimer le tampon';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'Photographiez le tampon que ce centre de plongée appose dans votre carnet. Il est imprimé dans le carnet PDF si vous exportez avec le modèle Détaillé et activez Inclure les zones de vérification et Imprimer les tampons des centres de plongée.';
+
+  @override
   String get diveCenters_map_addCoordinatesHint =>
       'Ajoutez des coordonnées à vos centres de plongée pour les voir sur la carte';
 
@@ -26846,6 +26920,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Détails de l\'équipement';
 
   @override
+  String get settings_appearance_header_tripDetails => 'Détails du voyage';
+
+  @override
+  String get settings_appearance_autoTripCover => 'Photo de voyage automatique';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'Afficher une des photos du voyage en haut de sa page jusqu\'à ce que vous choisissiez une photo de couverture';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'Sections du détail d\'équipement';
 
@@ -30388,6 +30472,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_conflict_field_logo => 'Logo';
 
   @override
+  String get settings_conflict_field_stampSvg => 'Tampon';
+
+  @override
   String get settings_conflict_field_photoBack => 'Verso de la carte';
 
   @override
@@ -30889,6 +30976,10 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'Drapeaux des pays (voyages)';
+
+  @override
+  String get settings_conflict_field_autoTripCover =>
+      'Photo de voyage automatique';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -39617,6 +39708,14 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ajouter des cases tampon et signature pour la vérification';
 
   @override
+  String get transfer_pdfExport_printCenterStamps =>
+      'Imprimer les tampons des centres de plongée';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'Remplir la case tampon avec le tampon enregistré du centre de plongée';
+
+  @override
   String get transfer_pdfExport_languageHeader => 'Langue';
 
   @override
@@ -46929,8 +47028,8 @@ class AppLocalizationsFr extends AppLocalizations {
       'Quand un appareil associé est ouvert à proximité, par Bluetooth';
 
   @override
-  String get settings_nearby_linuxNote =>
-      'Les autres appareils ne peuvent pas trouver cet ordinateur : il se synchronise donc avec tout appareil à proximité, sauf un autre ordinateur Linux';
+  String get settings_nearby_notFindableNote =>
+      'Les autres appareils ne peuvent pas trouver le Bluetooth de cet ordinateur : il se synchronise donc avec tout appareil à proximité, sauf un autre ordinateur comme celui-ci';
 
   @override
   String get settings_nearby_pair => 'Associer un appareil';
@@ -70809,6 +70908,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get media_cover_choose => 'Choisir la photo de couverture';
 
   @override
+  String get media_cover_automatic => 'Choisie automatiquement';
+
+  @override
   String get media_cover_remove => 'Retirer la photo de couverture';
 
   @override
@@ -75772,6 +75874,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Binômes : regroupement';
 
   @override
+  String get settings_conflict_field_buddyPickerSort =>
+      'Sélection des binômes : tri';
+
+  @override
   String get settings_conflict_field_appliesToBuddies =>
       'Proposée pour les binômes';
 
@@ -76126,6 +76232,145 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'États-Unis';
+
+  @override
+  String get diveDay_title => 'Journée de plongée';
+
+  @override
+  String get diveDay_start => 'Commencer la journée';
+
+  @override
+  String get diveDay_end => 'Terminer la journée';
+
+  @override
+  String get diveDay_status_notRecording => 'Pas d\'enregistrement';
+
+  @override
+  String diveDay_inSince(String time) {
+    return 'Dans l\'eau depuis $time';
+  }
+
+  @override
+  String diveDay_surfaceInterval(String duration) {
+    return 'En surface depuis $duration';
+  }
+
+  @override
+  String get diveDay_chooseDiver =>
+      'Choisissez un plongeur pour marquer des plongées.';
+
+  @override
+  String get diveDay_locationOff =>
+      'La localisation est désactivée : les plongées sont marquées avec leur heure seulement, sans position.';
+
+  @override
+  String get diveDay_locationDenied =>
+      'Submersion ne peut pas utiliser votre position : les plongées sont marquées avec leur heure seulement, sans position. Autorisez-la dans les réglages du système.';
+
+  @override
+  String get diveDay_saveFailed => 'L\'enregistrement a échoué. Réessayez.';
+
+  @override
+  String diveDay_diveNumber(int number) {
+    return 'Plongée $number';
+  }
+
+  @override
+  String get diveDay_dive_inWater => 'Dans l\'eau';
+
+  @override
+  String get diveDay_dive_position => 'Position enregistrée';
+
+  @override
+  String get diveDay_dive_noPosition => 'Pas de position';
+
+  @override
+  String diveDay_dive_debriefProgress(int answered, int total) {
+    return 'Débriefing $answered sur $total';
+  }
+
+  @override
+  String get diveDay_dive_open => 'Ouvrir la plongée';
+
+  @override
+  String get diveDay_summary_dives => 'Plongées';
+
+  @override
+  String get diveDay_summary_withPosition => 'Avec position';
+
+  @override
+  String get diveDay_summary_awaitingDownload => 'En attente de téléchargement';
+
+  @override
+  String get diveDay_downloadFromComputer => 'Télécharger depuis l\'ordinateur';
+
+  @override
+  String get diveDay_saveSpot => 'Enregistrer cet endroit comme site';
+
+  @override
+  String get diveDay_noFix =>
+      'Pas encore de position. Vérifiez que la localisation est activée et que le ciel est dégagé.';
+
+  @override
+  String diveDay_debrief_progress(int current, int total) {
+    return '$current sur $total';
+  }
+
+  @override
+  String get diveDay_debrief_visibility => 'Comment était la visibilité ?';
+
+  @override
+  String get diveDay_debrief_current => 'Quelle était la force du courant ?';
+
+  @override
+  String get diveDay_debrief_swell => 'Quelle était la houle ?';
+
+  @override
+  String get diveDay_debrief_rating => 'Comment était la plongée ?';
+
+  @override
+  String get diveDay_debrief_note => 'Quelque chose à retenir ?';
+
+  @override
+  String get diveDay_debrief_noteHint => 'Quelques mots sur la plongée';
+
+  @override
+  String get diveDay_debrief_noteAdded =>
+      'Ajouté aux notes que cette plongée a déjà.';
+
+  @override
+  String get diveDay_debrief_back => 'Retour';
+
+  @override
+  String get diveDay_debrief_skip => 'Passer';
+
+  @override
+  String get diveDay_debrief_close => 'Fermer le débriefing';
+
+  @override
+  String get diveDay_debrief_done => 'Terminé';
+
+  @override
+  String diveDay_debrief_stars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count étoiles',
+      one: '$count étoile',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveDay_debrief_gone =>
+      'Cette plongée n\'est plus dans votre carnet.';
+
+  @override
+  String get diveDay_open => 'Ouvrir la journée de plongée';
+
+  @override
+  String get diveDay_addSheet_subtitle =>
+      'De gros boutons pour marquer les plongées et noter les conditions sur le site';
 
   @override
   String get voiceActions_lastDive_today => 'Aujourd\'hui';

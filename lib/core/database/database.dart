@@ -389,7 +389,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 481;
+  static const int currentSchemaVersion = 530;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2231,11 +2231,28 @@ class AppDatabase extends _$AppDatabase {
     // it (#6070); numbered 480: open PRs claim up to 477, and two of them
     // must move past it.
     480,
-    // v481: dive_centers.opening_hours (issue #4667). A nullable column an
+    // v491: diver_settings.buddy_picker_sort, the order the diver left the
+    // Select Buddies sheet in (issue #6026). A nullable column an older peer
+    // omits, no backfill; the floor does not move. Numbered 491: main is at
+    // 480, open PRs that must pass it will take the next few, and open #6110
+    // claims 492.
+    491,
+    // v500: dive_centers.stamp_svg, a dive center's stamp as a one-colour
+    // SVG (issue #6013). Nullable, no backfill; the floor does not move.
+    // Renumbered five times as main passed it, last from 485 (#6065);
+    // numbered 500: open pull requests claim 492 to 495, and others that
+    // main has passed will take the next few.
+    500,
+    // v513: diver_settings.auto_trip_cover, whether a trip with no chosen
+    // cover shows one of its own photos (issue #6062). Not null, default
+    // true; the floor does not move. Numbered 513: main holds 500, and open
+    // PRs that main has passed will take the next few.
+    513,
+    // v530: dive_centers.opening_hours (issue #4667). A nullable column an
     // older peer omits, no backfill; the floor does not move. Renumbered
-    // from 474 as main passed it (#6070); numbered 481: open work claims
-    // 469 to 480.
-    481,
+    // from 474 as main passed it, last by #6064; numbered 530: main holds
+    // 513 and open #6076 claims 520.
+    530,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

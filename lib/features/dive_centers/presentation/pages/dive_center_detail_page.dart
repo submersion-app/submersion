@@ -51,6 +51,8 @@ import 'package:submersion/features/dive_centers/presentation/editing/dive_cente
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_photos_sitting.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_opening_hours_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_photos_section.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_stamp_section.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/stamp_view.dart';
 import 'package:submersion/features/media/domain/value_objects/dive_media_scope.dart';
 import 'package:submersion/features/media/presentation/providers/dive_center_media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/dive_scoped_media_providers.dart';

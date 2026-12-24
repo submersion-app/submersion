@@ -124,6 +124,7 @@ class CenterTableEditorEntity
       openingHours: c.openingHours,
       isPermanentlyClosed: c.isPermanentlyClosed,
       logo: c.logo,
+      stampSvg: c.stampSvg,
       pricesAsOf: c.pricesAsOf,
       createdAt: c.createdAt,
       updatedAt: c.updatedAt,

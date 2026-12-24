@@ -122,6 +122,55 @@ void main() {
       });
     });
 
+    group('stamp', () {
+      const stamp =
+          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10">'
+          '<path d="M0 0L10 0L10 10Z" fill="#1a3a8a" fill-rule="evenodd"/>'
+          '</svg>';
+
+      test('a created center keeps its stamp', () async {
+        final created = await repository.createDiveCenter(
+          createTestCenter(name: 'Blue Reef').copyWith(stampSvg: stamp),
+        );
+
+        final read = await repository.getDiveCenterById(created.id);
+        expect(read!.stampSvg, stamp);
+      });
+
+      test('updating with stampSvg null removes it', () async {
+        final created = await repository.createDiveCenter(
+          createTestCenter(name: 'Blue Reef').copyWith(stampSvg: stamp),
+        );
+
+        await repository.updateDiveCenter(created.copyWith(stampSvg: null));
+
+        final read = await repository.getDiveCenterById(created.id);
+        expect(read!.stampSvg, isNull);
+      });
+
+      test('the search results read the stamp', () async {
+        await repository.createDiveCenter(
+          createTestCenter(name: 'Blue Reef').copyWith(stampSvg: stamp),
+        );
+
+        final found = await repository.searchDiveCenters('blue');
+        expect(found.single.stampSvg, stamp);
+      });
+
+      test('dive reads carry their center stamp', () async {
+        final center = await repository.createDiveCenter(
+          createTestCenter(name: 'Blue Reef').copyWith(stampSvg: stamp),
+        );
+        final dives = DiveRepository();
+        final dive = await dives.createDive(
+          Dive(id: '', dateTime: DateTime(2024, 1, 1), diveCenter: center),
+        );
+
+        expect((await dives.getAllDives()).single.diveCenter!.stampSvg, stamp);
+        expect((await dives.getDiveById(dive.id))!.diveCenter!.stampSvg, stamp);
+      });
+    });
+
     group('createDiveCenter', () {
       test(
         'should create a new center with generated ID when ID is empty',

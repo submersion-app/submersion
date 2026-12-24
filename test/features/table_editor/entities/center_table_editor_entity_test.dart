@@ -67,6 +67,26 @@ void main() {
     expect(after.logo, [4, 5, 6]);
   });
 
+  test('editing a cell keeps the center stamp', () async {
+    await seed('c1');
+    final withStamp = (await repo.getDiveCenterById(
+      'c1',
+    ))!.copyWith(stampSvg: '<svg/>');
+    await repo.updateDiveCenter(withStamp);
+    final e = CenterTableEditorEntity(repo: repo);
+
+    await e.save(
+      {
+        'c1': [draft('c1', DiveCenterField.phone, '123', '456')],
+      },
+      {'c1': await row('c1')},
+    );
+
+    final after = (await repo.getDiveCenterById('c1'))!;
+    expect(after.phone, '456');
+    expect(after.stampSvg, '<svg/>');
+  });
+
   test('editing a cell keeps the opening hours', () async {
     await seed('c1');
     final hours = OpeningHours(alwaysOpen: true, note: 'Ring the bell');

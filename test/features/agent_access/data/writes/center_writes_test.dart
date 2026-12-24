@@ -76,6 +76,23 @@ void main() {
     expect(row.logo, [7, 7, 7]);
   });
 
+  test('an agent update keeps the center stamp', () async {
+    final id = await center({'name': 'Reef Divers', 'city': 'Dahab'});
+    await (db.update(db.diveCenters)..where((c) => c.id.equals(id))).write(
+      const DiveCentersCompanion(stampSvg: Value('<svg/>')),
+    );
+
+    await h.run([
+      updateOp('centers', id, {'city': 'Sharm'}),
+    ]);
+
+    final row = await (db.select(
+      db.diveCenters,
+    )..where((c) => c.id.equals(id))).getSingle();
+    expect(row.city, 'Sharm');
+    expect(row.stampSvg, '<svg/>');
+  });
+
   test('opening hours are written, kept by another edit and cleared '
       '(#4667)', () async {
     const hours = {

@@ -6,11 +6,13 @@ import 'package:submersion/features/dive_centers/presentation/editing/dive_cente
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_fields.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_header_card_editor.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_map_card_editor.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_stamp_card_editor.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_fill_hours_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_photos_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_tags_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/prices_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/rental_gear_section.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/stamp_view.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -120,6 +122,16 @@ final Map<DiveCenterCardId, EditCard<DiveCenter>> diveCenterEditCards = {
     editorBuilder: (context, session) =>
         DiveCenterPhotosSection(center: session.working, editing: session),
   ),
+  // The center's stamp (issue #6013); empty while there is none it can
+  // draw.
+  DiveCenterCardId.stamp: EditCard<DiveCenter>(
+    id: DiveCenterCardId.stamp.name,
+    title: (context) =>
+        DiveCenterCardId.stamp.localizedDisplayName(context.l10n),
+    isEmpty: (c) => drawableStamp(c.stampSvg) == null,
+    editorBuilder: (context, session) =>
+        DiveCenterStampCardEditor(session: session),
+  ),
   DiveCenterCardId.documents: EditCard<DiveCenter>(
     id: DiveCenterCardId.documents.name,
     title: (context) =>
@@ -140,6 +152,7 @@ const List<DiveCenterCardId> diveCenterOptionalCards = [
   DiveCenterCardId.contact,
   DiveCenterCardId.openingHours,
   DiveCenterCardId.notes,
+  DiveCenterCardId.stamp,
 ];
 
 /// The Notes card's editor, as Markdown.

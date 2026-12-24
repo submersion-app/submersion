@@ -7656,6 +7656,80 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveCenters_field_logo => 'Logo';
 
   @override
+  String get diveCenters_field_stamp => 'Stempel';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'Stempel aanpassen';
+
+  @override
+  String get diveCenters_stamp_photo => 'Foto';
+
+  @override
+  String get diveCenters_stamp_traced => 'Overgetrokken stempel';
+
+  @override
+  String get diveCenters_stamp_ink => 'Inkt';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'Lichter';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'Vetter';
+
+  @override
+  String get diveCenters_stamp_paperLines => 'Papierlijnen verwijderen';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'Laat lijnen, ruitjes en gedrukte kaders weg uit de stempel.';
+
+  @override
+  String get diveCenters_stamp_color => 'Inktkleur';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'Zoals gefotografeerd';
+
+  @override
+  String get diveCenters_stamp_color_black => 'Zwart';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'Blauw';
+
+  @override
+  String get diveCenters_stamp_color_red => 'Rood';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'Paars';
+
+  @override
+  String get diveCenters_stamp_tracing => 'Stempel wordt overgetrokken';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'Geen stempel gevonden op deze foto. Probeer meer licht, of snijd dichter rond de stempel bij.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'Deze stempel heeft te veel details om op te slaan. Snijd dichter rond de stempel bij, of schuif Inkt richting Lichter.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'Deze foto kan niet worden gelezen. Probeer een andere foto.';
+
+  @override
+  String get diveCenters_stamp_add => 'Stempel toevoegen';
+
+  @override
+  String get diveCenters_stamp_replace => 'Stempel vervangen';
+
+  @override
+  String get diveCenters_stamp_remove => 'Stempel verwijderen';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'Fotografeer de stempel die dit duikcentrum in je logboek zet. Hij wordt in het PDF-logboek afgedrukt als je exporteert met de sjabloon Gedetailleerd en Verificatievelden toevoegen en Stempels van duikcentra afdrukken aanzet.';
+
+  @override
   String get diveCenters_map_addCoordinatesHint =>
       'Voeg coördinaten toe aan je duikcentra om ze op de kaart te zien';
 
@@ -26629,6 +26703,16 @@ class AppLocalizationsNl extends AppLocalizations {
       'Uitrustingsdetails';
 
   @override
+  String get settings_appearance_header_tripDetails => 'Reisdetails';
+
+  @override
+  String get settings_appearance_autoTripCover => 'Automatische reisfoto';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'Toon een van de foto\'s van de reis bovenaan de pagina totdat je een omslagfoto kiest';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'Secties van uitrustingsdetails';
 
@@ -30142,6 +30226,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_logo => 'Logo';
 
   @override
+  String get settings_conflict_field_stampSvg => 'Stempel';
+
+  @override
   String get settings_conflict_field_photoBack => 'Achterkant van de kaart';
 
   @override
@@ -30633,6 +30720,9 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'Landvlaggen (reizen)';
+
+  @override
+  String get settings_conflict_field_autoTripCover => 'Automatische reisfoto';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -39253,6 +39343,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Stempel- en handtekeningvakken voor verificatie toevoegen';
 
   @override
+  String get transfer_pdfExport_printCenterStamps =>
+      'Stempels van duikcentra afdrukken';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'Vul het stempelvak met de opgeslagen stempel van het duikcentrum';
+
+  @override
   String get transfer_pdfExport_languageHeader => 'Taal';
 
   @override
@@ -46505,8 +46603,8 @@ class AppLocalizationsNl extends AppLocalizations {
       'Als een gekoppeld apparaat in de buurt open is, via Bluetooth';
 
   @override
-  String get settings_nearby_linuxNote =>
-      'Andere apparaten kunnen deze computer niet vinden, dus synchroniseert hij met elk apparaat in de buurt behalve een andere Linux-computer';
+  String get settings_nearby_notFindableNote =>
+      'Andere apparaten kunnen de Bluetooth van deze computer niet vinden, dus synchroniseert hij met elk apparaat in de buurt behalve een andere computer zoals deze';
 
   @override
   String get settings_nearby_pair => 'Apparaat koppelen';
@@ -70232,6 +70330,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_cover_choose => 'Omslagfoto kiezen';
 
   @override
+  String get media_cover_automatic => 'Automatisch gekozen';
+
+  @override
   String get media_cover_remove => 'Omslagfoto verwijderen';
 
   @override
@@ -75167,6 +75268,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_buddyListGroupBy => 'Buddies: groepering';
 
   @override
+  String get settings_conflict_field_buddyPickerSort =>
+      'Buddykiezer: sortering';
+
+  @override
   String get settings_conflict_field_appliesToBuddies =>
       'Aangeboden bij buddies';
 
@@ -75517,6 +75622,144 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'VS';
+
+  @override
+  String get diveDay_title => 'Duikdag';
+
+  @override
+  String get diveDay_start => 'Duikdag starten';
+
+  @override
+  String get diveDay_end => 'Duikdag beëindigen';
+
+  @override
+  String get diveDay_status_notRecording => 'Geen opname';
+
+  @override
+  String diveDay_inSince(String time) {
+    return 'Te water sinds $time';
+  }
+
+  @override
+  String diveDay_surfaceInterval(String duration) {
+    return '$duration boven';
+  }
+
+  @override
+  String get diveDay_chooseDiver => 'Kies een duiker om duiken te markeren.';
+
+  @override
+  String get diveDay_locationOff =>
+      'Locatie staat uit. Duiken worden daarom alleen met hun tijd gemarkeerd, zonder positie.';
+
+  @override
+  String get diveDay_locationDenied =>
+      'Submersion mag je locatie niet gebruiken. Duiken worden daarom alleen met hun tijd gemarkeerd, zonder positie. Sta het toe in de systeeminstellingen.';
+
+  @override
+  String get diveDay_saveFailed =>
+      'Dat kon niet worden opgeslagen. Probeer het opnieuw.';
+
+  @override
+  String diveDay_diveNumber(int number) {
+    return 'Duik $number';
+  }
+
+  @override
+  String get diveDay_dive_inWater => 'Te water';
+
+  @override
+  String get diveDay_dive_position => 'Positie opgeslagen';
+
+  @override
+  String get diveDay_dive_noPosition => 'Geen positie';
+
+  @override
+  String diveDay_dive_debriefProgress(int answered, int total) {
+    return 'Nabespreking $answered van $total';
+  }
+
+  @override
+  String get diveDay_dive_open => 'Duik openen';
+
+  @override
+  String get diveDay_summary_dives => 'Duiken';
+
+  @override
+  String get diveDay_summary_withPosition => 'Met positie';
+
+  @override
+  String get diveDay_summary_awaitingDownload => 'Wacht op download';
+
+  @override
+  String get diveDay_downloadFromComputer => 'Downloaden van duikcomputer';
+
+  @override
+  String get diveDay_saveSpot => 'Deze plek opslaan als duikstek';
+
+  @override
+  String get diveDay_noFix =>
+      'Nog geen positie. Controleer of locatie aanstaat en of je vrij zicht op de lucht hebt.';
+
+  @override
+  String diveDay_debrief_progress(int current, int total) {
+    return '$current van $total';
+  }
+
+  @override
+  String get diveDay_debrief_visibility => 'Hoe was het zicht?';
+
+  @override
+  String get diveDay_debrief_current => 'Hoe sterk was de stroming?';
+
+  @override
+  String get diveDay_debrief_swell => 'Hoe hoog was de deining?';
+
+  @override
+  String get diveDay_debrief_rating => 'Hoe was de duik?';
+
+  @override
+  String get diveDay_debrief_note => 'Iets om te onthouden?';
+
+  @override
+  String get diveDay_debrief_noteHint => 'Een paar woorden over de duik';
+
+  @override
+  String get diveDay_debrief_noteAdded =>
+      'Toegevoegd aan de notities die deze duik al heeft.';
+
+  @override
+  String get diveDay_debrief_back => 'Terug';
+
+  @override
+  String get diveDay_debrief_skip => 'Overslaan';
+
+  @override
+  String get diveDay_debrief_close => 'Nabespreking sluiten';
+
+  @override
+  String get diveDay_debrief_done => 'Klaar';
+
+  @override
+  String diveDay_debrief_stars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sterren',
+      one: '$count ster',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveDay_debrief_gone => 'Deze duik staat niet meer in je logboek.';
+
+  @override
+  String get diveDay_open => 'Duikdag openen';
+
+  @override
+  String get diveDay_addSheet_subtitle =>
+      'Grote knoppen om op de stek duiken te markeren en de omstandigheden vast te leggen';
 
   @override
   String get voiceActions_lastDive_today => 'Vandaag';

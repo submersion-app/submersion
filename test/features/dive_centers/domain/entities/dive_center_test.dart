@@ -99,4 +99,20 @@ void main() {
       expect(withLogo.copyWith(logo: null).logo, isNull);
     });
   });
+
+  group('stampSvg', () {
+    test('copyWith(stampSvg: null) clears it and omitting it keeps it', () {
+      final withStamp = buildCenter().copyWith(stampSvg: '<svg/>');
+
+      expect(withStamp.copyWith(name: 'Renamed').stampSvg, '<svg/>');
+      expect(withStamp.copyWith(stampSvg: null).stampSvg, isNull);
+    });
+
+    test('a different stamp makes a different center', () {
+      final a = buildCenter().copyWith(stampSvg: '<svg>a</svg>');
+      final b = buildCenter().copyWith(stampSvg: '<svg>b</svg>');
+
+      expect(a, isNot(equals(b)));
+    });
+  });
 }
