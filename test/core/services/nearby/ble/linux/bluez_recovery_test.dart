@@ -197,7 +197,10 @@ void main() {
     fake.silent = true;
     // Asked for something it does not answer, the connection is dropped.
     await UniversalBlePeripheral.stopAdvertising();
-    expect(fake.opened, 2, reason: 'listening again');
+    expect(fake.opened, 2);
+    // Nothing waits for the new connection, and a restart it is too late to
+    // hear is never announced again.
+    await waitUntil(() async => fake.listening == 2);
 
     await fake.stopDaemon();
     fake.silent = false;

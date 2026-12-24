@@ -152,10 +152,23 @@ Map<String, Object?>? _point(GeoPoint? point) => point == null
 /// A stored gas percentage as the fraction documents carry.
 double? gasFraction(double? percent) => percent == null ? null : percent / 100;
 
+/// What a tank's `number` means, for the tools that return one: a diver asks
+/// about "Cylinder 2", and a tank's place in a list is its stored order.
+const kTankNumberRule =
+    'On a dive\'s tank, number is the N in "Cylinder N" on the dive page; '
+    'order is only the stored order.';
+
 /// One tank; [diveId] is set when the tank is read as a record of its own.
-Map<String, Object?> diveTankDocument(DiveTank t, {String? diveId}) => {
+/// [number] is the cylinder's on its dive's page (issue #5806), read-only
+/// since it follows from the dive's mixes; a plan's tank has none.
+Map<String, Object?> diveTankDocument(
+  DiveTank t, {
+  String? diveId,
+  int? number,
+}) => {
   'id': t.id,
   'dive_id': ?diveId,
+  'number': ?number,
   'name': t.name,
   'volume_l': t.volume,
   'working_pressure_bar': t.workingPressure,

@@ -1,3 +1,4 @@
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart'
     show EquipmentLocationMoveRow;
 import 'package:submersion/core/services/database_service.dart';
@@ -210,9 +211,24 @@ class EquipmentLocationMoveWrites extends WritableEntry {
   Set<String> get requiredOnCreate => const {'location_id', 'moved_at'};
 
   /// Archived places leave the move sheet's picker, so a move goes only to
-  /// a place in use, counting an archive or restore earlier in the set.
+  /// a place in use, counting an archive or restore earlier in the set. A
+  /// rental (issue #5838) is not tracked by place, and the repository
+  /// writes no move for one, so a new move of it is refused here.
   @override
   Future<PlanBlock?> refuse(WriteCheck check) async {
+    final itemId = check.values['equipment_id'];
+    if (check.kind == ChangeKind.create && itemId is String) {
+      final earlier = check.soFar.values[('equipment', itemId)]?['status'];
+      final status =
+          earlier as String? ??
+          (await _r.equipment.getEquipmentById(itemId))?.status.name;
+      if (status == EquipmentStatus.rental.name) {
+        return const PlanBlock(
+          BlockReason.invalidValue,
+          'equipment_id: rented gear is not tracked by place.',
+        );
+      }
+    }
     final placeId = check.values['location_id'];
     if (placeId is! String) return null;
     final earlier = check.soFar.values[('equipment_locations', placeId)];

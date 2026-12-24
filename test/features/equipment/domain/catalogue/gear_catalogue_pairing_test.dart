@@ -7,6 +7,8 @@ import 'package:submersion/features/equipment/domain/entities/equipment_attribut
 import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 
+import '../../../../helpers/first_stage_fixtures.dart';
+
 /// Pairing the diver's existing gear with catalogue records (issue #5196):
 /// exact matches are Same model, near misses Check these, and nothing is
 /// offered that the catalogue cannot be sure of.
@@ -322,6 +324,54 @@ void main() {
       ], _catalogue([moved])).single;
       expect(after.key, isNot(before.key));
       expect(after.key, contains('dry_weight_kg=0.3'));
+    });
+  });
+
+  group('a regulator set (issue #5807)', () {
+    final record = _record(
+      'apeks-xtx50-set',
+      'Apeks',
+      'XTX50',
+      type: EquipmentType.regulator,
+      attributes: const {'lp_ports': 4},
+    );
+    final set = _item(
+      'set',
+      model: 'XTX50',
+      type: EquipmentType.regulator,
+      link: record.id,
+    );
+    List<GearCataloguePair> pairs(List<EquipmentItem> stages) =>
+        findGearCataloguePairs(
+          [set],
+          _catalogue([record]),
+          firstStages: {'set': stages},
+        );
+
+    test('is listed for what its first stage has empty', () {
+      final stage = gearWith('dst', EquipmentType.firstStage);
+
+      expect(pairs([stage]).single.firstStage, stage);
+      expect(pairs([stage]).single.offer.rows.single.fieldName, 'lp_ports');
+    });
+
+    test('is not listed once its first stage has every value', () {
+      expect(
+        pairs([
+          gearWith('dst', EquipmentType.firstStage, attrs: {'lp_ports': 4}),
+        ]),
+        isEmpty,
+      );
+    });
+
+    test('is not listed for a first-stage value with two of them', () {
+      expect(
+        pairs([
+          gearWith('dst', EquipmentType.firstStage),
+          gearWith('mk25', EquipmentType.firstStage),
+        ]),
+        isEmpty,
+      );
     });
   });
 }

@@ -366,6 +366,69 @@ void main() {
     expect(laptop.engine.exportFullCalls, 2);
   });
 
+  group('a row this device dropped for another copy (issue #6125)', () {
+    final at = DateTime.utc(2026, 10, 27, 11);
+
+    Future<(_Device, _Device)> devices({
+      Map<String, String> phoneMarks = const {},
+    }) async {
+      final laptop = await device(
+        'L',
+        peerId: 'P',
+        marks: {'L': fakeHlc(5, 'L')},
+      );
+      laptop.engine
+        ..dropped = fakeTagsPayload([('kept', fakeHlc(1, 'B'))])
+        ..droppedAt = at
+        ..fullContent = incompressibleJson(60000);
+      final phone = await device(
+        'P',
+        peerId: 'L',
+        marks: phoneMarks,
+        marksAfterApply: {'L': fakeHlc(5, 'L')},
+      );
+      return (laptop, phone);
+    }
+
+    test('is told to a peer that has every clock, once', () async {
+      final (laptop, phone) = await devices(phoneMarks: {'L': fakeHlc(5, 'L')});
+
+      final (lOut, pOut) = await session(laptop, phone);
+      expect((lOut.error, pOut.error), (null, null));
+      expect(
+        phone.engine.appliedPayloads.single.data.tags.single['id'],
+        'kept',
+      );
+
+      await laptop.peers.markSynced(
+        'P',
+        at: at.add(const Duration(minutes: 1)).millisecondsSinceEpoch,
+      );
+      await session(laptop, phone);
+      expect(phone.engine.appliedPayloads, hasLength(1));
+    });
+
+    for (final (offset, copies) in [
+      (const Duration(hours: -1), 2),
+      (const Duration(hours: 1), 1),
+    ]) {
+      test('a full copy cut ${offset.isNegative ? 'before' : 'after'} it is '
+          '${offset.isNegative ? 'made again' : 'resumed'}', () async {
+        final (laptop, phone) = await devices();
+        laptop.now = at.add(offset);
+        hub.cutAfterBytes('L', 20000);
+        final (cut, _) = await session(laptop, phone, partSize: 4096);
+        expect(cut.error, NearbyPeerError.unreachable);
+
+        hub.heal('L');
+        final (healed, _) = await session(laptop, phone, partSize: 4096);
+
+        expect(healed.error, isNull);
+        expect(laptop.engine.exportFullCalls, copies);
+      });
+    }
+  });
+
   test('a cut mid-copy resumes where it stopped and applies once', () async {
     final content = incompressibleJson(60000);
     Future<(_Device, _Device)> pair() async {

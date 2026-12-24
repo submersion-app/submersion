@@ -1,4 +1,5 @@
 import 'package:submersion/features/agent_access/data/diver_context.dart';
+import 'package:submersion/features/agent_access/data/documents/dive_document.dart';
 import 'package:submersion/features/agent_access/data/documents/document_dates.dart';
 import 'package:submersion/features/agent_access/data/records/record_catalog.dart';
 import 'package:submersion/features/agent_access/data/records/record_entity.dart';
@@ -27,7 +28,8 @@ class GetRecordsTool implements AgentTool {
   String get description =>
       'Fetch full records of any entity by id (up to $kGetRecordsMaxIds per '
       'call). Values are metric with the unit in the key name (max_depth_m, '
-      'water_temp_c, start_pressure_bar, weight_kg). $kDocumentDateRule Child '
+      'water_temp_c, start_pressure_bar, weight_kg). $kDocumentDateRule '
+      '$kTankNumberRule Child '
       'blocks are returned only when listed in include; a name the entity '
       'does not have is refused and the refusal lists the ones it does. '
       'Samples and track points are paged with profile_offset and '

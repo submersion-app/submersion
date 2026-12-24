@@ -94,6 +94,13 @@ class ChangesetWriter {
     /// every subsequent sync, wiping all peer cursors each time (#997).
     bool forceBase = false,
 
+    /// Nothing here says what this device's log on this backend holds, as
+    /// after a switch to another account and back. A log found there is then
+    /// superseded by a fresh base: its watermark covers only what was sent
+    /// there, while older rows came in from the other library since. With no
+    /// log there this changes nothing.
+    bool supersedeOwnLog = false,
+
     /// Fires as each base part lands, as `(uploaded, total)`. Only a full base
     /// publish (or a compaction that rewrites one) reports here -- an ordinary
     /// changeset is a single small upload with nothing to show. See
@@ -165,7 +172,11 @@ class ChangesetWriter {
     // A migration that added rows with no clock asked for a fresh base, so
     // a device joining later adopts them (see rebase_request.dart).
     final rebaseRequested = isRebaseRequested(state?.changesetBytesSinceBase);
-    final publishBase = forceBase || oversizedDelta || rebaseRequested;
+    final publishBase =
+        forceBase ||
+        oversizedDelta ||
+        rebaseRequested ||
+        (supersedeOwnLog && ownManifest != null);
     final hasBase = !publishBase && baseInCloud;
     // The post-adopt marker (a publish-state row with a null baseSeq): this
     // device's library IS the adopted epoch the peers already published, so

@@ -283,34 +283,43 @@ void main() {
     expect(await pending('equipment'), 0);
   });
 
-  test('a folded tag drops its link on an item the survivor tags', () async {
-    await db.customStatement(
-      "INSERT INTO tags (id, name, created_at, updated_at, "
-      "applies_to_dives, applies_to_sites, applies_to_equipment) "
-      "VALUES ('zzz', 'Avoid', 1, 1, 0, 0, 1)",
-    );
-    await link('local', 'e1', 'zzz');
-    await serializer.applyInDeferredFkTransaction(() async {
-      // The peer's link to its own tag lands first (FKs are deferred), so
-      // when the tag folds, e1 already carries the survivor.
-      await link('peer', 'e1', 'aaa');
-      await serializer.upsertRecord('tags', {
-        'id': 'aaa',
-        'diverId': null,
-        'name': 'avoid',
-        'color': null,
-        'createdAt': 2,
-        'updatedAt': 2,
-        'hlc': null,
-        'appliesToDives': false,
-        'appliesToSites': false,
-        'appliesToEquipment': true,
+  // Whichever tag the kept link was on: a device that meets both links after
+  // the fold settles them by id, and has to end on the same one.
+  for (final (local, peer) in [('link-a', 'link-b'), ('link-b', 'link-a')]) {
+    test('an item that carries both folded tags keeps the lower link id '
+        '(here $local, peer $peer)', () async {
+      await db.customStatement(
+        "INSERT INTO tags (id, name, created_at, updated_at, "
+        "applies_to_dives, applies_to_sites, applies_to_equipment) "
+        "VALUES ('zzz', 'Avoid', 1, 1, 0, 0, 1)",
+      );
+      await link(local, 'e1', 'zzz');
+      await serializer.applyInDeferredFkTransaction(() async {
+        // The peer's link to its own tag lands first (FKs are deferred), so
+        // when the tag folds, e1 already carries the survivor.
+        await link(peer, 'e1', 'aaa');
+        await serializer.upsertRecord('tags', {
+          'id': 'aaa',
+          'diverId': null,
+          'name': 'avoid',
+          'color': null,
+          'createdAt': 2,
+          'updatedAt': 2,
+          'hlc': null,
+          'appliesToDives': false,
+          'appliesToSites': false,
+          'appliesToEquipment': true,
+        });
       });
-    });
 
-    final links = await db.select(db.equipmentTags).get();
-    expect(links.map((r) => (r.id, r.tagId)), [('peer', 'aaa')]);
-  });
+      final links = await db.select(db.equipmentTags).get();
+      expect(links.map((r) => (r.id, r.tagId)), [('link-a', 'aaa')]);
+      final deletions = await db.select(db.deletionLog).get();
+      expect(deletions.map((d) => (d.entityType, d.recordId)), [
+        ('equipmentTags', 'link-b'),
+      ], reason: 'a new device would read the dropped id back');
+    });
+  }
 
   test(
     'a new tag from an older peer applies with the equipment scope off',
