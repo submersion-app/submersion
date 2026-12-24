@@ -1543,6 +1543,47 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get equipment_firstStage_gone =>
+      'De eerste trap waar deze gegevens naartoe gaan bestaat niet meer. Annuleer en probeer het opnieuw.';
+
+  @override
+  String equipment_firstStage_from(String name) {
+    return 'Van de eerste trap: $name';
+  }
+
+  @override
+  String get equipment_firstStage_empty => 'Nog geen gegevens ingevuld';
+
+  @override
+  String equipment_firstStage_ownDetails(String details) {
+    return 'Deze ademautomaat heeft nog eigen gegevens van de eerste trap: $details';
+  }
+
+  @override
+  String get equipment_firstStage_move => 'Naar eerste trap verplaatsen';
+
+  @override
+  String get equipment_firstStage_moveTitle =>
+      'Gegevens naar eerste trap verplaatsen';
+
+  @override
+  String get equipment_firstStage_whichStages =>
+      'Welke eerste trappen krijgen deze gegevens?';
+
+  @override
+  String equipment_firstStage_onSet(String value) {
+    return 'Bij de ademautomaat: $value';
+  }
+
+  @override
+  String equipment_firstStage_onStage(String value) {
+    return 'Bij de eerste trap: $value';
+  }
+
+  @override
+  String get equipment_firstStage_moveAction => 'Verplaatsen';
+
+  @override
   String get equipment_components_totalsSection => 'Totaal';
 
   @override
@@ -2442,7 +2483,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Alleen duiken met precies $count flessen krijgen deze rollen, in flesvolgorde.',
+          'Alleen duiken met precies $count flessen krijgen deze rollen, in de volgorde waarin ze zijn vastgelegd.',
       one: 'Alleen duiken met precies $count fles krijgen deze rol.',
     );
     return '$_temp0';
@@ -15708,6 +15749,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Reserve';
 
   @override
+  String get enum_equipmentStatus_rental => 'Gehuurd';
+
+  @override
   String get enum_equipmentStatus_wanted => 'Gewenst';
 
   @override
@@ -18336,6 +18380,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'Status';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'Uitrusting waarmee je duikt maar die niet van jou is. Geen serviceintervallen, locatie of aankoopgegevens.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';
@@ -22908,6 +22956,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'Soortnamen';
 
   @override
+  String get media_overlayExport_layerDivers => 'Duikernamen';
+
+  @override
   String get media_overlayExport_size => 'Grootte van de overlay';
 
   @override
@@ -22947,6 +22998,20 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'Geen soort benoemd';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => 'Geen duiker benoemd';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count benoemde duikers',
+      one: '$count benoemde duiker',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
@@ -35606,6 +35671,349 @@ class AppLocalizationsNl extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get insights_map_group_routesAndTrips => 'Tracks en reizen';
+
+  @override
+  String get insights_map_group_lifeAndPhotos => 'Zeeleven en foto\'s';
+
+  @override
+  String get insights_map_layer_entryExit => 'Punten te water en uit het water';
+
+  @override
+  String get insights_map_layer_records => 'Records en uitersten';
+
+  @override
+  String get insights_map_layer_planned => 'Geplande duiken';
+
+  @override
+  String get insights_map_layer_gpsTracks => 'GPS-tracks';
+
+  @override
+  String get insights_map_layer_routes => 'Onderwatertracks';
+
+  @override
+  String get insights_map_layer_coverage => 'Onderwaterdekking';
+
+  @override
+  String get insights_map_layer_trips => 'Reizen';
+
+  @override
+  String get insights_map_layer_sightings => 'Soortwaarnemingen';
+
+  @override
+  String get insights_map_layer_photos => 'Foto\'s';
+
+  @override
+  String get insights_map_layer_photoDensity => 'Fotodichtheid';
+
+  @override
+  String get insights_map_legend_none => 'Niets in deze weergave';
+
+  @override
+  String get insights_map_legend_loadFailed =>
+      'Deze laag kon niet worden geladen';
+
+  @override
+  String insights_map_legend_capped(int shown, int total) {
+    return 'De nieuwste $shown van $total';
+  }
+
+  @override
+  String insights_map_legend_tracksNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks hebben geen vastgelegde posities',
+      one: '$count track heeft geen vastgelegde posities',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_semantics_mark(String layer, String detail) {
+    return '$layer, $detail';
+  }
+
+  @override
+  String insights_map_semantics_area(int count) {
+    return '$count in dit gebied';
+  }
+
+  @override
+  String get insights_map_legend_entry => 'Te water';
+
+  @override
+  String get insights_map_legend_exit => 'Uit het water';
+
+  @override
+  String get insights_map_legend_drift =>
+      'Drift van te water tot uit het water';
+
+  @override
+  String insights_map_legend_fixCount(int fixed, int total) {
+    return 'Duiken met gps-positie: $fixed van $total';
+  }
+
+  @override
+  String insights_map_card_drift(String distance, int bearing) {
+    return 'Drift: $distance richting $bearing°';
+  }
+
+  @override
+  String get insights_map_card_openDive => 'Duik openen';
+
+  @override
+  String get insights_map_record_northernmost => 'Noordelijkste duik';
+
+  @override
+  String get insights_map_record_southernmost => 'Zuidelijkste duik';
+
+  @override
+  String get insights_map_record_highestAltitude => 'Grootste hoogte';
+
+  @override
+  String get insights_map_record_short_deepest => 'Diepste';
+
+  @override
+  String get insights_map_record_short_longest => 'Langste';
+
+  @override
+  String get insights_map_record_short_coldest => 'Koudste';
+
+  @override
+  String get insights_map_record_short_warmest => 'Warmste';
+
+  @override
+  String get insights_map_record_short_shallowest => 'Ondiepste';
+
+  @override
+  String get insights_map_record_short_first => 'Eerste duik';
+
+  @override
+  String get insights_map_record_short_last => 'Laatste duik';
+
+  @override
+  String get insights_map_record_short_northernmost => 'Noordelijkste';
+
+  @override
+  String get insights_map_record_short_southernmost => 'Zuidelijkste';
+
+  @override
+  String get insights_map_record_short_highestAltitude => 'Hoogste';
+
+  @override
+  String insights_map_record_flag(String record, String value) {
+    return '$record $value';
+  }
+
+  @override
+  String insights_map_record_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String insights_map_cluster_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count records',
+      one: '$count record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_recordsOffMap(String names) {
+    return 'Niet op de kaart: $names';
+  }
+
+  @override
+  String insights_map_card_planned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count geplande duiken',
+      one: '$count geplande duik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_nextPlanned(String date) {
+    return 'Volgende: $date';
+  }
+
+  @override
+  String insights_map_legend_plannedOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count geplande duiken staan niet op de kaart',
+      one: '$count geplande duik staat niet op de kaart',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_trackStart => 'Begin van een track';
+
+  @override
+  String get insights_map_card_openTrack => 'Track openen';
+
+  @override
+  String insights_map_legend_unplacedTracks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count onderwatertracks zijn niet op de kaart geplaatst',
+      one: '$count onderwatertrack is niet op de kaart geplaatst',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_routesNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count onderwatertracks hebben geen vastgelegde posities',
+      one: '$count onderwatertrack heeft geen vastgelegde posities',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_distance(String distance) {
+    return 'Afstand: $distance';
+  }
+
+  @override
+  String insights_map_card_deepest(String depth) {
+    return 'Grootste diepte: $depth';
+  }
+
+  @override
+  String get insights_map_legend_coverageOnce => 'Eén keer gepasseerd';
+
+  @override
+  String get insights_map_legend_coverageMore => 'Vaker gepasseerd';
+
+  @override
+  String insights_map_legend_coverageWidth(String width) {
+    return 'Binnen $width van elke track';
+  }
+
+  @override
+  String get insights_map_legend_coverageZoom =>
+      'Zoom in op een duikstek om het te zien';
+
+  @override
+  String get insights_map_legend_tripName => 'Reis';
+
+  @override
+  String get insights_map_legend_tripRoute => 'Route van de liveaboard';
+
+  @override
+  String insights_map_legend_tripsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reizen staan niet op de kaart',
+      one: '$count reis staat niet op de kaart',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_trips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count reizen',
+      one: '$count reis',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_card_openTrip => 'Reis openen';
+
+  @override
+  String get insights_map_sightings_species => 'Soorten';
+
+  @override
+  String get insights_map_sightings_all => 'Alle soorten';
+
+  @override
+  String insights_map_card_sightings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count waarnemingen',
+      one: '$count waarneming',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_seenOnDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Gezien op $count duiken',
+      one: 'Gezien op $count duik',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_moreSpecies(int count) {
+    return 'en nog $count';
+  }
+
+  @override
+  String insights_map_legend_sightingsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count waarnemingen staan niet op de kaart',
+      one: '$count waarneming staat niet op de kaart',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_photos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foto\'s',
+      one: '$count foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoSpot => 'Hier gemaakte foto\'s';
+
+  @override
+  String insights_map_legend_photosOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foto\'s hebben geen positie',
+      one: '$count foto heeft geen positie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoDensityLow => 'Minder foto\'s';
+
+  @override
+  String get insights_map_legend_photoDensityHigh => 'Meer foto\'s';
 
   @override
   String get insights_category_marineLife_subtitle => 'Soortwaarnemingen';
@@ -64470,6 +64878,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get transmitters_noCylinder => 'Geen fles ingesteld';
 
   @override
+  String get transmitters_onRentalCylinders => 'Op huurflessen';
+
+  @override
   String get transmitters_section_noKey =>
       'Nog geen serienummer of kanaal. Voeg toe wat je duikcomputer voor deze zender meldt.';
 
@@ -64586,6 +64997,13 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'De fles waarvan deze zender de druk meldt';
+
+  @override
+  String get transmitters_field_onRentalCylinders => 'Gebruikt op huurflessen';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'Voor een zender die je van de ene huurfles op de andere zet. Hij telt als ingesteld.';
 
   @override
   String get transmitters_field_material => 'Materiaal';
@@ -69315,6 +69733,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Bewaar de aanmeldgegevens en wachtwoordzin in deze browser. Uit: ze worden vergeten zodra het tabblad sluit. Deze browser bewaart geen duiken nadat het tabblad sluit, of dit nu aan of uit staat.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'Deze browser kon je aanmeldgegevens niet opslaan, dus ze blijven alleen bewaard tot het tabblad sluit.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'Alleen de Submersion-app op een Apple-apparaat kan bij iCloud.';
 
@@ -69327,7 +69749,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      'Een webpagina meldt zich bij Google aan met een client-id uit je eigen Google Cloud-project: van het type Webtoepassing, met het adres van deze site als geautoriseerde JavaScript-oorsprong. Plak die hier. Hij wordt bij je andere aanmeldgegevens bewaard.';
+      'Een webpagina meldt zich bij Google aan met een client-id uit je eigen Google Cloud-project: van het type Webtoepassing, met het adres van deze site als geautoriseerde JavaScript-oorsprong. Plak die hier. Hij blijft in deze browser tot je dit apparaat vergeet.';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -69343,6 +69765,32 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => 'Zo maak je er een';
+
+  @override
+  String get web_googleClientId_change => 'Client-id wijzigen';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      'Deze id komt uit een ander Google Cloud-project en opent dus een andere Google Drive-bibliotheek. Alles wat met de huidige id is gesynchroniseerd, blijft in het oude project.';
+
+  @override
+  String get web_googleClientId_reloadTitle =>
+      'Opnieuw laden om de nieuwe client-id te gebruiken?';
+
+  @override
+  String get web_googleClientId_reloadBody =>
+      'Aanmelden bij Google is op deze pagina al gestart met de oude id.';
+
+  @override
+  String get web_googleClientId_reloadForgets =>
+      'Bij opnieuw laden worden ook je andere aanmeldgegevens en de wachtwoordzin vergeten.';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      'Deze browser kan geen duiken bewaren, dus de duiken op deze pagina gaan verloren.';
+
+  @override
+  String get web_googleClientId_reloadLater => 'Later';
 
   @override
   String get web_cors_title_blockedByCors =>

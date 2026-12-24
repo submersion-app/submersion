@@ -73,6 +73,28 @@ void main() {
     },
   );
 
+  test('a pass leaves rental gear out (issue #5838)', () async {
+    // Not the diver's to maintain, so no rule is run over it.
+    for (final (id, status) in [('mine', 'active'), ('hire', 'rental')]) {
+      await db
+          .into(db.equipment)
+          .insert(
+            EquipmentCompanion.insert(
+              id: id,
+              name: id,
+              type: 'regulator',
+              createdAt: 1,
+              updatedAt: 1,
+              status: Value(status),
+            ),
+          );
+    }
+    final pass = EquipmentFindingsPass(refresher: _Refresher('none'));
+
+    expect((await pass.activeItems()).map((i) => i.id), ['mine']);
+    expect((await pass.itemsById(['mine', 'hire'])).map((i) => i.id), ['mine']);
+  });
+
   test('itemsById includes an item shared with the diver', () async {
     // Issue #2046: a shared item is as much the sharee's as an owned one.
     for (final id in ['owner', 'wife']) {

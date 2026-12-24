@@ -256,7 +256,7 @@ List<ActiveLegendEntry> activeLegendEntries(
 
   // Tank pressures
   if (config.hasMultiTankPressure && config.tankPressures != null) {
-    final sortedTankIds = sortTankIdsByOrder(
+    final sortedTankIds = sortTankIdsByGas(
       config.tankPressures!.keys,
       config.tanks,
     );

@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_centers/domain/services/rental_memory_r
 import 'package:submersion/features/dive_centers/presentation/providers/dive_center_gear_note_providers.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/rental_gear_note_sheet.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_weight.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/weight_name_text.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_type_icon.dart';
@@ -204,7 +205,7 @@ class _LastDiveRows extends StatelessWidget {
         if (last.tanks.isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(l10n.diveCenters_rental_tanksLabel, style: muted),
-          for (final t in last.tanks)
+          for (final t in last.tanks.inGasOrder)
             Text(
               [
                 ?(t.presetName?.toUpperCase() ?? t.name),

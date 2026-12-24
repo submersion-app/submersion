@@ -524,8 +524,16 @@ class SyncRepository {
   /// account of the same kind: its time still reads as the last sync, but
   /// `getLastSyncTime(forProvider: providerId)` reads null, so the new
   /// account's first sync is first contact (the Combine check runs, and no
-  /// cursor from the old account is reused).
+  /// cursor from the old account is reused). Where the old account's log
+  /// stood goes too: this device publishes its library in full to the new
+  /// one, even a library it took over and so never published as its own.
   Future<void> retireCursor(String providerId) async {
+    await (_db.delete(
+      _db.syncPeerCursors,
+    )..where((t) => t.provider.equals(providerId))).go();
+    await (_db.delete(
+      _db.localPublishStates,
+    )..where((t) => t.provider.equals(providerId))).go();
     final metadata = await getOrCreateMetadata();
     if (metadata.lastSyncTimestamp == null) return;
     final stamped = metadata.lastSyncProvider;

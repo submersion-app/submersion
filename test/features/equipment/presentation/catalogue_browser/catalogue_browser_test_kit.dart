@@ -136,6 +136,7 @@ Future<CatalogueHarness> pumpCatalogueWidget(
   required Widget child,
   Size size = const Size(390, 844),
   Map<String, List<EquipmentItem>> gear = const {},
+  List<Object> extraOverrides = const [],
 }) async {
   tester.view.devicePixelRatio = 1;
   tester.view.physicalSize = size;
@@ -162,6 +163,7 @@ Future<CatalogueHarness> pumpCatalogueWidget(
             buildNumber: '1',
           ),
         ),
+        ...extraOverrides,
       ].cast(),
       child: MaterialApp(
         locale: const Locale('en'),
