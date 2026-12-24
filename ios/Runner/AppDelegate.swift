@@ -29,6 +29,7 @@ import workmanager_apple
     clearStaleLaunchScreenCache()
     WorkmanagerPlugin.setPluginRegistrantCallback { registry in
       GeneratedPluginRegistrant.register(with: registry)
+      AppDelegate.registerBackgroundHandlers(with: registry)
     }
     // BGTaskScheduler only delivers a task to a relaunched app whose launch
     // handler was registered before launch finished. With scenes the plugin
@@ -46,6 +47,25 @@ import workmanager_apple
     WorkmanagerPlugin.registerLaunchHandlers()
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  /// Registers the channel handlers a background task needs on the engine it
+  /// runs on, which GeneratedPluginRegistrant does not know about. Through them
+  /// a scheduled backup reaches a custom database folder, the backup folder
+  /// and iCloud (issue #6088).
+  ///
+  /// Each handler is published, so the engine keeps it and it goes, with any
+  /// security-scoped access it holds, when the engine does.
+  private static func registerBackgroundHandlers(with registry: FlutterPluginRegistry) {
+    if let registrar = registry.registrar(forPlugin: "SecurityScopedBookmarkHandler") {
+      registrar.publish(SecurityScopedBookmarkHandler(registrar: registrar))
+    }
+    if let registrar = registry.registrar(forPlugin: "BackupBookmarkHandler") {
+      registrar.publish(BackupBookmarkHandler(registrar: registrar))
+    }
+    if let registrar = registry.registrar(forPlugin: "ICloudContainerHandler") {
+      registrar.publish(ICloudContainerHandler(messenger: registrar.messenger()))
+    }
   }
 
   // Called when the storyboard's FlutterViewController creates its engine as
