@@ -79,17 +79,16 @@ void main() {
     final session = EditSession(course)
       ..set(courseNameField, ' Advanced ')
       ..set(courseLocationField, '  ')
-      ..set(courseCompletionDateField, null)
-      ..set(courseInstructorField, (id: null, name: 'Sam', number: null));
+      ..set(courseCompletionDateField, null);
 
     final applied = session.applyTo(course);
 
     expect(applied.name, 'Advanced');
     expect(applied.location, isNull);
     expect(applied.completionDate, isNull);
-    expect(applied.instructorId, isNull);
+    expect(applied.instructorId, 'b1');
     expect(applied.instructorName, 'Sam');
-    expect(applied.instructorNumber, isNull);
+    expect(applied.instructorNumber, '77');
     expect(applied.notes, 'Good');
     expect(applied.agency, 'padi');
     expect(applied.startDate, DateTime(2026, 3, 1));
@@ -101,7 +100,7 @@ void main() {
     expect(courseStartDateField.cardId, 'details');
     expect(courseCompletionDateField.cardId, 'details');
     expect(courseLocationField.cardId, 'details');
-    expect(courseInstructorField.cardId, 'instructor');
+    expect(courseInstructorsField.cardId, 'instructor');
     expect(courseNotesField.cardId, 'notes');
   });
 

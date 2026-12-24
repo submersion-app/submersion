@@ -6467,6 +6467,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String courses_card_instructorMore(Object name, int count) {
+    return 'Instructeur: $name +$count';
+  }
+
+  @override
   String courses_card_started(Object date) {
     return 'Gestart $date';
   }
@@ -6533,6 +6538,15 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get courses_field_instructorNumber => 'Instructeurnummer';
+
+  @override
+  String get courses_section_instructors => 'Instructeurs';
+
+  @override
+  String get courses_action_addInstructor => 'Instructeur toevoegen';
+
+  @override
+  String get courses_action_removeInstructor => 'Instructeur verwijderen';
 
   @override
   String get courses_field_instructorRole => 'Rol';

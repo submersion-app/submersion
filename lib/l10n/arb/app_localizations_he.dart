@@ -6356,6 +6356,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String courses_card_instructorMore(Object name, int count) {
+    return 'מדריך: $name +$count';
+  }
+
+  @override
   String courses_card_started(Object date) {
     return 'התחיל ב-$date';
   }
@@ -6419,6 +6424,15 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get courses_field_instructorNumber => 'מספר מדריך';
+
+  @override
+  String get courses_section_instructors => 'מדריכים';
+
+  @override
+  String get courses_action_addInstructor => 'הוספת מדריך';
+
+  @override
+  String get courses_action_removeInstructor => 'הסרת מדריך';
 
   @override
   String get courses_field_instructorRole => 'תפקיד';

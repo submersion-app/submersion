@@ -25,7 +25,7 @@ extension CourseCardIdNames on CourseCardId {
   String localizedDisplayName(AppLocalizations l) => switch (this) {
     CourseCardId.status => l.settings_conflict_ref_course,
     CourseCardId.details => l.courses_section_details,
-    CourseCardId.instructor => l.courses_section_instructor,
+    CourseCardId.instructor => l.courses_section_instructors,
     CourseCardId.earnedCertifications => l.courses_section_earnedCertifications,
     CourseCardId.requirements => l.courses_section_requirements,
     CourseCardId.notes => l.courses_section_notes,

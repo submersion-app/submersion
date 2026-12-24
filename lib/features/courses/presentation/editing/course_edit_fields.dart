@@ -1,4 +1,3 @@
-import 'package:submersion/features/buddies/presentation/editing/instructor_card_editor.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/presentation/editing/course_card_ids.dart';
@@ -26,9 +25,6 @@ Course _with(
   String? agency,
   DateTime? startDate,
   Object? completionDate = _keep,
-  Object? instructorId = _keep,
-  Object? instructorName = _keep,
-  Object? instructorNumber = _keep,
   Object? location = _keep,
   Object? cost = _keep,
   Object? costCurrency = _keep,
@@ -40,9 +36,9 @@ Course _with(
   agency: agency ?? c.agency,
   startDate: startDate ?? c.startDate,
   completionDate: _or<DateTime>(completionDate, c.completionDate),
-  instructorId: _or<String>(instructorId, c.instructorId),
-  instructorName: _or<String>(instructorName, c.instructorName),
-  instructorNumber: _or<String>(instructorNumber, c.instructorNumber),
+  instructorId: c.instructorId,
+  instructorName: c.instructorName,
+  instructorNumber: c.instructorNumber,
   instructors: c.instructors,
   certificationId: c.certificationId,
   location: _or<String>(location, c.location),
@@ -116,25 +112,6 @@ final courseCostCurrencyField = EditField<Course, String?>(
   cardId: _details,
   read: (c) => c.costCurrency,
   write: (c, v) => _with(c, costCurrency: v),
-);
-
-/// The instructor: the buddy picked, and the name and number recorded. One
-/// value, so a pick that fills all three is one change.
-final courseInstructorField = EditField<Course, InstructorValue>(
-  id: 'instructor',
-  cardId: _instructor,
-  read: (c) =>
-      (id: c.instructorId, name: c.instructorName, number: c.instructorNumber),
-  write: (c, v) => _with(
-    c,
-    instructorId: v.id,
-    instructorName: _orNone(v.name),
-    instructorNumber: _orNone(v.number),
-  ),
-  equals: (a, b) =>
-      a.id == b.id &&
-      _sameText(a.name, b.name) &&
-      _sameText(a.number, b.number),
 );
 
 /// Everyone who taught the course (issue #5728), edited on the Instructors

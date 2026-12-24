@@ -1,9 +1,9 @@
-import 'package:submersion/features/buddies/presentation/editing/instructor_card_editor.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/presentation/editing/course_card_editors.dart';
 import 'package:submersion/features/courses/presentation/editing/course_card_ids.dart';
 import 'package:submersion/features/courses/presentation/editing/course_certifications_sitting.dart';
 import 'package:submersion/features/courses/presentation/editing/course_edit_fields.dart';
+import 'package:submersion/features/courses/presentation/editing/course_instructors_card_editor.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_requirements_section.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
@@ -33,17 +33,10 @@ final Map<CourseCardId, EditCard<Course>> courseEditCards = {
     id: CourseCardId.instructor.name,
     title: (context) =>
         CourseCardId.instructor.localizedDisplayName(context.l10n),
-    isEmpty: (c) =>
-        c.instructorId == null &&
-        c.instructorName == null &&
-        c.instructorNumber == null,
-    editorBuilder: (context, session) => InstructorCardEditor<Course>(
-      session: session,
-      field: courseInstructorField,
-      nameLabel: context.l10n.courses_field_instructorName,
-      numberLabel: context.l10n.courses_field_instructorNumber,
-      keyPrefix: 'course-edit',
-    ),
+    // Empty while no entry names anyone (issue #5728).
+    isEmpty: (c) => c.instructors.every((e) => e.isBlank),
+    editorBuilder: (context, session) =>
+        CourseInstructorsCardEditor(session: session),
   ),
   CourseCardId.earnedCertifications: EditCard<Course>(
     id: CourseCardId.earnedCertifications.name,

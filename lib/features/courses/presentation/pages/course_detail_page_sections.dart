@@ -135,9 +135,7 @@ extension _CourseDetailSections on _CourseDetailContent {
   /// Whether the Instructor card is on the page: any of its values shows
   /// it (issue #4527).
   bool _showsInstructor() =>
-      course.instructorName != null ||
-      course.instructorNumber != null ||
-      course.instructorId != null ||
+      course.instructors.any((e) => !e.isBlank) ||
       _shows(CourseCardId.instructor);
 
   Widget _buildInstructorCard(BuildContext context, WidgetRef ref) {
@@ -157,7 +155,7 @@ extension _CourseDetailSections on _CourseDetailContent {
             children: [
               _sectionHeader(
                 context,
-                context.l10n.courses_section_instructor,
+                context.l10n.courses_section_instructors,
                 Icons.person,
                 editing: true,
               ),
