@@ -126,6 +126,68 @@ void main() {
     });
   });
 
+  group('typos (issue #5770)', () {
+    final catalogue = EquipmentCatalogue(
+      EquipmentCatalogueFile(
+        format: 1,
+        generatedAt: DateTime.utc(2026, 12, 23),
+        records: [
+          _r('sw-perdix-2', 'Shearwater', 'Perdix 2'),
+          _r('sw-perdix-ai', 'Shearwater', 'Perdix AI'),
+          _r('sw-perdix', 'Shearwater', 'Perdix'),
+          _r('sw-petrel', 'Shearwater', 'Petrel'),
+          _r('seabob', 'SEABOB', 'F5'),
+          _r('crest', 'Crest', 'CR-4', type: EquipmentType.light),
+          _r('crist', 'Crist', 'Wave'),
+        ],
+      ),
+    );
+    List<String> brands(String typed, {List<String> mine = const []}) =>
+        brandSuggestions(catalogue, EquipmentType.computer, mine, typed);
+    List<String> models(String brand, String typed) =>
+        modelSuggestions(catalogue, EquipmentType.computer, brand, typed);
+
+    test('a misspelled brand suggests the maker, also half typed', () {
+      expect(brands('Shearwatr'), ['Shearwater']);
+      expect(brands('Shearwt'), ['Shearwater']);
+    });
+
+    test('close spellings wait until nothing contains what is typed', () {
+      expect(brands('Shea'), ['Shearwater']);
+    });
+
+    test("the diver's own misspelled brand still suggests the maker", () {
+      expect(brands('Shearwatr', mine: ['Shearwatr']), ['Shearwater']);
+    });
+
+    test("the diver's own brands are found through a typo too", () {
+      expect(brands('Homebuitl', mine: ['Homebuilt']), ['Homebuilt']);
+    });
+
+    test('a name typed in full suggests nothing else', () {
+      expect(brands('Shearwater'), isEmpty);
+      // A maker of another type, one letter from Crist.
+      expect(brands('Crest'), isEmpty);
+      expect(models('Shearwater', 'Perdix 2'), isEmpty);
+    });
+
+    test('a misspelled model suggests the nearest models', () {
+      expect(models('Shearwater', 'Perdx 2'), ['Perdix 2']);
+      expect(models('Shearwater', 'Perdx'), [
+        'Perdix',
+        'Perdix 2',
+        'Perdix AI',
+      ]);
+      expect(models('Shearwater', 'Perdx 3'), isEmpty);
+    });
+
+    test('a misspelled brand still suggests its models', () {
+      expect(models('Shearwatr', 'Pet'), ['Petrel']);
+      expect(models('Shearwatr', 'Perdx 2'), ['Perdix 2']);
+      expect(models('Hollis', 'Pet'), isEmpty);
+    });
+  });
+
   Future<TextEditingController> pump(
     WidgetTester tester, {
     double width = 800,
