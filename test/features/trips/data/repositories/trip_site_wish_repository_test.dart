@@ -146,7 +146,10 @@ void main() {
     setUp(() async {
       await repository.applyChanges('trip-1', const [], [wish('b', 'reef')]);
       loaded = await repository.getByTripId('trip-1');
-      await db.customStatement("UPDATE trip_site_wishes SET id = 'a'");
+      // The other device's copy, wished for a while earlier.
+      await db.customStatement(
+        "UPDATE trip_site_wishes SET id = 'a', created_at = 1",
+      );
     });
 
     test('still takes the tick', () async {
@@ -156,6 +159,7 @@ void main() {
       ]);
       final stored = (await repository.getByTripId('trip-1')).single;
       expect((stored.id, stored.checkedOffAt), ('a', ticked));
+      expect(stored.createdAt.millisecondsSinceEpoch, 1);
       expect(await pendingIds(), contains('a'));
     });
 
@@ -188,9 +192,26 @@ void main() {
       await repository.applyChanges('trip-1', loaded, [again]);
       final stored = (await repository.getByTripId('trip-1')).single;
       expect((stored.id, stored.checkedOffAt), (shared, null));
+      expect(stored.createdAt, again.createdAt);
       // Published after the removal of the old id, so it outlives it.
       expect(await pendingIds(), [shared]);
       expect(await tombstones(), ['w']);
+    });
+
+    test('goes to the end of the list', () async {
+      await repository.applyChanges('trip-1', const [], [
+        wish(shared, 'reef', checkedOffAt: ticked),
+        wish('b', 'wall').copyWith(createdAt: t0.add(const Duration(hours: 1))),
+      ]);
+      final loaded = await repository.getByTripId('trip-1');
+      expect(loaded.map((w) => w.siteId), ['reef', 'wall']);
+
+      await repository.applyChanges('trip-1', loaded, [loaded.last, again]);
+      final stored = await repository.getByTripId('trip-1');
+      expect(stored.map((w) => w.siteId), ['wall', 'reef']);
+      expect(stored.last.createdAt, again.createdAt);
+      expect(stored.last.isCheckedOff, isFalse);
+      expect(await tombstones(), isEmpty);
     });
 
     test('is kept when a sync removed the old wish meanwhile', () async {

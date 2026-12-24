@@ -2,6 +2,8 @@ import 'package:submersion/core/database/database.dart' show TripSiteWishRow;
 import 'package:submersion/core/database/trip_site_wish_identity.dart';
 import 'package:submersion/core/services/sync/event_scope_tombstone.dart'
     show tryParseHlc;
+import 'package:submersion/core/services/sync/replaced_wish_ids.dart'
+    show ReplacedWishIds;
 import 'package:submersion/core/services/sync/sync_data_serializer.dart'
     show SyncDeletion;
 
@@ -18,6 +20,10 @@ import 'package:submersion/core/services/sync/sync_data_serializer.dart'
 ///   first ends the copy in this device's log, the second tells every other
 ///   device, also when the peer is too old to log it itself.
 ///
+/// An older version logs its own row's id alone. When that copy was replaced
+/// here by another one, [replaced] names the shared id of the wish it stood
+/// for ([ReplacedWishIds]), and the removal is one of the wish as well.
+///
 /// Clocks alone decide, for a wish still waiting to be published ([pending])
 /// too: its clock is what the other devices will judge it by. Without two
 /// clocks to compare, a pending wish stays. Every other tombstone is answered
@@ -28,6 +34,7 @@ List<SyncDeletion> wishDeletionsByPair(
   required Iterable<TripSiteWishRow> held,
   required Set<String> pending,
   required Set<String> contradicted,
+  required Map<String, String> replaced,
 }) {
   final heldById = <String, TripSiteWishRow>{};
   for (final row in held) {
@@ -47,12 +54,17 @@ List<SyncDeletion> wishDeletionsByPair(
   }
 
   for (final deletion in deletions) {
-    final row = heldById[deletion.id];
+    final row = heldById[deletion.id] ?? heldById[replaced[deletion.id]];
     final rowClock = tryParseHlc(row?.hlc);
     final clock = tryParseHlc(deletion.hlc);
     if (row == null || contradicted.contains(deletion.id)) {
       add(deletion.id, deletion);
       continue;
+    }
+    if (!heldById.containsKey(deletion.id)) {
+      // Kept for the devices that do hold the replaced copy.
+      add(deletion.id, deletion);
+      if (rowClock == null || clock == null) continue;
     }
     if (rowClock == null || clock == null) {
       if (!pending.contains(row.id)) add(deletion.id, deletion);

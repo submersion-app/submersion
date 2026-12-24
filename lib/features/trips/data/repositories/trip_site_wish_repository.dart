@@ -54,7 +54,8 @@ class TripSiteWishRepository {
   ///
   /// The shared id names the site, not one wish for it: a site taken off and
   /// wished for again has the id it had. Such a wish is written over the row
-  /// that has its id, or added when a sync has removed that row.
+  /// that has its id, with the date it was wished for again, or added when a
+  /// sync has removed that row.
   Future<bool> applyChanges(
     String tripId,
     List<TripSiteWish> loaded,
@@ -143,11 +144,15 @@ class TripSiteWishRepository {
       }
       for (final w in changed) {
         final id = storedIds[w.siteId] ?? w.id;
+        final wishedAgain = before[w.id]?.createdAt != w.createdAt;
         await (_db.update(
           _db.tripSiteWishes,
         )..where((t) => t.id.equals(id))).write(
           TripSiteWishesCompanion(
             checkedOffAt: Value(w.checkedOffAt?.millisecondsSinceEpoch),
+            createdAt: wishedAgain
+                ? Value(w.createdAt.millisecondsSinceEpoch)
+                : const Value.absent(),
             updatedAt: Value(now),
           ),
         );

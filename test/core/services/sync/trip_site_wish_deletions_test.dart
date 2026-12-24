@@ -28,12 +28,14 @@ void main() {
     List<TripSiteWishRow> rows = const [],
     Set<String> pending = const {},
     Set<String> contradicted = const {},
+    Map<String, String> replaced = const {},
   }) => {
     for (final d in wishDeletionsByPair(
       deletions,
       held: rows,
       pending: pending,
       contradicted: contradicted,
+      replaced: replaced,
     ))
       d.id: d.hlc,
   };
@@ -49,6 +51,57 @@ void main() {
     expect(judge([deleted(shared, clock: 5)], rows: [held('w', clock: 4)]), {
       'w': at(5),
       shared: at(5),
+    });
+  });
+
+  group('a removal of an id another copy replaced here', () {
+    final replaced = {'gone': shared};
+
+    test('takes the wish that replaced it', () {
+      expect(
+        judge(
+          [deleted('gone', clock: 5)],
+          rows: [held('w', clock: 4)],
+          replaced: replaced,
+        ),
+        {'gone': at(5), 'w': at(5), shared: at(5)},
+      );
+    });
+
+    test('leaves a wish changed after it, and is still passed on', () {
+      expect(
+        judge(
+          [deleted('gone', clock: 5)],
+          rows: [held('w', clock: 6)],
+          replaced: replaced,
+        ),
+        {'gone': at(5)},
+      );
+    });
+
+    test('takes nothing without two clocks to compare', () {
+      expect(
+        judge(
+          [deleted('gone')],
+          rows: [held('w', clock: 4)],
+          replaced: replaced,
+        ),
+        {'gone': null},
+      );
+      expect(
+        judge(
+          [deleted('gone', clock: 5)],
+          rows: [held('w')],
+          replaced: replaced,
+        ),
+        {'gone': at(5)},
+      );
+    });
+
+    test('is passed on alone once the wish is gone', () {
+      expect(judge([deleted('gone', clock: 5)], replaced: replaced), {
+        'gone': at(5),
+      });
     });
   });
 
