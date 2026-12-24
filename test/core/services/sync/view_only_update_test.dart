@@ -490,6 +490,62 @@ void main() {
     });
   });
 
+  // As after the browser's Google client id changed to one of another project
+  // (issue #4167), which opens another library.
+  group('another library, its sync records dropped,', () {
+    Future<void> openAnother() async {
+      await browser.run(
+        () => SyncRepository().retireCursor(fleet.store.providerId),
+      );
+      for (final f in await fleet.store.listFiles()) {
+        await fleet.store.deleteFile(f.id);
+      }
+    }
+
+    test('takes the place of the old one', () async {
+      await browser.sync();
+      await openAnother();
+      final tablet = await fleet.device();
+      await tablet.addDive('new');
+      await tablet.sync();
+
+      expectUpToDate(await browser.sync());
+
+      expect(await browser.dives(), {'new'});
+    });
+
+    test('also when the first update never finished', () async {
+      final tablet = await fleet.device();
+      await tablet.addDive('t');
+      await tablet.publishFullCopy();
+      await removeParts(tablet);
+      await browser.sync();
+      expect(await browser.lastComplete(), isNull);
+      await openAnother();
+      final laptop = await fleet.device();
+      await laptop.addDive('new');
+      await laptop.sync();
+
+      expectUpToDate(await browser.sync());
+
+      expect(await browser.dives(), {'new'});
+    });
+
+    test('leaves the old one on screen until it can be read', () async {
+      await browser.sync();
+      await openAnother();
+      final tablet = await fleet.device();
+      await tablet.addDive('new');
+      await tablet.publishFullCopy();
+      await removeParts(tablet);
+
+      final result = await browser.sync();
+
+      expect(result.behind, ViewOnlyBehind.incomplete);
+      expect(await browser.dives(), {'a', 'b'});
+    });
+  });
+
   test('a locked library asks for the passphrase', () async {
     await fleet.store.uploadFile(
       await SyncEnvelope.seal(

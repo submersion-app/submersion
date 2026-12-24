@@ -123,6 +123,7 @@ void main() {
 
   test('a type the clocks card would not offer is refused', () async {
     await gear('wish', status: 'wanted', active: false);
+    await gear('hire', status: 'rental');
     final forFins = await kind(types: const ['fins']);
     final theirs = await kind(owner: kDiverB);
     final noInterval = await kind(days: null);
@@ -152,6 +153,7 @@ void main() {
       createOp('service_schedules', clock('suit', noInterval)),
       createOp('service_schedules', clock('suit', hidden)),
       createOp('service_schedules', clock('wish', seals)),
+      createOp('service_schedules', clock('hire', seals)),
       createOp('service_schedules', {
         ...clock('suit', seals),
         'anchor_date': '2999-01-01',
@@ -166,6 +168,7 @@ void main() {
         contains('no interval'),
         contains('hidden'),
         contains('not bought yet'),
+        contains('rented gear has no service clocks'),
         contains('1950-01-01'),
       ],
     );
@@ -224,6 +227,29 @@ void main() {
     expect(edit.items.last.block!.reason, BlockReason.invalidValue);
     expect(remove.items.last.block!.reason, BlockReason.invalidValue);
   });
+
+  // The clocks card is hidden for a rental too (issue #5838).
+  test(
+    'a clock on gear that became a rental is not changed or removed',
+    () async {
+      final seals = await kind();
+      final id = (await h.run([
+        createOp('service_schedules', clock('suit', seals)),
+      ])).created.single.id;
+
+      final edit = await h.preview([
+        updateOp('equipment', 'suit', {'status': 'rental'}),
+        updateOp('service_schedules', id, {'interval_days': 30}),
+      ]);
+      final remove = await h.preview([
+        updateOp('equipment', 'suit', {'status': 'rental'}),
+        deleteOp('service_schedules', id),
+      ]);
+
+      expect(edit.items.last.block!.reason, BlockReason.invalidValue);
+      expect(remove.items.last.block!.reason, BlockReason.invalidValue);
+    },
+  );
 
   test('a clock added after the preview refuses the apply', () async {
     final seals = await kind();

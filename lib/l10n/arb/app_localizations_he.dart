@@ -15422,6 +15422,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'רזרבי';
 
   @override
+  String get enum_equipmentStatus_rental => 'מושכר';
+
+  @override
   String get enum_equipmentStatus_wanted => 'רצוי';
 
   @override
@@ -18023,6 +18026,10 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'סטטוס';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'ציוד שצוללים איתו אך אינו בבעלותך. אין לו שעוני טיפולים, מיקום או פרטי רכישה.';
 
   @override
   String get equipment_edit_tagsLabel => 'תגיות';
@@ -63471,6 +63478,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get transmitters_noCylinder => 'לא הוגדר בלון';
 
   @override
+  String get transmitters_onRentalCylinders => 'על בלונים מושכרים';
+
+  @override
   String get transmitters_section_noKey =>
       'עדיין אין מספר סידורי או ערוץ. הוסף את מה שמחשב הצלילה שלך מדווח עבור משדר זה.';
 
@@ -63586,6 +63596,13 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'הבלון שעבורו משדר זה מדווח על הלחץ';
+
+  @override
+  String get transmitters_field_onRentalCylinders => 'בשימוש על בלונים מושכרים';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'למשדר שמועבר בין בלונים מושכרים. הוא נחשב מוגדר.';
 
   @override
   String get transmitters_field_material => 'חומר';
@@ -68331,6 +68348,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'שמור את פרטי הכניסה ואת ביטוי הסיסמה בדפדפן זה. כשכבוי, הם נשכחים עם סגירת הכרטיסייה. דפדפן זה אינו שומר צלילות לאחר סגירת הכרטיסייה, בין אם זה מופעל ובין אם לא.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'דפדפן זה לא הצליח לשמור את פרטי הכניסה שלך, ולכן הם נשמרים רק עד סגירת הכרטיסייה.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'רק אפליקציית Submersion במכשיר Apple יכולה לגשת ל-iCloud.';
 
@@ -68343,7 +68364,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      'דף אינטרנט נכנס ל-Google עם מזהה לקוח מפרויקט Google Cloud שלך: מסוג אפליקציית אינטרנט, עם כתובת האתר הזה כמקור JavaScript מורשה. הדבק אותו כאן. הוא נשמר עם פרטי הכניסה האחרים שלך.';
+      'דף אינטרנט נכנס ל-Google עם מזהה לקוח מפרויקט Google Cloud שלך: מסוג אפליקציית אינטרנט, עם כתובת האתר הזה כמקור JavaScript מורשה. הדבק אותו כאן. הוא נשמר בדפדפן זה עד שתשכח את המכשיר הזה.';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -68359,6 +68380,32 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => 'איך ליצור אחד';
+
+  @override
+  String get web_googleClientId_change => 'שינוי מזהה הלקוח';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      'המזהה הזה שייך לפרויקט Google Cloud אחר, ולכן הוא פותח ספריית Google Drive אחרת. כל מה שסונכרן עם המזהה הנוכחי נשאר בפרויקט הישן.';
+
+  @override
+  String get web_googleClientId_reloadTitle =>
+      'לטעון מחדש כדי להשתמש במזהה הלקוח החדש?';
+
+  @override
+  String get web_googleClientId_reloadBody =>
+      'הכניסה ל-Google כבר התחילה בדף הזה עם המזהה הישן.';
+
+  @override
+  String get web_googleClientId_reloadForgets =>
+      'טעינה מחדש גם שוכחת את פרטי הכניסה האחרים שלך ואת ביטוי הסיסמה.';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      'דפדפן זה אינו יכול לשמור צלילות, ולכן הצלילות שבדף הזה יאבדו.';
+
+  @override
+  String get web_googleClientId_reloadLater => 'מאוחר יותר';
 
   @override
   String get web_cors_title_blockedByCors => 'המאגר חוסם בקשות מהדפדפן';

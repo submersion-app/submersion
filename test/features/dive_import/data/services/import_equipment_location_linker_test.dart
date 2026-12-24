@@ -46,6 +46,24 @@ void main() {
 
   tearDown(tearDownTestDatabase);
 
+  test('records no move for a rental (issue #5838)', () async {
+    await (db.update(db.equipment)..where((t) => t.id.equals('bcd'))).write(
+      const EquipmentCompanion(status: Value('rental')),
+    );
+
+    await linker.link(
+      items: [
+        {'uddfId': 'a', 'name': 'reg', 'locationName': 'Garage'},
+        {'uddfId': 'b', 'name': 'bcd', 'locationName': 'Garage'},
+      ],
+      equipmentIdMapping: {'a': 'reg', 'b': 'bcd'},
+      diverId: 'me',
+    );
+
+    final rows = await db.select(db.equipmentLocationMoves).get();
+    expect(rows.map((r) => r.equipmentId), ['reg']);
+  });
+
   test('matches a place by name ignoring case, or creates it, and records '
       'one move', () async {
     await EquipmentLocationRepository().createLocation(

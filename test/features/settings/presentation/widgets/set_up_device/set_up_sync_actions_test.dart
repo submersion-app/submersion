@@ -45,6 +45,8 @@ void main() {
     sync = _FakeSync(after);
     await tester.pumpWidget(
       ProviderScope(
+        // A scope pumped again would keep the first one's sync.
+        key: UniqueKey(),
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
           syncStateProvider.overrideWith((ref) => sync),
@@ -94,12 +96,12 @@ void main() {
     expect(behavior().syncOnResume, before.syncOnResume);
   });
 
-  testWidgets('a locked or replaced library is blocked, and changes nothing', (
-    tester,
-  ) async {
+  testWidgets('a library that is locked, replaced or still to be confirmed is '
+      'blocked, and changes nothing', (tester) async {
     for (final after in const [
       SyncState(needsPassphrase: true),
       SyncState(replaceAwaitingAdoption: true),
+      SyncState(firstSyncAwaitingConfirmation: true),
     ]) {
       await pump(tester, after);
       final before = behavior();

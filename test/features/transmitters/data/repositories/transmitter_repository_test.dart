@@ -126,6 +126,27 @@ void main() {
     expect(loaded.label, 'O2');
   });
 
+  test('the rental cylinders switch round-trips, off by default '
+      '(issue #5838)', () async {
+    await seedDiverAndDive();
+    final plain = await repo.create(_entry());
+    final rental = await repo.create(
+      _entry(
+        id: 't2',
+        serial: '4A21F',
+        volumeL: null,
+      ).copyWith(onRentalCylinders: true),
+    );
+
+    expect((await repo.getById(plain.id))!.onRentalCylinders, isFalse);
+    final loaded = (await repo.getById(rental.id))!;
+    expect(loaded.onRentalCylinders, isTrue);
+    expect(loaded.isSetUp, isTrue);
+
+    await repo.update(loaded.copyWith(onRentalCylinders: false));
+    expect((await repo.getById(rental.id))!.onRentalCylinders, isFalse);
+  });
+
   test(
     'create refuses a second entry with the same serial for one diver',
     () async {

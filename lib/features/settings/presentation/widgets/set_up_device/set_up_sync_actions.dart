@@ -32,8 +32,9 @@ enum SetUpFirstSync {
   /// In step: the library is uploaded or downloaded.
   synced,
 
-  /// Stopped for something the step reads again: the library is locked, or
-  /// it was replaced and awaits adoption.
+  /// Stopped for something the step reads again: the library is locked, it
+  /// was replaced and awaits adoption, or it turned out to be another one
+  /// than the diver agreed to join.
   blocked,
 
   /// Failed; the sync state says why.
@@ -103,7 +104,9 @@ class SetUpSyncActions {
   }) async {
     await ref.read(syncStateProvider.notifier).performSync();
     final state = ref.read(syncStateProvider);
-    if (state.needsPassphrase || state.replaceAwaitingAdoption) {
+    if (state.needsPassphrase ||
+        state.replaceAwaitingAdoption ||
+        state.firstSyncAwaitingConfirmation) {
       return SetUpFirstSync.blocked;
     }
     if (state.status == SyncStatus.error) return SetUpFirstSync.failed;

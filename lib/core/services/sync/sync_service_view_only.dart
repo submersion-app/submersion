@@ -101,7 +101,8 @@ extension SyncServiceViewOnly on SyncService {
       forProvider: providerId,
     );
 
-    if (cursors.isEmpty && lastComplete == null) {
+    final noRecords = cursors.isEmpty && lastComplete == null;
+    if (noRecords && !await _holdsLogbook()) {
       await _acceptEpoch(marker);
       return _viewOnlyPull(provider, folderId, marker?.epochId);
     }
@@ -114,27 +115,35 @@ extension SyncServiceViewOnly on SyncService {
     final lastRead = {
       for (final c in cursors) c.peerDeviceId: c.lastSeqApplied,
     };
-    final missed = missedChanges(
-      acceptedEpochId: accepted,
-      epochId: epochId,
-      devices: [
-        for (final m in live.manifests.values)
-          if (m.epochId == epochId)
-            if (lastRead[m.deviceId] case final read?)
-              (baseSeq: m.baseSeq, lastSeqRead: read),
-      ],
-    );
-    // An update that never finished counts from its first partial one.
-    final readSince =
-        lastComplete ??
-        DateTime.fromMillisecondsSinceEpoch(
-          cursors.map((c) => c.updatedAt).reduce(min),
+    // A logbook with no record of where it came from is another library's:
+    // the records go when the browser's Google client id moves to another
+    // project (SyncedGoogleProject). The one here now takes its place, since
+    // merging would mix the two.
+    final missed =
+        noRecords ||
+        missedChanges(
+          acceptedEpochId: accepted,
+          epochId: epochId,
+          devices: [
+            for (final m in live.manifests.values)
+              if (m.epochId == epochId)
+                if (lastRead[m.deviceId] case final read?)
+                  (baseSeq: m.baseSeq, lastSeqRead: read),
+          ],
         );
-    final tooLongAgo =
-        DateTime.now().difference(readSince) >
-        SyncServiceViewOnly.wholeReadAfter;
-    if (!missed && !tooLongAgo) {
-      return _viewOnlyPull(provider, folderId, epochId, files: files);
+    if (!missed) {
+      // An update that never finished counts from its first partial one.
+      final readSince =
+          lastComplete ??
+          DateTime.fromMillisecondsSinceEpoch(
+            cursors.map((c) => c.updatedAt).reduce(min),
+          );
+      final tooLongAgo =
+          DateTime.now().difference(readSince) >
+          SyncServiceViewOnly.wholeReadAfter;
+      if (!tooLongAgo) {
+        return _viewOnlyPull(provider, folderId, epochId, files: files);
+      }
     }
 
     final whole = _hasEveryFile(files, live.manifests.values, epochId)
@@ -151,6 +160,18 @@ extension SyncServiceViewOnly on SyncService {
       files: files,
       behind: whole.behind,
     );
+  }
+
+  /// Whether an update has filled this browser before. View only is chosen
+  /// before there is a diver, so any diver or dive came from a library.
+  static Future<bool> _holdsLogbook() async {
+    final row = await DatabaseService.instance.database
+        .customSelect(
+          'SELECT EXISTS (SELECT 1 FROM divers) '
+          'OR EXISTS (SELECT 1 FROM dives) AS held',
+        )
+        .getSingle();
+    return row.read<bool>('held');
   }
 
   /// Whether the store lists everything the devices of [epochId] say they

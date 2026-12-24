@@ -15663,6 +15663,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Reserve';
 
   @override
+  String get enum_equipmentStatus_rental => 'Gehuurd';
+
+  @override
   String get enum_equipmentStatus_wanted => 'Gewenst';
 
   @override
@@ -18291,6 +18294,10 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'Status';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'Uitrusting waarmee je duikt maar die niet van jou is. Geen serviceintervallen, locatie of aankoopgegevens.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';
@@ -64431,6 +64438,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get transmitters_noCylinder => 'Geen fles ingesteld';
 
   @override
+  String get transmitters_onRentalCylinders => 'Op huurflessen';
+
+  @override
   String get transmitters_section_noKey =>
       'Nog geen serienummer of kanaal. Voeg toe wat je duikcomputer voor deze zender meldt.';
 
@@ -64547,6 +64557,13 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'De fles waarvan deze zender de druk meldt';
+
+  @override
+  String get transmitters_field_onRentalCylinders => 'Gebruikt op huurflessen';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'Voor een zender die je van de ene huurfles op de andere zet. Hij telt als ingesteld.';
 
   @override
   String get transmitters_field_material => 'Materiaal';
@@ -69341,6 +69358,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Bewaar de aanmeldgegevens en wachtwoordzin in deze browser. Uit: ze worden vergeten zodra het tabblad sluit. Deze browser bewaart geen duiken nadat het tabblad sluit, of dit nu aan of uit staat.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'Deze browser kon je aanmeldgegevens niet opslaan, dus ze blijven alleen bewaard tot het tabblad sluit.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'Alleen de Submersion-app op een Apple-apparaat kan bij iCloud.';
 
@@ -69353,7 +69374,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      'Een webpagina meldt zich bij Google aan met een client-id uit je eigen Google Cloud-project: van het type Webtoepassing, met het adres van deze site als geautoriseerde JavaScript-oorsprong. Plak die hier. Hij wordt bij je andere aanmeldgegevens bewaard.';
+      'Een webpagina meldt zich bij Google aan met een client-id uit je eigen Google Cloud-project: van het type Webtoepassing, met het adres van deze site als geautoriseerde JavaScript-oorsprong. Plak die hier. Hij blijft in deze browser tot je dit apparaat vergeet.';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -69369,6 +69390,32 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => 'Zo maak je er een';
+
+  @override
+  String get web_googleClientId_change => 'Client-id wijzigen';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      'Deze id komt uit een ander Google Cloud-project en opent dus een andere Google Drive-bibliotheek. Alles wat met de huidige id is gesynchroniseerd, blijft in het oude project.';
+
+  @override
+  String get web_googleClientId_reloadTitle =>
+      'Opnieuw laden om de nieuwe client-id te gebruiken?';
+
+  @override
+  String get web_googleClientId_reloadBody =>
+      'Aanmelden bij Google is op deze pagina al gestart met de oude id.';
+
+  @override
+  String get web_googleClientId_reloadForgets =>
+      'Bij opnieuw laden worden ook je andere aanmeldgegevens en de wachtwoordzin vergeten.';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      'Deze browser kan geen duiken bewaren, dus de duiken op deze pagina gaan verloren.';
+
+  @override
+  String get web_googleClientId_reloadLater => 'Later';
 
   @override
   String get web_cors_title_blockedByCors =>
