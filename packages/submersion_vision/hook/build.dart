@@ -118,24 +118,54 @@ Future<bool> _matches(File file, String sha256Hex) async =>
 /// rename or delete each other's file.
 File partFile(File to) => File('${to.path}.$pid.part');
 
+/// How often [fetchUrl] asks for a file before it gives up, and its first
+/// wait. Matches Gradle's own limits in android/gradle.properties: about a
+/// minute in all, since Maven Central refuses busy CI runners for a while
+/// (issue #6141).
+const fetchAttempts = 7;
+const fetchBackoff = Duration(seconds: 1);
+
+/// The wait after failed attempt number [attempt], doubling from [backoff].
+Duration waitAfter(int attempt, Duration backoff) =>
+    backoff * (1 << (attempt - 1));
+
+/// Whether an HTTP [status] says to try again later, rather than that the
+/// request itself is wrong.
+bool _isBusy(int status) =>
+    status == HttpStatus.requestTimeout ||
+    status == HttpStatus.tooManyRequests ||
+    status >= HttpStatus.internalServerError;
+
 /// Downloads [url] to [to], through a temporary file so an interrupted
-/// download never looks finished. A connection that stalls (nothing for
+/// download never looks finished. A server that is too busy to answer is
+/// asked up to [attempts] times. A connection that stalls (nothing for
 /// [idle]) fails the build as an infrastructure error, to be retried,
 /// rather than hanging it.
 Future<void> fetchUrl(
   String url,
   File to, {
   Duration idle = const Duration(minutes: 2),
+  int attempts = fetchAttempts,
+  Duration backoff = fetchBackoff,
 }) async {
   final client = HttpClient()..connectionTimeout = idle;
   final tmp = partFile(to);
   try {
-    final request = await client.getUrl(Uri.parse(url));
-    final response = await request.close().timeout(idle);
-    if (response.statusCode != HttpStatus.ok) {
-      throw InfraError(
-        message: 'downloading $url failed with HTTP ${response.statusCode}',
-      );
+    late HttpClientResponse response;
+    for (var attempt = 1; ; attempt++) {
+      final request = await client.getUrl(Uri.parse(url));
+      response = await request.close().timeout(idle);
+      final status = response.statusCode;
+      if (status == HttpStatus.ok) break;
+      if (!_isBusy(status) || attempt >= attempts) {
+        throw InfraError(
+          message:
+              'downloading $url failed with HTTP $status '
+              '(attempt $attempt of $attempts)',
+        );
+      }
+      await response.drain<void>().timeout(idle);
+      await Future<void>.delayed(waitAfter(attempt, backoff));
     }
     // Chunk by chunk rather than addStream, so a stall leaves the file sink
     // healthy and closing it does not hide the timeout.
