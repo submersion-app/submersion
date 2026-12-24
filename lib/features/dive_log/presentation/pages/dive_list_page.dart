@@ -64,6 +64,7 @@ import 'package:submersion/shared/selection/table_selection_owner.dart';
 import 'package:submersion/shared/utils/ink_centered_text_style.dart';
 import 'package:submersion/shared/widgets/country_flag.dart';
 import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
 import 'package:submersion/shared/widgets/master_detail/remembered_selection.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
@@ -301,76 +302,85 @@ class _DiveListPageState extends ConsumerState<DiveListPage>
             },
             itemBuilder: (context) {
               final currentMode = ref.read(diveListViewModeProvider);
-              return [
-                ...tableSelectItemsEntries(context),
-                ...ListViewModeToggle.menuItems(
-                  context,
-                  currentMode: currentMode,
-                  modes: const [
-                    ListViewMode.detailed,
-                    ListViewMode.compact,
-                    ListViewMode.table,
-                  ],
-                ),
-                const PopupMenuDivider(),
-                PopupMenuItem(
-                  value: 'numbering',
-                  child: Row(
-                    children: [
-                      const Icon(Icons.format_list_numbered, size: 20),
-                      const SizedBox(width: 12),
-                      Text(context.l10n.diveLog_listPage_menuDiveNumbering),
+              return logbookMenuEntries(
+                [
+                  ...tableSelectItemsEntries(context, offersReading: true),
+                  ...ListViewModeToggle.menuItems(
+                    context,
+                    currentMode: currentMode,
+                    modes: const [
+                      ListViewMode.detailed,
+                      ListViewMode.compact,
+                      ListViewMode.table,
                     ],
                   ),
-                ),
-                PopupMenuItem(
-                  value: 'match_sites',
-                  child: Row(
-                    children: [
-                      const Icon(Icons.add_location_alt_outlined, size: 20),
-                      const SizedBox(width: 12),
-                      Flexible(
-                        child: Text(
-                          context.l10n.diveLog_listPage_menuMatchSites,
+                  const PopupMenuDivider(),
+                  PopupMenuItem(
+                    value: 'numbering',
+                    child: Row(
+                      children: [
+                        const Icon(Icons.format_list_numbered, size: 20),
+                        const SizedBox(width: 12),
+                        Text(context.l10n.diveLog_listPage_menuDiveNumbering),
+                      ],
+                    ),
+                  ),
+                  PopupMenuItem(
+                    value: 'match_sites',
+                    child: Row(
+                      children: [
+                        const Icon(Icons.add_location_alt_outlined, size: 20),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Text(
+                            context.l10n.diveLog_listPage_menuMatchSites,
+                          ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
-                fetchConditionsMenuItem(context, iconSize: 20),
-                // Issue #5127: where this device can run the models.
-                ?findSpeciesInLogbookMenuItem(
-                  context,
-                  available: canFindSpecies,
-                  iconSize: 20,
-                ),
-                PopupMenuItem(
-                  value: 'data_quality',
-                  child: Row(
-                    children: [
-                      const Icon(Icons.rule, size: 20),
-                      const SizedBox(width: 12),
-                      Flexible(
-                        child: Text(context.l10n.dataQuality_badge_tooltip),
-                      ),
-                      Builder(
-                        builder: (context) {
-                          final count =
-                              ref
-                                  .watch(openQualityFindingsCountProvider)
-                                  .value ??
-                              0;
-                          if (count == 0) return const SizedBox.shrink();
-                          return Padding(
-                            padding: const EdgeInsets.only(left: 8),
-                            child: Badge(label: Text('$count')),
-                          );
-                        },
-                      ),
-                    ],
+                  fetchConditionsMenuItem(context, iconSize: 20),
+                  // Issue #5127: where this device can run the models.
+                  ?findSpeciesInLogbookMenuItem(
+                    context,
+                    available: canFindSpecies,
+                    iconSize: 20,
                   ),
-                ),
-              ];
+                  PopupMenuItem(
+                    value: 'data_quality',
+                    child: Row(
+                      children: [
+                        const Icon(Icons.rule, size: 20),
+                        const SizedBox(width: 12),
+                        Flexible(
+                          child: Text(context.l10n.dataQuality_badge_tooltip),
+                        ),
+                        Builder(
+                          builder: (context) {
+                            final count =
+                                ref
+                                    .watch(openQualityFindingsCountProvider)
+                                    .value ??
+                                0;
+                            if (count == 0) return const SizedBox.shrink();
+                            return Padding(
+                              padding: const EdgeInsets.only(left: 8),
+                              child: Badge(label: Text('$count')),
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+                changing: const {
+                  'numbering',
+                  'match_sites',
+                  'data_quality',
+                  'find_species',
+                  fetchConditionsMenuValue,
+                },
+              );
             },
           ),
         ],

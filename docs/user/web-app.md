@@ -36,6 +36,68 @@ file** (below) and, when the site ships it, **Explore with sample data**:
 the sample logbook, as in the installed app, with your own data set aside
 until you exit from Settings, Data.
 
+## View only
+
+A browser can show your logbook without being able to change it: on a
+shared computer, on a screen in a club or a dive centre, or when you only
+want to look something up. The connect screen asks **What can this browser
+do?** above the list of accounts:
+
+- **View and edit** is the full app. Your changes sync to your other
+  devices.
+- **View only** reads your logbook and never changes it.
+
+In a view-only browser a bar at the top of every page says **View only** and
+when the logbook was last updated. **Update now**, at the end of the bar,
+fetches what is new; the browser also updates by itself when you open it
+and when you come back to its tab. If the bar says **Not fully up to date**,
+tap it to see why. It also says so after another device moves the logbook to
+a different account: forget this device and connect to the new account to
+follow.
+
+You can look at everything, search, filter, compare, plan and export.
+Buttons that would add, edit or delete are left out, and so are imports.
+Units, language and theme are yours to choose and apply to this browser
+only; every other setting follows your logbook and shows as locked.
+
+Your other devices do not list a view-only browser, because it sends
+nothing to your store.
+
+**To change your mind**, use [Forget this device](#forget-this-device) and
+connect again. There is no switch: whoever sits at the browser cannot turn
+editing on without your sign-in. They can read everything in the logbook,
+though: view only prevents changes, it does not hide anything.
+
+### A key that can only read
+
+View only is a promise the app keeps. To have your store keep it as well,
+connect with a key that cannot write. On an S3-compatible store, give a new
+key this policy, with your bucket's name in place of `my-bucket`:
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetBucketLocation", "s3:ListBucket"],
+      "Resource": ["arn:aws:s3:::my-bucket"]
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["s3:GetObject"],
+      "Resource": ["arn:aws:s3:::my-bucket/*"]
+    }
+  ]
+}
+```
+
+Cloudflare R2 offers the same as an **Object Read only** token, and
+Backblaze B2 as a **Read Only** application key. On a WebDAV server, use an
+account that may only read the folder. If you choose **View and edit** with
+such a key, the connection check says the store cannot be written to and
+offers **Use view only**.
+
 ## The beta web app
 
 <https://beta.web.submersion.app> runs the latest beta, the same build the

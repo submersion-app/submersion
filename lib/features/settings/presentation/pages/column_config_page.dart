@@ -28,6 +28,7 @@ import 'package:submersion/shared/models/entity_card_view_config.dart';
 import 'package:submersion/shared/models/entity_table_config.dart';
 import 'package:submersion/shared/providers/entity_table_config_providers.dart';
 import 'package:submersion/shared/widgets/label_with_control.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 // ---------------------------------------------------------------------------
 // Section metadata
@@ -129,6 +130,7 @@ class _ColumnConfigPageState extends ConsumerState<ColumnConfigPage> {
               ],
             ),
           ),
+        const ViewOnlySettingsNote(),
         // View mode selector
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
@@ -409,43 +411,52 @@ class _TableColumnConfigSection extends ConsumerWidget {
           child: Row(
             children: [
               Expanded(
-                child: DropdownButton<FieldPreset>(
-                  hint: Text(context.l10n.columnConfig_preset),
-                  isExpanded: true,
-                  value: null,
-                  onChanged: (preset) {
-                    if (preset != null) {
-                      notifier.applyPreset(preset);
-                    }
-                  },
-                  items: presets.map((preset) {
-                    return DropdownMenuItem<FieldPreset>(
-                      value: preset,
-                      child: Row(
-                        children: [
-                          Expanded(child: Text(preset.name)),
-                          if (!preset.isBuiltIn)
-                            GestureDetector(
-                              onTap: () {
-                                if (diverId != null) {
-                                  ref
-                                      .read(viewConfigRepositoryProvider)
-                                      .deletePreset(preset.id);
-                                  ref.invalidate(tablePresetsProvider(diverId));
-                                }
-                              },
-                              child: const Icon(Icons.delete_outline, size: 18),
-                            ),
-                        ],
-                      ),
-                    );
-                  }).toList(),
+                child: ViewOnlyLock(
+                  child: DropdownButton<FieldPreset>(
+                    hint: Text(context.l10n.columnConfig_preset),
+                    isExpanded: true,
+                    value: null,
+                    onChanged: (preset) {
+                      if (preset != null) {
+                        notifier.applyPreset(preset);
+                      }
+                    },
+                    items: presets.map((preset) {
+                      return DropdownMenuItem<FieldPreset>(
+                        value: preset,
+                        child: Row(
+                          children: [
+                            Expanded(child: Text(preset.name)),
+                            if (!preset.isBuiltIn)
+                              GestureDetector(
+                                onTap: () {
+                                  if (diverId != null) {
+                                    ref
+                                        .read(viewConfigRepositoryProvider)
+                                        .deletePreset(preset.id);
+                                    ref.invalidate(
+                                      tablePresetsProvider(diverId),
+                                    );
+                                  }
+                                },
+                                child: const Icon(
+                                  Icons.delete_outline,
+                                  size: 18,
+                                ),
+                              ),
+                          ],
+                        ),
+                      );
+                    }).toList(),
+                  ),
                 ),
               ),
               const SizedBox(width: 8),
-              TextButton(
-                onPressed: () => _showSavePresetDialog(context, ref, diverId),
-                child: Text(context.l10n.columnConfig_presetSaveAs),
+              ViewOnlyLock(
+                child: TextButton(
+                  onPressed: () => _showSavePresetDialog(context, ref, diverId),
+                  child: Text(context.l10n.columnConfig_presetSaveAs),
+                ),
               ),
             ],
           ),
@@ -467,34 +478,39 @@ class _TableColumnConfigSection extends ConsumerWidget {
                   onReorderItem: notifier.reorderColumn,
                   itemBuilder: (context, index) {
                     final col = config.columns[index];
-                    return ListTile(
+                    return ViewOnlyLock(
                       key: ValueKey(col.field),
-                      leading: ReorderableDragStartListener(
-                        index: index,
-                        child: const Icon(Icons.drag_handle),
-                      ),
-                      title: Text(col.field.localizedDisplayName(context.l10n)),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            icon: Icon(
-                              col.isPinned
-                                  ? Icons.push_pin
-                                  : Icons.push_pin_outlined,
-                            ),
-                            tooltip: col.isPinned
-                                ? context.l10n.common_action_unpin
-                                : context.l10n.common_action_pin,
-                            onPressed: () => notifier.togglePin(col.field),
-                          ),
-                          if (!col.isPinned)
+                      child: ListTile(
+                        leading: ReorderableDragStartListener(
+                          index: index,
+                          child: const Icon(Icons.drag_handle),
+                        ),
+                        title: Text(
+                          col.field.localizedDisplayName(context.l10n),
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                             IconButton(
-                              icon: const Icon(Icons.remove_circle_outline),
-                              tooltip: context.l10n.common_action_remove,
-                              onPressed: () => notifier.toggleColumn(col.field),
+                              icon: Icon(
+                                col.isPinned
+                                    ? Icons.push_pin
+                                    : Icons.push_pin_outlined,
+                              ),
+                              tooltip: col.isPinned
+                                  ? context.l10n.common_action_unpin
+                                  : context.l10n.common_action_pin,
+                              onPressed: () => notifier.togglePin(col.field),
                             ),
-                        ],
+                            if (!col.isPinned)
+                              IconButton(
+                                icon: const Icon(Icons.remove_circle_outline),
+                                tooltip: context.l10n.common_action_remove,
+                                onPressed: () =>
+                                    notifier.toggleColumn(col.field),
+                              ),
+                          ],
+                        ),
                       ),
                     );
                   },
@@ -518,14 +534,16 @@ class _TableColumnConfigSection extends ConsumerWidget {
                           theme: theme,
                         ),
                         for (final field in grouped[category]!)
-                          ListTile(
-                            title: Text(
-                              field.localizedDisplayName(context.l10n),
-                            ),
-                            trailing: IconButton(
-                              icon: const Icon(Icons.add_circle_outline),
-                              tooltip: context.l10n.common_action_add,
-                              onPressed: () => notifier.toggleColumn(field),
+                          ViewOnlyLock(
+                            child: ListTile(
+                              title: Text(
+                                field.localizedDisplayName(context.l10n),
+                              ),
+                              trailing: IconButton(
+                                icon: const Icon(Icons.add_circle_outline),
+                                tooltip: context.l10n.common_action_add,
+                                onPressed: () => notifier.toggleColumn(field),
+                              ),
                             ),
                           ),
                       ],
@@ -534,11 +552,13 @@ class _TableColumnConfigSection extends ConsumerWidget {
               ),
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: OutlinedButton(
-                  onPressed: () {
-                    notifier.replaceConfig(TableViewConfig.defaultConfig());
-                  },
-                  child: Text(context.l10n.columnConfig_resetToDefault),
+                child: ViewOnlyLock(
+                  child: OutlinedButton(
+                    onPressed: () {
+                      notifier.replaceConfig(TableViewConfig.defaultConfig());
+                    },
+                    child: Text(context.l10n.columnConfig_resetToDefault),
+                  ),
                 ),
               ),
             ],
@@ -632,11 +652,13 @@ class _DetailedCardConfigSection extends ConsumerWidget {
           title: context.l10n.columnConfig_displayOptions.toUpperCase(),
           theme: theme,
         ),
-        SwitchListTile(
-          title: Text(context.l10n.columnConfig_showTags),
-          subtitle: Text(context.l10n.columnConfig_showTags_subtitle),
-          value: config.showTags,
-          onChanged: notifier.setShowTags,
+        ViewOnlyLock(
+          child: SwitchListTile(
+            title: Text(context.l10n.columnConfig_showTags),
+            subtitle: Text(context.l10n.columnConfig_showTags_subtitle),
+            value: config.showTags,
+            onChanged: notifier.setShowTags,
+          ),
         ),
 
         const Divider(),
@@ -647,23 +669,25 @@ class _DetailedCardConfigSection extends ConsumerWidget {
           theme: theme,
         ),
         ...config.slots.map((slot) {
-          return ListTile(
-            title: LabelWithControl(
-              label: Text(_slotDisplayName(context, slot.slotId)),
-              control: DropdownButton<DiveField>(
-                value: slot.field,
-                underline: const SizedBox(),
-                onChanged: (value) {
-                  if (value != null) {
-                    notifier.updateSlot(slot.slotId, value);
-                  }
-                },
-                items: DiveField.values.map((field) {
-                  return DropdownMenuItem(
-                    value: field,
-                    child: Text(field.localizedDisplayName(context.l10n)),
-                  );
-                }).toList(),
+          return ViewOnlyLock(
+            child: ListTile(
+              title: LabelWithControl(
+                label: Text(_slotDisplayName(context, slot.slotId)),
+                control: DropdownButton<DiveField>(
+                  value: slot.field,
+                  underline: const SizedBox(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      notifier.updateSlot(slot.slotId, value);
+                    }
+                  },
+                  items: DiveField.values.map((field) {
+                    return DropdownMenuItem(
+                      value: field,
+                      child: Text(field.localizedDisplayName(context.l10n)),
+                    );
+                  }).toList(),
+                ),
               ),
             ),
           );
@@ -687,13 +711,15 @@ class _DetailedCardConfigSection extends ConsumerWidget {
         ),
         ...config.extraFields.asMap().entries.map((entry) {
           final field = entry.value;
-          return ListTile(
+          return ViewOnlyLock(
             key: ValueKey(field),
-            title: Text(field.localizedDisplayName(context.l10n)),
-            trailing: IconButton(
-              icon: const Icon(Icons.remove_circle_outline),
-              tooltip: context.l10n.common_action_remove,
-              onPressed: () => notifier.removeExtraField(field),
+            child: ListTile(
+              title: Text(field.localizedDisplayName(context.l10n)),
+              trailing: IconButton(
+                icon: const Icon(Icons.remove_circle_outline),
+                tooltip: context.l10n.common_action_remove,
+                onPressed: () => notifier.removeExtraField(field),
+              ),
             ),
           );
         }),
@@ -725,21 +751,25 @@ class _DetailedCardConfigSection extends ConsumerWidget {
               theme: theme,
             ),
             for (final field in grouped[category]!)
-              ListTile(
-                title: Text(field.localizedDisplayName(context.l10n)),
-                trailing: IconButton(
-                  icon: const Icon(Icons.add_circle_outline),
-                  tooltip: context.l10n.common_action_add,
-                  onPressed: () => notifier.addExtraField(field),
+              ViewOnlyLock(
+                child: ListTile(
+                  title: Text(field.localizedDisplayName(context.l10n)),
+                  trailing: IconButton(
+                    icon: const Icon(Icons.add_circle_outline),
+                    tooltip: context.l10n.common_action_add,
+                    onPressed: () => notifier.addExtraField(field),
+                  ),
                 ),
               ),
           ],
 
         Padding(
           padding: const EdgeInsets.all(16),
-          child: OutlinedButton(
-            onPressed: notifier.resetToDefault,
-            child: Text(context.l10n.columnConfig_resetToDefault),
+          child: ViewOnlyLock(
+            child: OutlinedButton(
+              onPressed: notifier.resetToDefault,
+              child: Text(context.l10n.columnConfig_resetToDefault),
+            ),
           ),
         ),
         const SizedBox(height: 16),
@@ -796,25 +826,27 @@ class _SlotCardConfigSection extends ConsumerWidget {
               Expanded(
                 child: ListView(
                   children: config.slots.map((slot) {
-                    return ListTile(
-                      title: LabelWithControl(
-                        label: Text(_slotDisplayName(context, slot.slotId)),
-                        control: DropdownButton<DiveField>(
-                          value: slot.field,
-                          underline: const SizedBox(),
-                          onChanged: (value) {
-                            if (value != null) {
-                              notifier.updateSlot(slot.slotId, value);
-                            }
-                          },
-                          items: allFields.map((field) {
-                            return DropdownMenuItem(
-                              value: field,
-                              child: Text(
-                                field.localizedDisplayName(context.l10n),
-                              ),
-                            );
-                          }).toList(),
+                    return ViewOnlyLock(
+                      child: ListTile(
+                        title: LabelWithControl(
+                          label: Text(_slotDisplayName(context, slot.slotId)),
+                          control: DropdownButton<DiveField>(
+                            value: slot.field,
+                            underline: const SizedBox(),
+                            onChanged: (value) {
+                              if (value != null) {
+                                notifier.updateSlot(slot.slotId, value);
+                              }
+                            },
+                            items: allFields.map((field) {
+                              return DropdownMenuItem(
+                                value: field,
+                                child: Text(
+                                  field.localizedDisplayName(context.l10n),
+                                ),
+                              );
+                            }).toList(),
+                          ),
                         ),
                       ),
                     );
@@ -823,9 +855,11 @@ class _SlotCardConfigSection extends ConsumerWidget {
               ),
               Padding(
                 padding: const EdgeInsets.all(16),
-                child: OutlinedButton(
-                  onPressed: notifier.resetToDefault,
-                  child: Text(context.l10n.columnConfig_resetToDefault),
+                child: ViewOnlyLock(
+                  child: OutlinedButton(
+                    onPressed: notifier.resetToDefault,
+                    child: Text(context.l10n.columnConfig_resetToDefault),
+                  ),
                 ),
               ),
             ],
@@ -906,34 +940,39 @@ class _EntityTableConfigSection<F extends EntityField> extends ConsumerWidget {
                   onReorderItem: notifier.reorderColumn,
                   itemBuilder: (context, index) {
                     final col = config.columns[index];
-                    return ListTile(
+                    return ViewOnlyLock(
                       key: ValueKey(col.field.name),
-                      leading: ReorderableDragStartListener(
-                        index: index,
-                        child: const Icon(Icons.drag_handle),
-                      ),
-                      title: Text(col.field.localizedDisplayName(context.l10n)),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            icon: Icon(
-                              col.isPinned
-                                  ? Icons.push_pin
-                                  : Icons.push_pin_outlined,
-                            ),
-                            tooltip: col.isPinned
-                                ? context.l10n.common_action_unpin
-                                : context.l10n.common_action_pin,
-                            onPressed: () => notifier.togglePin(col.field),
-                          ),
-                          if (!col.isPinned)
+                      child: ListTile(
+                        leading: ReorderableDragStartListener(
+                          index: index,
+                          child: const Icon(Icons.drag_handle),
+                        ),
+                        title: Text(
+                          col.field.localizedDisplayName(context.l10n),
+                        ),
+                        trailing: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
                             IconButton(
-                              icon: const Icon(Icons.remove_circle_outline),
-                              tooltip: context.l10n.common_action_remove,
-                              onPressed: () => notifier.toggleColumn(col.field),
+                              icon: Icon(
+                                col.isPinned
+                                    ? Icons.push_pin
+                                    : Icons.push_pin_outlined,
+                              ),
+                              tooltip: col.isPinned
+                                  ? context.l10n.common_action_unpin
+                                  : context.l10n.common_action_pin,
+                              onPressed: () => notifier.togglePin(col.field),
                             ),
-                        ],
+                            if (!col.isPinned)
+                              IconButton(
+                                icon: const Icon(Icons.remove_circle_outline),
+                                tooltip: context.l10n.common_action_remove,
+                                onPressed: () =>
+                                    notifier.toggleColumn(col.field),
+                              ),
+                          ],
+                        ),
                       ),
                     );
                   },
@@ -957,14 +996,16 @@ class _EntityTableConfigSection<F extends EntityField> extends ConsumerWidget {
                           theme: theme,
                         ),
                         for (final field in grouped[category]!)
-                          ListTile(
-                            title: Text(
-                              field.localizedDisplayName(context.l10n),
-                            ),
-                            trailing: IconButton(
-                              icon: const Icon(Icons.add_circle_outline),
-                              tooltip: context.l10n.common_action_add,
-                              onPressed: () => notifier.toggleColumn(field),
+                          ViewOnlyLock(
+                            child: ListTile(
+                              title: Text(
+                                field.localizedDisplayName(context.l10n),
+                              ),
+                              trailing: IconButton(
+                                icon: const Icon(Icons.add_circle_outline),
+                                tooltip: context.l10n.common_action_add,
+                                onPressed: () => notifier.toggleColumn(field),
+                              ),
                             ),
                           ),
                       ],
@@ -1014,34 +1055,36 @@ class _EntityCardConfigSection<F extends EntityField> extends ConsumerWidget {
           theme: theme,
         ),
         ...config.slots.map((slot) {
-          return ListTile(
-            title: LabelWithControl(
-              label: Text(_slotDisplayName(context, slot.slotId)),
-              control: DropdownButton<F>(
-                value: slot.field,
-                underline: const SizedBox(),
-                onChanged: (value) {
-                  if (value != null) {
-                    onChanged(
-                      ref,
-                      config.copyWith(
-                        slots: config.slots
-                            .map(
-                              (s) => s.slotId == slot.slotId
-                                  ? s.copyWith(field: value)
-                                  : s,
-                            )
-                            .toList(),
-                      ),
+          return ViewOnlyLock(
+            child: ListTile(
+              title: LabelWithControl(
+                label: Text(_slotDisplayName(context, slot.slotId)),
+                control: DropdownButton<F>(
+                  value: slot.field,
+                  underline: const SizedBox(),
+                  onChanged: (value) {
+                    if (value != null) {
+                      onChanged(
+                        ref,
+                        config.copyWith(
+                          slots: config.slots
+                              .map(
+                                (s) => s.slotId == slot.slotId
+                                    ? s.copyWith(field: value)
+                                    : s,
+                              )
+                              .toList(),
+                        ),
+                      );
+                    }
+                  },
+                  items: allFields.map((field) {
+                    return DropdownMenuItem(
+                      value: field,
+                      child: Text(field.localizedDisplayName(context.l10n)),
                     );
-                  }
-                },
-                items: allFields.map((field) {
-                  return DropdownMenuItem(
-                    value: field,
-                    child: Text(field.localizedDisplayName(context.l10n)),
-                  );
-                }).toList(),
+                  }).toList(),
+                ),
               ),
             ),
           );
@@ -1063,22 +1106,24 @@ class _EntityCardConfigSection<F extends EntityField> extends ConsumerWidget {
             ),
           ),
           ...config.extraFields.map((field) {
-            return ListTile(
+            return ViewOnlyLock(
               key: ValueKey(field.name),
-              title: Text(field.localizedDisplayName(context.l10n)),
-              trailing: IconButton(
-                icon: const Icon(Icons.remove_circle_outline),
-                tooltip: context.l10n.common_action_remove,
-                onPressed: () {
-                  onChanged(
-                    ref,
-                    config.copyWith(
-                      extraFields: config.extraFields
-                          .where((f) => f != field)
-                          .toList(),
-                    ),
-                  );
-                },
+              child: ListTile(
+                title: Text(field.localizedDisplayName(context.l10n)),
+                trailing: IconButton(
+                  icon: const Icon(Icons.remove_circle_outline),
+                  tooltip: context.l10n.common_action_remove,
+                  onPressed: () {
+                    onChanged(
+                      ref,
+                      config.copyWith(
+                        extraFields: config.extraFields
+                            .where((f) => f != field)
+                            .toList(),
+                      ),
+                    );
+                  },
+                ),
               ),
             );
           }),
@@ -1107,19 +1152,21 @@ class _EntityCardConfigSection<F extends EntityField> extends ConsumerWidget {
                 theme: theme,
               ),
               for (final field in _availableInCategory(config, category))
-                ListTile(
-                  title: Text(field.localizedDisplayName(context.l10n)),
-                  trailing: IconButton(
-                    icon: const Icon(Icons.add_circle_outline),
-                    tooltip: context.l10n.common_action_add,
-                    onPressed: () {
-                      onChanged(
-                        ref,
-                        config.copyWith(
-                          extraFields: [...config.extraFields, field],
-                        ),
-                      );
-                    },
+                ViewOnlyLock(
+                  child: ListTile(
+                    title: Text(field.localizedDisplayName(context.l10n)),
+                    trailing: IconButton(
+                      icon: const Icon(Icons.add_circle_outline),
+                      tooltip: context.l10n.common_action_add,
+                      onPressed: () {
+                        onChanged(
+                          ref,
+                          config.copyWith(
+                            extraFields: [...config.extraFields, field],
+                          ),
+                        );
+                      },
+                    ),
                   ),
                 ),
             ],

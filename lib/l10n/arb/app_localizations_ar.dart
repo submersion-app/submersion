@@ -71620,6 +71620,74 @@ class AppLocalizationsAr extends AppLocalizations {
       'يُبقي الوضع التجريبي السجل التجريبي منفصلًا عن بياناتك، لذا لا يمكن استيراد أي شيء أو تصديره أو نسخه احتياطيًا أو مزامنته.';
 
   @override
+  String get viewOnly_title => 'للعرض فقط';
+
+  @override
+  String get viewOnly_page_body =>
+      'يعرض هذا المتصفح سجل غوصك ولا يمكنه تغييره. للتعديل هنا، انسَ هذا الجهاز من الإعدادات ثم أعد ربطه.';
+
+  @override
+  String get viewOnly_refused => 'هذا المتصفح للعرض فقط. لم يتغير شيء.';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return 'آخر تحديث: $time';
+  }
+
+  @override
+  String get viewOnly_bar_never => 'لم يُحدَّث بعد';
+
+  @override
+  String get viewOnly_bar_updating => 'جارٍ التحديث';
+
+  @override
+  String get viewOnly_bar_behind => 'ليس محدَّثًا بالكامل';
+
+  @override
+  String get viewOnly_bar_refresh => 'التحديث الآن';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      'تعذّرت قراءة بعض التغييرات من أجهزتك الأخرى، وقد تكون ناقصة في سجلك. سيحاول التحديث التالي مرة أخرى.';
+
+  @override
+  String get viewOnly_behind_newer =>
+      'حُفظ سجلك بإصدار أحدث من Submersion. أعد تحميل هذه الصفحة للحصول على أحدث إصدار.';
+
+  @override
+  String get viewOnly_choice_question => 'ماذا يمكن لهذا المتصفح أن يفعل؟';
+
+  @override
+  String get viewOnly_choice_edit => 'العرض والتعديل';
+
+  @override
+  String get viewOnly_choice_editDetail =>
+      'أضف الغوصات وغيّرها. تتم مزامنتها مع أجهزتك الأخرى.';
+
+  @override
+  String get viewOnly_choice_viewDetail => 'يقرأ سجلك. لا يغيّره أبدًا.';
+
+  @override
+  String get viewOnly_useViewOnly => 'استخدام العرض فقط';
+
+  @override
+  String get viewOnly_cannotWrite =>
+      'يمكن لهذا الاتصال قراءة ملفاتك دون تغييرها. لا يحتاج العرض إلى أكثر من ذلك.';
+
+  @override
+  String get viewOnly_noLogbook =>
+      'لا يوجد سجل هنا بعد، فلا شيء لعرضه. لم يُربط أي شيء.';
+
+  @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return 'قام $deviceName بنقل هذه المكتبة إلى $destination، لذا قد لا تصل الغوصات الجديدة إلى هنا بعد الآن. لمتابعة النقل، انسَ هذا الجهاز من الإعدادات ثم اربطه بـ $destination.';
+  }
+
+  @override
+  String get viewOnly_settings_note =>
+      'تنطبق الوحدات واللغة والمظهر على هذا المتصفح فقط. تتبع كل الإعدادات الأخرى سجلك.';
+
+  @override
   String get web_unavailable_title => 'غير متاح في المتصفح';
 
   @override

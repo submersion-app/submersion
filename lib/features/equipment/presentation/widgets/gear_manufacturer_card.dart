@@ -5,6 +5,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/equipment/data/services/gear_item_edit_save_service.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
@@ -98,19 +99,20 @@ class GearManufacturerCard extends ConsumerWidget {
                     style: theme.textTheme.titleMedium,
                   ),
                 ),
-                PopupMenuButton<void>(
-                  key: const ValueKey('gear-manufacturer-menu'),
-                  itemBuilder: (_) => [
-                    PopupMenuItem<void>(
-                      onTap: () => _unlink(
-                        ProviderScope.containerOf(context, listen: false),
-                        ScaffoldMessenger.maybeOf(context),
-                        l10n,
+                if (offersLogbookChanges)
+                  PopupMenuButton<void>(
+                    key: const ValueKey('gear-manufacturer-menu'),
+                    itemBuilder: (_) => [
+                      PopupMenuItem<void>(
+                        onTap: () => _unlink(
+                          ProviderScope.containerOf(context, listen: false),
+                          ScaffoldMessenger.maybeOf(context),
+                          l10n,
+                        ),
+                        child: Text(l10n.equipment_manufacturer_unlink),
                       ),
-                      child: Text(l10n.equipment_manufacturer_unlink),
-                    ),
-                  ],
-                ),
+                    ],
+                  ),
               ],
             ),
             if (source != null)

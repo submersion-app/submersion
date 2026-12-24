@@ -70419,6 +70419,76 @@ class AppLocalizationsIt extends AppLocalizations {
       'La modalità demo tiene il logbook di esempio separato dai tuoi dati, quindi non è possibile importare, esportare, eseguire il backup o sincronizzare nulla.';
 
   @override
+  String get viewOnly_title => 'Sola lettura';
+
+  @override
+  String get viewOnly_page_body =>
+      'Questo browser mostra il tuo logbook e non può modificarlo. Per modificare qui, dimentica questo dispositivo nelle impostazioni e collegalo di nuovo.';
+
+  @override
+  String get viewOnly_refused =>
+      'Questo browser è in sola lettura. Non è stato modificato nulla.';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return 'Ultimo aggiornamento: $time';
+  }
+
+  @override
+  String get viewOnly_bar_never => 'Non ancora aggiornato';
+
+  @override
+  String get viewOnly_bar_updating => 'Aggiornamento in corso';
+
+  @override
+  String get viewOnly_bar_behind => 'Non del tutto aggiornato';
+
+  @override
+  String get viewOnly_bar_refresh => 'Aggiorna ora';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      'Alcune modifiche degli altri tuoi dispositivi non sono state lette e potrebbero mancare nel logbook. Il prossimo aggiornamento ci riproverà.';
+
+  @override
+  String get viewOnly_behind_newer =>
+      'Il tuo logbook è stato salvato da una versione più recente di Submersion. Ricarica questa pagina per avere l\'ultima versione.';
+
+  @override
+  String get viewOnly_choice_question => 'Cosa può fare questo browser?';
+
+  @override
+  String get viewOnly_choice_edit => 'Visualizzare e modificare';
+
+  @override
+  String get viewOnly_choice_editDetail =>
+      'Aggiungi e modifica immersioni. Si sincronizzano con gli altri tuoi dispositivi.';
+
+  @override
+  String get viewOnly_choice_viewDetail =>
+      'Legge il tuo logbook. Non lo modifica mai.';
+
+  @override
+  String get viewOnly_useViewOnly => 'Usa in sola lettura';
+
+  @override
+  String get viewOnly_cannotWrite =>
+      'Questa connessione può leggere i tuoi file ma non modificarli. Per la sola lettura non serve altro.';
+
+  @override
+  String get viewOnly_noLogbook =>
+      'Qui non c\'è ancora un logbook, quindi non c\'è nulla da vedere. Non è stato collegato nulla.';
+
+  @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceName ha spostato questa libreria su $destination, quindi le nuove immersioni potrebbero non arrivare più qui. Per seguire lo spostamento, dimentica questo dispositivo nelle impostazioni e collegalo a $destination.';
+  }
+
+  @override
+  String get viewOnly_settings_note =>
+      'Unità, lingua e tema valgono solo per questo browser. Tutte le altre impostazioni seguono il tuo logbook.';
+
+  @override
   String get web_unavailable_title => 'Non disponibile in un browser';
 
   @override

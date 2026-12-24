@@ -109396,6 +109396,120 @@ abstract class AppLocalizations {
   /// **'Demo mode keeps the sample logbook separate from your data, so nothing can be imported, exported, backed up or synced.'**
   String get demo_unavailable_body;
 
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'View only'**
+  String get viewOnly_title;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'This browser shows your logbook and cannot change it. To edit here, forget this device in Settings and connect it again.'**
+  String get viewOnly_page_body;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'This browser is view only. Nothing was changed.'**
+  String get viewOnly_refused;
+
+  /// View-only browser (issue #4165): when the logbook was last updated, a relative time
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated: {time}'**
+  String viewOnly_bar_lastUpdated(String time);
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Not updated yet'**
+  String get viewOnly_bar_never;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Updating'**
+  String get viewOnly_bar_updating;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Not fully up to date'**
+  String get viewOnly_bar_behind;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get viewOnly_bar_refresh;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes from your other devices could not be read, so your logbook may be missing them. The next update tries again.'**
+  String get viewOnly_behind_incomplete;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Your logbook was saved by a newer version of Submersion. Reload this page to get the latest version.'**
+  String get viewOnly_behind_newer;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'What can this browser do?'**
+  String get viewOnly_choice_question;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'View and edit'**
+  String get viewOnly_choice_edit;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Add and change dives. They sync to your other devices.'**
+  String get viewOnly_choice_editDetail;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Reads your logbook. Never changes it.'**
+  String get viewOnly_choice_viewDetail;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Use view only'**
+  String get viewOnly_useViewOnly;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'This connection can read your files but not change them. View only needs nothing more.'**
+  String get viewOnly_cannotWrite;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'There is no logbook here yet, so there is nothing to view. Nothing was connected.'**
+  String get viewOnly_noLogbook;
+
+  /// View-only browser (issue #4165): another device moved the library to another account; destination is the account's service
+  ///
+  /// In en, this message translates to:
+  /// **'{deviceName} moved this library to {destination}, so new dives may no longer arrive here. To follow the move, forget this device in Settings and connect to {destination}.'**
+  String viewOnly_moved(String deviceName, String destination);
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Units, language and theme apply to this browser only. Every other setting follows your logbook.'**
+  String get viewOnly_settings_note;
+
   /// Web app (issue #4121)
   ///
   /// In en, this message translates to:

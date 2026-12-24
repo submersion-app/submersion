@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/add_dive_bottom_sheet.dart';
@@ -127,19 +128,21 @@ class _NoDivesLogged extends StatelessWidget {
       title: context.l10n.diveLog_empty_title,
       subtitle: context.l10n.diveLog_empty_subtitle,
       children: [
-        const SizedBox(height: 24),
-        FilledButton.icon(
-          onPressed: () => showAddDiveBottomSheet(
-            context: context,
-            onLogManually: () => context.push('/dives/new'),
-            onPlanDive: () => context.push(
-              '/dives/new',
-              extra: const DivePrefill(isPlanned: true),
+        if (offersLogbookChanges) ...[
+          const SizedBox(height: 24),
+          FilledButton.icon(
+            onPressed: () => showAddDiveBottomSheet(
+              context: context,
+              onLogManually: () => context.push('/dives/new'),
+              onPlanDive: () => context.push(
+                '/dives/new',
+                extra: const DivePrefill(isPlanned: true),
+              ),
             ),
+            icon: const Icon(Icons.add),
+            label: Text(context.l10n.diveLog_empty_logFirstDive),
           ),
-          icon: const Icon(Icons.add),
-          label: Text(context.l10n.diveLog_empty_logFirstDive),
-        ),
+        ],
       ],
     );
   }
