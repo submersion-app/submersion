@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_usage_repository.dart';
 import 'package:submersion/features/equipment/domain/reports/cost_of_ownership.dart';
 
@@ -234,5 +235,45 @@ void main() {
     final tick = expectLater(repository.watchChanges(), emits(anything));
     await link('d1', 'a');
     await tick;
+  });
+
+  group('getDiveUse (#3326)', () {
+    test('counts each dive once and names the last', () async {
+      await item('rental');
+      await item('unused');
+      await dive('d1', day: 1);
+      await dive('d2', day: 5, excluded: true);
+      await dive('d3', day: 9, planned: true);
+      await dive('d4', day: 20, diver: 'them');
+      // Linked both as gear and through a tank: still one dive.
+      await link('d1', 'rental');
+      await tank('k1', 'd1', regulator: 'rental');
+      await link('d2', 'rental');
+      await link('d3', 'rental');
+      await link('d4', 'rental');
+
+      final use = await repository.getDiveUse(diverId: 'me');
+      expect(use, {'rental': (dives: 2, lastDive: DateTime.utc(2026, 1, 5))});
+
+      final all = await repository.getDiveUse();
+      expect(all['rental'], (dives: 3, lastDive: DateTime.utc(2026, 1, 20)));
+    });
+
+    test('agrees with the item page\'s Dives row', () async {
+      await item('rental');
+      for (var day = 1; day <= 4; day++) {
+        await dive('d$day', day: day, excluded: day == 2, planned: day == 4);
+        await link('d$day', 'rental');
+      }
+
+      final use = await repository.getDiveUse(diverId: 'me');
+      expect(
+        use['rental']!.dives,
+        await EquipmentRepository().getDiveCountForEquipment(
+          'rental',
+          diverId: 'me',
+        ),
+      );
+    });
   });
 }

@@ -9,6 +9,10 @@ import 'package:submersion/core/utils/stream_debounce.dart';
 import 'package:submersion/features/equipment/data/repositories/dive_gear_usage_sql.dart';
 import 'package:submersion/features/equipment/domain/reports/cost_of_ownership.dart';
 
+/// How much one item was dived: its dives, and when the last one was, as the
+/// wall clock flagged UTC.
+typedef GearDiveUse = ({int dives, DateTime lastDive});
+
 /// Whole-library usage figures for the equipment reports, one query each, so
 /// the Insights sections never read every dive's samples to add up a total.
 class EquipmentUsageRepository {
@@ -93,6 +97,36 @@ class EquipmentUsageRepository {
         error: e,
         stackTrace: stackTrace,
       );
+      rethrow;
+    }
+  }
+
+  /// Each item's dives and the last of them, for a list that says how often
+  /// gear was used (issue #3326). The same dives as the item page's Dives
+  /// row. Items never dived are absent.
+  Future<Map<String, GearDiveUse>> getDiveUse({String? diverId}) async {
+    try {
+      final diver = _diverFilter(diverId);
+      // stats-scope-exempt: a dive left out of statistics still put the gear
+      // in the water, so it counts as use. A planned dive did not.
+      final rows = await _db.customSelect('''
+        SELECT u.equipment_id AS equipment_id,
+               COUNT(*) AS dive_count,
+               MAX(d.dive_date_time) AS last_ms
+        FROM ($distinctDiveGearPairsSql) u
+        JOIN dives d ON d.id = u.dive_id
+        WHERE d.is_planned = 0 ${diver.clause}
+        GROUP BY u.equipment_id
+        ''', variables: diver.variables).get();
+      return {
+        for (final row in rows)
+          row.read<String>('equipment_id'): (
+            dives: row.read<int>('dive_count'),
+            lastDive: wallClockUtcFromMillis(row.read<int>('last_ms')),
+          ),
+      };
+    } catch (e, stackTrace) {
+      _log.error('Failed to read gear use', error: e, stackTrace: stackTrace);
       rethrow;
     }
   }
