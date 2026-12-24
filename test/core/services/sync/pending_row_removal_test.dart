@@ -1,14 +1,22 @@
+import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
-import 'package:submersion/core/database/database.dart' hide Tag;
+import 'package:submersion/core/database/database.dart' hide DiveTank, Tag;
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart';
+import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/entities/gear_link.dart';
 import 'package:submersion/features/tags/data/repositories/tag_repository.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
+import 'package:submersion/features/trips/data/repositories/trip_course_repository.dart';
+import 'package:submersion/features/trips/domain/entities/trip_course_link.dart';
 
 import '../../../helpers/fake_cloud_storage_provider.dart';
 import '../../../helpers/mock_providers.dart';
@@ -177,6 +185,148 @@ void main() {
     await sendTo('phone');
 
     expect(await notes(), 'later');
+  });
+
+  test(
+    'a removed dive that comes back has its tag and cylinder again',
+    () async {
+      final tag = await tags.createTag(Tag.create(id: 'tag', name: 'Reef'));
+      await tags.addTagToDive('dive', tag.id);
+      final dive = (await dives.getDiveById('dive'))!;
+      await dives.updateDive(
+        dive.copyWith(tanks: const [DiveTank(id: 'tank')]),
+      );
+      await sendTo('laptop');
+      await sendTo('tablet');
+      await onDevice('laptop');
+      await dives.deleteDive('dive');
+      await sendTo('phone');
+      expect(await isPending('diveTanks', 'tank'), isTrue);
+      await onDevice('tablet');
+      await editNotes('later');
+
+      await sendTo('phone');
+
+      expect(await notes(), 'later');
+      expect(await tags.getTagsForDive('dive'), hasLength(1));
+      expect((await dives.getDiveById('dive'))!.tanks.map((t) => t.id), [
+        'tank',
+      ]);
+    },
+  );
+
+  group('gear another device took off a dive and put back', () {
+    const regulator = EquipmentItem(
+      id: 'regulator',
+      name: 'Regulator',
+      type: EquipmentType.regulator,
+    );
+
+    Future<void> setGear(List<EquipmentItem> items) async {
+      final dive = (await dives.getDiveById('dive'))!;
+      await dives.updateDive(dive.copyWith(gear: looseGear(items)));
+    }
+
+    Future<List<String>> gear() async => [
+      for (final link in await db().select(db().diveEquipment).get())
+        link.equipmentId,
+    ];
+
+    setUp(() async {
+      await EquipmentRepository().createEquipment(regulator);
+      await setGear([regulator]);
+      await sendTo('laptop');
+      await setGear(const []);
+      await setGear([regulator]);
+    });
+
+    test('stays off once it is taken off here after that', () async {
+      await onDevice('phone');
+      await setGear(const []);
+      await onDevice('laptop');
+
+      await sendTo('phone');
+      expect(await gear(), isEmpty);
+
+      await sendTo('laptop');
+      expect(await gear(), isEmpty);
+    });
+
+    test('comes back when it was taken off here before that', () async {
+      await sendTo('phone');
+
+      expect(await gear(), ['regulator']);
+    });
+  });
+
+  test('a second removal of a row that is gone here is kept, so an older '
+      'copy does not bring it back', () async {
+    final courses = TripCourseRepository();
+    Future<List<TripCourseLink>> links() =>
+        courses.getByTripId('trip', diverId: 'ana');
+    Future<void> putOnTrip() => courses.applyChanges(const [], [
+      TripCourseLink(
+        tripId: 'trip',
+        courseId: 'rescue',
+        days: [DateTime(2027, 3, 7)],
+        createdAt: DateTime(2026, 12),
+        updatedAt: DateTime(2026, 12),
+      ),
+    ]);
+    Future<void> takeOffTrip() async =>
+        courses.applyChanges(await links(), const []);
+    await db()
+        .into(db().trips)
+        .insert(
+          TripsCompanion.insert(
+            id: 'trip',
+            name: 'Raja Ampat',
+            startDate: const Value(0),
+            endDate: const Value(0),
+            createdAt: 1,
+            updatedAt: 1,
+          ),
+        );
+    await db()
+        .into(db().divers)
+        .insert(
+          DiversCompanion.insert(
+            id: 'ana',
+            name: 'Ana',
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    await db()
+        .into(db().courses)
+        .insert(
+          CoursesCompanion.insert(
+            id: 'rescue',
+            diverId: 'ana',
+            name: 'Rescue',
+            agency: 'padi',
+            startDate: 0,
+            createdAt: 0,
+            updatedAt: 0,
+          ),
+        );
+    await putOnTrip();
+    await sendTo('laptop');
+    await takeOffTrip();
+    await sendTo('phone');
+    expect(await links(), isEmpty);
+    await onDevice('laptop');
+    await putOnTrip();
+    await sendTo('tablet');
+    expect(await links(), hasLength(1));
+    await onDevice('laptop');
+    await takeOffTrip();
+    await sendTo('phone');
+    await onDevice('tablet');
+
+    await sendTo('phone');
+
+    expect(await links(), isEmpty);
   });
 
   test('a dive removed here comes back with a later edit too', () async {

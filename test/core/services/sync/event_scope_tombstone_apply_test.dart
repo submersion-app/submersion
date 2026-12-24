@@ -180,6 +180,26 @@ void main() {
     expect(await eventIds(), {'e-after'});
   });
 
+  test('an event deleted with its scope comes back with a later edit, '
+      'although its mark still stands here', () async {
+    await addEvent('e-edited', hlc: at(-1000));
+    final edited = {
+      ...(await SyncDataSerializer().fetchRecord(
+        'diveProfileEvents',
+        'e-edited',
+      ))!,
+      'hlc': at(2000).toString(),
+    };
+    await pull(deletions: scope('d1'));
+    expect(await eventIds(), isEmpty);
+    // As on a device that syncs only nearby, where no publish ends it.
+    await markPending('e-edited');
+
+    await pull(peer: 'peer-c', events: [edited]);
+
+    expect(await eventIds(), {'e-edited'});
+  });
+
   test('a pending event with no clock survives', () async {
     await addEvent('e-pending');
     await markPending('e-pending');
