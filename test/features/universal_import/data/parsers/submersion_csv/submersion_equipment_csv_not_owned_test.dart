@@ -13,34 +13,51 @@ import 'package:submersion/features/universal_import/data/parsers/submersion_csv
 
 /// Gear the diver does not own through the equipment CSV (issue #3326).
 void main() {
-  test('it comes back as Not owned, with its From', () async {
-    final csv = CsvEquipmentWriter(CsvExportUnits.metric).write([
-      EquipmentItem(
-        id: 'bcd',
-        name: 'Rented BCD',
-        type: EquipmentType.bcd,
-        status: EquipmentStatus.rental,
-        isActive: false,
-        attributes: [
-          EquipmentAttribute.curated(
-            equipmentId: 'bcd',
-            key: EquipmentAttrKeys.borrowedFrom,
-            valueText: 'Reef Divers',
+  for (final kept in [false, true]) {
+    test(
+      'it comes back as Not owned, with its From and switch $kept',
+      () async {
+        final csv = CsvEquipmentWriter(CsvExportUnits.metric).write([
+          EquipmentItem(
+            id: 'bcd',
+            name: 'Rented BCD',
+            type: EquipmentType.bcd,
+            status: EquipmentStatus.rental,
+            isActive: kept,
+            attributes: [
+              EquipmentAttribute.curated(
+                equipmentId: 'bcd',
+                key: EquipmentAttrKeys.borrowedFrom,
+                valueText: 'Reef Divers',
+              ),
+            ],
           ),
-        ],
-      ),
-    ]);
+        ]);
 
+        final item = (await const SubmersionEquipmentCsvParser().parse(
+          Uint8List.fromList(utf8.encode(csv)),
+        )).entitiesOf(ImportEntityType.equipment).single;
+
+        expect(item['status'], EquipmentStatus.rental.name);
+        expect(item['isActive'], kept);
+        final from = (item['attributes'] as List)
+            .cast<Map<String, dynamic>>()
+            .singleWhere((a) => a['key'] == EquipmentAttrKeys.borrowedFrom);
+        expect(from['valueText'], 'Reef Divers');
+        expect(from['isCustom'], isFalse);
+      },
+    );
+  }
+
+  test('a blank Active keeps it with the diver\'s gear', () async {
     final item = (await const SubmersionEquipmentCsvParser().parse(
-      Uint8List.fromList(utf8.encode(csv)),
+      Uint8List.fromList(
+        utf8.encode('Name,Type,Active,Status\nReg,Regulator,,Not Owned\n'),
+      ),
     )).entitiesOf(ImportEntityType.equipment).single;
 
     expect(item['status'], EquipmentStatus.rental.name);
-    expect(item['isActive'], isFalse);
-    final from = (item['attributes'] as List)
-        .cast<Map<String, dynamic>>()
-        .singleWhere((a) => a['key'] == EquipmentAttrKeys.borrowedFrom);
-    expect(from['valueText'], 'Reef Divers');
-    expect(from['isCustom'], isFalse);
+    // Nothing said, which an import reads as on.
+    expect(item['isActive'] ?? true, isTrue);
   });
 }

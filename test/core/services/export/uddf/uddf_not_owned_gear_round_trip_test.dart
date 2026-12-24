@@ -26,7 +26,7 @@ void main() {
   setUp(() async => setUpTestDatabase());
   tearDown(() async => tearDownTestDatabase());
 
-  final rental = EquipmentItem(
+  final notOwned = EquipmentItem(
     id: 'bcd',
     name: 'Rented BCD',
     type: EquipmentType.bcd,
@@ -47,7 +47,7 @@ void main() {
       final builder = XmlBuilder();
       UddfExportBuilders.buildApplicationData(
         builder,
-        equipment: [rental],
+        equipment: [notOwned],
         backup: backup,
       );
       return builder.buildDocument().findAllElements('item').single;
@@ -62,39 +62,45 @@ void main() {
     expect(shared.findElements('borrowedfrom'), isEmpty);
   });
 
-  test('a rental keeps its status, its From and its dive', () async {
-    await createTestDiver();
-    await EquipmentRepository().createEquipment(rental);
-    await DiveRepository().createDive(
-      domain.Dive(
-        id: 'd1',
-        dateTime: DateTime(2026, 12, 3),
-        gear: [GearLink(item: rental)],
-      ),
-    );
-    final xml = await UddfFullExportService().generateAllDataXmlForTest(
-      dives: await DiveRepository().getAllDives(),
-      equipment: await EquipmentRepository().getAllEquipment(),
-    );
+  for (final kept in [false, true]) {
+    test(
+      'a rental keeps its status, From and dive, and its switch $kept',
+      () async {
+        final rental = notOwned.copyWith(isActive: kept);
+        await createTestDiver();
+        await EquipmentRepository().createEquipment(rental);
+        await DiveRepository().createDive(
+          domain.Dive(
+            id: 'd1',
+            dateTime: DateTime(2026, 12, 3),
+            gear: [GearLink(item: rental)],
+          ),
+        );
+        final xml = await UddfFullExportService().generateAllDataXmlForTest(
+          dives: await DiveRepository().getAllDives(),
+          equipment: await EquipmentRepository().getAllEquipment(),
+        );
 
-    // A clean database, as a restore onto a new device would be.
-    await tearDownTestDatabase();
-    await setUpTestDatabase();
-    final diverId = await createTestDiver();
-    final parsed = await ExportService().importAllDataFromUddf(xml);
-    await UddfEntityImporter().import(
-      data: parsed,
-      selections: UddfImportSelections.selectAll(parsed),
-      repositories: buildRepositories(),
-      diverId: diverId,
-    );
+        // A clean database, as a restore onto a new device would be.
+        await tearDownTestDatabase();
+        await setUpTestDatabase();
+        final diverId = await createTestDiver();
+        final parsed = await ExportService().importAllDataFromUddf(xml);
+        await UddfEntityImporter().import(
+          data: parsed,
+          selections: UddfImportSelections.selectAll(parsed),
+          repositories: buildRepositories(),
+          diverId: diverId,
+        );
 
-    final restored = (await EquipmentRepository().getAllEquipment()).single;
-    expect(restored.status, EquipmentStatus.rental);
-    expect(restored.isActive, isFalse);
-    expect(restored.borrowedFrom, 'Reef Divers');
-    final dive = (await DiveRepository().getAllDives()).single;
-    expect(dive.gear.single.item.id, restored.id);
-    expect(dive.gear.single.item.isRental, isTrue);
-  });
+        final restored = (await EquipmentRepository().getAllEquipment()).single;
+        expect(restored.status, EquipmentStatus.rental);
+        expect(restored.isActive, kept);
+        expect(restored.borrowedFrom, 'Reef Divers');
+        final dive = (await DiveRepository().getAllDives()).single;
+        expect(dive.gear.single.item.id, restored.id);
+        expect(dive.gear.single.item.isRental, isTrue);
+      },
+    );
+  }
 }

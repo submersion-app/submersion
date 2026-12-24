@@ -95,7 +95,8 @@ can go straight to Review. For an unrecognised layout, map the columns yourself.
 A CSV that Submersion exported itself (dives, sites, equipment, or cylinder
 fills) is recognised from its header row and imports with no mapping step, in
 whichever units it was exported. Equipment keeps its status, such as Retired or
-Not Owned; a file exported before the status column was added has only Active
+Not Owned; for gear you do not own, Active says whether you keep it with your
+gear. A file exported before the status column was added has only Active
 yes or no, and imports as it always did.
 
 > [!TIP]
