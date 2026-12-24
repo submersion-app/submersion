@@ -26700,6 +26700,16 @@ class AppLocalizationsNl extends AppLocalizations {
       'Uitrustingsdetails';
 
   @override
+  String get settings_appearance_header_tripDetails => 'Reisdetails';
+
+  @override
+  String get settings_appearance_autoTripCover => 'Automatische reisfoto';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'Toon een van de foto\'s van de reis bovenaan de pagina totdat je een omslagfoto kiest';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'Secties van uitrustingsdetails';
 
@@ -30707,6 +30717,9 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'Landvlaggen (reizen)';
+
+  @override
+  String get settings_conflict_field_autoTripCover => 'Automatische reisfoto';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -46587,8 +46600,8 @@ class AppLocalizationsNl extends AppLocalizations {
       'Als een gekoppeld apparaat in de buurt open is, via Bluetooth';
 
   @override
-  String get settings_nearby_linuxNote =>
-      'Andere apparaten kunnen deze computer niet vinden, dus synchroniseert hij met elk apparaat in de buurt behalve een andere Linux-computer';
+  String get settings_nearby_notFindableNote =>
+      'Andere apparaten kunnen de Bluetooth van deze computer niet vinden, dus synchroniseert hij met elk apparaat in de buurt behalve een andere computer zoals deze';
 
   @override
   String get settings_nearby_pair => 'Apparaat koppelen';
@@ -70317,6 +70330,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_cover_choose => 'Omslagfoto kiezen';
+
+  @override
+  String get media_cover_automatic => 'Automatisch gekozen';
 
   @override
   String get media_cover_remove => 'Omslagfoto verwijderen';

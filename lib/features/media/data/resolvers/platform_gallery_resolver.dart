@@ -27,7 +27,10 @@ import 'package:submersion/features/media/domain/value_objects/verify_result.dar
 ///   2. Try [platformAssetId] directly (works on the originating device).
 ///   3. Search the gallery by filename + timestamp, then timestamp + dimensions.
 class PlatformGalleryResolver
-    implements MediaSourceResolver, TileThumbnailResolver {
+    implements
+        MediaSourceResolver,
+        TileThumbnailResolver,
+        UncheckedThumbnailResolver {
   final AssetResolutionService _resolutionService;
 
   /// Memoizes thumbnail bytes across tile recycling and caps concurrent
@@ -326,6 +329,18 @@ class PlatformGalleryResolver
   Future<MediaSourceData> resolveTileThumbnail(
     MediaItem item, {
     required Size target,
+  }) => _tileThumbnail(item, target, checksOrigin: true);
+
+  @override
+  Future<MediaSourceData> resolveThumbnailUnchecked(
+    MediaItem item, {
+    required Size target,
+  }) => _tileThumbnail(item, target, checksOrigin: false);
+
+  Future<MediaSourceData> _tileThumbnail(
+    MediaItem item,
+    Size target, {
+    required bool checksOrigin,
   }) async {
     final disk = _diskThumbnails;
     final assetId = item.platformAssetId;
@@ -341,7 +356,7 @@ class PlatformGalleryResolver
     if (!item.isOrphaned) {
       final copy = await disk.cached(item, width, height);
       if (copy != null && await _servable(item, copy, width, height)) {
-        if (_checkedCopies.add(key)) {
+        if (checksOrigin && _checkedCopies.add(key)) {
           _originCheckQueue = _originCheckQueue.then(
             (_) => _checkCopy(item, copy, width, height),
           );

@@ -26752,6 +26752,16 @@ class AppLocalizationsHu extends AppLocalizations {
       'Felszerelés részletei';
 
   @override
+  String get settings_appearance_header_tripDetails => 'Utazás részletei';
+
+  @override
+  String get settings_appearance_autoTripCover => 'Automatikus utazási fotó';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'Az utazás egyik fotójának megjelenítése az oldala tetején, amíg borítófotót nem választasz';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'Felszerelés-részletek szakaszai';
 
@@ -30741,6 +30751,10 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'Országzászlók (utazások)';
+
+  @override
+  String get settings_conflict_field_autoTripCover =>
+      'Automatikus utazási fotó';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -46620,8 +46634,8 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ha egy párosított eszközön a közelben nyitva van az alkalmazás, Bluetooth-on';
 
   @override
-  String get settings_nearby_linuxNote =>
-      'Más eszközök nem találják meg ezt a számítógépet, ezért bármely közeli eszközzel szinkronizál, kivéve egy másik Linux számítógépet';
+  String get settings_nearby_notFindableNote =>
+      'Más eszközök nem találják meg ennek a számítógépnek a Bluetooth-ját, ezért bármely közeli eszközzel szinkronizál, kivéve egy másik ilyen számítógépet';
 
   @override
   String get settings_nearby_pair => 'Eszköz párosítása';
@@ -70332,6 +70346,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_cover_choose => 'Borítófotó kiválasztása';
+
+  @override
+  String get media_cover_automatic => 'Automatikusan kiválasztva';
 
   @override
   String get media_cover_remove => 'Borítófotó eltávolítása';

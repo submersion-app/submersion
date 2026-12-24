@@ -25450,6 +25450,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_header_equipmentDetails => '装备详情';
 
   @override
+  String get settings_appearance_header_tripDetails => '旅行详情';
+
+  @override
+  String get settings_appearance_autoTripCover => '自动旅行照片';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      '在你选择封面照片之前，在旅行页面顶部显示该旅行的一张照片';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections => '装备详情分区';
 
   @override
@@ -29081,6 +29091,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_showTripCountryFlags => '国家/地区旗帜（旅行）';
+
+  @override
+  String get settings_conflict_field_autoTripCover => '自动旅行照片';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -44031,8 +44044,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_nearby_auto_subtitle => '当附近已配对的设备打开时，通过蓝牙同步';
 
   @override
-  String get settings_nearby_linuxNote =>
-      '其他设备无法发现这台电脑，因此它可以与除另一台 Linux 电脑以外的任何附近设备同步';
+  String get settings_nearby_notFindableNote =>
+      '其他设备无法发现这台电脑的蓝牙，因此它可以与除另一台同类电脑以外的任何附近设备同步';
 
   @override
   String get settings_nearby_pair => '配对设备';
@@ -66404,6 +66417,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_cover_choose => '选择封面照片';
+
+  @override
+  String get media_cover_automatic => '自动选择';
 
   @override
   String get media_cover_remove => '移除封面照片';

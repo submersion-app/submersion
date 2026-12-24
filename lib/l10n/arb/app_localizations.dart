@@ -41982,6 +41982,24 @@ abstract class AppLocalizations {
   /// **'Equipment Details'**
   String get settings_appearance_header_equipmentDetails;
 
+  /// No description provided for @settings_appearance_header_tripDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Trip Details'**
+  String get settings_appearance_header_tripDetails;
+
+  /// No description provided for @settings_appearance_autoTripCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic trip photo'**
+  String get settings_appearance_autoTripCover;
+
+  /// No description provided for @settings_appearance_autoTripCover_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Show one of the trip\'s photos at the top of its page until you choose a cover photo'**
+  String get settings_appearance_autoTripCover_subtitle;
+
   /// No description provided for @settings_conflict_field_equipmentDetailSections.
   ///
   /// In en, this message translates to:
@@ -48518,6 +48536,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Country flags (trips)'**
   String get settings_conflict_field_showTripCountryFlags;
+
+  /// No description provided for @settings_conflict_field_autoTripCover.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic trip photo'**
+  String get settings_conflict_field_autoTripCover;
 
   /// No description provided for @settings_conflict_field_showDiveCenterCountryFlags.
   ///
@@ -72763,11 +72787,11 @@ abstract class AppLocalizations {
   /// **'When a paired device is open nearby, over Bluetooth'**
   String get settings_nearby_auto_subtitle;
 
-  /// No description provided for @settings_nearby_linuxNote.
+  /// No description provided for @settings_nearby_notFindableNote.
   ///
   /// In en, this message translates to:
-  /// **'Other devices cannot find this computer, so it syncs with any nearby device except another Linux computer'**
-  String get settings_nearby_linuxNote;
+  /// **'This computer\'s Bluetooth can\'t be found by other devices, so it syncs with any nearby device except another computer like it'**
+  String get settings_nearby_notFindableNote;
 
   /// No description provided for @settings_nearby_pair.
   ///
@@ -109949,6 +109973,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Choose cover photo'**
   String get media_cover_choose;
+
+  /// No description provided for @media_cover_automatic.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked automatically'**
+  String get media_cover_automatic;
 
   /// No description provided for @media_cover_remove.
   ///

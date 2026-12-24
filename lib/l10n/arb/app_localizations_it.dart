@@ -26867,6 +26867,16 @@ class AppLocalizationsIt extends AppLocalizations {
       'Dettagli attrezzatura';
 
   @override
+  String get settings_appearance_header_tripDetails => 'Dettagli viaggio';
+
+  @override
+  String get settings_appearance_autoTripCover => 'Foto del viaggio automatica';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'Mostra una delle foto del viaggio in cima alla sua pagina finché non scegli una foto di copertina';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'Sezioni del dettaglio attrezzatura';
 
@@ -30914,6 +30924,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'Bandiere dei paesi (viaggi)';
+
+  @override
+  String get settings_conflict_field_autoTripCover =>
+      'Foto del viaggio automatica';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -46911,8 +46925,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'Quando un dispositivo associato è aperto nelle vicinanze, tramite Bluetooth';
 
   @override
-  String get settings_nearby_linuxNote =>
-      'Gli altri dispositivi non possono trovare questo computer, quindi si sincronizza con qualsiasi dispositivo vicino tranne un altro computer Linux';
+  String get settings_nearby_notFindableNote =>
+      'Gli altri dispositivi non possono trovare il Bluetooth di questo computer, quindi si sincronizza con qualsiasi dispositivo vicino tranne un altro computer come questo';
 
   @override
   String get settings_nearby_pair => 'Associa un dispositivo';
@@ -70761,6 +70775,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_cover_choose => 'Scegli foto di copertina';
+
+  @override
+  String get media_cover_automatic => 'Scelta automaticamente';
 
   @override
   String get media_cover_remove => 'Rimuovi foto di copertina';

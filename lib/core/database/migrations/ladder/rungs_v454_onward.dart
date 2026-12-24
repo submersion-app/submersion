@@ -123,6 +123,14 @@ extension RungsFromV454 on AppDatabase {
     if (from < 500) await _assertDiveCenterStampColumn();
     if (from < 500) await reportProgress();
 
+    // v513 (issue #6062): diver_settings.auto_trip_cover, whether a trip
+    // with no chosen cover shows one of its own photos. Not null, default
+    // true, re-asserted in beforeOpen; the floor does not move. Numbered
+    // 513: main holds 500, and open PRs that main has passed will take the
+    // next few.
+    if (from < 513) await _assertAutoTripCoverColumn();
+    if (from < 513) await reportProgress();
+
     // v520 (issue #5913): trip_courses, the courses a diver takes on a trip
     // and the days they run. A new synced table, re-asserted in beforeOpen.
     // The floor does not move. Renumbered from 493 as main passed it.

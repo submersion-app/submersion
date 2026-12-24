@@ -2247,10 +2247,15 @@ class AppDatabase extends _$AppDatabase {
     // numbered 500: open pull requests claim 492 to 495, and others that
     // main has passed will take the next few.
     500,
+    // v513: diver_settings.auto_trip_cover, whether a trip with no chosen
+    // cover shows one of its own photos (issue #6062). Not null, default
+    // true; the floor does not move. Numbered 513: main holds 500, and open
+    // PRs that main has passed will take the next few.
+    513,
     // v520: trip_courses, the courses a diver takes on a trip and the days
     // they run (issue #5913). A new synced table; the floor does not move.
-    // Renumbered from 493 as main passed it (#6014); numbered 520: a branch
-    // claims 513, and PRs that main has passed will take the next few.
+    // Renumbered from 493 as main passed it (#6014); numbered 520: PRs
+    // that main has passed will take the numbers before it.
     520,
   ];
 
