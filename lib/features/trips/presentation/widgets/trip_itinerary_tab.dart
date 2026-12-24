@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -5,23 +6,28 @@ import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/trips/domain/entities/itinerary_day.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/domain/entities/trip_course_link.dart';
 import 'package:submersion/features/trips/domain/entities/trip_day_weather.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story_day.dart';
 import 'package:submersion/features/trips/domain/services/itinerary_day_numbers.dart';
 import 'package:submersion/features/trips/domain/services/return_flight_day.dart';
+import 'package:submersion/features/trips/domain/services/trip_course_merge.dart';
 import 'package:submersion/features/trips/domain/services/trip_dive_days.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
+import 'package:submersion/features/trips/presentation/editing/trip_courses_sitting.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_edit_fields.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_itinerary_sitting.dart';
 import 'package:submersion/features/trips/presentation/providers/liveaboard_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_day_weather_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_story_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/courses/trip_courses_builder.dart';
 import 'package:submersion/features/trips/presentation/widgets/day/today_anchored_scroll_view.dart';
 import 'package:submersion/features/trips/presentation/widgets/itinerary/itinerary_day_card.dart';
 import 'package:submersion/features/trips/presentation/widgets/itinerary/trip_itinerary_generate_button.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+import 'package:submersion/shared/widgets/record_editing/sitting_list.dart';
 
 /// Itinerary tab showing the day-by-day timeline of a trip, any type
 /// (#2845): Generate fills the dates, each day opens its edit sheet.
@@ -80,6 +86,9 @@ class TripItineraryTab extends ConsumerWidget {
     EditSession<Trip> session,
   ) {
     final list = tripItineraryDays(ref.read(itineraryDayRepositoryProvider));
+    // Made now, not at the sheet's Save: a window made narrower takes the tab
+    // away with the sheet still open, and a ref cannot be read after that.
+    final courseList = tripCoursesList(ref.read);
     final divesAsync = ref.watch(divesForTripProvider(tripId));
     return ListenableBuilder(
       listenable: list.changes(session),
@@ -109,10 +118,27 @@ class TripItineraryTab extends ConsumerWidget {
           onGenerate: (missing) =>
               list.set(session, withDaysAdded(held, missing)),
           onEditDay: (day) => list.set(session, withDayEdited(held, day)),
+          onEditCourses: (day, courseIds) =>
+              _holdDayCourses(courseList, session, day, courseIds),
           onReturnFlight: (flight) =>
               session.set(tripReturnFlightField, flight),
         );
       },
+    );
+  }
+
+  /// Puts exactly [courseIds] on [day] in [list], the sitting's courses.
+  void _holdDayCourses(
+    SittingList<Trip, TripCourseLink> list,
+    EditSession<Trip> session,
+    DateTime day,
+    List<String> courseIds,
+  ) {
+    final links = list.current(session);
+    if (links == null) return;
+    list.set(
+      session,
+      withDayCourses(links, day, courseIds, tripId: tripId, now: clock.now()),
     );
   }
 
@@ -124,6 +150,7 @@ class TripItineraryTab extends ConsumerWidget {
     Trip? trip, {
     ValueChanged<List<ItineraryDay>>? onGenerate,
     ValueChanged<ItineraryDay>? onEditDay,
+    void Function(DateTime day, List<String> courseIds)? onEditCourses,
     ValueChanged<DateTime?>? onReturnFlight,
   }) {
     if (days.isEmpty) {
@@ -209,83 +236,104 @@ class TripItineraryTab extends ConsumerWidget {
       tripEnd: trip?.endDate,
     );
 
-    Widget card(int index, {double bottomGap = 8}) {
-      final day = days[index];
-      final dayDives = sortedDivesByDate[_dateKey(day.date)] ?? [];
-      final storyDay = storyDays[tripDay(day.date)];
-      final carriesFlight = day.id == flightDay?.id;
-      return ItineraryDayCard(
-        day: day,
-        dives: dayDives,
-        isLiveaboard: trip?.isLiveaboard ?? false,
-        kind: tripDayKind(day.date, now),
-        photoCount: storyDay?.photoCount ?? 0,
-        sightings: storyDay?.sightings ?? const [],
-        storedWeather: storedWeather[tripDayMillis(day.date)]?.toStoryWeather(),
-        bottomGap: bottomGap,
-        hold: onEditDay,
-        returnFlight: carriesFlight ? trip?.returnFlightAt : null,
-        tripEnd: trip?.endDate,
-        holdReturnFlight: carriesFlight ? onReturnFlight : null,
-      );
-    }
+    // Worked out once for the whole list.
+    return TripCoursesBuilder(
+      tripId: tripId,
+      builder: (context, courses, _) {
+        Widget card(int index, {double bottomGap = 8}) {
+          final day = days[index];
+          final dayDives = sortedDivesByDate[_dateKey(day.date)] ?? [];
+          final storyDay = storyDays[tripDay(day.date)];
+          final carriesFlight = day.id == flightDay?.id;
+          // The sheet offers the courses once the sitting has read them, and
+          // ticks those of the list its Save changes: [courses] come from
+          // another read, which may still be running or have failed.
+          final session = TripCardSlotsScope.maybeOf(context)?.session;
+          final links = session == null
+              ? null
+              : tripCoursesList(ref.read).current(session);
+          return ItineraryDayCard(
+            day: day,
+            dives: dayDives,
+            isLiveaboard: trip?.isLiveaboard ?? false,
+            kind: tripDayKind(day.date, now),
+            photoCount: storyDay?.photoCount ?? 0,
+            sightings: storyDay?.sightings ?? const [],
+            storedWeather: storedWeather[tripDayMillis(day.date)]
+                ?.toStoryWeather(),
+            bottomGap: bottomGap,
+            hold: onEditDay,
+            courses: coursesOnDay(courses, day.date),
+            courseChoice: onEditCourses == null || links == null
+                ? null
+                : (
+                    chosen: courseIdsOnDay(links, day.date),
+                    hold: (ids) => onEditCourses(day.date, ids),
+                  ),
+            returnFlight: carriesFlight ? trip?.returnFlightAt : null,
+            tripEnd: trip?.endDate,
+            holdReturnFlight: carriesFlight ? onReturnFlight : null,
+          );
+        }
 
-    Widget padded(Widget sliver) => SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
-      sliver: sliver,
-    );
+        Widget padded(Widget sliver) => SliverPadding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          sliver: sliver,
+        );
 
-    final headerSliver = header == null
-        ? null
-        : padded(SliverToBoxAdapter(child: header));
-    const gap = SliverToBoxAdapter(child: SizedBox(height: 16));
-    final anchor = trip != null && trip.isInProgress
-        ? itineraryAnchorIndex(days, now)
-        : null;
+        final headerSliver = header == null
+            ? null
+            : padded(SliverToBoxAdapter(child: header));
+        const gap = SliverToBoxAdapter(child: SizedBox(height: 16));
+        final anchor = trip != null && trip.isInProgress
+            ? itineraryAnchorIndex(days, now)
+            : null;
 
-    if (anchor == null) {
-      return TodayAnchoredScrollView(
-        slivers: [
-          gap,
-          ?headerSliver,
-          padded(
-            SliverList.builder(
-              itemCount: days.length,
-              itemBuilder: (context, i) => card(i),
+        if (anchor == null) {
+          return TodayAnchoredScrollView(
+            slivers: [
+              gap,
+              ?headerSliver,
+              padded(
+                SliverList.builder(
+                  itemCount: days.length,
+                  itemBuilder: (context, i) => card(i),
+                ),
+              ),
+              gap,
+            ],
+          );
+        }
+        // Opening at today: the anchor row starts the center sliver, so scroll
+        // offset 0 is its top. The list stays in reading order; slivers before
+        // the center are laid out upward from it, so the earlier rows' list
+        // builds its index 0 nearest the center (the row just before today).
+        return TodayAnchoredScrollView(
+          center: _anchorKey,
+          slivers: [
+            gap,
+            ?headerSliver,
+            padded(
+              SliverList.builder(
+                itemCount: anchor,
+                // The row just above today takes no gap of its own: the anchored
+                // sliver's top padding is the gap, as between any two rows.
+                itemBuilder: (context, i) =>
+                    card(anchor - 1 - i, bottomGap: i == 0 ? 0 : 8),
+              ),
             ),
-          ),
-          gap,
-        ],
-      );
-    }
-    // Opening at today: the anchor row starts the center sliver, so scroll
-    // offset 0 is its top. The list stays in reading order; slivers before
-    // the center are laid out upward from it, so the earlier rows' list
-    // builds its index 0 nearest the center (the row just before today).
-    return TodayAnchoredScrollView(
-      center: _anchorKey,
-      slivers: [
-        gap,
-        ?headerSliver,
-        padded(
-          SliverList.builder(
-            itemCount: anchor,
-            // The row just above today takes no gap of its own: the anchored
-            // sliver's top padding is the gap, as between any two rows.
-            itemBuilder: (context, i) =>
-                card(anchor - 1 - i, bottomGap: i == 0 ? 0 : 8),
-          ),
-        ),
-        SliverPadding(
-          key: _anchorKey,
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
-          sliver: SliverList.builder(
-            itemCount: days.length - anchor,
-            itemBuilder: (context, i) => card(anchor + i),
-          ),
-        ),
-        gap,
-      ],
+            SliverPadding(
+              key: _anchorKey,
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+              sliver: SliverList.builder(
+                itemCount: days.length - anchor,
+                itemBuilder: (context, i) => card(anchor + i),
+              ),
+            ),
+            gap,
+          ],
+        );
+      },
     );
   }
 

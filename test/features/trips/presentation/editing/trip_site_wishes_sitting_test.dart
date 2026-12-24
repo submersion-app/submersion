@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/database/trip_site_wish_identity.dart';
 import 'package:submersion/features/trips/domain/entities/trip_site_wish.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_site_wishes_sitting.dart';
 
@@ -22,11 +23,11 @@ void main() {
       [_wish('a', 'reef')],
       tripId: 'trip',
       siteId: 'wall',
-      id: 'b',
       now: now,
     );
     expect(next.map((w) => w.siteId), ['reef', 'wall']);
-    expect(next.last.id, 'b');
+    // The same id on every device that makes this wish.
+    expect(next.last.id, tripSiteWishId('trip', 'wall'));
     expect(next.last.createdAt, now);
     expect(next.last.isCheckedOff, isFalse);
   });
@@ -37,7 +38,6 @@ void main() {
       wishes,
       tripId: 'trip',
       siteId: 'reef',
-      id: 'b',
       now: _t0,
     );
     expect(identical(next, wishes), isTrue);

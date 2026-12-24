@@ -2,6 +2,8 @@ import 'dart:typed_data';
 
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/core/opening_hours/opening_hours.dart';
+
 /// Represents a dive center/operator
 class DiveCenter extends Equatable {
   final String id;
@@ -26,6 +28,10 @@ class DiveCenter extends Equatable {
   final int? fillOpensAt;
   final int? fillClosesAt;
 
+  /// When the center is open, day by day (v570, issue #4667); null when not
+  /// recorded. Apart from the fill hours, which the forecast reads.
+  final OpeningHours? openingHours;
+
   /// Out of business (v313, #3379). Kept for past dives and statistics, but
   /// never offered as a nearby center in the picker.
   final bool isPermanentlyClosed;
@@ -34,6 +40,12 @@ class DiveCenter extends Equatable {
   /// or null to draw the store icon. Pass the repository's instance through
   /// unchanged: avatar image caching is keyed by its identity.
   final Uint8List? logo;
+
+  /// Stamp (v500, #6013): the center's stamp as a one-colour SVG document
+  /// written by the stamp vectorizer, or null when the diver has none.
+  /// Validate it with `StampSvg.parse` before drawing it: it can arrive by
+  /// sync or restore.
+  final String? stampSvg;
 
   /// When the diver last checked the price list (v414, issue #5286): UTC
   /// midnight of that day, or null when never set.
@@ -60,8 +72,10 @@ class DiveCenter extends Equatable {
     this.notes = '',
     this.fillOpensAt,
     this.fillClosesAt,
+    this.openingHours,
     this.isPermanentlyClosed = false,
     this.logo,
+    this.stampSvg,
     this.pricesAsOf,
     required this.createdAt,
     required this.updatedAt,
@@ -136,8 +150,10 @@ class DiveCenter extends Equatable {
     String? notes,
     Object? fillOpensAt = _undefined,
     Object? fillClosesAt = _undefined,
+    Object? openingHours = _undefined,
     bool? isPermanentlyClosed,
     Object? logo = _undefined,
+    Object? stampSvg = _undefined,
     Object? pricesAsOf = _undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
@@ -165,8 +181,12 @@ class DiveCenter extends Equatable {
       fillClosesAt: fillClosesAt == _undefined
           ? this.fillClosesAt
           : fillClosesAt as int?,
+      openingHours: openingHours == _undefined
+          ? this.openingHours
+          : openingHours as OpeningHours?,
       isPermanentlyClosed: isPermanentlyClosed ?? this.isPermanentlyClosed,
       logo: logo == _undefined ? this.logo : logo as Uint8List?,
+      stampSvg: stampSvg == _undefined ? this.stampSvg : stampSvg as String?,
       pricesAsOf: pricesAsOf == _undefined
           ? this.pricesAsOf
           : pricesAsOf as DateTime?,
@@ -201,8 +221,10 @@ class DiveCenter extends Equatable {
     notes,
     fillOpensAt,
     fillClosesAt,
+    openingHours,
     isPermanentlyClosed,
     logo,
+    stampSvg,
     pricesAsOf,
     createdAt,
     updatedAt,

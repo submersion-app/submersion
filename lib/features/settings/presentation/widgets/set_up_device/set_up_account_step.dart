@@ -16,6 +16,7 @@ import 'package:submersion/features/settings/presentation/widgets/set_up_device/
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/set_up_step_scaffold.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync/sync_account_switch.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync/sync_using_row.dart';
+import 'package:submersion/features/settings/presentation/widgets/web/remember_switch_action.dart';
 import 'package:submersion/features/settings/presentation/widgets/web/web_storage_text.dart';
 import 'package:submersion/features/setup_wizard/domain/unit_preset_detector.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -121,8 +122,7 @@ class SetUpAccountStep extends ConsumerWidget {
               ),
             ),
             value: ref.watch(rememberCredentialsProvider),
-            onChanged: (value) =>
-                ref.read(rememberCredentialsProvider.notifier).set(value),
+            onChanged: (value) => setRememberSignIn(context, ref, value),
           ),
         // Native first run offers its own Restore a backup file; a browser's
         // opens here, so it offers it here (issue #4121).

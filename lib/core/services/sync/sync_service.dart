@@ -12,6 +12,7 @@ import 'package:submersion/core/services/sync/changeset_log/sync_temp_files.dart
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
 import 'package:submersion/core/database/engine_failure.dart';
+import 'package:submersion/core/database/trip_site_wish_identity.dart';
 import 'package:submersion/core/database/device_gear_heal.dart';
 import 'package:submersion/core/database/database.dart'
     show AppDatabase, SyncRecord, DeletionLogData;
@@ -69,9 +70,13 @@ import 'package:submersion/core/services/shared_library/library_site_notes.dart'
 import 'package:submersion/core/services/shared_library/shared_library_store.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/legacy_wire_keys.dart';
-import 'package:submersion/core/services/sync/removed_cylinders_merge.dart';
+import 'package:submersion/core/services/sync/recheck_failed_merge.dart';
+import 'package:submersion/core/services/sync/replaced_wish_ids.dart';
+import 'package:submersion/core/services/sync/settled_links.dart';
+import 'package:submersion/core/services/sync/settled_rows.dart';
 import 'package:submersion/core/services/sync/sync_record_overlay.dart';
 import 'package:submersion/core/services/sync/tag_fill_copy_merge.dart';
+import 'package:submersion/core/services/sync/trip_site_wish_deletions.dart';
 import 'package:submersion/core/services/sync/sync_initializer.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -529,6 +534,36 @@ class SyncService {
     _arrivals = await RepairDebt.begin(db);
   }
 
+  /// The conflicts of a finished pull that counted [found]. One among
+  /// [clearable] that settling the row with another has cleared since
+  /// ([applySettlingRows], [applySettlingLinks]) leaves nothing to resolve.
+  Future<int> _conflictsLeft(
+    int found, {
+    required List<_ConflictRow> clearable,
+  }) async {
+    if (clearable.isEmpty) return found;
+    final open = {
+      for (final record in await _syncRepository.getConflictRecords())
+        (entityType: record.entityType, recordId: record.recordId),
+    };
+    return found - clearable.where((row) => !open.contains(row)).length;
+  }
+
+  /// Makes what a finished pull marked for sending ready for the publish
+  /// ([SyncDataSerializer.settlePullMarks]). Never throws: marks it could not
+  /// settle wait for the next pull, and the rest of this run goes on.
+  Future<void> _settlePullMarks({bool keepAwaited = true}) async {
+    try {
+      await _serializer.settlePullMarks(keepAwaited: keepAwaited);
+    } catch (e, stackTrace) {
+      _log.warning(
+        'Marking the rows to send again failed (non-fatal)',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
   /// Repairs what the applies of this run brought, once. Filed under the
   /// sync in the change log, or, with [quiet], nowhere: an adoption keeps
   /// the library it takes over out of it.
@@ -641,12 +676,8 @@ class SyncService {
     _recordWriterSchema(peerDeviceId, peerSchemaVersion);
     return SyncCoordinator.run(() async {
       try {
-        final r = await _applyRemotePayload(payload, lastSync);
-        await _sweepPeerTankLabels();
-        return (
-          recordsApplied: r.recordsApplied,
-          conflictsFound: r.conflictsFound,
-          recordsFailed: r.recordsFailed,
+        return await _finishNearbyApply(
+          await _applyRemotePayload(payload, lastSync),
         );
       } finally {
         await _settleArrivals();
@@ -668,23 +699,34 @@ class SyncService {
     _recordWriterSchema(peerDeviceId, peerSchemaVersion);
     return SyncCoordinator.run(() async {
       try {
-        final r = await _applyRemoteBaseFile(
-          filePath,
-          lastSync,
-          peerDeviceId: peerDeviceId,
-          onProgress: onProgress,
-          gzipped: true,
-        );
-        await _sweepPeerTankLabels();
-        return (
-          recordsApplied: r.recordsApplied,
-          conflictsFound: r.conflictsFound,
-          recordsFailed: r.recordsFailed,
+        return await _finishNearbyApply(
+          await _applyRemoteBaseFile(
+            filePath,
+            lastSync,
+            peerDeviceId: peerDeviceId,
+            onProgress: onProgress,
+            gzipped: true,
+          ),
         );
       } finally {
         await _settleArrivals();
       }
     });
+  }
+
+  /// What follows an apply of a nearby peer's rows, [applied]. A device with
+  /// no cloud passes no deletion on, so none waits here for a replacement.
+  Future<NearbyApplyResult> _finishNearbyApply(_MergeResult applied) async {
+    await _settlePullMarks(keepAwaited: _cloudProvider != null);
+    await _sweepPeerTankLabels();
+    return (
+      recordsApplied: applied.recordsApplied,
+      conflictsFound: await _conflictsLeft(
+        applied.conflictsFound,
+        clearable: applied.clearable,
+      ),
+      recordsFailed: applied.recordsFailed,
+    );
   }
 
   void _reportProgress(SyncPhase phase, double progress, [String? message]) {
@@ -990,6 +1032,7 @@ class SyncService {
       );
       var recordsSynced = 0;
       var conflictsFound = 0;
+      final clearableConflicts = <_ConflictRow>[];
       var recordsFailed = 0;
       // The snapshot's time: before the pull, not after the publish (see
       // PeerSyncSnapshot.takenAt).
@@ -1011,6 +1054,7 @@ class SyncService {
           final r = await _applyRemotePayload(payload, lastSyncTime);
           recordsSynced += r.recordsApplied;
           conflictsFound += r.conflictsFound;
+          clearableConflicts.addAll(r.clearable);
           recordsFailed += r.recordsFailed;
         },
         // A peer's base can run to hundreds of megabytes and take minutes
@@ -1042,10 +1086,16 @@ class SyncService {
           );
           recordsSynced += r.recordsApplied;
           conflictsFound += r.conflictsFound;
+          clearableConflicts.addAll(r.clearable);
           recordsFailed += r.recordsFailed;
         },
       );
+      conflictsFound = await _conflictsLeft(
+        conflictsFound,
+        clearable: clearableConflicts,
+      );
       _runPull = (records: recordsSynced, conflicts: conflictsFound);
+      await _settlePullMarks();
       // Every peer's manifest is read now, so its build is known.
       await _sweepPeerTankLabels();
       // What follows writes to the backend (retirement markers, the publish)
@@ -1186,6 +1236,7 @@ class SyncService {
           // same "stale restore" and wipes every peer cursor again -- a full
           // re-download of the whole fleet's data, every sync (#997).
           forceBase: staleRestoreDetected,
+          supersedeOwnLog: await _backFromAnotherAccount(provider.providerId),
           // A full base republish -- what a wiped or replaced backend forces
           // -- can run to hundreds of megabytes. Spread it across the back
           // fifth of the bar so the user sees it advancing, instead of
@@ -2350,6 +2401,8 @@ class SyncService {
             records: data.tripSiteWishes,
             hasUpdatedAt: true,
           ),
+          // After both its parents, the trip and the course (issue #5913).
+          (type: 'tripCourses', records: data.tripCourses, hasUpdatedAt: true),
           // After its parents: the trip, the diver and the centre (v414,
           // issue #5286).
           (type: 'tripCosts', records: data.tripCosts, hasUpdatedAt: true),
@@ -2732,6 +2785,7 @@ class SyncService {
     return _MergeResult(
       recordsApplied: recordsApplied,
       conflictsFound: conflictsFound,
+      clearable: deletionResult.clearable,
       recordsFailed: recordsFailed,
     );
   }
@@ -3092,6 +3146,7 @@ class SyncService {
       return _MergeResult(
         recordsApplied: recordsApplied,
         conflictsFound: conflictsFound,
+        clearable: delResult.clearable,
         recordsFailed: recordsFailed,
       );
     });
@@ -3302,6 +3357,7 @@ class SyncService {
       return _MergeResult(
         recordsApplied: recordsApplied,
         conflictsFound: conflictsFound,
+        clearable: delResult.clearable,
         recordsFailed: recordsFailed,
       );
     });
@@ -3383,6 +3439,82 @@ class SyncService {
     }
   }
 
+  /// [deletions] of trip site wishes, read by the wish they remove rather
+  /// than by id alone ([wishDeletionsByPair]).
+  Future<List<SyncDeletion>> _wishDeletionsByPair(
+    List<SyncDeletion> deletions, {
+    required Set<String> pending,
+    required Set<String> contradicted,
+  }) async {
+    if (deletions.isEmpty) return deletions;
+    // Also those of a removal that turns out to be older than the wish.
+    for (final deletion in deletions) {
+      final clock = _parseHlc(deletion.hlc);
+      if (clock != null) SyncClock.instance.receive(clock);
+    }
+    final db = DatabaseService.instance.database;
+    return wishDeletionsByPair(
+      deletions,
+      held: await db.select(db.tripSiteWishes).get(),
+      pending: pending,
+      contradicted: contradicted,
+      replaced: await ReplacedWishIds(db).load(),
+    );
+  }
+
+  /// Entities whose id is made from what the row is about, so that two
+  /// devices write one row. Unlike a random id, such an id can be deleted
+  /// again after the row was put back, and a row waiting to be published here
+  /// can be one a peer holds and deleted.
+  static const _sharedIdEntities = {'tripCourses', tripSiteWishEntity};
+
+  /// Whether an id of [entityType] can be deleted more than once: one of
+  /// [_sharedIdEntities], or one that settling dropped, which another device
+  /// may edit before it hears of that, and which is then dropped again.
+  static bool _deletedAgain(String entityType) =>
+      _sharedIdEntities.contains(entityType) ||
+      settledRowKeys.containsKey(entityType) ||
+      settledLinkKeys.containsKey(entityType);
+
+  /// Keeps an applied tombstone for the devices that read this one's log: the
+  /// newest one of an id that can be deleted again ([_deletedAgain]), the only
+  /// one of any other.
+  Future<void> _relayDeletion({
+    required String entityType,
+    required String recordId,
+    required int deletedAt,
+    required String? originHlc,
+  }) => _deletedAgain(entityType)
+      ? _syncRepository.relayNewestDeletion(
+          entityType: entityType,
+          recordId: recordId,
+          deletedAt: deletedAt,
+          originHlc: originHlc,
+        )
+      : _syncRepository.logDeletionIfMissing(
+          entityType: entityType,
+          recordId: recordId,
+          deletedAt: deletedAt,
+          originHlc: originHlc,
+        );
+
+  /// Whether a peer's [deletion] removes a row still waiting to be published
+  /// here. Only one with a shared id ([_sharedIdEntities]), whose clock is
+  /// what the other devices will judge it by: one changed after the delete
+  /// stays, as does any row without two clocks to compare.
+  Future<bool> _removedAfterPendingChange(
+    String entityType,
+    SyncDeletion deletion,
+  ) async {
+    if (!_sharedIdEntities.contains(entityType)) return false;
+    final local = await _serializer.fetchRecord(entityType, deletion.id);
+    final rowClock = _ownClock(entityType, local);
+    final deleteClock = _parseHlc(deletion.hlc);
+    return rowClock != null &&
+        deleteClock != null &&
+        rowClock.compareTo(deleteClock) <= 0;
+  }
+
   Future<_MergeResult> _applyRemoteDeletions(
     Map<String, List<SyncDeletion>> deletions,
     int? lastSyncMs,
@@ -3392,6 +3524,7 @@ class SyncService {
   ) async {
     var applied = 0;
     var conflicts = 0;
+    final clearable = <_ConflictRow>[];
     var failed = 0;
     // A library site ignores a personal tombstone (issue #2567), and so
     // does a library document (issue #4713).
@@ -3406,7 +3539,15 @@ class SyncService {
 
     for (final entry in deletions.entries) {
       final entityType = entry.key;
-      for (final deletion in entry.value) {
+      final isWishes = entityType == tripSiteWishEntity;
+      final entityDeletions = isWishes
+          ? await _wishDeletionsByPair(
+              entry.value,
+              pending: pendingByEntity[entityType] ?? const {},
+              contradicted: contradictedByEntity[entityType] ?? const {},
+            )
+          : entry.value;
+      for (final deletion in entityDeletions) {
         final recordId = deletion.id;
         try {
           // One tombstone for a set of events (#1926): expanded here into
@@ -3513,7 +3654,11 @@ class SyncService {
               }
             }
           }
-          if (pendingByEntity[entityType]?.contains(recordId) == true) {
+          // A pending wish was already judged, by its clock
+          // (wishDeletionsByPair).
+          if (!isWishes &&
+              pendingByEntity[entityType]?.contains(recordId) == true &&
+              !await _removedAfterPendingChange(entityType, deletion)) {
             continue;
           }
           if (contradictedByEntity[entityType]?.contains(recordId) == true) {
@@ -3535,7 +3680,9 @@ class SyncService {
           // here look edited whenever that writer's clock ran ahead (#2943).
           // A later row was edited after the delete: a child with its own
           // clock keeps it with no card (children resolve per row, as their
-          // upserts do), anything else raises the deletion conflict below.
+          // upserts do), as does a row put back under the id it had, whose
+          // old delete is still in other devices' logs; anything else raises
+          // the deletion conflict below.
           // Either clock missing: the wall-clock rules below.
           final localHlc = _ownClock(entityType, local);
           final deletionHlc = _parseHlc(deletion.hlc);
@@ -3547,7 +3694,8 @@ class SyncService {
               // Before the log: a log that fails is caught below, and the
               // delete still commits.
               _noteDeletedIdentification(entityType, local);
-              await _syncRepository.logDeletionIfMissing(
+              await _serializer.noteDeletedRow(entityType, local);
+              await _relayDeletion(
                 entityType: entityType,
                 recordId: recordId,
                 deletedAt: deletionTimestamp,
@@ -3556,7 +3704,8 @@ class SyncService {
               applied += 1;
               continue;
             }
-            if (SyncDataSerializer.ownClockEntities.contains(entityType)) {
+            if (SyncDataSerializer.ownClockEntities.contains(entityType) ||
+                _sharedIdEntities.contains(entityType)) {
               continue;
             }
           }
@@ -3606,6 +3755,10 @@ class SyncService {
 
           if (hasConflict) {
             conflicts += 1;
+            if (settledRowKeys.containsKey(entityType) ||
+                settledLinkKeys.containsKey(entityType)) {
+              clearable.add((entityType: entityType, recordId: recordId));
+            }
             await _syncRepository.markRecordConflict(
               entityType: entityType,
               recordId: recordId,
@@ -3624,7 +3777,8 @@ class SyncService {
 
           await _serializer.deleteRecord(entityType, recordId);
           _noteDeletedIdentification(entityType, local);
-          await _syncRepository.logDeletionIfMissing(
+          await _serializer.noteDeletedRow(entityType, local);
+          await _relayDeletion(
             entityType: entityType,
             recordId: recordId,
             deletedAt: deletionTimestamp,
@@ -3647,6 +3801,7 @@ class SyncService {
     return _MergeResult(
       recordsApplied: applied,
       conflictsFound: conflicts,
+      clearable: clearable,
       recordsFailed: failed,
     );
   }
@@ -3691,6 +3846,7 @@ class SyncService {
     'itineraryDays': true,
     'tripDayWeather': true,
     'tripSiteWishes': true,
+    'tripCourses': true,
     'siteTypeDiveTypes': true,
     'tripCosts': true,
     'tripCostDives': false,
@@ -4392,6 +4548,10 @@ class SyncService {
       (field: 'tripId', parent: 'trips', nullable: false),
       (field: 'siteId', parent: 'diveSites', nullable: false),
     ],
+    'tripCourses': [
+      (field: 'tripId', parent: 'trips', nullable: false),
+      (field: 'courseId', parent: 'courses', nullable: false),
+    ],
     'siteTypeDiveTypes': [
       (field: 'diverId', parent: 'divers', nullable: false),
     ],
@@ -4755,8 +4915,17 @@ class SyncService {
         // facts for good. Such a row keeps its local user fields, exactly
         // as the skip intends, and falls through to the per-group merge
         // below, which takes only the groups the peer's clocks win.
+        //
+        // Nor is a pending row with a shared id ([_sharedIdEntities]) that is
+        // not here an unpublished edit: a peer's delete took it, and its mark
+        // stays until the publish, so the peer's copy is judged by the
+        // tombstones below.
+        final removedByPeer =
+            _sharedIdEntities.contains(entityType) &&
+            localById[recordId] == null;
         final pendingUnorderable =
             pendingRecordIds.contains(recordId) &&
+            !removedByPeer &&
             !_orderable(localById[recordId], record);
         if (pendingUnorderable &&
             (localById[recordId] == null ||
@@ -4798,6 +4967,29 @@ class SyncService {
         }
         if (droppedByParent) continue;
 
+        // A wish removed under its shared id is removed whatever id this
+        // copy has: one that lost to a lower id before the removal is still
+        // in the log of the device that made it, and nothing there cancels
+        // it. A copy changed after the removal brings the wish back, once its
+        // own tombstone lets it through too.
+        String? revivedSharedId;
+        if (entityType == tripSiteWishEntity) {
+          final sharedId = sharedIdOfOtherWish(record);
+          final deletedAt = selfTombstones[sharedId];
+          if (sharedId != null && deletedAt != null) {
+            if (!contradicted.contains(recordId) &&
+                !_outlivesDelete(
+                  copyClock: _ownClock(entityType, record),
+                  copyUpdatedAt: _extractUpdatedAtMillis(record),
+                  deleteClock: selfTombstoneClocks[sharedId],
+                  deletedAt: deletedAt,
+                )) {
+              continue;
+            }
+            revivedSharedId = sharedId;
+          }
+        }
+
         // Local-deletion guard: if we deleted this record, a remote LIVE copy
         // must not resurrect it unless the remote edit is newer than our
         // deletion (a genuine revival). Without this, a peer that has not yet
@@ -4838,6 +5030,7 @@ class SyncService {
               deletedAt: deletedAt,
             )) {
               // No newer remote edit -- the deletion wins; stay deleted.
+              await _serializer.noteDeletedRow(entityType, record);
               continue;
             }
             // Remote edit is newer than the deletion: revive the record and
@@ -4847,6 +5040,13 @@ class SyncService {
               recordId: recordId,
             );
           }
+        }
+
+        if (revivedSharedId != null) {
+          await _syncRepository.removeDeletion(
+            entityType: entityType,
+            recordId: revivedSharedId,
+          );
         }
 
         // A scope delete covers this event: the same rule as the per-row
@@ -5034,7 +5234,7 @@ class SyncService {
         if (localHlc != null && remoteHlc != null) {
           if (remoteHlc.compareTo(localHlc) > 0) {
             toUpsert.add(
-              withRemovedCylindersUnion(
+              withGrowOnlyColumns(
                 entityType,
                 overlayOntoLocal(entityType, recordToApply, local),
                 local,
@@ -5043,12 +5243,9 @@ class SyncService {
             applied += 1;
           } else if (local != null) {
             // The local row stands, but the removals the peer recorded join
-            // it (issue #5520).
-            final kept = withRemovedCylindersUnion(
-              entityType,
-              local,
-              recordToApply,
-            );
+            // it (issue #5520), as does a checklist step it found not done
+            // (issue #6075).
+            final kept = withGrowOnlyColumns(entityType, local, recordToApply);
             if (!identical(kept, local)) {
               toUpsert.add(kept);
               applied += 1;
@@ -5079,7 +5276,7 @@ class SyncService {
             localUpdatedAt == null ||
             remoteUpdatedAt >= localUpdatedAt) {
           toUpsert.add(
-            withRemovedCylindersUnion(
+            withGrowOnlyColumns(
               entityType,
               overlayOntoLocal(entityType, recordToApply, local),
               local,
@@ -5457,16 +5654,13 @@ class SyncService {
 
     switch (resolution) {
       case ConflictResolution.keepLocal:
-        // The local dive stands, but the cylinder removals the peer recorded
-        // join it, as an ordered merge does (issue #5520).
+        // The local row stands, but the cylinder removals the peer recorded
+        // join it, as an ordered merge does (issue #5520), and so does a
+        // checklist step it found not done (issue #6075).
         if (!isDeletion) {
           final local = await _serializer.fetchRecord(entityType, recordId);
           if (local != null) {
-            final kept = withRemovedCylindersUnion(
-              entityType,
-              local,
-              remoteData,
-            );
+            final kept = withGrowOnlyColumns(entityType, local, remoteData);
             if (!identical(kept, local)) {
               await _applyConflictRow(entityType, kept);
             }
@@ -5497,7 +5691,7 @@ class SyncService {
                   : null;
               await _serializer.deleteRecord(entityType, recordId);
               await _serializer.repairDanglingForeignKeys();
-              await _syncRepository.logDeletionIfMissing(
+              await _relayDeletion(
                 entityType: entityType,
                 recordId: recordId,
                 deletedAt: deletedAt ?? DateTime.now().millisecondsSinceEpoch,
@@ -5521,9 +5715,10 @@ class SyncService {
           // null still clears. Clockless entities upsert with nullToAbsent, so
           // an omitted key is already preserved -- apply their map directly.
           // A dive keeps the cylinder removals recorded here as well as the
-          // peer's (issue #5520).
+          // peer's (issue #5520), and a checklist step the later time it was
+          // found not done (issue #6075).
           final local = await _serializer.fetchRecord(entityType, recordId);
-          final toApply = withRemovedCylindersUnion(
+          final toApply = withGrowOnlyColumns(
             entityType,
             entityHasUpdatedAt[entityType] == true
                 ? overlayOntoLocal(entityType, remoteData, local)
@@ -5587,14 +5782,17 @@ class SyncService {
 
   /// Whether resolving with [ConflictResolution.keepBoth] copies the remote
   /// row under a new id. It cannot for a deletion, for a row with no `id` of
-  /// its own (a composite-key junction) or for `settings`; there Keep both
-  /// keeps the local row only. The conflict dialog reads this to decide
+  /// its own (a composite-key junction), for `settings`, or where one row
+  /// alone may mean the same thing, such as a part of a gear item; there Keep
+  /// both keeps the local row only. The conflict dialog reads this to decide
   /// whether to offer Keep both, so the offer and the outcome cannot drift.
   static bool keepBothMakesCopy(
     String entityType,
     Map<String, dynamic> remoteData,
   ) =>
       entityType != 'settings' &&
+      !settledRowKeys.containsKey(entityType) &&
+      !settledLinkKeys.containsKey(entityType) &&
       remoteData['_deleted'] != true &&
       remoteData['id'] != null;
 
@@ -5961,6 +6159,19 @@ class SyncService {
     return (terminal: terminal, files: null);
   }
 
+  /// Whether this device has synced, but not with the library [providerId]
+  /// opens now. A restore or a reset clears the sync time, so neither counts.
+  Future<bool> _syncedOnlyElsewhere(String providerId) async =>
+      await _syncRepository.getLastSyncTime() != null &&
+      await _syncRepository.getLastSyncTime(forProvider: providerId) == null;
+
+  /// Whether this device is back from another account of [providerId]'s kind,
+  /// which dropped where it stood here (SyncRepository.retireCursor), or has
+  /// never been here. Nothing then says which rows this library has seen.
+  Future<bool> _backFromAnotherAccount(String providerId) async =>
+      await _publishStateStore.get(providerId) == null &&
+      await _syncedOnlyElsewhere(providerId);
+
   Future<SyncResult?> _rejoinAfterRetirement({
     required CloudStorageProvider provider,
     required String folderId,
@@ -5969,11 +6180,21 @@ class SyncService {
     required String markerId,
     required Set<String> retiredPeers,
   }) async {
+    final db = DatabaseService.instance.database;
+    if (await _backFromAnotherAccount(provider.providerId)) {
+      // A rebuild would lose the rows this library has never seen: join as on
+      // a first contact instead, where both sides' rows are kept.
+      _log.warning(
+        'This device was retired while it synced with another account; '
+        'joining the cloud library as on a first contact',
+      );
+      await provider.deleteFile(markerId);
+      return null;
+    }
     _log.warning(
       'This device was retired while offline; rejoining from the cloud '
       'library (cloud-wins)',
     );
-    final db = DatabaseService.instance.database;
 
     // 1. Snapshot unpublished local changes: everything above our last
     //    published watermark (rows AND deletions). This is exactly what the
@@ -6448,12 +6669,17 @@ class SyncService {
           // build omits keeps the earlier copy's value (#2553), as the
           // streaming path's upserts do. A group ordered by its own clock
           // (the naming level, issue #5844) is taken from a later copy only
-          // when its clock is newer, as the live merge decides.
+          // when its clock is newer, as the live merge decides. A checklist
+          // step keeps the later time it was found not done (issue #6075).
           final byId = restored[entityType] ??= {};
           final earlier = byId[id];
-          byId[id] = overlayOntoLocal(
+          byId[id] = withLatestRecheckFailure(
             entityType,
-            withoutOlderFactChoices(entityType, record, earlier),
+            overlayOntoLocal(
+              entityType,
+              withoutOlderFactChoices(entityType, record, earlier),
+              earlier,
+            ),
             earlier,
           );
         }
@@ -6678,9 +6904,11 @@ class SyncService {
       // taken from this copy only when its clock is newer than the copy an
       // earlier unit inserted, as the live merge decides. The tables were
       // cleared, so a row no earlier unit inserted takes this copy as is.
+      // A checklist step keeps the later time it was found not done
+      // (issue #6075).
       // The rows earlier units inserted, read in one batch, not one query
       // per record.
-      final applied = hasUnsetValueFactGroups(table)
+      final applied = hasUnsetValueFactGroups(table) || hasRecheckFailure(table)
           ? await _serializer.fetchRecords(table, [
               for (final r in records) ?recordIdForEntity(table, r),
             ])
@@ -6690,7 +6918,13 @@ class SyncService {
         final id = recordIdForEntity(table, r);
         if (id == null) continue;
         valid.add(
-          applied == null ? r : withoutOlderFactChoices(table, r, applied[id]),
+          applied == null
+              ? r
+              : withLatestRecheckFailure(
+                  table,
+                  withoutOlderFactChoices(table, r, applied[id]),
+                  applied[id],
+                ),
         );
       }
       if (valid.isEmpty) return;
@@ -7160,14 +7394,22 @@ class SyncService {
   }
 }
 
+/// The row a conflict is about.
+typedef _ConflictRow = ({String entityType, String recordId});
+
 class _MergeResult {
   final int recordsApplied;
   final int conflictsFound;
+
+  /// The rows, one for each conflict counted, whose conflict settling them
+  /// with another row can still clear.
+  final List<_ConflictRow> clearable;
   final int recordsFailed;
 
   const _MergeResult({
     required this.recordsApplied,
     required this.conflictsFound,
+    this.clearable = const [],
     this.recordsFailed = 0,
   });
 }

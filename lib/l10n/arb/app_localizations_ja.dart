@@ -1494,6 +1494,45 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get equipment_firstStage_gone =>
+      'これらの詳細の移動先のファーストステージはもう存在しません。キャンセルしてやり直してください。';
+
+  @override
+  String equipment_firstStage_from(String name) {
+    return 'ファーストステージから: $name';
+  }
+
+  @override
+  String get equipment_firstStage_empty => '詳細はまだ入力されていません';
+
+  @override
+  String equipment_firstStage_ownDetails(String details) {
+    return 'このレギュレーターには独自のファーストステージの詳細が残っています: $details';
+  }
+
+  @override
+  String get equipment_firstStage_move => 'ファーストステージに移動';
+
+  @override
+  String get equipment_firstStage_moveTitle => '詳細をファーストステージに移動';
+
+  @override
+  String get equipment_firstStage_whichStages => 'どのファーストステージに詳細を移動しますか？';
+
+  @override
+  String equipment_firstStage_onSet(String value) {
+    return 'レギュレーター: $value';
+  }
+
+  @override
+  String equipment_firstStage_onStage(String value) {
+    return 'ファーストステージ: $value';
+  }
+
+  @override
+  String get equipment_firstStage_moveAction => '移動';
+
+  @override
   String get equipment_components_totalsSection => '合計';
 
   @override
@@ -2381,7 +2420,7 @@ class AppLocalizationsJa extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: 'タンクがちょうど$count本のダイブにのみ、タンクの順にこれらの役割が設定されます。',
+      other: 'タンクがちょうど$count本のダイブにのみ、記録された順にこれらの役割が設定されます。',
       one: 'タンクがちょうど$count本のダイブにのみ、この役割が設定されます。',
     );
     return '$_temp0';
@@ -5654,6 +5693,99 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'しばらく操作がありませんでした';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return '最後にチェックしたのは$elapsed前です：';
+  }
+
+  @override
+  String get preDive_recheck_question => 'この手順は完了しましたか？';
+
+  @override
+  String get preDive_recheck_yes => 'はい、完了しました';
+
+  @override
+  String get preDive_recheck_no => 'いいえ、戻ります';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return '$timeに再確認済み（$elapsedの中断後）';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return '再確認で未完了と判明、$time';
+  }
+
+  @override
+  String get preDive_outOfRange_title => '想定範囲外です';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label：入力値は$valueです。想定範囲は$minから$maxです。';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label：入力値は$valueです。想定は$min以上です。';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label：入力値は$valueです。想定は$max以下です。';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => '直線性';
+
+  @override
+  String get preDive_outOfRange_fix => '修正する';
+
+  @override
+  String get preDive_outOfRange_keep => '保持してフラグを付ける';
+
+  @override
+  String get preDive_runner_valueRequired => '読み取り値を入力してください';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get preDive_runner_hideDone => '完了を隠す';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'すべての手順が処理済みです。';
+
+  @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return '想定範囲：$minから$max';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return '想定：$min以上';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return '想定：$max以下';
+  }
+
+  @override
   String get preDive_runner_locked => 'このチェックリストはロックされています';
 
   @override
@@ -5914,6 +6046,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String preDive_sessions_abortedAt(String when) {
     return '中止$when';
   }
+
+  @override
+  String get settings_manage_checklistRecheck => '中断後の再確認';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle => '順番厳守のチェックリストが対象';
 
   @override
   String get settings_manage_preDiveChecklists => 'ダイブ前チェックリスト';
@@ -7298,6 +7436,79 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveCenters_field_logo => 'ロゴ';
 
   @override
+  String get diveCenters_field_stamp => 'スタンプ';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'スタンプを調整';
+
+  @override
+  String get diveCenters_stamp_photo => '写真';
+
+  @override
+  String get diveCenters_stamp_traced => 'トレースしたスタンプ';
+
+  @override
+  String get diveCenters_stamp_ink => 'インク';
+
+  @override
+  String get diveCenters_stamp_inkLighter => '薄く';
+
+  @override
+  String get diveCenters_stamp_inkBolder => '濃く';
+
+  @override
+  String get diveCenters_stamp_paperLines => '用紙の罫線を除去';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint => '罫線、方眼、印刷された枠をスタンプから除きます。';
+
+  @override
+  String get diveCenters_stamp_color => 'インクの色';
+
+  @override
+  String get diveCenters_stamp_color_photo => '写真のまま';
+
+  @override
+  String get diveCenters_stamp_color_black => '黒';
+
+  @override
+  String get diveCenters_stamp_color_blue => '青';
+
+  @override
+  String get diveCenters_stamp_color_red => '赤';
+
+  @override
+  String get diveCenters_stamp_color_purple => '紫';
+
+  @override
+  String get diveCenters_stamp_tracing => 'スタンプをトレース中';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'この写真にスタンプが見つかりません。明るい場所で撮るか、スタンプの近くで切り抜いてください。';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'このスタンプは細部が多すぎて保存できません。スタンプの近くで切り抜くか、インクを「薄く」側に動かしてください。';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'この写真を読み込めませんでした。別の写真を試してください。';
+
+  @override
+  String get diveCenters_stamp_add => 'スタンプを追加';
+
+  @override
+  String get diveCenters_stamp_replace => 'スタンプを置き換え';
+
+  @override
+  String get diveCenters_stamp_remove => 'スタンプを削除';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'このダイブセンターがログブックに押すスタンプを撮影してください。「詳細」テンプレートで「確認欄を含める」と「ダイブセンターのスタンプを印刷」をオンにして書き出すと、PDF ログブックに印刷されます。';
+
+  @override
   String get diveCenters_map_addCoordinatesHint => 'ダイブセンターに座標を追加するとマップに表示されます';
 
   @override
@@ -7331,6 +7542,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveCenters_section_contact => '連絡先';
+
+  @override
+  String get diveCenters_section_openingHours => '営業時間';
 
   @override
   String get diveCenters_section_fillHours => '充填受付時間';
@@ -8342,11 +8556,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_soloDive => 'ソロダイブ、またはバディの記録なし';
 
   @override
-  String diveLog_detail_speciesCount(Object count) {
-    return '$count種';
-  }
-
-  @override
   String get diveLog_detail_stat_bottomTime => 'ボトムタイム';
 
   @override
@@ -8952,17 +9161,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_edit_summary_notes => 'メモ';
-
-  @override
-  String diveLog_edit_summary_species(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count種',
-      one: '1種',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveLog_edit_tankCard_done => '完了';
@@ -14998,6 +15196,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_equipmentStatus_spare => '予備';
 
   @override
+  String get enum_equipmentStatus_rental => 'レンタル';
+
+  @override
   String get enum_equipmentStatus_wanted => '欲しいもの';
 
   @override
@@ -17571,6 +17772,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'ステータス';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      '潜るのに使うが自分のものではない器材。メンテナンス周期、場所、購入情報はありません。';
 
   @override
   String get equipment_edit_tagsLabel => 'タグ';
@@ -20437,6 +20642,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_lookup_createWithout => '検索せずに作成';
 
   @override
+  String get marineLife_lookup_createGroup => 'グループとして作成';
+
+  @override
   String get marineLife_lookup_attribution => '種のデータと写真はiNaturalistより';
 
   @override
@@ -20613,6 +20821,34 @@ class AppLocalizationsJa extends AppLocalizations {
       one: '1種',
     );
     return '$_temp0';
+  }
+
+  @override
+  String marineLife_groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countグループ',
+      one: '$countグループ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_groupBadge => 'グループ';
+
+  @override
+  String get marineLife_speciesPage_groupsTitle => 'グループ';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => '種数には含まれません';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel => 'これは種ではなくグループです';
+
+  @override
+  String marineLife_speciesAndGroups(String species, String groups) {
+    return '$species、$groups';
   }
 
   @override
@@ -20889,17 +21125,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesMap_card_openSite => 'サイトを開く';
 
   @override
-  String speciesMap_card_speciesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count種',
-      one: '$count種',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String speciesMap_card_sightingRow(String date, String number, int count) {
     return '$date、ダイブ$number、×$count';
   }
@@ -20938,14 +21163,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesMap_attribution => '記録：GBIF.org';
 
   @override
-  String speciesMap_semantics_sitePin(String site, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count種',
-      one: '$count種',
-    );
-    return '$site、$_temp0';
+  String speciesMap_semantics_sitePin(String site, String tally) {
+    return '$site、$tally';
   }
 
   @override
@@ -21972,6 +22191,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_overlayExport_layerSpecies => '種名';
 
   @override
+  String get media_overlayExport_layerDivers => 'ダイバー名';
+
+  @override
   String get media_overlayExport_size => 'オーバーレイのサイズ';
 
   @override
@@ -22009,6 +22231,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => '名前の付いた種がありません';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => '名前の付いたダイバーがいません';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '名前の付いたダイバー$count人',
+      one: '名前の付いたダイバー$count人',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
@@ -25642,6 +25878,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_appearance_header_equipmentDetails => '器材の詳細';
 
   @override
+  String get settings_appearance_header_tripDetails => 'トリップの詳細';
+
+  @override
+  String get settings_appearance_autoTripCover => 'トリップ写真の自動表示';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'カバー写真を選択するまで、トリップの写真を1枚ページ上部に表示します';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections => '器材詳細のセクション';
 
   @override
@@ -28477,6 +28723,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_isBuiltIn => '組み込み';
 
   @override
+  String get settings_conflict_field_isGroup => 'グループ';
+
+  @override
   String get settings_conflict_field_isCustom => 'カスタム';
 
   @override
@@ -28901,6 +29150,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_logo => 'ロゴ';
+
+  @override
+  String get settings_conflict_field_stampSvg => 'スタンプ';
 
   @override
   String get settings_conflict_field_photoBack => 'カードの裏面';
@@ -29352,6 +29604,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_showTripCountryFlags => '国旗（トリップ）';
 
   @override
+  String get settings_conflict_field_autoTripCover => 'トリップ写真の自動表示';
+
+  @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
       '国旗（ダイブセンター）';
 
@@ -29480,6 +29735,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_startTimestamp => '開始（ダイブ開始からの経過時間）';
+
+  @override
+  String get settings_conflict_field_checklistRecheckMinutes => '中断後の再確認';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt => '再確認で未完了と判明';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => '再確認済み';
 
   @override
   String get settings_conflict_field_startedAt => '開始日時';
@@ -33982,6 +34246,333 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get insights_map_group_routesAndTrips => 'トラックとトリップ';
+
+  @override
+  String get insights_map_group_lifeAndPhotos => '生物と写真';
+
+  @override
+  String get insights_map_layer_entryExit => 'エントリーとエキジットの地点';
+
+  @override
+  String get insights_map_layer_records => '記録と極値';
+
+  @override
+  String get insights_map_layer_planned => '予定のダイブ';
+
+  @override
+  String get insights_map_layer_gpsTracks => 'GPSトラック';
+
+  @override
+  String get insights_map_layer_routes => '水中トラック';
+
+  @override
+  String get insights_map_layer_coverage => '水中のカバー範囲';
+
+  @override
+  String get insights_map_layer_trips => 'トリップ';
+
+  @override
+  String get insights_map_layer_sightings => '生物の観察記録';
+
+  @override
+  String get insights_map_layer_photos => '写真';
+
+  @override
+  String get insights_map_layer_photoDensity => '写真の密度';
+
+  @override
+  String get insights_map_legend_none => 'この表示にはありません';
+
+  @override
+  String get insights_map_legend_loadFailed => 'このレイヤーを読み込めませんでした';
+
+  @override
+  String insights_map_legend_capped(int shown, int total) {
+    return '$total件中、最新の$shown件を表示';
+  }
+
+  @override
+  String insights_map_legend_tracksNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'GPSトラック$count件に記録された位置がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_semantics_mark(String layer, String detail) {
+    return '$layer、$detail';
+  }
+
+  @override
+  String insights_map_semantics_area(int count) {
+    return 'このエリアに$count件';
+  }
+
+  @override
+  String get insights_map_legend_entry => 'エントリー';
+
+  @override
+  String get insights_map_legend_exit => 'エキジット';
+
+  @override
+  String get insights_map_legend_drift => 'エントリーからエキジットまでのドリフト';
+
+  @override
+  String insights_map_legend_fixCount(int fixed, int total) {
+    return '$total本中$fixed本にGPS位置があります';
+  }
+
+  @override
+  String insights_map_card_drift(String distance, int bearing) {
+    return 'ドリフト: $distance、方位$bearing°';
+  }
+
+  @override
+  String get insights_map_card_openDive => 'ダイブを開く';
+
+  @override
+  String get insights_map_record_northernmost => '最も北のダイブ';
+
+  @override
+  String get insights_map_record_southernmost => '最も南のダイブ';
+
+  @override
+  String get insights_map_record_highestAltitude => '最も高い標高';
+
+  @override
+  String get insights_map_record_short_deepest => '最深';
+
+  @override
+  String get insights_map_record_short_longest => '最長';
+
+  @override
+  String get insights_map_record_short_coldest => '最低水温';
+
+  @override
+  String get insights_map_record_short_warmest => '最高水温';
+
+  @override
+  String get insights_map_record_short_shallowest => '最浅';
+
+  @override
+  String get insights_map_record_short_first => '最初のダイブ';
+
+  @override
+  String get insights_map_record_short_last => '最新のダイブ';
+
+  @override
+  String get insights_map_record_short_northernmost => '最北';
+
+  @override
+  String get insights_map_record_short_southernmost => '最南';
+
+  @override
+  String get insights_map_record_short_highestAltitude => '最高標高';
+
+  @override
+  String insights_map_record_flag(String record, String value) {
+    return '$record $value';
+  }
+
+  @override
+  String insights_map_record_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String insights_map_cluster_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count件の記録',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_recordsOffMap(String names) {
+    return '地図上にありません: $names';
+  }
+
+  @override
+  String insights_map_card_planned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '予定のダイブ$count本',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_nextPlanned(String date) {
+    return '次回: $date';
+  }
+
+  @override
+  String insights_map_legend_plannedOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '予定のダイブ$count本が地図上にありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_trackStart => 'トラックの始点';
+
+  @override
+  String get insights_map_card_openTrack => 'トラックを開く';
+
+  @override
+  String insights_map_legend_unplacedTracks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '水中トラック$count件が地図上に配置されていません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_routesNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '水中トラック$count件に記録された位置がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_distance(String distance) {
+    return '距離: $distance';
+  }
+
+  @override
+  String insights_map_card_deepest(String depth) {
+    return '最大深度: $depth';
+  }
+
+  @override
+  String get insights_map_legend_coverageOnce => '1回通過';
+
+  @override
+  String get insights_map_legend_coverageMore => '複数回通過';
+
+  @override
+  String insights_map_legend_coverageWidth(String width) {
+    return '各トラックから$width以内';
+  }
+
+  @override
+  String get insights_map_legend_coverageZoom => 'サイトまで拡大すると表示されます';
+
+  @override
+  String get insights_map_legend_tripName => 'トリップ';
+
+  @override
+  String get insights_map_legend_tripRoute => 'クルーズの航路';
+
+  @override
+  String insights_map_legend_tripsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'トリップ$count件が地図上にありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_trips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'トリップ$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_card_openTrip => 'トリップを開く';
+
+  @override
+  String get insights_map_sightings_species => '生物';
+
+  @override
+  String get insights_map_sightings_all => 'すべての生物';
+
+  @override
+  String insights_map_card_sightings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '観察記録$count件',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_seenOnDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count本のダイブで観察',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_moreSpecies(int count) {
+    return 'ほか$count件';
+  }
+
+  @override
+  String insights_map_legend_sightingsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '観察記録$count件が地図上にありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_photos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '写真$count枚',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoSpot => 'ここで撮影した写真';
+
+  @override
+  String insights_map_legend_photosOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '写真$count枚に位置がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoDensityLow => '写真が少ない';
+
+  @override
+  String get insights_map_legend_photoDensityHigh => '写真が多い';
+
+  @override
   String get insights_category_marineLife_subtitle => '種の観察記録';
 
   @override
@@ -36640,6 +37231,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get importWizard_photos_skip => '写真をスキップ';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'ブラウザーはディスク上の写真フォルダーを読み取れません。写真も含めるには、コンピューターの Submersion アプリでこのインポートを実行してください。ダイブとサイトは通常どおりインポートされます。';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       '写真のインポートには、このデバイスのディスク上のフォルダーが必要です。写真も含めるには、コンピューターでこのインポートを実行してください。ダイブとサイトは通常どおりインポートされます。';
 
@@ -37549,10 +38144,6 @@ class AppLocalizationsJa extends AppLocalizations {
       'ファイルインポートでは、ファイル形式と作成元のアプリを自動で判別します。CSV、UDDF、Subsurface XML、Garmin FIT のほか、MacDive・Diving Log・DiveMate・Shearwater Cloud のログブックデータベースにも対応しています。';
 
   @override
-  String get transfer_import_aboutContentWeb =>
-      'ファイルインポートでは、ファイル形式と作成元のアプリを自動で判別します。CSV、UDDF、Subsurface XML、Garmin FIT などに対応しています。';
-
-  @override
   String get transfer_import_aboutTitle => 'インポートについて';
 
   @override
@@ -37561,10 +38152,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get transfer_import_fileImportSubtitle =>
       'CSV、UDDF、Subsurface XML、Garmin FIT、および MacDive・Diving Log・DiveMate・Shearwater Cloud のログブック';
-
-  @override
-  String get transfer_import_fileImportSubtitleWeb =>
-      'CSV、UDDF、Subsurface XML、Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'ファイルインポート';
@@ -37594,6 +38181,13 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get transfer_pdfExport_includeVerificationAreasSubtitle =>
       '指導団体の確認用にスタンプ欄と署名欄を追加';
+
+  @override
+  String get transfer_pdfExport_printCenterStamps => 'ダイブセンターのスタンプを印刷';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'スタンプ欄に、保存したダイブセンターのスタンプを印刷';
 
   @override
   String get transfer_pdfExport_languageHeader => '言語';
@@ -37649,9 +38243,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transfer_section_importSubtitle => 'CSV、UDDF、他のアプリのログブック';
-
-  @override
-  String get transfer_section_importSubtitleWeb => 'CSV、UDDFファイル';
 
   @override
   String get transfer_section_importTitle => 'ファイルインポート';
@@ -39452,7 +40043,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody =>
-      'このデバイスではファイル内のダイブコンピューターのデータをデコードできなかったため、これらのダイブは水深プロファイルなしでインポートされました。';
+      'このデバイスではファイル内のダイブコンピューターのデータをデコードできなかったため、これらのダイブは水深プロファイルなしでインポートされました。データは保存されています。プロファイルを追加するには、スマートフォンまたはパソコンの Submersion で「設定 > データ > データツール > ダイブを再解析」を開いてください。';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'ダイブコンピューターの追加データを保存しました';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'これらのダイブは MacDive 独自の水深プロファイルでインポートされました。ファイルにはダイブコンピューターのデータも含まれていますが、このデバイスではデコードできませんでした。このデータには、ガス切り替えなど、より多くの情報が含まれている場合があります。データは保存されています。MacDive のプロファイルをダイブコンピューターのものに置き換えるには、スマートフォンまたはパソコンの Submersion で「設定 > データ > データツール > ダイブを再解析」を開いてください。';
 
   @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
@@ -39735,10 +40334,6 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get universalImport_description_supportedFormats =>
       'インポートするダイブログファイルを選択してください。CSV、UDDF、Subsurface XML、Garmin FIT のほか、MacDive・Diving Log・DiveMate・Shearwater Cloud のログブックデータベースにも対応しています。';
-
-  @override
-  String get universalImport_description_supportedFormatsWeb =>
-      'インポートするダイブログファイルを選択してください。CSV、UDDF、Subsurface XML、Garmin FIT などに対応しています。';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -42467,6 +43062,20 @@ class AppLocalizationsJa extends AppLocalizations {
       'デフォルトで表の上にダイブプロファイルのグラフを表示';
 
   @override
+  String get settings_checklistRecheck_off => 'オフ';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count分',
+      one: '$count分',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_appearance_trendGaps => '傾向グラフの空白期間を詰める';
 
   @override
@@ -44612,8 +45221,8 @@ class AppLocalizationsJa extends AppLocalizations {
       'ペアリング済みのデバイスが近くで開いているとき、Bluetooth経由で同期';
 
   @override
-  String get settings_nearby_linuxNote =>
-      '他のデバイスからこのコンピューターは見つけられないため、別のLinuxコンピューター以外の近くのデバイスと同期します';
+  String get settings_nearby_notFindableNote =>
+      '他のデバイスからこのコンピューターのBluetoothを見つけられないため、同じようなコンピューター以外の近くのデバイスと同期します';
 
   @override
   String get settings_nearby_pair => 'デバイスをペアリング';
@@ -44779,6 +45388,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get media_unavailablePlaceholder_accessDenied =>
       '写真ライブラリへのアクセス権がありません';
+
+  @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'このファイルへのアクセス権がありません';
 
   @override
   String get media_unavailablePlaceholder_limitedAccess => '許可された写真に含まれていません';
@@ -45899,6 +46512,52 @@ class AppLocalizationsJa extends AppLocalizations {
   String safetyHub_noFly_category_deco(int hours) {
     return '減圧ダイブの後：目安$hours h';
   }
+
+  @override
+  String get surfaceStatus_noFly => '飛行機搭乗制限';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => '水面休息';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return '$timeから';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return '目安$hours h、ダイブ1本';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return '目安$hours h、反復ダイブ';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return '目安$hours h、減圧ダイブ';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => '最近のダイブはありません';
+
+  @override
+  String get surfaceStatus_inWater => 'ダイブ中';
+
+  @override
+  String get surfaceStatus_didYouSurface => '浮上しましたか？Submersionを開いてください';
+
+  @override
+  String get surfaceStatus_switch_title => 'ダイブ後のライブアクティビティ';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      '水面休息時間と飛行機搭乗制限を、ロック画面、Dynamic Island、Apple Watchに表示します';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'iOSの設定でSubmersionのライブアクティビティがオフになっています';
 
   @override
   String get safetyHub_noFly_disclaimer =>
@@ -55095,6 +55754,282 @@ class AppLocalizationsJa extends AppLocalizations {
       'サメのような体つきのエイの仲間で、幅広く丸い頭、目の上と背中に沿ったとげのある隆起、灰色の地に白い斑点を持ち、インド西太平洋のサンゴ礁近くの砂地で休んでいます。';
 
   @override
+  String get species_group_angelfish_name => 'ヤッコ';
+
+  @override
+  String get species_group_angelfish_desc =>
+      '体高があり、鮮やかな模様の多いサンゴ礁の魚で、口は小さく、両ほおにとげがあります。';
+
+  @override
+  String get species_group_barracuda_name => 'バラクーダ';
+
+  @override
+  String get species_group_barracuda_desc =>
+      '細長い銀色の肉食魚で、下あごが突き出て大きな歯を持ち、単独または群れで見られます。';
+
+  @override
+  String get species_group_butterflyfish_name => 'チョウチョウウオ';
+
+  @override
+  String get species_group_butterflyfish_desc =>
+      '小さく薄い円盤形のサンゴ礁の魚で、口先がとがり、よくつがいで泳ぎます。';
+
+  @override
+  String get species_group_clownfish_name => 'クマノミの仲間';
+
+  @override
+  String get species_group_clownfish_desc =>
+      '淡い帯のある小さく鮮やかなサンゴ礁の魚で、イソギンチャクの触手の間で暮らします。';
+
+  @override
+  String get species_group_frogfish_name => 'カエルアンコウの仲間';
+
+  @override
+  String get species_group_frogfish_desc =>
+      'ずんぐりして擬態のうまい魚で、ひれで歩き、頭の小さな釣りざおで獲物をおびき寄せます。';
+
+  @override
+  String get species_group_goby_name => 'ハゼ';
+
+  @override
+  String get species_group_goby_desc => '砂やサンゴ、カイメンの上で休む小さな底生魚で、近づくとすばやく隠れます。';
+
+  @override
+  String get species_group_grouper_name => 'ハタ';
+
+  @override
+  String get species_group_grouper_desc =>
+      'がっしりして口の大きな魚で、岩棚や洞窟の近くにひそみ、とても大きくなるものもいます。';
+
+  @override
+  String get species_group_lionfish_name => 'ミノカサゴ';
+
+  @override
+  String get species_group_lionfish_desc =>
+      'しま模様で扇のような長いひれと毒のとげを持ち、岩棚の近くでよく漂っています。';
+
+  @override
+  String get species_group_moray_eel_name => 'ウツボ';
+
+  @override
+  String get species_group_moray_eel_desc =>
+      '胸びれのない筋肉質のウナギの仲間で、穴から頭を出し口を開け閉めする姿がよく見られます。';
+
+  @override
+  String get species_group_parrotfish_name => 'ブダイ';
+
+  @override
+  String get species_group_parrotfish_desc =>
+      '色鮮やかなサンゴ礁の魚で、くちばしのような歯でサンゴや岩の藻を削り、その音がよく聞こえます。';
+
+  @override
+  String get species_group_pufferfish_name => 'フグ';
+
+  @override
+  String get species_group_pufferfish_desc =>
+      '丸みがあり泳ぎの遅い魚で、くちばしのような口を持ち、危険を感じると体を膨らませます。';
+
+  @override
+  String get species_group_scorpionfish_name => 'カサゴ';
+
+  @override
+  String get species_group_scorpionfish_desc =>
+      'まだら模様の底生魚で、背びれに毒のとげがあり、じっとしていて見落としやすいです。';
+
+  @override
+  String get species_group_seahorse_name => 'タツノオトシゴ';
+
+  @override
+  String get species_group_seahorse_desc =>
+      '馬のような頭で直立して泳ぐ魚で、尾を海草やサンゴ、ロープに巻きつけます。';
+
+  @override
+  String get species_group_triggerfish_name => 'モンガラ';
+
+  @override
+  String get species_group_triggerfish_desc =>
+      '体高があり、小さく力強い口と、立てて固定できる背びれのとげを持つ魚で、巣を守るものもいます。';
+
+  @override
+  String get species_group_wrasse_name => 'ベラ';
+
+  @override
+  String get species_group_wrasse_desc =>
+      '活発で色鮮やかなものが多いサンゴ礁の魚で、主に胸びれで泳ぎ、他の魚を掃除するものもいます。';
+
+  @override
+  String get species_group_shark_name => 'サメ';
+
+  @override
+  String get species_group_shark_desc =>
+      '流線形で軟骨の骨格を持つ魚で、体の両側に5つ以上のえら穴があり、尾が力強いです。';
+
+  @override
+  String get species_group_ray_name => 'エイ';
+
+  @override
+  String get species_group_ray_desc =>
+      'サメに近い平たい魚で、翼のような広いひれを持ち、海底で休んだりその上を滑空したりします。';
+
+  @override
+  String get species_group_stingray_name => 'アカエイの仲間';
+
+  @override
+  String get species_group_stingray_desc =>
+      '平たい円盤形のエイで、むちのような尾に毒のとげがあり、よく砂に半分もぐっています。';
+
+  @override
+  String get species_group_manta_ray_name => 'マンタ';
+
+  @override
+  String get species_group_manta_ray_desc =>
+      'とても大きなエイで、とがった翼と頭に2枚のひれを持ち、中層でプランクトンをこし取って食べます。';
+
+  @override
+  String get species_group_turtle_name => 'ウミガメ';
+
+  @override
+  String get species_group_turtle_desc =>
+      '甲羅とかいのようなひれを持ち、肺で呼吸する海の爬虫類で、サンゴ礁でよく食事や休息をします。';
+
+  @override
+  String get species_group_dolphin_name => 'イルカ';
+
+  @override
+  String get species_group_dolphin_desc =>
+      '速く泳ぐ社会性のある海の哺乳類で、くちばしか丸い頭を持ち、水面に上がって呼吸します。';
+
+  @override
+  String get species_group_whale_name => 'クジラ';
+
+  @override
+  String get species_group_whale_desc =>
+      'とても大きな海の哺乳類で、水面で潮を吹いて呼吸し、水中で声が聞こえることもあります。';
+
+  @override
+  String get species_group_seal_or_sea_lion_name => 'アザラシ・アシカ';
+
+  @override
+  String get species_group_seal_or_sea_lion_desc =>
+      'ひれ足とひげを持つ遊び好きな海の哺乳類で、水中で狩りをし、陸で休みます。';
+
+  @override
+  String get species_group_anemone_name => 'イソギンチャク';
+
+  @override
+  String get species_group_anemone_desc =>
+      '海底に付着する柔らかい動物で、刺胞のある触手が輪に並び、小魚やエビがすむこともあります。';
+
+  @override
+  String get species_group_crab_name => 'カニ';
+
+  @override
+  String get species_group_crab_desc =>
+      '硬い殻と10本の脚を持つ動物で、前の一対はたいていはさみになり、よく横歩きします。';
+
+  @override
+  String get species_group_cuttlefish_name => 'コウイカ';
+
+  @override
+  String get species_group_cuttlefish_desc =>
+      'イカの仲間で胴が広く、縁をひれが囲み、色や模様を一瞬で変えます。';
+
+  @override
+  String get species_group_jellyfish_name => 'クラゲ';
+
+  @override
+  String get species_group_jellyfish_desc => '漂うつり鐘形の動物で、垂れ下がる触手に刺されることがあります。';
+
+  @override
+  String get species_group_lobster_name => 'ロブスター';
+
+  @override
+  String get species_group_lobster_desc =>
+      '細長い体に硬い殻と長い触角を持つ動物で、昼間は岩の割れ目に隠れています。';
+
+  @override
+  String get species_group_nudibranch_name => 'ウミウシ';
+
+  @override
+  String get species_group_nudibranch_desc =>
+      '殻のない小さなウミウシ類で、鮮やかな色のものが多く、背に羽状のえらや指のような突起があります。';
+
+  @override
+  String get species_group_octopus_name => 'タコ';
+
+  @override
+  String get species_group_octopus_desc =>
+      '吸盤の並ぶ8本の腕を持つ柔らかい体の動物で、巣穴にすみ、色を変えて身を隠します。';
+
+  @override
+  String get species_group_sea_cucumber_name => 'ナマコ';
+
+  @override
+  String get species_group_sea_cucumber_desc =>
+      'ソーセージ形の柔らかい動物で、海底をはいながら砂の中の栄養をこし取って食べます。';
+
+  @override
+  String get species_group_sea_star_name => 'ヒトデ';
+
+  @override
+  String get species_group_sea_star_desc => 'ふつう5本の腕を持つ星形の動物で、たくさんの小さな管足で動きます。';
+
+  @override
+  String get species_group_sea_urchin_name => 'ウニ';
+
+  @override
+  String get species_group_sea_urchin_desc =>
+      '動くとげに覆われた丸い動物で、藻を食べ、岩の割れ目に身を寄せます。';
+
+  @override
+  String get species_group_shrimp_name => 'エビ';
+
+  @override
+  String get species_group_shrimp_desc =>
+      '10本の脚と長い触角を持つ小さく細長い動物で、イソギンチャクの中や魚を掃除する姿が見られます。';
+
+  @override
+  String get species_group_squid_name => 'イカ';
+
+  @override
+  String get species_group_squid_desc =>
+      '魚雷形の体に10本の腕と大きな目を持ち、リーフの上で小さな群れになってよく漂います。';
+
+  @override
+  String get species_group_hard_coral_name => 'ハードコーラル';
+
+  @override
+  String get species_group_hard_coral_desc =>
+      '硬い石灰質の骨格を持つサンゴで、枝状、板状、塊状、脳状などの形をし、サンゴ礁をつくります。';
+
+  @override
+  String get species_group_soft_coral_name => 'ソフトコーラル';
+
+  @override
+  String get species_group_soft_coral_desc =>
+      '硬い骨格のないしなやかなサンゴで、流れに揺れ、木のような形や革のような質感のものが多いです。';
+
+  @override
+  String get species_group_kelp_name => 'ケルプ';
+
+  @override
+  String get species_group_kelp_desc => '冷たい海で背の高い海中林をつくる大型の褐藻です。';
+
+  @override
+  String get species_group_seagrass_name => '海草';
+
+  @override
+  String get species_group_seagrass_desc =>
+      '草のような葉を持つ花の咲く植物で、砂地に草原をつくり、幼い生き物の隠れ家になります。';
+
+  @override
+  String get species_group_sea_snake_name => 'ウミヘビ';
+
+  @override
+  String get species_group_sea_snake_desc =>
+      '肺で呼吸し、尾が平たいかい状のヘビで、多くは有毒ですが、ダイバーをかむことはまれです。';
+
+  @override
   String get common_action_done => '完了';
 
   @override
@@ -55725,6 +56660,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get common_action_remove => '削除';
+
+  @override
+  String common_action_removeNamed(String name) {
+    return '$nameを削除';
+  }
 
   @override
   String get equipment_documents_linkedTitle => 'リンクされたファイル';
@@ -61856,6 +62796,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transmitters_noCylinder => 'タンクが設定されていません';
 
   @override
+  String get transmitters_onRentalCylinders => 'レンタルタンクで使用';
+
+  @override
   String get transmitters_section_noKey =>
       'シリアルまたはチャンネルがまだありません。ダイブコンピューターがこのトランスミッターについて報告するものを追加してください。';
 
@@ -61968,6 +62911,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transmitters_field_gear_subtitle => 'このトランスミッターが圧力を報告するタンク';
+
+  @override
+  String get transmitters_field_onRentalCylinders => 'レンタルタンクで使用';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'レンタルタンクに付け替えて使うトランスミッター用。設定済みとして扱われます。';
 
   @override
   String get transmitters_field_material => '材質';
@@ -66562,6 +67512,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'サインイン情報とパスフレーズをこのブラウザに保存します。オフにすると、タブを閉じたときに消去されます。オン・オフにかかわらず、このブラウザはタブを閉じた後にダイブを保持しません。';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'このブラウザはサインイン情報を保存できなかったため、タブを閉じるまでの間だけ保持されます。';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'iCloudにアクセスできるのはAppleデバイスのSubmersionアプリだけです。';
 
@@ -66573,7 +67527,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      'Webページは、あなた自身のGoogle CloudプロジェクトのクライアントIDでGoogleにサインインします。種類は「ウェブ アプリケーション」とし、このサイトのアドレスを承認済みのJavaScript生成元に指定してください。ここに貼り付けると、他のサインイン情報と一緒に保存されます。';
+      'Webページは、あなた自身のGoogle CloudプロジェクトのクライアントIDでGoogleにサインインします。種類は「ウェブ アプリケーション」とし、このサイトのアドレスを承認済みのJavaScript生成元に指定してください。ここに貼り付けると、このデバイスを登録解除するまでこのブラウザに保存されます。';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -66589,6 +67543,31 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => '作成方法';
+
+  @override
+  String get web_googleClientId_change => 'クライアントIDを変更';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      'このIDは別のGoogle Cloudプロジェクトのものなので、別のGoogle Driveライブラリが開きます。現在のIDで同期したデータは、元のプロジェクトに残ります。';
+
+  @override
+  String get web_googleClientId_reloadTitle => '新しいクライアントIDを使うために再読み込みしますか？';
+
+  @override
+  String get web_googleClientId_reloadBody =>
+      'このページでは、Googleへのサインインがすでに以前のIDで開始されています。';
+
+  @override
+  String get web_googleClientId_reloadForgets =>
+      '再読み込みすると、他のサインイン情報とパスフレーズも消去されます。';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      'このブラウザはダイブを保持できないため、このページのダイブは失われます。';
+
+  @override
+  String get web_googleClientId_reloadLater => '後で';
 
   @override
   String get web_cors_title_blockedByCors => 'ストアがブラウザからのリクエストをブロックしています';
@@ -67586,6 +68565,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_cover_choose => 'カバー写真を選択';
+
+  @override
+  String get media_cover_automatic => '自動で選択';
 
   @override
   String get media_cover_remove => 'カバー写真を解除';
@@ -69831,6 +70813,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return '修正：$fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return '追加：$fields';
   }
@@ -69946,6 +70933,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · $date のカタログ';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest => '完全に一致するモデルはありません。近いモデル：';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {
@@ -70381,6 +71371,57 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_checkedOffAt => 'チェック済み';
+
+  @override
+  String get trips_courses_add => 'コースを追加';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$days日目',
+      one: '$days日目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return '$from〜$to';
+  }
+
+  @override
+  String get trips_courses_noDays => '日が選択されていません';
+
+  @override
+  String get trips_courses_daysOutside => 'コースの日が旅行の日程外です';
+
+  @override
+  String get trips_courses_fromDives => 'ダイブ記録から';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return '$tripNameで';
+  }
+
+  @override
+  String get trips_courses_loggedDay => 'この日にこのコースのダイブを記録しています';
+
+  @override
+  String get trips_courses_errorLoading => 'コースを読み込めませんでした';
+
+  @override
+  String get courses_trips_add => '旅行を追加';
+
+  @override
+  String get courses_trips_alreadyAdded => '追加済み';
+
+  @override
+  String get courses_trips_errorLoading => '旅行を読み込めませんでした';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => '日';
 
   @override
   String get dashboard_greeting_afternoon => 'こんにちは';
@@ -72302,6 +73343,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_buddyListGroupBy => 'バディ一覧のグループ化';
 
   @override
+  String get settings_conflict_field_buddyPickerSort => 'バディ選択の並べ替え';
+
+  @override
   String get settings_conflict_field_appliesToBuddies => 'バディで使用';
 
   @override
@@ -72637,6 +73681,138 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'アメリカ';
+
+  @override
+  String get diveDay_title => 'ダイブデイ';
+
+  @override
+  String get diveDay_start => 'ダイブデイを開始';
+
+  @override
+  String get diveDay_end => 'ダイブデイを終了';
+
+  @override
+  String get diveDay_status_notRecording => '記録していません';
+
+  @override
+  String diveDay_inSince(String time) {
+    return '$time にエントリー';
+  }
+
+  @override
+  String diveDay_surfaceInterval(String duration) {
+    return '浮上から $duration';
+  }
+
+  @override
+  String get diveDay_chooseDiver => 'ダイブを記録するダイバーを選んでください。';
+
+  @override
+  String get diveDay_locationOff => '位置情報がオフのため、ダイブは時刻のみで記録され、位置は記録されません。';
+
+  @override
+  String get diveDay_locationDenied =>
+      'Submersion は位置情報を使用できないため、ダイブは時刻のみで記録され、位置は記録されません。システム設定で許可してください。';
+
+  @override
+  String get diveDay_saveFailed => '保存できませんでした。もう一度お試しください。';
+
+  @override
+  String diveDay_diveNumber(int number) {
+    return '$number 本目';
+  }
+
+  @override
+  String get diveDay_dive_inWater => '水中';
+
+  @override
+  String get diveDay_dive_position => '位置を保存済み';
+
+  @override
+  String get diveDay_dive_noPosition => '位置なし';
+
+  @override
+  String diveDay_dive_debriefProgress(int answered, int total) {
+    return '振り返り $answered/$total';
+  }
+
+  @override
+  String get diveDay_dive_open => 'ダイブを開く';
+
+  @override
+  String get diveDay_summary_dives => 'ダイブ';
+
+  @override
+  String get diveDay_summary_withPosition => '位置あり';
+
+  @override
+  String get diveDay_summary_awaitingDownload => 'ダウンロード待ち';
+
+  @override
+  String get diveDay_downloadFromComputer => 'ダイブコンピューターからダウンロード';
+
+  @override
+  String get diveDay_saveSpot => 'この場所をサイトとして保存';
+
+  @override
+  String get diveDay_noFix => 'まだ位置がありません。位置情報がオンで、空が見える場所か確認してください。';
+
+  @override
+  String diveDay_debrief_progress(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get diveDay_debrief_visibility => '透明度はどうでしたか？';
+
+  @override
+  String get diveDay_debrief_current => '流れの強さは？';
+
+  @override
+  String get diveDay_debrief_swell => 'うねりの大きさは？';
+
+  @override
+  String get diveDay_debrief_rating => 'ダイブはどうでしたか？';
+
+  @override
+  String get diveDay_debrief_note => '覚えておきたいことは？';
+
+  @override
+  String get diveDay_debrief_noteHint => 'ダイブについてひとこと';
+
+  @override
+  String get diveDay_debrief_noteAdded => 'このダイブの既存のメモに追加されます。';
+
+  @override
+  String get diveDay_debrief_back => '戻る';
+
+  @override
+  String get diveDay_debrief_skip => 'スキップ';
+
+  @override
+  String get diveDay_debrief_close => '振り返りを閉じる';
+
+  @override
+  String get diveDay_debrief_done => '完了';
+
+  @override
+  String diveDay_debrief_stars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '星 $count つ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveDay_debrief_gone => 'このダイブはログにありません。';
+
+  @override
+  String get diveDay_open => 'ダイブデイを開く';
+
+  @override
+  String get diveDay_addSheet_subtitle => '大きなボタンで、現地でダイブを記録しコンディションを残せます';
 
   @override
   String get voiceActions_lastDive_today => '今日';

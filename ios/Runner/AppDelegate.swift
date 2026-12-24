@@ -16,6 +16,7 @@ import workmanager_apple
   private var multipeerHandler: MultipeerHandler?
   private var healthExportHandler: HealthExportHandler?
   private var deviceStorageHandler: DeviceStorageHandler?
+  private var surfaceStatusHandler: SurfaceStatusHandler?
 
   // The app uses the UIScene lifecycle (UIApplicationSceneManifest in
   // Info.plist): iOS 27 refuses to launch an app built with its SDK that does
@@ -29,13 +30,43 @@ import workmanager_apple
     clearStaleLaunchScreenCache()
     WorkmanagerPlugin.setPluginRegistrantCallback { registry in
       GeneratedPluginRegistrant.register(with: registry)
+      AppDelegate.registerBackgroundHandlers(with: registry)
     }
     // BGTaskScheduler only delivers a task to a relaunched app whose launch
     // handler was registered before launch finished. With scenes the plugin
-    // registers too late to do this itself.
+    // registers too late to do this itself. Submitting a permitted name that
+    // has no handler throws, so every name background_service.dart schedules
+    // is registered here, a first launch included, and listed under
+    // BGTaskSchedulerPermittedIdentifiers in Info.plist.
+    WorkmanagerPlugin.registerBGProcessingTask(withIdentifier: "com.submersion.backup")
+    WorkmanagerPlugin.registerPeriodicTask(
+      withIdentifier: "com.submersion.notificationRefresh",
+      earliestBeginInSeconds: NSNumber(value: 6 * 60 * 60)
+    )
+    // After the lines above, which set the refresh interval: a name that
+    // already has a handler is left alone.
     WorkmanagerPlugin.registerLaunchHandlers()
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
+  }
+
+  /// Registers the channel handlers a background task needs on the engine it
+  /// runs on, which GeneratedPluginRegistrant does not know about. Through them
+  /// a scheduled backup reaches a custom database folder, the backup folder
+  /// and iCloud (issue #6088).
+  ///
+  /// Each handler is published, so the engine keeps it and it goes, with any
+  /// security-scoped access it holds, when the engine does.
+  private static func registerBackgroundHandlers(with registry: FlutterPluginRegistry) {
+    if let registrar = registry.registrar(forPlugin: "SecurityScopedBookmarkHandler") {
+      registrar.publish(SecurityScopedBookmarkHandler(registrar: registrar))
+    }
+    if let registrar = registry.registrar(forPlugin: "BackupBookmarkHandler") {
+      registrar.publish(BackupBookmarkHandler(registrar: registrar))
+    }
+    if let registrar = registry.registrar(forPlugin: "ICloudContainerHandler") {
+      registrar.publish(ICloudContainerHandler(messenger: registrar.messenger()))
+    }
   }
 
   // Called when the storyboard's FlutterViewController creates its engine as
@@ -96,6 +127,9 @@ import workmanager_apple
     }
     if let deviceStorageRegistrar = registry.registrar(forPlugin: "DeviceStorageHandler") {
       deviceStorageHandler = DeviceStorageHandler(messenger: deviceStorageRegistrar.messenger())
+    }
+    if let surfaceStatusRegistrar = registry.registrar(forPlugin: "SurfaceStatusHandler") {
+      surfaceStatusHandler = SurfaceStatusHandler(messenger: surfaceStatusRegistrar.messenger())
     }
   }
 

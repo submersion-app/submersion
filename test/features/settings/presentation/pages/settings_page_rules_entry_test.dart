@@ -51,6 +51,9 @@ void main() {
       tester.getTopLeft(find.text('Saved Queries')).dy,
       lessThan(tester.getTopLeft(find.text('Rules')).dy),
     );
+    // The page is longer than the surface once Manage grows by a tile.
+    await tester.ensureVisible(find.text('Rules'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Rules'));
     await tester.pumpAndSettle();
     expect(opened, ['/rules']);

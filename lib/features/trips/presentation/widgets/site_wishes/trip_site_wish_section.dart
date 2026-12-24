@@ -2,7 +2,6 @@ import 'package:clock/clock.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
@@ -20,8 +19,6 @@ import 'package:submersion/features/trips/presentation/providers/trip_site_wish_
 import 'package:submersion/features/trips/presentation/widgets/site_wishes/trip_site_wish_row.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
-
-const _uuid = Uuid();
 
 /// The trip's site wish list, at the head of its Dives tab: the sites the
 /// diver hopes to dive there, each marked wished, planned, dived or ticked
@@ -218,7 +215,6 @@ class TripSiteWishSection extends ConsumerWidget {
         list,
         tripId: tripId,
         siteId: site.id,
-        id: _uuid.v4(),
         now: clock.now(),
       ),
     );

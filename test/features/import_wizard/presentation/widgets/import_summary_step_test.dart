@@ -1826,8 +1826,22 @@ void main() {
           count: 5,
         ),
         title: 'Profiles not decoded on this device',
-        bodyFragment: 'imported without depth profiles',
+        bodyFragment:
+            'open Settings > Data > Data tools > Re-parse dives in Submersion '
+            'on a phone or computer',
         countLine: 'Affects 5 dives',
+      );
+    });
+
+    testWidgets("explains the logs kept beside MacDive's profiles", (
+      tester,
+    ) async {
+      await expectCard(
+        tester,
+        const ImportNotice(kind: ImportNoticeKind.macdiveLogKept, count: 6),
+        title: 'More dive computer data kept',
+        bodyFragment: 'can hold more, such as gas switches',
+        countLine: 'Affects 6 dives',
       );
     });
 

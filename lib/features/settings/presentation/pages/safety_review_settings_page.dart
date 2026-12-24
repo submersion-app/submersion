@@ -13,6 +13,7 @@ import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/features/safety/presentation/info/no_fly_info.dart';
 import 'package:submersion/features/settings/presentation/info/settings_info.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/live_activity_switch_tile.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
@@ -158,6 +159,7 @@ class _SafetyReviewSettingsPageState
             ),
           ),
           const SizedBox(height: 8),
+          const LiveActivitySwitchTile(),
           const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.manage_search),

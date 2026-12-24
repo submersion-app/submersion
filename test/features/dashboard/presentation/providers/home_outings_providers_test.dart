@@ -5,6 +5,8 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dashboard/presentation/providers/home_outings_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/media/data/repositories/cover_photo_repository.dart';
+import 'package:submersion/features/media/domain/cover_owner.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
@@ -102,6 +104,67 @@ void main() {
     }
     final after = await container.read(homeRecentOutingsProvider.future);
     expect(after.last.cover?.id, 'p3');
+  });
+
+  // Home and the trip's own page show the same photo (issue #6062).
+  group('a trip outing', () {
+    final covers = CoverPhotoRepository();
+
+    test('shows the cover its diver chose, alone', () async {
+      await photo('fav', 'b1', favorite: true);
+      await photo('mine', 'b2');
+      await covers.setCover(CoverOwner.trip, 't1', 'mine');
+
+      final trip = (await container.read(
+        homeRecentOutingsProvider.future,
+      )).first;
+      expect(trip.cover?.id, 'mine');
+      expect(trip.nextCovers, isEmpty);
+    });
+
+    test('with none chosen shows the pick its page shows', () async {
+      await photo('b', 'b1');
+      await photo('a', 'b1');
+      await photo('fav', 'b2', favorite: true);
+      await photo('z', 'b2');
+
+      final trip = (await container.read(
+        homeRecentOutingsProvider.future,
+      )).first;
+      expect(
+        [trip.cover?.id, for (final m in trip.nextCovers) m.id],
+        [for (final m in await covers.automaticTripCovers('t1')) m.id],
+      );
+      expect(trip.cover?.id, 'fav');
+      expect(trip.nextCovers, hasLength(2));
+    });
+
+    test('follows a newly chosen cover', () async {
+      await photo('fav', 'b1', favorite: true);
+      await photo('mine', 'b2');
+      final sub = container.listen(homeRecentOutingsProvider, (_, _) {});
+      addTearDown(sub.close);
+      final before = await container.read(homeRecentOutingsProvider.future);
+      expect(before.first.cover?.id, 'fav');
+
+      await covers.setCover(CoverOwner.trip, 't1', 'mine');
+      for (var i = 0; i < 50; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 20));
+        final now = container.read(homeRecentOutingsProvider).value;
+        if (now?.first.cover?.id == 'mine') break;
+      }
+      final after = await container.read(homeRecentOutingsProvider.future);
+      expect(after.first.cover?.id, 'mine');
+    });
+  });
+
+  test('an outing without a trip picks as before', () async {
+    await photo('plain', 'pool');
+    await photo('fav', 'pool', favorite: true);
+    final pool = (await container.read(homeRecentOutingsProvider.future)).last;
+    expect(pool.outing.tripId, isNull);
+    expect(pool.cover?.id, 'fav');
+    expect(pool.nextCovers, isEmpty);
   });
 
   test('no dives give no outings', () async {

@@ -74,10 +74,14 @@ enum FieldKind {
   /// incident date): shown as that day in every zone.
   utcDate,
 
+  /// Calendar days stored as a JSON array of "YYYY-MM-DD" (the days of a
+  /// course on a trip, issue #5913), shown as those days.
+  dayList,
+
   /// Minutes after local midnight (opening hours).
   timeOfDay,
 
-  /// A dive site's opening hours as stored JSON (issue #5073), shown as a
+  /// A place's opening hours as stored JSON (issue #5073), shown as a
   /// summary.
   openingHours,
   boolean,

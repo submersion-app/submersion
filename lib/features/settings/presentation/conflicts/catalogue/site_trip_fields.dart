@@ -393,7 +393,7 @@ final Map<String, ConflictField> siteTripFields = {
     (l) => l.settings_conflict_field_notedAt,
     FieldKind.dateTime,
   ),
-  // A dive site's opening hours as stored JSON, chosen as a whole.
+  // A site's or dive center's opening hours as stored JSON, chosen whole.
   'openingHours': ConflictField(
     (l) => l.settings_conflict_field_openingHours,
     FieldKind.openingHours,
@@ -477,6 +477,10 @@ final Map<String, ConflictField> siteTripFields = {
   'sourceRef': ConflictField(
     (l) => l.settings_conflict_field_sourceRef,
     FieldKind.shortText,
+  ),
+  'stampSvg': ConflictField(
+    (l) => l.settings_conflict_field_stampSvg,
+    FieldKind.opaque,
   ),
   'startDate': ConflictField(
     (l) => TripField.startDate.localizedDisplayName(l),
@@ -677,5 +681,9 @@ final Map<String, ConflictField> siteTripOverrides = {
   'tripSiteWishes.checkedOffAt': ConflictField(
     (l) => l.settings_conflict_field_checkedOffAt,
     FieldKind.dateTime,
+  ),
+  'tripCourses.days': ConflictField(
+    (l) => l.settings_conflict_field_tripCourses_days,
+    FieldKind.dayList,
   ),
 };

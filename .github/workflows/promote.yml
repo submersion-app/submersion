@@ -486,10 +486,23 @@ jobs:
     secrets:
       WEB_DEPLOY_TOKEN: ${{ secrets.WEB_DEPLOY_TOKEN }}
 
+  # The same bundle as a container image, for anyone who hosts their own copy
+  # (issue #4164). The job signs in with this run's token, so it has to be
+  # allowed to write packages here as well as in the workflow it calls.
+  publish-web-image:
+    name: Publish the web app image
+    needs: promote
+    permissions:
+      contents: read
+      packages: write
+    uses: ./.github/workflows/publish-web-image.yml
+    with:
+      tag: ${{ needs.promote.outputs.tag }}
+
   notify-failures:
     name: Open issue on promotion failure
     runs-on: ubuntu-latest
-    needs: [promote, promote-play, submit-appstore, bump-pr, deploy-web]
+    needs: [promote, promote-play, submit-appstore, bump-pr, deploy-web, publish-web-image]
     if: always() && contains(needs.*.result, 'failure')
     permissions:
       issues: write
@@ -501,4 +514,4 @@ jobs:
           gh issue create --repo ${{ github.repository }} \
             --title "Promotion of build ${{ inputs.build-number }} partially failed" \
             --label ci \
-            --body "One or more promotion jobs failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. The GitHub release, Play promotion, App Store submission, bump PR, and web app deploy are independent - check which succeeded before re-running. A failed web app deploy can be rerun alone with the Deploy Web App workflow."
+            --body "One or more promotion jobs failed: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}. The GitHub release, Play promotion, App Store submission, bump PR, web app deploy, and web app image are independent - check which succeeded before re-running. A failed web app deploy can be rerun alone with the Deploy Web App workflow, and a failed image with Publish Web Image."

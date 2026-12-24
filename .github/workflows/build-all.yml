@@ -782,8 +782,8 @@ jobs:
           retention-days: 5
 
   # The browser app (issue #4121): scripts/web/build_web.sh, then the bundle
-  # zipped with its hosting files for the release page. No image is
-  # published; the zip carries a Dockerfile for anyone who wants one.
+  # zipped with its hosting files for the release page. A stable release's
+  # container image is built later, from this zip (publish-web-image.yml).
   build-web:
     name: Build Web
     runs-on: ubuntu-24.04

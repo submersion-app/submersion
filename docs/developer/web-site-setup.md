@@ -171,3 +171,48 @@ already moved it to its schema. An older release cannot open a newer
 schema (`DatabaseVersionMismatchException`), and a visitor has no way to
 update past it. Force a rollback only to a release with the same schema
 version; otherwise fix forward with a new release.
+
+## The container image
+
+Each stable release is also published as a container image,
+`ghcr.io/submersion-app/submersion-web`, for people who host their own copy
+(issue #4164; design in
+[the image spec](../design/specs/2026-12-23-web-container-image-design.md)).
+`promote.yml` calls `.github/workflows/publish-web-image.yml` after every
+promotion, and `release.yml` for a stable tag pushed by hand. It builds the
+image from the release's `Web.zip` for `linux/amd64` and `linux/arm64`,
+starts it, checks what it serves, and only then pushes. It signs in with the
+run's own token, so there is no secret to set.
+
+A release `v1.8.9.10100` gets the tag `1.8.9.10100`. `1.8.9` and `latest`
+move only when it is the release GitHub marks Latest and no stable release is
+newer. Promoting an older beta, or pushing a hotfix tag for an older version,
+marks that release Latest, but the image's `latest` stays put and the run
+says so in a warning: people update from it on their own, and an older app
+cannot open the library a newer one has upgraded.
+
+One-time setup, the owner's, right after the workflow first reaches `main`.
+A new package starts private, and no workflow can change that:
+
+1. In the organization's **Settings, Packages**, under package creation,
+   allow **Public** packages.
+2. Publish the current stable release by hand (below). This creates the
+   package.
+3. Open the package from the organization's **Packages** tab, then
+   **Package settings, Change visibility, Public**.
+
+Until step 3 is done, every run ends with a warning that the image cannot be
+pulled without signing in.
+
+To publish a release by hand, for example after a failed run or to pick up a
+newer nginx:
+
+```bash
+gh workflow run publish-web-image.yml --repo submersion-app/submersion -f tag=v1.8.8.10056
+```
+
+An older release can be published the same way: it gets its own full tag, and
+`latest` stays where it is. The exception is a release tagged without a build
+number, such as `v1.8.9`: its full tag is the short one, so the run refuses it
+once a newer build of that version is out. The run also refuses a release
+GitHub lists as a pre-release or a draft, whatever its tag looks like.

@@ -1,9 +1,13 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/courses/presentation/widgets/course_picker.dart';
 import 'package:submersion/features/trips/domain/entities/itinerary_day.dart';
+import 'package:submersion/features/trips/domain/entities/trip_course.dart';
 import 'package:submersion/features/trips/domain/services/return_flight_day.dart';
+import 'package:submersion/features/trips/domain/services/trip_dive_days.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_edit_fields.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/trips/presentation/helpers/day_type_l10n.dart';
@@ -11,11 +15,22 @@ import 'package:submersion/features/trips/presentation/widgets/return_flight_til
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.dart';
 
+/// The courses chosen for a day (issue #5913), and what takes the ids of
+/// those the diver chooses instead. The two go together: [hold] puts exactly
+/// the ids it is handed on the day, so a course missing from [chosen] would
+/// be taken off it.
+typedef DayCourseChoice = ({
+  Set<String> chosen,
+  ValueChanged<List<String>> hold,
+});
+
 /// Shows a modal bottom sheet to edit an itinerary day's type, location,
 /// notes and planned dives. Save hands the edited day to [hold]: the trip
 /// page holds it in its sitting until its own Save (issue #4527).
 /// [isLiveaboard] offers the maritime day types and labels the place a port
-/// (#2845).
+/// (#2845). With [courseChoice] it also has the day's courses (issue #5913),
+/// handed over at Save when they changed; [courses] is what the day shows,
+/// those there only through a dive among them.
 ///
 /// On the day that carries the trip's return flight (issue #5837),
 /// [holdReturnFlight] offers a row to set, change or clear [returnFlight],
@@ -26,6 +41,8 @@ Future<void> showItineraryDayEditSheet({
   required ItineraryDay day,
   required bool isLiveaboard,
   required ValueChanged<ItineraryDay> hold,
+  List<TripCourse> courses = const [],
+  DayCourseChoice? courseChoice,
   DateTime? returnFlight,
   DateTime? tripEnd,
   ValueChanged<DateTime?>? holdReturnFlight,
@@ -38,6 +55,8 @@ Future<void> showItineraryDayEditSheet({
       day: day,
       isLiveaboard: isLiveaboard,
       hold: hold,
+      courses: courses,
+      courseChoice: courseChoice,
       returnFlight: returnFlight,
       tripEnd: tripEnd,
       holdReturnFlight: holdReturnFlight,
@@ -53,6 +72,9 @@ class _ItineraryDayEditSheet extends StatefulWidget {
   /// (issue #4527).
   final ValueChanged<ItineraryDay> hold;
 
+  final List<TripCourse> courses;
+  final DayCourseChoice? courseChoice;
+
   /// The trip's return flight, and what takes it at Save; null
   /// [holdReturnFlight] on a day that does not offer it.
   final DateTime? returnFlight;
@@ -65,6 +87,8 @@ class _ItineraryDayEditSheet extends StatefulWidget {
     required this.day,
     required this.isLiveaboard,
     required this.hold,
+    required this.courses,
+    required this.courseChoice,
     required this.returnFlight,
     required this.tripEnd,
     required this.holdReturnFlight,
@@ -81,6 +105,11 @@ class _ItineraryDayEditSheetState extends State<_ItineraryDayEditSheet> {
   late TextEditingController _plannedDivesController;
   String? _plannedDivesError;
   late DateTime? _returnFlight;
+
+  /// The courses chosen for the day, as the sheet opened.
+  late final Set<String> _initialCourseIds =
+      widget.courseChoice?.chosen ?? const {};
+  late List<String> _courseIds = [..._initialCourseIds];
 
   @override
   void initState() {
@@ -177,12 +206,43 @@ class _ItineraryDayEditSheetState extends State<_ItineraryDayEditSheet> {
         plannedDives: dayType == DayType.rest ? 0 : plannedDives,
       ),
     );
+    if (!setEquals(_courseIds.toSet(), _initialCourseIds)) {
+      widget.courseChoice?.hold(_courseIds);
+    }
     // Untouched, it stays out of the sitting: one that changed underneath
     // while the sheet was open stands.
     if (_returnFlight != widget.returnFlight) {
       widget.holdReturnFlight?.call(_returnFlight);
     }
     Navigator.of(context).pop();
+  }
+
+  /// The courses chosen for the day, and under them those there only through
+  /// a dive logged that day, which the diver changes on the dive.
+  List<Widget> _courseFields(BuildContext context) {
+    final l10n = context.l10n;
+    final theme = Theme.of(context);
+    final date = tripDay(widget.day.date);
+    return [
+      const SizedBox(height: Spacing.s16),
+      CourseMultiSelectField(
+        key: const Key('itinerary-day-courses'),
+        labelText: l10n.nav_courses,
+        selectedCourseIds: _courseIds,
+        onChanged: (ids) => setState(() => _courseIds = ids),
+      ),
+      for (final c in widget.courses)
+        if (c.diveDays.contains(date) && !_courseIds.contains(c.course.id))
+          Padding(
+            padding: const EdgeInsets.only(top: Spacing.s4),
+            child: Text(
+              '${c.course.name} · ${l10n.trips_courses_fromDives}',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ),
+    ];
   }
 
   @override
@@ -322,6 +382,7 @@ class _ItineraryDayEditSheetState extends State<_ItineraryDayEditSheet> {
           ),
           keyboardType: TextInputType.number,
         ),
+        if (widget.courseChoice != null) ..._courseFields(context),
         const SizedBox(height: 24),
 
         // Save button

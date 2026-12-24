@@ -39,7 +39,13 @@ On iOS and Android, instead of typing a buddy in, choose **Import from Contacts*
 
 ### Assigning a buddy to a dive
 
-When you log a dive, or unlock one to edit it, the dive's **Buddies** card has a buddy picker. Tap **Add** to open a searchable list of your buddies (**Select Buddies**). For each buddy you choose a **role** on this dive, and a person can hold more than one role at once (a divemaster who is also the dive guide, for example). The built-in roles are:
+When you log a dive, or unlock one to edit it, the dive's **Buddies** card has a buddy picker. Tap **Add** to open a searchable list of your buddies (**Select Buddies**). The **Sort** button above the list sets its order, and the sheet remembers it for each diver profile:
+
+- **Dive Count** (the starting order): the people you dive with most, favorites first.
+- **Name**: A to Z, favorites first.
+- **Last Dive**: the people you dived with most recently, newest first, with the date of that dive on each row. Favorites and the dive center's people are not moved up in this order, so the buddies from your previous dive are at the top.
+
+For each buddy you choose a **role** on this dive, and a person can hold more than one role at once (a divemaster who is also the dive guide, for example). The built-in roles are:
 
 - **Buddy**
 - **Dive Guide**
@@ -134,7 +140,25 @@ Tap **+** (or **Add Center** on desktop). The new center opens on its own page, 
 | **Affiliations** | Choose from PADI, SSI, NAUI, SDI/TDI, GUE, RAID, BSAC, CMAS, FFESSM, IANTD and PSAI; shown as chips on the detail page. |
 | **Rating** | One to five stars. Map markers are color-coded by rating (dark green from 4.5, green from 4.0, blue from 3.0, orange from 2.0, red below). |
 | **Fill hours** | When the station fills cylinders (**Opens** and **Closes**). The trip fill forecast uses the closing time. |
+| **Opening hours** | When the center is open, day by day: closed, open 24 hours, or one or more time ranges. Add a schedule for each season if the hours change through the year, or switch on **Open 24/7**. The note holds what a schedule cannot say, such as gases filled only on certain days. The detail page shows whether the center is open now, in the center's own time zone when it has coordinates. Kept apart from **Fill hours**. |
 | **Notes** | Free text. |
+
+### A dive center's stamp
+
+Many dive centers stamp your paper logbook to confirm a dive. You can keep that stamp with the center: photograph it once and the app traces it into a clean, one-colour image.
+
+1. Open the dive center and tap the lock.
+2. Tap **Stamp** in the **Add** strip (or the pencil on the **Stamp** card if the center already has one).
+3. Tap **Add stamp**, then take a photo of the stamp (on a phone) or choose a photo or file. Crop it close around the stamp, with a little paper left on every side. If a wide stamp does not fit the square, zoom out until all of it shows.
+4. On **Adjust Stamp**, compare the **Traced stamp** with the **Photo**. Move **Ink** toward **Lighter** if specks of paper show up as ink, or toward **Bolder** if thin lines or small letters break up. Under **Ink color**, keep **As photographed** or pick **Black**, **Blue**, **Red** or **Purple**. If the stamp sits on a lined or squared page, or inside a printed box, the app leaves those lines out and shows **Remove paper lines**: turn it off if it took away part of the stamp itself.
+5. Tap **Save** on **Adjust Stamp**, then **Save** on the center.
+
+A center has one stamp. **Replace stamp** swaps it for a new one and **Remove stamp** takes it away. Only the traced stamp is kept, not the photo. The stamp is always shown on a light, paper-coloured background, also in dark mode, so its ink stays readable.
+
+The stamp can also be printed in your PDF logbook. Export with the **Detailed** template and turn on **Include Verification Areas**, then **Print Dive Center Stamps**: the **Official Stamp** box of each dive at this center then holds its stamp. The second switch is off unless you turn it on, so the boxes stay empty to stamp by hand. So does the box of a dive at a center without a stamp, or with no dive center.
+
+> [!TIP]
+> Photograph the stamp flat, in even daylight, and fill most of the frame with it. Leave a little paper around it: the app tells ink from paper by comparing the two. If the app says it found no stamp, try more light or crop closer; if it says the stamp has too much detail, crop closer.
 
 ### Importing dive centers from the built-in database
 

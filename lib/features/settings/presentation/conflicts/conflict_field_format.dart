@@ -1,4 +1,4 @@
-import 'package:submersion/features/dive_sites/presentation/opening_hours_summary.dart';
+import 'package:submersion/shared/widgets/opening_hours/opening_hours_summary.dart';
 import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/utils/elapsed_duration_format.dart';
@@ -7,6 +7,7 @@ import 'package:submersion/core/utils/swell_number.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/core/utils/visibility_number.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_field.dart';
+import 'package:submersion/features/trips/domain/services/trip_course_days.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// Litres in a cubic foot, for a capacity stored in cubic feet.
@@ -80,6 +81,13 @@ String _format(
       return hours == null || hours.isEmpty
           ? l10n.settings_conflict_changed
           : openingHoursSummary(l10n, hours);
+    case FieldKind.dayList:
+      final days = value is String
+          ? decodeCourseDays(value)
+          : const <DateTime>[];
+      return days.isEmpty
+          ? l10n.settings_conflict_changed
+          : days.map(units.formatDate).join('; ');
     case FieldKind.timeOfDay:
       if (value is int) return units.formatMinutesOfDay(value);
       return value.toString();
