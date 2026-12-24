@@ -46,6 +46,27 @@ internal class VoiceActionRunner(
         return { end(question) }
     }
 
+    /**
+     * Like [ask], but a locked phone only gets Dart's sentence saying so: when
+     * it is locked now, and when it locks before the answer is given.
+     */
+    fun askUnlocked(
+        argument: String,
+        isLocked: () -> Boolean,
+        onDone: (String?) -> Unit,
+    ): () -> Unit {
+        if (isLocked()) return ask(DEVICE_LOCKED, onDone)
+        var cancel = {}
+        cancel = ask(argument) { text ->
+            if (text != null && isLocked()) {
+                cancel = ask(DEVICE_LOCKED, onDone)
+            } else {
+                onDone(text)
+            }
+        }
+        return { cancel() }
+    }
+
     private fun startNext() {
         if (current != null) return
         val question = waiting.removeFirstOrNull() ?: return
@@ -77,6 +98,9 @@ internal class VoiceActionRunner(
     }
 
     companion object {
+        /** Dart declines in the phone's language and reads nothing. */
+        private const val DEVICE_LOCKED = "device_locked"
+
         /**
          * Dart gives up after 10 seconds and says so, but counts only from
          * when it runs. The rest is for starting the engine, which is slow on

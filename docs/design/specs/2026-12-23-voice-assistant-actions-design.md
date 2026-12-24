@@ -172,7 +172,14 @@ is unlocked at that moment: a background run cannot tell.
 
 The phone itself being locked is separate. iOS asks for Face ID or the passcode
 first (`requiresAuthentication`). On Android the function refuses with the
-"locked" sentence while the device is locked.
+"locked" sentence while the device is locked, and checks again just before it
+gives an answer, because the phone can lock while the question is read.
+
+A restore, and turning encryption on or off, replaces the database file. Each
+takes a turn on a lock file beside the database (`inDatabaseFileTurn`), and so
+does a voice question from its first look at the file until the database is
+closed. The restore marker alone is not enough: a question already past that
+check could open the path while the file is missing and create an empty logbook.
 
 ### Showing the last dive
 

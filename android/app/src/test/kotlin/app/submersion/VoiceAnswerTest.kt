@@ -81,6 +81,49 @@ class VoiceAnswerTest {
     }
 
     @Test
+    fun aLockedPhoneIsOnlyToldSo() {
+        val phone = Phone()
+        phone.runner.askUnlocked("last_dive", isLocked = { true }) {}
+        assertEquals(listOf("device_locked"), phone.started)
+    }
+
+    @Test
+    fun aPhoneLockedBeforeTheAnswerIsNotGivenIt() {
+        val phone = Phone()
+        val given = mutableListOf<String?>()
+        var locked = false
+        phone.runner.askUnlocked("last_dive", isLocked = { locked }) { given += it }
+        locked = true
+        phone.answers[0](sentence("Today, at Blue Hole."))
+        assertEquals(emptyList<String?>(), given)
+        assertEquals(listOf("last_dive", "device_locked"), phone.started)
+        phone.answers[1](sentence("Submersion is locked."))
+        assertEquals(listOf<String?>("Submersion is locked."), given)
+    }
+
+    @Test
+    fun aQuestionCancelledAfterThePhoneLockedIsNotAnswered() {
+        val phone = Phone()
+        val given = mutableListOf<String?>()
+        var locked = false
+        val cancel = phone.runner.askUnlocked("last_dive", isLocked = { locked }) { given += it }
+        locked = true
+        phone.answers[0](sentence("Today, at Blue Hole."))
+        cancel()
+        phone.answers[1](sentence("Submersion is locked."))
+        assertEquals(emptyList<String?>(), given)
+    }
+
+    @Test
+    fun anUnlockedPhoneIsGivenTheAnswer() {
+        val phone = Phone()
+        val given = mutableListOf<String?>()
+        phone.runner.askUnlocked("last_dive", isLocked = { false }) { given += it }
+        phone.answers.single()(sentence("Today."))
+        assertEquals(listOf<String?>("Today."), given)
+    }
+
+    @Test
     fun anEngineThatCannotStartIsNoAnswer() {
         val given = mutableListOf<String?>()
         val runner = VoiceActionRunner(

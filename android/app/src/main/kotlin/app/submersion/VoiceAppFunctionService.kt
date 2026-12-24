@@ -49,10 +49,9 @@ class VoiceAppFunctionService : AppFunctionService() {
         cancellationSignal: CancellationSignal,
         callback: OutcomeReceiver<ExecuteAppFunctionResponse, AppFunctionException>,
     ) {
-        // Dart then declines in the phone's language and reads nothing.
-        val locked = getSystemService(KeyguardManager::class.java).isDeviceLocked
+        val keyguard = getSystemService(KeyguardManager::class.java)
         val cancel = VoiceActionRunner.shared(this)
-            .ask(if (locked) "device_locked" else question) { text ->
+            .askUnlocked(question, isLocked = { keyguard.isDeviceLocked }) { text ->
                 if (text == null) {
                     callback.onError(
                         AppFunctionException(

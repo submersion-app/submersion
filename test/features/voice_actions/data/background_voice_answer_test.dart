@@ -8,6 +8,7 @@ import 'package:path_provider_platform_interface/path_provider_platform_interfac
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/services/database_file_turn.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/security/database_security_key_store.dart';
 import 'package:submersion/core/services/security/database_security_service.dart';
@@ -23,11 +24,15 @@ import '../../../support/fake_keychain_storage.dart';
 
 class _FakePathProvider extends PathProviderPlatform
     with MockPlatformInterfaceMixin {
-  _FakePathProvider(this.docsPath);
+  _FakePathProvider(this.docsPath, {this.after});
   final String docsPath;
+  final Future<void>? after;
 
   @override
-  Future<String?> getApplicationDocumentsPath() async => docsPath;
+  Future<String?> getApplicationDocumentsPath() async {
+    await after;
+    return docsPath;
+  }
 }
 
 void main() {
@@ -144,6 +149,31 @@ void main() {
     expect(marker.existsSync(), isTrue);
   });
 
+  test('a file being swapped is left alone', () async {
+    await seedDatabase();
+    final swapped = Completer<void>();
+    final swap = inDatabaseFileTurn(dbPath, () => swapped.future);
+    expect((await ask(answer: mustNotRead)).kind, VoiceAnswerKind.unreadable);
+    swapped.complete();
+    await swap;
+    expect(await ask(answer: (_) async => fine), fine);
+  });
+
+  test('a logbook found after the deadline is not opened', () async {
+    await seedDatabase();
+    final found = Completer<void>();
+    useFakePathProvider(_FakePathProvider(tempDir.path, after: found.future));
+    final answer = await ask(
+      answer: mustNotRead,
+      timeout: const Duration(milliseconds: 50),
+    );
+    expect(answer.kind, VoiceAnswerKind.unreadable);
+
+    found.complete();
+    await Future<void>.delayed(const Duration(seconds: 1));
+    expect(DatabaseService.instance.hasReachedFile, isFalse);
+  });
+
   test('an unreachable chosen folder has its own answer on iOS only', () async {
     final prefs = {
       'db_storage_mode': 'customFolder',
@@ -192,6 +222,11 @@ void main() {
     );
     expect(await ask(answer: (_) async => fine), fine);
     expect(DatabaseService.instance.databaseOrNull, isNotNull);
+    // A restore may not swap the file before it is closed.
+    await expectLater(
+      inDatabaseFileTurn(dbPath, () async {}, limit: Duration.zero),
+      throwsA(isA<FileSystemException>()),
+    );
 
     // Let that close finish before the next one starts.
     release.complete();
