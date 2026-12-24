@@ -144,5 +144,20 @@ void main() {
       expect(await ids('instructor.name = Kim'), {'tec'});
       expect(await ids('instructor.name = Ian'), {'aow'});
     });
+
+    // An older version can still change the old columns; the course page
+    // shows its entries, so a search must not answer from the columns.
+    test('the old columns do not count once a course has entries', () async {
+      await db.customStatement(
+        "UPDATE courses SET instructor_id = 'ian', instructor_name = 'Bob' "
+        "WHERE id = 'tec'",
+      );
+      expect(await ids('instructor.name = Ian'), {'aow'});
+      expect(await ids('instructorName ~ "Bob"'), isEmpty);
+
+      await db.customStatement('UPDATE course_instructors SET name = NULL');
+      expect(await ids('instructorName ~ "Bob"'), isEmpty);
+      expect(await ids('instructorName:none'), {'tec'});
+    });
   });
 }

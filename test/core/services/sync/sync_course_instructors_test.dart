@@ -105,6 +105,31 @@ void main() {
     expect(payload.data.courseInstructors.map((r) => r['id']), ['ci-2']);
   });
 
+  // The migration leaves its entries without a clock, so the watermark alone
+  // would never send one, and a device that got the course after its own
+  // upgrade would see only the instructors added since.
+  test('a changed course brings along its entries with no clock', () async {
+    await seedFixture();
+    final db = DatabaseService.instance.database;
+    await db.customStatement(
+      "UPDATE course_instructors SET hlc = NULL WHERE id = 'ci-1'",
+    );
+    Future<List<Object?>> sentSince(String watermark) async => [
+      for (final r in (await serializer.exportChangeset(
+        deviceId: 'dev-1',
+        hlcWatermark: watermark,
+        deletions: const [],
+      )).data.courseInstructors)
+        r['id'],
+    ];
+
+    expect(await sentSince('0000000003000:0000:dev-1'), isEmpty);
+    await db.customStatement(
+      "UPDATE courses SET hlc = '0000000004000:0000:dev-1'",
+    );
+    expect(await sentSince('0000000003000:0000:dev-1'), ['ci-1']);
+  });
+
   test('an upsert clears a name the remote copy cleared', () async {
     await seedFixture();
     final db = DatabaseService.instance.database;

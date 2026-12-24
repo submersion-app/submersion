@@ -73,7 +73,7 @@ Shaped after `course_requirements` (a course child with its own clock):
 | `role` | text, default `'instructor'` | `instructor`, `assistantInstructor` or `diveMaster`. An unknown value reads as `instructor`. |
 | `sort_order` | int, default 0 | Display order. |
 | `created_at`, `updated_at` | int | Unix ms. |
-| `hlc` | text nullable | Own sync clock; merges like `course_requirements` (newer copy wins). Null on a migrated entry, which then resolves by `updated_at`. |
+| `hlc` | text nullable | Own sync clock; merges like `course_requirements` (newer copy wins). Null on a migrated entry, which is sent whenever its course changed and resolves by `updated_at`. |
 
 The table goes in `lib/core/database/tables/` and its rung in
 `lib/core/database/migrations/`, never in `database.dart`. It is a new synced

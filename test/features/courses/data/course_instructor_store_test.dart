@@ -196,6 +196,54 @@ void main() {
     expect(tombstones.map((t) => t.recordId), ['s']);
   });
 
+  // Another device's migration may have made the entry this one only reads
+  // from the old columns, so removing it has to reach that device.
+  test('removing an instructor held only in the old columns logs its '
+      'deletion', () async {
+    await db.customStatement(
+      'INSERT INTO courses (id, diver_id, name, agency, start_date, '
+      "instructor_name, created_at, updated_at) VALUES "
+      "('old', 'd1', 'Nitrox', 'padi', 1, 'Anna', 1, 1), "
+      "('kept', 'd1', 'Deep', 'padi', 1, 'Bo', 1, 1)",
+    );
+    final old = (await repository.getCourseById('old'))!;
+    await repository.updateCourse(old.copyWith(instructors: const []));
+    final kept = (await repository.getCourseById('kept'))!;
+    await repository.updateCourse(kept.copyWith(notes: 'Newer'));
+
+    final tombstones = await (db.select(
+      db.deletionLog,
+    )..where((t) => t.entityType.equals('courseInstructors'))).get();
+    expect(tombstones.map((t) => t.recordId), [
+      courseInstructorLegacyId('old'),
+    ]);
+  });
+
+  test('a role a newer version wrote survives an edit here', () async {
+    await repository.createCourse(course(instructors: three));
+    await db.customStatement(
+      "UPDATE course_instructors SET role = 'examiner' WHERE id = 'm'",
+    );
+    final hlc = (await storedRows())[1]['hlc'];
+
+    final read = (await repository.getCourseById('k1'))!;
+    await repository.updateCourse(read.copyWith(notes: 'Newer'));
+    expect((await storedRows())[1]['role'], 'examiner');
+    expect((await storedRows())[1]['hlc'], hlc);
+
+    final again = (await repository.getCourseById('k1'))!;
+    await repository.updateCourse(
+      again.copyWith(
+        instructors: [
+          for (final e in again.instructors)
+            e.id == 'm' ? e.copyWith(number: '8') : e,
+        ],
+      ),
+    );
+    expect((await storedRows())[1]['role'], 'examiner');
+    expect((await storedRows())[1]['number'], '8');
+  });
+
   test('an unchanged entry is not marked pending again', () async {
     await repository.createCourse(course(instructors: three));
     final hlcBefore = (await storedRows()).map((r) => r['hlc']).toList();

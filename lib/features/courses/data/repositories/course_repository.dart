@@ -391,6 +391,9 @@ class CourseRepository {
       final lead = _representative(course);
 
       await _db.transaction(() async {
+        final before = await (_db.select(
+          _db.courses,
+        )..where((t) => t.id.equals(course.id))).getSingleOrNull();
         final rowsAffected =
             await (_db.update(
               _db.courses,
@@ -427,7 +430,15 @@ class CourseRepository {
           recordId: course.id,
           localUpdatedAt: now,
         );
-        await _instructors.write(course.id, course.instructors, now: now);
+        await _instructors.write(
+          course.id,
+          course.instructors,
+          now: now,
+          hadLegacy:
+              before?.instructorId != null ||
+              before?.instructorName != null ||
+              before?.instructorNumber != null,
+        );
         // A dive's representative is its earliest course by start date, then
         // name, so editing either can move it (#2515). Only a dive whose value
         // actually changes is stamped for sync.

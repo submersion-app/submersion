@@ -326,6 +326,6 @@ Expected: FAIL, the new types do not exist.
 ### Task 12: Finish
 
 - [ ] **Step 1:** `dart format .` and `flutter analyze` (whole repo); both clean.
-- [ ] **Step 2: After screenshots.** Update the throwaway golden test in `test/features/courses/presentation/zz_shots_tmp/` to give the course three entries (Instructor Anna Lee #123456 linked to a buddy, Instructor Marco Rossi, Assistant instructor Sam Okafor #998877), plus a six-entry course for the range check, and render detail, editor, list (390 and 760) in light and dark. Copy to `/private/tmp/claude-501/s/548704414119/scratchpad/shots/` as `<nn>-<screen>-after[-dark][-phone].png`. Look at each one.
+- [ ] **Step 2: After screenshots.** Update the throwaway golden test in `test/features/courses/presentation/zz_shots_tmp/` to give the course three entries (Instructor Anna Lee #123456 linked to a buddy, Instructor Marco Rossi, Assistant instructor Sam Okafor #998877), plus a six-entry course for the range check, and render detail, editor, list (390 and 760) in light and dark. Copy to a scratch folder outside the repository as `<nn>-<screen>-after[-dark][-phone].png`. Look at each one.
 - [ ] **Step 3:** Delete `test/features/courses/presentation/zz_shots_tmp/` entirely; `git status` shows no `zz_shots_tmp`, `goldens/` or `failures/` path.
 - [ ] **Step 4:** Recheck the schema number against main and open PRs (Global Constraints) and renumber the rung if needed.

@@ -114,19 +114,28 @@ final courseCostCurrencyField = EditField<Course, String?>(
   write: (c, v) => _with(c, costCurrency: v),
 );
 
+/// What the Instructors card holds: the entries it shows, and the ids of the
+/// ones the diver removed. An entry in neither was stored by a sync during
+/// the sitting.
+typedef CourseInstructorsEdit = ({
+  List<CourseInstructor> entries,
+  Set<String> removed,
+});
+
 /// Everyone who taught the course (issue #5728), edited on the Instructors
-/// card as one list. Writing it drops blank entries, stores blank text as
-/// none and numbers the entries by their order.
-final courseInstructorsField = EditField<Course, List<CourseInstructor>>(
+/// card as one list. Writing it keeps an entry stored during the sitting,
+/// after the diver's own, drops blank entries, stores blank text as none and
+/// numbers the entries by their order.
+final courseInstructorsField = EditField<Course, CourseInstructorsEdit>(
   id: 'instructors',
   cardId: _instructor,
-  read: (c) => c.instructors,
-  write: (c, entries) => c.copyWith(
+  read: (c) => (entries: c.instructors, removed: const {}),
+  write: (c, edit) => c.copyWith(
     instructors: [
       for (final (i, e) in [
-        for (final e in entries)
-          if (!e.isBlank) e,
-      ].indexed)
+        ...edit.entries,
+        ..._storedMeanwhile(c, edit),
+      ].where((e) => !e.isBlank).indexed)
         CourseInstructor(
           id: e.id,
           courseId: e.courseId,
@@ -140,8 +149,17 @@ final courseInstructorsField = EditField<Course, List<CourseInstructor>>(
         ),
     ],
   ),
-  equals: _sameInstructors,
+  equals: (a, b) => _sameInstructors(a.entries, b.entries),
 );
+
+/// The instructors of [c] that [edit] neither shows nor removed.
+Iterable<CourseInstructor> _storedMeanwhile(
+  Course c,
+  CourseInstructorsEdit edit,
+) {
+  final known = {for (final e in edit.entries) e.id, ...edit.removed};
+  return c.instructors.where((e) => !known.contains(e.id));
+}
 
 bool _sameInstructors(List<CourseInstructor> a, List<CourseInstructor> b) {
   if (a.length != b.length) return false;

@@ -150,6 +150,47 @@ void main() {
     expect(saved.last.role, CourseInstructorRole.diveMaster);
   });
 
+  // Text that reads as the stored name again must not be put back as the
+  // stored name: that would eat the space and lose the caret.
+  testWidgets('typing back to the stored name keeps the text as typed', (
+    tester,
+  ) async {
+    await openInstructors(
+      tester,
+      course: rescue.copyWith(instructors: [entry('a', 'Anna')]),
+    );
+    final name = find.byKey(const ValueKey('course-instructor-0-name'));
+    TextEditingController controller() =>
+        tester.widget<TextField>(name).controller!;
+
+    await tester.enterText(name, 'Anna L');
+    await tester.pump();
+    await tester.enterText(name, 'Anna ');
+    await tester.pump();
+
+    expect(controller().text, 'Anna ');
+    expect(controller().selection.isValid, isTrue);
+  });
+
+  testWidgets('an instructor synced in while the card is open survives the '
+      'save', (tester) async {
+    final anna = entry('a', 'Anna');
+    final harness = await openInstructors(
+      tester,
+      course: rescue.copyWith(instructors: [anna, entry('g', 'Gone')]),
+    );
+    await tester.tap(find.byKey(const ValueKey('course-instructor-1-remove')));
+    await tester.pumpAndSettle();
+    harness.stored.state = rescue.copyWith(
+      instructors: [anna, entry('g', 'Gone'), entry('m', 'Marco')],
+    );
+    await tester.pumpAndSettle();
+    await save(tester);
+
+    final saved = harness.save.calls.single.after.instructors;
+    expect(saved.map((e) => e.name), ['Anna', 'Marco']);
+  });
+
   group('a buddy picked in a row', () {
     final buddy = Buddy(
       id: 'b9',

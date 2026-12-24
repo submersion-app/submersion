@@ -52,14 +52,18 @@ final courseQueryEntity = QueryEntity(
       key: 'instructorName',
       type: FieldType.text,
       sql:
-          'COALESCE((SELECT group_concat(ci.name, char(10)) '
-          'FROM course_instructors ci WHERE ci.course_id = {r}.id), '
-          '{r}.instructor_name)',
+          'CASE WHEN EXISTS (SELECT 1 FROM course_instructors x '
+          'WHERE x.course_id = {r}.id) '
+          'THEN (SELECT group_concat(ci.name, char(10)) '
+          'FROM course_instructors ci WHERE ci.course_id = {r}.id) '
+          'ELSE {r}.instructor_name END',
       emptySql:
-          "(NOT EXISTS (SELECT 1 FROM course_instructors ci "
+          "(CASE WHEN EXISTS (SELECT 1 FROM course_instructors x "
+          "WHERE x.course_id = {r}.id) "
+          "THEN NOT EXISTS (SELECT 1 FROM course_instructors ci "
           "WHERE ci.course_id = {r}.id AND TRIM(COALESCE(ci.name, '')) != '') "
-          "AND ({r}.instructor_name IS NULL "
-          "OR TRIM({r}.instructor_name) = ''))",
+          "ELSE ({r}.instructor_name IS NULL "
+          "OR TRIM({r}.instructor_name) = '') END)",
       labelKey: 'query_courses_instructorName',
       // `=`, `!=` and `in` ask about each instructor, not the joined names.
       setMemberSql:
@@ -82,7 +86,9 @@ final courseQueryEntity = QueryEntity(
       joinSql:
           '({to}.id IN (SELECT ci.buddy_id FROM course_instructors ci '
           'WHERE ci.course_id = {from}.id) '
-          'OR {to}.id = {from}.instructor_id)',
+          'OR ({to}.id = {from}.instructor_id AND NOT EXISTS '
+          '(SELECT 1 FROM course_instructors x '
+          'WHERE x.course_id = {from}.id)))',
       isMany: true,
       labelKey: 'query_courses_instructor',
       tables: ['course_instructors'],

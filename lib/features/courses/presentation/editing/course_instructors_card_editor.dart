@@ -13,6 +13,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/form_append_row.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/stored_follow.dart';
+import 'package:submersion/shared/widgets/record_editing/text_keeping_caret.dart';
 
 /// [entry] after a pick from the instructor picker: a buddy fills the name
 /// and the number from their instructor card, overwriting both, so a buddy
@@ -51,7 +52,7 @@ class _CourseInstructorsCardEditorState
     extends State<CourseInstructorsCardEditor> {
   /// Moves when the stored list changes underneath (a sync), so the rows
   /// show the new values.
-  final _followed = StoredFollow<Course, List<CourseInstructor>>(
+  final _followed = StoredFollow<Course, CourseInstructorsEdit>(
     courseInstructorsField,
   );
 
@@ -70,23 +71,28 @@ class _CourseInstructorsCardEditorState
     );
   }
 
+  CourseInstructorsEdit get _edit => _session.valueOf(courseInstructorsField);
+
   List<CourseInstructor> get _rows {
-    final rows = _session.valueOf(courseInstructorsField);
+    final rows = _edit.entries;
     return rows.isEmpty ? [_draft] : rows;
   }
 
-  void _set(List<CourseInstructor> rows) {
+  void _set(List<CourseInstructor> rows, {String? removed}) {
     if (_session.isDisposed || _session.isFrozen) return;
-    _session.set(courseInstructorsField, rows);
+    _session.set(courseInstructorsField, (
+      entries: rows,
+      removed: {..._edit.removed, ?removed},
+    ));
   }
 
   void _replace(CourseInstructor updated) =>
       _set([for (final e in _rows) e.id == updated.id ? updated : e]);
 
   void _remove(CourseInstructor removed) => _set([
-    for (final e in _session.valueOf(courseInstructorsField))
+    for (final e in _edit.entries)
       if (e.id != removed.id) e,
-  ]);
+  ], removed: removed.id);
 
   @override
   Widget build(BuildContext context) {
@@ -150,15 +156,18 @@ class _InstructorRowState extends State<_InstructorRow> {
   @override
   void didUpdateWidget(_InstructorRow old) {
     super.didUpdateWidget(old);
-    // A buddy picked fills the text from outside the fields; typing leaves
-    // the controller and the entry the same, so this changes nothing then.
+    // A buddy picked, or a sync, fills the text from outside the fields.
     _follow(_name, widget.entry.name);
     _follow(_number, widget.entry.number);
   }
 
+  /// Shows [value] unless the text already reads as it. The two are compared
+  /// as the field stores them, without the spaces around: a name typed back
+  /// to the stored one with a space after it is still being typed.
   static void _follow(TextEditingController controller, String? value) {
     final text = value ?? '';
-    if (controller.text != text) controller.text = text;
+    if (controller.text.trim() == text.trim()) return;
+    controller.replaceTextKeepingCaret(text);
   }
 
   @override

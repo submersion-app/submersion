@@ -12160,15 +12160,24 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
-  /// An entry is selected by its own clock, not its course's: one the
-  /// migration made has none, and sending it whenever its course changed
-  /// would hand peers a copy older than their edits (issue #5728).
+  /// An entry goes out when its own clock moved. One the migration made has
+  /// no clock, so it goes along whenever its course changed: a device that
+  /// got the course after its own upgrade never made that entry, and would
+  /// see only the ones added since (issue #5728). Without a clock it merges
+  /// by updatedAt, so it cannot undo an edit made elsewhere.
   Future<List<Map<String, dynamic>>> _exportCourseInstructors(
     String? hlcSince,
   ) async {
     final query = _db.select(_db.courseInstructors);
     if (hlcSince != null) {
-      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+      final changedCourses = _db.selectOnly(_db.courses)
+        ..addColumns([_db.courses.id])
+        ..where(_db.courses.hlc.isBiggerThanValue(hlcSince));
+      query.where(
+        (t) =>
+            t.hlc.isBiggerThanValue(hlcSince) |
+            (t.hlc.isNull() & t.courseId.isInQuery(changedCourses)),
+      );
     }
     final rows = await query.get();
     return rows.map((r) => r.toJson()).toList();

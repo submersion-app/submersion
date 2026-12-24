@@ -125,11 +125,14 @@ void main() {
     );
 
     test('blank entries are dropped and positions renumbered', () {
-      final written = courseInstructorsField.write(course, [
-        entry('blank', name: '  ', sortOrder: 4),
-        entry('m', name: ' Marco ', number: ' ', sortOrder: 7),
-        entry('s', name: 'Sam', role: CourseInstructorRole.diveMaster),
-      ]);
+      final written = courseInstructorsField.write(course, (
+        entries: [
+          entry('blank', name: '  ', sortOrder: 4),
+          entry('m', name: ' Marco ', number: ' ', sortOrder: 7),
+          entry('s', name: 'Sam', role: CourseInstructorRole.diveMaster),
+        ],
+        removed: const {},
+      ));
       expect(written.instructors.map((e) => e.id), ['m', 's']);
       expect(written.instructors.map((e) => e.sortOrder), [0, 1]);
       expect(written.instructors.first.name, 'Marco');
@@ -138,18 +141,42 @@ void main() {
     });
 
     test('equality ignores surrounding spaces, not roles', () {
+      bool same(List<CourseInstructor> a, List<CourseInstructor> b) =>
+          courseInstructorsField.equals!(
+            (entries: a, removed: const {}),
+            (entries: b, removed: const {}),
+          );
       final a = [entry('m', name: 'Marco')];
+      expect(same(a, [entry('m', name: 'Marco  ')]), isTrue);
       expect(
-        courseInstructorsField.equals!(a, [entry('m', name: 'Marco  ')]),
-        isTrue,
-      );
-      expect(
-        courseInstructorsField.equals!(a, [
+        same(a, [
           entry('m', name: 'Marco', role: CourseInstructorRole.diveMaster),
         ]),
         isFalse,
       );
-      expect(courseInstructorsField.equals!(a, const []), isFalse);
+      expect(same(a, const []), isFalse);
+    });
+
+    // A sync can store an entry while the card is open: the save must not
+    // delete what the diver never saw, only what they removed.
+    test('an entry stored during the sitting is kept', () {
+      final anna = entry('a', name: 'Anna');
+      final gone = entry('g', name: 'Gone');
+      final marco = entry('m', name: 'Marco');
+      final opened = course.copyWith(instructors: [anna, gone]);
+      final session = EditSession(opened)
+        ..set(courseInstructorsField, (
+          entries: [anna.copyWith(number: '5')],
+          removed: const {'g'},
+        ));
+
+      final saved = session.applyTo(
+        opened.copyWith(instructors: [anna, gone, marco]),
+      );
+
+      expect(saved.instructors.map((e) => e.id), ['a', 'm']);
+      expect(saved.instructors.first.number, '5');
+      expect(saved.instructors.map((e) => e.sortOrder), [0, 1]);
     });
 
     test('another field keeps the instructors', () {
