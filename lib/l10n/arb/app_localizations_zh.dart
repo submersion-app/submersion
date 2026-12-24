@@ -9737,6 +9737,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_fetchConditions_noneNeededSelected => '所选潜水均不缺少环境条件。';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      '缺少环境条件的潜水既没有潜水点坐标也没有 GPS 定位。';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       '所选缺少环境条件的潜水既没有潜水点坐标也没有 GPS 定位。';
 
@@ -58298,6 +58302,17 @@ class AppLocalizationsZh extends AppLocalizations {
       locale: localeName,
       other: '其中 $count 个不在此设备上。',
       one: '其中 1 个不在此设备上。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '其中 $count 个只检查潜水员。',
+      one: '其中 1 个只检查潜水员。',
     );
     return '$_temp0';
   }

@@ -82,12 +82,19 @@ extension RungsFromV454 on AppDatabase {
     if (from < 465) await _assertOpenCheckSchema();
     if (from < 465) await reportProgress();
 
+    // v468 (issue #5887): media_diver_dismissals.video_position_ms, a
+    // dismissed diver's moment in a video, re-asserted in beforeOpen. A
+    // nullable column: the floor does not move. Numbered 468: open PRs
+    // claim 463, 464, 466 and 467.
+    if (from < 468) await _assertMediaDiverDismissalVideoPosition();
+    if (from < 468) await reportProgress();
+
     // v470 (issue #6013): dive_centers.stamp_svg, a center's stamp as a
     // one-colour SVG. Nullable, no backfill, so the floor does not move.
     // Re-asserted in beforeOpen. Renumbered from 460 and then 463 as main
     // passed 462 and 465 (#5963, #6059): a database past a rung never runs
-    // it. Numbered 470: open #6064 claims 466, #6065 and #6070 467, #6066 468
-    // and #6076 469.
+    // it. Numbered 470: open #6064 claims 466, #6065 and #6070 467 and #6076
+    // 469.
     if (from < 470) await _assertDiveCenterStampColumn();
     if (from < 470) await reportProgress();
   }

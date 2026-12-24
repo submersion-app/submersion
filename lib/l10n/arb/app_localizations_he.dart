@@ -10052,6 +10052,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא חסרים תנאים באף אחת מהצלילות שנבחרו.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'לצלילות שחסרים בהן תנאים אין קואורדינטות אתר או מיקום GPS.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'לצלילות שנבחרו וחסרים בהן תנאים אין קואורדינטות אתר או מיקום GPS.';
 
@@ -60901,6 +60905,17 @@ class AppLocalizationsHe extends AppLocalizations {
       locale: localeName,
       other: '$count מהם אינם במכשיר זה.',
       one: 'אחד מהם אינו במכשיר זה.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מהם נבדקים רק לאיתור צוללים.',
+      one: 'אחד מהם נבדק רק לאיתור צוללים.',
     );
     return '$_temp0';
   }

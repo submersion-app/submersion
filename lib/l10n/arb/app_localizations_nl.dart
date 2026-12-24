@@ -10222,6 +10222,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Bij geen van de geselecteerde duiken ontbreken omstandigheden.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'De duiken zonder omstandigheden hebben geen duikstekcoördinaten of GPS-positie.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'De geselecteerde duiken zonder omstandigheden hebben geen duikstekcoördinaten of GPS-positie.';
 
@@ -61811,6 +61815,17 @@ class AppLocalizationsNl extends AppLocalizations {
       locale: localeName,
       other: '$count daarvan staan niet op dit apparaat.',
       one: '1 daarvan staat niet op dit apparaat.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count daarvan worden alleen op duikers gecontroleerd.',
+      one: '1 daarvan wordt alleen op duikers gecontroleerd.',
     );
     return '$_temp0';
   }

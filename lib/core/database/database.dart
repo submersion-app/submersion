@@ -2214,11 +2214,16 @@ class AppDatabase extends _$AppDatabase {
     // move. Numbered 465: open #6014, #6043, #6045 and #6048 claim 463 and
     // #6018 464.
     465,
+    // v468: media_diver_dismissals.video_position_ms, a dismissed diver's
+    // moment in a video (issue #5887). A nullable column; the floor does
+    // not move. Numbered 468: open #6014, #6043, #6045, #6048 and #6065
+    // claim 463, #6018 464, #6064 466 and #6070 467.
+    468,
     // v470: dive_centers.stamp_svg, a dive center's stamp as a one-colour
     // SVG (issue #6013). Nullable, no backfill; the floor does not move.
     // Renumbered from 460 and then 463 as main passed 462 and 465 (#5963,
-    // #6059); numbered 470: open #6064 claims 466, #6065 and #6070 467,
-    // #6066 468 and #6076 469.
+    // #6059); numbered 470: open #6064 claims 466, #6065 and #6070 467 and
+    // #6076 469.
     470,
   ];
 
