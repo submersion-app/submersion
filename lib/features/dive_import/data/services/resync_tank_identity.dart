@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_log/data/repositories/cylinder_numbers_query.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_tank.dart'
@@ -312,8 +313,8 @@ class ResyncTankPairing {
 
   final Map<String, int> _cylinderNumbers;
 
-  /// [row]'s number as the dive page shows it, from 1: its place among the
-  /// dive's stored cylinders, never its `tank_order`, which a parser that
+  /// [row]'s number as the dive page shows it, from 1: its place in gas
+  /// order among the dive's stored cylinders, never its `tank_order`, which a parser that
   /// gives no order leaves at 0 for every cylinder.
   int cylinderNumberOf(DiveTank row) =>
       _cylinderNumbers[row.id] ?? row.tankOrder + 1;
@@ -418,9 +419,7 @@ Future<ResyncTankPairing> pairResyncTanks(
     storedLeftUnplaced: stored.leftUnplaced && corrected == null,
     serials: serials,
     starts: starts,
-    cylinderNumbers: {
-      for (var i = 0; i < existing.length; i++) existing[i].id: i + 1,
-    },
+    cylinderNumbers: cylinderNumbersOf(existing),
     hasStored: existing.isNotEmpty,
     removedIndexes: removedPass.placed.keys.toSet(),
     removedLeftUnplaced: removedPass.leftUnplaced,

@@ -145,6 +145,14 @@ extension RungsFromV454 on AppDatabase {
     if (from < 533) await _assertTransmitterRentalCylindersColumn();
     if (from < 533) await reportProgress();
 
+    // v540 (issue #5692): species.is_group, whether an entry stands for a
+    // kind of animal rather than one species. Not null, default false, no
+    // backfill, re-asserted in beforeOpen. The floor moves to 540: an older
+    // reader would drop the flag and later publish it as false. Numbered
+    // 540: main is at 533, and open PRs it has passed took lower numbers.
+    if (from < 540) await _assertSpeciesGroupColumn();
+    if (from < 540) await reportProgress();
+
     // v560 (issue #5504): chart_presets, a diver's named dive profile chart
     // presets. A new synced table, re-asserted in beforeOpen. The floor
     // does not move. Renumbered from 477 and then 494 as main passed them.

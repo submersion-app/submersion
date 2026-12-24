@@ -849,6 +849,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'species': {
     'category': 'fish, coral, mammal, etc.',
+    'is_group': 'the entry stands for a kind of animal ("Turtle") rather than one species',
     'taxonomy_class': 'e.g. Actinopterygii',
   },
   'tags': {

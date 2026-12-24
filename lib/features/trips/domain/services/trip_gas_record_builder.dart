@@ -73,7 +73,7 @@ TripGasRecord buildTripGasRecord({
     ),
     packageFills: fills.where((e) => e.isPackage).length,
     unlinked: [...unlinked]
-      ..sort(_inDiveOrder((u) => (u.entryTime, u.diveId, u.tankOrder))),
+      ..sort(_inDiveOrder((u) => (u.entryTime, u.diveId, u.tankNumber))),
     multipleDivers: divers.length > 1,
   );
 }

@@ -174,6 +174,7 @@ Map<String, Object?> speciesDocument(Species s) => {
   'common_name': s.commonName,
   'scientific_name': s.scientificName,
   'category': s.category.name,
+  'is_group': s.isGroup,
   'taxonomy_class': s.taxonomyClass,
   'description': s.description,
   'photo_path': s.photoPath,

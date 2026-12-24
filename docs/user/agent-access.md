@@ -76,4 +76,5 @@ done in the app:
 A change that would break one of the app's own rules is refused in the
 preview, with the reason, rather than applied halfway. For example, a
 checklist keeps at least one section, a finished pre-dive check stays as it
-ended, and a dive credits one requirement of a course.
+ended, a group of animals takes no scientific name, and a dive credits one
+requirement of a course.

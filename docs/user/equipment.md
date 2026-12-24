@@ -353,6 +353,16 @@ with its own service clocks. A component's page shows what it is **Part of**,
 and an installed cell or battery shows what it is **Installed in**. **Replace**
 retires an installed part and puts a new one in the same slot.
 
+A regulator with a first stage under **Components** takes its connection, DIN
+thread, ports, cold-water rating and environmental seal from that first stage.
+Its **Details** show them under **From first stage**, one block for each first
+stage; tap the heading to open that item and change them there. Filters and the
+equipment catalogue use the first stage's values too.
+
+If the regulator still holds such values of its own, **Details** lists them with
+**Move to first stage**. Where the two differ, you choose which value to keep.
+Nothing changes until you tap **Save**.
+
 ## Locations
 
 Record where your gear is: in storage, left at a dive center, at a service

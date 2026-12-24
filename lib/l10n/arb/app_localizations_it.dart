@@ -1552,6 +1552,47 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get equipment_firstStage_gone =>
+      'Il primo stadio a cui passano questi dettagli non esiste più. Annulla e riprova.';
+
+  @override
+  String equipment_firstStage_from(String name) {
+    return 'Dal primo stadio: $name';
+  }
+
+  @override
+  String get equipment_firstStage_empty => 'Nessun dettaglio inserito';
+
+  @override
+  String equipment_firstStage_ownDetails(String details) {
+    return 'Questo erogatore conserva ancora i propri dettagli del primo stadio: $details';
+  }
+
+  @override
+  String get equipment_firstStage_move => 'Sposta al primo stadio';
+
+  @override
+  String get equipment_firstStage_moveTitle =>
+      'Sposta i dettagli al primo stadio';
+
+  @override
+  String get equipment_firstStage_whichStages =>
+      'Quali primi stadi ricevono questi dettagli?';
+
+  @override
+  String equipment_firstStage_onSet(String value) {
+    return 'Sull\'erogatore: $value';
+  }
+
+  @override
+  String equipment_firstStage_onStage(String value) {
+    return 'Sul primo stadio: $value';
+  }
+
+  @override
+  String get equipment_firstStage_moveAction => 'Sposta';
+
+  @override
   String get equipment_components_totalsSection => 'Totale';
 
   @override
@@ -2459,7 +2500,7 @@ class AppLocalizationsIt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Solo le immersioni con esattamente $count bombole ricevono questi ruoli, nell\'ordine delle bombole.',
+          'Solo le immersioni con esattamente $count bombole ricevono questi ruoli, nell\'ordine in cui sono state registrate.',
       one:
           'Solo le immersioni con esattamente $count bombola ricevono questo ruolo.',
     );
@@ -8849,11 +8890,6 @@ class AppLocalizationsIt extends AppLocalizations {
       'Immersione in solitaria o nessun compagno registrato';
 
   @override
-  String diveLog_detail_speciesCount(Object count) {
-    return '$count specie';
-  }
-
-  @override
   String get diveLog_detail_stat_bottomTime => 'Tempo di fondo';
 
   @override
@@ -9481,17 +9517,6 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveLog_edit_summary_notes => 'note';
-
-  @override
-  String diveLog_edit_summary_species(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count specie',
-      one: '1 specie',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveLog_edit_tankCard_done => 'Fine';
@@ -21414,6 +21439,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get marineLife_lookup_createWithout => 'Crea senza ricerca';
 
   @override
+  String get marineLife_lookup_createGroup => 'Crea come gruppo';
+
+  @override
   String get marineLife_lookup_attribution =>
       'Dati e foto delle specie da iNaturalist';
 
@@ -21598,6 +21626,35 @@ class AppLocalizationsIt extends AppLocalizations {
       one: '1 specie',
     );
     return '$_temp0';
+  }
+
+  @override
+  String marineLife_groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gruppi',
+      one: '$count gruppo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_groupBadge => 'Gruppo';
+
+  @override
+  String get marineLife_speciesPage_groupsTitle => 'Gruppi';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => 'Non contati come specie';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel =>
+      'È un gruppo, non una specie';
+
+  @override
+  String marineLife_speciesAndGroups(String species, String groups) {
+    return '$species, $groups';
   }
 
   @override
@@ -21888,17 +21945,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get speciesMap_card_openSite => 'Apri sito';
 
   @override
-  String speciesMap_card_speciesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count specie',
-      one: '$count specie',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String speciesMap_card_sightingRow(String date, String number, int count) {
     return '$date, immersione $number, ×$count';
   }
@@ -21939,14 +21985,8 @@ class AppLocalizationsIt extends AppLocalizations {
   String get speciesMap_attribution => 'Dati: GBIF.org';
 
   @override
-  String speciesMap_semantics_sitePin(String site, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count specie',
-      one: '$count specie',
-    );
-    return '$site, $_temp0';
+  String speciesMap_semantics_sitePin(String site, String tally) {
+    return '$site, $tally';
   }
 
   @override
@@ -30129,6 +30169,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get settings_conflict_field_isBuiltIn => 'Integrato';
 
   @override
+  String get settings_conflict_field_isGroup => 'È un gruppo';
+
+  @override
   String get settings_conflict_field_isCustom => 'Personalizzato';
 
   @override
@@ -35977,6 +36020,348 @@ class AppLocalizationsIt extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get insights_map_group_routesAndTrips => 'Tracce e viaggi';
+
+  @override
+  String get insights_map_group_lifeAndPhotos => 'Vita marina e foto';
+
+  @override
+  String get insights_map_layer_entryExit => 'Punti di entrata e uscita';
+
+  @override
+  String get insights_map_layer_records => 'Record ed estremi';
+
+  @override
+  String get insights_map_layer_planned => 'Immersioni previste';
+
+  @override
+  String get insights_map_layer_gpsTracks => 'Tracce GPS';
+
+  @override
+  String get insights_map_layer_routes => 'Tracce subacquee';
+
+  @override
+  String get insights_map_layer_coverage => 'Copertura subacquea';
+
+  @override
+  String get insights_map_layer_trips => 'Viaggi';
+
+  @override
+  String get insights_map_layer_sightings => 'Avvistamenti di specie';
+
+  @override
+  String get insights_map_layer_photos => 'Foto';
+
+  @override
+  String get insights_map_layer_photoDensity => 'Densità di foto';
+
+  @override
+  String get insights_map_legend_none => 'Niente in questa vista';
+
+  @override
+  String get insights_map_legend_loadFailed =>
+      'Impossibile caricare questo livello';
+
+  @override
+  String insights_map_legend_capped(int shown, int total) {
+    return 'I $shown più recenti su $total';
+  }
+
+  @override
+  String insights_map_legend_tracksNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracce non hanno posizioni registrate',
+      one: '$count traccia non ha posizioni registrate',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_semantics_mark(String layer, String detail) {
+    return '$layer, $detail';
+  }
+
+  @override
+  String insights_map_semantics_area(int count) {
+    return '$count in questa zona';
+  }
+
+  @override
+  String get insights_map_legend_entry => 'Entrata';
+
+  @override
+  String get insights_map_legend_exit => 'Uscita';
+
+  @override
+  String get insights_map_legend_drift => 'Deriva dall\'entrata all\'uscita';
+
+  @override
+  String insights_map_legend_fixCount(int fixed, int total) {
+    return 'Immersioni con posizione GPS: $fixed su $total';
+  }
+
+  @override
+  String insights_map_card_drift(String distance, int bearing) {
+    return 'Deriva: $distance verso $bearing°';
+  }
+
+  @override
+  String get insights_map_card_openDive => 'Apri immersione';
+
+  @override
+  String get insights_map_record_northernmost => 'Immersione più a nord';
+
+  @override
+  String get insights_map_record_southernmost => 'Immersione più a sud';
+
+  @override
+  String get insights_map_record_highestAltitude => 'Altitudine maggiore';
+
+  @override
+  String get insights_map_record_short_deepest => 'Più profonda';
+
+  @override
+  String get insights_map_record_short_longest => 'Più lunga';
+
+  @override
+  String get insights_map_record_short_coldest => 'Più fredda';
+
+  @override
+  String get insights_map_record_short_warmest => 'Più calda';
+
+  @override
+  String get insights_map_record_short_shallowest => 'Meno profonda';
+
+  @override
+  String get insights_map_record_short_first => 'Prima immersione';
+
+  @override
+  String get insights_map_record_short_last => 'Ultima immersione';
+
+  @override
+  String get insights_map_record_short_northernmost => 'Più a nord';
+
+  @override
+  String get insights_map_record_short_southernmost => 'Più a sud';
+
+  @override
+  String get insights_map_record_short_highestAltitude => 'Più alta';
+
+  @override
+  String insights_map_record_flag(String record, String value) {
+    return '$record $value';
+  }
+
+  @override
+  String insights_map_record_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String insights_map_cluster_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count record',
+      one: '$count record',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_recordsOffMap(String names) {
+    return 'Non sulla mappa: $names';
+  }
+
+  @override
+  String insights_map_card_planned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni previste',
+      one: '$count immersione prevista',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_nextPlanned(String date) {
+    return 'Prossima: $date';
+  }
+
+  @override
+  String insights_map_legend_plannedOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count immersioni previste non sono sulla mappa',
+      one: '$count immersione prevista non è sulla mappa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_trackStart => 'Inizio di una traccia';
+
+  @override
+  String get insights_map_card_openTrack => 'Apri traccia';
+
+  @override
+  String insights_map_legend_unplacedTracks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracce subacquee non sono posizionate sulla mappa',
+      one: '$count traccia subacquea non è posizionata sulla mappa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_routesNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracce subacquee non hanno posizioni registrate',
+      one: '$count traccia subacquea non ha posizioni registrate',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_distance(String distance) {
+    return 'Distanza: $distance';
+  }
+
+  @override
+  String insights_map_card_deepest(String depth) {
+    return 'Profondità massima: $depth';
+  }
+
+  @override
+  String get insights_map_legend_coverageOnce => 'Un passaggio';
+
+  @override
+  String get insights_map_legend_coverageMore => 'Più passaggi';
+
+  @override
+  String insights_map_legend_coverageWidth(String width) {
+    return 'Entro $width da ogni traccia';
+  }
+
+  @override
+  String get insights_map_legend_coverageZoom =>
+      'Ingrandisci su un sito per vederla';
+
+  @override
+  String get insights_map_legend_tripName => 'Viaggio';
+
+  @override
+  String get insights_map_legend_tripRoute => 'Rotta della barca';
+
+  @override
+  String insights_map_legend_tripsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count viaggi non sono sulla mappa',
+      one: '$count viaggio non è sulla mappa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_trips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count viaggi',
+      one: '$count viaggio',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_card_openTrip => 'Apri viaggio';
+
+  @override
+  String get insights_map_sightings_species => 'Specie';
+
+  @override
+  String get insights_map_sightings_all => 'Tutte le specie';
+
+  @override
+  String insights_map_card_sightings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avvistamenti',
+      one: '$count avvistamento',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_seenOnDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vista in $count immersioni',
+      one: 'Vista in $count immersione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_moreSpecies(int count) {
+    return 'e altre $count';
+  }
+
+  @override
+  String insights_map_legend_sightingsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count avvistamenti non sono sulla mappa',
+      one: '$count avvistamento non è sulla mappa',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_photos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foto',
+      one: '$count foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoSpot => 'Foto scattate qui';
+
+  @override
+  String insights_map_legend_photosOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count foto non hanno una posizione',
+      one: '$count foto non ha una posizione',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoDensityLow => 'Meno foto';
+
+  @override
+  String get insights_map_legend_photoDensityHigh => 'Più foto';
 
   @override
   String get insights_category_marineLife_subtitle => 'Avvistamenti di specie';
@@ -48417,6 +48802,53 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get surfaceStatus_noFly => 'No-fly';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => 'IS';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return 'Da $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return 'Linea guida di $hours h, singola immersione';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return 'Linea guida di $hours h, immersioni ripetitive';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return 'Linea guida di $hours h, immersione con decompressione';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => 'Nessuna immersione recente';
+
+  @override
+  String get surfaceStatus_inWater => 'Immersione in corso';
+
+  @override
+  String get surfaceStatus_didYouSurface => 'Sei riemerso? Apri Submersion';
+
+  @override
+  String get surfaceStatus_switch_title =>
+      'Attività in tempo reale dopo un\'immersione';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      'Intervallo di superficie e tempo no-fly sulla schermata di blocco, nella Dynamic Island e su Apple Watch';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'Le attività in tempo reale sono disattivate per Submersion nelle impostazioni di iOS';
+
+  @override
   String get safetyHub_noFly_disclaimer =>
       'Linee guida DAN/UHMS dall\'ultima immersione. Non sostituisce il tempo no-fly del tuo computer subacqueo.';
 
@@ -57887,6 +58319,286 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get species_bowmouth_guitarfish_desc =>
       'Razza dall\'aspetto di squalo con capo largo e arrotondato, creste spinose sopra gli occhi e lungo il dorso e punti bianchi su fondo grigio, che riposa sulla sabbia vicino alle barriere dell\'Indo-Pacifico occidentale.';
+
+  @override
+  String get species_group_angelfish_name => 'Pesce angelo';
+
+  @override
+  String get species_group_angelfish_desc =>
+      'Pesce di barriera dal corpo alto, spesso a disegni vivaci, con bocca piccola e una spina su ciascuna guancia.';
+
+  @override
+  String get species_group_barracuda_name => 'Barracuda';
+
+  @override
+  String get species_group_barracuda_desc =>
+      'Pesce predatore lungo e argenteo con mandibola sporgente e grandi denti, solitario o in banco.';
+
+  @override
+  String get species_group_butterflyfish_name => 'Pesce farfalla';
+
+  @override
+  String get species_group_butterflyfish_desc =>
+      'Piccolo pesce di barriera sottile e a forma di disco, dal muso appuntito, che nuota spesso in coppia.';
+
+  @override
+  String get species_group_clownfish_name => 'Pesce pagliaccio';
+
+  @override
+  String get species_group_clownfish_desc =>
+      'Piccolo pesce di barriera vivace a bande chiare che vive tra i tentacoli di un anemone.';
+
+  @override
+  String get species_group_frogfish_name => 'Pesce rana';
+
+  @override
+  String get species_group_frogfish_desc =>
+      'Pesce tozzo e ben mimetizzato che cammina sulle pinne e attira le prede con una piccola lenza sul capo.';
+
+  @override
+  String get species_group_goby_name => 'Ghiozzo';
+
+  @override
+  String get species_group_goby_desc =>
+      'Piccolo pesce di fondo che riposa su sabbia, coralli o spugne e scatta al riparo se avvicinato.';
+
+  @override
+  String get species_group_grouper_name => 'Cernia';
+
+  @override
+  String get species_group_grouper_desc =>
+      'Pesce robusto dalla bocca grande che sosta presso cenge e grotte e può diventare molto grande.';
+
+  @override
+  String get species_group_lionfish_name => 'Pesci leone';
+
+  @override
+  String get species_group_lionfish_desc =>
+      'Pesce striato con lunghe pinne a ventaglio e spine velenose, spesso sospeso vicino alle cenge.';
+
+  @override
+  String get species_group_moray_eel_name => 'Murena';
+
+  @override
+  String get species_group_moray_eel_desc =>
+      'Anguilla muscolosa senza pinne laterali, di solito con la testa fuori da un buco mentre apre e chiude la bocca.';
+
+  @override
+  String get species_group_parrotfish_name => 'Pesce pappagallo';
+
+  @override
+  String get species_group_parrotfish_desc =>
+      'Pesce di barriera colorato con un becco che raschia, spesso rumorosamente, le alghe da coralli e rocce.';
+
+  @override
+  String get species_group_pufferfish_name => 'Pesce palla';
+
+  @override
+  String get species_group_pufferfish_desc =>
+      'Pesce tondo dal nuoto lento, con bocca a becco, che può gonfiarsi quando è minacciato.';
+
+  @override
+  String get species_group_scorpionfish_name => 'Scorfano';
+
+  @override
+  String get species_group_scorpionfish_desc =>
+      'Pesce di fondo marezzato con spine dorsali velenose, che resta immobile e passa facilmente inosservato.';
+
+  @override
+  String get species_group_seahorse_name => 'Cavalluccio marino';
+
+  @override
+  String get species_group_seahorse_desc =>
+      'Pesce che nuota in posizione eretta, con testa simile a quella di un cavallo, e si aggrappa con la coda a erbe, coralli o cime.';
+
+  @override
+  String get species_group_triggerfish_name => 'Pesce balestra';
+
+  @override
+  String get species_group_triggerfish_desc =>
+      'Pesce dal corpo alto con bocca piccola e forte e una spina dorsale che può bloccare eretta; alcuni difendono il nido.';
+
+  @override
+  String get species_group_wrasse_name => 'Labride';
+
+  @override
+  String get species_group_wrasse_desc =>
+      'Pesce di barriera attivo, spesso colorato, che nuota soprattutto con le pinne laterali; alcuni puliscono altri pesci.';
+
+  @override
+  String get species_group_shark_name => 'Squalo';
+
+  @override
+  String get species_group_shark_desc =>
+      'Pesce affusolato dallo scheletro cartilagineo, con cinque o più fessure branchiali per lato e una coda forte.';
+
+  @override
+  String get species_group_ray_name => 'Razza';
+
+  @override
+  String get species_group_ray_desc =>
+      'Parente appiattito degli squali con ampie pinne simili ad ali, che riposa sul fondo o plana sopra di esso.';
+
+  @override
+  String get species_group_stingray_name => 'Trigone';
+
+  @override
+  String get species_group_stingray_desc =>
+      'Razza piatta a forma di disco, con coda a frusta e aculeo velenoso, spesso semisepolta nella sabbia.';
+
+  @override
+  String get species_group_manta_ray_name => 'Manta';
+
+  @override
+  String get species_group_manta_ray_desc =>
+      'Razza molto grande con ali appuntite e due pinne cefaliche, che filtra il plancton in acque libere.';
+
+  @override
+  String get species_group_turtle_name => 'Tartaruga marina';
+
+  @override
+  String get species_group_turtle_desc =>
+      'Rettile marino che respira aria, con guscio e pinne a pagaia, che spesso mangia o riposa sulle barriere.';
+
+  @override
+  String get species_group_dolphin_name => 'Delfino';
+
+  @override
+  String get species_group_dolphin_desc =>
+      'Mammifero marino veloce e sociale, con rostro o testa arrotondata, che emerge per respirare.';
+
+  @override
+  String get species_group_whale_name => 'Balena';
+
+  @override
+  String get species_group_whale_desc =>
+      'Mammifero marino molto grande che emerge per respirare con un soffio visibile e talvolta si sente sott\'acqua.';
+
+  @override
+  String get species_group_seal_or_sea_lion_name => 'Foca o leone marino';
+
+  @override
+  String get species_group_seal_or_sea_lion_desc =>
+      'Mammifero marino giocoso, con pinne e vibrisse, che caccia sott\'acqua e riposa a riva.';
+
+  @override
+  String get species_group_anemone_name => 'Anemone di mare';
+
+  @override
+  String get species_group_anemone_desc =>
+      'Animale molle fissato al fondo, con una corona di tentacoli urticanti, spesso casa di piccoli pesci o gamberetti.';
+
+  @override
+  String get species_group_crab_name => 'Granchio';
+
+  @override
+  String get species_group_crab_desc =>
+      'Animale dal guscio duro con dieci zampe, le prime di solito chele, che cammina spesso di lato.';
+
+  @override
+  String get species_group_cuttlefish_name => 'Seppia';
+
+  @override
+  String get species_group_cuttlefish_desc =>
+      'Parente del calamaro dal corpo largo, orlato da una pinna, che cambia colore e disegno in un istante.';
+
+  @override
+  String get species_group_jellyfish_name => 'Medusa';
+
+  @override
+  String get species_group_jellyfish_desc =>
+      'Animale alla deriva a forma di campana, con tentacoli pendenti che possono pungere.';
+
+  @override
+  String get species_group_lobster_name => 'Aragosta o astice';
+
+  @override
+  String get species_group_lobster_desc =>
+      'Animale dal corpo allungato e guscio duro con lunghe antenne, che di giorno si nasconde nelle fessure.';
+
+  @override
+  String get species_group_nudibranch_name => 'Nudibranco';
+
+  @override
+  String get species_group_nudibranch_desc =>
+      'Piccola lumaca di mare senza guscio, spesso dai colori vivaci, con branchie piumose o appendici a dita sul dorso.';
+
+  @override
+  String get species_group_octopus_name => 'Polpo';
+
+  @override
+  String get species_group_octopus_desc =>
+      'Animale dal corpo molle con otto braccia munite di ventose, che vive in tane e cambia colore per nascondersi.';
+
+  @override
+  String get species_group_sea_cucumber_name => 'Oloturia';
+
+  @override
+  String get species_group_sea_cucumber_desc =>
+      'Animale molle a forma di salsiccia che striscia sul fondo e si nutre di ciò che setaccia dalla sabbia.';
+
+  @override
+  String get species_group_sea_star_name => 'Stella marina';
+
+  @override
+  String get species_group_sea_star_desc =>
+      'Animale a forma di stella, di solito con cinque braccia, che si muove su molti minuscoli pedicelli.';
+
+  @override
+  String get species_group_sea_urchin_name => 'Riccio di mare';
+
+  @override
+  String get species_group_sea_urchin_desc =>
+      'Animale tondo coperto di aculei mobili che bruca alghe e si ripara nelle fessure.';
+
+  @override
+  String get species_group_shrimp_name => 'Gambero';
+
+  @override
+  String get species_group_shrimp_desc =>
+      'Piccolo animale allungato con dieci zampe e lunghe antenne, spesso negli anemoni o intento a pulire i pesci.';
+
+  @override
+  String get species_group_squid_name => 'Calamaro';
+
+  @override
+  String get species_group_squid_desc =>
+      'Nuotatore a forma di siluro con dieci braccia e grandi occhi, spesso sospeso in piccoli gruppi sulla barriera.';
+
+  @override
+  String get species_group_hard_coral_name => 'Corallo duro';
+
+  @override
+  String get species_group_hard_coral_desc =>
+      'Corallo dallo scheletro calcareo rigido, a rami, piastre, massi o cervello, che costruisce le barriere.';
+
+  @override
+  String get species_group_soft_coral_name => 'Corallo molle';
+
+  @override
+  String get species_group_soft_coral_desc =>
+      'Corallo flessibile senza scheletro duro che ondeggia nella corrente, spesso ad alberello o coriaceo.';
+
+  @override
+  String get species_group_kelp_name => 'Kelp';
+
+  @override
+  String get species_group_kelp_desc =>
+      'Grande alga bruna che forma alte foreste sottomarine nelle acque fredde.';
+
+  @override
+  String get species_group_seagrass_name => 'Erba marina';
+
+  @override
+  String get species_group_seagrass_desc =>
+      'Pianta da fiore con foglie simili a erba che forma praterie sui fondi sabbiosi e ripara gli animali giovani.';
+
+  @override
+  String get species_group_sea_snake_name => 'Serpente marino';
+
+  @override
+  String get species_group_sea_snake_desc =>
+      'Serpente che respira aria, con coda piatta a pagaia; quasi tutti sono velenosi, ma raramente mordono i subacquei.';
 
   @override
   String get common_action_done => 'Fatto';
@@ -69893,6 +70605,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Conserva i dati di accesso e la passphrase in questo browser. Se disattivato, vengono dimenticati alla chiusura della scheda. Questo browser non conserva immersioni dopo la chiusura della scheda, che sia attivato o no.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'Questo browser non ha potuto salvare i dati di accesso, quindi restano solo fino alla chiusura della scheda.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'Solo l\'app Submersion su un dispositivo Apple può raggiungere iCloud.';
 
@@ -69905,7 +70621,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      'Una pagina web accede a Google con un ID client del tuo progetto Google Cloud: di tipo Applicazione web, con l\'indirizzo di questo sito come origine JavaScript autorizzata. Incollalo qui. Viene conservato con gli altri dati di accesso.';
+      'Una pagina web accede a Google con un ID client del tuo progetto Google Cloud: di tipo Applicazione web, con l\'indirizzo di questo sito come origine JavaScript autorizzata. Incollalo qui. Resta in questo browser finché non dimentichi questo dispositivo.';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -69921,6 +70637,32 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => 'Come crearne uno';
+
+  @override
+  String get web_googleClientId_change => 'Cambia ID client';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      'Questo ID appartiene a un altro progetto Google Cloud, quindi apre un\'altra libreria di Google Drive. Tutto ciò che è stato sincronizzato con l\'ID attuale resta nel vecchio progetto.';
+
+  @override
+  String get web_googleClientId_reloadTitle =>
+      'Ricaricare per usare il nuovo ID client?';
+
+  @override
+  String get web_googleClientId_reloadBody =>
+      'L\'accesso a Google è già iniziato in questa pagina con il vecchio ID.';
+
+  @override
+  String get web_googleClientId_reloadForgets =>
+      'Ricaricando vengono dimenticati anche gli altri dati di accesso e la passphrase.';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      'Questo browser non può conservare immersioni, quindi quelle di questa pagina vanno perse.';
+
+  @override
+  String get web_googleClientId_reloadLater => 'Più tardi';
 
   @override
   String get web_cors_title_blockedByCors =>
