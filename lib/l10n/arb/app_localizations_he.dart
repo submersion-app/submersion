@@ -34944,6 +34944,346 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get insights_map_group_routesAndTrips => 'מסלולים וטיולים';
+
+  @override
+  String get insights_map_group_lifeAndPhotos => 'חיים ימיים ותמונות';
+
+  @override
+  String get insights_map_layer_entryExit => 'נקודות כניסה ויציאה';
+
+  @override
+  String get insights_map_layer_records => 'שיאים וקצוות';
+
+  @override
+  String get insights_map_layer_planned => 'צלילות מתוכננות';
+
+  @override
+  String get insights_map_layer_gpsTracks => 'מסלולי GPS';
+
+  @override
+  String get insights_map_layer_routes => 'מסלולים תת-ימיים';
+
+  @override
+  String get insights_map_layer_coverage => 'כיסוי תת-ימי';
+
+  @override
+  String get insights_map_layer_trips => 'טיולים';
+
+  @override
+  String get insights_map_layer_sightings => 'תצפיות מינים';
+
+  @override
+  String get insights_map_layer_photos => 'תמונות';
+
+  @override
+  String get insights_map_layer_photoDensity => 'צפיפות תמונות';
+
+  @override
+  String get insights_map_legend_none => 'אין דבר בתצוגה זו';
+
+  @override
+  String get insights_map_legend_loadFailed => 'לא ניתן לטעון שכבה זו';
+
+  @override
+  String insights_map_legend_capped(int shown, int total) {
+    return 'מוצגים $shown האחרונים מתוך $total';
+  }
+
+  @override
+  String insights_map_legend_tracksNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count מסלולים אין מיקומים מוקלטים',
+      one: 'למסלול אחד אין מיקומים מוקלטים',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_semantics_mark(String layer, String detail) {
+    return '$layer, $detail';
+  }
+
+  @override
+  String insights_map_semantics_area(int count) {
+    return '$count באזור זה';
+  }
+
+  @override
+  String get insights_map_legend_entry => 'כניסה';
+
+  @override
+  String get insights_map_legend_exit => 'יציאה';
+
+  @override
+  String get insights_map_legend_drift => 'סחף מהכניסה ליציאה';
+
+  @override
+  String insights_map_legend_fixCount(int fixed, int total) {
+    return 'צלילות עם מיקום GPS: $fixed מתוך $total';
+  }
+
+  @override
+  String insights_map_card_drift(String distance, int bearing) {
+    return 'סחף: $distance בכיוון $bearing°';
+  }
+
+  @override
+  String get insights_map_card_openDive => 'פתיחת הצלילה';
+
+  @override
+  String get insights_map_record_northernmost => 'הצלילה הצפונית ביותר';
+
+  @override
+  String get insights_map_record_southernmost => 'הצלילה הדרומית ביותר';
+
+  @override
+  String get insights_map_record_highestAltitude => 'הגובה הרב ביותר';
+
+  @override
+  String get insights_map_record_short_deepest => 'העמוקה ביותר';
+
+  @override
+  String get insights_map_record_short_longest => 'הארוכה ביותר';
+
+  @override
+  String get insights_map_record_short_coldest => 'הקרה ביותר';
+
+  @override
+  String get insights_map_record_short_warmest => 'החמה ביותר';
+
+  @override
+  String get insights_map_record_short_shallowest => 'הרדודה ביותר';
+
+  @override
+  String get insights_map_record_short_first => 'הצלילה הראשונה';
+
+  @override
+  String get insights_map_record_short_last => 'הצלילה האחרונה';
+
+  @override
+  String get insights_map_record_short_northernmost => 'הצפונית ביותר';
+
+  @override
+  String get insights_map_record_short_southernmost => 'הדרומית ביותר';
+
+  @override
+  String get insights_map_record_short_highestAltitude => 'הגבוהה ביותר';
+
+  @override
+  String insights_map_record_flag(String record, String value) {
+    return '$record $value';
+  }
+
+  @override
+  String insights_map_record_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String insights_map_cluster_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count שיאים',
+      one: 'שיא אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_recordsOffMap(String names) {
+    return 'לא על המפה: $names';
+  }
+
+  @override
+  String insights_map_card_planned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות מתוכננות',
+      one: 'צלילה מתוכננת אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_nextPlanned(String date) {
+    return 'הבאה: $date';
+  }
+
+  @override
+  String insights_map_legend_plannedOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count צלילות מתוכננות אינן על המפה',
+      one: 'צלילה מתוכננת אחת אינה על המפה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_trackStart => 'תחילת מסלול';
+
+  @override
+  String get insights_map_card_openTrack => 'פתיחת המסלול';
+
+  @override
+  String insights_map_legend_unplacedTracks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count מסלולים תת-ימיים אינם ממוקמים על המפה',
+      one: 'מסלול תת-ימי אחד אינו ממוקם על המפה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_routesNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count מסלולים תת-ימיים אין מיקומים מוקלטים',
+      one: 'למסלול תת-ימי אחד אין מיקומים מוקלטים',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_distance(String distance) {
+    return 'מרחק: $distance';
+  }
+
+  @override
+  String insights_map_card_deepest(String depth) {
+    return 'העומק המרבי: $depth';
+  }
+
+  @override
+  String get insights_map_legend_coverageOnce => 'מעבר אחד';
+
+  @override
+  String get insights_map_legend_coverageMore => 'יותר ממעבר אחד';
+
+  @override
+  String insights_map_legend_coverageWidth(String width) {
+    return 'בטווח של $width מכל מסלול';
+  }
+
+  @override
+  String get insights_map_legend_coverageZoom => 'יש להתקרב לאתר כדי לראות';
+
+  @override
+  String get insights_map_legend_tripName => 'טיול';
+
+  @override
+  String get insights_map_legend_tripRoute => 'מסלול סירת השהייה';
+
+  @override
+  String insights_map_legend_tripsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count טיולים אינם על המפה',
+      one: 'טיול אחד אינו על המפה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_trips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count טיולים',
+      one: 'טיול אחד',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_card_openTrip => 'פתיחת הטיול';
+
+  @override
+  String get insights_map_sightings_species => 'מינים';
+
+  @override
+  String get insights_map_sightings_all => 'כל המינים';
+
+  @override
+  String insights_map_card_sightings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count תצפיות',
+      one: 'תצפית אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_seenOnDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'נצפה ב-$count צלילות',
+      one: 'נצפה בצלילה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_moreSpecies(int count) {
+    return 'ועוד $count';
+  }
+
+  @override
+  String insights_map_legend_sightingsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count תצפיות אינן על המפה',
+      one: 'תצפית אחת אינה על המפה',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_photos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count תמונות',
+      one: 'תמונה אחת',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoSpot => 'תמונות שצולמו כאן';
+
+  @override
+  String insights_map_legend_photosOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count תמונות אין מיקום',
+      one: 'לתמונה אחת אין מיקום',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoDensityLow => 'פחות תמונות';
+
+  @override
+  String get insights_map_legend_photoDensityHigh => 'יותר תמונות';
+
+  @override
   String get insights_category_marineLife_subtitle => 'תצפיות מינים';
 
   @override
@@ -68576,6 +68916,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'שמור את פרטי הכניסה ואת ביטוי הסיסמה בדפדפן זה. כשכבוי, הם נשכחים עם סגירת הכרטיסייה. דפדפן זה אינו שומר צלילות לאחר סגירת הכרטיסייה, בין אם זה מופעל ובין אם לא.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'דפדפן זה לא הצליח לשמור את פרטי הכניסה שלך, ולכן הם נשמרים רק עד סגירת הכרטיסייה.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'רק אפליקציית Submersion במכשיר Apple יכולה לגשת ל-iCloud.';
 
@@ -68588,7 +68932,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      'דף אינטרנט נכנס ל-Google עם מזהה לקוח מפרויקט Google Cloud שלך: מסוג אפליקציית אינטרנט, עם כתובת האתר הזה כמקור JavaScript מורשה. הדבק אותו כאן. הוא נשמר עם פרטי הכניסה האחרים שלך.';
+      'דף אינטרנט נכנס ל-Google עם מזהה לקוח מפרויקט Google Cloud שלך: מסוג אפליקציית אינטרנט, עם כתובת האתר הזה כמקור JavaScript מורשה. הדבק אותו כאן. הוא נשמר בדפדפן זה עד שתשכח את המכשיר הזה.';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -68604,6 +68948,32 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => 'איך ליצור אחד';
+
+  @override
+  String get web_googleClientId_change => 'שינוי מזהה הלקוח';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      'המזהה הזה שייך לפרויקט Google Cloud אחר, ולכן הוא פותח ספריית Google Drive אחרת. כל מה שסונכרן עם המזהה הנוכחי נשאר בפרויקט הישן.';
+
+  @override
+  String get web_googleClientId_reloadTitle =>
+      'לטעון מחדש כדי להשתמש במזהה הלקוח החדש?';
+
+  @override
+  String get web_googleClientId_reloadBody =>
+      'הכניסה ל-Google כבר התחילה בדף הזה עם המזהה הישן.';
+
+  @override
+  String get web_googleClientId_reloadForgets =>
+      'טעינה מחדש גם שוכחת את פרטי הכניסה האחרים שלך ואת ביטוי הסיסמה.';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      'דפדפן זה אינו יכול לשמור צלילות, ולכן הצלילות שבדף הזה יאבדו.';
+
+  @override
+  String get web_googleClientId_reloadLater => 'מאוחר יותר';
 
   @override
   String get web_cors_title_blockedByCors => 'המאגר חוסם בקשות מהדפדפן';

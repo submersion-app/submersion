@@ -6,11 +6,31 @@ import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.da
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/library_moved.dart';
 import 'package:submersion/core/services/sync/library_moved_store.dart';
+import 'package:submersion/core/services/sync/sync_data_serializer.dart';
+import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/core/services/sync/synced_google_project.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/synced_google_project_provider.dart';
 
 import '../../../../helpers/fake_cloud_storage_provider.dart';
 import '../../../../helpers/test_database.dart';
+
+/// Notes which backends a clean-up would delete from, and deletes nothing.
+class _CleanupRecorder extends SyncService {
+  _CleanupRecorder(CloudStorageProvider active)
+    : super(
+        syncRepository: SyncRepository(),
+        serializer: SyncDataSerializer(),
+        cloudProvider: active,
+      );
+
+  final cleaned = <String>[];
+
+  @override
+  Future<void> cleanupOldBackend(CloudStorageProvider provider) async =>
+      cleaned.add(provider.providerId);
+}
 
 /// The notifier side of the backend-switch concerns: leaving a marker on the
 /// old backend, surfacing it to a straggler, and offering old-data cleanup.
@@ -333,6 +353,56 @@ void main() {
         isNull,
       );
       expect(store.pendingCleanup, isNull);
+    });
+
+    // Each Google Cloud project keeps a Drive library of its own, so after a
+    // change of client id Google Drive is not the library that was left
+    // (issue #4167).
+    test('cleans up Google Drive only while it is still the library that was '
+        'left', () async {
+      for (final (project, cleaned) in [
+        ('project-a', ['googledrive']),
+        ('project-b', <String>[]),
+      ]) {
+        SharedPreferences.setMockInitialValues({});
+        SharedPreferences.resetStatic();
+        final prefs = await SharedPreferences.getInstance();
+        final cloud = FakeCloudStorageProvider();
+        final service = _CleanupRecorder(cloud);
+        var current = 'project-a';
+        final container = ProviderContainer(
+          overrides: [
+            sharedPreferencesProvider.overrideWithValue(prefs),
+            cloudStorageProviderProvider.overrideWithValue(cloud),
+            syncServiceProvider.overrideWithValue(service),
+            syncedGoogleProjectProvider.overrideWithValue(
+              SyncedGoogleProject(
+                prefs: prefs,
+                repository: SyncRepository(),
+                currentProject: () async => current,
+              ),
+            ),
+          ],
+        );
+        addTearDown(container.dispose);
+        final notifier = container.read(syncStateProvider.notifier);
+        await notifier.refreshState();
+        await LibraryMovedStore(prefs).setPendingCleanup('googledrive');
+        await notifier.performSync();
+        expect(
+          container.read(syncStateProvider).cleanupOldBackendProviderId,
+          'googledrive',
+        );
+
+        current = project;
+        await notifier.cleanupOldBackendData();
+
+        expect(service.cleaned, cleaned, reason: project);
+        expect(
+          container.read(syncStateProvider).cleanupOldBackendProviderId,
+          isNull,
+        );
+      }
     });
 
     test('no offer when the active backend IS the armed one (no real switch '
