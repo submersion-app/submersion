@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_group_badge.dart';
+import 'package:submersion/features/insights/domain/entities/species_insights.dart';
+import 'package:submersion/features/marine_life/domain/entities/seen_species.dart';
+import 'package:submersion/features/marine_life/presentation/providers/seen_species_providers.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_crop.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_gallery_providers.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_hero.dart';
@@ -117,5 +121,46 @@ void main() {
     final hero = tester.getRect(find.byType(SpeciesHero));
     final where = tester.getRect(find.byType(SpeciesWhereSeenSection));
     expect(where.top, greaterThan(hero.bottom));
+  });
+
+  testWidgets('a group shows its badge, and no rarity, class or Connections '
+      '(issue #5692)', (tester) async {
+    final now = DateTime.now();
+    final seen = SpeciesInsights(
+      totalSightings: 1,
+      diveCount: 1,
+      siteCount: 1,
+      firstSeen: now,
+      lastSeen: now,
+    );
+    // Values a sync from an older version could still bring.
+    final group = manta.copyWith(isGroup: true, taxonomyClass: 'Fishes');
+    await pumpSpeciesPage(
+      tester,
+      species: group,
+      insights: seen,
+      extra: [
+        seenSpeciesProvider.overrideWith(
+          (ref) async => [
+            SeenSpecies(
+              species: group,
+              totalSightings: 1,
+              diveCount: 1,
+              siteCount: 1,
+              firstSeen: now,
+              lastSeen: now,
+            ),
+          ],
+        ),
+      ],
+    );
+    expect(find.byType(SpeciesGroupBadge), findsOneWidget);
+    expect(find.text('Mobula birostris'), findsNothing);
+    expect(find.textContaining('Fishes'), findsNothing);
+    expect(find.text('New'), findsNothing);
+
+    await tester.tap(find.byKey(const ValueKey('species_detail_menu')));
+    await tester.pumpAndSettle();
+    expect(find.text('Open in Connections'), findsNothing);
   });
 }

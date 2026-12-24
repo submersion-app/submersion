@@ -8,6 +8,7 @@ import 'package:submersion/features/marine_life/domain/species_grouping.dart';
 import 'package:submersion/features/marine_life/domain/species_rarity.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/seen_species_tile.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_card.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_groups_section.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_picture_view.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -26,12 +27,17 @@ class SpeciesGroupedView extends StatefulWidget {
     required this.pictures,
     required this.rarityOf,
     required this.onOpen,
+    this.groupEntries = const [],
     this.covers = const {},
     this.header,
     this.selectedId,
   });
 
   final List<SpeciesGroup> groups;
+
+  /// The groups of animals seen (issue #5692), in one section after the
+  /// species whatever [by] is.
+  final List<SeenSpecies> groupEntries;
   final SpeciesGroupBy by;
   final bool grid;
 
@@ -67,6 +73,14 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
       slivers: [
         if (header != null) SliverToBoxAdapter(child: header),
         ..._body(context, caption),
+        if (widget.groupEntries.isNotEmpty) ...[
+          const SliverToBoxAdapter(
+            child: SpeciesGroupsHeading(
+              key: ValueKey('species_groups_section'),
+            ),
+          ),
+          _entries(widget.groupEntries, const {}, caption),
+        ],
         const SliverPadding(padding: EdgeInsets.only(bottom: 24)),
       ],
     );
@@ -75,7 +89,7 @@ class _SpeciesGroupedViewState extends State<SpeciesGroupedView> {
   List<Widget> _body(BuildContext context, double caption) {
     if (widget.by == SpeciesGroupBy.none) {
       final entries = widget.groups.expand((g) => g.entries).toList();
-      return [_entries(entries, const {}, caption)];
+      return [if (entries.isNotEmpty) _entries(entries, const {}, caption)];
     }
     return [
       for (final group in widget.groups) _section(context, group, caption),

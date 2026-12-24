@@ -12,7 +12,7 @@ extension BeforeOpenCourseLinks on AppDatabase {
     await _assertCourseRequirementConditionColumns();
     // v460 backstop: every course read selects the whole row.
     await _assertCourseCostColumns();
-    // v534 backstop: courses may be planned before their dates are known.
+    // v541 backstop: courses may be planned before their dates are known.
     await _assertUndatedCoursesSchema();
   }
 }

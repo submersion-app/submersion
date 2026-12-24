@@ -67,6 +67,7 @@ Future<SpeciesLookupOutcome? Function()> _open(
   _FakeLookup service, {
   String initialQuery = '',
   bool allowCreateWithout = true,
+  bool allowCreateGroup = false,
 }) async {
   SpeciesLookupOutcome? popped;
   var closed = false;
@@ -84,6 +85,7 @@ Future<SpeciesLookupOutcome? Function()> _open(
               context,
               initialQuery: initialQuery,
               allowCreateWithout: allowCreateWithout,
+              allowCreateGroup: allowCreateGroup,
             );
             closed = true;
           },
@@ -183,6 +185,22 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(read(), isA<SpeciesLookupCreateWithout>());
+  });
+
+  testWidgets('Create as a group pops its own outcome, and only where asked '
+      'for (issue #5692)', (tester) async {
+    final read = await _open(
+      tester,
+      _FakeLookup(),
+      initialQuery: 'Spanish Lobster',
+      allowCreateGroup: true,
+    );
+    await tester.tap(find.text('Create as a group'));
+    await tester.pumpAndSettle();
+    expect(read(), isA<SpeciesLookupCreateGroup>());
+
+    await _open(tester, _FakeLookup(), initialQuery: 'whale');
+    expect(find.text('Create as a group'), findsNothing);
   });
 
   testWidgets('dismissing the sheet pops null', (tester) async {

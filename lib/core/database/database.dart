@@ -393,7 +393,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 534;
+  static const int currentSchemaVersion = 541;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -634,7 +634,21 @@ class AppDatabase extends _$AppDatabase {
   /// 442 are held until they update. Their own payloads still arrive here:
   /// they always carry both dates. The same rung adds the synced
   /// trip_checklist_items.due_offset_days, which older payloads omit.
-  static const int minimumCompatibleSchemaVersion = 534;
+  ///
+  /// Raised 442 -> 540 by animal groups (#5692): v540 adds the synced column
+  /// species.is_group, where false is one species. A peer below 540 drops
+  /// the flag. Once that peer upgrades, the column is false there, and its
+  /// next edit of the entry publishes an explicit false, which the merge
+  /// applies as a real value (only an omitted key is refilled from the local
+  /// row), turning the group into a species on every device. Peers below 540
+  /// are held until they update. Their own payloads still arrive here and
+  /// decode cleanly: a missing flag keeps this device's, or is false for an
+  /// entry new here.
+  ///
+  /// Raised 540 -> 541 by courses without dates (#5677): v541 makes the
+  /// synced course start date nullable. Peers below 541 cannot represent a
+  /// planned course without a date and are held until they update.
+  static const int minimumCompatibleSchemaVersion = 541;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2262,10 +2276,14 @@ class AppDatabase extends _$AppDatabase {
     // (#6070, #6014); numbered 533: main holds 520, and 521 to 532 are
     // left for the ten open PRs that main has passed.
     533,
-    // v534: courses may be planned before their start date is known
+    // v540: species.is_group, whether an entry is a group (issue #5692). A
+    // synced column, and the floor moves to it. Numbered 540: main is at 533,
+    // and open PRs it has passed will take the numbers before it.
+    540,
+    // v541: courses may be planned before their start date is known
     // (issue #5677). The start date becomes nullable, so older readers are
-    // held below this floor. Numbered 534 after main reached v533.
-    534,
+    // held below this floor. Numbered 541 after main reached v540.
+    541,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

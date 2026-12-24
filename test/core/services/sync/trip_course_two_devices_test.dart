@@ -236,6 +236,37 @@ void main() {
     }
   });
 
+  test('a course put back elsewhere replaces an unpublished change', () async {
+    await onDevice('device-a');
+    await haveTripAndCourse();
+    // Enough beside the link that each sync publishes a changeset of its own,
+    // so the removal and the new link are read one after the other.
+    for (var i = 0; i < 200; i++) {
+      await db().customStatement(
+        'INSERT INTO buddies (id, name, created_at, updated_at) '
+        'VALUES (?, ?, 0, 0)',
+        ['buddy-$i', 'Buddy $i'],
+      );
+    }
+    await putOnTrip([mar(4)]);
+    await sync();
+    await onDevice('device-b');
+    await haveTripAndCourse();
+    await sync();
+    final loaded = await links();
+    await repository.applyChanges(loaded, [
+      loaded.single.copyWith(days: [mar(5)]),
+    ]);
+    await onDevice('device-a');
+    await repository.applyChanges(await links(), const []);
+    await sync();
+    await putOnTrip([mar(7)]);
+    await sync();
+    await onDevice('device-b');
+    await sync();
+    expect((await links()).single.days, [mar(7)]);
+  });
+
   test('days chosen after a removal keep the course, before they are '
       'published too', () async {
     await bothPutItOn();

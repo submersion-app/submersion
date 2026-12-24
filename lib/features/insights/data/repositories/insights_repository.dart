@@ -82,6 +82,7 @@ import 'package:submersion/features/insights/domain/trend_aggregation.dart';
 import 'package:submersion/features/insights/domain/vertical_distance/vertical_distance.dart';
 import 'package:submersion/features/insights/domain/vertical_distance/vertical_distance_timeline.dart';
 import 'package:submersion/features/insights/domain/water_temp_bands.dart';
+import 'package:submersion/features/marine_life/data/species_group_sql.dart';
 import 'package:submersion/features/media/data/services/gps_fix.dart';
 import 'package:submersion/features/trips/data/side_trip_sql.dart';
 
@@ -2238,7 +2239,7 @@ class InsightsRepository with InsightsChartDives {
         SELECT COUNT(DISTINCT s.species_id) AS count
         FROM sightings s
         JOIN dives d ON d.id = s.dive_id
-        WHERE 1=1 $diverFilter ${df.clause}
+        WHERE ${notGroupSql('s.species_id')} $diverFilter ${df.clause}
         ''', variables: params.map((p) => Variable(p)).toList()).get();
 
       return results.first.read<int>('count');
@@ -2276,7 +2277,7 @@ class InsightsRepository with InsightsChartDives {
         FROM sightings s
         JOIN species sp ON sp.id = s.species_id
         JOIN dives d ON d.id = s.dive_id
-        WHERE 1=1 $diverFilter ${df.clause}
+        WHERE sp.is_group = 0 $diverFilter ${df.clause}
         GROUP BY sp.id
         ORDER BY total_count DESC
         ${limit == null ? '' : 'LIMIT ?'}
@@ -2321,7 +2322,7 @@ class InsightsRepository with InsightsChartDives {
         FROM dive_sites ds
         JOIN dives d ON d.site_id = ds.id
         JOIN sightings s ON s.dive_id = d.id
-        WHERE 1=1 $diverFilter ${df.clause}
+        WHERE ${notGroupSql('s.species_id')} $diverFilter ${df.clause}
         GROUP BY ds.id
         ORDER BY species_count DESC
         ${limit == null ? '' : 'LIMIT ?'}

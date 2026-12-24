@@ -1,5 +1,7 @@
+import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/marine_life/data/services/imported_species_resolver.dart';
@@ -10,11 +12,12 @@ import '../../../../helpers/test_database.dart';
 /// species named in another language attaches to the existing row, and a
 /// common-name match never crosses a conflicting scientific name.
 void main() {
+  late AppDatabase db;
   late SpeciesRepository repository;
   late ImportedSpeciesResolver resolver;
 
   setUp(() async {
-    await setUpTestDatabase();
+    db = await setUpTestDatabase();
     repository = SpeciesRepository();
     resolver = ImportedSpeciesResolver(repository);
   });
@@ -199,5 +202,94 @@ void main() {
     expect(stored?.scientificName, isNull);
     expect(stored?.taxonomyClass, isNull);
     expect(stored?.description, isNull);
+  });
+
+  group('groups (issue #5692)', () {
+    Future<void> builtInGroup(String id, String name) => db
+        .into(db.species)
+        .insert(
+          SpeciesCompanion(
+            id: Value(id),
+            commonName: Value(name),
+            category: const Value('mammal'),
+            isBuiltIn: const Value(true),
+            isGroup: const Value(true),
+          ),
+        );
+
+    test('a scientific name never matches a group', () async {
+      await builtInGroup('sp_group_dolphin', 'Dolphin');
+
+      // The dolphinfish, a fish some logs call "Dolphin".
+      final resolved = await resolver.resolve(
+        commonName: 'Dolphin',
+        scientificName: 'Coryphaena hippurus',
+        category: SpeciesCategory.fish,
+      );
+
+      expect(resolved.id, isNot('sp_group_dolphin'));
+      expect(resolved.isGroup, isFalse);
+      expect(resolved.scientificName, 'Coryphaena hippurus');
+    });
+
+    test(
+      "a bare name prefers the diver's own entry over a built-in group",
+      () async {
+        await builtInGroup('sp_group_dolphin', 'Dolphin');
+        final own = await repository.createSpecies(
+          commonName: 'Dolphin',
+          category: SpeciesCategory.mammal,
+        );
+
+        expect((await resolver.resolve(commonName: 'dolphin')).id, own.id);
+      },
+    );
+
+    test('a bare name falls back to the built-in group', () async {
+      await builtInGroup('sp_group_dolphin', 'Dolphin');
+
+      expect(
+        (await resolver.resolve(commonName: 'Dolphin')).id,
+        'sp_group_dolphin',
+      );
+    });
+
+    test(
+      'a file that says group matches only a group, else creates one',
+      () async {
+        final own = await repository.createSpecies(
+          commonName: 'Lobster',
+          category: SpeciesCategory.invertebrate,
+        );
+
+        final made = await resolver.resolve(
+          commonName: 'Lobster',
+          category: SpeciesCategory.invertebrate,
+          description: 'Any lobster',
+          isGroup: true,
+        );
+        final again = await resolver.resolve(
+          commonName: 'Lobster',
+          isGroup: true,
+        );
+
+        expect(made.id, isNot(own.id));
+        expect(made.isGroup, isTrue);
+        expect(made.description, 'Any lobster');
+        expect(again.id, made.id);
+      },
+    );
+
+    test('a file that says not a group never matches a group', () async {
+      await builtInGroup('sp_group_dolphin', 'Dolphin');
+
+      final resolved = await resolver.resolve(
+        commonName: 'Dolphin',
+        isGroup: false,
+      );
+
+      expect(resolved.id, isNot('sp_group_dolphin'));
+      expect(resolved.isGroup, isFalse);
+    });
   });
 }

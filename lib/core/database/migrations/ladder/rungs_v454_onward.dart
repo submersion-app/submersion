@@ -145,11 +145,19 @@ extension RungsFromV454 on AppDatabase {
     if (from < 533) await _assertTransmitterRentalCylindersColumn();
     if (from < 533) await reportProgress();
 
-    // v534 (issue #5677): a course may be planned before its start date is
+    // v540 (issue #5692): species.is_group, whether an entry stands for a
+    // kind of animal rather than one species. Not null, default false, no
+    // backfill, re-asserted in beforeOpen. The floor moves to 540: an older
+    // reader would drop the flag and later publish it as false. Numbered
+    // 540: main is at 533, and open PRs it has passed took lower numbers.
+    if (from < 540) await _assertSpeciesGroupColumn();
+    if (from < 540) await reportProgress();
+
+    // v541 (issue #5677): a course may be planned before its start date is
     // known. Existing dates are preserved; the nullable schema is reasserted
     // in beforeOpen for databases that skipped this numbered rung. Numbered
-    // 534 after main reached v533.
-    if (from < 534) await _assertUndatedCoursesSchema();
-    if (from < 534) await reportProgress();
+    // 541 after main reached v540.
+    if (from < 541) await _assertUndatedCoursesSchema();
+    if (from < 541) await reportProgress();
   }
 }
