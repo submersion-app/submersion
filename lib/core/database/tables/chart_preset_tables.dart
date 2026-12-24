@@ -11,7 +11,7 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/database/tables/diver_tables.dart';
 
-/// Named dive profile chart presets (v600): which lines a chart draws, and
+/// Named dive profile chart presets (v620): which lines a chart draws, and
 /// the rule that picks the preset for a dive. One row per preset, per
 /// diver, synced like saved Connections maps. The Default preset has no
 /// row: it is the default columns of `diver_settings`.

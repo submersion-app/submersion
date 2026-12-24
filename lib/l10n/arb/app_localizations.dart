@@ -10302,6 +10302,12 @@ abstract class AppLocalizations {
   /// **'Instructor: {name}'**
   String courses_card_instructor(Object name);
 
+  /// A course list row's first instructor and how many others taught the course
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor: {name} +{count}'**
+  String courses_card_instructorMore(Object name, int count);
+
   /// No description provided for @courses_card_started.
   ///
   /// In en, this message translates to:
@@ -10415,6 +10421,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Instructor Number'**
   String get courses_field_instructorNumber;
+
+  /// No description provided for @courses_section_instructors.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructors'**
+  String get courses_section_instructors;
+
+  /// No description provided for @courses_action_addInstructor.
+  ///
+  /// In en, this message translates to:
+  /// **'Add instructor'**
+  String get courses_action_addInstructor;
+
+  /// No description provided for @courses_action_removeInstructor.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove instructor'**
+  String get courses_action_removeInstructor;
+
+  /// No description provided for @courses_field_instructorRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get courses_field_instructorRole;
+
+  /// No description provided for @courses_instructorRole_instructor.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor'**
+  String get courses_instructorRole_instructor;
+
+  /// No description provided for @courses_instructorRole_assistantInstructor.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant instructor'**
+  String get courses_instructorRole_assistantInstructor;
+
+  /// No description provided for @courses_instructorRole_diveMaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Divemaster'**
+  String get courses_instructorRole_diveMaster;
 
   /// Hint under the Earned Certifications header in the course editor
   ///

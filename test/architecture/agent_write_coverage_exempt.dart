@@ -278,6 +278,7 @@ final exempt = <String, String>{
   // Inner steps.
   for (final method in const [
     'lib/features/buddies/data/repositories/buddy_affiliation_merge.dart:undoBuddyAffiliationMerge',
+    'lib/features/buddies/data/repositories/buddy_merge_course_instructors.dart:undoCourseInstructorMerge',
     'lib/features/buddies/data/repositories/buddy_merge_repository.dart:undoMerge',
     'lib/features/buddies/data/repositories/buddy_repository.dart:undoLegacyConversion',
     'lib/features/buddies/data/repositories/buddy_repository.dart:undoMerge',

@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/presentation/editing/course_edit_fields.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
@@ -78,17 +79,16 @@ void main() {
     final session = EditSession(course)
       ..set(courseNameField, ' Advanced ')
       ..set(courseLocationField, '  ')
-      ..set(courseCompletionDateField, null)
-      ..set(courseInstructorField, (id: null, name: 'Sam', number: null));
+      ..set(courseCompletionDateField, null);
 
     final applied = session.applyTo(course);
 
     expect(applied.name, 'Advanced');
     expect(applied.location, isNull);
     expect(applied.completionDate, isNull);
-    expect(applied.instructorId, isNull);
+    expect(applied.instructorId, 'b1');
     expect(applied.instructorName, 'Sam');
-    expect(applied.instructorNumber, isNull);
+    expect(applied.instructorNumber, '77');
     expect(applied.notes, 'Good');
     expect(applied.agency, 'padi');
     expect(applied.startDate, DateTime(2026, 3, 1));
@@ -100,8 +100,142 @@ void main() {
     expect(courseStartDateField.cardId, 'details');
     expect(courseCompletionDateField.cardId, 'details');
     expect(courseLocationField.cardId, 'details');
-    expect(courseInstructorField.cardId, 'instructor');
+    expect(courseInstructorsField.cardId, 'instructor');
     expect(courseNotesField.cardId, 'notes');
+  });
+
+  group('instructors (#5728)', () {
+    CourseInstructor entry(
+      String id, {
+      String? name,
+      String? number,
+      String? buddyId,
+      CourseInstructorRole role = CourseInstructorRole.instructor,
+      int sortOrder = 0,
+    }) => CourseInstructor(
+      id: id,
+      courseId: 'k1',
+      name: name,
+      number: number,
+      buddyId: buddyId,
+      role: role,
+      sortOrder: sortOrder,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
+    test('blank entries are dropped and positions renumbered', () {
+      final written = courseInstructorsField.write(course, (
+        base: const [],
+        entries: [
+          entry('blank', name: '  ', sortOrder: 4),
+          entry('m', name: ' Marco ', number: ' ', sortOrder: 7),
+          entry('s', name: 'Sam', role: CourseInstructorRole.diveMaster),
+        ],
+      ));
+      expect(written.instructors.map((e) => e.id), ['m', 's']);
+      expect(written.instructors.map((e) => e.sortOrder), [0, 1]);
+      expect(written.instructors.first.name, 'Marco');
+      expect(written.instructors.first.number, isNull);
+      expect(written.instructors.last.role, CourseInstructorRole.diveMaster);
+    });
+
+    test('equality ignores surrounding spaces, not roles', () {
+      bool same(List<CourseInstructor> a, List<CourseInstructor> b) =>
+          courseInstructorsField.equals!(
+            (base: const [], entries: a),
+            (base: const [], entries: b),
+          );
+      final a = [entry('m', name: 'Marco')];
+      expect(same(a, [entry('m', name: 'Marco  ')]), isTrue);
+      expect(
+        same(a, [
+          entry('m', name: 'Marco', role: CourseInstructorRole.diveMaster),
+        ]),
+        isFalse,
+      );
+      expect(same(a, const []), isFalse);
+    });
+
+    // A sync can store an entry while the card is open: the save must not
+    // delete what the diver never saw, only what they removed.
+    test('an entry stored during the sitting is kept', () {
+      final anna = entry('a', name: 'Anna');
+      final gone = entry('g', name: 'Gone');
+      final marco = entry('m', name: 'Marco');
+      final opened = course.copyWith(instructors: [anna, gone]);
+      final session = EditSession(opened)
+        ..set(courseInstructorsField, (
+          base: opened.instructors,
+          entries: [anna.copyWith(number: '5')],
+        ));
+
+      final saved = session.applyTo(
+        opened.copyWith(instructors: [anna, gone, marco]),
+      );
+
+      expect(saved.instructors.map((e) => e.id), ['a', 'm']);
+      expect(saved.instructors.first.number, '5');
+      expect(saved.instructors.map((e) => e.sortOrder), [0, 1]);
+    });
+
+    // An entry the diver left alone follows what a sync stored meanwhile:
+    // writing it back would undo the other device's change everywhere.
+    test('an entry left alone follows its stored copy', () {
+      final anna = entry('a', name: 'Anna');
+      final sam = entry('s', name: 'Sam', number: '1');
+      final gone = entry('g', name: 'Gone');
+      final opened = course.copyWith(instructors: [anna, sam, gone]);
+      final session = EditSession(opened)
+        ..set(courseInstructorsField, (
+          base: opened.instructors,
+          entries: [
+            anna.copyWith(number: '5'),
+            sam,
+            gone,
+          ],
+        ));
+
+      final saved = session.applyTo(
+        opened.copyWith(
+          instructors: [
+            anna,
+            sam.copyWith(number: '2'),
+          ],
+        ),
+      );
+
+      expect(saved.instructors.map((e) => (e.id, e.number)), [
+        ('a', '5'),
+        ('s', '2'),
+      ]);
+    });
+
+    test('an entry changed here is written though it was removed there', () {
+      final anna = entry('a', name: 'Anna');
+      final opened = course.copyWith(instructors: [anna]);
+      final session = EditSession(opened)
+        ..set(courseInstructorsField, (
+          base: opened.instructors,
+          entries: [anna.copyWith(number: '5')],
+        ));
+
+      final saved = session.applyTo(opened.copyWith(instructors: const []));
+
+      expect(saved.instructors.single.number, '5');
+    });
+
+    test('another field keeps the instructors', () {
+      final withList = course.copyWith(instructors: [entry('m', name: 'M')]);
+      final applied = (EditSession(
+        withList,
+      )..set(courseNotesField, 'Newer')).applyTo(withList);
+      expect(applied.instructors, withList.instructors);
+    });
+
+    test('the list belongs to the Instructors card', () {
+      expect(courseInstructorsField.cardId, 'instructor');
+    });
   });
 
   group('cost (#5912)', () {

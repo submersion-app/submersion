@@ -153,7 +153,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // idempotent, issue #5887).
     await _assertMediaDiverDismissalVideoPosition();
 
-    // v600 backstop: named dive profile chart presets (synced, idempotent,
+    // v620 backstop: named dive profile chart presets (synced, idempotent,
     // issue #5504).
     await _assertChartPresetSchema();
 

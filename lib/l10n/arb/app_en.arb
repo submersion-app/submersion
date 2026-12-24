@@ -4029,6 +4029,7 @@
   "courses_action_sort": "Sort",
   "courses_action_sortTitle": "Sort Courses",
   "courses_card_instructor": "Instructor: {name}",
+  "courses_card_instructorMore": "Instructor: {name} +{count}",
   "courses_card_started": "Started {date}",
   "courses_card_starts": "Starts {date}",
   "courses_detail_noTrainingDives": "No training dives linked yet",
@@ -4048,6 +4049,13 @@
   "courses_field_courseNameHint": "e.g. Open Water Diver",
   "courses_field_instructorName": "Instructor Name",
   "courses_field_instructorNumber": "Instructor Number",
+  "courses_section_instructors": "Instructors",
+  "courses_action_addInstructor": "Add instructor",
+  "courses_action_removeInstructor": "Remove instructor",
+  "courses_field_instructorRole": "Role",
+  "courses_instructorRole_instructor": "Instructor",
+  "courses_instructorRole_assistantInstructor": "Assistant instructor",
+  "courses_instructorRole_diveMaster": "Divemaster",
   "courses_field_linkCertificationsHint": "Link the certifications earned from this course",
   "@courses_field_linkCertificationsHint": {
     "description": "Hint under the Earned Certifications header in the course editor"
@@ -4178,6 +4186,17 @@
   "courses_title_new": "New Course",
   "courses_title_singular": "Course",
   "courses_validation_nameRequired": "Please enter a course name",
+  "@courses_card_instructorMore": {
+    "description": "A course list row's first instructor and how many others taught the course",
+    "placeholders": {
+      "name": {
+        "type": "Object"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
   "@courses_card_instructor": {
     "placeholders": {
       "name": {

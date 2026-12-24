@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v600: chart_presets, a diver's named dive profile chart presets
+/// Schema v620: chart_presets, a diver's named dive profile chart presets
 /// (issue #5504). A new synced table, so the sync floor holds.
 void main() {
   Future<List<String>> columns(AppDatabase db) async =>
@@ -16,13 +16,13 @@ void main() {
           .map((c) => c.read<String>('name'))
           .toList();
 
-  test('v600 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(600));
-    expect(AppDatabase.migrationVersions, contains(600));
+  test('v620 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(620));
+    expect(AppDatabase.migrationVersions, contains(620));
   });
 
   test('this rung did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(600));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(620));
   });
 
   test('a fresh database has the table and its index', () async {
@@ -56,8 +56,8 @@ void main() {
         },
       );
 
-  test('upgrading from v570 adds the table and its index', () async {
-    final db = AppDatabase(dbAt(570));
+  test('upgrading from v610 adds the table and its index', () async {
+    final db = AppDatabase(dbAt(610));
     addTearDown(db.close);
 
     expect(await columns(db), contains('config'));
@@ -75,7 +75,7 @@ void main() {
   );
 
   test('a database with no divers table opens without the table', () async {
-    final db = AppDatabase(dbAt(570, divers: false));
+    final db = AppDatabase(dbAt(610, divers: false));
     addTearDown(db.close);
 
     expect(await columns(db), isEmpty);

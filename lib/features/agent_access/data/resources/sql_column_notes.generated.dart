@@ -55,6 +55,12 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'due_offset_days': 'Days before trip start the item is due (14 = "two weeks out")',
     'section_id': 'The section this item is grouped under, if any',
   },
+  'course_instructors': {
+    'buddy_id': 'The buddy picked',
+    'name': 'The name written down, the snapshot that survives a buddy delete',
+    'number': 'The instructor\'s certification number',
+    'role': 'A CourseInstructorRole name: instructor, assistantInstructor or diveMaster',
+  },
   'course_requirements': {
     'completed_at': 'Unix ms, checklist',
     'equipment_id': 'the rebreather an hours-on-CCR requirement counts, null for any unit',

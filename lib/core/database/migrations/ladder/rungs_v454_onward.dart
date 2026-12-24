@@ -167,11 +167,24 @@ extension RungsFromV454 on AppDatabase {
     if (from < 590) await _assertAffiliationNumbersColumn();
     if (from < 590) await reportProgress();
 
-    // v600 (issue #5504): chart_presets, a diver's named dive profile chart
+    // v610 (issue #5728): course_instructors, everyone who taught a course.
+    // A new synced table, seeded with each course's single instructor under
+    // a deterministic id (courseInstructorLegacyId), so every device makes
+    // the same row. The schema is re-asserted in beforeOpen; the seed runs
+    // here only. The floor does not move. Renumbered from 476, 478, 540 and
+    // then 580 as main passed them: a database past a rung never runs it.
+    // Numbered 610: main holds 590, and an open PR claims 600.
+    if (from < 610) {
+      await _assertCourseInstructorSchema();
+      await _seedCourseInstructorsFromLegacy();
+    }
+    if (from < 610) await reportProgress();
+
+    // v620 (issue #5504): chart_presets, a diver's named dive profile chart
     // presets. A new synced table, re-asserted in beforeOpen. The floor
-    // does not move. Renumbered from 477, 494 and then 560 as main passed
-    // them.
-    if (from < 600) await _assertChartPresetSchema();
-    if (from < 600) await reportProgress();
+    // does not move. Renumbered from 477, 494, 560 and then 600 as main
+    // passed them.
+    if (from < 620) await _assertChartPresetSchema();
+    if (from < 620) await reportProgress();
   }
 }
