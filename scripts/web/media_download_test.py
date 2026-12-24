@@ -19,6 +19,7 @@ MINIO_* variables the smoke uses.
 """
 
 import os
+import sys
 import threading
 import time
 import uuid
@@ -48,9 +49,21 @@ ACCESS_KEY = os.environ.get("MINIO_ACCESS_KEY")
 SECRET_KEY = os.environ.get("MINIO_SECRET_KEY")
 
 
-# What the stand-in store holds: /file/0 downloads under the first name.
+# Playwright's own WebKit shell for Linux shows a followed link in the page
+# whenever the engine can display its type, attachment or not. Browsers people
+# use go by the attachment. So in that shell alone the test's videos get a type
+# nothing can display, and its links are followed like everyone else's.
+VIDEO = "video/mp4"
+UNSHOWABLE = "application/octet-stream"
+SHELL_SHOWS_VIDEOS_IN = "webkit" if sys.platform == "linux" else None
+
+# What the stand-in store holds: /video/0 downloads under the first name.
 LINKED_NAMES = ["GOPR 0012.MP4", "GOPR0013.MP4", "GOPR0014.MP4"]
-LINKED_FILES = {"/file/%d" % at: name for at, name in enumerate(LINKED_NAMES)}
+LINKED_FILES = {
+    "/%s/%d" % (folder, at): (name, mime)
+    for folder, mime in (("video", VIDEO), ("plain", UNSHOWABLE))
+    for at, name in enumerate(LINKED_NAMES)
+}
 
 
 class StoreHandler(server.BaseHTTPRequestHandler):
@@ -66,14 +79,14 @@ class StoreHandler(server.BaseHTTPRequestHandler):
         self.end_headers()
 
     def do_GET(self):  # noqa: N802 (stdlib name)
-        name = LINKED_FILES.get(self.path)
+        name, mime = LINKED_FILES.get(self.path, (None, None))
         # A store is not instant; the pause is what makes links collide.
         time.sleep(0.5)
         body = b"x" * 4096
         self.send_response(200 if name else 403)
         self._open_to_pages()
         if name:
-            self.send_header("Content-Type", "video/mp4")
+            self.send_header("Content-Type", mime)
             self.send_header(
                 "Content-Disposition", 'attachment; filename="%s"' % name
             )
@@ -143,9 +156,16 @@ def _wait_for_downloads(page, count):
     return sorted(download.suggested_filename for download in page.downloads)
 
 
+def _linked_type(page):
+    """The type to give a video this page is to follow a link to."""
+    engine = page.context.browser.browser_type.name
+    return UNSHOWABLE if engine == SHELL_SHOWS_VIDEOS_IN else VIDEO
+
+
 def test_checked_links_all_arrive(page, store):
-    for path in LINKED_FILES:
-        url = store + path
+    folder = "video" if _linked_type(page) == VIDEO else "plain"
+    for at in range(len(LINKED_NAMES)):
+        url = "%s/%s/%d" % (store, folder, at)
         assert page.evaluate("(url) => checkLink(url)", url) == 200
         page.evaluate("(url) => followLink(url)", url)
         page.wait_for_timeout(LINK_SPACING_MS)
@@ -187,7 +207,9 @@ def test_a_named_minio_link_downloads(page):
         region_name="us-east-1",
     )
     key = "download-test/%s.mp4" % uuid.uuid4().hex
-    s3.put_object(Bucket=BUCKET, Key=key, Body=b"x" * 4096, ContentType="video/mp4")
+    s3.put_object(
+        Bucket=BUCKET, Key=key, Body=b"x" * 4096, ContentType=_linked_type(page)
+    )
     try:
         # What attachmentDisposition gives for this name.
         disposition = (
