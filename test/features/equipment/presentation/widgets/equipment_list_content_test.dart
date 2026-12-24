@@ -927,7 +927,7 @@ void main() {
       );
     });
 
-    testWidgets('gear not owned is retired only from the kit (#3326)', (
+    testWidgets('gear not owned is retired from the kit and back (#3326)', (
       tester,
     ) async {
       for (final isActive in [false, true]) {
@@ -955,7 +955,7 @@ void main() {
                   find.byKey(ValueKey('selection_action_$action')),
                 )
                 .onPressed,
-            action == 'retire' && isActive ? isNotNull : isNull,
+            (action == 'retire') == isActive ? isNotNull : isNull,
             reason: '$action, isActive $isActive',
           );
         }

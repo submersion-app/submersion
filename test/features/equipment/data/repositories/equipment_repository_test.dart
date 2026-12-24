@@ -575,14 +575,27 @@ void main() {
         );
       });
 
-      test('reactivate leaves the row alone', () async {
+      test('retire only turns its switch off', () async {
+        final item = await rental('Training Suit', isActive: true);
+
+        await repository.retireEquipment(item.id);
+
+        final stored = await repository.getEquipmentById(item.id);
+        expect(stored!.status, EquipmentStatus.rental);
+        expect(stored.isActive, isFalse);
+        // It was never the diver's, so it has no day it left them.
+        expect(stored.ownershipEndDate, isNull);
+      });
+
+      test('reactivate turns its switch back on, never owned gear', () async {
         final item = await rental('Rental BCD');
 
         await repository.reactivateEquipment(item.id);
 
         final stored = await repository.getEquipmentById(item.id);
         expect(stored!.status, EquipmentStatus.rental);
-        expect(stored.isActive, isFalse);
+        expect(stored.isActive, isTrue);
+        expect(stored.purchaseDate, isNull);
       });
     });
 

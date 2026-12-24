@@ -126,24 +126,44 @@ void main() {
 
   final statusField = find.byKey(const ValueKey('gear-edit-status'));
 
+  List<EquipmentStatus?> offered(WidgetTester tester) => tester
+      .widget<DropdownButton<EquipmentStatus>>(
+        find.descendant(
+          of: statusField,
+          matching: find.byType(DropdownButton<EquipmentStatus>),
+        ),
+      )
+      .items!
+      .map((i) => i.value)
+      .toList();
+
   testWidgets('the status list offers Rental right after Spare', (
     tester,
   ) async {
     await pumpEditor(tester, suit);
-    final items = tester
-        .widget<DropdownButton<EquipmentStatus>>(
-          find.descendant(
-            of: statusField,
-            matching: find.byType(DropdownButton<EquipmentStatus>),
-          ),
-        )
-        .items!
-        .map((i) => i.value)
-        .toList();
+    final items = offered(tester);
     expect(
       items.indexOf(EquipmentStatus.rental),
       items.indexOf(EquipmentStatus.spare) + 1,
     );
+  });
+
+  // Retiring such gear is turning its switch off (issue #3326).
+  testWidgets('Retired is offered only while the gear is the diver\'s', (
+    tester,
+  ) async {
+    await pumpEditor(tester, suit.copyWith(status: EquipmentStatus.rental));
+    expect(
+      offered(tester),
+      EquipmentStatus.values.where((s) => s != EquipmentStatus.retired),
+    );
+
+    await tester.tap(statusField);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Active').last);
+    await tester.pumpAndSettle();
+
+    expect(offered(tester), EquipmentStatus.values);
   });
 
   testWidgets('picking Rental explains it, and keeps the item in the kit', (

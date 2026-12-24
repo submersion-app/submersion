@@ -967,7 +967,9 @@ class EquipmentRepository {
     }
   }
 
-  /// Retire equipment
+  /// Retire equipment. For gear the diver does not own (issue #3326) that is
+  /// turning its Keep with my gear switch off: it stays not owned, and has no
+  /// day it left them.
   Future<void> retireEquipment(String id) async {
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -983,32 +985,38 @@ class EquipmentRepository {
         )..where((t) => t.id.equals(id))).getSingleOrNull();
         // An item gone already (deleted by a sync) gets no orphan date.
         if (before == null) return false;
+        final notOwned = before.status == EquipmentStatus.rental.name;
         final rows =
             await (_db.update(
               _db.equipment,
             )..where((t) => t.id.equals(id))).write(
               EquipmentCompanion(
                 isActive: const Value(false),
-                status: Value(EquipmentStatus.retired.name),
+                status: notOwned
+                    ? const Value.absent()
+                    : Value(EquipmentStatus.retired.name),
                 updatedAt: Value(now),
               ),
             );
         if (rows == 0) return false;
-        // A date on gear that was already gone (Lost, then retired) is the
-        // real one; on gear still owned it is stale (issue #5588).
-        final beforeStatus = EquipmentStatus.values.asNameMap()[before.status];
-        await _stampOwnershipEnd(
-          id,
-          now,
-          keepExisting:
-              beforeStatus != null &&
-              endsOwnership(
-                EquipmentItem.effectiveStatusOf(
-                  beforeStatus,
-                  isActive: before.isActive,
+        if (!notOwned) {
+          // A date on gear that was already gone (Lost, then retired) is the
+          // real one; on gear still owned it is stale (issue #5588).
+          final beforeStatus = EquipmentStatus.values
+              .asNameMap()[before.status];
+          await _stampOwnershipEnd(
+            id,
+            now,
+            keepExisting:
+                beforeStatus != null &&
+                endsOwnership(
+                  EquipmentItem.effectiveStatusOf(
+                    beforeStatus,
+                    isActive: before.isActive,
+                  ),
                 ),
-              ),
-        );
+          );
+        }
         // Retiring is a real edit to the row, so it has to be staged for
         // sync like create/update -- otherwise the item stays active on
         // every other device, which now also hides it from the active-gear
@@ -1205,7 +1213,8 @@ class EquipmentRepository {
     });
   }
 
-  /// Reactivate equipment
+  /// Reactivate equipment. For gear the diver does not own (issue #3326) that
+  /// is turning its Keep with my gear switch on; it stays not owned.
   Future<void> reactivateEquipment(String id) async {
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
@@ -1219,12 +1228,8 @@ class EquipmentRepository {
       )..where((t) => t.id.equals(id))).getSingleOrNull();
       // Wanted gear is not owned yet (#2025): reactivating would leave a
       // wishlist row flagged active. Buying it is the header block's Mark
-      // purchased, saved with the item's sitting. Gear not owned (#3326)
-      // was never retired: its own switch puts it with the diver's gear, and
-      // I own it now makes it theirs.
-      if (current == null ||
-          current.status == EquipmentStatus.wanted.name ||
-          current.status == EquipmentStatus.rental.name) {
+      // purchased, saved with the item's sitting.
+      if (current == null || current.status == EquipmentStatus.wanted.name) {
         return;
       }
       final clearsTerminalStatus =

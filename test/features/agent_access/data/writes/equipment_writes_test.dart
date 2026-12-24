@@ -132,6 +132,29 @@ void main() {
     }
   });
 
+  // Retiring such gear turns its switch off, which only the diver does, and
+  // a plan must not name a status that would not be stored.
+  test('gear not owned is not retired by a write (#3326)', () async {
+    final id = await created({
+      'name': 'Club wing',
+      'type': 'wing',
+      'status': 'rental',
+    });
+
+    final plan = await h.preview([
+      updateOp('equipment', id, {'status': 'retired'}),
+    ]);
+
+    final block = plan.items.single.block!;
+    expect(block.reason, BlockReason.invalidValue);
+    expect(block.detail, contains('Keep with my gear'));
+    // Other writes to it still go through.
+    await h.run([
+      updateOp('equipment', id, {'notes': 'Returned'}),
+    ]);
+    expect((await doc(id))['status'], 'rental');
+  });
+
   test('a new item lists the currency it starts in', () async {
     final plan = await h.preview([
       createOp('equipment', {'name': 'Fins', 'type': 'fins'}),

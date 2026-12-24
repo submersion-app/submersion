@@ -236,6 +236,20 @@ PlanBlock? parentProblem(
   return null;
 }
 
+/// Why gear stored as [stored] cannot be set to [next], or null. Retiring
+/// gear the diver does not own turns its Keep with my gear switch off and
+/// leaves the status (#3326), so a plan naming Retired would show the diver a
+/// status that is not stored.
+PlanBlock? statusProblem({required String? stored, required String? next}) =>
+    stored == EquipmentStatus.rental.name &&
+        next == EquipmentStatus.retired.name
+    ? const PlanBlock(
+        BlockReason.invalidValue,
+        'status: gear the diver does not own is not retired. The diver takes '
+        'it out of their gear with its Keep with my gear switch.',
+      )
+    : null;
+
 /// [current] with [values] applied as the edit page saves an item: status
 /// decides whether it is in the kit, taking it out of wanted fills an empty
 /// purchase date as Mark purchased does, as does gear not owned becoming the

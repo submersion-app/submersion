@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/presentation/providers/device_item_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_bulk_merge.dart';
 import 'package:submersion/core/theme/spacing.dart';
@@ -673,8 +674,8 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
         icon: Icons.archive,
         label: context.l10n.equipment_menu_retireEquipment,
         // Gear on the wishlist (#2025) cannot be retired, even on an imported
-        // row whose isActive was left true. Gear not owned (#3326) can while
-        // it is kept with the diver's own.
+        // row whose isActive was left true. Retiring gear not owned (#3326)
+        // stops keeping it with the diver's own, so it can while it is.
         isEnabled: (ids) =>
             everyChecked(ids, (e) => e.isActive && !e.isOutsideKit),
         onInvoke: () => _applyRetirement(retire: true),
@@ -683,11 +684,13 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
         id: 'reactivate',
         icon: Icons.unarchive,
         label: context.l10n.equipment_menu_reactivate,
-        // Wanted and not owned gear is inactive too, but getting it is not
-        // reactivating it (#2025, #3326): the detail page's Mark as
-        // purchased and I own it now do that.
-        isEnabled: (ids) =>
-            everyChecked(ids, (e) => !e.isActive && !e.isOutsideKit),
+        // Wanted gear is inactive too, but getting it is not reactivating it
+        // (#2025): the detail page's Mark as purchased does that. Gear not
+        // owned (#3326) goes back with the diver's own, still not owned.
+        isEnabled: (ids) => everyChecked(
+          ids,
+          (e) => !e.isActive && e.status != EquipmentStatus.wanted,
+        ),
         onInvoke: () => _applyRetirement(retire: false),
       ),
       BulkAction(

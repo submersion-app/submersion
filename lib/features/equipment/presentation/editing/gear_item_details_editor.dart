@@ -257,10 +257,12 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
               ),
               items: [
                 for (final status in EquipmentStatus.values)
-                  DropdownMenuItem(
-                    value: status,
-                    child: Text(status.localizedName(l10n)),
-                  ),
+                  // Gear not owned is retired by the switch below (#3326).
+                  if (!notOwned || status != EquipmentStatus.retired)
+                    DropdownMenuItem(
+                      value: status,
+                      child: Text(status.localizedName(l10n)),
+                    ),
               ],
               // With it when the item left the diver's hands (issue #5588).
               onChanged: (value) {

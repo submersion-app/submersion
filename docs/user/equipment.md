@@ -220,6 +220,10 @@ Gear added this way starts with the switch off. Gear you set to **Not owned** on
 its own page starts with it on. Turning the switch off removes nothing: sets and
 trips that name the item skip it until you turn it on again.
 
+Gear you do not own has no **Retired** status, because it was never yours to
+retire. In the Equipment list, **Retire Equipment** turns the switch off for the
+items you select and **Reactivate** turns it on. Both leave them **Not owned**.
+
 The dive lists the item with a **Not owned** badge and where it came from. You
 can check it in like your own gear, to note how it fitted or what was wrong with
 it. A regulator you do not own can also be chosen on a cylinder.

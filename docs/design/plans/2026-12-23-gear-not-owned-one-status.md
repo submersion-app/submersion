@@ -337,6 +337,10 @@ expect(apart.effectiveStatus, EquipmentStatus.rental); // not retired
   that commit: merge #6110's last head if it moved, then merge `S^`. If
   `git diff S $(git merge-tree --write-tree S^ <#6110's last head>)` is empty,
   record it with `git merge -s ours S`; if not, merge `S` and resolve by hand.
-  Then merge the rest of main, and analyze before running tests.
+  Then merge the rest of main, and analyze before running tests. #6110's last
+  commits keep a retired rental as `rental` reading Retired, in
+  `retireEquipment`, `gearStatusField`, the agent's `nextItem` and
+  `docs/user/equipment.md`. Take this branch's side in each: Retire moves the
+  switch (spec, "Retire and Reactivate move the switch").
 - [ ] **Step 4: Ask before pushing.** Then open the pull request with
   `Closes #3326`, the pictures, and the same release as #6110.

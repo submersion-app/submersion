@@ -274,9 +274,14 @@ Traps found while building the first version, which still hold:
 - The Retired filter never includes them (`_retiredView` in
   `equipment_filter_query.dart`, `getRetiredEquipment`,
   `getEquipmentByStatus(retired)`, `departedStatusOf`).
-- **Retire** is offered for an item with the switch on, and not with it off.
-  **Reactivate** is offered for neither. A retired rental reads Retired and is no
-  longer known to be a rental, as #6110 accepts.
+- **Retire and Reactivate move the switch** (decided 2026-12-24). Retire turns
+  it off, Reactivate turns it on, and each is offered only when it would change
+  something. The status stays Not owned and no **Retired on** date is set, so
+  gear that is not the diver's never comes back as theirs. Retired is left out
+  of the status list while the item is Not owned, and an agent write that sets
+  it is refused with the reason, since the plan the diver approves would
+  otherwise name a status that is not stored. A rental retired in #6110 is
+  stored the same way, so it needs no conversion.
 - **Save as set** leaves out items with the switch off and says how many it left
   out. With nothing else on the dive, the button is disabled.
 
@@ -323,7 +328,9 @@ top of them:
 - **I own it now**: becomes Active, sets an empty purchase date, keeps an
   existing one, and has its default service clocks, not overdue. The same for a
   status changed by hand and by an agent write.
-- An agent status write leaves the switch of an item already Not owned alone.
+- An agent status write leaves the switch of an item already Not owned alone,
+  and one that sets Retired on such an item is refused.
+- Retire and Reactivate on an item Not owned move the switch alone.
 - Devices: a download from a computer or transmitter already logged as Not owned
   keeps that one item, its status and its switch.
 - UDDF and CSV: the status, the switch both ways, and "From" survive an export
