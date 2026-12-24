@@ -69062,7 +69062,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'Le tue immersioni sono salvate solo nell\'account che scegli. Submersion non ha un server proprio.';
+      'Le tue immersioni sono salvate solo nell\'account che scegli. Non vengono mai inviate a un server di Submersion.';
 
   @override
   String get settings_setUpDevice_account_backupFile =>

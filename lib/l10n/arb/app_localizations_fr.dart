@@ -69182,7 +69182,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'Vos plongées sont stockées uniquement dans le compte que vous choisissez. Submersion n\'a pas de serveur à lui.';
+      'Vos plongées sont stockées uniquement dans le compte que vous choisissez. Elles ne sont jamais envoyées à un serveur de Submersion.';
 
   @override
   String get settings_setUpDevice_account_backupFile =>

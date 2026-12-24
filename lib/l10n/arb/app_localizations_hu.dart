@@ -68651,7 +68651,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'A merülései csak az Ön által választott fiókban tárolódnak. A Submersionnek nincs saját szervere.';
+      'A merülései csak az Ön által választott fiókban tárolódnak. Soha nem kerülnek a Submersion szerverére.';
 
   @override
   String get settings_setUpDevice_account_backupFile =>

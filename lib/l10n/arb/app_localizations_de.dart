@@ -68904,7 +68904,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'Deine Tauchgänge werden nur in dem Konto gespeichert, das du wählst. Submersion hat keinen eigenen Server.';
+      'Deine Tauchgänge werden nur in dem Konto gespeichert, das du wählst. Sie werden nie an einen Submersion-Server gesendet.';
 
   @override
   String get settings_setUpDevice_account_backupFile =>

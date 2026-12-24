@@ -19848,7 +19848,7 @@
   "settings_setUpDevice_notNow": "Niet nu",
   "settings_setUpDevice_skip": "Overslaan",
   "settings_setUpDevice_account_title": "Waar moet Submersion je gegevens bewaren?",
-  "settings_setUpDevice_account_note": "Je duiken worden alleen opgeslagen in het account dat je kiest. Submersion heeft geen eigen server.",
+  "settings_setUpDevice_account_note": "Je duiken worden alleen opgeslagen in het account dat je kiest. Ze worden nooit naar een server van Submersion gestuurd.",
   "settings_setUpDevice_account_backupFile": "Ik heb in plaats daarvan een back-upbestand",
   "settings_setUpDevice_offer_icloud": "Gebruikt je Apple ID. Je hoeft nergens in te loggen.",
   "settings_setUpDevice_offer_googleDrive": "Inloggen met Google",

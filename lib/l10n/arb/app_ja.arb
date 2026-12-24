@@ -19972,7 +19972,7 @@
   "settings_setUpDevice_notNow": "後で",
   "settings_setUpDevice_skip": "スキップ",
   "settings_setUpDevice_account_title": "Submersionのデータをどこに保存しますか？",
-  "settings_setUpDevice_account_note": "ダイブは選択したアカウントにのみ保存されます。Submersionは独自のサーバーを持っていません。",
+  "settings_setUpDevice_account_note": "ダイブは選択したアカウントにのみ保存されます。Submersionのサーバーに送信されることはありません。",
   "settings_setUpDevice_account_backupFile": "代わりにバックアップファイルを使う",
   "settings_setUpDevice_offer_icloud": "Apple IDを使用します。サインインは不要です。",
   "settings_setUpDevice_offer_googleDrive": "Googleでサインイン",

@@ -69024,7 +69024,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'Os seus mergulhos são guardados apenas na conta que escolher. O Submersion não tem servidor próprio.';
+      'Os seus mergulhos são guardados apenas na conta que escolher. Nunca são enviados para um servidor do Submersion.';
 
   @override
   String get settings_setUpDevice_account_backupFile =>

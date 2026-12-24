@@ -64811,7 +64811,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      '你的潜水记录只保存在你选择的账户中。Submersion 没有自己的服务器。';
+      '你的潜水记录只保存在你选择的账户中。它们绝不会发送到 Submersion 的服务器。';
 
   @override
   String get settings_setUpDevice_account_backupFile => '我有备份文件';

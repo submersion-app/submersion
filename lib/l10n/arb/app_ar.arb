@@ -19848,7 +19848,7 @@
   "settings_setUpDevice_notNow": "ليس الآن",
   "settings_setUpDevice_skip": "تخطٍّ",
   "settings_setUpDevice_account_title": "أين يحفظ Submersion بياناتك؟",
-  "settings_setUpDevice_account_note": "تُحفظ غطساتك في الحساب الذي تختاره فقط. لا يملك Submersion خادمًا خاصًا به.",
+  "settings_setUpDevice_account_note": "تُحفظ غطساتك في الحساب الذي تختاره فقط. ولا تُرسل أبدًا إلى خادم تابع لـ Submersion.",
   "settings_setUpDevice_account_backupFile": "لديّ ملف نسخة احتياطية بدلًا من ذلك",
   "settings_setUpDevice_offer_icloud": "يستخدم معرّف Apple الخاص بك. لا حاجة لتسجيل الدخول.",
   "settings_setUpDevice_offer_googleDrive": "سجّل الدخول باستخدام Google",

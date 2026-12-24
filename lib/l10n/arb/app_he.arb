@@ -19848,7 +19848,7 @@
   "settings_setUpDevice_notNow": "לא עכשיו",
   "settings_setUpDevice_skip": "דילוג",
   "settings_setUpDevice_account_title": "היכן ש-Submersion ישמור את הנתונים שלך?",
-  "settings_setUpDevice_account_note": "הצלילות שלך נשמרות רק בחשבון שבחרת. ל-Submersion אין שרת משלה.",
+  "settings_setUpDevice_account_note": "הצלילות שלך נשמרות רק בחשבון שבחרת. הן לעולם אינן נשלחות לשרת של Submersion.",
   "settings_setUpDevice_account_backupFile": "יש לי קובץ גיבוי במקום",
   "settings_setUpDevice_offer_icloud": "משתמש ב-Apple ID שלך. אין צורך להתחבר.",
   "settings_setUpDevice_offer_googleDrive": "התחברות עם Google",

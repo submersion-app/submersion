@@ -66171,7 +66171,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'ダイブは選択したアカウントにのみ保存されます。Submersionは独自のサーバーを持っていません。';
+      'ダイブは選択したアカウントにのみ保存されます。Submersionのサーバーに送信されることはありません。';
 
   @override
   String get settings_setUpDevice_account_backupFile => '代わりにバックアップファイルを使う';

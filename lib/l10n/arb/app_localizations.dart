@@ -107417,7 +107417,7 @@ abstract class AppLocalizations {
   /// Note under the accounts in setup step 1
   ///
   /// In en, this message translates to:
-  /// **'Your dives are stored only in the account you choose. Submersion has no server of its own.'**
+  /// **'Your dives are stored only in the account you choose. They are never sent to a Submersion server.'**
   String get settings_setUpDevice_account_note;
 
   /// Link in setup step 1 that restores from a backup file instead

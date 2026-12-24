@@ -70211,7 +70211,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'تُحفظ غطساتك في الحساب الذي تختاره فقط. لا يملك Submersion خادمًا خاصًا به.';
+      'تُحفظ غطساتك في الحساب الذي تختاره فقط. ولا تُرسل أبدًا إلى خادم تابع لـ Submersion.';
 
   @override
   String get settings_setUpDevice_account_backupFile =>

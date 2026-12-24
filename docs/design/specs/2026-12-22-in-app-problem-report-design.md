@@ -52,7 +52,8 @@ makes earlier answers harder to fix.
 
 The relay address is one constant in the app. While it is empty, both entry
 points keep opening GitHub as today, so the app PR can merge before the relay is
-live. Setting the address turns the feature on. (Call)
+live. Setting the address turns the feature on. (Call) The relay went live before
+the app PR merged, so that PR sets the address itself.
 
 ## App
 

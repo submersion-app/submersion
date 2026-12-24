@@ -14,6 +14,16 @@ void main() {
     return container;
   }
 
+  test('the app ships with the address of the live relay', () {
+    final shipped = ProviderContainer();
+    addTearDown(shipped.dispose);
+
+    expect(
+      shipped.read(reportRelayUriProvider),
+      Uri.parse('https://report.submersion.app'),
+    );
+  });
+
   test('a relay address gives a client and a store', () {
     final live = container(Uri.parse('https://relay.test'));
 

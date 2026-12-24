@@ -19848,7 +19848,7 @@
   "settings_setUpDevice_notNow": "Pas maintenant",
   "settings_setUpDevice_skip": "Ignorer",
   "settings_setUpDevice_account_title": "Où Submersion doit-il conserver vos données ?",
-  "settings_setUpDevice_account_note": "Vos plongées sont stockées uniquement dans le compte que vous choisissez. Submersion n'a pas de serveur à lui.",
+  "settings_setUpDevice_account_note": "Vos plongées sont stockées uniquement dans le compte que vous choisissez. Elles ne sont jamais envoyées à un serveur de Submersion.",
   "settings_setUpDevice_account_backupFile": "J'ai plutôt un fichier de sauvegarde",
   "settings_setUpDevice_offer_icloud": "Utilise votre identifiant Apple. Rien à quoi se connecter.",
   "settings_setUpDevice_offer_googleDrive": "Se connecter avec Google",

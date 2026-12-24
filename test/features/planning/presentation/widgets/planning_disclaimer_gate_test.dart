@@ -1,14 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_disclaimer_gate.dart';
+import 'package:submersion/features/problem_report/presentation/pages/problem_report_page.dart';
+import 'package:submersion/features/problem_report/presentation/problem_report_routes.dart';
+import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
+import '../../../problem_report/support/fake_report_relay.dart';
+import '../../../problem_report/support/problem_report_harness.dart';
 
 void main() {
   Future<MockSettingsNotifier> pump(
@@ -173,26 +178,50 @@ void main() {
     expect(find.text('Planning Tools Disclaimer'), findsOneWidget);
   });
 
-  // launchReportIssue (about_links.dart) has its own coverage for the
-  // launch/fallback branches; this just checks the button is wired up and
-  // tapping it is not a way to dismiss the still-unconfirmed dialog.
-  testWidgets('tapping Report an Issue does not dismiss the dialog', (
+  // The form has its own tests; this checks that the button opens it and that
+  // doing so is not a way past the still-unconfirmed notice.
+  testWidgets('Report a problem opens the form over the notice', (
     tester,
   ) async {
-    // A launch that succeeds, so the Linux opener chain behind it never
-    // shells out on CI.
-    const channel = MethodChannel('plugins.flutter.io/url_launcher');
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(channel, (call) async => true);
-    addTearDown(
-      () => TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(channel, null),
+    final base = await getBaseOverrides(
+      settingsNotifier: MockSettingsNotifier(
+        const AppSettings(hasAcceptedPlanningDisclaimer: false),
+      ),
     );
-    await pump(tester, hasAcceptedPlanningDisclaimer: false);
-
-    await tester.tap(find.text('Report an Issue'));
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) =>
+              const PlanningDisclaimerGate(child: Text('planning tools')),
+        ),
+        ...problemReportRoutes(),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      testAppRouter(
+        router: router,
+        locale: const Locale('en'),
+        overrides: [
+          ...base.cast(),
+          problemReportStoreProvider.overrideWithValue(MemoryReportStore()),
+          reportRelayClientProvider.overrideWithValue(FakeReportRelay()),
+          reportEnvironmentProvider.overrideWith(
+            (ref) async => fakeEnvironment,
+          ),
+        ],
+      ),
+    );
     await tester.pumpAndSettle();
 
+    await tester.tap(find.text('Report a problem'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ProblemReportPage), findsOneWidget);
+
+    router.pop();
+    await tester.pumpAndSettle();
+    expect(find.byType(ProblemReportPage), findsNothing);
     expect(find.text('Planning Tools Disclaimer'), findsOneWidget);
   });
 }

@@ -68627,7 +68627,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'Je duiken worden alleen opgeslagen in het account dat je kiest. Submersion heeft geen eigen server.';
+      'Je duiken worden alleen opgeslagen in het account dat je kiest. Ze worden nooit naar een server van Submersion gestuurd.';
 
   @override
   String get settings_setUpDevice_account_backupFile =>

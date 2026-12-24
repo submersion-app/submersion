@@ -117,4 +117,4 @@ Order: validate, compare hash, request cap, block, existing report ID, publish l
 - [ ] **Step 1:** Write `docs/setup.md`: the GitHub App's permissions (Issues read and write), webhook events (`issues`), secrets, custom domain and labels.
 - [ ] **Step 2:** The maintainer completes the setup, pointed at a scratch repository first.
 - [ ] **Step 3:** Send a report holding `@name`, `#1`, a link and `</pre>`. Confirm on GitHub that nothing is linked, formatted or notified. Send it again; confirm no second issue. Block, unblock, comment, close, Remove.
-- [ ] **Step 4:** Point it at `submersion-app/submersion`. A separate app PR then sets `reportRelayUrl` to `https://report.submersion.app`.
+- [ ] **Step 4:** Point it at `submersion-app/submersion`. Done on 2026-12-24, before the app PR merged, so that PR sets `reportRelayUrl` to `https://report.submersion.app` itself.

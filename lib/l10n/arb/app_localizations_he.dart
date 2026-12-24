@@ -67625,7 +67625,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get settings_setUpDevice_account_note =>
-      'הצלילות שלך נשמרות רק בחשבון שבחרת. ל-Submersion אין שרת משלה.';
+      'הצלילות שלך נשמרות רק בחשבון שבחרת. הן לעולם אינן נשלחות לשרת של Submersion.';
 
   @override
   String get settings_setUpDevice_account_backupFile =>
