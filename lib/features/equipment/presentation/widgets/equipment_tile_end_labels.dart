@@ -76,7 +76,7 @@ EquipmentEndLabels equipmentEndLabels(
       : dueClock?.status.severity == ServiceClockSeverity.overdue;
   final worstClock = source == BadgeSource.finding ? null : dueClock;
   final finding = source == BadgeSource.finding ? shownFinding : null;
-  final firmwareUpdate = hasFirmwareUpdate(ref, item.id);
+  final firmwareUpdate = !item.isRental && hasFirmwareUpdate(ref, item.id);
 
   // Every label here is one line: each is width-capped at the end of its
   // line, so a wrapped label would push the card taller than its text.

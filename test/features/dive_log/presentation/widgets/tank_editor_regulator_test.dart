@@ -346,6 +346,30 @@ void main() {
       expect(changed?.regulatorEquipmentId, 'reg-rental');
     });
 
+    testWidgets('one kept with the diver\'s gear is among it, and marked', (
+      tester,
+    ) async {
+      await _pump(
+        tester,
+        equipment: [
+          rental,
+          rental.copyWith(id: 'reg-kept', name: 'Club reg', isActive: true),
+          _apeks,
+        ],
+      );
+      await _openRegulatorPicker(tester);
+
+      final kept = find.textContaining(
+        'Club reg · Not owned',
+        findRichText: true,
+      );
+      expect(kept.hitTestable(), findsOneWidget);
+      expect(
+        tester.getTopLeft(kept.last).dy,
+        lessThan(tester.getTopLeft(rentalOption.last).dy),
+      );
+    });
+
     testWidgets('are offered to a diver who owns none', (tester) async {
       await _pump(tester, equipment: const [rental]);
       await _openRegulatorPicker(tester);

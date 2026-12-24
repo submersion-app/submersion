@@ -16,6 +16,7 @@ import 'package:submersion/features/equipment/domain/models/equipment_picker_fil
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/not_owned_gear_provider.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_owner_chip.dart';
+import 'package:submersion/features/equipment/presentation/widgets/not_owned_badge.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -209,6 +210,56 @@ void main() {
     expect(find.text('Fins · From Reef Divers · 4 dives'), findsOneWidget);
     // Never used, and from nowhere in particular: the type alone.
     expect(find.text('BCD'), findsOneWidget);
+  });
+
+  // One kept with the diver's own gear, so the kit's provider lists it.
+  final kept = _rental(
+    'kept',
+    name: 'Training BCD',
+    type: EquipmentType.bcd,
+  ).copyWith(isActive: true);
+  Finder inRow(String name, Type type) => find.descendant(
+    of: find.widgetWithText(CheckboxListTile, name),
+    matching: find.byType(type),
+  );
+
+  testWidgets('one kept with the diver\'s gear is there, marked', (
+    tester,
+  ) async {
+    await open(tester, owned: [_reg, kept], rentals: _rentals(1));
+
+    expect(find.text('Training BCD'), findsOneWidget);
+    // The section's title is a third "Not owned", after the kept one's badge.
+    expect(
+      top(tester, find.text('Training BCD')),
+      lessThan(top(tester, find.text('Not owned').last)),
+    );
+    expect(inRow('Training BCD', NotOwnedBadge), findsOneWidget);
+    expect(inRow('Training BCD', ServiceStatusIndicatorFor), findsNothing);
+    expect(inRow('Apeks Reg', NotOwnedBadge), findsNothing);
+    // Its section says it already.
+    expect(inRow('Rental 1', NotOwnedBadge), findsNothing);
+  });
+
+  testWidgets('the Not owned filter lists both kinds, once each', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      owned: [_reg, kept],
+      rentals: _rentals(1),
+      filter: const EquipmentPickerFilter(status: EquipmentStatus.rental),
+    );
+    expect(find.text('Training BCD'), findsOneWidget);
+    expect(find.text('Rental 1'), findsOneWidget);
+    expect(find.text('Apeks Reg'), findsNothing);
+  });
+
+  testWidgets('a planner or a trip offers the kept one alone', (tester) async {
+    await open(tester, owned: [_reg, kept], rentals: _rentals(1), offer: false);
+    expect(find.text('Training BCD'), findsOneWidget);
+    expect(inRow('Training BCD', NotOwnedBadge), findsOneWidget);
+    expect(find.text('Rental 1'), findsNothing);
   });
 
   testWidgets('five show, then all of them', (tester) async {

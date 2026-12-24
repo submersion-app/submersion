@@ -26,6 +26,7 @@ import 'package:submersion/features/equipment/presentation/widgets/equipment_typ
 import 'package:submersion/shared/widgets/collapsible_group_header.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_owner_chip.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_picker_filter_sheet.dart';
+import 'package:submersion/features/equipment/presentation/widgets/not_owned_badge.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/max_width_fraction.dart';
@@ -187,13 +188,15 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
       subtitle: subtitle,
       // Capped so a rollup label naming a long part cannot take the row
       // from the title (issue #1981).
-      trailing: MaxWidthFraction(
-        fraction: kListTileTrailingMaxWidthFraction,
-        child: ServiceStatusIndicatorFor(
-          equipmentId: item.id,
-          density: ServiceIndicatorDensity.compact,
-        ),
-      ),
+      trailing: item.isRental
+          ? null
+          : MaxWidthFraction(
+              fraction: kListTileTrailingMaxWidthFraction,
+              child: ServiceStatusIndicatorFor(
+                equipmentId: item.id,
+                density: ServiceIndicatorDensity.compact,
+              ),
+            ),
       onTap: () => widget.onEquipmentSelected!(item),
     );
   }
@@ -206,7 +209,7 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
     EquipmentItem item, {
     required bool showTypeLabel,
     required bool showOwner,
-    bool showService = true,
+    bool inNotOwnedSection = false,
   }) {
     final overlapNote = widget.overlapNote;
     final all = [
@@ -217,8 +220,11 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
     ];
     final text = all.isEmpty ? null : Text(all.join(' · '));
     final note = overlapNote?.call(item.id);
-    final serviceBelow = _multiSelect && showService;
-    if (!showOwner && note == null && !serviceBelow) return text;
+    // Its service is its owner's business (#3326), and its section's title
+    // says it is not owned.
+    final serviceBelow = _multiSelect && !item.isRental;
+    final badge = item.isRental && !inNotOwnedSection;
+    if (!showOwner && note == null && !serviceBelow && !badge) return text;
     // Another profile's shared gear names its owner (issue #2046). Below the
     // text, as on the equipment list, so the width-capped trailing column
     // keeps only the service indicator (issue #1981).
@@ -226,6 +232,7 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (badge) const NotOwnedBadge(),
         ?text,
         // The checkbox has the trailing slot, so the service status sits
         // under the name, as in the add-components sheet.
@@ -632,8 +639,7 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
                         activeDiverId,
                         multipleDivers: multipleDivers,
                       ),
-                      // Its service is its owner's business.
-                      showService: false,
+                      inNotOwnedSection: true,
                     ),
                   ),
                   _OwnerHeaderRow() || _HeaderRow() => _foldHeader(

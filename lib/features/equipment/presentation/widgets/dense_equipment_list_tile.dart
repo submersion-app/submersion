@@ -62,14 +62,17 @@ class DenseEquipmentListTile extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // The rollup (issue #1487): a due part lights its assembly.
-    final rollup = ref
-        .watch(
-          rollupInstalledParts
-              ? equipmentAssemblyRollupClockProvider
-              : equipmentRollupClockProvider,
-        )
-        .value?[item.id];
+    // The rollup (issue #1487): a due part lights its assembly, except one
+    // the diver does not own (#3326), whose status holds the slot.
+    final rollup = item.isRental
+        ? null
+        : ref
+              .watch(
+                rollupInstalledParts
+                    ? equipmentAssemblyRollupClockProvider
+                    : equipmentRollupClockProvider,
+              )
+              .value?[item.id];
     final worstClock =
         rollup == null || rollup.status.severity == ServiceClockSeverity.ok
         ? null

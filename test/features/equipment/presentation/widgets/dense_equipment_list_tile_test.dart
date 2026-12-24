@@ -403,4 +403,29 @@ void main() {
     // The finding's label is the one text the two rows do not share.
     expect(owned.difference(rental), hasLength(1));
   });
+
+  testWidgets('gear not owned says so over a due part, kept or not (#3326)', (
+    tester,
+  ) async {
+    for (final isActive in [false, true]) {
+      final item = _makeItem(
+        status: EquipmentStatus.rental,
+      ).copyWith(isActive: isActive);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpWidget(
+        testApp(
+          overrides: [
+            equipmentRollupClockProvider.overrideWith(
+              (ref) async => {
+                item.id: _clock(item, ServiceClockSeverity.overdue),
+              },
+            ),
+          ],
+          child: DenseEquipmentListTile(item: item, onTap: () {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('Not owned'), findsOneWidget, reason: '$isActive');
+    }
+  });
 }
