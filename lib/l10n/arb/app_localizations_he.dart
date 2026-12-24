@@ -51542,7 +51542,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_fieldCategory_statistics => 'סטטיסטיקות';
 
   @override
-  String get species_whale_shark_name => 'כריש לווייתן';
+  String get species_whale_shark_name => 'כריש לווייתני';
 
   @override
   String get species_whale_shark_desc =>
@@ -51563,28 +51563,28 @@ class AppLocalizationsHe extends AppLocalizations {
       'מין כריש הפטיש הגדול ביותר, בעל ראש רחב ושטוח וסנפיר גב גבוה.';
 
   @override
-  String get species_scalloped_hammerhead_shark_name => 'כריש פטיש משונן';
+  String get species_scalloped_hammerhead_shark_name => 'פטישן כד-חרטום';
 
   @override
   String get species_scalloped_hammerhead_shark_desc =>
       'נצפה לעיתים קרובות בלהקות גדולות סביב הרי ים ותחנות ניקוי.';
 
   @override
-  String get species_smooth_hammerhead_shark_name => 'כריש פטיש חלק';
+  String get species_smooth_hammerhead_shark_name => 'פטישן תמים-חרטום';
 
   @override
   String get species_smooth_hammerhead_shark_desc =>
       'כריש פטיש בעל שולי ראש חלקים ומעוגלים, מצוי בימים ממוזגים.';
 
   @override
-  String get species_whitetip_reef_shark_name => 'כריש שונית לבן-קצה';
+  String get species_whitetip_reef_shark_name => 'כרישון לבן-קצוות';
 
   @override
   String get species_whitetip_reef_shark_desc =>
       'דייר שונית נוח שנמצא לרוב נח במערות ומתחת למדפי סלע במהלך היום.';
 
   @override
-  String get species_blacktip_reef_shark_name => 'כריש שונית שחור-קצה';
+  String get species_blacktip_reef_shark_name => 'כריש שחור-סנפירים';
 
   @override
   String get species_blacktip_reef_shark_desc =>
@@ -51633,14 +51633,14 @@ class AppLocalizationsHe extends AppLocalizations {
       'טורף גדול בעל דוגמת פסים אופיינית, נפגש בצלילות שונית עמוקות.';
 
   @override
-  String get species_oceanic_whitetip_shark_name => 'כריש לבן-קצה אוקייני';
+  String get species_oceanic_whitetip_shark_name => 'כריש ארך-גף';
 
   @override
   String get species_oceanic_whitetip_shark_desc =>
       'כריש פלגי בעל סנפירים מעוגלים לבני-קצה, נצפה בצלילות באוקיינוס הפתוח.';
 
   @override
-  String get species_thresher_shark_name => 'כריש שועל';
+  String get species_thresher_shark_name => 'כרישועל זנבתן';
 
   @override
   String get species_thresher_shark_desc =>
@@ -51654,7 +51654,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'המין הקטן ביותר בקרב כרישי השועל, מפורסם בתצפיות במונאד שול שבפיליפינים.';
 
   @override
-  String get species_shortfin_mako_shark_name => 'כריש מאקו קצר-סנפיר';
+  String get species_shortfin_mako_shark_name => 'עמלץ כחול';
 
   @override
   String get species_shortfin_mako_shark_desc =>
@@ -51710,7 +51710,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'טורף מארב שטוח-גוף השוכב טמון בחול על קרקעית הים.';
 
   @override
-  String get species_sand_tiger_shark_name => 'כריש חול';
+  String get species_sand_tiger_shark_name => 'כריש-שן שורי';
 
   @override
   String get species_sand_tiger_shark_desc =>
@@ -51724,7 +51724,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'כריש שונית מנוקד הנח על קרקעיות חול, נפוץ בהודו-פסיפי.';
 
   @override
-  String get species_blacktip_shark_name => 'כריש שחור-קצה';
+  String get species_blacktip_shark_name => 'כריש שחור-שוליים';
 
   @override
   String get species_blacktip_shark_desc =>
@@ -51808,7 +51808,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'כריש חתול מפוספס האנדמי לדרום אפריקה, מצוי בשוניות סלע וביערות קלפ.';
 
   @override
-  String get species_spiny_dogfish_name => 'כלבתן קוצני';
+  String get species_spiny_dogfish_name => 'קוצן נקוד';
 
   @override
   String get species_spiny_dogfish_desc =>
@@ -51843,15 +51843,14 @@ class AppLocalizationsHe extends AppLocalizations {
       'טריגון אלגנטי בעל נקודות לבנות וזנב ארוך דמוי שוט, נצפה לרוב באמצע המים.';
 
   @override
-  String get species_common_eagle_ray_name => 'טריגון נשר מצוי';
+  String get species_common_eagle_ray_name => 'טחן עיטי';
 
   @override
   String get species_common_eagle_ray_desc =>
       'טריגון בצורת מעוין המצוי במים הממוזגים של מזרח האוקיינוס האטלנטי ושל הים התיכון.';
 
   @override
-  String get species_blue_spotted_ribbontail_ray_name =>
-      'טריגון סרט-זנב כחול-נקודות';
+  String get species_blue_spotted_ribbontail_ray_name => 'מחבטן הספירים';
 
   @override
   String get species_blue_spotted_ribbontail_ray_desc =>
@@ -51893,14 +51892,14 @@ class AppLocalizationsHe extends AppLocalizations {
       'טריגון כהה וגדול בעל קפל זנב אופייני דמוי דגל, מצוי בשוניות חוליות.';
 
   @override
-  String get species_atlantic_torpedo_ray_name => 'טריגון חשמלי אטלנטי';
+  String get species_atlantic_torpedo_ray_name => 'חשמלן סגול';
 
   @override
   String get species_atlantic_torpedo_ray_desc =>
       'טריגון חשמלי המסוגל לייצר מכות חשמל חזקות, מצוי בקרקעיות חול באוקיינוס האטלנטי.';
 
   @override
-  String get species_marbled_electric_ray_name => 'טריגון חשמלי משויש';
+  String get species_marbled_electric_ray_name => 'חשמלן משויש';
 
   @override
   String get species_marbled_electric_ray_desc =>
@@ -51970,7 +51969,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'טריגון בעל דוגמת קווים גליים יפהפייה, מצוי במזרח האוקיינוס האטלנטי.';
 
   @override
-  String get species_thornback_ray_name => 'טריגון קוצני';
+  String get species_thornback_ray_name => 'תריסנית קוצנית';
 
   @override
   String get species_thornback_ray_desc =>
@@ -52054,7 +52053,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'דג כירורג בגוון כחול עמוק הנפוץ בשוניות הקריביים; הצעירים צהובים בוהקים.';
 
   @override
-  String get species_emperor_angelfish_name => 'דג מלאך קיסרי';
+  String get species_emperor_angelfish_name => 'קיסר הדור';
 
   @override
   String get species_emperor_angelfish_desc =>
@@ -52117,7 +52116,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'דג פרפר צהוב בוהק בעל חרטום ארוך במיוחד שבעזרתו הוא לוקט מזון מנקיקים בשוניות ההודו-פסיפי.';
 
   @override
-  String get species_threadfin_butterflyfish_name => 'דג פרפר חוטי-סנפיר';
+  String get species_threadfin_butterflyfish_name => 'פרפרון החוט';
 
   @override
   String get species_threadfin_butterflyfish_desc =>
@@ -52138,7 +52137,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'דג פרפר לבן-צהוב בעל כתם כהה קטן על סנפיר הגב, מצוי במערב האוקיינוס האטלנטי.';
 
   @override
-  String get species_banner_butterflyfish_name => 'דגלן ים סוף';
+  String get species_banner_butterflyfish_name => 'שרביטית השונית';
 
   @override
   String get species_banner_butterflyfish_desc =>
@@ -52159,7 +52158,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'מורנה ירוקה גדולה המגיעה ל-2.5 מטר, נצפית לרוב בפה פעור בנקיקי שונית ברחבי מערב האטלנטי.';
 
   @override
-  String get species_giant_moray_eel_name => 'מורנה ענקית';
+  String get species_giant_moray_eel_name => 'ניבן ענקי';
 
   @override
   String get species_giant_moray_eel_desc =>
@@ -52194,7 +52193,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'צלופח גן בפסים כתומים ולבנים, מצוי במושבות חול גדולות במערב האוקיינוס השקט.';
 
   @override
-  String get species_snowflake_moray_name => 'מורנת פתית שלג';
+  String get species_snowflake_moray_name => 'עכנון כוכבני';
 
   @override
   String get species_snowflake_moray_desc =>
@@ -52222,7 +52221,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'דג עקרב שטוח מאוד בצורת עלה, מתנועע עם הזרם כדי להיראות כשריד צמחי נסחף בשוניות ההודו-פסיפי.';
 
   @override
-  String get species_stonefish_name => 'דג אבן';
+  String get species_stonefish_name => 'אבנון מגושם';
 
   @override
   String get species_stonefish_desc =>
@@ -52327,14 +52326,14 @@ class AppLocalizationsHe extends AppLocalizations {
       'דג צהוב ומרובע בעל בליטות אופייניות דמויות קרניים מעל כל עין, מצוי בשוניות ההודו-פסיפי.';
 
   @override
-  String get species_napoleon_wrasse_name => 'דג נפוליאון';
+  String get species_napoleon_wrasse_name => 'תפאר ענק';
 
   @override
   String get species_napoleon_wrasse_desc =>
       'דג נסיכה ענק המגיע ל-2 מטרים ובעל גבשושית מצח בולטת, נמצא בסכנת הכחדה ומוגן, ומצוי בשוניות ההודו-פסיפי.';
 
   @override
-  String get species_cleaner_wrasse_name => 'דג מנקה כחול-פס';
+  String get species_cleaner_wrasse_name => 'נקאי אילתי';
 
   @override
   String get species_cleaner_wrasse_desc =>
@@ -52432,7 +52431,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'דג השונית הגרמי הגדול ביותר, מגיע ל-2.7 מטרים ו-400 ק\"ג, ומצוי במערות ובספינות טרופות ברחבי ההודו-פסיפי.';
 
   @override
-  String get species_coral_grouper_name => 'דקר אלמוגים';
+  String get species_coral_grouper_name => 'דקרן אדום';
 
   @override
   String get species_coral_grouper_desc =>
@@ -52488,14 +52487,14 @@ class AppLocalizationsHe extends AppLocalizations {
       'ברקודה הודו-פסיפית הידועה בלהקות ענק דמויות טורנדו באתרי צלילה כמו ברקודה פוינט.';
 
   @override
-  String get species_mahi_mahi_name => 'מהי-מהי';
+  String get species_mahi_mahi_name => 'רעמתן כחלחל';
 
   @override
   String get species_mahi_mahi_desc =>
       'דג פלגי מסנוור בגוני כחול-ירוק וזהב בעל מצח קהה, נצפה מדי פעם באתרי צלילה מרוחקים מהחוף.';
 
   @override
-  String get species_giant_trevally_name => 'טרוואלי ענק';
+  String get species_giant_trevally_name => 'צנינית ענק';
 
   @override
   String get species_giant_trevally_desc =>
@@ -52740,7 +52739,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'דג ארוך ותמיר הצד בהסתתרות בצל דגים גדולים, מצוי בשוניות הקריביים והאטלנטי במגוון צבעים.';
 
   @override
-  String get species_cornetfish_name => 'דג חליל';
+  String get species_cornetfish_name => 'חלילון חלק';
 
   @override
   String get species_cornetfish_desc =>
@@ -52796,7 +52795,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'דג שונית נפוץ היוצר ענני כתום וורוד גדולים מעל מבני אלמוג בהודו-פסיפי, והזכרים סגולים.';
 
   @override
-  String get species_mediterranean_grouper_name => 'לוקוס';
+  String get species_mediterranean_grouper_name => 'דקר הסלעים';
 
   @override
   String get species_mediterranean_grouper_desc =>
@@ -52915,7 +52914,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'דג מלאך חום וגדול בעל קווים כחולים מעוקלים וטבעת כחולה אופיינית מעל מכסה הזימים.';
 
   @override
-  String get species_yellowbar_angelfish_name => 'דג מלאך צהוב-פס';
+  String get species_yellowbar_angelfish_name => 'קיסר הכתם';
 
   @override
   String get species_yellowbar_angelfish_desc =>
@@ -52964,7 +52963,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'דג כירורג בגוון אפרפר-חום בעל פסים כהים עדינים ואזמל זנב בולט, נפוץ בשוניות הקריביים.';
 
   @override
-  String get species_checkerboard_wrasse_name => 'דג נסיכה משבצות';
+  String get species_checkerboard_wrasse_name => 'יפעתן משובץ';
 
   @override
   String get species_checkerboard_wrasse_desc =>
@@ -53111,7 +53110,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'טורף מארב הטומן את עצמו בחול כשרק עיניו גלויות, ומסוגל לתת מכות חשמל; מצוי בהודו-פסיפי.';
 
   @override
-  String get species_striped_catfish_name => 'שפמנון ים מפוספס';
+  String get species_striped_catfish_name => 'שפמית ארסית';
 
   @override
   String get species_striped_catfish_desc =>
@@ -53132,7 +53131,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'לוציאן אפור המצוי במנגרובים, בערוגות עשב ים ובשוניות בקריביים, ולרוב מתקבץ סמוך למבנים.';
 
   @override
-  String get species_dottyback_orchid_name => 'דוטיבק סחלב';
+  String get species_dottyback_orchid_name => 'צבעון פרידמן';
 
   @override
   String get species_dottyback_orchid_desc =>
@@ -53209,7 +53208,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'דג כירורג בהיר בעל שישה פסים שחורים אנכיים, נצפה לרוב רועה בלהקות גדולות במישורי השונית של ההודו-פסיפי.';
 
   @override
-  String get species_undulated_moray_name => 'מורנה גלית';
+  String get species_undulated_moray_name => 'ניבן מנומר';
 
   @override
   String get species_undulated_moray_desc =>
@@ -53230,7 +53229,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'מורנה מרשימה בעלת קרניים דמויות דרקון מעל הנחיריים וכתמי נמר אדומים-כתומים, מצויה בהודו-פסיפי.';
 
   @override
-  String get species_lyretail_grouper_name => 'דקר נבל-זנב';
+  String get species_lyretail_grouper_name => 'וריולה סיסית';
 
   @override
   String get species_lyretail_grouper_desc =>
@@ -53755,7 +53754,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'סרטן קטן ומנוקד החי בסימביוזה באלמוגי Pocillopora ומגן על מארחו.';
 
   @override
-  String get species_crown_of_thorns_starfish_name => 'כוכב ים כתר הקוצים';
+  String get species_crown_of_thorns_starfish_name => 'כיפת-קוצים קטלנית';
 
   @override
   String get species_crown_of_thorns_starfish_desc =>
@@ -53867,7 +53866,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'מלפפון ים גדול בגוון כתום-אדום בעל פטמיות בצורת כוכב, מצוי במדרונות שונית.';
 
   @override
-  String get species_black_sea_cucumber_name => 'מלפפון ים שחור';
+  String get species_black_sea_cucumber_name => 'גלילן שחור';
 
   @override
   String get species_black_sea_cucumber_desc =>
@@ -53888,7 +53887,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'קיפוד ים שטוח בצורת דיסקה, מצוי טמון חלקית במצעים חוליים.';
 
   @override
-  String get species_moon_jellyfish_name => 'מדוזת ירח';
+  String get species_moon_jellyfish_name => 'ירחית ארבע-קשתות';
 
   @override
   String get species_moon_jellyfish_desc =>
@@ -53902,7 +53901,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'אחד ממיני המדוזות הגדולים בעולם, בעל זרועות ארוכות ונגררות במים קרים.';
 
   @override
-  String get species_box_jellyfish_name => 'מדוזת קופסה';
+  String get species_box_jellyfish_name => 'קטלנית אוסטרלית';
 
   @override
   String get species_box_jellyfish_desc =>
@@ -54449,7 +54448,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'דולפין מנוקד וידידותי המתקרב תכופות לצוללנים באיי בהאמה ובקריביים.';
 
   @override
-  String get species_rissos_dolphin_name => 'דולפין של ריסו';
+  String get species_rissos_dolphin_name => 'גרמפוס אפור';
 
   @override
   String get species_rissos_dolphin_desc =>
@@ -54533,7 +54532,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'אוכל עשב איטי המצוי במים חמים ורדודים, בשפכי נהרות ובמעיינות של הקריביים.';
 
   @override
-  String get species_sea_otter_name => 'לוטרת ים';
+  String get species_sea_otter_name => 'לוטרת הים';
 
   @override
   String get species_sea_otter_desc =>
@@ -54603,7 +54602,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'צב ים גדול הנצפה לרוב רועה עשב ים במים טרופיים.';
 
   @override
-  String get species_hawksbill_sea_turtle_name => 'צב ים חד-מקור';
+  String get species_hawksbill_sea_turtle_name => 'צב ים קרני';
 
   @override
   String get species_hawksbill_sea_turtle_desc =>
@@ -54624,7 +54623,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'הצב הגדול ביותר החי כיום, בעל שריון עורי וגמיש, וצולל לעומקים קיצוניים.';
 
   @override
-  String get species_olive_ridley_sea_turtle_name => 'צב ים זיתי';
+  String get species_olive_ridley_sea_turtle_name => 'צב ים זיתני';
 
   @override
   String get species_olive_ridley_sea_turtle_desc =>
@@ -55086,7 +55085,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'אנדמית לאיי גלפגוס, והלטאה היחידה המלקטת אצות מתחת למים.';
 
   @override
-  String get species_saltwater_crocodile_name => 'תנין ימי';
+  String get species_saltwater_crocodile_name => 'תנין הים';
 
   @override
   String get species_saltwater_crocodile_desc =>
@@ -56060,7 +56059,7 @@ class AppLocalizationsHe extends AppLocalizations {
       'צב כהה מנוקד בנקודות צהובות, צב המים המתוקים המקומי של אירופה, מחליק מגדות שטופות שמש לבריכות עשירות בצמחייה.';
 
   @override
-  String get species_american_alligator_name => 'אליגטור אמריקאי';
+  String get species_american_alligator_name => 'אליגטור אמריקני';
 
   @override
   String get species_american_alligator_desc =>
