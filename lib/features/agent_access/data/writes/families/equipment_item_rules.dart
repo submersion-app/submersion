@@ -265,8 +265,9 @@ EquipmentItem nextItem(
               status != EquipmentStatus.wanted &&
               status != EquipmentStatus.rental &&
               status != EquipmentStatus.notOwned ||
-          current.status == EquipmentStatus.notOwned &&
+          (current.isNotOwned || current.isRental) &&
               status != EquipmentStatus.notOwned &&
+              status != EquipmentStatus.rental &&
               status != EquipmentStatus.wanted &&
               !endsOwnership(status)) &&
       current.purchaseDate == null &&
@@ -329,7 +330,12 @@ EquipmentItem nextItem(
         status != EquipmentStatus.retired &&
         status != EquipmentStatus.sold &&
         status != EquipmentStatus.wanted &&
-        status != EquipmentStatus.notOwned,
+        status != EquipmentStatus.notOwned &&
+        // Gear not owned keeps the switch it is stored with (#3326), and
+        // gear that becomes it starts in the kit, as in the editor.
+        (status != EquipmentStatus.rental ||
+            !current.isRental ||
+            current.isActive),
     attributes: attributes,
     customReminderEnabled: enabled,
     customReminderDays: enabled == true
@@ -472,17 +478,23 @@ bool _sameDays(List<int>? a, List<int>? b) =>
     a == null || b == null ? a == b : a.join(',') == b.join(',');
 
 /// Whether item [id] is in the kit once the changes earlier in the set
-/// apply: a status an earlier update writes decides, else [stored].
-bool inKitSoFar(SetSoFar soFar, String id, {required bool stored}) =>
-    switch (soFar.values[('equipment', id)]?['status']) {
-      final String status => !const {
-        'retired',
-        'sold',
-        'wanted',
-        'notOwned',
-      }.contains(status),
-      _ => stored,
-    };
+/// apply: a status an earlier update writes decides, else [stored]. A rental
+/// written over one leaves it as [stored] too, by its switch (#3326).
+bool inKitSoFar(
+  SetSoFar soFar,
+  String id, {
+  required bool stored,
+  required String storedStatus,
+}) => switch (soFar.values[('equipment', id)]?['status']) {
+  'rental' when storedStatus == 'rental' => stored,
+  final String status => !const {
+    'retired',
+    'sold',
+    'wanted',
+    'notOwned',
+  }.contains(status),
+  _ => stored,
+};
 
 /// [item]'s status as the edit page shows it: a legacy row out of the kit
 /// with an in-kit status reads as retired, so a save does not quietly put it

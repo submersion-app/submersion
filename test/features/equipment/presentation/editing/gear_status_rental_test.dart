@@ -7,6 +7,7 @@ import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_details_editor.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_status_change.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -67,6 +68,63 @@ void main() {
     await tester.pumpAndSettle();
     return session;
   }
+
+  group('the switch', () {
+    EditSession<EquipmentItem> sitting(
+      EquipmentStatus status, {
+      required bool isActive,
+    }) {
+      final session = EditSession(
+        suit.copyWith(status: status, isActive: isActive),
+      );
+      addTearDown(session.dispose);
+      return session;
+    }
+
+    test('starts on for gear that was the diver\'s, or on the wishlist', () {
+      for (final (status, isActive) in [
+        (EquipmentStatus.active, true),
+        (EquipmentStatus.wanted, false),
+        (EquipmentStatus.retired, false),
+      ]) {
+        final session = sitting(status, isActive: isActive);
+        setGearStatus(session, EquipmentStatus.rental);
+        expect(session.working.isActive, isTrue, reason: status.name);
+        session.set(gearKeptField, false);
+        expect(session.working.isActive, isFalse, reason: status.name);
+        expect(session.working.status, EquipmentStatus.rental);
+      }
+    });
+
+    test('is as it was stored after a status changed and changed back', () {
+      final session = sitting(EquipmentStatus.rental, isActive: false);
+      setGearStatus(session, EquipmentStatus.active);
+      expect(session.working.isActive, isTrue);
+      setGearStatus(session, EquipmentStatus.rental);
+      expect(session.working.isActive, isFalse);
+      expect(session.isDirty, isFalse);
+    });
+
+    test('leaves nothing behind once the status is another', () {
+      final session = sitting(EquipmentStatus.active, isActive: true);
+      setGearStatus(session, EquipmentStatus.rental);
+      session.set(gearKeptField, false);
+      setGearStatus(session, EquipmentStatus.active);
+      expect(session.working.isActive, isTrue);
+      expect(session.isDirty, isFalse);
+    });
+
+    test('an item now owned is dated today, one only rented is not', () {
+      final now = DateTime(2026, 12, 23, 9);
+      final bought = sitting(EquipmentStatus.rental, isActive: false);
+      setGearStatus(bought, EquipmentStatus.active, now: now);
+      expect(bought.working.purchaseDate, DateTime(2026, 12, 23));
+
+      final rented = sitting(EquipmentStatus.wanted, isActive: false);
+      setGearStatus(rented, EquipmentStatus.rental, now: now);
+      expect(rented.working.purchaseDate, isNull);
+    });
+  });
 
   final statusField = find.byKey(const ValueKey('gear-edit-status'));
 

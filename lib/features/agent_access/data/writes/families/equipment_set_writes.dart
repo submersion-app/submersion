@@ -105,7 +105,7 @@ class EquipmentSetWrites extends WritableEntry with PlannedDiveRescan {
     if (added.isNotEmpty) {
       final rows = await DatabaseService.instance.database
           .customSelect(
-            'SELECT id, is_active FROM equipment WHERE id IN '
+            'SELECT id, is_active, status FROM equipment WHERE id IN '
             '(${List.filled(added.length, '?').join(', ')})',
             variables: [for (final id in added) Variable.withString(id)],
           )
@@ -116,6 +116,7 @@ class EquipmentSetWrites extends WritableEntry with PlannedDiveRescan {
             check.soFar,
             row.read<String>('id'),
             stored: row.read<bool>('is_active'),
+            storedStatus: row.read<String>('status'),
           ))
             row.read<String>('id'),
       ];

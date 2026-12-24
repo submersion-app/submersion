@@ -123,14 +123,29 @@ final gearTypeField = EditField<EquipmentItem, EquipmentType>(
 );
 
 /// The item's status. Setting it also sets whether the item is in the kit:
-/// retired, sold and wanted gear is out of it (#636, #2025). Read as the
-/// item page shows it ([gearShownStatus]), so an untouched legacy row is not
-/// written.
+/// retired, sold and wanted gear is out of it (#636, #2025), and gear that
+/// becomes a rental starts in it ([gearKeptField]). Read as the item page
+/// shows it ([gearShownStatus]), so an untouched legacy row is not written.
 final gearStatusField = EditField<EquipmentItem, EquipmentStatus>(
   id: 'status',
   cardId: _details,
   read: gearShownStatus,
-  write: (e, v) => _with(e, status: v, isActive: gearIsActive(v)),
+  write: (e, v) => _with(
+    e,
+    status: v,
+    isActive: gearIsActive(v, kept: !e.isRental || e.isActive),
+  ),
+);
+
+/// Whether gear the diver does not own is kept with their own (issue #3326):
+/// in the gear list, sets and trips. Only a rental has the choice, so any
+/// other item reads as kept, which is how one that becomes a rental starts,
+/// and a write leaves it alone.
+final gearKeptField = EditField<EquipmentItem, bool>(
+  id: 'kept',
+  cardId: _details,
+  read: (e) => !e.isRental || e.isActive,
+  write: (e, v) => e.isRental ? _with(e, isActive: v) : e,
 );
 
 /// The item this one is installed in.
@@ -388,8 +403,9 @@ bool gearNameValid(String name) => name.trim().isNotEmpty;
 
 /// Whether gear of [status] is in the kit. Retired, sold and wanted gear is
 /// not, so it leaves the active pickers (#636, #2025), and gear the diver
-/// does not own never joined it (#3326).
-bool gearIsActive(EquipmentStatus status) =>
+/// does not own is in it while it is [kept] with their own (#3326).
+bool gearIsActive(EquipmentStatus status, {bool kept = true}) =>
+    (kept || status != EquipmentStatus.rental) &&
     status != EquipmentStatus.retired &&
     status != EquipmentStatus.sold &&
     status != EquipmentStatus.wanted &&

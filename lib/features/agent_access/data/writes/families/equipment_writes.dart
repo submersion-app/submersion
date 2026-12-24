@@ -191,7 +191,12 @@ class EquipmentWrites extends WritableEntry {
     if (stored == null) return null;
     final type = soFar.values[('equipment', id)]?['type'];
     return stored.copyWith(
-      isActive: inKitSoFar(soFar, id, stored: stored.isActive),
+      isActive: inKitSoFar(
+        soFar,
+        id,
+        stored: stored.isActive,
+        storedStatus: stored.status.name,
+      ),
       type: type is String ? EquipmentType.values.byName(type) : null,
     );
   }

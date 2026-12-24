@@ -36,7 +36,12 @@ void setGearStatus(
 }) {
   final from = session.valueOf(gearStatusField);
   if (status == from) return;
-  session.set(gearStatusField, status);
+  // The switch of gear not owned (issue #3326) goes back to what is stored:
+  // it means nothing under another status, and gear that becomes a rental
+  // starts with it on.
+  session
+    ..set(gearStatusField, status)
+    ..set(gearKeptField, gearKeptField.read(session.stored));
   _fillPurchaseDate(session, status, now ?? DateTime.now());
   final cleared = session.recall<bool>(_endClearedNote) ?? false;
   final stored = session.stored;
@@ -71,9 +76,10 @@ void _fillPurchaseDate(
   EquipmentStatus status,
   DateTime now,
 ) {
-  if (!session.stored.isNotOwned) return;
+  if (!session.stored.isNotOwned && !session.stored.isRental) return;
   final theirs =
       status != EquipmentStatus.notOwned &&
+      status != EquipmentStatus.rental &&
       status != EquipmentStatus.wanted &&
       !endsOwnership(status);
   final date = session.valueOf(gearPurchaseDateField);

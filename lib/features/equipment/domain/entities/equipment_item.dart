@@ -175,13 +175,14 @@ class EquipmentItem extends Equatable {
   /// kit (#3326).
   bool get isNotOwned => status == EquipmentStatus.notOwned;
 
-  /// Not the diver's gear: wanted, or used without being owned. What every
-  /// surface about the diver's own kit leaves out. One about what happened
-  /// on a dive leaves out [isWanted] alone.
-  bool get isOutsideKit => isWanted || isNotOwned;
+  /// Not in the diver's kit: wanted, or a rental they do not keep with their
+  /// own gear. What every surface about the kit leaves out. One about what
+  /// happened on a dive leaves out [isWanted] alone.
+  bool get isOutsideKit => isWanted || isNotOwned || isRental && !isActive;
 
-  /// Dived but not owned: rented or borrowed gear (#5838). In the kit, so
-  /// [isFitted] holds, but never [isMaintained].
+  /// Dived but not owned: rented, borrowed or tried gear (#5838, #3326). In
+  /// the kit while [isActive], the editor's "Keep with my gear" switch, and
+  /// outside it otherwise. Never [isMaintained].
   bool get isRental => status == EquipmentStatus.rental;
 
   /// Gear the diver looks after: in the kit and their own (#5838). What
@@ -219,6 +220,7 @@ class EquipmentItem extends Equatable {
     EquipmentStatus.lost,
     EquipmentStatus.wanted,
     EquipmentStatus.notOwned,
+    EquipmentStatus.rental,
   };
 
   /// Wing/BCD rated lift capacity in kg (curated attribute; see the BCD entry

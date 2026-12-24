@@ -427,16 +427,15 @@ class EquipmentRepository {
       // added manually later; log and continue.
       // Each step is caught on its own so one failing does not skip the
       // other, and so the log names the step that actually failed.
-      // A rental is not the diver's to service, so it gets none (#5838).
+      // A rental gets them too, though none is read while it is one (#5838):
+      // gear the diver later buys has its clocks at once (#3326).
       try {
-        if (equipment.status != EquipmentStatus.rental) {
-          await ServiceScheduleRepository().autoAttachForEquipment(
-            equipmentId: id,
-            type: equipment.type,
-            diverId: equipment.diverId,
-            notify: notify,
-          );
-        }
+        await ServiceScheduleRepository().autoAttachForEquipment(
+          equipmentId: id,
+          type: equipment.type,
+          diverId: equipment.diverId,
+          notify: notify,
+        );
       } catch (e, stackTrace) {
         _log.error(
           'Auto-attach of default service clocks failed for equipment $id; '

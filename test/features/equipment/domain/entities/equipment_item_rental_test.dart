@@ -25,6 +25,20 @@ void main() {
     expect(gearIsActive(EquipmentStatus.rental), isTrue);
   });
 
+  test('a rental with the switch off is outside the kit, never retired', () {
+    final kept = item(status: EquipmentStatus.rental);
+    final apart = item(status: EquipmentStatus.rental, isActive: false);
+
+    expect([kept.isFitted, apart.isFitted], [true, false]);
+    expect([kept.isOutsideKit, apart.isOutsideKit], [false, true]);
+    expect([kept.hasLeftKit, apart.hasLeftKit], [false, false]);
+    expect([kept.isMaintained, apart.isMaintained], [false, false]);
+    expect(apart.effectiveStatus, EquipmentStatus.rental);
+    expect(apart.hasEndedOwnership, isFalse);
+    expect(gearIsActive(EquipmentStatus.rental, kept: false), isFalse);
+    expect(gearIsActive(EquipmentStatus.active, kept: false), isTrue);
+  });
+
   test('a rental was never owned, so it has no ownership time', () {
     final bought = DateTime(2020, 1, 1);
     final rental = item(
