@@ -631,8 +631,27 @@ class NotificationService {
   }
 
   /// Cancels both of [documentId]'s reminders, scheduled or not.
-  Future<void> cancelDocumentReminders(String documentId) async {
-    for (final stage in DocumentReminderStage.values) {
+  ///
+  /// Those in [passed], with the moment each was for, may be waiting in the
+  /// tray unread and are left there: see [documentStagesToCancel].
+  Future<void> cancelDocumentReminders(
+    String documentId, {
+    Map<DocumentReminderStage, DateTime> passed = const {},
+  }) async {
+    if (!_isMobilePlatform) return;
+    final pendingIds = passed.isEmpty
+        ? const <int>{}
+        : {for (final p in await _plugin.pendingNotificationRequests()) p.id};
+    final stages = documentStagesToCancel(
+      passed: passed,
+      pending: {
+        for (final stage in passed.keys)
+          if (pendingIds.contains(_documentReminderId(documentId, stage)))
+            stage,
+      },
+      now: DateTime.now(),
+    );
+    for (final stage in stages) {
       await cancelNotification(_documentReminderId(documentId, stage));
     }
   }

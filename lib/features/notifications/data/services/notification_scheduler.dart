@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_draft_repository.dart';
 import 'package:submersion/features/notifications/data/repositories/scheduled_notification_repository.dart';
 import 'package:submersion/features/notifications/domain/draft_reminder_plan.dart';
+import 'package:submersion/features/notifications/domain/reminder_delivery.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/trips/data/repositories/trip_repository.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
@@ -607,14 +608,21 @@ class NotificationScheduler {
 
   Future<void> _armDocument(Document document, AppSettings settings) async {
     if (DemoModeGate.instance.isActive) return;
-    await _notificationService.cancelDocumentReminders(document.id);
     final diverId = document.diverId;
-    if (!settings.notificationsEnabled || diverId == null) return;
+    final reminds = settings.notificationsEnabled && diverId != null;
+    final now = DateTime.now();
+    await _notificationService.cancelDocumentReminders(
+      document.id,
+      passed: reminds
+          ? passedDocumentReminders(document, now, settings.reminderTime)
+          : const {},
+    );
+    if (!reminds) return;
     final l10n = l10nForLocaleTag(settings.locale);
     final title = documentDisplayTitle(l10n, document);
     for (final r in documentReminderPlan(
       document,
-      DateTime.now(),
+      now,
       settings.reminderTime,
     )) {
       final expiryDay = r.stage == DocumentReminderStage.expiryDay;
@@ -636,8 +644,8 @@ class NotificationScheduler {
   /// Reminders for [diverId]'s drafts out of the water and waiting for a
   /// download (issue #637): one per draft, three days after its exit at the
   /// reminder time, while that is still ahead. A pending reminder whose
-  /// draft was filled, completed or deleted is cancelled. With no diver
-  /// the reminders are left as they are.
+  /// draft was filled, completed or deleted is cancelled; one the system is
+  /// late to deliver is not. With no diver the reminders are left as they are.
   Future<void> updateDraftReminders({
     required AppSettings settings,
     String? diverId,
@@ -645,6 +653,7 @@ class NotificationScheduler {
     if (DemoModeGate.instance.isActive || diverId == null) return;
     final now = _clock();
     final due = <String, DateTime>{};
+    final arriving = <String>{};
     if (settings.notificationsEnabled && await _draftRemindersOn()) {
       for (final draft in await _drafts.getDrafts(diverId: diverId)) {
         final exit = draft.exitTime;
@@ -653,12 +662,16 @@ class NotificationScheduler {
           exitWallClock: exit,
           reminderTime: settings.reminderTime,
         );
-        if (at.isAfter(now)) due[draft.id] = at;
+        if (at.isAfter(now)) {
+          due[draft.id] = at;
+        } else if (reminderMayStillArrive(at, now)) {
+          arriving.add(draft.id);
+        }
       }
     }
     final pending = await _notificationService.pendingDraftReminderIds();
     for (final id in pending) {
-      if (!due.containsKey(id)) {
+      if (!due.containsKey(id) && !arriving.contains(id)) {
         await _notificationService.cancelDraftReminder(id);
         _draftReminderSet.remove(id);
       }

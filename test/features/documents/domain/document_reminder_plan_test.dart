@@ -69,4 +69,48 @@ void main() {
     );
     expect(plan.first.fireAt, DateTime(2026, 10, 16, 9));
   });
+
+  group('reminders that have had their moment', () {
+    test('are the stages past at the reminder time', () {
+      expect(passedDocumentReminders(_d(DateTime(2026, 12, 31)), now, at), {});
+      expect(passedDocumentReminders(_d(DateTime(2026, 10, 20)), now, at), {
+        DocumentReminderStage.lead: DateTime(2026, 9, 20, 9),
+      });
+      expect(passedDocumentReminders(_d(DateTime(2026, 10, 10)), now, at), {
+        DocumentReminderStage.lead: DateTime(2026, 9, 10, 9),
+        DocumentReminderStage.expiryDay: DateTime(2026, 10, 10, 9),
+      });
+    });
+
+    test('leave out a stage the document does not have', () {
+      expect(
+        passedDocumentReminders(_d(DateTime(2026, 10, 9), lead: 0), now, at),
+        {DocumentReminderStage.expiryDay: DateTime(2026, 10, 9, 9)},
+      );
+      expect(passedDocumentReminders(_d(null), now, at), {});
+    });
+
+    Set<DocumentReminderStage> cancelled({
+      Duration ago = const Duration(hours: 3),
+      bool pending = false,
+    }) => documentStagesToCancel(
+      passed: {DocumentReminderStage.lead: now.subtract(ago)},
+      pending: {if (pending) DocumentReminderStage.lead},
+      now: now,
+    );
+
+    test('stay when shown: cancelling would take them from the tray', () {
+      expect(cancelled(), {DocumentReminderStage.expiryDay});
+    });
+
+    test('stay while the system may still deliver them late', () {
+      expect(cancelled(ago: const Duration(minutes: 20), pending: true), {
+        DocumentReminderStage.expiryDay,
+      });
+    });
+
+    test('go when still pending long after, set for an older expiry', () {
+      expect(cancelled(pending: true), DocumentReminderStage.values.toSet());
+    });
+  });
 }

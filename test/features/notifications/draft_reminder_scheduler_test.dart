@@ -163,6 +163,21 @@ void main() {
     expect(service.scheduled, isEmpty);
   });
 
+  test('a reminder the system is late to deliver is not cancelled', () async {
+    // Android may hold an inexact alarm for up to an hour. The background
+    // refresh can run in that hour, when nobody is there to see the draft.
+    final id = await surfacedDraft();
+    service.pending = {id};
+
+    now = DateTime(2026, 7, 20, 9, 20);
+    await scheduler().updateDraftReminders(settings: settings, diverId: 'd1');
+    expect(service.cancelled, isEmpty);
+
+    now = DateTime(2026, 7, 20, 11);
+    await scheduler().updateDraftReminders(settings: settings, diverId: 'd1');
+    expect(service.cancelled, [id]);
+  });
+
   test('rescheduling everything brings the reminders back', () async {
     final id = await surfacedDraft();
 
