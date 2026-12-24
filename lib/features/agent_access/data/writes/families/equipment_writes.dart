@@ -161,7 +161,9 @@ class EquipmentWrites extends WritableEntry {
       type,
       parent,
       check.id,
-      wanted: status == EquipmentStatus.wanted.name,
+      outsideKit:
+          status == EquipmentStatus.wanted.name ||
+          status == EquipmentStatus.notOwned.name,
     );
   }
 

@@ -27850,6 +27850,18 @@ abstract class AppLocalizations {
   /// **'Mark as purchased'**
   String get equipment_detail_markPurchased;
 
+  /// Button on an item marked Not owned: the diver now owns it, so it joins their gear as Active.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to my gear'**
+  String get equipment_detail_addToMyGear;
+
+  /// Line under gear the diver does not own, naming where it was rented, borrowed or tried from.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String equipment_notOwned_from(String name);
+
   /// No description provided for @equipment_detail_serialNumberLabel.
   ///
   /// In en, this message translates to:
@@ -73057,6 +73069,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ownership ended'**
   String get attrLabel_ownership_end_date;
+
+  /// Label of the field and row saying where gear the diver does not own came from: the dive center, friend or test event it was rented, borrowed or tried from.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get attrLabel_borrowed_from;
 
   /// No description provided for @attrLabel_rechargeable.
   ///

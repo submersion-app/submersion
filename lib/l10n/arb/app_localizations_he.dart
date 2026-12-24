@@ -17238,6 +17238,14 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_detail_markPurchased => 'סמן כנרכש';
 
   @override
+  String get equipment_detail_addToMyGear => 'הוספה לציוד שלי';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return 'מאת $name';
+  }
+
+  @override
   String get equipment_detail_serialNumberLabel => 'מספר סידורי';
 
   @override
@@ -45896,6 +45904,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => 'תאריך סיום הבעלות';
+
+  @override
+  String get attrLabel_borrowed_from => 'מאת';
 
   @override
   String get attrLabel_rechargeable => 'נטענת';

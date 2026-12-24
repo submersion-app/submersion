@@ -76,9 +76,9 @@ Future<Map<String, int>> passportTouched(
     'equipment',
     'id != ?2 AND id IN (SELECT equipment_id FROM equipment_attributes '
         'WHERE attr_key = ?3 AND is_custom = 0 AND value_text = ?1) '
-        'AND (is_active = 0 OR status IN (?4, ?5, ?6))'
-        '${ownerId == null ? '' : ' AND (diver_id = ?7 OR id IN (SELECT '
-                  'equipment_id FROM equipment_shares WHERE diver_id = ?7))'}',
+        'AND (is_active = 0 OR status IN (?4, ?5, ?6, ?7))'
+        '${ownerId == null ? '' : ' AND (diver_id = ?8 OR id IN (SELECT '
+                  'equipment_id FROM equipment_shares WHERE diver_id = ?8))'}',
     passport,
     [
       itemId,
@@ -86,6 +86,7 @@ Future<Map<String, int>> passportTouched(
       EquipmentStatus.retired.name,
       EquipmentStatus.sold.name,
       EquipmentStatus.wanted.name,
+      EquipmentStatus.notOwned.name,
       ?ownerId,
     ],
   );

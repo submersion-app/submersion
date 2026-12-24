@@ -10680,6 +10680,19 @@
   "equipment_detail_purchasePriceLabel": "Purchase Price",
   "equipment_detail_retiredChip": "Retired",
   "equipment_detail_markPurchased": "Mark as purchased",
+  "equipment_detail_addToMyGear": "Add to my gear",
+  "equipment_notOwned_from": "From {name}",
+  "@equipment_notOwned_from": {
+    "description": "Line under gear the diver does not own, naming where it was rented, borrowed or tried from.",
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@equipment_detail_addToMyGear": {
+    "description": "Button on an item marked Not owned: the diver now owns it, so it joins their gear as Active."
+  },
   "equipment_detail_serialNumberLabel": "Serial Number",
   "equipment_serviceClocks_title": "Service clocks",
   "equipment_serviceClocks_addClock": "Add clock",
@@ -28760,6 +28773,10 @@
   "attrLabel_cell_slot": "Cell slot",
   "attrLabel_installed_date": "Installed",
   "attrLabel_ownership_end_date": "Ownership ended",
+  "attrLabel_borrowed_from": "From",
+  "@attrLabel_borrowed_from": {
+    "description": "Label of the field and row saying where gear the diver does not own came from: the dive center, friend or test event it was rented, borrowed or tried from."
+  },
   "attrLabel_rechargeable": "Rechargeable",
   "attrLabel_battery_type": "Battery",
   "attrLabel_battery_capacity_wh": "Battery capacity (Wh)",

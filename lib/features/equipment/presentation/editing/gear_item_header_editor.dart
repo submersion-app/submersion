@@ -8,6 +8,7 @@ import 'package:submersion/features/equipment/data/repositories/equipment_tag_re
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_card_ids.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_status_change.dart';
 import 'package:submersion/features/equipment/presentation/helpers/equipment_suggestion_action.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_tags_field.dart';
@@ -49,7 +50,7 @@ final gearItemTagsList = SittingList<EquipmentItem, Tag>(
 
 /// The header block's editor: the item's name, its type (fixed while a dive
 /// computer or transmitter names the item, issue #3676), its tags, and for
-/// wishlist gear Mark purchased.
+/// wishlist gear Mark purchased, or for gear not owned Add to my gear.
 class GearItemHeaderEditor extends ConsumerStatefulWidget {
   const GearItemHeaderEditor({super.key, required this.session});
 
@@ -223,6 +224,22 @@ class _GearItemHeaderEditorState extends ConsumerState<GearItemHeaderEditor> {
                   icon: const Icon(Icons.shopping_bag_outlined),
                   label: Text(l10n.equipment_detail_markPurchased),
                   onPressed: _markPurchased,
+                ),
+              ),
+            ],
+            // Gear only used so far that is now the diver's (issue #3326):
+            // Active, and dated today unless a purchase date is set. Nothing
+            // is asked: Cancel takes it back.
+            if (working.isNotOwned) ...[
+              const SizedBox(height: 16),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FilledButton.icon(
+                  key: const ValueKey('gear-edit-add-to-my-gear'),
+                  icon: const Icon(Icons.add),
+                  label: Text(l10n.equipment_detail_addToMyGear),
+                  onPressed: () =>
+                      setGearStatus(_session, EquipmentStatus.active),
                 ),
               ),
             ],

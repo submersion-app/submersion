@@ -88,6 +88,31 @@ void main() {
     );
   });
 
+  test('gear not owned keeps what it did, not its upkeep (#3326)', () {
+    for (final type in [EquipmentType.regulator, EquipmentType.tank]) {
+      final shown = _applying(
+        _item(type).copyWith(status: EquipmentStatus.notOwned, isActive: false),
+      );
+      for (final id in [
+        EquipmentDetailSectionId.passport,
+        EquipmentDetailSectionId.serviceClocks,
+        EquipmentDetailSectionId.condition,
+      ]) {
+        expect(shown, isNot(contains(id)), reason: '${type.name} ${id.name}');
+      }
+      expect(
+        shown,
+        containsAll([
+          EquipmentDetailSectionId.details,
+          EquipmentDetailSectionId.divePhotos,
+          EquipmentDetailSectionId.observations,
+          EquipmentDetailSectionId.photos,
+          EquipmentDetailSectionId.notes,
+        ]),
+      );
+    }
+  });
+
   test('the sharing history needs two or more profiles', () {
     expect(
       _applying(_item(EquipmentType.regulator), multipleDivers: true),

@@ -11,6 +11,10 @@ final gearOwnershipEndField = gearAttributeField(
   EquipmentAttrKeys.ownershipEndDate,
 );
 
+/// The purchase date a status change filled in, so changing back can take
+/// that one back and no other.
+const _purchaseFilledNote = 'gear-purchase-date-filled';
+
 /// Set while the diver's own clear of the end date stands, so a later
 /// status change neither brings the stored date back nor fills in today.
 const _endClearedNote = 'gear-ownership-end-cleared';
@@ -18,7 +22,8 @@ const _endClearedNote = 'gear-ownership-end-cleared';
 /// Sets the item's status in [session], and with it when the item left the
 /// diver's hands (issue #5588): today for a status that ends ownership,
 /// none for one that does not, a status changed and changed back getting
-/// the stored date back. Every place a sitting changes the status goes
+/// the stored date back. Gear stored as not owned (issue #3326) that is now
+/// the diver's also gets a purchase date, see [_fillPurchaseDate]. Every place a sitting changes the status goes
 /// through here (the Details dropdown, a move's status offer, a new item's
 /// requested status), so none leaves a stale date behind.
 ///
@@ -32,6 +37,7 @@ void setGearStatus(
   final from = session.valueOf(gearStatusField);
   if (status == from) return;
   session.set(gearStatusField, status);
+  _fillPurchaseDate(session, status, now ?? DateTime.now());
   final cleared = session.recall<bool>(_endClearedNote) ?? false;
   final stored = session.stored;
   session.set(
@@ -50,6 +56,38 @@ void setGearStatus(
                 : null,
           ),
   );
+}
+
+/// Dates the purchase today when gear stored as not owned (issue #3326) gets
+/// a status that says the diver has it, so its service clocks start there
+/// and not at the rental. A date already set stays. Changing on to a status
+/// that does not say so takes back the date filled in here, unless the
+/// diver has changed it since; a date they cleared is not filled in again.
+///
+/// Read from the stored status, not the one before: the diver's own gear
+/// changed to Not owned and back in one sitting was not bought today.
+void _fillPurchaseDate(
+  EditSession<EquipmentItem> session,
+  EquipmentStatus status,
+  DateTime now,
+) {
+  if (!session.stored.isNotOwned) return;
+  final theirs =
+      status != EquipmentStatus.notOwned &&
+      status != EquipmentStatus.wanted &&
+      !endsOwnership(status);
+  final date = session.valueOf(gearPurchaseDateField);
+  final filled = session.recall<DateTime>(_purchaseFilledNote);
+  if (theirs && date == null && filled == null) {
+    final today = DateTime(now.year, now.month, now.day);
+    session
+      ..remember(_purchaseFilledNote, today)
+      ..set(gearPurchaseDateField, today);
+  } else if (!theirs && filled != null && date == filled) {
+    session
+      ..remember(_purchaseFilledNote, null)
+      ..set(gearPurchaseDateField, null);
+  }
 }
 
 /// Sets the end date the diver picked, or cleared with null. A clear holds

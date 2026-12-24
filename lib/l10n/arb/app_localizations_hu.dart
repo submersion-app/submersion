@@ -17548,6 +17548,14 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_detail_markPurchased => 'Megjelölés megvásároltként';
 
   @override
+  String get equipment_detail_addToMyGear => 'Hozzáadás a felszerelésemhez';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return 'Innen: $name';
+  }
+
+  @override
   String get equipment_detail_serialNumberLabel => 'Sorozatszám';
 
   @override
@@ -46759,6 +46767,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => 'Birtoklás vége';
+
+  @override
+  String get attrLabel_borrowed_from => 'Honnan';
 
   @override
   String get attrLabel_rechargeable => 'Újratölthető';

@@ -203,12 +203,13 @@ PlanBlock? parentProblem(
   EquipmentType type,
   EquipmentItem? parent,
   String? id, {
-  bool wanted = false,
+  bool outsideKit = false,
 }) {
-  if (wanted) {
+  if (outsideKit) {
     return const PlanBlock(
       BlockReason.invalidValue,
-      'parent_equipment_id: an item not bought yet is fitted to nothing.',
+      'parent_equipment_id: an item the diver does not own is fitted to '
+      'nothing.',
     );
   }
   final allowed = parentTypesFor(type);
@@ -237,8 +238,8 @@ PlanBlock? parentProblem(
 
 /// [current] with [values] applied as the edit page saves an item: status
 /// decides whether it is in the kit, taking it out of wanted fills an empty
-/// purchase date as Mark purchased does, and a type change drops the
-/// built-in attributes and the fitting the new type has no place for.
+/// purchase date as Mark purchased does, as does gear not owned becoming the
+/// diver's (#3326), and a type change drops the built-in attributes and the fitting the new type has no place for.
 ///
 /// [parent] is the item the result is fitted to, read by the caller; a part
 /// keeps it only while its type can hold the part and it is in the kit, as
@@ -258,8 +259,13 @@ EquipmentItem nextItem(
       : EquipmentStatus.values.byName(values['status']! as String);
   final purchased =
       current.id.isNotEmpty &&
-      current.status == EquipmentStatus.wanted &&
-      status != EquipmentStatus.wanted &&
+      (current.status == EquipmentStatus.wanted &&
+              status != EquipmentStatus.wanted &&
+              status != EquipmentStatus.notOwned ||
+          current.status == EquipmentStatus.notOwned &&
+              status != EquipmentStatus.notOwned &&
+              status != EquipmentStatus.wanted &&
+              !endsOwnership(status)) &&
       current.purchaseDate == null &&
       !values.containsKey('purchase_date');
   final ofType = {
@@ -319,7 +325,8 @@ EquipmentItem nextItem(
     isActive:
         status != EquipmentStatus.retired &&
         status != EquipmentStatus.sold &&
-        status != EquipmentStatus.wanted,
+        status != EquipmentStatus.wanted &&
+        status != EquipmentStatus.notOwned,
     attributes: attributes,
     customReminderEnabled: enabled,
     customReminderDays: enabled == true
@@ -469,11 +476,13 @@ bool inKitSoFar(SetSoFar soFar, String id, {required bool stored}) =>
         'retired',
         'sold',
         'wanted',
+        'notOwned',
       }.contains(status),
       _ => stored,
     };
 
 /// [item]'s status as the edit page shows it: a legacy row out of the kit
 /// with an in-kit status reads as retired, so a save does not quietly put it
-/// back (#636). Sold, lost and wanted keep their own, as on the item page.
+/// back (#636). Sold, lost, wanted and not owned keep their own, as on the
+/// item page.
 EquipmentStatus seededStatus(EquipmentItem item) => item.effectiveStatus;

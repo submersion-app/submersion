@@ -11,6 +11,8 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_tag_repository.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_header_editor.dart';
@@ -388,6 +390,64 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(session.working.purchaseDate, DateTime(2025, 2, 3));
+  });
+
+  group('Add to my gear (#3326)', () {
+    const button = ValueKey('gear-edit-add-to-my-gear');
+    final rental = apex.copyWith(
+      status: EquipmentStatus.notOwned,
+      isActive: false,
+      attributes: [
+        EquipmentAttribute.curated(
+          equipmentId: 'g1',
+          key: EquipmentAttrKeys.borrowedFrom,
+          valueText: 'Reef Divers',
+        ),
+      ],
+    );
+
+    testWidgets('makes it Active and dated today, keeping its From', (
+      tester,
+    ) async {
+      final session = await pumpEditor(tester, item: rental);
+      expect(find.text('Add to my gear'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('gear-edit-mark-purchased')),
+        findsNothing,
+      );
+
+      await tester.tap(find.byKey(button));
+      await tester.pumpAndSettle();
+
+      final now = DateTime.now();
+      final item = session.working;
+      expect((item.status, item.isActive), (EquipmentStatus.active, true));
+      expect(item.purchaseDate, DateTime(now.year, now.month, now.day));
+      expect(item.borrowedFrom, 'Reef Divers');
+      expect(find.byKey(button), findsNothing);
+    });
+
+    testWidgets('keeps a purchase date already set', (tester) async {
+      final bought = DateTime(2025, 2, 3);
+      final session = await pumpEditor(
+        tester,
+        item: rental.copyWith(purchaseDate: bought),
+      );
+
+      await tester.tap(find.byKey(button));
+      await tester.pumpAndSettle();
+
+      expect(session.working.purchaseDate, bought);
+    });
+
+    testWidgets('is offered for no other status', (tester) async {
+      for (final status in EquipmentStatus.values) {
+        if (status == EquipmentStatus.notOwned) continue;
+        await tester.pumpWidget(const SizedBox.shrink());
+        await pumpEditor(tester, item: apex.copyWith(status: status));
+        expect(find.byKey(button), findsNothing, reason: status.name);
+      }
+    });
   });
 
   group('Suggest a category (issue #5103)', () {

@@ -165,6 +165,91 @@ void main() {
     expect(find.byKey(const ValueKey('gear-edit-serial')), findsOneWidget);
   });
 
+  group('gear not owned (#3326)', () {
+    const from = ValueKey('gear-borrowed-from');
+    final hidden = <Finder>[
+      find.byKey(const ValueKey('gear-edit-serial')),
+      find.byKey(const ValueKey('gear-edit-purchase-date')),
+      find.byKey(const ValueKey('equipment-purchase-price')),
+      find.byKey(const ValueKey('gear-edit-seller')),
+      find.text(l.equipment_edit_purchaseInfoTitle),
+      find.text(l.equipment_edit_currencyLabel),
+      find.text(l.attrLabel_sku),
+      find.text(l.attrLabel_product_url),
+      parentPicker,
+    ];
+
+    testWidgets('shows From, and nothing about buying or fitting it', (
+      tester,
+    ) async {
+      final fitted = cell.copyWith(
+        parentEquipmentId: 'r1',
+        purchasePrice: 90,
+        purchaseDate: DateTime(2024, 5, 6),
+      );
+      final session = await pumpEditor(tester, fitted);
+      expect(find.byKey(from), findsNothing);
+      for (final finder in hidden) {
+        expect(finder, findsOneWidget);
+      }
+
+      session.set(gearStatusField, EquipmentStatus.notOwned);
+      await tester.pumpAndSettle();
+      expect(find.byKey(from), findsOneWidget);
+      for (final finder in hidden) {
+        expect(finder, findsNothing);
+      }
+      expect(find.text(l.equipment_detail_ownedForLabel), findsNothing);
+
+      // Back to owned: every hidden value is still there.
+      session.set(gearStatusField, EquipmentStatus.active);
+      await tester.pumpAndSettle();
+      for (final finder in hidden) {
+        expect(finder, findsOneWidget);
+      }
+      final item = session.working;
+      expect(item.serialNumber, 'S9');
+      expect(item.parentEquipmentId, 'r1');
+      expect(item.purchasePrice, 90);
+      expect(item.purchaseDate, DateTime(2024, 5, 6));
+    });
+
+    testWidgets('a typed From is held, trimmed, and cleared when blank', (
+      tester,
+    ) async {
+      final session = await pumpEditor(
+        tester,
+        regulator.copyWith(status: EquipmentStatus.notOwned, isActive: false),
+      );
+
+      await tester.enterText(find.byKey(from), 'Reef Divers ');
+      await tester.pumpAndSettle();
+      expect(session.working.borrowedFrom, 'Reef Divers');
+      expect(session.changedCardIds, {'details'});
+
+      await tester.enterText(find.byKey(from), '  ');
+      await tester.pumpAndSettle();
+      expect(session.working.borrowedFrom, isNull);
+      expect(session.isDirty, isFalse);
+    });
+
+    testWidgets('a price it cannot read blocks no Save once hidden', (
+      tester,
+    ) async {
+      final session = await pumpEditor(tester, regulator);
+      await tester.enterText(
+        find.byKey(const ValueKey('equipment-purchase-price')),
+        'abc',
+      );
+      await tester.pumpAndSettle();
+      expect(gearDetailsValid(session), isFalse);
+
+      session.set(gearStatusField, EquipmentStatus.notOwned);
+      await tester.pumpAndSettle();
+      expect(gearDetailsValid(session), isTrue);
+    });
+  });
+
   testWidgets('calculated rows are read only inside the editor', (
     tester,
   ) async {

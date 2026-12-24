@@ -80,6 +80,12 @@ void main() {
           'parent_equipment_id': 'torch',
         }),
         createOp('equipment', {
+          'name': 'Rented',
+          'type': 'battery',
+          'status': 'notOwned',
+          'parent_equipment_id': 'torch',
+        }),
+        createOp('equipment', {
           'name': 'Cell',
           'type': 'battery',
           'parent_equipment_id': 'old',
@@ -96,12 +102,14 @@ void main() {
     await gear('torch', 'light');
     await gear('cell', 'battery');
 
-    final plan = await h.preview([
-      updateOp('equipment', 'torch', {'status': 'retired'}),
-      updateOp('equipment', 'cell', {'parent_equipment_id': 'torch'}),
-    ]);
+    for (final status in ['retired', 'notOwned']) {
+      final plan = await h.preview([
+        updateOp('equipment', 'torch', {'status': status}),
+        updateOp('equipment', 'cell', {'parent_equipment_id': 'torch'}),
+      ]);
 
-    expect(plan.items.last.block!.reason, BlockReason.invalidValue);
+      expect(plan.items.last.block!.reason, BlockReason.invalidValue);
+    }
   });
 
   // The apply saves the part after its parent, so the preview reads the

@@ -16969,6 +16969,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_detail_markPurchased => '購入済みにする';
 
   @override
+  String get equipment_detail_addToMyGear => '自分の器材に追加';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return '借用元: $name';
+  }
+
+  @override
   String get equipment_detail_serialNumberLabel => 'シリアル番号';
 
   @override
@@ -44948,6 +44956,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => '所有終了日';
+
+  @override
+  String get attrLabel_borrowed_from => '借用元';
 
   @override
   String get attrLabel_rechargeable => '充電式';

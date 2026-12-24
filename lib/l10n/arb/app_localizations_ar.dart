@@ -17896,6 +17896,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_detail_markPurchased => 'تحديد كمُشترى';
 
   @override
+  String get equipment_detail_addToMyGear => 'إضافة إلى معداتي';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return 'من $name';
+  }
+
+  @override
   String get equipment_detail_serialNumberLabel => 'الرقم التسلسلي';
 
   @override
@@ -47747,6 +47755,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => 'تاريخ انتهاء الملكية';
+
+  @override
+  String get attrLabel_borrowed_from => 'من';
 
   @override
   String get attrLabel_rechargeable => 'قابلة لإعادة الشحن';

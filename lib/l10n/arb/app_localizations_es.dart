@@ -17589,6 +17589,14 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equipment_detail_markPurchased => 'Marcar como comprado';
 
   @override
+  String get equipment_detail_addToMyGear => 'Añadir a mi equipo';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return 'De $name';
+  }
+
+  @override
   String get equipment_detail_serialNumberLabel => 'Número de serie';
 
   @override
@@ -47065,6 +47073,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => 'Fin de la propiedad';
+
+  @override
+  String get attrLabel_borrowed_from => 'De';
 
   @override
   String get attrLabel_rechargeable => 'Recargable';

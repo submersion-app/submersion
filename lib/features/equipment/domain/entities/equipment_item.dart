@@ -263,6 +263,14 @@ class EquipmentItem extends Equatable {
   String? get retailer => attrText(EquipmentAttrKeys.retailer);
   String? get productUrl => attrText(EquipmentAttrKeys.productUrl);
 
+  /// Where gear the diver does not own came from (issue #3326): a dive
+  /// center, a friend, a test event. Null when blank. Kept once the item is
+  /// theirs, but shown only while [isNotOwned].
+  String? get borrowedFrom {
+    final from = attrText(EquipmentAttrKeys.borrowedFrom)?.trim();
+    return from == null || from.isEmpty ? null : from;
+  }
+
   /// The diver's own mark for this item ("P2", "Bill's spare"), shown in
   /// gear lists to tell identical items apart (issue #1549).
   String? get identifier => attrText(EquipmentAttrKeys.identifier);
@@ -318,8 +326,10 @@ class EquipmentItem extends Equatable {
   /// How long the diver has owned the item: from the purchase to today,
   /// or, once it is gone, to [ownershipEndDate]. Null without a purchase
   /// date, and for gone gear with no usable end date, since counting to
-  /// today would claim decades for gear sold long ago (issue #5588).
+  /// today would claim decades for gear sold long ago (issue #5588). Null
+  /// too for gear they do not own (issue #3326), whatever date it holds.
   Duration? get ownershipDuration {
+    if (isNotOwned) return null;
     final bought = purchaseDate;
     if (bought == null) return null;
     if (!hasEndedOwnership) return DateTime.now().difference(bought);

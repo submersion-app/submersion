@@ -57,11 +57,14 @@ bool equipmentDetailSectionApplies(
     ),
     EquipmentDetailSectionId.transmitter =>
       item.type == EquipmentType.transmitter,
+    // Upkeep is the owner's: gear the diver only used (#3326) has no tag,
+    // no clocks and no condition of theirs to watch.
     EquipmentDetailSectionId.passport =>
-      item.type == EquipmentType.tank || !item.isWanted,
+      !item.isNotOwned && (item.type == EquipmentType.tank || !item.isWanted),
     EquipmentDetailSectionId.twinSet => item.type == EquipmentType.tank,
     // Wishlist gear (#2025) is out of service clocks.
-    EquipmentDetailSectionId.serviceClocks => !item.isWanted,
+    EquipmentDetailSectionId.serviceClocks => !item.isOutsideKit,
+    EquipmentDetailSectionId.condition => !item.isNotOwned,
     EquipmentDetailSectionId.childItems => childHostTypes.contains(item.type),
     EquipmentDetailSectionId.unitConfigurations =>
       item.type == EquipmentType.rebreather,
@@ -72,7 +75,6 @@ bool equipmentDetailSectionApplies(
     EquipmentDetailSectionId.divePhotos ||
     EquipmentDetailSectionId.location ||
     EquipmentDetailSectionId.exposure ||
-    EquipmentDetailSectionId.condition ||
     EquipmentDetailSectionId.photos ||
     EquipmentDetailSectionId.observations ||
     EquipmentDetailSectionId.components ||

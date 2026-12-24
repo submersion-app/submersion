@@ -16760,6 +16760,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_detail_markPurchased => '标记为已购买';
 
   @override
+  String get equipment_detail_addToMyGear => '添加到我的装备';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return '来自 $name';
+  }
+
+  @override
   String get equipment_detail_serialNumberLabel => '序列编号';
 
   @override
@@ -44159,6 +44167,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => '不再拥有日期';
+
+  @override
+  String get attrLabel_borrowed_from => '来自';
 
   @override
   String get attrLabel_rechargeable => '可充电';
