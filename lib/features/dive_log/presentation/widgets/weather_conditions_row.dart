@@ -14,11 +14,16 @@ class WeatherConditionsRow extends StatelessWidget {
     super.key,
     required this.label,
     required this.value,
+    required this.currentValue,
     required this.onChanged,
   });
 
   final String label;
   final Set<WeatherCondition> value;
+
+  /// Reads the conditions held now, which a weather fetch can have changed
+  /// since [value] was built. A toggle builds on these.
+  final ValueGetter<Set<WeatherCondition>> currentValue;
   final ValueChanged<Set<WeatherCondition>> onChanged;
 
   @override
@@ -28,6 +33,7 @@ class WeatherConditionsRow extends StatelessWidget {
       label: label,
       // In the enum's order, whichever order they were ticked in.
       value: WeatherCondition.values.where(value.contains).toList(),
+      currentValue: () => currentValue().toList(),
       values: WeatherCondition.values,
       displayName: (condition) => condition.localizedName(l10n),
       onChanged: (conditions) => onChanged(conditions.toSet()),

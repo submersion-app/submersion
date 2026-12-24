@@ -17,6 +17,7 @@ class EnumMultiPickerRow<T> extends StatefulWidget {
     required this.values,
     required this.displayName,
     required this.onChanged,
+    this.currentValue,
     this.placeholder,
   });
 
@@ -25,6 +26,13 @@ class EnumMultiPickerRow<T> extends StatefulWidget {
   final List<T> values;
   final String Function(T value) displayName;
   final ValueChanged<List<T>> onChanged;
+
+  /// Reads the owner's selection as it is when called. [value] is the one
+  /// the row was last built with, which a change from elsewhere (a weather
+  /// fetch, say) can have overtaken by the time an option is tapped. An
+  /// owner whose selection can change under the open sheet gives this, and
+  /// each toggle builds on what it returns.
+  final ValueGetter<List<T>>? currentValue;
   final String? placeholder;
 
   @override
@@ -32,10 +40,11 @@ class EnumMultiPickerRow<T> extends StatefulWidget {
 }
 
 class _EnumMultiPickerRowState<T> extends State<EnumMultiPickerRow<T>> {
-  /// What the open sheet shows ticked, or null while none is open. The
-  /// sheet's toggles build on it, so two that land before the owner has
-  /// rebuilt the row both count. It belongs to the sheet, which can outlive
-  /// this row (a resized window replaces the row under it).
+  /// What the open sheet shows ticked, or null while none is open. With no
+  /// [EnumMultiPickerRow.currentValue] the sheet's toggles build on it, so
+  /// two that land before the owner has rebuilt the row both count. It
+  /// belongs to the sheet, which can outlive this row (a resized window
+  /// replaces the row under it).
   ValueNotifier<Set<T>>? _sheetSelection;
 
   @override
@@ -82,7 +91,9 @@ class _EnumMultiPickerRowState<T> extends State<EnumMultiPickerRow<T>> {
                     value: selected.contains(v),
                     title: Text(widget.displayName(v)),
                     onChanged: (checked) {
-                      final next = {...selection.value};
+                      final next = {
+                        ...widget.currentValue?.call() ?? selection.value,
+                      };
                       checked == true ? next.add(v) : next.remove(v);
                       selection.value = next;
                       widget.onChanged([

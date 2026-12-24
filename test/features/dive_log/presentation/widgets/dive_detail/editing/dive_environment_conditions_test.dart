@@ -132,6 +132,28 @@ void main() {
       expect(edit.session!.valueOf(diveWeatherCodeField), 3);
     });
 
+    // The fetch updates the sitting at once, but the row shows it only from
+    // the next frame, and a tick can land in between.
+    testWidgets('a tick keeps a condition fetched since the last frame', (
+      tester,
+    ) async {
+      final edit = await pumpEditor(tester, dive);
+      await openPickerSheet(tester, conditionsRow);
+
+      applyFetchedWeather(
+        edit.session!,
+        const WeatherData(weatherCode: 45),
+        now: DateTime(2024, 6, 2),
+      );
+      await tester.tap(option('Storm'));
+      await tester.pump();
+
+      expect(edit.session!.valueOf(diveWeatherConditionsField), {
+        WeatherCondition.fog,
+        WeatherCondition.storm,
+      });
+    });
+
     testWidgets('every condition can be ticked at 360 px', (tester) async {
       final edit = await pumpEditor(tester, dive, width: 360);
       await openPickerSheet(tester, conditionsRow);

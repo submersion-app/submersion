@@ -220,6 +220,52 @@ void main() {
     expect(value, [Flavor.mild, Flavor.spicy]);
   });
 
+  // The owner's selection can move before the row is rebuilt with it, and a
+  // replaced row is never rebuilt again.
+  for (final replaced in [false, true]) {
+    testWidgets('a toggle builds on the current value '
+        '${replaced ? 'after the row is replaced' : 'before a rebuild'}', (
+      tester,
+    ) async {
+      var value = <Flavor>[Flavor.medium];
+      var rowKey = const ValueKey('narrow');
+      late StateSetter setHost;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: StatefulBuilder(
+              builder: (context, setState) {
+                setHost = setState;
+                return EnumMultiPickerRow<Flavor>(
+                  key: rowKey,
+                  label: 'Flavor',
+                  value: value,
+                  currentValue: () => value,
+                  values: Flavor.values,
+                  displayName: flavorName,
+                  placeholder: 'Not specified',
+                  onChanged: (v) => setState(() => value = v),
+                );
+              },
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Flavor'));
+      await tester.pumpAndSettle();
+      if (replaced) {
+        setHost(() => rowKey = const ValueKey('wide'));
+        await tester.pump();
+      }
+
+      value = [Flavor.mild];
+      await tester.tap(find.widgetWithText(CheckboxListTile, 'Spicy'));
+      await tester.pump();
+
+      expect(value, [Flavor.mild, Flavor.spicy]);
+    });
+  }
+
   testWidgets('the open sheet follows a selection changed elsewhere', (
     tester,
   ) async {
