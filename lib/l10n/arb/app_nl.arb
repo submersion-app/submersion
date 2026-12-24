@@ -6689,7 +6689,7 @@
   "media_overlayExport_reasonNotAnalysed": "Niet op soorten geanalyseerd",
   "media_overlayExport_reasonNoNames": "Geen soort benoemd",
   "media_overlayExport_scanned": "{done} van {total} gescand",
-  "media_overlayExport_noVideoHere": "Video-export is niet beschikbaar op Linux",
+  "media_overlayExport_noVideoHere": "Voor het exporteren van video's is ffmpeg met x264 nodig. Installeer het en probeer het opnieuw.",
   "media_overlayExport_done": "Geëxporteerd: {exported}. Overgeslagen: {skipped}.",
   "media_overlayExport_saved": "Opgeslagen",
   "media_overlayExport_saveFailed": "De export kon niet worden opgeslagen. Probeer het opnieuw.",

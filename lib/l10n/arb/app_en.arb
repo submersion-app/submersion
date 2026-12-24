@@ -13866,7 +13866,7 @@
       }
     }
   },
-  "media_overlayExport_noVideoHere": "Video export isn't available on Linux",
+  "media_overlayExport_noVideoHere": "Exporting videos needs ffmpeg with x264. Install it, then try again.",
   "media_overlayExport_done": "Exported: {exported}. Skipped: {skipped}.",
   "@media_overlayExport_done": {
     "placeholders": {

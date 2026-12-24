@@ -21759,7 +21759,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get media_overlayExport_noVideoHere => 'Linux 上不支持导出视频';
+  String get media_overlayExport_noVideoHere => '导出视频需要带 x264 的 ffmpeg。请安装后重试。';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {

@@ -22916,7 +22916,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get media_overlayExport_noVideoHere =>
-      'La exportación de vídeo no está disponible en Linux';
+      'Para exportar vídeos se necesita ffmpeg con x264. Instálalo y vuelve a intentarlo.';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {

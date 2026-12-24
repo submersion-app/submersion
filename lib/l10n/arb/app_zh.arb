@@ -6840,7 +6840,7 @@
   "media_overlayExport_reasonNotAnalysed": "未进行物种分析",
   "media_overlayExport_reasonNoNames": "未识别出物种",
   "media_overlayExport_scanned": "已扫描 {done} / {total}",
-  "media_overlayExport_noVideoHere": "Linux 上不支持导出视频",
+  "media_overlayExport_noVideoHere": "导出视频需要带 x264 的 ffmpeg。请安装后重试。",
   "media_overlayExport_done": "已导出：{exported}。已跳过：{skipped}。",
   "media_overlayExport_saved": "已保存",
   "media_overlayExport_saveFailed": "无法保存导出内容。请重试。",

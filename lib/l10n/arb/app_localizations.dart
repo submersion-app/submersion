@@ -35770,7 +35770,7 @@ abstract class AppLocalizations {
   /// No description provided for @media_overlayExport_noVideoHere.
   ///
   /// In en, this message translates to:
-  /// **'Video export isn\'t available on Linux'**
+  /// **'Exporting videos needs ffmpeg with x264. Install it, then try again.'**
   String get media_overlayExport_noVideoHere;
 
   /// No description provided for @media_overlayExport_done.

@@ -22071,7 +22071,8 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
-  String get media_overlayExport_noVideoHere => 'Linux では動画を書き出せません';
+  String get media_overlayExport_noVideoHere =>
+      '動画の書き出しには x264 対応の ffmpeg が必要です。インストールしてからもう一度お試しください。';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {

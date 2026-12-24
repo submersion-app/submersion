@@ -22826,7 +22826,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_overlayExport_noVideoHere =>
-      'A videoexportálás Linuxon nem érhető el';
+      'A videók exportálásához x264-et tartalmazó ffmpeg szükséges. Telepítsd, majd próbáld újra.';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {
