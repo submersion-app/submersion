@@ -61,6 +61,7 @@ final courseQueryEntity = QueryEntity(
           "AND ({r}.instructor_name IS NULL "
           "OR TRIM({r}.instructor_name) = ''))",
       labelKey: 'query_courses_instructorName',
+      tables: ['course_instructors'],
     ),
     _text('notes', 'notes'),
   ],

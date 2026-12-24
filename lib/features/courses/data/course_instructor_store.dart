@@ -13,8 +13,6 @@ class CourseInstructorStore {
   final AppDatabase _db;
   final SyncRepository _sync;
 
-  static const _entity = 'courseInstructors';
-
   /// Each course's entries, by course id, ordered by position then age. A
   /// course with none is absent.
   Future<Map<String, List<CourseInstructor>>> forCourses(
@@ -63,7 +61,7 @@ class CourseInstructorStore {
       await (_db.delete(
         _db.courseInstructors,
       )..where((t) => t.id.equals(id))).go();
-      await _sync.logDeletion(entityType: _entity, recordId: id);
+      await _sync.logDeletion(entityType: 'courseInstructors', recordId: id);
     }
 
     for (var i = 0; i < kept.length; i++) {
@@ -87,6 +85,11 @@ class CourseInstructorStore {
                 updatedAt: now,
               ),
             );
+        await _sync.markRecordPending(
+          entityType: 'courseInstructors',
+          recordId: e.id,
+          localUpdatedAt: now,
+        );
       } else if (old.buddyId != e.buddyId ||
           old.name != name ||
           old.number != number ||
@@ -104,14 +107,12 @@ class CourseInstructorStore {
             updatedAt: Value(now),
           ),
         );
-      } else {
-        continue;
+        await _sync.markRecordPending(
+          entityType: 'courseInstructors',
+          recordId: e.id,
+          localUpdatedAt: now,
+        );
       }
-      await _sync.markRecordPending(
-        entityType: _entity,
-        recordId: e.id,
-        localUpdatedAt: now,
-      );
     }
   }
 
@@ -125,7 +126,10 @@ class CourseInstructorStore {
       _db.courseInstructors,
     )..where((t) => t.courseId.equals(courseId))).go();
     for (final row in rows) {
-      await _sync.logDeletion(entityType: _entity, recordId: row.id);
+      await _sync.logDeletion(
+        entityType: 'courseInstructors',
+        recordId: row.id,
+      );
     }
   }
 

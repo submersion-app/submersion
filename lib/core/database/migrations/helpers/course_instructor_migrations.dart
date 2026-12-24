@@ -21,6 +21,8 @@ extension CourseInstructorMigrations on AppDatabase {
   /// stay as they are. Run by the rung only, never by beforeOpen: a repeat
   /// after the diver removed the entry could bring its id back.
   Future<void> _seedCourseInstructorsFromLegacy() async {
+    // A test database built at an old version may have no courses at all.
+    if (!await _tableExists('courses')) return;
     final rows = await customSelect(
       'SELECT id, instructor_id, instructor_name, instructor_number, '
       'created_at, updated_at FROM courses '
