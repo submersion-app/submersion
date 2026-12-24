@@ -17910,7 +17910,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_detail_markPurchased => 'تحديد كمُشترى';
 
   @override
-  String get equipment_detail_addToMyGear => 'إضافة إلى معداتي';
+  String get equipment_detail_ownItNow => 'أصبحت ملكي';
 
   @override
   String equipment_notOwned_from(String name) {
@@ -18571,7 +18571,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'معدات تغوص بها لكنها ليست ملكك. ليس لها عدادات صيانة ولا موقع ولا بيانات شراء.';
+      'ليس لها عدادات صيانة ولا موقع ولا بيانات شراء.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'الاحتفاظ بها مع معداتي';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'تظهر في قائمة معداتك ومجموعاتك ورحلاتك. عند الإيقاف، تُعرض فقط عند تسجيل غوصة.';
 
   @override
   String get equipment_edit_tagsLabel => 'الوسوم';

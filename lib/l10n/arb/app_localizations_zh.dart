@@ -16771,7 +16771,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_detail_markPurchased => '标记为已购买';
 
   @override
-  String get equipment_detail_addToMyGear => '添加到我的装备';
+  String get equipment_detail_ownItNow => '现在归我了';
 
   @override
   String equipment_notOwned_from(String name) {
@@ -17379,8 +17379,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_edit_statusLabel => '状态';
 
   @override
-  String get equipment_edit_statusRentalHelper =>
-      '你潜水时使用但不属于你的装备。它没有维护倒计时、位置和购买信息。';
+  String get equipment_edit_statusRentalHelper => '它没有维护倒计时、位置和购买信息。';
+
+  @override
+  String get equipment_edit_keepWithMyGear => '与我的装备放在一起';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      '显示在你的装备列表、套装和旅行中。关闭后，仅在记录潜水时提供。';
 
   @override
   String get equipment_edit_tagsLabel => '标签';

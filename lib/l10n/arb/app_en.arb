@@ -10688,7 +10688,7 @@
   "equipment_detail_purchasePriceLabel": "Purchase Price",
   "equipment_detail_retiredChip": "Retired",
   "equipment_detail_markPurchased": "Mark as purchased",
-  "equipment_detail_addToMyGear": "Add to my gear",
+  "equipment_detail_ownItNow": "I own it now",
   "equipment_notOwned_from": "From {name}",
   "equipment_notOwned_addTitle": "Add gear you don't own",
   "equipment_notOwned_addToDive": "Add to dive",
@@ -10714,7 +10714,7 @@
       }
     }
   },
-  "@equipment_detail_addToMyGear": {
+  "@equipment_detail_ownItNow": {
     "description": "Button on an item marked Not owned: the diver now owns it, so it joins their gear as Active."
   },
   "equipment_detail_serialNumberLabel": "Serial Number",
@@ -11181,8 +11181,12 @@
   "equipment_edit_snackbar_showAction": "Show",
   "equipment_edit_snackbar_updated": "Equipment updated",
   "equipment_edit_statusLabel": "Status",
-  "equipment_edit_statusRentalHelper": "Gear you dive but don't own. It has no service clocks, location or purchase details.",
-  "@equipment_edit_statusRentalHelper": {"description": "Gear editor: helper text under the Status field while Rental is selected"},
+  "equipment_edit_statusRentalHelper": "It has no service clocks, location or purchase details.",
+  "@equipment_edit_statusRentalHelper": {"description": "Gear editor: helper text under the Status field while Not owned is selected"},
+  "equipment_edit_keepWithMyGear": "Keep with my gear",
+  "@equipment_edit_keepWithMyGear": {"description": "Gear editor: switch on an item the diver does not own. On, the item is listed with their own gear."},
+  "equipment_edit_keepWithMyGear_caption": "In your gear list, sets and trips. When off, it is only offered when you log a dive.",
+  "@equipment_edit_keepWithMyGear_caption": {"description": "Gear editor: caption of the Keep with my gear switch"},
   "equipment_edit_tagsLabel": "Tags",
   "equipment_edit_parentLabel": "Installed in",
   "equipment_edit_parentNone": "Not installed in anything",

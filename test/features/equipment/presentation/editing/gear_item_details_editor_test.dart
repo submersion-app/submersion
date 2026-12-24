@@ -11,6 +11,7 @@ import 'package:submersion/features/equipment/domain/constants/equipment_attribu
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_details_editor.dart';
+import 'package:submersion/features/equipment/presentation/widgets/keep_with_gear_switch.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_status_change.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
@@ -233,6 +234,97 @@ void main() {
       await tester.pumpAndSettle();
       expect(session.working.borrowedFrom, isNull);
       expect(session.isDirty, isFalse);
+    });
+
+    const keep = ValueKey('gear-edit-keep-with-gear');
+    bool isOn(WidgetTester tester) => tester
+        .widget<SwitchListTile>(
+          find.descendant(
+            of: find.byKey(keep),
+            matching: find.byType(SwitchListTile),
+          ),
+        )
+        .value;
+
+    testWidgets('the switch shows for a rental alone, on, above From', (
+      tester,
+    ) async {
+      final session = await pumpEditor(tester, regulator);
+      for (final status in EquipmentStatus.values) {
+        setGearStatus(session, status);
+        await tester.pumpAndSettle();
+        expect(
+          find.byKey(keep),
+          status == EquipmentStatus.rental ? findsOneWidget : findsNothing,
+          reason: status.name,
+        );
+      }
+
+      setGearStatus(session, EquipmentStatus.rental);
+      await tester.pumpAndSettle();
+      expect(isOn(tester), isTrue);
+      expect(find.text(l.equipment_edit_keepWithMyGear), findsOneWidget);
+      expect(
+        find.text(l.equipment_edit_keepWithMyGear_caption),
+        findsOneWidget,
+      );
+      double top(Finder finder) => tester.getTopLeft(finder).dy;
+      final order = [
+        top(find.byKey(const ValueKey('gear-edit-status'))),
+        top(find.byKey(keep)),
+        top(find.byKey(from)),
+      ];
+      expect(order, [...order]..sort());
+    });
+
+    testWidgets('the switch opens as stored and takes the item out of the '
+        'kit and back', (tester) async {
+      final session = await pumpEditor(
+        tester,
+        cell.copyWith(status: EquipmentStatus.rental, isActive: false),
+      );
+      expect(isOn(tester), isFalse);
+      expect(parentPicker, findsNothing);
+
+      await tester.tap(find.byKey(keep));
+      await tester.pumpAndSettle();
+      expect(isOn(tester), isTrue);
+      expect(session.working.isActive, isTrue);
+      expect(session.working.status, EquipmentStatus.rental);
+      expect(session.changedCardIds, {'details'});
+      // In the kit, so it can be fitted to something.
+      expect(parentPicker, findsOneWidget);
+
+      await tester.tap(find.byKey(keep));
+      await tester.pumpAndSettle();
+      expect(session.working.isActive, isFalse);
+      expect(session.isDirty, isFalse);
+    });
+
+    testWidgets('the switch fits a narrow phone with large text', (
+      tester,
+    ) async {
+      tester.view.physicalSize = const Size(320, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('de'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(
+              context,
+            ).copyWith(textScaler: const TextScaler.linear(2)),
+            child: child!,
+          ),
+          home: Scaffold(
+            body: KeepWithGearSwitch(value: true, onChanged: (_) {}),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.byType(SwitchListTile), findsOneWidget);
     });
 
     testWidgets('a price it cannot read blocks no Save once hidden', (

@@ -16980,7 +16980,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_detail_markPurchased => '購入済みにする';
 
   @override
-  String get equipment_detail_addToMyGear => '自分の器材に追加';
+  String get equipment_detail_ownItNow => '自分のものになった';
 
   @override
   String equipment_notOwned_from(String name) {
@@ -17601,8 +17601,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_edit_statusLabel => 'ステータス';
 
   @override
-  String get equipment_edit_statusRentalHelper =>
-      '潜るのに使うが自分のものではない器材。メンテナンス周期、場所、購入情報はありません。';
+  String get equipment_edit_statusRentalHelper => 'メンテナンス周期、場所、購入情報はありません。';
+
+  @override
+  String get equipment_edit_keepWithMyGear => '自分の器材と一緒に管理';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      '器材リスト、セット、トリップに表示されます。オフにすると、ダイブを記録するときにだけ選べます。';
 
   @override
   String get equipment_edit_tagsLabel => 'タグ';

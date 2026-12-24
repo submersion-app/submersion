@@ -17,9 +17,7 @@ import '../../../../helpers/test_database.dart';
 
 /// Rental in the Details card's Status field (issue #5838).
 void main() {
-  const helper =
-      "Gear you dive but don't own. It has no service clocks, location or "
-      'purchase details.';
+  const helper = 'It has no service clocks, location or purchase details.';
 
   const suit = EquipmentItem(
     id: 'g1',

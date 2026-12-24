@@ -17249,7 +17249,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_detail_markPurchased => 'סמן כנרכש';
 
   @override
-  String get equipment_detail_addToMyGear => 'הוספה לציוד שלי';
+  String get equipment_detail_ownItNow => 'עכשיו זה שלי';
 
   @override
   String equipment_notOwned_from(String name) {
@@ -17880,7 +17880,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'ציוד שצוללים איתו אך אינו בבעלותך. אין לו שעוני טיפולים, מיקום או פרטי רכישה.';
+      'אין לו שעוני טיפולים, מיקום או פרטי רכישה.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'לשמור עם הציוד שלי';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'ברשימת הציוד, בסטים ובטיולים. כשהאפשרות כבויה, הוא מוצע רק בעת רישום צלילה.';
 
   @override
   String get equipment_edit_tagsLabel => 'תגיות';

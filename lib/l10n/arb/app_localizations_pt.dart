@@ -17607,7 +17607,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_detail_markPurchased => 'Marcar como comprado';
 
   @override
-  String get equipment_detail_addToMyGear => 'Adicionar ao meu equipamento';
+  String get equipment_detail_ownItNow => 'Agora é meu';
 
   @override
   String equipment_notOwned_from(String name) {
@@ -18252,7 +18252,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'Equipamento com que você mergulha, mas que não é seu. Não tem prazos de manutenção, localização nem dados de compra.';
+      'Não tem prazos de manutenção, localização nem dados de compra.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'Manter com meu equipamento';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'Na sua lista de equipamentos, conjuntos e viagens. Quando desativado, só é oferecido ao registrar um mergulho.';
 
   @override
   String get equipment_edit_tagsLabel => 'Etiquetas';

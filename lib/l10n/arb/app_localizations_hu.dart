@@ -17559,7 +17559,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_detail_markPurchased => 'Megjelölés megvásároltként';
 
   @override
-  String get equipment_detail_addToMyGear => 'Hozzáadás a felszerelésemhez';
+  String get equipment_detail_ownItNow => 'Már az enyém';
 
   @override
   String equipment_notOwned_from(String name) {
@@ -18192,7 +18192,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'Felszerelés, amellyel merülsz, de nem a tiéd. Nincs szervizintervalluma, helye és vásárlási adata.';
+      'Nincs szervizintervalluma, helye és vásárlási adata.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'Tartás a felszerelésemmel';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'A felszereléslistádban, a csoportokban és az utaknál. Kikapcsolva csak merülés naplózásakor jelenik meg.';
 
   @override
   String get equipment_edit_tagsLabel => 'Címkék';

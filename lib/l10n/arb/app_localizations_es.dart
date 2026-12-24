@@ -17600,7 +17600,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equipment_detail_markPurchased => 'Marcar como comprado';
 
   @override
-  String get equipment_detail_addToMyGear => 'Añadir a mi equipo';
+  String get equipment_detail_ownItNow => 'Ahora es mío';
 
   @override
   String equipment_notOwned_from(String name) {
@@ -18244,7 +18244,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'Equipo con el que buceas pero que no es tuyo. No tiene intervalos de mantenimiento, ubicación ni datos de compra.';
+      'No tiene intervalos de mantenimiento, ubicación ni datos de compra.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'Mantener con mi equipo';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'En tu lista de equipo, conjuntos y viajes. Si está desactivado, solo se ofrece al registrar una inmersión.';
 
   @override
   String get equipment_edit_tagsLabel => 'Etiquetas';

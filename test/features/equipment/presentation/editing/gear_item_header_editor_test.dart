@@ -392,8 +392,8 @@ void main() {
     expect(session.working.purchaseDate, DateTime(2025, 2, 3));
   });
 
-  group('Add to my gear (#3326)', () {
-    const button = ValueKey('gear-edit-add-to-my-gear');
+  group('I own it now (#3326)', () {
+    const button = ValueKey('gear-edit-own-it-now');
     final rental = apex.copyWith(
       status: EquipmentStatus.rental,
       isActive: false,
@@ -410,7 +410,7 @@ void main() {
       tester,
     ) async {
       final session = await pumpEditor(tester, item: rental);
-      expect(find.text('Add to my gear'), findsOneWidget);
+      expect(find.text('I own it now'), findsOneWidget);
       expect(
         find.byKey(const ValueKey('gear-edit-mark-purchased')),
         findsNothing,

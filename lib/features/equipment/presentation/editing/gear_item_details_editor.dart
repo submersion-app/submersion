@@ -29,6 +29,7 @@ import 'package:submersion/features/equipment/presentation/widgets/equipment_sel
 import 'package:submersion/features/equipment/presentation/widgets/equipment_custom_fields_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_dive_time_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_sharing_row.dart';
+import 'package:submersion/features/equipment/presentation/widgets/keep_with_gear_switch.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/currency_picker.dart';
@@ -268,7 +269,13 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
             ),
             GearOwnershipEndField(session: _session, units: units),
             if (notOwned) ...[
-              const SizedBox(height: Spacing.s16),
+              const SizedBox(height: Spacing.s8),
+              KeepWithGearSwitch(
+                key: const ValueKey('gear-edit-keep-with-gear'),
+                value: _session.valueOf(gearKeptField),
+                onChanged: (kept) => _session.set(gearKeptField, kept),
+              ),
+              const SizedBox(height: Spacing.s8),
               BorrowedFromField(
                 value: working.borrowedFrom ?? '',
                 onChanged: (from) => _attributeChanged(

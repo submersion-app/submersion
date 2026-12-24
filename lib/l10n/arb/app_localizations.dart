@@ -27859,8 +27859,8 @@ abstract class AppLocalizations {
   /// Button on an item marked Not owned: the diver now owns it, so it joins their gear as Active.
   ///
   /// In en, this message translates to:
-  /// **'Add to my gear'**
-  String get equipment_detail_addToMyGear;
+  /// **'I own it now'**
+  String get equipment_detail_ownItNow;
 
   /// Line under gear the diver does not own, naming where it was rented, borrowed or tried from.
   ///
@@ -28783,11 +28783,23 @@ abstract class AppLocalizations {
   /// **'Status'**
   String get equipment_edit_statusLabel;
 
-  /// Gear editor: helper text under the Status field while Rental is selected
+  /// Gear editor: helper text under the Status field while Not owned is selected
   ///
   /// In en, this message translates to:
-  /// **'Gear you dive but don\'t own. It has no service clocks, location or purchase details.'**
+  /// **'It has no service clocks, location or purchase details.'**
   String get equipment_edit_statusRentalHelper;
+
+  /// Gear editor: switch on an item the diver does not own. On, the item is listed with their own gear.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep with my gear'**
+  String get equipment_edit_keepWithMyGear;
+
+  /// Gear editor: caption of the Keep with my gear switch
+  ///
+  /// In en, this message translates to:
+  /// **'In your gear list, sets and trips. When off, it is only offered when you log a dive.'**
+  String get equipment_edit_keepWithMyGear_caption;
 
   /// No description provided for @equipment_edit_tagsLabel.
   ///

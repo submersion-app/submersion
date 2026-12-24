@@ -17594,7 +17594,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get equipment_detail_markPurchased => 'Als gekauft markieren';
 
   @override
-  String get equipment_detail_addToMyGear => 'Zu meiner Ausrüstung hinzufügen';
+  String get equipment_detail_ownItNow => 'Gehört jetzt mir';
 
   @override
   String equipment_notOwned_from(String name) {
@@ -18235,7 +18235,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'Ausrüstung, mit der du tauchst, die dir aber nicht gehört. Ohne Wartungsintervalle, Standort und Kaufdaten.';
+      'Ohne Wartungsintervalle, Standort und Kaufdaten.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'Bei meiner Ausrüstung führen';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'In deiner Ausrüstungsliste, in Sets und Reisen. Wenn aus, wird sie nur beim Loggen eines Tauchgangs angeboten.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';

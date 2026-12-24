@@ -17361,7 +17361,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_detail_markPurchased => 'Mark as purchased';
 
   @override
-  String get equipment_detail_addToMyGear => 'Add to my gear';
+  String get equipment_detail_ownItNow => 'I own it now';
 
   @override
   String equipment_notOwned_from(String name) {
@@ -18000,7 +18000,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'Gear you dive but don\'t own. It has no service clocks, location or purchase details.';
+      'It has no service clocks, location or purchase details.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'Keep with my gear';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'In your gear list, sets and trips. When off, it is only offered when you log a dive.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';

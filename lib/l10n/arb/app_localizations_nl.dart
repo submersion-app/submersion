@@ -17507,7 +17507,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_detail_markPurchased => 'Markeren als gekocht';
 
   @override
-  String get equipment_detail_addToMyGear => 'Toevoegen aan mijn uitrusting';
+  String get equipment_detail_ownItNow => 'Het is nu van mij';
 
   @override
   String equipment_notOwned_from(String name) {
@@ -18148,7 +18148,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'Uitrusting waarmee je duikt maar die niet van jou is. Geen serviceintervallen, locatie of aankoopgegevens.';
+      'Geen serviceintervallen, locatie of aankoopgegevens.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'Bij mijn uitrusting houden';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'In je uitrustingslijst, sets en reizen. Als dit uit staat, wordt het alleen aangeboden wanneer je een duik logt.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';

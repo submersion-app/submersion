@@ -236,9 +236,9 @@ class _GearItemHeaderEditorState extends ConsumerState<GearItemHeaderEditor> {
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: FilledButton.icon(
-                  key: const ValueKey('gear-edit-add-to-my-gear'),
+                  key: const ValueKey('gear-edit-own-it-now'),
                   icon: const Icon(Icons.add),
-                  label: Text(l10n.equipment_detail_addToMyGear),
+                  label: Text(l10n.equipment_detail_ownItNow),
                   onPressed: () =>
                       setGearStatus(_session, EquipmentStatus.active),
                 ),
