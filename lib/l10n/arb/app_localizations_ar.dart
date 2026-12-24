@@ -7998,6 +7998,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveCenters_section_contact => 'الاتصال';
 
   @override
+  String get diveCenters_section_openingHours => 'ساعات العمل';
+
+  @override
   String get diveCenters_section_fillHours => 'ساعات التعبئة';
 
   @override
@@ -39663,6 +39666,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get importWizard_photos_skip => 'تخطي الصور';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'لا يستطيع المتصفح قراءة مجلد صور على قرصك. لتضمين الصور، شغّل هذا الاستيراد في تطبيق Submersion على جهاز كمبيوتر. تُستورد الغطسات والمواقع بشكل طبيعي.';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       'يتطلب استيراد الصور مجلدًا على قرص هذا الجهاز. شغّل هذا الاستيراد على جهاز كمبيوتر لتضمينها. تُستورد الغطسات والمواقع بشكل طبيعي.';
 
@@ -40671,10 +40678,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'يكتشف \"استيراد البيانات\" تلقائيًا صيغة الملف والتطبيق المصدر. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT، إضافة إلى قواعد بيانات السجلات من MacDive وDiving Log وDiveMate وShearwater Cloud.';
 
   @override
-  String get transfer_import_aboutContentWeb =>
-      'يكتشف \"استيراد البيانات\" تلقائيًا صيغة الملف والتطبيق المصدر. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT.';
-
-  @override
   String get transfer_import_aboutTitle => 'حول الاستيراد';
 
   @override
@@ -40684,10 +40687,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get transfer_import_fileImportSubtitle =>
       'CSV وUDDF وSubsurface XML وGarmin FIT وسجلات MacDive وDiving Log وDiveMate وShearwater Cloud';
-
-  @override
-  String get transfer_import_fileImportSubtitleWeb =>
-      'CSV وUDDF وSubsurface XML وGarmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'استيراد البيانات';
@@ -40783,9 +40782,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get transfer_section_importSubtitle =>
       'CSV وUDDF وسجلات من تطبيقات أخرى';
-
-  @override
-  String get transfer_section_importSubtitleWeb => 'ملفات CSV، UDDF';
 
   @override
   String get transfer_section_importTitle => 'استيراد ملف';
@@ -42769,7 +42765,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody =>
-      'تعذّر على هذا الجهاز فك ترميز بيانات حاسوب الغوص في الملف، لذا تم استيراد هذه الغطسات بدون ملفات العمق.';
+      'تعذّر على هذا الجهاز فك ترميز بيانات حاسوب الغوص في الملف، لذا تم استيراد هذه الغطسات بدون ملفات العمق. تم الاحتفاظ بالبيانات: لإضافة ملفات العمق، افتح الإعدادات > البيانات > أدوات البيانات > إعادة تحليل الغطسات في Submersion على هاتف أو حاسوب.';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'تم الاحتفاظ ببيانات إضافية من حاسوب الغوص';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'تم استيراد هذه الغطسات بملفات العمق الخاصة بـ MacDive. يحتوي الملف أيضًا على بيانات حاسوب الغوص الخاصة بها، والتي تعذّر على هذا الجهاز فك ترميزها وقد تتضمن معلومات أكثر، مثل تبديلات الغاز. تم الاحتفاظ بالبيانات: لاستبدال ملفات العمق الخاصة بـ MacDive بملفات حاسوب الغوص، افتح الإعدادات > البيانات > أدوات البيانات > إعادة تحليل الغطسات في Submersion على هاتف أو حاسوب.';
 
   @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
@@ -43096,10 +43100,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get universalImport_description_supportedFormats =>
       'اختر ملف سجل غوص للاستيراد. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT، إضافة إلى قواعد بيانات السجلات من MacDive وDiving Log وDiveMate وShearwater Cloud.';
-
-  @override
-  String get universalImport_description_supportedFormatsWeb =>
-      'اختر ملف سجل غوص للاستيراد. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -75263,6 +75263,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return 'يصحح: $fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return 'يضيف: $fields';
   }
@@ -75392,6 +75397,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · كتالوج $date';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest =>
+      'لا يوجد تطابق تام. أقرب الطرازات:';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {

@@ -385,7 +385,7 @@ class SyncData {
   final List<Map<String, dynamic>> cylinderFills;
   final List<Map<String, dynamic>> connectionMaps;
 
-  /// Named dive profile chart presets (v560, issue #5504).
+  /// Named dive profile chart presets (v600, issue #5504).
   final List<Map<String, dynamic>> chartPresets;
   final List<Map<String, dynamic>> savedQueries;
   final List<Map<String, dynamic>> rules;
@@ -13470,7 +13470,7 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
-  /// Named dive profile chart presets (v560, issue #5504), on their own
+  /// Named dive profile chart presets (v600, issue #5504), on their own
   /// clock.
   Future<List<Map<String, dynamic>>> _exportChartPresets(
     String? hlcSince,

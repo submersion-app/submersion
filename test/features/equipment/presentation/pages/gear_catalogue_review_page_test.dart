@@ -193,6 +193,52 @@ void main() {
     expect((tester.widget(adds) as Text).data, contains('lb'));
   });
 
+  testWidgets('a misspelled item says what applying corrects', (tester) async {
+    final service = await pumpPage(
+      tester,
+      [
+        const EquipmentItem(
+          id: 'c',
+          name: 'Computer',
+          type: EquipmentType.computer,
+          brand: 'Shearwatr',
+          model: 'Perdx 2',
+        ),
+      ],
+      catalogue: EquipmentCatalogue(
+        EquipmentCatalogueFile(
+          format: 1,
+          generatedAt: DateTime.utc(2026, 12, 23),
+          records: const [
+            EquipmentCatalogueRecord(
+              id: 'perdix-2',
+              manufacturer: 'Shearwater',
+              model: 'Perdix 2',
+              type: EquipmentType.computer,
+              links: EquipmentCatalogueLinks(
+                product: 'https://example.com/perdix-2',
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+    expect(find.text('Check these (1)'), findsOneWidget);
+    expect(find.text('Catalogue: Shearwater Perdix 2'), findsOneWidget);
+    expect(
+      find.text('Corrects: Brand Shearwater, Model Perdix 2'),
+      findsOneWidget,
+    );
+    expect(find.text('Adds: manufacturer links'), findsOneWidget);
+    // Never applied unasked: the row starts unticked.
+    expect(find.text('Apply (0)'), findsOneWidget);
+    await tester.tap(find.byType(Checkbox).last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Apply (1)'));
+    await tester.pumpAndSettle();
+    expect(service.applied.single.ticked, {'brand', 'model'});
+  });
+
   testWidgets('an exact match does not repeat the record', (tester) async {
     await pumpPage(tester, [exact]);
     expect(find.textContaining('Catalogue:'), findsNothing);

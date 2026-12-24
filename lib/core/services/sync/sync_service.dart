@@ -2323,7 +2323,7 @@ class SyncService {
             records: data.connectionMaps,
             hasUpdatedAt: true,
           ),
-          // Named dive profile chart presets (v560, issue #5504): no FK but
+          // Named dive profile chart presets (v600, issue #5504): no FK but
           // the diver, so they can apply anywhere in the order.
           (
             type: 'chartPresets',

@@ -7833,6 +7833,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveCenters_section_contact => 'Kapcsolat';
 
   @override
+  String get diveCenters_section_openingHours => 'Nyitvatartás';
+
+  @override
   String get diveCenters_section_fillHours => 'Töltési idő';
 
   @override
@@ -38953,6 +38956,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get importWizard_photos_skip => 'Fényképek kihagyása';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'A böngésző nem tud fényképmappát olvasni a lemezedről. A fényképek felvételéhez futtasd ezt az importálást a Submersion alkalmazásban egy számítógépen. A merülések és a merülőhelyek normálisan importálódnak.';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       'A fényképek importálásához az eszköz lemezén lévő mappa szükséges. Futtasd ezt az importálást számítógépen, hogy a fényképek is bekerüljenek. A merülések és a merülőhelyek normálisan importálódnak.';
 
@@ -39897,10 +39904,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az \"Adatok importálása\" automatikusan felismeri a fájlformátumot és a forrásalkalmazást. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT, valamint a MacDive, a Diving Log, a DiveMate és a Shearwater Cloud naplóadatbázisai.';
 
   @override
-  String get transfer_import_aboutContentWeb =>
-      'Az \"Adatok importálása\" automatikusan felismeri a fájlformátumot és a forrásalkalmazást. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT.';
-
-  @override
   String get transfer_import_aboutTitle => 'Az importálásról';
 
   @override
@@ -39910,10 +39913,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get transfer_import_fileImportSubtitle =>
       'CSV, UDDF, Subsurface XML, Garmin FIT, valamint MacDive, Diving Log, DiveMate és Shearwater Cloud naplók';
-
-  @override
-  String get transfer_import_fileImportSubtitleWeb =>
-      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'Adatok importálása';
@@ -40011,9 +40010,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get transfer_section_importSubtitle =>
       'CSV, UDDF és más alkalmazások naplói';
-
-  @override
-  String get transfer_section_importSubtitleWeb => 'CSV, UDDF fájlok';
 
   @override
   String get transfer_section_importTitle => 'Fájlimportálás';
@@ -41852,7 +41848,15 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody =>
-      'Ez az eszköz nem tudta dekódolni a fájlban lévő búvárkomputer-adatokat, ezért ezek a merülések mélységprofil nélkül lettek importálva.';
+      'Ez az eszköz nem tudta dekódolni a fájlban lévő búvárkomputer-adatokat, ezért ezek a merülések mélységprofil nélkül lettek importálva. Az adatok megmaradtak: a profilok hozzáadásához nyisd meg a Submersionben egy telefonon vagy számítógépen a következőt: Beállítások > Adatok > Adateszközök > Merülések újraelemzése.';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'További búvárkomputer-adatok megőrizve';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'Ezek a merülések a MacDive saját mélységprofiljaival lettek importálva. A fájl a búvárkomputer adatait is tartalmazza, amelyeket ez az eszköz nem tudott dekódolni, és amelyekben több is lehet, például gázváltások. Az adatok megmaradtak: ha a MacDive profiljait a búvárkomputer profiljaira szeretnéd cserélni, nyisd meg a Submersionben egy telefonon vagy számítógépen a következőt: Beállítások > Adatok > Adateszközök > Merülések újraelemzése.';
 
   @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
@@ -42143,10 +42147,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get universalImport_description_supportedFormats =>
       'Válassz egy merülési napló fájlt az importáláshoz. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT, valamint a MacDive, a Diving Log, a DiveMate és a Shearwater Cloud naplóadatbázisai.';
-
-  @override
-  String get universalImport_description_supportedFormatsWeb =>
-      'Válassz egy merülési napló fájlt az importáláshoz. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -73591,6 +73591,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return 'Javítja: $fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return 'Hozzáadja: $fields';
   }
@@ -73711,6 +73716,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · katalógus: $date';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest =>
+      'Nincs pontos egyezés. Leghasonlóbb modellek:';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {

@@ -344,7 +344,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TripCylinderEvents,
     // Saved Connections maps (v235, issue #2322)
     ConnectionMaps,
-    // Named dive profile chart presets (v560, issue #5504)
+    // Named dive profile chart presets (v600, issue #5504)
     ChartPresets,
     // Gear packed for a trip (v248, issue #2338)
     TripEquipment,
@@ -397,7 +397,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 560;
+  static const int currentSchemaVersion = 600;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2281,12 +2281,17 @@ class AppDatabase extends _$AppDatabase {
     // synced column, and the floor moves to it. Numbered 540: main is at 533,
     // and open PRs it has passed will take the numbers before it.
     540,
-    // v560: chart_presets, a diver's named dive profile chart presets
+    // v570: dive_centers.opening_hours (issue #4667). A nullable column an
+    // older peer omits, no backfill; the floor does not move. Renumbered
+    // from 474 as main passed it, last by #6110; numbered 570: main holds
+    // 540, and open PRs have taken the numbers up to 560.
+    570,
+    // v600: chart_presets, a diver's named dive profile chart presets
     // (issue #5504). A new synced table; the floor does not move.
-    // Renumbered from 477 and then 494 as main passed them (#5959, #5913);
-    // numbered 560: main holds 520, and open PRs claim 530 (#6087) and 550
-    // (#6102).
-    560,
+    // Renumbered from 477, 494 and then 560 as main passed them (#5959,
+    // #5913, #6087); numbered 600: main holds 570, and open work claims
+    // 580 (#6118) and 590.
+    600,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -2,7 +2,7 @@ part of '../app_database_migrations.dart';
 
 /// A diver's named dive profile chart presets (issue #5504).
 extension ChartPresetMigrations on AppDatabase {
-  /// v560: the chart_presets table and its per-diver list index.
+  /// v600: the chart_presets table and its per-diver list index.
   /// Idempotent, so the beforeOpen backstop can run it on every open.
   /// Skipped on a partial fixture with no divers table to reference.
   Future<void> _assertChartPresetSchema() async {

@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_import/domain/services/dive_matcher.dar
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_options.dart';
 import 'package:submersion/features/universal_import/data/models/source_diver.dart';
+import 'package:submersion/features/universal_import/data/models/undecoded_dive_log.dart';
 import 'package:submersion/features/universal_import/data/parsers/import_parser.dart';
 import 'package:submersion/features/universal_import/data/parsers/parser_registry.dart';
 import 'package:submersion/features/universal_import/data/services/format_detector.dart';
@@ -273,7 +274,22 @@ class StoredSourceDiveFinder {
   /// [parsedFiles], each file is parsed once per name it was imported under
   /// and a parse failure reads as a missing file; without it a parse failure
   /// is thrown, as resync reports.
+  ///
+  /// A dive whose log this device could not decode is refused: the rest of
+  /// the file says less than the dive already holds from the device that
+  /// decoded it (issue #4165).
   Future<StoredSourceLookup> _match(
+    Dive dive,
+    DiveDataSourcesData? source,
+    Map<_ParseKey, Future<List<Map<String, dynamic>>?>>? parsedFiles,
+  ) async {
+    final lookup = await _matchInFile(dive, source, parsedFiles);
+    return lookup.parsedDive?[UndecodedDiveLog.mapKey] == null
+        ? lookup
+        : const StoredSourceLookup.failed(DiveResyncFailure.unsupportedFormat);
+  }
+
+  Future<StoredSourceLookup> _matchInFile(
     Dive dive,
     DiveDataSourcesData? source,
     Map<_ParseKey, Future<List<Map<String, dynamic>>?>>? parsedFiles,

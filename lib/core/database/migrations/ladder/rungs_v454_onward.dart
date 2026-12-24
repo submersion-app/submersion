@@ -153,10 +153,17 @@ extension RungsFromV454 on AppDatabase {
     if (from < 540) await _assertSpeciesGroupColumn();
     if (from < 540) await reportProgress();
 
-    // v560 (issue #5504): chart_presets, a diver's named dive profile chart
+    // v570 (issue #4667): dive_centers.opening_hours, when a center is open.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor does not
+    // move. Renumbered from 474 as main passed it.
+    if (from < 570) await _assertDiveCenterOpeningHoursColumn();
+    if (from < 570) await reportProgress();
+
+    // v600 (issue #5504): chart_presets, a diver's named dive profile chart
     // presets. A new synced table, re-asserted in beforeOpen. The floor
-    // does not move. Renumbered from 477 and then 494 as main passed them.
-    if (from < 560) await _assertChartPresetSchema();
-    if (from < 560) await reportProgress();
+    // does not move. Renumbered from 477, 494 and then 560 as main passed
+    // them.
+    if (from < 600) await _assertChartPresetSchema();
+    if (from < 600) await reportProgress();
   }
 }
