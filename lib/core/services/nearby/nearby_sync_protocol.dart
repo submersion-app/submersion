@@ -497,10 +497,13 @@ class NearbySyncProtocol {
     final mine = await _engine.watermarks();
     var kind = NearbyExportPlanner.decide(mine: mine, peers: theirs);
     String? from;
+    SyncPayload? dropped;
     if (kind == NearbyExportKind.delta) {
       from = NearbyExportPlanner.deltaWatermark(mine: mine, peers: theirs);
-      if (from == null) return null;
-      if (await _engine.deltaBlobBytes(from) > _engine.maxDeltaBlobBytes) {
+      dropped = await _engine.exportDropped(since: await _lastSyncedAt());
+      if (from == null && dropped == null) return null;
+      if (from != null &&
+          await _engine.deltaBlobBytes(from) > _engine.maxDeltaBlobBytes) {
         kind = NearbyExportKind.full;
       }
     }
@@ -510,9 +513,13 @@ class NearbySyncProtocol {
       case NearbyExportKind.nothing:
         return null;
       case NearbyExportKind.full:
-        // A copy kept from before a release lacks what was just released.
+        // A copy kept from before a release lacks what was just released, and
+        // one kept from before a row was dropped would not tell of it.
         final reused = released > 0 ? null : await _files.reusableFull(_peerId);
-        if (reused != null) return reused;
+        if (reused != null &&
+            await _engine.exportDropped(since: reused.madeAt) == null) {
+          return reused;
+        }
         final base = await _engine.exportFull(
           holdUnplacedMedia: holdUnplacedMedia,
         );
@@ -526,20 +533,31 @@ class NearbySyncProtocol {
           rethrow;
         }
       case NearbyExportKind.delta:
-        final payload = await NearbyExportPlanner.filterByWriter(
-          await _engine.exportDelta(
-            from!,
-            holdUnplacedMedia: holdUnplacedMedia,
-          ),
-          theirs,
-        );
-        if (_isEmpty(payload)) return null;
+        final delta = from == null
+            ? null
+            : await NearbyExportPlanner.filterByWriter(
+                await _engine.exportDelta(
+                  from,
+                  holdUnplacedMedia: holdUnplacedMedia,
+                ),
+                theirs,
+              );
+        final payload = dropped == null
+            ? delta
+            : await NearbyExportPlanner.withDropped(delta, dropped);
+        if (payload == null || _isEmpty(payload)) return null;
         return _files.prepareDelta(
           _peerId,
           const Uuid().v4(),
           await const ChangesetCodec().encodeChangeset(payload),
         );
     }
+  }
+
+  /// When this device last had a clean session with the peer.
+  Future<DateTime?> _lastSyncedAt() async {
+    final at = (await _peers.get(_peerId))?.lastSyncedAt;
+    return at == null ? null : DateTime.fromMillisecondsSinceEpoch(at);
   }
 
   static bool _isEmpty(SyncPayload payload) {

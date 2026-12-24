@@ -31,7 +31,7 @@ class PerdixFaceData {
   final double? ppO2Bar;
   final bool inDeco;
 
-  /// One reading per cylinder with pressure data, in tank order, when two or
+  /// One reading per cylinder with pressure data, in gas order, when two or
   /// more cylinders have any; empty otherwise, and the face then shows the
   /// single [tankPressureBar] cell (#5142).
   final List<PerdixCylinderReading> cylinders;
@@ -104,7 +104,7 @@ class PerdixCylinderReading {
   /// The gas, as the GAS cell writes it; set for [PerdixCylinderKind.gas].
   final String? gasLabel;
 
-  /// 1, 2, ... in tank order when another cylinder would carry the same
+  /// 1, 2, ... in gas order when another cylinder would carry the same
   /// label; null when the label is unique.
   final int? duplicateNumber;
 
@@ -282,7 +282,7 @@ class PerdixFaceResolver {
 
   bool get isAvailable => _profile.isNotEmpty;
 
-  /// Every cylinder with a reading anywhere in the dive, in tank order, when
+  /// Every cylinder with a reading anywhere in the dive, in gas order, when
   /// there are two or more. A slot holds its place for the whole dive, so the
   /// row does not reflow when a transmitter drops a reading.
   static List<_CylinderSlot> _computeCylinderSlots(
@@ -297,7 +297,7 @@ class PerdixFaceResolver {
     if (withData.length < 2) return const [];
     final tanksById = {for (final tank in tanks) tank.id: tank};
     final named = [
-      for (final tankId in sortTankIdsByOrder(withData, tanks))
+      for (final tankId in sortTankIdsByGas(withData, tanks))
         (
           tankId: tankId,
           kind: _kindOf(tanksById[tankId]),
