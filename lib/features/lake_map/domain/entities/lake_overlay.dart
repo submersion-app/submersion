@@ -17,6 +17,10 @@ class LakeOverlayPoint extends Equatable {
   List<Object?> get props => [longitude, latitude, depthMeters];
 }
 
+/// A marker the recording device set along a path: where it is, and its
+/// number, the same one every other view of the recording gives it.
+typedef LakePathMarker = ({LakeOverlayPoint point, String label});
+
 /// A dive's path through the lake, drawn as a line coloured by depth.
 class LakeOverlayPath extends Equatable {
   const LakeOverlayPath({
@@ -24,6 +28,7 @@ class LakeOverlayPath extends Equatable {
     required this.points,
     this.active = false,
     this.timesSeconds,
+    this.markers = const [],
   });
 
   /// The dive (or route) the path belongs to.
@@ -36,6 +41,9 @@ class LakeOverlayPath extends Equatable {
   /// Seconds into the dive at each point, for playback; null when the path
   /// has no timeline.
   final List<double>? timesSeconds;
+
+  /// Empty for anything but a recorded route that carries some.
+  final List<LakePathMarker> markers;
 
   /// The point at [fraction] (0..1) of the timeline, interpolated between
   /// the two points around it; null without a timeline or points.
@@ -70,5 +78,5 @@ class LakeOverlayPath extends Equatable {
   }
 
   @override
-  List<Object?> get props => [id, points, active, timesSeconds];
+  List<Object?> get props => [id, points, active, timesSeconds, markers];
 }

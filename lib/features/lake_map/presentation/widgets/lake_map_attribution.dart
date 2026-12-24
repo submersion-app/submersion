@@ -60,7 +60,7 @@ class LakeMapAttribution extends StatelessWidget {
         ],
       ),
     );
-    return Material(
+    final credit = Material(
       key: const ValueKey('lakeMapAttribution'),
       color: theme.colorScheme.surface.withValues(alpha: 0.85),
       borderRadius: BorderRadius.circular(Radii.r4),
@@ -76,5 +76,7 @@ class LakeMapAttribution extends StatelessWidget {
               ),
             ),
     );
+    // With no source to open, touches go through to the terrain.
+    return sources.isEmpty ? IgnorePointer(child: credit) : credit;
   }
 }

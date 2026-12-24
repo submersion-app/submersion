@@ -15890,6 +15890,12 @@ abstract class AppLocalizations {
   /// **'None of the selected dives are missing conditions.'**
   String get diveLog_fetchConditions_noneNeededSelected;
 
+  /// Snackbar when the dives missing conditions across the logbook, or among imported dives, all lack a location
+  ///
+  /// In en, this message translates to:
+  /// **'The dives that are missing conditions have no site location or GPS fix.'**
+  String get diveLog_fetchConditions_noneLocated;
+
   /// Snackbar when the checked dives missing conditions all lack a location (issue #4329)
   ///
   /// In en, this message translates to:
@@ -41533,6 +41539,12 @@ abstract class AppLocalizations {
   /// **'Features marked on the site map'**
   String get siteDetailSection_features_description;
 
+  /// No description provided for @siteDetailSection_weather_description.
+  ///
+  /// In en, this message translates to:
+  /// **'Current weather and a five-day forecast'**
+  String get siteDetailSection_weather_description;
+
   /// No description provided for @siteDetailSection_tide_description.
   ///
   /// In en, this message translates to:
@@ -51286,10 +51298,10 @@ abstract class AppLocalizations {
   /// **'Suggests the species in your photos. Runs on this device. Your photos never leave it.'**
   String get settings_speciesId_introPhotos;
 
-  /// Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg.
+  /// Under the species identification intro on Linux when ffmpeg is not installed, or lacks the H.264 or HEVC decoder most camera videos need, as Fedora's own ffmpeg-free does.
   ///
   /// In en, this message translates to:
-  /// **'Install ffmpeg to identify species in your videos too.'**
+  /// **'Install the full ffmpeg (on Fedora, from RPM Fusion) to identify species in all your videos.'**
   String get settings_speciesId_linuxFfmpegHint;
 
   /// No description provided for @settings_speciesId_model.
@@ -69660,6 +69672,180 @@ abstract class AppLocalizations {
   /// **'Could not relink data sources. Nothing was changed.'**
   String get settings_relinkSources_failed;
 
+  /// Row and page title (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Repair database'**
+  String get settings_repairDatabase_title;
+
+  /// Data tools row subtitle (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Fix problems left by older versions, imports or sync'**
+  String get settings_repairDatabase_subtitle;
+
+  /// Repair database page: what the button does (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Checks your dive log and fixes problems left by older versions, imports or sync. Your dives, notes and photos are not deleted.'**
+  String get settings_repairDatabase_intro;
+
+  /// Repair database page (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'A backup is made first.'**
+  String get settings_repairDatabase_backupFirst;
+
+  /// Repair database page in a browser, where the backup is a download (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'A backup is downloaded first.'**
+  String get settings_repairDatabase_downloadFirst;
+
+  /// Repair database page, shown when sync is on (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Most fixes stay on this device. Your other devices make the same ones when they are updated, or when you run this there.'**
+  String get settings_repairDatabase_otherDevices;
+
+  /// Button that starts the repair (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Check and repair'**
+  String get settings_repairDatabase_action;
+
+  /// Why the button is disabled during a sync (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Available when the current sync has finished.'**
+  String get settings_repairDatabase_waitForSync;
+
+  /// Why the button is disabled during an import (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Available when the current import has finished.'**
+  String get settings_repairDatabase_waitForImport;
+
+  /// Repair step: checking the database file for damage (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Database file'**
+  String get settings_repairDatabase_stepFile;
+
+  /// Repair step: saving a backup (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Backup'**
+  String get settings_repairDatabase_stepBackup;
+
+  /// Repair step: tables and indexes of the database (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Tables and indexes'**
+  String get settings_repairDatabase_stepStructure;
+
+  /// Repair step: values on dives (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Dive details'**
+  String get settings_repairDatabase_stepDives;
+
+  /// Repair step: dive computer records (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Dive computers'**
+  String get settings_repairDatabase_stepComputers;
+
+  /// State of a repair step that has not started (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting'**
+  String get settings_repairDatabase_waiting;
+
+  /// State of the repair step that is running (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Working'**
+  String get settings_repairDatabase_working;
+
+  /// State of a repair step that was not run because an earlier one failed (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Not run'**
+  String get settings_repairDatabase_notRun;
+
+  /// Result of the file check (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'No damage found'**
+  String get settings_repairDatabase_noDamage;
+
+  /// Result of the backup step (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get settings_repairDatabase_backupSaved;
+
+  /// Result of a repair step that failed (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Not finished'**
+  String get settings_repairDatabase_failed;
+
+  /// Result of a repair step that failed after fixing some things; {fixed} is the settings_repairDatabase_fixed text (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Not finished. {fixed}'**
+  String settings_repairDatabase_failedPartly(String fixed);
+
+  /// Result of a repair step (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to fix} =1{1 problem fixed} other{{count} problems fixed}}'**
+  String settings_repairDatabase_fixed(int count);
+
+  /// Outcome of the whole repair (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'No problems found.'**
+  String get settings_repairDatabase_resultClean;
+
+  /// Outcome of the whole repair (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Your database has been repaired.'**
+  String get settings_repairDatabase_resultRepaired;
+
+  /// Outcome of the whole repair (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Some repairs could not be finished. You can try again.'**
+  String get settings_repairDatabase_resultPartly;
+
+  /// Outcome when the file check failed (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'The database file did not pass the check, so nothing was changed. If this happens again, restore a backup.'**
+  String get settings_repairDatabase_resultDamaged;
+
+  /// Outcome when the backup failed (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'The backup could not be saved, so nothing was changed.'**
+  String get settings_repairDatabase_resultNoBackup;
+
+  /// Button to the Backups page after a failed file check (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Open backups'**
+  String get settings_repairDatabase_openBackups;
+
+  /// Note on the backup a repair makes, shown in the backup list (issue #6053)
+  ///
+  /// In en, this message translates to:
+  /// **'Before Repair database'**
+  String get settings_repairDatabase_backupNote;
+
   /// Bulk re-parse (issue #224)
   ///
   /// In en, this message translates to:
@@ -78603,7 +78789,7 @@ abstract class AppLocalizations {
   /// No description provided for @settings_mediaStorage_quality_linuxFfmpegHint.
   ///
   /// In en, this message translates to:
-  /// **'Install ffmpeg to enable video compression. Originals are uploaded until then.'**
+  /// **'Install the full ffmpeg (on Fedora, from RPM Fusion) to enable video compression. Originals are uploaded until then.'**
   String get settings_mediaStorage_quality_linuxFfmpegHint;
 
   /// No description provided for @settings_mediaStorage_quality_saveFailed.
@@ -96002,30 +96188,6 @@ abstract class AppLocalizations {
   /// **'Species to review'**
   String get speciesReview_title;
 
-  /// No description provided for @speciesReview_tagged.
-  ///
-  /// In en, this message translates to:
-  /// **'The app tagged these'**
-  String get speciesReview_tagged;
-
-  /// No description provided for @speciesReview_suggested.
-  ///
-  /// In en, this message translates to:
-  /// **'The app thinks these might be'**
-  String get speciesReview_suggested;
-
-  /// No description provided for @speciesReview_taggedInDives.
-  ///
-  /// In en, this message translates to:
-  /// **'{species, plural, =1{1 tagged species} other{{species} tagged species}} in {dives, plural, =1{1 dive} other{{dives} dives}}'**
-  String speciesReview_taggedInDives(int species, int dives);
-
-  /// No description provided for @speciesReview_suggestedInDives.
-  ///
-  /// In en, this message translates to:
-  /// **'{species, plural, =1{1 suggested species} other{{species} suggested species}} in {dives, plural, =1{1 dive} other{{dives} dives}}'**
-  String speciesReview_suggestedInDives(int species, int dives);
-
   /// No description provided for @speciesReview_onPhotos.
   ///
   /// In en, this message translates to:
@@ -96241,29 +96403,59 @@ abstract class AppLocalizations {
   /// **'Another species on {count} of {total}'**
   String speciesReview_resultAnother(int count, int total);
 
-  /// No description provided for @speciesReview_yesToAll.
+  /// The question above a species card's Yes, No and Another species on Species to review, for a species the app tagged or suggested alike.
   ///
   /// In en, this message translates to:
-  /// **'Yes to all'**
-  String get speciesReview_yesToAll;
+  /// **'Is this the right species?'**
+  String get speciesReview_rightSpecies;
 
-  /// No description provided for @speciesReview_yesToAllDives.
+  /// Under the Species to review title: how many species are answered so far, of all listed.
   ///
   /// In en, this message translates to:
-  /// **'Yes to all dives'**
-  String get speciesReview_yesToAllDives;
+  /// **'Answered {done} of {total}'**
+  String speciesReview_progress(int done, int total);
 
-  /// The Suggested section's button that dismisses every suggestion not yet answered, held until Save.
+  /// Tooltip of the menu that answers every species of a dive, or of every dive, at once.
   ///
   /// In en, this message translates to:
-  /// **'No to all'**
-  String get speciesReview_noToAll;
+  /// **'Answer all'**
+  String get speciesReview_answerAll;
 
-  /// The button on top of the whole-log review that dismisses every suggestion not yet answered, on every dive, held until Save.
+  /// Menu item: confirm every species the app tagged on this dive and not yet answered, held until Save.
   ///
   /// In en, this message translates to:
-  /// **'No to all dives'**
-  String get speciesReview_noToAllDives;
+  /// **'Yes to all the app\'s tags'**
+  String get speciesReview_yesToTags;
+
+  /// Menu item: add every species the app suggests on this dive and not yet answered, held until Save.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes to all suggestions'**
+  String get speciesReview_yesToSuggestions;
+
+  /// Menu item: dismiss every species the app suggests on this dive and not yet answered, held until Save.
+  ///
+  /// In en, this message translates to:
+  /// **'No to all suggestions'**
+  String get speciesReview_noToSuggestions;
+
+  /// Menu item on the whole-log review: confirm every species the app tagged, on every dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes to the app\'s tags on every dive'**
+  String get speciesReview_yesToTagsAllDives;
+
+  /// Menu item on the whole-log review: add every suggested species, on every dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes to suggestions on every dive'**
+  String get speciesReview_yesToSuggestionsAllDives;
+
+  /// Menu item on the whole-log review: dismiss every suggested species, on every dive.
+  ///
+  /// In en, this message translates to:
+  /// **'No to suggestions on every dive'**
+  String get speciesReview_noToSuggestionsAllDives;
 
   /// The tile at the end of a crop strip; its label reads the full count.
   ///
@@ -108359,6 +108551,12 @@ abstract class AppLocalizations {
   /// **'Removed gear photos'**
   String get changeLog_label_removeGearPhotos;
 
+  /// Change log entry title for the corrections made by Settings > Data tools > Repair database (issue #6053).
+  ///
+  /// In en, this message translates to:
+  /// **'Database repair'**
+  String get changeLog_label_databaseRepair;
+
   /// Change log entry title for re-rating a trip's chip-rated dives after its visibility scale changed (issue #5543).
   ///
   /// In en, this message translates to:
@@ -114953,6 +115151,174 @@ abstract class AppLocalizations {
   /// **'Dive types here'**
   String get settings_conflict_field_siteDiveTypeIds;
 
+  /// Heading of the weather card on a dive site page
+  ///
+  /// In en, this message translates to:
+  /// **'Weather'**
+  String get siteWeather_title;
+
+  /// Label before the current weather conditions
+  ///
+  /// In en, this message translates to:
+  /// **'Now'**
+  String get siteWeather_now;
+
+  /// Wind speed with its unit
+  ///
+  /// In en, this message translates to:
+  /// **'Wind {speed}'**
+  String siteWeather_wind(String speed);
+
+  /// Wind speed with its unit, then the short compass direction it blows from
+  ///
+  /// In en, this message translates to:
+  /// **'Wind {speed} {direction}'**
+  String siteWeather_windFrom(String speed, String direction);
+
+  /// Strongest wind gust with its unit
+  ///
+  /// In en, this message translates to:
+  /// **'Gusts {speed}'**
+  String siteWeather_gusts(String speed);
+
+  /// Wave height with its unit
+  ///
+  /// In en, this message translates to:
+  /// **'Waves {height}'**
+  String siteWeather_waves(String height);
+
+  /// Wave height with its unit, then the seconds between waves
+  ///
+  /// In en, this message translates to:
+  /// **'Waves {height}, {seconds} s'**
+  String siteWeather_wavesPeriod(String height, String seconds);
+
+  /// Sea surface temperature with its unit
+  ///
+  /// In en, this message translates to:
+  /// **'Sea {temperature}'**
+  String siteWeather_seaTemp(String temperature);
+
+  /// A day's highest air temperature with its unit, read by a screen reader
+  ///
+  /// In en, this message translates to:
+  /// **'High {temperature}'**
+  String siteWeather_high(String temperature);
+
+  /// A day's lowest air temperature with its unit, read by a screen reader
+  ///
+  /// In en, this message translates to:
+  /// **'Low {temperature}'**
+  String siteWeather_low(String temperature);
+
+  /// Chance of rain
+  ///
+  /// In en, this message translates to:
+  /// **'Rain {percent}%'**
+  String siteWeather_rainChance(String percent);
+
+  /// 06:00 to 11:00
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get siteWeather_morning;
+
+  /// 11:00 to 15:00
+  ///
+  /// In en, this message translates to:
+  /// **'Midday'**
+  String get siteWeather_midday;
+
+  /// 15:00 to 19:00
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get siteWeather_afternoon;
+
+  /// When the forecast was fetched: a time, with the weekday before it when not today
+  ///
+  /// In en, this message translates to:
+  /// **'Updated {time}'**
+  String siteWeather_updated(String time);
+
+  /// Shown beside an older forecast when a new one could not be fetched
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update'**
+  String get siteWeather_couldNotUpdate;
+
+  /// Shown when there is no forecast at all
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast unavailable'**
+  String get siteWeather_unavailable;
+
+  /// Shown when the weather is known but the sea forecast could not be fetched
+  ///
+  /// In en, this message translates to:
+  /// **'Waves unavailable'**
+  String get siteWeather_wavesUnavailable;
+
+  /// Note that waves near shore may differ from the figures
+  ///
+  /// In en, this message translates to:
+  /// **'Waves are an offshore estimate.'**
+  String get siteWeather_offshoreEstimate;
+
+  /// Credit for the data source; opens its website
+  ///
+  /// In en, this message translates to:
+  /// **'Weather data by Open-Meteo.com'**
+  String get siteWeather_credit;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'N'**
+  String get siteWeather_dir_n;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'NE'**
+  String get siteWeather_dir_ne;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'E'**
+  String get siteWeather_dir_e;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'SE'**
+  String get siteWeather_dir_se;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'S'**
+  String get siteWeather_dir_s;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'SW'**
+  String get siteWeather_dir_sw;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'W'**
+  String get siteWeather_dir_w;
+
+  /// Short compass direction the wind blows from
+  ///
+  /// In en, this message translates to:
+  /// **'NW'**
+  String get siteWeather_dir_nw;
+
   /// Site types page: the dive types a site type adds, as a comma-separated list
   ///
   /// In en, this message translates to:
@@ -116446,6 +116812,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Some lake tiles are in use and were not deleted. Close the lake map and try again.'**
   String get lakeMap_offline_cache_clearFailed;
+
+  /// Offline maps page, 3D lake map section: removing a lake's offline copy left files behind because one is in use
+  ///
+  /// In en, this message translates to:
+  /// **'{lake} is in use and could not be fully removed. Close the lake map and try again.'**
+  String lakeMap_offline_removeFailed(String lake);
 
   /// Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map
   ///

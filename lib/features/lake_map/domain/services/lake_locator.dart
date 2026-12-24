@@ -29,10 +29,9 @@ class LakeLocator {
   /// Every outline of a water in the manifest, for drawing on a map.
   Iterable<LakeOutline> get outlines => _outlines.values;
 
-  /// The water [point] lies in or next to, or null. With overlapping
-  /// candidates (never in practice) the one containing the point wins, then
-  /// the nearest shore. [toleranceMeters] widens the reach beyond
-  /// [shoreToleranceMeters], for a point that stands for an area around it.
+  /// The water [point] lies in or within [toleranceMeters] of (by default
+  /// [shoreToleranceMeters]), or null. With overlapping candidates (never in
+  /// practice) the one containing the point wins, then the nearest shore.
   LakeWater? waterAt(GeoPoint point, {double? toleranceMeters}) {
     final tolerance = toleranceMeters ?? shoreToleranceMeters;
     // Twice the tolerance as slack; a degree of longitude shrinks with the

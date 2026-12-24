@@ -10049,6 +10049,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'None of the selected dives are missing conditions.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'The dives that are missing conditions have no site location or GPS fix.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'The selected dives that are missing conditions have no site location or GPS fix.';
 
@@ -26198,6 +26202,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Features marked on the site map';
 
   @override
+  String get siteDetailSection_weather_description =>
+      'Current weather and a five-day forecast';
+
+  @override
   String get siteDetailSection_tide_description =>
       'Tide cycle graph and timing';
 
@@ -31993,7 +32001,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Install ffmpeg to identify species in your videos too.';
+      'Install the full ffmpeg (on Fedora, from RPM Fusion) to identify species in all your videos.';
 
   @override
   String get settings_speciesId_model => 'Model';
@@ -44100,6 +44108,118 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not relink data sources. Nothing was changed.';
 
   @override
+  String get settings_repairDatabase_title => 'Repair database';
+
+  @override
+  String get settings_repairDatabase_subtitle =>
+      'Fix problems left by older versions, imports or sync';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      'Checks your dive log and fixes problems left by older versions, imports or sync. Your dives, notes and photos are not deleted.';
+
+  @override
+  String get settings_repairDatabase_backupFirst => 'A backup is made first.';
+
+  @override
+  String get settings_repairDatabase_downloadFirst =>
+      'A backup is downloaded first.';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      'Most fixes stay on this device. Your other devices make the same ones when they are updated, or when you run this there.';
+
+  @override
+  String get settings_repairDatabase_action => 'Check and repair';
+
+  @override
+  String get settings_repairDatabase_waitForSync =>
+      'Available when the current sync has finished.';
+
+  @override
+  String get settings_repairDatabase_waitForImport =>
+      'Available when the current import has finished.';
+
+  @override
+  String get settings_repairDatabase_stepFile => 'Database file';
+
+  @override
+  String get settings_repairDatabase_stepBackup => 'Backup';
+
+  @override
+  String get settings_repairDatabase_stepStructure => 'Tables and indexes';
+
+  @override
+  String get settings_repairDatabase_stepDives => 'Dive details';
+
+  @override
+  String get settings_repairDatabase_stepComputers => 'Dive computers';
+
+  @override
+  String get settings_repairDatabase_waiting => 'Waiting';
+
+  @override
+  String get settings_repairDatabase_working => 'Working';
+
+  @override
+  String get settings_repairDatabase_notRun => 'Not run';
+
+  @override
+  String get settings_repairDatabase_noDamage => 'No damage found';
+
+  @override
+  String get settings_repairDatabase_backupSaved => 'Saved';
+
+  @override
+  String get settings_repairDatabase_failed => 'Not finished';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return 'Not finished. $fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString problems fixed',
+      one: '1 problem fixed',
+      zero: 'Nothing to fix',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean => 'No problems found.';
+
+  @override
+  String get settings_repairDatabase_resultRepaired =>
+      'Your database has been repaired.';
+
+  @override
+  String get settings_repairDatabase_resultPartly =>
+      'Some repairs could not be finished. You can try again.';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      'The database file did not pass the check, so nothing was changed. If this happens again, restore a backup.';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup =>
+      'The backup could not be saved, so nothing was changed.';
+
+  @override
+  String get settings_repairDatabase_openBackups => 'Open backups';
+
+  @override
+  String get settings_repairDatabase_backupNote => 'Before Repair database';
+
+  @override
   String get settings_reparseDives_intro =>
       'Use this after an app update improves how dive computer data is read. Your notes, sites, buddies, and other edits are preserved.';
 
@@ -49884,7 +50004,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Install ffmpeg to enable video compression. Originals are uploaded until then.';
+      'Install the full ffmpeg (on Fedora, from RPM Fusion) to enable video compression. Originals are uploaded until then.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -60696,46 +60816,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get speciesReview_title => 'Species to review';
 
   @override
-  String get speciesReview_tagged => 'The app tagged these';
-
-  @override
-  String get speciesReview_suggested => 'The app thinks these might be';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species tagged species',
-      one: '1 tagged species',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives dives',
-      one: '1 dive',
-    );
-    return '$_temp0 in $_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species suggested species',
-      one: '1 suggested species',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives dives',
-      one: '1 dive',
-    );
-    return '$_temp0 in $_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -60921,16 +61001,36 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => 'Yes to all';
+  String get speciesReview_rightSpecies => 'Is this the right species?';
 
   @override
-  String get speciesReview_yesToAllDives => 'Yes to all dives';
+  String speciesReview_progress(int done, int total) {
+    return 'Answered $done of $total';
+  }
 
   @override
-  String get speciesReview_noToAll => 'No to all';
+  String get speciesReview_answerAll => 'Answer all';
 
   @override
-  String get speciesReview_noToAllDives => 'No to all dives';
+  String get speciesReview_yesToTags => 'Yes to all the app\'s tags';
+
+  @override
+  String get speciesReview_yesToSuggestions => 'Yes to all suggestions';
+
+  @override
+  String get speciesReview_noToSuggestions => 'No to all suggestions';
+
+  @override
+  String get speciesReview_yesToTagsAllDives =>
+      'Yes to the app\'s tags on every dive';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives =>
+      'Yes to suggestions on every dive';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives =>
+      'No to suggestions on every dive';
 
   @override
   String speciesReview_more(int count) {
@@ -68642,6 +68742,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => 'Removed gear photos';
 
   @override
+  String get changeLog_label_databaseRepair => 'Database repair';
+
+  @override
   String get changeLog_label_visibilityReRate =>
       'Re-rated visibility on a trip\'s scale';
 
@@ -72964,6 +73067,110 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_conflict_field_siteDiveTypeIds => 'Dive types here';
 
   @override
+  String get siteWeather_title => 'Weather';
+
+  @override
+  String get siteWeather_now => 'Now';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'Wind $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'Wind $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'Gusts $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'Waves $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'Waves $height, $seconds s';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'Sea $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return 'High $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'Low $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'Rain $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => 'Morning';
+
+  @override
+  String get siteWeather_midday => 'Midday';
+
+  @override
+  String get siteWeather_afternoon => 'Afternoon';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'Updated $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'Could not update';
+
+  @override
+  String get siteWeather_unavailable => 'Forecast unavailable';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'Waves unavailable';
+
+  @override
+  String get siteWeather_offshoreEstimate => 'Waves are an offshore estimate.';
+
+  @override
+  String get siteWeather_credit => 'Weather data by Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'N';
+
+  @override
+  String get siteWeather_dir_ne => 'NE';
+
+  @override
+  String get siteWeather_dir_e => 'E';
+
+  @override
+  String get siteWeather_dir_se => 'SE';
+
+  @override
+  String get siteWeather_dir_s => 'S';
+
+  @override
+  String get siteWeather_dir_sw => 'SW';
+
+  @override
+  String get siteWeather_dir_w => 'W';
+
+  @override
+  String get siteWeather_dir_nw => 'NW';
+
+  @override
   String siteTypes_addsDiveTypes(String names) {
     return 'Adds $names';
   }
@@ -73929,6 +74136,11 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get lakeMap_offline_cache_clearFailed =>
       'Some lake tiles are in use and were not deleted. Close the lake map and try again.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake is in use and could not be fully removed. Close the lake map and try again.';
+  }
 
   @override
   String lakeMap_overlay_open(String lake) {

@@ -33,17 +33,6 @@ DecodedTile? decodeTileImage(Uint8List bytes) {
   return DecodedTile(Uint8List.fromList(rgba), image.width);
 }
 
-/// Whether any pixel of a decoded tile ([rgba], four bytes a pixel) has
-/// data.
-bool terrariumHasData(Uint8List rgba) {
-  for (var i = 0; i + 2 < rgba.length; i += 4) {
-    if (!terrariumElevation(rgba[i], rgba[i + 1], rgba[i + 2]).isNaN) {
-      return true;
-    }
-  }
-  return false;
-}
-
 /// Elevation in metres for one Terrarium pixel, or NaN where the tile has no
 /// data (the pack writes the lowest value there).
 double terrariumElevation(int r, int g, int b) {

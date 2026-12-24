@@ -14,7 +14,6 @@ import 'package:submersion/features/lake_map/data/tiles/range_source.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_locator.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
-import 'package:submersion/features/lake_map/domain/services/lake_water_to_read.dart';
 
 const _log = LoggerService('lakePackSource');
 
@@ -38,14 +37,15 @@ class LakePackSource implements BathymetrySource {
   LakePackSource({
     required Future<LakeLocator?> Function() locator,
     required Future<LakeTileRepository?> Function() tiles,
-    Future<LakePackManifest?> Function()? offline,
     this.targetCells = 1024,
     this.maxCells = 2048,
     this.maxTiles = 64,
     this.reachMeters = 4000,
+    this.goneAfter = const Duration(minutes: 10),
+    DateTime Function()? clock,
   }) : _locator = locator,
        _tiles = tiles,
-       _offline = offline;
+       _clock = clock ?? DateTime.now;
 
   /// At most this many tiles per grid: a coarser zoom is taken before more.
   final int maxTiles;
@@ -55,14 +55,19 @@ class LakePackSource implements BathymetrySource {
   /// with its own span.
   final double reachMeters;
 
+  /// How long an archive has to stay missing (HTTP 404) before it counts as
+  /// gone: the pack replaces a release's files in place, and for a few
+  /// minutes the file is not there.
+  final Duration goneAfter;
+
   /// The grid source id of [water]: origin source (for the caption), water
   /// and revision (archive and reference level, so grids of an old revision
-  /// can be dropped; see [LakePackCoverage.revisionOf]). [read] is the copy
-  /// the tiles came from, when that is not [water] itself (an older offline
-  /// download, see [lakeWaterToRead]).
-  static String gridSourceId(LakeWater water, {LakeWater? read}) =>
+  /// can be dropped; see [LakePackCoverage.revisionOf]). [archive] names the
+  /// archive the tiles came from ([LakePackAsset.revision]) when it is not
+  /// the current one: an outdated offline copy of the lake.
+  static String gridSourceId(LakeWater water, {String? archive}) =>
       '$gridSourcePrefix${water.sourceId}:${water.id}:'
-      '${LakePackCoverage.revisionOf(read ?? water)}';
+      '${archive == null ? LakePackCoverage.revisionOf(water) : '$archive-${water.waterLevelM}'}';
 
   /// Every grid source id the [manifest] can produce.
   static Set<String> gridSourceIds(LakePackManifest manifest) => {
@@ -79,15 +84,24 @@ class LakePackSource implements BathymetrySource {
   final Future<LakeLocator?> Function() _locator;
   final Future<LakeTileRepository?> Function() _tiles;
 
-  /// The entries of the lakes downloaded for offline use (see
-  /// [lakeWaterToRead]); null keeps none.
-  final Future<LakePackManifest?> Function()? _offline;
+  final DateTime Function() _clock;
+
+  /// When each archive now missing (by its URL) was first found missing.
+  final Map<Uri, DateTime> _missingSince = {};
 
   /// Cells across the span the zoom level is chosen for.
   final int targetCells;
 
   /// Grids larger than this per side are downsampled.
   final int maxCells;
+
+  /// Fetches started so far, numbering each one's tile reads.
+  int _fetches = 0;
+
+  /// Tiles dropped for not decoding (water revision and z/x/y), with the
+  /// number of the next fetch then: one started from there read the tile
+  /// afresh, so if it is still damaged the archive itself holds it so.
+  final Map<String, int> _dropped = {};
 
   @override
   String get id => sourceId;
@@ -154,14 +168,17 @@ class LakePackSource implements BathymetrySource {
         half / (_metresPerDegree * math.cos(center.latitude * math.pi / 180));
     final south = center.latitude - dLat, north = center.latitude + dLat;
     final west = center.longitude - dLon, east = center.longitude + dLon;
-    var zoom = zoomFor(spanMeters, center.latitude, water);
+    // The archive read may be an older offline copy, which lacks the zooms a
+    // newer release added: what it has decides.
+    final served = await repo.servedAs(water);
+    var zoom = zoomFor(spanMeters, center.latitude, served);
     int count(int z) {
       final n = 1 << z;
       return (_tileX(east, n) - _tileX(west, n) + 1) *
           (_tileY(south, n) - _tileY(north, n) + 1);
     }
 
-    while (zoom > water.minZoom && count(zoom) > maxTiles) {
+    while (zoom > served.minZoom && count(zoom) > maxTiles) {
       zoom--;
     }
     if (count(zoom) > maxTiles) {
@@ -171,27 +188,35 @@ class LakePackSource implements BathymetrySource {
     final x0 = _tileX(west, n), x1 = _tileX(east, n);
     final y0 = _tileY(north, n), y1 = _tileY(south, n);
 
-    // A revision downloaded for offline use still serves a lake whose
-    // manifest has moved on.
-    final read = lakeWaterToRead(water, await _offlineSafely());
+    // Taken before the reads: a tile dropped from here on is read afresh.
+    final started = _fetches++;
     final tiles = <int, Uint8List>{};
+    // The revision that answered for each tile, those it does not have
+    // included: an outdated offline copy of the lake serves older ones.
+    final revisions = <String>{};
     try {
       await Future.wait([
         for (var y = y0; y <= y1; y++)
           for (var x = x0; x <= x1; x++)
-            repo.tile(read, zoom, x, y).then((bytes) {
+            repo.tileWithRevision(water, zoom, x, y).then((read) {
+              revisions.add(read.revision);
+              final bytes = read.bytes;
               if (bytes != null) {
                 tiles[(y - y0) * (x1 - x0 + 1) + (x - x0)] = bytes;
               }
             }),
       ]);
+      _missingSince.remove(water.asset.url);
     } on RangeReadException catch (e) {
       // An archive that is gone (a moved release) stays so: falling through
       // without a failure lets the source behind it be cached, instead of
       // every lookup in the pack's lakes retrying for good. A refusal (403)
-      // may be lifted, so it stays a failure and caches nothing: a
-      // fallback cached for it would stay after the archive is back.
-      if (!e.transient && e.unreadable) {
+      // may be lifted, and one only just missing may be a file being
+      // replaced, so these stay a failure and cache nothing: a fallback
+      // cached for them would stay after the archive is back.
+      if (!e.transient &&
+          e.unreadable &&
+          (e.status != 404 || _staysMissing(water.asset.url))) {
         _log.warning('Lake archive unreachable', error: e);
         throw BathymetryNoDataException('lake archive unreachable: $e');
       }
@@ -200,7 +225,20 @@ class LakePackSource implements BathymetrySource {
       _log.warning('Lake archive unreadable', error: e);
       throw BathymetryNoDataException('lake archive unreadable: $e');
     }
+    final current = water.asset.revision;
+    final archive = revisions.firstWhere(
+      (r) => r != current,
+      orElse: () => current,
+    );
     if (tiles.isEmpty) {
+      if (archive != current) {
+        // Only the current archive says for good that a place has no data: as
+        // that, a coarser source would be cached here and outlast the update
+        // of the copy.
+        throw const BathymetryFetchException(
+          'no tiles in the span in an outdated offline copy',
+        );
+      }
       throw const BathymetryNoDataException('no lake tiles in the span');
     }
 
@@ -215,15 +253,63 @@ class LakePackSource implements BathymetrySource {
       north: north,
       west: west,
       east: east,
-      waterLevelM: read.waterLevelM,
+      waterLevelM: water.waterLevelM,
       maxCells: maxCells,
     );
     final grid = await _decode(job);
-    // A grid read from an older archive is named after that revision and
-    // kept provisional: it is drawn, but no row is written, so once the
-    // current archive is there the next resolve reads it instead of a
-    // cached grid from the old one.
-    final older = read.asset.sha256 != water.asset.sha256;
+    final across = x1 - x0 + 1;
+    String keyOf(int i) =>
+        '${water.id}@${water.asset.sha256}/$zoom/'
+        '${x0 + i % across}/${y0 + i ~/ across}';
+    if (_dropped.isNotEmpty) {
+      // Decoded now: a later failure of these is news again.
+      final bad = grid.undecodable.toSet();
+      for (final i in tiles.keys) {
+        if (!bad.contains(i)) _dropped.remove(keyOf(i));
+      }
+    }
+    // A damaged tile is not "no data": its holes would be cached with the
+    // grid as final, and its bytes kept in the tile cache. It is dropped
+    // and the grid fails for now, so the next resolve fetches it again.
+    // One still damaged when read afresh is bad in the archive itself (or
+    // in an offline copy, which no drop reaches): asking again would fail
+    // every resolve for good, so it is left out as no data.
+    bool readAfresh(int i) {
+      final droppedAt = _dropped[keyOf(i)];
+      return droppedAt != null && started >= droppedAt;
+    }
+
+    final fresh = [
+      for (final i in grid.undecodable)
+        if (!readAfresh(i)) i,
+    ];
+    if (fresh.isNotEmpty) {
+      for (final i in fresh) {
+        _dropped[keyOf(i)] = _fetches;
+        try {
+          await repo.forget(water, zoom, x0 + i % across, y0 + i ~/ across);
+        } on Object catch (e) {
+          _log.warning('Could not drop a damaged lake tile', error: e);
+        }
+      }
+      throw BathymetryFetchException(
+        '${fresh.length} lake tiles would not decode',
+      );
+    }
+    if (grid.undecodable.isNotEmpty) {
+      _log.warning(
+        '${grid.undecodable.length} lake tiles of ${water.id} do not decode '
+        'in the archive; left out',
+      );
+    }
+    // Labelled with the archive that supplied the tiles (review on #5739):
+    // a grid that read an outdated offline copy, even in part, carries that
+    // copy's revision, so the stale sweep drops it once the current archive
+    // is read instead, rather than keeping it as current for good. The
+    // survey it credits is that copy's too.
+    final credited = archive == served.asset.revision
+        ? water.copyWith(sourceId: served.sourceId)
+        : water;
     return BathymetryGrid(
       originLat: grid.originLat,
       originLon: grid.originLon,
@@ -232,23 +318,21 @@ class LakePackSource implements BathymetrySource {
       rows: grid.rows,
       cols: grid.cols,
       depthsMeters: grid.depths,
-      sourceId: gridSourceId(water, read: older ? read : null),
+      sourceId: gridSourceId(
+        credited,
+        archive: archive == current ? null : archive,
+      ),
       resolutionMeters: grid.cellLat * _metresPerDegree,
       fetchedAt: DateTime.now(),
-      provisional: older,
     );
   }
 
-  /// The entries of the lakes downloaded for offline use, or null. Never
-  /// throws: a folder that cannot be listed offers no downloaded copy, and
-  /// the lake is read over the network.
-  Future<LakePackManifest?> _offlineSafely() async {
-    try {
-      return await _offline?.call();
-    } on Object catch (e) {
-      _log.debug('Offline lakes unreadable', error: e);
-      return null;
-    }
+  /// Notes that the archive at [url] is missing now, and tells whether it
+  /// already was [goneAfter] ago, with no read of it since.
+  bool _staysMissing(Uri url) {
+    final now = _clock();
+    final since = _missingSince.putIfAbsent(url, () => now);
+    return now.difference(since) >= goneAfter;
   }
 
   /// Decodes on a background isolate. Static, so the closure sent there
@@ -315,11 +399,15 @@ class _Grid {
     this.rows,
     this.cols,
     this.depths,
+    this.undecodable,
   );
 
   final double originLat, originLon, cellLat, cellLon;
   final int rows, cols;
   final List<double?> depths;
+
+  /// Indexes (as in [_GridJob.tiles]) of the tiles that would not decode.
+  final List<int> undecodable;
 }
 
 /// Decodes the tiles (Terrarium: elevation = R * 256 + G + B / 256 - 32768)
@@ -328,15 +416,21 @@ class _Grid {
 _Grid _buildDepthGrid(_GridJob job) {
   const size = 256;
   final decoded = <int, img.Image>{};
+  final undecodable = <int>[];
   job.tiles.forEach((i, bytes) {
-    final img.Image? image;
+    img.Image? image;
     try {
       image = img.decodeImage(bytes);
     } on Object {
-      return; // a damaged tile is left out, not the whole grid
+      // The decoder throws on some broken data instead of returning null.
+      image = null;
     }
     if (image != null && image.width == size && image.height == size) {
       decoded[i] = image;
+    } else {
+      // Damaged, unlike a tile the archive does not have (no bytes at all)
+      // or a transparent pixel, which are no data.
+      undecodable.add(i);
     }
   });
   final n = 1 << job.zoom;
@@ -387,5 +481,6 @@ _Grid _buildDepthGrid(_GridJob job) {
     rows,
     cols,
     depths,
+    undecodable,
   );
 }

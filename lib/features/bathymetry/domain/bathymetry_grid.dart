@@ -17,12 +17,6 @@ class BathymetryGrid {
   final double resolutionMeters;
   final DateTime fetchedAt;
 
-  /// The source could only offer a stand-in for its real answer (the lake
-  /// pack reading an older offline archive of a lake): the resolver takes
-  /// the grid but marks the resolution provisional, so no row is cached for
-  /// it. Not serialized: a provisional grid is never stored.
-  final bool provisional;
-
   const BathymetryGrid({
     required this.originLat,
     required this.originLon,
@@ -34,7 +28,6 @@ class BathymetryGrid {
     required this.sourceId,
     required this.resolutionMeters,
     required this.fetchedAt,
-    this.provisional = false,
   });
 
   double? depthAt(int row, int col) => depthsMeters[row * cols + col];

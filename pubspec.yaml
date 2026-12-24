@@ -41,6 +41,8 @@ dependencies:
   # result (issue #433). One native lib still serves both plaintext and
   # encrypted databases; the codec only engages when PRAGMA key is set.
   path_provider: ^2.1.5
+  # Redirects every app directory for an isolated dev run (SUBMERSION_DATA_DIR).
+  path_provider_platform_interface: ^2.1.3
   path: ^1.9.0
   path_parsing: ^1.1.0  # SVG path data for the diver figure artwork
   # `@immutable` for the pure-Dart query package (lib/core/query), which
@@ -96,6 +98,10 @@ dependencies:
 
   # Cloud Storage
   google_sign_in: ^7.2.0
+  # An isolated dev run on macOS swaps in a GoogleSignInPlatform that never
+  # touches the release app's keychain item (isolated-dev-data.md); tests
+  # also swap in a fake to exercise the mobile/macOS auth path.
+  google_sign_in_platform_interface: ^3.1.0
   googleapis: ^16.0.0
   extension_google_sign_in_as_googleapis_auth: ^3.0.0
   googleapis_auth: ^2.0.0
@@ -155,6 +161,8 @@ dependencies:
   # Costs compileSdk 37, which the module hardcodes -- see
   # android/app/build.gradle.kts.
   flutter_secure_storage: ^11.0.0
+  # An isolated dev run prefixes every key at this layer (isolated-dev-data.md).
+  flutter_secure_storage_platform_interface: ^2.0.3
 
   # PDF/Printing
   printing: ^5.14.2
@@ -241,10 +249,6 @@ dev_dependencies:
 
   cross_file: ^0.3.5
   flutter_lints: ^6.0.0
-  # Test-only: lets google_sign_in_authenticator_test swap in a fake
-  # GoogleSignInPlatform, so the mobile/macOS auth path is exercisable
-  # without a device or a real Google session.
-  google_sign_in_platform_interface: ^3.1.0
   flutter_launcher_icons: ^0.14.4
   build_runner: ^2.10.4
   drift_dev: ^2.35.2
@@ -253,7 +257,6 @@ dev_dependencies:
   riverpod_generator: ^4.0.8
   mockito: ^5.6.1
   plugin_platform_interface: ^2.1.8
-  path_provider_platform_interface: ^2.1.3  # mock docs dir in db service tests
   permission_handler_platform_interface: ^4.4.0  # mock BLE scan permission grants
   file_picker_platform_interface: ^3.0.1  # fake picker in file/import tests
   geocoding_platform_interface: ^5.0.0  # fake geocoder in location service tests
