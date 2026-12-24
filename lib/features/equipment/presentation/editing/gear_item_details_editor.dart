@@ -243,7 +243,8 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
                 labelText: l10n.equipment_edit_statusLabel,
                 prefixIcon: const Icon(Icons.flag),
                 // What a rental is, said where it is chosen (issue #5838).
-                helperText: working.isRental
+                // Not for a retired one, which reads Retired here.
+                helperText: gearShownStatus(working) == EquipmentStatus.rental
                     ? l10n.equipment_edit_statusRentalHelper
                     : null,
                 helperMaxLines: 4,

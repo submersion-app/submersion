@@ -70,6 +70,52 @@ void main() {
 
   final statusField = find.byKey(const ValueKey('gear-edit-status'));
 
+  // A retired rental keeps Rental underneath, as an item retired by
+  // is_active alone keeps its status, so reactivating it brings Rental back.
+  test('retiring a rental in the editor keeps it a rental underneath', () {
+    final rental = gearStatusField.write(suit, EquipmentStatus.rental);
+    final retired = gearStatusField.write(rental, EquipmentStatus.retired);
+
+    expect(retired.status, EquipmentStatus.rental);
+    expect(retired.isActive, isFalse);
+    expect(gearStatusField.read(retired), EquipmentStatus.retired);
+
+    final back = gearStatusField.write(retired, EquipmentStatus.rental);
+    expect(back.status, EquipmentStatus.rental);
+    expect(back.isActive, isTrue);
+    expect(
+      gearStatusField.write(retired, EquipmentStatus.active).status,
+      EquipmentStatus.active,
+    );
+  });
+
+  test('retiring owned gear in the editor still stores Retired', () {
+    final retired = gearStatusField.write(suit, EquipmentStatus.retired);
+    expect(retired.status, EquipmentStatus.retired);
+    expect(retired.isActive, isFalse);
+  });
+
+  testWidgets('a retired rental reads Retired, with no rental note', (
+    tester,
+  ) async {
+    await pumpEditor(
+      tester,
+      const EquipmentItem(
+        id: 'g1',
+        name: '7mm wetsuit',
+        type: EquipmentType.wetsuit,
+        status: EquipmentStatus.rental,
+        isActive: false,
+      ),
+    );
+
+    expect(
+      find.descendant(of: statusField, matching: find.text('Retired')),
+      findsOneWidget,
+    );
+    expect(find.text(helper), findsNothing);
+  });
+
   testWidgets('the status list offers Rental right after Spare', (
     tester,
   ) async {

@@ -26,6 +26,43 @@ void main() {
     },
   );
 
+  // A retired rental keeps Rental underneath, so reactivating it brings
+  // Rental back and not owned gear.
+  group('a rental that is retired', () {
+    const rental = EquipmentItem(
+      id: 'e2',
+      name: 'Rental BCD',
+      type: EquipmentType.bcd,
+      status: EquipmentStatus.rental,
+    );
+
+    test('reads Retired and stays a rental underneath', () {
+      final next = nextItem(rental, {'status': 'retired'});
+
+      expect(next.isActive, isFalse);
+      expect(next.effectiveStatus, EquipmentStatus.retired);
+      expect(next.status, EquipmentStatus.rental);
+    });
+
+    test('keeps that through a write that leaves the status out', () {
+      final retired = nextItem(rental, {'status': 'retired'});
+      final next = nextItem(retired, {'notes': 'Returned to the shop'});
+
+      expect(next.status, EquipmentStatus.rental);
+      expect(next.isActive, isFalse);
+    });
+
+    test('takes any other status the agent writes', () {
+      final retired = nextItem(rental, {'status': 'retired'});
+
+      expect(
+        nextItem(retired, {'status': 'active'}).status,
+        EquipmentStatus.active,
+      );
+      expect(nextItem(retired, {'status': 'rental'}).isActive, isTrue);
+    });
+  });
+
   test('a wishlist item that is bought is still dated today', () {
     final next = nextItem(wanted, {'status': 'active'});
     final now = DateTime.now();

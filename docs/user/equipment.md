@@ -187,6 +187,8 @@ statistics.
 Setting an item to **Rental** deletes nothing. Its service clocks, service
 history, location and purchase details are kept and come back if you later
 change the status, for example when you buy a suit you used to rent.
+A rental you retire reads as Retired, and is a rental again when you
+reactivate it.
 
 When you set an item to **Retired**, **Sold** or **Lost**, a date appears
 under the status: **Retired on**, **Sold on** or **Lost on**. It starts at

@@ -306,7 +306,14 @@ EquipmentItem nextItem(
     brand: kept('brand', current.brand),
     model: kept('model', current.model),
     serialNumber: kept('serial_number', current.serialNumber),
-    status: status,
+    // A rental that is retired keeps Rental underneath (issue #5838), as a
+    // row retired by is_active alone keeps its status: it reads Retired,
+    // and reactivating it brings back a rental, not owned gear.
+    status:
+        status == EquipmentStatus.retired &&
+            current.status == EquipmentStatus.rental
+        ? EquipmentStatus.rental
+        : status,
     purchaseDate: purchased
         ? today()
         : values.containsKey('purchase_date')

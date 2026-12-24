@@ -987,7 +987,12 @@ class EquipmentRepository {
             )..where((t) => t.id.equals(id))).write(
               EquipmentCompanion(
                 isActive: const Value(false),
-                status: Value(EquipmentStatus.retired.name),
+                // A rental keeps its status (issue #5838), as a row retired
+                // by is_active alone does: it reads Retired, and
+                // reactivating it brings back a rental, not owned gear.
+                status: before.status == EquipmentStatus.rental.name
+                    ? const Value.absent()
+                    : Value(EquipmentStatus.retired.name),
                 updatedAt: Value(now),
               ),
             );
