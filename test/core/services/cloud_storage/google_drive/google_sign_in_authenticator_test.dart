@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 // The app-facing google_sign_in package is driven indirectly here: the
 // authenticator talks to GoogleSignIn.instance, which delegates to whatever
@@ -11,6 +12,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
+import 'package:submersion/core/providers/google_web_client_id_provider.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/google_drive/google_sign_in_authenticator.dart';
 import 'package:submersion/core/services/cloud_storage/http_timeouts.dart';
@@ -681,6 +683,9 @@ void main() {
       expect(GoogleSignInAuthenticator.pageClientId, isNull);
       await webAuth('a@b.c').attemptSilentAuth();
       expect(GoogleSignInAuthenticator.pageClientId, clientId);
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      expect(container.read(googlePageClientIdProvider)(), clientId);
     });
 
     // The web plugin refuses a second init even when its first one failed

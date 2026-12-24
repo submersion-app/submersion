@@ -263,6 +263,7 @@ void main() {
     Future<(ProviderContainer, FakeCloudStorageProvider)> page(
       String? id, {
       bool browser = true,
+      String? Function()? readPageId,
     }) async {
       final prefs = await SharedPreferences.getInstance();
       final drive = _DriveFake();
@@ -276,7 +277,7 @@ void main() {
               DeviceCapabilities.web,
             ),
           googleBuiltInWebClientIdProvider.overrideWithValue(null),
-          googlePageClientIdProvider.overrideWithValue(() => id),
+          googlePageClientIdProvider.overrideWithValue(readPageId ?? () => id),
           googleWebClientIdStoreProvider.overrideWithValue(
             GoogleWebClientIdStore(storage: InMemoryKeychain()),
           ),
@@ -341,6 +342,17 @@ void main() {
       final (after, drive) = await page(inB, browser: false);
       await seedPeerManifest(drive, 'peer-device');
       expect(await asks(after), isFalse);
+    });
+
+    test('a check that fails leaves the sync working', () async {
+      await seedLocalDive('local-d');
+      final (container, drive) = await page(
+        null,
+        readPageId: () => throw StateError('no client id'),
+      );
+      await container.read(syncStateProvider.notifier).performSync();
+      final deviceId = await SyncRepository().getDeviceId();
+      expect(await hasPublishedLog(drive, deviceId), isTrue);
     });
   });
 }
