@@ -79,6 +79,7 @@ part 'before_open_device_gear.dart';
 part 'before_open_table_backstops.dart';
 part 'before_open_view_configs.dart';
 part 'data_repairs_run.dart';
+part 'helpers/auto_trip_cover_migrations.dart';
 part 'helpers/buddy_card_migrations.dart';
 part 'helpers/buddy_migrations.dart';
 part 'helpers/emergency_tag_migrations.dart';

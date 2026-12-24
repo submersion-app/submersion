@@ -26700,6 +26700,16 @@ class AppLocalizationsNl extends AppLocalizations {
       'Uitrustingsdetails';
 
   @override
+  String get settings_appearance_header_tripDetails => 'Reisdetails';
+
+  @override
+  String get settings_appearance_autoTripCover => 'Automatische reisfoto';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'Toon een van de foto\'s van de reis bovenaan de pagina totdat je een omslagfoto kiest';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'Secties van uitrustingsdetails';
 
@@ -30707,6 +30717,9 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'Landvlaggen (reizen)';
+
+  @override
+  String get settings_conflict_field_autoTripCover => 'Automatische reisfoto';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -70312,6 +70325,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_cover_choose => 'Omslagfoto kiezen';
+
+  @override
+  String get media_cover_automatic => 'Automatisch gekozen';
 
   @override
   String get media_cover_remove => 'Omslagfoto verwijderen';

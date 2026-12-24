@@ -26825,6 +26825,16 @@ class AppLocalizationsDe extends AppLocalizations {
       'Ausrüstungsdetails';
 
   @override
+  String get settings_appearance_header_tripDetails => 'Reisedetails';
+
+  @override
+  String get settings_appearance_autoTripCover => 'Automatisches Reisefoto';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'Eines der Fotos der Reise oben auf ihrer Seite anzeigen, bis du ein Titelfoto wählst';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'Abschnitte der Ausrüstungsdetails';
 
@@ -30837,6 +30847,9 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'Länderflaggen (Reisen)';
+
+  @override
+  String get settings_conflict_field_autoTripCover => 'Automatisches Reisefoto';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -70600,6 +70613,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get media_cover_choose => 'Titelfoto wählen';
+
+  @override
+  String get media_cover_automatic => 'Automatisch ausgewählt';
 
   @override
   String get media_cover_remove => 'Titelfoto entfernen';

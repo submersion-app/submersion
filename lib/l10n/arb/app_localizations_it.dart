@@ -26867,6 +26867,16 @@ class AppLocalizationsIt extends AppLocalizations {
       'Dettagli attrezzatura';
 
   @override
+  String get settings_appearance_header_tripDetails => 'Dettagli viaggio';
+
+  @override
+  String get settings_appearance_autoTripCover => 'Foto del viaggio automatica';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'Mostra una delle foto del viaggio in cima alla sua pagina finché non scegli una foto di copertina';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'Sezioni del dettaglio attrezzatura';
 
@@ -30914,6 +30924,10 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'Bandiere dei paesi (viaggi)';
+
+  @override
+  String get settings_conflict_field_autoTripCover =>
+      'Foto del viaggio automatica';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -70756,6 +70770,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_cover_choose => 'Scegli foto di copertina';
+
+  @override
+  String get media_cover_automatic => 'Scelta automaticamente';
 
   @override
   String get media_cover_remove => 'Rimuovi foto di copertina';

@@ -25814,6 +25814,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_appearance_header_equipmentDetails => '器材の詳細';
 
   @override
+  String get settings_appearance_header_tripDetails => 'トリップの詳細';
+
+  @override
+  String get settings_appearance_autoTripCover => 'トリップ写真の自動表示';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'カバー写真を選択するまで、トリップの写真を1枚ページ上部に表示します';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections => '器材詳細のセクション';
 
   @override
@@ -29525,6 +29535,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_showTripCountryFlags => '国旗（トリップ）';
+
+  @override
+  String get settings_conflict_field_autoTripCover => 'トリップ写真の自動表示';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -67795,6 +67808,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_cover_choose => 'カバー写真を選択';
+
+  @override
+  String get media_cover_automatic => '自動で選択';
 
   @override
   String get media_cover_remove => 'カバー写真を解除';

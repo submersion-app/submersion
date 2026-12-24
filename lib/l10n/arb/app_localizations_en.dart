@@ -26475,6 +26475,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_appearance_header_equipmentDetails => 'Equipment Details';
 
   @override
+  String get settings_appearance_header_tripDetails => 'Trip Details';
+
+  @override
+  String get settings_appearance_autoTripCover => 'Automatic trip photo';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'Show one of the trip\'s photos at the top of its page until you choose a cover photo';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'Equipment detail sections';
 
@@ -30402,6 +30412,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'Country flags (trips)';
+
+  @override
+  String get settings_conflict_field_autoTripCover => 'Automatic trip photo';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -69661,6 +69674,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_cover_choose => 'Choose cover photo';
+
+  @override
+  String get media_cover_automatic => 'Picked automatically';
 
   @override
   String get media_cover_remove => 'Remove cover photo';

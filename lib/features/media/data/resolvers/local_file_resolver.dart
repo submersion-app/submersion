@@ -84,7 +84,11 @@ const Duration kOrphanCheckWait = Duration(seconds: 2);
 ///
 /// The Phase 1 stub fell back to [UnavailableData] on iOS / Android; this
 /// promotion replaces that with the full bookmark / URI flow.
-class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
+class LocalFileResolver
+    implements
+        MediaSourceResolver,
+        UncheckedThumbnailResolver,
+        DiagnosticProbe {
   final LocalBookmarkStorage _bookmarkStorage;
   final LocalMediaPlatform _platform;
 
@@ -618,13 +622,31 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
   Future<MediaSourceData> resolveThumbnail(
     MediaItem item, {
     required Size target,
+  }) => _thumbnail(item, target, checksOrigin: true);
+
+  @override
+  Future<MediaSourceData> resolveThumbnailUnchecked(
+    MediaItem item, {
+    required Size target,
+  }) => _thumbnail(item, target, checksOrigin: false);
+
+  Future<MediaSourceData> _thumbnail(
+    MediaItem item,
+    Size target, {
+    required bool checksOrigin,
   }) async {
     // Nothing on a page is read, and nothing is cached there either.
     if (_isWeb()) return resolve(item);
-    if (item.isVideo) return _resolveVideoThumbnail(item, target);
+    if (item.isVideo) {
+      return _resolveVideoThumbnail(item, target, checksOrigin: checksOrigin);
+    }
     final thumbnails = _thumbnails;
     if (thumbnails != null && item.mediaType == MediaType.photo) {
-      return _resolvePhotoThumbnail(item, thumbnails);
+      return _resolvePhotoThumbnail(
+        item,
+        thumbnails,
+        checksOrigin: checksOrigin,
+      );
     }
     return resolve(item);
   }
@@ -644,8 +666,9 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
   /// going to show.
   Future<MediaSourceData> _resolveVideoThumbnail(
     MediaItem item,
-    Size target,
-  ) async {
+    Size target, {
+    required bool checksOrigin,
+  }) async {
     final posters = _videoThumbnails;
     if (posters != null &&
         (HostPlatform.isMacOS ||
@@ -655,6 +678,7 @@ class LocalFileResolver implements MediaSourceResolver, DiagnosticProbe {
         item,
         posters,
         target.longestSide.round().clamp(1, 4096),
+        checksOrigin: checksOrigin,
       );
       if (poster != null) return poster;
     }

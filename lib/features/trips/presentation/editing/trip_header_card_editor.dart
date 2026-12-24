@@ -19,7 +19,9 @@ import 'package:submersion/features/trips/presentation/editing/trip_dives_sittin
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_visibility_scale_row.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_new_sitting.dart';
+import 'package:submersion/features/trips/presentation/providers/shown_trip_cover.dart';
 import 'package:submersion/features/trips/presentation/providers/side_trip_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/automatic_trip_cover_band.dart';
 import 'package:submersion/features/trips/presentation/widgets/part_of_trip_field.dart';
 import 'package:submersion/features/trips/presentation/widgets/return_flight_tile.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -128,16 +130,11 @@ class TripHeaderRows extends ConsumerWidget {
         ),
       ?sharing,
     ];
-    // The photo the diver chose to stand for the trip (issue #2023), a band
-    // with the trip's name across the top of its header.
-    final cover = watchShownCover<Trip>(
-      ref,
-      context,
-      owner: CoverOwner.trip,
-      ownerId: trip.id,
-      storedId: trip.coverMediaId,
-      field: tripCoverField,
-    );
+    // The photo the diver chose to stand for the trip (issue #2023), else
+    // one of its own (issue #6062), a band with the trip's name across the
+    // top of its header.
+    final shown = watchShownTripCover(ref, context, trip);
+    final cover = shown?.item;
     final footer = this.footer;
     // Locked, a trip with none of these draws nothing; unlocked the block
     // is always there, so its pencil is.
@@ -155,7 +152,7 @@ class TripHeaderRows extends ConsumerWidget {
         ],
       ),
     );
-    if (cover == null) {
+    if (shown == null || cover == null) {
       if (footer == null) return rows;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -180,6 +177,9 @@ class TripHeaderRows extends ConsumerWidget {
             item: cover,
             title: trip.name,
             onTap: () => openCoverPhoto(context, cover),
+            onImageFailed: shown.isAutomatic
+                ? () => markTripCoverFailed(ref, trip.id, cover)
+                : null,
           ),
           if (showRows)
             // With the rows' own inset of 4, the first icon sits under the
@@ -505,6 +505,7 @@ class _TripHeaderCardEditorState extends ConsumerState<TripHeaderCardEditor> {
           field: tripCoverField,
           owner: CoverOwner.trip,
           ownerId: _session.stored.id,
+          automaticBand: AutomaticTripCoverBand(tripId: _session.stored.id),
         ),
         SegmentedButton<TripType>(
           key: const Key('trip-edit-type'),

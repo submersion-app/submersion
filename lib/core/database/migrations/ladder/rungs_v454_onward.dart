@@ -122,5 +122,13 @@ extension RungsFromV454 on AppDatabase {
     // passed will take the next few.
     if (from < 500) await _assertDiveCenterStampColumn();
     if (from < 500) await reportProgress();
+
+    // v513 (issue #6062): diver_settings.auto_trip_cover, whether a trip
+    // with no chosen cover shows one of its own photos. Not null, default
+    // true, re-asserted in beforeOpen; the floor does not move. Numbered
+    // 513: main holds 500, and open PRs that main has passed will take the
+    // next few.
+    if (from < 513) await _assertAutoTripCoverColumn();
+    if (from < 513) await reportProgress();
   }
 }

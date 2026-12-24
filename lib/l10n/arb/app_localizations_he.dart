@@ -26284,6 +26284,16 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_appearance_header_equipmentDetails => 'פרטי ציוד';
 
   @override
+  String get settings_appearance_header_tripDetails => 'פרטי טיול';
+
+  @override
+  String get settings_appearance_autoTripCover => 'תמונת טיול אוטומטית';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'הצגת אחת מתמונות הטיול בראש הדף שלו עד לבחירת תמונת שער';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections =>
       'מקטעי פרטי הציוד';
 
@@ -30147,6 +30157,9 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get settings_conflict_field_showTripCountryFlags =>
       'דגלי מדינות (טיולים)';
+
+  @override
+  String get settings_conflict_field_autoTripCover => 'תמונת טיול אוטומטית';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -69282,6 +69295,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get media_cover_choose => 'בחירת תמונת שער';
+
+  @override
+  String get media_cover_automatic => 'נבחרה אוטומטית';
 
   @override
   String get media_cover_remove => 'הסרת תמונת השער';

@@ -15,11 +15,14 @@ extension _CachedThumbnails on LocalFileResolver {
   /// on a network share it saves the stat and the open.
   Future<MediaSourceData> _resolvePhotoThumbnail(
     MediaItem item,
-    LocalThumbnailCache thumbnails,
-  ) async {
+    LocalThumbnailCache thumbnails, {
+    required bool checksOrigin,
+  }) async {
     final hit = await thumbnails.cached(item);
     if (hit != null && !item.isOrphaned) {
-      _checkOriginOnce(item, hit, drop: () => thumbnails.remove(item));
+      if (checksOrigin) {
+        _checkOriginOnce(item, hit, drop: () => thumbnails.remove(item));
+      }
       return FileData(
         file: hit,
         originUntouched: true,
@@ -41,6 +44,7 @@ extension _CachedThumbnails on LocalFileResolver {
       );
       return await _checkOrphan(
             item,
+            records: checksOrigin,
             whenBack: () async => thumbnail(originUntouched: false),
           ) ??
           thumbnail(originUntouched: true);
@@ -98,22 +102,26 @@ extension _CachedThumbnails on LocalFileResolver {
   Future<MediaSourceData?> _resolveVideoPoster(
     MediaItem item,
     VideoThumbnailService posters,
-    int maxDimension,
-  ) async {
+    int maxDimension, {
+    required bool checksOrigin,
+  }) async {
     final hit = await posters.cached(item, maxDimension: maxDimension);
     if (hit != null) {
       if (!item.isOrphaned) {
-        _checkOriginOnce(
-          item,
-          hit,
-          drop: () => posters.remove(item),
-          changed: () => posters.sourceChanged(item, hit),
-        );
+        if (checksOrigin) {
+          _checkOriginOnce(
+            item,
+            hit,
+            drop: () => posters.remove(item),
+            changed: () => posters.sourceChanged(item, hit),
+          );
+        }
         return _poster(hit, originUntouched: true);
       }
       // An orphaned row: its file decides, as for a photo.
       final answer = await _checkOrphan(
         item,
+        records: checksOrigin,
         whenBack: () async {
           if (!await posters.sourceChanged(item, hit)) {
             return _poster(hit, originUntouched: false);
@@ -165,15 +173,17 @@ extension _CachedThumbnails on LocalFileResolver {
   ///
   /// Reads no original, on any path. Bounded by [_originGate], which two
   /// tiles of one row share a check under. An answer that came too late for
-  /// the tile goes to [_onOriginChecked].
+  /// the tile goes to [_onOriginChecked], unless [records] is false; such a
+  /// check is shared only with its like, so no other tile's answer is lost.
   Future<MediaSourceData?> _checkOrphan(
     MediaItem item, {
+    required bool records,
     required Future<MediaSourceData?> Function() whenBack,
   }) async {
     var late = false;
     try {
       final answer = await _originGate
-          .run('orphan\u0000${item.id}', () async {
+          .run('orphan\u0000${item.id}\u0000$records', () async {
             final found = await _resolveInner(item, look: _Look.check);
             final gone =
                 found is UnavailableData &&
@@ -182,7 +192,7 @@ extension _CachedThumbnails on LocalFileResolver {
             final answer = gone
                 ? await _attributed(item, found)
                 : await whenBack();
-            if (late) {
+            if (late && records) {
               await _onOriginChecked?.call(item, switch (answer) {
                 UnavailableData(:final kind) => _verdictFor(item, kind),
                 _ => VerifyResult.available,

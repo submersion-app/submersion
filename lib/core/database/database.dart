@@ -389,7 +389,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 500;
+  static const int currentSchemaVersion = 513;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2243,6 +2243,11 @@ class AppDatabase extends _$AppDatabase {
     // numbered 500: open pull requests claim 492 to 495, and others that
     // main has passed will take the next few.
     500,
+    // v513: diver_settings.auto_trip_cover, whether a trip with no chosen
+    // cover shows one of its own photos (issue #6062). Not null, default
+    // true; the floor does not move. Numbered 513: main holds 500, and open
+    // PRs that main has passed will take the next few.
+    513,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
