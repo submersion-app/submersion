@@ -13177,7 +13177,7 @@
   "settings_nearby_title": "מכשירים קרובים",
   "settings_nearby_auto_title": "סנכרון אוטומטי עם מכשירים קרובים",
   "settings_nearby_auto_subtitle": "כאשר מכשיר מותאם פתוח בקרבת מקום, דרך Bluetooth",
-  "settings_nearby_linuxNote": "מכשירים אחרים לא יכולים למצוא את המחשב הזה, ולכן הוא מסתנכרן עם כל מכשיר קרוב מלבד מחשב Linux אחר",
+  "settings_nearby_notFindableNote": "מכשירים אחרים לא יכולים למצוא את ה-Bluetooth של המחשב הזה, ולכן הוא מסתנכרן עם כל מכשיר קרוב מלבד מחשב אחר כמוהו",
   "settings_nearby_pair": "התאמת מכשיר",
   "settings_nearby_status_synced": "סונכרן {when}",
   "settings_nearby_status_syncing": "מסנכרן: {done} מתוך {total}",

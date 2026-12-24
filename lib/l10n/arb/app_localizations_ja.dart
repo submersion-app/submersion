@@ -44817,8 +44817,8 @@ class AppLocalizationsJa extends AppLocalizations {
       'ペアリング済みのデバイスが近くで開いているとき、Bluetooth経由で同期';
 
   @override
-  String get settings_nearby_linuxNote =>
-      '他のデバイスからこのコンピューターは見つけられないため、別のLinuxコンピューター以外の近くのデバイスと同期します';
+  String get settings_nearby_notFindableNote =>
+      '他のデバイスからこのコンピューターのBluetoothを見つけられないため、同じようなコンピューター以外の近くのデバイスと同期します';
 
   @override
   String get settings_nearby_pair => 'デバイスをペアリング';

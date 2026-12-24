@@ -46135,8 +46135,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'When a paired device is open nearby, over Bluetooth';
 
   @override
-  String get settings_nearby_linuxNote =>
-      'Other devices cannot find this computer, so it syncs with any nearby device except another Linux computer';
+  String get settings_nearby_notFindableNote =>
+      'This computer\'s Bluetooth can\'t be found by other devices, so it syncs with any nearby device except another computer like it';
 
   @override
   String get settings_nearby_pair => 'Pair a device';

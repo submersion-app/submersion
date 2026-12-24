@@ -46911,8 +46911,8 @@ class AppLocalizationsIt extends AppLocalizations {
       'Quando un dispositivo associato è aperto nelle vicinanze, tramite Bluetooth';
 
   @override
-  String get settings_nearby_linuxNote =>
-      'Gli altri dispositivi non possono trovare questo computer, quindi si sincronizza con qualsiasi dispositivo vicino tranne un altro computer Linux';
+  String get settings_nearby_notFindableNote =>
+      'Gli altri dispositivi non possono trovare il Bluetooth di questo computer, quindi si sincronizza con qualsiasi dispositivo vicino tranne un altro computer come questo';
 
   @override
   String get settings_nearby_pair => 'Associa un dispositivo';

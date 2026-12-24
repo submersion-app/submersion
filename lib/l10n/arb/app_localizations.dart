@@ -72763,11 +72763,11 @@ abstract class AppLocalizations {
   /// **'When a paired device is open nearby, over Bluetooth'**
   String get settings_nearby_auto_subtitle;
 
-  /// No description provided for @settings_nearby_linuxNote.
+  /// No description provided for @settings_nearby_notFindableNote.
   ///
   /// In en, this message translates to:
-  /// **'Other devices cannot find this computer, so it syncs with any nearby device except another Linux computer'**
-  String get settings_nearby_linuxNote;
+  /// **'This computer\'s Bluetooth can\'t be found by other devices, so it syncs with any nearby device except another computer like it'**
+  String get settings_nearby_notFindableNote;
 
   /// No description provided for @settings_nearby_pair.
   ///
