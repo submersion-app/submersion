@@ -781,7 +781,7 @@ void main() {
               diverId: 'diver-a',
               name: 'Rescue',
               agency: 'padi',
-              startDate: Value(stale),
+              startDate: const Value(stale),
               createdAt: stale,
               updatedAt: stale,
             ),
