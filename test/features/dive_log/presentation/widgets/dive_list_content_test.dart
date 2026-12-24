@@ -148,11 +148,12 @@ class _MockPaginatedNotifier
         AsyncValue.data(PaginatedDiveListState(dives: dives, hasMore: false)),
       );
 
-  /// How often the list was pulled to refresh.
-  int refreshes = 0;
+  /// How often the list was pulled to refresh, which reads its loaded rows
+  /// again.
+  int reloads = 0;
 
   @override
-  Future<void> refresh() async => refreshes++;
+  Future<void> reloadLoadedPages() async => reloads++;
 
   /// Narrow the visible list, standing in for a filter or search change.
   void showOnly(List<DiveSummary> dives) {
@@ -266,7 +267,7 @@ void main() {
     await tester.fling(find.text('Site One'), const Offset(0, 400), 1000);
     await tester.pumpAndSettle();
 
-    expect(notifier.refreshes, 1);
+    expect(notifier.reloads, 1);
   });
 
   group('DiveListContent table mode (via DiveTableView)', () {

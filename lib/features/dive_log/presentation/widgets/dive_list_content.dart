@@ -2446,8 +2446,10 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
     }
 
     return RefreshIndicator(
+      // Every loaded page, not refresh()'s first one alone: the selection is
+      // pruned to the rows that come back, so that would uncheck the rest.
       onRefresh: AppHaptics.of(context).refreshing(
-        () => ref.read(paginatedDiveListProvider.notifier).refresh(),
+        () => ref.read(paginatedDiveListProvider.notifier).reloadLoadedPages(),
       ),
       child: Column(
         children: [
