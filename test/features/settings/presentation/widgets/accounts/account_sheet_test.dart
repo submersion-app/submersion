@@ -8,6 +8,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/providers/google_web_client_id_provider.dart';
 import 'package:submersion/core/services/accounts/account_group.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/account_location.dart';
@@ -88,6 +90,7 @@ void main() {
     Set<String> excludedKeys = const {},
     Size size = const Size(500, 1200),
     _FailingDrive? drive,
+    bool browser = false,
   }) async {
     AccountGroup? result;
     var done = false;
@@ -104,6 +107,12 @@ void main() {
           cloudStorageProviderForProvider(
             CloudProviderType.googledrive,
           ).overrideWithValue(drive ?? _FailingDrive()),
+          if (browser) ...[
+            deviceCapabilitiesProvider.overrideWithValue(
+              DeviceCapabilities.web,
+            ),
+            googleBuiltInWebClientIdProvider.overrideWithValue('built-in'),
+          ],
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -185,10 +194,12 @@ void main() {
   }
 
   // A drag closes the sheet whatever PopScope says, and its messenger with it.
+  // In a browser: Linux and Windows cover the sheet with a dialog while the
+  // system browser signs in, and a covered sheet cannot be dragged away.
   testWidgets('a sign-in that fails after the sheet was dragged away says why '
       'on the page', (tester) async {
     final drive = _FailingDrive()..gate = Completer<void>();
-    await pumpSheet(tester, drive: drive);
+    await pumpSheet(tester, drive: drive, browser: true);
     await open(tester);
     await tester.tap(find.text('Google Drive'));
     await tester.pump();
