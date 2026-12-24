@@ -67,6 +67,7 @@ part 'backup_service_image_restore.dart';
 part 'backup_service_pruning.dart';
 part 'backup_service_recording.dart';
 part 'backup_service_retention.dart';
+part 'backup_service_unfinished_copies.dart';
 
 /// A backups directory ready to write into, plus [release] to call when the
 /// caller is done -- which stops any security-scoped access that was armed to
@@ -298,7 +299,6 @@ class BackupService {
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.backup);
     _log.info('Starting backup (automatic: $isAutomatic)');
-    await _reloadPreferences();
     // Resolve where the backup goes (filesystem dir or Android SAF tree) and
     // arm any security-scoped access; release it once the write+prune are done.
     final lease = await BackupService.resolveBackupTargetLeased(
@@ -320,39 +320,32 @@ class BackupService {
         note: isAutomatic ? null : normalizeBackupNote(note),
         pin: pin && !isAutomatic,
         toChosenFolder: toChosenFolder,
+        chosenFolderUnreachable: _keepsUnreachableFolder(lease),
       );
     } finally {
       await lease.release();
     }
   }
 
+  /// Makes the cloud copies of the newest backup when its own run was stopped
+  /// before it could (issue #6088), from the file that run stored. Returns
+  /// the backup with the copies it now has, or null when there is nothing to
+  /// finish, or nothing that can be finished now: the next call tries again.
+  /// A failed upload is not tried again, as after any backup.
+  Future<BackupRecord?> finishCopies() => _finishCopies();
+
   Future<BackupRecord> _performBackupInto(
     BackupTarget target, {
     required bool isAutomatic,
     required bool toChosenFolder,
+    required bool chosenFolderUnreachable,
     String? note,
     bool pin = false,
   }) async {
     final filename = await _generateFilename();
     final encKey = await _activeBackupKey();
     final settings = _preferences.getSettings();
-    // The cloud copy and a backup folder are independent (#3482): the copy
-    // uploads from a filesystem file holding the stored bytes, never from
-    // the folder's ref, which on Android is a content:// URI.
-    final wantsCopy = settings.cloudBackupEnabled && _cloudProvider != null;
-    // Extra copies (issue #3782) ride on the main copy's switch, and run
-    // even when the main copy's own account cannot be reached.
-    final wantsExtras = settings.cloudBackupEnabled && _extraCopies.isNotEmpty;
-    final awaitsCopies = wantsCopy || wantsExtras;
-    ({String? fileId, String? accountId, bool needsSignIn}) copy = (
-      fileId: null,
-      accountId: null,
-      needsSignIn: false,
-    );
-    ({List<ExtraCloudCopy> copies, List<String> missed}) extras = (
-      copies: const [],
-      missed: const [],
-    );
+    final awaitsCopies = _wantsCopy(settings) || _wantsExtras(settings);
     late BackupRecord record;
     // Runs once the backup is stored as [name]: records it, then copies it
     // off the device. Every copy uploads the same stored bytes from [path].
@@ -380,24 +373,15 @@ class BackupService {
         record,
         settings: settings,
         toChosenFolder: toChosenFolder,
+        chosenFolderUnreachable: chosenFolderUnreachable,
         awaitsCopies: awaitsCopies,
       );
       if (!awaitsCopies) return;
-      await _withSharedUploadSource(
-        path,
-        name,
-        share: wantsExtras,
-        upload: (path, name) async {
-          if (wantsCopy) copy = await _copyToCloud(path, name);
-          if (wantsExtras) extras = await _copyToExtras(path, name);
-        },
-      );
-      record = await _recordCopies(
+      record = await _copyOffDevice(
         record,
+        path: path,
         settings: settings,
         toChosenFolder: toChosenFolder,
-        copy: copy,
-        extras: extras,
       );
     }
 
@@ -456,7 +440,10 @@ class BackupService {
     if (pin) await _writePinMarker(record);
 
     // Prune old backups
-    await pruneOldBackups(settings.retentionCount);
+    await pruneOldBackups(
+      settings.retentionCount,
+      chosenFolderUnreachable: chosenFolderUnreachable,
+    );
 
     _log.info('Backup completed: ${record.filename} (${record.formattedSize})');
     return record;
@@ -472,7 +459,6 @@ class BackupService {
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.backup);
     _log.info('Exporting backup to: $destinationPath');
-    await _reloadPreferences();
     final normalizedNote = normalizeBackupNote(note);
 
     final encKey = await _activeBackupKey();
@@ -738,11 +724,13 @@ class BackupService {
         // deleting the old plaintext/cloud artifacts. A failed delete below is
         // then a best-effort leak, never a dangling history pointer or data
         // loss.
-        await _preferences.updateRecord(
-          record.copyWith(
+        final sizeBytes = await File(newPath).length();
+        await _preferences.changeRecord(
+          record.id,
+          (stored) => stored.copyWith(
             filename: newName,
             localPath: newPath,
-            sizeBytes: await File(newPath).length(),
+            sizeBytes: sizeBytes,
             cloudFileId: newCloudFileId,
             extraCloudCopies: extras.copies,
           ),
@@ -1418,23 +1406,21 @@ class BackupService {
   /// A record whose file has moved with the app's own container is repointed
   /// rather than pruned (see [_relocatedIntoDefaultFolder]).
   Future<List<BackupRecord>> getValidatedBackupHistory() async {
-    final history = _preferences.getHistory();
-    final validRecords = <BackupRecord>[];
-    var changed = false;
+    // A background run may have added its backup since the app last looked
+    // (issue #6088).
+    await _reloadPreferences();
+    final stale = <String>{};
+    final moved = <String, String>{};
 
-    for (var record in history) {
+    for (var record in _preferences.getHistory()) {
       final ref = record.localPath;
-      // The shape test comes first so that no other record costs a disk read
-      // here: cloud-backed records were never checked for a local file.
-      if (ref != null &&
-          _endsInDefaultFolder(ref) &&
-          !await File(ref).exists()) {
-        final relocated = await _relocatedIntoDefaultFolder(ref);
-        if (relocated != null) {
-          _log.info('Repointing moved backup record: ${record.filename}');
-          record = record.copyWith(localPath: relocated);
-          changed = true;
-        }
+      final relocated = ref == null
+          ? null
+          : await _relocatedIntoDefaultFolder(ref);
+      if (relocated != null) {
+        _log.info('Repointing moved backup record: ${record.filename}');
+        record = record.copyWith(localPath: relocated);
+        moved[record.id] = relocated;
       }
 
       // Extra copies (issue #3782) keep a record too: they may be the only
@@ -1448,22 +1434,25 @@ class BackupService {
             : await File(ref).exists();
         if (!stillThere) {
           _log.info('Pruning stale backup record: ${record.filename}');
-          changed = true;
-          continue;
+          stale.add(record.id);
         }
       }
-      validRecords.add(record);
     }
 
-    if (changed) {
-      await _preferences.setHistory(validRecords);
+    if (stale.isNotEmpty || moved.isNotEmpty) {
+      await _preferences.changeHistory(
+        (stored) => [
+          for (final r in stored)
+            if (!stale.contains(r.id)) r.copyWith(localPath: moved[r.id]),
+        ],
+      );
     }
 
-    return [...validRecords]
-      ..sort((a, b) => b.timestamp.compareTo(a.timestamp));
+    return getBackupHistory();
   }
 
-  /// Where a missing default-folder backup now lives, or null.
+  /// Where a missing default-folder backup now lives, or null when
+  /// [stalePath] is not one, or is still there.
   ///
   /// Records hold absolute paths, and iOS moves the app's container (and so
   /// every path into it) across updates and restores, while the files move
@@ -1478,6 +1467,9 @@ class BackupService {
   /// backup name carries its timestamp and device tag, so a file found there
   /// is the same backup.
   Future<String?> _relocatedIntoDefaultFolder(String stalePath) async {
+    // The shape test comes first so that no other path costs a disk read.
+    if (!_endsInDefaultFolder(stalePath)) return null;
+    if (await File(stalePath).exists()) return null;
     final String candidate;
     try {
       candidate = p.join(
@@ -1628,16 +1620,11 @@ class BackupService {
   }
 
   Future<void> _setPinned(String id, bool pinned) async {
-    final history = _preferences.getHistory();
-    BackupRecord? match;
-    for (final r in history) {
-      if (r.id == id) {
-        match = r;
-        break;
-      }
-    }
+    final match = await _preferences.changeRecord(
+      id,
+      (stored) => stored.copyWith(pinned: pinned),
+    );
     if (match == null) return;
-    await _preferences.updateRecord(match.copyWith(pinned: pinned));
     // Other devices see a pin only through its marker (issue #3503).
     if (pinned) {
       await _writePinMarker(match);

@@ -10,14 +10,19 @@ part of 'backup_service.dart';
 extension _Recording on BackupService {
   /// Step one: [record], stored on this device and nowhere else yet. With
   /// [awaitsCopies] every copy is noted as missing until [_recordCopies] says
-  /// otherwise.
+  /// otherwise, and as unfinished, for [_finishCopies] to make if this run is
+  /// stopped before it does.
   Future<void> _recordStored(
     BackupRecord record, {
     required BackupSettings settings,
     required bool toChosenFolder,
+    required bool chosenFolderUnreachable,
     required bool awaitsCopies,
   }) async {
     await _preferences.addRecord(record);
+    // Before the time below, which is what stops the next check from making
+    // this backup again.
+    await _preferences.setUnfinishedCopiesOf(awaitsCopies ? record.id : null);
     await _preferences.setLastBackupTime(record.timestamp);
     await _saveOutcome(
       record,
@@ -31,14 +36,67 @@ extension _Recording on BackupService {
     // they go before every other cloud call (issue #4572): a run stopped in
     // its upload never reaches the prune at the end.
     await _oneAtATime(
-      () => _pruneLocalCopies(previewOwnRetention(settings.retentionCount)),
+      () async => _pruneLocalCopies(
+        await _prunableNow(
+          settings.retentionCount,
+          chosenFolderUnreachable: chosenFolderUnreachable,
+        ),
+      ),
     );
   }
 
+  /// Uploads [stored], whose bytes are at [path], to every place [settings]
+  /// ask for, then records what arrived. A failed upload is logged and leaves
+  /// its copy missing. Returns the entry as it now stands.
+  Future<BackupRecord> _copyOffDevice(
+    BackupRecord stored, {
+    required String path,
+    required BackupSettings settings,
+    required bool toChosenFolder,
+  }) async {
+    ({String? fileId, String? accountId, bool needsSignIn}) copy = (
+      fileId: null,
+      accountId: null,
+      needsSignIn: false,
+    );
+    ({List<ExtraCloudCopy> copies, List<String> missed}) extras = (
+      copies: const [],
+      missed: const [],
+    );
+    final wantsExtras = _wantsExtras(settings);
+    await _withSharedUploadSource(
+      path,
+      stored.filename,
+      share: wantsExtras,
+      upload: (path, name) async {
+        if (_wantsCopy(settings)) copy = await _copyToCloud(path, name);
+        if (wantsExtras) extras = await _copyToExtras(path, name);
+      },
+    );
+    return _recordCopies(
+      stored,
+      settings: settings,
+      toChosenFolder: toChosenFolder,
+      copy: copy,
+      extras: extras,
+    );
+  }
+
+  /// The cloud copy and a backup folder are independent (#3482): the copy
+  /// uploads from a filesystem file holding the stored bytes, never from the
+  /// folder's ref, which on Android is a content:// URI.
+  bool _wantsCopy(BackupSettings settings) =>
+      settings.cloudBackupEnabled && _cloudProvider != null;
+
+  /// Extra copies (issue #3782) ride on the main copy's switch, and run even
+  /// when the main copy's own account cannot be reached.
+  bool _wantsExtras(BackupSettings settings) =>
+      settings.cloudBackupEnabled && _extraCopies.isNotEmpty;
+
   /// Step two: adds to [stored] the copies that were made, and returns the
-  /// entry as it now stands. The history is read afresh, because the app and
-  /// a background run each keep their own snapshot of it: a change the other
-  /// one made during the upload is kept, and an entry it dropped is put back.
+  /// entry as it now stands. They are added to the entry as stored now: a
+  /// change the app or a background run made to it during the upload is kept,
+  /// and an entry the other one dropped is put back.
   Future<BackupRecord> _recordCopies(
     BackupRecord stored, {
     required BackupSettings settings,
@@ -46,22 +104,15 @@ extension _Recording on BackupService {
     required ({String? fileId, String? accountId, bool needsSignIn}) copy,
     required ({List<ExtraCloudCopy> copies, List<String> missed}) extras,
   }) async {
-    await _reloadPreferences();
-    final current = _preferences
-        .getHistory()
-        .where((r) => r.id == stored.id)
-        .firstOrNull;
-    final record = (current ?? stored).copyWith(
+    BackupRecord withCopies(BackupRecord entry) => entry.copyWith(
       location: copy.fileId == null ? null : BackupLocation.both,
       cloudFileId: copy.fileId,
       cloudAccountId: copy.fileId == null ? null : copy.accountId,
       extraCloudCopies: extras.copies,
     );
-    if (current == null) {
-      await _preferences.addRecord(record);
-    } else {
-      await _preferences.updateRecord(record);
-    }
+    final changed = await _preferences.changeRecord(stored.id, withCopies);
+    final record = changed ?? withCopies(stored);
+    if (changed == null) await _preferences.addRecord(record);
     await _saveOutcome(
       record,
       settings: settings,
@@ -69,6 +120,10 @@ extension _Recording on BackupService {
       needsSignIn: copy.needsSignIn,
       missedExtras: extras.missed,
     );
+    // A newer backup may be waiting for its own copies by now.
+    if (_preferences.unfinishedCopiesOf == stored.id) {
+      await _preferences.setUnfinishedCopiesOf(null);
+    }
     return record;
   }
 
@@ -116,10 +171,9 @@ extension _Recording on BackupService {
     ];
   }
 
-  /// Picks up what another isolate wrote to the preferences. A scheduled
-  /// backup on iOS runs beside the suspended app, whose snapshot of the
-  /// history then lacks that run's entry; adding to it would erase the entry.
-  /// A failed read keeps the snapshot: it must not cost the diver a backup.
+  /// Picks up what another isolate wrote to the preferences: a scheduled
+  /// backup on iOS runs beside the suspended app, whose snapshot then lacks
+  /// that run's entry. A failed read keeps the snapshot.
   Future<void> _reloadPreferences() async {
     try {
       await _preferences.reload();

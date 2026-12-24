@@ -613,6 +613,63 @@ void main() {
       expect(notifications, isEmpty);
     });
 
+    // Issue #6088: iOS or Android stopped the run that made the backup while
+    // it uploaded, so nothing is due, but its cloud copy was never made.
+    group('but the last one was stopped in its upload', () {
+      Future<SharedPreferences> seedStopped({required Duration ago}) async {
+        final madeAt = DateTime.now().subtract(ago);
+        final prefs = await seedPrefs(lastBackupTime: madeAt);
+        final file = File(p.join(_isolatedTempDir.path, 'stopped.db'));
+        await file.writeAsString('fake backup data');
+        final preferences = BackupPreferences(prefs);
+        await preferences.addRecord(
+          BackupRecord(
+            id: 'stopped',
+            filename: 'submersion_backup_stopped.db',
+            timestamp: madeAt,
+            sizeBytes: 16,
+            location: BackupLocation.local,
+            localPath: file.path,
+            isAutomatic: true,
+          ),
+        );
+        await preferences.setUnfinishedCopiesOf('stopped');
+        return prefs;
+      }
+
+      test('its cloud copy is made, and no new backup', () async {
+        final prefs = await seedStopped(ago: const Duration(hours: 4));
+
+        await run(prefs, dbAdapter: _FailingBackupDatabaseAdapter());
+
+        expect(await uploadedBackups(), hasLength(1));
+        final record = BackupPreferences(prefs).getHistory().single;
+        expect(record.id, 'stopped');
+        expect(record.location, BackupLocation.both);
+        expect(notifications.single.success, isTrue);
+        expect(notifications.single.cloudCopyMissing, isFalse);
+      });
+
+      test('a copy that fails again is reported', () async {
+        final prefs = await seedStopped(ago: const Duration(hours: 4));
+        cloud = _UploadFailingCloud();
+
+        await run(prefs);
+
+        expect(notifications.single.success, isTrue);
+        expect(notifications.single.cloudCopyMissing, isTrue);
+      });
+
+      test('nothing is reported while there is nothing to do yet', () async {
+        final prefs = await seedStopped(ago: const Duration(minutes: 5));
+
+        await run(prefs);
+
+        expect(await uploadedBackups(), isEmpty);
+        expect(notifications, isEmpty);
+      });
+    });
+
     test('due again once the frequency window has passed', () async {
       final prefs = await seedPrefs(
         lastBackupTime: DateTime.now().subtract(const Duration(days: 8)),

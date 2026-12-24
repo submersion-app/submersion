@@ -33,8 +33,12 @@ class _Device extends SyncRepository {
 }
 
 class _FileAdapter implements BackupDatabaseAdapter {
+  /// Runs while a backup's file is being written.
+  Future<void> Function()? duringWrite;
+
   @override
   Future<void> backup(String destinationPath, {String? note}) async {
+    await duringWrite?.call();
     final file = File(destinationPath);
     await file.parent.create(recursive: true);
     await file.writeAsString('fake backup data');
@@ -102,8 +106,9 @@ void main() {
   BackupService service({
     CloudStorageProvider? provider,
     List<ExtraCopyDestination> extraCopies = const [],
+    _FileAdapter? adapter,
   }) => BackupService(
-    dbAdapter: _FileAdapter(),
+    dbAdapter: adapter ?? _FileAdapter(),
     preferences: preferences,
     cloudProvider: provider ?? cloud,
     syncRepository: _Device(),
@@ -188,6 +193,146 @@ void main() {
     });
   });
 
+  group('the copies of a backup stopped in its upload', () {
+    /// A backup a run stored [ago] and was stopped uploading.
+    Future<BackupRecord> stopped({
+      Duration ago = const Duration(hours: 4),
+    }) async {
+      final record = (await oldBackup(
+        'stopped',
+        daysAgo: 0,
+      )).copyWith(timestamp: DateTime.now().subtract(ago));
+      await preferences.setHistory([record]);
+      await preferences.setUnfinishedCopiesOf(record.id);
+      await preferences.setLastBackupTime(record.timestamp);
+      await preferences.setLastCloudCopyMissing(true);
+      return record;
+    }
+
+    test('are noted as unfinished', () async {
+      await backUpAndStopDuringUpload(service());
+
+      expect(
+        preferences.unfinishedCopiesOf,
+        preferences.getHistory().single.id,
+      );
+    });
+
+    test('are not once the upload has ended, even badly', () async {
+      await service().performBackup(isAutomatic: true);
+      expect(preferences.unfinishedCopiesOf, isNull);
+
+      cloud.duringUpload = () => throw const SocketException('offline');
+      await service().performBackup(isAutomatic: true);
+      expect(preferences.unfinishedCopiesOf, isNull);
+    });
+
+    test('are made from the file it stored', () async {
+      final record = await stopped();
+      final extra = FakeCloudStorageProvider();
+
+      final finished = await service(
+        extraCopies: [ExtraCopyDestination('acct-x', extra)],
+      ).finishCopies();
+
+      final entry = preferences.getHistory().single;
+      expect(finished?.id, record.id);
+      expect(entry.id, record.id);
+      expect(entry.location, BackupLocation.both);
+      expect(entry.localPath, record.localPath);
+      expect(entry.extraCloudCopies.single.accountId, 'acct-x');
+      final uploaded = await cloud.downloadFile(entry.cloudFileId!);
+      expect(utf8.decode(uploaded), 'old');
+      expect(File(record.localPath!).existsSync(), isTrue);
+      expect(preferences.unfinishedCopiesOf, isNull);
+      expect(preferences.getSettings().lastCloudCopyMissing, isFalse);
+    });
+
+    test('are followed by the prune that run never reached', () async {
+      final record = await stopped();
+      await cloud.uploadFile(utf8.encode('old'), 'replaced.db');
+      final replaced = (await cloud.listFiles()).single;
+      await preferences.setRetentionCount(1);
+      await preferences.setHistory([
+        record,
+        BackupRecord(
+          id: 'replaced',
+          filename: 'replaced.db',
+          timestamp: DateTime.now().subtract(const Duration(days: 30)),
+          sizeBytes: 3,
+          location: BackupLocation.cloud,
+          cloudFileId: replaced.id,
+          cloudAccountId: 'acct',
+        ),
+      ]);
+
+      await service().finishCopies();
+
+      expect(preferences.getHistory().map((r) => r.id), [record.id]);
+      expect(await cloud.fileExists(replaced.id), isFalse);
+    });
+
+    test('wait while their own run may still be uploading', () async {
+      await stopped(ago: const Duration(minutes: 5));
+
+      expect(await service().finishCopies(), isNull);
+
+      expect(preferences.unfinishedCopiesOf, 'stopped');
+      expect(preferences.getHistory().single.cloudFileId, isNull);
+    });
+
+    test('wait while the backup is out of reach', () async {
+      final record = await stopped();
+      await File(record.localPath!).delete();
+
+      expect(await service().finishCopies(), isNull);
+
+      expect(preferences.unfinishedCopiesOf, 'stopped');
+      expect(preferences.getHistory(), hasLength(1));
+    });
+
+    test('wait while no cloud account is in reach', () async {
+      await stopped();
+      final signedOut = BackupService(
+        dbAdapter: _FileAdapter(),
+        preferences: preferences,
+        syncRepository: _Device(),
+      );
+
+      expect(await signedOut.finishCopies(), isNull);
+
+      expect(preferences.unfinishedCopiesOf, 'stopped');
+    });
+
+    test('are dropped with a deleted backup', () async {
+      await stopped();
+      await preferences.setHistory([]);
+
+      expect(await service().finishCopies(), isNull);
+
+      expect(preferences.unfinishedCopiesOf, isNull);
+      expect(preferences.getHistory(), isEmpty);
+    });
+
+    test('are dropped once cloud backup is switched off', () async {
+      await stopped();
+      await preferences.setCloudBackupEnabled(false);
+
+      expect(await service().finishCopies(), isNull);
+
+      expect(preferences.unfinishedCopiesOf, isNull);
+      expect(preferences.getHistory().single.cloudFileId, isNull);
+    });
+  });
+
+  test('without unfinished copies there is nothing to finish', () async {
+    await preferences.setHistory([await oldBackup('local', daysAgo: 1)]);
+
+    expect(await service().finishCopies(), isNull);
+
+    expect(preferences.getHistory().single.cloudFileId, isNull);
+  });
+
   group('once the upload ends', () {
     test('the same entry says where the copy is', () async {
       late String idDuringUpload;
@@ -247,5 +392,70 @@ void main() {
 
       expect(preferences.getHistory().map((r) => r.id), [made.id, 'night']);
     });
+
+    test('while this one was still writing its file', () async {
+      final night = await oldBackup('night', daysAgo: 0);
+      final adapter = _FileAdapter()
+        ..duringWrite = () => writeFromAnotherIsolate([night]);
+
+      final made = await service(
+        adapter: adapter,
+      ).exportBackupToPath(p.join(_tempRoot.path, 'export.db'));
+
+      expect(preferences.getHistory().map((r) => r.id), [made.id, 'night']);
+    });
+
+    test('after pinning an older one', () async {
+      final night = await oldBackup('night', daysAgo: 0);
+      final older = await oldBackup('older', daysAgo: 3);
+      await preferences.setHistory([older]);
+      await writeFromAnotherIsolate([night, older]);
+
+      await service().pinBackup('older');
+
+      final history = preferences.getHistory();
+      expect(history.map((r) => r.id), ['night', 'older']);
+      expect(history.last.pinned, isTrue);
+    });
+
+    test('after deleting an older one', () async {
+      final night = await oldBackup('night', daysAgo: 0);
+      final older = await oldBackup('older', daysAgo: 3);
+      await preferences.setHistory([older]);
+      await writeFromAnotherIsolate([night, older]);
+
+      await service().deleteBackup(older);
+
+      expect(preferences.getHistory().map((r) => r.id), ['night']);
+    });
+
+    test('and is listed when the history is checked for lost files', () async {
+      final night = await oldBackup('night', daysAgo: 0);
+      final lost = (await oldBackup(
+        'lost',
+        daysAgo: 3,
+      )).copyWith(localPath: p.join(_tempRoot.path, 'no-such-file.db'));
+      await preferences.setHistory([lost]);
+      await writeFromAnotherIsolate([night, lost]);
+
+      final listed = await service().getValidatedBackupHistory();
+
+      expect(listed.map((r) => r.id), ['night']);
+      expect(preferences.getHistory().map((r) => r.id), ['night']);
+    });
+  });
+
+  test('pinning a backup keeps the cloud copy it got meanwhile', () async {
+    final backup = await oldBackup('a', daysAgo: 0);
+    await preferences.setHistory([backup]);
+    await writeFromAnotherIsolate([
+      backup.copyWith(location: BackupLocation.both, cloudFileId: 'file-1'),
+    ]);
+
+    await service().pinBackup('a');
+
+    final record = preferences.getHistory().single;
+    expect(record.pinned, isTrue);
+    expect(record.cloudFileId, 'file-1');
   });
 }

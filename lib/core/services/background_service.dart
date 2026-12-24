@@ -355,7 +355,9 @@ typedef BackupNotifier =
 /// them with debug mode off, so a diver can see why one ran or not (#5462).
 const _backup = LogCategory.backup;
 
-/// Run the scheduled backup if one is due, then report the outcome.
+/// Run the scheduled backup if one is due, then report the outcome. When none
+/// is, but the last one was stopped before its copies left the device, those
+/// are made instead (issue #6088).
 ///
 /// [notify] and [instanceFor] are seams for tests; production passes neither.
 Future<void> runScheduledBackup({
@@ -369,19 +371,26 @@ Future<void> runScheduledBackup({
 
   final notifier =
       notify ?? NotificationService.instance.showBackupNotification;
-  final settings = BackupPreferences(prefs).getSettings();
+  final preferences = BackupPreferences(prefs);
+  final settings = preferences.getSettings();
 
   if (!settings.enabled) {
     log.info('Automatic backups disabled, skipping', category: _backup);
     return;
   }
 
-  if (!settings.isBackupDue) {
+  final due = settings.isBackupDue;
+  if (!due && preferences.unfinishedCopiesOf == null) {
     log.info('Backup not yet due, skipping', category: _backup);
     return;
   }
 
-  log.info('Backup is due, starting automatic backup', category: _backup);
+  log.info(
+    due
+        ? 'Backup is due, starting automatic backup'
+        : 'Backup not yet due, but the last one still has copies to make',
+    category: _backup,
+  );
 
   final service = await buildScheduledBackupService(
     prefs: prefs,
@@ -390,7 +399,11 @@ Future<void> runScheduledBackup({
   );
 
   try {
-    final record = await service.performBackup(isAutomatic: true);
+    final record = due
+        ? await service.performBackup(isAutomatic: true)
+        : await service.finishCopies();
+    // Nothing could be finished this time, and the service has logged why.
+    if (record == null) return;
     // The record's location is the only honest signal: the upload swallows
     // its own failures to protect the local artifact, so a cloud copy the
     // user asked for can be missing from an otherwise successful backup.
@@ -398,9 +411,7 @@ Future<void> runScheduledBackup({
     final (:cloudCopyMissing, :extraCopyMissing) = scheduledBackupCopyGaps(
       cloudBackupEnabled: settings.cloudBackupEnabled,
       record: record,
-      missedExtraIds: BackupPreferences(
-        prefs,
-      ).getSettings().lastExtraCopyMissingIds,
+      missedExtraIds: preferences.getSettings().lastExtraCopyMissingIds,
     );
     log.info(
       'Automatic backup completed: ${record.filename} '
@@ -423,9 +434,7 @@ Future<void> runScheduledBackup({
     // isolate long after this one is gone.
     // A failed write here must not cost the diver the notification.
     try {
-      await BackupPreferences(
-        prefs,
-      ).setLastScheduledFailure(DateTime.now(), e.toString());
+      await preferences.setLastScheduledFailure(DateTime.now(), e.toString());
     } catch (writeError, writeStack) {
       log.error(
         'Could not record the failed backup',
