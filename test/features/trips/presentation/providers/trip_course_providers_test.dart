@@ -214,7 +214,7 @@ void main() {
           domain.Trip(
             id: id,
             name: name,
-            startDate: Value(start),
+            startDate: start,
             endDate: start,
             createdAt: t0,
             updatedAt: t0,

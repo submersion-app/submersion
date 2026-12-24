@@ -43,6 +43,7 @@ double normalizeUddfTankVolumeToLiters(
 /// #5287): it stays undated on import, where a foreign trip with no dates
 /// takes them from its dives, its name or the import day.
 const tripDatesNotSetKey = 'datesNotSet';
+
 /// Set on a parsed course that Submersion exported without a start date.
 const courseDatesNotSetKey = 'datesNotSet';
 
