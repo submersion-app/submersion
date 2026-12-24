@@ -26,6 +26,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../../helpers/test_database.dart';
+import 'map_layer_harness.dart' show readFramePoints;
 
 SiteMapAggregate _site(
   String id,
@@ -728,5 +729,22 @@ void main() {
       expect(repository.askedSite, 'a');
       expect(find.text('dive list'), findsOneWidget);
     });
+  });
+
+  testWidgets('a failed site load reports no frame points, not a load '
+      'still in progress', (tester) async {
+    // Null would hold fit-all back from the marks other layers have drawn.
+    expect(
+      await readFramePoints(
+        tester,
+        const SitesLayer(),
+        overrides: [
+          siteMapAggregatesProvider.overrideWith(
+            (ref) async => throw StateError('unreadable'),
+          ),
+        ],
+      ),
+      isEmpty,
+    );
   });
 }

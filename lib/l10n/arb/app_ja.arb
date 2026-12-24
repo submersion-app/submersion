@@ -10323,6 +10323,7 @@
   "insights_map_legend_none": "この表示にはありません",
   "insights_map_legend_loadFailed": "このレイヤーを読み込めませんでした",
   "insights_map_legend_capped": "{total}件中、最新の{shown}件を表示",
+  "insights_map_legend_tracksNoLine": "{count, plural, other{GPSトラック{count}件に記録された位置がありません}}",
   "insights_map_semantics_mark": "{layer}、{detail}",
   "insights_map_semantics_area": "このエリアに{count}件",
   "insights_map_legend_entry": "エントリー",

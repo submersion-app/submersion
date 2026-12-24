@@ -161,7 +161,7 @@ void main() {
       overrides: data([drifted, entryOnly], inScope: 40),
     );
     expect(find.text('Entry and exit points'), findsOneWidget);
-    expect(find.text('2 of 40 dives have a GPS fix'), findsOneWidget);
+    expect(find.text('Dives with a GPS fix: 2 of 40'), findsOneWidget);
     expect(find.text('Drift from entry to exit'), findsOneWidget);
   });
 
@@ -169,7 +169,7 @@ void main() {
     tester,
   ) async {
     await pumpMapLayer(tester, layer, overrides: data(const [], inScope: 5));
-    expect(find.text('0 of 5 dives have a GPS fix'), findsOneWidget);
+    expect(find.text('Dives with a GPS fix: 0 of 5'), findsOneWidget);
   });
 
   testWidgets('with no dives in scope, the legend says none', (tester) async {
@@ -210,5 +210,24 @@ void main() {
       find.byKey(const ValueKey('entry_exit_drift_lines')),
       findsOneWidget,
     );
+  });
+
+  testWidgets('a screen reader can tell a dive\'s entry from its exit', (
+    tester,
+  ) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data([drifted]),
+      center: const LatLng(12.0, -67.995),
+      zoom: kDriftMinZoom,
+    );
+    String label(MapMarkShape shape) =>
+        tester.widget<MapMark>(mark(shape, 'd1')).semanticsLabel;
+    final entry = label(MapMarkShape.triangleDown);
+    final exit = label(MapMarkShape.triangleUp);
+    expect(entry, isNot(exit));
+    expect(entry, contains(', Entry, Dive #12'));
+    expect(exit, contains(', Exit, Dive #12'));
   });
 }

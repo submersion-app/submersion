@@ -344,7 +344,12 @@ class _SightingsLegend extends ConsumerWidget {
       title: title,
       value: ref.watch(mapSightingsProvider),
       isEmpty: (data) => data.sites.isEmpty && data.unplaced == 0,
-      onRetry: () => ref.invalidate(mapSightingsProvider),
+      // A picked species is checked against the species list, so a
+      // failure there is retried with the layer's own read.
+      onRetry: () {
+        ref.invalidate(mapSightedSpeciesProvider);
+        ref.invalidate(mapSightingsProvider);
+      },
       data: (data) {
         final range = data.sites.isEmpty ? null : _range(data.sites);
         return MapLegendBlock(

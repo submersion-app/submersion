@@ -33501,6 +33501,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_tracksNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条轨迹没有记录的位置',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_semantics_mark(String layer, String detail) {
     return '$layer，$detail';
   }

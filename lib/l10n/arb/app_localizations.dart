@@ -56195,6 +56195,12 @@ abstract class AppLocalizations {
   /// **'Showing the newest {shown} of {total}'**
   String insights_map_legend_capped(int shown, int total);
 
+  /// No description provided for @insights_map_legend_tracksNoLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} track has no recorded positions} other{{count} tracks have no recorded positions}}'**
+  String insights_map_legend_tracksNoLine(int count);
+
   /// No description provided for @insights_map_semantics_mark.
   ///
   /// In en, this message translates to:
@@ -56228,7 +56234,7 @@ abstract class AppLocalizations {
   /// No description provided for @insights_map_legend_fixCount.
   ///
   /// In en, this message translates to:
-  /// **'{fixed} of {total} dives have a GPS fix'**
+  /// **'Dives with a GPS fix: {fixed} of {total}'**
   String insights_map_legend_fixCount(int fixed, int total);
 
   /// No description provided for @insights_map_card_drift.

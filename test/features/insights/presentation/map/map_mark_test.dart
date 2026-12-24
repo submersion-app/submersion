@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/theme/map_data_colors.dart';
 import 'package:submersion/features/insights/presentation/formatters/map_record_labels.dart';
@@ -232,6 +233,39 @@ void main() {
       final text = tester.widget<Text>(find.byType(Text));
       expect(text.maxLines, 1);
       expect(text.overflow, TextOverflow.ellipsis);
+    });
+
+    test('at the default text size the box is the plain extent', () {
+      expect(MapLabelMark.extentFor(TextScaler.noScaling), MapLabelMark.extent);
+    });
+
+    testWidgets('at a large text size the selected label still shows its '
+        'whole line', (tester) async {
+      const scaler = TextScaler.linear(2);
+      await pump(
+        tester,
+        Builder(
+          builder: (context) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(textScaler: scaler),
+            child: SizedBox.fromSize(
+              size: MapLabelMark.extentFor(scaler),
+              child: const MapLabelMark(
+                text: 'Deepest 40 m',
+                color: MapDataColors.records,
+                semanticsLabel: 'Records, Deepest 40 m',
+                selected: true,
+              ),
+            ),
+          ),
+        ),
+      );
+      final line = tester.renderObject<RenderParagraph>(
+        find.text('Deepest 40 m'),
+      );
+      expect(
+        line.size.height,
+        greaterThanOrEqualTo(line.getMaxIntrinsicHeight(double.infinity)),
+      );
     });
   });
 

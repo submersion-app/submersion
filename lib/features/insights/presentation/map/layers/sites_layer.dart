@@ -7,6 +7,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/insights/domain/map/site_map_scales.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_frame.dart';
+import 'package:submersion/features/insights/presentation/map/insights_map_frame_points.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/site_bubble.dart';
@@ -64,12 +65,12 @@ class SitesLayer extends InsightsMapLayer {
 }
 
 /// The positions of the sites in scope: what the Sites, Dive density and
-/// Journey lines layers all draw from. Null while they load.
-List<LatLng>? watchSiteFramePoints(WidgetRef ref) {
-  final sites = ref.watch(siteMapAggregatesProvider).value;
-  if (sites == null) return null;
-  return [for (final s in sites) LatLng(s.latitude, s.longitude)];
-}
+/// Journey lines layers all draw from. Null while they load, and nothing
+/// once the load has failed, as [framePointsOf] reads every layer's data.
+List<LatLng>? watchSiteFramePoints(WidgetRef ref) => framePointsOf(
+  ref.watch(siteMapAggregatesProvider),
+  (sites) => sites.map((s) => LatLng(s.latitude, s.longitude)),
+);
 
 /// The card of the site [siteId]. It shows the value behind the bubble's
 /// color, so it reads the sites with the current choices' extras merged in,

@@ -13,6 +13,9 @@ enum MapMarkShape { diamond, square, ring, triangleDown, triangleUp, glyph }
 const double _outline = 2;
 const double _selectedOutline = 4;
 
+/// The height of a label's line of text at the default text size.
+const double _labelLine = 16;
+
 /// Where a mark's box sits relative to its position, as a flutter_map
 /// marker alignment for a box of that size.
 typedef MapMarkPlacement = Alignment Function(Size box);
@@ -326,9 +329,20 @@ class MapLabelMark extends StatelessWidget {
     this.onTap,
   });
 
-  /// The marker box a label is laid out in: as wide as a label may grow,
-  /// and as tall as a selected one.
+  /// The marker box a label is laid out in at the default text size: as
+  /// wide as a label may grow, and as tall as a selected one.
   static const Size extent = Size(176, 32);
+
+  /// The marker box at the text size [scaler] gives: as tall as a selected
+  /// label's line then needs, and wider by up to half. A fixed box would
+  /// cut a diver's large text off half way down its line.
+  static Size extentFor(TextScaler scaler) {
+    final line = scaler.scale(_labelLine);
+    return Size(
+      extent.width * (line / _labelLine).clamp(1.0, 1.5),
+      extent.height - _labelLine + line,
+    );
+  }
 
   final String text;
   final Color color;

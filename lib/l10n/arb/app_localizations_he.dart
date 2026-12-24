@@ -34757,6 +34757,17 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_tracksNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count מסלולים אין מיקומים מוקלטים',
+      one: 'למסלול אחד אין מיקומים מוקלטים',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_semantics_mark(String layer, String detail) {
     return '$layer, $detail';
   }
@@ -34777,7 +34788,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String insights_map_legend_fixCount(int fixed, int total) {
-    return 'ל-$fixed מתוך $total צלילות יש מיקום GPS';
+    return 'צלילות עם מיקום GPS: $fixed מתוך $total';
   }
 
   @override

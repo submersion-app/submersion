@@ -16,6 +16,7 @@ import 'package:submersion/features/insights/presentation/map/layers/map_legend_
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_record_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -75,6 +76,9 @@ class _RecordsMapLayer extends ConsumerWidget {
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
     final byKey = {for (final f in flags) f.key: f};
+    // A flag's box follows the diver's text size, so the marks are made
+    // again when that changes.
+    final extent = MapLabelMark.extentFor(MediaQuery.textScalerOf(context));
 
     String text(MapRecordFlag flag) {
       final first = mapRecordFlagText(flag.entries.first, l10n, units);
@@ -93,15 +97,15 @@ class _RecordsMapLayer extends ConsumerWidget {
     );
 
     return ClusteredMarksLayer(
-      identity: (entries, l10n, units),
+      identity: (entries, l10n, units, extent),
       placement: MapMarkSlot.records,
-      clusterSize: MapLabelMark.extent,
+      clusterSize: extent,
       marks: [
         for (final flag in flags)
           MapMarkSpec(
             key: flag.key,
             point: flag.position,
-            size: MapLabelMark.extent,
+            size: extent,
             child: _FlagMark(
               flagKey: flag.key,
               text: text(flag),
@@ -241,7 +245,12 @@ class _RecordsLegend extends ConsumerWidget {
       title: title,
       value: ref.watch(mapRecordEntriesProvider),
       isEmpty: (entries) => entries.isEmpty,
-      onRetry: () => ref.invalidate(mapRecordEntriesProvider),
+      // The records come from the Records page's provider, so a failure
+      // there is retried with the layer's own read.
+      onRetry: () {
+        ref.invalidate(filteredDiveRecordsProvider);
+        ref.invalidate(mapRecordEntriesProvider);
+      },
       data: (entries) {
         final grouped = groupRecordFlags(entries);
         final placed = entries.length - grouped.offMap.length;

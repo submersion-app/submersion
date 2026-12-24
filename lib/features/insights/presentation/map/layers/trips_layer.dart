@@ -88,6 +88,9 @@ class _TripsMapLayer extends ConsumerWidget {
     final trips = ref.watch(mapTripsProvider).value?.trips;
     if (trips == null || trips.isEmpty) return const SizedBox.shrink();
     final l10n = context.l10n;
+    // A name's box follows the diver's text size, so the marks are made
+    // again when that changes.
+    final extent = MapLabelMark.extentFor(MediaQuery.textScalerOf(context));
     // A single stop is a point, not a route.
     final routes = [
       for (final trip in trips)
@@ -121,16 +124,16 @@ class _TripsMapLayer extends ConsumerWidget {
           ),
         ],
         ClusteredMarksLayer(
-          identity: (trips, l10n),
+          identity: (trips, l10n, extent),
           placement: MapMarkSlot.trips,
-          clusterSize: MapLabelMark.extent,
+          clusterSize: extent,
           marks: [
             for (final trip in trips)
               if (trip.labelPoint case final point?)
                 MapMarkSpec(
                   key: trip.id,
                   point: point,
-                  size: MapLabelMark.extent,
+                  size: extent,
                   child: _TripLabel(tripId: trip.id, name: trip.name),
                 ),
           ],

@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_selection.dart';
 import 'package:submersion/features/insights/presentation/map/layers/map_mark.dart';
 import 'package:submersion/features/insights/presentation/map/layers/records_layer.dart';
 import 'package:submersion/features/insights/presentation/map/map_record_card.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_record_providers.dart';
+import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/test_database.dart';
@@ -163,5 +165,31 @@ void main() {
         const InsightsMapSelection(kRecordsLayerId, 'nowhere');
     await settleMap(tester);
     expect(container.read(selectedMapItemProvider), isNull);
+  });
+
+  testWidgets('Retry reloads the records the flags are read from', (
+    tester,
+  ) async {
+    // The Records page's own provider fails once. The layer reads it, so a
+    // retry that reloaded the layer alone would read the same failure.
+    var reads = 0;
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: [
+        filteredDiveRecordsProvider.overrideWith((ref) async {
+          reads++;
+          if (reads == 1) throw StateError('unreadable');
+          return DiveRecords();
+        }),
+      ],
+    );
+    expect(find.text("Couldn't load this layer"), findsOneWidget);
+
+    await tester.tap(find.text('Retry'));
+    await settleMap(tester);
+    expect(reads, 2);
+    expect(find.text("Couldn't load this layer"), findsNothing);
+    expect(find.text('None in this view'), findsOneWidget);
   });
 }

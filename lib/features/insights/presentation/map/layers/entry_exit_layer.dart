@@ -70,17 +70,23 @@ class EntryExitLayer extends InsightsMapLayer {
   );
 }
 
-/// What a screen reader says for [fix]'s triangle.
-String _fixLabel(MapDiveFix fix, AppLocalizations l10n, UnitFormatter units) =>
-    l10n.insights_map_semantics_mark(
-      l10n.insights_map_layer_entryExit,
-      mapListJoin(l10n, [
-        if (fix.diveNumber != null)
-          l10n.insights_records_diveNumber(fix.diveNumber!),
-        units.formatDate(fix.date),
-        ?fix.siteName,
-      ]),
-    );
+/// What a screen reader says for one of [fix]'s triangles: which of the
+/// two it is, then the dive, so a dive's entry and exit are told apart.
+String _fixLabel(
+  MapDiveFix fix,
+  AppLocalizations l10n,
+  UnitFormatter units, {
+  required bool exit,
+}) => l10n.insights_map_semantics_mark(
+  l10n.insights_map_layer_entryExit,
+  mapListJoin(l10n, [
+    exit ? l10n.insights_map_legend_exit : l10n.insights_map_legend_entry,
+    if (fix.diveNumber != null)
+      l10n.insights_records_diveNumber(fix.diveNumber!),
+    units.formatDate(fix.date),
+    ?fix.siteName,
+  ]),
+);
 
 /// The marker box of a triangle.
 final Size _fixExtent = Size.square(MapMark.extentFor(_markSize));
@@ -115,7 +121,12 @@ class _EntryExitMapLayer extends ConsumerWidget {
                   shape: f.entry != null
                       ? MapMarkShape.triangleDown
                       : MapMarkShape.triangleUp,
-                  semanticsLabel: _fixLabel(f, l10n, units),
+                  semanticsLabel: _fixLabel(
+                    f,
+                    l10n,
+                    units,
+                    exit: f.entry == null,
+                  ),
                 ),
               ),
           ],
@@ -200,7 +211,12 @@ class _DriftOverlayState extends State<_DriftOverlay> {
             child: _FixMark(
               diveId: f.diveId,
               shape: MapMarkShape.triangleUp,
-              semanticsLabel: _fixLabel(f, widget.l10n, widget.units),
+              semanticsLabel: _fixLabel(
+                f,
+                widget.l10n,
+                widget.units,
+                exit: true,
+              ),
             ),
           ),
       ];

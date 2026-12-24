@@ -35636,6 +35636,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_tracksNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count rutas no tienen posiciones registradas',
+      one: '$count ruta no tiene posiciones registradas',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_semantics_mark(String layer, String detail) {
     return '$layer, $detail';
   }
@@ -35656,7 +35667,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String insights_map_legend_fixCount(int fixed, int total) {
-    return '$fixed de $total inmersiones tienen posición GPS';
+    return 'Inmersiones con posición GPS: $fixed de $total';
   }
 
   @override

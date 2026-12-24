@@ -216,6 +216,11 @@ class _GpsTracksLegend extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final title = l10n.insights_map_layer_gpsTracks;
+    // A track with no line (it never got a fix, or its line cannot be
+    // read) has no place on the map: it is counted here, once every line
+    // has loaded or failed, and never dropped without a word.
+    final lines = ref.watch(mapTrackLinesProvider);
+    final linesPending = ref.watch(mapTrackLinesPendingProvider);
     return MapLegendBlock.async<MapTracks>(
       title: title,
       value: ref.watch(mapTracksProvider),
@@ -238,6 +243,10 @@ class _GpsTracksLegend extends ConsumerWidget {
           ),
         ],
         notes: [
+          if (!linesPending)
+            if (data.tracks.where((t) => !lines.containsKey(t.id)).length
+                case final noLine when noLine > 0)
+              l10n.insights_map_legend_tracksNoLine(noLine),
           if (data.dropped > 0)
             l10n.insights_map_legend_capped(data.tracks.length, data.total),
         ],

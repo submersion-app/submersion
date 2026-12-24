@@ -693,6 +693,23 @@ Settled in review:
 - A card is never taller than the map: its title and actions stay put and
   the part between scrolls. A flag can hold every record (a new diver at
   one site), which is more rows than a phone on its side has room for.
+  With too little room even for the title and actions (a phone on its
+  side with the layers panel open leaves about 80 px), the whole card
+  scrolls instead. The Sites card is built on the same frame, so it
+  follows the same rule; before, it was a fixed column that the slot's
+  new height limit cut off.
+- A flag's and a trip name's box follows the diver's text size, so large
+  text is shown whole rather than cut off half way down its line.
+- A dive's entry and exit triangles say which of the two they are to a
+  screen reader, and the legend counts fixes as "Dives with a GPS fix: N
+  of M", which reads correctly for one dive as for many.
+- A GPS track with no line to draw (it never got a fix, or its line
+  cannot be read) is counted in the legend once every line has loaded
+  or failed, as every other record with no position is.
+- A legend's Retry also reloads the provider its layer reads from (the
+  Records page's records, the species list a picked species is checked
+  against), and a failed site load reports no frame points rather than
+  a load still in progress, so it cannot hold fit-all back.
 - A count on a mark is written in the language's short form (12K, 60K,
   1.2M) wherever that is shorter than the number; a screen reader hears
   the whole number. German writes thousands whole and Arabic's short form

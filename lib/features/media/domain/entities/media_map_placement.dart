@@ -17,6 +17,20 @@ class MediaMapPlacement {
 
   /// Every dive the item is linked to; empty for one on no dive.
   final Set<String> diveIds;
+
+  /// A copy with the given fields replaced. A null argument keeps the
+  /// field, so this cannot clear [takenAt].
+  MediaMapPlacement copyWith({
+    String? id,
+    DateTime? takenAt,
+    LatLng? point,
+    Set<String>? diveIds,
+  }) => MediaMapPlacement(
+    id: id ?? this.id,
+    takenAt: takenAt ?? this.takenAt,
+    point: point ?? this.point,
+    diveIds: diveIds ?? this.diveIds,
+  );
 }
 
 /// The library's mappable rows as positions: those that can be placed, and

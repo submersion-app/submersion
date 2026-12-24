@@ -282,4 +282,27 @@ void main() {
       findsNothing,
     );
   });
+
+  testWidgets('Retry reloads the species list a picked species is checked '
+      'against', (tester) async {
+    var reads = 0;
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: [
+        mapSightingsSpeciesChoiceProvider.overrideWith((ref) => 'turtle'),
+        mapSightedSpeciesProvider.overrideWith((ref) async {
+          reads++;
+          if (reads == 1) throw StateError('unreadable');
+          return sighted;
+        }),
+      ],
+    );
+    expect(find.text("Couldn't load this layer"), findsOneWidget);
+
+    await tester.tap(find.text('Retry'));
+    await settleMap(tester);
+    expect(reads, 2);
+    expect(find.text("Couldn't load this layer"), findsNothing);
+  });
 }

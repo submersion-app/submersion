@@ -11,6 +11,7 @@ import 'package:submersion/features/gps_log/presentation/providers/gps_track_map
 import 'package:submersion/features/insights/domain/map/map_dive_records.dart';
 import 'package:submersion/features/insights/domain/map/map_life_records.dart';
 import 'package:submersion/features/insights/domain/map/map_route_records.dart';
+import 'package:submersion/features/insights/domain/map/site_map_options.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_catalogue.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_panel.dart';
@@ -74,6 +75,7 @@ void main() {
     List<MapDiveFix>? fixes,
     List<MapPhotoSpot>? photos,
     List<MapRecordEntry>? records,
+    Map<String, Map<String, int>> categoryCounts = const {},
     Future<List<GpsTrackPoint>> Function()? geometry,
   }) async => [
     ...await getBaseOverrides(),
@@ -82,7 +84,9 @@ void main() {
     ),
     offMapDiveIdsProvider.overrideWith((ref) async => const []),
     siteJourneyPairsProvider.overrideWith((ref) async => const []),
-    siteMapCategoryCountsProvider.overrideWith((ref, c) async => const {}),
+    siteMapCategoryCountsProvider.overrideWith(
+      (ref, c) async => categoryCounts,
+    ),
     mapDiveFixesProvider.overrideWith(
       (ref) async => MapDiveFixes(
         fixes ??
@@ -209,6 +213,7 @@ void main() {
     List<MapDiveFix>? fixes,
     List<MapPhotoSpot>? photos,
     List<MapRecordEntry>? records,
+    Map<String, Map<String, int>> categoryCounts = const {},
     bool embedded = true,
   }) async {
     tester.view.physicalSize = size;
@@ -223,6 +228,7 @@ void main() {
             fixes: fixes,
             photos: photos,
             records: records,
+            categoryCounts: categoryCounts,
           ),
           if (enabled != null)
             enabledInsightsMapLayersProvider.overrideWith((ref) => enabled),
@@ -584,5 +590,83 @@ void main() {
     ]);
     await settle(tester);
     expect(find.text('No dives on the map yet'), findsNothing);
+  });
+
+  /// A phone on its side with the layers panel open: the least height a
+  /// card is ever given.
+  const shortPhone = Size(740, 360);
+
+  /// The card [key] sits inside the map and above the open panel, with its
+  /// title showing and the action labelled [action] within reach: in so
+  /// little height the whole card scrolls, so the action may need bringing
+  /// into view.
+  Future<void> expectCardFits(
+    WidgetTester tester,
+    Key key,
+    Key title,
+    String action,
+  ) async {
+    expect(tester.takeException(), isNull);
+    final card = find.byKey(key);
+    final rect = tester.getRect(card);
+    final map = tester.getRect(find.byType(FlutterMap));
+    final panelTop = tester.getRect(find.byType(InsightsMapPanel)).top;
+    expect(rect.top, greaterThanOrEqualTo(map.top));
+    expect(rect.bottom, lessThanOrEqualTo(panelTop));
+    expect(find.byKey(title).hitTestable(), findsOneWidget);
+    final button = find.descendant(of: card, matching: find.text(action));
+    await tester.ensureVisible(button);
+    await tester.pump();
+    expect(button.hitTestable(), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  }
+
+  testWidgets('a site card listing its top categories stays inside a short '
+      'map with the panel open, its actions reachable', (tester) async {
+    final container = await pumpAt(
+      tester,
+      shortPhone,
+      embedded: false,
+      categoryCounts: const {
+        'a': {'Night': 3, 'Wreck': 2, 'Training': 1},
+      },
+    );
+    container.read(siteMapColorByProvider.notifier).state =
+        const SiteMapColorCategory(SiteMapCategory.tag);
+    await tester.tap(find.byTooltip('Show layers'));
+    await settle(tester);
+    container.read(selectedMapItemProvider.notifier).state =
+        const InsightsMapSelection('sites', 'a');
+    await settle(tester);
+
+    await expectCardFits(
+      tester,
+      const ValueKey('site_map_card'),
+      const ValueKey('site_map_card_title'),
+      'View dives',
+    );
+  });
+
+  testWidgets('a card with no scrolling body stays inside a short map with '
+      'the panel open, its actions reachable', (tester) async {
+    // A planned site's card is a title, a line of facts and two actions.
+    final container = await pumpAt(
+      tester,
+      shortPhone,
+      embedded: false,
+      enabled: const {'planned'},
+    );
+    await tester.tap(find.byTooltip('Show layers'));
+    await settle(tester);
+    container.read(selectedMapItemProvider.notifier).state =
+        const InsightsMapSelection('planned', 'a');
+    await settle(tester);
+
+    await expectCardFits(
+      tester,
+      const ValueKey('map_record_card'),
+      const ValueKey('map_record_card_title'),
+      'View dives',
+    );
   });
 }

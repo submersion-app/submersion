@@ -9776,6 +9776,7 @@
   "insights_map_legend_none": "Ebben a nézetben nincs",
   "insights_map_legend_loadFailed": "Ezt a réteget nem sikerült betölteni",
   "insights_map_legend_capped": "A legújabb {shown} látható ennyiből: {total}",
+  "insights_map_legend_tracksNoLine": "{count, plural, one{{count} nyomvonalnak nincs rögzített pozíciója} other{{count} nyomvonalnak nincs rögzített pozíciója}}",
   "insights_map_semantics_mark": "{layer}, {detail}",
   "insights_map_semantics_area": "{count} ezen a területen",
   "insights_map_legend_entry": "Beszállás",

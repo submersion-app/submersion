@@ -153,6 +153,7 @@ void main() {
     expect(find.text('GPS tracks'), findsOneWidget);
     expect(find.text('Start of a track'), findsOneWidget);
     expect(find.textContaining('Showing the newest'), findsNothing);
+    expect(find.textContaining('no recorded positions'), findsNothing);
 
     await pumpMapLayer(
       tester,
@@ -205,5 +206,22 @@ void main() {
       ),
       [const LatLng(12.10, -68.30)],
     );
+  });
+
+  testWidgets('the legend counts the tracks that have no line to draw', (
+    tester,
+  ) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data(
+        [track('a'), track('gone'), track('dot')],
+        {
+          'a': lineA,
+          'dot': points([(12.2, -68.3)]),
+        },
+      ),
+    );
+    expect(find.text('2 tracks have no recorded positions'), findsOneWidget);
   });
 }

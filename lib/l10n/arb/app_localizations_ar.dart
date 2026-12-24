@@ -36048,6 +36048,21 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_tracksNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مسار بلا مواقع مسجلة',
+      many: '$count مسارًا بلا مواقع مسجلة',
+      few: '$count مسارات بلا مواقع مسجلة',
+      two: 'مساران بلا مواقع مسجلة',
+      one: 'مسار واحد بلا مواقع مسجلة',
+      zero: 'لا مسارات بلا مواقع مسجلة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_semantics_mark(String layer, String detail) {
     return '$layer، $detail';
   }
@@ -36068,7 +36083,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String insights_map_legend_fixCount(int fixed, int total) {
-    return '$fixed من $total غطسة لها موقع GPS';
+    return 'غطسات لها موقع GPS: $fixed من $total';
   }
 
   @override

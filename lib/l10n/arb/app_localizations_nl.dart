@@ -35401,6 +35401,17 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_tracksNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks hebben geen vastgelegde posities',
+      one: '$count track heeft geen vastgelegde posities',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_semantics_mark(String layer, String detail) {
     return '$layer, $detail';
   }
@@ -35422,7 +35433,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String insights_map_legend_fixCount(int fixed, int total) {
-    return '$fixed van $total duiken hebben een gps-positie';
+    return 'Duiken met gps-positie: $fixed van $total';
   }
 
   @override
