@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/dive_detail_equipment_section.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_edit_cards.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_equipment_card_editor.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_equipment_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_gear_geofence.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_header_fields.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_gear_tree_view.dart';
@@ -194,6 +195,57 @@ void main() {
       ['fins', 'mask'],
     );
     expect(c.session!.changedCardIds, {'equipment'});
+  });
+
+  testWidgets('gear not owned is added from the dive and outlives a cancel '
+      '(issue #3326)', (tester) async {
+    Future<void> settle() async {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 200)),
+      );
+      await tester.pumpAndSettle();
+    }
+
+    final addRow = find.byKey(const ValueKey('equipment-picker-add-not-owned'));
+    final c = await pump(tester, dive.copyWith(gear: const []));
+    await tester.tap(find.text(l.diveLog_edit_add));
+    await tester.pumpAndSettle();
+    await settle();
+    await tester.tap(addRow);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('not-owned-type')));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).last, 'Fins');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Fins').last);
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('not-owned-name')),
+      'Avanti',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('not-owned-add')));
+    await settle();
+    await settle();
+
+    final added = c.session!.valueOf(diveGearField).single.item;
+    expect((added.name, added.status), ('Avanti', EquipmentStatus.notOwned));
+    expect(find.byType(EquipmentPickerSheet), findsNothing);
+
+    // The dive's edits go; the item is a record of its own, and stays.
+    c.lock();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await pump(tester, dive.copyWith(gear: const []));
+    await tester.tap(find.text(l.diveLog_edit_add));
+    await tester.pumpAndSettle();
+    await settle();
+    expect(
+      find.descendant(
+        of: find.byType(EquipmentPickerSheet),
+        matching: find.text('Avanti'),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a set removed asks keep or remove', (tester) async {

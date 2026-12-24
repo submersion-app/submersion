@@ -94,6 +94,9 @@ class _DiveEquipmentCardEditorState
             // A dive logged after the fact may have used gear since retired
             // or sold (#3210).
             offerLeftKit: true,
+            // Or gear the diver rented, borrowed or tried (#3326).
+            offerNotOwned: true,
+            notOwnedDiverId: _session.stored.diverId,
             overlapNote: _overlapNote(sheetRef),
             // Multi-select, so a full kit goes on in one pass (#2175).
             onEquipmentConfirmed: (items) {
