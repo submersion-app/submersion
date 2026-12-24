@@ -33,6 +33,18 @@ class AppColors {
   /// red lights. Dark in every theme, as the lights are against a night sky.
   static const Color nightArtworkPlate = Color(0xFF101418);
 
+  /// The paper a dive center's stamp is drawn on (issue #6013). Light in
+  /// every theme on purpose: a stamp is ink pressed onto a logbook page, and
+  /// blue, red or purple ink on a dark card would lose its contrast.
+  static const Color stampPaper = Color(0xFFFAF8F2);
+
+  /// Stamp pad inks the diver can pick instead of the photographed one.
+  /// Fixed, like the paper they are drawn on.
+  static const Color stampInkBlack = Color(0xFF1C1C1E);
+  static const Color stampInkBlue = Color(0xFF1F3A93);
+  static const Color stampInkRed = Color(0xFFB3261E);
+  static const Color stampInkPurple = Color(0xFF5B2A86);
+
   // Dive-specific colors
   static const Color depthBlue = Color(0xFF0077B6);
   static const Color temperatureCold = Color(0xFF60A5FA);

@@ -389,7 +389,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 491;
+  static const int currentSchemaVersion = 500;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2237,6 +2237,12 @@ class AppDatabase extends _$AppDatabase {
     // 480, open PRs that must pass it will take the next few, and open #6110
     // claims 492.
     491,
+    // v500: dive_centers.stamp_svg, a dive center's stamp as a one-colour
+    // SVG (issue #6013). Nullable, no backfill; the floor does not move.
+    // Renumbered five times as main passed it, last from 485 (#6065);
+    // numbered 500: open pull requests claim 492 to 495, and others that
+    // main has passed will take the next few.
+    500,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
