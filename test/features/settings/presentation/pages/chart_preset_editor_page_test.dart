@@ -50,9 +50,10 @@ ChartPreset _preset(
 );
 
 class _Opened {
-  _Opened(this.repo, this.settings);
+  _Opened(this.repo, this.settings, this.router);
   final FakeChartPresetRepository repo;
   final MockSettingsNotifier settings;
+  final GoRouter router;
 }
 
 void main() {
@@ -108,7 +109,7 @@ void main() {
     // Pushed over the list, as the app does, so Back has somewhere to go.
     unawaited(router.push('/settings/chart-presets/$presetId'));
     await tester.pumpAndSettle();
-    return _Opened(repo, notifier);
+    return _Opened(repo, notifier, router);
   }
 
   Finder switchFor(ChartPresetSwitch s) =>
@@ -339,6 +340,69 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(t.repo.presets.single.values[ChartPresetSwitch.cns], isTrue);
+    });
+
+    testWidgets('a switch that fails to save goes back and says why', (
+      tester,
+    ) async {
+      final t = await open(tester, 'a', presets: [tech]);
+      t.repo.fail = StateError('disk full');
+
+      await tester.tap(switchFor(ChartPresetSwitch.cns));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(isOn(tester, ChartPresetSwitch.cns), isFalse);
+      expect(find.textContaining('disk full'), findsOneWidget);
+
+      // The page is still usable: the next change saves.
+      t.repo.fail = null;
+      await tester.tap(switchFor(ChartPresetSwitch.cns));
+      await tester.pumpAndSettle();
+      expect(t.repo.presets.single.values[ChartPresetSwitch.cns], isTrue);
+      expect(isOn(tester, ChartPresetSwitch.cns), isTrue);
+    });
+
+    testWidgets('a name that fails to save goes back to the stored one', (
+      tester,
+    ) async {
+      final t = await open(tester, 'a', presets: [tech]);
+      t.repo.fail = StateError('disk full');
+
+      await tester.enterText(find.byType(TextField), 'Trimix');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.widgetWithText(AppBar, 'Tech CCR'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Tech CCR'), findsOneWidget);
+      expect(find.textContaining('disk full'), findsOneWidget);
+    });
+
+    testWidgets('a name still being typed is saved when the page is left', (
+      tester,
+    ) async {
+      final t = await open(tester, 'a', presets: [tech]);
+
+      await tester.enterText(find.byType(TextField), '  Trimix ');
+      // Left with no tap and no Enter: a back gesture, or a shortcut.
+      t.router.pop();
+      await tester.pumpAndSettle();
+
+      expect(find.text('the list'), findsOneWidget);
+      expect(t.repo.presets.single.name, 'Trimix');
+    });
+
+    testWidgets('leaving with the name emptied keeps the old name', (
+      tester,
+    ) async {
+      final t = await open(tester, 'a', presets: [tech]);
+
+      await tester.enterText(find.byType(TextField), '   ');
+      t.router.pop();
+      await tester.pumpAndSettle();
+
+      expect(t.repo.presets.single.name, 'Tech CCR');
     });
 
     testWidgets('a mode chip writes the rule at once', (tester) async {

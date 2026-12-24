@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_log/data/repositories/chart_preset_repository.dart';
 import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset.dart';
 import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_settings_bindings.dart';
@@ -41,10 +42,23 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
   /// The id whose name the field was last filled with.
   String? _nameFilledFor;
 
+  /// The preset as last shown and where it is stored, kept for [dispose],
+  /// where `ref` can no longer be read.
+  ChartPreset? _shown;
+  ChartPresetRepository? _repository;
+
   bool get _isDefault => widget.presetId == kDefaultChartPresetId;
 
   @override
   void dispose() {
+    // A name still in the field when the page is left with no tap and no
+    // Enter (a back gesture, a shortcut) is saved, as every other change
+    // here is. An empty one is dropped, and the old name kept.
+    final shown = _shown;
+    final name = validChartPresetName(_name.text);
+    if (shown != null && name != null && name != shown.name) {
+      _repository?.rename(shown.id, name).ignore();
+    }
     _name.dispose();
     super.dispose();
   }
@@ -114,6 +128,8 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
       );
     }
     final preset = _edited ?? stored;
+    _shown = preset;
+    _repository = ref.read(chartPresetRepositoryProvider);
     if (_nameFilledFor != preset.id) {
       _nameFilledFor = preset.id;
       _name.text = preset.name;
@@ -209,8 +225,16 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
     }
     _name.text = name;
     final repository = ref.read(chartPresetRepositoryProvider);
-    setState(() => _edited = current.copyWith(name: name));
-    await repository.rename(current.id, name);
+    final renamed = current.copyWith(name: name);
+    setState(() => _edited = renamed);
+    try {
+      await repository.rename(current.id, name);
+    } catch (error) {
+      _writeFailed(renamed, error);
+      // The field goes back to the name that is stored.
+      if (mounted) _name.text = _latest?.name ?? current.name;
+      return;
+    }
     // The page may have been left while the write ran.
     if (mounted) ref.invalidate(chartPresetsProvider);
   }
@@ -224,13 +248,33 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
     final next = change(current);
     final repository = ref.read(chartPresetRepositoryProvider);
     setState(() => _edited = next);
-    await repository.updateConfig(
-      next.id,
-      next.values,
-      next.rule,
-      raw: next.rawConfig,
-    );
+    try {
+      await repository.updateConfig(
+        next.id,
+        next.values,
+        next.rule,
+        raw: next.rawConfig,
+      );
+    } catch (error) {
+      _writeFailed(next, error);
+      return;
+    }
     if (mounted) ref.invalidate(chartPresetsProvider);
+  }
+
+  /// A write did not land: the page goes back to what is stored, unless a
+  /// later change has already replaced [attempted], and says what happened.
+  void _writeFailed(ChartPreset attempted, Object error) {
+    if (!mounted) return;
+    if (identical(_edited, attempted)) setState(() => _edited = null);
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${context.l10n.common_label_error}: $error'),
+          backgroundColor: Theme.of(context).colorScheme.error,
+        ),
+      );
   }
 
   /// Makes a copy named after [preset] ("Tech CCR copy") directly after it,

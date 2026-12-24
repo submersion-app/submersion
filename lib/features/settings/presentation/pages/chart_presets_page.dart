@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -37,7 +38,15 @@ class _ChartPresetsPageState extends ConsumerState<ChartPresetsPage> {
     final presets = ref.watch(chartPresetsProvider);
     // The stored list has caught up with whatever was dropped.
     ref.listen(chartPresetsProvider, (_, next) {
-      if (next.hasValue && !next.isLoading && _droppedOrder != null) {
+      final dropped = _droppedOrder;
+      final stored = next.value;
+      if (dropped == null || stored == null || next.isLoading) return;
+      final ids = [for (final preset in stored) preset.id];
+      // Kept through a reload that still holds the old order (some other
+      // write's): only the dropped order arriving, or the list itself
+      // changing, ends it.
+      if (listEquals(ids, dropped) ||
+          !setEquals(ids.toSet(), dropped.toSet())) {
         setState(() => _droppedOrder = null);
       }
     });
@@ -125,7 +134,13 @@ class _ChartPresetsPageState extends ConsumerState<ChartPresetsPage> {
     setState(() => _droppedOrder = orderedIds);
     final repository = ref.read(chartPresetRepositoryProvider);
     final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
-    if (diverId != null) await repository.reorder(diverId, orderedIds);
+    try {
+      if (diverId != null) await repository.reorder(diverId, orderedIds);
+    } catch (_) {
+      // Not stored: the list goes back to the order that is.
+      if (mounted) setState(() => _droppedOrder = null);
+      rethrow;
+    }
     if (!mounted) return;
     if (diverId == null) {
       setState(() => _droppedOrder = null);

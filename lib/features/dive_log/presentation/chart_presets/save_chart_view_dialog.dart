@@ -226,7 +226,7 @@ class _SaveChartViewDialogState extends ConsumerState<_SaveChartViewDialog> {
                   ),
                   child: Text(
                     '${l10n.common_label_error}: $_failure',
-                    style: TextStyle(
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
                       color: Theme.of(context).colorScheme.error,
                     ),
                   ),
