@@ -52889,7 +52889,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Rombusz alakú rája, gyakori Kalifornia moszaterdeiben és homokos öbleiben.';
 
   @override
-  String get species_undulate_ray_name => 'Hullámos rája';
+  String get species_undulate_ray_name => 'Cifra rája';
 
   @override
   String get species_undulate_ray_desc =>
@@ -55413,7 +55413,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'A valaha élt legnagyobb állat, amellyel búvárok olykor a mély kék vízben találkoznak.';
 
   @override
-  String get species_sperm_whale_name => 'Ámbráscet';
+  String get species_sperm_whale_name => 'Nagy ámbráscet';
 
   @override
   String get species_sperm_whale_desc =>
@@ -55539,7 +55539,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nagy tengeri teknős, gyakran látható tengerifüvet legelni a trópusi vizekben.';
 
   @override
-  String get species_hawksbill_sea_turtle_name => 'Cserepesteknős';
+  String get species_hawksbill_sea_turtle_name => 'Közönséges cserepesteknős';
 
   @override
   String get species_hawksbill_sea_turtle_desc =>
@@ -56596,7 +56596,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Páncélos, tapadószájú harcsa magas hátúszóval és leopárdfoltokkal, fáról és szikláról kaparja le az algát.';
 
   @override
-  String get species_cardinal_tetra_name => 'Kardinálishal';
+  String get species_cardinal_tetra_name => 'Vörös neonhal';
 
   @override
   String get species_cardinal_tetra_desc =>
