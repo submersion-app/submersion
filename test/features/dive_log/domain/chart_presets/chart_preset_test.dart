@@ -92,9 +92,12 @@ void main() {
     });
 
     test('rules compare by content', () {
+      // Built at run time, in the other order, so it is a different set
+      // object from the const one it is compared with.
+      final reversed = <DiveMode>{DiveMode.ccr}..add(DiveMode.oc);
       expect(
         const ChartPresetRule(modes: {DiveMode.oc, DiveMode.ccr}),
-        ChartPresetRule(modes: {DiveMode.ccr, DiveMode.oc}),
+        ChartPresetRule(modes: reversed),
       );
       expect(
         const ChartPresetRule(modes: {DiveMode.oc}),
