@@ -179,9 +179,11 @@ Submersion has 48 equipment types:
 | **Loaned Out** | Lent to someone |
 | **Lost** | Cannot be found |
 | **Wanted** | Gear you plan to buy. It has an **Expected Price** instead of a purchase price, and no serial number, service clocks or reminders. **Mark as purchased** turns it into active gear. |
+| **Not owned** | Gear you rented, borrowed or tried. See [Gear you rent, borrow or try](#gear-you-rent-borrow-or-try). |
 
 Retired, sold and wanted items stay out of the dive pickers, sets and
-statistics.
+statistics. Gear you do not own has its own section in the dive's gear picker,
+and stays out of sets and of the statistics about your own gear.
 
 When you set an item to **Retired**, **Sold** or **Lost**, a date appears
 under the status: **Retired on**, **Sold on** or **Lost on**. It starts at
@@ -190,6 +192,36 @@ you owned the item then runs from the purchase date to that day. An item that
 is gone but has no date shows no ownership time at all, rather than counting
 up to today. Setting the item back to a status such as Active clears the date.
 Gear imported from divelogs.de brings its discard date along.
+
+### Gear you rent, borrow or try
+
+A rental BCD or a mask from a test event belongs on the dive, but not in your
+own gear. Add it from the dive:
+
+1. On the dive's page, unlock it (**Unlock to edit**), open the **Equipment**
+   card and tap **Add**.
+2. Tap **Add gear you don't own**.
+3. Choose a type and enter a name. **From** (who it belongs to) and **Notes**
+   are optional.
+4. Tap **Add to dive**.
+
+The dive lists it with a **Not owned** badge and where it came from. You can
+check it in like your own gear, to note how it fitted or what was wrong with it.
+A regulator you do not own can also be chosen on a cylinder.
+
+Next time, pick it again from **Not owned** in the same picker, which lists the
+gear you used most recently first.
+
+Gear you do not own counts where the question is what you dived with: the
+dive's exposure protection, the suit statistics and dive filters. It is left
+out of what is about your own gear: the default Equipment list, sets, service
+clocks and reminders, value and totals. To see all of it, filter the Equipment
+list by the **Not owned** status.
+
+If you buy the item, open its page, unlock it (**Unlock to edit**), open the
+header and tap **Add to my gear**. It becomes active gear, bought today unless
+you set another **Purchase Date**. It keeps the dives you already used it on,
+and its service clocks start from the purchase date.
 
 ## The item page
 
@@ -422,7 +454,8 @@ Optional settings on a set:
 On the dive's page, unlock it (**Unlock to edit**), open the **Equipment**
 card, tap **Use Set** and choose a set. All of
 its items are added to the dive, and you can still add or remove items after.
-**Save as Set** turns a dive's current equipment into a new set. See
+**Save as Set** turns a dive's current equipment into a new set, leaving out
+gear you do not own. See
 [Logging Dives](dive-logging.md).
 
 Gear added through a set remembers the set it came from. That is what

@@ -238,9 +238,12 @@ takes `notOwned` beside `wanted`, by the rules above:
 
 ## Exports and imports
 
-The status and `isActive` already travel by name in UDDF, and attributes travel
-with the item, so an exported item comes back as Not owned with its "From". CSV
-exports list it with its status, as they do Wanted.
+The status and `isActive` already travel by name in UDDF. Attributes do not, so
+a backup writes "From" as `<borrowedfrom>` beside the item's passport id, and an
+item restored from one comes back as Not owned with its "From". A UDDF file made
+to share leaves "From" out, because it can name a person. The equipment CSV
+carries every attribute but no status for any item, only Active yes or no, so an
+item imported from one keeps its "From" and stays inactive, as Wanted gear does.
 
 ## Text
 
