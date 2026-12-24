@@ -30,6 +30,7 @@ class SpeciesBatchPlanner {
     required Future<bool> Function(MediaItem item) libraryOriginalHere,
     Future<bool> Function(MediaItem item)? cachedHere,
     bool Function(String path)? fileExists,
+    Future<Set<String>> Function(List<MediaItem> items)? diversNeeded,
     this.chunkSize = 250,
   }) : _mediaForDives = mediaForDives,
        _placesOf = placesOf,
@@ -38,7 +39,8 @@ class SpeciesBatchPlanner {
        _canApply = canApply,
        _libraryOriginalHere = libraryOriginalHere,
        _cachedHere = cachedHere,
-       _fileExists = fileExists;
+       _fileExists = fileExists,
+       _diversNeeded = diversNeeded;
 
   final Future<Map<String, List<MediaItem>>> Function(List<String>)
   _mediaForDives;
@@ -53,6 +55,10 @@ class SpeciesBatchPlanner {
   final Future<bool> Function(MediaItem) _libraryOriginalHere;
   final Future<bool> Function(MediaItem)? _cachedHere;
   final bool Function(String)? _fileExists;
+
+  /// The items among those given that need finding divers (issue #5887);
+  /// null where divers are not found.
+  final Future<Set<String>> Function(List<MediaItem>)? _diversNeeded;
   final int chunkSize;
 
   /// The plan for [diveIds], growing chunk by chunk; the last one is whole.
@@ -65,10 +71,15 @@ class SpeciesBatchPlanner {
   /// [addedAfter] (epoch millis) counts as to look at only the media added
   /// since: Home's hint offers new photos and videos, not a dive's older
   /// ones that were never checked.
+  ///
+  /// [withDivers] counts an item whose species are found but whose divers
+  /// are not as one to look at (issue #5887); Home's hint leaves them out,
+  /// or the whole library would read as new once a diver model arrives.
   Stream<SpeciesBatchPlan> plan(
     List<String> diveIds, {
     bool countNotOnDevice = true,
     int? addedAfter,
+    bool withDivers = true,
   }) async* {
     var plan = const SpeciesBatchPlan();
     if (diveIds.isEmpty) {
@@ -87,6 +98,7 @@ class SpeciesBatchPlanner {
         canApply: canApply,
         countNotOnDevice: countNotOnDevice,
         addedAfter: addedAfter,
+        withDivers: withDivers,
       );
       plan = SpeciesBatchPlan(
         dives: [...plan.dives, ...counted.dives],
@@ -105,6 +117,7 @@ class SpeciesBatchPlanner {
     required bool canApply,
     required bool countNotOnDevice,
     int? addedAfter,
+    bool withDivers = true,
   }) async {
     final byDive = await _mediaForDives(chunk);
     final looked = {
@@ -136,6 +149,15 @@ class SpeciesBatchPlanner {
         entryLocation: place?.entry,
       );
     });
+    // Of those, the ones whose divers are still to be found (issue #5887).
+    final divers = withDivers && _diversNeeded != null
+        ? await _diversNeeded([
+            for (final m in all)
+              if (current.contains(m.id)) m,
+          ])
+        : const <String>{};
+    bool hasWork(MediaItem m) =>
+        !current.contains(m.id) || divers.contains(m.id);
     // Only an up to date dive needs this: one with work runs anyway.
     final open = canApply
         ? await _withOpenSuggestions([
@@ -149,8 +171,10 @@ class SpeciesBatchPlanner {
       final items = looked[id]!;
       bool isNew(MediaItem m) =>
           addedAfter == null || m.createdAt.millisecondsSinceEpoch > addedAfter;
-      final toLookAt = items
-          .where((m) => !current.contains(m.id) && isNew(m))
+      final toLookAt = items.where((m) => hasWork(m) && isNew(m)).length;
+      final diversOnly = items
+          .where((m) => current.contains(m.id) && divers.contains(m.id))
+          .where(isNew)
           .length;
       // Counted from a moment, only new media keep a dive in: Home's hint
       // names only dives that brought something new to offer.
@@ -162,6 +186,7 @@ class SpeciesBatchPlanner {
           items: items.length,
           toLookAt: toLookAt,
           videos: _videosOf(items),
+          diversOnly: diversOnly,
         ),
       );
     }
@@ -180,7 +205,7 @@ class SpeciesBatchPlanner {
         .where(
           (m) =>
               missing.contains(m.id) &&
-              !current.contains(m.id) &&
+              hasWork(m) &&
               planned.contains(diveOf[m.id]),
         )
         .length;

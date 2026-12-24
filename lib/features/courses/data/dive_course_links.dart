@@ -32,7 +32,7 @@ class DiveCourseLinks {
             'JOIN dives d ON d.id = dc.dive_id '
             'WHERE dc.dive_id IN ($placeholders) '
             'ORDER BY dc.dive_id, (dc.course_id IS d.course_id) DESC, '
-            'c.start_date, c.name, c.id',
+            'c.start_date IS NULL, c.start_date, c.name, c.id',
             variables: [for (final id in chunk) Variable<String>(id)],
             readsFrom: {_db.diveCourses, _db.courses, _db.dives},
           )
@@ -122,7 +122,7 @@ class DiveCourseLinks {
           'SELECT dc.course_id FROM dive_courses dc '
           'JOIN courses c ON c.id = dc.course_id '
           'WHERE dc.dive_id = ? '
-          'ORDER BY c.start_date, c.name, c.id LIMIT 1',
+          'ORDER BY c.start_date IS NULL, c.start_date, c.name, c.id LIMIT 1',
           variables: [Variable<String>(diveId)],
           readsFrom: {_db.diveCourses, _db.courses},
         )

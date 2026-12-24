@@ -54,6 +54,16 @@ void main() {
     });
   });
 
+  group('diverLayerReason', () {
+    test('no named diver', () {
+      expect(diverLayerReason(namedDivers: 0), LayerUnavailable.noNamedDivers);
+    });
+
+    test('available', () {
+      expect(diverLayerReason(namedDivers: 2), isNull);
+    });
+  });
+
   group('combinedReason', () {
     test('a selection has a layer when any item has it', () {
       expect(combinedReason([LayerUnavailable.noDive, null]), isNull);

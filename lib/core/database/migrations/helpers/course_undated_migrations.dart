@@ -1,6 +1,6 @@
 part of '../app_database_migrations.dart';
 
-/// Courses without dates (issue #5677, v471). Idempotent so it is safe as
+/// Courses without dates (issue #5677, v521). Idempotent so it is safe as
 /// both the migration rung and the beforeOpen backstop.
 extension UndatedCourseMigrations on AppDatabase {
   Future<void> _assertUndatedCoursesSchema() async {

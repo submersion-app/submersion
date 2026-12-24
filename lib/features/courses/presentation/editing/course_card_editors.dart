@@ -168,7 +168,7 @@ class _CourseDetailsCardEditorState
     final course = _session.working;
     final bounds = courseDatePickerBounds(
       isStart: isStart,
-      start: course.startDate ?? DateTime.now(),
+      start: course.startDate ?? DateTime(1950),
       completion: course.completionDate,
     );
     final picked = await showAppDatePicker(

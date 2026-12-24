@@ -14,6 +14,7 @@ import 'package:submersion/features/courses/domain/entities/course.dart'
     as domain;
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
+import 'package:submersion/features/trips/data/repositories/trip_course_repository.dart';
 
 class CourseRepository {
   AppDatabase get _db => DatabaseService.instance.database;
@@ -40,6 +41,7 @@ class CourseRepository {
     try {
       final query = _db.select(_db.courses)
         ..orderBy([
+          (t) => OrderingTerm.asc(t.startDate.isNull()),
           (t) => OrderingTerm.desc(t.startDate),
           (t) => OrderingTerm.asc(t.name),
         ]);
@@ -99,7 +101,10 @@ class CourseRepository {
     try {
       final query = _db.select(_db.courses)
         ..where((t) => t.completionDate.isNull())
-        ..orderBy([(t) => OrderingTerm.desc(t.startDate)]);
+        ..orderBy([
+          (t) => OrderingTerm.asc(t.startDate.isNull()),
+          (t) => OrderingTerm.desc(t.startDate),
+        ]);
 
       if (diverId != null) {
         query.where((t) => t.diverId.equals(diverId));
@@ -148,7 +153,10 @@ class CourseRepository {
     try {
       final query = _db.select(_db.courses)
         ..where((t) => t.agency.equals(agencyId))
-        ..orderBy([(t) => OrderingTerm.desc(t.startDate)]);
+        ..orderBy([
+          (t) => OrderingTerm.asc(t.startDate.isNull()),
+          (t) => OrderingTerm.desc(t.startDate),
+        ]);
 
       if (diverId != null) {
         query.where((t) => t.diverId.equals(diverId));
@@ -187,7 +195,7 @@ class CourseRepository {
             )
         ) u
         ORDER BY (u.id IS (SELECT course_id FROM dives WHERE id = ?1)) DESC,
-          u.start_date, u.name, u.id
+          u.start_date IS NULL, u.start_date DESC, u.name, u.id
       ''',
             // The second arm is a representative-only link from an older app
             // version that the seed has not reached yet.
@@ -284,7 +292,7 @@ class CourseRepository {
       WHERE (search_fold(name) LIKE ?
          OR search_fold(location) LIKE ?)
       $diverFilter
-      ORDER BY start_date DESC, name ASC
+      ORDER BY start_date IS NULL, start_date DESC, name ASC
     ''', variables: variables).get();
 
     return results.map(_mapQueryRowToCourse).toList();
@@ -432,6 +440,8 @@ class CourseRepository {
         final now = DateTime.now().millisecondsSinceEpoch;
         // Its documents go with it, tombstoned (issue #2613).
         await DocumentRepository().deleteForOwner(DocumentOwnerKind.course, id);
+        // The trips it was put on lose it, tombstoned (issue #5913).
+        await TripCourseRepository().deleteByCourseId(id);
 
         // Its dive links go with it, tombstoned, and each affected dive's
         // representative moves to its next course (#2515). A dive that only
@@ -479,6 +489,30 @@ class CourseRepository {
           await _syncRepository.markRecordPending(
             entityType: 'certifications',
             recordId: certId,
+            localUpdatedAt: now,
+          );
+        }
+
+        // A trip cost line that paid for it stays, without the course
+        // (issue #5959).
+        final costIds = [
+          for (final c in await (_db.select(
+            _db.tripCosts,
+          )..where((t) => t.courseId.equals(id))).get())
+            c.id,
+        ];
+        await (_db.update(
+          _db.tripCosts,
+        )..where((t) => t.courseId.equals(id))).write(
+          TripCostsCompanion(
+            courseId: const Value(null),
+            updatedAt: Value(now),
+          ),
+        );
+        for (final costId in costIds) {
+          await _syncRepository.markRecordPending(
+            entityType: 'tripCosts',
+            recordId: costId,
             localUpdatedAt: now,
           );
         }

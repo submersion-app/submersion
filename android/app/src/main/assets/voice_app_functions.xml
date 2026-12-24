@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What VoiceAppFunctionService can do, for the assistant that calls it.
+     Android 16 reads function_id and enabled_by_default, later versions id
+     and enabledByDefault, so both are here. -->
+<appfunctions>
+    <appfunction>
+        <function_id>showLastDive</function_id>
+        <id>showLastDive</id>
+        <enabled_by_default>true</enabled_by_default>
+        <enabledByDefault>true</enabledByDefault>
+        <description>Opens Submersion on the page of the diver's most recent scuba dive. Returns a PendingIntent to launch.</description>
+    </appfunction>
+    <appfunction>
+        <function_id>lastDive</function_id>
+        <id>lastDive</id>
+        <enabled_by_default>true</enabled_by_default>
+        <enabledByDefault>true</enabledByDefault>
+        <description>Says when the diver's most recent scuba dive was, at which site, how deep and for how long. Returns one sentence in the diver's language, ready to be read out.</description>
+    </appfunction>
+    <appfunction>
+        <function_id>divesThisYear</function_id>
+        <id>divesThisYear</id>
+        <enabled_by_default>true</enabled_by_default>
+        <enabledByDefault>true</enabledByDefault>
+        <description>Says how many scuba dives the diver has logged this calendar year. Returns one sentence in the diver's language, ready to be read out.</description>
+    </appfunction>
+</appfunctions>

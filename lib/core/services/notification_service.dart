@@ -110,7 +110,14 @@ class NotificationService {
   static final NotificationService _instance = NotificationService._internal();
   static NotificationService get instance => _instance;
 
-  NotificationService._internal();
+  NotificationService._internal()
+    : _isMobilePlatform = HostPlatform.isIOS || HostPlatform.isAndroid;
+
+  /// Acts as on a phone, so a test reaches the plugin.
+  @visibleForTesting
+  NotificationService.onPhone() : _isMobilePlatform = true;
+
+  final bool _isMobilePlatform;
 
   final _log = LoggerService.forClass(NotificationService);
   final FlutterLocalNotificationsPlugin _plugin =
@@ -221,9 +228,6 @@ class NotificationService {
       onNotificationTapped?.call(response.payload!);
     }
   }
-
-  /// Check if we're on a mobile platform that supports notifications
-  bool get _isMobilePlatform => HostPlatform.isIOS || HostPlatform.isAndroid;
 
   /// Request notification permissions
   Future<bool> requestPermission() async {
@@ -631,9 +635,25 @@ class NotificationService {
   }
 
   /// Cancels both of [documentId]'s reminders, scheduled or not.
-  Future<void> cancelDocumentReminders(String documentId) async {
-    for (final stage in DocumentReminderStage.values) {
-      await cancelNotification(_documentReminderId(documentId, stage));
+  ///
+  /// Those in [passed], with the moment each was for, may be waiting in the
+  /// tray unread and are left there: see [documentStagesToCancel].
+  Future<void> cancelDocumentReminders(
+    String documentId, {
+    Map<DocumentReminderStage, DateTime> passed = const {},
+  }) async {
+    if (!_isMobilePlatform) return;
+    final pendingIds = passed.isEmpty
+        ? const <int>{}
+        : {for (final p in await _plugin.pendingNotificationRequests()) p.id};
+    int idOf(DocumentReminderStage s) => _documentReminderId(documentId, s);
+    final stages = documentStagesToCancel(
+      passed: passed,
+      pending: {...passed.keys.where((s) => pendingIds.contains(idOf(s)))},
+      now: DateTime.now(),
+    );
+    for (final stage in stages) {
+      await cancelNotification(idOf(stage));
     }
   }
 

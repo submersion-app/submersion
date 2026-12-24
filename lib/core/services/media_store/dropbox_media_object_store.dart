@@ -19,7 +19,11 @@ import 'package:submersion/core/services/media_store/resumable_download.dart';
 /// validation is optimistic - a session error on resume restarts fresh
 /// (Dropbox has no ListParts equivalent).
 class DropboxMediaObjectStore
-    implements MediaObjectStore, DirectLinkStore, ResumableDownloadStore {
+    implements
+        MediaObjectStore,
+        DirectLinkStore,
+        RangeReadStore,
+        ResumableDownloadStore {
   DropboxMediaObjectStore({
     required DropboxApiClient client,
     this.rootPath = '/submersion-media',
@@ -68,6 +72,26 @@ class DropboxMediaObjectStore
       return link;
     } on CloudStorageException catch (e) {
       throw _map('link', key, e);
+    }
+  }
+
+  /// Reads a video a piece at a time for a browser saving it (issue #4169).
+  /// Playback keeps to [directLink], which needs no page to relay it.
+  @override
+  Future<Uint8List> readRange(
+    String key, {
+    required int start,
+    required int endInclusive,
+  }) async {
+    try {
+      final range = await _client.downloadRange(
+        _path(key),
+        start: start,
+        endInclusive: endInclusive,
+      );
+      return range.bytes;
+    } on CloudStorageException catch (e) {
+      throw _map('get', key, e);
     }
   }
 

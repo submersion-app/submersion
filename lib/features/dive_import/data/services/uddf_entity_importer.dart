@@ -2667,7 +2667,9 @@ class UddfEntityImporter {
         diverId: diverId,
         name: name,
         agency: agency,
-        startDate: courseData['startDate'] as DateTime? ?? now,
+        startDate: courseData[courseDatesNotSetKey] == true
+            ? null
+            : courseData['startDate'] as DateTime? ?? now,
         completionDate: courseData['completionDate'] as DateTime?,
         instructorId: instructorId,
         instructorName: courseData['instructorName'] as String?,

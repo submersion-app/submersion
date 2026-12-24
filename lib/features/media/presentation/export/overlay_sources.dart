@@ -9,7 +9,11 @@ import 'package:submersion/features/marine_life/presentation/providers/species_p
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/media/domain/entities/media_dive_window.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/presentation/export/exported_diver_reading.dart';
 import 'package:submersion/features/media/presentation/export/overlay_timeline_builder.dart';
+import 'package:submersion/features/media/presentation/providers/media_people_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/video_diver_providers.dart';
 import 'package:submersion/features/media/presentation/providers/perdix_resolver_provider.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
@@ -169,6 +173,20 @@ Future<OverlaySources> readOverlaySources(
     }
   }
 
+  // The divers named in it (issue #5887): saved tags only, as species.
+  final divers = await readExportedDivers(
+    video: item.isVideo,
+    shown: marineLifeLabelsShown && diverDetectionEnabled,
+    peopleDetectorPath: () async => (await _readOnce(
+      ref,
+      installedSpeciesPackProvider.future,
+    ))?.peopleDetectorPath,
+    chips: () => _readOnce(ref, mediaPeopleChipsProvider(item.id).future),
+    tracks: () => _readOnce(ref, videoDiverTracksProvider(item.id).future),
+    marks: () => _readOnce(ref, diverMarksProvider(item.id).future),
+    me: l10n.media_people_me,
+  );
+
   return OverlaySources(
     units: units,
     faceAt: diveReason == null ? faceAt : null,
@@ -185,6 +203,11 @@ Future<OverlaySources> readOverlaySources(
             hasNames: hasExportableNames(species, video: item.isVideo),
           )
         : LayerUnavailable.notAnalysed,
+    diverTracks: divers.tracks,
+    diverMarks: divers.marks,
+    diverReason: diverLayerReason(
+      namedDivers: divers.tracks.length + divers.marks.length,
+    ),
     scannedMs: scannedMs,
     videoMs: videoMs,
   );

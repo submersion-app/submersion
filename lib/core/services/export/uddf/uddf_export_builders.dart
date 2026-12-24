@@ -1629,6 +1629,9 @@ class UddfExportBuilders {
                           'agency',
                           nest: catalog.agencyExportText(course.agency),
                         );
+                        if (course.startDate == null) {
+                          builder.element('datesnotset', nest: 'true');
+                        }
                         if (course.startDate != null) {
                           builder.element(
                             'startdate',

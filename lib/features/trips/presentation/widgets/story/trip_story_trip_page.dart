@@ -5,14 +5,13 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
-import 'package:submersion/features/media/domain/cover_owner.dart';
-import 'package:submersion/features/media/presentation/widgets/cover_editor.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_slots.dart';
-import 'package:submersion/features/trips/presentation/editing/trip_edit_fields.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_header_card_editor.dart';
+import 'package:submersion/features/trips/presentation/providers/shown_trip_cover.dart';
+import 'package:submersion/features/trips/presentation/widgets/courses/trip_courses_card.dart';
 import 'package:submersion/features/trips/presentation/widgets/overview/trip_overview_summary_card.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_story_day_line.dart';
 import 'package:submersion/features/trips/presentation/widgets/story/trip_story_empty_state.dart';
@@ -108,16 +107,7 @@ class TripStoryTripPage extends ConsumerWidget {
             ),
             child: _Totals(key: totalsKey, stats: stats, siteCount: _siteCount),
           );
-    final hasCover =
-        watchShownCover<Trip>(
-          ref,
-          context,
-          owner: CoverOwner.trip,
-          ownerId: trip.id,
-          storedId: trip.coverMediaId,
-          field: tripCoverField,
-        ) !=
-        null;
+    final hasCover = watchShownTripCover(ref, context, trip) != null;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.only(top: 12, bottom: 32),
@@ -229,6 +219,8 @@ class TripStoryTripPage extends ConsumerWidget {
                 ),
               ),
             ),
+          // The courses taken on the trip, planned or dived (issue #5913).
+          TripCoursesCard(trip: trip),
           if (trip.notes.isNotEmpty ||
               (slots?.showsWhileEmpty(TripCardId.notes) ?? false))
             Padding(

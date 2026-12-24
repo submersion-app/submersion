@@ -236,15 +236,20 @@ void main() {
       addTearDown(() => tmp.delete(recursive: true));
       final src = File(p.join(tmp.path, 'src.db'));
       await src.writeAsString('db');
+      BackupWriteResult? stored;
       String? seen;
 
       final result = await FilesystemBackupTarget(tmp.path).write(
         _FakeAdapter(src.path),
         'out.db',
-        whileWritten: (path) async => seen = path,
+        whileWritten: (result, path) async {
+          stored = result;
+          seen = path;
+        },
       );
 
       expect(seen, result.ref);
+      expect(stored, same(result));
     });
 
     test('a SAF target hands over its staged file, then deletes it', () async {
@@ -252,22 +257,26 @@ void main() {
       addTearDown(() => tmp.delete(recursive: true));
       final live = File(p.join(tmp.path, 'live.db'));
       await live.writeAsString('db');
+      BackupWriteResult? stored;
       String? seen;
       var existedThen = false;
 
-      await SafBackupTarget(
-        'content://tree/1',
-        _FakeSafPort(),
-        tempDir: () async => tmp,
-      ).write(
-        _FakeAdapter(live.path),
-        'out.db',
-        whileWritten: (path) async {
-          seen = path;
-          existedThen = File(path).existsSync();
-        },
-      );
+      final result =
+          await SafBackupTarget(
+            'content://tree/1',
+            _FakeSafPort(),
+            tempDir: () async => tmp,
+          ).write(
+            _FakeAdapter(live.path),
+            'out.db',
+            whileWritten: (result, path) async {
+              stored = result;
+              seen = path;
+              existedThen = File(path).existsSync();
+            },
+          );
 
+      expect(stored, same(result));
       expect(isSafRef(seen!), isFalse);
       expect(existedThen, isTrue);
       expect(File(seen!).existsSync(), isFalse);
@@ -288,7 +297,7 @@ void main() {
         ).write(
           _FakeAdapter(live.path),
           'out.db',
-          whileWritten: (path) async {
+          whileWritten: (_, path) async {
             seen = path;
             throw StateError('upload blew up');
           },
@@ -314,7 +323,7 @@ void main() {
         ).write(
           _FakeAdapter(live.path),
           'out.db',
-          whileWritten: (_) async => called = true,
+          whileWritten: (_, _) async => called = true,
         ),
         throwsA(isA<Exception>()),
       );

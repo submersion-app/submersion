@@ -585,10 +585,9 @@ class CourseRequirementRepository {
                     WHERE dc.dive_id = d.id AND dc.course_id = ?1
                   )''';
       final completionDate = course.completionDate;
-      // An undated course is a plan, not a time window. Assigned dives are
-      // still visible through the explicit-link path, but no other dive is a
-      // sensible suggestion yet.
-      if (course.startDate == null) {
+      // Course dates are local timestamps (Mark as Completed stores now), and
+      // dive times are wall-clock UTC, so compare whole wall-clock days.
+      if (course.startDate == null && completionDate == null) {
         return await _selectCandidates(
           course,
           window: 'AND $assigned',
@@ -596,9 +595,9 @@ class CourseRequirementRepository {
           variables: const [],
         );
       }
-      // Course dates are local timestamps (Mark as Completed stores now), and
-      // dive times are wall-clock UTC, so compare whole wall-clock days.
-      final courseStart = _wallClockDayStart(course.startDate!);
+      final courseStart = _wallClockDayStart(
+        course.startDate ?? completionDate!,
+      );
       final courseEnd = completionDate == null
           ? null
           : _wallClockDayStart(completionDate) + Duration.millisecondsPerDay;

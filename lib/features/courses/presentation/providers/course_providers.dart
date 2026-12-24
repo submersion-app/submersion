@@ -120,6 +120,12 @@ List<Course> applyCourseSorting(
         }
     }
 
+    final nullDateFirst =
+        sort.field == CourseSortField.startDate &&
+        (a.startDate == null || b.startDate == null);
+    if (nullDateFirst) {
+      return comparison;
+    }
     if (invertForText) {
       return sort.direction == SortDirection.ascending
           ? -comparison

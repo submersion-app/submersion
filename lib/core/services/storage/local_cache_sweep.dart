@@ -47,6 +47,8 @@ class LocalCacheSweepReport {
     this.mediaAspectRows = 0,
     this.diverCheckRows = 0,
     this.diverMarkRows = 0,
+    this.diverVideoCheckRows = 0,
+    this.diverTrackRows = 0,
     required this.vacuumed,
   });
 
@@ -68,6 +70,11 @@ class LocalCacheSweepReport {
   final int diverCheckRows;
   final int diverMarkRows;
 
+  /// Videos' diver checks, and the diver tracks they followed, whose video
+  /// is gone (issue #5887).
+  final int diverVideoCheckRows;
+  final int diverTrackRows;
+
   /// Whether the pass ran VACUUM to give freed pages back to the filesystem.
   final bool vacuumed;
 
@@ -81,7 +88,9 @@ class LocalCacheSweepReport {
       identificationEmbeddingRows +
       mediaAspectRows +
       diverCheckRows +
-      diverMarkRows;
+      diverMarkRows +
+      diverVideoCheckRows +
+      diverTrackRows;
 
   @override
   String toString() =>
@@ -92,6 +101,7 @@ class LocalCacheSweepReport {
       'identificationEmbedding: $identificationEmbeddingRows, '
       'mediaAspect: $mediaAspectRows, '
       'diverCheck: $diverCheckRows, diverMark: $diverMarkRows, '
+      'diverVideoCheck: $diverVideoCheckRows, diverTrack: $diverTrackRows, '
       'vacuumed: $vacuumed)';
 }
 
@@ -192,6 +202,18 @@ class LocalCacheSweep {
       libraryTable: _library.media,
       libraryId: _library.media.id,
     );
+    final diverVideoCheckRows = await _sweepOrphans(
+      localTable: _local.diverVideoChecks,
+      localId: _local.diverVideoChecks.mediaId,
+      libraryTable: _library.media,
+      libraryId: _library.media.id,
+    );
+    final diverTrackRows = await _sweepOrphans(
+      localTable: _local.diverTracks,
+      localId: _local.diverTracks.mediaId,
+      libraryTable: _library.media,
+      libraryId: _library.media.id,
+    );
     final reefRows = await ReefCacheDao(_local, now: () => at).deleteExpired();
     final vacuumed = await _vacuumIfWorthIt();
 
@@ -206,6 +228,8 @@ class LocalCacheSweep {
       mediaAspectRows: mediaAspectRows,
       diverCheckRows: diverCheckRows,
       diverMarkRows: diverMarkRows,
+      diverVideoCheckRows: diverVideoCheckRows,
+      diverTrackRows: diverTrackRows,
       vacuumed: vacuumed,
     );
     if (report.rowsDeleted > 0 || vacuumed) {
