@@ -382,6 +382,20 @@ to rerun it are in the pack repository's `testdata/people/`.
   diver model with the rest of its engine's files, so it never sees the
   offer.
 
+**Divers in exports (slice 5, spec
+`docs/design/specs/2026-12-23-divers-in-media-export-design.md`).** The
+Export with overlays sheet has its own Diver names switch
+(`OverlayExportChoices.divers`), off until the diver turns it on and then
+remembered (`overlay_export_divers`). `readExportedDivers` gathers an
+item's named divers from its saved people tags only, by the viewers' own
+rules: a video's tracks a tag names (`tagsNamingTracks`, name nearest in
+time), read only with a diver model installed, and a photo's marks a tag
+covers (`diverPillTags`), read whatever pack is installed, as the photo
+viewer draws them. `diverLabelRuns` keys each one every 100 ms on the
+species labels' geometry (`labelKeyFor`), and the export draws a person
+marker, a line and a pill, never faded, above the animals' names. Unnamed
+divers and tags that name no diver never leave the app.
+
 The pack repository's `vision_cli/check_merge.sh` checks the Swift merge
 against `boxes.py`'s cases on a Mac. This repository's CI runs it on macOS
 (`.github/workflows/vision-merge-check.yml`) whenever the vision plugin

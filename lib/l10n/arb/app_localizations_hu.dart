@@ -22926,6 +22926,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'Fajnevek';
 
   @override
+  String get media_overlayExport_layerDivers => 'Búvárnevek';
+
+  @override
   String get media_overlayExport_size => 'Rárétegek mérete';
 
   @override
@@ -22964,6 +22967,21 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'Nincs megnevezett faj';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers =>
+      'Nincs megnevezett búvár';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count megnevezett búvár',
+      one: '$count megnevezett búvár',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {

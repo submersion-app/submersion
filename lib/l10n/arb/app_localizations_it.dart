@@ -23033,6 +23033,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'Nomi delle specie';
 
   @override
+  String get media_overlayExport_layerDivers => 'Nomi dei subacquei';
+
+  @override
   String get media_overlayExport_size => 'Dimensione sovrapposizione';
 
   @override
@@ -23072,6 +23075,21 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'Nessuna specie indicata';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers =>
+      'Nessun subacqueo indicato';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subacquei indicati',
+      one: '$count subacqueo indicato',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
