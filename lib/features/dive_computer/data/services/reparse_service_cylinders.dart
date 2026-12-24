@@ -134,18 +134,24 @@ extension _ReparseCylinders on ReparseService {
       ),
     ).rows;
     final backfill = _backfilledEndpoints(parsed);
+    final keepsMacDive = macDiveValuesWin(sourceRow);
+    DiveTanksCompanion valuesOf(TankData tank, DiveTank row) {
+      final values = _computerCylinderValues(tank).copyWith(
+        startPressure: tank.startPressure == null
+            ? Value.absentIfNull(backfill[tank.index]?.start)
+            : null,
+        endPressure: tank.endPressure == null
+            ? Value.absentIfNull(backfill[tank.index]?.end)
+            : null,
+      );
+      return keepsMacDive ? withMacDiveCylinder(values, row) : values;
+    }
+
     return [
       for (final tank in parsedTanks)
         if (matches[tank.index] case final row?)
           ...keepCylinderHandSetFields(
-            _computerCylinderValues(tank).copyWith(
-              startPressure: tank.startPressure == null
-                  ? Value.absentIfNull(backfill[tank.index]?.start)
-                  : null,
-              endPressure: tank.endPressure == null
-                  ? Value.absentIfNull(backfill[tank.index]?.end)
-                  : null,
-            ),
+            valuesOf(tank, row),
             row,
             cylinderNumber: numbers[row.id]!,
           ).kept,

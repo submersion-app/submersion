@@ -20,7 +20,7 @@ final Uint8List shearwaterRawLog = Uint8List.fromList(
 );
 
 /// Two Teric dives with a raw log, the second with the zeroed gzip trailer
-/// some real files have, and one with none.
+/// some real files have, one with none, and one whose log is cut short.
 final List<ShearwaterTestDive> shearwaterDives = [
   ShearwaterTestDive(
     diveId: 'sw-1',
@@ -43,7 +43,17 @@ final List<ShearwaterTestDive> shearwaterDives = [
     diveDate: '2025-01-03 12:00:00',
     depth: 12,
   ),
+  ShearwaterTestDive(
+    diveId: 'sw-4',
+    diveDate: '2025-01-04 13:00:00',
+    depth: 9,
+    fileName: 'Teric[AABB1234]#9 2025-01-04 13-00-00.swlogzp',
+    dataBytes1: _cutShort(createCompressedLogData(shearwaterRawLog)),
+  ),
 ];
+
+Uint8List _cutShort(Uint8List blob) =>
+    Uint8List.sublistView(blob, 0, blob.length * 2 ~/ 3);
 
 List<Map<String, dynamic>> _dives(ImportPayload payload) =>
     payload.entitiesOf(ImportEntityType.dives);
@@ -55,12 +65,12 @@ Map<ImportEntityType, int> _counts(ImportPayload payload) => {
 /// Neither platform has the decoder in a test, so both keep the raw logs.
 void expectShearwaterLogbook(ImportPayload payload) {
   expect(_counts(payload), {
-    ImportEntityType.dives: 3,
+    ImportEntityType.dives: 4,
     ImportEntityType.sites: 1,
   });
   final dives = _dives(payload);
-  expect(dives.map((d) => d['importId']), ['sw-1', 'sw-2', 'sw-3']);
-  expect(dives.map((d) => d['maxDepth']), [30.5, 18, 12]);
+  expect(dives.map((d) => d['importId']), ['sw-1', 'sw-2', 'sw-3', 'sw-4']);
+  expect(dives.map((d) => d['maxDepth']), [30.5, 18, 12, 9]);
   expect(dives.first['diveNumber'], 7);
   expect(dives.first['siteName'], 'Blue Hole');
   expect(dives.first['diveComputerSerial'], 'AABB1234');
@@ -71,14 +81,19 @@ void expectShearwaterLogbook(ImportPayload payload) {
   expect(logs[0]?.bytes, shearwaterRawLog);
   expect(logs[1]?.bytes, shearwaterRawLog);
   expect(logs[2], isNull);
+  expect(logs[3], isNull, reason: 'it would decode to part of the dive');
   expect(
     logs[0]?.computer,
     const DiveComputerModel(vendor: 'Shearwater', product: 'Teric', model: 8),
   );
 
-  final warning = payload.warnings.single;
-  expect(warning.code, ImportWarningCode.profileUndecodableOnPlatform);
-  expect(warning.count, 2);
+  expect(
+    {for (final w in payload.warnings) w.code: w.count},
+    {
+      ImportWarningCode.profileUnreadable: 1,
+      ImportWarningCode.profileUndecodableOnPlatform: 2,
+    },
+  );
 }
 
 /// Dive times are not checked: the fixture's dives name no time zone, so
