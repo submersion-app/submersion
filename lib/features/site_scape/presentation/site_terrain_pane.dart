@@ -329,7 +329,13 @@ class _SiteTerrainPaneState extends ConsumerState<SiteTerrainPane>
     DepthUnit depthUnit,
   ) {
     return stateAsync.when(
-      loading: () => const Center(child: CircularProgressIndicator()),
+      // On a first start the grid and the lake pack load side by side: the
+      // pack's note already shows here. A failed pack is reported once the
+      // grid is known to be missing, below.
+      loading: () => const LakePackPendingMessage(
+        offerRetry: false,
+        child: Center(child: CircularProgressIndicator()),
+      ),
       error: (e, _) {
         // The fallback text blames missing data; surface the real error
         // in debug builds so a provider failure is never mistaken for it.
