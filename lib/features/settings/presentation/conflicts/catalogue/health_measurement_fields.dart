@@ -4,9 +4,10 @@ import 'package:submersion/features/settings/presentation/conflicts/conflict_fie
 /// Health. The generic labels are intentional: these fields are shared by
 /// other imported records and already have translated strings in every locale.
 final Map<String, ConflictField> healthMeasurementFields = {
+  // These are open-ended HealthKit provenance values, not app-defined enums.
   'measurementType': ConflictField(
     (l) => l.settings_conflict_field_sourceType,
-    FieldKind.enumValue,
+    FieldKind.shortText,
   ),
   'canonicalUnit': ConflictField(
     (l) => l.settings_conflict_field_valueUnit,
@@ -38,6 +39,6 @@ final Map<String, ConflictField> healthMeasurementFields = {
   ),
   'sourceKind': ConflictField(
     (l) => l.settings_conflict_field_sourceType,
-    FieldKind.enumValue,
+    FieldKind.shortText,
   ),
 };

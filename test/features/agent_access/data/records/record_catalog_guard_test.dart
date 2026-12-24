@@ -100,6 +100,9 @@ const _unexposedTables = {
   // A diver's defaults for which dive types a site type adds (issue #2026),
   // a preference like their settings; dive writes apply it.
   'site_type_dive_types',
+  // Apple Health provenance rows are imported from the device health store;
+  // agents do not author or edit them.
+  'diver_health_measurements',
 };
 
 void main() {
