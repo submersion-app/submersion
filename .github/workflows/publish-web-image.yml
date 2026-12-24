@@ -30,10 +30,15 @@ on:
 permissions:
   contents: read
 
-# One at a time, so two runs never race to move `latest`.
+# One at a time, so two runs never race to move `latest`. `queue: max` lets
+# every run wait its turn: by default GitHub keeps one waiting run and cancels
+# it when another arrives, which would leave a release without its image, and
+# the callers open an issue only for a failure. Each run reads which release
+# is Latest once its turn comes, so the order they run in does not matter.
 concurrency:
   group: publish-web-image
   cancel-in-progress: false
+  queue: max
 
 env:
   IMAGE: ghcr.io/submersion-app/submersion-web
