@@ -788,7 +788,7 @@ jobs:
       - name: Run Python guard tests with coverage
         run: |
           mkdir -p coverage
-          guards='scripts/checks/check_proguard_serial_keep.py,scripts/checks/check_apk_signing_cert.py,scripts/checks/check_native_libs_present.py,scripts/checks/check_bundled_native_assets.py,scripts/checks/check_glibc_floor.py,scripts/checks/check_jni_local_refs.py,scripts/checks/check_dc_process_isolation.py,scripts/checks/check_ci_success_gate.py,scripts/checks/check_flutter_setup_retried.py,scripts/checks/check_pr_issue_link.py,scripts/ci/fix_macho_symbol_order.py,scripts/release/sanitize_apple_store_notes.py,scripts/testing/bundle_tests.py,scripts/testing/filter_trivial_coverage.py,scripts/bots/beta_failure_alert.py,scripts/release/play_beta_cooldown.py,scripts/testing/report_inherited_failures.py,scripts/bots/export_support_matrix_catalog.py,scripts/checks/check_no_skipped_tests.py,scripts/checks/check_docs_links.py,scripts/checks/check_dependabot_gemfiles.py,scripts/bots/dependabot_failure_alert.py,scripts/checks/check_ruby_versions.py,scripts/checks/check_apt_mirror.py,scripts/ci/apt_mirror.py,scripts/demo_data/fetch_demo_db.py,scripts/bots/demo_package_age_alert.py,scripts/demo_data/fetch_published_manifest.py,scripts/bots/snapshot_downloads.py,scripts/checks/check_web_bundle.py,scripts/web/check_sqlite3_wasm_lock.py,scripts/web/check_junit_ran.py,scripts/web/serve_bundle.py,scripts/web/stage_hosted_site.py,scripts/bots/wiki_howto_index.py,scripts/datasets/geography/generate_country_names.py,scripts/datasets/site_catalogue/site_catalogue_intake.py,scripts/checks/check_scripts_index.py,scripts/datasets/equipment_catalogue/equipment_catalogue_intake.py,scripts/datasets/species_names/check_catalogue_names.py,scripts/bots/rerun_failed_ci.py'
+          guards='scripts/checks/check_proguard_serial_keep.py,scripts/checks/check_apk_signing_cert.py,scripts/checks/check_native_libs_present.py,scripts/checks/check_bundled_native_assets.py,scripts/checks/check_glibc_floor.py,scripts/checks/check_jni_local_refs.py,scripts/checks/check_dc_process_isolation.py,scripts/checks/check_ci_success_gate.py,scripts/checks/check_flutter_setup_retried.py,scripts/checks/check_pr_issue_link.py,scripts/ci/fix_macho_symbol_order.py,scripts/release/sanitize_apple_store_notes.py,scripts/testing/bundle_tests.py,scripts/testing/filter_trivial_coverage.py,scripts/bots/beta_failure_alert.py,scripts/release/play_beta_cooldown.py,scripts/testing/report_inherited_failures.py,scripts/bots/export_support_matrix_catalog.py,scripts/checks/check_no_skipped_tests.py,scripts/checks/check_docs_links.py,scripts/checks/check_dependabot_gemfiles.py,scripts/bots/dependabot_failure_alert.py,scripts/checks/check_ruby_versions.py,scripts/checks/check_apt_mirror.py,scripts/ci/apt_mirror.py,scripts/ci/pull_image.py,scripts/demo_data/fetch_demo_db.py,scripts/bots/demo_package_age_alert.py,scripts/demo_data/fetch_published_manifest.py,scripts/bots/snapshot_downloads.py,scripts/checks/check_web_bundle.py,scripts/web/check_sqlite3_wasm_lock.py,scripts/web/check_junit_ran.py,scripts/web/serve_bundle.py,scripts/web/stage_hosted_site.py,scripts/bots/wiki_howto_index.py,scripts/datasets/geography/generate_country_names.py,scripts/datasets/site_catalogue/site_catalogue_intake.py,scripts/checks/check_scripts_index.py,scripts/datasets/equipment_catalogue/equipment_catalogue_intake.py,scripts/datasets/species_names/check_catalogue_names.py,scripts/bots/rerun_failed_ci.py'
           python3 -m coverage run --include="$guards" \
             scripts/checks/check_proguard_serial_keep_test.py
           python3 -m coverage run --append --include="$guards" \
@@ -841,6 +841,8 @@ jobs:
             scripts/checks/check_scripts_index_test.py
           python3 -m coverage run --append --include="$guards" \
             scripts/ci/apt_mirror_test.py
+          python3 -m coverage run --append --include="$guards" \
+            scripts/ci/pull_image_test.py
           python3 -m coverage run --append --include="$guards" \
             scripts/bots/dependabot_failure_alert_test.py
           python3 -m coverage run --append --include="$guards" \
@@ -1114,15 +1116,18 @@ jobs:
           submodules: true
 
       - name: Start MinIO, open to every origin and refusing this one
+        # Docker Hub refuses some shared runner addresses, so the pull goes
+        # through a mirror first.
         run: |
-          docker run -d --name minio -p 9000:9000 \
+          image="$(python3 scripts/ci/pull_image.py "$MINIO_IMAGE")"
+          docker run -d --pull=never --name minio -p 9000:9000 \
             -e MINIO_ROOT_USER -e MINIO_ROOT_PASSWORD \
             -e MINIO_API_CORS_ALLOW_ORIGIN='*' \
-            "$MINIO_IMAGE" server /data
-          docker run -d --name minio-nocors -p 9001:9000 \
+            "$image" server /data
+          docker run -d --pull=never --name minio-nocors -p 9001:9000 \
             -e MINIO_ROOT_USER -e MINIO_ROOT_PASSWORD \
             -e MINIO_API_CORS_ALLOW_ORIGIN='https://example.invalid' \
-            "$MINIO_IMAGE" server /data
+            "$image" server /data
           for port in 9000 9001; do
             for attempt in $(seq 1 30); do
               if curl -sf "http://localhost:$port/minio/health/live" > /dev/null; then
@@ -1253,11 +1258,14 @@ jobs:
           submodules: true
 
       - name: Start MinIO, open to every origin
+        # Docker Hub refuses some shared runner addresses, so the pull goes
+        # through a mirror first.
         run: |
-          docker run -d --name minio -p 9000:9000 \
+          image="$(python3 scripts/ci/pull_image.py "$MINIO_IMAGE")"
+          docker run -d --pull=never --name minio -p 9000:9000 \
             -e MINIO_ROOT_USER -e MINIO_ROOT_PASSWORD \
             -e MINIO_API_CORS_ALLOW_ORIGIN='*' \
-            "$MINIO_IMAGE" server /data
+            "$image" server /data
           for attempt in $(seq 1 30); do
             if curl -sf http://localhost:9000/minio/health/live > /dev/null; then
               break
@@ -1381,6 +1389,19 @@ jobs:
             --junitxml="$RUNNER_TEMP/stream.xml"
           # MinIO is up here, so nothing may skip.
           python3 scripts/web/check_junit_ran.py stream "$RUNNER_TEMP/stream.xml"
+
+      - name: Save media downloads in three browsers
+        env:
+          MINIO_ENDPOINT: http://localhost:9000
+          MINIO_ACCESS_KEY: ${{ env.MINIO_ROOT_USER }}
+          MINIO_SECRET_KEY: ${{ env.MINIO_ROOT_PASSWORD }}
+        # Issue #4169: sharing media from a browser follows signed links or
+        # saves a file staged in private storage.
+        run: |
+          xvfb-run -a python3 -m pytest scripts/web/media_download_test.py -v -rP \
+            --junitxml="$RUNNER_TEMP/download.xml"
+          # MinIO is up here, so nothing may skip.
+          python3 scripts/web/check_junit_ran.py download "$RUNNER_TEMP/download.xml"
 
       - name: Keep the server log
         if: failure()

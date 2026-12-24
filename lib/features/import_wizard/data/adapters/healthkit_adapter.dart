@@ -495,6 +495,9 @@ class HealthKitAdapter implements ImportSourceAdapter {
     );
 
     final importedDiveIds = <String>[];
+    // Dives a workout was merged into, which take the import's tags (issue
+    // #5731). Time corrections stay out: they add no data to the dive.
+    final mergedDiveIds = <String>[];
 
     // Fill a draft or plan, or join a downloaded dive (issue #637). A row
     // whose fill or merge fails imports as new instead, so the workout is
@@ -533,6 +536,7 @@ class HealthKitAdapter implements ImportSourceAdapter {
                     DiveConsolidationService(_diveRepository))
                 .apply(targetDiveId: match.diveId, secondaryDiveIds: [dive.id]);
             consolidated++;
+            mergedDiveIds.add(match.diveId);
           } catch (_) {
             // The workout is saved; it stays a dive of its own.
             importedDiveIds.add(dive.id);
@@ -603,6 +607,7 @@ class HealthKitAdapter implements ImportSourceAdapter {
       importedDiveIds: importedDiveIds,
       // A corrected time can move a dive into a recorded track.
       updatedExistingDiveIds: correctedDiveIds,
+      mergedOrReplacedDiveIds: mergedDiveIds,
       notices: [?numberConflict],
     );
   }

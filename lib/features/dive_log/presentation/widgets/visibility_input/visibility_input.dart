@@ -5,6 +5,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/visibility_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/visibility_input/visibility_entry.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/forms/enum_picker_row.dart';
 import 'package:submersion/shared/widgets/forms/form_row.dart';
 
 /// The dive edit form's visibility input (issue #3226): a band pick or a
@@ -34,9 +35,13 @@ class VisibilityInput extends StatefulWidget {
   final ValueChanged<String> onPreciseChanged;
   final VisibilityBand? band;
   final ValueChanged<VisibilityBand?> onBandChanged;
+
+  /// What is held that the input cannot say itself: a picked band's range,
+  /// the band a distance falls in, or, in Range with no band, a value no band
+  /// stands for. Shown under the input, or as the row's value for the last.
   final String? caption;
 
-  /// The visibility scale the chips and captions read on, and where it
+  /// The visibility scale the bands and captions read on, and where it
   /// comes from (issue #5543), e.g. "Tropical scale (from trip)". Null shows
   /// nothing.
   final String? scaleLine;
@@ -67,6 +72,13 @@ class _VisibilityInputState extends State<VisibilityInput> {
   Widget build(BuildContext context) {
     final l10n = context.l10n;
     final label = l10n.diveLog_edit_label_visibility;
+    // A caption with no band picked is a value no band stands for (a distance
+    // or an imported range): the Range row shows it as its value, where
+    // "Not set" would misread.
+    final unlisted =
+        widget.mode == VisibilityInputMode.range && widget.band == null
+        ? widget.caption
+        : null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -89,23 +101,16 @@ class _VisibilityInputState extends State<VisibilityInput> {
             inputValidator: widget.inputValidator,
             onChanged: widget.onPreciseChanged,
           ),
-          VisibilityInputMode.range => FormRow.custom(
+          VisibilityInputMode.range => EnumPickerRow<VisibilityBand>(
             key: const ValueKey('visibilityInput_range'),
             label: label,
-            child: Wrap(
-              alignment: WrapAlignment.end,
-              spacing: 6,
-              runSpacing: 6,
-              children: [
-                for (final b in VisibilityBand.values)
-                  ChoiceChip(
-                    label: Text(visibilityBandName(b, l10n)),
-                    selected: widget.band == b,
-                    onSelected: (selected) =>
-                        widget.onBandChanged(selected ? b : null),
-                  ),
-              ],
-            ),
+            value: widget.band,
+            unlistedValue: unlisted,
+            values: VisibilityBand.values,
+            displayName: (band) => visibilityBandName(band, l10n),
+            // Read when the pick is made, not when the sheet opened: the
+            // owner may have rebuilt this input under it meanwhile.
+            onChanged: (band) => widget.onBandChanged(band),
           ),
         },
         Padding(
@@ -119,7 +124,7 @@ class _VisibilityInputState extends State<VisibilityInput> {
             children: [
               Expanded(
                 child: Text(
-                  widget.caption ?? '',
+                  unlisted == null ? widget.caption ?? '' : '',
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
               ),

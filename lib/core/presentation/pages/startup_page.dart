@@ -14,6 +14,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:submersion/app.dart' show resolveAppLocale;
 import 'package:submersion/app.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/platform/browser_downloads.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/sync/changeset_log/local_only_tombstone_gc.dart';
 import 'package:submersion/core/services/sync/changeset_log/peer_cursor_store.dart';
@@ -1139,6 +1140,9 @@ class _StartupWrapperState extends State<StartupWrapper>
     // covers one that starts while the listing runs. Not awaited, and no
     // try/catch: the sweep logs and swallows every failure itself.
     unawaited(sweepLeftoverSyncTempFiles());
+    // Videos an earlier visit staged to download (issue #4169); nothing in
+    // the installed apps. It logs and swallows its own failures too.
+    unawaited(createBrowserDownloads().sweep());
 
     // The foreground launch is the one open allowed to compact: a rewrite
     // takes a while, and only here is there a screen to say so.

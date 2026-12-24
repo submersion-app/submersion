@@ -109,6 +109,16 @@ class MediaItemView extends ConsumerStatefulWidget {
   /// placeholder (a dive card falls back to another photo, then the map).
   final VoidCallback? onImageFailed;
 
+  /// Whether an image from the web fades in as its placeholder fades out.
+  /// The full-size viewers turn it off: they swap a thumbnail for the photo
+  /// once it has decoded, when either fade would still be under way (issue
+  /// #3338).
+  final bool fades;
+
+  /// Draws a photo that is slow to arrive in place of the tile that retries
+  /// on a tap, given what tries again. Nothing is drawn while it does.
+  final Widget Function(VoidCallback retry)? stillFetchingBuilder;
+
   /// Where the image sits in its box when [fit] crops it.
   final Alignment alignment;
 
@@ -122,6 +132,8 @@ class MediaItemView extends ConsumerStatefulWidget {
     this.onImageSize,
     this.onImageReady,
     this.onImageFailed,
+    this.fades = true,
+    this.stillFetchingBuilder,
     this.alignment = Alignment.center,
   });
 
@@ -247,12 +259,15 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
     final itemId = widget.item.id;
     final listener = ImageStreamListener(
       (info, _) {
-        if (!mounted || _sizeReportedFor == itemId) return;
-        _sizeReportedFor = itemId;
         final size = Size(
           info.image.width.toDouble(),
           info.image.height.toDouble(),
         );
+        // A listener is handed its own handle on the pixels, which stay in
+        // memory until it is let go.
+        info.dispose();
+        if (!mounted || _sizeReportedFor == itemId) return;
+        _sizeReportedFor = itemId;
         // A cached image answers synchronously, inside this build; the caller
         // may setState with the size, so it hears after the frame.
         // By then the view may have been rebuilt for another item: what was
@@ -699,6 +714,9 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
               resolved: true,
             ),
             placeholder: (_, _) => _loading(),
+            // The package's own durations, or none (see [fades]).
+            fadeInDuration: Duration(milliseconds: widget.fades ? 500 : 0),
+            fadeOutDuration: Duration(milliseconds: widget.fades ? 1000 : 0),
             errorWidget: (_, _, _) {
               _reportFailed(widget.item.id);
               return const UnavailableMediaPlaceholder(
@@ -714,6 +732,11 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
             ),
             resolved: true,
           ),
+          UnavailableData(kind: UnavailableKind.stillFetching)
+              when widget.stillFetchingBuilder != null =>
+            snapshot.connectionState == ConnectionState.done
+                ? widget.stillFetchingBuilder!(_retry)
+                : _loading(),
           UnavailableData(kind: UnavailableKind.stillFetching) =>
             GestureDetector(
               onTap: _retry,
@@ -726,19 +749,13 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
             ),
           // The viewer offers the ways back to a photo outside a limited
           // selection (spec 6.3); a grid tile has no room for buttons and
-          // shows the placeholder alone. Only the viewer sets the flag, and
-          // it lays this out in bounded height.
+          // shows the placeholder alone. Only the viewer sets the flag.
           UnavailableData(
             kind: UnavailableKind.accessDenied,
             limitedAccess: true,
           )
               when widget.showAccessActions =>
-            Column(
-              children: [
-                Expanded(child: UnavailableMediaPlaceholder(data: data)),
-                LimitedAccessActions(onChanged: _retry),
-              ],
-            ),
+            LimitedAccessPage(data: data, onChanged: _retry),
           UnavailableData() => UnavailableMediaPlaceholder(data: data),
         };
       },

@@ -6734,6 +6734,18 @@ class AppLocalizationsAr extends AppLocalizations {
   String get courses_label_cost => 'التكلفة';
 
   @override
+  String get courses_label_plannedCost => 'التكلفة المخططة';
+
+  @override
+  String courses_costFromTrip(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String get courses_costSetByTrip =>
+      'تكاليف الرحلة تحدد تكلفة هذه الدورة. لن يُحتسب ما تكتبه هنا.';
+
+  @override
   String get courses_label_location => 'الموقع';
 
   @override
@@ -23247,6 +23259,14 @@ class AppLocalizationsAr extends AppLocalizations {
       'توقف تجهيز الفيديو عندما انتقل Submersion إلى الخلفية. شارك مرة أخرى للبدء من جديد.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'لا يمكن لنافذة المتصفح هذه تخزين فيديو أثناء تنزيله. جرّب نافذة عادية (غير خاصة).';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'لا توجد مساحة تخزين كافية في المتصفح لتنزيل هذا الفيديو.';
+
+  @override
   String get media_overlayExport_action => 'تصدير مع الطبقات';
 
   @override
@@ -23307,7 +23327,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_overlayExport_noVideoHere =>
-      'تصدير الفيديو غير متاح على Linux';
+      'يتطلب تصدير مقاطع الفيديو برنامج ffmpeg مع x264. ثبّته ثم أعد المحاولة.';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {
@@ -29753,6 +29773,12 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_diveCount => 'عدد الغوصات';
+
+  @override
+  String get settings_conflict_field_divesEach => 'عدد الغوصات في كل وحدة';
+
+  @override
+  String get settings_conflict_field_tripCostId => 'بند التكلفة';
 
   @override
   String get settings_conflict_field_diveDetailLayout => 'تخطيط تفاصيل الغوصة';
@@ -40278,14 +40304,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'اختر المسافات المقيسة التي تُعدّ ممتازة أو جيدة أو متوسطة أو ضعيفة في غوصات هذه الرحلة. عند الحفظ يمكنك إعادة تقييم الغوصات التي قُيّمت بشريحة.';
+      'اختر المسافات المقيسة التي تُعدّ ممتازة أو جيدة أو متوسطة أو ضعيفة في غوصات هذه الرحلة. عند الحفظ يمكنك إعادة تقييم الغوصات التي قُيّمت بنطاق رؤية.';
 
   @override
   String get trips_visibilityReRate_title => 'إعادة تقييم الرؤية؟';
 
   @override
   String get trips_visibilityReRate_body =>
-      'قُيّمت بعض غوصات هذه الرحلة بشريحة رؤية على المقياس القديم. هل تريد إعادة تقييمها على المقياس الجديد؟';
+      'قُيّمت بعض غوصات هذه الرحلة بنطاق رؤية على المقياس القديم. هل تريد إعادة تقييمها على المقياس الجديد؟';
 
   @override
   String trips_visibilityReRate_line(
@@ -47541,6 +47567,10 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get media_unavailablePlaceholder_accessDenied =>
       'لا يوجد وصول إلى مكتبة الصور';
+
+  @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'لا يوجد وصول إلى هذا الملف';
 
   @override
   String get media_unavailablePlaceholder_limitedAccess =>
@@ -75023,7 +75053,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_edit_costFromPriceList => 'من قائمة أسعار المركز';
 
   @override
+  String diveLog_edit_costSetByPackage(String name, String amount) {
+    return '$name يحدد تكلفة هذه الغطسة ($amount). لن يُحتسب ما تكتبه هنا.';
+  }
+
+  @override
   String get diveLog_detail_label_cost => 'التكلفة';
+
+  @override
+  String get diveLog_detail_label_plannedCost => 'التكلفة المخططة';
+
+  @override
+  String diveLog_detail_costFrom(String name) {
+    return 'من $name';
+  }
 
   @override
   String get trips_detail_tab_costs => 'التكاليف';
@@ -75096,6 +75139,66 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trips_costs_errorLoading => 'تعذّر تحميل التكاليف';
 
   @override
+  String trips_costs_diveName(int number) {
+    return 'الغطسة $number';
+  }
+
+  @override
+  String get trips_costs_diveUnnumbered => 'غطسة';
+
+  @override
+  String trips_costs_divesUsedShort(int used, int covered, int left) {
+    return 'استُخدمت $used من $covered غطسات، المتبقي $left';
+  }
+
+  @override
+  String trips_costs_divesOver(int used, int covered) {
+    String _temp0 = intl.Intl.pluralLogic(
+      used,
+      locale: localeName,
+      other: '$used غطسة',
+      many: '$used غطسة',
+      few: '$used غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
+    );
+    return '$_temp0 على باقة من $covered';
+  }
+
+  @override
+  String trips_costs_moreAtCenter(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
+    );
+    return '$_temp0 أخرى مع هذا المركز';
+  }
+
+  @override
+  String trips_costs_packageDivesLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
+    );
+    return 'المتبقي من الباقات: $_temp0';
+  }
+
+  @override
+  String trips_costs_diveOnParentLine(String line, String trip) {
+    return 'ضمن $line، $trip';
+  }
+
+  @override
   String get trips_costs_sheetTitleNew => 'بند تكلفة جديد';
 
   @override
@@ -75121,6 +75224,101 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get trips_costs_quantityInvalid => 'أدخل كمية أكبر من صفر';
+
+  @override
+  String get trips_costs_divesEachLabel => 'الغطسات في كل واحدة';
+
+  @override
+  String get trips_costs_divesEachInvalid => 'أدخل عددًا صحيحًا، 1 أو أكثر';
+
+  @override
+  String trips_costs_divesEachFromPrice(int count) {
+    return 'استخدام $count من قائمة الأسعار';
+  }
+
+  @override
+  String trips_costs_divesInAll(int count, String amount) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستان',
+      one: 'غطسة واحدة',
+    );
+    return 'الإجمالي $_temp0، $amount للغطسة';
+  }
+
+  @override
+  String get trips_costs_divesRow => 'الغطسات';
+
+  @override
+  String trips_costs_divesUsed(int used, int covered, int left, String amount) {
+    return 'استُخدمت $used من $covered، المتبقي $left ($amount)';
+  }
+
+  @override
+  String trips_costs_divesReleased(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غطسة',
+      many: '$count غطسة',
+      few: '$count غطسات',
+      two: 'غطستين',
+      one: 'غطسة واحدة',
+    );
+    return 'سيؤدي الحفظ إلى تحرير $_temp0';
+  }
+
+  @override
+  String get trips_costs_chooseDives => 'غطسات هذه الباقة';
+
+  @override
+  String trips_costs_chooseCount(int ticked, int covered) {
+    return '$ticked من $covered';
+  }
+
+  @override
+  String get trips_costs_allUsed =>
+      'استُخدمت كل الغطسات. ألغِ تحديد واحدة لتبديلها.';
+
+  @override
+  String trips_costs_tooMany(int count) {
+    return 'ألغِ تحديد $count لتناسب الباقة';
+  }
+
+  @override
+  String get trips_costs_tickCenter => 'تحديد الغطسات مع هذا المركز';
+
+  @override
+  String trips_costs_ownCostSetAside(String amount) {
+    return 'لها تكلفة خاصة ($amount)، ولا تُحتسب ضمن باقة';
+  }
+
+  @override
+  String trips_costs_ownCostUntilPaid(String amount) {
+    return 'لها تكلفة خاصة ($amount)، تُحتسب حتى يتم الدفع';
+  }
+
+  @override
+  String trips_costs_onOtherLine(String name) {
+    return 'ضمن $name';
+  }
+
+  @override
+  String get trips_costs_noLoggedDives =>
+      'لا توجد غطسات مسجلة في هذه الرحلة بعد';
+
+  @override
+  String get trips_costs_useDives => 'استخدام هذه الغطسات';
+
+  @override
+  String get trips_costs_courseLabel => 'الدورة (اختياري)';
+
+  @override
+  String get trips_costs_noCourse => 'لا شيء';
 
   @override
   String get trips_costs_estimate_center => 'مركز الغوص';
@@ -76952,4 +77150,96 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'الولايات المتحدة';
+
+  @override
+  String get voiceActions_lastDive_today => 'اليوم';
+
+  @override
+  String get voiceActions_lastDive_yesterday => 'أمس';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'منذ $count يوم',
+      many: 'منذ $count يومًا',
+      few: 'منذ $count أيام',
+      two: 'منذ يومين',
+      one: 'منذ يوم واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return 'في $date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when في $site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text، $detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text.';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سجّلت $count غطسة هذا العام.',
+      many: 'سجّلت $count غطسة هذا العام.',
+      few: 'سجّلت $count غطسات هذا العام.',
+      two: 'سجّلت غطستين هذا العام.',
+      one: 'سجّلت غطسة واحدة هذا العام.',
+      zero: 'لم تسجّل أي غطسات هذا العام.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => 'لم تسجّل أي غطسات بعد.';
+
+  @override
+  String get voiceActions_locked =>
+      'Submersion مقفل. افتح التطبيق لرؤية غطساتك.';
+
+  @override
+  String get voiceActions_demoMode =>
+      'يعرض Submersion السجل التجريبي. افتح التطبيق لرؤية غطساتك.';
+
+  @override
+  String get voiceActions_unreadable =>
+      'لا يستطيع Submersion قراءة سجلك الآن. افتح التطبيق وحاول مرة أخرى.';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'لا يستطيع Siri قراءة سجل محفوظ في مجلد اخترته. افتح التطبيق لرؤية غطساتك.';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'افتح Submersion مرة واحدة لإكمال التحديث، ثم اسأل مجددًا.';
 }

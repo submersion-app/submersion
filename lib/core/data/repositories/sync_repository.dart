@@ -218,6 +218,7 @@ class SyncRepository {
     'equipmentSetItems': (table: 'equipment_set_items', pk: 'set_id'),
     'diveBuddies': (table: 'dive_buddies', pk: 'id'),
     'courseRequirementDives': (table: 'course_requirement_dives', pk: 'id'),
+    'tripCostDives': (table: 'trip_cost_dives', pk: 'id'),
     'diveTags': (table: 'dive_tags', pk: 'id'),
     'diveDiveTypes': (table: 'dive_dive_types', pk: 'id'),
     'diveCourses': (table: 'dive_courses', pk: 'id'),

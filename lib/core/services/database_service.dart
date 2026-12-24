@@ -24,6 +24,7 @@ import 'package:submersion/core/platform/browser_origin_storage.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/platform/sqlite/raw_sqlite.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_file_turn.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/restore_journal.dart';
@@ -1233,6 +1234,30 @@ class DatabaseService {
       rethrow;
     }
 
+    // A voice question may be reading the file from an engine of its own.
+    // Waiting for it is still a plain abort when it fails.
+    try {
+      await inDatabaseFileTurn(
+        destinationPath,
+        () => _swapInStaged(
+          stagingPath,
+          destinationPath,
+          onMigrationProgress: onMigrationProgress,
+        ),
+      );
+    } catch (_) {
+      await _bestEffortDelete(stagingPath);
+      rethrow;
+    }
+  }
+
+  /// The part of [_restore] that replaces the file at [destinationPath] with
+  /// the one at [stagingPath], from the journal entry to the reopen.
+  Future<void> _swapInStaged(
+    String stagingPath,
+    String destinationPath, {
+    void Function(int currentStep, int totalSteps)? onMigrationProgress,
+  }) async {
     // Settle whatever an EARLIER restore left aside, then open this restore's
     // journal entry. Both run before close(), so a failure here is a plain
     // abort with nothing to roll back and no database left closed. The order

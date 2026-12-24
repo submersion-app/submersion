@@ -24,6 +24,7 @@ import 'package:submersion/features/buddies/data/repositories/buddy_repository.d
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_name.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_badge.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_gear_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_bought_from_section.dart';
@@ -411,12 +412,7 @@ class _BuddyDetailContent extends ConsumerWidget {
 
     final bar = AppBar(
       title: Text(buddy.labelWithSuffix),
-      actions: [
-        host.lockButton(buddy),
-        // The favourite saves at once, locked (issue #5298).
-        BuddyFavoriteButton(buddyId: buddy.id, isFavorite: buddy.isFavorite),
-        _menu(context, ref),
-      ],
+      actions: [host.lockButton(buddy), _menu(context, ref)],
     );
     return host.editScaffold(
       record: stored,
@@ -451,6 +447,17 @@ class _BuddyDetailContent extends ConsumerWidget {
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
               ),
+              // The page's one star, beside the name (issue #6081). It saves
+              // at once, locked or not (issue #5298); a buddy not yet
+              // created has nothing to save it on, so its star is set in
+              // the open card and only shows here.
+              if (!_creating)
+                BuddyFavoriteButton(
+                  buddyId: buddy.id,
+                  isFavorite: buddy.isFavorite,
+                )
+              else if (buddy.isFavorite)
+                const BuddyFavoriteBadge(size: 24),
               RecordCardPencil(
                 cardTitle: BuddyCardId.header.localizedDisplayName(
                   context.l10n,
