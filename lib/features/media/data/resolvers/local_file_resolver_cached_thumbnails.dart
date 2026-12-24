@@ -15,11 +15,14 @@ extension _CachedThumbnails on LocalFileResolver {
   /// on a network share it saves the stat and the open.
   Future<MediaSourceData> _resolvePhotoThumbnail(
     MediaItem item,
-    LocalThumbnailCache thumbnails,
-  ) async {
+    LocalThumbnailCache thumbnails, {
+    required bool checksOrigin,
+  }) async {
     final hit = await thumbnails.cached(item);
     if (hit != null && !item.isOrphaned) {
-      _checkOriginOnce(item, hit, drop: () => thumbnails.remove(item));
+      if (checksOrigin) {
+        _checkOriginOnce(item, hit, drop: () => thumbnails.remove(item));
+      }
       return FileData(
         file: hit,
         originUntouched: true,
@@ -96,17 +99,20 @@ extension _CachedThumbnails on LocalFileResolver {
   Future<MediaSourceData?> _resolveVideoPoster(
     MediaItem item,
     VideoThumbnailService posters,
-    int maxDimension,
-  ) async {
+    int maxDimension, {
+    required bool checksOrigin,
+  }) async {
     final hit = await posters.cached(item, maxDimension: maxDimension);
     if (hit != null) {
       if (!item.isOrphaned) {
-        _checkOriginOnce(
-          item,
-          hit,
-          drop: () => posters.remove(item),
-          changed: () => posters.sourceChanged(item, hit),
-        );
+        if (checksOrigin) {
+          _checkOriginOnce(
+            item,
+            hit,
+            drop: () => posters.remove(item),
+            changed: () => posters.sourceChanged(item, hit),
+          );
+        }
         return _poster(hit, originUntouched: true);
       }
       // An orphaned row: its file decides, as for a photo, since the

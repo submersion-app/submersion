@@ -542,8 +542,8 @@ class _MediaItemViewState extends ConsumerState<MediaItemView> {
         ).resolve(
           widget.item,
           thumbnail: widget.thumbnail,
-          // In device pixels: the source returns as many as it is asked
-          // for, and the decode below never scales one up.
+          checksOrigin: widget.recordsMissing,
+          // In device pixels: the source returns as many as it is asked for.
           thumbnailTarget:
               (widget.targetSize ?? kDefaultThumbnailTarget) *
               (_pixelRatio ?? 1),

@@ -9,6 +9,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/media/data/services/media_source_resolver_registry.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/services/media_source_resolver.dart';
 import 'package:submersion/features/media/domain/value_objects/media_source_data.dart';
 import 'package:submersion/features/media/presentation/providers/cover_photo_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
@@ -27,7 +28,8 @@ import '../../../media/presentation/support/media_widget_harness.dart';
 import '../../../media_store/support/fake_local_file_resolver.dart';
 
 /// Serves a picture for every photo but those in [broken].
-class _SomeBroken extends FakeLocalFileResolver {
+class _SomeBroken extends FakeLocalFileResolver
+    implements UncheckedThumbnailResolver {
   _SomeBroken(this.broken, this.slow) : super(BytesData(bytes: onePixelPng()));
 
   final Set<String> broken;
@@ -48,6 +50,18 @@ class _SomeBroken extends FakeLocalFileResolver {
     MediaItem item, {
     required Size target,
   }) => resolve(item);
+
+  /// Items whose thumbnail was asked for without a look at the original.
+  final List<String> unchecked = [];
+
+  @override
+  Future<MediaSourceData> resolveThumbnailUnchecked(
+    MediaItem item, {
+    required Size target,
+  }) {
+    unchecked.add(item.id);
+    return resolve(item);
+  }
 }
 
 /// The photo a trip's locked header picks for itself while no cover is
@@ -65,9 +79,12 @@ void main() {
     updatedAt: at,
   );
   MediaItem photo(String id) => testMediaItem(id: id, diveId: 'd1');
+  MediaItem clip(String id) =>
+      testMediaItem(id: id, diveId: 'd1', mediaType: MediaType.video);
   final three = [photo('a'), photo('b'), photo('c')];
   final viewer = StateProvider<String>((ref) => 'ann');
   late CapturingMediaRepository repository;
+  late _SomeBroken resolver;
   setUp(() => repository = CapturingMediaRepository());
 
   Future<void> pump(
@@ -80,7 +97,7 @@ void main() {
     Set<String> broken = const {},
     Set<String> slow = const {},
   }) async {
-    final resolver = _SomeBroken(broken, slow);
+    resolver = _SomeBroken(broken, slow);
     // Not mediaTestApp: it installs a registry of its own, whose resolver
     // serves every photo alike.
     await tester.pumpWidget(
@@ -253,6 +270,22 @@ void main() {
       broken: {'mine'},
     );
     expect(repository.writes, [(id: 'mine', isOrphaned: true)]);
+  });
+
+  // A video's cached poster is drawn without its file, and the resolver
+  // then looks for the file and writes down what it finds.
+  testWidgets('an automatic video asks for no look at its file', (
+    tester,
+  ) async {
+    await pump(tester, automatic: [clip('v')]);
+    expect(shown(tester), 'v');
+    expect(resolver.unchecked, ['v']);
+  });
+
+  testWidgets('a chosen video is looked at as any other', (tester) async {
+    await pump(tester, chosenId: 'v', chosen: Future.value(clip('v')));
+    expect(shown(tester), 'v');
+    expect(resolver.unchecked, isEmpty);
   });
 
   // Each profile sees its own photos of a shared trip, so one's missing
