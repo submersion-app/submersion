@@ -1973,6 +1973,7 @@ class SyncService {
     // skipped below and the live row wins (clearing any local tombstone in the
     // merge heals a peer that already dropped the row on the buggy build).
     final contradictedByEntity = <String, Set<String>>{};
+    final sentComputers = <String, Set<String>>{};
     // toJson omits the inbound-only legacy sample entities, so they are
     // folded back in from the typed fields fromJson already parsed them
     // into, the way the adopt path does. Without them a peer below v183
@@ -2007,7 +2008,12 @@ class SyncService {
     );
     if (payloadScopes != null) {
       for (final rec in remotePayload.data.diveProfileEvents) {
-        _addScopeContradiction(contradictedByEntity, payloadScopes, rec);
+        _noteScopedEvent(
+          contradictedByEntity,
+          sentComputers,
+          payloadScopes,
+          rec,
+        );
       }
     }
 
@@ -2017,6 +2023,7 @@ class SyncService {
       remotePayload.exportedAt,
       pendingByEntity,
       contradictedByEntity,
+      sentComputers,
     );
     recordsApplied += deletionResult.recordsApplied;
     conflictsFound += deletionResult.conflictsFound;
@@ -3020,6 +3027,7 @@ class SyncService {
     // Each parent row's stamps, for the revived-parent check.
     final parentStamps = <String, Map<String, _ParentStamp>>{};
     final contradictedByEntity = <String, Set<String>>{};
+    final sentComputers = <String, Set<String>>{};
     final payloadScopes = _payloadEventScopes(deletions, baseExportedAt);
     final pass2Tables = <String>{
       for (final table in _baseApplyEntityFlags.keys)
@@ -3045,7 +3053,12 @@ class SyncService {
           (contradictedByEntity[table] ??= {}).add(id);
         }
         if (payloadScopes != null && table == 'diveProfileEvents') {
-          _addScopeContradiction(contradictedByEntity, payloadScopes, rec);
+          _noteScopedEvent(
+            contradictedByEntity,
+            sentComputers,
+            payloadScopes,
+            rec,
+          );
         }
       }
     }
@@ -3062,6 +3075,7 @@ class SyncService {
         baseExportedAt,
         pendingByEntity,
         contradictedByEntity,
+        sentComputers,
       );
       recordsApplied += delResult.recordsApplied;
       conflictsFound += delResult.conflictsFound;
@@ -3233,6 +3247,7 @@ class SyncService {
     // Each parent row's stamps, for the revived-parent check.
     final parentStamps = <String, Map<String, _ParentStamp>>{};
     final contradictedByEntity = <String, Set<String>>{};
+    final sentComputers = <String, Set<String>>{};
     final payloadScopes = _payloadEventScopes(deletions, baseExportedAt);
     progress.beginPass(1);
     await BaseJsonStreamReader().parse(
@@ -3255,7 +3270,12 @@ class SyncService {
           (contradictedByEntity[table] ??= {}).add(id);
         }
         if (payloadScopes != null && table == 'diveProfileEvents') {
-          _addScopeContradiction(contradictedByEntity, payloadScopes, rec);
+          _noteScopedEvent(
+            contradictedByEntity,
+            sentComputers,
+            payloadScopes,
+            rec,
+          );
         }
       },
     );
@@ -3272,6 +3292,7 @@ class SyncService {
         baseExportedAt,
         pendingByEntity,
         contradictedByEntity,
+        sentComputers,
       );
       recordsApplied += delResult.recordsApplied;
       conflictsFound += delResult.conflictsFound;
@@ -3403,16 +3424,27 @@ class SyncService {
     );
   }
 
+  /// Notes a live [event] of a payload that also holds event scopes: the
+  /// computer that recorded it, in [sentComputers] by dive, and whether the
+  /// payload contradicts itself about it.
+  ///
   /// Records [event] as contradicted when a scope in the same payload covers
   /// it. The publisher sends it live beside that scope, so it still holds
   /// it, and the same-payload rule the per-row path follows applies: the
   /// live row is the publisher's current truth and survives both the scope
   /// and the merge guard.
-  static void _addScopeContradiction(
+  static void _noteScopedEvent(
     Map<String, Set<String>> contradictedByEntity,
+    Map<String, Set<String>> sentComputers,
     EventScopeCoverage payloadScopes,
     Map<String, dynamic> event,
   ) {
+    if ((event['diveId'], event['computerId']) case (
+      final String diveId,
+      final String computerId,
+    )) {
+      (sentComputers[diveId] ??= {}).add(computerId);
+    }
     final id = recordIdForEntity('diveProfileEvents', event);
     if (id != null && payloadScopes.covers(event)) {
       (contradictedByEntity['diveProfileEvents'] ??= {}).add(id);
@@ -3539,6 +3571,7 @@ class SyncService {
     int remoteExportedAt,
     Map<String, Set<String>> pendingByEntity,
     Map<String, Set<String>> contradictedByEntity,
+    Map<String, Set<String>> sentComputers,
   ) async {
     var applied = 0;
     var conflicts = 0;
@@ -3584,6 +3617,7 @@ class SyncService {
                   pendingByEntity['diveProfileEvents'] ?? const <String>{},
               contradictedEventIds:
                   contradictedByEntity['diveProfileEvents'] ?? const <String>{},
+              sentComputers: sentComputers,
             );
             continue;
           }
