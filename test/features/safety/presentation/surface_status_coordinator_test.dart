@@ -219,6 +219,27 @@ void main() {
       expect(store.enabled, isFalse);
     });
 
+    test('ends when switched off while the dives cannot be read', () async {
+      await store.setEnabled(true);
+      await settled(coordinator.start);
+      await change(() async => throw StateError('closed'));
+      expect(bridge.log, ['start']);
+
+      await switchTo(false);
+
+      expect(bridge.log, ['start', 'end']);
+    });
+
+    test('ends when switched off while the dives are still read', () async {
+      await store.setEnabled(true);
+      await settled(coordinator.start);
+      await change(() => Completer<SurfaceStatus?>().future);
+
+      await switchTo(false);
+
+      expect(bridge.log, ['start', 'end']);
+    });
+
     test('is started once by a burst, and shows the latest', () async {
       await store.setEnabled(true);
       bridge.startGate = Completer<void>();

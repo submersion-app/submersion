@@ -153,9 +153,10 @@ can run too long by the hours between the zones.
 
 If you time a dive with your phone, set the phone to local time first. A dive
 timed on home time counts correctly only until the phone changes to local time,
-and can then show too little no-fly time. A dive with no position is read in your
-device's zone alone, so give it a site with a position before you fly across
-time zones.
+and can then show too little no-fly time. The same goes for a dive from Apple
+Health, which comes in on the clock your phone has at the import. A dive with no
+position is read in your device's zone alone, so give it a site with a position
+before you fly across time zones.
 
 ### On the Lock Screen, Home Screen and Apple Watch
 

@@ -113,6 +113,13 @@ class SurfaceStatusCoordinator {
     // activity show stays until the diver's own logbook is back.
     if (DemoModeGate.instance.isActive) return;
 
+    // Switched off, it goes whatever the dives say: they may be unreadable.
+    final bridge = _container.read(surfaceStatusBridgeProvider);
+    if (!_container.read(liveActivityStoreProvider).enabled) {
+      await _endActivity(bridge);
+      if (_disposed) return;
+    }
+
     // The value now, never its future: a query that keeps failing would hold
     // up every later pass. The listener brings the next value here.
     final current = _container.read(surfaceStatusProvider);
@@ -127,12 +134,17 @@ class SurfaceStatusCoordinator {
       use24Hour:
           _container.read(timeFormatProvider) == TimeFormat.twentyFourHour,
     );
-    final bridge = _container.read(surfaceStatusBridgeProvider);
     if (payload != _published && await bridge.publish(payload)) {
       _published = payload;
     }
     if (_disposed) return;
     await _updateActivity(bridge, status, payload);
+  }
+
+  Future<void> _endActivity(SurfaceStatusBridge bridge) async {
+    if (await bridge.presence() == LiveActivityPresence.none) return;
+    await bridge.end();
+    _shown = null;
   }
 
   Future<void> _updateActivity(

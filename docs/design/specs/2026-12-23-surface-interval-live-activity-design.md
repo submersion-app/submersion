@@ -154,7 +154,8 @@ dive in the future and drops the restriction.
   restriction runs long by the difference between the zones, as it did before.
 - **Known limit.** The phone's reading uses the zone it is in now, not the one it
   was in during the dive. A dive timed on home time is right until the phone
-  changes to local time; from then on it ends early, as it did before.
+  changes to local time; from then on it ends early, as it did before. So does a
+  dive from Apple Health, stored on the clock the phone had at the import.
 - The Live Activity tells one dive from the next by the site's reading alone, so
   landing in the west does not bring back one that was swiped away.
   `DiveWorkoutMapper` already does this for Apple Health, with
