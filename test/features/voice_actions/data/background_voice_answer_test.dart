@@ -11,6 +11,8 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/security/database_security_key_store.dart';
 import 'package:submersion/core/services/security/database_security_service.dart';
+import 'package:submersion/core/services/security/database_security_sidecar.dart';
+import 'package:submersion/core/services/sync/crypto/keyslots.dart';
 import 'package:submersion/features/demo_mode/data/demo_paths.dart';
 import 'package:submersion/features/voice_actions/data/background_voice_answer.dart';
 import 'package:submersion/features/voice_actions/domain/voice_answer.dart';
@@ -165,6 +167,37 @@ void main() {
       answer: mustNotRead,
     );
     expect(answer.kind, VoiceAnswerKind.locked);
+  });
+
+  test(
+    'an encrypted database its own setting does not know is locked',
+    () async {
+      // Not a SQLite header, beside the file that holds the key's wrapping.
+      File(dbPath)
+        ..createSync(recursive: true)
+        ..writeAsBytesSync(List.generate(4096, (i) => (i * 37 + 11) % 256));
+      await DatabaseSecuritySidecar.write(
+        dbPath,
+        const KeyslotFile(version: 1, libraryKeyId: 'kid-1', slots: []),
+      );
+      expect((await ask(answer: mustNotRead)).kind, VoiceAnswerKind.locked);
+    },
+  );
+
+  test('an answer is given even when the database will not close', () async {
+    await seedDatabase();
+    final release = Completer<void>();
+    addTearDown(
+      DatabaseService.instance.addBeforeCloseHook(() => release.future),
+    );
+    expect(await ask(answer: (_) async => fine), fine);
+    expect(DatabaseService.instance.databaseOrNull, isNotNull);
+
+    // Let that close finish before the next one starts.
+    release.complete();
+    while (DatabaseService.instance.databaseOrNull != null) {
+      await Future<void>.delayed(const Duration(milliseconds: 10));
+    }
   });
 
   test('a pending upgrade is left for the app to run', () async {

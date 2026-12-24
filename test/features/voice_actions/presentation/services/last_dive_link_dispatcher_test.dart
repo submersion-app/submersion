@@ -94,6 +94,15 @@ void main() {
     expect(opened, 2);
   });
 
+  test('a link that cannot be read does not stop the next one', () async {
+    dispatcher().setReady(true);
+    source.controller
+      ..addError(const FormatException('bad link'))
+      ..add(lastDiveLink);
+    await pumpEventQueue();
+    expect(opened, 1);
+  });
+
   test('a failed open does not stop the next link', () async {
     var now = DateTime(2026);
     dispatcher(

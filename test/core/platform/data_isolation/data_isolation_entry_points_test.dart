@@ -63,8 +63,10 @@ void main() {
       'lib/features/voice_actions/voice_entry_point.dart',
     ).readAsStringSync();
     final body = source.substring(indexIn(source, 'voiceActionMain('));
+    indexIn(body, 'isolate = installDataIsolation,');
+    indexIn(body, 'await answerVoiceArgument(args.firstOrNull);');
     expect(
-      indexIn(body, 'await installDataIsolation()'),
+      indexIn(body, 'await isolate()'),
       lessThan(indexIn(body, 'SharedPreferences.getInstance()')),
     );
   });
