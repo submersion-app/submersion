@@ -52,6 +52,9 @@ import 'blocked_network.dart';
 /// Network access is limited to this machine (test/helpers/blocked_network.dart):
 /// a request or socket to any other host fails with the URL or host, the same
 /// way in a file run alone and in a bundle.
+///
+/// `Directory.systemTemp` is a directory of this test process alone
+/// (test/helpers/private_system_temp.dart).
 void applyGlobalTestDefaults() {
   QualityScanScheduler.enabled = false;
   SensorSummaryScheduler.enabled = false;
