@@ -4,7 +4,7 @@ part of '../app_database_migrations.dart';
 extension DivePlanSeriesMigrations on AppDatabase {
   /// Idempotent creation of the v341 `dive_plan_series` table. Its
   /// `dive_plans(series_id)` index is in the canonical performance set,
-  /// which beforeOpen asserts on every open. Created even on a partial
+  /// which beforeOpen asserts on a full pass. Created even on a partial
   /// migration-test fixture that lacks `divers` or `dives`: `dive_plans`
   /// references this table, so without it nothing can write a plan there.
   /// Safe from both the v341 rung and the beforeOpen backstop.

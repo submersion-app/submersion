@@ -9,6 +9,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/lone_download_source_repair.dart';
 import 'package:submersion/core/database/source_duration_repair.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
@@ -18,6 +19,7 @@ import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
 import 'package:submersion/features/change_log/data/services/change_log_dependencies.dart';
 import 'package:submersion/features/change_log/data/services/change_log_record_planner.dart';
+import 'package:submersion/features/change_log/data/services/change_log_repair_undo.dart';
 import 'package:submersion/features/change_log/data/services/change_log_revert_documents.dart';
 import 'package:submersion/features/change_log/data/services/change_log_restored_dive_starts.dart';
 import 'package:submersion/features/change_log/data/services/change_log_restored_starting_switches.dart';
@@ -464,14 +466,30 @@ class ChangeLogRevertService {
             for (final item in applying)
               if (item.removesRecord) item.event,
           ], dependencies);
-          await _repairRestoredSources(applying);
+          // Undoing Repair database would otherwise repeat it here.
+          final undoesRepair = await revertsDatabaseRepair(
+            _repository,
+            plan.operationId,
+          );
+          if (!undoesRepair) await _repairRestoredSources(applying);
           await clearRestoredTankLabels(_db, applying);
           await removeRestoredStartingSwitches(_db, _sync, applying);
           // Raw SQL, which Drift's streams do not see.
-          if (await repairRestoredDiveStarts(_db, applying) > 0) {
+          if (!undoesRepair &&
+              await repairRestoredDiveStarts(_db, applying) > 0) {
             _db.notifyUpdates({TableUpdate.onTable(_db.dives)});
           }
           await clearRevertedReviews(_db, _sync, applying);
+          // A record an older build logged returns in the shape it had then;
+          // the data repairs bring it up to date (issue #6053).
+          if (!undoesRepair &&
+              applying.any(
+                (item) =>
+                    item.restoresRecord &&
+                    item.event.schemaVersion < _db.schemaVersion,
+              )) {
+            await RepairDebt.leaveToNextOpen(_db);
+          }
         });
         await _evictTrackGeometryOf(applying);
         await recordRevertedIncidentsShown(_db, applying);

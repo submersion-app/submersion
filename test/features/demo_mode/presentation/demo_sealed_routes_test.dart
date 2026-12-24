@@ -54,6 +54,10 @@ void main() {
       DemoSealedFeature.fileImport,
     );
     expect(demoSealedFeatureFor('/settings/backup'), DemoSealedFeature.backup);
+    expect(
+      demoSealedFeatureFor('/settings/repair-database'),
+      DemoSealedFeature.databaseFile,
+    );
     // The page the Photos & videos row opens, which the old
     // /settings/media-storage route now redirects to.
     expect(

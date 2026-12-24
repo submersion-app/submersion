@@ -77,7 +77,7 @@ const List<_Fold> _folds = [
 /// - a new link has no hlc, so the next sync's HLC backfill publishes it.
 ///
 /// Idempotent: a trigger whose body differs from this build's is replaced,
-/// so an install that made the earlier body gets this one on its next open.
+/// so an install that made the earlier body gets this one on its next full pass.
 /// Guarded on every table and column, since migration fixtures build
 /// partial schemas. Recursive triggers are on (the change log needs them),
 /// so clearing the columns fires the update trigger again; it does nothing
@@ -216,7 +216,7 @@ Future<int> foldArrivedLegacyOwners(
 /// triggers, and counts the links that made. [include] narrows the columns
 /// read and written. A table with none of them set, as every table is once
 /// the fold is done, is skipped before the schema reads and link counts:
-/// this runs on every open and after every apply.
+/// this runs on a full pass and after every apply.
 Future<int> _refold(
   AppDatabase db,
   String Function(_Fold fold, LegacyOwnerColumn c) value, {
@@ -268,7 +268,7 @@ Future<bool> _anyColumnSet(
 /// The rows of [fold]'s item table with one of [present] set. Each column
 /// gives its rowids from its own index; the same columns ORed in one WHERE
 /// read the whole table, which a column kept for an owner still to come
-/// would then cost every apply and every open.
+/// would then cost every apply and every full pass.
 String _anySet(_Fold fold, List<LegacyOwnerColumn> present) {
   final rowids = legacyOwnerSetRowids(fold.itemTable, [
     for (final c in present) c.column,

@@ -139,6 +139,41 @@ void main() {
       }
     });
 
+    test('takes a loopback test server over http only when allowed', () {
+      Map<String, Object?> at(String url) {
+        final water = _water();
+        water['asset'] = {'url': url, 'size': 1, 'sha256': _sha};
+        return _manifest(
+          waters: [water],
+          outlines: {'url': url, 'size': 1, 'sha256': _sha},
+        );
+      }
+
+      for (final url in [
+        'http://127.0.0.1:8765/a.pmtiles',
+        'http://localhost:8765/a.pmtiles',
+      ]) {
+        final manifest = LakePackManifest.parse(
+          jsonEncode(at(url)),
+          allowLoopbackHttp: true,
+        );
+        expect(manifest.waters.single.asset.url, Uri.parse(url));
+        expect(manifest.outlines!.url, Uri.parse(url));
+        expect(
+          () => _parse(at(url)),
+          _fails(LakePackManifestFailure.malformed),
+          reason: 'release builds stay on https: $url',
+        );
+      }
+      expect(
+        () => LakePackManifest.parse(
+          jsonEncode(at('http://example.org/a.pmtiles')),
+          allowLoopbackHttp: true,
+        ),
+        _fails(LakePackManifestFailure.malformed),
+      );
+    });
+
     test('rejects an asset that is not https or has a bad checksum', () {
       final plain = _water();
       plain['asset'] = {
@@ -254,6 +289,25 @@ void main() {
         _fails(LakePackManifestFailure.unsupportedFormat),
       );
       expect(hops.count, 1);
+    });
+
+    test('a loopback test pack is taken only when allowed', () async {
+      final water = _water();
+      water['asset'] = {
+        'url': 'http://127.0.0.1:8765/a.pmtiles',
+        'size': 1,
+        'sha256': _sha,
+      };
+      final source = jsonEncode(_manifest(waters: [water]));
+      final m = await LakePackManifest.parseOffIsolate(
+        source,
+        allowLoopbackHttp: true,
+      );
+      expect(m.waters.single.asset.url.host, '127.0.0.1');
+      await expectLater(
+        LakePackManifest.parseOffIsolate(source),
+        _fails(LakePackManifestFailure.malformed),
+      );
     });
 
     test('not JSON is malformed, also through the isolate', () async {
