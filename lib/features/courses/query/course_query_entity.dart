@@ -46,17 +46,38 @@ final courseQueryEntity = QueryEntity(
     _date('startDate', 'start_date'),
     _date('completionDate', 'completion_date'),
     _text('location', 'location'),
-    _text('instructorName', 'instructor_name'),
+    // Any instructor's name (issue #5728); a course with no entries yet, as
+    // an older version wrote it, has only its single-instructor column.
+    QueryField(
+      key: 'instructorName',
+      type: FieldType.text,
+      sql:
+          'COALESCE((SELECT group_concat(ci.name, char(10)) '
+          'FROM course_instructors ci WHERE ci.course_id = {r}.id), '
+          '{r}.instructor_name)',
+      emptySql:
+          "(NOT EXISTS (SELECT 1 FROM course_instructors ci "
+          "WHERE ci.course_id = {r}.id AND TRIM(COALESCE(ci.name, '')) != '') "
+          "AND ({r}.instructor_name IS NULL "
+          "OR TRIM({r}.instructor_name) = ''))",
+      labelKey: 'query_courses_instructorName',
+    ),
     _text('notes', 'notes'),
   ],
   relations: const [
+    // Any instructor linked to a buddy (issue #5728), or the single one of a
+    // course with no entries yet.
     QueryRelation(
       key: 'instructor',
       target: QuerySubject.buddies,
-      shape: RelationShape.fk,
-      joinSql: '{to}.id = {from}.instructor_id',
-      isMany: false,
+      shape: RelationShape.junction,
+      joinSql:
+          '({to}.id IN (SELECT ci.buddy_id FROM course_instructors ci '
+          'WHERE ci.course_id = {from}.id) '
+          'OR {to}.id = {from}.instructor_id)',
+      isMany: true,
       labelKey: 'query_courses_instructor',
+      tables: ['course_instructors'],
     ),
     // certifications.course_id is the truth since v288 (#2515);
     // courses.certification_id is only a representative.

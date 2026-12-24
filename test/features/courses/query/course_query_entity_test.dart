@@ -96,4 +96,46 @@ void main() {
     );
     expect(await ids('dives:any'), {'aow', 'tec'});
   });
+
+  // Several people taught a course (issue #5728): the name and the buddy
+  // match any of its entries, and a course an older version wrote, with no
+  // entries yet, still matches through its single-instructor columns.
+  group('instructors (#5728)', () {
+    setUp(() async {
+      Future<void> sql(String s) => db.customStatement(s);
+      await sql(
+        'INSERT INTO buddies (id, name, created_at, updated_at) '
+        "VALUES ('kim', 'Kim', $now, $now)",
+      );
+      await sql(
+        'INSERT INTO course_instructors (id, course_id, buddy_id, name, '
+        'role, sort_order, created_at, updated_at) VALUES '
+        "('e1', 'tec', NULL, 'Anna Lee', 'instructor', 0, $now, $now), "
+        "('e2', 'tec', 'kim', 'Marco Rossi', 'assistantInstructor', 1, "
+        '$now, $now)',
+      );
+      await sql("UPDATE courses SET instructor_name = 'Ian' WHERE id = 'aow'");
+    });
+
+    test('the name matches any entry', () async {
+      expect(await ids('instructorName ~ "Rossi"'), {'tec'});
+      expect(await ids('instructorName ~ "Anna"'), {'tec'});
+    });
+
+    test('a course with no entries matches its old single name', () async {
+      expect(await ids('instructorName ~ "Ian"'), {'aow'});
+    });
+
+    test('no name anywhere is none', () async {
+      await db.customStatement(
+        "UPDATE courses SET instructor_name = NULL WHERE id = 'aow'",
+      );
+      expect(await ids('instructorName:none'), {'aow'});
+    });
+
+    test('the buddy matches through any entry', () async {
+      expect(await ids('instructor.name = Kim'), {'tec'});
+      expect(await ids('instructor.name = Ian'), {'aow'});
+    });
+  });
 }
