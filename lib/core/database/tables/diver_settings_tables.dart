@@ -343,7 +343,7 @@ class DiverSettings extends Table {
       boolean().withDefault(const Constant(true))();
 
   /// Whether a trip with no chosen cover shows one of its own photos at the
-  /// top of its page (v466, issue #6062). Only this choice is stored, never
+  /// top of its page (v477, issue #6062). Only this choice is stored, never
   /// the photo.
   BoolColumn get autoTripCover => boolean().withDefault(const Constant(true))();
 

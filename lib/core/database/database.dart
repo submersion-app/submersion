@@ -388,7 +388,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 466;
+  static const int currentSchemaVersion = 477;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2214,11 +2214,16 @@ class AppDatabase extends _$AppDatabase {
     // move. Numbered 465: open #6014, #6043, #6045 and #6048 claim 463 and
     // #6018 464.
     465,
-    // v466: diver_settings.auto_trip_cover, whether a trip with no chosen
+    // v468: media_diver_dismissals.video_position_ms, a dismissed diver's
+    // moment in a video (issue #5887). A nullable column; the floor does
+    // not move. Numbered 468: open #6014, #6043, #6045, #6048 and #6065
+    // claim 463, #6018 464, #6064 466 and #6070 467.
+    468,
+    // v477: diver_settings.auto_trip_cover, whether a trip with no chosen
     // cover shows one of its own photos (issue #6062). Not null, default
-    // true; the floor does not move. Numbered 466: main holds 465, and open
-    // PRs claim 463 (#6014, #6043, #6045, #6048, #6065) and 464 (#6018).
-    466,
+    // true; the floor does not move. Numbered 477: main holds 468, and open
+    // PRs claim 467 and 469 to 476.
+    477,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

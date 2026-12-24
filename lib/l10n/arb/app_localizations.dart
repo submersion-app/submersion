@@ -15890,6 +15890,12 @@ abstract class AppLocalizations {
   /// **'None of the selected dives are missing conditions.'**
   String get diveLog_fetchConditions_noneNeededSelected;
 
+  /// Snackbar when the dives missing conditions across the logbook, or among imported dives, all lack a location
+  ///
+  /// In en, this message translates to:
+  /// **'The dives that are missing conditions have no site location or GPS fix.'**
+  String get diveLog_fetchConditions_noneLocated;
+
   /// Snackbar when the checked dives missing conditions all lack a location (issue #4329)
   ///
   /// In en, this message translates to:
@@ -96624,6 +96630,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 of them is not on this device.} other{{count} of them are not on this device.}}'**
   String speciesBatch_notOnDevice(int count);
+
+  /// Line in the Find species confirmation (issue #5887): how many of the photos and videos to look at already have their species found and are only checked for the divers in them.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of them is only checked for divers.} other{{count} of them are only checked for divers.}}'**
+  String speciesBatch_diversOnly(int count);
 
   /// No description provided for @speciesBatch_downloadThem.
   ///

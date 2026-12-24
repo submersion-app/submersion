@@ -28,6 +28,7 @@ import 'package:submersion/features/species_id/data/pack/species_pack_store.dart
 import 'package:submersion/features/species_id/domain/entities/pack_names.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_crop_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/diver_mark_repository.dart';
+import 'package:submersion/features/species_id/data/repositories/diver_track_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/identification_embedding_repository.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -322,6 +323,12 @@ final diverMarkRepositoryProvider = Provider<DiverMarkRepository>(
   (ref) => DiverMarkRepository(),
 );
 
+/// Each video's check for divers and its diver tracks, on this device
+/// (issue #5887).
+final diverTrackRepositoryProvider = Provider<DiverTrackRepository>(
+  (ref) => DiverTrackRepository(),
+);
+
 /// The crops of named identifications, synced with the logbook (issue
 /// #4876).
 final identificationCropRepositoryProvider =
@@ -446,6 +453,7 @@ final Provider<MediaIdentificationService> mediaIdentificationServiceProvider =
         embeddings: ref.watch(identificationEmbeddingRepositoryProvider),
         crops: ref.watch(identificationCropStoreProvider),
         divers: ref.watch(diverMarkRepositoryProvider),
+        diverTracks: ref.watch(diverTrackRepositoryProvider),
         resolveImage: (item) => identificationImageOf(ref, item),
         resolveVideo: (item) => ref.read(videoFileReaderProvider(item).future),
         // A scan the diver left carries on from a copy here (issue #5334).

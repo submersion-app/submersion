@@ -10185,6 +10185,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A kiválasztott merülések egyikéből sem hiányoznak a körülmények.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'A körülmények nélküli merüléseknek nincs helyszínkoordinátája vagy GPS-pozíciója.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'A kiválasztott, körülmények nélküli merüléseknek nincs helyszínkoordinátája vagy GPS-pozíciója.';
 
@@ -61772,6 +61776,16 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other: 'Ebből $count nincs ezen az eszközön.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Ebből $count csak búvárokra lesz átnézve.',
     );
     return '$_temp0';
   }

@@ -61,7 +61,7 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // #5940).
     await _assertDiveDetailOrderCustomisedColumn();
 
-    // v466 backstop: diver_settings.auto_trip_cover (issue #6062).
+    // v477 backstop: diver_settings.auto_trip_cover (issue #6062).
     await _assertAutoTripCoverColumn();
 
     // v360 backstop: diver_settings.show_country_flags (issue #4426).
