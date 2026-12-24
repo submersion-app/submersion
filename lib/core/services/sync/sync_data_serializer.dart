@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:collection/collection.dart' show IterableExtension;
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show listEquals, visibleForTesting;
@@ -9,6 +10,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/platform/compute/compute_jobs.dart';
 import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/core/data/repositories/sync_mark_status.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/trip_site_wish_identity.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
@@ -34,7 +36,9 @@ import 'package:submersion/core/services/sync/held_media_export.dart';
 import 'package:submersion/core/services/sync/held_media_store.dart';
 import 'package:submersion/core/services/sync/held_references.dart';
 import 'package:submersion/core/services/sync/legacy_wire_keys.dart';
+import 'package:submersion/core/services/sync/resend_marks.dart';
 import 'package:submersion/core/services/sync/settled_links.dart';
+import 'package:submersion/core/services/sync/settled_rows.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/core/services/sync/sync_json_weight.dart';
 import 'package:submersion/core/services/sync/sync_record_overlay.dart';
@@ -1203,6 +1207,77 @@ class SyncDataSerializer {
       uploadNonce: uploadNonce,
       epochId: epochId,
     );
+  }
+
+  /// [deletions] of rows of [settledRowKeys], with every row of the tables
+  /// they are from: one of those took the place of each row dropped, and a
+  /// deletion does not say which. Of links ([settledLinkKeys]), which can be
+  /// many, only the deletions and rows that [_linksKeptFor] matches. Null
+  /// when nothing is left to send.
+  Future<SyncPayload?> exportDroppedRows({
+    required String deviceId,
+    required List<DeletionLogData> deletions,
+    String? epochId,
+  }) async {
+    final byEntity = deletions.groupListsBy((d) => d.entityType);
+    final sent = <DeletionLogData>[];
+    final rows = <String, List<Map<String, dynamic>>>{};
+    for (final MapEntry(key: entity, value: gone) in byEntity.entries) {
+      if (settledLinkKeys.containsKey(entity)) {
+        final kept = await _linksKeptFor(entity, gone);
+        if (kept.isEmpty) continue;
+        rows[entity] = kept;
+        final clocks = {for (final row in kept) row['hlc']};
+        sent.addAll(gone.where((d) => clocks.contains(d.originHlc)));
+        continue;
+      }
+      sent.addAll(gone);
+      rows[entity] = entity == 'equipmentAttributes'
+          ? await _exportEquipmentAttributes(null)
+          : await _exportEquipmentComponents(null);
+    }
+    if (sent.isEmpty) return null;
+    final data = withoutHeldMedia(
+      SyncData.fromJson(rows),
+      await heldMediaIdsForExport(_db, holding: true),
+    );
+    return SyncPayload(
+      version: syncFormatVersion,
+      exportedAt: DateTime.now().millisecondsSinceEpoch,
+      deviceId: deviceId,
+      checksum: await checksumOfOffIsolate(data),
+      data: data,
+      deletions: _groupDeletions(sent),
+      epochId: epochId,
+    );
+  }
+
+  /// The links of [entityType] that may stand for ones in [gone] and that no
+  /// clock shows a peer to lack: those with the very clock of a dropped one,
+  /// or without one as it was. A link with a later clock goes out by that.
+  Future<List<Map<String, dynamic>>> _linksKeptFor(
+    String entityType,
+    List<DeletionLogData> gone,
+  ) async {
+    final table = _syncTableFor(entityType).actualTableName;
+    final clocks = {for (final d in gone) d.originHlc};
+    final ids = <String>{};
+    for (final chunk in clocks.slices(400)) {
+      final known = chunk.nonNulls.toList();
+      final where = [
+        if (known.isNotEmpty)
+          'hlc IN (${List.filled(known.length, '?').join(', ')})',
+        if (known.length < chunk.length) 'hlc IS NULL',
+      ].join(' OR ');
+      final found = await _db
+          .customSelect(
+            'SELECT id FROM $table WHERE $where',
+            variables: [for (final hlc in known) Variable.withString(hlc)],
+          )
+          .get();
+      ids.addAll([for (final row in found) row.read<String>('id')]);
+    }
+    return _withPendingChildren(entityType, const [], {entityType: ids});
   }
 
   /// Ordered table descriptors for a base snapshot, matching SyncData.toJson.
@@ -2687,7 +2762,7 @@ class SyncDataSerializer {
     final rows =
         await (_db.select(_db.syncRecords)..where(
               (t) =>
-                  t.syncStatus.equals('pending') &
+                  t.syncStatus.isIn(SyncMarkStatus.outgoing) &
                   t.entityType.isIn(parentGatedChildEntities),
             ))
             .get();
@@ -5693,7 +5768,7 @@ class SyncDataSerializer {
   /// Convergence does NOT depend on republishing these rows, and deliberately
   /// so: the survivor rule is deterministic, so every device that sees both
   /// tags performs the identical fold from its own copy. The repointed rows
-  /// are still marked pending, and a pending junction is now exported on its
+  /// are still marked for sending, and a marked junction is exported on its
   /// own ([parentGatedChildEntities]) without bumping the dive, which would
   /// risk clobbering a peer's newer edit to that dive under LWW.
   ///
@@ -5724,8 +5799,8 @@ class SyncDataSerializer {
     _tagIdAliases[loser] = survivor;
   }
 
-  /// Repoints [junction]'s links from [loser] to [survivor], each marked
-  /// pending. An item that carries both keeps the link with the lower id: a
+  /// Repoints [junction]'s links from [loser] to [survivor], each marked for
+  /// sending under a new clock ([markForResend]). An item that carries both keeps the link with the lower id: a
   /// device that meets both links after the fold settles them by id, and two
   /// devices that kept different ones would delete each other's. Without the
   /// repoint, deleting the loser would cascade every link away. No parent is
@@ -5757,7 +5832,6 @@ class SyncDataSerializer {
     };
     // Named so Drift refreshes the streams over this junction.
     final updates = {_tableNamed(table)};
-    final now = DateTime.now().millisecondsSinceEpoch;
     for (final row in moving) {
       final id = row.read<String>('id');
       final parentId = row.read<String>('parent_id');
@@ -5774,8 +5848,10 @@ class SyncDataSerializer {
           entityType: junction.syncEntity,
           recordId: dropped,
         );
-        replacedLinks.add(junction.syncEntity, [parentId, survivor]);
-        if (dropped == id) continue;
+        if (dropped == id) {
+          await markForResend(_db, junction.syncEntity, [rival]);
+          continue;
+        }
       }
       covered[parentId] = id;
       await _db.customUpdate(
@@ -5784,11 +5860,7 @@ class SyncDataSerializer {
         updates: updates,
         updateKind: UpdateKind.update,
       );
-      await _syncRepository.markRecordPending(
-        entityType: junction.syncEntity,
-        recordId: id,
-        localUpdatedAt: now,
-      );
+      await markForResend(_db, junction.syncEntity, [id], newClock: true);
     }
   }
 
@@ -5971,32 +6043,35 @@ class SyncDataSerializer {
       )..where((t) => t.tripId.isIn(tripIds))).get())
         (row.tripId, row.siteId): row,
     };
-    await _db.batch((batch) {
-      for (final MapEntry(key: pair, value: row) in incoming.entries) {
-        final rival = local[pair];
-        if (rival == null || rival.id == row.id) {
-          _upsertWish(batch, row);
-          continue;
+    // Together: a dropped id nobody remembers could not be removed later.
+    await _db.transaction(() async {
+      await _db.batch((batch) {
+        for (final MapEntry(key: pair, value: row) in incoming.entries) {
+          final rival = local[pair];
+          if (rival == null || rival.id == row.id) {
+            _upsertWish(batch, row);
+            continue;
+          }
+          final settled = settle(rival, row);
+          if (settled.id == rival.id) {
+            if (settled != rival) _upsertWish(batch, settled);
+            continue;
+          }
+          batch.customStatement(
+            'UPDATE sync_records SET record_id = ? '
+            "WHERE entity_type = 'tripSiteWishes' AND record_id = ? "
+            'AND NOT EXISTS (SELECT 1 FROM sync_records '
+            "WHERE entity_type = 'tripSiteWishes' AND record_id = ?)",
+            [settled.id, rival.id, settled.id],
+          );
+          batch.customStatement('DELETE FROM trip_site_wishes WHERE id = ?', [
+            rival.id,
+          ]);
+          _upsertWish(batch, settled);
         }
-        final settled = settle(rival, row);
-        if (settled.id == rival.id) {
-          if (settled != rival) _upsertWish(batch, settled);
-          continue;
-        }
-        batch.customStatement(
-          'UPDATE sync_records SET record_id = ? '
-          "WHERE entity_type = 'tripSiteWishes' AND record_id = ? "
-          'AND NOT EXISTS (SELECT 1 FROM sync_records '
-          "WHERE entity_type = 'tripSiteWishes' AND record_id = ?)",
-          [settled.id, rival.id, settled.id],
-        );
-        batch.customStatement('DELETE FROM trip_site_wishes WHERE id = ?', [
-          rival.id,
-        ]);
-        _upsertWish(batch, settled);
-      }
+      });
+      await ReplacedWishIds(_db).add(replaced);
     });
-    await ReplacedWishIds(_db).add(replaced);
     // A raw statement tells no watcher; the trip's Dives tab refreshes from
     // these.
     _db.notifyUpdates({TableUpdate.onTable(_db.tripSiteWishes)});
@@ -6623,10 +6698,10 @@ class SyncDataSerializer {
   ///
   /// Steps per row, so no step can fail the batch: the local copy of the
   /// pair takes the incoming bag when its bag clock is newer; the local
-  /// copy's sync mark, then the copy itself, move to the incoming id when
-  /// that is lower and no other row holds it, so a bag change made here and
-  /// not yet published still goes out; then the incoming row lands if
-  /// neither its pair nor its id is held.
+  /// copy moves to the incoming id when that is lower and no other row holds
+  /// it, without its sync mark; then the incoming row lands if neither its
+  /// pair nor its id is held. A bag change made here and not yet published
+  /// still goes out: [applySettlingLinks] marks the row the copies became.
   ///
   /// The bag has its own clock, `bag_hlc`. A row from a peer that does not
   /// know bags carries no bag key and lands with no bag clock, so any bag
@@ -6655,10 +6730,9 @@ class SyncDataSerializer {
         }
         final pair = [row.tripId, row.equipmentId, row.id, row.id];
         batch.customStatement(
-          "UPDATE sync_records SET record_id = ? "
-          "WHERE entity_type = 'tripEquipment' "
+          "DELETE FROM sync_records WHERE entity_type = 'tripEquipment' "
           'AND record_id IN ($localCopy)',
-          [row.id, ...pair],
+          pair,
         );
         batch.customStatement(
           'UPDATE trip_equipment SET id = ?, created_at = ? '
@@ -6793,23 +6867,53 @@ class SyncDataSerializer {
     _tickDivesForChild(entityType);
   }
 
-  /// The links that lost an id since [resendReplacedLinks] last ran.
-  final replacedLinks = ReplacedLinks();
+  /// What makes two rows of [entityType] the same, for the tables that keep
+  /// one of them.
+  static List<String>? _settledKeyOf(String entityType) =>
+      settledLinkKeys[entityType] ?? settledRowKeys[entityType];
 
-  /// Marks the rows that took the place of a dropped link for sync
-  /// ([ReplacedLinks.resend]). Call it after a pull.
-  Future<void> resendReplacedLinks() =>
-      replacedLinks.resend(_db, _syncRepository, tableOf: _tableNameFor);
+  /// Makes the marks of a finished pull ready for the publish; see
+  /// [settleResendMarks]. With [keepAwaited] false, a deletion whose
+  /// replacement did not come stops waiting for it.
+  Future<void> settlePullMarks({bool keepAwaited = true}) async {
+    await settleResendMarks(
+      _db,
+      _syncRepository,
+      keyOf: (entityType) {
+        final columns = _settledKeyOf(entityType);
+        final table = _tableNameFor(entityType);
+        return columns == null || table == null
+            ? null
+            : (table: table, columns: columns);
+      },
+    );
+    if (!keepAwaited) await clearAwaitedReplacements(_db);
+  }
 
-  /// Notes the link that [record] of [entityType] makes, whose id a peer's
-  /// deletion removed or refused, in [replacedLinks].
-  void noteDeletedLink(String entityType, Map<String, dynamic>? record) {
-    if (record == null) return;
-    replacedLinks.addRecord(entityType, _withTagAlias(record));
+  /// Notes what [record] of [entityType] stood for, whose id a peer's deletion
+  /// removed or refused. This device passes the deletion on, and a peer can
+  /// read it and not the row that took its place, which is in the file of
+  /// another device: one it has yet to download, or one from an app version
+  /// it cannot read. So that row is passed on too ([awaitReplacement]).
+  Future<void> noteDeletedRow(
+    String entityType,
+    Map<String, dynamic>? record,
+  ) async {
+    final columns = _settledKeyOf(entityType);
+    if (record == null || columns == null) return;
+    await awaitReplacement(
+      _db,
+      entityType,
+      deletedId: record['id'] as String,
+      key: keyValuesOf(
+        columns,
+        _withSchemaDefaults(entityType, _withTagAlias(record)),
+      ),
+    );
   }
 
   /// Runs [apply], which writes [records], and records what settling them
-  /// dropped. See [applySettlingLinks].
+  /// dropped, all of it or nothing. See [applySettlingLinks].
   Future<void> _settlingLinks(
     String entityType,
     List<Map<String, dynamic>> records,
@@ -6817,21 +6921,22 @@ class SyncDataSerializer {
   ) async {
     if (!settledLinkKeys.containsKey(entityType)) return apply();
     final links = [for (final record in records) _withTagAlias(record)];
-    await dropRetaggedLinks(_db, entityType, links);
-    await applySettlingLinks(
-      _db,
-      _syncRepository,
-      entityType,
-      links,
-      table: _syncTableFor(entityType).actualTableName,
-      relinked: {
-        for (final record in records)
-          if (_tagIdAliases.containsKey(record['tagId']))
-            if (record['id'] case final String id) id,
-      },
-      replaced: replacedLinks,
-      apply: apply,
-    );
+    await _db.transaction(() async {
+      await dropRetaggedLinks(_db, entityType, links);
+      await applySettlingLinks(
+        _db,
+        _syncRepository,
+        entityType,
+        links,
+        table: _syncTableFor(entityType).actualTableName,
+        relinked: {
+          for (final record in records)
+            if (_tagIdAliases.containsKey(record['tagId']))
+              if (record['id'] case final String id) id,
+        },
+        apply: apply,
+      );
+    });
   }
 
   /// The write behind [upsertRecord].
@@ -6954,18 +7059,10 @@ class SyncDataSerializer {
             );
         return;
       case 'equipmentAttributes':
-        await _db
-            .into(_db.equipmentAttributes)
-            .insertOnConflictUpdate(
-              EquipmentAttributeRow.fromJson(data).toCompanion(false),
-            );
+        await _upsertRecordsApply(entityType, [data]);
         return;
       case 'equipmentComponents':
-        await _db
-            .into(_db.equipmentComponents)
-            .insertOnConflictUpdate(
-              EquipmentComponentRow.fromJson(data).toCompanion(false),
-            );
+        await _upsertRecordsApply(entityType, [data]);
         return;
       case 'cylinderPairings':
         await _db
@@ -8214,26 +8311,32 @@ class SyncDataSerializer {
         );
         return;
       case 'equipmentAttributes':
-        await _db.batch(
-          (b) => b.insertAllOnConflictUpdate(
-            _db.equipmentAttributes,
-            records
-                .map(
-                  (r) => EquipmentAttributeRow.fromJson(r).toCompanion(false),
-                )
-                .toList(),
+        await applySettlingRows(
+          _db,
+          _syncRepository,
+          entityType,
+          records,
+          table: _db.equipmentAttributes,
+          write: (rows) => _db.batch(
+            (b) => b.insertAllOnConflictUpdate(_db.equipmentAttributes, [
+              for (final row in rows)
+                EquipmentAttributeRow.fromJson(row).toCompanion(false),
+            ]),
           ),
         );
         return;
       case 'equipmentComponents':
-        await _db.batch(
-          (b) => b.insertAllOnConflictUpdate(
-            _db.equipmentComponents,
-            records
-                .map(
-                  (r) => EquipmentComponentRow.fromJson(r).toCompanion(false),
-                )
-                .toList(),
+        await applySettlingRows(
+          _db,
+          _syncRepository,
+          entityType,
+          records,
+          table: _db.equipmentComponents,
+          write: (rows) => _db.batch(
+            (b) => b.insertAllOnConflictUpdate(_db.equipmentComponents, [
+              for (final row in rows)
+                EquipmentComponentRow.fromJson(row).toCompanion(false),
+            ]),
           ),
         );
         return;
@@ -12038,12 +12141,28 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
+  /// The rows of [entityType] waiting to be sent, whatever their clock. A row
+  /// [applySettlingRows] settled keeps the clock of the values it took, which
+  /// can lie below everything this device has published.
+  JoinedSelectStatement<HasResultSet, dynamic> _pendingIdsOf(
+    String entityType,
+  ) => _db.selectOnly(_db.syncRecords)
+    ..addColumns([_db.syncRecords.recordId])
+    ..where(
+      _db.syncRecords.entityType.equals(entityType) &
+          _db.syncRecords.syncStatus.isIn(SyncMarkStatus.outgoing),
+    );
+
   Future<List<Map<String, dynamic>>> _exportEquipmentAttributes(
     String? hlcSince,
   ) async {
     final query = _db.select(_db.equipmentAttributes);
     if (hlcSince != null) {
-      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+      query.where(
+        (t) =>
+            t.hlc.isBiggerThanValue(hlcSince) |
+            t.id.isInQuery(_pendingIdsOf('equipmentAttributes')),
+      );
     }
     final rows = await query.get();
     return rows.map((r) => r.toJson()).toList();
@@ -12054,7 +12173,11 @@ class SyncDataSerializer {
   ) async {
     final query = _db.select(_db.equipmentComponents);
     if (hlcSince != null) {
-      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+      query.where(
+        (t) =>
+            t.hlc.isBiggerThanValue(hlcSince) |
+            t.id.isInQuery(_pendingIdsOf('equipmentComponents')),
+      );
     }
     final rows = await query.get();
     return rows.map((r) => r.toJson()).toList();

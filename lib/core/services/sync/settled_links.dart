@@ -3,6 +3,7 @@ import 'package:drift/drift.dart' show Variable;
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/tag_scope_tables.dart';
+import 'package:submersion/core/services/sync/resend_marks.dart';
 
 /// The columns that make a link, by sync entity, for every synced table that
 /// gives a link an id of its own and keeps one row per link. Such a table
@@ -35,7 +36,7 @@ const Map<String, List<String>> settledLinkKeys = {
   'equipmentSetCylinderConfigs': ['set_id', 'config_id'],
 };
 
-typedef _Row = ({String id, String? hlc});
+typedef _Row = ({String id, String? hlc, int? createdAt});
 
 /// Writes incoming links of [entityType], one of [settledLinkKeys] kept in
 /// [table], with [apply] and logs a deletion for every id the settling
@@ -43,12 +44,17 @@ typedef _Row = ({String id, String? hlc});
 /// that made it, and a new device reads the link back from there after it is
 /// removed.
 ///
+/// The surviving row takes the latest clock of the copies it stands for, so
+/// that a removal of an older one does not take a link made since. Each
+/// deletion is dated with the clock its row had, or without one with the time
+/// it was made: a later copy under that id, say with a packed item's bag,
+/// still arrives and is settled in turn.
+///
 /// The surviving row has to reach every device the deletion reaches, or a
-/// device holding only the dropped id would lose the link. It is therefore
-/// noted in [replaced]. One that is not what its own device published gets a
-/// clock and is marked for sync at once: a row of this device with no clock
-/// (one a migration made, never published by itself), or one in [relinked],
-/// whose tag this device replaced as it arrived.
+/// device holding only the dropped id would lose the link, so it is marked
+/// for sending ([markForResend]). One in [relinked], whose tag this device
+/// replaced as it arrived, is not what its own device published and also
+/// needs a new clock.
 Future<void> applySettlingLinks(
   AppDatabase db,
   SyncRepository sync,
@@ -56,21 +62,20 @@ Future<void> applySettlingLinks(
   List<Map<String, dynamic>> records, {
   required String table,
   required Set<String> relinked,
-  required ReplacedLinks replaced,
   required Future<void> Function() apply,
 }) async {
   final columns = settledLinkKeys[entityType]!;
 
   final idsByLink = <String, Set<String>>{};
-  final linkByKey = <String, List<String>>{};
+  final links = <List<String>>[];
   for (final record in records) {
     final link = _linkOf(columns, record);
     final id = record['id'];
     if (id is! String || link == null) continue;
     (idsByLink[_linkKey(link)] ??= {}).add(id);
-    linkByKey[_linkKey(link)] = link;
+    links.add(link);
   }
-  final values = _valuesOf(columns, linkByKey.values);
+  final values = _valuesOf(columns, links);
   final before = await _heldRows(db, table, columns, values);
   final contested = {
     for (final MapEntry(key: link, value: ids) in idsByLink.entries)
@@ -78,84 +83,82 @@ Future<void> applySettlingLinks(
         link: all,
   };
 
+  final copies = [
+    for (final record in records)
+      if (record['id'] case final String id)
+        if (_linkOf(columns, record) case final link?)
+          (
+            link: _linkKey(link),
+            row: (
+              id: id,
+              hlc: record['hlc'] as String?,
+              createdAt: record['createdAt'] as int?,
+            ),
+          ),
+    for (final MapEntry(key: link, value: row) in before.entries)
+      if (idsByLink.containsKey(link)) (link: link, row: row),
+  ];
+  // The latest copy of each link and of each id.
+  final latest = <String, _Row>{};
+  final latestOfId = <String, _Row>{};
+  for (final (:link, :row) in copies) {
+    latest.update(link, (held) => _laterOf(held, row), ifAbsent: () => row);
+    latestOfId.update(
+      row.id,
+      (held) => _laterOf(held, row),
+      ifAbsent: () => row,
+    );
+  }
+  // Some of these tables leave a row they already have as it is, its clock
+  // included.
+  final outdated = {
+    for (final MapEntry(key: link, value: row) in before.entries)
+      if (latest[link] case final newest? when _isLater(newest, row)) link,
+  };
+
   await apply();
-  if (contested.isEmpty) return;
+  if (contested.isEmpty && outdated.isEmpty) return;
 
   final after = await _heldRows(db, table, columns, values);
+  for (final link in {...contested.keys, ...outdated}) {
+    final (kept, newest) = (after[link], latest[link]!);
+    if (kept == null || !_isLater(newest, kept)) continue;
+    await db.customStatement('UPDATE $table SET hlc = ? WHERE id = ?', [
+      newest.hlc,
+      kept.id,
+    ]);
+  }
   final dropped = <String>{};
+  final asPublished = <String>[];
   final unknownElsewhere = <String>[];
   for (final MapEntry(key: link, value: ids) in contested.entries) {
     final kept = after[link];
     // Refused altogether: nothing was settled.
     if (kept == null) continue;
-    replaced.add(entityType, linkByKey[link]!);
     dropped.addAll(ids.where((id) => id != kept.id));
-    final neverPublished = kept.hlc == null && before[link]?.id == kept.id;
-    if (neverPublished || relinked.contains(kept.id)) {
-      unknownElsewhere.add(kept.id);
-    }
+    (relinked.contains(kept.id) ? unknownElsewhere : asPublished).add(kept.id);
   }
-  await sync.logDeletions(entityType: entityType, recordIds: dropped);
-  await sync.markRecordsPending(
-    entityType: entityType,
-    recordIds: unknownElsewhere,
-    localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
-  );
+  for (final id in dropped) {
+    final (id: _, :hlc, :createdAt) = latestOfId[id]!;
+    await sync.logDeletion(
+      entityType: entityType,
+      recordId: id,
+      deletedAt: hlc == null ? createdAt : null,
+      relayed: true,
+      originHlc: hlc,
+    );
+    // Its deletion may have met it first, and it is no longer here to send.
+    await sync.clearConflict(entityType: entityType, recordId: id);
+  }
+  await markForResend(db, entityType, asPublished);
+  await markForResend(db, entityType, unknownElsewhere, newClock: true);
 }
 
-/// The links that lost one of their ids in this device's pull. A peer can
-/// read the deletion of that id in one file and not the row that took its
-/// place, which is in the file of another device: one it has yet to
-/// download, or one from an app version it cannot read. So whoever passes a
-/// deletion on passes the row on too.
-class ReplacedLinks {
-  final _links = <String, Map<String, List<String>>>{};
+/// Whether [a] has a later clock than [b]. Sync writes canonical, padded
+/// clocks, which order as strings.
+bool _isLater(_Row a, _Row b) => (a.hlc ?? '').compareTo(b.hlc ?? '') > 0;
 
-  /// Notes the link of [entityType] that the values [link] make, in the order
-  /// of [settledLinkKeys].
-  void add(String entityType, List<String> link) =>
-      (_links[entityType] ??= {})[_linkKey(link)] = link;
-
-  /// Notes the link that [record] makes, if [entityType] is a link table.
-  void addRecord(String entityType, Map<String, dynamic> record) {
-    final columns = settledLinkKeys[entityType];
-    if (columns == null) return;
-    if (_linkOf(columns, record) case final link?) add(entityType, link);
-  }
-
-  void clear() => _links.clear();
-
-  /// Marks the row of every noted link that still stands for sync, and
-  /// forgets them all. The rows keep their clocks: nothing about the link
-  /// changed, and a newer clock would outrank a removal not read yet. Call it
-  /// after a pull, since a row marked before that ignores a removal the pull
-  /// has yet to read.
-  Future<void> resend(
-    AppDatabase db,
-    SyncRepository sync, {
-    required String? Function(String entityType) tableOf,
-  }) async {
-    final noted = {..._links};
-    _links.clear();
-    for (final MapEntry(key: entityType, value: links) in noted.entries) {
-      final columns = settledLinkKeys[entityType];
-      final table = tableOf(entityType);
-      if (columns == null || table == null) continue;
-      final held = await _heldRows(
-        db,
-        table,
-        columns,
-        _valuesOf(columns, links.values),
-      );
-      await sync.markRecordsPending(
-        entityType: entityType,
-        recordIds: [for (final link in links.keys) ?held[link]?.id],
-        localUpdatedAt: DateTime.now().millisecondsSinceEpoch,
-        stampClock: false,
-      );
-    }
-  }
-}
+_Row _laterOf(_Row a, _Row b) => _isLater(b, a) ? b : a;
 
 /// Drops this device's row of each tag link in [records] that has moved to
 /// another tag, so that the incoming one can take its place. A link moves
@@ -192,7 +195,7 @@ Future<void> dropRetaggedLinks(
 
 /// The values of [columns] in [record], or null when one is missing.
 List<String>? _linkOf(List<String> columns, Map<String, dynamic> record) {
-  final link = [for (final column in columns) record[_wireKey(column)]];
+  final link = keyValuesOf(columns, record);
   return link.every((value) => value is String) ? link.cast<String>() : null;
 }
 
@@ -239,7 +242,8 @@ Future<Map<String, _Row>> _heldRows(
     ].join(' AND ');
     final rows = await db
         .customSelect(
-          'SELECT id, hlc, ${columns.join(', ')} FROM $table WHERE $where',
+          'SELECT id, hlc, created_at, ${columns.join(', ')} '
+          'FROM $table WHERE $where',
           variables: [
             for (final chunk in combination)
               for (final value in chunk) Variable.withString(value),
@@ -250,6 +254,7 @@ Future<Map<String, _Row>> _heldRows(
       held[_linkKey([for (final c in columns) row.data[c]])] = (
         id: row.read<String>('id'),
         hlc: row.read<String?>('hlc'),
+        createdAt: row.read<int?>('created_at'),
       );
     }
   }
@@ -258,8 +263,3 @@ Future<Map<String, _Row>> _heldRows(
 
 /// Ids are uuids and slugs, none of which holds a line break.
 String _linkKey(List<Object?> link) => link.join('\n');
-
-String _wireKey(String column) => column.replaceAllMapped(
-  RegExp('_([a-z])'),
-  (match) => match[1]!.toUpperCase(),
-);

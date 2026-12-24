@@ -21,6 +21,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/o2_cell_readou
 import 'package:submersion/features/dive_log/presentation/widgets/profile_metric_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/profile_legend_config.dart';
 import 'package:submersion/core/constants/o2_cell_unit.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 /// Persistent dialog for chart toggle options.
@@ -375,8 +376,7 @@ class ChartOptionsDialog extends StatelessWidget {
     // Same checkbox rows as every other section: unchecking a cylinder hides
     // its gas-switch markers on the chart.
     if (config.hasTankListSection && config.tanks != null) {
-      final sortedTanks = [...config.tanks!]
-        ..sort((a, b) => a.order.compareTo(b.order));
+      final sortedTanks = config.tanks!.inGasOrder;
       final tankItems = <Widget>[];
 
       for (var i = 0; i < sortedTanks.length; i++) {
@@ -412,7 +412,7 @@ class ChartOptionsDialog extends StatelessWidget {
 
     // Tank Pressures section
     if (config.hasMultiTankPressure && config.tankPressures != null) {
-      final sortedTankIds = sortTankIdsByOrder(
+      final sortedTankIds = sortTankIdsByGas(
         config.tankPressures!.keys,
         config.tanks,
       );

@@ -25,8 +25,8 @@ void main() {
     'tripDayWeather': 'the id is made from the trip and the day',
     'siteTypeDiveTypes': 'a removal is an edit of the row, not a delete',
     'viewConfigs': 'a layout is replaced, never removed by itself',
-    'equipmentAttributes': 'the id of a built-in one is made from its key',
-    'equipmentComponents': 'the merge does not settle two ids for a part',
+    'equipmentAttributes': 'its values are settled too (settledRowKeys)',
+    'equipmentComponents': 'its values are settled too (settledRowKeys)',
   };
 
   test('every synced link table with an id of its own is listed, by its '
@@ -72,6 +72,81 @@ void main() {
     });
   });
 
+  /// The dive tags sent once a pull is over, by a serializer that knows
+  /// nothing of it: the app may have stopped since. Its watermark is above
+  /// every clock here but that of a row stamped since.
+  Future<List<Map<String, dynamic>>> sentLinks() async {
+    final serializer = SyncDataSerializer();
+    await serializer.settlePullMarks();
+    return (await serializer.exportChangeset(
+      deviceId: 'a',
+      hlcWatermark: '000000999999999:000000:a',
+      deletions: const [],
+    )).data.diveTags;
+  }
+
+  Map<String, dynamic> link(String id, {String tag = 'tag', int clock = 1}) => {
+    'id': id,
+    'diveId': 'dive',
+    'tagId': tag,
+    'createdAt': 1,
+    'hlc': '${'$clock'.padLeft(15, '0')}:000000:peer',
+  };
+
+  group('a deletion passed on takes the row that replaced it along', () {
+    setUp(() async {
+      await devices.insert('dives', {'id': 'dive'});
+      await devices.insert('tags', {'id': 'tag', 'applies_to_dives': 1});
+    });
+
+    test('when the two met here', () async {
+      await SyncDataSerializer().upsertRecords('diveTags', [link('w1')]);
+      await SyncDataSerializer().upsertRecords('diveTags', [link('w2')]);
+
+      expect([for (final row in await sentLinks()) row['id']], ['w1']);
+    });
+
+    test('when it came after the deletion, even in a later sync', () async {
+      await SyncDataSerializer().noteDeletedRow('diveTags', link('w2'));
+      expect(await sentLinks(), isEmpty);
+      await SyncDataSerializer().upsertRecords('diveTags', [link('w1')]);
+
+      expect([for (final row in await sentLinks()) row['id']], ['w1']);
+    });
+
+    test('but not on a device that publishes nothing', () async {
+      final serializer = SyncDataSerializer();
+      await serializer.noteDeletedRow('diveTags', link('w2'));
+      await serializer.settlePullMarks(keepAwaited: false);
+      await serializer.upsertRecords('diveTags', [link('w1')]);
+
+      expect(await sentLinks(), isEmpty);
+    });
+  });
+
+  test('a link is not dropped for one that could not be written', () async {
+    await devices.insert('dives', {'id': 'dive'});
+    for (final tag in ['tag', 'tag-b']) {
+      await devices.insert('tags', {
+        'id': tag,
+        'name': tag,
+        'applies_to_dives': 1,
+      });
+    }
+    final serializer = SyncDataSerializer();
+    await serializer.upsertRecords('diveTags', [link('w1')]);
+
+    await expectLater(
+      serializer.upsertRecords('diveTags', [
+        link('w1', tag: 'tag-b', clock: 2),
+        {...link('w9'), 'diveId': null},
+      ]),
+      throwsA(anything),
+    );
+
+    expect(await devices.ids('dive_tags', {'tag_id': 'tag'}), ['w1']);
+  });
+
   test('a link whose tag was replaced as it arrived is published when it '
       'takes the place of another', () async {
     final serializer = SyncDataSerializer();
@@ -95,22 +170,18 @@ void main() {
       [for (final d in gone) (d.entityType, d.recordId)],
       [('diveTags', 'w2')],
     );
-    expect(
-      await devices.ids('sync_records', {
-        'record_id': 'w1',
-        'sync_status': 'pending',
-      }),
-      hasLength(1),
-    );
+    // Under a clock of its own, given once the pull is over.
+    expect(await devices.ids('dive_tags', {'hlc': null}), isEmpty);
+    expect((await sentLinks()).single['id'], 'w1');
+    expect((await sentLinks()).single['hlc'], isNotNull);
   });
 
   test('links that meet no other leave no deletion behind', () async {
     final serializer = SyncDataSerializer();
     await devices.insert('dives', {'id': 'dive'});
     await devices.insert('tags', {'id': 'tag', 'applies_to_dives': 1});
-    final link = {'id': 'w1', 'diveId': 'dive', 'tagId': 'tag', 'createdAt': 1};
-    await serializer.upsertRecords('diveTags', [link]);
-    await serializer.upsertRecord('diveTags', link);
+    await serializer.upsertRecords('diveTags', [link('w1')]);
+    await serializer.upsertRecord('diveTags', link('w1'));
 
     expect(await devices.ids('dive_tags', const {}), ['w1']);
     expect(await SyncRepository().getAllDeletions(), isEmpty);

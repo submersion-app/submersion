@@ -95,6 +95,16 @@ class FakeNearbySyncEngine implements NearbySyncEngine {
     return delta!;
   }
 
+  /// What [exportDropped] answers for a peer last synced before [droppedAt].
+  SyncPayload? dropped;
+  DateTime? droppedAt;
+
+  @override
+  Future<SyncPayload?> exportDropped({required DateTime? since}) async {
+    final at = droppedAt;
+    return since == null || (at != null && at.isAfter(since)) ? dropped : null;
+  }
+
   /// How long [exportFull] takes, for tests of a slow first copy.
   Duration exportDelay = Duration.zero;
 

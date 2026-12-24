@@ -182,7 +182,8 @@ void main() {
 
     final change = changes.single as CylinderHandSetChange;
     expect(change.tankId, 'tank-0');
-    expect(change.cylinderNumber, 1);
+    // Its EAN50 lists after the 18/45 (issue #5806).
+    expect(change.cylinderNumber, 2);
     expect(change.field, CylinderHandSetField.gasMix);
     expect(change.storedValue, (50.0, 0.0));
     expect(change.parsedValue, (18.0, 45.0));
@@ -358,8 +359,8 @@ void main() {
   group(
     'a cylinder sharing its order is numbered as the dive page shows it',
     () {
-      // A cylinder the diver added sits at order 0 ahead of the computer's,
-      // so the page reads it as cylinder 1 and the computer's as cylinder 2.
+      // A cylinder the diver added shares order 0 with the computer's EAN50.
+      // The page lists by gas: the 18/45, the diver's EAN32, then the EAN50.
       Future<void> storeWithTwin(String marks) async {
         await db
             .into(db.diveTanks)
@@ -398,7 +399,7 @@ void main() {
             for (final c in changes.cast<CylinderHandSetChange>())
               (c.tankId, c.cylinderNumber),
           ],
-          [('tank-0', 2)],
+          [('tank-0', 3)],
         );
       });
 
@@ -406,7 +407,7 @@ void main() {
         await storeWithTwin('["gasMix"]');
         expect(
           [for (final c in await apply(parse())) (c.tankId, c.cylinderNumber)],
-          [('tank-0', 2)],
+          [('tank-0', 3)],
         );
       });
 
@@ -417,7 +418,7 @@ void main() {
             for (final c in await apply(parse(summaryPressures: false)))
               (c.tankId, c.field, c.cylinderNumber),
           ],
-          [('tank-0', CylinderHandSetField.startPressure, 2)],
+          [('tank-0', CylinderHandSetField.startPressure, 3)],
         );
       });
     },

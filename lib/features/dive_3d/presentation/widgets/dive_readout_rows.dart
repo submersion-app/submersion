@@ -30,18 +30,31 @@ class DiveReadoutLookups {
   final List<double?> depths;
   final List<double?> ttsSeconds;
 
-  /// One entry per tank in [Dive3dSceneData.tankPressures] order; null where
-  /// that tank logged no pressure samples.
-  final List<ProfileLookupOverPressure?> tankPressure;
+  /// Each cylinder that logged pressure samples, with its number on the dive
+  /// page, lowest first. A series of no cylinder the dive holds is numbered
+  /// on from the dive's own.
+  final List<({int number, ProfileLookupOverPressure pressure})> tankPressure;
 
   DiveReadoutLookups(this.data)
     : profile = ProfileLookup(data.times),
       depths = data.depths.cast<double?>(),
       ttsSeconds = data.ttsSeconds,
-      tankPressure = [
-        for (final points in data.tankPressures.values)
-          if (points.isEmpty) null else ProfileLookupOverPressure(points),
-      ];
+      tankPressure = _numberedPressures(data);
+}
+
+List<({int number, ProfileLookupOverPressure pressure})> _numberedPressures(
+  Dive3dSceneData data,
+) {
+  var next = data.tankNumbers.length;
+  final numbers = {
+    for (final id in data.tankPressures.keys)
+      id: data.tankNumbers[id] ?? ++next,
+  };
+  return [
+    for (final MapEntry(key: id, value: points) in data.tankPressures.entries)
+      if (points.isNotEmpty)
+        (number: numbers[id]!, pressure: ProfileLookupOverPressure(points)),
+  ]..sort((a, b) => a.number.compareTo(b.number));
 }
 
 /// The single source of truth for what the tooltip, the scrub readout
@@ -119,11 +132,11 @@ List<ReadoutRow> diveReadoutRows({
     l10n.dive3d_metric_tts,
     tts == null ? null : '${(tts / 60).round()} min',
   );
-  for (var i = 0; i < lookups.tankPressure.length; i++) {
-    final bar = lookups.tankPressure[i]?.at(t);
+  for (final (:number, :pressure) in lookups.tankPressure) {
+    final bar = pressure.at(t);
     add(
       SceneMetric.tankPressure,
-      l10n.dive3d_readout_tank(i + 1),
+      l10n.dive3d_readout_tank(number),
       bar == null ? null : units.formatPressure(bar),
     );
   }

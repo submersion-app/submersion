@@ -46,6 +46,10 @@ class EquipmentAttributeFormSection extends StatelessWidget {
   /// Seller field for `retailer` (issue #5140), so the order holds.
   final Map<String, Widget> fieldOverrides;
 
+  /// Fields left out: a regulator set's, which its first stage has (issue
+  /// #5807).
+  final Set<String> hiddenKeys;
+
   const EquipmentAttributeFormSection({
     super.key,
     required this.type,
@@ -58,6 +62,7 @@ class EquipmentAttributeFormSection extends StatelessWidget {
     this.estimatedFrom = const {},
     this.onUseEstimate,
     this.fieldOverrides = const {},
+    this.hiddenKeys = const {},
   });
 
   EquipmentAttribute _base(String key) =>
@@ -72,6 +77,7 @@ class EquipmentAttributeFormSection extends StatelessWidget {
         .where(
           (d) =>
               d.group == group &&
+              !hiddenKeys.contains(d.key) &&
               attributeDependencyMet(d, (k) => values[k]?.valueText),
         )
         .toList();

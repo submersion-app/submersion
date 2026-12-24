@@ -255,6 +255,7 @@ class SettingsKeys {
   static const String overlayExportFace = 'overlay_export_face';
   static const String overlayExportProfile = 'overlay_export_profile';
   static const String overlayExportSpecies = 'overlay_export_species';
+  static const String overlayExportDivers = 'overlay_export_divers';
   static const String overlayExportSize = 'overlay_export_size';
   static const String overlayExportResolution = 'overlay_export_resolution';
   static const String overlayExportFaceX = 'overlay_export_face_x';
