@@ -6,10 +6,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/dropbox_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/google_drive_storage_provider.dart';
+import 'package:submersion/core/services/cloud_storage/icloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/read_only_cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/s3/s3_api_client.dart';
 import 'package:submersion/core/services/cloud_storage/s3/s3_config.dart';
@@ -84,6 +86,7 @@ void main() {
     // Before reading credentials or opening a connection.
     test('S3', () => _expectWritesRefused(S3StorageProvider()));
     test('WebDAV', () => _expectWritesRefused(WebDavStorageProvider()));
+    test('iCloud', () => _expectWritesRefused(ICloudStorageProvider()));
     test(
       'Google Drive',
       () => _expectWritesRefused(GoogleDriveStorageProvider()),
@@ -108,6 +111,21 @@ void main() {
     expect(await wrapped.fileExists(up.fileId), isTrue);
     expect((await wrapped.getFileInfo(up.fileId))!.name, 'a.json');
     expect(wrapped.providerId, store.providerId);
+    expect(wrapped.providerName, store.providerName);
+    expect(await wrapped.getUserEmail(), await store.getUserEmail());
+
+    final dir = await Directory.systemTemp.createTemp('view_only_store');
+    addTearDown(() => dir.delete(recursive: true));
+    final file = File(p.join(dir.path, 'a.json'));
+    await wrapped.downloadToFile(up.fileId, file.path);
+    expect(await file.readAsBytes(), [7]);
+
+    store.available = false;
+    expect(await wrapped.isAvailable(), isFalse);
+    await wrapped.signOut();
+    expect(store.authenticated, isFalse);
+    await wrapped.authenticate();
+    expect(store.authenticated, isTrue);
   });
 
   group('WebDAV', () {

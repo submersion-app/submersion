@@ -125,6 +125,55 @@ void main() {
       expect(DateTime.now().difference(last).inMinutes, 0);
     });
 
+    test(
+      'counts from the first partial update when none has finished',
+      () async {
+        final tablet = await fleet.device();
+        await tablet.addDive('t');
+        await tablet.publishFullCopy();
+        final parts = {
+          for (final f in await fleet.store.listFiles())
+            if (f.name.contains(await tablet.id()) && f.name.contains('.base.'))
+              f.name: await fleet.store.downloadFile(f.id),
+        };
+        await removeParts(tablet);
+        expect((await browser.sync()).behind, ViewOnlyBehind.incomplete);
+        expect(await browser.lastComplete(), isNull);
+        await browser.leaveStrayDive();
+        for (final MapEntry(key: name, value: bytes) in parts.entries) {
+          await fleet.store.uploadFile(bytes, name);
+        }
+        await browser.db
+            .customStatement('UPDATE sync_peer_cursors SET updated_at = ?', [
+              DateTime.now()
+                  .subtract(const Duration(days: 22))
+                  .millisecondsSinceEpoch,
+            ]);
+
+        expectUpToDate(await browser.sync());
+
+        expect(await browser.dives(), {'a', 'b', 't'});
+      },
+    );
+
+    test('does not wait for a retired device whose files are gone', () async {
+      final tablet = await fleet.device();
+      await tablet.addDive('t');
+      await tablet.sync();
+      await browser.sync();
+      await browser.leaveStrayDive();
+      await removeParts(tablet);
+      await fleet.store.uploadFile(
+        Uint8List.fromList(utf8.encode('{}')),
+        ChangesetLogLayout.retiredMarkerName(await tablet.id()),
+      );
+
+      await lastCompleteWas(const Duration(days: 22));
+      expectUpToDate(await browser.sync());
+
+      expect(await browser.dives(), isNot(contains('stray')));
+    });
+
     test('does not happen when a sync folds its own change into a new full '
         'copy', () async {
       await browser.sync();
@@ -303,6 +352,32 @@ void main() {
       expect(await browser.dives(), contains('t'));
     });
 
+    test('when one record cannot be applied, and undoes the rest', () async {
+      await browser.run(
+        () => trustedWrites(
+          TrustedWriter.sync,
+          () => browser.db.customStatement(
+            'CREATE TRIGGER refuse_b BEFORE INSERT ON dives '
+            "WHEN NEW.id = 'b' BEGIN SELECT RAISE(ABORT, 'refused'); END",
+          ),
+        ),
+      );
+      await phone.addDive('c');
+      await phone.sync();
+
+      final result = await browser.sync();
+
+      expect(result.behind, ViewOnlyBehind.incomplete);
+      // 'stray' shows the emptied library was put back, 'b' that the one
+      // refused is still the old row.
+      expect(await browser.dives(), containsAll(['a', 'b', 'stray']));
+      expect(await browser.lastComplete(), last, reason: 'not complete');
+
+      await browser.db.customStatement('DROP TRIGGER refuse_b');
+      expectUpToDate(await browser.sync());
+      expect(await browser.dives(), {'a', 'b', 'c'});
+    });
+
     test('and downloads no full copy when files are missing', () async {
       final tablet = await fleet.device();
       await tablet.addDive('t');
@@ -430,6 +505,42 @@ void main() {
 
     expect(result.status, SyncResultStatus.awaitingPassphrase);
     expect(await browser.dives(), isEmpty);
+  });
+
+  test('a library locked after the first update asks for the passphrase, and '
+      'stays on screen', () async {
+    await browser.sync();
+    final name = ChangesetLogLayout.manifestName(await phone.id());
+    await fleet.store.uploadFile(
+      await SyncEnvelope.seal(
+        plaintext: Uint8List.fromList(utf8.encode('{}')),
+        dataKey: SecretKey(List<int>.generate(32, (i) => i)),
+        libraryKeyId: '8f14e45f-ceea-467f-ab37-a10a8d5f4c11',
+        filename: name,
+      ),
+      name,
+    );
+
+    final result = await browser.sync();
+
+    expect(result.status, SyncResultStatus.awaitingPassphrase);
+    expect(await browser.dives(), {'a', 'b'});
+  });
+
+  test('a damaged library marker keeps what is here', () async {
+    await browser.sync();
+    final last = await browser.lastComplete();
+    await fleet.store.uploadFile(
+      Uint8List.fromList(utf8.encode('{broken')),
+      libraryEpochFileName,
+    );
+    await phone.addDive('c');
+
+    final result = await browser.sync();
+
+    expect(result.behind, ViewOnlyBehind.incomplete);
+    expect(await browser.dives(), {'a', 'b'});
+    expect(await browser.lastComplete(), last);
   });
 
   test('the store\'s copy wins over a later save made here', () async {

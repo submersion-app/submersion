@@ -2,16 +2,20 @@ import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:submersion/core/constants/first_day_of_week.dart';
+import 'package:submersion/core/constants/gas_consumption_display.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/database/database.dart' show AppDatabase;
 import 'package:submersion/core/database/view_only_write_guard.dart';
 import 'package:submersion/core/presentation/startup_brightness.dart';
+import 'package:submersion/core/utils/coordinates/coordinate_format.dart';
 import 'package:submersion/core/view_only/trusted_writes.dart';
 import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
+import 'package:submersion/features/settings/data/view_only_settings_overlay.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/global_test_defaults.dart';
@@ -103,6 +107,62 @@ void main() {
     expect(stored.locale, const AppSettings().locale);
     expect(stored.themeMode, const AppSettings().themeMode);
     expect(refused, isEmpty);
+  });
+
+  test('each choice comes back as itself and changes nothing else', () async {
+    const library = AppSettings();
+    E other<E extends Enum>(List<E> values, E current) =>
+        values.lastWhere((v) => v != current);
+    final fields = <String, Object? Function(AppSettings)>{
+      'depth': (s) => s.depthUnit,
+      'temperature': (s) => s.temperatureUnit,
+      'pressure': (s) => s.pressureUnit,
+      'volume': (s) => s.volumeUnit,
+      'weight': (s) => s.weightUnit,
+      'altitude': (s) => s.altitudeUnit,
+      'distance': (s) => s.distanceUnit,
+      'gas consumption': (s) => s.gasConsumptionDisplay,
+      'coordinates': (s) => s.coordinateFormat,
+      'time': (s) => s.timeFormat,
+      'date': (s) => s.dateFormat,
+      'first day': (s) => s.firstDayOfWeek,
+      'theme mode': (s) => s.themeMode,
+      'theme': (s) => s.themePresetId,
+      'language': (s) => s.locale,
+    };
+    final chosen = library.copyWith(
+      depthUnit: other(DepthUnit.values, library.depthUnit),
+      temperatureUnit: other(TemperatureUnit.values, library.temperatureUnit),
+      pressureUnit: other(PressureUnit.values, library.pressureUnit),
+      volumeUnit: other(VolumeUnit.values, library.volumeUnit),
+      weightUnit: other(WeightUnit.values, library.weightUnit),
+      altitudeUnit: other(AltitudeUnit.values, library.altitudeUnit),
+      distanceUnit: other(DistanceUnit.values, library.distanceUnit),
+      gasConsumptionDisplay: other(
+        GasConsumptionDisplay.values,
+        library.gasConsumptionDisplay,
+      ),
+      coordinateFormat: other(
+        CoordinateFormat.values,
+        library.coordinateFormat,
+      ),
+      timeFormat: other(TimeFormat.values, library.timeFormat),
+      dateFormat: other(DateFormatPreference.values, library.dateFormat),
+      firstDayOfWeek: other(FirstDayOfWeek.values, library.firstDayOfWeek),
+      themeMode: other(ThemeMode.values, library.themeMode),
+      themePresetId: 'deep',
+      locale: 'de',
+    );
+
+    final overlay = ViewOnlySettingsOverlay(prefs);
+    await overlay.keep(library, chosen);
+    final shown = overlay.over(library);
+
+    for (final MapEntry(key: name, value: read) in fields.entries) {
+      expect(read(chosen), isNot(read(library)), reason: '$name is changed');
+      expect(read(shown), read(chosen), reason: name);
+    }
+    expect(shown.gfHigh, library.gfHigh);
   });
 
   test('a choice of what the library already holds still stays', () async {
