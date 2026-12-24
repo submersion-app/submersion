@@ -1945,6 +1945,10 @@ jobs:
     name: Build Android
     needs: codegen
     runs-on: ubuntu-latest
+    # Gradle waits up to a minute for each file a server refuses
+    # (android/gradle.properties), so a long outage would otherwise hold this
+    # job for hours. A build without a cache takes under 30 minutes.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with:
@@ -1984,7 +1988,8 @@ jobs:
       # files each and Maven Central refused them with HTTP 429.
       # ONNX Runtime comes from Maven Central too, through the build hook in
       # packages/submersion_vision, which checks each file's SHA-256 before use.
-      # Plugins bring their own Gradle dependencies, hence pubspec.lock.
+      # Plugins and the Flutter SDK bring their own Gradle dependencies, hence
+      # pubspec.lock and the Flutter version in the key.
       - name: Restore Gradle cache
         id: gradle-cache
         uses: actions/cache/restore@v6
@@ -1995,7 +2000,7 @@ jobs:
             ~/.gradle/caches
             ~/.gradle/wrapper
             .dart_tool/hooks_runner/shared/submersion_vision/build/onnxruntime
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'pubspec.lock', 'packages/submersion_vision/lib/src/ort/ort_release.dart') }}
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'pubspec.lock', '.github/flutter-version.txt', 'packages/submersion_vision/lib/src/ort/ort_release.dart') }}
           restore-keys: |
             gradle-${{ runner.os }}-
 

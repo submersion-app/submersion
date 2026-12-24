@@ -194,6 +194,39 @@ void main() {
       expect(to.readAsBytesSync(), zip);
     });
 
+    for (final (how, stalls) in [('cut off', false), ('stalled', true)]) {
+      test('is tried again when the refusal itself is $how', () async {
+        // Raw sockets, since HttpServer always sends the length it promised.
+        final server = await ServerSocket.bind(InternetAddress.loopbackIPv4, 0);
+        addTearDown(server.close);
+        var requests = 0;
+        server.listen((socket) {
+          addTearDown(socket.destroy);
+          socket.listen((_) async {
+            requests++;
+            if (requests > 1) {
+              socket.write('HTTP/1.1 200 OK\r\nContent-Length: 2\r\n\r\nok');
+              return socket.flush();
+            }
+            socket.write('HTTP/1.1 503 Busy\r\nContent-Length: 99\r\n\r\nabc');
+            await socket.flush();
+            if (!stalls) socket.destroy();
+          }, onError: (_) {});
+        });
+        final to = File(p.join(shared.path, 'ort.zip'));
+
+        await hook.fetchUrl(
+          'http://127.0.0.1:${server.port}/ort.zip',
+          to,
+          idle: const Duration(seconds: 1),
+          backoff: const Duration(milliseconds: 1),
+        );
+
+        expect(requests, 2);
+        expect(to.readAsStringSync(), 'ok');
+      });
+    }
+
     test('fails once every attempt is used', () async {
       final (url, sent) = await serve([429]);
       final to = File(p.join(shared.path, 'ort.zip'));

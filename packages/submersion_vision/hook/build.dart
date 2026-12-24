@@ -164,7 +164,9 @@ Future<void> fetchUrl(
               '(attempt $attempt of $attempts)',
         );
       }
-      await response.drain<void>().timeout(idle);
+      // Dropped unread: a busy server may cut its refusal short or never
+      // finish it, and neither may end the attempts.
+      await response.listen(null).cancel();
       await Future<void>.delayed(waitAfter(attempt, backoff));
     }
     // Chunk by chunk rather than addStream, so a stall leaves the file sink
