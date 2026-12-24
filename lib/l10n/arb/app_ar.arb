@@ -6650,6 +6650,8 @@
   "media_share_correctionFailedBody": "{count, plural, =1{لا يزال من الممكن مشاركة هذا الفيديو بدونه.} two{لا يزال من الممكن مشاركة مقطعي الفيديو بدونه.} few{لا يزال من الممكن مشاركة {count} مقاطع فيديو بدونه.} many{لا يزال من الممكن مشاركة {count} مقطع فيديو بدونه.} other{لا يزال من الممكن مشاركة {count} مقطع فيديو بدونه.}}",
   "media_share_shareOriginal": "مشاركة الأصل",
   "media_share_videoInterrupted": "توقف تجهيز الفيديو عندما انتقل Submersion إلى الخلفية. شارك مرة أخرى للبدء من جديد.",
+  "media_share_browserNoStorage": "لا يمكن لنافذة المتصفح هذه تخزين فيديو أثناء تنزيله. جرّب نافذة عادية (غير خاصة).",
+  "media_share_browserNoRoom": "لا توجد مساحة تخزين كافية في المتصفح لتنزيل هذا الفيديو.",
   "media_overlayExport_action": "تصدير مع الطبقات",
   "media_overlayExport_layers": "الطبقات",
   "media_overlayExport_layerFace": "كمبيوتر الغوص",

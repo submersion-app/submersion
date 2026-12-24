@@ -35533,6 +35533,18 @@ abstract class AppLocalizations {
   /// **'Preparing the video stopped when Submersion went into the background. Share again to start over.'**
   String get media_share_videoInterrupted;
 
+  /// Sharing a video in a browser that refuses to store it, as a private window may.
+  ///
+  /// In en, this message translates to:
+  /// **'This browser window can\'t store a video while it downloads. Try a normal (non-private) window.'**
+  String get media_share_browserNoStorage;
+
+  /// Sharing a video in a browser whose storage has too little room left for it.
+  ///
+  /// In en, this message translates to:
+  /// **'There isn\'t enough free browser storage to download this video.'**
+  String get media_share_browserNoRoom;
+
   /// No description provided for @media_overlayExport_action.
   ///
   /// In en, this message translates to:

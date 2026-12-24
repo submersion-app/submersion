@@ -21640,6 +21640,13 @@ class AppLocalizationsZh extends AppLocalizations {
       'Submersion 转入后台时视频准备已停止。请重新分享以重新开始。';
 
   @override
+  String get media_share_browserNoStorage =>
+      '此浏览器窗口无法在下载过程中存储视频。请在普通(非隐私)窗口中重试。';
+
+  @override
+  String get media_share_browserNoRoom => '浏览器可用存储空间不足,无法下载此视频。';
+
+  @override
   String get media_overlayExport_action => '带叠加层导出';
 
   @override

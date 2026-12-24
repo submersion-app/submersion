@@ -22808,6 +22808,14 @@ class AppLocalizationsIt extends AppLocalizations {
       'La preparazione del video si è interrotta quando Submersion è passato in background. Condividi di nuovo per ricominciare.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'Questa finestra del browser non può conservare un video durante il download. Prova con una finestra normale (non privata).';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'Lo spazio di archiviazione libero del browser non basta per scaricare questo video.';
+
+  @override
   String get media_overlayExport_action => 'Esporta con sovrapposizioni';
 
   @override

@@ -6650,6 +6650,8 @@
   "media_share_correctionFailedBody": "{count, plural, =1{Este vídeo se puede compartir sin ella.} other{{count} vídeos se pueden compartir sin ella.}}",
   "media_share_shareOriginal": "Compartir original",
   "media_share_videoInterrupted": "La preparación del vídeo se detuvo cuando Submersion pasó a segundo plano. Vuelve a compartir para empezar de nuevo.",
+  "media_share_browserNoStorage": "Esta ventana del navegador no puede guardar un vídeo mientras se descarga. Prueba con una ventana normal (no privada).",
+  "media_share_browserNoRoom": "No hay suficiente almacenamiento libre en el navegador para descargar este vídeo.",
   "media_overlayExport_action": "Exportar con superposiciones",
   "media_overlayExport_layers": "Capas",
   "media_overlayExport_layerFace": "Ordenador de buceo",

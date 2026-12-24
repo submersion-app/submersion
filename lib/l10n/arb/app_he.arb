@@ -6367,6 +6367,8 @@
   "media_share_correctionFailedBody": "{count, plural, =1{עדיין אפשר לשתף את הסרטון הזה בלעדיו.} other{עדיין אפשר לשתף {count} סרטונים בלעדיו.}}",
   "media_share_shareOriginal": "שתף מקור",
   "media_share_videoInterrupted": "הכנת הסרטון נעצרה כאשר Submersion עבר לרקע. שתף שוב כדי להתחיל מחדש.",
+  "media_share_browserNoStorage": "חלון הדפדפן הזה אינו יכול לאחסן סרטון בזמן ההורדה. נסה בחלון רגיל (לא פרטי).",
+  "media_share_browserNoRoom": "אין מספיק שטח אחסון פנוי בדפדפן כדי להוריד את הסרטון הזה.",
   "media_overlayExport_action": "ייצוא עם שכבות",
   "media_overlayExport_layers": "שכבות",
   "media_overlayExport_layerFace": "מחשב צלילה",

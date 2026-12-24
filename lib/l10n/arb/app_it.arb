@@ -6367,6 +6367,8 @@
   "media_share_correctionFailedBody": "{count, plural, =1{Questo video può comunque essere condiviso senza.} other{{count} video possono comunque essere condivisi senza.}}",
   "media_share_shareOriginal": "Condividi originale",
   "media_share_videoInterrupted": "La preparazione del video si è interrotta quando Submersion è passato in background. Condividi di nuovo per ricominciare.",
+  "media_share_browserNoStorage": "Questa finestra del browser non può conservare un video durante il download. Prova con una finestra normale (non privata).",
+  "media_share_browserNoRoom": "Lo spazio di archiviazione libero del browser non basta per scaricare questo video.",
   "media_overlayExport_action": "Esporta con sovrapposizioni",
   "media_overlayExport_layers": "Livelli",
   "media_overlayExport_layerFace": "Computer subacqueo",

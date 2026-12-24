@@ -22665,6 +22665,14 @@ class AppLocalizationsNl extends AppLocalizations {
       'Het voorbereiden van de video stopte toen Submersion naar de achtergrond ging. Deel opnieuw om opnieuw te beginnen.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'Dit browservenster kan een video tijdens het downloaden niet opslaan. Probeer het in een normaal venster (geen privévenster).';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'Er is niet genoeg vrije browseropslag om deze video te downloaden.';
+
+  @override
   String get media_overlayExport_action => 'Exporteren met overlays';
 
   @override

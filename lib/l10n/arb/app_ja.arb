@@ -6473,6 +6473,8 @@
   "media_share_correctionFailedBody": "{count, plural, =1{この動画は補正なしで共有できます。} other{{count}件の動画は補正なしで共有できます。}}",
   "media_share_shareOriginal": "オリジナルを共有",
   "media_share_videoInterrupted": "Submersionがバックグラウンドに移ったため、動画の準備が中断されました。もう一度共有してやり直してください。",
+  "media_share_browserNoStorage": "このブラウザウィンドウでは、ダウンロード中の動画を保存できません。通常の(プライベートではない)ウィンドウでお試しください。",
+  "media_share_browserNoRoom": "ブラウザの空き容量が足りないため、この動画をダウンロードできません。",
   "media_overlayExport_action": "オーバーレイ付きで書き出す",
   "media_overlayExport_layers": "レイヤー",
   "media_overlayExport_layerFace": "ダイブコンピューター",
