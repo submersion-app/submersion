@@ -198,7 +198,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // whole row.
     await _assertDiveCenterLogoColumn();
 
-    // v474: dive_centers.opening_hours (issue #4667). Every center read
+    // v481: dive_centers.opening_hours (issue #4667). Every center read
     // selects the whole row.
     await _assertDiveCenterOpeningHoursColumn();
 

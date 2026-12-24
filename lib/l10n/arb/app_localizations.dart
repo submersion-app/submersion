@@ -10285,6 +10285,24 @@ abstract class AppLocalizations {
   /// **'Cost'**
   String get courses_label_cost;
 
+  /// Course Details card: what planned trip cost lines come to for the course
+  ///
+  /// In en, this message translates to:
+  /// **'Planned cost'**
+  String get courses_label_plannedCost;
+
+  /// Course Details card: the trip whose cost lines pay for the course
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String courses_costFromTrip(String name);
+
+  /// Course Details editor: paid trip cost lines set the course's cost
+  ///
+  /// In en, this message translates to:
+  /// **'Trip costs set this course\'s cost. What you type here isn\'t counted.'**
+  String get courses_costSetByTrip;
+
   /// No description provided for @courses_label_location.
   ///
   /// In en, this message translates to:
@@ -35638,7 +35656,7 @@ abstract class AppLocalizations {
   /// No description provided for @media_overlayExport_noVideoHere.
   ///
   /// In en, this message translates to:
-  /// **'Video export isn\'t available on Linux'**
+  /// **'Exporting videos needs ffmpeg with x264. Install it, then try again.'**
   String get media_overlayExport_noVideoHere;
 
   /// No description provided for @media_overlayExport_done.
@@ -45771,6 +45789,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Dive count'**
   String get settings_conflict_field_diveCount;
+
+  /// No description provided for @settings_conflict_field_divesEach.
+  ///
+  /// In en, this message translates to:
+  /// **'Dives in each'**
+  String get settings_conflict_field_divesEach;
+
+  /// No description provided for @settings_conflict_field_tripCostId.
+  ///
+  /// In en, this message translates to:
+  /// **'Cost line'**
+  String get settings_conflict_field_tripCostId;
 
   /// No description provided for @settings_conflict_field_diveDetailLayout.
   ///
@@ -114593,11 +114623,29 @@ abstract class AppLocalizations {
   /// **'From the center\'s price list'**
   String get diveLog_edit_costFromPriceList;
 
+  /// Dive Details editor: a paid trip cost line sets the dive's cost
+  ///
+  /// In en, this message translates to:
+  /// **'{name} sets this dive\'s cost ({amount}). What you type here isn\'t counted.'**
+  String diveLog_edit_costSetByPackage(String name, String amount);
+
   /// Dive detail: label of the dive's own cost
   ///
   /// In en, this message translates to:
   /// **'Cost'**
   String get diveLog_detail_label_cost;
+
+  /// Dive Details card: what a planned trip cost line would make the dive cost
+  ///
+  /// In en, this message translates to:
+  /// **'Planned cost'**
+  String get diveLog_detail_label_plannedCost;
+
+  /// Dive Details card: the trip cost line the dive's cost comes from
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String diveLog_detail_costFrom(String name);
 
   /// Trip page tab: the trip's costs
   ///
@@ -114677,6 +114725,48 @@ abstract class AppLocalizations {
   /// **'Couldn\'t load the costs'**
   String get trips_costs_errorLoading;
 
+  /// Trip Costs tab and its dives sheet: a dive by its number
+  ///
+  /// In en, this message translates to:
+  /// **'Dive {number}'**
+  String trips_costs_diveName(int number);
+
+  /// Trip Costs tab: a dive with no number
+  ///
+  /// In en, this message translates to:
+  /// **'A dive'**
+  String get trips_costs_diveUnnumbered;
+
+  /// Trip Costs tab: how many of the dives a line covers have been used
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {covered} dives used, {left} left'**
+  String trips_costs_divesUsedShort(int used, int covered, int left);
+
+  /// Trip cost line: more dives are on it than it covers
+  ///
+  /// In en, this message translates to:
+  /// **'{used, plural, =1{{used} dive} other{{used} dives}} on a package of {covered}'**
+  String trips_costs_divesOver(int used, int covered);
+
+  /// Trip Costs tab: dives at the line's center that could go on it
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} more dive} other{{count} more dives}} at this center'**
+  String trips_costs_moreAtCenter(int count);
+
+  /// Trip Costs tab totals: unused dives over all paid lines
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} package dive} other{{count} package dives}} left'**
+  String trips_costs_packageDivesLeft(int count);
+
+  /// Side trip Costs tab: the line on the larger trip that pays for this dive
+  ///
+  /// In en, this message translates to:
+  /// **'On {line}, {trip}'**
+  String trips_costs_diveOnParentLine(String line, String trip);
+
   /// Trip cost line sheet title when adding
   ///
   /// In en, this message translates to:
@@ -114730,6 +114820,120 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Enter a quantity above zero'**
   String get trips_costs_quantityInvalid;
+
+  /// Trip cost line sheet: how many dives one of the quantity covers
+  ///
+  /// In en, this message translates to:
+  /// **'Dives in each'**
+  String get trips_costs_divesEachLabel;
+
+  /// Trip cost line sheet: error for the dives in each
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a whole number of 1 or more'**
+  String get trips_costs_divesEachInvalid;
+
+  /// Trip cost line sheet: fills the dives in each from the center's price
+  ///
+  /// In en, this message translates to:
+  /// **'Use {count} from the price list'**
+  String trips_costs_divesEachFromPrice(int count);
+
+  /// Trip cost line sheet: the dives the line covers and what one costs
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} dive} other{{count} dives}} in all, {amount} a dive'**
+  String trips_costs_divesInAll(int count, String amount);
+
+  /// Trip cost line sheet: the row that opens the dives that used the line
+  ///
+  /// In en, this message translates to:
+  /// **'Dives'**
+  String get trips_costs_divesRow;
+
+  /// Trip cost line sheet: the line's dives used and left, and what the unused ones are worth
+  ///
+  /// In en, this message translates to:
+  /// **'{used} of {covered} used, {left} left ({amount})'**
+  String trips_costs_divesUsed(int used, int covered, int left, String amount);
+
+  /// Trip cost line sheet: the line no longer covers dives, so those on it are taken off
+  ///
+  /// In en, this message translates to:
+  /// **'Saving this releases {count, plural, =1{its dive} other{its {count} dives}}'**
+  String trips_costs_divesReleased(int count);
+
+  /// Dives sheet: title
+  ///
+  /// In en, this message translates to:
+  /// **'Dives on this package'**
+  String get trips_costs_chooseDives;
+
+  /// Dives sheet: dives ticked against the dives covered
+  ///
+  /// In en, this message translates to:
+  /// **'{ticked} of {covered}'**
+  String trips_costs_chooseCount(int ticked, int covered);
+
+  /// Dives sheet: no more dives can be ticked
+  ///
+  /// In en, this message translates to:
+  /// **'All dives are used. Untick one to swap it.'**
+  String get trips_costs_allUsed;
+
+  /// Dives sheet: more dives are ticked than the line covers
+  ///
+  /// In en, this message translates to:
+  /// **'Untick {count} to fit the package'**
+  String trips_costs_tooMany(int count);
+
+  /// Dives sheet: ticks the remaining dives at the line's center
+  ///
+  /// In en, this message translates to:
+  /// **'Tick dives at this center'**
+  String get trips_costs_tickCenter;
+
+  /// Dives sheet: a dive with a cost typed on it, on a paid line
+  ///
+  /// In en, this message translates to:
+  /// **'Has its own cost ({amount}), not counted while on a package'**
+  String trips_costs_ownCostSetAside(String amount);
+
+  /// Dives sheet: a dive with a cost typed on it, on a planned line
+  ///
+  /// In en, this message translates to:
+  /// **'Has its own cost ({amount}), counted until this is paid'**
+  String trips_costs_ownCostUntilPaid(String amount);
+
+  /// Dives sheet: the dive is on another cost line, which it would leave
+  ///
+  /// In en, this message translates to:
+  /// **'On {name}'**
+  String trips_costs_onOtherLine(String name);
+
+  /// Dives sheet: nothing to choose from
+  ///
+  /// In en, this message translates to:
+  /// **'This trip has no logged dives yet'**
+  String get trips_costs_noLoggedDives;
+
+  /// Dives sheet: the button that confirms the ticked dives
+  ///
+  /// In en, this message translates to:
+  /// **'Use these dives'**
+  String get trips_costs_useDives;
+
+  /// Trip cost line sheet: the course a course line pays for
+  ///
+  /// In en, this message translates to:
+  /// **'Course (optional)'**
+  String get trips_costs_courseLabel;
+
+  /// Trip cost line sheet: the line pays for no course on record
+  ///
+  /// In en, this message translates to:
+  /// **'None'**
+  String get trips_costs_noCourse;
 
   /// Estimate sheet: the dive center whose prices are used
   ///

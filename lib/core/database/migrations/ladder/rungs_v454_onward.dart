@@ -89,10 +89,17 @@ extension RungsFromV454 on AppDatabase {
     if (from < 468) await _assertMediaDiverDismissalVideoPosition();
     if (from < 468) await reportProgress();
 
-    // v474 (issue #4667): dive_centers.opening_hours, when a center is open.
+    // v477 (issue #5959): trip_costs.dives_each and course_id, and
+    // trip_cost_dives, the dives that used a cost line. Nullable columns and
+    // a new synced table, no backfill, re-asserted in beforeOpen. The floor
+    // does not move. Renumbered from 467 as main passed it.
+    if (from < 477) await _assertTripCostDivesSchema();
+    if (from < 477) await reportProgress();
+
+    // v481 (issue #4667): dive_centers.opening_hours, when a center is open.
     // Nullable, no backfill, re-asserted in beforeOpen. The floor does not
-    // move. Numbered 474: open work claims 466 to 473.
-    if (from < 474) await _assertDiveCenterOpeningHoursColumn();
-    if (from < 474) await reportProgress();
+    // move. Renumbered from 474 as main passed it.
+    if (from < 481) await _assertDiveCenterOpeningHoursColumn();
+    if (from < 481) await reportProgress();
   }
 }

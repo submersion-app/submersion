@@ -182,7 +182,7 @@ class DiveCenters extends Table {
   /// (issue #5286); null when never set.
   IntColumn get pricesAsOf => integer().nullable()();
 
-  /// v474: when the center is open, as versioned JSON (OpeningHours, issue
+  /// v481: when the center is open, as versioned JSON (OpeningHours, issue
   /// #4667); null when not recorded.
   TextColumn get openingHours => text().nullable()();
   IntColumn get createdAt => integer()();

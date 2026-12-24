@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v474: dive_centers.opening_hours (issue #4667), when a center is
+/// Schema v481: dive_centers.opening_hours (issue #4667), when a center is
 /// open, as JSON. Nullable, no backfill, so the sync floor holds.
 void main() {
   NativeDatabase dbAt(int version, {bool withColumn = false}) =>
@@ -39,13 +39,13 @@ void main() {
               .getSingle())
           .data;
 
-  test('v474 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(474));
-    expect(AppDatabase.migrationVersions, contains(474));
+  test('v481 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(481));
+    expect(AppDatabase.migrationVersions, contains(481));
   });
 
   test('the new column kept the floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(474));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(481));
   });
 
   test('upgrading adds a null column and keeps the fill hours', () async {
