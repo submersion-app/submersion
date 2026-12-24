@@ -7149,6 +7149,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveCenters_action_addCenter => 'センターを追加';
 
   @override
+  String get diveCenters_action_moreAgencies => 'その他の団体';
+
+  @override
   String get diveCenters_action_clearRating => 'クリア';
 
   @override
@@ -7288,6 +7291,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveCenters_field_longitude => '経度';
+
+  @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return '$agencyのセンター番号';
+  }
 
   @override
   String get diveCenters_field_nameRequired => '名前 *';
@@ -71717,6 +71725,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'すべての種類';
+
+  @override
+  String get settings_conflict_field_affiliationNumbers => '加盟番号';
 
   @override
   String get settings_conflict_field_pricesAsOf => '価格の基準日';

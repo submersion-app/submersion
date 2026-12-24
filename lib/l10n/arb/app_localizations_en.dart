@@ -7330,6 +7330,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveCenters_action_addCenter => 'Add Center';
 
   @override
+  String get diveCenters_action_moreAgencies => 'More agencies';
+
+  @override
   String get diveCenters_action_clearRating => 'Clear';
 
   @override
@@ -7473,6 +7476,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveCenters_field_longitude => 'Longitude';
+
+  @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return '$agency center number';
+  }
 
   @override
   String get diveCenters_field_nameRequired => 'Name *';
@@ -73703,6 +73711,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Any type';
+
+  @override
+  String get settings_conflict_field_affiliationNumbers =>
+      'Affiliation numbers';
 
   @override
   String get settings_conflict_field_pricesAsOf => 'Prices as of';

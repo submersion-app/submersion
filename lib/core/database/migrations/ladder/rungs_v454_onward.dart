@@ -159,6 +159,14 @@ extension RungsFromV454 on AppDatabase {
     if (from < 570) await _assertDiveCenterOpeningHoursColumn();
     if (from < 570) await reportProgress();
 
+    // v590 (issue #5661): dive_centers.affiliation_numbers, the number each
+    // agency gives a center. Nullable, no backfill, re-asserted in
+    // beforeOpen. The floor moves to 590: an older reader would drop the
+    // numbers and later publish them as null. Renumbered from 550 when #6087
+    // passed it.
+    if (from < 590) await _assertAffiliationNumbersColumn();
+    if (from < 590) await reportProgress();
+
     // v600 (issue #5504): chart_presets, a diver's named dive profile chart
     // presets. A new synced table, re-asserted in beforeOpen. The floor
     // does not move. Renumbered from 477, 494 and then 560 as main passed

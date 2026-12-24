@@ -7581,6 +7581,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveCenters_action_addCenter => 'إضافة مركز';
 
   @override
+  String get diveCenters_action_moreAgencies => 'وكالات أخرى';
+
+  @override
   String get diveCenters_action_clearRating => 'مسح';
 
   @override
@@ -7732,6 +7735,11 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveCenters_field_longitude => 'خط الطول';
+
+  @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return 'رقم المركز لدى $agency';
+  }
 
   @override
   String get diveCenters_field_nameRequired => 'الاسم *';
@@ -76070,6 +76078,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'أي نوع';
+
+  @override
+  String get settings_conflict_field_affiliationNumbers => 'أرقام الانتماءات';
 
   @override
   String get settings_conflict_field_pricesAsOf => 'الأسعار بتاريخ';

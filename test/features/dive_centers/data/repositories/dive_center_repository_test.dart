@@ -338,6 +338,47 @@ void main() {
       });
     });
 
+    // The number each agency gives a center (issue #5661).
+    group('affiliation numbers', () {
+      Future<DiveCenter> create() => repository.createDiveCenter(
+        createTestCenter(
+          name: 'Numbered Center',
+          affiliations: ['SSI'],
+        ).copyWith(affiliationNumbers: const {'SSI': '#810100', 'GUE': '7'}),
+      );
+
+      test('are saved clean, without one for an agency not chosen', () async {
+        final center = await create();
+
+        final result = await repository.getDiveCenterById(center.id);
+        expect(result!.affiliationNumbers, {'SSI': '810100'});
+      });
+
+      test('come back from a search', () async {
+        await create();
+
+        final results = await repository.searchDiveCenters('Numbered');
+        expect(results.single.affiliationNumbers, {'SSI': '810100'});
+      });
+
+      test('go with their affiliation', () async {
+        final center = await create();
+
+        await repository.updateDiveCenter(
+          (await repository.getDiveCenterById(
+            center.id,
+          ))!.copyWith(affiliations: ['PADI']),
+        );
+
+        final result = await repository.getDiveCenterById(center.id);
+        expect(result!.affiliationNumbers, isEmpty);
+        final row = await DatabaseService.instance.database
+            .customSelect('SELECT affiliation_numbers FROM dive_centers')
+            .getSingle();
+        expect(row.read<String?>('affiliation_numbers'), isNull);
+      });
+    });
+
     group('deleteDiveCenter', () {
       test('should delete existing center', () async {
         final center = await repository.createDiveCenter(

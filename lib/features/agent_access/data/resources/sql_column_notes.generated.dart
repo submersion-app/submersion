@@ -111,6 +111,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'unit': 'What amount is charged per, by `PriceUnit` name: perDive, perDay, perFill or each',
   },
   'dive_centers': {
+    'affiliation_numbers': 'the number each agency gives the center, a JSON object from a name in affiliations to its number',
     'affiliations': 'PADI, SSI, etc. comma-separated',
     'fill_opens_at': 'fill hours for the trip fill forecast, minutes after local midnight',
     'is_permanently_closed': 'the center is out of business',
