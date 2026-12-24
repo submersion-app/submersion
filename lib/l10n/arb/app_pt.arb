@@ -3271,7 +3271,7 @@
   "diveLog_edit_saveAsSetDialog_description": "Descrição (opcional)",
   "diveLog_edit_saveAsSetDialog_descriptionHint": "ex., Equipamento leve para água quente",
   "diveLog_edit_saveAsSetDialog_error": "Erro ao criar conjunto: {error}",
-  "diveLog_edit_saveAsSetDialog_leftOut": "{count, plural, =1{1 item que não é seu fica de fora.} other{{count} itens que não são seus ficam de fora.}}",
+  "diveLog_edit_saveAsSetDialog_leftOut": "{count, plural, =1{{count} item que não é seu fica de fora.} other{{count} itens que não são seus ficam de fora.}}",
   "diveLog_edit_saveAsSetDialog_setName": "Nome do Conjunto",
   "diveLog_edit_saveAsSetDialog_setNameHint": "ex., Mergulho Tropical",
   "diveLog_edit_saveAsSetDialog_success": "Conjunto de equipamentos \"{name}\" criado",

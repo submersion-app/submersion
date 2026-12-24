@@ -9395,7 +9395,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other: '$count itens que não são seus ficam de fora.',
-      one: '1 item que não é seu fica de fora.',
+      one: '$count item que não é seu fica de fora.',
     );
     return '$_temp0';
   }

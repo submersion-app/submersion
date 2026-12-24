@@ -9412,7 +9412,7 @@ class AppLocalizationsFr extends AppLocalizations {
       locale: localeName,
       other:
           '$count équipements qui ne vous appartiennent pas ne sont pas inclus.',
-      one: '1 équipement qui ne vous appartient pas n\'est pas inclus.',
+      one: '$count équipement qui ne vous appartient pas n\'est pas inclus.',
     );
     return '$_temp0';
   }
