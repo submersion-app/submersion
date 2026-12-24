@@ -1,0 +1,512 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:submersion/core/constants/app_enums.dart' show DiveMode;
+import 'package:submersion/core/constants/profile_metrics.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset.dart';
+import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset_switch.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_labels.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_settings_bindings.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/settings/presentation/pages/chart_preset_editor_page.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
+
+import '../../../../helpers/fake_chart_preset_repository.dart';
+import '../../../../helpers/mock_providers.dart';
+
+final _l10n = AppLocalizationsEn();
+
+ChartPresetValues _values(
+  Set<ChartPresetSwitch> on, {
+  ProfileRightAxisMetric axis = ProfileRightAxisMetric.temperature,
+}) => ChartPresetValues(
+  switches: {for (final s in ChartPresetSwitch.values) s: on.contains(s)},
+  rightAxisMetric: axis,
+);
+
+ChartPreset _preset(
+  String id,
+  String name, {
+  Set<ChartPresetSwitch> on = const {},
+  ChartPresetRule rule = ChartPresetRule.none,
+  int sortOrder = 0,
+  Map<String, dynamic> raw = const {},
+}) => ChartPreset(
+  id: id,
+  diverId: 'me',
+  name: name,
+  values: _values(on),
+  rule: rule,
+  sortOrder: sortOrder,
+  createdAt: DateTime.utc(2026),
+  updatedAt: DateTime.utc(2026),
+  rawConfig: raw,
+);
+
+class _Opened {
+  _Opened(this.repo, this.settings);
+  final FakeChartPresetRepository repo;
+  final MockSettingsNotifier settings;
+}
+
+void main() {
+  Future<_Opened> open(
+    WidgetTester tester,
+    String presetId, {
+    List<ChartPreset> presets = const [],
+    AppSettings settings = const AppSettings(),
+    Size size = const Size(800, 5200),
+  }) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = size;
+    addTearDown(tester.view.reset);
+    final repo = FakeChartPresetRepository(presets);
+    final notifier = MockSettingsNotifier(settings);
+    final router = GoRouter(
+      initialLocation: '/settings/chart-presets/$presetId',
+      routes: [
+        GoRoute(
+          path: '/settings/chart-presets',
+          builder: (_, _) => const Scaffold(body: Text('the list')),
+          routes: [
+            GoRoute(
+              path: ':presetId',
+              builder: (_, state) => ChartPresetEditorPage(
+                presetId: state.pathParameters['presetId']!,
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          settingsProvider.overrideWith((ref) => notifier),
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => 'me'),
+          chartPresetRepositoryProvider.overrideWithValue(repo),
+          chartPresetsProvider.overrideWith(
+            (ref) => repo.getAll('me', builtIn: builtInChartPresetValues),
+          ),
+        ],
+        child: MaterialApp.router(
+          routerConfig: router,
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    return _Opened(repo, notifier);
+  }
+
+  Finder switchFor(ChartPresetSwitch s) =>
+      find.byKey(ValueKey('chart-preset-switch-${s.name}'));
+
+  bool isOn(WidgetTester tester, ChartPresetSwitch s) =>
+      tester.widget<SwitchListTile>(switchFor(s)).value;
+
+  group('Default', () {
+    testWidgets('has no name, rule or Duplicate', (tester) async {
+      await open(tester, kDefaultChartPresetId);
+
+      expect(find.widgetWithText(AppBar, 'Default'), findsOneWidget);
+      expect(find.byType(TextField), findsNothing);
+      expect(find.text('Use automatically'), findsNothing);
+      expect(find.byTooltip('Duplicate'), findsNothing);
+    });
+
+    testWidgets('lists all 36 switches in five groups, in order', (
+      tester,
+    ) async {
+      await open(tester, kDefaultChartPresetId);
+
+      final shown = tester
+          .widgetList<SwitchListTile>(find.byType(SwitchListTile))
+          .map((tile) => (tile.key! as ValueKey<String>).value)
+          .toList();
+      expect(shown, [
+        for (final s in ChartPresetSwitch.values)
+          'chart-preset-switch-${s.name}',
+      ]);
+      final headers = [
+        'Standard Metrics',
+        'Decompression Metrics',
+        'Gas Analysis Metrics',
+        'Gradient Factor Metrics',
+        'Markers and axis',
+      ];
+      var last = double.negativeInfinity;
+      for (final header in headers) {
+        final y = tester.getTopLeft(find.text(header)).dy;
+        expect(y, greaterThan(last), reason: header);
+        last = y;
+      }
+    });
+
+    testWidgets('each switch shows the diver\'s default', (tester) async {
+      await open(
+        tester,
+        kDefaultChartPresetId,
+        settings: const AppSettings(
+          defaultShowGtr: true,
+          defaultShowEstimatedTankPressure: false,
+          showMaxDepthMarker: false,
+        ),
+      );
+
+      expect(isOn(tester, ChartPresetSwitch.gtr), isTrue);
+      expect(isOn(tester, ChartPresetSwitch.estimatedTankPressure), isFalse);
+      expect(isOn(tester, ChartPresetSwitch.maxDepthMarker), isFalse);
+      expect(isOn(tester, ChartPresetSwitch.temperature), isTrue);
+    });
+
+    for (final s in [
+      ChartPresetSwitch.gtr,
+      ChartPresetSwitch.estimatedTankPressure,
+      ChartPresetSwitch.lateGasSwitches,
+      ChartPresetSwitch.gasTimeline,
+      ChartPresetSwitch.ascentRateColors,
+    ]) {
+      testWidgets('toggling ${s.name} writes that default and no other', (
+        tester,
+      ) async {
+        final t = await open(tester, kDefaultChartPresetId);
+        final before = chartPresetValuesOfSettings(t.settings.state);
+
+        await tester.tap(switchFor(s));
+        await tester.pumpAndSettle();
+
+        expect(
+          chartPresetValuesOfSettings(t.settings.state),
+          before.withSwitch(s, !before[s]),
+        );
+        expect(isOn(tester, s), !before[s]);
+        expect(t.repo.presets, isEmpty);
+      });
+    }
+
+    testWidgets('the right axis choice writes the default metric', (
+      tester,
+    ) async {
+      final t = await open(tester, kDefaultChartPresetId);
+
+      await tester.tap(find.byKey(const ValueKey('chart-preset-right-axis')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find
+            .text(
+              profileRightAxisMetricLabel(_l10n, ProfileRightAxisMetric.ppO2),
+            )
+            .last,
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        t.settings.state.defaultRightAxisMetric,
+        ProfileRightAxisMetric.ppO2,
+      );
+    });
+
+    testWidgets('the marker switches keep their explanations', (tester) async {
+      await open(tester, kDefaultChartPresetId);
+
+      expect(
+        find.text(_l10n.settings_appearance_maxDepthMarker_subtitleFull),
+        findsOneWidget,
+      );
+      expect(
+        find.text(_l10n.settings_appearance_lateGasSwitches_subtitle),
+        findsOneWidget,
+      );
+    });
+  });
+
+  group('a named preset', () {
+    final tech = _preset(
+      'a',
+      'Tech CCR',
+      on: {ChartPresetSwitch.ppO2},
+      rule: const ChartPresetRule(modes: {DiveMode.ccr}),
+    );
+
+    testWidgets('shows its name, its rule and its switches', (tester) async {
+      await open(tester, 'a', presets: [tech]);
+
+      expect(find.widgetWithText(TextField, 'Tech CCR'), findsOneWidget);
+      expect(find.text('Use automatically'), findsOneWidget);
+      expect(
+        tester
+            .widget<FilterChip>(find.widgetWithText(FilterChip, 'CCR'))
+            .selected,
+        isTrue,
+      );
+      expect(
+        tester
+            .widget<FilterChip>(find.widgetWithText(FilterChip, 'OC'))
+            .selected,
+        isFalse,
+      );
+      expect(isOn(tester, ChartPresetSwitch.ppO2), isTrue);
+      expect(isOn(tester, ChartPresetSwitch.temperature), isFalse);
+      expect(find.text('Opens with dives that match: CCR.'), findsOneWidget);
+    });
+
+    testWidgets('a new name saves when submitted', (tester) async {
+      final t = await open(tester, 'a', presets: [tech]);
+
+      await tester.enterText(find.byType(TextField), '  Trimix  ');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(t.repo.presets.single.name, 'Trimix');
+      expect(find.widgetWithText(AppBar, 'Trimix'), findsOneWidget);
+    });
+
+    testWidgets('an empty name is refused and the old one kept', (
+      tester,
+    ) async {
+      final t = await open(tester, 'a', presets: [tech]);
+
+      await tester.enterText(find.byType(TextField), '   ');
+      await tester.testTextInput.receiveAction(TextInputAction.done);
+      await tester.pumpAndSettle();
+
+      expect(t.repo.presets.single.name, 'Tech CCR');
+      expect(find.widgetWithText(TextField, 'Tech CCR'), findsOneWidget);
+    });
+
+    testWidgets('a mode chip writes the rule at once', (tester) async {
+      final t = await open(tester, 'a', presets: [tech]);
+
+      await tester.tap(find.widgetWithText(FilterChip, 'SCR'));
+      await tester.pumpAndSettle();
+
+      expect(t.repo.presets.single.rule.modes, {DiveMode.ccr, DiveMode.scr});
+      expect(
+        find.text('Opens with dives that match: CCR, SCR.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the helium and deco choices write the rule', (tester) async {
+      final t = await open(tester, 'a', presets: [tech]);
+
+      await tester.tap(find.widgetWithText(ChoiceChip, 'With helium'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Deco dives'));
+      await tester.pumpAndSettle();
+
+      expect(
+        t.repo.presets.single.rule,
+        const ChartPresetRule(
+          modes: {DiveMode.ccr},
+          helium: HeliumCondition.withHelium,
+          deco: DecoCondition.deco,
+        ),
+      );
+      expect(
+        find.text('Opens with dives that match: CCR, With helium, Deco dives.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('with no condition it says it is picked by hand', (
+      tester,
+    ) async {
+      final t = await open(tester, 'a', presets: [tech]);
+
+      await tester.tap(find.widgetWithText(FilterChip, 'CCR'));
+      await tester.pumpAndSettle();
+
+      expect(t.repo.presets.single.rule, ChartPresetRule.none);
+      expect(
+        find.text('Only used when you pick it on a chart.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a switch writes the config and keeps unknown keys', (
+      tester,
+    ) async {
+      final t = await open(
+        tester,
+        'a',
+        presets: [
+          _preset(
+            'a',
+            'Tech CCR',
+            on: {ChartPresetSwitch.ppO2},
+            raw: const {'v': 1, 'future': 7},
+          ),
+        ],
+      );
+
+      await tester.tap(switchFor(ChartPresetSwitch.cns));
+      await tester.pumpAndSettle();
+
+      final saved = t.repo.presets.single;
+      expect(
+        saved.values,
+        _values({ChartPresetSwitch.ppO2, ChartPresetSwitch.cns}),
+      );
+      expect(saved.rawConfig['future'], 7);
+      expect(isOn(tester, ChartPresetSwitch.cns), isTrue);
+      expect(
+        chartPresetValuesOfSettings(t.settings.state),
+        builtInChartPresetValues,
+      );
+    });
+
+    testWidgets('the right axis choice writes the preset', (tester) async {
+      final t = await open(tester, 'a', presets: [tech]);
+
+      await tester.tap(find.byKey(const ValueKey('chart-preset-right-axis')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find
+            .text(
+              profileRightAxisMetricLabel(_l10n, ProfileRightAxisMetric.ndl),
+            )
+            .last,
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        t.repo.presets.single.values.rightAxisMetric,
+        ProfileRightAxisMetric.ndl,
+      );
+      expect(
+        t.settings.state.defaultRightAxisMetric,
+        ProfileRightAxisMetric.temperature,
+      );
+    });
+
+    testWidgets('a rule from a newer version is shown as such and kept by a '
+        'switch', (tester) async {
+      final t = await open(
+        tester,
+        'a',
+        presets: [
+          _preset(
+            'a',
+            'Future',
+            rule: const ChartPresetRule(unreadable: true),
+            raw: const {
+              'v': 2,
+              'rule': {'site': 'reef'},
+            },
+          ),
+        ],
+      );
+
+      expect(
+        find.textContaining('newer version of Submersion'),
+        findsOneWidget,
+      );
+
+      await tester.tap(switchFor(ChartPresetSwitch.sac));
+      await tester.pumpAndSettle();
+
+      expect(t.repo.presets.single.rule.unreadable, isTrue);
+      expect(t.repo.presets.single.rawConfig['rule'], {'site': 'reef'});
+    });
+
+    testWidgets('setting a rule here replaces one from a newer version', (
+      tester,
+    ) async {
+      final t = await open(
+        tester,
+        'a',
+        presets: [
+          _preset('a', 'Future', rule: const ChartPresetRule(unreadable: true)),
+        ],
+      );
+
+      await tester.tap(find.widgetWithText(FilterChip, 'OC'));
+      await tester.pumpAndSettle();
+
+      expect(
+        t.repo.presets.single.rule,
+        const ChartPresetRule(modes: {DiveMode.oc}),
+      );
+      expect(find.textContaining('newer version of Submersion'), findsNothing);
+    });
+
+    testWidgets('Duplicate makes a copy after it, with no rule, and opens it', (
+      tester,
+    ) async {
+      final t = await open(
+        tester,
+        'a',
+        presets: [tech, _preset('b', 'Reef', sortOrder: 1)],
+      );
+
+      await tester.tap(find.byTooltip('Duplicate'));
+      await tester.pumpAndSettle();
+
+      expect(t.repo.presets.map((p) => p.name), [
+        'Tech CCR',
+        'Tech CCR copy',
+        'Reef',
+      ]);
+      final copy = t.repo.presets[1];
+      expect(copy.values, tech.values);
+      expect(copy.rule, ChartPresetRule.none);
+      expect(find.widgetWithText(TextField, 'Tech CCR copy'), findsOneWidget);
+    });
+
+    testWidgets('a duplicate of a 40-character name still fits the limit', (
+      tester,
+    ) async {
+      final t = await open(tester, 'a', presets: [_preset('a', 'W' * 40)]);
+
+      await tester.tap(find.byTooltip('Duplicate'));
+      await tester.pumpAndSettle();
+
+      expect(t.repo.presets[1].name.length, lessThanOrEqualTo(40));
+      expect(t.repo.presets[1].name, endsWith('copy'));
+    });
+  });
+
+  testWidgets('a preset that is gone says so and offers the way back', (
+    tester,
+  ) async {
+    await open(tester, 'gone');
+
+    expect(find.text('This preset no longer exists.'), findsOneWidget);
+    expect(find.byType(SwitchListTile), findsNothing);
+  });
+
+  for (final size in [const Size(360, 5600), const Size(1280, 5200)]) {
+    testWidgets('a 40-character name and every condition fit ${size.width} '
+        'wide', (tester) async {
+      await open(
+        tester,
+        'a',
+        size: size,
+        presets: [
+          _preset(
+            'a',
+            'W' * 40,
+            on: ChartPresetSwitch.values.toSet(),
+            rule: const ChartPresetRule(
+              modes: {DiveMode.oc, DiveMode.ccr, DiveMode.scr, DiveMode.gauge},
+              helium: HeliumCondition.withoutHelium,
+              deco: DecoCondition.noDeco,
+            ),
+          ),
+        ],
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.byType(SwitchListTile), findsNWidgets(36));
+    });
+  }
+}

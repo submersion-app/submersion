@@ -1,0 +1,244 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:submersion/core/constants/profile_metrics.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_settings_bindings.dart';
+import 'package:submersion/features/settings/presentation/pages/chart_presets_page.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_rule_section.dart';
+import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_switch_groups.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+
+/// The editor of one chart preset (issue #5504): its name, the rule that
+/// picks it for a dive, its switches and its right axis metric. Every
+/// change saves at once.
+///
+/// [presetId] is a named preset's id, or [kDefaultChartPresetId] for
+/// Default, which is the diver's settings: it has no name and no rule, and
+/// its switches write the same default columns they always have.
+class ChartPresetEditorPage extends ConsumerStatefulWidget {
+  const ChartPresetEditorPage({super.key, required this.presetId});
+
+  final String presetId;
+
+  @override
+  ConsumerState<ChartPresetEditorPage> createState() =>
+      _ChartPresetEditorPageState();
+}
+
+class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
+  final _name = TextEditingController();
+
+  /// The preset as last edited here, shown until the stored list catches up
+  /// so a switch does not flick back while its write lands.
+  ChartPreset? _edited;
+
+  /// The id whose name the field was last filled with.
+  String? _nameFilledFor;
+
+  bool get _isDefault => widget.presetId == kDefaultChartPresetId;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  ChartPreset? _stored(List<ChartPreset>? named) {
+    for (final preset in named ?? const <ChartPreset>[]) {
+      if (preset.id == widget.presetId) return preset;
+    }
+    return null;
+  }
+
+  bool _sameContent(ChartPreset a, ChartPreset b) =>
+      a.name == b.name && a.values == b.values && a.rule == b.rule;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    if (_isDefault) {
+      return _scaffold(
+        title: l10n.settings_chartPresets_defaultName,
+        body: ListView(
+          padding: const EdgeInsets.only(bottom: Spacing.s32),
+          children: [
+            ChartPresetSwitchGroups(
+              values: ref.watch(defaultChartPresetValuesProvider),
+              onSwitchChanged: (s, on) => ref
+                  .read(settingsProvider.notifier)
+                  .updateChartDefaults(
+                    (settings) => s.writeSetting(settings, on),
+                  ),
+              onRightAxisChanged: (metric) => ref
+                  .read(settingsProvider.notifier)
+                  .updateChartDefaults(
+                    (settings) =>
+                        settings.copyWith(defaultRightAxisMetric: metric),
+                  ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final presets = ref.watch(chartPresetsProvider);
+    // The stored list has caught up with the edit made here.
+    ref.listen(chartPresetsProvider, (_, next) {
+      final edited = _edited;
+      final stored = _stored(next.value);
+      if (edited != null && stored != null && _sameContent(edited, stored)) {
+        setState(() => _edited = null);
+      }
+    });
+    final stored = _stored(presets.value);
+    if (stored == null) {
+      return _scaffold(
+        title: l10n.settings_chartPresets_title,
+        body: presets.isLoading && !presets.hasValue
+            ? const Center(child: CircularProgressIndicator())
+            : Center(
+                child: Padding(
+                  padding: const EdgeInsets.all(Spacing.s24),
+                  child: Text(
+                    l10n.settings_chartPresets_editor_notFound,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
+              ),
+      );
+    }
+    final preset = _edited ?? stored;
+    if (_nameFilledFor != preset.id) {
+      _nameFilledFor = preset.id;
+      _name.text = preset.name;
+    }
+
+    return _scaffold(
+      title: preset.name,
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.copy_outlined),
+          tooltip: l10n.settings_chartPresets_editor_duplicate,
+          onPressed: () => _duplicate(preset),
+        ),
+      ],
+      body: ListView(
+        padding: const EdgeInsets.only(bottom: Spacing.s32),
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(
+              Spacing.s16,
+              Spacing.s16,
+              Spacing.s16,
+              Spacing.s8,
+            ),
+            child: TextField(
+              controller: _name,
+              textCapitalization: TextCapitalization.sentences,
+              textInputAction: TextInputAction.done,
+              inputFormatters: [
+                LengthLimitingTextInputFormatter(kChartPresetNameMaxLength),
+              ],
+              decoration: InputDecoration(
+                labelText: l10n.settings_chartPresets_nameLabel,
+                border: const OutlineInputBorder(),
+              ),
+              onSubmitted: (_) => _rename(preset),
+              onTapOutside: (_) {
+                FocusManager.instance.primaryFocus?.unfocus();
+                _rename(preset);
+              },
+            ),
+          ),
+          ChartPresetRuleSection(
+            rule: preset.rule,
+            onChanged: (rule) => _save(preset.copyWith(rule: rule)),
+          ),
+          ChartPresetSwitchGroups(
+            values: preset.values,
+            onSwitchChanged: (s, on) =>
+                _save(preset.copyWith(values: preset.values.withSwitch(s, on))),
+            onRightAxisChanged: (ProfileRightAxisMetric metric) => _save(
+              preset.copyWith(
+                values: preset.values.withRightAxisMetric(metric),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _scaffold({
+    required String title,
+    required Widget body,
+    List<Widget> actions = const [],
+  }) => Scaffold(
+    appBar: AppBar(
+      title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+      leading: IconButton(
+        icon: const Icon(Icons.arrow_back),
+        onPressed: () => context.pop(),
+        tooltip: context.l10n.common_action_back,
+      ),
+      actions: actions,
+    ),
+    body: body,
+  );
+
+  /// Saves the name in the field. An empty one is refused: the field goes
+  /// back to the name the preset has.
+  Future<void> _rename(ChartPreset preset) async {
+    final name = validChartPresetName(_name.text);
+    if (name == null || name == preset.name) {
+      _name.text = preset.name;
+      return;
+    }
+    _name.text = name;
+    setState(() => _edited = preset.copyWith(name: name));
+    await ref.read(chartPresetRepositoryProvider).rename(preset.id, name);
+    ref.invalidate(chartPresetsProvider);
+  }
+
+  /// Writes [next]'s switches, axis metric and rule on top of the config as
+  /// it was stored, so keys a newer version wrote are kept.
+  Future<void> _save(ChartPreset next) async {
+    setState(() => _edited = next);
+    await ref
+        .read(chartPresetRepositoryProvider)
+        .updateConfig(next.id, next.values, next.rule, raw: next.rawConfig);
+    ref.invalidate(chartPresetsProvider);
+  }
+
+  /// Makes a copy named after [preset] ("Tech CCR copy") directly after it, with the same values and
+  /// no rule, and opens it in place of this page.
+  Future<void> _duplicate(ChartPreset preset) async {
+    final l10n = context.l10n;
+    // The copy's name keeps the word that marks it as one, within the limit.
+    final suffix = l10n.settings_chartPresets_editor_copyName('').trim();
+    final room = kChartPresetNameMaxLength - suffix.length - 1;
+    final base = preset.name.runes.length <= room
+        ? preset.name
+        : String.fromCharCodes(preset.name.runes.take(room)).trim();
+    final copy = await ref
+        .read(chartPresetRepositoryProvider)
+        .create(
+          diverId: preset.diverId,
+          name:
+              validChartPresetName(
+                l10n.settings_chartPresets_editor_copyName(base),
+              ) ??
+              preset.name,
+          values: preset.values,
+          afterId: preset.id,
+        );
+    ref.invalidate(chartPresetsProvider);
+    if (mounted) context.pushReplacement(chartPresetEditorLocation(copy.id));
+  }
+}

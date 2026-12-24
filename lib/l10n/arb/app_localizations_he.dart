@@ -26339,11 +26339,6 @@ class AppLocalizationsHe extends AppLocalizations {
   String get settings_appearance_metric_photoMarkers => 'סמני תמונות';
 
   @override
-  String settings_appearance_metricsEnabledCount(int count, int total) {
-    return '$count מתוך $total מופעלים';
-  }
-
-  @override
   String get settings_appearance_pressureThresholdMarkers => 'סמני סף לחץ';
 
   @override
@@ -26386,8 +26381,154 @@ class AppLocalizationsHe extends AppLocalizations {
       'מדדי דקומפרסיה';
 
   @override
-  String get settings_appearance_subsection_defaultVisibleMetrics =>
-      'מדדים גלויים כברירת מחדל';
+  String get settings_chartPresets_title => 'הגדרות קבועות מראש לתרשים';
+
+  @override
+  String get settings_chartPresets_countNone => 'ברירת המחדל בלבד';
+
+  @override
+  String settings_chartPresets_countSubtitle(int count) {
+    return 'ברירת מחדל ועוד $count';
+  }
+
+  @override
+  String get settings_chartPresets_help =>
+      'צלילה נפתחת עם ההגדרה הראשונה למטה שהכלל שלה מתאים לה. גרור כדי לשנות את הסדר.';
+
+  @override
+  String get settings_chartPresets_defaultName => 'ברירת מחדל';
+
+  @override
+  String get settings_chartPresets_defaultSubtitle =>
+      'בשימוש כשאף כלל לא מתאים';
+
+  @override
+  String get settings_chartPresets_add => 'הוספת הגדרה';
+
+  @override
+  String get settings_chartPresets_addDialog_title => 'הגדרה חדשה';
+
+  @override
+  String get settings_chartPresets_nameLabel => 'שם';
+
+  @override
+  String get settings_chartPresets_nameRequired => 'יש להזין שם';
+
+  @override
+  String get settings_chartPresets_editTooltip => 'עריכת ההגדרה';
+
+  @override
+  String get settings_chartPresets_deleteTooltip => 'מחיקת ההגדרה';
+
+  @override
+  String settings_chartPresets_dragHandle(String name) {
+    return 'שינוי סדר $name';
+  }
+
+  @override
+  String settings_chartPresets_deleted(String name) {
+    return '$name נמחקה';
+  }
+
+  @override
+  String settings_chartPresets_shownCount(int count) {
+    return 'מוצגים: $count';
+  }
+
+  @override
+  String get settings_chartPresets_listSeparator => ', ';
+
+  @override
+  String get settings_chartPresets_rule_byHand => 'נבחרת ידנית';
+
+  @override
+  String get settings_chartPresets_rule_unreadable => 'כלל מגרסה חדשה יותר';
+
+  @override
+  String get settings_chartPresets_mode_oc => 'OC';
+
+  @override
+  String get settings_chartPresets_mode_ccr => 'CCR';
+
+  @override
+  String get settings_chartPresets_mode_scr => 'SCR';
+
+  @override
+  String get settings_chartPresets_mode_gauge => 'מד עומק';
+
+  @override
+  String get settings_chartPresets_condition_any => 'הכול';
+
+  @override
+  String get settings_chartPresets_helium_with => 'עם הליום';
+
+  @override
+  String get settings_chartPresets_helium_without => 'ללא הליום';
+
+  @override
+  String get settings_chartPresets_deco_deco => 'צלילות דקו';
+
+  @override
+  String get settings_chartPresets_deco_noDeco => 'צלילות ללא דקו';
+
+  @override
+  String get settings_chartPresets_editor_useAutomatically => 'שימוש אוטומטי';
+
+  @override
+  String get settings_chartPresets_editor_helium => 'הליום';
+
+  @override
+  String get settings_chartPresets_editor_deco => 'דקומפרסיה';
+
+  @override
+  String get settings_chartPresets_editor_ruleNone =>
+      'בשימוש רק כשבוחרים בה בתרשים.';
+
+  @override
+  String settings_chartPresets_editor_ruleSentence(String conditions) {
+    return 'נפתחת עם צלילות מתאימות: $conditions.';
+  }
+
+  @override
+  String get settings_chartPresets_editor_ruleUnreadableNotice =>
+      'הכלל הזה הוגדר בגרסה חדשה יותר של Submersion ואי אפשר להציג אותו כאן. הגדרת כלל כאן תחליף אותו.';
+
+  @override
+  String get settings_chartPresets_editor_duplicate => 'שכפול';
+
+  @override
+  String settings_chartPresets_editor_copyName(String name) {
+    return '$name עותק';
+  }
+
+  @override
+  String get settings_chartPresets_editor_group_markers => 'סמנים וציר';
+
+  @override
+  String get settings_chartPresets_editor_notFound =>
+      'ההגדרה הזו כבר לא קיימת.';
+
+  @override
+  String get settings_chartPresets_chart_edited => 'נערך';
+
+  @override
+  String get settings_chartPresets_chart_rowTooltip => 'הגדרת תרשים';
+
+  @override
+  String get settings_chartPresets_chart_choosing => 'בוחר הגדרה';
+
+  @override
+  String get settings_chartPresets_chart_saveCurrentView =>
+      'שמירת התצוגה הנוכחית';
+
+  @override
+  String get settings_chartPresets_chart_manage => 'ניהול הגדרות';
+
+  @override
+  String get settings_chartPresets_chart_saveAsNew => 'כהגדרה חדשה';
+
+  @override
+  String get settings_chartPresets_chart_saveReplace => 'החלפת הגדרה';
 
   @override
   String get settings_appearance_metricColors => 'צבעי מדדים';

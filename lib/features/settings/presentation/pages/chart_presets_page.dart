@@ -1,0 +1,187 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+
+import 'package:submersion/core/ordering/id_order.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_name_dialog.dart';
+import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_tile.dart';
+import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/fab_clearance.dart';
+
+/// Where the editor of the preset [presetId] lives.
+String chartPresetEditorLocation(String presetId) =>
+    '/settings/chart-presets/$presetId';
+
+/// Settings > Appearance > Chart presets (issue #5504): the diver's named
+/// dive profile chart presets in the order their rules are tried, then
+/// Default.
+class ChartPresetsPage extends ConsumerStatefulWidget {
+  const ChartPresetsPage({super.key});
+
+  @override
+  ConsumerState<ChartPresetsPage> createState() => _ChartPresetsPageState();
+}
+
+class _ChartPresetsPageState extends ConsumerState<ChartPresetsPage> {
+  /// The order the diver just dragged the list into, shown until the stored
+  /// list catches up, so a dropped row does not jump back for a moment.
+  List<String>? _droppedOrder;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    final presets = ref.watch(chartPresetsProvider);
+    // The stored list has caught up with whatever was dropped.
+    ref.listen(chartPresetsProvider, (_, next) {
+      if (next.hasValue && !next.isLoading && _droppedOrder != null) {
+        setState(() => _droppedOrder = null);
+      }
+    });
+
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(l10n.settings_chartPresets_title),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => context.pop(),
+          tooltip: l10n.common_action_back,
+        ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: _add,
+        tooltip: l10n.settings_chartPresets_add,
+        icon: const Icon(Icons.add),
+        label: Text(l10n.settings_chartPresets_add),
+      ),
+      body: presets.when(
+        skipLoadingOnReload: true,
+        loading: () => const Center(child: CircularProgressIndicator()),
+        error: (e, st) => Center(child: Text('${l10n.common_label_error}: $e')),
+        data: (stored) {
+          final named = orderedByIds(stored, _droppedOrder, idOf: (p) => p.id);
+          final ids = [for (final preset in named) preset.id];
+          return CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    Spacing.s16,
+                    Spacing.s16,
+                    Spacing.s16,
+                    Spacing.s8,
+                  ),
+                  child: Text(
+                    l10n.settings_chartPresets_help,
+                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      color: Theme.of(context).colorScheme.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+              ),
+              SliverReorderableList(
+                itemCount: named.length,
+                onReorderItem: (oldIndex, newIndex) =>
+                    _reorder(movedIdOrder(ids, oldIndex, newIndex)),
+                // Not `context`: the row callbacks below keep the page's
+                // context, which outlives a row a delete unmounts before
+                // its snack bar shows.
+                itemBuilder: (_, index) {
+                  final preset = named[index];
+                  return ChartPresetTile(
+                    key: ValueKey('chart-preset-${preset.id}'),
+                    preset: preset,
+                    index: index,
+                    onEdit: () =>
+                        context.push(chartPresetEditorLocation(preset.id)),
+                    onDelete: () => _delete(preset),
+                  );
+                },
+              ),
+              SliverPadding(
+                padding: EdgeInsets.only(bottom: kFabListPadding.bottom),
+                sliver: SliverToBoxAdapter(
+                  child: DefaultChartPresetTile(
+                    values: ref.watch(defaultChartPresetValuesProvider),
+                    onEdit: () => context.push(
+                      chartPresetEditorLocation(kDefaultChartPresetId),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  Future<void> _reorder(List<String> orderedIds) async {
+    final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
+    if (diverId == null || !mounted) return;
+    setState(() => _droppedOrder = orderedIds);
+    await ref.read(chartPresetRepositoryProvider).reorder(diverId, orderedIds);
+    ref.invalidate(chartPresetsProvider);
+  }
+
+  /// Asks for a name, adds a preset holding Default's values with no rule
+  /// at the end of the list, and opens it.
+  Future<void> _add() async {
+    final name = await showChartPresetNameDialog(
+      context,
+      title: context.l10n.settings_chartPresets_addDialog_title,
+      confirmLabel: context.l10n.common_action_add,
+    );
+    if (name == null || !mounted) return;
+    final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
+    if (diverId == null || !mounted) return;
+    final created = await ref
+        .read(chartPresetRepositoryProvider)
+        .create(
+          diverId: diverId,
+          name: name,
+          values: ref.read(defaultChartPresetValuesProvider),
+        );
+    ref.invalidate(chartPresetsProvider);
+    if (mounted) await context.push(chartPresetEditorLocation(created.id));
+  }
+
+  /// Deletes [preset] at once, with an Undo that puts it back in its place.
+  Future<void> _delete(ChartPreset preset) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    // Read through the container, not this page's ref: the snack bar
+    // outlives the page, so Undo can be tapped after the diver leaves it.
+    final container = ProviderScope.containerOf(context, listen: false);
+    await ref.read(chartPresetRepositoryProvider).delete(preset.id);
+    ref.invalidate(chartPresetsProvider);
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text(l10n.settings_chartPresets_deleted(preset.name)),
+          persist: false,
+          duration: const Duration(seconds: 5),
+          action: SnackBarAction(
+            label: l10n.diveRoles_order_undo,
+            onPressed: () async {
+              // The preset belongs to the diver who deleted it: an Undo
+              // tapped after a switch to another profile must not put it in
+              // front of them.
+              final active = await container.read(
+                validatedCurrentDiverIdProvider.future,
+              );
+              if (active != preset.diverId) return;
+              await container
+                  .read(chartPresetRepositoryProvider)
+                  .restore(preset);
+              container.invalidate(chartPresetsProvider);
+            },
+          ),
+        ),
+      );
+  }
+}

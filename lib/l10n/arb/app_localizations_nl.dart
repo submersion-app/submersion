@@ -26759,11 +26759,6 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_appearance_metric_photoMarkers => 'Fotomarkeringen';
 
   @override
-  String settings_appearance_metricsEnabledCount(int count, int total) {
-    return '$count van $total ingeschakeld';
-  }
-
-  @override
   String get settings_appearance_pressureThresholdMarkers =>
       'Drukdrempelmarkeringen';
 
@@ -26807,8 +26802,159 @@ class AppLocalizationsNl extends AppLocalizations {
       'Decompressiemetrieken';
 
   @override
-  String get settings_appearance_subsection_defaultVisibleMetrics =>
-      'Standaard zichtbare metrieken';
+  String get settings_chartPresets_title => 'Grafiekvoorinstellingen';
+
+  @override
+  String get settings_chartPresets_countNone => 'Alleen standaard';
+
+  @override
+  String settings_chartPresets_countSubtitle(int count) {
+    return 'Standaard en nog $count';
+  }
+
+  @override
+  String get settings_chartPresets_help =>
+      'Een duik opent met de eerste voorinstelling hieronder waarvan de regel erbij past. Sleep om de volgorde te wijzigen.';
+
+  @override
+  String get settings_chartPresets_defaultName => 'Standaard';
+
+  @override
+  String get settings_chartPresets_defaultSubtitle =>
+      'Gebruikt als geen regel past';
+
+  @override
+  String get settings_chartPresets_add => 'Voorinstelling toevoegen';
+
+  @override
+  String get settings_chartPresets_addDialog_title => 'Nieuwe voorinstelling';
+
+  @override
+  String get settings_chartPresets_nameLabel => 'Naam';
+
+  @override
+  String get settings_chartPresets_nameRequired => 'Voer een naam in';
+
+  @override
+  String get settings_chartPresets_editTooltip => 'Voorinstelling bewerken';
+
+  @override
+  String get settings_chartPresets_deleteTooltip =>
+      'Voorinstelling verwijderen';
+
+  @override
+  String settings_chartPresets_dragHandle(String name) {
+    return '$name verplaatsen';
+  }
+
+  @override
+  String settings_chartPresets_deleted(String name) {
+    return '$name verwijderd';
+  }
+
+  @override
+  String settings_chartPresets_shownCount(int count) {
+    return 'Zichtbaar: $count';
+  }
+
+  @override
+  String get settings_chartPresets_listSeparator => ', ';
+
+  @override
+  String get settings_chartPresets_rule_byHand => 'Met de hand gekozen';
+
+  @override
+  String get settings_chartPresets_rule_unreadable =>
+      'Regel uit een nieuwere versie';
+
+  @override
+  String get settings_chartPresets_mode_oc => 'OC';
+
+  @override
+  String get settings_chartPresets_mode_ccr => 'CCR';
+
+  @override
+  String get settings_chartPresets_mode_scr => 'SCR';
+
+  @override
+  String get settings_chartPresets_mode_gauge => 'Gauge';
+
+  @override
+  String get settings_chartPresets_condition_any => 'Alle';
+
+  @override
+  String get settings_chartPresets_helium_with => 'Met helium';
+
+  @override
+  String get settings_chartPresets_helium_without => 'Zonder helium';
+
+  @override
+  String get settings_chartPresets_deco_deco => 'Decoduiken';
+
+  @override
+  String get settings_chartPresets_deco_noDeco => 'Nultijdduiken';
+
+  @override
+  String get settings_chartPresets_editor_useAutomatically =>
+      'Automatisch gebruiken';
+
+  @override
+  String get settings_chartPresets_editor_helium => 'Helium';
+
+  @override
+  String get settings_chartPresets_editor_deco => 'Decompressie';
+
+  @override
+  String get settings_chartPresets_editor_ruleNone =>
+      'Alleen gebruikt als je deze in een grafiek kiest.';
+
+  @override
+  String settings_chartPresets_editor_ruleSentence(String conditions) {
+    return 'Opent bij duiken die passen: $conditions.';
+  }
+
+  @override
+  String get settings_chartPresets_editor_ruleUnreadableNotice =>
+      'Deze regel is ingesteld in een nieuwere versie van Submersion en kan hier niet worden getoond. Als je hier een regel instelt, vervangt die de oude.';
+
+  @override
+  String get settings_chartPresets_editor_duplicate => 'Dupliceren';
+
+  @override
+  String settings_chartPresets_editor_copyName(String name) {
+    return '$name kopie';
+  }
+
+  @override
+  String get settings_chartPresets_editor_group_markers => 'Markeringen en as';
+
+  @override
+  String get settings_chartPresets_editor_notFound =>
+      'Deze voorinstelling bestaat niet meer.';
+
+  @override
+  String get settings_chartPresets_chart_edited => 'gewijzigd';
+
+  @override
+  String get settings_chartPresets_chart_rowTooltip => 'Grafiekvoorinstelling';
+
+  @override
+  String get settings_chartPresets_chart_choosing => 'Voorinstelling kiezen';
+
+  @override
+  String get settings_chartPresets_chart_saveCurrentView =>
+      'Huidige weergave opslaan';
+
+  @override
+  String get settings_chartPresets_chart_manage => 'Voorinstellingen beheren';
+
+  @override
+  String get settings_chartPresets_chart_saveAsNew =>
+      'Als nieuwe voorinstelling';
+
+  @override
+  String get settings_chartPresets_chart_saveReplace =>
+      'Voorinstelling vervangen';
 
   @override
   String get settings_appearance_metricColors => 'Kleuren van metrieken';

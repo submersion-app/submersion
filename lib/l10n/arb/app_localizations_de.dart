@@ -26883,11 +26883,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_appearance_metric_photoMarkers => 'Fotomarkierungen';
 
   @override
-  String settings_appearance_metricsEnabledCount(int count, int total) {
-    return '$count von $total aktiviert';
-  }
-
-  @override
   String get settings_appearance_pressureThresholdMarkers =>
       'Druckschwellen-Markierungen';
 
@@ -26931,8 +26926,160 @@ class AppLocalizationsDe extends AppLocalizations {
       'Dekompressionsmetriken';
 
   @override
-  String get settings_appearance_subsection_defaultVisibleMetrics =>
-      'Standard-sichtbare Metriken';
+  String get settings_chartPresets_title => 'Diagramm-Voreinstellungen';
+
+  @override
+  String get settings_chartPresets_countNone => 'Nur Standard';
+
+  @override
+  String settings_chartPresets_countSubtitle(int count) {
+    return 'Standard und $count weitere';
+  }
+
+  @override
+  String get settings_chartPresets_help =>
+      'Ein Tauchgang öffnet sich mit der ersten Voreinstellung unten, deren Regel zu ihm passt. Ziehe, um die Reihenfolge zu ändern.';
+
+  @override
+  String get settings_chartPresets_defaultName => 'Standard';
+
+  @override
+  String get settings_chartPresets_defaultSubtitle =>
+      'Wird verwendet, wenn keine Regel passt';
+
+  @override
+  String get settings_chartPresets_add => 'Voreinstellung hinzufügen';
+
+  @override
+  String get settings_chartPresets_addDialog_title => 'Neue Voreinstellung';
+
+  @override
+  String get settings_chartPresets_nameLabel => 'Name';
+
+  @override
+  String get settings_chartPresets_nameRequired => 'Gib einen Namen ein';
+
+  @override
+  String get settings_chartPresets_editTooltip => 'Voreinstellung bearbeiten';
+
+  @override
+  String get settings_chartPresets_deleteTooltip => 'Voreinstellung löschen';
+
+  @override
+  String settings_chartPresets_dragHandle(String name) {
+    return '$name verschieben';
+  }
+
+  @override
+  String settings_chartPresets_deleted(String name) {
+    return '$name gelöscht';
+  }
+
+  @override
+  String settings_chartPresets_shownCount(int count) {
+    return 'Angezeigt: $count';
+  }
+
+  @override
+  String get settings_chartPresets_listSeparator => ', ';
+
+  @override
+  String get settings_chartPresets_rule_byHand => 'Von Hand gewählt';
+
+  @override
+  String get settings_chartPresets_rule_unreadable =>
+      'Regel aus einer neueren Version';
+
+  @override
+  String get settings_chartPresets_mode_oc => 'OC';
+
+  @override
+  String get settings_chartPresets_mode_ccr => 'CCR';
+
+  @override
+  String get settings_chartPresets_mode_scr => 'SCR';
+
+  @override
+  String get settings_chartPresets_mode_gauge => 'Gauge';
+
+  @override
+  String get settings_chartPresets_condition_any => 'Beliebig';
+
+  @override
+  String get settings_chartPresets_helium_with => 'Mit Helium';
+
+  @override
+  String get settings_chartPresets_helium_without => 'Ohne Helium';
+
+  @override
+  String get settings_chartPresets_deco_deco => 'Deko-Tauchgänge';
+
+  @override
+  String get settings_chartPresets_deco_noDeco => 'Nullzeit-Tauchgänge';
+
+  @override
+  String get settings_chartPresets_editor_useAutomatically =>
+      'Automatisch verwenden';
+
+  @override
+  String get settings_chartPresets_editor_helium => 'Helium';
+
+  @override
+  String get settings_chartPresets_editor_deco => 'Dekompression';
+
+  @override
+  String get settings_chartPresets_editor_ruleNone =>
+      'Wird nur verwendet, wenn du sie in einem Diagramm auswählst.';
+
+  @override
+  String settings_chartPresets_editor_ruleSentence(String conditions) {
+    return 'Öffnet sich bei passenden Tauchgängen: $conditions.';
+  }
+
+  @override
+  String get settings_chartPresets_editor_ruleUnreadableNotice =>
+      'Diese Regel wurde in einer neueren Version von Submersion festgelegt und kann hier nicht angezeigt werden. Wenn du hier eine Regel festlegst, wird sie ersetzt.';
+
+  @override
+  String get settings_chartPresets_editor_duplicate => 'Duplizieren';
+
+  @override
+  String settings_chartPresets_editor_copyName(String name) {
+    return '$name Kopie';
+  }
+
+  @override
+  String get settings_chartPresets_editor_group_markers =>
+      'Markierungen und Achse';
+
+  @override
+  String get settings_chartPresets_editor_notFound =>
+      'Diese Voreinstellung gibt es nicht mehr.';
+
+  @override
+  String get settings_chartPresets_chart_edited => 'geändert';
+
+  @override
+  String get settings_chartPresets_chart_rowTooltip =>
+      'Diagramm-Voreinstellung';
+
+  @override
+  String get settings_chartPresets_chart_choosing =>
+      'Voreinstellung wird gewählt';
+
+  @override
+  String get settings_chartPresets_chart_saveCurrentView =>
+      'Aktuelle Ansicht speichern';
+
+  @override
+  String get settings_chartPresets_chart_manage => 'Voreinstellungen verwalten';
+
+  @override
+  String get settings_chartPresets_chart_saveAsNew => 'Als neue Voreinstellung';
+
+  @override
+  String get settings_chartPresets_chart_saveReplace =>
+      'Voreinstellung ersetzen';
 
   @override
   String get settings_appearance_metricColors => 'Farben der Metriken';

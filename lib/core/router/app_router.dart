@@ -151,7 +151,8 @@ import 'package:submersion/features/settings/presentation/pages/appearance_page.
 import 'package:submersion/features/settings/presentation/pages/home_appearance_page.dart';
 import 'package:submersion/features/settings/presentation/pages/home_key_numbers_page.dart';
 import 'package:submersion/features/settings/presentation/pages/column_config_page.dart';
-import 'package:submersion/features/settings/presentation/pages/default_visible_metrics_page.dart';
+import 'package:submersion/features/settings/presentation/pages/chart_preset_editor_page.dart';
+import 'package:submersion/features/settings/presentation/pages/chart_presets_page.dart';
 import 'package:submersion/features/settings/presentation/pages/equipment_default_view_page.dart';
 import 'package:submersion/features/settings/presentation/pages/profile_metric_colors_page.dart';
 import 'package:submersion/features/settings/presentation/pages/currencies_page.dart';
@@ -1873,10 +1874,26 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 name: 'equipmentDefaultView',
                 builder: (context, state) => const EquipmentDefaultViewPage(),
               ),
+              // The Default Visible Metrics page became the Default chart
+              // preset (issue #5504); a saved link to it lands on the list.
               GoRoute(
                 path: 'default-metrics',
-                name: 'defaultMetrics',
-                builder: (context, state) => const DefaultVisibleMetricsPage(),
+                redirect: (context, state) => '/settings/chart-presets',
+              ),
+              GoRoute(
+                path: 'chart-presets',
+                name: 'chartPresets',
+                builder: (context, state) => const ChartPresetsPage(),
+                routes: [
+                  // `default` is the Default preset.
+                  GoRoute(
+                    path: ':presetId',
+                    name: 'chartPresetEditor',
+                    builder: (context, state) => ChartPresetEditorPage(
+                      presetId: state.pathParameters['presetId']!,
+                    ),
+                  ),
+                ],
               ),
               GoRoute(
                 path: 'metric-colors',

@@ -1,0 +1,103 @@
+import 'package:submersion/features/dive_log/data/repositories/chart_preset_repository.dart';
+import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset.dart';
+
+/// An in-memory [ChartPresetRepository] for widget tests: the same list
+/// order rules, no database.
+class FakeChartPresetRepository implements ChartPresetRepository {
+  FakeChartPresetRepository([List<ChartPreset> initial = const []])
+    : presets = [...initial];
+
+  List<ChartPreset> presets;
+  final reorders = <List<String>>[];
+  final restored = <ChartPreset>[];
+  var _nextId = 1;
+
+  List<ChartPreset> _renumbered(List<ChartPreset> list) => [
+    for (final (index, preset) in list.indexed)
+      preset.copyWith(sortOrder: index),
+  ];
+
+  @override
+  Future<List<ChartPreset>> getAll(
+    String diverId, {
+    required ChartPresetValues builtIn,
+  }) async => [
+    for (final preset in presets)
+      if (preset.diverId == diverId) preset,
+  ];
+
+  @override
+  Future<ChartPreset> create({
+    required String diverId,
+    required String name,
+    required ChartPresetValues values,
+    ChartPresetRule rule = ChartPresetRule.none,
+    String? afterId,
+  }) async {
+    final created = ChartPreset(
+      id: 'new-${_nextId++}',
+      diverId: diverId,
+      name: name,
+      values: values,
+      rule: rule,
+      sortOrder: 0,
+      createdAt: DateTime.utc(2026),
+      updatedAt: DateTime.utc(2026),
+    );
+    final after = afterId == null
+        ? -1
+        : presets.indexWhere((preset) => preset.id == afterId);
+    final at = after < 0 ? presets.length : after + 1;
+    presets = _renumbered([...presets.take(at), created, ...presets.skip(at)]);
+    return presets[at];
+  }
+
+  @override
+  Future<void> rename(String id, String name) async {
+    presets = [
+      for (final preset in presets)
+        preset.id == id ? preset.copyWith(name: name) : preset,
+    ];
+  }
+
+  @override
+  Future<void> updateConfig(
+    String id,
+    ChartPresetValues values,
+    ChartPresetRule rule, {
+    Map<String, dynamic> raw = const {},
+  }) async {
+    presets = [
+      for (final preset in presets)
+        preset.id == id
+            ? preset.copyWith(values: values, rule: rule, rawConfig: raw)
+            : preset,
+    ];
+  }
+
+  @override
+  Future<void> reorder(String diverId, List<String> orderedIds) async {
+    reorders.add(orderedIds);
+    presets = _renumbered([
+      for (final id in orderedIds)
+        ...presets.where((preset) => preset.id == id),
+      ...presets.where((preset) => !orderedIds.contains(preset.id)),
+    ]);
+  }
+
+  @override
+  Future<void> delete(String id) async {
+    presets = presets.where((preset) => preset.id != id).toList();
+  }
+
+  @override
+  Future<void> restore(ChartPreset preset) async {
+    restored.add(preset);
+    final list = [...presets, preset]
+      ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));
+    presets = list;
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
