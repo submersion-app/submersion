@@ -137,12 +137,43 @@ void main() {
       expect(result.peopleFailure, isNull);
     });
 
-    test('people are returned beside the animals for a frame', () {
-      final frame = _pipeline(people: _people(_diverBoxes)).detectFrame(_image);
+    test('a video frame runs no people detector unless asked', () {
+      final people = _people(_diverBoxes);
+      final frame = _pipeline(people: people).detectFrame(_image);
 
       expect(frame.boxes, hasLength(1));
-      expect(frame.people!.single.score, closeTo(0.8, 1e-6));
+      expect(frame.people, isNull);
+      expect(people.shapes, isEmpty);
       expect(frame.peopleFailure, isNull);
+    });
+
+    test('detectFrame with people returns the people detector\'s boxes', () {
+      final frame = _pipeline(
+        people: _people(_diverBoxes),
+      ).detectFrame(_image, people: true);
+      final photo = _pipeline(
+        people: _people(_diverBoxes),
+      ).detectPeopleOnly(_image);
+
+      expect(frame.boxes, hasLength(1));
+      expect(frame.people, hasLength(1));
+      final found = frame.people!.single;
+      final same = photo.people!.single;
+      expect(found.x, closeTo(same.box.x, 1e-6));
+      expect(found.y, closeTo(same.box.y, 1e-6));
+      expect(found.w, closeTo(same.box.width, 1e-6));
+      expect(found.h, closeTo(same.box.height, 1e-6));
+      expect(found.score, closeTo(same.score, 1e-6));
+    });
+
+    test('detectFrame without animals runs no animal detector', () {
+      final people = _people(_diverBoxes);
+      final pipeline = _pipeline(people: people);
+
+      final frame = pipeline.detectFrame(_image, animals: false, people: true);
+
+      expect(frame.boxes, isEmpty);
+      expect(frame.people, hasLength(1));
     });
 
     test('the animal result is identical with and without a people runner', () {
@@ -239,6 +270,50 @@ void main() {
       expect(result.analysis.people, isNull);
       expect(result.analysis.peopleFailure, isNotEmpty);
       expect(result.analysis.detections, hasLength(1));
+    });
+
+    test('detectPeopleOnly gives the people analyze gives', () {
+      final people = _pipeline(
+        people: _people(_diverBoxes),
+      ).detectPeopleOnly(_image);
+      final analysed = _pipeline(people: _people(_diverBoxes)).analyze(_image);
+
+      expect(people.people, analysed.analysis.people);
+      expect(people.imageWidth, 40);
+      expect(people.imageHeight, 20);
+      expect(people.peopleFailure, isNull);
+    });
+
+    test('detectPeopleOnly runs no animal model', () {
+      final fish = _rfdetr(_fishBoxes);
+      final classifier = _classifier();
+      OnnxPipeline(
+        models: _models(),
+        detectors: [fish],
+        classifier: classifier,
+        people: _people(_diverBoxes),
+      ).detectPeopleOnly(_image);
+
+      expect(fish.shapes, isEmpty);
+      expect(classifier.shapes, isEmpty);
+    });
+
+    test('detectPeopleOnly with no people detector gives null people', () {
+      final result = OnnxPipeline(
+        models: _models(people: null),
+        detectors: [_rfdetr(_fishBoxes)],
+        classifier: _classifier(),
+      ).detectPeopleOnly(_image);
+
+      expect(result.people, isNull);
+    });
+
+    test('detectPeopleOnly reports a failed people runner', () {
+      final broken = _Runner(() => throw StateError('the model broke'));
+      final result = _pipeline(people: broken).detectPeopleOnly(_image);
+
+      expect(result.people, isNull);
+      expect(result.peopleFailure, contains('the model broke'));
     });
 
     test('a model whose outputs are missing is a failure', () {

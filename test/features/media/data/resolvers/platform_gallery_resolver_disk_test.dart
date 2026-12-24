@@ -203,6 +203,23 @@ void main() {
       expect(await disk.cached(row(), 800, 800), isNull);
     });
 
+    // A header that picks its own photo must not write one down as missing
+    // (issue #6062), nor use up the look the next tile would take.
+    test('is left to the next tile by a caller that asks for none', () async {
+      await session().resolveTileThumbnail(row(), target: target);
+      gallery.remove('A-1');
+
+      final later = session();
+      final data = await later.resolveThumbnailUnchecked(row(), target: target);
+      await later.originChecks;
+      expect(data, isA<FileData>());
+      expect(checked, isEmpty);
+
+      await later.resolveTileThumbnail(row(), target: target);
+      await later.originChecks;
+      expect(checked, [('m-A-1', VerifyResult.notFound)]);
+    });
+
     test('drops the copy of a photo edited since it was made', () async {
       await session().resolveTileThumbnail(row(), target: target);
       gallery.modifiedAtById['A-1'] = DateTime.now().add(

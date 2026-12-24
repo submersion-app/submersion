@@ -315,6 +315,8 @@ class CourseRepository {
               // certification_id is derived; CourseCertificationLinks owns
               // it (#2515).
               location: Value(course.location),
+              cost: Value(course.cost),
+              costCurrency: Value(course.costCurrency),
               notes: Value(course.notes),
               createdAt: Value(now.millisecondsSinceEpoch),
               updatedAt: Value(now.millisecondsSinceEpoch),
@@ -363,6 +365,8 @@ class CourseRepository {
               // certification_id is derived; CourseCertificationLinks owns
               // it (#2515).
               location: Value(course.location),
+              cost: Value(course.cost),
+              costCurrency: Value(course.costCurrency),
               notes: Value(course.notes),
               updatedAt: Value(now),
             ),
@@ -475,6 +479,30 @@ class CourseRepository {
           await _syncRepository.markRecordPending(
             entityType: 'certifications',
             recordId: certId,
+            localUpdatedAt: now,
+          );
+        }
+
+        // A trip cost line that paid for it stays, without the course
+        // (issue #5959).
+        final costIds = [
+          for (final c in await (_db.select(
+            _db.tripCosts,
+          )..where((t) => t.courseId.equals(id))).get())
+            c.id,
+        ];
+        await (_db.update(
+          _db.tripCosts,
+        )..where((t) => t.courseId.equals(id))).write(
+          TripCostsCompanion(
+            courseId: const Value(null),
+            updatedAt: Value(now),
+          ),
+        );
+        for (final costId in costIds) {
+          await _syncRepository.markRecordPending(
+            entityType: 'tripCosts',
+            recordId: costId,
             localUpdatedAt: now,
           );
         }
@@ -607,6 +635,8 @@ class CourseRepository {
       instructorNumber: row.instructorNumber,
       certificationId: row.certificationId,
       location: row.location,
+      cost: row.cost,
+      costCurrency: row.costCurrency,
       notes: row.notes,
       createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
       updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
@@ -628,6 +658,8 @@ class CourseRepository {
       instructorNumber: row.data['instructor_number'] as String?,
       certificationId: row.data['certification_id'] as String?,
       location: row.data['location'] as String?,
+      cost: (row.data['cost'] as num?)?.toDouble(),
+      costCurrency: row.data['cost_currency'] as String?,
       notes: (row.data['notes'] as String?) ?? '',
       createdAt: DateTime.fromMillisecondsSinceEpoch(
         row.data['created_at'] as int,

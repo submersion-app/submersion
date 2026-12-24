@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter/foundation.dart';
 
+import 'package:submersion/features/media/domain/entities/diver_dismissal.dart';
 import 'package:submersion/features/media/domain/entities/media_person_tag.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
@@ -16,6 +17,7 @@ class SpeciesTagEdits extends Equatable {
     this.added = const {},
     this.removed = const {},
     this.confirmed = const {},
+    this.changed = const {},
   });
 
   static const none = SpeciesTagEdits();
@@ -30,13 +32,138 @@ class SpeciesTagEdits extends Equatable {
   /// (issue #4727), by species id.
   final Set<String> confirmed;
 
-  bool get isEmpty => added.isEmpty && removed.isEmpty && confirmed.isEmpty;
+  /// Stored tags the sitting changed to another species (issue #5884), by
+  /// the stored species id. Each chip names the new species and carries the
+  /// old one in [SpeciesTagChip.changedFrom], so Save rewrites the tag.
+  final Map<String, SpeciesTagChip> changed;
+
+  bool get isEmpty =>
+      added.isEmpty && removed.isEmpty && confirmed.isEmpty && changed.isEmpty;
+
+  /// The stored species ids the chip shown for [speciesId] was changed
+  /// from: one, or several when two stored tags were changed to the same
+  /// species.
+  List<String> _changedOriginsOf(String speciesId) => [
+    for (final entry in changed.entries)
+      if (entry.value.speciesId == speciesId) entry.key,
+  ];
 
   /// These edits with the app's tag of [speciesId] confirmed.
-  SpeciesTagEdits confirming(String speciesId) => SpeciesTagEdits(
-    added: added,
-    removed: {...removed}..remove(speciesId),
-    confirmed: {...confirmed, speciesId},
+  SpeciesTagEdits confirming(String speciesId) {
+    final origins = _changedOriginsOf(speciesId);
+    if (origins.isNotEmpty) {
+      return SpeciesTagEdits(
+        added: added,
+        removed: removed,
+        confirmed: confirmed,
+        changed: {
+          for (final entry in changed.entries)
+            entry.key: origins.contains(entry.key)
+                ? entry.value.copyWith(unconfirmed: false)
+                : entry.value,
+        },
+      );
+    }
+    return SpeciesTagEdits(
+      added: added,
+      removed: {...removed}..remove(speciesId),
+      confirmed: {...confirmed, speciesId},
+      changed: changed,
+    );
+  }
+
+  /// These edits with the tag shown as [shown] changed to the species of
+  /// [to] (issue #5884). A tag the sitting added is replaced; a stored tag
+  /// is held as changed, keeping its confirmed state; changing a changed tag
+  /// again, or back to its stored species, leaves one edit or none, and a
+  /// confirm the sitting gave the tag, before or after the change, still
+  /// holds ([stored] says whether the stored tag needs one). A stored tag
+  /// changed to the species another tag is already changed to is held too,
+  /// so Save merges the two tags and keeps their notes; the photo shows the
+  /// species once.
+  ///
+  /// A chip that stands for a changed tag and a tag of its species the
+  /// photo keeps ([stored], as stored now) or the sitting added moves them
+  /// all: every tag it stands for ends as [to].
+  SpeciesTagEdits changing(
+    SpeciesTagChip shown,
+    SpeciesTagChip to, {
+    List<SpeciesTagChip> stored = const [],
+  }) {
+    final fromId = shown.speciesId;
+    if (to.speciesId == fromId) return this;
+    final origins = _changedOriginsOf(fromId);
+    final keptHere = origins.isNotEmpty ? _keptUnder(fromId, stored) : null;
+    if (origins.isEmpty && added.containsKey(fromId)) {
+      // Another tag is already changed to this species: the photo then has
+      // it once, so the tag the sitting added just goes.
+      final taken = changed.values.any((e) => e.speciesId == to.speciesId);
+      final nextAdded = {...added}..remove(fromId);
+      if (!taken) nextAdded[to.speciesId] = to;
+      return SpeciesTagEdits(
+        added: nextAdded,
+        removed: removed,
+        confirmed: confirmed,
+        changed: changed,
+      );
+    }
+    final nextChanged = {...changed};
+    final nextConfirmed = {...confirmed};
+    for (final origin in origins.isEmpty ? [fromId] : origins) {
+      final held = changed[origin];
+      final unconfirmed = held != null
+          ? held.unconfirmed
+          : shown.unconfirmed && !confirmed.contains(origin);
+      nextChanged.remove(origin);
+      // A confirm of the stored tag stays: changed back, it still holds.
+      if (to.speciesId != origin) {
+        nextChanged[origin] = to.copyWith(
+          changedFrom: origin,
+          unconfirmed: unconfirmed,
+        );
+      } else if (held != null && !held.unconfirmed) {
+        // So does one given to the change: the tag is the same.
+        nextConfirmed.addAll(_confirmingStored(origin, stored));
+      }
+    }
+    // The stored tag the chip was merged onto moves with it.
+    if (keptHere?.stored case final target?) {
+      nextChanged[fromId] = to.copyWith(
+        changedFrom: fromId,
+        unconfirmed: target.unconfirmed && !confirmed.contains(fromId),
+      );
+    }
+    return SpeciesTagEdits(
+      // So does a tag of the species the sitting added: [to] stands for it.
+      added: keptHere?.added ?? false ? ({...added}..remove(fromId)) : added,
+      removed: removed,
+      confirmed: nextConfirmed,
+      changed: nextChanged,
+    );
+  }
+
+  /// [speciesId] when [stored] holds it as a tag the diver has not
+  /// confirmed, so that a confirm the sitting gave it is held; else none.
+  Set<String> _confirmingStored(
+    String speciesId,
+    List<SpeciesTagChip> stored,
+  ) =>
+      stored.where((s) => s.speciesId == speciesId).firstOrNull?.unconfirmed ??
+          false
+      ? {speciesId}
+      : const {};
+
+  /// The tags of [speciesId] that the chip of a tag changed to it also
+  /// stands for: the stored one the photo keeps (not untagged, not changed
+  /// away), and whether the sitting added one.
+  ({SpeciesTagChip? stored, bool added}) _keptUnder(
+    String speciesId,
+    List<SpeciesTagChip> stored,
+  ) => (
+    stored: removed.contains(speciesId) || changed.containsKey(speciesId)
+        ? null
+        : stored.where((s) => s.speciesId == speciesId).firstOrNull,
+    added: added.containsKey(speciesId),
   );
 
   /// These edits with [chip] tagged or untagged, against [stored] as it is
@@ -49,6 +176,49 @@ class SpeciesTagEdits extends Equatable {
     required List<SpeciesTagChip> stored,
   }) {
     final id = chip.speciesId;
+    final origins = _changedOriginsOf(id);
+    if (origins.isNotEmpty) {
+      // A tag changed in the sitting: untagging it removes the stored tags
+      // it came from, and a tag of its species the photo keeps or the
+      // sitting added, which the chip stands for too; tagging it again
+      // changes nothing.
+      if (tagged) return this;
+      final kept = _keptUnder(id, stored);
+      final gone = {...origins, if (kept.stored != null) id};
+      return SpeciesTagEdits(
+        added: kept.added ? ({...added}..remove(id)) : added,
+        removed: {...removed, ...gone},
+        confirmed: confirmed.difference(gone),
+        changed: {
+          for (final entry in changed.entries)
+            if (!origins.contains(entry.key)) entry.key: entry.value,
+        },
+      );
+    }
+    if (changed.containsKey(id)) {
+      if (!tagged) {
+        // A tag of it the sitting added (another one changed to it) goes;
+        // the stored tag stays changed.
+        if (!added.containsKey(id)) return this;
+        return SpeciesTagEdits(
+          added: {...added}..remove(id),
+          removed: removed,
+          confirmed: confirmed,
+          changed: changed,
+        );
+      }
+      // The stored species a tag was changed away from, tagged again (a
+      // dive's sighting chip, a suggestion, the picker): a tag of its own
+      // next to the changed one, which keeps its change. Changing that tag
+      // back is what undoes it.
+      if (added.containsKey(id)) return this;
+      return SpeciesTagEdits(
+        added: {...added, id: chip},
+        removed: removed,
+        confirmed: confirmed,
+        changed: changed,
+      );
+    }
     final storedChip = stored.where((s) => s.speciesId == id).firstOrNull;
     final isStored = storedChip != null;
     final nextAdded = {...added}..remove(id);
@@ -65,22 +235,76 @@ class SpeciesTagEdits extends Equatable {
           : storedChip?.unconfirmed ?? false
           ? {...confirmed, id}
           : confirmed,
+      changed: changed,
     );
   }
 
-  /// [stored] without the untagged species, then the tagged ones it does not
-  /// have already.
+  /// [stored] without the untagged species, a changed tag in the place of
+  /// the one it came from, then the tagged ones it does not have already.
   List<SpeciesTagChip> applyTo(List<SpeciesTagChip> stored) {
-    final kept = [
-      for (final chip in stored)
-        if (!removed.contains(chip.speciesId))
-          // Confirmed in the sitting, or tagged by hand while the app's own
-          // tag of it landed underneath: the diver's either way.
-          confirmed.contains(chip.speciesId) ||
-                  added.containsKey(chip.speciesId)
-              ? chip.copyWith(unconfirmed: false)
-              : chip,
-    ];
+    final ids = {for (final chip in stored) chip.speciesId};
+    final storedById = {for (final chip in stored) chip.speciesId: chip};
+    final live = {
+      for (final entry in changed.entries)
+        if (ids.contains(entry.key) && !removed.contains(entry.key))
+          entry.key: entry.value,
+    };
+    final absorbed = {for (final chip in live.values) chip.speciesId};
+    final kept = <SpeciesTagChip>[];
+    // Where a changed tag's new species is shown already, when two stored
+    // tags were changed to it: shown once, naming both origins.
+    final shownAt = <String, int>{};
+    for (final chip in stored) {
+      if (removed.contains(chip.speciesId)) continue;
+      final renamed = live[chip.speciesId];
+      if (renamed != null) {
+        final at = shownAt[renamed.speciesId];
+        if (at != null) {
+          final first = kept[at];
+          kept[at] = first.copyWith(
+            alsoChangedFrom: [...first.alsoChangedFrom, chip.speciesId],
+            unconfirmed: first.unconfirmed && renamed.unconfirmed,
+          );
+          continue;
+        }
+        shownAt[renamed.speciesId] = kept.length;
+        // The new species is stored too, kept, and not itself changed away:
+        // Save merges the two tags, which then counts as confirmed unless
+        // both are unconfirmed.
+        final target = storedById[renamed.speciesId];
+        final mergesStored =
+            target != null &&
+            !removed.contains(renamed.speciesId) &&
+            !live.containsKey(renamed.speciesId);
+        final targetUnconfirmed =
+            target != null &&
+            target.unconfirmed &&
+            !confirmed.contains(target.speciesId) &&
+            !added.containsKey(target.speciesId);
+        // A tag of the new species the sitting added by hand: the diver's.
+        final handAdded = added.containsKey(renamed.speciesId);
+        kept.add(
+          renamed.copyWith(
+            mergesStored: mergesStored,
+            unconfirmed:
+                renamed.unconfirmed &&
+                !handAdded &&
+                (!mergesStored || targetUnconfirmed),
+          ),
+        );
+        continue;
+      }
+      // The tag changed to this species takes the place of the stored one;
+      // Save merges the two.
+      if (absorbed.contains(chip.speciesId)) continue;
+      // Confirmed in the sitting, or tagged by hand while the app's own
+      // tag of it landed underneath: the diver's either way.
+      kept.add(
+        confirmed.contains(chip.speciesId) || added.containsKey(chip.speciesId)
+            ? chip.copyWith(unconfirmed: false)
+            : chip,
+      );
+    }
     final have = {for (final chip in kept) chip.speciesId};
     return [
       ...kept,
@@ -90,13 +314,18 @@ class SpeciesTagEdits extends Equatable {
   }
 
   /// These edits less the ones [stored] has made moot: a species tagged
-  /// that is stored already, or untagged that is no longer stored.
+  /// that is stored already (unless its stored tag is changed away or
+  /// untagged in the sitting, so the add is a tag of its own), or untagged
+  /// that is no longer stored.
   SpeciesTagEdits prunedTo(List<SpeciesTagChip> stored) {
     final ids = {for (final chip in stored) chip.speciesId};
     return SpeciesTagEdits(
       added: {
         for (final entry in added.entries)
-          if (!ids.contains(entry.key)) entry.key: entry.value,
+          if (!ids.contains(entry.key) ||
+              changed.containsKey(entry.key) ||
+              removed.contains(entry.key))
+            entry.key: entry.value,
       },
       removed: removed.intersection(ids),
       // A species tagged by hand that the app tagged underneath meanwhile
@@ -108,11 +337,17 @@ class SpeciesTagEdits extends Equatable {
                   added.containsKey(chip.speciesId)))
             chip.speciesId,
       },
+      // A change whose stored tag is gone (removed on another device) is
+      // dropped.
+      changed: {
+        for (final entry in changed.entries)
+          if (ids.contains(entry.key)) entry.key: entry.value,
+      },
     );
   }
 
   @override
-  List<Object?> get props => [added, removed, confirmed];
+  List<Object?> get props => [added, removed, confirmed, changed];
 }
 
 /// The people a photo's sitting tagged, moved, re-assigned and removed
@@ -377,3 +612,41 @@ bool samePersonTag(MediaPersonTag a, MediaPersonTag b) =>
     a.diverId == b.diverId &&
     a.box == b.box &&
     a.videoPosition == b.videoPosition;
+
+/// The found divers a photo's sitting asked not to be asked about (issue
+/// #5887). A dismissal is only ever added; Save writes the new ones.
+@immutable
+class DiverDismissalEdits extends Equatable {
+  const DiverDismissalEdits({this.added = const []});
+
+  static const none = DiverDismissalEdits();
+
+  final List<DiverDismissal> added;
+
+  bool get isEmpty => added.isEmpty;
+
+  /// These edits with [dismissal] held.
+  DiverDismissalEdits add(DiverDismissal dismissal) =>
+      DiverDismissalEdits(added: [...added, dismissal]);
+
+  /// [stored] with the held dismissals after it.
+  List<DiverDismissal> applyTo(List<DiverDismissal> stored) => [
+    ...stored,
+    for (final d in added)
+      if (!stored.any((s) => s.id == d.id)) d,
+  ];
+
+  /// These edits less any the store now holds, as `PersonTagEdits.prunedTo`
+  /// does.
+  DiverDismissalEdits prunedTo(List<DiverDismissal> stored) {
+    final kept = [
+      for (final d in added)
+        if (!stored.any((s) => s.id == d.id)) d,
+    ];
+    if (kept.length == added.length) return this;
+    return kept.isEmpty ? none : DiverDismissalEdits(added: kept);
+  }
+
+  @override
+  List<Object?> get props => [added];
+}

@@ -22,6 +22,10 @@ import '../../../../helpers/global_test_defaults.dart';
 
 /// A worker that records its calls and holds each analysis until [release].
 class FakeWorker implements OnnxWorkerHandle {
+  @override
+  Future<PeopleAnalysis> detectPeople(RgbaImage image) =>
+      throw UnimplementedError();
+
   final calls = <String>[];
   VisionModels? loaded;
   int running = 0;
@@ -72,8 +76,11 @@ class FakeWorker implements OnnxWorkerHandle {
   }
 
   @override
-  Future<FrameBoxes> detect(RgbaImage frame) async =>
-      const FrameBoxes(boxes: []);
+  Future<FrameBoxes> detect(
+    RgbaImage frame, {
+    bool animals = true,
+    bool people = false,
+  }) async => const FrameBoxes(boxes: []);
 
   @override
   Future<VisionMomentCrop?> cropAndEmbed(

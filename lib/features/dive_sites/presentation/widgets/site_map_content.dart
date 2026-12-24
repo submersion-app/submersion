@@ -16,6 +16,9 @@ import 'package:submersion/features/site_scape/presentation/site_scape_view.dart
 import 'package:submersion/features/dive_sites/presentation/widgets/built_in_overlay_view.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/built_in_layers_button.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/built_in_map_selection.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_map_button.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_outline_layer.dart';
 import 'package:submersion/features/maps/domain/entities/heat_map_point.dart';
 import 'package:submersion/features/maps/presentation/providers/heat_map_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/heat_map_controls.dart';
@@ -173,6 +176,7 @@ class _SiteMapContentState extends ConsumerState<SiteMapContent>
                     ),
                     const BuiltInLayersButton(),
                     const HeatMapToggleButton(),
+                    const LakeMapButton(iconSize: 20),
                     IconButton(
                       icon: const Icon(kFitAllIcon, size: 20),
                       tooltip: context.l10n.diveSites_map_tooltip_fitAllSites,
@@ -289,6 +293,10 @@ class _SiteMapContentState extends ConsumerState<SiteMapContent>
             ),
             children: [
               const SubmersionMapLayers(overlays: MapOverlayScope.all),
+              // The lakes of the 3D lake map, marked from a zoom where they
+              // are well visible; below the markers, so a site in a lake
+              // still opens the site.
+              if (lakeMapOffered) const LakeOutlineLayer(),
               // Depth overlay: the selected site's bathymetry as a
               // translucent ramp + contours, above tiles, below markers.
               SiteFeatureMarkerLayer(siteId: selectedSite?.id),

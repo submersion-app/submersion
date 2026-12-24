@@ -148,7 +148,7 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
     );
   }
 
-  /// Stops the post-restore safety sweep at the next dive boundary.
+  /// Stops the post-restore safety sweep, even part way through a dive.
   ///
   /// Lossless: unswept dives still compute lazily when opened, and
   /// Settings > Safety > "Analyze all dives" remains available.
@@ -677,7 +677,8 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
     );
   }
 
-  /// Runs the desktop schedule's backup when one is due. It is in progress
+  /// Runs the desktop schedule's backup when one is due, or makes the copies
+  /// of the last one if the app was closed before it did. It is in progress
   /// for as long as it runs, like a manual one, so nothing that prunes the
   /// same history (a lower Keep number, issue #5304) starts meanwhile; the
   /// state it found is put back afterwards.
@@ -685,7 +686,11 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
   Future<void> checkDesktopBackup() async {
     if (DemoModeGate.instance.isActive) return;
     final settings = _ref.read(backupSettingsProvider);
-    if (!settings.enabled || !settings.isBackupDue) return;
+    if (!settings.enabled) return;
+    final due = settings.isBackupDue;
+    final unfinished =
+        _ref.read(backupPreferencesProvider).unfinishedCopiesOf != null;
+    if (!due && !unfinished) return;
     if (state.status == BackupOperationStatus.inProgress) return;
 
     final before = state;
@@ -694,7 +699,11 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
       message: _l10n.backup_backingUp,
     );
     try {
-      await _service.performBackup(isAutomatic: true);
+      if (due) {
+        await _service.performBackup(isAutomatic: true);
+      } else {
+        await _service.finishCopies();
+      }
       _ref.read(backupSettingsProvider.notifier).refresh();
       _ref.invalidate(backupHistoryProvider);
     } catch (e) {

@@ -355,7 +355,13 @@ enum TankRole {
 
   /// A drysuit's inflation bottle, often argon (issue #4243). Not breathing
   /// gas: see [isBreathingGas].
-  suitInflation('Suit Inflation');
+  suitInflation('Suit Inflation'),
+
+  /// Gas fed down a hose from a compressor or bank on the surface (issue
+  /// #5753): hookah, cage, sponge and commercial surface-supplied diving.
+  /// Breathed like back gas, but not a cylinder: see [isCylinder] and
+  /// [pressureMeasuresGasUse].
+  surfaceSupply('Surface Supply');
 
   final String displayName;
   const TankRole(this.displayName);
@@ -387,14 +393,32 @@ enum TankRole {
   /// in (issue #4657). A Hydrotank still holds breathing gas: deco, oxygen
   /// exposure and gas switches keep it through [isBreathingGas]; only the
   /// pressure-based consumption leaves its pressures out, as unmeasured.
-  bool get pressureMeasuresGasUse =>
-      this != TankRole.suitInflation && this != TankRole.hydrotank;
+  /// False too for a surface supply hose (issue #5753), whose gas use no
+  /// pressure records.
+  bool get pressureMeasuresGasUse => !const {
+    TankRole.suitInflation,
+    TankRole.hydrotank,
+    TankRole.surfaceSupply,
+  }.contains(this);
 
   /// Breathed, but its pressure is not the gas used: an Avelo Hydrotank
-  /// (issue #4657). A dive that breathes one has no whole-dive or range rate,
-  /// and its pressure's rises and falls are its use, not a fault.
+  /// (issue #4657) or a surface supply hose (issue #5753). A dive that
+  /// breathes one has no whole-dive or range rate. Only a Hydrotank's
+  /// pressure rises and falls with water; a site about that water names
+  /// [TankRole.hydrotank] itself.
   bool get isUnmeasuredBreathingGas =>
       isBreathingGas && !pressureMeasuresGasUse;
+
+  /// Whether this role is a physical cylinder (issue #5753). False only for
+  /// a surface supply hose, which has no size, material, pressures, place
+  /// on the diver, gear record or transmitter. Every site about the
+  /// cylinder itself (the editor's size fields, the cylinder figure, trim,
+  /// the gear figure, gear matching, transmitters) asks this.
+  bool get isCylinder => this != TankRole.surfaceSupply;
+
+  /// Whether a plan may hold a cylinder in this role: breathed, and a
+  /// cylinder the planner can size gas from (issue #5753).
+  bool get isPlannable => isBreathingGas && isCylinder;
 
   /// The role stored as [name], or back gas for null or a name this build
   /// does not know (a newer peer's role), the fallback every tolerant reader

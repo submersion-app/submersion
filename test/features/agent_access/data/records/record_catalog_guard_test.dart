@@ -19,6 +19,8 @@ const _linkTables = {
   'buddy_group_members',
   'buddy_tags',
   'course_requirement_dives',
+  // The dives that used a trip cost line (issue #5959).
+  'trip_cost_dives',
   'dive_buddies',
   'dive_buddy_roles',
   'dive_center_tags',
@@ -81,6 +83,9 @@ const _unexposedTables = {
   'imported_files',
   // Which insights a diver dismissed: screen state.
   'insight_observation_dismissals',
+  // Which found divers a diver asked not to be asked about (issue #5887):
+  // the state of marks the app derives on a device, screen state.
+  'media_diver_dismissals',
   // A diver's cover crop and ID practice boxes per species: screen state.
   'species_covers',
   'species_practice',

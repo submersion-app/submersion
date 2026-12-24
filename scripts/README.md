@@ -86,7 +86,7 @@ Running tests and reporting on them, locally and in CI.
 - `scripts/testing/run_perf_tests.sh`: runs the performance benchmarks in
   `test/performance/`.
 - `scripts/testing/run_color_encode_it.sh`: the colour-encode integration
-  check on macOS, Windows or Android.
+  check on macOS, Windows, Linux or Android.
 - `scripts/testing/generate_scrubber_sample_dives.py`: regenerates
   `test/dives/scrubber-1500-dives.uddf`, 1,500 synthetic rebreather dives.
 - `scripts/testing/generate_otu_run_sample_dives.py`: regenerates
@@ -101,6 +101,8 @@ Preparing a CI runner, or fixing a build output before it ships.
   from a slow regional mirror.
 - `scripts/ci/fix_macho_symbol_order.py`: sorts the exported symbol table of
   the macOS App.framework so older dyld can resolve it.
+- `scripts/ci/pull_image.py`: pulls a pinned Docker Hub image through a
+  mirror first, with retries.
 
 ## release/
 

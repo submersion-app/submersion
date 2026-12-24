@@ -86,10 +86,11 @@ Besides everything you entered, the site's detail page shows:
   - **A profile chart** draws every dive's depth over time as a faint line, so the lines build into a band that shows your usual dive at the site, and unusual dives stand apart. One dive is highlighted over the band: the newest when the page opens, or one you tap (on desktop, hovering its row in the list also highlights it). Its button under the chart opens it. The chart leaves out dives excluded from statistics, planned dives, drafts and dives with no recorded samples, and draws at most the newest 200 ("Newest 200 of 412" says how many there are).
   - **The dives**, newest first, as the Dives list's cards with their mini profiles. **Show all** lists 50 at a time, **Show more** adds 50, **Show less** goes back to five, and **Open in Dives** opens the Dives tab filtered to the site, for sorting and bulk changes.
 - **Media from dives**: the photos and videos from the dives logged at the site, with **Show all** for the rest.
+- **Weather**, for a site with coordinates: the weather now and a five-day forecast, to help you pick a day. Each day shows the sky, the high and low, the strongest wind and the highest waves between 06:00 and 19:00 at the site; tap a day for its morning, midday and afternoon, with gusts, wind direction, wave period and chance of rain. The card gives figures only and does not say whether a day is fit to dive. At a site in the sea or on a Great Lake the wind is the forecast over the water, which is often stronger than on land, so a sheltered shore can be calmer. Waves are an estimate for open water, so a sheltered or exposed shore can differ, and a fresh-water site shows them only where the forecast covers the lake, as it does the Great Lakes. One with the site type quarry, river, spring, cenote or pool never shows waves, even beside such a lake, and a lake, quarry, cenote or pool with salt or brackish water does not show the sea's either. A cenote, lake or quarry counts as fresh water by its site type when no water type is set. The last forecast is kept on the device: with no signal the card still shows it, with when it was fetched and **Could not update**. The forecast comes from Open-Meteo, which receives the site's rounded coordinates when you open the page. Hide the card to send nothing.
 - **Tides**, with no API key needed: from the nearest NOAA tide station when one is close, otherwise an ocean-model estimate (shown with its grid resolution and a caveat for complex coastlines). Times are in the site's local time.
 - **Attachments**: photos, site maps, PDFs and other files for the site. Give each one a category (**Access and entry**, **Anchorage and mooring**, **Parking**, **Site map**, **Underwater**, or **General**) and they are grouped under those headings. An attachment shown Large (by default, everything but Underwater and uncategorized attachments) takes two rows' height at the start of its group, with the other attachments beside it; on a narrow screen where nothing fits beside it, it fills the width. An attachment's details change its category and display size; its file name stays as it is, because that is how your other devices find the file.
 
-Below the map and the site's name, the cards start in a planning-first order: what the site is and whether it suits you (description, depth, difficulty and rating, hazards and access), then how to get in and when (location, tides), then what is down there (seascape, features, species, ecosystem, media), then your own history and records (dive statistics, notes, tags, altitude, documents). **Settings > Appearance > Sites > Section Order & Visibility** (under **Site Details**) reorders and hides them. An order you have already saved is kept; **Reset to Default** on that page switches to this one.
+Below the map and the site's name, the cards start in a planning-first order: what the site is and whether it suits you (description, depth, difficulty and rating, hazards and access), then how to get in and when (location, weather, tides), then what is down there (seascape, features, species, ecosystem, media), then your own history and records (dive statistics, notes, tags, altitude, documents). **Settings > Appearance > Sites > Section Order & Visibility** (under **Site Details**) reorders and hides them. An order you have already saved is kept; **Reset to Default** on that page switches to this one.
 
 ## The map
 
@@ -138,7 +139,7 @@ Every site in the built-in catalogue has a page you can read without adding the 
 - **About**: site types, entry, depth and description, when the catalogue has them. Many dive sites in the catalogue are no more than a name and a position, and the page then leaves this out.
 - **Hazards**, including any restriction or protection a wreck register notes.
 - **Location**: country, region, island, sea and GPS coordinates. To copy the coordinates, use the copy button beside them or hold the row.
-- **Tides** and **Ecosystem** for the position, as on your own sites. A fresh-water site has no tides, and a position with no tide data (an inland lake or quarry, say) has no Tides card at all.
+- **Weather**, **Tides** and **Ecosystem** for the position, as on your own sites. If you have hidden **Weather** on your own sites, it is hidden here too. A fresh-water site has no tides, and a position with no tide data (an inland lake or quarry, say) has no Tides card at all.
 - **Nearby**: your own sites within 10 km (6 mi), then other built-in sites, each with its distance. Tap one to open it.
 - **Source**: where the record came from, who to credit, and its licence, with links to the source and to the site's website. For a charted wreck or reef it adds that the record is a charted position and not a dive guide.
 
@@ -181,6 +182,32 @@ None of these layers is fit for navigation.
 Map tiles are cached locally after the first load, so the map remains usable in areas with limited connectivity. Cached tiles update automatically when a connection is available.
 
 A downloaded region saves the basemap (Nautical saves its labels too), NOAA charts when that overlay is on, and depth contours when that switch is on. Depth for a region is kept until you delete the region, up to 400 squares (about 160 by 160 km); for a larger region it covers the middle, and the download dialog says so. The depth is saved after the tiles, and the download card shows how many squares are done. Seamarks are never downloaded: OpenSeaMap allows no bulk downloads, so they are shown only where you have browsed with a connection.
+
+## 3D lake map
+
+For lakes in the app's lake data (the Swiss lakes from swisstopo's swissBATHY3D, and a few more), the **3D lake map** lets you fly freely over the lake bed and its shore. While it is new, it is only in builds that switch it on; the web version does not have it.
+
+**Opening it:**
+
+- On the dive sites map, the cube button in the toolbar opens **Lakes in 3D**, a list of the lakes; pick one.
+- From zoom 10, each lake on the dive sites map is outlined. Tap the water to get a **<lake> in 3D** button.
+- On a site in such a lake, the site's 3D seascape is drawn from the same data, and **Open in the 3D lake map** expands it to full screen, starting at that site and showing its dive paths.
+
+**Moving around:** one finger looks around, a pinch zooms towards the fingers, two fingers drag the map and turning two fingers turns it. With a mouse, the left button looks around, the wheel zooms towards the pointer and the middle button drags the map; W, A, S, D, Q and E fly, Shift flies faster. The **Controls** button explains this and can reverse the drag directions. The home button goes back to the start view.
+
+**Your dive sites** in the lake are shown as markers; tap one to open the site. The place button in the toolbar lists them by name, and picking one flies the camera there.
+
+**What the ground shows** follows the 3D seascape's appearance settings:
+
+| Surface | Lake bed | Shore |
+|---------|----------|-------|
+| **Depth** | Depth colours | Land colours |
+| **Imagery** | The map | The map |
+| **Blend** | Depth colours | The map |
+
+The map is your basemap (Street Map, Topographic or Satellite). Steep slopes keep their depth and land colours, since a map seen from above would be stretched into streaks there. Nautical has no data inland, so with it the lake keeps its depth colours. Offline, or where a map tile cannot be loaded, the ground shows depth colours there and tries again later. Contour lines, the depth ramp and your own contour levels come from the same settings; the legend shows the depth scale in your depth unit, and the credits below name the depth data and the map.
+
+**Offline:** **Settings > Data > Offline maps** has a **3D lake map** section: download a lake to view it without a connection, update or remove an offline copy, and delete the lake tiles kept from viewing. The map imagery is not part of an offline lake.
 
 ## List, table, and filter views
 

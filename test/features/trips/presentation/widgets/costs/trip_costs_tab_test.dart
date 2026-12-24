@@ -8,8 +8,8 @@ import 'package:submersion/features/dive_centers/presentation/providers/dive_cen
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cost.dart';
+import 'package:submersion/features/trips/domain/entities/trip_cost_dive.dart';
 import 'package:submersion/features/trips/domain/entities/trip_cylinder_event.dart';
-import 'package:submersion/features/trips/domain/services/trip_cost_summary.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_costs_sitting.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_cost_providers.dart';
 import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
@@ -44,6 +44,7 @@ TripCost _line(
   double quantity = 1,
   TripCostStatus status = TripCostStatus.paid,
   String currency = 'EUR',
+  DateTime? paidOn,
 }) => TripCost(
   id: id,
   tripId: 't1',
@@ -55,7 +56,9 @@ TripCost _line(
   unitAmount: amount,
   currency: currency,
   status: status,
-  paidOn: status == TripCostStatus.paid ? DateTime.utc(2026, 11, 2) : null,
+  paidOn:
+      paidOn ??
+      (status == TripCostStatus.paid ? DateTime.utc(2026, 11, 2) : null),
   createdAt: DateTime.utc(2026),
   updatedAt: DateTime.utc(2026),
 );
@@ -76,6 +79,15 @@ DiveCenterPrice _price(
   currency: currency,
   createdAt: DateTime.utc(2026),
   updatedAt: DateTime.utc(2026),
+);
+
+TripCostDive _dive(String id, int number, {double? cost}) => TripCostDive(
+  id: id,
+  number: number,
+  dateTime: DateTime.utc(2026, 11, 3),
+  tripId: 't1',
+  cost: cost,
+  currency: 'EUR',
 );
 
 void main() {
@@ -99,11 +111,13 @@ void main() {
           tripCostInputsProvider('t1').overrideWith(
             (ref) async => (
               fills: const <TripCylinderEvent>[],
-              diveCosts: const <TripDiveCost>[
-                (diveId: 'dv', diveNumber: 413, amount: 45.0, currency: 'EUR'),
+              dives: [
+                _dive('dv', 413, cost: 45),
+                for (var i = 1; i < loggedDives; i++) _dive('free$i', i),
               ],
-              loggedDives: loggedDives,
               sideTripNames: const <String, String>{},
+              parentLines: const <TripCost>[],
+              parentTripName: null,
             ),
           ),
           allDiveCentersProvider.overrideWith((ref) async => [_center]),
@@ -156,6 +170,21 @@ void main() {
     expect(find.textContaining(RegExp(r'^Paid .*300\.00$')), findsOneWidget);
     // Read only here: no editing scope, so the buttons do nothing.
     expect(find.text('Mark paid'), findsNothing);
+  });
+
+  testWidgets('rows show planned first, then newest paid', (tester) async {
+    await pump(
+      tester,
+      TripCostsTab(trip: _trip),
+      lines: [
+        _line('deposit', 'Deposit', 300),
+        _line('nitrox', 'Nitrox', 8, status: TripCostStatus.planned),
+        _line('park', 'Park fee', 25, paidOn: DateTime.utc(2026, 11, 5)),
+      ],
+    );
+    double top(String text) => tester.getTopLeft(find.text(text)).dy;
+    expect(top('Nitrox'), lessThan(top('Park fee')));
+    expect(top('Park fee'), lessThan(top('Deposit')));
   });
 
   testWidgets('an empty trip explains the tab', (tester) async {
@@ -289,6 +318,13 @@ void main() {
       child: const Text('open'),
     ),
   );
+
+  testWidgets('the estimate fits a narrow phone', (tester) async {
+    await pump(tester, estimateButton(), size: const Size(360, 900));
+    await openEstimate(tester);
+    expect(find.byKey(const ValueKey('estimate-add')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('a price with no currency combines with the default one', (
     tester,

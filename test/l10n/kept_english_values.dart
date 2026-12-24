@@ -289,6 +289,7 @@ const Map<String, String> keptEnglishValues = {
   'transfer_export_uddfSubtitle@de': _technology,
   'transfer_export_uddfSubtitle@it': _technology,
   'transfer_importCloud_divelogsTitle': _brand,
+  'transfer_import_fileImportSubtitleWeb': _technology,
   'trips_day_photoCount@fr': _sameWord,
   'units_profileMetric_gPerL': _units,
   'universalImport_compare_serial@de': _germanSerial,

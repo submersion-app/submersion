@@ -331,6 +331,7 @@ class SyncData {
   final List<Map<String, dynamic>> tripSiteWishes;
   final List<Map<String, dynamic>> siteTypeDiveTypes;
   final List<Map<String, dynamic>> tripCosts;
+  final List<Map<String, dynamic>> tripCostDives;
   final List<Map<String, dynamic>> tripCylinders;
   final List<Map<String, dynamic>> tripCylinderEvents;
   final List<Map<String, dynamic>> checklistTemplates;
@@ -442,6 +443,9 @@ class SyncData {
   /// People tagged on photos and videos (v326, issue #1745).
   final List<Map<String, dynamic>> mediaPeople;
 
+  /// Found divers not to be asked about (v462, issue #5887).
+  final List<Map<String, dynamic>> mediaDiverDismissals;
+
   /// Marine life results (v381, issue #4876): a run per analysed media, the
   /// animals it found with the diver's decisions, and the crops of named
   /// ones.
@@ -508,6 +512,7 @@ class SyncData {
     this.tripSiteWishes = const [],
     this.siteTypeDiveTypes = const [],
     this.tripCosts = const [],
+    this.tripCostDives = const [],
     this.tripCylinders = const [],
     this.tripCylinderEvents = const [],
     this.checklistTemplates = const [],
@@ -602,6 +607,7 @@ class SyncData {
     this.librarySiteNotes = const [],
     this.mediaSpecies = const [],
     this.mediaPeople = const [],
+    this.mediaDiverDismissals = const [],
     this.mediaIdentificationRuns = const [],
     this.mediaIdentifications = const [],
     this.mediaIdentificationCrops = const [],
@@ -665,6 +671,7 @@ class SyncData {
     'tripSiteWishes': tripSiteWishes,
     'siteTypeDiveTypes': siteTypeDiveTypes,
     'tripCosts': tripCosts,
+    'tripCostDives': tripCostDives,
     'tripCylinders': tripCylinders,
     'tripCylinderEvents': tripCylinderEvents,
     'checklistTemplates': checklistTemplates,
@@ -758,6 +765,7 @@ class SyncData {
     'librarySiteNotes': librarySiteNotes,
     'mediaSpecies': mediaSpecies,
     'mediaPeople': mediaPeople,
+    'mediaDiverDismissals': mediaDiverDismissals,
     'mediaIdentificationRuns': mediaIdentificationRuns,
     'mediaIdentifications': mediaIdentifications,
     'mediaIdentificationCrops': mediaIdentificationCrops,
@@ -829,6 +837,7 @@ class SyncData {
       tripSiteWishes: _parseList(json['tripSiteWishes']),
       siteTypeDiveTypes: _parseList(json['siteTypeDiveTypes']),
       tripCosts: _parseList(json['tripCosts']),
+      tripCostDives: _parseList(json['tripCostDives']),
       tripCylinders: _parseList(json['tripCylinders']),
       tripCylinderEvents: _parseList(json['tripCylinderEvents']),
       checklistTemplates: _parseList(json['checklistTemplates']),
@@ -933,6 +942,7 @@ class SyncData {
       librarySiteNotes: _parseList(json['librarySiteNotes']),
       mediaSpecies: _parseList(json['mediaSpecies']),
       mediaPeople: _parseList(json['mediaPeople']),
+      mediaDiverDismissals: _parseList(json['mediaDiverDismissals']),
       mediaIdentificationRuns: _parseList(json['mediaIdentificationRuns']),
       mediaIdentifications: _parseList(json['mediaIdentifications']),
       mediaIdentificationCrops: _parseList(json['mediaIdentificationCrops']),
@@ -1387,6 +1397,7 @@ class SyncDataSerializer {
       full: null,
     ),
     (key: 'tripCosts', table: _db.tripCosts, blob: false, full: null),
+    (key: 'tripCostDives', table: _db.tripCostDives, blob: false, full: null),
     (key: 'tripCylinders', table: _db.tripCylinders, blob: false, full: null),
     (
       key: 'tripCylinderEvents',
@@ -1740,6 +1751,12 @@ class SyncDataSerializer {
     ),
     (key: 'mediaSpecies', table: _db.mediaSpecies, blob: false, full: null),
     (key: 'mediaPeople', table: _db.mediaPeople, blob: false, full: null),
+    (
+      key: 'mediaDiverDismissals',
+      table: _db.mediaDiverDismissals,
+      blob: false,
+      full: null,
+    ),
     (
       // PK is media_id, not id, so the keyset pager can't stream it; a run
       // is small (its scanned stretches at most), one per analysed media.
@@ -2253,6 +2270,7 @@ class SyncDataSerializer {
     'equipmentSetItems',
     'diveBuddies',
     'courseRequirementDives',
+    'tripCostDives',
     'diveTags',
     'diveDiveTypes',
     'diveCourses',
@@ -2306,6 +2324,7 @@ class SyncDataSerializer {
     'mediaEnrichment',
     'mediaSpecies',
     'mediaPeople',
+    'mediaDiverDismissals',
     'mediaIdentificationRuns',
     'mediaIdentifications',
     'mediaIdentificationCrops',
@@ -2541,6 +2560,7 @@ class SyncDataSerializer {
     'equipmentSetItems': 'equipment_set_items',
     'diveBuddies': 'dive_buddies',
     'courseRequirementDives': 'course_requirement_dives',
+    'tripCostDives': 'trip_cost_dives',
     'diveTags': 'dive_tags',
     'siteSiteTypes': 'site_site_types',
     'diveDiverRoles': 'dive_diver_roles',
@@ -3086,6 +3106,14 @@ class SyncDataSerializer {
         'tripCosts',
         () => _exportTripCosts(hlcSince),
       ),
+      tripCostDives: await _safeExport(
+        'tripCostDives',
+        () async => _withPendingChildren(
+          'tripCostDives',
+          await _exportTripCostDives(hlcSince),
+          pendingChildren,
+        ),
+      ),
       tripCylinders: await _safeExport(
         'tripCylinders',
         () => _exportTripCylinders(hlcSince),
@@ -3611,6 +3639,10 @@ class SyncDataSerializer {
       mediaPeople: await _safeExport(
         'mediaPeople',
         () => _exportMediaPeople(hlcSince),
+      ),
+      mediaDiverDismissals: await _safeExport(
+        'mediaDiverDismissals',
+        () => _exportMediaDiverDismissals(hlcSince),
       ),
       mediaIdentificationRuns: await _safeExport(
         'mediaIdentificationRuns',
@@ -4200,6 +4232,11 @@ class SyncDataSerializer {
           _db.courseRequirementDives,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'tripCostDives':
+        final row = await (_db.select(
+          _db.tripCostDives,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
       case 'serviceRecords':
         final row = await (_db.select(
           _db.serviceRecords,
@@ -4783,6 +4820,11 @@ class SyncDataSerializer {
           _db.mediaPeople,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'mediaDiverDismissals':
+        final row = await (_db.select(
+          _db.mediaDiverDismissals,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
       case 'mediaIdentificationRuns':
         final row = await (_db.select(
           _db.mediaIdentificationRuns,
@@ -4953,6 +4995,11 @@ class SyncDataSerializer {
       case 'mediaPeople':
         final rows = await (_db.select(
           _db.mediaPeople,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'mediaDiverDismissals':
+        final rows = await (_db.select(
+          _db.mediaDiverDismissals,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
       case 'mediaIdentificationRuns':
@@ -7038,9 +7085,19 @@ class SyncDataSerializer {
         await _applySiteTypeDiveTypeRows([data]);
         return;
       case 'tripCosts':
+        // toCompanion(false) writes nulls, so a count, course, centre or paid
+        // date cleared on one device clears here too (issue #5959). A key an
+        // older peer omits keeps its value: the merge overlays it first.
         await _db
             .into(_db.tripCosts)
-            .insertOnConflictUpdate(TripCostRow.fromJson(data));
+            .insertOnConflictUpdate(
+              TripCostRow.fromJson(data).toCompanion(false),
+            );
+        return;
+      case 'tripCostDives':
+        await _db
+            .into(_db.tripCostDives)
+            .insertOnConflictUpdate(TripCostDiveRow.fromJson(data));
         return;
       case 'tripCylinders':
         await _db
@@ -7624,6 +7681,13 @@ class SyncDataSerializer {
             .into(_db.mediaPeople)
             .insertOnConflictUpdate(
               MediaPeopleData.fromJson(_withTimestampDefaults(data)),
+            );
+        return;
+      case 'mediaDiverDismissals':
+        await _db
+            .into(_db.mediaDiverDismissals)
+            .insertOnConflictUpdate(
+              MediaDiverDismissal.fromJson(_withTimestampDefaults(data)),
             );
         return;
       case 'mediaIdentificationRuns':
@@ -8380,7 +8444,17 @@ class SyncDataSerializer {
         await _db.batch(
           (b) => b.insertAllOnConflictUpdate(
             _db.tripCosts,
-            records.map((r) => TripCostRow.fromJson(r)).toList(),
+            records
+                .map((r) => TripCostRow.fromJson(r).toCompanion(false))
+                .toList(),
+          ),
+        );
+        return;
+      case 'tripCostDives':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.tripCostDives,
+            records.map(TripCostDiveRow.fromJson).toList(),
           ),
         );
         return;
@@ -9568,6 +9642,14 @@ class SyncDataSerializer {
           ),
         );
         return;
+      case 'mediaDiverDismissals':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(_db.mediaDiverDismissals, [
+            for (final r in records)
+              MediaDiverDismissal.fromJson(_withTimestampDefaults(r)),
+          ]),
+        );
+        return;
       case 'mediaIdentificationRuns':
         await _db.batch(
           (b) => b.insertAllOnConflictUpdate(_db.mediaIdentificationRuns, [
@@ -9795,6 +9877,8 @@ class SyncDataSerializer {
         return plain(_db.siteTypeDiveTypes, _db.siteTypeDiveTypes.id);
       case 'tripCosts':
         return plain(_db.tripCosts, _db.tripCosts.id);
+      case 'tripCostDives':
+        return plain(_db.tripCostDives, _db.tripCostDives.id);
       case 'tripCylinders':
         return plain(_db.tripCylinders, _db.tripCylinders.id);
       case 'tripCylinderEvents':
@@ -10047,6 +10131,8 @@ class SyncDataSerializer {
         return plain(_db.mediaSpecies, _db.mediaSpecies.id);
       case 'mediaPeople':
         return plain(_db.mediaPeople, _db.mediaPeople.id);
+      case 'mediaDiverDismissals':
+        return plain(_db.mediaDiverDismissals, _db.mediaDiverDismissals.id);
       case 'mediaIdentificationRuns':
         return plain(
           _db.mediaIdentificationRuns,
@@ -10412,6 +10498,8 @@ class SyncDataSerializer {
         return _db.siteTypeDiveTypes;
       case 'tripCosts':
         return _db.tripCosts;
+      case 'tripCostDives':
+        return _db.tripCostDives;
       case 'tripCylinders':
         return _db.tripCylinders;
       case 'tripCylinderEvents':
@@ -10628,6 +10716,8 @@ class SyncDataSerializer {
         return _db.mediaSpecies;
       case 'mediaPeople':
         return _db.mediaPeople;
+      case 'mediaDiverDismissals':
+        return _db.mediaDiverDismissals;
       case 'mediaIdentificationRuns':
         return _db.mediaIdentificationRuns;
       case 'mediaIdentifications':
@@ -10875,6 +10965,11 @@ class SyncDataSerializer {
       case 'courseRequirementDives':
         await (_db.delete(
           _db.courseRequirementDives,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'tripCostDives':
+        await (_db.delete(
+          _db.tripCostDives,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'serviceRecords':
@@ -11476,6 +11571,11 @@ class SyncDataSerializer {
       case 'mediaPeople':
         await (_db.delete(
           _db.mediaPeople,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'mediaDiverDismissals':
+        await (_db.delete(
+          _db.mediaDiverDismissals,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'mediaIdentificationRuns':
@@ -12363,6 +12463,25 @@ class SyncDataSerializer {
     final query = _db.select(_db.tripCosts);
     if (hlcSince != null) {
       query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// The dives on trip cost lines (v477, issue #5959) go with a changed
+  /// line; a changed link also goes on its own (see [_withPendingChildren]).
+  Future<List<Map<String, dynamic>>> _exportTripCostDives(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.tripCostDives);
+    if (hlcSince != null) {
+      query.where(
+        (t) => t.tripCostId.isInQuery(
+          _db.selectOnly(_db.tripCosts)
+            ..addColumns([_db.tripCosts.id])
+            ..where(_db.tripCosts.hlc.isBiggerThanValue(hlcSince)),
+        ),
+      );
     }
     final rows = await query.get();
     return rows.map((r) => r.toJson()).toList();
@@ -13819,6 +13938,19 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
+  /// Found divers not to be asked about (v462, issue #5887), on their own
+  /// clock.
+  Future<List<Map<String, dynamic>>> _exportMediaDiverDismissals(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.mediaDiverDismissals);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
   /// Marine life runs (v381, issue #4876), on their own clock.
   Future<List<Map<String, dynamic>>> _exportMediaIdentificationRuns(
     String? hlcSince,
@@ -14363,6 +14495,7 @@ class SyncDataSerializer {
       'showBuddyCountryFlags': true,
       'showTripCountryFlags': true,
       'showDiveCenterCountryFlags': true,
+      'autoTripCover': true,
       // Dive profile markers
       'showMaxDepthMarker': true,
       'showPressureThresholdMarkers': false,
@@ -14454,6 +14587,8 @@ class SyncDataSerializer {
       // v281: seed it so payloads predating the column hydrate instead of
       // throwing in DiverSetting.fromJson (issue #3251).
       'trendGapCollapseMonths': 12,
+      // v480: the same, for the checklist pause re-check (issue #6075).
+      'checklistRecheckMinutes': 10,
       'showDataSourceBadges': true,
       'showProfilePanelInTableView': true,
       'showDetailsPaneDives': false,

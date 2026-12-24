@@ -23,7 +23,12 @@ abstract interface class OnnxWorkerHandle {
   /// Opens [models]; answers the device they opened on, for the debug log.
   Future<String?> load(VisionModels models);
   Future<PipelineResult> analyze(RgbaImage image);
-  Future<FrameBoxes> detect(RgbaImage frame);
+  Future<FrameBoxes> detect(
+    RgbaImage frame, {
+    bool animals = true,
+    bool people = false,
+  });
+  Future<PeopleAnalysis> detectPeople(RgbaImage image);
   Future<VisionMomentCrop?> cropAndEmbed(
     RgbaImage frame,
     IdentificationBox box,
@@ -127,8 +132,16 @@ class OnnxWorker implements OnnxWorkerHandle {
       await _call('analyze', _send(image)) as PipelineResult;
 
   @override
-  Future<FrameBoxes> detect(RgbaImage frame) async =>
-      await _call('detect', _send(frame)) as FrameBoxes;
+  Future<FrameBoxes> detect(
+    RgbaImage frame, {
+    bool animals = true,
+    bool people = false,
+  }) async =>
+      await _call('detect', (_send(frame), animals, people)) as FrameBoxes;
+
+  @override
+  Future<PeopleAnalysis> detectPeople(RgbaImage image) async =>
+      await _call('people', _send(image)) as PeopleAnalysis;
 
   @override
   Future<VisionMomentCrop?> cropAndEmbed(
@@ -283,7 +296,14 @@ void _workerMain(
           return core.deviceDescription;
         }(),
         'analyze' => core.analyze(_receive(payload! as _Image)),
-        'detect' => core.detect(_receive(payload! as _Image)),
+        'detect' => switch (payload! as (_Image, bool, bool)) {
+          (final frame, final animals, final people) => core.detect(
+            _receive(frame),
+            animals: animals,
+            people: people,
+          ),
+        },
+        'people' => core.detectPeople(_receive(payload! as _Image)),
         'crop' => switch (payload! as (_Image, IdentificationBox)) {
           (final image, final box) => core.cropAndEmbed(_receive(image), box),
         },

@@ -230,6 +230,16 @@ class PreDiveSessionItem extends Equatable {
   /// reading must not silently rewrite what the diver saw when they made the
   /// call. Cleared back to null on reset.
   final double? sourceValueNumber;
+
+  /// When the diver last answered "Yes, it's done" at a pause re-check
+  /// (issue #6075). Read it through [validReconfirmedAt]: an older app
+  /// version can re-tick the item without clearing this.
+  final DateTime? reconfirmedAt;
+
+  /// When the diver last answered "No, take me back" at a pause re-check.
+  /// History rather than state: nothing clears it, so a step that was caught
+  /// not done keeps the record after it is ticked again.
+  final DateTime? recheckFailedAt;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -255,6 +265,8 @@ class PreDiveSessionItem extends Equatable {
     this.overdueServices,
     this.sourceItemId,
     this.sourceValueNumber,
+    this.reconfirmedAt,
+    this.recheckFailedAt,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -262,6 +274,20 @@ class PreDiveSessionItem extends Equatable {
   bool get isResolved => state != PreDiveItemState.pending;
 
   bool get isCellLinearity => itemType == PreDiveItemType.cellLinearity;
+
+  /// [reconfirmedAt] when it confirms the current tick, otherwise null: the
+  /// item must be done and the re-confirmation no older than [completedAt].
+  DateTime? get validReconfirmedAt {
+    final ticked = completedAt;
+    final confirmed = reconfirmedAt;
+    if (state != PreDiveItemState.done) return null;
+    if (ticked == null || confirmed == null) return null;
+    return confirmed.isBefore(ticked) ? null : confirmed;
+  }
+
+  /// How long after its tick the item was re-confirmed, or null.
+  Duration? get reconfirmedAfter =>
+      validReconfirmedAt?.difference(completedAt!);
 
   /// Millivolts this cell should produce at a ppO2 of 1.0, derived from the
   /// frozen air reading. Null on any other item type, and before the air
@@ -288,9 +314,19 @@ class PreDiveSessionItem extends Equatable {
   bool get valueOutOfRange {
     final v = isCellLinearity ? linearityPercent : valueNumber;
     if (v == null) return false;
-    final belowMin = valueMin != null && v < valueMin!;
-    final aboveMax = valueMax != null && v > valueMax!;
-    return belowMin || aboveMax;
+    final (:min, :max) = valueLimits;
+    return (min != null && v < min) || (max != null && v > max);
+  }
+
+  /// [valueMin] and [valueMax], the right way round. The template editor lets
+  /// a minimum above its maximum through; read as written, every reading would
+  /// break one of them and none could be taken without a flag.
+  ({double? min, double? max}) get valueLimits {
+    final min = valueMin;
+    final max = valueMax;
+    return min != null && max != null && min > max
+        ? (min: max, max: min)
+        : (min: min, max: max);
   }
 
   PreDiveSessionItem copyWith({
@@ -315,6 +351,8 @@ class PreDiveSessionItem extends Equatable {
     Object? overdueServices = _undefined,
     Object? sourceItemId = _undefined,
     Object? sourceValueNumber = _undefined,
+    Object? reconfirmedAt = _undefined,
+    Object? recheckFailedAt = _undefined,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -360,6 +398,12 @@ class PreDiveSessionItem extends Equatable {
       sourceValueNumber: sourceValueNumber == _undefined
           ? this.sourceValueNumber
           : sourceValueNumber as double?,
+      reconfirmedAt: reconfirmedAt == _undefined
+          ? this.reconfirmedAt
+          : reconfirmedAt as DateTime?,
+      recheckFailedAt: recheckFailedAt == _undefined
+          ? this.recheckFailedAt
+          : recheckFailedAt as DateTime?,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -388,6 +432,8 @@ class PreDiveSessionItem extends Equatable {
     overdueServices,
     sourceItemId,
     sourceValueNumber,
+    reconfirmedAt,
+    recheckFailedAt,
     createdAt,
     updatedAt,
   ];

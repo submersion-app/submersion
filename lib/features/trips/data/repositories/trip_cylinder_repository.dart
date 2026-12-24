@@ -765,6 +765,9 @@ class TripCylinderRepository {
             -- A suit inflation bottle breathes from no slot because it is
             -- not breathed at all, so it is no gap (issue #4243).
             AND ${breathingTankSql('t')}
+            -- Nor is a surface supply hose, which never holds a slot
+            -- (issue #5753).
+            AND t.tank_role IS NOT '${TankRole.surfaceSupply.name}'
             AND (t.trip_cylinder_id IS NULL
                  OR t.trip_cylinder_id NOT IN (${accountedSlotIdsSql('?1')}))
           ORDER BY entry_ms ASC, t.dive_id ASC, t.tank_order ASC

@@ -45,6 +45,12 @@ class MultipeerNearbyCarrier implements NearbyCarrier {
   @override
   bool get canAdvertise => true;
 
+  @override
+  bool get isFindable => true;
+
+  @override
+  Stream<bool> get findableChanges => const Stream.empty();
+
   Stream<MultipeerProximity> get proximity => _proximity.stream;
 
   @override

@@ -208,6 +208,7 @@ class GarminCloudAdapter implements ImportSourceAdapter {
   List<WizardStepDef> get acquisitionSteps => [
     WizardStepDef(
       label: 'Sign In',
+      localizedLabel: (l10n) => l10n.importWizard_step_signIn,
       icon: Icons.login,
       builder: (context) => GarminCloudSignInStep(
         onSignedIn: setClient,
@@ -218,6 +219,7 @@ class GarminCloudAdapter implements ImportSourceAdapter {
     ),
     WizardStepDef(
       label: 'Fetch',
+      localizedLabel: (l10n) => l10n.importWizard_step_fetch,
       icon: Icons.cloud_download,
       builder: (context) =>
           GarminCloudFetchStep(client: _client, onDivesFetched: setParsedDives),
@@ -367,6 +369,9 @@ class GarminCloudAdapter implements ImportSourceAdapter {
     final importedDiveIds = <String>[];
     // Dives already in the log that a download was merged into.
     final updatedExistingDiveIds = <String>[];
+    // The subset whose dives now hold this import's data (merged into or
+    // source replaced), which take the import's tags (issue #5731).
+    final mergedOrReplacedDiveIds = <String>[];
     // The subset of those a download was folded into. A Replace source is
     // settled by the import service itself, so only these need it here.
     final consolidatedDiveIds = <String>[];
@@ -396,6 +401,7 @@ class GarminCloudAdapter implements ImportSourceAdapter {
             case _ConsolidateOutcome.consolidated:
               consolidated++;
               updatedExistingDiveIds.add(matchResult.diveId);
+              mergedOrReplacedDiveIds.add(matchResult.diveId);
               consolidatedDiveIds.add(matchResult.diveId);
               importedCountByComputerId[comp.id] =
                   (importedCountByComputerId[comp.id] ?? 0) + 1;
@@ -442,6 +448,7 @@ class GarminCloudAdapter implements ImportSourceAdapter {
           );
           updated++;
           updatedExistingDiveIds.add(matchResult.diveId);
+          mergedOrReplacedDiveIds.add(matchResult.diveId);
           // The replaced source is the summary's, with no profile.
           if (parsed.profileMissing) importedWithoutProfile++;
           await _applyConnectExtras(matchResult.diveId, parsed);
@@ -507,6 +514,7 @@ class GarminCloudAdapter implements ImportSourceAdapter {
       skippedCount: skipped,
       importedDiveIds: importedDiveIds,
       updatedExistingDiveIds: updatedExistingDiveIds,
+      mergedOrReplacedDiveIds: mergedOrReplacedDiveIds,
       notices: [
         if (importedWithoutProfile > 0)
           ImportNotice(

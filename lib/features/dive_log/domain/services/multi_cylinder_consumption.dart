@@ -63,6 +63,20 @@ double? consumptionVolume(DiveTank tank, List<DiveTank> tanks) {
   return null;
 }
 
+/// The surface supply hose among [tanks] that a dive starts on (issue
+/// #5753): the first by [DiveTank.order], or null when none is a hose. A
+/// hose is the dive's main supply wherever the list puts it, so every
+/// reader of a dive's starting gas asks this before falling back on the
+/// back gas or list order.
+DiveTank? surfaceSupplyTankOf(Iterable<DiveTank> tanks) {
+  DiveTank? first;
+  for (final tank in tanks) {
+    if (tank.role != TankRole.surfaceSupply) continue;
+    if (first == null || tank.order < first.order) first = tank;
+  }
+  return first;
+}
+
 /// The cylinder a SAC in bar is expressed in, chosen among the
 /// [breathingTanks]: on a multi-tank dive the backmount gas (back gas or
 /// twin set), else the first breathing cylinder; the only one on a dive with

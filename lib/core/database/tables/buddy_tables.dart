@@ -296,6 +296,13 @@ class Courses extends Table {
   /// (nullable: rows written before HLC rollout fall back to updatedAt).
   TextColumn get hlc => text().nullable()();
 
+  /// v460: what the diver paid for the course (issue #5912), in
+  /// [costCurrency]; null when not recorded. Not counted in Dive spending.
+  RealColumn get cost => real().nullable()();
+
+  /// v460: ISO 4217 code of [cost]; null means the diver's default currency.
+  TextColumn get costCurrency => text().nullable()();
+
   @override
   Set<Column> get primaryKey => {id};
 }

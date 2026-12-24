@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_log/data/repositories/tank_pressure_ser
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/removed_cylinders.dart';
 import 'package:submersion/features/dive_log/domain/entities/weight_label.dart';
+import 'package:submersion/features/dive_log/data/services/hose_row_values.dart';
 
 /// Writes one tank or weight row of a dive, leaving the dive's other rows as
 /// they were. The bulk operations replace a whole list under fresh ids, which
@@ -39,10 +40,13 @@ class DiveChildRowRepository {
     await _db
         .into(_db.diveTanks)
         .insert(
-          values.copyWith(
-            id: Value(id),
-            diveId: Value(diveId),
-            tankOrder: order,
+          // A hose row stores no cylinder data (issue #5753).
+          withHoseRowRule(
+            values.copyWith(
+              id: Value(id),
+              diveId: Value(diveId),
+              tankOrder: order,
+            ),
           ),
         );
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -74,9 +78,14 @@ class DiveChildRowRepository {
     final row = await _tank(tankId);
     if (row == null) return false;
     await (_db.update(_db.diveTanks)..where((t) => t.id.equals(tankId))).write(
-      values.tankRole.present
-          ? values.copyWith(roleSource: const Value(null))
-          : values,
+      // A hose row stores no cylinder data (issue #5753), whether this
+      // write makes it one or it already was.
+      withHoseRowRule(
+        values.tankRole.present
+            ? values.copyWith(roleSource: const Value(null))
+            : values,
+        storedRole: row.tankRole,
+      ),
     );
     if (byDiver) {
       await markCylinderHandSetChanges(_db, [

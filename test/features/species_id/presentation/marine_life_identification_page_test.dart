@@ -155,7 +155,9 @@ void main() {
   });
 
   group('ffmpeg on Linux (#5195)', () {
-    const hint = 'Install ffmpeg to identify species in your videos too.';
+    const hint =
+        'Install the full ffmpeg (on Fedora, from RPM Fusion) to identify '
+        'species in all your videos.';
 
     testWidgets('without ffmpeg the page says how to scan videos', (
       tester,
@@ -191,6 +193,31 @@ void main() {
         ],
       );
       expect(find.text(hint), findsNothing);
+      expect(
+        find.text('Identify species when I open a photo or video'),
+        findsOneWidget,
+      );
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('with a limited ffmpeg it speaks of videos and keeps the '
+        'hint', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.linux;
+      addTearDown(() => debugDefaultTargetPlatformOverride = null);
+      addTearDown(resetLinuxFfmpegFound);
+      await pump(
+        tester,
+        const PackNotInstalled(bytes: 660000000, resumable: false),
+        linux: true,
+        extra: [
+          ffmpegProbeProvider.overrideWithValue(() async {
+            linuxFfmpegFound = true;
+            linuxFfmpegLimited = true;
+            return true;
+          }),
+        ],
+      );
+      expect(find.text(hint), findsOneWidget);
       expect(
         find.text('Identify species when I open a photo or video'),
         findsOneWidget,

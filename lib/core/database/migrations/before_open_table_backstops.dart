@@ -142,8 +142,16 @@ extension TableBackstopsFromV217 on AppDatabase {
     // local, idempotent).
     await _assertHeldMediaSchema();
 
+    // v465 backstop: what launch remembers about the last full check
+    // (issue #6053; local, idempotent).
+    await _assertOpenCheckSchema();
+
     // v326 backstop: the media_people table and its indexes (idempotent).
     await _assertMediaPeopleSchema();
+
+    // v462 backstop: found divers not to be asked about (synced,
+    // idempotent, issue #5887).
+    await _assertMediaDiverDismissalVideoPosition();
 
     // v336 backstop: trip_checklists and the checklist_id backfill+drop of
     // trip_id on trip_checklist_sections/trip_checklist_items (idempotent;
@@ -167,7 +175,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v397 backstop: who sold a gear item (issue #5140; idempotent).
     await _assertEquipmentSellerColumns();
 
-    // v375 backstop: the marine life identification tables (issue #4668;
+    // v375 backstop: the marine life identification tables (issue #4678;
     // local, idempotent).
     await _assertMediaIdentificationTables();
 
@@ -201,7 +209,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // it, and would otherwise open with every photo and document on no
     // record. A no-op once the columns are empty.
     await _assertOwnerLinkSchema();
-    await foldLegacyOwnerColumns(this);
+    _repaired += DataRepairCounts(dives: await foldLegacyOwnerColumns(this));
 
     // v399 backstop: shared library documents (issue #4713; idempotent,
     // the rebuild is skipped once diver_id is nullable). After the v289
@@ -219,6 +227,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // prices-as-of columns, and the centre tag junction (synced,
     // idempotent). _beforeOpen asserts the tag scope columns earlier.
     await _assertDiveCenterPricesSchema();
+
+    // v477 backstop: a cost line's dives and course (synced, idempotent,
+    // issue #5959). After the v414 backstop, which makes trip_costs.
+    await _assertTripCostDivesSchema();
 
     // v451 backstop: buddy groups, their members, buddy tags and the
     // Buddies list's grouping column (synced, idempotent, issue #5814).

@@ -164,6 +164,12 @@ class CountingNearbyCarrier implements NearbyCarrier {
   bool get canAdvertise => inner.canAdvertise;
 
   @override
+  bool get isFindable => inner.isFindable;
+
+  @override
+  Stream<bool> get findableChanges => inner.findableChanges;
+
+  @override
   Future<void> startAdvertising() => inner.startAdvertising();
 
   @override

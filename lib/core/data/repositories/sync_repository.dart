@@ -186,6 +186,7 @@ class SyncRepository {
     'mediaEnrichment': (table: 'media_enrichment', pk: 'id'),
     'mediaSpecies': (table: 'media_species', pk: 'id'),
     'mediaPeople': (table: 'media_people', pk: 'id'),
+    'mediaDiverDismissals': (table: 'media_diver_dismissals', pk: 'id'),
     // Marine life results (v381, issue #4876). A run is one per media.
     'mediaIdentificationRuns': (
       table: 'media_identification_runs',
@@ -216,6 +217,7 @@ class SyncRepository {
     'equipmentSetItems': (table: 'equipment_set_items', pk: 'set_id'),
     'diveBuddies': (table: 'dive_buddies', pk: 'id'),
     'courseRequirementDives': (table: 'course_requirement_dives', pk: 'id'),
+    'tripCostDives': (table: 'trip_cost_dives', pk: 'id'),
     'diveTags': (table: 'dive_tags', pk: 'id'),
     'diveDiveTypes': (table: 'dive_dive_types', pk: 'id'),
     'diveCourses': (table: 'dive_courses', pk: 'id'),
@@ -1809,12 +1811,26 @@ class SyncRepository {
 
   /// Clear all sync records (useful after full sync); with [markedBefore],
   /// only those marked before it (see [clearPendingRecords]).
-  Future<void> clearAllSyncRecords({int? markedBefore}) async {
+  ///
+  /// [keepConflicts] spares unresolved conflicts, whatever their age: they
+  /// are rows here until the diver resolves them, and the clear after a
+  /// sync that found none of its own used to take them with it.
+  Future<void> clearAllSyncRecords({
+    int? markedBefore,
+    bool keepConflicts = false,
+  }) async {
     try {
       final delete = _db.delete(_db.syncRecords);
-      if (markedBefore != null) {
-        delete.where((t) => t.updatedAt.isSmallerThanValue(markedBefore));
-      }
+      delete.where((t) {
+        Expression<bool> keep = const Constant(true);
+        if (markedBefore != null) {
+          keep = keep & t.updatedAt.isSmallerThanValue(markedBefore);
+        }
+        if (keepConflicts) {
+          keep = keep & t.syncStatus.equals('conflict').not();
+        }
+        return keep;
+      });
       await delete.go();
       _log.info('Cleared all sync records');
     } catch (e, stackTrace) {

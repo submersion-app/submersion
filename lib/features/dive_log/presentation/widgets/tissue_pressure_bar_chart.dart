@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 
 import 'package:submersion/core/deco/entities/deco_status.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/chart_tooltip.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/loading_severity_color.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/tissue_tooltip_text.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -192,7 +193,7 @@ class _TissuePressureBarChartState extends State<TissuePressureBarChart> {
                                 onTapDown: hover == null
                                     ? null
                                     : (_) => hover(entry.key),
-                                child: Tooltip(
+                                child: ChartTooltip(
                                   message: tooltips[entry.key],
                                   child: _CompartmentBar(
                                     comp: entry.value,

@@ -115,6 +115,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'media_equipment': ChangeLogClass.tracked,
   'media_owner_links': ChangeLogClass.tracked,
   'media_people': ChangeLogClass.tracked,
+  'media_diver_dismissals': ChangeLogClass.tracked,
   'media_smart_albums': ChangeLogClass.tracked,
   'media_species': ChangeLogClass.tracked,
   'media_stores': ChangeLogClass.tracked,
@@ -157,6 +158,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'trip_shares': ChangeLogClass.tracked,
   'trip_site_wishes': ChangeLogClass.tracked,
   'trip_costs': ChangeLogClass.tracked,
+  'trip_cost_dives': ChangeLogClass.tracked,
   'trips': ChangeLogClass.tracked,
   'weight_preset_entries': ChangeLogClass.tracked,
   'weight_presets': ChangeLogClass.tracked,
@@ -192,6 +194,7 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'media_subscription_state': ChangeLogClass.excluded,
   'nearby_peers': ChangeLogClass.excluded,
   'network_credential_hosts': ChangeLogClass.excluded,
+  'open_check': ChangeLogClass.excluded,
   'pending_photo_suggestions': ChangeLogClass.excluded,
   'quality_findings': ChangeLogClass.excluded,
   'rule_run_changes': ChangeLogClass.excluded,
@@ -411,6 +414,10 @@ const Map<String, ChangeLogParent> changeLogParents = {
   'media_equipment': ChangeLogParent(rootTable: 'media', column: 'media_id'),
   'media_owner_links': ChangeLogParent(rootTable: 'media', column: 'media_id'),
   'media_people': ChangeLogParent(rootTable: 'media', column: 'media_id'),
+  'media_diver_dismissals': ChangeLogParent(
+    rootTable: 'media',
+    column: 'media_id',
+  ),
   'media_species': ChangeLogParent(rootTable: 'media', column: 'media_id'),
   'media_tags': ChangeLogParent(rootTable: 'media', column: 'media_id'),
   'pre_dive_checklist_template_items': ChangeLogParent(
@@ -473,6 +480,10 @@ const Map<String, ChangeLogParent> changeLogParents = {
   'trip_shares': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
   'trip_site_wishes': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
   'trip_costs': ChangeLogParent(rootTable: 'trips', column: 'trip_id'),
+  'trip_cost_dives': ChangeLogParent(
+    rootTable: 'trip_costs',
+    column: 'trip_cost_id',
+  ),
   'weight_preset_entries': ChangeLogParent(
     rootTable: 'weight_presets',
     column: 'preset_id',
@@ -731,6 +742,10 @@ bool changeLogOptsInMachineRows({
 /// reverting the undo needs them as well. Other merges (tags, sites,
 /// divers, gear, computers) share the label; a computer merge rewrites the
 /// computer of series rows, which its revert then puts back too.
+///
+/// And `ChangeLogLabels.databaseRepair`: a repair demotes a profile that
+/// repeats another and links series to the source it adds, and undoing it
+/// must show the profile again (issue #6053).
 const Set<String> changeLogSeriesUpdateLabels = {
   'remove_source',
   'remove_duplicate_cylinders',
@@ -740,6 +755,7 @@ const Set<String> changeLogSeriesUpdateLabels = {
   'split_dive',
   'merge',
   'undo_merge',
+  'database_repair',
 };
 
 /// The operation sources that record updates to [changeLogOptInUpdateTables]

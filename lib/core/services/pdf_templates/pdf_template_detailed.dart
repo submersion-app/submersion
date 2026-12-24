@@ -25,6 +25,8 @@ import 'package:submersion/core/services/pdf_templates/pdf_front_matter.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_profile_chart.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_profile_series.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_shared_components.dart';
+import 'package:submersion/core/services/pdf_templates/pdf_stamp.dart';
+import 'package:submersion/core/services/pdf_templates/pdf_stamp_placement.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_template_builder.dart';
 import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -67,6 +69,7 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
     Map<String, PdfProfileSeries>? profiles,
     Uint8List? diverPhoto,
     bool includeVerificationAreas = false,
+    bool printCenterStamps = false,
     EquipmentArrangement gearArrangement = EquipmentArrangement.defaults,
     Map<String, DiveTypeEntity> diveTypesById = const {},
     Map<String, DiveRole> diveRolesById = const {},
@@ -150,6 +153,19 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
       );
     }
 
+    // Each center's stamp, checked and drawn once per export however many of
+    // its dives there are, and only when the diver asked for them (#6013).
+    final printsStamps = includeVerificationAreas && printCenterStamps;
+    final stamps = <String, PdfStamp?>{};
+    PdfStamp? stampFor(Dive dive) {
+      final center = dive.diveCenter;
+      if (center == null || !printsStamps) return null;
+      return stamps.putIfAbsent(
+        center.id,
+        () => PdfStamp.tryParse(center.stampSvg),
+      );
+    }
+
     // One dive per page. A MultiPage rather than a Page so an unusually long
     // note or a long cylinder list spills onto a continuation sheet instead of
     // being clipped, which is the failure this template is fixing.
@@ -168,6 +184,7 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
             profile: _seriesFor(dive, profiles),
             signatures: diveSignatures?[dive.id],
             includeVerificationAreas: includeVerificationAreas,
+            centerStamp: stampFor(dive),
             gearArrangement: gearArrangement,
             diveTypesById: diveTypesById,
             diveRolesById: diveRolesById,
@@ -206,6 +223,7 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
     PdfProfileSeries? profile,
     List<Signature>? signatures,
     required bool includeVerificationAreas,
+    PdfStamp? centerStamp,
     required EquipmentArrangement gearArrangement,
     required Map<String, DiveTypeEntity> diveTypesById,
     required Map<String, DiveRole> diveRolesById,
@@ -260,7 +278,12 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
       ..._notesSection(dive, l10n, annotationTimes),
       ..._customFieldsSection(dive, l10n),
       ..._signatureSection(signatures, dates: dates, l10n: l10n),
-      if (includeVerificationAreas) ..._verificationSection(l10n),
+      if (includeVerificationAreas)
+        ..._verificationSection(
+          l10n,
+          centerStamp: centerStamp,
+          stampPlacement: StampPlacement.forDive(dive.id),
+        ),
     ];
   }
 
@@ -946,7 +969,11 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
     ];
   }
 
-  List<pw.Widget> _verificationSection(AppLocalizations l10n) {
+  List<pw.Widget> _verificationSection(
+    AppLocalizations l10n, {
+    PdfStamp? centerStamp,
+    StampPlacement stampPlacement = StampPlacement.centred,
+  }) {
     return [
       _sectionTitle(l10n.pdf_sectionVerification),
       pw.SizedBox(height: 6),
@@ -961,7 +988,11 @@ class PdfTemplateDetailed extends PdfTemplateBuilder {
             label: l10n.pdf_buddySignature,
           ),
           pw.SizedBox(width: 24),
-          PdfSharedComponents.buildStampArea(label: l10n.pdf_officialStamp),
+          PdfSharedComponents.buildStampArea(
+            label: l10n.pdf_officialStamp,
+            stamp: centerStamp,
+            placement: stampPlacement,
+          ),
         ],
       ),
     ];

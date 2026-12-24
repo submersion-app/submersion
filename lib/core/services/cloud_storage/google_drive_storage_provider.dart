@@ -7,6 +7,7 @@ import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:googleapis_auth/googleapis_auth.dart' as gauth;
 import 'package:http/http.dart' as http;
 
+import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/google_drive/google_drive_access.dart';
@@ -43,6 +44,8 @@ class GoogleDriveStorageProvider
         isWeb: HostPlatform.isWeb,
         isLoopbackPlatform: HostPlatform.isWindows || HostPlatform.isLinux,
         isMacOS: HostPlatform.isMacOS,
+        isIsolatedRun: activeDataIsolation != null,
+        hasDesktopClient: GoogleDriveClientConfig.hasDesktopClient,
       );
 
   /// [googleDriveAuthenticatorFor], reachable for the tests that call it.
@@ -51,10 +54,14 @@ class GoogleDriveStorageProvider
     bool isWeb = false,
     required bool isLoopbackPlatform,
     required bool isMacOS,
+    bool isIsolatedRun = false,
+    bool hasDesktopClient = false,
   }) => googleDriveAuthenticatorFor(
     isWeb: isWeb,
     isLoopbackPlatform: isLoopbackPlatform,
     isMacOS: isMacOS,
+    isIsolatedRun: isIsolatedRun,
+    hasDesktopClient: hasDesktopClient,
   );
 
   final GoogleDriveAuthenticator _authenticator;
