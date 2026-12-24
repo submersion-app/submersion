@@ -78,9 +78,13 @@ class HoldToEdit extends StatefulWidget {
 
 class _HoldToEditState extends State<HoldToEdit>
     with SingleTickerProviderStateMixin {
+  // Preserve: with animations turned off Flutter would run a normal
+  // controller at 5 % of its time, turning the hold into a short touch. The
+  // ring shows reduced motion by filling in quarters instead.
   late final AnimationController _fill = AnimationController(
     vsync: this,
     duration: HoldToEdit.fillTime,
+    animationBehavior: AnimationBehavior.preserve,
   )..addListener(_onFill);
 
   OverlayEntry? _ring;
