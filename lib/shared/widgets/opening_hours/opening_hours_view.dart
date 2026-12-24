@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/opening_hours/opening_hours.dart';
@@ -15,7 +17,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// center's section (#4667) show them under their own titles: whether it is
 /// open now, on the place's own clock, then each schedule's week and the
 /// note.
-class OpeningHoursView extends ConsumerWidget {
+class OpeningHoursView extends ConsumerStatefulWidget {
   const OpeningHoursView({
     super.key,
     required this.hours,
@@ -33,22 +35,80 @@ class OpeningHoursView extends ConsumerWidget {
   final double? longitude;
 
   /// Whether to say if it is open now and mark today. Off for a place that
-  /// has shut for good, whose week is only a record.
+  /// has shut for good, whose week is only a record: one that was always open
+  /// then shows that as its week, not as "Open 24/7".
   final bool showsNow;
 
   /// The current instant; a seam for tests.
   final DateTime Function()? now;
 
+  @override
+  ConsumerState<OpeningHoursView> createState() => _OpeningHoursViewState();
+}
+
+class _OpeningHoursViewState extends ConsumerState<OpeningHoursView> {
+  /// The week of a place open around the clock, as rows.
+  static final _roundTheClock = OpeningSchedule(
+    days: {
+      for (var d = DateTime.monday; d <= DateTime.sunday; d++)
+        d: const DayHours.open24h(),
+    },
+  );
+
+  Timer? _tick;
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // Timers stand still while the app is suspended.
+    _lifecycle = AppLifecycleListener(onResume: _refresh);
+    _scheduleTick();
+  }
+
+  @override
+  void dispose() {
+    _tick?.cancel();
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  DateTime _now() => (widget.now ?? DateTime.now)();
+
+  void _refresh() {
+    if (!mounted) return;
+    setState(() {});
+    _scheduleTick();
+  }
+
+  /// Reads the clock again as each minute starts: hours open, close and
+  /// change day on a whole minute, so the status turns on time, across a
+  /// clock change too.
+  void _scheduleTick() {
+    _tick?.cancel();
+    final now = _now();
+    _tick = Timer(
+      const Duration(minutes: 1) -
+          Duration(
+            seconds: now.second,
+            milliseconds: now.millisecond,
+            microseconds: now.microsecond,
+          ),
+      _refresh,
+    );
+  }
+
   /// The place's own clock at this moment.
   DateTime _wallClock() {
-    final instant = (now ?? DateTime.now)();
-    final lat = latitude, lng = longitude;
+    final instant = _now();
+    final lat = widget.latitude, lng = widget.longitude;
     if (lat == null || lng == null) return instant.toLocal();
     return SiteTimeZone.wallClockFromInstant(instant.toUtc(), lat, lng);
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
+    final OpeningHoursView(:hours, :showsNow) = widget;
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final units = ref.watch(unitFormatterProvider);
@@ -105,7 +165,9 @@ class OpeningHoursView extends ConsumerWidget {
     };
 
     final weekOrder = localeWeekdays(context);
-    final schedules = schedulesInDisplayOrder(hours, wallClock);
+    final schedules = hours.alwaysOpen
+        ? [_roundTheClock]
+        : schedulesInDisplayOrder(hours, wallClock);
     final current = scheduleOn(hours, wallClock);
     final secondary = theme.textTheme.bodyMedium?.copyWith(
       color: theme.colorScheme.onSurfaceVariant,
@@ -142,7 +204,7 @@ class OpeningHoursView extends ConsumerWidget {
               ),
             ),
           ),
-        if (hours.alwaysOpen)
+        if (hours.alwaysOpen && showsNow)
           Text(l10n.diveSites_hours_alwaysOpen)
         else
           for (final schedule in schedules) ...[

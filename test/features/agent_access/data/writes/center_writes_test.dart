@@ -122,6 +122,29 @@ void main() {
     expect((await h.one('centers', id))!['opening_hours'], isNull);
   });
 
+  test('opening hours that overlap are blocked (#4667)', () async {
+    final plan = await h.preview([
+      createOp('centers', {
+        'name': 'Reef Divers',
+        'opening_hours': {
+          'v': 1,
+          'schedules': [
+            {
+              'days': {
+                'mon': [
+                  [480, 720],
+                  [660, 1020],
+                ],
+              },
+            },
+          ],
+        },
+      }),
+    ]);
+
+    expect(plan.items.single.block?.reason, BlockReason.invalidValue);
+  });
+
   test('a center needs both coordinates or neither, and both fill hours or '
       'neither', () async {
     final plan = await h.preview([
