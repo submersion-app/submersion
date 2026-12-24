@@ -3,6 +3,11 @@ import 'package:uuid/uuid.dart';
 /// The sync entity of `trip_site_wishes`.
 const tripSiteWishEntity = 'tripSiteWishes';
 
+/// The `settings` key of the wish ids this device dropped when it settled two
+/// copies of a wish (`ReplacedWishIds`). Device-local: listed in
+/// `deviceLocalSettingsKeys`.
+const replacedWishIdsSettingsKey = 'sync_replaced_wish_ids';
+
 /// The id of the `trip_site_wishes` row for [siteId] on [tripId].
 ///
 /// Deterministic, so the same wish made on two devices is one row under sync
