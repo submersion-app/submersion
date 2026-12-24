@@ -5556,6 +5556,99 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => '您离开了一段时间';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return '您上次勾选是在 $elapsed前：';
+  }
+
+  @override
+  String get preDive_recheck_question => '您完成这一步了吗？';
+
+  @override
+  String get preDive_recheck_yes => '是的，已完成';
+
+  @override
+  String get preDive_recheck_no => '没有，返回该步骤';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return '$time 重新确认（中断 $elapsed后）';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return '重新确认时发现未完成，$time';
+  }
+
+  @override
+  String get preDive_outOfRange_title => '超出预期范围';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label：您输入了 $value。预期为 $min 到 $max。';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label：您输入了 $value。预期至少为 $min。';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label：您输入了 $value。预期最多为 $max。';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => '线性度';
+
+  @override
+  String get preDive_outOfRange_fix => '修正';
+
+  @override
+  String get preDive_outOfRange_keep => '保留并标记';
+
+  @override
+  String get preDive_runner_valueRequired => '请输入读数';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get preDive_runner_hideDone => '隐藏已完成';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => '所有步骤均已处理。';
+
+  @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return '预期 $min 到 $max';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return '预期至少 $min';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return '预期最多 $max';
+  }
+
+  @override
   String get preDive_runner_locked => '此检查清单已锁定';
 
   @override
@@ -5814,6 +5907,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String preDive_sessions_abortedAt(String when) {
     return '中止于 $when';
   }
+
+  @override
+  String get settings_manage_checklistRecheck => '暂停后重新确认';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle => '适用于严格顺序的检查清单';
 
   @override
   String get settings_manage_preDiveChecklists => '潜前检查清单';
@@ -6243,6 +6342,17 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get courses_label_cost => '费用';
+
+  @override
+  String get courses_label_plannedCost => '计划费用';
+
+  @override
+  String courses_costFromTrip(String name) {
+    return '来自 $name';
+  }
+
+  @override
+  String get courses_costSetByTrip => '行程费用决定了此课程的费用。此处输入的金额不会计算。';
 
   @override
   String get courses_label_location => '位置';
@@ -9664,6 +9774,10 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_fetchConditions_noneNeededSelected => '所选潜水均不缺少环境条件。';
+
+  @override
+  String get diveLog_fetchConditions_noneLocated =>
+      '缺少环境条件的潜水既没有潜水点坐标也没有 GPS 定位。';
 
   @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
@@ -21625,6 +21739,13 @@ class AppLocalizationsZh extends AppLocalizations {
       'Submersion 转入后台时视频准备已停止。请重新分享以重新开始。';
 
   @override
+  String get media_share_browserNoStorage =>
+      '此浏览器窗口无法在下载过程中存储视频。请在普通(非隐私)窗口中重试。';
+
+  @override
+  String get media_share_browserNoRoom => '浏览器可用存储空间不足,无法下载此视频。';
+
+  @override
   String get media_overlayExport_action => '带叠加层导出';
 
   @override
@@ -21684,7 +21805,7 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
-  String get media_overlayExport_noVideoHere => 'Linux 上不支持导出视频';
+  String get media_overlayExport_noVideoHere => '导出视频需要带 x264 的 ffmpeg。请安装后重试。';
 
   @override
   String media_overlayExport_done(int exported, int skipped) {
@@ -25194,6 +25315,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get siteDetailSection_features_description => '在潜水点地图上标记的特征';
 
   @override
+  String get siteDetailSection_weather_description => '当前天气和五天预报';
+
+  @override
   String get siteDetailSection_tide_description => '潮汐周期图和时间';
 
   @override
@@ -27643,6 +27767,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_diveCount => '潜水次数';
 
   @override
+  String get settings_conflict_field_divesEach => '每份潜水次数';
+
+  @override
+  String get settings_conflict_field_tripCostId => '费用项目';
+
+  @override
   String get settings_conflict_field_diveDetailLayout => '潜水详情布局';
 
   @override
@@ -29005,6 +29135,15 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_startTimestamp => '开始于（潜水内时间）';
+
+  @override
+  String get settings_conflict_field_checklistRecheckMinutes => '暂停后重新确认';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt => '重新确认时发现未完成';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => '已重新确认';
 
   @override
   String get settings_conflict_field_startedAt => '开始时间';
@@ -30604,7 +30743,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_speciesId_introPhotos => '为照片中的生物建议物种。在此设备上运行，照片绝不会离开设备。';
 
   @override
-  String get settings_speciesId_linuxFfmpegHint => '安装 ffmpeg 即可同时识别视频中的物种。';
+  String get settings_speciesId_linuxFfmpegHint =>
+      '安装完整版 ffmpeg（在 Fedora 上从 RPM Fusion 安装）即可识别所有视频中的物种。';
 
   @override
   String get settings_speciesId_model => '模型';
@@ -41710,6 +41850,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_showProfilePanel_subtitle => '默认在表格上方显示潜水剖面图';
 
   @override
+  String get settings_checklistRecheck_off => '关闭';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 分钟',
+      one: '1 分钟',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_appearance_trendGaps => '在趋势图中折叠间隔';
 
   @override
@@ -42103,6 +42257,110 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_relinkSources_failed => '无法重新关联数据源。未做任何更改。';
+
+  @override
+  String get settings_repairDatabase_title => '修复数据库';
+
+  @override
+  String get settings_repairDatabase_subtitle => '修复旧版本、导入或同步遗留的问题';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      '检查您的潜水日志，并修复旧版本、导入或同步遗留的问题。不会删除您的潜水记录、备注和照片。';
+
+  @override
+  String get settings_repairDatabase_backupFirst => '会先创建备份。';
+
+  @override
+  String get settings_repairDatabase_downloadFirst => '会先下载备份。';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      '大多数修复只保留在此设备上。您的其他设备会在更新时，或在该设备上运行此功能时进行相同的修复。';
+
+  @override
+  String get settings_repairDatabase_action => '检查并修复';
+
+  @override
+  String get settings_repairDatabase_waitForSync => '当前同步完成后可用。';
+
+  @override
+  String get settings_repairDatabase_waitForImport => '当前导入完成后可用。';
+
+  @override
+  String get settings_repairDatabase_stepFile => '数据库文件';
+
+  @override
+  String get settings_repairDatabase_stepBackup => '备份';
+
+  @override
+  String get settings_repairDatabase_stepStructure => '表和索引';
+
+  @override
+  String get settings_repairDatabase_stepDives => '潜水详情';
+
+  @override
+  String get settings_repairDatabase_stepComputers => '潜水电脑';
+
+  @override
+  String get settings_repairDatabase_waiting => '等待中';
+
+  @override
+  String get settings_repairDatabase_working => '进行中';
+
+  @override
+  String get settings_repairDatabase_notRun => '未运行';
+
+  @override
+  String get settings_repairDatabase_noDamage => '未发现损坏';
+
+  @override
+  String get settings_repairDatabase_backupSaved => '已保存';
+
+  @override
+  String get settings_repairDatabase_failed => '未完成';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return '未完成。$fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已修复 $countString 个问题',
+      zero: '无需修复',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean => '未发现问题。';
+
+  @override
+  String get settings_repairDatabase_resultRepaired => '您的数据库已修复。';
+
+  @override
+  String get settings_repairDatabase_resultPartly => '部分修复未能完成。您可以重试。';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      '数据库文件未通过检查，因此未做任何更改。如果再次发生，请恢复备份。';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup => '无法保存备份，因此未做任何更改。';
+
+  @override
+  String get settings_repairDatabase_openBackups => '打开备份';
+
+  @override
+  String get settings_repairDatabase_backupNote => '修复数据库之前';
 
   @override
   String get settings_reparseDives_intro =>
@@ -43853,6 +44111,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_unavailablePlaceholder_accessDenied => '无照片库访问权限';
+
+  @override
+  String get media_unavailablePlaceholder_fileAccessDenied => '无此文件的访问权限';
 
   @override
   String get media_unavailablePlaceholder_limitedAccess => '不在已允许的照片中';
@@ -47671,7 +47932,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      '安装 ffmpeg 以启用视频压缩。在此之前将上传原始文件。';
+      '安装完整版 ffmpeg（在 Fedora 上从 RPM Fusion 安装）以启用视频压缩。在此之前将上传原始文件。';
 
   @override
   String get settings_mediaStorage_quality_saveFailed => '无法保存上传质量。请重试。';
@@ -58115,6 +58376,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '其中 $count 个只检查潜水员。',
+      one: '其中 1 个只检查潜水员。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get speciesBatch_downloadThem => '下载并检查';
 
   @override
@@ -65404,6 +65676,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => '已移除装备照片';
 
   @override
+  String get changeLog_label_databaseRepair => '数据库修复';
+
+  @override
   String get changeLog_label_visibilityReRate => '已按旅行标准重新评定能见度';
 
   @override
@@ -69003,7 +69278,20 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_edit_costFromPriceList => '来自中心的价格表';
 
   @override
+  String diveLog_edit_costSetByPackage(String name, String amount) {
+    return '$name 决定了此次潜水的费用（$amount）。此处输入的金额不会计算。';
+  }
+
+  @override
   String get diveLog_detail_label_cost => '费用';
+
+  @override
+  String get diveLog_detail_label_plannedCost => '计划费用';
+
+  @override
+  String diveLog_detail_costFrom(String name) {
+    return '来自 $name';
+  }
 
   @override
   String get trips_detail_tab_costs => '费用';
@@ -69057,6 +69345,39 @@ class AppLocalizationsZh extends AppLocalizations {
   String get trips_costs_errorLoading => '无法加载费用';
 
   @override
+  String trips_costs_diveName(int number) {
+    return '潜水 $number';
+  }
+
+  @override
+  String get trips_costs_diveUnnumbered => '一次潜水';
+
+  @override
+  String trips_costs_divesUsedShort(int used, int covered, int left) {
+    return '已用 $used/$covered 次潜水，剩余 $left';
+  }
+
+  @override
+  String trips_costs_divesOver(int used, int covered) {
+    return '$covered 潜套餐用了 $used 次';
+  }
+
+  @override
+  String trips_costs_moreAtCenter(int count) {
+    return '该中心还有 $count 次潜水';
+  }
+
+  @override
+  String trips_costs_packageDivesLeft(int count) {
+    return '套餐剩余 $count 次潜水';
+  }
+
+  @override
+  String trips_costs_diveOnParentLine(String line, String trip) {
+    return '计入 $line，$trip';
+  }
+
+  @override
   String get trips_costs_sheetTitleNew => '新费用项';
 
   @override
@@ -69082,6 +69403,81 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get trips_costs_quantityInvalid => '请输入大于零的数量';
+
+  @override
+  String get trips_costs_divesEachLabel => '每份潜水次数';
+
+  @override
+  String get trips_costs_divesEachInvalid => '请输入 1 或以上的整数';
+
+  @override
+  String trips_costs_divesEachFromPrice(int count) {
+    return '使用价目表中的 $count';
+  }
+
+  @override
+  String trips_costs_divesInAll(int count, String amount) {
+    return '共 $count 次潜水，每潜 $amount';
+  }
+
+  @override
+  String get trips_costs_divesRow => '潜水';
+
+  @override
+  String trips_costs_divesUsed(int used, int covered, int left, String amount) {
+    return '已用 $used/$covered，剩余 $left（$amount）';
+  }
+
+  @override
+  String trips_costs_divesReleased(int count) {
+    return '保存后将释放 $count 次潜水';
+  }
+
+  @override
+  String get trips_costs_chooseDives => '此套餐的潜水';
+
+  @override
+  String trips_costs_chooseCount(int ticked, int covered) {
+    return '$ticked / $covered';
+  }
+
+  @override
+  String get trips_costs_allUsed => '所有潜水均已使用。取消勾选一次即可更换。';
+
+  @override
+  String trips_costs_tooMany(int count) {
+    return '取消勾选 $count 次以符合套餐';
+  }
+
+  @override
+  String get trips_costs_tickCenter => '勾选该中心的潜水';
+
+  @override
+  String trips_costs_ownCostSetAside(String amount) {
+    return '有单独费用（$amount），计入套餐时不计算';
+  }
+
+  @override
+  String trips_costs_ownCostUntilPaid(String amount) {
+    return '有单独费用（$amount），付款前仍计算';
+  }
+
+  @override
+  String trips_costs_onOtherLine(String name) {
+    return '已计入 $name';
+  }
+
+  @override
+  String get trips_costs_noLoggedDives => '此行程还没有已记录的潜水';
+
+  @override
+  String get trips_costs_useDives => '使用这些潜水';
+
+  @override
+  String get trips_costs_courseLabel => '课程（可选）';
+
+  @override
+  String get trips_costs_noCourse => '无';
 
   @override
   String get trips_costs_estimate_center => '潜水中心';
@@ -69409,6 +69805,110 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_siteDiveTypeIds => '此处的潜水类型';
+
+  @override
+  String get siteWeather_title => '天气';
+
+  @override
+  String get siteWeather_now => '现在';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return '风速 $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return '风速 $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return '阵风 $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return '浪高 $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return '浪高 $height，$seconds 秒';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return '海温 $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return '最高 $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return '最低 $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return '降雨 $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => '上午';
+
+  @override
+  String get siteWeather_midday => '中午';
+
+  @override
+  String get siteWeather_afternoon => '下午';
+
+  @override
+  String siteWeather_updated(String time) {
+    return '更新于 $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => '无法更新';
+
+  @override
+  String get siteWeather_unavailable => '暂无预报';
+
+  @override
+  String get siteWeather_wavesUnavailable => '暂无海浪数据';
+
+  @override
+  String get siteWeather_offshoreEstimate => '海浪为外海估计值。';
+
+  @override
+  String get siteWeather_credit => '天气数据来自 Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => '北';
+
+  @override
+  String get siteWeather_dir_ne => '东北';
+
+  @override
+  String get siteWeather_dir_e => '东';
+
+  @override
+  String get siteWeather_dir_se => '东南';
+
+  @override
+  String get siteWeather_dir_s => '南';
+
+  @override
+  String get siteWeather_dir_sw => '西南';
+
+  @override
+  String get siteWeather_dir_w => '西';
+
+  @override
+  String get siteWeather_dir_nw => '西北';
 
   @override
   String siteTypes_addsDiveTypes(String names) {
@@ -70216,6 +70716,133 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveIncidents_lessonsLearned => '下次有帮助的做法';
 
   @override
+  String get lakeMap_title => '3D湖泊地图';
+
+  @override
+  String get lakeMap_action_open => '3D湖泊地图';
+
+  @override
+  String get lakeMap_lakes_title => '3D湖泊';
+
+  @override
+  String get lakeMap_action_home => '返回初始视图';
+
+  @override
+  String get lakeMap_controls_title => '操作';
+
+  @override
+  String get lakeMap_controls_help =>
+      '单指环顾四周，双指捏合向手指方向缩放，双指拖动地图，双指旋转可旋转地图。使用鼠标时，左键环顾四周，滚轮缩放，中键拖动地图；W、A、S、D、Q 和 E 用于飞行。';
+
+  @override
+  String get lakeMap_controls_invertX => '环顾时反转左右';
+
+  @override
+  String get lakeMap_controls_invertY => '环顾时反转上下';
+
+  @override
+  String get lakeMap_controls_invertGrab => '反转地图拖动';
+
+  @override
+  String lakeMap_legend_deeper(String depth) {
+    return '$depth+';
+  }
+
+  @override
+  String lakeMap_attribution(String sources) {
+    return '水深数据：$sources';
+  }
+
+  @override
+  String get lakeMap_error_load => '无法加载湖泊。请检查网络连接后重试。';
+
+  @override
+  String get lakeMap_error_noPack => '没有可用的湖泊数据。';
+
+  @override
+  String get lakeMap_error_unsupported => '此设备无法显示3D湖泊地图。';
+
+  @override
+  String get lakeMap_offline_section => '3D 湖泊地图';
+
+  @override
+  String get lakeMap_offline_cache_title => '已查看的湖泊瓦片';
+
+  @override
+  String lakeMap_offline_cache_subtitle(String size) {
+    return '此设备上 $size';
+  }
+
+  @override
+  String get lakeMap_offline_cache_clear => '删除已查看的湖泊瓦片';
+
+  @override
+  String get lakeMap_offline_cache_cleared => '已删除已查看的湖泊瓦片';
+
+  @override
+  String get lakeMap_offline_hint => '下载湖泊后即可离线查看其 3D 视图。';
+
+  @override
+  String lakeMap_offline_saved(String size) {
+    return '离线 · $size';
+  }
+
+  @override
+  String lakeMap_offline_progress(String received, String total) {
+    return '$received / $total';
+  }
+
+  @override
+  String get lakeMap_offline_download => '下载以供离线使用';
+
+  @override
+  String get lakeMap_offline_cancel => '停止下载';
+
+  @override
+  String get lakeMap_offline_remove => '移除离线副本';
+
+  @override
+  String lakeMap_offline_removeTitle(String lake) {
+    return '移除 $lake？';
+  }
+
+  @override
+  String get lakeMap_offline_removeMessage => '离线副本将被删除。该湖泊将重新通过网络加载。';
+
+  @override
+  String lakeMap_offline_failed(String lake) {
+    return '无法下载 $lake。请检查网络连接和可用空间后重试。';
+  }
+
+  @override
+  String get lakeMap_action_openFull => '在 3D 湖泊地图中打开';
+
+  @override
+  String lakeMap_offline_outdated(String size) {
+    return '较旧的离线副本 · 更新：$size';
+  }
+
+  @override
+  String get lakeMap_offline_update => '更新离线副本';
+
+  @override
+  String get lakeMap_offline_cache_clearFailed =>
+      '部分湖泊瓦片正在使用中，未能删除。请关闭湖泊地图后重试。';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake 正在使用中，未能完全移除。请关闭湖泊地图后重试。';
+  }
+
+  @override
+  String lakeMap_overlay_open(String lake) {
+    return '$lake 3D 视图';
+  }
+
+  @override
+  String get lakeMap_action_sites => '前往潜水点';
+
+  @override
   String get buddies_list_groupBy_none => '无';
 
   @override
@@ -70226,6 +70853,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_buddyListGroupBy => '潜伴：分组';
+
+  @override
+  String get settings_conflict_field_buddyPickerSort => '选择潜伴：排序';
 
   @override
   String get settings_conflict_field_appliesToBuddies => '可用于潜伴';
@@ -70558,4 +71188,212 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => '美国';
+
+  @override
+  String get diveDay_title => '潜水日';
+
+  @override
+  String get diveDay_start => '开始潜水日';
+
+  @override
+  String get diveDay_end => '结束潜水日';
+
+  @override
+  String get diveDay_status_notRecording => '未在记录';
+
+  @override
+  String diveDay_inSince(String time) {
+    return '$time 入水';
+  }
+
+  @override
+  String diveDay_surfaceInterval(String duration) {
+    return '已出水 $duration';
+  }
+
+  @override
+  String get diveDay_chooseDiver => '请选择潜水员以标记潜水。';
+
+  @override
+  String get diveDay_locationOff => '定位已关闭，因此潜水只标记时间，不含位置。';
+
+  @override
+  String get diveDay_locationDenied =>
+      'Submersion 无法使用你的位置，因此潜水只标记时间，不含位置。请在系统设置中允许。';
+
+  @override
+  String get diveDay_saveFailed => '无法保存，请重试。';
+
+  @override
+  String diveDay_diveNumber(int number) {
+    return '第 $number 潜';
+  }
+
+  @override
+  String get diveDay_dive_inWater => '水中';
+
+  @override
+  String get diveDay_dive_position => '已保存位置';
+
+  @override
+  String get diveDay_dive_noPosition => '无位置';
+
+  @override
+  String diveDay_dive_debriefProgress(int answered, int total) {
+    return '小结 $answered/$total';
+  }
+
+  @override
+  String get diveDay_dive_open => '打开潜水';
+
+  @override
+  String get diveDay_summary_dives => '潜水';
+
+  @override
+  String get diveDay_summary_withPosition => '有位置';
+
+  @override
+  String get diveDay_summary_awaitingDownload => '等待下载';
+
+  @override
+  String get diveDay_downloadFromComputer => '从潜水电脑下载';
+
+  @override
+  String get diveDay_saveSpot => '将此处保存为潜水点';
+
+  @override
+  String get diveDay_noFix => '尚无位置。请确认定位已开启，并且上方天空开阔。';
+
+  @override
+  String diveDay_debrief_progress(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get diveDay_debrief_visibility => '能见度如何？';
+
+  @override
+  String get diveDay_debrief_current => '水流有多强？';
+
+  @override
+  String get diveDay_debrief_swell => '涌浪有多大？';
+
+  @override
+  String get diveDay_debrief_rating => '这次潜水怎么样？';
+
+  @override
+  String get diveDay_debrief_note => '有什么想记下的吗？';
+
+  @override
+  String get diveDay_debrief_noteHint => '写几句这次潜水的情况';
+
+  @override
+  String get diveDay_debrief_noteAdded => '将追加到此潜水已有的备注中。';
+
+  @override
+  String get diveDay_debrief_back => '返回';
+
+  @override
+  String get diveDay_debrief_skip => '跳过';
+
+  @override
+  String get diveDay_debrief_close => '关闭小结';
+
+  @override
+  String get diveDay_debrief_done => '完成';
+
+  @override
+  String diveDay_debrief_stars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 星',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveDay_debrief_gone => '此潜水已不在你的日志中。';
+
+  @override
+  String get diveDay_open => '打开潜水日';
+
+  @override
+  String get diveDay_addSheet_subtitle => '用大按钮在潜水点标记潜水并记录海况';
+
+  @override
+  String get voiceActions_lastDive_today => '今天';
+
+  @override
+  String get voiceActions_lastDive_yesterday => '昨天';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 天前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return '$date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when，$site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text，$detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 分钟',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text。';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '你今年记录了 $count 次潜水。',
+      zero: '你今年还没有记录潜水。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => '你还没有记录任何潜水。';
+
+  @override
+  String get voiceActions_locked => 'Submersion 已锁定。请打开应用查看你的潜水记录。';
+
+  @override
+  String get voiceActions_demoMode => 'Submersion 正在显示示例日志。请打开应用查看你的潜水记录。';
+
+  @override
+  String get voiceActions_unreadable => 'Submersion 现在无法读取你的日志。请打开应用后重试。';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'Siri 无法读取保存在你所选文件夹中的日志。请打开应用查看你的潜水记录。';
+
+  @override
+  String get voiceActions_upgradePending => '请先打开一次 Submersion 完成更新，然后再问一次。';
 }

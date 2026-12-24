@@ -5,29 +5,17 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:drift/drift.dart' show TableUpdate, Variable;
 
-import 'package:submersion/features/trips/data/repositories/undated_trip_dive_repair.dart';
+import 'package:submersion/core/services/database_repair/peer_row_repairs.dart';
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/sync/changeset_log/sync_temp_files.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
-import 'package:submersion/core/database/cylinder_volume_repair.dart';
-import 'package:submersion/core/database/duplicate_primary_series_repair.dart';
-import 'package:submersion/core/database/lone_download_source_repair.dart';
-import 'package:submersion/core/database/source_duration_repair.dart';
-import 'package:submersion/core/database/starting_gas_switch_repair.dart';
 import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
-import 'package:submersion/core/database/computer_tissue_scalar_move.dart';
-import 'package:submersion/core/database/last_service_date_repair.dart';
-import 'package:submersion/core/database/weather_fetched_at_repair.dart';
-import 'package:submersion/core/database/combine_source_slot_stamp.dart';
-import 'package:submersion/core/database/combined_dive_summary_repair.dart';
-import 'package:submersion/core/database/dive_water_temp_fill.dart';
-import 'package:submersion/core/database/site_derived_dive_values.dart';
 import 'package:submersion/core/database/engine_failure.dart';
 import 'package:submersion/core/database/device_gear_heal.dart';
 import 'package:submersion/core/database/database.dart'
     show AppDatabase, SyncRecord, DeletionLogData;
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
-import 'package:submersion/core/services/change_log/unlogged_dive_start_time_repair.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/deferred_write_provider.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -81,7 +69,7 @@ import 'package:submersion/core/services/shared_library/library_site_notes.dart'
 import 'package:submersion/core/services/shared_library/shared_library_store.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/legacy_wire_keys.dart';
-import 'package:submersion/core/services/sync/removed_cylinders_merge.dart';
+import 'package:submersion/core/services/sync/recheck_failed_merge.dart';
 import 'package:submersion/core/services/sync/sync_record_overlay.dart';
 import 'package:submersion/core/services/sync/tag_fill_copy_merge.dart';
 import 'package:submersion/core/services/sync/sync_initializer.dart';
@@ -89,7 +77,6 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
-import 'package:submersion/features/marine_life/data/services/custom_species_twins.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:uuid/uuid.dart';
 
@@ -530,6 +517,44 @@ class SyncService {
   /// carries it to the rerun, which finds those rows already merged.
   ({int records, int conflicts})? _runPull;
 
+  /// The repairs owed for the rows this run applied, from its first apply
+  /// until [_settleArrivals].
+  RepairDebt? _arrivals;
+
+  /// Called before each apply: a peer's rows can lack what this build keeps
+  /// beside them, and the next launch no longer looks (issue #6053).
+  Future<void> _expectArrivals() async {
+    final db = DatabaseService.instance.databaseOrNull;
+    if (_arrivals != null || db == null) return;
+    _arrivals = await RepairDebt.begin(db);
+  }
+
+  /// Repairs what the applies of this run brought, once. Filed under the
+  /// sync in the change log, or, with [quiet], nowhere: an adoption keeps
+  /// the library it takes over out of it.
+  Future<void> _settleArrivals({bool quiet = false}) async {
+    final debt = _arrivals;
+    if (debt == null) return;
+    _arrivals = null;
+    if (quiet) {
+      await ChangeLogScope.suppressed(
+        debt.database,
+        label: ChangeLogLabels.libraryReplaced,
+        source: ChangeLogSource.sync,
+        recordSummary: false,
+        lease: kChangeLogLongLease,
+        body: debt.settle,
+      );
+      return;
+    }
+    await ChangeLogScope.run(
+      debt.database,
+      source: ChangeLogSource.sync,
+      lease: kChangeLogLongLease,
+      body: debt.settle,
+    );
+  }
+
   /// Marks this service replaced: the provider that built it has rebuilt it
   /// because a dependency changed (encryption turned on or off, a sign-out,
   /// another backend, credentials settling at launch). A run in flight here
@@ -615,13 +640,17 @@ class SyncService {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
     _recordWriterSchema(peerDeviceId, peerSchemaVersion);
     return SyncCoordinator.run(() async {
-      final r = await _applyRemotePayload(payload, lastSync);
-      await _sweepPeerTankLabels();
-      return (
-        recordsApplied: r.recordsApplied,
-        conflictsFound: r.conflictsFound,
-        recordsFailed: r.recordsFailed,
-      );
+      try {
+        final r = await _applyRemotePayload(payload, lastSync);
+        await _sweepPeerTankLabels();
+        return (
+          recordsApplied: r.recordsApplied,
+          conflictsFound: r.conflictsFound,
+          recordsFailed: r.recordsFailed,
+        );
+      } finally {
+        await _settleArrivals();
+      }
     });
   }
 
@@ -638,19 +667,23 @@ class SyncService {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
     _recordWriterSchema(peerDeviceId, peerSchemaVersion);
     return SyncCoordinator.run(() async {
-      final r = await _applyRemoteBaseFile(
-        filePath,
-        lastSync,
-        peerDeviceId: peerDeviceId,
-        onProgress: onProgress,
-        gzipped: true,
-      );
-      await _sweepPeerTankLabels();
-      return (
-        recordsApplied: r.recordsApplied,
-        conflictsFound: r.conflictsFound,
-        recordsFailed: r.recordsFailed,
-      );
+      try {
+        final r = await _applyRemoteBaseFile(
+          filePath,
+          lastSync,
+          peerDeviceId: peerDeviceId,
+          onProgress: onProgress,
+          gzipped: true,
+        );
+        await _sweepPeerTankLabels();
+        return (
+          recordsApplied: r.recordsApplied,
+          conflictsFound: r.conflictsFound,
+          recordsFailed: r.recordsFailed,
+        );
+      } finally {
+        await _settleArrivals();
+      }
     });
   }
 
@@ -842,6 +875,7 @@ class SyncService {
       }
       return result;
     } finally {
+      await _settleArrivals();
       await _flushAfterRun('sync');
     }
   }
@@ -1078,6 +1112,12 @@ class SyncService {
       } catch (e) {
         _log.warning('Peer sync snapshot write failed (non-fatal): $e');
       }
+
+      // Before the publish, which then carries what the repairs write. Left
+      // until after it, this debt would keep an import that ends meanwhile
+      // from repairing its own dives, and Repair database waiting, for as
+      // long as the upload takes.
+      await _settleArrivals();
 
       // ---- Upload: publish our delta ----
       _reportProgress(
@@ -1713,6 +1753,7 @@ class SyncService {
     SyncPayload remotePayload,
     DateTime? localLastSync,
   ) async {
+    await _expectArrivals();
     // Wrap deletions + merge in a single transaction with deferred FK checks.
     // Without this, intra-payload references (e.g. a dive whose siteId points
     // at a dive site appearing later in the apply order, or a dive whose
@@ -1789,62 +1830,20 @@ class SyncService {
     }
   }
 
-  /// Runs the data rungs over what was just applied, because this database
-  /// ran them before those rows arrived, or never ran them if it is new. Each
-  /// reads only rows still in the old shape, so it is a cheap no-op once every
-  /// peer is current, and each leaves the sync stamp alone, as its rung does:
-  /// the sending peer makes the same change when it upgrades. A combined dive
-  /// keeps its shape once repaired, and a dive with no temperature on any
-  /// source stays empty once filled, so those two read only
-  /// [touchedDiveIds], the dives a payload touched; null, for a base file or
-  /// an adopted library, sweeps them all.
+  /// Runs [runPeerRowRepairs] over what was just applied, which says what each
+  /// repair is for. [touchedDiveIds] are the dives a payload touched, and
+  /// [switchDiveIds] those whose switches or cylinders it carried; null, for a
+  /// base file or an adopted library, sweeps them all.
   ///
-  /// A peer below v318 still publishes the CNS, OTU and deco model inside a
-  /// dive's computer tissue snapshot, with the dive's own columns empty
-  /// (issue #2555). One below v337 publishes `weather_fetched_at` in
-  /// milliseconds, as does a sync store written before it (issue #4119). One
-  /// below v340 publishes a combined dive with its first segment's water
-  /// temperature, CNS and OTU (issue #4136). One below v346 publishes an
-  /// item's last service date older than its newest service record when an
-  /// older record was logged there (issue #4201). One below v349 publishes a
-  /// downloaded dive with no water temperature, kept on its source row only
-  /// (issue #4333); that fill reads the same touched dives. One below v356
-  /// publishes a dive combined before v184 with no merge slot on its source
-  /// rows, which a consolidation then left open to a re-parse (issue
-  /// #4367); that stamp reads the same touched dives too. One below v358
-  /// publishes a UDDF import's 1 to 10 rating or a 0 (issue #4415); that
-  /// one is not repaired here but as the serializer writes each dive row
-  /// (`withDiveRatingInScale`), which conflict resolution also goes through.
-  /// One below v368 publishes a cylinder volume typed in cubic feet and
-  /// stored as water volume (issue #4534). One below v380 publishes a lone
-  /// download with no primary row, which the v356 stamp then took for a
-  /// combined dive, and a live series duplicating its source's own under
-  /// another computer's label (issue #4847); both read the touched dives.
-  /// One below v398 copies a site's altitude and water type onto a dive it
-  /// links (issue #5040); that clear reads the touched dives. The v398 fill
-  /// of empty entry and exit methods is not repeated here: it would put
-  /// back a method the diver cleared on another device. A peer on a catalog
-  /// below the one bundled here sends a custom species the upgrade folded
-  /// into a built-in row, and sightings of it (issue #5274); those fold too.
-  /// One below v419 publishes a source whose duration holds the bottom time
-  /// an importer stored before #2448 (issue #5325); that repair reads the
-  /// touched dives, ahead of the lone-download one, which reads it. One
-  /// below v430 files a transmitter's label as the name of the cylinder it
-  /// feeds (issue #5353); that clear reads the touched dives and the dives
-  /// of [tankNamesBefore] (each cylinder the payload carried, with the name
-  /// it held here before the apply). It clears only a name the apply
-  /// changed: a name the row already held was checked when it arrived, or is
-  /// the diver's, and an older peer that edits only a pressure carries it
-  /// back unchanged under its own clock. Of those it also keeps a cylinder
-  /// whose clock names this device or a peer past v430. A base file or an
-  /// adopted library passes every named cylinder ([tankNamesCoverAll]), so
-  /// a cylinder it added counts as renamed; with neither, the clear sweeps
-  /// every named cylinder. One below v436 imports a file's starting gas as
-  /// a switch at the first sample (issue #5582); that removal reads the
-  /// touched dives and [switchDiveIds], the dives whose switches or
-  /// cylinders the payload carried. One below v443 fills a planned dive or
-  /// a draft without moving its start to the computer's (issue #5702); that
-  /// repair reads the touched dives.
+  /// A cylinder name is cleared only where this apply changed it.
+  /// [tankNamesBefore] holds each cylinder the payload carried, with the name
+  /// it held here before the apply: a name the row already held was checked
+  /// when it arrived, or is the diver's, and an older peer that edits only a
+  /// pressure carries it back unchanged under its own clock. Of the changed
+  /// ones a cylinder whose clock names this device or a peer past v430 keeps
+  /// its name. A base file or an adopted library passes every named cylinder
+  /// ([tankNamesCoverAll]), so a cylinder it added counts as renamed; with
+  /// neither, every named cylinder is looked at.
   Future<void> _repairLegacyPeerRows({
     Iterable<String>? touchedDiveIds,
     Iterable<String>? switchDiveIds,
@@ -1853,94 +1852,19 @@ class SyncService {
   }) async {
     try {
       final db = DatabaseService.instance.database;
-      await repairWeatherFetchedAtSeconds(db);
-      await repairCombinedDiveSummaries(db, diveIds: touchedDiveIds);
-      if (await repairDiveStartTimesUnlogged(db, diveIds: touchedDiveIds) > 0) {
-        db.notifyUpdates({TableUpdate.onTable(db.dives)});
-      }
-      await moveComputerTissueScalars(db);
-      // Raw SQL, which Drift's streams do not see; tell open screens, as the
-      // base-file path runs this after its apply has committed.
-      if (await fillDiveWaterTempsFromSources(db, diveIds: touchedDiveIds) >
-          0) {
-        db.notifyUpdates({TableUpdate.onTable(db.dives)});
-      }
-      if (await clearSiteCopiedDiveValues(db, diveIds: touchedDiveIds) > 0) {
-        db.notifyUpdates({TableUpdate.onTable(db.dives)});
-      }
-      if (await stampCombinedDiveSourceSlots(db, diveIds: touchedDiveIds) > 0) {
-        db.notifyUpdates({TableUpdate.onTable(db.diveDataSources)});
-      }
-      // Before the lone-download repair, which reads the duration.
-      if (await repairSourceBottomTimeDurations(db, diveIds: touchedDiveIds) >
-          0) {
-        db.notifyUpdates({TableUpdate.onTable(db.diveDataSources)});
-      }
-      if (await repairLoneDownloadSources(db, diveIds: touchedDiveIds) > 0) {
-        db.notifyUpdates({TableUpdate.onTable(db.diveDataSources)});
-      }
-      if (await demoteDuplicatePrimarySeries(db, diveIds: touchedDiveIds) > 0) {
-        db.notifyUpdates({TableUpdate.onTable(db.diveProfileSeries)});
-      }
-      if (await repairLastServiceDates(db) > 0) {
-        db.notifyUpdates({TableUpdate.onTable(db.equipment)});
-      }
-      if (await repairCylinderVolumeCubicFeet(db) > 0) {
-        db.notifyUpdates({TableUpdate.onTable(db.equipmentAttributes)});
-      }
-      // Only a name this apply changed; and a cylinder last written here,
-      // or by a peer past the rung, carries a name the diver chose.
-      // A snapshot that failed leaves nothing known to be renamed.
-      final renamed = tankNamesBefore == null
-          ? null
-          : identical(tankNamesBefore, _noTankNames)
-          ? const <String>{}
-          : await renamedTankIds(
-              db,
-              tankNamesBefore,
-              coversAll: tankNamesCoverAll,
-            );
-      final selfNode = SyncClock.instance.current?.nodeId;
-      if ((renamed == null || renamed.isNotEmpty) &&
-          await clearTransmitterLabelTankNames(
-                db,
-                tankIds: renamed,
-                writerSchemas: {
-                  ..._writerSchemas,
-                  ?selfNode: AppDatabase.currentSchemaVersion,
-                },
-              ) >
-              0) {
-        db.notifyUpdates({TableUpdate.onTable(db.diveTanks)});
-      }
-      // A switch or a cylinder can arrive without its dive, so the dives of
-      // [switchDiveIds] are read as well as the touched ones.
-      if (await removeRedundantStartingGasSwitches(
-            db,
-            diveIds: touchedDiveIds == null
-                ? null
-                : {...touchedDiveIds, ...?switchDiveIds},
-          ) >
-          0) {
-        db.notifyUpdates({TableUpdate.onTable(db.gasSwitches)});
-      }
-      // Dives win: a merge that left a trip with no dates holding dives
-      // gives it their days (issue #5287).
-      if ((await repairUndatedTripsWithDives(
+      await runPeerRowRepairs(
         db,
         _syncRepository,
-        now: DateTime.now().millisecondsSinceEpoch,
-      )).isNotEmpty) {
-        db.notifyUpdates({TableUpdate.onTable(db.trips)});
-      }
-      if (await foldCustomSpeciesTwins(db, _syncRepository)) {
-        db.notifyUpdates({
-          TableUpdate.onTable(db.species),
-          TableUpdate.onTable(db.sightings),
-        });
-      }
+        diveIds: touchedDiveIds,
+        switchDiveIds: switchDiveIds,
+        clearTankLabels: () => _clearArrivedTankLabels(
+          db,
+          tankNamesBefore: tankNamesBefore,
+          coversAll: tankNamesCoverAll,
+        ),
+      );
     } catch (e, st) {
-      // The applied rows are already in place; losing this repair costs only
+      // The applied rows are already in place; losing the repairs costs only
       // the old values, never the sync.
       _log.warning(
         'Repairing rows from an older peer failed (non-fatal)',
@@ -1953,6 +1877,30 @@ class SyncService {
     // section list still has the choice. Outside the repairs above, so that
     // one of them failing does not skip it; logs its own failure.
     await DiverSettingsRepository().reconcileIncidentsShown();
+  }
+
+  /// The label clear of [_repairLegacyPeerRows], which says what it keeps.
+  Future<int> _clearArrivedTankLabels(
+    AppDatabase db, {
+    required Map<String, String?>? tankNamesBefore,
+    required bool coversAll,
+  }) async {
+    // A snapshot that failed leaves nothing known to be renamed.
+    final renamed = tankNamesBefore == null
+        ? null
+        : identical(tankNamesBefore, _noTankNames)
+        ? const <String>{}
+        : await renamedTankIds(db, tankNamesBefore, coversAll: coversAll);
+    if (renamed != null && renamed.isEmpty) return 0;
+    final selfNode = SyncClock.instance.current?.nodeId;
+    return clearTransmitterLabelTankNames(
+      db,
+      tankIds: renamed,
+      writerSchemas: {
+        ..._writerSchemas,
+        ?selfNode: AppDatabase.currentSchemaVersion,
+      },
+    );
   }
 
   Future<_MergeResult> _applyRemotePayloadInner(
@@ -2405,6 +2353,11 @@ class SyncService {
           // After its parents: the trip, the diver and the centre (v414,
           // issue #5286).
           (type: 'tripCosts', records: data.tripCosts, hasUpdatedAt: true),
+          (
+            type: 'tripCostDives',
+            records: data.tripCostDives,
+            hasUpdatedAt: false,
+          ),
           (type: 'diveTanks', records: data.diveTanks, hasUpdatedAt: false),
           (type: 'diveWeights', records: data.diveWeights, hasUpdatedAt: false),
           (
@@ -2874,6 +2827,7 @@ class SyncService {
       gzipped: gzipped,
     );
 
+    await _expectArrivals();
     final db = DatabaseService.instance.databaseOrNull;
     try {
       if (localLastSync == null && !await _hasOwnLibrary(db)) {
@@ -3739,6 +3693,7 @@ class SyncService {
     'tripSiteWishes': true,
     'siteTypeDiveTypes': true,
     'tripCosts': true,
+    'tripCostDives': false,
     'tripCylinders': true,
     'tripCylinderEvents': true,
     'checklistTemplates': true,
@@ -4444,6 +4399,11 @@ class SyncService {
       (field: 'tripId', parent: 'trips', nullable: false),
       (field: 'diverId', parent: 'divers', nullable: false),
       (field: 'diveCenterId', parent: 'diveCenters', nullable: true),
+      (field: 'courseId', parent: 'courses', nullable: true),
+    ],
+    'tripCostDives': [
+      (field: 'tripCostId', parent: 'tripCosts', nullable: false),
+      (field: 'diveId', parent: 'dives', nullable: false),
     ],
     'tripCylinders': [
       (field: 'tripId', parent: 'trips', nullable: false),
@@ -5074,7 +5034,7 @@ class SyncService {
         if (localHlc != null && remoteHlc != null) {
           if (remoteHlc.compareTo(localHlc) > 0) {
             toUpsert.add(
-              withRemovedCylindersUnion(
+              withGrowOnlyColumns(
                 entityType,
                 overlayOntoLocal(entityType, recordToApply, local),
                 local,
@@ -5083,12 +5043,9 @@ class SyncService {
             applied += 1;
           } else if (local != null) {
             // The local row stands, but the removals the peer recorded join
-            // it (issue #5520).
-            final kept = withRemovedCylindersUnion(
-              entityType,
-              local,
-              recordToApply,
-            );
+            // it (issue #5520), as does a checklist step it found not done
+            // (issue #6075).
+            final kept = withGrowOnlyColumns(entityType, local, recordToApply);
             if (!identical(kept, local)) {
               toUpsert.add(kept);
               applied += 1;
@@ -5119,7 +5076,7 @@ class SyncService {
             localUpdatedAt == null ||
             remoteUpdatedAt >= localUpdatedAt) {
           toUpsert.add(
-            withRemovedCylindersUnion(
+            withGrowOnlyColumns(
               entityType,
               overlayOntoLocal(entityType, recordToApply, local),
               local,
@@ -5497,16 +5454,13 @@ class SyncService {
 
     switch (resolution) {
       case ConflictResolution.keepLocal:
-        // The local dive stands, but the cylinder removals the peer recorded
-        // join it, as an ordered merge does (issue #5520).
+        // The local row stands, but the cylinder removals the peer recorded
+        // join it, as an ordered merge does (issue #5520), and so does a
+        // checklist step it found not done (issue #6075).
         if (!isDeletion) {
           final local = await _serializer.fetchRecord(entityType, recordId);
           if (local != null) {
-            final kept = withRemovedCylindersUnion(
-              entityType,
-              local,
-              remoteData,
-            );
+            final kept = withGrowOnlyColumns(entityType, local, remoteData);
             if (!identical(kept, local)) {
               await _applyConflictRow(entityType, kept);
             }
@@ -5561,9 +5515,10 @@ class SyncService {
           // null still clears. Clockless entities upsert with nullToAbsent, so
           // an omitted key is already preserved -- apply their map directly.
           // A dive keeps the cylinder removals recorded here as well as the
-          // peer's (issue #5520).
+          // peer's (issue #5520), and a checklist step the later time it was
+          // found not done (issue #6075).
           final local = await _serializer.fetchRecord(entityType, recordId);
-          final toApply = withRemovedCylindersUnion(
+          final toApply = withGrowOnlyColumns(
             entityType,
             entityHasUpdatedAt[entityType] == true
                 ? overlayOntoLocal(entityType, remoteData, local)
@@ -5608,6 +5563,7 @@ class SyncService {
         await _serializer.noteIncomingRows(entityType, [row]);
         await _serializer.upsertRecord(entityType, row);
         await _serializer.repairAfterRowWrite(entityType);
+        await RepairDebt.leaveToNextOpen(DatabaseService.instance.database);
       });
 
   Future<void> _markPendingForConflict(
@@ -5866,6 +5822,7 @@ class SyncService {
     try {
       return await _executeLibraryReplaceRun(marker);
     } finally {
+      await _settleArrivals();
       await _flushAfterRun('library replace');
     }
   }
@@ -6319,6 +6276,9 @@ class SyncService {
     try {
       return await _adoptReplacedLibraryRun();
     } finally {
+      // Here, once the adoption has cleared the deletion log: a tombstone of
+      // the library it replaced would steer the id of a new gear item.
+      await _settleArrivals(quiet: true);
       await _flushAfterRun('library adopt');
     }
   }
@@ -6385,6 +6345,7 @@ class SyncService {
         );
       }
 
+      await _expectArrivals();
       try {
         await ChangeLogScope.suppressed<void>(
           DatabaseService.instance.databaseOrNull,
@@ -6482,12 +6443,17 @@ class SyncService {
           // build omits keeps the earlier copy's value (#2553), as the
           // streaming path's upserts do. A group ordered by its own clock
           // (the naming level, issue #5844) is taken from a later copy only
-          // when its clock is newer, as the live merge decides.
+          // when its clock is newer, as the live merge decides. A checklist
+          // step keeps the later time it was found not done (issue #6075).
           final byId = restored[entityType] ??= {};
           final earlier = byId[id];
-          byId[id] = overlayOntoLocal(
+          byId[id] = withLatestRecheckFailure(
             entityType,
-            withoutOlderFactChoices(entityType, record, earlier),
+            overlayOntoLocal(
+              entityType,
+              withoutOlderFactChoices(entityType, record, earlier),
+              earlier,
+            ),
             earlier,
           );
         }
@@ -6660,6 +6626,10 @@ class SyncService {
         tankNamesBefore: tankNamesBefore,
         tankNamesCoverAll: true,
       );
+      // The data repairs wait for the caller to have cleared the deletion
+      // log. One that settles no debt afterwards, as a replace and join does
+      // not, leaves them to the next open. The mark commits with the rows.
+      await RepairDebt.leaveToNextOpen(DatabaseService.instance.database);
     } finally {
       // The device-local values the table clears remembered belong to this
       // adopt's refill only (issue #2947).
@@ -6708,9 +6678,11 @@ class SyncService {
       // taken from this copy only when its clock is newer than the copy an
       // earlier unit inserted, as the live merge decides. The tables were
       // cleared, so a row no earlier unit inserted takes this copy as is.
+      // A checklist step keeps the later time it was found not done
+      // (issue #6075).
       // The rows earlier units inserted, read in one batch, not one query
       // per record.
-      final applied = hasUnsetValueFactGroups(table)
+      final applied = hasUnsetValueFactGroups(table) || hasRecheckFailure(table)
           ? await _serializer.fetchRecords(table, [
               for (final r in records) ?recordIdForEntity(table, r),
             ])
@@ -6720,7 +6692,13 @@ class SyncService {
         final id = recordIdForEntity(table, r);
         if (id == null) continue;
         valid.add(
-          applied == null ? r : withoutOlderFactChoices(table, r, applied[id]),
+          applied == null
+              ? r
+              : withLatestRecheckFailure(
+                  table,
+                  withoutOlderFactChoices(table, r, applied[id]),
+                  applied[id],
+                ),
         );
       }
       if (valid.isEmpty) return;

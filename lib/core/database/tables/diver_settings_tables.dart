@@ -424,6 +424,10 @@ class DiverSettings extends Table {
   /// Null reads as none.
   TextColumn get buddyListGroupBy => text().nullable()();
 
+  /// v491: the order the Select Buddies sheet lists buddies in (issue
+  /// #6026), apart from the Buddies list's own sort. Null reads as dive count.
+  TextColumn get buddyPickerSort => text().nullable()();
+
   /// v323: the gear arrangement as JSON, moved here from the app-wide
   /// `equipment_arrangement` settings key. Null falls back to that key.
   TextColumn get equipmentArrangement => text().nullable()();
@@ -780,6 +784,9 @@ class DiverSettings extends Table {
   // (50 bar / 500 psi), matching addSimplePlan's pre-existing convention.
   RealColumn get plannerReservePressure =>
       real().withDefault(const Constant(50.0))();
+  // v480: checklist pause re-check, minutes; 0 is off (issue #6075).
+  IntColumn get checklistRecheckMinutes =>
+      integer().withDefault(const Constant(10))();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 

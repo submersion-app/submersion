@@ -18,6 +18,7 @@ import 'package:submersion/features/dive_log/presentation/providers/chart_tank_p
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/gas_analysis_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/outlier_suggestion_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_memo.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
 import 'package:submersion/features/gps_log/presentation/providers/gps_track_map_providers.dart';
@@ -57,10 +58,14 @@ void main() {
     'diveProfileProvider': diveProfileProvider,
     'sourceProfilesProvider': sourceProfilesProvider,
     'tankPressuresProvider': tankPressuresProvider,
+    // Holds no samples, but registers with DiveReaders, which would otherwise
+    // keep an entry for every dive read in the session.
+    'diveDataSourcesProvider': diveDataSourcesProvider,
     // The analysis pipeline.
     'analysisDiveProvider': analysisDiveProvider,
     'diveAnalysisSeriesProvider': diveAnalysisSeriesProvider,
     'profileAnalysisProvider': profileAnalysisProvider,
+    'profileAnalysisMemoProvider': profileAnalysisMemoProvider,
     'sourceProfileAnalysisProvider': sourceProfileAnalysisProvider,
     'residualCnsProvider': residualCnsProvider,
     'residualTissueStateProvider': residualTissueStateProvider,

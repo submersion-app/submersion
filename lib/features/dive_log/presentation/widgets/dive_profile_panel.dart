@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_title.dart';
 import 'package:submersion/features/dive_log/presentation/utils/chart_drag_crossing.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
@@ -153,13 +155,11 @@ class _DiveProfilePanelContentState
       Offset(0, chartBox.size.height),
     );
 
-    final colorScheme = Theme.of(context).colorScheme;
-    final onSurface = colorScheme.onInverseSurface;
-    final rowStyle = TextStyle(
+    const rowStyle = TextStyle(
       fontFamily: 'RobotoMono',
       fontSize: 14,
-      color: onSurface,
-      fontFeatures: const [FontFeature.tabularFigures()],
+      color: ChartTooltipColors.text,
+      fontFeatures: [FontFeature.tabularFigures()],
     );
 
     // Convert global coords to overlay-local and clamp within chart bounds
@@ -190,8 +190,11 @@ class _DiveProfilePanelContentState
         child: IgnorePointer(
           child: Material(
             elevation: 8,
-            borderRadius: BorderRadius.circular(8),
-            color: colorScheme.inverseSurface,
+            shape: RoundedRectangleBorder(
+              side: const BorderSide(color: ChartTooltipColors.outline),
+              borderRadius: BorderRadius.circular(Radii.r8),
+            ),
+            color: ChartTooltipColors.background,
             child: Padding(
               padding: const EdgeInsets.all(8),
               child: Column(

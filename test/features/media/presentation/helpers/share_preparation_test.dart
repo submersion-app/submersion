@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/domain/color/color_adjustment.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -16,6 +17,8 @@ import 'package:submersion/features/media/presentation/providers/color_correctio
 import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_color_track_provider.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/linux_ffmpeg_providers.dart';
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
 MediaItem _item(
@@ -101,6 +104,7 @@ void main() {
     Future<T> Function(WidgetRef ref) body, {
     ColorEncoder? encoder,
     bool noEncoder = false,
+    Future<bool> Function()? linuxLook,
     String? Function(MediaItem)? pathFor,
     bool pathThrows = false,
     bool accessOpens = true,
@@ -109,6 +113,7 @@ void main() {
     Uint8List? connectorOriginal,
     Uint8List? connectorRendition,
     List<String?>? trackPaths,
+    List<String>? bytesReads,
   }) async {
     late WidgetRef widgetRef;
     ResolvedAssetResult resolved(Uint8List bytes) =>
@@ -120,6 +125,11 @@ void main() {
             exportBytesProvider.overrideWith(
               (ref, item) async => resolved(connectorOriginal),
             ),
+          if (bytesReads != null)
+            exportBytesProvider.overrideWith((ref, item) async {
+              bytesReads.add(item.id);
+              return resolved(Uint8List.fromList([1]));
+            }),
           if (connectorRendition != null)
             mediaBytesProvider.overrideWith(
               (ref, item) async => resolved(connectorRendition),
@@ -139,7 +149,15 @@ void main() {
             ),
           ],
           diverAutoColorCorrectionProvider.overrideWithValue(false),
-          colorEncoderProvider.overrideWithValue(noEncoder ? null : encoder),
+          if (linuxLook == null)
+            colorEncoderProvider.overrideWithValue(noEncoder ? null : encoder)
+          else ...[
+            isLinuxPlatformProvider.overrideWithValue(true),
+            ffmpegProbeProvider.overrideWithValue(linuxLook),
+            colorEncoderProvider.overrideWith(
+              (ref) => linuxFfmpegEncodes ? encoder : null,
+            ),
+          ],
           resolvedFilePathProvider.overrideWith((ref, item) async {
             if (pathThrows) throw StateError('store offline');
             return pathFor != null ? pathFor(item) : '/videos/${item.id}.mov';
@@ -595,6 +613,48 @@ void main() {
     expect((result as ShareReady).failedVideos, [v1]);
   });
 
+  testWidgets('an ffmpeg installed since the last look is used at once', (
+    tester,
+  ) async {
+    addTearDown(resetLinuxFfmpegFound);
+    final encoder = _FakeEncoder([_Outcome.ok]);
+    final result = await withRef(
+      tester,
+      (ref) => prepareShareFiles(
+        ref,
+        [_item('v1', adjustment: _warm)],
+        onProgress: (_) {},
+        cancel: ColorEncodeCancel(),
+      ),
+      encoder: encoder,
+      linuxLook: () async {
+        await Future<void>.delayed(Duration.zero);
+        return linuxFfmpegEncodes = true;
+      },
+    );
+    expect((result as ShareReady).failedVideos, isEmpty);
+    expect(result.files, hasLength(1));
+  });
+
+  testWidgets('without one it is looked for once a share', (tester) async {
+    var looks = 0;
+    final result = await withRef(
+      tester,
+      (ref) => prepareShareFiles(
+        ref,
+        [_item('v1', adjustment: _warm), _item('v2', adjustment: _warm)],
+        onProgress: (_) {},
+        cancel: ColorEncodeCancel(),
+      ),
+      linuxLook: () async {
+        looks++;
+        return false;
+      },
+    );
+    expect((result as ShareReady).failedVideos, hasLength(2));
+    expect(looks, 1);
+  });
+
   testWidgets('an unreachable file lists the video as failed', (tester) async {
     final v1 = _item('v1', adjustment: _warm);
     final encoder = _FakeEncoder([]);
@@ -904,6 +964,115 @@ void main() {
       tester,
       (ref) => originalShareFiles(ref, [_item('v1', adjustment: _warm)]),
     );
+    expect(files.single.name, 'v1.mov');
+  });
+
+  // A long clip is copied on disk, never read into memory (issue #3606).
+  testWidgets('a linked video is copied from its file', (tester) async {
+    final v1 = _item('v1', source: MediaSourceType.localFile);
+    final clip = File(p.join(temp.path, 'clip.mov'))
+      ..writeAsBytesSync([4, 5, 6]);
+    final result = await withRef(
+      tester,
+      (ref) => prepareShareFiles(
+        ref,
+        [v1],
+        onProgress: (_) {},
+        cancel: ColorEncodeCancel(),
+      ),
+      noEncoder: true,
+      pathFor: (_) => clip.path,
+    );
+    final shared = (result as ShareReady).files.single;
+    expect(shared.path, p.join(temp.path, 'share', 'v1', 'v1.mov'));
+    expect(File(shared.path).readAsBytesSync(), [4, 5, 6]);
+    expect(clip.existsSync(), isTrue);
+    // Deleted with the copies when the share goes no further.
+    expect(result.correctedCopies.map((f) => f.path), [shared.path]);
+  });
+
+  testWidgets('Share original copies a linked video from its file', (
+    tester,
+  ) async {
+    final v1 = _item(
+      'v1',
+      adjustment: _warm,
+      source: MediaSourceType.localFile,
+    );
+    final clip = File(p.join(temp.path, 'clip.mov'))
+      ..writeAsBytesSync([4, 5, 6]);
+    final files = await withRef(
+      tester,
+      (ref) => originalShareFiles(ref, [v1]),
+      pathFor: (_) => clip.path,
+    );
+    expect(File(files.single.path).readAsBytesSync(), [4, 5, 6]);
+  });
+
+  // A full disk, say: a retry from memory would fail the same way, after
+  // holding the whole clip.
+  testWidgets('a linked video that cannot be written to the share folder is '
+      'reported, not read into memory', (tester) async {
+    final v1 = _item('v1', source: MediaSourceType.localFile);
+    final clip = File(p.join(temp.path, 'clip.mov'))
+      ..writeAsBytesSync([4, 5, 6]);
+    // Something that cannot be written over, where the copy goes.
+    Directory(
+      p.join(temp.path, 'share', 'v1', 'v1.mov', 'x'),
+    ).createSync(recursive: true);
+    final reads = <String>[];
+    Object? error;
+    await withRef(
+      tester,
+      (ref) async {
+        try {
+          await prepareShareFiles(
+            ref,
+            [v1],
+            onProgress: (_) {},
+            cancel: ColorEncodeCancel(),
+          );
+        } on Object catch (e) {
+          error = e;
+        }
+        return true;
+      },
+      pathFor: (_) => clip.path,
+      bytesReads: reads,
+    );
+    expect(error, isA<FileSystemException>());
+    expect(reads, isEmpty);
+    expect(clip.existsSync(), isTrue);
+  });
+
+  testWidgets('a linked video whose file is gone still falls back to its '
+      'bytes', (tester) async {
+    final reads = <String>[];
+    final files = await withRef(
+      tester,
+      (ref) => originalShareFiles(ref, [
+        _item('v1', source: MediaSourceType.localFile),
+      ]),
+      pathFor: (_) => p.join(temp.path, 'gone.mov'),
+      bytesReads: reads,
+    );
+    expect(reads, ['v1']);
+    expect(files.single.name, 'v1.mov');
+  });
+
+  testWidgets('a linked video with no path falls back to its bytes', (
+    tester,
+  ) async {
+    final reads = <String>[];
+    final files = await withRef(
+      tester,
+      (ref) => originalShareFiles(ref, [
+        _item('v1', source: MediaSourceType.localFile),
+      ]),
+      pathFor: (_) => null,
+      bytesReads: reads,
+    );
+    expect(reads, ['v1']);
     expect(files.single.name, 'v1.mov');
   });
 }

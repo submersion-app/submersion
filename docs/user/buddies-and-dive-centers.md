@@ -39,7 +39,13 @@ On iOS and Android, instead of typing a buddy in, choose **Import from Contacts*
 
 ### Assigning a buddy to a dive
 
-When you log a dive, or unlock one to edit it, the dive's **Buddies** card has a buddy picker. Tap **Add** to open a searchable list of your buddies (**Select Buddies**). For each buddy you choose a **role** on this dive, and a person can hold more than one role at once (a divemaster who is also the dive guide, for example). The built-in roles are:
+When you log a dive, or unlock one to edit it, the dive's **Buddies** card has a buddy picker. Tap **Add** to open a searchable list of your buddies (**Select Buddies**). The **Sort** button above the list sets its order, and the sheet remembers it for each diver profile:
+
+- **Dive Count** (the starting order): the people you dive with most, favorites first.
+- **Name**: A to Z, favorites first.
+- **Last Dive**: the people you dived with most recently, newest first, with the date of that dive on each row. Favorites and the dive center's people are not moved up in this order, so the buddies from your previous dive are at the top.
+
+For each buddy you choose a **role** on this dive, and a person can hold more than one role at once (a divemaster who is also the dive guide, for example). The built-in roles are:
 
 - **Buddy**
 - **Dive Guide**

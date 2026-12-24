@@ -109,6 +109,7 @@ import 'package:submersion/features/dive_sites/presentation/editing/site_species
 import 'package:submersion/features/dive_sites/presentation/providers/site_edit_save_provider.dart';
 import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/features/dive_sites/domain/models/new_site_seed.dart';
+import 'package:submersion/features/dive_sites/domain/services/inland_site_types.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_new_sitting.dart';
 import 'package:submersion/features/rules/domain/rule_subject.dart';
 import 'package:submersion/features/rules/presentation/run_rules_after_edit.dart';
@@ -131,6 +132,7 @@ import 'package:submersion/shared/widgets/record_editing/record_pane_row.dart';
 import 'package:submersion/shared/widgets/record_editing/record_fold_pencil.dart';
 import 'package:submersion/shared/widgets/record_editing/record_sitting_refusal.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_interaction_options.dart';
+import 'package:submersion/features/weather/presentation/widgets/site_weather/site_weather_section.dart';
 
 part 'site_detail_page_bars.dart';
 part 'site_detail_page_creating.dart';
@@ -606,6 +608,9 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
               siteId: site.id,
               features: _heldList(siteFeaturesList),
             )
+          : null,
+      SiteDetailSectionId.weather: () => site.hasCoordinates
+          ? watching((context, ref) => _buildWeatherSection(ref, site))
           : null,
       // A quarry or lake has no tides, and a nearby ocean station must not
       // leak in.
@@ -1328,6 +1333,21 @@ class _SiteDetailContentState extends ConsumerState<_SiteDetailContent>
           ],
         ),
       ),
+    );
+  }
+
+  /// The forecast card. The site's types say whether the waves nearby are its
+  /// own, so nothing is shown until they are read: a cenote would open on the
+  /// sea's, a quarry on those of a lake beside it.
+  Widget _buildWeatherSection(WidgetRef ref, DiveSite site) {
+    final stored = ref.watch(siteTypesForSiteProvider(site.id));
+    final types = _heldList(siteTypesList) ?? stored.value;
+    if (types == null && !stored.hasError) return const SizedBox.shrink();
+    final typeIds = [...?types?.map((t) => t.id)];
+    return SiteWeatherSection(
+      location: site.location!,
+      waterType: waterTypeOrInland(site.waterType, typeIds),
+      enclosed: isEnclosedWater(site.waterType, typeIds),
     );
   }
 

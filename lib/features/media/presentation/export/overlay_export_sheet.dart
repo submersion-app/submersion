@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/overlay_export/layer_availability.dart';
@@ -263,6 +264,12 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
 
   @override
   Widget build(BuildContext context) {
+    // On Linux an encoder can come (or go) while this is open: the diver
+    // installs ffmpeg and returns. What can be exported is then read anew.
+    ref.listen(colorEncoderProvider.select((e) => e != null), (_, _) {
+      setState(() {});
+      WidgetsBinding.instance.addPostFrameCallback((_) => _load());
+    });
     final l10n = context.l10n;
     final theme = Theme.of(context);
     final choices = ref.watch(overlayExportChoicesProvider);
@@ -292,7 +299,7 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: Spacing.s16),
                 child: Text(
-                  // Linux is named only where its missing encoder is why.
+                  // ffmpeg is named only where the missing encoder is why.
                   !_hasEncoder &&
                           widget.items.any(
                             (i) => canExportWithOverlays(i, hasEncoder: true),
@@ -440,17 +447,21 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
                     icon: const Icon(Icons.download_outlined),
                     label: Text(l10n.media_overlayExport_save),
                   ),
-                  const SizedBox(width: Spacing.s8),
-                  FilledButton.icon(
-                    onPressed: _exporting
-                        ? null
-                        : () => _export(
-                            _effective(choices, diveReason, speciesReason),
-                            OverlayExportDestination.share,
-                          ),
-                    icon: const Icon(Icons.share_outlined),
-                    label: Text(l10n.media_overlayExport_share),
-                  ),
+                  // Where the share sheet takes no files (Linux), Share could
+                  // only save, as the button beside it does.
+                  if (canShareFiles) ...[
+                    const SizedBox(width: Spacing.s8),
+                    FilledButton.icon(
+                      onPressed: _exporting
+                          ? null
+                          : () => _export(
+                              _effective(choices, diveReason, speciesReason),
+                              OverlayExportDestination.share,
+                            ),
+                      icon: const Icon(Icons.share_outlined),
+                      label: Text(l10n.media_overlayExport_share),
+                    ),
+                  ],
                 ],
               ),
             ],

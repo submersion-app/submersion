@@ -47,7 +47,7 @@ Uint8List bakeTerrainTexture(Float32List heights, int n, TileMeshJob job) {
           (up == y || rawU.isNaN ? 0 : 1) + (dn == y || rawD.isNaN ? 0 : 1);
 
       final depth = level - e;
-      var (r, g, bl) = _rampSrgb(depth);
+      var (r, g, bl) = lakeRampSrgb(depth);
       double k;
       if (edge) {
         (r, g, bl) = (0.15, 0.22, 0.25);
@@ -97,17 +97,22 @@ Uint8List bakeTerrainTexture(Float32List heights, int n, TileMeshJob job) {
   return (last.$2, last.$3, last.$4);
 }
 
+/// Stops of the lake depth colours: (depth in metres, sRGB red, green, blue,
+/// each 0 to 1). The terrain material (`lake_terrain.fmat`) repeats them for
+/// steep faces, and the lake map legend draws them.
+const lakeDepthRamp = <(double, double, double, double)>[
+  (0, 0.78, 0.93, 0.88),
+  (5, 0.58, 0.86, 0.84),
+  (20, 0.31, 0.70, 0.79),
+  (60, 0.17, 0.45, 0.67),
+  (120, 0.08, 0.25, 0.48),
+  (250, 0.04, 0.13, 0.31),
+];
+
 /// Bathymetric colour ramp in sRGB, interpolated between stops (depth in m).
-(double, double, double) _rampSrgb(double depth) {
+(double, double, double) lakeRampSrgb(double depth) {
   if (depth < 0) return _landSrgb(-depth);
-  const stops = <(double, double, double, double)>[
-    (0, 0.78, 0.93, 0.88),
-    (5, 0.58, 0.86, 0.84),
-    (20, 0.31, 0.70, 0.79),
-    (60, 0.17, 0.45, 0.67),
-    (120, 0.08, 0.25, 0.48),
-    (250, 0.04, 0.13, 0.31),
-  ];
+  const stops = lakeDepthRamp;
   for (var i = 1; i < stops.length; i++) {
     final a = stops[i - 1], c = stops[i];
     if (depth <= c.$1) {

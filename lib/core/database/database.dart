@@ -26,6 +26,7 @@ import 'package:submersion/core/database/tables/equipment_tables.dart';
 import 'package:submersion/core/database/tables/identification_tables.dart';
 import 'package:submersion/core/database/tables/marine_life_tables.dart';
 import 'package:submersion/core/database/tables/media_equipment_tables.dart';
+import 'package:submersion/core/database/tables/open_check_tables.dart';
 import 'package:submersion/core/database/tables/owner_link_tables.dart';
 import 'package:submersion/core/database/tables/media_diver_dismissal_tables.dart';
 import 'package:submersion/core/database/tables/media_people_tables.dart';
@@ -77,6 +78,7 @@ export 'package:submersion/core/database/tables/equipment_tables.dart';
 export 'package:submersion/core/database/tables/identification_tables.dart';
 export 'package:submersion/core/database/tables/marine_life_tables.dart';
 export 'package:submersion/core/database/tables/media_equipment_tables.dart';
+export 'package:submersion/core/database/tables/open_check_tables.dart';
 export 'package:submersion/core/database/tables/owner_link_tables.dart';
 export 'package:submersion/core/database/tables/media_diver_dismissal_tables.dart';
 export 'package:submersion/core/database/tables/media_people_tables.dart';
@@ -252,6 +254,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     LocalPublishStates,
     NearbyPeers,
     HeldMedia,
+    // What launch remembers about the last full check (v465, issue #6053)
+    OpenCheck,
     // Maps & Visualization
     CachedRegions,
     // Notifications
@@ -268,6 +272,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     SiteTypeDiveTypes,
     // Trip cost lines (v414, issue #5286)
     TripCosts,
+    TripCostDives,
     ChecklistTemplates,
     // Multiple checklists per trip (v336, issue #3356)
     TripChecklists,
@@ -376,11 +381,15 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
 class AppDatabase extends _$AppDatabase {
   final void Function(int currentStep, int totalSteps)? onMigrationProgress;
 
-  AppDatabase(super.e, {this.onMigrationProgress});
+  /// Whether this connection serves a background task. Its open repairs a
+  /// structure it cannot read, and leaves everything else to the app.
+  final bool headless;
+
+  AppDatabase(super.e, {this.onMigrationProgress, this.headless = false});
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 462;
+  static const int currentSchemaVersion = 491;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2201,6 +2210,33 @@ class AppDatabase extends _$AppDatabase {
     // Renumbered from 458 and then 460 as main passed 458 and 459 (#5940,
     // #5735); numbered 462: open #5962 claims 460 and #5975 461.
     462,
+    // v465: the device-local open_check table, what launch remembers about
+    // the last full check (issue #6053). Never synced, so the floor does not
+    // move. Numbered 465: open #6014, #6043, #6045 and #6048 claim 463 and
+    // #6018 464.
+    465,
+    // v468: media_diver_dismissals.video_position_ms, a dismissed diver's
+    // moment in a video (issue #5887). A nullable column; the floor does
+    // not move. Numbered 468: open #6014, #6043, #6045, #6048 and #6065
+    // claim 463, #6018 464, #6064 466 and #6070 467.
+    468,
+    // v477: trip_costs.dives_each and course_id, and trip_cost_dives, the
+    // dives that used a cost line (issue #5959). Nullable columns and a new
+    // synced table; the floor does not move. Renumbered from 467 as main
+    // passed it (#6066); numbered 477: open PRs claim 469 to 476.
+    477,
+    // v480: pre_dive_session_items.reconfirmed_at and recheck_failed_at,
+    // and diver_settings.checklist_recheck_minutes (issue #6075). Additive,
+    // so the floor does not move. Renumbered from 471 as main passed
+    // it (#6070); numbered 480: open PRs claim up to 477, and two of them
+    // must move past it.
+    480,
+    // v491: diver_settings.buddy_picker_sort, the order the diver left the
+    // Select Buddies sheet in (issue #6026). A nullable column an older peer
+    // omits, no backfill; the floor does not move. Numbered 491: main is at
+    // 480, open PRs that must pass it will take the next few, and open #6110
+    // claims 492.
+    491,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading
@@ -2213,7 +2249,7 @@ class AppDatabase extends _$AppDatabase {
   int get schemaVersion => currentSchemaVersion;
 
   /// The upgrade ladder, the helpers its rungs call and the backstops
-  /// that run on every open live in `migrations/`, outside this library.
+  /// that run on a full pass live in `migrations/`, outside this library.
   /// drift_dev resolves all of this library while it generates code, so
   /// what is declared here is paid for on every build (issue #2502).
   @override
