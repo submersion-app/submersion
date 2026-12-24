@@ -75524,6 +75524,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Tauchpartner: Gruppierung';
 
   @override
+  String get settings_conflict_field_buddyPickerSort =>
+      'Tauchpartner-Auswahl: Sortierung';
+
+  @override
   String get settings_conflict_field_appliesToBuddies =>
       'Für Tauchpartner angeboten';
 
@@ -75878,6 +75882,146 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'USA';
+
+  @override
+  String get diveDay_title => 'Tauchtag';
+
+  @override
+  String get diveDay_start => 'Tauchtag starten';
+
+  @override
+  String get diveDay_end => 'Tauchtag beenden';
+
+  @override
+  String get diveDay_status_notRecording => 'Keine Aufzeichnung';
+
+  @override
+  String diveDay_inSince(String time) {
+    return 'Im Wasser seit $time';
+  }
+
+  @override
+  String diveDay_surfaceInterval(String duration) {
+    return 'Seit $duration oben';
+  }
+
+  @override
+  String get diveDay_chooseDiver =>
+      'Wähle einen Taucher, um Tauchgänge zu markieren.';
+
+  @override
+  String get diveDay_locationOff =>
+      'Der Standort ist aus. Tauchgänge werden daher nur mit ihrer Zeit markiert, ohne Position.';
+
+  @override
+  String get diveDay_locationDenied =>
+      'Submersion darf deinen Standort nicht verwenden. Tauchgänge werden daher nur mit ihrer Zeit markiert, ohne Position. Erlaube es in den Systemeinstellungen.';
+
+  @override
+  String get diveDay_saveFailed =>
+      'Das konnte nicht gespeichert werden. Versuch es noch einmal.';
+
+  @override
+  String diveDay_diveNumber(int number) {
+    return 'Tauchgang $number';
+  }
+
+  @override
+  String get diveDay_dive_inWater => 'Im Wasser';
+
+  @override
+  String get diveDay_dive_position => 'Position gespeichert';
+
+  @override
+  String get diveDay_dive_noPosition => 'Keine Position';
+
+  @override
+  String diveDay_dive_debriefProgress(int answered, int total) {
+    return 'Nachbesprechung $answered von $total';
+  }
+
+  @override
+  String get diveDay_dive_open => 'Tauchgang öffnen';
+
+  @override
+  String get diveDay_summary_dives => 'Tauchgänge';
+
+  @override
+  String get diveDay_summary_withPosition => 'Mit Position';
+
+  @override
+  String get diveDay_summary_awaitingDownload => 'Warten auf Download';
+
+  @override
+  String get diveDay_downloadFromComputer => 'Vom Tauchcomputer laden';
+
+  @override
+  String get diveDay_saveSpot => 'Diese Stelle als Tauchplatz speichern';
+
+  @override
+  String get diveDay_noFix =>
+      'Noch keine Position. Prüfe, ob der Standort eingeschaltet ist und der Himmel frei zu sehen ist.';
+
+  @override
+  String diveDay_debrief_progress(int current, int total) {
+    return '$current von $total';
+  }
+
+  @override
+  String get diveDay_debrief_visibility => 'Wie war die Sicht?';
+
+  @override
+  String get diveDay_debrief_current => 'Wie stark war die Strömung?';
+
+  @override
+  String get diveDay_debrief_swell => 'Wie hoch waren die Wellen?';
+
+  @override
+  String get diveDay_debrief_rating => 'Wie war der Tauchgang?';
+
+  @override
+  String get diveDay_debrief_note => 'Etwas, das du festhalten möchtest?';
+
+  @override
+  String get diveDay_debrief_noteHint => 'Ein paar Worte zum Tauchgang';
+
+  @override
+  String get diveDay_debrief_noteAdded =>
+      'Wird an die vorhandenen Notizen dieses Tauchgangs angehängt.';
+
+  @override
+  String get diveDay_debrief_back => 'Zurück';
+
+  @override
+  String get diveDay_debrief_skip => 'Überspringen';
+
+  @override
+  String get diveDay_debrief_close => 'Nachbesprechung schließen';
+
+  @override
+  String get diveDay_debrief_done => 'Fertig';
+
+  @override
+  String diveDay_debrief_stars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Sterne',
+      one: '$count Stern',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveDay_debrief_gone =>
+      'Dieser Tauchgang ist nicht mehr in deinem Logbuch.';
+
+  @override
+  String get diveDay_open => 'Tauchtag öffnen';
+
+  @override
+  String get diveDay_addSheet_subtitle =>
+      'Große Tasten, um am Tauchplatz Tauchgänge zu markieren und Bedingungen festzuhalten';
 
   @override
   String get voiceActions_lastDive_today => 'Heute';
