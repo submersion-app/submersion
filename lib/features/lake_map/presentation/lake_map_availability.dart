@@ -34,8 +34,8 @@ final lakeNetworkProvider = StreamProvider.autoDispose<NetworkKind>((
 }, retry: (_, _) => null);
 
 /// Set when a lake view could load no terrain of the water with this id
-/// (its tiles out of reach): a view with terrain of its own, the site's
-/// seascape, shows that instead.
+/// (its tiles out of reach, or with nothing to draw): a view with terrain of
+/// its own, the site's seascape, shows that instead.
 ///
 /// Cleared, so an open view tries the lake again, when the network changes
 /// to one that can be used or a copy of the lake is downloaded. Kept only

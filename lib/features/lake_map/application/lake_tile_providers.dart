@@ -61,10 +61,10 @@ final offlineLakesProvider = FutureProvider<LakePackManifest?>((ref) async {
 /// data credits. Null without one, or on the web. Invalidate it after a
 /// download or a removal.
 ///
-/// A lake is read from its copy, drawn with the copy's own box, zoom range
-/// and reference level, even when the published release has moved on: the
-/// copy is there without a connection, and the settings offer the update.
-/// So a view waits for this answer before it picks the archive to read.
+/// A lake is read from its copy even when the published release has moved on:
+/// the copy is there without a connection, and the settings offer the update.
+/// An older archive is drawn with the copy's own box, zoom range and reference
+/// level. So a view waits for this answer before it picks the archive to read.
 final offlineLakeCopyProvider =
     FutureProvider.family<LakePackManifest?, String>((ref, waterId) async {
       final store = await ref.watch(lakeOfflineStoreProvider.future);

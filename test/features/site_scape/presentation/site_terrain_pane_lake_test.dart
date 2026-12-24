@@ -118,11 +118,12 @@ void main() {
       }
     }
 
-    /// Opens the pane and has its lake view report that it failed.
+    /// Opens the pane and has its lake view report [status].
     Future<ProviderContainer> fail(
       WidgetTester tester, {
       LakePackManifest? Function()? copy,
       required Stream<NetworkKind> network,
+      LakeViewStatus status = LakeViewStatus.failed,
     }) async {
       await tester.pumpWidget(
         page(
@@ -137,12 +138,23 @@ void main() {
       await settle(tester);
       final view = find.byType(LakeTerrainView);
       final container = ProviderScope.containerOf(tester.element(view));
-      tester.widget<LakeTerrainView>(view).onStatus!(LakeViewStatus.failed);
+      tester.widget<LakeTerrainView>(view).onStatus!(status);
       await settle(tester);
       expect(find.byType(SiteLakeScene), findsNothing);
       expect(find.byType(Dive3dInteractiveViewport), findsOneWidget);
       return container;
     }
+
+    testWidgets('shows the seascape for a lake with nothing to draw too', (
+      tester,
+    ) async {
+      // [fail] expects the seascape in place of the lake.
+      await fail(
+        tester,
+        network: Stream.value(NetworkKind.unmetered),
+        status: LakeViewStatus.empty,
+      );
+    });
 
     testWidgets('tries the lake again once the network is back', (
       tester,

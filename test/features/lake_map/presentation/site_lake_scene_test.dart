@@ -89,11 +89,14 @@ void main() {
     Future<LakeTileCache?> Function()? openCache,
     LakePackManifest? copy,
     bool insideScrollingPage = false,
+    ValueNotifier<LakeWater>? water,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     final settings = _Settings();
     final reported = <LakeViewStatus>[];
+    final drawn = water ?? ValueNotifier(overlay.water);
+    if (water == null) addTearDown(drawn.dispose);
     final position = scrub ?? ValueNotifier<double>(0);
     if (scrub == null) addTearDown(position.dispose);
     final router = GoRouter(
@@ -101,14 +104,17 @@ void main() {
         GoRoute(
           path: '/',
           builder: (_, _) => Scaffold(
-            body: SiteLakeScene(
-              siteId: 'here',
-              water: overlay.water,
-              visible: visible,
-              scrub: position,
-              activePath: activePath,
-              onStatus: reported.add,
-              insideScrollingPage: insideScrollingPage,
+            body: ValueListenableBuilder(
+              valueListenable: drawn,
+              builder: (_, water, _) => SiteLakeScene(
+                siteId: 'here',
+                water: water,
+                visible: visible,
+                scrub: position,
+                activePath: activePath,
+                onStatus: reported.add,
+                insideScrollingPage: insideScrollingPage,
+              ),
             ),
           ),
         ),
@@ -218,6 +224,26 @@ void main() {
       isNull,
       reason: 'no recorded depth: on the bed, not on the surface',
     );
+  });
+
+  testWidgets('a corrected level of an unchanged archive is drawn, not the '
+      'one kept with the offline copy', (tester) async {
+    final kept = overlay.water.copyWith(waterLevelM: 399);
+    await pumpScene(tester, copy: lakeCopy(kept));
+    expect(view(tester).water.waterLevelM, 400);
+  });
+
+  testWidgets('an open view starts over when the level is corrected', (
+    tester,
+  ) async {
+    final water = ValueNotifier(overlay.water.copyWith(waterLevelM: 399));
+    addTearDown(water.dispose);
+    await pumpScene(tester, water: water);
+    final before = view(tester).key;
+    water.value = overlay.water;
+    await tester.pump();
+    expect(view(tester).water.waterLevelM, 400);
+    expect(view(tester).key, isNot(before));
   });
 
   testWidgets('an outdated offline copy is drawn with its own data', (

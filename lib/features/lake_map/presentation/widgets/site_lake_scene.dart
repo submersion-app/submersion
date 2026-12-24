@@ -15,6 +15,7 @@ import 'package:submersion/features/lake_map/application/lake_pack_providers.dar
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
@@ -142,9 +143,9 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
       );
     }
     // A copy downloaded for offline use is read instead of the published
-    // archive, whatever its revision, and drawn with its own box, zoom range
-    // and water level. Waited for: the view would read over the network
-    // first, or start over and lose the camera once the copy is known.
+    // archive, whatever its revision (see [lakeToDraw]). Waited for: the view
+    // would read over the network first, or start over and lose the camera
+    // once the copy is known.
     final copy = ref.watch(offlineLakeCopyProvider(widget.water.id));
     if (overlay == null || repository == null || !copy.hasSettled) {
       return const Center(child: CircularProgressIndicator());
@@ -175,7 +176,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     final paths = [...overlay.paths, ?active];
     final manifest = ref.watch(lakePackManifestProvider).value;
     final water = widget.water;
-    final read = copy.value?.waters.single ?? water;
+    final read = lakeToDraw(water, copy.value);
     final staticMarkers = _markers(overlay, paths);
     final imagery = ref.watch(lakeImageryClientProvider);
 
@@ -188,7 +189,8 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
             final diver = active?.pointAt(scrub);
             return LakeTerrainView(
               key: ValueKey(
-                'siteLake_${water.id}_${read.asset.sha256}_$exaggeration',
+                'siteLake_${water.id}_${LakePackCoverage.revisionOf(read)}_'
+                '$exaggeration',
               ),
               water: read,
               readTile: (z, x, y) => repository.tile(read, z, x, y),

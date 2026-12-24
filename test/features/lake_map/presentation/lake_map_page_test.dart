@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_appearance.dart';
@@ -47,14 +48,16 @@ void main() {
     Future<LakeTileRepository> Function()? repository,
     Future<LakePackManifest?> Function()? copy,
     bool ownSettings = false,
+    bool ownManifest = false,
   }) async {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     return [
       sharedPreferencesProvider.overrideWithValue(prefs),
-      lakeScreenManifestProvider.overrideWith(
-        (ref) async => pack ? manifest ?? lakeManifest() : null,
-      ),
+      if (!ownManifest)
+        lakeScreenManifestProvider.overrideWith(
+          (ref) async => pack ? manifest ?? lakeManifest() : null,
+        ),
       lakeCoverage(null),
       lakeTileRepositoryProvider.overrideWith(
         (ref) =>
@@ -128,6 +131,7 @@ void main() {
       SeascapeSurfaceMode surface = SeascapeSurfaceMode.depth,
       Future<LakeTileRepository> Function()? repository,
       Future<LakePackManifest?> Function()? copy,
+      LakePackManifest Function()? manifest,
     }) async {
       final router = GoRouter(
         routes: [
@@ -153,7 +157,12 @@ void main() {
               repository: repository,
               copy: copy,
               ownSettings: true,
+              ownManifest: manifest != null,
             ),
+            if (manifest != null)
+              lakeScreenManifestProvider.overrideWith(
+                (ref) async => manifest(),
+              ),
             settingsProvider.overrideWith((ref) => _Surface(surface)),
             lakeSitesProvider.overrideWith((ref, id) async => sites),
             lakeSiteOverlayProvider.overrideWith(
@@ -173,6 +182,32 @@ void main() {
 
     LakeTerrainView view(WidgetTester tester) =>
         tester.widget<LakeTerrainView>(find.byType(LakeTerrainView));
+
+    testWidgets('a corrected level of an unchanged archive is drawn, not the '
+        'one kept with the offline copy', (tester) async {
+      final kept = lakeWater(shoreSourceId: 'shore').copyWith(waterLevelM: 399);
+      await pumpPage(tester, copy: () async => lakeCopy(kept));
+      expect(view(tester).water.waterLevelM, 400);
+    });
+
+    testWidgets('an open view starts over when the level is corrected', (
+      tester,
+    ) async {
+      var level = 399.0;
+      await pumpPage(
+        tester,
+        manifest: () =>
+            lakeManifest(waters: [lakeWater().copyWith(waterLevelM: level)]),
+      );
+      final before = view(tester).key;
+      level = 400;
+      ProviderScope.containerOf(
+        tester.element(find.byType(LakeTerrainView)),
+      ).invalidate(lakeScreenManifestProvider);
+      await settle(tester);
+      expect(view(tester).water.waterLevelM, 400);
+      expect(view(tester).key, isNot(before));
+    });
 
     testWidgets('an outdated offline copy is drawn with its own data', (
       tester,
@@ -196,7 +231,7 @@ void main() {
       answer.complete(lakeCopy(copy, attribution: 'Old survey'));
       await settle(tester);
       expect(view(tester).water, copy);
-      expect('${view(tester).key}', contains('b' * 64));
+      expect('${view(tester).key}', contains('b' * 12));
       // Its licence asks for its own credit, not the published release's.
       view(tester).onStatus!(LakeViewStatus.ready);
       await tester.pump();
@@ -450,6 +485,21 @@ void main() {
       await tester.pump();
       await tester.tap(home());
       expect(asked, 1);
+    });
+
+    testWidgets('a lake with nothing to draw says so, without a retry', (
+      tester,
+    ) async {
+      await show(tester);
+      view(tester).onStatus!(LakeViewStatus.empty);
+      await tester.pump();
+      expect(find.text('No lake data is available.'), findsOneWidget);
+      expect(find.text('Retry'), findsNothing);
+      expect(find.byType(LakeMapLegend), findsNothing);
+      // The view stays underneath: terrain that turns up takes over.
+      view(tester).onStatus!(LakeViewStatus.ready);
+      await tester.pump();
+      expect(find.text('No lake data is available.'), findsNothing);
     });
 
     testWidgets('an unreachable archive offers a retry with a new view', (

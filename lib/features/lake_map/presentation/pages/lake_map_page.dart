@@ -10,6 +10,7 @@ import 'package:submersion/features/lake_map/application/lake_tile_providers.dar
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
@@ -157,14 +158,14 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     LakePackManifest? manifest,
   ) {
     // A copy downloaded for offline use is read instead of the published
-    // archive, whatever its revision, and drawn with its own box, zoom range
-    // and water level. Waited for: the view would read over the network
-    // first, or start over and lose the camera once the copy is known.
+    // archive, whatever its revision (see [lakeToDraw]). Waited for: the view
+    // would read over the network first, or start over and lose the camera
+    // once the copy is known.
     final copy = ref.watch(offlineLakeCopyProvider(water.id));
     if (!copy.hasSettled) {
       return const Center(child: CircularProgressIndicator());
     }
-    final read = copy.value?.waters.single ?? water;
+    final read = lakeToDraw(water, copy.value);
     final controls = ref.watch(lakeMapControlsNotifierProvider);
     final focusSiteId = widget.focusSiteId;
     LakeSiteOverlay? focus;
@@ -219,8 +220,8 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
       children: [
         LakeTerrainView(
           key: ValueKey(
-            'lakeTerrain_${water.id}_${read.asset.sha256}_${exaggeration}_'
-            '$_attempt',
+            'lakeTerrain_${water.id}_${LakePackCoverage.revisionOf(read)}_'
+            '${exaggeration}_$_attempt',
           ),
           water: read,
           readTile: (z, x, y) => repository.tile(read, z, x, y),
@@ -253,6 +254,9 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
           const Center(child: CircularProgressIndicator()),
         if (_status == LakeViewStatus.unsupported)
           LakeMapMessage(text: context.l10n.lakeMap_error_unsupported),
+        // Over the blank scene too. No retry: the tiles did answer.
+        if (_status == LakeViewStatus.empty)
+          LakeMapMessage(text: context.l10n.lakeMap_error_noPack, opaque: true),
         // Over the blank scene, which keeps retrying underneath and takes
         // the message away when a tile arrives.
         if (_status == LakeViewStatus.failed)

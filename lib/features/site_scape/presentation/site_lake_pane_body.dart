@@ -92,7 +92,8 @@ class SiteLakePaneBody extends ConsumerWidget {
                   if (status == LakeViewStatus.unsupported) {
                     ref.read(lakeRendererUnsupportedProvider.notifier).state =
                         true;
-                  } else if (status == LakeViewStatus.failed) {
+                  } else if (status == LakeViewStatus.failed ||
+                      status == LakeViewStatus.empty) {
                     // The pane shows its seascape for this lake instead.
                     ref
                             .read(

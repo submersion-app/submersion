@@ -11,11 +11,13 @@ void main() {
     Set<TileId> answered = const {},
     Set<TileId> wanted = const {},
     Map<TileId, int> failures = const {},
+    Set<TileId> meshes = const {},
   }) => firstViewState(
     anyDrawn: drawn,
     roots: roots,
     wanted: wanted,
     answered: answered.contains,
+    hasMesh: meshes.contains,
     failures: (id) => failures[id] ?? 0,
   );
 
@@ -27,8 +29,15 @@ void main() {
     expect(state(drawn: true), FirstViewState.drawn);
   });
 
-  test('drawn once every root has answered, even with nothing to draw', () {
-    expect(state(answered: roots.toSet()), FirstViewState.drawn);
+  test('empty once every root has answered with nothing to draw', () {
+    expect(state(answered: roots.toSet()), FirstViewState.empty);
+  });
+
+  test('not empty when the last tile has a mesh the next frame draws', () {
+    expect(
+      state(answered: roots.toSet(), meshes: {roots.last}),
+      FirstViewState.drawn,
+    );
   });
 
   test('one failed attempt is still loading: a retry may succeed', () {
@@ -76,8 +85,8 @@ void main() {
       );
     });
 
-    test('drawn once the finer ones answered too', () {
-      expect(state(answered: wanted, wanted: wanted), FirstViewState.drawn);
+    test('empty once the finer ones answered with nothing too', () {
+      expect(state(answered: wanted, wanted: wanted), FirstViewState.empty);
     });
   });
 }
