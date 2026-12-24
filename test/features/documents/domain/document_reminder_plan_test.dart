@@ -104,13 +104,20 @@ void main() {
     });
 
     test('stay while the system may still deliver them late', () {
-      expect(cancelled(ago: const Duration(minutes: 20), pending: true), {
-        DocumentReminderStage.expiryDay,
-      });
+      // Minutes for a batched alarm; hours for a phone that was off, in Doze,
+      // or carried east since the reminder was set.
+      for (final ago in const [Duration(minutes: 20), Duration(hours: 23)]) {
+        expect(cancelled(ago: ago, pending: true), {
+          DocumentReminderStage.expiryDay,
+        }, reason: '$ago late');
+      }
     });
 
     test('go when still pending long after, set for an older expiry', () {
-      expect(cancelled(pending: true), DocumentReminderStage.values.toSet());
+      expect(
+        cancelled(ago: const Duration(days: 1), pending: true),
+        DocumentReminderStage.values.toSet(),
+      );
     });
   });
 }
