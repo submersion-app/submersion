@@ -282,7 +282,10 @@ import 'package:submersion/features/certification_agencies/presentation/pages/ce
 import 'package:submersion/features/demo_mode/presentation/demo_sealed_routes.dart';
 import 'package:submersion/features/demo_mode/presentation/pages/demo_unavailable_page.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/router/dive_day_location.dart';
 import 'package:submersion/core/router/web_unavailable_routes.dart';
+import 'package:submersion/features/dive_day/presentation/dive_day_availability.dart';
+import 'package:submersion/features/dive_day/presentation/pages/dive_day_page.dart';
 import 'package:submersion/shared/widgets/web_unavailable_page.dart';
 import 'package:submersion/features/species_id/presentation/pages/marine_life_identification_page.dart';
 import 'package:submersion/features/species_id/presentation/pages/species_review_page.dart';
@@ -1535,6 +1538,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 ),
               ),
             ),
+          ),
+          // Dive day (issue #6052): the day at the site on one big-button
+          // page. A page of the shell, like the dive, the dive computers
+          // and the new-site page it opens: pushed from a page outside the
+          // shell, each of those would need a second copy of the shell,
+          // which the Navigator refuses.
+          GoRoute(
+            path: kDiveDayLocation,
+            name: 'diveDay',
+            redirect: (context, state) =>
+                diveDayRedirect(ref.read(deviceCapabilitiesProvider)),
+            builder: (context, state) => const DiveDayPage(),
           ),
           GoRoute(
             path: kTracksMapLocation,

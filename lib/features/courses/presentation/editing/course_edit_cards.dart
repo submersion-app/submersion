@@ -5,6 +5,7 @@ import 'package:submersion/features/courses/presentation/editing/course_card_ids
 import 'package:submersion/features/courses/presentation/editing/course_certifications_sitting.dart';
 import 'package:submersion/features/courses/presentation/editing/course_edit_fields.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_requirements_section.dart';
+import 'package:submersion/features/courses/presentation/widgets/course_trips_editor.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -65,6 +66,13 @@ final Map<CourseCardId, EditCard<Course>> courseEditCards = {
       editing: session,
     ),
   ),
+  CourseCardId.trips: EditCard<Course>(
+    id: CourseCardId.trips.name,
+    title: (context) => CourseCardId.trips.localizedDisplayName(context.l10n),
+    // Whether it has any is the sitting's list, which the page reads.
+    isEmpty: (_) => false,
+    editorBuilder: (context, session) => CourseTripsEditor(session: session),
+  ),
   CourseCardId.notes: EditCard<Course>(
     id: CourseCardId.notes.name,
     title: (context) => CourseCardId.notes.localizedDisplayName(context.l10n),
@@ -90,5 +98,6 @@ final Map<CourseCardId, EditCard<Course>> courseEditCards = {
 const List<CourseCardId> courseOptionalCards = [
   CourseCardId.instructor,
   CourseCardId.earnedCertifications,
+  CourseCardId.trips,
   CourseCardId.notes,
 ];

@@ -253,8 +253,8 @@ encryption.
 <img src="docs/assets/screenshots/readme/16-sync-storage.jpg" width="100%" alt="Sync between devices, connected to S3-compatible storage on Cloudflare R2: sync complete, with automatic sync, nearby Bluetooth sync, sync at launch and on return, and encryption settings">
 
 - **Nearby devices:** Paired devices sync over Bluetooth without a cloud
-  service. Two Linux devices cannot find each other this way and sync through
-  storage instead.
+  service. Two Linux computers whose Bluetooth cannot advertise do not find
+  each other this way and sync through storage instead.
 - **Encryption:** The database can be encrypted at rest, and the app locked
   with a password, Face ID, Touch ID or Windows Hello.
 - **Backups:** A backup is made before every database upgrade. Scheduled
@@ -300,7 +300,6 @@ fits its screen, and sync keeps your devices in step.
   keyboard shortcuts. Agent access is desktop only.
 - **One logbook:** Sync through your own storage, or between nearby devices
   over Bluetooth, keeps dives, equipment and settings the same on each.
-  Between two Linux devices, sync runs through storage.
 
 ## Download
 

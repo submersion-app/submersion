@@ -202,10 +202,12 @@ dependencies:
   # Nearby sync between a diver's own devices over Bluetooth LE (issue
   # #3731): the app's first Bluetooth package of its own (dive computers go
   # through libdivecomputer's native scanner). Central on every platform,
-  # peripheral (advertising plus a GATT service) on all but Linux. Resolves
-  # to 3.1.0: 3.1.1 moved to bluez 0.9 (dbus 0.8), which geolocator_linux's
-  # dbus ^0.7.3 rules out.
+  # peripheral (advertising plus a GATT service) on all but Linux, where
+  # lib/core/services/nearby/ble/linux/ supplies that half over dbus (issue
+  # #3732). Resolves to 3.1.0: 3.1.1 moved to bluez 0.9 (dbus 0.8), which
+  # geolocator_linux's dbus ^0.7.3 rules out.
   universal_ble: ^3.1.0
+  dbus: ^0.7.13
   flutter_web_auth_2: ^5.0.3
   local_auth: ^3.0.2
   # 2.6.0 (pdfrx_engine 0.6.0) fixed a lost wake-up in pdfium's on-demand

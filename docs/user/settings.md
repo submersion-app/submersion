@@ -245,6 +245,7 @@ where you'll run into them:
 |------|-----------------|
 | **Trip Checklist Templates** | Reusable to-do lists for trip planning |
 | **Pre-Dive Checklists** | Buddy checks, CCR build lists, gear packing |
+| **Re-check after a pause** | How long a strict-order checklist can sit before you are asked whether the last step was really done: **Off**, 5, 10, 15 or 30 minutes. Default 10 minutes. |
 
 **Organization**
 

@@ -99,6 +99,8 @@ void main() {
           'diveImport_healthkit_accessGrantedBody',
           'startup_migrating_progress',
           'backup_operation_upgrading',
+          'preDive_recheck_question',
+          'preDive_recheck_no',
           'connections_reach_steps',
           'problemReport_stepLabel',
           'problemReport_stepAdd',
