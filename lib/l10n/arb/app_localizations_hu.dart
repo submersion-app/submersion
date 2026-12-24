@@ -5877,6 +5877,99 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'Egy ideje nem voltál itt';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return 'Az utolsó kipipált lépés $elapsed ezelőtt:';
+  }
+
+  @override
+  String get preDive_recheck_question => 'Elvégezted ezt a lépést?';
+
+  @override
+  String get preDive_recheck_yes => 'Igen, kész';
+
+  @override
+  String get preDive_recheck_no => 'Nem, vissza a lépéshez';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return 'Újra megerősítve: $time, $elapsed szünet után';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return 'Újraellenőrzéskor nem volt kész, $time';
+  }
+
+  @override
+  String get preDive_outOfRange_title => 'A várt tartományon kívül';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label: a megadott érték $value. Várt: $min és $max között.';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label: a megadott érték $value. Várt: legalább $min.';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label: a megadott érték $value. Várt: legfeljebb $max.';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => 'Linearitás';
+
+  @override
+  String get preDive_outOfRange_fix => 'Javítás';
+
+  @override
+  String get preDive_outOfRange_keep => 'Megtartás és megjelölés';
+
+  @override
+  String get preDive_runner_valueRequired => 'Adj meg egy mért értéket';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get preDive_runner_hideDone => 'Készek elrejtése';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'Minden lépés rendezve.';
+
+  @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return 'Várt: $min és $max között';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return 'Várt: legalább $min';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return 'Várt: legfeljebb $max';
+  }
+
+  @override
   String get preDive_runner_locked => 'Ez az ellenőrzőlista zárolva van';
 
   @override
@@ -6152,6 +6245,13 @@ class AppLocalizationsHu extends AppLocalizations {
   String preDive_sessions_abortedAt(String when) {
     return 'Megszakítva: $when';
   }
+
+  @override
+  String get settings_manage_checklistRecheck => 'Újraellenőrzés szünet után';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle =>
+      'Kötött sorrendű ellenőrzőlistákhoz';
 
   @override
   String get settings_manage_preDiveChecklists =>
@@ -30723,6 +30823,17 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_conflict_field_startTimestamp => 'Kezdete (merülési idő)';
 
   @override
+  String get settings_conflict_field_checklistRecheckMinutes =>
+      'Újraellenőrzés szünet után';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt =>
+      'Újraellenőrzéskor nem volt kész';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => 'Újra megerősítve';
+
+  @override
   String get settings_conflict_field_startedAt => 'Elkezdve';
 
   @override
@@ -44207,6 +44318,20 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get settings_appearance_showProfilePanel_subtitle =>
       'Merülési profil diagram megjelenítése a táblázat felett alapértelmezetten';
+
+  @override
+  String get settings_checklistRecheck_off => 'Ki';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perc',
+      one: '1 perc',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get settings_appearance_trendGaps =>

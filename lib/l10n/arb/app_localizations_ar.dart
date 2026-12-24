@@ -6019,6 +6019,99 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'لقد غبت لبعض الوقت';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return 'كانت آخر خطوة أكملتها قبل $elapsed:';
+  }
+
+  @override
+  String get preDive_recheck_question => 'هل أكملت هذه الخطوة؟';
+
+  @override
+  String get preDive_recheck_yes => 'نعم، اكتملت';
+
+  @override
+  String get preDive_recheck_no => 'لا، أعدني إليها';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return 'أُعيد التأكيد في $time بعد توقف $elapsed';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return 'تبيّن عند إعادة التحقق أنها لم تُنفَّذ، $time';
+  }
+
+  @override
+  String get preDive_outOfRange_title => 'خارج النطاق المتوقع';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label: أدخلت $value. المتوقع من $min إلى $max.';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label: أدخلت $value. المتوقع $min على الأقل.';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label: أدخلت $value. المتوقع $max على الأكثر.';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => 'الخطية';
+
+  @override
+  String get preDive_outOfRange_fix => 'تصحيح';
+
+  @override
+  String get preDive_outOfRange_keep => 'الاحتفاظ ووضع علامة';
+
+  @override
+  String get preDive_runner_valueRequired => 'أدخل قراءة';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get preDive_runner_hideDone => 'إخفاء المكتمل';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'تمت معالجة جميع الخطوات.';
+
+  @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return 'المتوقع من $min إلى $max';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return 'المتوقع $min على الأقل';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return 'المتوقع $max على الأكثر';
+  }
+
+  @override
   String get preDive_runner_locked => 'قائمة التحقق هذه مقفلة';
 
   @override
@@ -6286,6 +6379,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String preDive_sessions_abortedAt(String when) {
     return 'أُلغيت $when';
   }
+
+  @override
+  String get settings_manage_checklistRecheck => 'إعادة التحقق بعد توقف';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle =>
+      'لقوائم التحقق ذات الترتيب الصارم';
 
   @override
   String get settings_manage_preDiveChecklists => 'قوائم تحقق ما قبل الغوص';
@@ -31267,6 +31367,17 @@ class AppLocalizationsAr extends AppLocalizations {
       'يبدأ عند (الوقت داخل الغوصة)';
 
   @override
+  String get settings_conflict_field_checklistRecheckMinutes =>
+      'إعادة التحقق بعد توقف';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt =>
+      'تبيّن عند إعادة التحقق أنها لم تُنفَّذ';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => 'أُعيد التأكيد';
+
+  @override
   String get settings_conflict_field_startedAt => 'بدأ';
 
   @override
@@ -45112,6 +45223,23 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_appearance_showProfilePanel_subtitle =>
       'عرض مخطط ملف الغوصة فوق الجدول بشكل افتراضي';
+
+  @override
+  String get settings_checklistRecheck_off => 'إيقاف';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count دقيقة',
+      many: '$count دقيقة',
+      few: '$count دقائق',
+      two: 'دقيقتان',
+      one: 'دقيقة واحدة',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get settings_appearance_trendGaps => 'طي الفجوات في مخططات الاتجاه';

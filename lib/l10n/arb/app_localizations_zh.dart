@@ -5556,6 +5556,99 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => '您离开了一段时间';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return '您上次勾选是在 $elapsed前：';
+  }
+
+  @override
+  String get preDive_recheck_question => '您完成这一步了吗？';
+
+  @override
+  String get preDive_recheck_yes => '是的，已完成';
+
+  @override
+  String get preDive_recheck_no => '没有，返回该步骤';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return '$time 重新确认（中断 $elapsed后）';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return '重新确认时发现未完成，$time';
+  }
+
+  @override
+  String get preDive_outOfRange_title => '超出预期范围';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label：您输入了 $value。预期为 $min 到 $max。';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label：您输入了 $value。预期至少为 $min。';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label：您输入了 $value。预期最多为 $max。';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => '线性度';
+
+  @override
+  String get preDive_outOfRange_fix => '修正';
+
+  @override
+  String get preDive_outOfRange_keep => '保留并标记';
+
+  @override
+  String get preDive_runner_valueRequired => '请输入读数';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get preDive_runner_hideDone => '隐藏已完成';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => '所有步骤均已处理。';
+
+  @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return '预期 $min 到 $max';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return '预期至少 $min';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return '预期最多 $max';
+  }
+
+  @override
   String get preDive_runner_locked => '此检查清单已锁定';
 
   @override
@@ -5814,6 +5907,12 @@ class AppLocalizationsZh extends AppLocalizations {
   String preDive_sessions_abortedAt(String when) {
     return '中止于 $when';
   }
+
+  @override
+  String get settings_manage_checklistRecheck => '暂停后重新确认';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle => '适用于严格顺序的检查清单';
 
   @override
   String get settings_manage_preDiveChecklists => '潜前检查清单';
@@ -29051,6 +29150,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_startTimestamp => '开始于（潜水内时间）';
 
   @override
+  String get settings_conflict_field_checklistRecheckMinutes => '暂停后重新确认';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt => '重新确认时发现未完成';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => '已重新确认';
+
+  @override
   String get settings_conflict_field_startedAt => '开始时间';
 
   @override
@@ -41753,6 +41861,20 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_appearance_showProfilePanel_subtitle => '默认在表格上方显示潜水剖面图';
+
+  @override
+  String get settings_checklistRecheck_off => '关闭';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 分钟',
+      one: '1 分钟',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get settings_appearance_trendGaps => '在趋势图中折叠间隔';

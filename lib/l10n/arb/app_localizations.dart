@@ -9061,6 +9061,143 @@ abstract class AppLocalizations {
   /// **'{count} flagged'**
   String preDive_runner_flaggedBadge(int count);
 
+  /// No description provided for @preDive_recheck_title.
+  ///
+  /// In en, this message translates to:
+  /// **'You were gone for a while'**
+  String get preDive_recheck_title;
+
+  /// No description provided for @preDive_recheck_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last tick was {elapsed} ago, on:'**
+  String preDive_recheck_body(String elapsed);
+
+  /// No description provided for @preDive_recheck_question.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you complete this step?'**
+  String get preDive_recheck_question;
+
+  /// No description provided for @preDive_recheck_yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, it\'s done'**
+  String get preDive_recheck_yes;
+
+  /// No description provided for @preDive_recheck_no.
+  ///
+  /// In en, this message translates to:
+  /// **'No, take me back'**
+  String get preDive_recheck_no;
+
+  /// No description provided for @preDive_runner_reconfirmedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-confirmed {time} after a {elapsed} pause'**
+  String preDive_runner_reconfirmedLine(String time, String elapsed);
+
+  /// No description provided for @preDive_runner_recheckFailedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Found not done at re-check, {time}'**
+  String preDive_runner_recheckFailedLine(String time);
+
+  /// No description provided for @preDive_outOfRange_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside the expected range'**
+  String get preDive_outOfRange_title;
+
+  /// No description provided for @preDive_outOfRange_between.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: you entered {value}. Expected {min} to {max}.'**
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  );
+
+  /// No description provided for @preDive_outOfRange_atLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: you entered {value}. Expected at least {min}.'**
+  String preDive_outOfRange_atLeast(String label, String value, String min);
+
+  /// No description provided for @preDive_outOfRange_atMost.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: you entered {value}. Expected at most {max}.'**
+  String preDive_outOfRange_atMost(String label, String value, String max);
+
+  /// No description provided for @preDive_outOfRange_linearityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Linearity'**
+  String get preDive_outOfRange_linearityLabel;
+
+  /// No description provided for @preDive_outOfRange_fix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix it'**
+  String get preDive_outOfRange_fix;
+
+  /// No description provided for @preDive_outOfRange_keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep and flag'**
+  String get preDive_outOfRange_keep;
+
+  /// No description provided for @preDive_runner_valueRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reading'**
+  String get preDive_runner_valueRequired;
+
+  /// No description provided for @preDive_outOfRange_percent.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String preDive_outOfRange_percent(String value);
+
+  /// No description provided for @preDive_runner_hideDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide done'**
+  String get preDive_runner_hideDone;
+
+  /// No description provided for @preDive_runner_sectionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{resolved} / {total}'**
+  String preDive_runner_sectionCount(int resolved, int total);
+
+  /// No description provided for @preDive_runner_allResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'All steps are resolved.'**
+  String get preDive_runner_allResolved;
+
+  /// No description provided for @preDive_runner_expectedBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected {min} to {max}'**
+  String preDive_runner_expectedBetween(String min, String max);
+
+  /// No description provided for @preDive_runner_expectedAtLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected at least {min}'**
+  String preDive_runner_expectedAtLeast(String min);
+
+  /// No description provided for @preDive_runner_expectedAtMost.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected at most {max}'**
+  String preDive_runner_expectedAtMost(String max);
+
   /// No description provided for @preDive_runner_locked.
   ///
   /// In en, this message translates to:
@@ -9534,6 +9671,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Aborted {when}'**
   String preDive_sessions_abortedAt(String when);
+
+  /// No description provided for @settings_manage_checklistRecheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-check after a pause'**
+  String get settings_manage_checklistRecheck;
+
+  /// No description provided for @settings_manage_checklistRecheck_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For checklists run in strict order'**
+  String get settings_manage_checklistRecheck_subtitle;
 
   /// No description provided for @settings_manage_preDiveChecklists.
   ///
@@ -48502,6 +48651,24 @@ abstract class AppLocalizations {
   /// **'Starts at (time into dive)'**
   String get settings_conflict_field_startTimestamp;
 
+  /// No description provided for @settings_conflict_field_checklistRecheckMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-check after a pause'**
+  String get settings_conflict_field_checklistRecheckMinutes;
+
+  /// No description provided for @settings_conflict_field_recheckFailedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Found not done at re-check'**
+  String get settings_conflict_field_recheckFailedAt;
+
+  /// No description provided for @settings_conflict_field_reconfirmedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-confirmed'**
+  String get settings_conflict_field_reconfirmedAt;
+
   /// No description provided for @settings_conflict_field_startedAt.
   ///
   /// In en, this message translates to:
@@ -69167,6 +69334,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Display dive profile chart above the table by default'**
   String get settings_appearance_showProfilePanel_subtitle;
+
+  /// No description provided for @settings_checklistRecheck_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settings_checklistRecheck_off;
+
+  /// No description provided for @settings_checklistRecheck_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String settings_checklistRecheck_minutes(int count);
 
   /// No description provided for @settings_appearance_trendGaps.
   ///

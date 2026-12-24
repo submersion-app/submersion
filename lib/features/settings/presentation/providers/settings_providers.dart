@@ -41,6 +41,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show TurnPressureRule;
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_color_overrides.dart';
+import 'package:submersion/features/pre_dive/domain/checklist_recheck_pause.dart';
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
@@ -592,6 +593,10 @@ class AppSettings implements UnitFormatterSettings {
   /// Stretches with no dives longer than this collapse into a break on the
   /// trend charts (issue #3251).
   final TrendGapThreshold trendGapThreshold;
+
+  /// How long a strict-order checklist run may sit before the diver is asked
+  /// to confirm the last ticked step (issue #6075).
+  final ChecklistRecheckPause checklistRecheckPause;
 
   /// The statuses the Equipment list shows with no filter set (issue
   /// #2628). Never empty.
@@ -1178,6 +1183,7 @@ class AppSettings implements UnitFormatterSettings {
     this.conditionDisabledRules = const {},
     this.insightsMutedObservationRules = const {},
     this.trendGapThreshold = TrendGapThreshold.year1,
+    this.checklistRecheckPause = ChecklistRecheckPause.defaultValue,
     this.equipmentDefaultStatuses = factoryDefaultEquipmentStatuses,
     this.profileMetricColors = ProfileMetricColorOverrides.none,
     this.listArrangements = ListArrangements.none,
@@ -1455,6 +1461,7 @@ class AppSettings implements UnitFormatterSettings {
     Set<String>? conditionDisabledRules,
     Set<String>? insightsMutedObservationRules,
     TrendGapThreshold? trendGapThreshold,
+    ChecklistRecheckPause? checklistRecheckPause,
     Set<EquipmentStatus>? equipmentDefaultStatuses,
     ProfileMetricColorOverrides? profileMetricColors,
     ListArrangements? listArrangements,
@@ -1729,6 +1736,8 @@ class AppSettings implements UnitFormatterSettings {
       insightsMutedObservationRules:
           insightsMutedObservationRules ?? this.insightsMutedObservationRules,
       trendGapThreshold: trendGapThreshold ?? this.trendGapThreshold,
+      checklistRecheckPause:
+          checklistRecheckPause ?? this.checklistRecheckPause,
       equipmentDefaultStatuses:
           equipmentDefaultStatuses ?? this.equipmentDefaultStatuses,
       profileMetricColors: profileMetricColors ?? this.profileMetricColors,
@@ -3585,6 +3594,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   Future<void> setTrendGapThreshold(TrendGapThreshold value) =>
       _update((s) => s.copyWith(trendGapThreshold: value));
 
+  Future<void> setChecklistRecheckPause(ChecklistRecheckPause value) =>
+      _update((s) => s.copyWith(checklistRecheckPause: value));
+
   /// The default equipment view (issue #2628). An empty set is ignored:
   /// the default view always shows something.
   Future<void> setEquipmentDefaultStatuses(Set<EquipmentStatus> value) async {
@@ -4784,6 +4796,11 @@ final defaultShowGasSwitchMarkersProvider = Provider<bool>((ref) {
 /// The active diver's gap threshold for every `DiveTrendChart`.
 final trendGapThresholdProvider = Provider<TrendGapThreshold>((ref) {
   return ref.watch(settingsProvider.select((s) => s.trendGapThreshold));
+});
+
+/// The active diver's pause length for the checklist re-check.
+final checklistRecheckPauseProvider = Provider<ChecklistRecheckPause>((ref) {
+  return ref.watch(settingsProvider.select((s) => s.checklistRecheckPause));
 });
 
 /// The diver's default equipment view (issue #2628).

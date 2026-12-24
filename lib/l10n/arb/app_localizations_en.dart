@@ -5812,6 +5812,99 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'You were gone for a while';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return 'Your last tick was $elapsed ago, on:';
+  }
+
+  @override
+  String get preDive_recheck_question => 'Did you complete this step?';
+
+  @override
+  String get preDive_recheck_yes => 'Yes, it\'s done';
+
+  @override
+  String get preDive_recheck_no => 'No, take me back';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return 'Re-confirmed $time after a $elapsed pause';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return 'Found not done at re-check, $time';
+  }
+
+  @override
+  String get preDive_outOfRange_title => 'Outside the expected range';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label: you entered $value. Expected $min to $max.';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label: you entered $value. Expected at least $min.';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label: you entered $value. Expected at most $max.';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => 'Linearity';
+
+  @override
+  String get preDive_outOfRange_fix => 'Fix it';
+
+  @override
+  String get preDive_outOfRange_keep => 'Keep and flag';
+
+  @override
+  String get preDive_runner_valueRequired => 'Enter a reading';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get preDive_runner_hideDone => 'Hide done';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'All steps are resolved.';
+
+  @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return 'Expected $min to $max';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return 'Expected at least $min';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return 'Expected at most $max';
+  }
+
+  @override
   String get preDive_runner_locked => 'This checklist is locked';
 
   @override
@@ -6076,6 +6169,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String preDive_sessions_abortedAt(String when) {
     return 'Aborted $when';
   }
+
+  @override
+  String get settings_manage_checklistRecheck => 'Re-check after a pause';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle =>
+      'For checklists run in strict order';
 
   @override
   String get settings_manage_preDiveChecklists => 'Pre-Dive Checklists';
@@ -30383,6 +30483,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'Starts at (time into dive)';
 
   @override
+  String get settings_conflict_field_checklistRecheckMinutes =>
+      'Re-check after a pause';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt =>
+      'Found not done at re-check';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => 'Re-confirmed';
+
+  @override
   String get settings_conflict_field_startedAt => 'Started';
 
   @override
@@ -43733,6 +43844,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settings_appearance_showProfilePanel_subtitle =>
       'Display dive profile chart above the table by default';
+
+  @override
+  String get settings_checklistRecheck_off => 'Off';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minutes',
+      one: '1 minute',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get settings_appearance_trendGaps => 'Collapse gaps in trend charts';

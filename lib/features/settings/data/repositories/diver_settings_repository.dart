@@ -9,6 +9,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain
     show TurnPressureRule;
 import 'package:submersion/features/equipment/domain/models/equipment_default_view.dart';
+import 'package:submersion/features/pre_dive/domain/checklist_recheck_pause.dart';
 import 'package:submersion/features/settings/data/repositories/dive_incidents_shown_store.dart';
 import 'package:submersion/features/settings/data/repositories/list_arrangement_columns.dart';
 import 'package:submersion/features/settings/data/repositories/profile_metric_color_columns.dart';
@@ -602,6 +603,7 @@ class DiverSettingsRepository {
                 ),
                 tripServiceLeadDays: Value(s.tripServiceLeadDays),
                 trendGapCollapseMonths: Value(s.trendGapThreshold.months),
+                checklistRecheckMinutes: Value(s.checklistRecheckPause.minutes),
                 reminderTime: Value(_formatReminderTime(s.reminderTime)),
                 showDataSourceBadges: Value(s.showDataSourceBadges),
                 showDiveFigure: Value(s.showDiveFigure),
@@ -1128,6 +1130,7 @@ class DiverSettingsRepository {
       ),
       tripServiceLeadDays: Value(settings.tripServiceLeadDays),
       trendGapCollapseMonths: Value(settings.trendGapThreshold.months),
+      checklistRecheckMinutes: Value(settings.checklistRecheckPause.minutes),
       reminderTime: Value(_formatReminderTime(settings.reminderTime)),
       showDataSourceBadges: Value(settings.showDataSourceBadges),
       showDiveFigure: Value(settings.showDiveFigure),
@@ -1470,6 +1473,9 @@ class DiverSettingsRepository {
       tripServiceLeadDays: row.tripServiceLeadDays,
       trendGapThreshold: TrendGapThreshold.fromMonths(
         row.trendGapCollapseMonths,
+      ),
+      checklistRecheckPause: ChecklistRecheckPause.fromMinutes(
+        row.checklistRecheckMinutes,
       ),
       profileMetricColors: profileMetricColorsFromRow(row),
       listArrangements: listArrangementsFromRow(row),

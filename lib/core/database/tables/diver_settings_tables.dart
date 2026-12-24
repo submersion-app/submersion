@@ -343,7 +343,7 @@ class DiverSettings extends Table {
       boolean().withDefault(const Constant(true))();
 
   /// Whether a trip with no chosen cover shows one of its own photos at the
-  /// top of its page (v478, issue #6062). Only this choice is stored, never
+  /// top of its page (v481, issue #6062). Only this choice is stored, never
   /// the photo.
   BoolColumn get autoTripCover => boolean().withDefault(const Constant(true))();
 
@@ -785,6 +785,9 @@ class DiverSettings extends Table {
   // (50 bar / 500 psi), matching addSimplePlan's pre-existing convention.
   RealColumn get plannerReservePressure =>
       real().withDefault(const Constant(50.0))();
+  // v480: checklist pause re-check, minutes; 0 is off (issue #6075).
+  IntColumn get checklistRecheckMinutes =>
+      integer().withDefault(const Constant(10))();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 
