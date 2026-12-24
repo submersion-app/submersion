@@ -165,6 +165,9 @@ final reachedThrough = <String, String>{
   // The memberships and tags a buddy merge moves (issue #5814).
   'lib/features/buddies/data/repositories/buddy_affiliation_merge.dart:repointBuddyAffiliationsForMerge':
       'mergeBuddies',
+  // The course instructor links a buddy merge moves (issue #5728).
+  'lib/features/buddies/data/repositories/buddy_merge_course_instructors.dart:repointCourseInstructorsForMerge':
+      'mergeBuddies',
   'lib/features/media/data/repositories/media_people_buddy_merge.dart:repointSmartAlbumBuddies':
       'mergeBuddies',
   'lib/features/media/data/repositories/media_repository.dart:deleteMedia':
@@ -807,6 +810,9 @@ final covered = <String, String>{
     '$media/media_people_buddy_merge.dart:$method': 'buddies',
   'lib/features/buddies/data/repositories/buddy_affiliation_merge.dart:'
           'repointBuddyAffiliationsForMerge':
+      'buddies',
+  'lib/features/buddies/data/repositories/buddy_merge_course_instructors.dart:'
+          'repointCourseInstructorsForMerge':
       'buddies',
   // Buddy groups (issue #5814).
   for (final method in const [
