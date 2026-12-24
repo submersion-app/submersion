@@ -407,6 +407,33 @@ void main() {
         );
       }
 
+      test('a new draft begun there outlives it', () async {
+        final next = ProblemReportDraft.create().copyWith(title: 'Next');
+        await there.save(theirs.withDraft(next));
+
+        await here.save(sending);
+        expect((await open().load()).draft?.title, 'Next');
+
+        await here.save(
+          sending
+              .withDraft(draft.asNewReport())
+              .copyWith(sent: [publishedDraft, ...sending.sent]),
+        );
+        final back = await open().load();
+        expect(back.draft?.reportId, next.reportId);
+        expect(back.sent.first.reportId, draft.reportId);
+      });
+
+      test('an edit here still replaces a new draft begun there', () async {
+        await there.save(
+          theirs.withDraft(ProblemReportDraft.create().copyWith(title: 'Next')),
+        );
+
+        await here.save(start.withDraft(edited));
+
+        expect((await open().load()).draft?.title, 'Edited here');
+      });
+
       test('publication ends the draft nobody changed', () async {
         await here.save(sending);
 

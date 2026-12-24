@@ -82,8 +82,9 @@ class ProblemReportData {
   ) {
     final draft = this.draft;
     if (identical(draft, from)) return stored;
-    if (stored == null || from == null || stored.reportId != from.reportId) {
-      return draft ?? stored;
+    if (stored == null || from == null) return draft ?? stored;
+    if (stored.reportId != from.reportId) {
+      return draft == null || draft.hasSameText(from) ? stored : draft;
     }
     if (sent.any((report) => report.reportId == from.reportId)) {
       return stored.hasSameText(from) ? draft : stored.asNewReport();

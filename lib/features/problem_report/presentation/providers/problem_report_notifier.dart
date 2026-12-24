@@ -333,6 +333,9 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
   /// Records what became public. That is the text of one of [sends], or one
   /// that another browser tab sent. If [draft] says something else by now, it
   /// stays as a report of its own.
+  ///
+  /// The report is listed already if that other tab sent it before this one
+  /// loaded the list. Its entry then stays: it has the title that is public.
   Future<void> _published(
     ProblemReportDraft draft,
     SendPublished result,
@@ -343,21 +346,26 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
         .where((send) => send.textHash == result.textHash)
         .firstOrNull;
     final isCurrent = sent?.fingerprint == fingerprint;
-    final report = SentReport(
-      reportId: draft.reportId,
-      token: draft.token,
-      title: (sent ?? sends.first).title,
-      issueNumber: result.issueNumber,
-      issueUrl: result.issueUrl,
-      sentAt: DateTime.now().toUtc(),
-      isComment: result.isComment,
-    );
     final data = state.requireValue.data;
+    final listed = data.sent
+        .where((report) => report.reportId == draft.reportId)
+        .firstOrNull;
+    final report =
+        listed ??
+        SentReport(
+          reportId: draft.reportId,
+          token: draft.token,
+          title: (sent ?? sends.first).title,
+          issueNumber: result.issueNumber,
+          issueUrl: result.issueUrl,
+          sentAt: DateTime.now().toUtc(),
+          isComment: result.isComment,
+        );
     state = AsyncData(
       ProblemReportState(
         data: data
             .withDraft(isCurrent ? null : draft.asNewReport())
-            .copyWith(sent: [report, ...data.sent]),
+            .copyWith(sent: [if (listed == null) report, ...data.sent]),
         saveFailed: state.requireValue.saveFailed,
         phase: SendPhase.published,
         published: report,

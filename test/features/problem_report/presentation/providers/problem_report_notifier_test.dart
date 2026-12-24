@@ -169,6 +169,42 @@ void main() {
     expect(back.draft?.title, 'Edited in the second tab');
   });
 
+  // Another tab sent the draft, and this one stored its copy again and was
+  // then reloaded.
+  test('a report that is already listed is not listed twice', () async {
+    final listed = SentReport(
+      reportId: draft.reportId,
+      token: draft.token,
+      title: draft.title,
+      issueNumber: 6071,
+      issueUrl: sentReport(6071).issueUrl,
+      sentAt: DateTime.utc(2026, 12, 22, 12),
+    );
+    final stale = draft.copyWith(title: 'Edited since');
+    final store = MemoryReportStore(draft: stale, sent: [listed]);
+    final container = ProviderContainer(
+      overrides: [
+        problemReportStoreProvider.overrideWithValue(store),
+        reportRelayClientProvider.overrideWithValue(relay),
+        reportEnvironmentProvider.overrideWith((ref) async => fakeEnvironment),
+      ],
+    );
+    addTearDown(container.dispose);
+    await container.read(problemReportNotifierProvider.future);
+    relay.onSend = (_) async => fakePublished(6071);
+
+    await container
+        .read(problemReportNotifierProvider.notifier)
+        .send(const TargetUndecided());
+
+    final after = container.read(problemReportNotifierProvider).requireValue;
+    expect(after.phase, SendPhase.published);
+    expect(after.published?.title, listed.title);
+    expect([for (final r in store.data.sent) r.title], [listed.title]);
+    expect(store.data.draft?.title, 'Edited since');
+    expect(store.data.draft?.reportId, isNot(listed.reportId));
+  });
+
   test('discard forgets the draft for good', () async {
     notifier().edit(draft);
     await notifier().discard();
