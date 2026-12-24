@@ -145,6 +145,24 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
   });
 
+  testWidgets('a second submit while the first is being written saves once', (
+    tester,
+  ) async {
+    final t = await harness(tester);
+    await openDialog(tester);
+    await tester.enterText(find.byType(TextField), 'Wreck');
+
+    // The keyboard's submit, twice before the first write has landed.
+    final submit = tester
+        .widget<TextField>(find.byType(TextField))
+        .onSubmitted!;
+    submit('Wreck');
+    submit('Wreck');
+    await tester.pumpAndSettle();
+
+    expect(t.repo.presets.map((p) => p.name), ['Wreck']);
+  });
+
   testWidgets('Enter pressed twice saves one preset', (tester) async {
     final t = await harness(tester);
 
@@ -235,6 +253,54 @@ void main() {
     expect(saved.values[ChartPresetSwitch.cns], isTrue);
     expect(t.state, before);
     expect(legendDiffersFromPreset(t.state, saved.values), isFalse);
+  });
+
+  group('replacing a preset whose axis a newer version stored', () {
+    ChartPreset newer() => _preset('a', 'Tech').copyWith(
+      values: ChartPresetValues(
+        switches: _values({ChartPresetSwitch.ppO2}).switches,
+        rightAxisMetric: ProfileRightAxisMetric.temperature,
+        axisUnreadable: true,
+      ),
+      rawConfig: const {'v': 2, 'rightAxisMetric': 'futureMetric'},
+    );
+
+    Future<_Opened> replace(
+      WidgetTester tester, {
+      void Function(_Opened t)? before,
+    }) async {
+      final t = await harness(tester, presets: [newer()]);
+      t.legend.loadPreset('a');
+      t.legend.toggleCns();
+      before?.call(t);
+      await tester.pumpAndSettle();
+      await openDialog(tester);
+      await tester.tap(find.text('Replace a preset'));
+      await tester.pumpAndSettle();
+      await save(tester);
+      return t;
+    }
+
+    testWidgets('keeps that axis when the diver picked none on the chart', (
+      tester,
+    ) async {
+      final t = await replace(tester);
+
+      final saved = t.repo.presets.single.values;
+      expect(saved[ChartPresetSwitch.cns], isTrue);
+      expect(saved.axisUnreadable, isTrue);
+    });
+
+    testWidgets('takes the axis the diver picked on the chart', (tester) async {
+      final t = await replace(
+        tester,
+        before: (t) => t.legend.setRightAxisMetric(ProfileRightAxisMetric.ndl),
+      );
+
+      final saved = t.repo.presets.single.values;
+      expect(saved.axisUnreadable, isFalse);
+      expect(saved.rightAxisMetric, ProfileRightAxisMetric.ndl);
+    });
   });
 
   testWidgets('Default can be replaced, in one settings write', (tester) async {

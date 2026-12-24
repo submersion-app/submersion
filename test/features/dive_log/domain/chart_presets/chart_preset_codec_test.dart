@@ -75,6 +75,64 @@ void main() {
     expect(decoded.values.rightAxisMetric, ProfileRightAxisMetric.temperature);
   });
 
+  group('a right axis metric from a newer build', () {
+    const stored =
+        '{"v":2,"values":{"temperature":true},'
+        '"rightAxisMetric":"futureMetric","rule":{}}';
+
+    test('is marked, and drawn with the built-in one', () {
+      final decoded = decodeChartPresetConfig(stored, builtIn: _builtIn);
+
+      expect(decoded.values.axisUnreadable, isTrue);
+      expect(decoded.values.rightAxisMetric, _builtIn.rightAxisMetric);
+    });
+
+    test('is kept through a write that leaves the axis alone', () {
+      final decoded = decodeChartPresetConfig(stored, builtIn: _builtIn);
+
+      final rewritten = encodeChartPresetConfig(
+        decoded.values.withSwitch(ChartPresetSwitch.sac, true),
+        const ChartPresetRule(modes: {DiveMode.oc}),
+        raw: decoded.raw,
+      );
+
+      final json = jsonDecode(rewritten) as Map<String, dynamic>;
+      expect(json['rightAxisMetric'], 'futureMetric');
+      expect((json['values'] as Map)['sac'], isTrue);
+    });
+
+    test('is replaced once the diver picks an axis', () {
+      final decoded = decodeChartPresetConfig(stored, builtIn: _builtIn);
+
+      // Even the very metric it was being drawn with: the pick is theirs.
+      final picked = decoded.values.withRightAxisMetric(
+        _builtIn.rightAxisMetric,
+      );
+      final rewritten = encodeChartPresetConfig(
+        picked,
+        ChartPresetRule.none,
+        raw: decoded.raw,
+      );
+
+      expect(picked.axisUnreadable, isFalse);
+      expect(picked, isNot(decoded.values));
+      expect(
+        (jsonDecode(rewritten) as Map<String, dynamic>)['rightAxisMetric'],
+        _builtIn.rightAxisMetric.name,
+      );
+    });
+
+    test('a metric this build knows is not marked', () {
+      final decoded = decodeChartPresetConfig(
+        '{"v":1,"values":{},"rightAxisMetric":"ndl"}',
+        builtIn: _builtIn,
+      );
+
+      expect(decoded.values.axisUnreadable, isFalse);
+      expect(decoded.values.rightAxisMetric, ProfileRightAxisMetric.ndl);
+    });
+  });
+
   group('a rule this build cannot read never matches', () {
     for (final (name, rule) in [
       ('an unknown key', '{"modes":["oc"],"site":"reef"}'),

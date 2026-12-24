@@ -59,6 +59,9 @@ class _SaveChartViewDialogState extends ConsumerState<_SaveChartViewDialog> {
   }
 
   Future<void> _save(List<ChartPreset> named) async {
+    // One save at a time: the keyboard's submit stays live while the
+    // buttons are disabled, and a second one would make a second preset.
+    if (_saving) return;
     final target = named.where((preset) => preset.id == _targetId).firstOrNull;
     final name = _replace ? null : validChartPresetName(_name.text);
     if (!_replace && name == null) {
@@ -70,10 +73,21 @@ class _SaveChartViewDialogState extends ConsumerState<_SaveChartViewDialog> {
     final container = ProviderScope.containerOf(context, listen: false);
     final navigator = Navigator.of(context);
     final legend = container.read(profileLegendProvider.notifier);
-    final values = chartPresetValuesOfLegend(
-      container.read(profileLegendProvider),
+    final chart = container.read(profileLegendProvider);
+    final shown = chartPresetValuesOfLegend(
+      chart,
       fallbackAxis: container.read(settingsProvider).defaultRightAxisMetric,
     );
+    // Replacing the preset the chart was loaded from, with no axis picked
+    // on the chart, keeps an axis a newer version stored: what the chart
+    // drew in its place is not the diver's choice.
+    final values =
+        _replace &&
+            target != null &&
+            chart.presetId == target.id &&
+            chart.rightAxisMetric == null
+        ? shown.keepingUnreadableAxisOf(target.values)
+        : shown;
     final repository = container.read(chartPresetRepositoryProvider);
 
     setState(() {
@@ -183,7 +197,7 @@ class _SaveChartViewDialogState extends ConsumerState<_SaveChartViewDialog> {
                     onChanged: (_) {
                       if (_nameRefused) setState(() => _nameRefused = false);
                     },
-                    onSubmitted: (_) => _save(named),
+                    onSubmitted: _saving ? null : (_) => _save(named),
                   ),
                 ),
               RadioListTile<bool>(

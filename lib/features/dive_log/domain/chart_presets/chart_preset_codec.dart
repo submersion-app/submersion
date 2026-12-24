@@ -27,7 +27,9 @@ typedef DecodedChartPresetConfig = ({
 /// It never throws. A switch the config does not hold reads as [builtIn]'s
 /// value, so a metric added later needs no rewrite of stored presets, and
 /// so does anything that cannot be read at all. A rule holding a key or a
-/// value this build does not know is [ChartPresetRule.unreadable]. [raw] is
+/// value this build does not know is [ChartPresetRule.unreadable], and a
+/// right axis metric it does not know is [ChartPresetValues.axisUnreadable]:
+/// the chart draws with [builtIn]'s, and the stored one is kept. [raw] is
 /// the config as stored, for [encodeChartPresetConfig] to write back on top
 /// of.
 DecodedChartPresetConfig decodeChartPresetConfig(
@@ -49,6 +51,9 @@ DecodedChartPresetConfig decodeChartPresetConfig(
       ? stored
       : const <String, dynamic>{};
   final axisName = parsed['rightAxisMetric'];
+  final axis = ProfileRightAxisMetric.values
+      .where((m) => m.name == axisName)
+      .firstOrNull;
   final values = ChartPresetValues(
     switches: {
       for (final s in ChartPresetSwitch.values)
@@ -57,10 +62,9 @@ DecodedChartPresetConfig decodeChartPresetConfig(
           _ => builtIn[s],
         },
     },
-    rightAxisMetric: ProfileRightAxisMetric.values.firstWhere(
-      (m) => m.name == axisName,
-      orElse: () => builtIn.rightAxisMetric,
-    ),
+    rightAxisMetric: axis ?? builtIn.rightAxisMetric,
+    // A name is stored and this build has no metric by it.
+    axisUnreadable: axis == null && axisName is String,
   );
   return (values: values, rule: _decodeRule(parsed), raw: parsed);
 }
@@ -101,7 +105,9 @@ ChartPresetRule _decodeRule(Map<String, dynamic> config) {
 
 /// Writes [values] and [rule] as a preset's `config`, on top of [raw] (the
 /// config as it was read), so the keys this build does not know are kept.
-/// An unreadable [rule] is written back as it was stored.
+/// An unreadable [rule] is written back as it was stored, and so is a right
+/// axis metric this build could not read: a write that changes a switch or
+/// the rule must not replace it with the one this build drew in its place.
 String encodeChartPresetConfig(
   ChartPresetValues values,
   ChartPresetRule rule, {
@@ -109,6 +115,7 @@ String encodeChartPresetConfig(
 }) {
   final storedValues = raw['values'];
   final storedVersion = raw['v'];
+  final storedAxis = raw['rightAxisMetric'];
   return jsonEncode({
     ...raw,
     // A newer build's version stands: this build only rewrote what it knows.
@@ -119,7 +126,9 @@ String encodeChartPresetConfig(
       if (storedValues is Map<String, dynamic>) ...storedValues,
       for (final s in ChartPresetSwitch.values) s.storageKey: values[s],
     },
-    'rightAxisMetric': values.rightAxisMetric.name,
+    'rightAxisMetric': values.axisUnreadable && storedAxis is String
+        ? storedAxis
+        : values.rightAxisMetric.name,
     'rule': rule.unreadable && raw.containsKey('rule')
         ? raw['rule']
         : _encodeRule(rule),

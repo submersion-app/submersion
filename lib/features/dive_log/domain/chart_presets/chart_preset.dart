@@ -32,44 +32,71 @@ class ChartPresetValues {
   const ChartPresetValues({
     required this.switches,
     required this.rightAxisMetric,
+    this.axisUnreadable = false,
   });
 
   /// Always holds every [ChartPresetSwitch].
   final Map<ChartPresetSwitch, bool> switches;
   final ProfileRightAxisMetric rightAxisMetric;
 
+  /// The stored right axis metric is one this build does not know (a newer
+  /// build wrote it). [rightAxisMetric] is then the built-in one, to draw
+  /// with, and the stored one is kept as it was until the diver picks an
+  /// axis this build can write.
+  final bool axisUnreadable;
+
   bool operator [](ChartPresetSwitch s) => switches[s] ?? false;
 
   /// How many switches are on.
   int get shownCount => switches.values.where((on) => on).length;
 
+  /// A copy with [switches] or [rightAxisMetric] replaced. Naming an axis
+  /// is picking one, which ends [axisUnreadable].
   ChartPresetValues copyWith({
     Map<ChartPresetSwitch, bool>? switches,
     ProfileRightAxisMetric? rightAxisMetric,
   }) => ChartPresetValues(
     switches: switches ?? this.switches,
     rightAxisMetric: rightAxisMetric ?? this.rightAxisMetric,
+    axisUnreadable: rightAxisMetric == null && axisUnreadable,
   );
 
   ChartPresetValues withSwitch(ChartPresetSwitch s, bool on) =>
       ChartPresetValues(
         switches: {...switches, s: on},
         rightAxisMetric: rightAxisMetric,
+        axisUnreadable: axisUnreadable,
       );
 
+  /// The diver picked [metric], which replaces an axis this build could
+  /// not read, even when it is the metric that stood in for it.
   ChartPresetValues withRightAxisMetric(ProfileRightAxisMetric metric) =>
       ChartPresetValues(switches: switches, rightAxisMetric: metric);
+
+  /// These values with the stored axis kept as it is, when [stored] holds
+  /// one this build cannot read. For a write that carries the whole chart
+  /// but in which the diver chose no axis.
+  ChartPresetValues keepingUnreadableAxisOf(ChartPresetValues stored) =>
+      stored.axisUnreadable
+      ? ChartPresetValues(
+          switches: switches,
+          rightAxisMetric: stored.rightAxisMetric,
+          axisUnreadable: true,
+        )
+      : this;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is ChartPresetValues &&
           rightAxisMetric == other.rightAxisMetric &&
+          axisUnreadable == other.axisUnreadable &&
           ChartPresetSwitch.values.every((s) => this[s] == other[s]);
 
   @override
   int get hashCode => Object.hash(
     rightAxisMetric,
+    axisUnreadable,
     Object.hashAll([for (final s in ChartPresetSwitch.values) this[s]]),
   );
 }
