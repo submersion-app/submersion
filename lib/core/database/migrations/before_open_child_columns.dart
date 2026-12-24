@@ -209,5 +209,9 @@ extension BeforeOpenChildColumns on AppDatabase {
     // v441: dives.weather_conditions (issue #5578). Every dive read selects
     // the whole row.
     await _assertDiveWeatherConditionsColumn();
+
+    // v480: pre_dive_session_items.reconfirmed_at and recheck_failed_at
+    // (issue #6075). Every run step read selects the whole row.
+    await _assertSessionItemRecheckColumns();
   }
 }

@@ -220,6 +220,72 @@ void main() {
     );
   });
 
+  // The full-size viewer stands a thumbnail in for a photo still loading
+  // (issue #3338). It draws no tile itself, so it cannot know the width one
+  // was decoded at.
+  test(
+    'cachedThumbnail finds a decoded thumbnail whatever its width',
+    () async {
+      final memo = MediaTileImageMemo();
+      final file = fileNamed('t1.jpg');
+      memo.remember(item('m1'), thumbnail: true, cacheWidth: 600, file: file);
+      await seed(file, 600);
+
+      expect(
+        memo.cachedThumbnail(item('m1')),
+        MediaTileImageMemo.providerFor(file, 600),
+      );
+    },
+  );
+
+  test('cachedThumbnail prefers the largest still in memory', () async {
+    final memo = MediaTileImageMemo();
+    final file = fileNamed('t1.jpg');
+    for (final width in [600, 1200, 200]) {
+      memo.remember(item('m1'), thumbnail: true, cacheWidth: width, file: file);
+    }
+    await seed(file, 200);
+    await seed(file, 600);
+
+    expect(
+      memo.cachedThumbnail(item('m1')),
+      MediaTileImageMemo.providerFor(file, 600),
+    );
+  });
+
+  test('cachedThumbnail ignores a full-size image', () async {
+    final memo = MediaTileImageMemo();
+    final file = fileNamed('full.jpg');
+    memo.remember(
+      item('m1'),
+      thumbnail: false,
+      cacheWidth: 2400,
+      file: file,
+      longEdge: true,
+    );
+    await seed(file, 2400, longEdge: true);
+
+    expect(memo.cachedThumbnail(item('m1')), isNull);
+  });
+
+  test('cachedThumbnail ignores a row pointing somewhere else now', () async {
+    final memo = MediaTileImageMemo();
+    final file = fileNamed('t1.jpg');
+    memo.remember(item('m1'), thumbnail: true, cacheWidth: 600, file: file);
+    await seed(file, 600);
+
+    expect(
+      memo.cachedThumbnail(
+        item('m1', localPath: p.join(Directory.systemTemp.path, 'moved.jpg')),
+      ),
+      isNull,
+    );
+  });
+
+  test('cachedThumbnail offers nothing for a row it has not seen', () {
+    expect(MediaTileImageMemo().cachedThumbnail(item('m1')), isNull);
+  });
+
   test('evictItems takes the decoded images out of memory and forgets the '
       'items', () async {
     final memo = MediaTileImageMemo();
