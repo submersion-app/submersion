@@ -77,6 +77,7 @@ The itinerary has one entry per day. If a trip has none yet, **Generate itinerar
 - **Day Type**: **Dive Day**, **Travel**, **Rest**, **Sea Day**, **Port Day**, **Embark**, or **Disembark**.
 - **Planned dives**: how many dives you plan that day.
 - **Location** or **Port / Anchorage**, and **Notes**.
+- **Return Flight**: the time you fly home. It is on the last day, or on the day the flight leaves, and it is the same flight as in the trip's details, so setting it in one place sets it in both. The day shows when the flight departs. To change its date, edit the trip's details.
 
 ### Gear
 

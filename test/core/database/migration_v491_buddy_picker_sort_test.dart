@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v479: diver_settings gains buddy_picker_sort, the order the diver
+/// Schema v491: diver_settings gains buddy_picker_sort, the order the diver
 /// left the Select Buddies sheet in (issue #6026). Nullable, no backfill:
 /// null reads as the sheet's starting order.
 void main() {
@@ -34,32 +34,32 @@ void main() {
               .getSingle())
           .read<String?>('buddy_picker_sort');
 
-  test('v479 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(479));
-    expect(AppDatabase.migrationVersions, contains(479));
+  test('v491 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(491));
+    expect(AppDatabase.migrationVersions, contains(491));
     expect(
-      AppDatabase.migrationStepCount(478),
-      AppDatabase.migrationStepCount(479) + 1,
+      AppDatabase.migrationStepCount(490),
+      AppDatabase.migrationStepCount(491) + 1,
     );
   });
 
   test('the column is additive and did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(479));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(491));
   });
 
-  test('upgrade from 478 adds the column, unset', () async {
-    final db = AppDatabase(dbAt(478));
+  test('upgrade from 490 adds the column, unset', () async {
+    final db = AppDatabase(dbAt(490));
     addTearDown(db.close);
     expect(await pickerSort(db), isNull);
   });
 
-  test('beforeOpen heals a database already at v479 that lacks it', () async {
-    final db = AppDatabase(dbAt(479));
+  test('beforeOpen heals a database already at v491 that lacks it', () async {
+    final db = AppDatabase(dbAt(491));
     addTearDown(db.close);
     expect(await pickerSort(db), isNull);
   });
 
-  for (final version in [478, 479]) {
+  for (final version in [490, 491]) {
     test('a saved order survives an open from v$version', () async {
       final db = AppDatabase(dbAt(version, withColumn: true));
       addTearDown(db.close);
