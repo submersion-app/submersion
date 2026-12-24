@@ -198,6 +198,15 @@ const List<DiverDeleteStep> diverTripAndSiteSteps = [
   // The diver's own cost lines, and every profile's lines on the diver's
   // trips (issue #5286); the trip side would otherwise be left pointing at
   // a deleted trip.
+  // Their dives' links go first (issue #5959): they would cascade, which
+  // logs nothing.
+  (
+    table: 'trip_cost_dives',
+    entityType: 'tripCostDives',
+    where:
+        'trip_cost_id IN (SELECT id FROM trip_costs '
+        'WHERE diver_id = ?1 OR $_ofDiverTrips)',
+  ),
   (
     table: 'trip_costs',
     entityType: 'tripCosts',

@@ -40,6 +40,7 @@ void main() {
     'trip_courses': 'tripCourses',
     'site_type_dive_types': 'siteTypeDiveTypes',
     'trip_costs': 'tripCosts',
+    'trip_cost_dives': 'tripCostDives',
     'trip_cylinders': 'tripCylinders',
     'trip_cylinder_events': 'tripCylinderEvents',
     'checklist_templates': 'checklistTemplates',

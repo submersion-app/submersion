@@ -270,12 +270,13 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TripDayWeather,
     // A trip's site wish list (v409)
     TripSiteWishes,
-    // The courses taken on a trip (v469, issue #5913)
+    // The courses taken on a trip (v478, issue #5913)
     TripCourses,
     // The diver's site type to dive type mapping (v422, issue #2026)
     SiteTypeDiveTypes,
     // Trip cost lines (v414, issue #5286)
     TripCosts,
+    TripCostDives,
     ChecklistTemplates,
     // Multiple checklists per trip (v336, issue #3356)
     TripChecklists,
@@ -392,7 +393,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 469;
+  static const int currentSchemaVersion = 478;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2223,10 +2224,15 @@ class AppDatabase extends _$AppDatabase {
     // not move. Numbered 468: open #6014, #6043, #6045, #6048 and #6065
     // claim 463, #6018 464, #6064 466 and #6070 467.
     468,
-    // v469: trip_courses, the courses a diver takes on a trip and the days
+    // v477: trip_costs.dives_each and course_id, and trip_cost_dives, the
+    // dives that used a cost line (issue #5959). Nullable columns and a new
+    // synced table; the floor does not move. Renumbered from 467 as main
+    // passed it (#6066); numbered 477: open PRs claim 469 to 476.
+    477,
+    // v478: trip_courses, the courses a diver takes on a trip and the days
     // they run (issue #5913). A new synced table; the floor does not move.
-    // Numbered 469: open #6064 claims 466, and #6065 and #6070 467.
-    469,
+    // Renumbered from 469 as main passed it (#6070).
+    478,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

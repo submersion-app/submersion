@@ -28,6 +28,8 @@ import 'package:submersion/features/courses/presentation/editing/course_edit_car
 import 'package:submersion/features/courses/presentation/editing/course_requirements_sitting.dart';
 import 'package:submersion/features/courses/presentation/editing/course_trips_sitting.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
+import 'package:submersion/features/courses/presentation/providers/course_trip_cost_providers.dart';
+import 'package:submersion/features/courses/presentation/widgets/course_trip_cost_row.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_certification_thumbnail.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_requirements_section.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_trips_builder.dart';
@@ -252,7 +254,10 @@ class _CourseDetailContent extends ConsumerWidget {
           _framed(CourseCardId.status, _buildStatusCard(context, ref)),
           const SizedBox(height: 16),
 
-          _framed(CourseCardId.details, _buildDetailsCard(context, formatter)),
+          _framed(
+            CourseCardId.details,
+            _buildDetailsCard(context, ref, formatter),
+          ),
           const SizedBox(height: 16),
 
           if (_showsInstructor()) ...[

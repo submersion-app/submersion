@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' show Variable;
 
 import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/features/agent_access/data/documents/training_documents.dart';
+import 'package:submersion/features/agent_access/data/documents/trip_documents.dart';
 import 'package:submersion/features/agent_access/data/records/record_entity.dart';
 import 'package:submersion/features/agent_access/data/records/record_reader.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
@@ -186,6 +187,20 @@ List<RecordEntry> trainingEntries(RecordRepositories r) => [
       (c) => c.id,
     ),
     document: courseDocument,
+    // The reading profile's lines only: another's money is never read.
+    extraFields: (ids, load) async {
+      final lines = await r.tripCosts.getCourseLines();
+      return {
+        for (final id in ids)
+          id: {
+            'trip_costs': [
+              for (final line in lines)
+                if (line.courseId == id && line.diverId == load.diverId)
+                  courseTripCostDocument(line),
+            ],
+          },
+      };
+    },
     summaryKeys: const ['name', 'agency', 'start_date', 'completion_date'],
     blocks: {
       'requirements': (course, _) async => [

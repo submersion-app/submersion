@@ -14,7 +14,7 @@
 
 ## Global constraints
 
-- Schema rung **469** (main holds 465; open PRs claim 466 to 468). Re-check main and every open PR before the first push and renumber if taken. The compatibility floor does not move.
+- Schema rung **478** (main holds 477; renumbered from 469 as main passed it). Re-check main and every open PR before the first push and renumber if taken. The compatibility floor does not move.
 - `days` is a sorted JSON array of `YYYY-MM-DD` text without repeats; null means none chosen. Text that cannot be read counts as none.
 - Only the active diver's courses are shown or written. Another diver's links are never changed by a Save.
 - An undived plan never puts a course on a trip.
@@ -40,17 +40,17 @@
 - Create: `lib/core/database/tables/trip_course_tables.dart`, `lib/core/database/migrations/helpers/trip_course_migrations.dart`
 - Modify: `lib/core/database/database.dart` (import, export, table list, `migrationVersions`, `currentSchemaVersion`), `lib/core/database/migrations/app_database_migrations.dart` (part), `lib/core/database/migrations/ladder/rungs_v454_onward.dart`, `lib/core/database/migrations/before_open_table_backstops.dart`, `lib/core/database/change_log/change_log_policy.dart` (`tracked`, parent `trips` by `trip_id`), `lib/features/divers/data/repositories/diver_delete_steps.dart`
 - Regenerate: `build_runner`, `dart run tool/generate_sql_column_notes.dart`
-- Test: `test/core/database/migration_v469_trip_courses_test.dart`
+- Test: `test/core/database/migration_v478_trip_courses_test.dart`
 
 **Interfaces:**
 - Produces: `class TripCourses extends Table` with `@DataClassName('TripCourseRow')`; columns `id`, `tripId`, `courseId`, `days` (nullable text), `createdAt`, `updatedAt`, `hlc`; unique `{tripId, courseId}`; `Future<void> _assertTripCoursesTable()`.
 
 - [ ] **Step 1: Write the failing test**, as `migration_v409_trip_site_wishes_test.dart`:
-  - `v469 is in the migration ladder`: `migrationVersions` contains 469, `minimumCompatibleSchemaVersion` is not 469.
+  - `v478 is in the migration ladder`: `migrationVersions` contains 478, `minimumCompatibleSchemaVersion` is not 478.
   - `a fresh database has the table and its columns`: `{id, trip_id, course_id, days, created_at, updated_at, hlc}`; foreign keys `{trips: CASCADE, courses: CASCADE}`.
   - `a course is on a trip once`: a second row for the pair throws.
   - `an older database gains the table`: open at 462 with the table dropped, reopen, table exists.
-- [ ] **Step 2: Run it.** `flutter test test/core/database/migration_v469_trip_courses_test.dart`. Expected: fails to compile or finds no table.
+- [ ] **Step 2: Run it.** `flutter test test/core/database/migration_v478_trip_courses_test.dart`. Expected: fails to compile or finds no table.
 - [ ] **Step 3: Add the table, rung, backstop, change log entries and the diver delete step.** The delete step's `where`: `'$_ofDiverTrips OR course_id IN (SELECT id FROM courses WHERE diver_id = ?1)'`, placed before the courses and trips steps.
 - [ ] **Step 4: Run build_runner (unfiltered) and the column notes generator, then the test.** Expected: PASS.
 - [ ] **Step 5: Commit.** `feat(trips): add the trip_courses table`
@@ -297,5 +297,5 @@ New strings: `courses_trips_add` "Add trip"; `courses_trips_alreadyAdded` "Alrea
 
 - [ ] **Step 1: Document** adding a course to a trip, choosing its days, and that logged dives link the two by themselves. Run `python3.14 scripts/checks/check_docs_links.py`. Expected: all ok.
 - [ ] **Step 2: Check the branch.** `dart format .` changes nothing, `flutter analyze` reports no issues, and every test file this plan added or changed passes, with the date and day tests also under `TZ=Australia/Sydney`.
-- [ ] **Step 3: Re-check the schema number** against `origin/main` and every open PR's diff; renumber if 469 is taken.
+- [ ] **Step 3: Re-check the schema number** against `origin/main` and every open PR's diff; renumber if 478 is taken.
 - [ ] **Step 4: Commit.** `docs(user): courses on trips`

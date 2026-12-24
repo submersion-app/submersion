@@ -742,9 +742,23 @@ void main() {
               updatedAt: stale,
             ),
           );
+      // The line's dive belongs to no profile, so the diver's own dives do
+      // not take the link with them.
+      await insertDive('dive-kept', null);
+      await db
+          .into(db.tripCostDives)
+          .insert(
+            TripCostDivesCompanion.insert(
+              id: 'cost-dive-a',
+              tripCostId: 'cost-a',
+              diveId: 'dive-kept',
+              createdAt: stale,
+            ),
+          );
       return [
         ('trips', 'trips', 'trip-a'),
         ('trip_costs', 'tripCosts', 'cost-a'),
+        ('trip_cost_dives', 'tripCostDives', 'cost-dive-a'),
       ];
     },
     "a course on another diver's trip": () async {

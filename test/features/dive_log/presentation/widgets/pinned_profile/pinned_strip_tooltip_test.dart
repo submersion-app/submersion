@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart.dart'
     show TooltipRow;
 import 'package:submersion/features/dive_log/presentation/widgets/pinned_profile/pinned_strip_tooltip.dart';
-import 'package:submersion/features/dive_log/presentation/widgets/profile_cursor_tooltip.dart';
 
 void main() {
   group('pinnedTooltipLeft', () {
@@ -73,6 +73,11 @@ void main() {
     final box = tester.widget<DecoratedBox>(
       find.byKey(const ValueKey('pinnedTooltipBox')),
     );
-    expect((box.decoration as BoxDecoration).color, tooltipBackgroundColor);
+    final decoration = box.decoration as BoxDecoration;
+    expect(decoration.color, ChartTooltipColors.background);
+    expect(
+      (decoration.border! as Border).top.color,
+      ChartTooltipColors.outline,
+    );
   });
 }

@@ -81,6 +81,35 @@ Map<String, Object?> tripCostDocument(TripCost c) => {
   'status': c.status.name,
   'paid_on': calendarDate(c.paidOn),
   'notes': c.notes,
+  'dives_each': c.divesEach,
+  'dives_covered': c.divesCovered,
+  'dive_ids': c.diveIds,
+  'dive_share': c.diveShare,
+  'course_id': c.courseId,
+};
+
+/// The cost line a dive is on, as its document names it (issue #5959). While
+/// `status` is paid, `share` is what the dive cost and its own `cost` is not
+/// counted.
+Map<String, Object?> divePackageCostDocument(TripCost c) => {
+  'trip_cost_id': c.id,
+  'trip_id': c.tripId,
+  'description': c.description,
+  'status': c.status.name,
+  'share': c.diveShare,
+  'currency': c.currency,
+};
+
+/// A cost line that pays for a course, as the course's document names it.
+/// While any is paid, those are what the course cost and its own `cost` is
+/// not counted.
+Map<String, Object?> courseTripCostDocument(TripCost c) => {
+  'trip_cost_id': c.id,
+  'trip_id': c.tripId,
+  'description': c.description,
+  'status': c.status.name,
+  'total': c.total,
+  'currency': c.currency,
 };
 
 Map<String, Object?> liveaboardDetailsDocument(LiveaboardDetails l) => {
