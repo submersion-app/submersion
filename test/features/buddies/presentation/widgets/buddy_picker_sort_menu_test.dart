@@ -86,18 +86,32 @@ void main() {
     expect(find.byType(MenuItemButton), findsNothing);
   });
 
+  // A menu too wide for the screen is clipped without an error, so these
+  // measure where it lands.
   for (final code in ['de', 'es', 'ar']) {
-    testWidgets('the longest labels fit a 320 px phone in $code', (
-      tester,
-    ) async {
-      tester.view.devicePixelRatio = 1;
-      tester.view.physicalSize = const Size(320, 600);
-      addTearDown(tester.view.reset);
-      await pump(tester, locale: Locale(code));
-      await tester.tap(find.byType(TextButton));
-      await tester.pumpAndSettle();
-      expect(find.byType(MenuItemButton), findsNWidgets(3));
-      expect(tester.takeException(), isNull);
-    });
+    for (final textScale in [1.0, 2.0, 3.0]) {
+      testWidgets('the menu stays on a 320 px phone in $code at $textScale x '
+          'text', (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(320, 900);
+        tester.platformDispatcher.textScaleFactorTestValue = textScale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pump(tester, locale: Locale(code));
+        await tester.tap(find.byType(TextButton));
+        await tester.pumpAndSettle();
+
+        final options = find.byType(MenuItemButton);
+        expect(options, findsNWidgets(3));
+        for (final part in [options, find.byIcon(Icons.check)]) {
+          for (var i = 0; i < part.evaluate().length; i++) {
+            final rect = tester.getRect(part.at(i));
+            expect(rect.left, greaterThanOrEqualTo(0));
+            expect(rect.right, lessThanOrEqualTo(320));
+          }
+        }
+        expect(tester.takeException(), isNull);
+      });
+    }
   }
 }

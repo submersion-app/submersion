@@ -36,6 +36,9 @@ class BuddyPickerSortMenu extends StatelessWidget {
       // A tap to close the menu does not also press the row under it, or
       // close the sheet and lose the buddies picked so far.
       consumeOutsideTap: true,
+      // Keeps the menu on the screen: with large text its labels wrap, where
+      // they would run off the edge and take the check mark with them.
+      crossAxisUnconstrained: false,
       menuChildren: [
         for (final field in _fields)
           MergeSemantics(
