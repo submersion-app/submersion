@@ -148,9 +148,12 @@ simply prefer margin.
 Dive times are kept as the clock showed them, without a time zone. Submersion
 reads them both in the zone of the dive's position (or of its site) and in your
 device's current zone, and counts from the later of the two. A flight east
-therefore takes nothing off your no-fly time, and neither does a phone that was
-still on home time when you surfaced. After a flight west, the countdown can run
-too long by the hours between the zones. A dive with no position is read in your
+therefore takes nothing off your no-fly time. After a flight west, the countdown
+can run too long by the hours between the zones.
+
+If you time a dive with your phone, set the phone to local time first. A dive
+timed on home time counts correctly only until the phone changes to local time,
+and can then show too little no-fly time. A dive with no position is read in your
 device's zone alone, so give it a site with a position before you fly across
 time zones.
 
