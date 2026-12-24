@@ -137,6 +137,14 @@ extension RungsFromV454 on AppDatabase {
     if (from < 520) await _assertTripCoursesTable();
     if (from < 520) await reportProgress();
 
+    // v533 (issue #5838): transmitters.on_rental_cylinders, whether the
+    // diver moves a transmitter between rented cylinders. Not null, default
+    // false, no backfill, re-asserted in beforeOpen. The floor does not
+    // move. Renumbered from 475 and then 492 as main passed them: a
+    // database past a rung never runs it.
+    if (from < 533) await _assertTransmitterRentalCylindersColumn();
+    if (from < 533) await reportProgress();
+
     // v560 (issue #5504): chart_presets, a diver's named dive profile chart
     // presets. A new synced table, re-asserted in beforeOpen. The floor
     // does not move. Renumbered from 477 and then 494 as main passed them.

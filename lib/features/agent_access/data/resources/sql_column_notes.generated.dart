@@ -885,6 +885,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'transmitters': {
     'is_configured': 'Whether the diver configured this entry',
+    'on_rental_cylinders': 'Whether the diver moves this transmitter between rented cylinders',
     'tank_material': 'TankMaterial.name',
     'tank_role': 'TankRole.name',
     'transmitter_equipment_id': 'The transmitter gear item this entry is (condition phase 3b, v206), beside equipmentId, the cylinder it feeds',

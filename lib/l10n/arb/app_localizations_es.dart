@@ -15745,6 +15745,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'De repuesto';
 
   @override
+  String get enum_equipmentStatus_rental => 'De alquiler';
+
+  @override
   String get enum_equipmentStatus_wanted => 'Deseado';
 
   @override
@@ -18388,6 +18391,10 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'Estado';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'Equipo con el que buceas pero que no es tuyo. No tiene intervalos de mantenimiento, ubicación ni datos de compra.';
 
   @override
   String get equipment_edit_tagsLabel => 'Etiquetas';
@@ -65043,6 +65050,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get transmitters_noCylinder => 'Ninguna botella configurada';
 
   @override
+  String get transmitters_onRentalCylinders => 'En botellas de alquiler';
+
+  @override
   String get transmitters_section_noKey =>
       'Aún no hay número de serie ni canal. Añade el que tu ordenador de buceo indica para este transmisor.';
 
@@ -65159,6 +65169,14 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'La botella cuya presión reporta este transmisor';
+
+  @override
+  String get transmitters_field_onRentalCylinders =>
+      'Se usa en botellas de alquiler';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'Para un transmisor que pasas de una botella alquilada a otra. Cuenta como configurado.';
 
   @override
   String get transmitters_field_material => 'Material';

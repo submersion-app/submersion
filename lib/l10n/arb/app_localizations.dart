@@ -24705,6 +24705,12 @@ abstract class AppLocalizations {
   /// **'Spare'**
   String get enum_equipmentStatus_spare;
 
+  /// No description provided for @enum_equipmentStatus_rental.
+  ///
+  /// In en, this message translates to:
+  /// **'Rental'**
+  String get enum_equipmentStatus_rental;
+
   /// No description provided for @enum_equipmentStatus_wanted.
   ///
   /// In en, this message translates to:
@@ -29033,6 +29039,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Status'**
   String get equipment_edit_statusLabel;
+
+  /// Gear editor: helper text under the Status field while Rental is selected
+  ///
+  /// In en, this message translates to:
+  /// **'Gear you dive but don\'t own. It has no service clocks, location or purchase details.'**
+  String get equipment_edit_statusRentalHelper;
 
   /// No description provided for @equipment_edit_tagsLabel.
   ///
@@ -101170,6 +101182,12 @@ abstract class AppLocalizations {
   /// **'No cylinder set up'**
   String get transmitters_noCylinder;
 
+  /// Transmitter lines: the transmitter is used on rented cylinders, in place of a cylinder's name
+  ///
+  /// In en, this message translates to:
+  /// **'On rental cylinders'**
+  String get transmitters_onRentalCylinders;
+
   /// No description provided for @transmitters_section_noKey.
   ///
   /// In en, this message translates to:
@@ -101349,6 +101367,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The cylinder this transmitter reports pressure for'**
   String get transmitters_field_gear_subtitle;
+
+  /// Transmitter key editor: switch for a transmitter the diver moves between rented cylinders
+  ///
+  /// In en, this message translates to:
+  /// **'Used on rental cylinders'**
+  String get transmitters_field_onRentalCylinders;
+
+  /// Transmitter key editor: caption under the rental cylinders switch
+  ///
+  /// In en, this message translates to:
+  /// **'For a transmitter you move between rented cylinders. It counts as set up.'**
+  String get transmitters_field_onRentalCylinders_subtitle;
 
   /// No description provided for @transmitters_field_material.
   ///
