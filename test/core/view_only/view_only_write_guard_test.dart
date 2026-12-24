@@ -120,6 +120,15 @@ void main() {
     expect(rows, hasLength(2));
   });
 
+  test('a read that opens with a comment is still a read', () async {
+    final rows = await db.customSelect("""
+        -- stats-scope-exempt: shows what the diver's list shows
+        /* and; another */
+        SELECT name FROM buddies
+        """).get();
+    expect(rows, hasLength(1));
+  });
+
   test('trusted code writes, in transactions and batches too', () async {
     await trustedWrites(TrustedWriter.sync, () async {
       await db.transaction(() async {

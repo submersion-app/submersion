@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/trips/presentation/widgets/maps/trip_plan_map_banner.dart';
 import 'package:submersion/features/trips/domain/entities/trip_story.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
@@ -72,7 +73,7 @@ class TripPrepareOverview extends StatelessWidget {
         if (showMap)
           TripPlanMapBanner(
             trip: trip,
-            onAddSites: tabRows
+            onAddSites: tabRows && offersLogbookChanges
                 ? () => _openTab(context, TripDetailTab.dives)
                 : null,
           ),

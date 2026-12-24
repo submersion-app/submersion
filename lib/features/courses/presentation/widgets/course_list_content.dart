@@ -812,7 +812,7 @@ class _CourseListContentState extends ConsumerState<CourseListContent> {
         // Hidden beside an open form: it reads as the form's submit button
         // but only reopens the create form (issue #3192).
         if (filter.status == CourseStatusFilter.all &&
-            !MasterDetailFormScope.isFormOpenOf(context)) ...[
+            !MasterDetailFormScope.hidesCreateOf(context)) ...[
           const SizedBox(height: 24),
           FilledButton.icon(
             onPressed: () {

@@ -5,6 +5,7 @@ import 'package:uuid/uuid.dart';
 import 'package:submersion/core/constants/gas_mix_display.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config.dart';
 import 'package:submersion/features/cylinder_configs/domain/entities/cylinder_config_item.dart';
 import 'package:submersion/features/cylinder_configs/domain/services/dive_tank_config_adapter.dart';
@@ -134,41 +135,42 @@ class PlanSavedTanksBar extends ConsumerWidget {
                 const SizedBox(height: 4),
                 // Side by side when the pane is wide enough, stacked when it
                 // is not: the editor pane can be narrower than two buttons.
-                OverflowBar(
-                  alignment: MainAxisAlignment.spaceBetween,
-                  overflowAlignment: OverflowBarAlignment.start,
-                  spacing: 8,
-                  children: [
-                    // One tank at a time: the diver picks which of the plan's
-                    // tanks to keep, then names it.
-                    PopupMenuButton<DiveTank>(
-                      enabled: planTanks.isNotEmpty,
-                      tooltip: l10n.divePlanner_savedTanks_save,
-                      onSelected: (tank) => _saveTank(context, ref, tank),
-                      itemBuilder: (context) => [
-                        for (final tank in planTanks)
-                          PopupMenuItem<DiveTank>(
-                            value: tank,
-                            child: Text(
-                              '${tank.name ?? tank.gasMix.localizedName(l10n)} · '
-                              '${tank.gasMix.localizedName(l10n)} · '
-                              '${units.formatTankVolume(tank.volume, tank.workingPressure)}',
-                            ),
-                          ),
-                      ],
-                      child: _MenuLabel(
-                        icon: Icons.save_outlined,
-                        text: l10n.divePlanner_savedTanks_save,
+                if (offersLogbookChanges)
+                  OverflowBar(
+                    alignment: MainAxisAlignment.spaceBetween,
+                    overflowAlignment: OverflowBarAlignment.start,
+                    spacing: 8,
+                    children: [
+                      // One tank at a time: the diver picks which of the plan's
+                      // tanks to keep, then names it.
+                      PopupMenuButton<DiveTank>(
                         enabled: planTanks.isNotEmpty,
+                        tooltip: l10n.divePlanner_savedTanks_save,
+                        onSelected: (tank) => _saveTank(context, ref, tank),
+                        itemBuilder: (context) => [
+                          for (final tank in planTanks)
+                            PopupMenuItem<DiveTank>(
+                              value: tank,
+                              child: Text(
+                                '${tank.name ?? tank.gasMix.localizedName(l10n)} · '
+                                '${tank.gasMix.localizedName(l10n)} · '
+                                '${units.formatTankVolume(tank.volume, tank.workingPressure)}',
+                              ),
+                            ),
+                        ],
+                        child: _MenuLabel(
+                          icon: Icons.save_outlined,
+                          text: l10n.divePlanner_savedTanks_save,
+                          enabled: planTanks.isNotEmpty,
+                        ),
                       ),
-                    ),
-                    TextButton(
-                      onPressed: () =>
-                          context.push('/equipment/cylinder-configs'),
-                      child: Text(l10n.divePlanner_savedTanks_manage),
-                    ),
-                  ],
-                ),
+                      TextButton(
+                        onPressed: () =>
+                            context.push('/equipment/cylinder-configs'),
+                        child: Text(l10n.divePlanner_savedTanks_manage),
+                      ),
+                    ],
+                  ),
               ],
             ),
           ),

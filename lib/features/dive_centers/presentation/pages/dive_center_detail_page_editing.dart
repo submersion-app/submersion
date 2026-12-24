@@ -216,7 +216,7 @@ mixin _DiveCenterDetailPageEditing
         }
         if (value == 'delete') _requestDelete(context, center);
       },
-      itemBuilder: (context) => [
+      itemBuilder: (context) => logbookMenuEntries([
         changeLogHistoryMenuItem(
           context,
           rootTable: 'dive_centers',
@@ -242,7 +242,7 @@ mixin _DiveCenterDetailPageEditing
             ],
           ),
         ),
-      ],
+      ]),
     );
   }
 

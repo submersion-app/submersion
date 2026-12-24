@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.dart';
 import 'package:submersion/features/pre_dive/domain/models/pre_dive_session_filter.dart';
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
@@ -133,11 +134,13 @@ class PreDiveSessionsPage extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showStartSessionSheet(context),
-        icon: const Icon(Icons.play_arrow),
-        label: Text(l10n.preDive_sessions_start),
-      ),
+      floatingActionButton: !offersLogbookChanges
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => showStartSessionSheet(context),
+              icon: const Icon(Icons.play_arrow),
+              label: Text(l10n.preDive_sessions_start),
+            ),
       body: sessions == null
           ? Center(
               child: sessionsAsync.hasError

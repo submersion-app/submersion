@@ -8,6 +8,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/log_failure.dart';
 import 'package:submersion/core/utils/share_anchor.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/planner/data/services/plan_file_codec.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
@@ -24,6 +25,7 @@ import 'package:submersion/features/planner/presentation/widgets/plan_export_fil
 import 'package:submersion/features/planner/presentation/widgets/plan_name_dialog.dart';
 import 'package:submersion/features/planner/presentation/widgets/saved_series_dive_lines.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/sheet_messenger_scope.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
@@ -338,18 +340,19 @@ class _PlanTile extends ConsumerWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          IconButton(
-            icon: const Icon(Icons.delete_outline),
-            color: Theme.of(context).colorScheme.error,
-            tooltip: context.l10n.common_action_delete,
-            onPressed: () => _confirmAndDeletePlan(
-              context,
-              ref,
-              summary.id,
-              summary.name,
-              seriesId: seriesId,
+          if (offersLogbookChanges)
+            IconButton(
+              icon: const Icon(Icons.delete_outline),
+              color: Theme.of(context).colorScheme.error,
+              tooltip: context.l10n.common_action_delete,
+              onPressed: () => _confirmAndDeletePlan(
+                context,
+                ref,
+                summary.id,
+                summary.name,
+                seriesId: seriesId,
+              ),
             ),
-          ),
           // A Builder so the share anchor resolves to the overflow button
           // rather than the whole row: it contributes no render object, so
           // findRenderObject descends to the PopupMenuButton below it.
@@ -448,37 +451,40 @@ class _PlanTile extends ConsumerWidget {
                   );
                 }
               },
-              itemBuilder: (context) => [
-                PopupMenuItem(
-                  value: 'rename',
-                  child: Text(context.l10n.divePlanner_action_renamePlan),
-                ),
-                // On a series these act on every dive: one dive alone would
-                // lose what the dives before it carry in.
-                PopupMenuItem(
-                  value: 'duplicate',
-                  child: Text(context.l10n.plannerCanvas_saved_duplicate),
-                ),
-                PopupMenuItem(
-                  value: 'share',
-                  child: Text(context.l10n.plannerCanvas_share_menu),
-                ),
-                if (links) ...[
+              itemBuilder: (context) => logbookMenuEntries(
+                [
                   PopupMenuItem(
-                    value: 'link',
-                    child: Text(
-                      summary.linkedDiveId == null
-                          ? context.l10n.plannerCanvas_link_action
-                          : context.l10n.plannerCanvas_link_changeAction,
-                    ),
+                    value: 'rename',
+                    child: Text(context.l10n.divePlanner_action_renamePlan),
                   ),
-                  if (summary.linkedDiveId != null)
+                  // On a series these act on every dive: one dive alone would
+                  // lose what the dives before it carry in.
+                  PopupMenuItem(
+                    value: 'duplicate',
+                    child: Text(context.l10n.plannerCanvas_saved_duplicate),
+                  ),
+                  PopupMenuItem(
+                    value: 'share',
+                    child: Text(context.l10n.plannerCanvas_share_menu),
+                  ),
+                  if (links) ...[
                     PopupMenuItem(
-                      value: 'unlink',
-                      child: Text(context.l10n.plannerCanvas_unlink_action),
+                      value: 'link',
+                      child: Text(
+                        summary.linkedDiveId == null
+                            ? context.l10n.plannerCanvas_link_action
+                            : context.l10n.plannerCanvas_link_changeAction,
+                      ),
                     ),
+                    if (summary.linkedDiveId != null)
+                      PopupMenuItem(
+                        value: 'unlink',
+                        child: Text(context.l10n.plannerCanvas_unlink_action),
+                      ),
+                  ],
                 ],
-              ],
+                changing: const {'rename', 'duplicate', 'link', 'unlink'},
+              ),
             ),
           ),
         ],

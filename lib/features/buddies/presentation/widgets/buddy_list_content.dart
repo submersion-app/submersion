@@ -11,6 +11,7 @@ import 'package:submersion/features/query/presentation/widgets/query_chips_frame
 import 'package:submersion/features/buddies/data/services/contact_photo_loader.dart';
 import 'package:submersion/core/services/images/profile_photo_codec.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/widgets/master_detail/list_position_restorer.dart';
@@ -669,33 +670,41 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
                       },
                       itemBuilder: (context) {
                         final currentMode = ref.read(buddyListViewModeProvider);
-                        return [
-                          ...selectItemsMenuEntries(
-                            context,
-                            onSelect: _selection.enterExplicit,
-                          ),
-                          ...ListViewModeToggle.menuItems(
-                            context,
-                            currentMode: currentMode,
-                            modes: const [
-                              ListViewMode.detailed,
-                              ListViewMode.compact,
-                              ListViewMode.table,
-                            ],
-                          ),
-                          const PopupMenuDivider(),
-                          manageBuddyGroupsMenuItem(context),
-                          PopupMenuItem(
-                            value: 'import',
-                            child: ListTile(
-                              leading: const Icon(Icons.contacts),
-                              title: Text(
-                                context.l10n.buddies_action_importFromContacts,
-                              ),
-                              contentPadding: EdgeInsets.zero,
+                        return logbookMenuEntries(
+                          [
+                            ...selectItemsMenuEntries(
+                              context,
+                              onSelect: _selection.enterExplicit,
                             ),
-                          ),
-                        ];
+                            ...ListViewModeToggle.menuItems(
+                              context,
+                              currentMode: currentMode,
+                              modes: const [
+                                ListViewMode.detailed,
+                                ListViewMode.compact,
+                                ListViewMode.table,
+                              ],
+                            ),
+                            const PopupMenuDivider(),
+                            manageBuddyGroupsMenuItem(context),
+                            PopupMenuItem(
+                              value: 'import',
+                              child: ListTile(
+                                leading: const Icon(Icons.contacts),
+                                title: Text(
+                                  context
+                                      .l10n
+                                      .buddies_action_importFromContacts,
+                                ),
+                                contentPadding: EdgeInsets.zero,
+                              ),
+                            ),
+                          ],
+                          changing: const {
+                            'import',
+                            manageBuddyGroupsMenuValue,
+                          },
+                        );
                       },
                     ),
                   ],
@@ -899,31 +908,36 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
             },
             itemBuilder: (context) {
               final currentMode = ref.read(buddyListViewModeProvider);
-              return [
-                ...selectItemsMenuEntries(
-                  context,
-                  onSelect: _selection.enterExplicit,
-                ),
-                ...ListViewModeToggle.menuItems(
-                  context,
-                  currentMode: currentMode,
-                  modes: const [
-                    ListViewMode.detailed,
-                    ListViewMode.compact,
-                    ListViewMode.table,
-                  ],
-                ),
-                const PopupMenuDivider(),
-                manageBuddyGroupsMenuItem(context),
-                PopupMenuItem(
-                  value: 'import',
-                  child: ListTile(
-                    leading: const Icon(Icons.contacts),
-                    title: Text(context.l10n.buddies_action_importFromContacts),
-                    contentPadding: EdgeInsets.zero,
+              return logbookMenuEntries(
+                [
+                  ...selectItemsMenuEntries(
+                    context,
+                    onSelect: _selection.enterExplicit,
                   ),
-                ),
-              ];
+                  ...ListViewModeToggle.menuItems(
+                    context,
+                    currentMode: currentMode,
+                    modes: const [
+                      ListViewMode.detailed,
+                      ListViewMode.compact,
+                      ListViewMode.table,
+                    ],
+                  ),
+                  const PopupMenuDivider(),
+                  manageBuddyGroupsMenuItem(context),
+                  PopupMenuItem(
+                    value: 'import',
+                    child: ListTile(
+                      leading: const Icon(Icons.contacts),
+                      title: Text(
+                        context.l10n.buddies_action_importFromContacts,
+                      ),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                ],
+                changing: const {'import', manageBuddyGroupsMenuValue},
+              );
             },
           ),
         ],
@@ -1096,7 +1110,7 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
           ),
           // Hidden beside an open form: it reads as the form's submit button
           // but only reopens the create form (issue #3192).
-          if (!MasterDetailFormScope.isFormOpenOf(context)) ...[
+          if (!MasterDetailFormScope.hidesCreateOf(context)) ...[
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: () {

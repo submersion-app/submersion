@@ -87,11 +87,13 @@ class ViewOnlyWriteGuard extends QueryInterceptor {
   /// null when it may run.
   static String? refusedTarget(String statement) {
     // Nearly every statement is a plain query; the rest is worth reading.
-    if (!_writeVerb.hasMatch(statement)) return _refusedCommand(statement);
-    final sql = statement.replaceAllMapped(
-      _quotedOrComment,
-      (m) => m[0]!.startsWith("'") ? "''" : ' ',
-    );
+    if (!_writeVerb.hasMatch(statement)) {
+      // One that opens with a comment has its first word behind it.
+      return _refusedCommand(
+        _firstWord.hasMatch(statement) ? statement : _bare(statement),
+      );
+    }
+    final sql = _bare(statement);
     if (_chained.hasMatch(sql)) return 'several statements';
     final word = _firstWord.firstMatch(sql)?[1]?.toUpperCase();
     switch (word) {
@@ -106,6 +108,12 @@ class ViewOnlyWriteGuard extends QueryInterceptor {
         return _refusedCommand(sql);
     }
   }
+
+  /// [statement] without its comments or the contents of its quoted text.
+  static String _bare(String statement) => statement.replaceAllMapped(
+    _quotedOrComment,
+    (m) => m[0]!.startsWith("'") ? "''" : ' ',
+  );
 
   static String? _refusedCommand(String sql) {
     final word = _firstWord.firstMatch(sql)?[1]?.toUpperCase();

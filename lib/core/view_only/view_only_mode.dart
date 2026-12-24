@@ -5,6 +5,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// everything else by Forget this device.
 const viewOnlyPrefsKey = 'sync_view_only';
 
+/// Whether controls that change the logbook are offered: everywhere but in a
+/// view-only browser. A control asks this where it is built, so the browser
+/// shows none that could only be refused.
+bool get offersLogbookChanges => !ViewOnlyMode.instance.isActive;
+
 /// Whether this browser may only show the logbook (issue #4165).
 ///
 /// Three locks read it, each on its own: the screens, the database
