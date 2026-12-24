@@ -106,6 +106,26 @@ void main() {
     expect((await links.courseIdsForDives(['v1']))['v1'], ['c3', 'c2', 'c1']);
   });
 
+  test('an undated course does not become the representative', () async {
+    await db
+        .into(db.courses)
+        .insert(
+          const CoursesCompanion(
+            id: Value('undated'),
+            diverId: Value('d'),
+            name: Value('Planned'),
+            agency: Value('tdi'),
+            startDate: Value(null),
+            createdAt: Value(0),
+            updatedAt: Value(0),
+          ),
+        );
+
+    await links.writeCourseSet('v1', ['undated', 'c3'], now: 1);
+
+    expect(await representative('v1'), 'c3');
+  });
+
   test('a dive with only the legacy column hydrates from it', () async {
     await db.customStatement(
       "UPDATE dives SET course_id = 'c1' WHERE id = 'v1'",

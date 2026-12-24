@@ -15527,6 +15527,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Spare';
 
   @override
+  String get enum_equipmentStatus_rental => 'Rental';
+
+  @override
   String get enum_equipmentStatus_wanted => 'Wanted';
 
   @override
@@ -18143,6 +18146,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'Status';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'Gear you dive but don\'t own. It has no service clocks, location or purchase details.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';
@@ -63855,6 +63862,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transmitters_noCylinder => 'No cylinder set up';
 
   @override
+  String get transmitters_onRentalCylinders => 'On rental cylinders';
+
+  @override
   String get transmitters_section_noKey =>
       'No serial or channel yet. Add the one your dive computer reports for this transmitter.';
 
@@ -63971,6 +63981,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'The cylinder this transmitter reports pressure for';
+
+  @override
+  String get transmitters_field_onRentalCylinders => 'Used on rental cylinders';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'For a transmitter you move between rented cylinders. It counts as set up.';
 
   @override
   String get transmitters_field_material => 'Material';
@@ -68649,6 +68666,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Keep the sign-in details and passphrase in this browser. Off, they are forgotten when the tab closes. This browser keeps no dives after the tab closes, whether this is on or off.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'This browser could not store your sign-in details, so they last only until the tab closes.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'Only the Submersion app on an Apple device can reach iCloud.';
 
@@ -68661,7 +68682,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      'A web page signs in to Google with a client id from your own Google Cloud project: type Web application, with this site\'s address as an authorised JavaScript origin. Paste it here. It is kept with your other sign-in details.';
+      'A web page signs in to Google with a client id from your own Google Cloud project: type Web application, with this site\'s address as an authorised JavaScript origin. Paste it here. It is kept in this browser until you forget this device.';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -68677,6 +68698,32 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => 'How to create one';
+
+  @override
+  String get web_googleClientId_change => 'Change client id';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      'This id is from a different Google Cloud project, so it opens a different Google Drive library. Anything synced with the current id stays in the old project.';
+
+  @override
+  String get web_googleClientId_reloadTitle =>
+      'Reload to use the new client id?';
+
+  @override
+  String get web_googleClientId_reloadBody =>
+      'Google sign-in has already started on this page with the old id.';
+
+  @override
+  String get web_googleClientId_reloadForgets =>
+      'Reloading also forgets your other sign-in details and the passphrase.';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      'This browser cannot keep dives, so the ones on this page are lost.';
+
+  @override
+  String get web_googleClientId_reloadLater => 'Later';
 
   @override
   String get web_cors_title_blockedByCors =>

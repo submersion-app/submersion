@@ -15748,6 +15748,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Ersatz';
 
   @override
+  String get enum_equipmentStatus_rental => 'Leihausrüstung';
+
+  @override
   String get enum_equipmentStatus_wanted => 'Gewünscht';
 
   @override
@@ -18379,6 +18382,10 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'Status';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'Ausrüstung, mit der du tauchst, die dir aber nicht gehört. Ohne Wartungsintervalle, Standort und Kaufdaten.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';
@@ -64703,6 +64710,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get transmitters_noCylinder => 'Keine Flasche eingerichtet';
 
   @override
+  String get transmitters_onRentalCylinders => 'Auf Leihflaschen';
+
+  @override
   String get transmitters_section_noKey =>
       'Noch keine Seriennummer und kein Kanal. Füge den Wert hinzu, den dein Tauchcomputer für diesen Sender meldet.';
 
@@ -64822,6 +64832,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'Die Flasche, deren Druck dieser Sender meldet';
+
+  @override
+  String get transmitters_field_onRentalCylinders =>
+      'Auf Leihflaschen verwendet';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'Für einen Sender, den du zwischen Leihflaschen wechselst. Er gilt als eingerichtet.';
 
   @override
   String get transmitters_field_material => 'Material';
@@ -69566,6 +69584,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Anmeldedaten und Passphrase in diesem Browser behalten. Ausgeschaltet werden sie vergessen, sobald der Tab geschlossen wird. Dieser Browser behält nach dem Schließen des Tabs keine Tauchgänge, egal ob dies an oder aus ist.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'Dieser Browser konnte deine Anmeldedaten nicht speichern, daher bleiben sie nur bis zum Schließen des Tabs erhalten.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'iCloud erreicht nur die Submersion-App auf einem Apple-Gerät.';
 
@@ -69578,7 +69600,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      'Eine Webseite meldet sich bei Google mit einer Client-ID aus deinem eigenen Google-Cloud-Projekt an: Typ Webanwendung, mit der Adresse dieser Seite als autorisiertem JavaScript-Ursprung. Füge sie hier ein. Sie wird mit deinen anderen Anmeldedaten aufbewahrt.';
+      'Eine Webseite meldet sich bei Google mit einer Client-ID aus deinem eigenen Google-Cloud-Projekt an: Typ Webanwendung, mit der Adresse dieser Seite als autorisiertem JavaScript-Ursprung. Füge sie hier ein. Sie bleibt in diesem Browser, bis du dieses Gerät vergisst.';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -69594,6 +69616,32 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => 'So erstellst du eine';
+
+  @override
+  String get web_googleClientId_change => 'Client-ID ändern';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      'Diese ID stammt aus einem anderen Google-Cloud-Projekt und öffnet daher eine andere Google-Drive-Bibliothek. Alles, was mit der aktuellen ID synchronisiert wurde, bleibt im alten Projekt.';
+
+  @override
+  String get web_googleClientId_reloadTitle =>
+      'Neu laden, um die neue Client-ID zu verwenden?';
+
+  @override
+  String get web_googleClientId_reloadBody =>
+      'Die Google-Anmeldung wurde auf dieser Seite bereits mit der alten ID gestartet.';
+
+  @override
+  String get web_googleClientId_reloadForgets =>
+      'Beim Neuladen werden auch deine anderen Anmeldedaten und die Passphrase vergessen.';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      'Dieser Browser kann keine Tauchgänge behalten, daher gehen die auf dieser Seite verloren.';
+
+  @override
+  String get web_googleClientId_reloadLater => 'Später';
 
   @override
   String get web_cors_title_blockedByCors =>

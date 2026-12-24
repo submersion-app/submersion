@@ -16035,6 +16035,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'احتياطي';
 
   @override
+  String get enum_equipmentStatus_rental => 'مستأجر';
+
+  @override
   String get enum_equipmentStatus_wanted => 'مرغوب';
 
   @override
@@ -18711,6 +18714,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'الحالة';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'معدات تغوص بها لكنها ليست ملكك. ليس لها عدادات صيانة ولا موقع ولا بيانات شراء.';
 
   @override
   String get equipment_edit_tagsLabel => 'الوسوم';
@@ -65869,6 +65876,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transmitters_noCylinder => 'لم يتم إعداد أسطوانة';
 
   @override
+  String get transmitters_onRentalCylinders => 'على أسطوانات مستأجرة';
+
+  @override
   String get transmitters_section_noKey =>
       'لا يوجد رقم تسلسلي أو قناة بعد. أضف ما يعرضه حاسوب الغوص لجهاز الإرسال هذا.';
 
@@ -65988,6 +65998,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'الأسطوانة التي يبلغ جهاز الإرسال هذا عن ضغطها';
+
+  @override
+  String get transmitters_field_onRentalCylinders =>
+      'يُستخدم على أسطوانات مستأجرة';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'لجهاز إرسال تنقله بين أسطوانات مستأجرة. يُعد مُعدًّا.';
 
   @override
   String get transmitters_field_material => 'المادة';
@@ -70888,6 +70906,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'احتفظ ببيانات تسجيل الدخول وعبارة المرور في هذا المتصفح. عند الإيقاف تُنسى عند إغلاق علامة التبويب. لا يحتفظ هذا المتصفح بأي غوصات بعد إغلاق علامة التبويب، سواء كان هذا مفعّلاً أم لا.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'تعذّر على هذا المتصفح حفظ بيانات تسجيل الدخول، لذلك تبقى فقط حتى إغلاق علامة التبويب.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'لا يصل إلى iCloud سوى تطبيق Submersion على جهاز Apple.';
 
@@ -70900,7 +70922,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      'تسجّل صفحة الويب الدخول إلى Google بمعرّف عميل من مشروع Google Cloud الخاص بك: من نوع تطبيق ويب، مع عنوان هذا الموقع كأصل JavaScript مصرّح به. ألصقه هنا. يُحفظ مع بيانات تسجيل الدخول الأخرى.';
+      'تسجّل صفحة الويب الدخول إلى Google بمعرّف عميل من مشروع Google Cloud الخاص بك: من نوع تطبيق ويب، مع عنوان هذا الموقع كأصل JavaScript مصرّح به. ألصقه هنا. يبقى في هذا المتصفح حتى تنسى هذا الجهاز.';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -70916,6 +70938,32 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => 'كيفية إنشاء واحد';
+
+  @override
+  String get web_googleClientId_change => 'تغيير معرّف العميل';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      'هذا المعرّف من مشروع Google Cloud مختلف، لذلك يفتح مكتبة Google Drive مختلفة. يبقى كل ما تمت مزامنته بالمعرّف الحالي في المشروع القديم.';
+
+  @override
+  String get web_googleClientId_reloadTitle =>
+      'هل تريد إعادة التحميل لاستخدام معرّف العميل الجديد؟';
+
+  @override
+  String get web_googleClientId_reloadBody =>
+      'بدأ تسجيل الدخول إلى Google في هذه الصفحة بالمعرّف القديم.';
+
+  @override
+  String get web_googleClientId_reloadForgets =>
+      'تؤدي إعادة التحميل أيضًا إلى نسيان بيانات تسجيل الدخول الأخرى وعبارة المرور.';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      'لا يستطيع هذا المتصفح الاحتفاظ بالغوصات، لذلك ستفقد الغوصات الموجودة في هذه الصفحة.';
+
+  @override
+  String get web_googleClientId_reloadLater => 'لاحقًا';
 
   @override
   String get web_cors_title_blockedByCors => 'المخزن يحظر طلبات المتصفح';

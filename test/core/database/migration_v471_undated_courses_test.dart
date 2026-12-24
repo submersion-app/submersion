@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v521: courses may be planned before the start date is known
+/// Schema v534: courses may be planned before the start date is known
 /// (issue #5677). The nullable start date changes sync compatibility, so the
 /// floor moves with this rung.
 void main() {
@@ -25,10 +25,10 @@ void main() {
     },
   );
 
-  test('v521 raises the schema and compatibility floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(521));
-    expect(AppDatabase.migrationVersions, contains(521));
-    expect(AppDatabase.minimumCompatibleSchemaVersion, 521);
+  test('v534 raises the schema and compatibility floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(534));
+    expect(AppDatabase.migrationVersions, contains(534));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, 534);
   });
 
   test('upgrading from v520 makes course start_date nullable', () async {

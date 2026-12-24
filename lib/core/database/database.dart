@@ -393,7 +393,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 521;
+  static const int currentSchemaVersion = 534;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -634,7 +634,7 @@ class AppDatabase extends _$AppDatabase {
   /// 442 are held until they update. Their own payloads still arrive here:
   /// they always carry both dates. The same rung adds the synced
   /// trip_checklist_items.due_offset_days, which older payloads omit.
-  static const int minimumCompatibleSchemaVersion = 521;
+  static const int minimumCompatibleSchemaVersion = 534;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2256,10 +2256,16 @@ class AppDatabase extends _$AppDatabase {
     // Renumbered from 493 as main passed it (#6014); numbered 520: PRs
     // that main has passed will take the numbers before it.
     520,
-    // v521: courses may be planned before their start date is known
+    // v533: transmitters.on_rental_cylinders, a transmitter moved between
+    // rented cylinders (issue #5838). Additive with a default, so the floor
+    // does not move. Renumbered from 475 and then 492 as main passed them
+    // (#6070, #6014); numbered 533: main holds 520, and 521 to 532 are
+    // left for the ten open PRs that main has passed.
+    533,
+    // v534: courses may be planned before their start date is known
     // (issue #5677). The start date becomes nullable, so older readers are
-    // held below this floor. Numbered 521 after main reached v520.
-    521,
+    // held below this floor. Numbered 534 after main reached v533.
+    534,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

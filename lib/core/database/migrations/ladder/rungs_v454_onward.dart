@@ -137,11 +137,19 @@ extension RungsFromV454 on AppDatabase {
     if (from < 520) await _assertTripCoursesTable();
     if (from < 520) await reportProgress();
 
-    // v521 (issue #5677): a course may be planned before its start date is
+    // v533 (issue #5838): transmitters.on_rental_cylinders, whether the
+    // diver moves a transmitter between rented cylinders. Not null, default
+    // false, no backfill, re-asserted in beforeOpen. The floor does not
+    // move. Renumbered from 475 and then 492 as main passed them: a
+    // database past a rung never runs it.
+    if (from < 533) await _assertTransmitterRentalCylindersColumn();
+    if (from < 533) await reportProgress();
+
+    // v534 (issue #5677): a course may be planned before its start date is
     // known. Existing dates are preserved; the nullable schema is reasserted
     // in beforeOpen for databases that skipped this numbered rung. Numbered
-    // 521 after main reached v520.
-    if (from < 521) await _assertUndatedCoursesSchema();
-    if (from < 521) await reportProgress();
+    // 534 after main reached v533.
+    if (from < 534) await _assertUndatedCoursesSchema();
+    if (from < 534) await reportProgress();
   }
 }

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 // The app-facing google_sign_in package is driven indirectly here: the
 // authenticator talks to GoogleSignIn.instance, which delegates to whatever
@@ -11,6 +12,7 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
+import 'package:submersion/core/providers/google_web_client_id_provider.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/google_drive/google_sign_in_authenticator.dart';
 import 'package:submersion/core/services/cloud_storage/http_timeouts.dart';
@@ -172,7 +174,10 @@ void main() {
     auth = GoogleSignInAuthenticator();
   });
 
-  tearDown(() => GoogleSignInPlatform.instance = originalPlatform);
+  tearDown(() {
+    GoogleSignInPlatform.instance = originalPlatform;
+    GoogleSignInAuthenticator.resetPageClientId();
+  });
 
   group('attemptSilentAuth', () {
     test('succeeds in a fresh process with no authenticate() call', () async {
@@ -671,6 +676,30 @@ void main() {
       expect(await web.userEmail, 'a@b.c');
       expect(platform.initCalls.single.clientId, clientId);
       expect(platform.initCalls.single.serverClientId, isNull);
+    });
+
+    test('records the id the page started with (#4167)', () async {
+      platform.webPlugin = true;
+      expect(GoogleSignInAuthenticator.pageClientId, isNull);
+      await webAuth('a@b.c').attemptSilentAuth();
+      expect(GoogleSignInAuthenticator.pageClientId, clientId);
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      expect(container.read(googlePageClientIdProvider)(), clientId);
+    });
+
+    // The web plugin refuses a second init even when its first one failed
+    // to load Google's script, so only a reload can change the id.
+    test('records it when the SDK fails to start (#4167)', () async {
+      GoogleSignInPlatform.instance = _ThrowingInitPlatform();
+      expect(await webAuth('a@b.c').attemptSilentAuth(), isFalse);
+      expect(GoogleSignInAuthenticator.pageClientId, clientId);
+    });
+
+    test('an installed app records none (#4167)', () async {
+      platform.lightweightResult = _FakePlatform.resultsFor('a@b.c');
+      expect(await auth.attemptSilentAuth(), isTrue);
+      expect(GoogleSignInAuthenticator.pageClientId, isNull);
     });
 
     test(

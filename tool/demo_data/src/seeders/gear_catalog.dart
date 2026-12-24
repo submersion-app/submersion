@@ -330,6 +330,14 @@ final demoGear = <DemoGear>[
     status: EquipmentStatus.needsService,
     uses: {KitUse.cold},
   ),
+  // The suit hired for the drysuit course, kept on file as a rental.
+  const DemoGear(
+    'drysuit-rental',
+    'Rental drysuit',
+    EquipmentType.drysuit,
+    size: 'L',
+    status: EquipmentStatus.rental,
+  ),
   const DemoGear(
     'undersuit',
     'Undersuit',
