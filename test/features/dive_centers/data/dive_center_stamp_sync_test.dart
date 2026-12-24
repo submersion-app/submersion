@@ -5,7 +5,7 @@ import 'package:submersion/features/dive_centers/data/repositories/dive_center_r
 
 import '../../../helpers/test_database.dart';
 
-/// A dive center's stamp (v485, issue #6013) travels on the center's own
+/// A dive center's stamp (v500, issue #6013) travels on the center's own
 /// sync record, as plain text.
 void main() {
   const stamp =

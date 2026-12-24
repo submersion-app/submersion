@@ -106,13 +106,21 @@ extension RungsFromV454 on AppDatabase {
     if (from < 480) await _assertChecklistRecheckMinutesColumn();
     if (from < 480) await reportProgress();
 
-    // v485 (issue #6013): dive_centers.stamp_svg, a center's stamp as a
+    // v491 (issue #6026): diver_settings.buddy_picker_sort, the order the
+    // diver left the Select Buddies sheet in. Nullable, no backfill (null
+    // reads as the sheet's starting order), re-asserted in beforeOpen with
+    // the other list arrangement columns. The floor does not move.
+    // Numbered 491: main is at 480, and open #6110 claims 492.
+    if (from < 491) await _assertListArrangementColumns();
+    if (from < 491) await reportProgress();
+
+    // v500 (issue #6013): dive_centers.stamp_svg, a center's stamp as a
     // one-colour SVG. Nullable, no backfill, so the floor does not move.
-    // Re-asserted in beforeOpen. Renumbered from 460, 463, 470 and 478 as
-    // main passed each: a database past a rung never runs it. Numbered 485:
-    // open pull requests that main has passed too need the numbers right
-    // after 480.
-    if (from < 485) await _assertDiveCenterStampColumn();
-    if (from < 485) await reportProgress();
+    // Re-asserted in beforeOpen. Renumbered five times as main passed it,
+    // last from 485 (#6065): a database past a rung never runs it. Numbered
+    // 500: open pull requests claim 492 to 495, and others that main has
+    // passed will take the next few.
+    if (from < 500) await _assertDiveCenterStampColumn();
+    if (from < 500) await reportProgress();
   }
 }

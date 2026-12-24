@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v485: dive_centers.stamp_svg, a dive center's stamp as a
+/// Schema v500: dive_centers.stamp_svg, a dive center's stamp as a
 /// one-colour SVG document (issue #6013). Nullable, no backfill, so the sync
 /// floor holds.
 void main() {
@@ -47,19 +47,19 @@ void main() {
     );
   }
 
-  test('v485 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(485));
-    expect(AppDatabase.migrationVersions, contains(485));
+  test('v500 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(500));
+    expect(AppDatabase.migrationVersions, contains(500));
   });
 
   test('the new column kept the floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(485));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(500));
   });
 
-  // 480 is the newest a build of main may hold: a rung numbered below it
+  // 491 is the newest a build of main may hold: a rung numbered below it
   // would never run there.
-  test('upgrading from v480 adds a null stamp and keeps the row', () async {
-    final db = AppDatabase(dbAt(480));
+  test('upgrading from v491 adds a null stamp and keeps the row', () async {
+    final db = AppDatabase(dbAt(491));
     addTearDown(db.close);
     final row = await storedRow(db);
     expect(row.name, 'Blue Reef');
@@ -67,7 +67,7 @@ void main() {
   });
 
   test('a database already carrying the column keeps its stamp', () async {
-    final db = AppDatabase(dbAt(480, withStamp: true));
+    final db = AppDatabase(dbAt(491, withStamp: true));
     addTearDown(db.close);
     expect((await storedRow(db)).stamp, svg);
   });

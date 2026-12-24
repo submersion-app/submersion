@@ -356,6 +356,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'auto_color_correction': 'the automatic underwater colour correction',
     'auto_tag_imports': 'Pre-populate every import with a "{source} Import {date}" tag',
     'buddy_list_group_by': 'the Buddies list\'s grouping (none, group, tag',
+    'buddy_picker_sort': 'the order the Select Buddies sheet lists buddies in, apart from the Buddies list\'s own sort',
     'card_color_attribute': 'Card coloring settings',
     'card_photo_overlay_dark': 'Opacity (0..1) of the black overlay over a dive card\'s photo on the dark theme',
     'card_photo_overlay_light': 'Opacity (0..1) of the white overlay over a dive card\'s photo on the light theme',

@@ -198,7 +198,7 @@ extension BeforeOpenChildColumns on AppDatabase {
     // whole row.
     await _assertDiveCenterLogoColumn();
 
-    // v485: dive_centers.stamp_svg (issue #6013). Every center read selects
+    // v500: dive_centers.stamp_svg (issue #6013). Every center read selects
     // the whole row.
     await _assertDiveCenterStampColumn();
 
