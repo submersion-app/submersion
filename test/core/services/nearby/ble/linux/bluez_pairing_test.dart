@@ -169,4 +169,23 @@ void main() {
       expect(fake.advertisement, isNotNull);
     }
   });
+
+  test('a second session over the same connection works while another device '
+      'is connected', () async {
+    await fake.connect('11:22:33:44:55:66');
+    for (var session = 0; session < 2; session++) {
+      final (there, here) = await pair();
+      await there.close();
+      await here.close();
+    }
+  });
+
+  test('a device that left without a word and dials again gets a new '
+      'session', () async {
+    final (there, here) = await pair();
+    // Its app was closed: nothing says so while the connection stays up.
+    await there.close();
+    final (_, again) = await pair();
+    expect(again, isNot(same(here)));
+  });
 }

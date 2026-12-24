@@ -10,6 +10,9 @@ import 'package:submersion/core/services/nearby/ble/ble_link_ledger.dart';
 import 'package:submersion/core/services/nearby/ble/ble_outbox.dart';
 import 'package:submersion/core/services/nearby/ble/nearby_gatt.dart';
 import 'package:submersion/core/services/nearby/nearby_carrier.dart';
+import 'package:submersion/core/services/nearby/nearby_hello.dart';
+
+part 'ble_nearby_endpoints.dart';
 
 /// The nearby link over Bluetooth LE.
 ///
@@ -74,6 +77,9 @@ class BleNearbyCarrier implements NearbyCarrier {
   /// advertisement is withdrawn while any link is open. A device that saw it
   /// would dial back, not knowing whom it is already linked to, and on
   /// closing the spare link could drop the connection in use.
+  ///
+  /// Linux does not say who subscribed or unsubscribed either, so there a
+  /// central's hello marks the start of its session.
   final bool sharedConnection;
   final _ledger = BleLinkLedger();
 
@@ -94,7 +100,8 @@ class BleNearbyCarrier implements NearbyCarrier {
 
   /// Centrals whose session this device ended while they stay connected.
   /// Their trailing writes belong to the finished session and must not
-  /// open a new one; a fresh subscription or connection clears the mark.
+  /// open a new one; a fresh subscription or connection clears the mark, and
+  /// so does a hello where links share a connection.
   final _endedCentrals = <String>{};
 
   /// Ended centrals whose ignored writes are already in the log, so a
@@ -400,11 +407,14 @@ class BleNearbyCarrier implements NearbyCarrier {
             value == null) {
           return null;
         }
+        if (sharedConnection && NearbyHello.startsIn(value)) {
+          _beginAgain(deviceId);
+        }
         if (_endedCentrals.contains(deviceId)) {
           if (_ignoringCentrals.add(deviceId)) {
             _log.info(
               'Nearby writes from central $deviceId ignored until it '
-              'subscribes again: its last session ended here',
+              'starts a new session: its last one ended here',
             );
           }
           return null;
@@ -576,6 +586,17 @@ class BleNearbyCarrier implements NearbyCarrier {
     _ignoringCentrals.remove(deviceId);
   }
 
+  /// A central starts a session, whatever became of its last one here. The
+  /// new link opens before the old one closes: with no link open for a
+  /// moment, a disconnect held back would be made and end both.
+  void _beginAgain(String deviceId) {
+    _forgetEnded(deviceId);
+    final replaced = _peripheralEnds.remove(deviceId);
+    if (replaced == null) return;
+    _peripheralEnd(deviceId);
+    replaced.drop();
+  }
+
   /// The endpoint for a central, created on its first subscription or
   /// write, whichever arrives first.
   _PeripheralEnd _peripheralEnd(String deviceId) {
@@ -584,11 +605,15 @@ class BleNearbyCarrier implements NearbyCarrier {
     // Named in the log: when a device says it reached this one and no
     // session follows, this line says whether the link arrived at all.
     _log.info('Nearby link from central $deviceId opened');
-    final end = _PeripheralEnd(
+    late final _PeripheralEnd end;
+    end = _PeripheralEnd(
       deviceId,
       onClosed: () {
-        if (_peripheralEnds[deviceId] != null) _endedCentrals.add(deviceId);
-        _peripheralEnds.remove(deviceId);
+        // Not when a new session took its place, or the central left.
+        if (identical(_peripheralEnds[deviceId], end)) {
+          _peripheralEnds.remove(deviceId);
+          _endedCentrals.add(deviceId);
+        }
         _linkClosed(deviceId);
       },
     );
@@ -606,193 +631,4 @@ class BleNearbyCarrier implements NearbyCarrier {
     if (!_incoming.isClosed) _incoming.add(end);
     return end;
   }
-}
-
-/// This device as the central: writes to the peer's inbox, reads its
-/// outbox whenever the doorbell rings or the poll comes round.
-class _CentralEnd implements NearbyEndpoint {
-  _CentralEnd(
-    this.transportId, {
-    required this.mtu,
-    required this.withoutResponse,
-    required void Function() onDropped,
-    required Future<void> Function() hangUp,
-  }) : _onDropped = onDropped,
-       _hangUp = hangUp {
-    _doorbellSub = UniversalBle.characteristicValueStream(
-      transportId,
-      nearbyDoorbellUuid,
-    ).listen((_) => _pump());
-    _poll = Timer.periodic(const Duration(milliseconds: 250), (_) => _pump());
-  }
-
-  @override
-  final String transportId;
-  final int mtu;
-  final bool withoutResponse;
-
-  /// The link ended, whichever side ended it; may run more than once.
-  final void Function() _onDropped;
-
-  /// Lets go of the Bluetooth connection. Never throws.
-  final Future<void> Function() _hangUp;
-  final _inbound = StreamController<Uint8List>();
-  late final StreamSubscription<Uint8List> _doorbellSub;
-  late final Timer _poll;
-  bool _closed = false;
-  bool _pumping = false;
-  bool _again = false;
-
-  @override
-  bool get isInitiator => true;
-
-  @override
-  Stream<Uint8List> get inbound => _inbound.stream;
-
-  /// Reads the outbox until the peer has nothing waiting. A doorbell that
-  /// rings mid-pump runs one more round instead of a second pump.
-  Future<void> _pump() async {
-    if (_closed) return;
-    if (_pumping) {
-      _again = true;
-      return;
-    }
-    _pumping = true;
-    try {
-      do {
-        _again = false;
-        while (!_closed) {
-          final chunk = await UniversalBle.read(
-            transportId,
-            nearbyServiceUuid,
-            nearbyOutboxUuid,
-          );
-          if (chunk.isEmpty) break;
-          _inbound.add(chunk);
-        }
-      } while (_again && !_closed);
-    } on Object {
-      _drop();
-    } finally {
-      _pumping = false;
-    }
-  }
-
-  @override
-  Future<void> send(Uint8List bytes) async {
-    if (_closed) throw const NearbyLinkClosed();
-    try {
-      for (final chunk in BleChunker.split(bytes, mtu)) {
-        await UniversalBle.write(
-          transportId,
-          nearbyServiceUuid,
-          nearbyInboxUuid,
-          chunk,
-          withoutResponse: withoutResponse,
-        );
-      }
-    } on Object {
-      _drop();
-      throw const NearbyLinkClosed();
-    }
-  }
-
-  void _drop() {
-    if (_closed) return;
-    _closed = true;
-    _poll.cancel();
-    _doorbellSub.cancel();
-    _inbound.close();
-    _onDropped();
-  }
-
-  @override
-  Future<void> close() async {
-    _drop();
-    await _hangUp();
-  }
-}
-
-/// A central connected to this device: its inbox writes are the inbound
-/// stream, and what this device sends waits in an outbox for its reads.
-class _PeripheralEnd implements NearbyEndpoint {
-  _PeripheralEnd(this.transportId, {required void Function() onClosed})
-    : _onClosed = onClosed;
-
-  @override
-  final String transportId;
-  final void Function() _onClosed;
-  final _inbound = StreamController<Uint8List>();
-  final _outbox = BleOutbox();
-  int readLength = 19;
-  bool _closed = false;
-
-  /// [close] is waiting for the outbox to drain: nothing more is queued,
-  /// or a send loop still running (the next base part) would refill it.
-  bool _closing = false;
-
-  static final _appleSlices =
-      defaultTargetPlatform == TargetPlatform.iOS ||
-      defaultTargetPlatform == TargetPlatform.macOS;
-
-  @override
-  bool get isInitiator => false;
-
-  @override
-  Stream<Uint8List> get inbound => _inbound.stream;
-
-  void feed(Uint8List value) {
-    if (!_closed) _inbound.add(Uint8List.fromList(value));
-  }
-
-  Uint8List answerRead(int offset) => _outbox.read(
-    offset: offset,
-    maxLength: readLength,
-    platformSlices: _appleSlices,
-  );
-
-  @override
-  Future<void> send(Uint8List bytes) async {
-    if (_closed || _closing) throw const NearbyLinkClosed();
-    final ring = _outbox.isEmpty;
-    final queued = _outbox.enqueue(bytes);
-    if (ring) unawaited(_ringDoorbell());
-    await queued;
-  }
-
-  /// Tells the central bytes are waiting. Best effort: a doorbell the
-  /// platform drops is covered by the central's poll.
-  Future<void> _ringDoorbell() async {
-    try {
-      await UniversalBlePeripheral.updateCharacteristicValue(
-        characteristicId: nearbyDoorbellUuid,
-        value: Uint8List.fromList(const [1]),
-        deviceId: transportId,
-      );
-    } on Object {
-      // Queue full or the central is gone; the poll carries on.
-    }
-  }
-
-  void drop() {
-    if (_closed) return;
-    _closed = true;
-    _outbox.close();
-    _inbound.close();
-    _onClosed();
-  }
-
-  /// A peripheral cannot hang up on a central; it stops listening, and the
-  /// central's own close (after its `bye`) ends the connection. What is
-  /// still queued (a refusal, a `bye`) is the central's only sign the
-  /// session is over, so it gets [drainTimeout] to read it first.
-  @override
-  Future<void> close() async {
-    if (_closed || _closing) return;
-    _closing = true;
-    await _outbox.drained.timeout(drainTimeout, onTimeout: () {});
-    drop();
-  }
-
-  static const drainTimeout = Duration(seconds: 3);
 }

@@ -74,7 +74,7 @@ Facts the design depends on, checked against BlueZ's source and docs:
 | --- | --- |
 | A scanning BlueZ ignores a new device whose advertisement lacks the discoverable flag, by default | The advertisement sets `Discoverable` to true, or two Linux computers would still not meet |
 | Reads and writes name the device (`device`) and its MTU (`mtu`) in their options | One outbox per device works, and the MTU needs no other source |
-| `StartNotify` and `StopNotify` name no device | A link opens on the first write, never on a subscription |
+| `StartNotify` and `StopNotify` name no device | A link opens on the first write, never on a subscription, and a hello marks a new session |
 | A `Value` change goes to every subscriber | The doorbell may ring for a device with nothing waiting; it reads an empty outbox and stops |
 | `Device1.Disconnect` ends the whole connection, both directions | The shared-connection rule below |
 | An advertisement lacks "BR/EDR not supported" while the computer is itself visible to classic Bluetooth, and a BlueZ that saw it so dials over classic Bluetooth | The known limit below |
@@ -127,15 +127,17 @@ is then true on Linux.
 - **Connections.** The backend follows `Connected` on the daemon's device
   objects and reports each change. A device object that disappears counts as
   disconnected if the device was connected.
-- **`StartNotify`** means some device began a new session without saying
-  which. The carrier ignores writes from a device whose session it ended until
-  that device connects or subscribes again. When one device is connected, it is
-  the one that subscribed, so the backend reports it as connected once more,
-  which clears its mark and does nothing else. When several are, the backend
-  reports none: clearing the mark of a device that did not subscribe would let
-  a late write of its ended session open a link. The cost is that a second
-  session over a connection that stayed up is then ignored, and that device
-  gets through after it has disconnected and dialled again.
+- **A new session over a connection that stayed up.** The carrier ignores
+  writes from a device whose session it ended, so that late ones open nothing.
+  Elsewhere a subscription ends that, but `StartNotify` does not say who
+  subscribed, and guessing is wrong as soon as a mouse or a headset is
+  connected too. So with a shared connection the carrier goes by the hello:
+  the first write of every session begins with one, in plaintext, and a write
+  names its device. A hello clears that device's mark. It also replaces a link
+  still open to that device, whose old session would refuse it. Such a link is
+  left over when the device unsubscribed, or left while its classic Bluetooth
+  connection (sound, say) stayed up: the daemon reports neither. The backend
+  accepts `StartNotify` and `StopNotify` and passes nothing on.
 - **Losing the daemon or the adapter.** When Bluetooth is switched off, the
   advertisement is forgotten; when the daemon goes away, everything is. The
   next `startAdvertising` starts again.
@@ -165,10 +167,10 @@ endpoint in either direction:
 
 1. Closing a dialled link, or failing to open one, disconnects only when no
    other link to that device is open. When it holds the disconnect back, it
-   unsubscribes from the doorbell instead, so a later dial over the same
-   connection counts as a new session on the other device. A link whose
-   connection was lost disconnects nothing when it is closed: the device may
-   be back over a new connection by then.
+   unsubscribes from the doorbell instead, so a phone counts a later dial over
+   the same connection as a new session (a Linux computer goes by the hello). A
+   link whose connection was lost disconnects nothing when it is closed: the
+   device may be back over a new connection by then.
 2. After holding a disconnect back, the carrier disconnects once the last link
    to that device closes. A dial to that device waits for a disconnect still
    under way, for up to five seconds: BlueZ takes about two, and reports the
@@ -257,6 +259,8 @@ The bus tests must run on Linux CI, not skip there.
 8. A Linux computer whose adapter cannot advertise: the note appears.
 9. Two Linux computers with the system's Bluetooth settings open on both, then
    on one, then on neither: which of these pair (see the known limit).
+10. A Bluetooth mouse connected to the Linux computer, and a phone that dials it
+    twice in a row: the second session opens as well.
 
 ## Left to the builder
 

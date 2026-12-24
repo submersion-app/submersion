@@ -46,9 +46,6 @@ abstract interface class BluezGattHandler {
     Uint8List value,
     BluezRequest request,
   );
-
-  /// Some device subscribed; BlueZ does not say which.
-  void onStartNotify(String characteristicUuid);
 }
 
 /// A GATT service as the tree of objects `RegisterApplication` reads.
@@ -151,11 +148,6 @@ class BluezCharacteristicObject extends DBusObject {
     if (methodCall.interface != _characteristicInterface) {
       return DBusMethodErrorResponse.unknownInterface();
     }
-    // BlueZ sends a device's first write right behind its subscription, and
-    // both can come out of one read of the socket. The subscription is
-    // passed on through a stream, which takes a turn to deliver; every
-    // request takes one too, or that write would overtake it.
-    if (methodCall.name != 'StartNotify') await null;
     final values = methodCall.values;
     switch ((methodCall.name, methodCall.signature.value)) {
       case ('ReadValue', 'a{sv}'):
@@ -174,10 +166,8 @@ class BluezCharacteristicObject extends DBusObject {
         return _handler.onWrite(uuid, value, request)
             ? DBusMethodSuccessResponse()
             : _failed();
-      case ('StartNotify', ''):
-        _handler.onStartNotify(uuid);
-        return DBusMethodSuccessResponse();
-      case ('StopNotify', ''):
+      // Neither names the device, so there is nothing to pass on.
+      case ('StartNotify' || 'StopNotify', ''):
         return DBusMethodSuccessResponse();
       default:
         return DBusMethodErrorResponse.unknownMethod();

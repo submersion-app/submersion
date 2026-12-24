@@ -13,7 +13,6 @@ import 'package:universal_ble/src/universal_ble.g.dart'
 class _Handler implements BluezGattHandler {
   final reads = <(String, BluezRequest)>[];
   final writes = <(String, Uint8List, BluezRequest)>[];
-  final notifies = <String>[];
   Uint8List? answer = Uint8List(0);
   bool accept = true;
 
@@ -32,10 +31,6 @@ class _Handler implements BluezGattHandler {
     writes.add((characteristicUuid, value, request));
     return accept;
   }
-
-  @override
-  void onStartNotify(String characteristicUuid) =>
-      notifies.add(characteristicUuid);
 }
 
 void main() {
@@ -256,7 +251,7 @@ void main() {
     expect(handler.writes, isEmpty);
   });
 
-  test('subscribing is accepted and reported', () async {
+  test('subscribing is accepted', () async {
     expect(
       await call(nearbyDoorbellUuid, 'StartNotify', const []),
       isA<DBusMethodSuccessResponse>(),
@@ -265,7 +260,6 @@ void main() {
       await call(nearbyDoorbellUuid, 'StopNotify', const []),
       isA<DBusMethodSuccessResponse>(),
     );
-    expect(handler.notifies, [nearbyDoorbellUuid]);
   });
 
   test('a method the object does not have is refused', () async {

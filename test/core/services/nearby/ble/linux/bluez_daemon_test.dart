@@ -26,9 +26,6 @@ class _NoRequests implements BluezGattHandler {
     Uint8List value,
     BluezRequest request,
   ) => false;
-
-  @override
-  void onStartNotify(String characteristicUuid) {}
 }
 
 BluezGattApplication _application() => BluezGattApplication(

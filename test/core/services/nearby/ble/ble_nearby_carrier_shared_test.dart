@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/nearby/ble/ble_nearby_carrier.dart';
 import 'package:submersion/core/services/nearby/ble/nearby_gatt.dart';
 import 'package:submersion/core/services/nearby/nearby_carrier.dart';
+import 'package:submersion/core/services/nearby/nearby_frame.dart';
+import 'package:submersion/core/services/nearby/nearby_hello.dart';
 import 'package:universal_ble/universal_ble.dart';
 
 import '../../../../support/fake_ble_radio.dart';
@@ -101,9 +103,17 @@ class _Peripheral extends FakeApplePeripheralManager {
 
   final List<String> log;
   OnPeripheralWriteRequest? _onWrite;
+  OnPeripheralReadRequest? _onRead;
 
   void write(String deviceId, List<int> value) =>
       _onWrite!(deviceId, nearbyInboxUuid, 0, Uint8List.fromList(value));
+
+  List<int> read(String deviceId) =>
+      _onRead!(deviceId, nearbyOutboxUuid, 0, null)!.value;
+
+  @override
+  void setReadRequestHandler(OnPeripheralReadRequest? handler) =>
+      _onRead = handler;
 
   @override
   void setWriteRequestHandler(OnPeripheralWriteRequest? handler) =>
@@ -473,6 +483,107 @@ void main() {
       await pumpEventQueue();
       expect(of('advertise'), isEmpty);
       expect(of('withdraw'), isEmpty);
+    });
+  });
+
+  group('a hello, the first write of every session,', () {
+    final hello = FrameEncoder.encode(
+      NearbyMessageType.hello,
+      NearbyHello(
+        protocolVersion: NearbyHello.currentProtocolVersion,
+        intent: NearbyIntent.sync,
+        commitment: Uint8List(32),
+      ).toBytes(),
+    );
+
+    setUp(() => carrier.startAdvertising());
+
+    test('opens a link again after this device ended the last one, which '
+        'other writes do not', () async {
+      final first = await linkedInBy(peer);
+      await first.close();
+      peripheral.write(peer, const [7]);
+      await pumpEventQueue();
+      expect(incoming, [first]);
+
+      peripheral.write(peer, hello);
+      peripheral.write(peer, const [8]);
+      await pumpEventQueue();
+      expect(incoming, hasLength(2));
+      final received = receivedBy(incoming.last);
+      await pumpEventQueue();
+      expect(received, [...hello, 8]);
+    });
+
+    test('takes the place of a link that is still open', () async {
+      final first = await linkedInBy(peer);
+      final toFirst = receivedBy(first);
+      unawaited(first.send(Uint8List.fromList(const [1, 2])));
+      log.clear();
+
+      peripheral.write(peer, hello);
+      await pumpEventQueue();
+      expect(incoming, hasLength(2));
+      final second = incoming.last;
+      final toSecond = receivedBy(second);
+      await expectLater(
+        first.send(Uint8List(1)),
+        throwsA(isA<NearbyLinkClosed>()),
+      );
+      expect(peripheral.read(peer), isEmpty, reason: 'meant for the first');
+
+      peripheral.write(peer, const [9]);
+      await pumpEventQueue();
+      expect(toFirst, [0]);
+      expect(toSecond, [...hello, 9]);
+      expect(log, isEmpty, reason: 'linked throughout: still not advertised');
+
+      unawaited(second.send(Uint8List.fromList(const [3])));
+      expect(peripheral.read(peer), [3]);
+    });
+
+    test('takes the place of one that is closing, whose end then leaves the '
+        'new link alone', () async {
+      final first = await linkedInBy(peer);
+      unawaited(first.send(Uint8List(1)));
+      final closing = first.close();
+
+      peripheral.write(peer, hello);
+      await closing;
+      await pumpEventQueue();
+      final received = receivedBy(incoming.last);
+      peripheral.write(peer, const [9]);
+      await pumpEventQueue();
+      expect(received, [...hello, 9]);
+    });
+
+    test('keeps a held disconnect waiting for the new link', () async {
+      final dialled = await carrier.connect(peer);
+      await linkedInBy(peer);
+      await dialled.close();
+
+      peripheral.write(peer, hello);
+      await pumpEventQueue();
+      expect(of('disconnect'), isEmpty);
+
+      await incoming.last.close();
+      await pumpEventQueue();
+      expect(of('disconnect'), ['disconnect $peer']);
+    });
+
+    test('says nothing where a subscription names its device', () async {
+      build(sharedConnection: false);
+      await carrier.startAdvertising();
+      final first = await linkedInBy(peer);
+      final received = receivedBy(first);
+      peripheral.write(peer, hello);
+      await pumpEventQueue();
+      expect(received, [0, ...hello]);
+
+      await first.close();
+      peripheral.write(peer, hello);
+      await pumpEventQueue();
+      expect(incoming, [first]);
     });
   });
 

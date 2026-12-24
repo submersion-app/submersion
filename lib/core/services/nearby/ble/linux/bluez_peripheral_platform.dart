@@ -249,19 +249,6 @@ class BluezPeripheralPlatform extends UniversalBlePeripheralPlatform
     return (result?.status ?? 0) == 0;
   }
 
-  /// A device began a new session, but BlueZ does not say which. The carrier
-  /// ignores a device whose session it ended until it hears of it again. Only
-  /// a device connected alone is sure to be the one; with others there, a
-  /// late write of an ended session could open a link, so none is reported,
-  /// and a device counts as new once it has disconnected and come back.
-  @override
-  void onStartNotify(String characteristicUuid) {
-    if (_connected.length != 1) return;
-    updateConnectionState(
-      BlePeripheralConnectionStateChanged(_connected.single, true),
-    );
-  }
-
   void _noteRequest(BluezRequest request) {
     _connected.add(request.deviceId);
     final mtu = request.mtu;
