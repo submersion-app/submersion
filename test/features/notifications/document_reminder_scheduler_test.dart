@@ -25,6 +25,9 @@ class _FakeNotificationService implements NotificationService {
       >[];
   final cancelled = <String>[];
 
+  /// The stages each cancel was told have had their moment, by document.
+  final passedStages = <String, Set<DocumentReminderStage>>{};
+
   /// Every schedule and cancel, in order, as `schedule:<id>` or
   /// `cancel:<id>`.
   final log = <String>[];
@@ -66,8 +69,12 @@ class _FakeNotificationService implements NotificationService {
   }
 
   @override
-  Future<void> cancelDocumentReminders(String documentId) async {
+  Future<void> cancelDocumentReminders(
+    String documentId, {
+    Map<DocumentReminderStage, DateTime> passed = const {},
+  }) async {
     log.add('cancel:$documentId');
+    passedStages[documentId] = passed.keys.toSet();
     cancelled.add(documentId);
   }
 
@@ -146,6 +153,44 @@ void main() {
       );
       expect(service.cancelled, [permit.id]);
       expect(service.scheduled, isEmpty);
+    },
+  );
+
+  test('a full schedule says which reminders were already shown, so one the '
+      'diver has not read yet is not taken away', () async {
+    // The lead day, 30 days before by default, is past in the first two.
+    final soon = await save(
+      DocumentType.permit,
+      DateTime(now.year, now.month, now.day + 10),
+    );
+    final clearance = await save(
+      DocumentType.medicalClearance,
+      DateTime(now.year, now.month, now.day + 10),
+    );
+    final later = await save(
+      DocumentType.permit,
+      DateTime(now.year, now.month, now.day + 60),
+    );
+    await scheduler.scheduleAll(settings: const AppSettings(), diverId: 'd1');
+    expect(service.passedStages, {
+      soon.id: {DocumentReminderStage.lead},
+      clearance.id: {DocumentReminderStage.lead},
+      later.id: <DocumentReminderStage>{},
+    });
+  });
+
+  test(
+    'a document that no longer reminds loses a shown reminder too',
+    () async {
+      final permit = await save(
+        DocumentType.permit,
+        DateTime(now.year, now.month, now.day + 10),
+      );
+      await scheduler.updateForDocument(
+        permit.copyWith(expiryDate: null),
+        const AppSettings(),
+      );
+      expect(service.passedStages[permit.id], isEmpty);
     },
   );
 
