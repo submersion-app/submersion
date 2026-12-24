@@ -76000,6 +76000,145 @@ class AppLocalizationsIt extends AppLocalizations {
   String get training_flags_beachPurple_where => 'Stati Uniti';
 
   @override
+  String get diveDay_title => 'Giornata di immersioni';
+
+  @override
+  String get diveDay_start => 'Inizia la giornata';
+
+  @override
+  String get diveDay_end => 'Termina la giornata';
+
+  @override
+  String get diveDay_status_notRecording => 'Nessuna registrazione';
+
+  @override
+  String diveDay_inSince(String time) {
+    return 'In acqua dalle $time';
+  }
+
+  @override
+  String diveDay_surfaceInterval(String duration) {
+    return 'In superficie da $duration';
+  }
+
+  @override
+  String get diveDay_chooseDiver =>
+      'Scegli un subacqueo per segnare le immersioni.';
+
+  @override
+  String get diveDay_locationOff =>
+      'La posizione è disattivata, quindi le immersioni vengono segnate solo con l\'ora, senza posizione.';
+
+  @override
+  String get diveDay_locationDenied =>
+      'Submersion non può usare la tua posizione, quindi le immersioni vengono segnate solo con l\'ora, senza posizione. Consentila nelle impostazioni di sistema.';
+
+  @override
+  String get diveDay_saveFailed => 'Non è stato possibile salvare. Riprova.';
+
+  @override
+  String diveDay_diveNumber(int number) {
+    return 'Immersione $number';
+  }
+
+  @override
+  String get diveDay_dive_inWater => 'In acqua';
+
+  @override
+  String get diveDay_dive_position => 'Posizione salvata';
+
+  @override
+  String get diveDay_dive_noPosition => 'Nessuna posizione';
+
+  @override
+  String diveDay_dive_debriefProgress(int answered, int total) {
+    return 'Debriefing $answered di $total';
+  }
+
+  @override
+  String get diveDay_dive_open => 'Apri immersione';
+
+  @override
+  String get diveDay_summary_dives => 'Immersioni';
+
+  @override
+  String get diveDay_summary_withPosition => 'Con posizione';
+
+  @override
+  String get diveDay_summary_awaitingDownload => 'In attesa di download';
+
+  @override
+  String get diveDay_downloadFromComputer => 'Scarica dal computer subacqueo';
+
+  @override
+  String get diveDay_saveSpot => 'Salva questo punto come sito';
+
+  @override
+  String get diveDay_noFix =>
+      'Ancora nessuna posizione. Controlla che la posizione sia attiva e che il cielo sia visibile.';
+
+  @override
+  String diveDay_debrief_progress(int current, int total) {
+    return '$current di $total';
+  }
+
+  @override
+  String get diveDay_debrief_visibility => 'Com\'era la visibilità?';
+
+  @override
+  String get diveDay_debrief_current => 'Quanto era forte la corrente?';
+
+  @override
+  String get diveDay_debrief_swell => 'Quanto erano alte le onde?';
+
+  @override
+  String get diveDay_debrief_rating => 'Com\'è andata l\'immersione?';
+
+  @override
+  String get diveDay_debrief_note => 'Qualcosa da ricordare?';
+
+  @override
+  String get diveDay_debrief_noteHint => 'Due parole sull\'immersione';
+
+  @override
+  String get diveDay_debrief_noteAdded =>
+      'Aggiunto alle note che questa immersione ha già.';
+
+  @override
+  String get diveDay_debrief_back => 'Indietro';
+
+  @override
+  String get diveDay_debrief_skip => 'Salta';
+
+  @override
+  String get diveDay_debrief_close => 'Chiudi debriefing';
+
+  @override
+  String get diveDay_debrief_done => 'Fatto';
+
+  @override
+  String diveDay_debrief_stars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count stelle',
+      one: '$count stella',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveDay_debrief_gone =>
+      'Questa immersione non è più nel tuo registro.';
+
+  @override
+  String get diveDay_open => 'Apri la giornata di immersioni';
+
+  @override
+  String get diveDay_addSheet_subtitle =>
+      'Pulsanti grandi per segnare le immersioni e annotare le condizioni sul sito';
+
+  @override
   String get voiceActions_lastDive_today => 'Oggi';
 
   @override

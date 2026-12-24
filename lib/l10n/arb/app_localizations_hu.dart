@@ -75500,6 +75500,143 @@ class AppLocalizationsHu extends AppLocalizations {
   String get training_flags_beachPurple_where => 'USA';
 
   @override
+  String get diveDay_title => 'Merülőnap';
+
+  @override
+  String get diveDay_start => 'Merülőnap indítása';
+
+  @override
+  String get diveDay_end => 'Merülőnap befejezése';
+
+  @override
+  String get diveDay_status_notRecording => 'Nincs rögzítés';
+
+  @override
+  String diveDay_inSince(String time) {
+    return 'Vízben $time óta';
+  }
+
+  @override
+  String diveDay_surfaceInterval(String duration) {
+    return '$duration a felszínen';
+  }
+
+  @override
+  String get diveDay_chooseDiver => 'Válassz búvárt a merülések jelöléséhez.';
+
+  @override
+  String get diveDay_locationOff =>
+      'A helymeghatározás ki van kapcsolva, ezért a merülések csak időponttal, pozíció nélkül kerülnek jelölésre.';
+
+  @override
+  String get diveDay_locationDenied =>
+      'A Submersion nem használhatja a tartózkodási helyedet, ezért a merülések csak időponttal, pozíció nélkül kerülnek jelölésre. Engedélyezd a rendszerbeállításokban.';
+
+  @override
+  String get diveDay_saveFailed => 'Nem sikerült menteni. Próbáld újra.';
+
+  @override
+  String diveDay_diveNumber(int number) {
+    return '$number. merülés';
+  }
+
+  @override
+  String get diveDay_dive_inWater => 'Vízben';
+
+  @override
+  String get diveDay_dive_position => 'Pozíció mentve';
+
+  @override
+  String get diveDay_dive_noPosition => 'Nincs pozíció';
+
+  @override
+  String diveDay_dive_debriefProgress(int answered, int total) {
+    return 'Kiértékelés: $answered / $total';
+  }
+
+  @override
+  String get diveDay_dive_open => 'Merülés megnyitása';
+
+  @override
+  String get diveDay_summary_dives => 'Merülések';
+
+  @override
+  String get diveDay_summary_withPosition => 'Pozícióval';
+
+  @override
+  String get diveDay_summary_awaitingDownload => 'Letöltésre vár';
+
+  @override
+  String get diveDay_downloadFromComputer => 'Letöltés merülőszámítógépről';
+
+  @override
+  String get diveDay_saveSpot => 'Hely mentése merülőhelyként';
+
+  @override
+  String get diveDay_noFix =>
+      'Még nincs pozíció. Ellenőrizd, hogy a helymeghatározás be van kapcsolva, és szabad a rálátás az égre.';
+
+  @override
+  String diveDay_debrief_progress(int current, int total) {
+    return '$current / $total';
+  }
+
+  @override
+  String get diveDay_debrief_visibility => 'Milyen volt a látótávolság?';
+
+  @override
+  String get diveDay_debrief_current => 'Milyen erős volt az áramlat?';
+
+  @override
+  String get diveDay_debrief_swell => 'Mekkora volt a hullámzás?';
+
+  @override
+  String get diveDay_debrief_rating => 'Milyen volt a merülés?';
+
+  @override
+  String get diveDay_debrief_note => 'Van valami, amit megjegyeznél?';
+
+  @override
+  String get diveDay_debrief_noteHint => 'Néhány szó a merülésről';
+
+  @override
+  String get diveDay_debrief_noteAdded =>
+      'A merülés meglévő jegyzeteihez adódik hozzá.';
+
+  @override
+  String get diveDay_debrief_back => 'Vissza';
+
+  @override
+  String get diveDay_debrief_skip => 'Kihagyás';
+
+  @override
+  String get diveDay_debrief_close => 'Kiértékelés bezárása';
+
+  @override
+  String get diveDay_debrief_done => 'Kész';
+
+  @override
+  String diveDay_debrief_stars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count csillag',
+      one: '$count csillag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveDay_debrief_gone => 'Ez a merülés már nincs a naplódban.';
+
+  @override
+  String get diveDay_open => 'Merülőnap megnyitása';
+
+  @override
+  String get diveDay_addSheet_subtitle =>
+      'Nagy gombok a merülések jelöléséhez és a körülmények rögzítéséhez a merülőhelyen';
+
+  @override
   String get voiceActions_lastDive_today => 'Ma';
 
   @override

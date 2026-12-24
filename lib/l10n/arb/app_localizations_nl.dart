@@ -75532,6 +75532,144 @@ class AppLocalizationsNl extends AppLocalizations {
   String get training_flags_beachPurple_where => 'VS';
 
   @override
+  String get diveDay_title => 'Duikdag';
+
+  @override
+  String get diveDay_start => 'Duikdag starten';
+
+  @override
+  String get diveDay_end => 'Duikdag beëindigen';
+
+  @override
+  String get diveDay_status_notRecording => 'Geen opname';
+
+  @override
+  String diveDay_inSince(String time) {
+    return 'Te water sinds $time';
+  }
+
+  @override
+  String diveDay_surfaceInterval(String duration) {
+    return '$duration boven';
+  }
+
+  @override
+  String get diveDay_chooseDiver => 'Kies een duiker om duiken te markeren.';
+
+  @override
+  String get diveDay_locationOff =>
+      'Locatie staat uit. Duiken worden daarom alleen met hun tijd gemarkeerd, zonder positie.';
+
+  @override
+  String get diveDay_locationDenied =>
+      'Submersion mag je locatie niet gebruiken. Duiken worden daarom alleen met hun tijd gemarkeerd, zonder positie. Sta het toe in de systeeminstellingen.';
+
+  @override
+  String get diveDay_saveFailed =>
+      'Dat kon niet worden opgeslagen. Probeer het opnieuw.';
+
+  @override
+  String diveDay_diveNumber(int number) {
+    return 'Duik $number';
+  }
+
+  @override
+  String get diveDay_dive_inWater => 'Te water';
+
+  @override
+  String get diveDay_dive_position => 'Positie opgeslagen';
+
+  @override
+  String get diveDay_dive_noPosition => 'Geen positie';
+
+  @override
+  String diveDay_dive_debriefProgress(int answered, int total) {
+    return 'Nabespreking $answered van $total';
+  }
+
+  @override
+  String get diveDay_dive_open => 'Duik openen';
+
+  @override
+  String get diveDay_summary_dives => 'Duiken';
+
+  @override
+  String get diveDay_summary_withPosition => 'Met positie';
+
+  @override
+  String get diveDay_summary_awaitingDownload => 'Wacht op download';
+
+  @override
+  String get diveDay_downloadFromComputer => 'Downloaden van duikcomputer';
+
+  @override
+  String get diveDay_saveSpot => 'Deze plek opslaan als duikstek';
+
+  @override
+  String get diveDay_noFix =>
+      'Nog geen positie. Controleer of locatie aanstaat en of je vrij zicht op de lucht hebt.';
+
+  @override
+  String diveDay_debrief_progress(int current, int total) {
+    return '$current van $total';
+  }
+
+  @override
+  String get diveDay_debrief_visibility => 'Hoe was het zicht?';
+
+  @override
+  String get diveDay_debrief_current => 'Hoe sterk was de stroming?';
+
+  @override
+  String get diveDay_debrief_swell => 'Hoe hoog was de deining?';
+
+  @override
+  String get diveDay_debrief_rating => 'Hoe was de duik?';
+
+  @override
+  String get diveDay_debrief_note => 'Iets om te onthouden?';
+
+  @override
+  String get diveDay_debrief_noteHint => 'Een paar woorden over de duik';
+
+  @override
+  String get diveDay_debrief_noteAdded =>
+      'Toegevoegd aan de notities die deze duik al heeft.';
+
+  @override
+  String get diveDay_debrief_back => 'Terug';
+
+  @override
+  String get diveDay_debrief_skip => 'Overslaan';
+
+  @override
+  String get diveDay_debrief_close => 'Nabespreking sluiten';
+
+  @override
+  String get diveDay_debrief_done => 'Klaar';
+
+  @override
+  String diveDay_debrief_stars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count sterren',
+      one: '$count ster',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveDay_debrief_gone => 'Deze duik staat niet meer in je logboek.';
+
+  @override
+  String get diveDay_open => 'Duikdag openen';
+
+  @override
+  String get diveDay_addSheet_subtitle =>
+      'Grote knoppen om op de stek duiken te markeren en de omstandigheden vast te leggen';
+
+  @override
   String get voiceActions_lastDive_today => 'Vandaag';
 
   @override
