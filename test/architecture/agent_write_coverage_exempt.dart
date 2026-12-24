@@ -224,7 +224,8 @@ final exempt = <String, String>{
     // wrote; applyToExistingDives is the agent's route (issue #4388).
     'lib/features/transmitters/data/repositories/transmitter_repository.dart:applyToDives',
   ])
-    method: 'written by an import, a download, a device or the app\'s own derivation, not a diver\'s edit',
+    method:
+        'written by an import, a download, a device or the app\'s own derivation, not a diver\'s edit',
   // A site's editing sitting stamps its library edit once it has committed
   // (issue #4527): the same stamp updateSite makes after its own write.
   'lib/features/dive_sites/data/repositories/'
@@ -357,7 +358,8 @@ final exempt = <String, String>{
     'lib/features/trips/data/repositories/trip_equipment_repository.dart:deleteByTripId',
     'lib/features/trips/data/repositories/trip_equipment_repository.dart:deleteForEquipment',
   ])
-    method: 'an inner step of another write, run by the repository an agent write calls',
+    method:
+        'an inner step of another write, run by the repository an agent write calls',
   'lib/features/dive_log/data/repositories/dive_repository_impl.dart:unlinkSetFromLoggedDives':
       'the set editor\'s "From now on" answer: logged dives keep their gear '
       'and stop naming the set (issue #4500); an agent\'s set edit leaves '
@@ -467,7 +469,8 @@ final exempt = <String, String>{
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:stampSourceWhereNull',
     'lib/features/dive_log/data/repositories/tank_pressure_series_repository.dart:swapTanks',
   ])
-    method: 'a dive profile\'s samples, edited in the profile editor; samples are not agent fields',
+    method:
+        'a dive profile\'s samples, edited in the profile editor; samples are not agent fields',
   // Settings and view state.
   for (final method in const [
     'lib/features/dive_log/data/repositories/dive_repository_impl.dart:setSiteSuggestionDismissed',
@@ -514,7 +517,8 @@ final exempt = <String, String>{
     'lib/features/media/data/repositories/watched_folder_repository.dart:stampScanned',
     'lib/features/media/data/repositories/watched_folder_repository.dart:upsertIndexed',
   ])
-    method: 'device storage, credentials and sync bookkeeping, which an agent does not change',
+    method:
+        'device storage, credentials and sync bookkeeping, which an agent does not change',
   // Media attached in the app.
   for (final method in const [
     'lib/features/media/data/repositories/media_repository.dart:createMedia',
@@ -537,12 +541,14 @@ final exempt = <String, String>{
     'lib/features/media/data/repositories/cover_photo_repository.dart:clearCoversNaming',
     'lib/features/media/data/repositories/cover_photo_repository.dart:setCover',
   ])
-    method: 'media is attached, linked to gear or a site, and captioned in the app; an agent edits what the media writer lists',
+    method:
+        'media is attached, linked to gear or a site, and captioned in the app; an agent edits what the media writer lists',
   // Trip removal.
   for (final method in const [
     'lib/features/trips/data/repositories/trip_repository.dart:removeDiveFromTrip',
   ])
-    method: 'a dive leaves its trip through the dive\'s trip link; this path does not mark the dive for sync',
+    method:
+        'a dive leaves its trip through the dive\'s trip link; this path does not mark the dive for sync',
   // The photos on a deleted trip itself go with it (issue #1746), as a
   // step of the trip delete an agent already makes.
   for (final method in const [
