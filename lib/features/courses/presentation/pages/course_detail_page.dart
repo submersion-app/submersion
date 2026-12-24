@@ -28,11 +28,14 @@ import 'package:submersion/features/courses/presentation/editing/course_card_ids
 import 'package:submersion/features/courses/presentation/editing/course_certifications_sitting.dart';
 import 'package:submersion/features/courses/presentation/editing/course_edit_cards.dart';
 import 'package:submersion/features/courses/presentation/editing/course_requirements_sitting.dart';
+import 'package:submersion/features/courses/presentation/editing/course_trips_sitting.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/courses/presentation/providers/course_trip_cost_providers.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_trip_cost_row.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_certification_thumbnail.dart';
 import 'package:submersion/features/courses/presentation/widgets/course_requirements_section.dart';
+import 'package:submersion/features/courses/presentation/widgets/course_trips_builder.dart';
+import 'package:submersion/features/courses/presentation/widgets/course_trips_card.dart';
 import 'package:submersion/core/constants/dive_field.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_card_title.dart';
@@ -44,6 +47,7 @@ import 'package:submersion/features/certification_agencies/presentation/provider
 import 'package:submersion/features/documents/presentation/editing/record_document_links_sitting.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_course_providers.dart';
 import 'package:submersion/shared/widgets/detail_row/detail_row_group.dart';
 import 'package:submersion/shared/widgets/detail_row/detail_row.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_view.dart';
@@ -141,6 +145,8 @@ class _CourseDetailPageState extends ConsumerState<CourseDetailPage>
     }
     final courseAsync = ref.watch(courseByIdProvider(widget.courseId));
     followStored(courseByIdProvider(widget.courseId));
+    // The strip offers Trips while there are none ([_isEmptyInSitting]).
+    if (isSittingOpen) ref.watch(courseTripInputsProvider(widget.courseId));
 
     return courseAsync.when(
       data: (course) {
@@ -279,6 +285,15 @@ class _CourseDetailContent extends ConsumerWidget {
                 shown: host.maybeEditController?.session,
               ),
               topGap: 16,
+            ),
+
+          // The trips it is taken on, planned or dived (issue #5913).
+          if (!_creating)
+            CourseTripsCard(
+              course: course,
+              session: host.maybeEditController?.session,
+              showsWhileEmpty: _shows(CourseCardId.trips),
+              frame: (card) => _framed(CourseCardId.trips, card),
             ),
 
           // Training dives: set from the dive's side.

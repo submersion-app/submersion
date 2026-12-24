@@ -57,6 +57,7 @@ class SyncRepository {
     'itineraryDays': (table: 'trip_itinerary_days', pk: 'id'),
     'tripDayWeather': (table: 'trip_day_weather', pk: 'id'),
     'tripSiteWishes': (table: 'trip_site_wishes', pk: 'id'),
+    'tripCourses': (table: 'trip_courses', pk: 'id'),
     'siteTypeDiveTypes': (table: 'site_type_dive_types', pk: 'id'),
     'tripCosts': (table: 'trip_costs', pk: 'id'),
     'tripCylinders': (table: 'trip_cylinders', pk: 'id'),
@@ -150,6 +151,7 @@ class SyncRepository {
     'speciesPractice': (table: 'species_practice', pk: 'id'),
     'tags': (table: 'tags', pk: 'id'),
     'courses': (table: 'courses', pk: 'id'),
+    'courseInstructors': (table: 'course_instructors', pk: 'id'),
     // HLC merge-root only: the courseRequirementDives junction is clockless
     // and rides the parent requirement's hlc (equipment_set_items pattern).
     'courseRequirements': (table: 'course_requirements', pk: 'id'),
@@ -216,7 +218,6 @@ class SyncRepository {
     'diveWeights': (table: 'dive_weights', pk: 'id'),
     'equipmentSetItems': (table: 'equipment_set_items', pk: 'set_id'),
     'diveBuddies': (table: 'dive_buddies', pk: 'id'),
-    'courseInstructors': (table: 'course_instructors', pk: 'id'),
     'courseRequirementDives': (table: 'course_requirement_dives', pk: 'id'),
     'tripCostDives': (table: 'trip_cost_dives', pk: 'id'),
     'diveTags': (table: 'dive_tags', pk: 'id'),
@@ -1987,12 +1988,26 @@ class SyncRepository {
     recordId: scope.encode(),
   );
 
-  /// Stores a peer's scope tombstone for relay. Unlike
-  /// [logDeletionIfMissing], a stored copy is replaced when the incoming
-  /// delete is newer: a later delete of the same scope covers every row the
-  /// earlier one did and more, so keeping the first copy would relay the
-  /// narrower one.
+  /// Stores a peer's scope tombstone for relay, the newest copy of it
+  /// ([relayNewestDeletion]): a later delete of the same scope covers every
+  /// row the earlier one did and more, so keeping the first copy would relay
+  /// the narrower one.
   Future<void> relayScopedDeletion({
+    required String recordId,
+    required int deletedAt,
+    String? originHlc,
+  }) => relayNewestDeletion(
+    entityType: EventScopeTombstone.entityType,
+    recordId: recordId,
+    deletedAt: deletedAt,
+    originHlc: originHlc,
+  );
+
+  /// Stores a peer's tombstone for relay. Unlike [logDeletionIfMissing], a
+  /// stored copy is replaced when the incoming delete is newer, for an id
+  /// that can be deleted more than once.
+  Future<void> relayNewestDeletion({
+    required String entityType,
     required String recordId,
     required int deletedAt,
     String? originHlc,
@@ -2000,8 +2015,7 @@ class SyncRepository {
     final existing =
         await (_db.select(_db.deletionLog)..where(
               (t) =>
-                  t.entityType.equals(EventScopeTombstone.entityType) &
-                  t.recordId.equals(recordId),
+                  t.entityType.equals(entityType) & t.recordId.equals(recordId),
             ))
             .get();
     if (existing.isNotEmpty) {
@@ -2011,7 +2025,7 @@ class SyncRepository {
       if (stored != null && incoming.compareTo(stored) <= 0) return;
     }
     await logDeletion(
-      entityType: EventScopeTombstone.entityType,
+      entityType: entityType,
       recordId: recordId,
       deletedAt: deletedAt,
       relayed: true,

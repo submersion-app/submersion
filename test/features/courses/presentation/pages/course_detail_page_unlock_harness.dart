@@ -15,9 +15,14 @@ import 'package:submersion/features/courses/presentation/pages/course_detail_pag
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/features/courses/presentation/providers/course_requirement_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/trips/domain/entities/trip.dart';
+import 'package:submersion/features/trips/domain/services/trip_story_builder.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_course_providers.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_providers.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
+import '../../../trips/presentation/pages/trip_courses_fakes.dart';
 
 /// The course the page shows, as stored: Rescue, PADI, in progress, at the
 /// Reef shop, with no instructor and no notes.
@@ -108,7 +113,10 @@ Future<CoursePageHarness> pumpCoursePage(
   List<Certification> certifications = const [],
   bool certificationsFail = false,
   List<Buddy> buddies = const [],
+  List<Trip> trips = const [],
+  FakeTripCourses? tripCourses,
   List<Object> extraOverrides = const [],
+  Widget Function(Widget page)? wrap,
 }) async {
   final shown = course ?? rescue;
   tester.view.physicalSize = size;
@@ -143,6 +151,18 @@ Future<CoursePageHarness> pumpCoursePage(
               CourseProgress(courseId: shown.id, requirements: const []),
         ),
         suggestedDivesProvider(shown.id).overrideWith((ref) async => const []),
+        allTripsProvider.overrideWith((ref) async => trips),
+        tripCourseRepositoryProvider.overrideWithValue(
+          tripCourses ?? FakeTripCourses(),
+        ),
+        for (final trip in trips)
+          tripDaySpanProvider(trip.id).overrideWith(
+            (ref) async => tripStoryDaySpan(
+              trip: trip,
+              dives: const [],
+              itineraryDays: const [],
+            ),
+          ),
         for (final buddy in buddies)
           buddyByIdProvider(buddy.id).overrideWith((ref) async => buddy),
         courseEditSaveServiceProvider.overrideWith((ref) {
@@ -160,7 +180,7 @@ Future<CoursePageHarness> pumpCoursePage(
           AppThemeRegistry.presets.first,
           brightness,
         ),
-        child: embedded ? Scaffold(body: page) : page,
+        child: wrap?.call(page) ?? (embedded ? Scaffold(body: page) : page),
       ),
     ),
   );

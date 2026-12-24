@@ -1,13 +1,14 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
+import 'package:submersion/core/services/sync/sync_service.dart';
 
 import '../../../helpers/test_database.dart';
 
-/// Serializer-level coverage for `courseInstructors` (issue #5728), a
-/// parent-gated child of courses with its own clock: it exports with its
-/// course, survives a round trip, and refuses a remote copy older than the
-/// local one.
+/// Sync of `courseInstructors` (issue #5728), a child of courses that syncs
+/// on its own clock: it survives a round trip, goes out only when it changed,
+/// and merges by the newer copy.
 void main() {
   late SyncDataSerializer serializer;
 
@@ -88,21 +89,20 @@ void main() {
     },
   );
 
-  test('an incremental export rides the course clock', () async {
+  // An entry goes out on its own clock, so a change to its course alone does
+  // not send every entry again.
+  test('an incremental export sends only the entries that changed', () async {
     await seedFixture();
-    final before = await serializer.exportChangeset(
+    await DatabaseService.instance.database.customStatement(
+      "UPDATE course_instructors SET hlc = '0000000004000:0000:dev-1' "
+      "WHERE id = 'ci-2'",
+    );
+    final payload = await serializer.exportChangeset(
       deviceId: 'dev-1',
       hlcWatermark: '0000000003000:0000:dev-1',
       deletions: const [],
     );
-    expect(before.data.courseInstructors, isEmpty);
-
-    final after = await serializer.exportChangeset(
-      deviceId: 'dev-1',
-      hlcWatermark: '0000000001000:0000:dev-1',
-      deletions: const [],
-    );
-    expect(after.data.courseInstructors, hasLength(2));
+    expect(payload.data.courseInstructors.map((r) => r['id']), ['ci-2']);
   });
 
   test('an upsert clears a name the remote copy cleared', () async {
@@ -125,10 +125,79 @@ void main() {
     expect(record, containsPair('courseId', 'course-1'));
   });
 
-  test('the entity is a parent-gated child', () {
+  test('it merges by its own clock, not through its course', () {
+    expect(SyncService.entityHasUpdatedAt['courseInstructors'], isTrue);
     expect(
       SyncDataSerializer.parentGatedChildEntities,
-      contains('courseInstructors'),
+      isNot(contains('courseInstructors')),
     );
+    expect(
+      SyncRepository.hlcTargets['courseInstructors']!.table,
+      'course_instructors',
+    );
+  });
+
+  // The migration makes the same entry on every device, with no clock. A
+  // device that has only that copy must not undo an edit made on another.
+  group('an entry the migration made', () {
+    Future<Map<String, dynamic>> storedEntry() async =>
+        (await serializer.fetchRecord('courseInstructors', 'ci-1'))!;
+
+    Future<void> apply(Map<String, dynamic> row) async {
+      final result =
+          await SyncService(
+            syncRepository: SyncRepository(),
+            serializer: serializer,
+          ).debugApplyPayload(
+            SyncPayload(
+              version: syncFormatVersion,
+              exportedAt: 9000,
+              deviceId: 'peer',
+              lastSyncTimestamp: null,
+              checksum: '',
+              data: SyncData(courseInstructors: [row]),
+              deletions: const {},
+            ),
+          );
+      expect(result.recordsFailed, 0);
+    }
+
+    Future<void> setEntry(String assignments) =>
+        DatabaseService.instance.database.customStatement(
+          "UPDATE course_instructors SET $assignments WHERE id = 'ci-1'",
+        );
+
+    test('does not undo an edit made here', () async {
+      await seedFixture();
+      final untouched = {...await storedEntry(), 'hlc': null};
+      await setEntry(
+        "role = 'assistantInstructor', number = '999', updated_at = 5000, "
+        "hlc = '0000000005000:0000:dev-1'",
+      );
+
+      await apply(untouched);
+
+      final kept = await storedEntry();
+      expect(kept['role'], 'assistantInstructor');
+      expect(kept['number'], '999');
+    });
+
+    test('takes an edit made on another device, its clears included', () async {
+      await seedFixture();
+      await setEntry('hlc = NULL');
+      final edited = {
+        ...await storedEntry(),
+        'role': 'diveMaster',
+        'number': null,
+        'updatedAt': 5000,
+        'hlc': '0000000005000:0000:peer',
+      };
+
+      await apply(edited);
+
+      final merged = await storedEntry();
+      expect(merged['role'], 'diveMaster');
+      expect(merged['number'], isNull);
+    });
   });
 }

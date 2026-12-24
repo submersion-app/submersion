@@ -73,12 +73,12 @@ Shaped after `course_requirements` (a course child with its own clock):
 | `role` | text, default `'instructor'` | `instructor`, `assistantInstructor` or `diveMaster`. An unknown value reads as `instructor`. |
 | `sort_order` | int, default 0 | Display order. |
 | `created_at`, `updated_at` | int | Unix ms. |
-| `hlc` | text nullable | Own sync clock, parent-gated like other course children. |
+| `hlc` | text nullable | Own sync clock; merges like `course_requirements` (newer copy wins). Null on a migrated entry, which then resolves by `updated_at`. |
 
 The table goes in `lib/core/database/tables/` and its rung in
 `lib/core/database/migrations/`, never in `database.dart`. It is a new synced
 table, so it must be registered everywhere a synced child table is: the sync
-serializer (export, parse, merge order, parent refs, parent-gated children),
+serializer (export, parse, merge order, parent refs, clock target),
 the change log parents, the record catalogue, conflict reference labels,
 agent-write coverage and demo coverage. The builder takes the next free
 schema version after checking main and open PRs for rung numbers already

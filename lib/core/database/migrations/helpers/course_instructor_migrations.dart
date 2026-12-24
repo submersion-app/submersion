@@ -2,7 +2,7 @@ part of '../app_database_migrations.dart';
 
 /// Everyone who taught a course (issue #5728).
 extension CourseInstructorMigrations on AppDatabase {
-  /// v478: the course_instructors table and its lookup index. Idempotent, so
+  /// v540: the course_instructors table and its lookup index. Idempotent, so
   /// the ladder and the beforeOpen backstop can both call it.
   Future<void> _assertCourseInstructorSchema() async {
     if (!await _tableExists('course_instructors')) {
@@ -14,7 +14,7 @@ extension CourseInstructorMigrations on AppDatabase {
     );
   }
 
-  /// v478: each course's single instructor (courses.instructor_*) as its
+  /// v540: each course's single instructor (courses.instructor_*) as its
   /// first entry, role Instructor. The id is courseInstructorLegacyId and the
   /// timestamps are the course's own, so every device running the rung makes
   /// the same row; insert-or-ignore makes a repeat a no-op. The old columns

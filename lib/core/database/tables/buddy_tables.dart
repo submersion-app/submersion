@@ -307,8 +307,8 @@ class Courses extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// v478: everyone who taught a course (issue #5728), in order. Each entry is
-/// a buddy and/or a typed name, an instructor number and a role. Since v478
+/// v540: everyone who taught a course (issue #5728), in order. Each entry is
+/// a buddy and/or a typed name, an instructor number and a role. Since v540
 /// this is the truth; courses.instructor_* only copy the first Instructor
 /// entry for older versions. The id is random, except for the entry made
 /// from a course's single-instructor columns, which is deterministic
@@ -336,9 +336,9 @@ class CourseInstructors extends Table {
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 
-  /// This entry's own clock, stamped when it is marked pending; the merge
-  /// refuses a remote copy strictly older than the local one
-  /// (SyncDataSerializer.parentGatedChildEntities).
+  /// Hybrid Logical Clock for cross-device conflict resolution. Null on an
+  /// entry the migration made and nobody edited since, which then resolves
+  /// by updatedAt, so it cannot undo an edit made on another device.
   TextColumn get hlc => text().nullable()();
 
   @override

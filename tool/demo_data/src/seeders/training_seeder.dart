@@ -9,6 +9,8 @@ import 'package:submersion/features/courses/data/repositories/course_requirement
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
+import 'package:submersion/features/trips/data/repositories/trip_course_repository.dart';
+import 'package:submersion/features/trips/domain/entities/trip_course_link.dart';
 
 import '../story/story_plan.dart';
 import 'demo_images.dart';
@@ -259,11 +261,11 @@ class TrainingSeeder implements DemoSeeder {
   }
 }
 
-/// Links each course's training dives to its dive requirement, once the
-/// dives exist.
+/// Links each course's training dives to its dive requirement, and puts the
+/// course on the trips it was taken on, once the dives and trips exist.
 class TrainingLinksSeeder implements DemoSeeder {
   @override
-  String get name => 'course requirement dives';
+  String get name => 'course requirement dives and trips';
 
   @override
   Future<void> seed(DemoSeedContext ctx) async {
@@ -277,5 +279,29 @@ class TrainingLinksSeeder implements DemoSeeder {
         );
       }
     }
+    await TripCourseRepository().applyChanges(const [], _tripCourses(ctx));
+  }
+
+  /// Each course on each trip it has dives on, with the days of those dives.
+  static List<TripCourseLink> _tripCourses(DemoSeedContext ctx) {
+    final days = <(String, String), Set<DateTime>>{};
+    for (final d in ctx.plan.dives) {
+      if ((d.tripId, d.courseId) case (final tripId?, final courseId?)) {
+        days
+            .putIfAbsent((tripId, courseId), () => {})
+            .add(DateTime(d.start.year, d.start.month, d.start.day));
+      }
+    }
+    return [
+      for (final MapEntry(key: (tripId, courseId), value: chosen)
+          in days.entries)
+        TripCourseLink(
+          tripId: tripId,
+          courseId: courseId,
+          days: chosen.toList()..sort(),
+          createdAt: ctx.anchor,
+          updatedAt: ctx.anchor,
+        ),
+    ];
   }
 }

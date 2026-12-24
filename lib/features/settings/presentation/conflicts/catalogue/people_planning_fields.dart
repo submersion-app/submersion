@@ -458,6 +458,14 @@ final Map<String, ConflictField> peoplePlanningFields = {
     (l) => l.settings_conflict_field_rate,
     FieldKind.ascentRate,
   ),
+  'recheckFailedAt': ConflictField(
+    (l) => l.settings_conflict_field_recheckFailedAt,
+    FieldKind.dateTime,
+  ),
+  'reconfirmedAt': ConflictField(
+    (l) => l.settings_conflict_field_reconfirmedAt,
+    FieldKind.dateTime,
+  ),
   'reservePressure': ConflictField(
     (l) => l.settings_conflict_field_reservePressure,
     FieldKind.pressure,

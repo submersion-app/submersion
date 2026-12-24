@@ -17,6 +17,7 @@ import 'package:submersion/features/courses/domain/entities/course.dart'
 import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
+import 'package:submersion/features/trips/data/repositories/trip_course_repository.dart';
 
 class CourseRepository {
   AppDatabase get _db => DatabaseService.instance.database;
@@ -476,6 +477,8 @@ class CourseRepository {
         final now = DateTime.now().millisecondsSinceEpoch;
         // Its documents go with it, tombstoned (issue #2613).
         await DocumentRepository().deleteForOwner(DocumentOwnerKind.course, id);
+        // The trips it was put on lose it, tombstoned (issue #5913).
+        await TripCourseRepository().deleteByCourseId(id);
 
         // Its dive links go with it, tombstoned, and each affected dive's
         // representative moves to its next course (#2515). A dive that only
