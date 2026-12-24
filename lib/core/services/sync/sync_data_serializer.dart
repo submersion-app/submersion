@@ -6823,7 +6823,7 @@ class SyncDataSerializer {
       _syncRepository,
       entityType,
       links,
-      table: _tableNameFor(entityType),
+      table: _syncTableFor(entityType).actualTableName,
       relinked: {
         for (final record in records)
           if (_tagIdAliases.containsKey(record['tagId']))

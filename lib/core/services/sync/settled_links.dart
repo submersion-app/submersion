@@ -37,10 +37,11 @@ const Map<String, List<String>> settledLinkKeys = {
 
 typedef _Row = ({String id, String? hlc});
 
-/// Writes incoming links with [apply] and logs a deletion for every id the
-/// settling dropped. Without one, the dropped id stays live in the file of
-/// the device that made it, and a new device reads the link back from there
-/// after it is removed.
+/// Writes incoming links of [entityType], one of [settledLinkKeys] kept in
+/// [table], with [apply] and logs a deletion for every id the settling
+/// dropped. Without one, the dropped id stays live in the file of the device
+/// that made it, and a new device reads the link back from there after it is
+/// removed.
 ///
 /// The surviving row has to reach every device the deletion reaches, or a
 /// device holding only the dropped id would lose the link. It is therefore
@@ -53,13 +54,12 @@ Future<void> applySettlingLinks(
   SyncRepository sync,
   String entityType,
   List<Map<String, dynamic>> records, {
-  required String? table,
+  required String table,
   required Set<String> relinked,
   required ReplacedLinks replaced,
   required Future<void> Function() apply,
 }) async {
-  final columns = settledLinkKeys[entityType];
-  if (columns == null || table == null) return apply();
+  final columns = settledLinkKeys[entityType]!;
 
   final idsByLink = <String, Set<String>>{};
   final linkByKey = <String, List<String>>{};
