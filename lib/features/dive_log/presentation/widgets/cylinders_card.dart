@@ -14,6 +14,7 @@ import 'package:submersion/features/dive_log/domain/entities/cylinder_sac.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/domain/services/avelo_summary.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/dive_log/domain/services/hydrotank_contents.dart';
 import 'package:submersion/features/dive_log/domain/services/logged_tank_mod.dart';
 import 'package:submersion/features/dive_log/domain/services/shared_window_rmv.dart';
@@ -201,41 +202,41 @@ class CylindersCard extends ConsumerWidget {
         ),
     };
     List<Widget> rowsAt(BuildContext context, double figureWidth) => [
-      for (final entry in dive.tanks.asMap().entries)
+      for (final tank in dive.tanks.inGasOrder)
         _tankRow(
           context,
-          tank: entry.value,
-          figureLabels: figureLabels[entry.value.id]!,
+          tank: tank,
+          figureLabels: figureLabels[tank.id]!,
           figureWidth: figureWidth,
           namer: namer,
-          aveloSummary: entry.value.id == aveloTank?.id ? aveloSummary : null,
-          cylinderSac: sacByTankId[entry.value.id],
-          sharedRmv: sharedRmvs[entry.value.id],
-          cursorLine: cursorLines[entry.value.id],
-          series: seriesByTank[entry.value.id],
+          aveloSummary: tank.id == aveloTank?.id ? aveloSummary : null,
+          cylinderSac: sacByTankId[tank.id],
+          sharedRmv: sharedRmvs[tank.id],
+          cursorLine: cursorLines[tank.id],
+          series: seriesByTank[tank.id],
           sourceNames: [
             ...tankRecorderNames(
-              computerId: entry.value.computerId,
-              sharedComputerIds: entry.value.sharedComputerIds,
+              computerId: tank.computerId,
+              sharedComputerIds: tank.sharedComputerIds,
               sources: dataSources,
               labels: sourceLabels,
             ),
             // A row of a source that names no computer is named by that
             // source, as the trip gaps name it (issue #2716).
-            if (entry.value.computerId == null && entry.value.sourceId != null)
+            if (tank.computerId == null && tank.sourceId != null)
               ?tankSourceName(
                 computerId: null,
-                sourceId: entry.value.sourceId,
+                sourceId: tank.sourceId,
                 sources: dataSources,
                 labels: sourceLabels,
               ),
           ],
           knownSerials: knownSerials,
-          slotLabel: slotLabels[entry.value.tripCylinderId],
+          slotLabel: slotLabels[tank.tripCylinderId],
           showRole: showRoles,
           operationReason: operationReason,
           runAsOperation: runAsOperation,
-          checkInReadOnly: checkInReadOnly(entry.value),
+          checkInReadOnly: checkInReadOnly(tank),
         ),
     ];
 

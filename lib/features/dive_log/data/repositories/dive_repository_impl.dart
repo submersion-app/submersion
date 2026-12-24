@@ -6,6 +6,7 @@ import 'package:uuid/uuid.dart';
 
 import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/features/dive_log/data/repositories/cylinder_numbers_query.dart';
 import 'package:submersion/features/dive_log/data/repositories/depth_bucket_sql.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
 import 'package:submersion/features/dive_log/data/sql/dive_gas_class_sql.dart';
@@ -6793,7 +6794,8 @@ class DiveRepository {
             ..orderBy([OrderingTerm.asc(_db.gasSwitches.timestamp)]);
 
       final rows = await query.get();
-      return rows.map(_mapGasSwitchRow).toList();
+      final numbers = await _numbersOfUnnamedCylinders(rows);
+      return [for (final row in rows) _mapGasSwitchRow(row, numbers)];
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get gas switches for dive: $diveId',
@@ -6808,7 +6810,8 @@ class DiveRepository {
   /// dive without switches is absent.
   ///
   /// One statement per [kSeriesIdChunkSize] ids instead of one per dive, so
-  /// the full UDDF export costs the same for any logbook size (issue #1867).
+  /// the full UDDF export costs the same for any logbook size (issue #1867),
+  /// and one more for all of them where a switch names an unnamed cylinder.
   /// Each dive keeps the per-dive read's timestamp order, and a failure is
   /// logged and yields no switches, as that read's does.
   Future<Map<String, List<GasSwitchWithTank>>> getGasSwitchesForDives(
@@ -6816,24 +6819,23 @@ class DiveRepository {
   ) async {
     if (diveIds.isEmpty) return {};
     try {
+      final rows = [
+        for (final chunk in seriesIdChunks(diveIds))
+          ...await (_db.select(_db.gasSwitches).join([
+                  innerJoin(
+                    _db.diveTanks,
+                    _db.diveTanks.id.equalsExp(_db.gasSwitches.tankId),
+                  ),
+                ])
+                ..where(_db.gasSwitches.diveId.isIn(chunk))
+                ..orderBy([OrderingTerm.asc(_db.gasSwitches.timestamp)]))
+              .get(),
+      ];
+      final numbers = await _numbersOfUnnamedCylinders(rows);
       final byDive = <String, List<GasSwitchWithTank>>{};
-      for (final chunk in seriesIdChunks(diveIds)) {
-        final rows =
-            await (_db.select(_db.gasSwitches).join([
-                    innerJoin(
-                      _db.diveTanks,
-                      _db.diveTanks.id.equalsExp(_db.gasSwitches.tankId),
-                    ),
-                  ])
-                  ..where(_db.gasSwitches.diveId.isIn(chunk))
-                  ..orderBy([OrderingTerm.asc(_db.gasSwitches.timestamp)]))
-                .get();
-        for (final row in rows) {
-          final gasSwitch = _mapGasSwitchRow(row);
-          byDive
-              .putIfAbsent(gasSwitch.gasSwitch.diveId, () => [])
-              .add(gasSwitch);
-        }
+      for (final row in rows) {
+        final gasSwitch = _mapGasSwitchRow(row, numbers);
+        byDive.putIfAbsent(gasSwitch.gasSwitch.diveId, () => []).add(gasSwitch);
       }
       return byDive;
     } catch (e, stackTrace) {
@@ -6846,8 +6848,23 @@ class DiveRepository {
     }
   }
 
-  /// A `gas_switches` row joined to its `dive_tanks` row.
-  GasSwitchWithTank _mapGasSwitchRow(TypedResult row) {
+  /// The dive page's number for each cylinder of the dives on which a switch
+  /// in [rows] names one without a name of its own, by tank id: it goes by
+  /// that number (issue #5806). Nothing is read when every one has a name.
+  Future<Map<String, int>> _numbersOfUnnamedCylinders(List<TypedResult> rows) =>
+      cylinderNumbersOfDives(_db, {
+        for (final row in rows)
+          if (row.readTable(_db.diveTanks) case final tank
+              when tank.tankName == null)
+            tank.diveId,
+      });
+
+  /// A `gas_switches` row joined to its `dive_tanks` row. [numbers] are
+  /// [_numbersOfUnnamedCylinders].
+  GasSwitchWithTank _mapGasSwitchRow(
+    TypedResult row,
+    Map<String, int> numbers,
+  ) {
     final gs = row.readTable(_db.gasSwitches);
     final tank = row.readTable(_db.diveTanks);
 
@@ -6861,7 +6878,7 @@ class DiveRepository {
         createdAt: DateTime.fromMillisecondsSinceEpoch(gs.createdAt),
         computerId: gs.computerId,
       ),
-      tankName: tank.tankName ?? 'Cylinder ${tank.tankOrder + 1}',
+      tankName: tank.tankName ?? 'Cylinder ${numbers[tank.id] ?? 1}',
       gasMix: _formatGasMixName(tank.o2Percent, tank.hePercent),
       o2Fraction: tank.o2Percent / 100.0,
       heFraction: tank.hePercent / 100.0,
