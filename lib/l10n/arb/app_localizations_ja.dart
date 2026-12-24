@@ -70813,6 +70813,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return '修正：$fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return '追加：$fields';
   }
@@ -70928,6 +70933,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · $date のカタログ';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest => '完全に一致するモデルはありません。近いモデル：';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {

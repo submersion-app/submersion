@@ -72379,6 +72379,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return 'מתקן: $fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return 'מוסיף: $fields';
   }
@@ -72498,6 +72503,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · קטלוג מתאריך $date';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest =>
+      'אין התאמה מדויקת. הדגמים הקרובים ביותר:';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {

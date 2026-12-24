@@ -114766,6 +114766,12 @@ abstract class AppLocalizations {
     String yours,
   );
 
+  /// No description provided for @equipment_catalogueReview_corrects.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrects: {fields}'**
+  String equipment_catalogueReview_corrects(String fields);
+
   /// No description provided for @equipment_catalogueReview_adds.
   ///
   /// In en, this message translates to:
@@ -114927,6 +114933,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{models} · catalogue of {date}'**
   String equipment_catalogueBrowser_header(String models, String date);
+
+  /// No description provided for @equipment_catalogueBrowser_closest.
+  ///
+  /// In en, this message translates to:
+  /// **'No exact match. Closest models:'**
+  String get equipment_catalogueBrowser_closest;
 
   /// No description provided for @equipment_catalogueBrowser_noMatch.
   ///

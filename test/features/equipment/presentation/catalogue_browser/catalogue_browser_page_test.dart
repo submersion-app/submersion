@@ -365,4 +365,57 @@ void main() {
     expect(find.byType(CatalogueBrowserPage), findsOneWidget);
     expect(find.text('EOS 20RZ'), findsWidgets);
   });
+
+  group('typos (issue #5770)', () {
+    const closest = 'No exact match. Closest models:';
+
+    Future<void> search(WidgetTester tester, String words) async {
+      await tester.enterText(
+        find.byKey(const ValueKey('catalogue-search')),
+        words,
+      );
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a search that finds something shows no closest models', (
+      tester,
+    ) async {
+      await pumpCatalogueRoute(tester, catalogue: catalogue, location: _lights);
+      await search(tester, 'hydr');
+      expect(_row('kraken-hydra'), findsOneWidget);
+      expect(find.text(closest), findsNothing);
+      expect(find.textContaining('1 model '), findsOneWidget);
+    });
+
+    testWidgets('a misspelled search lists the closest models', (tester) async {
+      await pumpCatalogueRoute(tester, catalogue: catalogue, location: _lights);
+      await search(tester, 'krakne hydra');
+      expect(find.text(closest), findsOneWidget);
+      expect(_row('kraken-hydra'), findsOneWidget);
+      expect(_row('mares-eos'), findsNothing);
+      expect(find.textContaining('0 models'), findsNothing);
+      expect(find.textContaining('No models match'), findsNothing);
+      expect(find.text("Can't find your model? Suggest it"), findsOneWidget);
+    });
+
+    testWidgets('the closest models fit a narrow phone with large text', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpCatalogueRoute(
+        tester,
+        catalogue: catalogueOf([
+          for (var i = 0; i < 40; i++)
+            catalogueLight('l$i', 'Kraken Sports', 'Hydra $i with a long name'),
+        ]),
+        location: _lights,
+        size: const Size(360, 780),
+      );
+      await search(tester, 'krakne');
+      expect(tester.takeException(), isNull);
+      expect(find.text(closest), findsOneWidget);
+      expect(_row('l0'), findsOneWidget);
+    });
+  });
 }

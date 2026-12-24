@@ -30,6 +30,7 @@ const double kCatalogueBrowserListWidth = 420;
 /// The built-in equipment catalogue, one type at a time (issue #5301): to
 /// compare models, and to find something close when the diver's own model
 /// is not listed. Narrowed by maker and words, sorted by name or a spec.
+/// Words that find nothing list the models they are a typo of (issue #5770).
 ///
 /// With [onPick] it is the gear editor's picker: no comparing, and a
 /// model's page offers "Use this model", which hands it to [onPick].
@@ -282,7 +283,10 @@ class _List extends ConsumerWidget {
     final gear =
         ref.watch(catalogueGearByRecordProvider).value ??
         const <String, List<Object>>{};
-    final records = browseCatalogue(catalogue, query);
+    final matches = browseCatalogue(catalogue, query);
+    final records = matches.isEmpty
+        ? closestInCatalogue(catalogue, query)
+        : matches;
     final date = catalogue.generatedAt;
     final count = l10n.equipment_catalogueBrowser_modelCount(records.length);
     return Column(
@@ -299,7 +303,9 @@ class _List extends ConsumerWidget {
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: Text(
-              date == null
+              matches.isEmpty && records.isNotEmpty
+                  ? l10n.equipment_catalogueBrowser_closest
+                  : date == null
                   ? count
                   : l10n.equipment_catalogueBrowser_header(
                       count,
