@@ -1105,6 +1105,7 @@ class UddfImportParsers {
     site['hazards'] = getElementText(siteElement, 'hazards');
     site['accessNotes'] = getElementText(siteElement, 'accessnotes');
     site['mooringNumber'] = getElementText(siteElement, 'mooringnumber');
+    site['shoreBearingDeg'] = getElementText(siteElement, 'siteshorebearing');
     site['parkingInfo'] = getElementText(siteElement, 'parkinginfo');
     site['address'] = getElementText(siteElement, 'siteaddress');
     site['phone'] = getElementText(siteElement, 'sitephone');

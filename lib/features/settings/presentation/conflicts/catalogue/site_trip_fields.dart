@@ -450,6 +450,10 @@ final Map<String, ConflictField> siteTripFields = {
     (l) => l.settings_conflict_field_scientificName,
     FieldKind.shortText,
   ),
+  'shoreBearingDeg': ConflictField(
+    (l) => SiteField.shoreBearing.localizedDisplayName(l),
+    FieldKind.number,
+  ),
   'size': ConflictField(
     (l) => l.settings_conflict_field_size,
     FieldKind.shortText,

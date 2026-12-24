@@ -12105,6 +12105,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveSites_detail_access_mooring => '系泊';
 
   @override
+  String get diveSites_detail_access_shoreBearing => '回岸方位';
+
+  @override
   String get diveSites_detail_access_parking => '停车';
 
   @override
@@ -12478,6 +12481,16 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveSites_edit_access_mooringNumber_label => '系泊编号';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_label => '回岸方位';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_helper => '磁方位，按指北针读数填写';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_validation =>
+      '请输入 0 到 360 之间的方位';
 
   @override
   String get diveSites_edit_access_parkingInfo_hint => '停车位、费用、提示';
@@ -41441,6 +41454,24 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get settings_appleWatch_link_title => '配合 Apple Watch 使用';
+
+  @override
+  String get settings_appleWatch_link_subtitle => '在手表上查看水面间隔、禁飞时间、潜水标记和指北针。';
+
+  @override
+  String get settings_appleWatch_notInstalled =>
+      '请在 iPhone 上打开 Watch App 并安装 Submersion。';
+
+  @override
+  String settings_appleWatch_lastUpdated(String time) {
+    return '手表更新于 $time';
+  }
+
+  @override
+  String get settings_appleWatch_notADiveComputer => '仅供导航辅助，不是潜水电脑。';
+
+  @override
   String get settings_dataSources_appleHealth_privacy =>
       '您的健康数据存储在本设备上，绝不会与第三方共享。Submersion 从 Apple HealthKit 读取数据，只会写入你选择保存到其中的潜水。';
 
@@ -48879,6 +48910,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_siteField_website => '网站';
 
   @override
+  String get enum_siteField_shoreBearing => '回岸方位';
+
+  @override
   String get enum_siteField_hazards => '危险';
 
   @override
@@ -48964,6 +48998,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get enum_siteField_website_short => '网站';
+
+  @override
+  String get enum_siteField_shoreBearing_short => '回岸';
 
   @override
   String get enum_siteField_hazards_short => '危险';

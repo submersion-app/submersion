@@ -62,10 +62,11 @@ void main() {
   });
 
   test('fieldNames covers every site column the spec lists', () {
-    // 33 site columns (with countryCode, issue #4426, the contact details
-    // and opening hours, issue #5073, and the site's own dive types, issue
-    // #2026) less notes and rating, which stay private.
-    expect(SiteDocument.fieldNames, hasLength(31));
+    // 34 site columns (with countryCode, issue #4426, the contact details
+    // and opening hours, issue #5073, the site's own dive types, issue
+    // #2026, and the bearing to shore, issue #5686) less notes and rating,
+    // which stay private.
+    expect(SiteDocument.fieldNames, hasLength(32));
     expect(
       SiteDocument.fieldNames,
       containsAll([
@@ -75,6 +76,7 @@ void main() {
         'website',
         'openingHours',
         'diveTypeIds',
+        'shoreBearingDeg',
       ]),
     );
     expect(SiteDocument.fieldNames.last, 'features');

@@ -12664,6 +12664,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveSites_detail_access_mooring => 'Aanlegplaats';
 
   @override
+  String get diveSites_detail_access_shoreBearing => 'Peiling naar de kant';
+
+  @override
   String get diveSites_detail_access_parking => 'Parkeren';
 
   @override
@@ -13050,6 +13053,17 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get diveSites_edit_access_mooringNumber_label => 'Boeinummer';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_label => 'Peiling naar de kant';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_helper =>
+      'Magnetisch, zoals afgelezen op je kompas';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_validation =>
+      'Voer een peiling in van 0 tot 360';
 
   @override
   String get diveSites_edit_access_parkingInfo_hint =>
@@ -43826,6 +43840,26 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get settings_appleWatch_link_title => 'Gebruiken met Apple Watch';
+
+  @override
+  String get settings_appleWatch_link_subtitle =>
+      'Oppervlakte-interval, niet-vliegtijd, duikmarkeringen en een kompas op je horloge.';
+
+  @override
+  String get settings_appleWatch_notInstalled =>
+      'Open de Watch-app op je iPhone en installeer Submersion.';
+
+  @override
+  String settings_appleWatch_lastUpdated(String time) {
+    return 'Horloge bijgewerkt: $time';
+  }
+
+  @override
+  String get settings_appleWatch_notADiveComputer =>
+      'Een navigatiehulpmiddel, geen duikcomputer.';
+
+  @override
   String get settings_dataSources_appleHealth_privacy =>
       'Uw gezondheidsgegevens worden lokaal op dit apparaat opgeslagen en nooit gedeeld met derden. Submersion leest gegevens uit Apple HealthKit en schrijft er alleen de duiken naartoe die u daar bewaart.';
 
@@ -51618,6 +51652,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_siteField_website => 'Website';
 
   @override
+  String get enum_siteField_shoreBearing => 'Peiling naar de kant';
+
+  @override
   String get enum_siteField_hazards => 'Gevaren';
 
   @override
@@ -51703,6 +51740,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get enum_siteField_website_short => 'Site';
+
+  @override
+  String get enum_siteField_shoreBearing_short => 'Naar de kant';
 
   @override
   String get enum_siteField_hazards_short => 'Gevaren';

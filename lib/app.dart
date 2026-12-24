@@ -40,6 +40,7 @@ import 'package:submersion/core/theme/display_zoom_shortcuts.dart';
 import 'package:submersion/core/router/app_router.dart';
 import 'package:submersion/core/ui/app_actions.dart';
 import 'package:submersion/features/gps_log/presentation/dive_mark_action_bridge.dart';
+import 'package:submersion/features/watch_companion/presentation/providers/watch_link_providers.dart';
 import 'package:submersion/features/notifications/presentation/providers/notification_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/storage_gc_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/display_zoom_menu_channel.dart';
@@ -180,6 +181,9 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   /// Lock screen Entered water and Surfaced taps (issue #637).
   late final StreamSubscription<void> _diveMarks;
 
+  /// The Apple Watch link (issue #637): stops following it on dispose.
+  late final void Function() _stopWatchLink;
+
   /// Re-checks the firmware catalogue while the app stays open (issue
   /// #5104): a desktop app may never be hidden and resumed for days. The
   /// refresh itself is day-gated, so most ticks do nothing.
@@ -293,6 +297,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     // release, re-run as the catalogue, the gear or the switches change.
     ref.listenManual(firmwareNotificationSyncProvider, (_, _) {});
     _diveMarks = startDiveMarkActionBridge(ref);
+    _stopWatchLink = startWatchLink(ref);
     _firmwareTimer = Timer.periodic(
       const Duration(hours: 6),
       (_) => _refreshFirmwareCatalogue(),
@@ -352,6 +357,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   void dispose() {
     _focusArbiter.dispose();
     unawaited(_diveMarks.cancel());
+    _stopWatchLink();
     _firmwareTimer?.cancel();
     unawaited(_healthExportDatabase?.cancel());
     _healthExports?.unfollow();

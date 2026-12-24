@@ -12739,6 +12739,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get diveSites_detail_access_mooring => 'Ormeggio';
 
   @override
+  String get diveSites_detail_access_shoreBearing => 'Rilevamento verso riva';
+
+  @override
   String get diveSites_detail_access_parking => 'Parcheggio';
 
   @override
@@ -13128,6 +13131,18 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get diveSites_edit_access_mooringNumber_label => 'Numero ormeggio';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_label =>
+      'Rilevamento verso riva';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_helper =>
+      'Magnetico, come lo leggi sulla bussola';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_validation =>
+      'Inserisci un rilevamento da 0 a 360';
 
   @override
   String get diveSites_edit_access_parkingInfo_hint =>
@@ -44142,6 +44157,26 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String get settings_appleWatch_link_title => 'Usa con Apple Watch';
+
+  @override
+  String get settings_appleWatch_link_subtitle =>
+      'Intervallo di superficie, tempo di non volo, segni d\'immersione e una bussola sul tuo orologio.';
+
+  @override
+  String get settings_appleWatch_notInstalled =>
+      'Apri l\'app Watch sul tuo iPhone e installa Submersion.';
+
+  @override
+  String settings_appleWatch_lastUpdated(String time) {
+    return 'Orologio aggiornato: $time';
+  }
+
+  @override
+  String get settings_appleWatch_notADiveComputer =>
+      'Un aiuto alla navigazione, non un computer subacqueo.';
+
+  @override
   String get settings_dataSources_appleHealth_privacy =>
       'I tuoi dati sanitari sono archiviati localmente su questo dispositivo e non vengono mai condivisi con terze parti. Submersion legge i dati da Apple HealthKit e vi scrive solo le immersioni che salvi lì.';
 
@@ -51962,6 +51997,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_siteField_website => 'Sito web';
 
   @override
+  String get enum_siteField_shoreBearing => 'Rilevamento verso riva';
+
+  @override
   String get enum_siteField_hazards => 'Pericoli';
 
   @override
@@ -52047,6 +52085,9 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get enum_siteField_website_short => 'Sito';
+
+  @override
+  String get enum_siteField_shoreBearing_short => 'Verso riva';
 
   @override
   String get enum_siteField_hazards_short => 'Pericoli';

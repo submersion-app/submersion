@@ -88,5 +88,12 @@ extension RungsFromV454 on AppDatabase {
     // claim 463, 464, 466 and 467.
     if (from < 468) await _assertMediaDiverDismissalVideoPosition();
     if (from < 468) await reportProgress();
+
+    // v470 (issue #5686): dive_sites.shore_bearing_deg, the compass
+    // bearing from the water back to shore. Nullable, no backfill,
+    // re-asserted in beforeOpen. The floor does not move. Numbered 470:
+    // main holds 468 and open pull requests claim 466, 467 and 469.
+    if (from < 470) await _assertSiteShoreBearingColumn();
+    if (from < 470) await reportProgress();
   }
 }

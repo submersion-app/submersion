@@ -308,6 +308,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'parking_info': 'Parking availability and tips',
     'phone': 'Phone number for the site or its owner',
     'shared_library_id': 'The shared site library this site belongs to',
+    'shore_bearing_deg': 'Compass bearing from the water back to shore, magnetic degrees 0-359, as read on a diver\'s compass',
     'website': 'Website, as typed',
   },
   'dive_tanks': {

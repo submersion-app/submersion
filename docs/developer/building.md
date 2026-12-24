@@ -177,6 +177,43 @@ flutter build ios --release
 ```
 Then open in Xcode for archive and distribution.
 
+### Apple Watch app
+
+The iOS app embeds a native watch app, the `SubmersionWatch` target in
+`ios/Runner.xcodeproj`, with its sources in `ios/SubmersionWatch/`. Flutter
+cannot run on watchOS, so it is SwiftUI, and it uses no CocoaPods and no
+Flutter plugins. Every iOS build compiles it; you need the watchOS platform
+installed in Xcode.
+
+- **Simulator builds need a device.** Flutter refuses to build an app with a
+  watch companion for the simulator unless it is told which one:
+
+  ```bash
+  flutter build ios --simulator --debug --no-codesign -d <simulator id>
+  ```
+
+  `flutter run -d <simulator id>` is unaffected.
+- **The watch app alone** builds much faster through its own scheme:
+
+  ```bash
+  xcodebuild -workspace ios/Runner.xcworkspace -scheme SubmersionWatch \
+    -destination 'generic/platform=watchOS Simulator' build CODE_SIGNING_ALLOWED=NO
+  ```
+- **Two folders, one rule.** `Core/` holds the logic and imports Foundation
+  only; `App/` holds the SwiftUI views and everything that touches a system
+  framework. `Core/` also builds as a Swift package, so its tests run on a
+  Mac with no watch or simulator:
+
+  ```bash
+  swift test --package-path ios/SubmersionWatch
+  ```
+
+  The Xcode project does not reference the package. A new file under `App/`
+  or `Core/` must be added to the `SubmersionWatch` target in Xcode;
+  `test/platform/ios_watch_target_config_test.dart` fails until it is.
+- **Version.** The watch app reads its version and build number from
+  Flutter's generated settings, so they always match the phone app's.
+
 ## Development Commands
 
 ### Code Analysis

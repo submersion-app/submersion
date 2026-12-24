@@ -78,6 +78,7 @@ mixin _SiteMergeSave on _SiteMergeCandidates, _SiteMergeLocation {
       entryMethods: _entryMethods,
       exitMethods: _exitMethods,
       diveTypeIds: survivor.diveTypeIds ?? _otherDiveTypeIds,
+      shoreBearingDeg: survivor.shoreBearingDeg ?? _otherShoreBearingDeg,
       isShared: survivor.isShared,
     );
   }

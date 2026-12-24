@@ -61,6 +61,7 @@ Record the site's altitude above sea level in metres (or feet if you use imperia
 | **Mooring Number** | Mooring buoy identifier for boat dives. |
 | **Parking Information** | Parking availability, fees and tips. |
 | **Entry Method** / **Exit Method** | How you usually get in and out (shore, boat, back roll, and so on). |
+| **Bearing to Shore** | The compass bearing from the water back to shore, from 0 to 360. Enter it as you read it on your compass (magnetic), so you can set your compass from it before you reach the water. Shown as three digits and a compass point, such as 275° West, and offered as a target on [Apple Watch](apple-watch.md). |
 | **Hazards** | Currents, boat traffic, marine life warnings, or other hazards. |
 
 ### Site types and tags

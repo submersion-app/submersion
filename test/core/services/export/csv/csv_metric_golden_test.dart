@@ -33,6 +33,10 @@ import 'csv_test_fixtures.dart';
 /// flattened to spaces, so a round trip brings formatting back. No column
 /// moved.
 ///
+/// The sites golden moved again, for the bearing to shore (v470, issue
+/// #5686): a Shore Bearing column is APPENDED after Opening Hours, so every
+/// earlier column keeps its position.
+///
 /// The fills golden (cylinder passports phase 5) was written by the new
 /// writer on 2026-09-29; it exists so a later change to the sheet is a
 /// deliberate one.

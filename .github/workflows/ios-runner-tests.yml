@@ -5,6 +5,9 @@
 # column is (systemBarColumnWidth), which the Flutter shell uses to place its
 # rail, and whether a window fills its screen (windowFillsScreen), which keeps
 # the portrait lock off Split View windows.
+#
+# Also runs the logic tests of the watch app (ios/SubmersionWatch), a Swift
+# package that needs no simulator.
 
 name: iOS Runner Tests
 
@@ -14,6 +17,7 @@ on:
     paths:
       - 'ios/Runner/**'
       - 'ios/RunnerTests/**'
+      - 'ios/SubmersionWatch/**'
       - 'ios/Runner.xcodeproj/**'
       - 'ios/Flutter/**'
       - 'ios/Podfile'
@@ -26,6 +30,7 @@ on:
     paths:
       - 'ios/Runner/**'
       - 'ios/RunnerTests/**'
+      - 'ios/SubmersionWatch/**'
       - 'ios/Runner.xcodeproj/**'
       - 'ios/Flutter/**'
       - 'ios/Podfile'
@@ -75,6 +80,23 @@ jobs:
 
       - name: Run code generation
         run: dart run build_runner build --delete-conflicting-outputs
+
+      # The watch app's logic (ios/SubmersionWatch/Core) is plain Swift that
+      # also builds as a package, so its tests need no watch or simulator.
+      # `swift test` reports success when it finds no tests, so require some.
+      # pipefail, because the default shell would take tee's exit status and
+      # pass a run whose tests failed.
+      - name: Run the watch app's logic tests
+        run: |
+          set -o pipefail
+          swift test --package-path ios/SubmersionWatch 2>&1 | tee "$RUNNER_TEMP/watch-core-tests.txt"
+          ran=$(grep -Eo 'Executed [0-9]+ tests?' "$RUNNER_TEMP/watch-core-tests.txt" \
+            | grep -Eo '[0-9]+' | sort -n | tail -1)
+          if [ -z "$ran" ] || [ "$ran" -eq 0 ]; then
+            echo "::error::No watch logic test ran"
+            exit 1
+          fi
+          echo "Watch logic tests: $ran ran"
 
       # The tests are hosted in the app, so this builds it first, unsigned.
       # The simulator comes from the newest iOS runtime: simctl lists the

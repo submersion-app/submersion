@@ -7933,6 +7933,7 @@
   },
   "diveSites_detail_access_accessNotes": "Access Notes",
   "diveSites_detail_access_mooring": "Mooring",
+  "diveSites_detail_access_shoreBearing": "Bearing to shore",
   "diveSites_detail_access_parking": "Parking",
   "diveSites_detail_altitude_elevation": "Elevation",
   "diveSites_detail_altitude_pressure": "Pressure",
@@ -8161,6 +8162,9 @@
   "diveSites_edit_access_accessNotes_label": "Access Notes",
   "diveSites_edit_access_mooringNumber_hint": "e.g., Buoy #12",
   "diveSites_edit_access_mooringNumber_label": "Mooring Number",
+  "diveSites_edit_access_shoreBearing_label": "Bearing to shore",
+  "diveSites_edit_access_shoreBearing_helper": "Magnetic, as read on your compass",
+  "diveSites_edit_access_shoreBearing_validation": "Enter a bearing from 0 to 360",
   "diveSites_edit_access_parkingInfo_hint": "Parking availability, fees, tips",
   "diveSites_edit_contact_address_label": "Address",
   "diveSites_edit_contact_address_hint": "Street, town and postcode",
@@ -26760,6 +26764,19 @@
       }
     }
   },
+  "settings_appleWatch_link_title": "Use with Apple Watch",
+  "settings_appleWatch_link_subtitle": "Surface interval, no-fly time, dive marks and a compass on your watch.",
+  "settings_appleWatch_notInstalled": "Open the Watch app on your iPhone and install Submersion.",
+  "settings_appleWatch_lastUpdated": "Watch updated {time}",
+  "@settings_appleWatch_lastUpdated": {
+    "description": "Under the Apple Watch switch: when the watch was last sent the diver's values",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "settings_appleWatch_notADiveComputer": "A navigation aid, not a dive computer.",
   "settings_dataSources_appleHealth_privacy": "Your health data is stored locally on this device and is never shared with third parties. Submersion reads data from Apple HealthKit, and writes to it only the dives you save there.",
   "settings_dataSources_appleHealth_poweredBy": "Powered by Apple HealthKit",
   "diveLog_edit_label_windSpeed": "Wind Speed",
@@ -32056,6 +32073,7 @@
   "enum_siteField_phone": "Phone",
   "enum_siteField_email": "Email",
   "enum_siteField_website": "Website",
+  "enum_siteField_shoreBearing": "Bearing to Shore",
   "enum_siteField_hazards": "Hazards",
   "enum_siteField_rating": "Rating",
   "enum_siteField_notes": "Notes",
@@ -32091,6 +32109,7 @@
   "enum_siteField_phone_short": "Phone",
   "enum_siteField_email_short": "Email",
   "enum_siteField_website_short": "Web",
+  "enum_siteField_shoreBearing_short": "To Shore",
   "enum_siteField_hazards_short": "Hazards",
   "enum_siteField_rating_short": "Rating",
   "enum_siteField_notes_short": "Notes",

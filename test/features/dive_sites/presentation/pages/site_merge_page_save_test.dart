@@ -292,6 +292,55 @@ void main() {
     expect((await sites.getSiteById('a'))!.diveTypeIds, ['cave']);
   });
 
+  testWidgets('a merge keeps the survivor bearing to shore, else the other', (
+    tester,
+  ) async {
+    final sites = SiteRepository();
+    await sites.createSite(
+      const DiveSite(id: 'a', name: 'Octopus Hole', diverId: 'd2'),
+    );
+    await sites.createSite(
+      const DiveSite(
+        id: 'b',
+        name: 'Octopus Hol',
+        diverId: 'd2',
+        shoreBearingDeg: 275,
+      ),
+    );
+    final result = await pump(tester, const ['a', 'b'], active: 'd2');
+
+    await saveAndMerge(tester);
+
+    expect(await result, isA<SiteMergeResult>());
+    expect((await sites.getSiteById('a'))!.shoreBearingDeg, 275);
+  });
+
+  testWidgets('a merge keeps a survivor bearing of north', (tester) async {
+    final sites = SiteRepository();
+    await sites.createSite(
+      const DiveSite(
+        id: 'a',
+        name: 'Octopus Hole',
+        diverId: 'd2',
+        shoreBearingDeg: 0,
+      ),
+    );
+    await sites.createSite(
+      const DiveSite(
+        id: 'b',
+        name: 'Octopus Hol',
+        diverId: 'd2',
+        shoreBearingDeg: 275,
+      ),
+    );
+    final result = await pump(tester, const ['a', 'b'], active: 'd2');
+
+    await saveAndMerge(tester);
+
+    expect(await result, isA<SiteMergeResult>());
+    expect((await sites.getSiteById('a'))!.shoreBearingDeg, 0);
+  });
+
   testWidgets('a merge refuses a website that will not open', (tester) async {
     await seedSite(db, 'a', owner: 'd2', name: 'Stoney Cove');
     await seedSite(db, 'b', owner: 'd2', name: 'Stoney Cove North');

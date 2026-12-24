@@ -186,6 +186,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // #2026). Every site read selects the whole row.
     await _assertSiteDiveTypeIdsColumn();
 
+    // v470: dive_sites.shore_bearing_deg, a site's bearing to shore
+    // (issue #5686). Every site read selects the whole row.
+    await _assertSiteShoreBearingColumn();
+
     // v372: buddies.country and buddies.country_code (issue #4457). Every
     // buddy read selects the whole row.
     await _assertBuddyCountryColumns();

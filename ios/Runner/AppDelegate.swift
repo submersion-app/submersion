@@ -16,6 +16,7 @@ import workmanager_apple
   private var multipeerHandler: MultipeerHandler?
   private var healthExportHandler: HealthExportHandler?
   private var deviceStorageHandler: DeviceStorageHandler?
+  private var watchLinkHandler: WatchLinkHandler?
 
   // The app uses the UIScene lifecycle (UIApplicationSceneManifest in
   // Info.plist): iOS 27 refuses to launch an app built with its SDK that does
@@ -34,6 +35,11 @@ import workmanager_apple
     // handler was registered before launch finished. With scenes the plugin
     // registers too late to do this itself.
     WorkmanagerPlugin.registerLaunchHandlers()
+
+    // The watch can deliver while the app runs in the background, before a
+    // scene or an engine exists, so the session starts with the process
+    // (issue #637). Its channel registers with the other handlers below.
+    WatchSessionOwner.shared.activate()
 
     return super.application(application, didFinishLaunchingWithOptions: launchOptions)
   }
@@ -96,6 +102,9 @@ import workmanager_apple
     }
     if let deviceStorageRegistrar = registry.registrar(forPlugin: "DeviceStorageHandler") {
       deviceStorageHandler = DeviceStorageHandler(messenger: deviceStorageRegistrar.messenger())
+    }
+    if let watchLinkRegistrar = registry.registrar(forPlugin: "WatchLinkHandler") {
+      watchLinkHandler = WatchLinkHandler(messenger: watchLinkRegistrar.messenger())
     }
   }
 

@@ -25,6 +25,7 @@ void main() {
         ('nfc', caps.nfc),
         ('nearby', caps.nearby),
         ('healthImport', caps.healthImport),
+        ('watchCompanion', caps.watchCompanion),
         ('devicePhotoLibrary', caps.devicePhotoLibrary),
         ('mediaAttach', caps.mediaAttach),
         ('biometricLock', caps.biometricLock),
@@ -62,6 +63,7 @@ void main() {
       expect(caps.ocrImport, isTrue);
       expect(caps.nfc, mobile);
       expect(caps.healthImport, mobile);
+      expect(caps.watchCompanion, HostPlatform.isIOS);
       expect(caps.devicePhotoLibrary, mobile || HostPlatform.isMacOS);
       expect(caps.cloudICloud, HostPlatform.isApple);
       expect(caps.revealInFileManager, HostPlatform.isDesktop);

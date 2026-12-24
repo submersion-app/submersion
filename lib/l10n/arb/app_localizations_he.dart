@@ -12464,6 +12464,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveSites_detail_access_mooring => 'עגינה';
 
   @override
+  String get diveSites_detail_access_shoreBearing => 'כיוון לחוף';
+
+  @override
   String get diveSites_detail_access_parking => 'חניה';
 
   @override
@@ -12846,6 +12849,17 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get diveSites_edit_access_mooringNumber_label => 'מספר עגינה';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_label => 'כיוון לחוף';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_helper =>
+      'מגנטי, כפי שנקרא במצפן שלך';
+
+  @override
+  String get diveSites_edit_access_shoreBearing_validation =>
+      'יש להזין כיוון בין 0 ל-360';
 
   @override
   String get diveSites_edit_access_parkingInfo_hint =>
@@ -43065,6 +43079,26 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String get settings_appleWatch_link_title => 'שימוש עם Apple Watch';
+
+  @override
+  String get settings_appleWatch_link_subtitle =>
+      'מרווח שטח, זמן איסור טיסה, סימוני צלילה ומצפן על השעון שלך.';
+
+  @override
+  String get settings_appleWatch_notInstalled =>
+      'יש לפתוח את היישום Watch ב-iPhone ולהתקין את Submersion.';
+
+  @override
+  String settings_appleWatch_lastUpdated(String time) {
+    return 'השעון עודכן: $time';
+  }
+
+  @override
+  String get settings_appleWatch_notADiveComputer =>
+      'עזר ניווט, לא מחשב צלילה.';
+
+  @override
   String get settings_dataSources_appleHealth_privacy =>
       'נתוני הבריאות שלך מאוחסנים מקומית במכשיר זה ולעולם אינם משותפים עם צדדים שלישיים. Submersion קורא נתונים מ-Apple HealthKit, וכותב אליו רק את הצלילות ששמרת בו.';
 
@@ -50733,6 +50767,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_siteField_website => 'אתר';
 
   @override
+  String get enum_siteField_shoreBearing => 'כיוון לחוף';
+
+  @override
   String get enum_siteField_hazards => 'סכנות';
 
   @override
@@ -50818,6 +50855,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get enum_siteField_website_short => 'אתר';
+
+  @override
+  String get enum_siteField_shoreBearing_short => 'לחוף';
 
   @override
   String get enum_siteField_hazards_short => 'סכנות';

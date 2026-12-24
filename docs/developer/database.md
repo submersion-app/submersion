@@ -413,6 +413,8 @@ CREATE TABLE dive_sites (
   altitude REAL,
   dive_type_ids TEXT,     -- JSON array of dive type ids the site adds (v422);
                           -- NULL follows the site's types
+  shore_bearing_deg REAL, -- Magnetic bearing from the water back to shore,
+                          -- 0-359 (v470); NULL when not set
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );

@@ -15,6 +15,7 @@ class DeviceCapabilities {
     required this.nfc,
     required this.nearby,
     required this.healthImport,
+    required this.watchCompanion,
     required this.devicePhotoLibrary,
     required this.mediaAttach,
     required this.biometricLock,
@@ -46,6 +47,9 @@ class DeviceCapabilities {
 
   /// Apple Health and Health Connect imports.
   final bool healthImport;
+
+  /// The link to the Apple Watch app (issue #637).
+  final bool watchCompanion;
 
   /// The device's own photo library as a media source.
   final bool devicePhotoLibrary;
@@ -108,6 +112,7 @@ class DeviceCapabilities {
     bool? nfc,
     bool? nearby,
     bool? healthImport,
+    bool? watchCompanion,
     bool? devicePhotoLibrary,
     bool? mediaAttach,
     bool? biometricLock,
@@ -131,6 +136,7 @@ class DeviceCapabilities {
     nfc: nfc ?? this.nfc,
     nearby: nearby ?? this.nearby,
     healthImport: healthImport ?? this.healthImport,
+    watchCompanion: watchCompanion ?? this.watchCompanion,
     devicePhotoLibrary: devicePhotoLibrary ?? this.devicePhotoLibrary,
     mediaAttach: mediaAttach ?? this.mediaAttach,
     biometricLock: biometricLock ?? this.biometricLock,
@@ -158,6 +164,7 @@ class DeviceCapabilities {
     nfc: false,
     nearby: false,
     healthImport: false,
+    watchCompanion: false,
     devicePhotoLibrary: false,
     mediaAttach: false,
     biometricLock: false,

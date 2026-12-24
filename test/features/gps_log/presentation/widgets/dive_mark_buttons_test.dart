@@ -17,6 +17,9 @@ import '../../../../helpers/mock_providers.dart';
 
 /// Records the taps instead of writing drafts.
 class FakeDiveMarks implements DiveMarkService {
+  @override
+  Future<T> inTurn<T>(Future<T> Function() mark) => mark();
+
   final calls = <String>[];
 
   /// Makes every mark fail, as a full disk would.

@@ -1,0 +1,47 @@
+import SwiftUI
+
+/// One target: an arrow that points at it as the diver turns, its bearing
+/// and distance, and the button that sets its bearing on the compass.
+struct TargetDetailView: View {
+    @EnvironmentObject private var model: AppModel
+    @EnvironmentObject private var location: LocationProvider
+    @Environment(\.dismiss) private var dismiss
+    let target: Target
+
+    var body: some View {
+        let here = location.freshFix()?.point
+        let bearing = here.flatMap { model.magneticBearing(to: target, from: $0) }
+            ?? target.magneticBearing
+        VStack(spacing: 4) {
+            if let bearing {
+                Image(systemName: "location.north.fill")
+                    .font(.system(size: 34))
+                    .foregroundStyle(.teal)
+                    .rotationEffect(.degrees(bearing - (location.heading?.magnetic ?? bearing)))
+                Text(L.degrees(bearing))
+                    .font(.system(size: 30, weight: .semibold, design: .rounded))
+                    .monospacedDigit()
+                Text(distanceText(from: here))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                Button(L.holdThisBearing) {
+                    model.setBearing = Bearings.normalize(bearing.rounded())
+                    dismiss()
+                }
+                .buttonStyle(ActionButtonStyle())
+            } else {
+                Text(L.noPosition)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle(target.title)
+    }
+
+    private func distanceText(from here: GeoPoint?) -> String {
+        guard let here, let point = target.point else { return L.toShore }
+        let distance = DistanceDisplay.text(
+            meters: Bearings.distanceMeters(from: here, to: point), unit: model.distanceUnit)
+        return "\(distance.value) \(L.unit(distance.unit))"
+    }
+}

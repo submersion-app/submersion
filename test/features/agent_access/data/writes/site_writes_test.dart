@@ -98,6 +98,7 @@ void main() {
       'hazards': 'Depth',
       'access_notes': 'Boat only',
       'mooring_number': 'M4',
+      'shore_bearing_deg': 275.0,
       'parking_info': 'Marina',
       'street_address': 'Coast Road 1',
       'phone': '+501 555 0100',
@@ -114,6 +115,43 @@ void main() {
     for (final MapEntry(:key, :value) in samples.entries) {
       expect(doc[key], value, reason: key);
     }
+  });
+
+  group('bearing to shore (issue #5686)', () {
+    test('is held on the compass', () {
+      final codec = writes.fields['shore_bearing_deg']!;
+      expect(codec.parse(275), 275);
+      expect(codec.parse(360), 0);
+      expect(codec.parse(-10), 350);
+      expect(codec.parse(null), isNull);
+    });
+
+    test('takes only a number', () {
+      expect(
+        () => writes.fields['shore_bearing_deg']!.parse('west'),
+        throwsA(isA<FieldRefusal>()),
+      );
+    });
+
+    test('says what it takes', () {
+      expect(writes.fields['shore_bearing_deg']!.describe, contains('360'));
+    });
+
+    test('null clears it', () async {
+      await writes.update(
+        's1',
+        kDiverA,
+        const RecordUpdate(values: {'shore_bearing_deg': 90}),
+      );
+      expect((await h.one('sites', 's1'))!['shore_bearing_deg'], 90);
+
+      await writes.update(
+        's1',
+        kDiverA,
+        const RecordUpdate(values: {'shore_bearing_deg': null}),
+      );
+      expect((await h.one('sites', 's1'))!['shore_bearing_deg'], isNull);
+    });
   });
 
   group('contact details and hours (issue #5073)', () {

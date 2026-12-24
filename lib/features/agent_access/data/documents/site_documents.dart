@@ -33,6 +33,7 @@ Map<String, Object?> siteDocument(DiveSite s) => {
   'hazards': s.hazards,
   'access_notes': s.accessNotes,
   'mooring_number': s.mooringNumber,
+  'shore_bearing_deg': s.shoreBearingDeg,
   'parking_info': s.parkingInfo,
   'street_address': s.address,
   'phone': s.phone,

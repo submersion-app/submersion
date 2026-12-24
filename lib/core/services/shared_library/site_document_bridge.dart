@@ -7,6 +7,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/shared_library/shared_library_store.dart';
 import 'package:submersion/core/services/shared_library/site_document.dart';
+import 'package:submersion/core/utils/bearing_degrees.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_classification_repository.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_feature_repository.dart';
 import 'package:submersion/features/dive_sites/data/repositories/site_repository_impl.dart';
@@ -131,6 +132,7 @@ class SiteDocumentBridge {
         'altitude' => site.altitude,
         'entryMethod' => encodeEntryMethods(site.entryMethods),
         'exitMethod' => encodeEntryMethods(site.exitMethods),
+        'shoreBearingDeg' => site.shoreBearingDeg,
         'diveTypeIds' => encodeSiteDiveTypeIds(site.diveTypeIds),
         _ => null,
       };
@@ -222,6 +224,9 @@ class SiteDocumentBridge {
         altitude: pick('altitude', dbl),
         entryMethod: pick('entryMethod', strOrNull),
         exitMethod: pick('exitMethod', strOrNull),
+        // Wrapped onto the compass, so a value off it from another
+        // member is stored as a bearing.
+        shoreBearingDeg: pick('shoreBearingDeg', bearingFromImport),
         // Normalised like the hours: a malformed list is stored as none.
         diveTypeIds: pick(
           'diveTypeIds',

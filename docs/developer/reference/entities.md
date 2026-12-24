@@ -212,6 +212,7 @@ Dive site location.
 | `website` | String? | Website, as typed |
 | `openingHours` | OpeningHours? | Schedules, seasons, 24/7 flag and note |
 | `diveTypeIds` | List<String>? | Dive types the site adds to a dive; null follows its types |
+| `shoreBearingDeg` | double? | Magnetic bearing from the water back to shore, 0-359 |
 
 ---
 

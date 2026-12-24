@@ -12,6 +12,7 @@ const _native = DeviceCapabilities(
   nfc: true,
   nearby: true,
   healthImport: true,
+  watchCompanion: true,
   devicePhotoLibrary: true,
   mediaAttach: true,
   biometricLock: true,

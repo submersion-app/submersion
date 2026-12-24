@@ -125,6 +125,13 @@ class UddfExportBuilders {
         if (site.mooringNumber != null && site.mooringNumber!.isNotEmpty) {
           builder.element('mooringnumber', nest: site.mooringNumber);
         }
+        // Magnetic degrees, as the diver read them (issue #5686).
+        if (site.shoreBearingDeg != null) {
+          builder.element(
+            'siteshorebearing',
+            nest: site.shoreBearingDeg.toString(),
+          );
+        }
         if (site.parkingInfo != null && site.parkingInfo!.isNotEmpty) {
           builder.element('parkinginfo', nest: site.parkingInfo);
         }

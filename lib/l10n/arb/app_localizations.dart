@@ -20012,6 +20012,12 @@ abstract class AppLocalizations {
   /// **'Mooring'**
   String get diveSites_detail_access_mooring;
 
+  /// No description provided for @diveSites_detail_access_shoreBearing.
+  ///
+  /// In en, this message translates to:
+  /// **'Bearing to shore'**
+  String get diveSites_detail_access_shoreBearing;
+
   /// No description provided for @diveSites_detail_access_parking.
   ///
   /// In en, this message translates to:
@@ -20671,6 +20677,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Mooring Number'**
   String get diveSites_edit_access_mooringNumber_label;
+
+  /// No description provided for @diveSites_edit_access_shoreBearing_label.
+  ///
+  /// In en, this message translates to:
+  /// **'Bearing to shore'**
+  String get diveSites_edit_access_shoreBearing_label;
+
+  /// No description provided for @diveSites_edit_access_shoreBearing_helper.
+  ///
+  /// In en, this message translates to:
+  /// **'Magnetic, as read on your compass'**
+  String get diveSites_edit_access_shoreBearing_helper;
+
+  /// No description provided for @diveSites_edit_access_shoreBearing_validation.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a bearing from 0 to 360'**
+  String get diveSites_edit_access_shoreBearing_validation;
 
   /// No description provided for @diveSites_edit_access_parkingInfo_hint.
   ///
@@ -68568,6 +68592,36 @@ abstract class AppLocalizations {
   /// **'For: {name}'**
   String settings_appleHealth_boundDiver(String name);
 
+  /// No description provided for @settings_appleWatch_link_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Use with Apple Watch'**
+  String get settings_appleWatch_link_title;
+
+  /// No description provided for @settings_appleWatch_link_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Surface interval, no-fly time, dive marks and a compass on your watch.'**
+  String get settings_appleWatch_link_subtitle;
+
+  /// No description provided for @settings_appleWatch_notInstalled.
+  ///
+  /// In en, this message translates to:
+  /// **'Open the Watch app on your iPhone and install Submersion.'**
+  String get settings_appleWatch_notInstalled;
+
+  /// Under the Apple Watch switch: when the watch was last sent the diver's values
+  ///
+  /// In en, this message translates to:
+  /// **'Watch updated {time}'**
+  String settings_appleWatch_lastUpdated(String time);
+
+  /// No description provided for @settings_appleWatch_notADiveComputer.
+  ///
+  /// In en, this message translates to:
+  /// **'A navigation aid, not a dive computer.'**
+  String get settings_appleWatch_notADiveComputer;
+
   /// No description provided for @settings_dataSources_appleHealth_privacy.
   ///
   /// In en, this message translates to:
@@ -80688,6 +80742,12 @@ abstract class AppLocalizations {
   /// **'Website'**
   String get enum_siteField_website;
 
+  /// No description provided for @enum_siteField_shoreBearing.
+  ///
+  /// In en, this message translates to:
+  /// **'Bearing to Shore'**
+  String get enum_siteField_shoreBearing;
+
   /// No description provided for @enum_siteField_hazards.
   ///
   /// In en, this message translates to:
@@ -80861,6 +80921,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Web'**
   String get enum_siteField_website_short;
+
+  /// No description provided for @enum_siteField_shoreBearing_short.
+  ///
+  /// In en, this message translates to:
+  /// **'To Shore'**
+  String get enum_siteField_shoreBearing_short;
 
   /// No description provided for @enum_siteField_hazards_short.
   ///

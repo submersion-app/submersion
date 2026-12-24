@@ -116,6 +116,7 @@ void main() {
         expect(blue.hazards, goldenSite.hazards);
         expect(blue.accessNotes, goldenSite.accessNotes);
         expect(blue.mooringNumber, goldenSite.mooringNumber);
+        expect(blue.shoreBearingDeg, goldenSite.shoreBearingDeg);
         expect(blue.parkingInfo, goldenSite.parkingInfo);
         // Issue #5073: contact details and opening hours.
         expect(blue.address, goldenSite.address);
