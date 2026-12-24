@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
+import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_location_move_repository.dart';
 
@@ -255,6 +256,21 @@ void main() {
       expect(inSet.items.last.block!.reason, BlockReason.invalidValue);
     },
   );
+
+  test('a move of an item that became a rental after the preview is '
+      'refused at the apply', () async {
+    final home = await place({'name': 'Home', 'kind': 'storage'});
+    final plan = await h.preview([
+      createOp('equipment_location_moves', move(home, '2026-03-01T10:00:00Z')),
+    ]);
+    expect(plan.items.single.block, isNull);
+    await (db.update(db.equipment)..where((e) => e.id.equals('reg'))).write(
+      const EquipmentCompanion(status: Value('rental')),
+    );
+
+    await expectLater(h.apply(plan), throwsA(isA<AgentToolException>()));
+    expect(await db.select(db.equipmentLocationMoves).get(), isEmpty);
+  });
 
   test(
     'a move is recorded, edited and deleted, and the place follows',

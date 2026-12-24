@@ -198,6 +198,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // whole row.
     await _assertDiveCenterLogoColumn();
 
+    // v500: dive_centers.stamp_svg (issue #6013). Every center read selects
+    // the whole row.
+    await _assertDiveCenterStampColumn();
+
     // v405: equipment.catalogue_id and equipment.catalogue_answers (issue
     // #5118). Every equipment read selects the whole row.
     await _assertEquipmentCatalogueColumns();
@@ -210,7 +214,10 @@ extension BeforeOpenChildColumns on AppDatabase {
     // the whole row.
     await _assertDiveWeatherConditionsColumn();
 
-    // v475: transmitters.on_rental_cylinders (issue #5838). Every registry
+    // v480: pre_dive_session_items.reconfirmed_at and recheck_failed_at
+    // (issue #6075). Every run step read selects the whole row.
+    await _assertSessionItemRecheckColumns();
+    // v533: transmitters.on_rental_cylinders (issue #5838). Every registry
     // read selects the whole row.
     await _assertTransmitterRentalCylindersColumn();
   }

@@ -184,6 +184,45 @@ void main() {
     expect(await valueOf('a3'), installed);
   });
 
+  test('prepare moves the days of a course on a trip with the dives', () async {
+    for (final id in ['c1', 'c2']) {
+      await db.customStatement(
+        'INSERT INTO courses (id, diver_id, name, agency, start_date, '
+        "created_at, updated_at) VALUES ('$id', 'd1', '$id', 'padi', $ms, 0, 0)",
+      );
+    }
+    await db.customStatement(
+      'INSERT INTO trip_courses (id, trip_id, course_id, days, created_at, '
+      "updated_at) VALUES ('l1', 't1', 'c1', "
+      """'["2026-03-02","2026-03-04"]', 0, 0), ('l2', 't1', 'c2', NULL, 0, 0)""",
+    );
+
+    await DemoDatabasePreparer().prepare(
+      db,
+      now: now,
+      photosDir: '/demo/photos',
+      deviceId: null,
+    );
+
+    final moved = Duration(
+      milliseconds:
+          await intOf("SELECT dive_date_time FROM dives WHERE id = 'b'") - ms,
+    );
+    expect(moved.inDays, greaterThan(0));
+    String day(int march) => DateTime.utc(
+      2026,
+      3,
+      march,
+    ).add(moved).toIso8601String().substring(0, 10);
+    final rows = await db
+        .customSelect('SELECT days FROM trip_courses ORDER BY id')
+        .get();
+    expect(
+      [for (final r in rows) r.read<String?>('days')],
+      ['["${day(2)}","${day(4)}"]', null],
+    );
+  });
+
   test('prepare leaves durations alone', () async {
     await DemoDatabasePreparer().prepare(
       db,

@@ -10,6 +10,7 @@ import 'package:submersion/features/buddies/presentation/pages/buddy_edit_routes
 import 'package:submersion/features/query/presentation/widgets/query_chips_frame.dart';
 import 'package:submersion/features/buddies/data/services/contact_photo_loader.dart';
 import 'package:submersion/core/services/images/profile_photo_codec.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
@@ -28,6 +29,8 @@ import 'package:submersion/shared/selection/selection_app_bar.dart';
 import 'package:submersion/shared/selection/selection_controller.dart';
 import 'package:submersion/shared/selection/selection_state.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
+import 'package:submersion/core/constants/sort_options.dart';
+import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/shared/widgets/entity_table/entity_table_view.dart';
 import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
@@ -36,8 +39,10 @@ import 'package:submersion/features/buddies/data/repositories/buddy_repository.d
 import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
+import 'package:submersion/features/buddies/domain/services/buddy_favorite_placement.dart';
 import 'package:submersion/features/buddies/domain/services/buddy_list_grouping.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_grouping_providers.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_flat_list.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_grouped_list.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_groups_menu_item.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_list_tile.dart';
@@ -144,10 +149,49 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
   Set<String> get _selectedIds => _selection.value.checkedIds;
   BuddyMergeSnapshot? _mergeSnapshot;
 
+  /// Who sits among the favourites, held while the list shows so a row
+  /// whose favourite changes stays where it is (issue #6081).
+  BuddyFavoritePlacement _placement = const BuddyFavoritePlacement();
+
+  /// What [_placement] was made under: the diver putting the list in another
+  /// order places everyone afresh.
+  Object? _placedUnder;
+
+  /// [buddies] with the favourites split off, each part in [sort] order, as
+  /// the list draws them.
+  ({List<BuddyWithDiveCount> favorites, List<BuddyWithDiveCount> others})
+  _placed(List<BuddyWithDiveCount> buddies, SortState<BuddySortField> sort) =>
+      pinFavoriteBuddiesToTop(
+        buddies,
+        sort,
+        placedFirst: _placement.isPlacedFirst,
+      );
+
+  /// Whether the list shows, rather than sitting under another page.
+  bool _showing = true;
+
+  /// Places every buddy by the favourite it has now, as the diver asked for
+  /// the list again.
+  void _placeAfresh() {
+    if (mounted) setState(() => _placement = const BuddyFavoritePlacement());
+  }
+
   @override
   void initState() {
     super.initState();
     _positionRestorer.start(ref, filteredBuddiesWithDiveCountProvider);
+  }
+
+  /// Places everyone afresh when the diver comes back to a list that another
+  /// page covered. An overlay builds a covered page with its tickers off, so
+  /// this holds for any page and any way back: the push's own future ends
+  /// only on a pop, not on a tap in the navigation bar.
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final showing = TickerMode.valuesOf(context).enabled;
+    if (showing && !_showing) _placement = const BuddyFavoritePlacement();
+    _showing = showing;
   }
 
   @override
@@ -201,19 +245,21 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
     var index = items.indexWhere((item) => item.buddy.id == target);
     if (index < 0) return;
     var rowCount = items.length;
-    // Grouped (issue #5814): headers, repeats and folds move the row.
+    // The table draws the buddies as stored; the list pins favourites under
+    // a heading (issue #6081), and grouped (issue #5814) headers, repeats
+    // and folds move the row.
     if (ref.read(buddyListViewModeProvider) != ListViewMode.table) {
-      final (:favorites, :others) = pinFavoriteBuddiesToTop(
-        items,
-        ref.read(buddySortProvider),
-      );
+      final (:favorites, :others) = _placed(items, ref.read(buddySortProvider));
+      final drawn = [...favorites, ...others];
       final grouped = groupedScrollTarget(
         ref,
-        [...favorites, ...others],
+        drawn,
         target,
         filtered: ref.read(buddyQueryProvider) != null,
       );
-      if (grouped != null) (index, rowCount) = (grouped.index, grouped.count);
+      (index, rowCount) = grouped == null
+          ? (drawn.indexWhere((b) => b.buddy.id == target), drawn.length)
+          : (grouped.index, grouped.count);
     }
     _lastScrolledToId = target;
     scrollToEstimatedRow(
@@ -558,10 +604,28 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
 
     // Table mode uses a dedicated scaffold with column configuration support.
     if (viewMode == ListViewMode.table) {
+      _placement = const BuddyFavoritePlacement();
       return _buildTableModeScaffold(context, buddiesAsync);
     }
 
     final sort = ref.watch(buddySortProvider);
+    final order = (
+      sort,
+      ref.watch(buddyGroupByProvider),
+      ref.watch(buddyQueryProvider),
+    );
+    if (order != _placedUnder) {
+      _placedUnder = order;
+      _placement = const BuddyFavoritePlacement();
+    }
+    // Rows still loading may be older than a favourite just set on a page
+    // over the list, so they place no one.
+    if (!buddiesAsync.isLoading) {
+      _placement = _placement.seeing([
+        for (final b in buddiesAsync.value ?? const <BuddyWithDiveCount>[])
+          b.buddy,
+      ]);
+    }
 
     // Built inside the selection listener below so rows re-render as checks
     // change; computing it here would leave the list frozen mid-selection.
@@ -571,14 +635,10 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
           data: (buddies) {
             // Favorites are pinned to the top regardless of the chosen sort
             // field (issue #1336), matching the "Add buddy" picker sheet.
-            final (:favorites, :others) = pinFavoriteBuddiesToTop(
-              buddies,
-              sort,
-            );
-            final sorted = [...favorites, ...others];
-            return sorted.isEmpty
+            final (:favorites, :others) = _placed(buddies, sort);
+            return buddies.isEmpty
                 ? _buildEmptyState(context)
-                : _buildBuddyList(context, ref, sorted);
+                : _buildBuddyList(context, ref, favorites, others);
           },
           loading: () => const Center(child: CircularProgressIndicator()),
           error: (error, stack) => _buildErrorState(context, error),
@@ -943,7 +1003,41 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
         minCount: 2,
         onInvoke: _startMerge,
       ),
+      _favoriteAction(buddies),
     ];
+  }
+
+  /// Makes every checked buddy a favourite, or none once all of them are
+  /// (issue #6081).
+  BulkAction _favoriteAction(List<BuddyWithDiveCount> buddies) {
+    final checked = buddies.where((b) => _selectedIds.contains(b.buddy.id));
+    final remove =
+        checked.isNotEmpty && checked.every((b) => b.buddy.isFavorite);
+    return BulkAction(
+      id: 'favorite',
+      icon: remove ? Icons.star_border : Icons.star,
+      label: remove
+          ? context.l10n.diveLog_detail_tooltip_removeFromFavorites
+          : context.l10n.diveLog_detail_tooltip_addToFavorites,
+      onInvoke: () => _setCheckedFavorite(!remove),
+    );
+  }
+
+  Future<BulkActionOutcome> _setCheckedFavorite(bool favorite) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final failed = context.l10n.recordEdit_saveFailed;
+    try {
+      await ref
+          .read(buddyListNotifierProvider.notifier)
+          .setFavorites(_selectedIds.toList(), favorite);
+      return BulkActionOutcome.completed;
+    } catch (e, stackTrace) {
+      LoggerService.forClass(
+        BuddyListContent,
+      ).error('Failed to set favourites', error: e, stackTrace: stackTrace);
+      messenger.showSnackBar(SnackBar(content: Text(failed)));
+      return BulkActionOutcome.failed;
+    }
   }
 
   /// Contextual bar for the master pane, which is too narrow for every icon.
@@ -977,9 +1071,12 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
   Widget _buildBuddyList(
     BuildContext context,
     WidgetRef ref,
-    List<BuddyWithDiveCount> buddies,
+    List<BuddyWithDiveCount> favorites,
+    List<BuddyWithDiveCount> others,
   ) {
+    final buddies = [...favorites, ...others];
     final refresh = AppHaptics.of(context).refreshing(() async {
+      _placeAfresh();
       ref.invalidate(allBuddiesWithDiveCountProvider);
     });
     void move(String id) => moveListCursor(
@@ -1006,23 +1103,15 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
         filtered: ref.watch(buddyQueryProvider) != null,
       );
     }
-    return RefreshIndicator(
+    return BuddyFlatList(
+      favorites: favorites,
+      others: others,
+      tileBuilder: (context, entry) => _buildTile(context, ref, entry, buddies),
+      currentBuddyId: currentId,
+      onMove: move,
+      onActivate: (id) => _handleRowTap(id, buddies),
       onRefresh: refresh,
-      child: KeyboardListNavigator(
-        keys: [for (final b in buddies) b.buddy.id],
-        currentKey: currentId,
-        onMove: move,
-        onActivate: (id) => _handleRowTap(id, buddies),
-        child: ListView.builder(
-          controller: _scrollController,
-          padding: const EdgeInsets.only(bottom: 80),
-          itemCount: buddies.length,
-          itemBuilder: (context, index) => KeyboardListItem(
-            navigationKey: buddies[index].buddy.id,
-            child: _buildTile(context, ref, buddies[index], buddies),
-          ),
-        ),
-      ),
+      controller: _scrollController,
     );
   }
 

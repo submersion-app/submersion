@@ -2,6 +2,9 @@
 
 Status: design in review 2026-10-26, release v1.8.4.
 
+Linux scanned only in this version. Since issue #3732 it advertises too; see
+[Nearby sync: advertise on Linux](2026-12-22-nearby-advertise-on-linux-design.md).
+
 ## Why
 
 A diver on an island with a phone and a laptop and no Wi-Fi cannot get the

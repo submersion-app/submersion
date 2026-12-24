@@ -33,11 +33,11 @@ void main() {
     String equipmentId, {
     int daysAgo = 1,
   }) async {
-    // Dive times are stored as wall clock flagged UTC. A true instant lands on
-    // the next day in the evening west of UTC, making yesterday's dive today's.
+    // A dive's time is stored as its wall clock. A true instant here would be
+    // tomorrow's in the evening, west of UTC.
     final ms = asWallClockUtc(
-      DateTime.now(),
-    ).subtract(Duration(days: daysAgo)).millisecondsSinceEpoch;
+      DateTime.now().subtract(Duration(days: daysAgo)),
+    ).millisecondsSinceEpoch;
     await db
         .into(db.dives)
         .insert(

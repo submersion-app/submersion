@@ -3,7 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v475: whether a transmitter is used on rental cylinders (issue
+/// Schema v533: whether a transmitter is used on rental cylinders (issue
 /// #5838), one column on transmitters defaulting to off. Additive, so the
 /// sync floor holds.
 void main() {
@@ -45,24 +45,24 @@ void main() {
               .getSingle())
           .data;
 
-  test('v475 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(475));
-    expect(AppDatabase.migrationVersions, contains(475));
+  test('v533 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(533));
+    expect(AppDatabase.migrationVersions, contains(533));
   });
 
   test('this rung is additive and did not move the sync floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(475));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(533));
   });
 
-  test('upgrading from v474 adds the column, off, and keeps the row', () async {
-    final db = AppDatabase(dbAt(474));
+  test('upgrading from v532 adds the column, off, and keeps the row', () async {
+    final db = AppDatabase(dbAt(532));
     addTearDown(db.close);
     expect(await stored(db), {'label': 'Back gas', 'on_rental_cylinders': 0});
   });
 
   // The rung re-runs on a database that already gained the column, and the
   // beforeOpen backstop runs on every open: neither may reset the switch.
-  for (final version in [474, 475]) {
+  for (final version in [532, 533]) {
     test('a database at v$version already carrying the column keeps the '
         'switch', () async {
       final db = AppDatabase(dbAt(version, withColumn: true));

@@ -86,6 +86,19 @@ void main() {
       );
     });
 
+    test('rentalCylinderSerials leaves out a transmitter on a configuration, '
+        'whose cylinder the configuration names', () {
+      expect(
+        Transmitter.rentalCylinderSerials([
+          entry(
+            serial: '5E0001',
+            onRentalCylinders: true,
+          ).copyWith(onConfiguration: true),
+        ]),
+        isEmpty,
+      );
+    });
+
     test('the switch is part of an entry\'s identity and off by default', () {
       expect(entry().onRentalCylinders, isFalse);
       expect(entry(onRentalCylinders: true), isNot(entry()));

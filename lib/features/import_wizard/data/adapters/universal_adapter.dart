@@ -1537,6 +1537,8 @@ class UniversalAdapter implements ImportSourceAdapter, LocalizedImportTitle {
                 if (outcome.isActive) ...outcome.siteIds,
             ],
       updatedExistingDiveIds: consolidatedIntoDiveIds.toList(),
+      // Dives here have no Replace source, so the merges are the whole list.
+      mergedOrReplacedDiveIds: consolidatedIntoDiveIds.toList(),
       fileOutcomes: fileOutcomes,
       attachedPhotoCount: attachedPhotos + resolvedPhotos + additional.attached,
       unmatchedPhotoCount:

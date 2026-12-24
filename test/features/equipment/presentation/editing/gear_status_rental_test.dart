@@ -137,6 +137,12 @@ void main() {
       .map((i) => i.value)
       .toList();
 
+  test('retiring owned gear in the editor still stores Retired', () {
+    final retired = gearStatusField.write(suit, EquipmentStatus.retired);
+    expect(retired.status, EquipmentStatus.retired);
+    expect(retired.isActive, isFalse);
+  });
+
   testWidgets('the status list offers Rental right after Spare', (
     tester,
   ) async {

@@ -342,6 +342,11 @@ class DiverSettings extends Table {
   BoolColumn get showTripCountryFlags =>
       boolean().withDefault(const Constant(true))();
 
+  /// Whether a trip with no chosen cover shows one of its own photos at the
+  /// top of its page (v513, issue #6062). Only this choice is stored, never
+  /// the photo.
+  BoolColumn get autoTripCover => boolean().withDefault(const Constant(true))();
+
   /// A small flag beside each dive center's location (v413, issue #5333),
   /// seeded from [showCountryFlags] on upgrade.
   BoolColumn get showDiveCenterCountryFlags =>
@@ -423,6 +428,10 @@ class DiverSettings extends Table {
   /// v451: the Buddies list's grouping (none, group, tag; issue #5814).
   /// Null reads as none.
   TextColumn get buddyListGroupBy => text().nullable()();
+
+  /// v491: the order the Select Buddies sheet lists buddies in (issue
+  /// #6026), apart from the Buddies list's own sort. Null reads as dive count.
+  TextColumn get buddyPickerSort => text().nullable()();
 
   /// v323: the gear arrangement as JSON, moved here from the app-wide
   /// `equipment_arrangement` settings key. Null falls back to that key.
@@ -575,23 +584,16 @@ class DiverSettings extends Table {
   // #5581). Null means the default order: built-ins, then custom roles.
   TextColumn get diveRoleOrder => text().nullable()();
   // v163: whether synthesized ("(est.)") tank pressure lines are drawn on the
-  // profile chart at all (issue #731). Defaults to true, preserving the
-  // behavior estimates shipped with. Ignored for coverage for the reason
-  // given below: the declaration is a codegen input, never executed. Its
-  // default is pinned by migration_v163_estimated_tank_pressure_default_test.
+  // profile chart at all (issue #731). The default, true, is pinned by
+  // migration_v163_estimated_tank_pressure_default_test. This and the next
+  // two declarations are codegen inputs shadowed by the generated table at
+  // runtime, so they are never executed; the migration and settings tests
+  // verify their defaults.
   // coverage:ignore-start
   BoolColumn get defaultShowEstimatedTankPressure =>
       boolean().withDefault(const Constant(true))();
-  // coverage:ignore-end
-  // Drift column declarations are codegen inputs shadowed by the generated
-  // table at runtime, so this line is never executed (every sibling column
-  // getter is likewise uncovered). The default is verified via the migration
-  // and settings tests, not by exercising this declaration.
-  // coverage:ignore-start
   BoolColumn get defaultShowAscentRateLine =>
       boolean().withDefault(const Constant(false))();
-  // coverage:ignore-end
-  // coverage:ignore-start
   BoolColumn get defaultShowPhotoMarkers =>
       boolean().withDefault(const Constant(true))();
   // coverage:ignore-end
@@ -780,6 +782,9 @@ class DiverSettings extends Table {
   // (50 bar / 500 psi), matching addSimplePlan's pre-existing convention.
   RealColumn get plannerReservePressure =>
       real().withDefault(const Constant(50.0))();
+  // v480: checklist pause re-check, minutes; 0 is off (issue #6075).
+  IntColumn get checklistRecheckMinutes =>
+      integer().withDefault(const Constant(10))();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 

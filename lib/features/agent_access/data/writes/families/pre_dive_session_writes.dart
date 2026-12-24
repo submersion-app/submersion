@@ -218,7 +218,13 @@ class PreDiveSessionWrites extends WritableEntry {
     }
     switch (v['status']) {
       case 'completed':
-        await repo.completeSession(id);
+        if (!await repo.completeSession(id)) {
+          throw AgentToolException(
+            AgentToolErrorCode.writeRefused,
+            'Pre-dive run $id has a required item open again.',
+            details: {'id': id},
+          );
+        }
       case 'aborted':
         await repo.abortSession(id);
     }

@@ -156,7 +156,7 @@ class Transmitters extends Table {
   BoolColumn get isConfigured => boolean().withDefault(const Constant(true))();
 
   /// Whether the diver moves this transmitter between rented cylinders
-  /// (v475, issue #5838). Such an entry is set up without naming a
+  /// (v533, issue #5838). Such an entry is set up without naming a
   /// cylinder, and a reader ignores equipment_id while this is set
   BoolColumn get onRentalCylinders =>
       boolean().withDefault(const Constant(false))();

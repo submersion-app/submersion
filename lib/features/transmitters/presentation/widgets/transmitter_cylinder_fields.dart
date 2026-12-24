@@ -47,7 +47,9 @@ class TransmitterCylinderFields extends StatelessWidget {
             value: onRentalCylinders,
             onChanged: onRentalChanged,
           ),
-        if (!onRentalCylinders) ...[
+        // Where the switch is not offered it cannot hide the row: a
+        // transmitter on a configuration keeps it, whatever was stored.
+        if (!onRentalCylinders || !offerRentalSwitch) ...[
           TransmitterFieldNote(l10n.transmitters_field_gear_subtitle),
           ListTile(
             key: const Key('transmitter_gear'),

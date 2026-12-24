@@ -3175,13 +3175,14 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    /// Drives the RefreshIndicator directly: the list is short, so its
-    /// default physics do not permit the overscroll a drag would need.
+    /// Pulls the list down by its first row. The items all fit the screen,
+    /// and the list still has to take the pull.
     Future<void> pullToRefresh(WidgetTester tester) async {
-      final state = tester.state<RefreshIndicatorState>(
-        find.byType(RefreshIndicator),
+      await tester.fling(
+        find.byType(EquipmentListTile).first,
+        const Offset(0, 400),
+        1000,
       );
-      unawaited(state.show());
       await tester.pumpAndSettle();
     }
 
@@ -3228,6 +3229,7 @@ void main() {
     ) async {
       final builds = await pumpCounting(tester, [
         _makeEquipment(id: 'e1', name: 'Alpha Reg'),
+        _makeEquipment(id: 'e2', name: 'Bravo Reg'),
       ]);
       final before = builds();
 
@@ -3235,7 +3237,7 @@ void main() {
 
       expect(
         builds(),
-        greaterThan(before),
+        before + 1,
         reason:
             'every view narrows allEquipmentProvider, so refresh must '
             'invalidate it or the list stays stale (#636)',

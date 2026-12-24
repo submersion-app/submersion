@@ -33,6 +33,13 @@ class EquipmentLocationMoveRepository {
   Stream<void> watchChanges() =>
       _db.tableUpdates(TableUpdateQuery.onTable(_db.equipmentLocationMoves));
 
+  /// Ticks when what [getCurrentLocationIds] reads changes: a move, or an
+  /// item's own row, whose status decides whether it is tracked by place
+  /// (issue #5838).
+  Stream<void> watchCurrentLocationChanges() => _db.tableUpdates(
+    TableUpdateQuery.onAllTables([_db.equipmentLocationMoves, _db.equipment]),
+  );
+
   /// [equipmentId]'s moves, newest first.
   Future<List<EquipmentLocationMove>> getMovesFor(String equipmentId) async {
     final rows =
