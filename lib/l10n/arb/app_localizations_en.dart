@@ -15511,6 +15511,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Spare';
 
   @override
+  String get enum_equipmentStatus_rental => 'Rental';
+
+  @override
   String get enum_equipmentStatus_wanted => 'Wanted';
 
   @override
@@ -18127,6 +18130,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'Status';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'Gear you dive but don\'t own. It has no service clocks, location or purchase details.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';
@@ -22667,6 +22674,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'Species names';
 
   @override
+  String get media_overlayExport_layerDivers => 'Diver names';
+
+  @override
   String get media_overlayExport_size => 'Overlay size';
 
   @override
@@ -22706,6 +22716,20 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'No species named';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => 'No divers named';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count named divers',
+      one: '$count named diver',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
@@ -64120,6 +64144,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get transmitters_noCylinder => 'No cylinder set up';
 
   @override
+  String get transmitters_onRentalCylinders => 'On rental cylinders';
+
+  @override
   String get transmitters_section_noKey =>
       'No serial or channel yet. Add the one your dive computer reports for this transmitter.';
 
@@ -64236,6 +64263,13 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'The cylinder this transmitter reports pressure for';
+
+  @override
+  String get transmitters_field_onRentalCylinders => 'Used on rental cylinders';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'For a transmitter you move between rented cylinders. It counts as set up.';
 
   @override
   String get transmitters_field_material => 'Material';

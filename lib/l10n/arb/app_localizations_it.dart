@@ -15735,6 +15735,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Di scorta';
 
   @override
+  String get enum_equipmentStatus_rental => 'A noleggio';
+
+  @override
   String get enum_equipmentStatus_wanted => 'Desiderato';
 
   @override
@@ -18380,6 +18383,10 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'Stato';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'Attrezzatura con cui ti immergi ma che non è tua. Non ha scadenze di manutenzione, posizione né dati di acquisto.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tag';
@@ -23005,6 +23012,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'Nomi delle specie';
 
   @override
+  String get media_overlayExport_layerDivers => 'Nomi dei subacquei';
+
+  @override
   String get media_overlayExport_size => 'Dimensione sovrapposizione';
 
   @override
@@ -23044,6 +23054,21 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'Nessuna specie indicata';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers =>
+      'Nessun subacqueo indicato';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count subacquei indicati',
+      one: '$count subacqueo indicato',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
@@ -65120,6 +65145,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get transmitters_noCylinder => 'Nessuna bombola configurata';
 
   @override
+  String get transmitters_onRentalCylinders => 'Su bombole a noleggio';
+
+  @override
   String get transmitters_section_noKey =>
       'Nessun numero di serie o canale per ora. Aggiungi quello che il tuo computer subacqueo indica per questo trasmettitore.';
 
@@ -65237,6 +65265,14 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'La bombola di cui questo trasmettitore segnala la pressione';
+
+  @override
+  String get transmitters_field_onRentalCylinders =>
+      'Usato su bombole a noleggio';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'Per un trasmettitore che sposti da una bombola noleggiata all\'altra. Risulta configurato.';
 
   @override
   String get transmitters_field_material => 'Materiale';

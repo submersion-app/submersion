@@ -137,11 +137,19 @@ extension RungsFromV454 on AppDatabase {
     if (from < 520) await _assertTripCoursesTable();
     if (from < 520) await reportProgress();
 
+    // v533 (issue #5838): transmitters.on_rental_cylinders, whether the
+    // diver moves a transmitter between rented cylinders. Not null, default
+    // false, no backfill, re-asserted in beforeOpen. The floor does not
+    // move. Renumbered from 475 and then 492 as main passed them: a
+    // database past a rung never runs it.
+    if (from < 533) await _assertTransmitterRentalCylindersColumn();
+    if (from < 533) await reportProgress();
+
     // v540 (issue #5692): species.is_group, whether an entry stands for a
     // kind of animal rather than one species. Not null, default false, no
     // backfill, re-asserted in beforeOpen. The floor moves to 540: an older
     // reader would drop the flag and later publish it as false. Numbered
-    // 540: main is at 520, and open PRs it has passed will take the next few.
+    // 540: main is at 533, and open PRs it has passed took lower numbers.
     if (from < 540) await _assertSpeciesGroupColumn();
     if (from < 540) await reportProgress();
   }
