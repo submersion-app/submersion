@@ -1,3 +1,4 @@
+import 'package:submersion/features/equipment/domain/catalogue/catalogue_name_typo.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -28,8 +29,10 @@ bool catalogueExtraWordsMatch(String a, String b) {
 /// Whether [item]'s brand and model name [record]: the same type, a brand
 /// that is the record's maker by name or alias, and a model that is the
 /// record's model or an alias, exactly or with extra words
-/// ([catalogueExtraWordsMatch]). A link stays live while this holds, so a
-/// link the diver made from a near miss keeps the diver's model text.
+/// ([catalogueExtraWordsMatch]). Either may hold a typo (issue #5770,
+/// [catalogueClosestMaker], [catalogueModelTypoEdits]). A link stays live
+/// while this holds, so a link the diver made from a near miss keeps the
+/// diver's own text.
 ///
 /// Names that are exactly another model of [catalogue] name that one
 /// instead: "XTX50" is the XTX50, not the XTX50 Nitrox it shares a word
@@ -42,9 +45,10 @@ bool catalogueNamesRecord(
   final brand = item.brand;
   final model = item.model;
   if (item.type != record.type || brand == null || model == null) return false;
-  final exact = catalogue.resolve(item.type, brand, model);
+  final maker = catalogueClosestMaker(catalogue, item.type, brand) ?? brand;
+  final exact = catalogue.resolve(item.type, maker, model);
   if (exact != null && exact.id != record.id) return false;
-  final makerKey = catalogueNameKey(brand);
+  final makerKey = catalogueNameKey(maker);
   final isMaker =
       makerKey.isNotEmpty &&
       [
@@ -53,9 +57,11 @@ bool catalogueNamesRecord(
       ].any((name) => catalogueNameKey(name) == makerKey);
   if (!isMaker) return false;
   final modelKey = catalogueNameKey(model);
-  return [record.model, ...record.aliases].any(
-    (name) =>
-        (modelKey.isNotEmpty && catalogueNameKey(name) == modelKey) ||
-        catalogueExtraWordsMatch(model, name),
-  );
+  final names = [record.model, ...record.aliases];
+  return names.any(
+        (name) =>
+            (modelKey.isNotEmpty && catalogueNameKey(name) == modelKey) ||
+            catalogueExtraWordsMatch(model, name),
+      ) ||
+      catalogueModelTypoEdits(model, names) != null;
 }

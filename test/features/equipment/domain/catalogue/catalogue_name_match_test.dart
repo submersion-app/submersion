@@ -118,4 +118,59 @@ void main() {
     );
     expect(catalogueIdAfterRename(item, _catalogue), 'apeks-xtx50-nitrox');
   });
+
+  group('typos (issue #5770)', () {
+    const nova = EquipmentCatalogueRecord(
+      id: 'scubapro-nova',
+      manufacturer: 'Scubapro',
+      model: 'Seawing Nova',
+      type: EquipmentType.fins,
+    );
+    const novaTwo = EquipmentCatalogueRecord(
+      id: 'scubapro-nova-2',
+      manufacturer: 'Scubapro',
+      model: 'Seawing Nova 2',
+      type: EquipmentType.fins,
+    );
+    const maresNova = EquipmentCatalogueRecord(
+      id: 'mares-nova',
+      manufacturer: 'Mares',
+      model: 'Seawing Nova',
+      type: EquipmentType.fins,
+    );
+    final fins = EquipmentCatalogue(
+      EquipmentCatalogueFile(
+        format: 1,
+        generatedAt: DateTime.utc(2026, 12, 23),
+        records: const [nova, novaTwo, maresNova],
+      ),
+    );
+    bool names(String brand, String model) => catalogueNamesRecord(
+      _item(
+        brand: brand,
+        model: model,
+        type: EquipmentType.fins,
+        link: nova.id,
+      ),
+      nova,
+      fins,
+    );
+
+    test('a misspelled brand, model or both still name the record', () {
+      expect(names('Scubpro', 'Seawing Nova'), isTrue);
+      expect(names('Scubapro', 'Seawng Nova'), isTrue);
+      expect(names('Scubpro', 'Seawng Nova'), isTrue);
+      expect(names('Scubpro', 'Seawing Nova blue'), isTrue);
+    });
+
+    test('another model or maker does not, however the brand is spelled', () {
+      expect(names('Scubpro', 'Seawing Nova 2'), isFalse);
+      expect(names('Mares', 'Seawng Nova'), isFalse);
+      expect(names('Scubpro', 'Jetfin'), isFalse);
+      expect(
+        catalogueNamesRecord(_item(model: 'XTX40'), _xtx, _catalogue),
+        isFalse,
+      );
+    });
+  });
 }
