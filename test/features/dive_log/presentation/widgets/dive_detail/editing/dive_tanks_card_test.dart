@@ -141,7 +141,14 @@ void main() {
                 controller: controller,
                 child: Column(
                   children: [
-                    DiveTanksCardEditor(session: controller.session!),
+                    // Built only while the card is open, as the page does.
+                    ListenableBuilder(
+                      listenable: controller,
+                      builder: (context, _) =>
+                          controller.openCardIds.contains('tanks')
+                          ? DiveTanksCardEditor(session: controller.session!)
+                          : const SizedBox.shrink(),
+                    ),
                     const TextField(key: ValueKey('elsewhere')),
                   ],
                 ),
@@ -364,6 +371,45 @@ void main() {
         gasSwitchTankLabel(l, editor.tanks, richFirst),
         startsWith(l.diveLog_edit_tankCard_title(2)),
       );
+    });
+
+    testWidgets('the reassign sheet numbers the cylinders as the rows do, '
+        'though it leaves out one not saved yet', (tester) async {
+      // Two of one size and no name, so the sheet calls each by its number.
+      const left = DiveTank(id: 'left', volume: 12, gasMix: GasMix(o2: 32));
+      final c = await pumpEditor(
+        tester,
+        twoGas.copyWith(
+          tanks: [
+            left,
+            left.copyWith(id: 'right', order: 1),
+          ],
+        ),
+        pressures: {
+          for (final id in ['left', 'right'])
+            id: [TankPressurePoint(tankId: id, timestamp: 0, pressure: 200)],
+        },
+      );
+      setTanks(c.session!, [
+        ...c.session!.working.tanks,
+        const DiveTank(id: 'added', volume: 12, order: 2),
+      ]);
+      c.closeCard('tanks');
+      await tester.pumpAndSettle();
+      c.openCard('tanks');
+      await tester.pumpAndSettle();
+      expect(rows(tester), [('added', 1), ('left', 2), ('right', 3)]);
+
+      await tester.tap(find.text(l.diveLog_tank_reassignSeries));
+      await tester.pumpAndSettle();
+
+      Finder inSheet(int number) => find.descendant(
+        of: find.byType(BottomSheet),
+        matching: find.textContaining(l.diveLog_tank_title(number)),
+      );
+      expect(inSheet(1), findsNothing);
+      expect(inSheet(2), findsOneWidget);
+      expect(inSheet(3), findsOneWidget);
     });
 
     testWidgets('the rest of the sitting lists the cylinders as the rows do '

@@ -20,9 +20,12 @@ Future<String?> showReassignTankPicker(
   required String diveId,
   required String excludeTankId,
   List<DiveTank>? tanks,
+  List<DiveTank>? listed,
 }) async {
-  // [tanks] are the cylinders an editing sitting holds, in the order it
+  // [tanks] are the cylinders an editing sitting offers, in the order it
   // lists them; otherwise the dive's, as its Cylinders card lists them.
+  // [listed] are all the sitting lists, when it offers only some of them:
+  // each is numbered by its place among those (issue #5806).
   final offered =
       tanks ?? (await ref.read(diveProvider(diveId).future))?.tanks.inGasOrder;
   if (offered == null || !context.mounted) return null;
@@ -32,7 +35,12 @@ Future<String?> showReassignTankPicker(
       .where((t) => source == null || t.computerId == source.computerId)
       .toList();
   if (candidates.isEmpty) return null;
-  final namer = CylinderNamer.read(context, ref, offered, asListed: true);
+  final namer = CylinderNamer.read(
+    context,
+    ref,
+    listed ?? offered,
+    asListed: true,
+  );
   return showDialog<String>(
     context: context,
     builder: (context) => SimpleDialog(

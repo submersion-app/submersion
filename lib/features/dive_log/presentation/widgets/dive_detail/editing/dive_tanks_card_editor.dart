@@ -246,21 +246,24 @@ class _DiveTanksCardEditorState extends ConsumerState<DiveTanksCardEditor> {
 
   /// [pressures] are the readings as the sitting holds them
   /// ([tankReadingsInSitting]). A cylinder added in the sitting has none
-  /// and no row yet to move them onto, so it is left out.
+  /// and no row yet to move them onto, so it is left out, though it still
+  /// counts in the numbers the others go by.
   Future<void> _reassign(Map<String, List<TankPressurePoint>> pressures) {
     final repository = ref.read(tankPressureRepositoryProvider);
     final diveId = _session.stored.id;
     final storedIds = {for (final t in _session.stored.tanks) t.id};
     final working = _session.working;
+    final listed = _order.arrange(working.tanks);
     return showTankSeriesReassignSheet(
       context,
       ref,
       dive: working.copyWith(
         tanks: [
-          for (final t in _order.arrange(working.tanks))
+          for (final t in listed)
             if (storedIds.contains(t.id)) t,
         ],
       ),
+      listed: listed,
       tankPressures: pressures,
       onExchange: (a, b) async {
         if (!mounted) return;

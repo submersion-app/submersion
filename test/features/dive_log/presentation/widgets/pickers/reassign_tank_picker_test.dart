@@ -39,6 +39,7 @@ Widget _host({
   required String excludeTankId,
   required List<String?> picked,
   List<DiveTank>? tanks,
+  List<DiveTank>? listed,
   Dive? dive,
 }) => testAppInShell(
   overrides: [diveProvider.overrideWith((ref, id) async => dive ?? _dive)],
@@ -52,6 +53,7 @@ Widget _host({
             diveId: 'd1',
             excludeTankId: excludeTankId,
             tanks: tanks,
+            listed: listed,
           ),
         );
       },
@@ -100,6 +102,33 @@ void main() {
       tester.getTopLeft(find.textContaining('Main')).dy,
       lessThan(tester.getTopLeft(find.textContaining('Deco')).dy),
     );
+  });
+
+  testWidgets('numbers a cylinder by its place among all the editor lists, '
+      'offering only those it may go to (issue #5806)', (tester) async {
+    DiveTank unnamed(String id, double o2) => DiveTank(
+      id: id,
+      volume: 12,
+      gasMix: GasMix(o2: o2),
+    );
+    final listed = [
+      unnamed('added', 21),
+      unnamed('left', 32),
+      unnamed('right', 32),
+    ];
+    await tester.pumpWidget(
+      _host(
+        excludeTankId: 'left',
+        picked: [],
+        tanks: listed.sublist(1),
+        listed: listed,
+      ),
+    );
+    await tester.tap(find.text('OPEN'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(SimpleDialogOption), findsOneWidget);
+    expect(find.text('Cylinder 3 (EAN32)'), findsOneWidget);
   });
 
   testWidgets('keeps the order of the cylinders an editor hands it', (
