@@ -17574,7 +17574,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get equipment_notOwned_addFailed =>
-      'A felszerelést nem sikerült hozzáadni. Próbáld újra.';
+      'A felszerelést nem sikerült hozzáadni. Próbálja újra.';
 
   @override
   String get equipment_notOwned_typeValidation => 'Kérem válasszon típust';

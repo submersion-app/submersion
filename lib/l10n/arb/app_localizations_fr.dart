@@ -17652,14 +17652,14 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get equipment_notOwned_addTitle =>
-      'Ajouter un équipement qui n\'est pas à toi';
+      'Ajouter un équipement qui n\'est pas à vous';
 
   @override
   String get equipment_notOwned_addToDive => 'Ajouter à la plongée';
 
   @override
   String get equipment_notOwned_addFailed =>
-      'Impossible d\'ajouter l\'équipement. Réessaie.';
+      'Impossible d\'ajouter l\'équipement. Réessayez.';
 
   @override
   String get equipment_notOwned_typeValidation => 'Veuillez choisir un type';

@@ -239,7 +239,8 @@ PlanBlock? parentProblem(
 /// [current] with [values] applied as the edit page saves an item: status
 /// decides whether it is in the kit, taking it out of wanted fills an empty
 /// purchase date as Mark purchased does, as does gear not owned becoming the
-/// diver's (#3326), and a type change drops the built-in attributes and the fitting the new type has no place for.
+/// diver's (#3326), and a type change drops the built-in attributes and the
+/// fitting the new type has no place for.
 ///
 /// [parent] is the item the result is fitted to, read by the caller; a part
 /// keeps it only while its type can hold the part and it is in the kit, as

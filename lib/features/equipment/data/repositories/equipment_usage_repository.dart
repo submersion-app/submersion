@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -103,21 +104,37 @@ class EquipmentUsageRepository {
 
   /// Each item's dives and the last of them, for a list that says how often
   /// gear was used (issue #3326). The same dives as the item page's Dives
-  /// row. Items never dived are absent.
-  Future<Map<String, GearDiveUse>> getDiveUse({String? diverId}) async {
+  /// row. Items never dived are absent, and so are those not marked [status]
+  /// when it is given.
+  Future<Map<String, GearDiveUse>> getDiveUse({
+    String? diverId,
+    EquipmentStatus? status,
+  }) async {
     try {
       final diver = _diverFilter(diverId);
+      final ofStatus = status == null
+          ? ''
+          : 'AND u.equipment_id IN '
+                '(SELECT id FROM equipment WHERE status = ?)';
       // stats-scope-exempt: a dive left out of statistics still put the gear
       // in the water, so it counts as use. A planned dive did not.
-      final rows = await _db.customSelect('''
+      final rows = await _db
+          .customSelect(
+            '''
         SELECT u.equipment_id AS equipment_id,
                COUNT(*) AS dive_count,
                MAX(d.dive_date_time) AS last_ms
         FROM ($distinctDiveGearPairsSql) u
         JOIN dives d ON d.id = u.dive_id
-        WHERE d.is_planned = 0 ${diver.clause}
+        WHERE d.is_planned = 0 ${diver.clause} $ofStatus
         GROUP BY u.equipment_id
-        ''', variables: diver.variables).get();
+        ''',
+            variables: [
+              ...diver.variables,
+              if (status != null) Variable.withString(status.name),
+            ],
+          )
+          .get();
       return {
         for (final row in rows)
           row.read<String>('equipment_id'): (

@@ -8,15 +8,17 @@ import 'package:submersion/features/equipment/data/repositories/equipment_usage_
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/not_owned_gear_provider.dart';
-import 'package:submersion/features/insights/presentation/providers/equipment_report_insights_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_usage_providers.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 
 class _BrokenUsage extends EquipmentUsageRepository {
   @override
-  Future<Map<String, GearDiveUse>> getDiveUse({String? diverId}) async =>
-      throw StateError('disk full');
+  Future<Map<String, GearDiveUse>> getDiveUse({
+    String? diverId,
+    EquipmentStatus? status,
+  }) async => throw StateError('disk full');
 }
 
 /// The gear a diver used without owning it, newest use first (issue #3326).
@@ -94,6 +96,7 @@ void main() {
               id: e.id,
               name: e.name,
               type: 'bcd',
+              status: Value(e.status.name),
               createdAt: 1,
               updatedAt: 1,
             ),

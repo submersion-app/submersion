@@ -5,11 +5,11 @@ import 'package:submersion/core/database/database.dart';
 
 /// When a gear item on a trip checklist follows its gear's packing: while
 /// [equipment] is the diver's gear, not wanted (#2025) or not owned (#3326),
-/// and usable by the trip's diver [tripDiverId], by the rule a gear set applies (owned, shared with that
-/// diver, ownerless, or a trip with no diver; see isSetMemberUsableBy).
-/// Otherwise the item reads and ticks as a plain one by its own is_done, as
-/// it does once the equipment is deleted, so it is never stranded unticked
-/// with gear the trip cannot pack.
+/// and usable by the trip's diver [tripDiverId], by the rule a gear set applies
+/// (owned, shared with that diver, ownerless, or a trip with no diver; see
+/// isSetMemberUsableBy). Otherwise the item reads and ticks as a plain one by
+/// its own is_done, as it does once the equipment is deleted, so it is never
+/// stranded unticked with gear the trip cannot pack.
 ///
 /// With a [viewerId], the equipment must be usable by that diver too: on a
 /// shared trip a sharee never reads the packing of the owner's gear that

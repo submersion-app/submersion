@@ -8688,8 +8688,8 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '$count 件不属于你的装备不会包含在内。',
-      one: '1 件不属于你的装备不会包含在内。',
+      other: '$count 件不属于您的装备不会包含在内。',
+      one: '1 件不属于您的装备不会包含在内。',
     );
     return '$_temp0';
   }

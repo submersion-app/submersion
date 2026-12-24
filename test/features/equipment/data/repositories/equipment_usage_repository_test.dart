@@ -1,5 +1,6 @@
 import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_usage_repository.dart';
@@ -257,6 +258,22 @@ void main() {
 
       final all = await repository.getDiveUse();
       expect(all['rental'], (dives: 3, lastDive: DateTime.utc(2026, 1, 20)));
+    });
+
+    test('names only the gear of the status asked for', () async {
+      await item('rental');
+      await item('mine');
+      await (db.update(db.equipment)..where((t) => t.id.equals('rental')))
+          .write(const EquipmentCompanion(status: Value('notOwned')));
+      await dive('d1', day: 1);
+      await link('d1', 'rental');
+      await link('d1', 'mine');
+
+      final use = await repository.getDiveUse(
+        diverId: 'me',
+        status: EquipmentStatus.notOwned,
+      );
+      expect(use.keys, ['rental']);
     });
 
     test('agrees with the item page\'s Dives row', () async {

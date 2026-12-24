@@ -7,10 +7,11 @@ import 'package:submersion/features/agent_access/data/writes/writable_entity.dar
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 
-/// An item's service clocks, through the repository its clocks card uses.
-/// A clock is of one service type, once per item, a type that fits the
-/// item's type and that its diver can see; gear that is not theirs has none. A baseline
-/// the diver names is stamped as picked, as the clock's dialog stamps it.
+/// An item's service clocks, through the repository its clocks card uses. A
+/// clock is of one service type, once per item, a type that fits the item's
+/// type and that its diver can see; gear that is not theirs has none. A
+/// baseline the diver names is stamped as picked, as the clock's dialog stamps
+/// it.
 class ServiceScheduleWrites extends WritableEntry {
   ServiceScheduleWrites(this._r, {this.refreshReminders});
 

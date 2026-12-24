@@ -5017,7 +5017,7 @@
   "equipment_notOwned_from": "Innen: {name}",
   "equipment_notOwned_addTitle": "Nem saját felszerelés hozzáadása",
   "equipment_notOwned_addToDive": "Hozzáadás a merüléshez",
-  "equipment_notOwned_addFailed": "A felszerelést nem sikerült hozzáadni. Próbáld újra.",
+  "equipment_notOwned_addFailed": "A felszerelést nem sikerült hozzáadni. Próbálja újra.",
   "equipment_notOwned_typeValidation": "Kérem válasszon típust",
   "equipment_detail_serialNumberLabel": "Sorozatszám",
   "equipment_serviceClocks_title": "Szervizintervallumok",

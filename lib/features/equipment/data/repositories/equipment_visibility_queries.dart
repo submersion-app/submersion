@@ -16,9 +16,9 @@ class EquipmentVisibilityQueries {
   /// of the chunk, so this stays well under SQLite's variable floor.
   static const int _chunk = 450;
 
-  /// The members of a set, in [ids] order, that applying it gives
-  /// [diverId]'s dive ([isSetMemberUsableBy]), less any member that
-  /// is not the diver's gear (#2025, #3326). Missing rows apply as they always have.
+  /// The members of a set, in [ids] order, that applying it gives [diverId]'s
+  /// dive ([isSetMemberUsableBy]), less any member that is not the diver's gear
+  /// (#2025, #3326). Missing rows apply as they always have.
   Future<List<String>> usableSetMemberIds(
     List<String> ids,
     String diverId,

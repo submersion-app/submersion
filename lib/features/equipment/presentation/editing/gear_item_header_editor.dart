@@ -4,6 +4,7 @@ import 'package:submersion/features/dive_sites/presentation/editing/site_classif
     show mergedIds;
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_tag_repository.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_card_ids.dart';
@@ -231,7 +232,7 @@ class _GearItemHeaderEditorState extends ConsumerState<GearItemHeaderEditor> {
             // Active, and dated today unless a purchase date is set. Nothing
             // is asked: Cancel takes it back.
             if (working.isNotOwned) ...[
-              const SizedBox(height: 16),
+              const SizedBox(height: Spacing.s16),
               Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: FilledButton.icon(

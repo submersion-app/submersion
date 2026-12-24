@@ -24,11 +24,11 @@ final deviceItemDeleterProvider = Provider<Future<bool> Function(String)>(
           .deleteEquipment(itemId),
 );
 
-/// The Dive Computers list (issue #3676): every Dive Computer item the
-/// active diver has, whether discovered, imported or added by hand, except
-/// gear only wanted or not owned (#3326). Such an item a computer stands for
-/// is still listed: the device downloads whatever the item's status says. Derived from the
-/// equipment and computer lists, so it refreshes when either does.
+/// The Dive Computers list (issue #3676): every Dive Computer item the active
+/// diver has, whether discovered, imported or added by hand, except gear only
+/// wanted or not owned (#3326). Such an item a computer stands for is still
+/// listed: the device downloads whatever the item's status says. Derived from
+/// the equipment and computer lists, so it refreshes when either does.
 final computerItemsProvider = FutureProvider<List<ComputerItem>>((ref) async {
   final items = await ref.watch(allEquipmentProvider.future);
   final computers = await ref.watch(allDiveComputersProvider.future);

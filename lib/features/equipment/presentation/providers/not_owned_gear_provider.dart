@@ -1,10 +1,11 @@
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_usage_repository.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
-import 'package:submersion/features/insights/presentation/providers/equipment_report_insights_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_usage_providers.dart';
 
 /// One item the diver used without owning it, with how much they dived it.
 typedef NotOwnedGear = ({EquipmentItem item, int dives, DateTime? lastDive});
@@ -24,7 +25,10 @@ final notOwnedGearProvider = FutureProvider<List<NotOwnedGear>>((ref) async {
 
   Map<String, GearDiveUse> use;
   try {
-    use = await usage.getDiveUse(diverId: diverId);
+    use = await usage.getDiveUse(
+      diverId: diverId,
+      status: EquipmentStatus.notOwned,
+    );
   } catch (_) {
     // Logged by the repository. The gear can still be picked without its
     // counts, listed by name.

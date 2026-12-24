@@ -20,12 +20,12 @@ const _purchaseFilledNote = 'gear-purchase-date-filled';
 const _endClearedNote = 'gear-ownership-end-cleared';
 
 /// Sets the item's status in [session], and with it when the item left the
-/// diver's hands (issue #5588): today for a status that ends ownership,
-/// none for one that does not, a status changed and changed back getting
-/// the stored date back. Gear stored as not owned (issue #3326) that is now
-/// the diver's also gets a purchase date, see [_fillPurchaseDate]. Every place a sitting changes the status goes
-/// through here (the Details dropdown, a move's status offer, a new item's
-/// requested status), so none leaves a stale date behind.
+/// diver's hands (issue #5588): today for a status that ends ownership, none
+/// for one that does not, a status changed and changed back getting the stored
+/// date back. Gear stored as not owned (issue #3326) that is now the diver's
+/// also gets a purchase date, see [_fillPurchaseDate]. Every place a sitting
+/// changes the status goes through here (the Details dropdown, a move's status
+/// offer, a new item's requested status), so none leaves a stale date behind.
 ///
 /// Picking the status already set changes nothing: a dropdown reports it,
 /// and an old undated item must not take today as its end.

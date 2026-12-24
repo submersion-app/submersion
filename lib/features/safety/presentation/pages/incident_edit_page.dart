@@ -516,9 +516,9 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
     );
   }
 
-  /// The dive's own gear first (when the incident has a dive), then the
-  /// rest of the active items and gear not owned (#3326), so the item that was in the water is one tap
-  /// away and each item is listed once.
+  /// The dive's own gear first (when the incident has a dive), then the rest of
+  /// the active items and gear not owned (#3326), so the item that was in the
+  /// water is one tap away and each item is listed once.
   Future<void> _pickEquipment() async {
     final l10n = context.l10n;
     final diveId = _effectiveDiveId;
