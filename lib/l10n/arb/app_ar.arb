@@ -10151,6 +10151,7 @@
   "insights_map_legend_trackStart": "بداية المسار",
   "insights_map_card_openTrack": "فتح المسار",
   "insights_map_legend_unplacedTracks": "{count, plural, zero{لا مسارات تحت الماء غير موضوعة على الخريطة} one{مسار واحد تحت الماء غير موضوع على الخريطة} two{مساران تحت الماء غير موضوعين على الخريطة} few{{count} مسارات تحت الماء غير موضوعة على الخريطة} many{{count} مسارًا تحت الماء غير موضوع على الخريطة} other{{count} مسار تحت الماء غير موضوع على الخريطة}}",
+  "insights_map_legend_routesNoLine": "{count, plural, zero{لا مسارات تحت الماء بلا مواقع مسجلة} one{مسار واحد تحت الماء بلا مواقع مسجلة} two{مساران تحت الماء بلا مواقع مسجلة} few{{count} مسارات تحت الماء بلا مواقع مسجلة} many{{count} مسارًا تحت الماء بلا مواقع مسجلة} other{{count} مسار تحت الماء بلا مواقع مسجلة}}",
   "insights_map_card_distance": "المسافة: {distance}",
   "insights_map_card_deepest": "الأعمق: {depth}",
   "insights_map_legend_coverageOnce": "مرور واحد",

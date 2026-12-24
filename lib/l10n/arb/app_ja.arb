@@ -10415,6 +10415,7 @@
   "insights_map_legend_trackStart": "トラックの始点",
   "insights_map_card_openTrack": "トラックを開く",
   "insights_map_legend_unplacedTracks": "{count, plural, other{水中トラック{count}件が地図上に配置されていません}}",
+  "insights_map_legend_routesNoLine": "{count, plural, other{水中トラック{count}件に記録された位置がありません}}",
   "insights_map_card_distance": "距離: {distance}",
   "insights_map_card_deepest": "最大深度: {depth}",
   "insights_map_legend_coverageOnce": "1回通過",

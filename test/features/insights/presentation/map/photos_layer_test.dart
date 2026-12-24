@@ -260,6 +260,18 @@ void main() {
     );
     expect(find.byType(HeatLegendStrip), findsOneWidget);
     expect(find.text('None in this view'), findsNothing);
+    expect(find.textContaining('no position'), findsNothing);
+  });
+
+  testWidgets('photo density counts the photos with no position under its '
+      'strip', (tester) async {
+    await pumpMapLayer(
+      tester,
+      const PhotoDensityLayer(),
+      overrides: data([spot(saltPier, 48)], unplaced: 41),
+    );
+    expect(find.byType(HeatLegendStrip), findsOneWidget);
+    expect(find.text('41 photos have no position'), findsOneWidget);
   });
 
   testWidgets('a spot of thousands of photos shows a short count', (

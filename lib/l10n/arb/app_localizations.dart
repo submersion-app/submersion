@@ -56752,6 +56752,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, one{{count} underwater track isn\'t placed on the map} other{{count} underwater tracks aren\'t placed on the map}}'**
   String insights_map_legend_unplacedTracks(int count);
 
+  /// No description provided for @insights_map_legend_routesNoLine.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} underwater track has no recorded positions} other{{count} underwater tracks have no recorded positions}}'**
+  String insights_map_legend_routesNoLine(int count);
+
   /// No description provided for @insights_map_card_distance.
   ///
   /// In en, this message translates to:

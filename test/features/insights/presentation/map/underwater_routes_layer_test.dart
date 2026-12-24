@@ -23,6 +23,7 @@ void main() {
   final start = DateTime.utc(2025, 3, 10, 9);
   const anchorA = LatLng(12.08, -68.28);
   const anchorB = LatLng(12.081, -68.281);
+  const anchorC = LatLng(12.082, -68.282);
 
   MapRouteRef route(
     String id,
@@ -178,6 +179,92 @@ void main() {
     );
     expect(find.byType(PolylineLayer), findsNothing);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('coverage frames only the tracks it may draw a band along', (
+    tester,
+  ) async {
+    // b has loaded with a single point, so it has no band; c is still
+    // loading, so it may yet have one.
+    final refs = [
+      route('a', anchorA),
+      route('b', anchorB),
+      route('c', anchorC),
+    ];
+    final lines = {
+      'a': lineA,
+      'b': const [anchorB],
+    };
+    expect(
+      await readFramePoints(tester, coverage, overrides: data(refs, lines)),
+      [anchorA, anchorC],
+    );
+    // Underwater tracks draws a glyph at every anchor, so it frames them all.
+    expect(
+      await readFramePoints(tester, routes, overrides: data(refs, lines)),
+      [anchorA, anchorB, anchorC],
+    );
+  });
+
+  testWidgets('coverage with no band to draw frames nothing, so the page '
+      'can call the map empty', (tester) async {
+    expect(
+      await readFramePoints(
+        tester,
+        coverage,
+        overrides: data([route('a', anchorA)], {'a': const []}),
+      ),
+      isEmpty,
+    );
+  });
+
+  testWidgets('the coverage legend shows its swatches only with a band to '
+      'draw, and counts the tracks that have none', (tester) async {
+    await pumpMapLayer(
+      tester,
+      coverage,
+      overrides: data(
+        [route('a', anchorA)],
+        {
+          'a': const [anchorA],
+        },
+      ),
+    );
+    expect(find.text('Underwater coverage'), findsOneWidget);
+    expect(find.text('Passed once'), findsNothing);
+    expect(find.text('Passed more than once'), findsNothing);
+    expect(find.text('Zoom in to a site to see it'), findsNothing);
+    expect(
+      find.text('1 underwater track has no recorded positions'),
+      findsOneWidget,
+    );
+    expect(find.text('None in this view'), findsNothing);
+
+    await pumpMapLayer(
+      tester,
+      coverage,
+      overrides: data(
+        [route('a', anchorA), route('b', anchorB), route('c', anchorC)],
+        {'a': lineA, 'b': const [], 'c': const []},
+      ),
+    );
+    expect(find.text('Passed once'), findsOneWidget);
+    expect(find.text('Zoom in to a site to see it'), findsOneWidget);
+    expect(
+      find.text('2 underwater tracks have no recorded positions'),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the coverage legend keeps its swatches while a line is '
+      'still loading', (tester) async {
+    await pumpMapLayer(
+      tester,
+      coverage,
+      overrides: data([route('a', anchorA)], const {}),
+    );
+    expect(find.text('Passed once'), findsOneWidget);
+    expect(find.textContaining('no recorded positions'), findsNothing);
   });
 
   testWidgets('both layers on read the tracks once', (tester) async {

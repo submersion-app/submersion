@@ -74,7 +74,9 @@ class _PhotoDensityMapLayer extends ConsumerWidget {
   }
 }
 
-/// The strip when there are photos to draw; otherwise what the Photos
+/// The strip when there are photos to draw, with the count of those that
+/// have no position under it, so a diver with only this layer on still
+/// learns some photos are missing from it. Otherwise what the Photos
 /// layer's block says of the same data (none in this view, the photos with
 /// no position, or the failure with a retry), so a diver who switched the
 /// layer on is not left wondering whether it worked.
@@ -86,11 +88,16 @@ class _PhotoDensityLegend extends ConsumerWidget {
     final l10n = context.l10n;
     final title = l10n.insights_map_layer_photoDensity;
     final photos = ref.watch(mapPhotosProvider);
-    if (photos.value?.spots.isNotEmpty ?? false) {
+    final drawn = photos.value;
+    if (drawn != null && drawn.spots.isNotEmpty) {
       return HeatLegendStrip(
         title: title,
         low: l10n.insights_map_legend_photoDensityLow,
         high: l10n.insights_map_legend_photoDensityHigh,
+        notes: [
+          if (drawn.unplaced > 0)
+            l10n.insights_map_legend_photosOffMap(drawn.unplaced),
+        ],
       );
     }
     return MapLegendBlock.async<MapPhotos>(

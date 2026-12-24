@@ -33866,6 +33866,16 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_routesNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条水下轨迹没有记录的位置',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_card_distance(String distance) {
     return '距离：$distance';
   }

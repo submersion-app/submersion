@@ -79,8 +79,10 @@ final mapRoutesProvider = FutureProvider<MapRoutes>((ref) async {
 /// The drawn line of each track in [mapRoutesProvider] that has loaded, by
 /// track id: the samples its own page draws, with every correction applied
 /// (`navTrackDrawnPoints`). A track whose samples give no line maps to an
-/// empty list, so it keeps its glyph and has no line. The Underwater tracks
-/// and Underwater coverage layers both read this, so both on cost one read.
+/// empty list, so it keeps its glyph and has no line; so does one that
+/// cannot be read or is gone. A track with no entry is still loading. The
+/// Underwater tracks and Underwater coverage layers both read this, so both
+/// on cost one read.
 ///
 /// Auto-dispose, like the per-track providers it watches: a keep-forever
 /// provider here would hold every decoded track for the app's life after
@@ -96,15 +98,20 @@ final mapRouteLinesProvider = Provider.autoDispose<Map<String, MapLine>>((ref) {
 });
 
 /// One underwater track's drawn line, or null until the track has loaded.
-/// Its own provider so the corrections are applied once per track: the map
-/// above is rebuilt each time one more track arrives, and would otherwise
-/// correct every earlier track's samples again.
+/// A track that failed to load, or was deleted since the list was read,
+/// has loaded with nothing to draw: an empty line, never null, so a layer
+/// can tell it from one still on its way. Its own provider so the
+/// corrections are applied once per track: the map above is rebuilt each
+/// time one more track arrives, and would otherwise correct every earlier
+/// track's samples again.
 final _mapRouteLineProvider = Provider.autoDispose.family<MapLine?, String>((
   ref,
   id,
 ) {
-  final track = ref.watch(navTrackByIdProvider(id)).value;
-  return track == null ? null : navTrackDrawnPoints(track);
+  final loaded = ref.watch(navTrackByIdProvider(id));
+  final track = loaded.value;
+  if (track != null) return navTrackDrawnPoints(track);
+  return loaded.hasValue || loaded.hasError ? const [] : null;
 });
 
 /// The trips to draw under the Insights filter.

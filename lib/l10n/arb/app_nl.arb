@@ -10151,6 +10151,7 @@
   "insights_map_legend_trackStart": "Begin van een track",
   "insights_map_card_openTrack": "Track openen",
   "insights_map_legend_unplacedTracks": "{count, plural, one{{count} onderwatertrack is niet op de kaart geplaatst} other{{count} onderwatertracks zijn niet op de kaart geplaatst}}",
+  "insights_map_legend_routesNoLine": "{count, plural, one{{count} onderwatertrack heeft geen vastgelegde posities} other{{count} onderwatertracks hebben geen vastgelegde posities}}",
   "insights_map_card_distance": "Afstand: {distance}",
   "insights_map_card_deepest": "Grootste diepte: {depth}",
   "insights_map_legend_coverageOnce": "Eén keer gepasseerd",

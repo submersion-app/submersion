@@ -10,22 +10,26 @@ const double _stripHeight = 8;
 /// A heat map's legend block: its layer's name over the low-to-high strip,
 /// with a word under each end. The Dive density and Photo density layers
 /// share one ramp (the heat map's shader fixes it), so each strip is titled
-/// with its own layer.
+/// with its own layer. Under it, [notes] for what the layer counted but
+/// could not place, as a record layer's block shows them.
 class HeatLegendStrip extends StatelessWidget {
   const HeatLegendStrip({
     super.key,
     required this.title,
     required this.low,
     required this.high,
+    this.notes = const [],
   });
 
   final String title;
   final String low;
   final String high;
+  final List<String> notes;
 
   @override
   Widget build(BuildContext context) {
-    final textTheme = Theme.of(context).textTheme;
+    final theme = Theme.of(context);
+    final textTheme = theme.textTheme;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -60,6 +64,20 @@ class HeatLegendStrip extends StatelessWidget {
             ],
           ),
         ),
+        // No wider than the strip, so a long note wraps under it.
+        for (final note in notes)
+          Padding(
+            padding: const EdgeInsets.only(top: Spacing.s4),
+            child: SizedBox(
+              width: _stripWidth,
+              child: Text(
+                note,
+                style: textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ),
       ],
     );
   }

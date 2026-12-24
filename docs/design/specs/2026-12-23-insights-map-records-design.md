@@ -718,6 +718,17 @@ Settled in review:
   does not wait for one still loading. Only the empty state waits.
 - A planned site's "Next" is read again when the day turns, with no
   table written: it is counted from the start of today.
+- Underwater coverage counts a track as present only while it has a band
+  to draw or may yet have one. A track that has loaded with fewer than
+  two points (or cannot be read, or is gone) gives no frame point, so a
+  map of only such tracks shows the empty state, and the legend counts
+  them in place of the swatches. Underwater tracks still frames every
+  anchor, since it draws a glyph at each.
+- Photo density's legend counts the photos with no position under its
+  strip, as the Photos block does, so the count is there with only this
+  layer on.
+- The GPS tracks legend drops its start symbol once every track is known
+  to have no line, leaving the count of those tracks.
 - A count on a mark is written in the language's short form (12K, 60K,
   1.2M) wherever that is shorter than the number; a screen reader hears
   the whole number. German writes thousands whole and Arabic's short form

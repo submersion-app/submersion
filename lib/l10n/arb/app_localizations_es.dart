@@ -36017,6 +36017,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_routesNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tracks submarinos no tienen posiciones registradas',
+      one: '$count track submarino no tiene posiciones registradas',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_card_distance(String distance) {
     return 'Distancia: $distance';
   }

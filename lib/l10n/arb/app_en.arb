@@ -21012,6 +21012,8 @@
   "insights_map_card_openTrack": "Open track",
   "insights_map_legend_unplacedTracks": "{count, plural, one{{count} underwater track isn't placed on the map} other{{count} underwater tracks aren't placed on the map}}",
   "@insights_map_legend_unplacedTracks": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_legend_routesNoLine": "{count, plural, one{{count} underwater track has no recorded positions} other{{count} underwater tracks have no recorded positions}}",
+  "@insights_map_legend_routesNoLine": {"placeholders": {"count": {"type": "int"}}},
   "insights_map_card_distance": "Distance: {distance}",
   "@insights_map_card_distance": {"placeholders": {"distance": {"type": "String"}}},
   "insights_map_card_deepest": "Deepest: {depth}",

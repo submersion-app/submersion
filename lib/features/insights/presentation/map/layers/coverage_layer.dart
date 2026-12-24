@@ -53,15 +53,26 @@ class CoverageLayer extends InsightsMapLayer {
   @override
   Widget buildLegend(BuildContext context) => const _CoverageLegend();
 
-  /// The anchors of the tracks it is drawn along, as Underwater tracks
-  /// reports them: without them the page would call a map that shows only
-  /// this layer empty.
+  /// The anchors of the tracks it may draw a band along: without them the
+  /// page would call a map that shows only this layer empty. A track that
+  /// has loaded with no band is left out, so a map of only such tracks is
+  /// called empty; Underwater tracks, which draws a glyph at every anchor,
+  /// keeps them all.
   @override
-  List<LatLng>? watchFramePoints(WidgetRef ref) => framePointsOf(
-    ref.watch(mapRoutesProvider),
-    (data) => data.routes.map((r) => r.anchor),
-  );
+  List<LatLng>? watchFramePoints(WidgetRef ref) {
+    final lines = ref.watch(mapRouteLinesProvider);
+    return framePointsOf(ref.watch(mapRoutesProvider), (data) {
+      return [
+        for (final route in data.routes)
+          if (!_hasNoBand(lines[route.id])) route.anchor,
+      ];
+    });
+  }
 }
+
+/// Whether [line] has loaded with no band to draw along it: a band needs
+/// two points. A line still loading (null) may yet have one.
+bool _hasNoBand(MapLine? line) => line != null && line.length < 2;
 
 class _CoverageMapLayer extends ConsumerWidget {
   const _CoverageMapLayer();
@@ -71,7 +82,7 @@ class _CoverageMapLayer extends ConsumerWidget {
     final lines = ref.watch(mapRouteLinesProvider);
     final bands = [
       for (final MapEntry(:key, :value) in lines.entries)
-        if (value.length >= 2) (key, value),
+        if (!_hasNoBand(value)) (key, value),
     ];
     if (bands.isEmpty) return const SizedBox.shrink();
     final color = MapDataColors.coverage.withValues(alpha: kCoverageAlpha);
@@ -108,6 +119,7 @@ class _CoverageLegend extends ConsumerWidget {
     final l10n = context.l10n;
     final units = ref.watch(unitFormatterProvider);
     final title = l10n.insights_map_layer_coverage;
+    final lines = ref.watch(mapRouteLinesProvider);
     Widget swatch(double alpha) => Container(
       width: 20,
       height: 10,
@@ -118,29 +130,37 @@ class _CoverageLegend extends ConsumerWidget {
       value: ref.watch(mapRoutesProvider),
       isEmpty: (data) => data.total == 0 && data.unanchored == 0,
       onRetry: () => ref.invalidate(mapRoutesProvider),
-      data: (data) => MapLegendBlock(
-        title: title,
-        rows: [
-          if (data.total > 0) ...[
-            (swatch(kCoverageAlpha), l10n.insights_map_legend_coverageOnce),
-            (
-              // Two passes laid over each other.
-              swatch(1 - (1 - kCoverageAlpha) * (1 - kCoverageAlpha)),
-              l10n.insights_map_legend_coverageMore,
-            ),
+      data: (data) {
+        // The swatches describe bands, so they show only while a track has
+        // one or may yet have one. A track with none is counted, never
+        // dropped without a word.
+        final noBand = data.routes.where((r) => _hasNoBand(lines[r.id])).length;
+        final banded = data.routes.length > noBand;
+        return MapLegendBlock(
+          title: title,
+          rows: [
+            if (banded) ...[
+              (swatch(kCoverageAlpha), l10n.insights_map_legend_coverageOnce),
+              (
+                // Two passes laid over each other.
+                swatch(1 - (1 - kCoverageAlpha) * (1 - kCoverageAlpha)),
+                l10n.insights_map_legend_coverageMore,
+              ),
+            ],
           ],
-        ],
-        notes: [
-          if (data.total > 0) ...[
-            l10n.insights_map_legend_coverageWidth(
-              units.formatDistance(kCoverageWidthMeters / 2),
-            ),
-            l10n.insights_map_legend_coverageZoom,
+          notes: [
+            if (banded) ...[
+              l10n.insights_map_legend_coverageWidth(
+                units.formatDistance(kCoverageWidthMeters / 2),
+              ),
+              l10n.insights_map_legend_coverageZoom,
+            ],
+            if (noBand > 0) l10n.insights_map_legend_routesNoLine(noBand),
+            if (data.unanchored > 0)
+              l10n.insights_map_legend_unplacedTracks(data.unanchored),
           ],
-          if (data.unanchored > 0)
-            l10n.insights_map_legend_unplacedTracks(data.unanchored),
-        ],
-      ),
+        );
+      },
     );
   }
 }

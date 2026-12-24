@@ -34390,6 +34390,16 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_routesNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '水中トラック$count件に記録された位置がありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_card_distance(String distance) {
     return '距離: $distance';
   }

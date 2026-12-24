@@ -10314,6 +10314,7 @@
   "insights_map_legend_trackStart": "Beginn eines Tracks",
   "insights_map_card_openTrack": "Track öffnen",
   "insights_map_legend_unplacedTracks": "{count, plural, one{{count} Unterwasser-Track ist nicht auf der Karte platziert} other{{count} Unterwasser-Tracks sind nicht auf der Karte platziert}}",
+  "insights_map_legend_routesNoLine": "{count, plural, one{{count} Unterwasser-Track hat keine aufgezeichneten Positionen} other{{count} Unterwasser-Tracks haben keine aufgezeichneten Positionen}}",
   "insights_map_card_distance": "Strecke: {distance}",
   "insights_map_card_deepest": "Größte Tiefe: {depth}",
   "insights_map_legend_coverageOnce": "Einmal passiert",

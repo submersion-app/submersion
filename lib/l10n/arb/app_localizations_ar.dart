@@ -36449,6 +36449,21 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_routesNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مسار تحت الماء بلا مواقع مسجلة',
+      many: '$count مسارًا تحت الماء بلا مواقع مسجلة',
+      few: '$count مسارات تحت الماء بلا مواقع مسجلة',
+      two: 'مساران تحت الماء بلا مواقع مسجلة',
+      one: 'مسار واحد تحت الماء بلا مواقع مسجلة',
+      zero: 'لا مسارات تحت الماء بلا مواقع مسجلة',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_card_distance(String distance) {
     return 'المسافة: $distance';
   }

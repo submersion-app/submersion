@@ -35135,6 +35135,17 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_routesNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ל-$count מסלולים תת-ימיים אין מיקומים מוקלטים',
+      one: 'למסלול תת-ימי אחד אין מיקומים מוקלטים',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_card_distance(String distance) {
     return 'מרחק: $distance';
   }

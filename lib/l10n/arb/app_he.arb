@@ -10151,6 +10151,7 @@
   "insights_map_legend_trackStart": "תחילת מסלול",
   "insights_map_card_openTrack": "פתיחת המסלול",
   "insights_map_legend_unplacedTracks": "{count, plural, one{מסלול תת-ימי אחד אינו ממוקם על המפה} other{{count} מסלולים תת-ימיים אינם ממוקמים על המפה}}",
+  "insights_map_legend_routesNoLine": "{count, plural, one{למסלול תת-ימי אחד אין מיקומים מוקלטים} other{ל-{count} מסלולים תת-ימיים אין מיקומים מוקלטים}}",
   "insights_map_card_distance": "מרחק: {distance}",
   "insights_map_card_deepest": "העומק המרבי: {depth}",
   "insights_map_legend_coverageOnce": "מעבר אחד",

@@ -261,31 +261,36 @@ class _GpsTracksLegend extends ConsumerWidget {
       value: ref.watch(mapTracksProvider),
       isEmpty: (data) => data.total == 0,
       onRetry: () => ref.invalidate(mapTracksProvider),
-      data: (data) => MapLegendBlock(
-        title: title,
-        rows: [
-          (
-            const ExcludeSemantics(
-              child: MapMark(
-                shape: MapMarkShape.glyph,
-                color: MapDataColors.gpsTrack,
-                size: 16,
-                icon: _glyph,
-                semanticsLabel: '',
+      data: (data) {
+        final noLine = linesPending
+            ? 0
+            : data.tracks.where((t) => !lines.containsKey(t.id)).length;
+        return MapLegendBlock(
+          title: title,
+          rows: [
+            // The symbol stands for a glyph on the map, so it goes once
+            // every track is known to have none.
+            if (noLine < data.tracks.length)
+              (
+                const ExcludeSemantics(
+                  child: MapMark(
+                    shape: MapMarkShape.glyph,
+                    color: MapDataColors.gpsTrack,
+                    size: 16,
+                    icon: _glyph,
+                    semanticsLabel: '',
+                  ),
+                ),
+                l10n.insights_map_legend_trackStart,
               ),
-            ),
-            l10n.insights_map_legend_trackStart,
-          ),
-        ],
-        notes: [
-          if (!linesPending)
-            if (data.tracks.where((t) => !lines.containsKey(t.id)).length
-                case final noLine when noLine > 0)
-              l10n.insights_map_legend_tracksNoLine(noLine),
-          if (data.dropped > 0)
-            l10n.insights_map_legend_capped(data.tracks.length, data.total),
-        ],
-      ),
+          ],
+          notes: [
+            if (noLine > 0) l10n.insights_map_legend_tracksNoLine(noLine),
+            if (data.dropped > 0)
+              l10n.insights_map_legend_capped(data.tracks.length, data.total),
+          ],
+        );
+      },
     );
   }
 }

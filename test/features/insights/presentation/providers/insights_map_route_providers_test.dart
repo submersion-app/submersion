@@ -111,6 +111,42 @@ void main() {
     expect(identical(second['a'], first['a']), isTrue);
   });
 
+  test('a track that cannot be read, or is gone, settles as an empty line '
+      'and one still loading has none', () async {
+    final loading = Completer<NavTrack?>();
+    final container = ProviderContainer(
+      overrides: [
+        mapRoutesProvider.overrideWith(
+          (ref) async => MapRoutes(
+            [
+              for (final id in ['unreadable', 'gone', 'loading'])
+                MapRouteRef(
+                  id: id,
+                  start: start,
+                  anchor: const LatLng(12, -68),
+                ),
+            ],
+            3,
+            0,
+          ),
+        ),
+        navTrackByIdProvider.overrideWith(
+          (ref, id) => switch (id) {
+            'unreadable' => Future<NavTrack?>.error(StateError('unreadable')),
+            'gone' => Future<NavTrack?>.value(),
+            _ => loading.future,
+          },
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final lines = container.listen(mapRouteLinesProvider, (_, _) {});
+    await container.read(mapRoutesProvider.future);
+    await Future<void>.delayed(Duration.zero);
+    expect(lines.read(), {'unreadable': isEmpty, 'gone': isEmpty});
+  });
+
   /// The track, route and trip providers read the real repository (issue
   /// #6086). Every widget test overrides them with fixtures, so this is
   /// where their own wiring runs.

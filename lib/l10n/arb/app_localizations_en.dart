@@ -35435,6 +35435,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String insights_map_legend_routesNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count underwater tracks have no recorded positions',
+      one: '$count underwater track has no recorded positions',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String insights_map_card_distance(String distance) {
     return 'Distance: $distance';
   }

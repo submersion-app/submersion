@@ -226,6 +226,25 @@ void main() {
       ),
     );
     expect(find.text('2 tracks have no recorded positions'), findsOneWidget);
+    expect(find.text('Start of a track'), findsOneWidget);
+  });
+
+  testWidgets('with no track to draw the legend drops the start symbol', (
+    tester,
+  ) async {
+    await pumpMapLayer(
+      tester,
+      layer,
+      overrides: data(
+        [track('dot')],
+        {
+          'dot': points([(12.2, -68.3)]),
+        },
+      ),
+    );
+    expect(find.text('GPS tracks'), findsOneWidget);
+    expect(find.text('1 track has no recorded positions'), findsOneWidget);
+    expect(find.text('Start of a track'), findsNothing);
   });
 
   testWidgets('a start that sits on a site in scope moves clear of the '
