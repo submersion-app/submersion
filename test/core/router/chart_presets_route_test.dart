@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:submersion/core/router/app_router.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/settings/presentation/pages/chart_preset_editor_page.dart';
 import 'package:submersion/features/settings/presentation/pages/chart_presets_page.dart';
 
 /// Finds a [GoRoute] by name in a route tree recursively.
@@ -75,6 +76,23 @@ void main() {
     );
 
     expect(page, isA<ChartPresetsPage>());
+  });
+
+  testWidgets('a preset location builds its editor', (tester) async {
+    final context = await aContext(tester);
+    final route = router.configuration
+        .findMatch(Uri.parse('/settings/chart-presets/abc'))
+        .last
+        .route;
+
+    final page = route.builder!(
+      context,
+      stateAt('/settings/chart-presets/abc', params: {'presetId': 'abc'}),
+    );
+
+    expect(route.name, 'chartPresetEditor');
+    expect(page, isA<ChartPresetEditorPage>());
+    expect((page as ChartPresetEditorPage).presetId, 'abc');
   });
 
   testWidgets('the Default Visible Metrics location redirects to the list', (

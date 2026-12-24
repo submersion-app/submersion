@@ -67,14 +67,25 @@ void main() {
     WidgetTester tester, {
     List<ChartPreset> presets = const [],
     Size size = const Size(800, 1400),
+    Object? listError,
+    bool fromSettings = false,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
     addTearDown(tester.view.reset);
     final repo = FakeChartPresetRepository(presets);
     final router = GoRouter(
-      initialLocation: '/settings/chart-presets',
+      initialLocation: fromSettings ? '/settings' : '/settings/chart-presets',
       routes: [
+        GoRoute(
+          path: '/settings',
+          builder: (context, _) => Scaffold(
+            body: TextButton(
+              onPressed: () => context.push('/settings/chart-presets'),
+              child: const Text('open presets'),
+            ),
+          ),
+        ),
         GoRoute(
           path: '/settings/chart-presets',
           builder: (_, _) => const ChartPresetsPage(),
@@ -97,7 +108,9 @@ void main() {
           validatedCurrentDiverIdProvider.overrideWith((ref) async => 'me'),
           chartPresetRepositoryProvider.overrideWithValue(repo),
           chartPresetsProvider.overrideWith(
-            (ref) => repo.getAll('me', builtIn: builtInChartPresetValues),
+            (ref) => listError != null
+                ? Future.error(listError)
+                : repo.getAll('me', builtIn: builtInChartPresetValues),
           ),
         ],
         child: MaterialApp.router(
@@ -207,6 +220,50 @@ void main() {
     expect(repo.presets, isEmpty);
   });
 
+  testWidgets('Enter in the name field adds the preset', (tester) async {
+    final repo = await open(tester);
+
+    await tester.tap(find.text('Add preset'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Cave');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(repo.presets.single.name, 'Cave');
+  });
+
+  testWidgets('Cancel in the name dialog adds nothing', (tester) async {
+    final repo = await open(tester);
+
+    await tester.tap(find.text('Add preset'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Cave');
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+
+    expect(repo.presets, isEmpty);
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('a list that fails to load says why', (tester) async {
+    await open(tester, listError: StateError('disk full'));
+
+    expect(find.textContaining('disk full'), findsOneWidget);
+    expect(find.byType(ChartPresetTile), findsNothing);
+  });
+
+  testWidgets('the back button returns to Settings', (tester) async {
+    await open(tester, fromSettings: true);
+    await tester.tap(find.text('open presets'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('open presets'), findsOneWidget);
+    expect(find.byType(ChartPresetsPage), findsNothing);
+  });
+
   testWidgets('Add creates a preset from Default and opens its editor', (
     tester,
   ) async {
@@ -305,6 +362,70 @@ void main() {
     write.complete();
     await tester.pumpAndSettle();
     expect(shown(), ['Mine', 'Tech CCR', 'Reef']);
+  });
+
+  testWidgets('a dropped row stays put through a reload in the old order', (
+    tester,
+  ) async {
+    final repo = await open(tester, presets: _three);
+    final write = Completer<void>();
+    repo.hold = write.future;
+
+    final handle = find.byKey(chartPresetDragHandleKey('c'));
+    final top = tester.getTopLeft(find.byType(ChartPresetTile).first);
+    final gesture = await tester.startGesture(tester.getCenter(handle));
+    await tester.pump();
+    final distance = top.dy - 40 - tester.getCenter(handle).dy;
+    for (var i = 1; i <= 10; i++) {
+      await gesture.moveBy(Offset(0, distance / 10));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await gesture.up();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    // Some other write (a sync, say) reloads the list before this one lands.
+    ProviderScope.containerOf(
+      tester.element(find.byType(ChartPresetsPage)),
+    ).invalidate(chartPresetsProvider);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    List<String> shown() => tester
+        .widgetList<ChartPresetTile>(find.byType(ChartPresetTile))
+        .map((tile) => tile.preset.name)
+        .toList();
+    expect(shown(), ['Mine', 'Tech CCR', 'Reef']);
+
+    write.complete();
+    await tester.pumpAndSettle();
+    expect(shown(), ['Mine', 'Tech CCR', 'Reef']);
+  });
+
+  testWidgets('a reorder that fails to save puts the row back and says why', (
+    tester,
+  ) async {
+    final repo = await open(tester, presets: _three);
+    repo.fail = StateError('disk full');
+
+    final handle = find.byKey(chartPresetDragHandleKey('c'));
+    final top = tester.getTopLeft(find.byType(ChartPresetTile).first);
+    final gesture = await tester.startGesture(tester.getCenter(handle));
+    await tester.pump();
+    final distance = top.dy - 40 - tester.getCenter(handle).dy;
+    for (var i = 1; i <= 10; i++) {
+      await gesture.moveBy(Offset(0, distance / 10));
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    await gesture.up();
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final names = tester
+        .widgetList<ChartPresetTile>(find.byType(ChartPresetTile))
+        .map((tile) => tile.preset.name);
+    expect(names, ['Tech CCR', 'Reef', 'Mine']);
+    expect(find.textContaining('disk full'), findsOneWidget);
   });
 
   testWidgets('thirty presets with 40-character names fit a phone', (

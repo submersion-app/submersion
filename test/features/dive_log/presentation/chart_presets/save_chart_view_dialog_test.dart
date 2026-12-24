@@ -61,13 +61,14 @@ void main() {
   Future<_Opened> harness(
     WidgetTester tester, {
     List<ChartPreset> presets = const [],
+    String? diverId = 'me',
   }) async {
     final repo = FakeChartPresetRepository(presets);
     final settings = MockSettingsNotifier();
     final container = ProviderContainer(
       overrides: [
         settingsProvider.overrideWith((ref) => settings),
-        validatedCurrentDiverIdProvider.overrideWith((ref) async => 'me'),
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => diverId),
         chartPresetRepositoryProvider.overrideWithValue(repo),
         chartPresetsProvider.overrideWith(
           (ref) => repo.getAll('me', builtIn: builtInChartPresetValues),
@@ -129,6 +130,31 @@ void main() {
     expect(created.rule, ChartPresetRule.none);
     expect(t.state, before.copyWith(presetId: created.id));
     expect(legendDiffersFromPreset(t.state, created.values), isFalse);
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('Enter in the name field saves', (tester) async {
+    final t = await harness(tester);
+
+    await openDialog(tester);
+    await tester.enterText(find.byType(TextField), 'My view');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(t.repo.presets.single.name, 'My view');
+    expect(find.byType(AlertDialog), findsNothing);
+  });
+
+  testWidgets('with no diver to save for it closes and saves nothing', (
+    tester,
+  ) async {
+    final t = await harness(tester, diverId: null);
+
+    await openDialog(tester);
+    await tester.enterText(find.byType(TextField), 'My view');
+    await save(tester);
+
+    expect(t.repo.presets, isEmpty);
     expect(find.byType(AlertDialog), findsNothing);
   });
 

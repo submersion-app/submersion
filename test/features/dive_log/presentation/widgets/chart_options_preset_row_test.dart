@@ -263,6 +263,17 @@ void main() {
     );
   });
 
+  testWidgets('Save current view opens the save dialog', (tester) async {
+    await open(tester, presets: _two);
+
+    await openMenu(tester);
+    await tester.tap(menuItem('Save current view'));
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RadioGroup<bool>), findsOneWidget);
+    expect(find.widgetWithText(FilledButton, 'Save'), findsOneWidget);
+  });
+
   testWidgets('Manage presets closes the dialog and opens the page', (
     tester,
   ) async {

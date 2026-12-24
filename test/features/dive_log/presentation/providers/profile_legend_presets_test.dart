@@ -771,6 +771,26 @@ void main() {
     );
 
     test(
+      'a deleted preset on a chart no page is showing goes to Default',
+      () async {
+        final h = _Harness(
+          named: [
+            _preset('mine', on: {ChartPresetSwitch.heartRate}),
+          ],
+        );
+        await h.settle();
+        h.notifier.loadPreset('mine');
+        expect(h.state.presetId, 'mine');
+
+        h.setNamed(const []);
+        await h.settle();
+
+        expect(h.state.presetId, kDefaultChartPresetId);
+        expect(h.shownValues, builtInChartPresetValues);
+      },
+    );
+
+    test(
       'a deleted preset the dive called for falls back to Default',
       () async {
         final h = _Harness(

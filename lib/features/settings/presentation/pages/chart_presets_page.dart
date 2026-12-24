@@ -136,17 +136,23 @@ class _ChartPresetsPageState extends ConsumerState<ChartPresetsPage> {
     final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
     try {
       if (diverId != null) await repository.reorder(diverId, orderedIds);
-    } catch (_) {
-      // Not stored: the list goes back to the order that is.
-      if (mounted) setState(() => _droppedOrder = null);
-      rethrow;
-    }
-    if (!mounted) return;
-    if (diverId == null) {
+    } catch (error) {
+      // Not stored: the list goes back to the order that is, and says why.
+      if (!mounted) return;
       setState(() => _droppedOrder = null);
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(
+          SnackBar(
+            content: Text('${context.l10n.common_label_error}: $error'),
+            backgroundColor: Theme.of(context).colorScheme.error,
+          ),
+        );
       return;
     }
-    ref.invalidate(chartPresetsProvider);
+    // The reload ends the dropped order: it arrives in that order, or, with
+    // no diver to store it for, as a list that no longer holds these rows.
+    if (mounted) ref.invalidate(chartPresetsProvider);
   }
 
   /// Asks for a name, adds a preset holding Default's values with no rule
