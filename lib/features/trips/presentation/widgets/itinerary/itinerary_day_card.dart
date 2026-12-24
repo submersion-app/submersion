@@ -59,6 +59,10 @@ class ItineraryDayCard extends ConsumerWidget {
   /// its own date, and the day sheet hands a change to [holdReturnFlight].
   final DateTime? returnFlight;
 
+  /// The trip's last day, which a flight first set in the day sheet leaves
+  /// on: the itinerary may stop short of it.
+  final DateTime? tripEnd;
+
   /// Takes the return flight the day sheet sets; null offers none there.
   final ValueChanged<DateTime?>? holdReturnFlight;
 
@@ -74,6 +78,7 @@ class ItineraryDayCard extends ConsumerWidget {
     this.bottomGap = 8,
     this.hold,
     this.returnFlight,
+    this.tripEnd,
     this.holdReturnFlight,
   });
 
@@ -119,6 +124,7 @@ class ItineraryDayCard extends ConsumerWidget {
               isLiveaboard: isLiveaboard,
               hold: hold,
               returnFlight: returnFlight,
+              tripEnd: tripEnd,
               holdReturnFlight: holdReturnFlight,
             ),
           },

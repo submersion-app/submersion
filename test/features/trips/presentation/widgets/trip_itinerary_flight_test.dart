@@ -82,6 +82,29 @@ void main() {
     );
   });
 
+  testWidgets('a new flight leaves on the trip\'s last day when the itinerary '
+      'stops short of it', (tester) async {
+    final sitting = await pumpTab(
+      tester,
+      trip: flying(null),
+      days: [row('d8', DateTime(2026, 3, 8), 3)],
+      inSitting: true,
+    );
+    await openDay(tester, 'Day 3');
+    await tester.tap(find.byKey(sheetRow));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    // Not this day, so the row names the date.
+    expect(find.textContaining('2026'), findsOneWidget);
+    await tester.tap(find.widgetWithText(FilledButton, l.common_action_save));
+    await tester.pumpAndSettle();
+    expect(
+      sitting!.session.valueOf(tripReturnFlightField),
+      DateTime.utc(2026, 3, 10, 12),
+    );
+  });
+
   testWidgets('saving a day without touching the flight changes nothing', (
     tester,
   ) async {

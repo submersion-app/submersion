@@ -47,7 +47,8 @@ the same clear button as the row in the trip header.
   itinerary kept from before the trip was shortened does not count as the last.
   The day type does not matter, because one and two day trips have no Travel day.
 - Tapping it asks for a time only, starting from the stored time, or 12:00. A
-  new flight takes the day's date. An existing one keeps its own date.
+  new flight leaves on the trip's last day, as in the header, even where the
+  itinerary stops short of it. An existing one keeps its own date.
 - It reads as a time when the flight is on that day, and as a date and time
   when it is not (a flight the day after the trip ends). The header remains the
   place to change the date.

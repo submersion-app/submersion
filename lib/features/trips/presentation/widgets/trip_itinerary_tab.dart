@@ -225,6 +225,7 @@ class TripItineraryTab extends ConsumerWidget {
         bottomGap: bottomGap,
         hold: onEditDay,
         returnFlight: carriesFlight ? trip?.returnFlightAt : null,
+        tripEnd: trip?.endDate,
         holdReturnFlight: carriesFlight ? onReturnFlight : null,
       );
     }

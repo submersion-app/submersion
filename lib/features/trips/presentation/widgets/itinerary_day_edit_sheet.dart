@@ -19,13 +19,15 @@ import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.da
 ///
 /// On the day that carries the trip's return flight (issue #5837),
 /// [holdReturnFlight] offers a row to set, change or clear [returnFlight],
-/// and Save hands a changed flight to it; null offers no row.
+/// and Save hands a changed flight to it; null offers no row. A flight first
+/// set here leaves on [tripEnd], as one set in the trip's header does.
 Future<void> showItineraryDayEditSheet({
   required BuildContext context,
   required ItineraryDay day,
   required bool isLiveaboard,
   required ValueChanged<ItineraryDay> hold,
   DateTime? returnFlight,
+  DateTime? tripEnd,
   ValueChanged<DateTime?>? holdReturnFlight,
 }) {
   return showModalBottomSheet<void>(
@@ -37,6 +39,7 @@ Future<void> showItineraryDayEditSheet({
       isLiveaboard: isLiveaboard,
       hold: hold,
       returnFlight: returnFlight,
+      tripEnd: tripEnd,
       holdReturnFlight: holdReturnFlight,
     ),
   );
@@ -55,11 +58,15 @@ class _ItineraryDayEditSheet extends StatefulWidget {
   final DateTime? returnFlight;
   final ValueChanged<DateTime?>? holdReturnFlight;
 
+  /// The trip's last day, which a new flight leaves on.
+  final DateTime? tripEnd;
+
   const _ItineraryDayEditSheet({
     required this.day,
     required this.isLiveaboard,
     required this.hold,
     required this.returnFlight,
+    required this.tripEnd,
     required this.holdReturnFlight,
   });
 
@@ -113,8 +120,13 @@ class _ItineraryDayEditSheetState extends State<_ItineraryDayEditSheet> {
     return offered;
   }
 
-  /// Picks the flight's time. A new flight leaves on this day; one already
-  /// set keeps its own date, which only the trip's header changes.
+  /// The date the flight leaves on, which only the trip's header changes:
+  /// its own, cleared here or not, else the trip's last day. The itinerary
+  /// may stop short of that day, so it is not always this one.
+  late final DateTime _flightDate =
+      widget.returnFlight ?? widget.tripEnd ?? widget.day.date;
+
+  /// Picks the flight's time.
   Future<void> _pickReturnFlight() async {
     final flight = _returnFlight;
     final picked = await showTimePicker(
@@ -124,10 +136,7 @@ class _ItineraryDayEditSheetState extends State<_ItineraryDayEditSheet> {
           : TimeOfDay.fromDateTime(flight),
     );
     if (picked == null || !mounted) return;
-    setState(
-      () =>
-          _returnFlight = tripReturnFlightAt(flight ?? widget.day.date, picked),
-    );
+    setState(() => _returnFlight = tripReturnFlightAt(_flightDate, picked));
   }
 
   void _save() {
@@ -189,128 +198,135 @@ class _ItineraryDayEditSheetState extends State<_ItineraryDayEditSheet> {
           top: 16,
           bottom: MediaQuery.of(context).viewInsets.bottom + 16,
         ),
-        // Scrolls when the keyboard or a short screen leaves less room than
-        // the fields need.
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Drag handle
-              Center(
-                child: Container(
-                  width: 32,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: theme.colorScheme.onSurfaceVariant.withValues(
-                      alpha: 0.4,
-                    ),
-                    borderRadius: BorderRadius.circular(2),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Drag handle
+            Center(
+              child: Container(
+                width: 32,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: theme.colorScheme.onSurfaceVariant.withValues(
+                    alpha: 0.4,
                   ),
+                  borderRadius: BorderRadius.circular(2),
                 ),
               ),
-              const SizedBox(height: 16),
+            ),
+            const SizedBox(height: 16),
 
-              // Title
-              Text(
-                '${l10n.trips_itinerary_editDay} ${widget.day.dayNumber}',
-                style: theme.textTheme.titleLarge,
-              ),
-              const SizedBox(height: 24),
-
-              // Day type dropdown
-              DropdownButtonFormField<DayType>(
-                initialValue: _selectedDayType,
-                decoration: InputDecoration(
-                  labelText: l10n.trips_itinerary_dayType_label,
-                  border: const OutlineInputBorder(),
-                ),
-                items: [
-                  for (final type in _offeredTypes())
-                    DropdownMenuItem<DayType>(
-                      value: type,
-                      child: Text(type.localizedName(context)),
-                    ),
-                ],
-                onChanged: (value) {
-                  if (value == null) return;
-                  setState(() {
-                    // A rest day plans no dives: the field shows the 0 it saves
-                    // and is locked. Leaving Rest drops that 0, so the day goes
-                    // back to the trip's default instead of a dive day planned
-                    // at none.
-                    if (value == DayType.rest) {
-                      _plannedDivesController.text = '0';
-                      _plannedDivesError = null;
-                    } else if (_selectedDayType == DayType.rest &&
-                        _plannedDivesController.text.trim() == '0') {
-                      _plannedDivesController.clear();
-                    }
-                    _selectedDayType = value;
-                  });
-                },
-              ),
-              const SizedBox(height: 16),
-
-              if (widget.holdReturnFlight != null) ...[
-                ReturnFlightTile(
-                  key: const Key('itinerary-return-flight'),
-                  flight: _returnFlight,
-                  timeOnly: isReturnFlightOn(_returnFlight, widget.day.date),
-                  onTap: _pickReturnFlight,
-                  onClear: () => setState(() => _returnFlight = null),
-                ),
-                const SizedBox(height: Spacing.s16),
-              ],
-
-              // Port name text field
-              TextFormField(
-                controller: _portNameController,
-                decoration: InputDecoration(
-                  labelText: widget.isLiveaboard
-                      ? l10n.trips_itinerary_portName_label
-                      : l10n.trips_itinerary_location_label,
-                  border: const OutlineInputBorder(),
-                ),
-                textCapitalization: TextCapitalization.words,
-              ),
-              const SizedBox(height: 16),
-
-              // Notes text field
-              MarkdownNotesField(
-                controller: _notesController,
-                decoration: InputDecoration(
-                  labelText: l10n.trips_itinerary_notes_label,
-                  border: const OutlineInputBorder(),
-                ),
-                maxLines: 3,
-                textCapitalization: TextCapitalization.sentences,
-              ),
-              const SizedBox(height: 16),
-
-              // Planned dives: the per-day override the fill forecast reads.
-              TextFormField(
-                key: const Key('itinerary-planned-dives'),
-                controller: _plannedDivesController,
-                enabled: _selectedDayType != DayType.rest,
-                decoration: InputDecoration(
-                  labelText: l10n.trips_itinerary_plannedDives_label,
-                  border: const OutlineInputBorder(),
-                  errorText: _plannedDivesError,
-                ),
-                keyboardType: TextInputType.number,
-              ),
-              const SizedBox(height: 24),
-
-              // Save button
-              FilledButton(
-                onPressed: _save,
-                child: Text(l10n.common_action_save),
-              ),
-            ],
-          ),
+            // Title
+            Text(
+              '${l10n.trips_itinerary_editDay} ${widget.day.dayNumber}',
+              style: theme.textTheme.titleLarge,
+            ),
+            // The fields scroll when the keyboard or a short screen leaves
+            // less room than they need. The handle and title do not: a drag
+            // that starts in the scroll view never closes the sheet.
+            Flexible(child: SingleChildScrollView(child: _fields(context))),
+          ],
         ),
       ),
+    );
+  }
+
+  Widget _fields(BuildContext context) {
+    final l10n = context.l10n;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 24),
+
+        // Day type dropdown
+        DropdownButtonFormField<DayType>(
+          initialValue: _selectedDayType,
+          decoration: InputDecoration(
+            labelText: l10n.trips_itinerary_dayType_label,
+            border: const OutlineInputBorder(),
+          ),
+          items: [
+            for (final type in _offeredTypes())
+              DropdownMenuItem<DayType>(
+                value: type,
+                child: Text(type.localizedName(context)),
+              ),
+          ],
+          onChanged: (value) {
+            if (value == null) return;
+            setState(() {
+              // A rest day plans no dives: the field shows the 0 it saves
+              // and is locked. Leaving Rest drops that 0, so the day goes
+              // back to the trip's default instead of a dive day planned
+              // at none.
+              if (value == DayType.rest) {
+                _plannedDivesController.text = '0';
+                _plannedDivesError = null;
+              } else if (_selectedDayType == DayType.rest &&
+                  _plannedDivesController.text.trim() == '0') {
+                _plannedDivesController.clear();
+              }
+              _selectedDayType = value;
+            });
+          },
+        ),
+        const SizedBox(height: 16),
+
+        if (widget.holdReturnFlight != null) ...[
+          ReturnFlightTile(
+            key: const Key('itinerary-return-flight'),
+            flight: _returnFlight,
+            timeOnly: isReturnFlightOn(_returnFlight, widget.day.date),
+            onTap: _pickReturnFlight,
+            onClear: () => setState(() => _returnFlight = null),
+          ),
+          const SizedBox(height: Spacing.s16),
+        ],
+
+        // Port name text field
+        TextFormField(
+          controller: _portNameController,
+          decoration: InputDecoration(
+            labelText: widget.isLiveaboard
+                ? l10n.trips_itinerary_portName_label
+                : l10n.trips_itinerary_location_label,
+            border: const OutlineInputBorder(),
+          ),
+          textCapitalization: TextCapitalization.words,
+        ),
+        const SizedBox(height: 16),
+
+        // Notes text field
+        MarkdownNotesField(
+          controller: _notesController,
+          decoration: InputDecoration(
+            labelText: l10n.trips_itinerary_notes_label,
+            border: const OutlineInputBorder(),
+          ),
+          maxLines: 3,
+          textCapitalization: TextCapitalization.sentences,
+        ),
+        const SizedBox(height: 16),
+
+        // Planned dives: the per-day override the fill forecast reads.
+        TextFormField(
+          key: const Key('itinerary-planned-dives'),
+          controller: _plannedDivesController,
+          enabled: _selectedDayType != DayType.rest,
+          decoration: InputDecoration(
+            labelText: l10n.trips_itinerary_plannedDives_label,
+            border: const OutlineInputBorder(),
+            errorText: _plannedDivesError,
+          ),
+          keyboardType: TextInputType.number,
+        ),
+        const SizedBox(height: 24),
+
+        // Save button
+        FilledButton(onPressed: _save, child: Text(l10n.common_action_save)),
+      ],
     );
   }
 }

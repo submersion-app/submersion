@@ -135,6 +135,17 @@ void main() {
     expect(held, [null]);
   });
 
+  testWidgets('a flight cleared and picked again keeps its date', (
+    tester,
+  ) async {
+    final held = await openSheet(tester, flight: DateTime.utc(2026, 3, 9, 10));
+    await tester.tap(find.byTooltip(l.trips_edit_returnFlightClear));
+    await tester.pumpAndSettle();
+    await pickOfferedTime(tester);
+    await tapSave(tester);
+    expect(held, [DateTime.utc(2026, 3, 9, 12)]);
+  });
+
   testWidgets('dismissing the sheet drops the flight picked', (tester) async {
     final held = await openSheet(tester);
     await pickOfferedTime(tester);
@@ -142,6 +153,18 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(row), findsNothing);
     expect(held, isEmpty);
+  });
+
+  testWidgets('dragging the handle down closes the sheet, however little room '
+      'its fields have', (tester) async {
+    tester.view.physicalSize = const Size(640, 360);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+    await openSheet(tester);
+    final title = find.textContaining(l.trips_itinerary_editDay);
+    await tester.drag(title, const Offset(0, 500));
+    await tester.pumpAndSettle();
+    expect(find.byKey(row), findsNothing);
   });
 
   testWidgets('on a small phone with the keyboard up, Save is reachable', (
