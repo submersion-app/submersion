@@ -1,11 +1,15 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/core/services/sync/sync_coordinator.dart';
+import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
+import 'package:submersion/features/agent_access/data/writes/families/course_instructor_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
+import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/courses/data/repositories/course_requirement_repository.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
 
 import '../../../../helpers/test_database.dart';
+import '../records/record_harness.dart';
 import 'child_write_harness.dart';
 
 /// Training courses and their requirements, as the course pages keep them.
@@ -383,6 +387,68 @@ void main() {
         updateOp('course_instructors', entryId, {'name': null}),
       ]);
       expect(cleared.items.single.block?.reason, BlockReason.invalidValue);
+    });
+
+    test(
+      'a linked buddy fills the name and number a write leaves out',
+      () async {
+        final id = await course();
+        final rui = await make('buddies', {'name': 'Rui'});
+        await make('certifications', {
+          'buddy_id': rui,
+          'level': 'instructor',
+          'card_number': 'I-77',
+        });
+        List<Object?> shown(Map<String, Object?> e) => [
+          e['buddy_id'],
+          e['name'],
+          e['number'],
+        ];
+
+        final linked = await make('course_instructors', {
+          'course_id': id,
+          'buddy_id': rui,
+        });
+        await make('course_instructors', {
+          'course_id': id,
+          'buddy_id': rui,
+          'name': 'Rui M.',
+          'number': '5',
+        });
+        var list = instructorsOf((await h.one('courses', id))!);
+        expect(list.map(shown), [
+          [rui, 'Rui', 'I-77'],
+          [rui, 'Rui M.', '5'],
+        ]);
+
+        // Linking another buddy later replaces both, down to no number.
+        final kim = await make('buddies', {'name': 'Kim'});
+        await h.run([
+          updateOp('course_instructors', linked, {'buddy_id': kim}),
+        ]);
+        list = instructorsOf((await h.one('courses', id))!);
+        expect(shown(list.first), [kim, 'Kim', null]);
+      },
+    );
+
+    test('a write to an instructor that is gone is refused', () async {
+      final writes = CourseInstructorWrites(
+        RecordRepositories(activeDiverId: () async => kDiverA),
+      );
+      final refused = throwsA(
+        isA<AgentToolException>()
+            .having((e) => e.code, 'code', AgentToolErrorCode.writeRefused)
+            .having((e) => e.details, 'details', {'id': 'nobody'}),
+      );
+      await expectLater(
+        writes.update(
+          'nobody',
+          null,
+          const RecordUpdate(values: {'number': '1'}),
+        ),
+        refused,
+      );
+      await expectLater(writes.delete('nobody', null), refused);
     });
 
     test('an unknown role is refused', () async {

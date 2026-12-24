@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/courses/data/repositories/course_instructor_edits.dart';
 import 'package:submersion/features/courses/data/repositories/course_repository.dart';
 import 'package:submersion/features/courses/domain/course_instructor_ids.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart'
@@ -292,6 +293,16 @@ void main() {
       db.deletionLog,
     )..where((t) => t.entityType.equals('courseInstructors'))).get();
     expect(tombstones.map((t) => t.recordId).toSet(), {'a', 'm', 's'});
+  });
+
+  test('a course that is gone takes no instructor and no save', () async {
+    final kim = entry('n', CourseInstructorRole.instructor, name: 'Kim');
+    await expectLater(repository.addInstructor('k1', kim), throwsStateError);
+    await expectLater(
+      repository.updateCourse(course(instructors: [kim])),
+      throwsStateError,
+    );
+    expect(await storedRows(), isEmpty);
   });
 
   test('getAllCourses loads instructors for every course', () async {

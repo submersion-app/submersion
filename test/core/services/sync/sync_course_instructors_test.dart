@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -148,6 +150,55 @@ void main() {
     final record = await serializer.fetchRecord('courseInstructors', 'ci-2');
     expect(record, containsPair('role', 'assistantInstructor'));
     expect(record, containsPair('courseId', 'course-1'));
+  });
+
+  test('entries survive the payload being written out and read back', () async {
+    await seedFixture();
+    final payload = await serializer.exportChangeset(
+      deviceId: 'dev-1',
+      hlcWatermark: null,
+      deletions: const [],
+    );
+    final read = SyncData.fromJson(
+      jsonDecode(jsonEncode(payload.data.toJson())) as Map<String, dynamic>,
+    );
+    expect(read.courseInstructors, payload.data.courseInstructors);
+  });
+
+  // A diver removing somebody on one device removes them on the others.
+  test('a deletion from another device removes only that entry', () async {
+    await seedFixture();
+    expect(await serializer.recordIdsFor('courseInstructors'), {
+      'ci-1',
+      'ci-2',
+    });
+
+    final result =
+        await SyncService(
+          syncRepository: SyncRepository(),
+          serializer: serializer,
+        ).debugApplyPayload(
+          const SyncPayload(
+            version: syncFormatVersion,
+            exportedAt: 9000,
+            deviceId: 'peer',
+            lastSyncTimestamp: null,
+            checksum: '',
+            data: SyncData(),
+            deletions: {
+              'courseInstructors': [
+                SyncDeletion(
+                  id: 'ci-1',
+                  deletedAt: 5000,
+                  hlc: '0000000005000:0000:peer',
+                ),
+              ],
+            },
+          ),
+        );
+
+    expect(result.recordsFailed, 0);
+    expect(await serializer.recordIdsFor('courseInstructors'), {'ci-2'});
   });
 
   test('it merges by its own clock, not through its course', () {

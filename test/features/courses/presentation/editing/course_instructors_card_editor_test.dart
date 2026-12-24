@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
+import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
+import 'package:submersion/features/certifications/presentation/providers/certification_providers.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/presentation/editing/course_card_ids.dart';
@@ -38,11 +40,13 @@ void main() {
   Future<CoursePageHarness> openInstructors(
     WidgetTester tester, {
     Course? course,
+    List<Object> extraOverrides = const [],
   }) async {
     final harness = await pumpCoursePage(
       tester,
       course: course,
       openUnlocked: true,
+      extraOverrides: extraOverrides,
     );
     final pencil = find.byTooltip(
       l.recordEdit_editCardTooltip(l.courses_section_instructors),
@@ -206,6 +210,39 @@ void main() {
       createdAt: at,
       updatedAt: at,
     );
+
+    testWidgets('fills the fields of that row and is saved', (tester) async {
+      final harness = await openInstructors(
+        tester,
+        course: rescue.copyWith(
+          instructors: [entry('a', 'Anna'), entry('s', 'Old')],
+        ),
+        extraOverrides: [
+          allBuddiesProvider.overrideWith((ref) async => [buddy]),
+          allBuddyCertificationsProvider.overrideWith(
+            (ref) async => {
+              'b9': [card.copyWith(level: 'instructor')],
+            },
+          ),
+        ],
+      );
+      await tester.tap(find.byType(DropdownButtonFormField<String?>).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Kim Park').last);
+      await tester.pumpAndSettle();
+
+      String text(String part) => tester
+          .widget<TextField>(find.byKey(ValueKey('course-instructor-1-$part')))
+          .controller!
+          .text;
+      expect(text('name'), 'Kim Park');
+      expect(text('number'), '555');
+
+      await save(tester);
+      final saved = harness.save.calls.single.after.instructors;
+      expect(saved.map((e) => e.name), ['Anna', 'Kim Park']);
+      expect(saved.map((e) => e.buddyId), [null, 'b9']);
+    });
 
     test('fills its name and number and keeps its role', () {
       final picked = courseInstructorPicked(
