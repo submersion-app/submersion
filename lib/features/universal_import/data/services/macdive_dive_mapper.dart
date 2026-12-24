@@ -153,6 +153,8 @@ class MacDiveDiveMapper {
     // a dive with nothing else to read. The second kind keeps the download.
     var unreadable = 0;
     var platformBlocked = 0;
+    // Dives read from MacDive's samples whose download was kept as well.
+    var logsKept = 0;
 
     // The descriptor list is a static table inside libdivecomputer, identical
     // for every dive, so it is read once per import rather than once per dive.
@@ -208,11 +210,13 @@ class MacDiveDiveMapper {
         samples = _attachSamples(d, map, converter);
         attached = samples == _SamplesOutcome.attached;
       }
+      // A download this platform could not attempt could still be read
+      // elsewhere, so it is kept, also beside a profile from the samples:
+      // only the download records gas switches.
+      final undecoded = ffiAvailable ? null : _undecodedLog(d);
+      if (undecoded != null) map[UndecodedDiveLog.mapKey] = undecoded;
+      if (attached && undecoded != null) logsKept++;
       if (!attached && _hasProfileBytes(d)) {
-        // A download this platform could not attempt could still produce the
-        // profile elsewhere, so it is kept.
-        final undecoded = ffiAvailable ? null : _undecodedLog(d);
-        if (undecoded != null) map[UndecodedDiveLog.mapKey] = undecoded;
         if (samples == _SamplesOutcome.none && !_hasRawProfile(d)) {
           // MacDive drew no profile for this dive and there was no other
           // column to try. Nothing was lost, so there is nothing to report.
@@ -274,6 +278,20 @@ class MacDiveDiveMapper {
               '$platformBlocked dive(s) had dive computer data that could '
               'not be decoded on this platform. Their details were imported '
               'without depth profiles.',
+          entityType: ImportEntityType.dives,
+        ),
+      );
+    }
+    if (logsKept > 0) {
+      warnings.add(
+        ImportWarning(
+          severity: ImportWarningSeverity.info,
+          code: ImportWarningCode.macdiveLogKept,
+          count: logsKept,
+          message:
+              "$logsKept dive(s) were imported with MacDive's own depth "
+              'profile. Their dive computer data could not be decoded on this '
+              'platform and was kept.',
           entityType: ImportEntityType.dives,
         ),
       );

@@ -64296,6 +64296,18 @@ abstract class AppLocalizations {
   /// **'This device could not decode the dive computer data in the file, so these dives were imported without depth profiles. The data was kept: to add the profiles, open Settings > Data > Data tools > Re-parse dives in Submersion on a phone or computer.'**
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody;
 
+  /// No description provided for @universalImport_summary_noticeMacdiveLogKeptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More dive computer data kept'**
+  String get universalImport_summary_noticeMacdiveLogKeptTitle;
+
+  /// No description provided for @universalImport_summary_noticeMacdiveLogKeptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These dives were imported with MacDive\'s own depth profiles. The file also has their dive computer data, which this device could not decode and which can hold more, such as gas switches. The data was kept: to replace MacDive\'s profiles with the dive computer\'s, open Settings > Data > Data tools > Re-parse dives in Submersion on a phone or computer.'**
+  String get universalImport_summary_noticeMacdiveLogKeptBody;
+
   /// No description provided for @universalImport_summary_noticeColumnsNotImportedTitle.
   ///
   /// In en, this message translates to:

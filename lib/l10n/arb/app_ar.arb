@@ -11807,6 +11807,8 @@
   "universalImport_summary_noticeMacdiveProfileUndecodableBody": "خزّن MacDive ملفات العمق هذه بصيغة لا يستطيع Submersion قراءتها. لاستيرادها، صدّر من MacDive بصيغة XML (File > Export > MacDive XML) ثم استورد ذلك الملف بدلاً من ذلك.",
   "universalImport_summary_noticeProfileUndecodableOnPlatformTitle": "لم يُفك ترميز ملفات العمق على هذا الجهاز",
   "universalImport_summary_noticeProfileUndecodableOnPlatformBody": "تعذّر على هذا الجهاز فك ترميز بيانات حاسوب الغوص في الملف، لذا تم استيراد هذه الغطسات بدون ملفات العمق. تم الاحتفاظ بالبيانات: لإضافة ملفات العمق، افتح الإعدادات > البيانات > أدوات البيانات > إعادة تحليل الغطسات في Submersion على هاتف أو حاسوب.",
+  "universalImport_summary_noticeMacdiveLogKeptTitle": "تم الاحتفاظ ببيانات إضافية من حاسوب الغوص",
+  "universalImport_summary_noticeMacdiveLogKeptBody": "تم استيراد هذه الغطسات بملفات العمق الخاصة بـ MacDive. يحتوي الملف أيضًا على بيانات حاسوب الغوص الخاصة بها، والتي تعذّر على هذا الجهاز فك ترميزها وقد تتضمن معلومات أكثر، مثل تبديلات الغاز. تم الاحتفاظ بالبيانات: لاستبدال ملفات العمق الخاصة بـ MacDive بملفات حاسوب الغوص، افتح الإعدادات > البيانات > أدوات البيانات > إعادة تحليل الغطسات في Submersion على هاتف أو حاسوب.",
   "universalImport_summary_noticeColumnsNotImportedTitle": "لم يتم استيراد بعض الأعمدة",
   "universalImport_summary_noticeColumnsNotImportedBody": "طابقت هذه الأعمدة حقلًا يملؤه عمود آخر بالفعل، لذا تم استبعادها: {names}. لاستخدام أحدها بدلاً من ذلك، استورد الملف مجددًا واختره في خطوة \"Map Fields\".",
   "universalImport_summary_noticeValuesNotConvertedTitle": "تُركت بعض القيم فارغة",

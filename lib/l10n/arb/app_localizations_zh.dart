@@ -38778,6 +38778,13 @@ class AppLocalizationsZh extends AppLocalizations {
       '此设备无法解码文件中的潜水电脑数据，因此这些潜水在没有深度剖面的情况下导入。数据已保留：要添加剖面，请在手机或电脑上的 Submersion 中打开“设置 > 数据 > 数据工具 > 重新解析潜水”。';
 
   @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle => '已保留更多潜水电脑数据';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      '这些潜水是使用 MacDive 自己的深度剖面导入的。文件中还有它们的潜水电脑数据，此设备无法解码，其中可能包含更多信息，例如换气。数据已保留：要用潜水电脑的剖面替换 MacDive 的剖面，请在手机或电脑上的 Submersion 中打开“设置 > 数据 > 数据工具 > 重新解析潜水”。';
+
+  @override
   String get universalImport_summary_noticeColumnsNotImportedTitle => '部分列未导入';
 
   @override

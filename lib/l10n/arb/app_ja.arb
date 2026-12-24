@@ -12062,6 +12062,8 @@
   "universalImport_summary_noticeMacdiveProfileUndecodableBody": "MacDiveはこれらのプロファイルをSubmersionで読み取れない形式で保存しています。インポートするには、MacDiveからXMLとしてエクスポート（File > Export > MacDive XML）し、そのファイルをインポートしてください。",
   "universalImport_summary_noticeProfileUndecodableOnPlatformTitle": "このデバイスではプロファイルをデコードできませんでした",
   "universalImport_summary_noticeProfileUndecodableOnPlatformBody": "このデバイスではファイル内のダイブコンピューターのデータをデコードできなかったため、これらのダイブは水深プロファイルなしでインポートされました。データは保存されています。プロファイルを追加するには、スマートフォンまたはパソコンの Submersion で「設定 > データ > データツール > ダイブを再解析」を開いてください。",
+  "universalImport_summary_noticeMacdiveLogKeptTitle": "ダイブコンピューターの追加データを保存しました",
+  "universalImport_summary_noticeMacdiveLogKeptBody": "これらのダイブは MacDive 独自の水深プロファイルでインポートされました。ファイルにはダイブコンピューターのデータも含まれていますが、このデバイスではデコードできませんでした。このデータには、ガス切り替えなど、より多くの情報が含まれている場合があります。データは保存されています。MacDive のプロファイルをダイブコンピューターのものに置き換えるには、スマートフォンまたはパソコンの Submersion で「設定 > データ > データツール > ダイブを再解析」を開いてください。",
   "universalImport_summary_noticeColumnsNotImportedTitle": "一部の列はインポートされませんでした",
   "universalImport_summary_noticeColumnsNotImportedBody": "次の列は、別の列がすでに入力している項目に対応していたため、除外されました：{names}。代わりにいずれかを使うには、ファイルを再度インポートし、「項目の対応付け」ステップで選択してください。",
   "universalImport_summary_noticeValuesNotConvertedTitle": "一部の値は空欄のままです",

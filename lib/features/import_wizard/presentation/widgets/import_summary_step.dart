@@ -592,6 +592,11 @@ _FileNoticeWording? _fileNoticeWording(
       body: l10n.universalImport_summary_noticeProfileUndecodableOnPlatformBody,
       action: null,
     ),
+    ImportNoticeKind.macdiveLogKept => (
+      title: l10n.universalImport_summary_noticeMacdiveLogKeptTitle,
+      body: l10n.universalImport_summary_noticeMacdiveLogKeptBody,
+      action: null,
+    ),
     ImportNoticeKind.noTankPressure => (
       title: l10n.universalImport_summary_noticeNoTankPressureTitle,
       body: l10n.universalImport_summary_noticeNoTankPressureBody,

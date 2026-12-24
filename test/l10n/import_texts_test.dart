@@ -31,17 +31,22 @@ void main() {
       }
     });
 
-    test('the kept logs notice names the way to Re-parse ($locale)', () {
-      expect(
+    test('the kept logs notices name the way to Re-parse ($locale)', () {
+      for (final body in [
         l10n.universalImport_summary_noticeProfileUndecodableOnPlatformBody,
-        contains(
-          [
-            l10n.settings_section_data_title,
-            l10n.settings_data_dataTools,
-            l10n.settings_reparseDives_title,
-          ].join(' > '),
-        ),
-      );
+        l10n.universalImport_summary_noticeMacdiveLogKeptBody,
+      ]) {
+        expect(
+          body,
+          contains(
+            [
+              l10n.settings_section_data_title,
+              l10n.settings_data_dataTools,
+              l10n.settings_reparseDives_title,
+            ].join(' > '),
+          ),
+        );
+      }
     });
   }
 }

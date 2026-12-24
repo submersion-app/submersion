@@ -41057,6 +41057,14 @@ class AppLocalizationsHu extends AppLocalizations {
       'Ez az eszköz nem tudta dekódolni a fájlban lévő búvárkomputer-adatokat, ezért ezek a merülések mélységprofil nélkül lettek importálva. Az adatok megmaradtak: a profilok hozzáadásához nyisd meg a Submersionben egy telefonon vagy számítógépen a következőt: Beállítások > Adatok > Adateszközök > Merülések újraelemzése.';
 
   @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'További búvárkomputer-adatok megőrizve';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'Ezek a merülések a MacDive saját mélységprofiljaival lettek importálva. A fájl a búvárkomputer adatait is tartalmazza, amelyeket ez az eszköz nem tudott dekódolni, és amelyekben több is lehet, például gázváltások. Az adatok megmaradtak: ha a MacDive profiljait a búvárkomputer profiljaira szeretnéd cserélni, nyisd meg a Submersionben egy telefonon vagy számítógépen a következőt: Beállítások > Adatok > Adateszközök > Merülések újraelemzése.';
+
+  @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
       'Néhány oszlop nem lett importálva';
 

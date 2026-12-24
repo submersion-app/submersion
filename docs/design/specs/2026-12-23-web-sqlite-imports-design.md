@@ -70,6 +70,15 @@ and the computer's vendor, product and model on the dive's data source, the
 fields a dive computer download fills. The diver can then use the existing
 Re-parse dives tool on a phone or computer, and the notice says so.
 
+A MacDive dive can hold both MacDive's own copy of the profile and the raw
+download. The browser reads the first, which records no gas switches, so the
+raw log is kept beside it (the maintainer's choice after review). A second
+notice, "More dive computer data kept", names those dives. Re-parsing one
+replaces MacDive's profile with the computer's and adds the gas switches;
+values MacDive recorded stay. A log that does not decode, or does not fit the
+dive, leaves the dive as it was. The cost is a larger library: the raw log of
+every such dive is stored and synced.
+
 Three findings from planning shape how:
 
 - **Naming the computer.** Re-parse dives needs a vendor, product and model.
@@ -104,7 +113,8 @@ and records the result in the PR.
   them in WAL mode, and compare the result with the native parser's.
 - A unit test covers a Shearwater dive with no native decoder: its raw log,
   vendor, product and model are kept, and the notice appears once. The same
-  for a MacDive dive with only a raw download.
+  for a MacDive dive with only a raw download, and for one that has MacDive's
+  own profile as well, with its own notice.
 - One test imports such a dive of each kind and re-parses it, checking the
   decoder is handed the kept bytes and names.
 - The existing native import tests pass unchanged.
