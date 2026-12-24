@@ -59,10 +59,11 @@ code in the app turns a photo into vector paths.
 
 ### Storage
 
-- New nullable TEXT column `dive_centers.stamp_svg`, schema v478: first
-  numbered 460, then 463 and 470, renumbered as main passed each (#5963, #6059,
-  #6070) while open pull requests claim 469 to 477. Renumber again if main
-  passes 478 first. No backfill; re-asserted in `before_open`, as the logo is.
+- New nullable TEXT column `dive_centers.stamp_svg`, schema v485: first
+  numbered 460, then 463, 470 and 478, renumbered as main passed each (#5963,
+  #6059, #6070, #6077). It leaves the numbers right after 480 to the open pull
+  requests that main has passed too. Renumber again if main passes 485 first.
+  No backfill; re-asserted in `before_open`, as the logo is.
 - `DiveCenter.stampSvg` (`String?`) with `copyWith` (sentinel, like `logo`),
   mapped in `DiveCenterRepository` (insert, update, row and sync-row mapping),
   `dive_repository_impl.dart` (both places a dive's center is built),

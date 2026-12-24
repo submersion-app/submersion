@@ -5654,6 +5654,99 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'しばらく操作がありませんでした';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return '最後にチェックしたのは$elapsed前です：';
+  }
+
+  @override
+  String get preDive_recheck_question => 'この手順は完了しましたか？';
+
+  @override
+  String get preDive_recheck_yes => 'はい、完了しました';
+
+  @override
+  String get preDive_recheck_no => 'いいえ、戻ります';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return '$timeに再確認済み（$elapsedの中断後）';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return '再確認で未完了と判明、$time';
+  }
+
+  @override
+  String get preDive_outOfRange_title => '想定範囲外です';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label：入力値は$valueです。想定範囲は$minから$maxです。';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label：入力値は$valueです。想定は$min以上です。';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label：入力値は$valueです。想定は$max以下です。';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => '直線性';
+
+  @override
+  String get preDive_outOfRange_fix => '修正する';
+
+  @override
+  String get preDive_outOfRange_keep => '保持してフラグを付ける';
+
+  @override
+  String get preDive_runner_valueRequired => '読み取り値を入力してください';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get preDive_runner_hideDone => '完了を隠す';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'すべての手順が処理済みです。';
+
+  @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return '想定範囲：$minから$max';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return '想定：$min以上';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return '想定：$max以下';
+  }
+
+  @override
   String get preDive_runner_locked => 'このチェックリストはロックされています';
 
   @override
@@ -5914,6 +6007,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String preDive_sessions_abortedAt(String when) {
     return '中止$when';
   }
+
+  @override
+  String get settings_manage_checklistRecheck => '中断後の再確認';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle => '順番厳守のチェックリストが対象';
 
   @override
   String get settings_manage_preDiveChecklists => 'ダイブ前チェックリスト';
@@ -22023,6 +22122,13 @@ class AppLocalizationsJa extends AppLocalizations {
       'Submersionがバックグラウンドに移ったため、動画の準備が中断されました。もう一度共有してやり直してください。';
 
   @override
+  String get media_share_browserNoStorage =>
+      'このブラウザウィンドウでは、ダウンロード中の動画を保存できません。通常の(プライベートではない)ウィンドウでお試しください。';
+
+  @override
+  String get media_share_browserNoRoom => 'ブラウザの空き容量が足りないため、この動画をダウンロードできません。';
+
+  @override
   String get media_overlayExport_action => 'オーバーレイ付きで書き出す';
 
   @override
@@ -29549,6 +29655,15 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_startTimestamp => '開始（ダイブ開始からの経過時間）';
+
+  @override
+  String get settings_conflict_field_checklistRecheckMinutes => '中断後の再確認';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt => '再確認で未完了と判明';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => '再確認済み';
 
   @override
   String get settings_conflict_field_startedAt => '開始日時';
@@ -38019,14 +38134,14 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'このトリップのダイブで、どの透明度を「最高」「良好」「普通」「不良」とするか選びます。保存時に、チップで評価済みのダイブを評価し直せます。';
+      'このトリップのダイブで、どの透明度を「最高」「良好」「普通」「不良」とするか選びます。保存時に、透明度の範囲で評価済みのダイブを評価し直せます。';
 
   @override
   String get trips_visibilityReRate_title => '透明度を評価し直しますか？';
 
   @override
   String get trips_visibilityReRate_body =>
-      'このトリップの一部のダイブは、以前のスケールの透明度チップで評価されています。新しいスケールで評価し直しますか？';
+      'このトリップの一部のダイブは、以前のスケールの透明度の範囲で評価されています。新しいスケールで評価し直しますか？';
 
   @override
   String trips_visibilityReRate_line(
@@ -42543,6 +42658,20 @@ class AppLocalizationsJa extends AppLocalizations {
       'デフォルトで表の上にダイブプロファイルのグラフを表示';
 
   @override
+  String get settings_checklistRecheck_off => 'オフ';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count分',
+      one: '$count分',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_appearance_trendGaps => '傾向グラフの空白期間を詰める';
 
   @override
@@ -44855,6 +44984,10 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get media_unavailablePlaceholder_accessDenied =>
       '写真ライブラリへのアクセス権がありません';
+
+  @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'このファイルへのアクセス権がありません';
 
   @override
   String get media_unavailablePlaceholder_limitedAccess => '許可された写真に含まれていません';
@@ -72713,4 +72846,83 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'アメリカ';
+
+  @override
+  String get voiceActions_lastDive_today => '今日';
+
+  @override
+  String get voiceActions_lastDive_yesterday => '昨日';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count日前',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return '$date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when、$site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text、$detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count分',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text。';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '今年は$count本のダイブを記録しました。',
+      zero: '今年はまだダイブを記録していません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => 'まだダイブを記録していません。';
+
+  @override
+  String get voiceActions_locked => 'Submersionはロックされています。アプリを開いてダイブを確認してください。';
+
+  @override
+  String get voiceActions_demoMode =>
+      'Submersionはサンプルのログブックを表示しています。アプリを開いてダイブを確認してください。';
+
+  @override
+  String get voiceActions_unreadable =>
+      '現在Submersionはログブックを読み取れません。アプリを開いてもう一度お試しください。';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      '選択したフォルダに保存されたログブックはSiriでは読み取れません。アプリを開いてダイブを確認してください。';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'Submersionを一度開いて更新を完了してから、もう一度聞いてください。';
 }

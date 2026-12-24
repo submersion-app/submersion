@@ -647,6 +647,34 @@ void main() {
       expect([item['session_id'], item['title']], ['pre-a', 'Tank']);
     });
 
+    test('a pre-dive session item shows both re-check times (#6075)', () async {
+      final id = (await h.list(
+        'pre_dive_session_items',
+        parentId: 'pre-a',
+      )).single;
+      Future<Map<String, Object?>> read() async =>
+          (await h.one('pre_dive_session_items', id))!;
+      expect((await read())['reconfirmed_at'], isNull);
+      expect((await read())['recheck_failed_at'], isNull);
+
+      await (db.update(
+        db.preDiveSessionItems,
+      )..where((x) => x.id.equals(id))).write(
+        const PreDiveSessionItemsCompanion(
+          state: Value('done'),
+          completedAt: Value(t),
+          reconfirmedAt: Value(t + 60000),
+          recheckFailedAt: Value(t - 60000),
+        ),
+      );
+      String at(int ms) => DateTime.fromMillisecondsSinceEpoch(
+        ms,
+        isUtc: true,
+      ).toIso8601String();
+      expect((await read())['reconfirmed_at'], at(t + 60000));
+      expect((await read())['recheck_failed_at'], at(t - 60000));
+    });
+
     test('a pre-dive session lists its sections', () async {
       await db
           .into(db.preDiveSessionSections)

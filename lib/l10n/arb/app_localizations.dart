@@ -9061,6 +9061,143 @@ abstract class AppLocalizations {
   /// **'{count} flagged'**
   String preDive_runner_flaggedBadge(int count);
 
+  /// No description provided for @preDive_recheck_title.
+  ///
+  /// In en, this message translates to:
+  /// **'You were gone for a while'**
+  String get preDive_recheck_title;
+
+  /// No description provided for @preDive_recheck_body.
+  ///
+  /// In en, this message translates to:
+  /// **'Your last tick was {elapsed} ago, on:'**
+  String preDive_recheck_body(String elapsed);
+
+  /// No description provided for @preDive_recheck_question.
+  ///
+  /// In en, this message translates to:
+  /// **'Did you complete this step?'**
+  String get preDive_recheck_question;
+
+  /// No description provided for @preDive_recheck_yes.
+  ///
+  /// In en, this message translates to:
+  /// **'Yes, it\'s done'**
+  String get preDive_recheck_yes;
+
+  /// No description provided for @preDive_recheck_no.
+  ///
+  /// In en, this message translates to:
+  /// **'No, take me back'**
+  String get preDive_recheck_no;
+
+  /// No description provided for @preDive_runner_reconfirmedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-confirmed {time} after a {elapsed} pause'**
+  String preDive_runner_reconfirmedLine(String time, String elapsed);
+
+  /// No description provided for @preDive_runner_recheckFailedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Found not done at re-check, {time}'**
+  String preDive_runner_recheckFailedLine(String time);
+
+  /// No description provided for @preDive_outOfRange_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Outside the expected range'**
+  String get preDive_outOfRange_title;
+
+  /// No description provided for @preDive_outOfRange_between.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: you entered {value}. Expected {min} to {max}.'**
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  );
+
+  /// No description provided for @preDive_outOfRange_atLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: you entered {value}. Expected at least {min}.'**
+  String preDive_outOfRange_atLeast(String label, String value, String min);
+
+  /// No description provided for @preDive_outOfRange_atMost.
+  ///
+  /// In en, this message translates to:
+  /// **'{label}: you entered {value}. Expected at most {max}.'**
+  String preDive_outOfRange_atMost(String label, String value, String max);
+
+  /// No description provided for @preDive_outOfRange_linearityLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Linearity'**
+  String get preDive_outOfRange_linearityLabel;
+
+  /// No description provided for @preDive_outOfRange_fix.
+  ///
+  /// In en, this message translates to:
+  /// **'Fix it'**
+  String get preDive_outOfRange_fix;
+
+  /// No description provided for @preDive_outOfRange_keep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep and flag'**
+  String get preDive_outOfRange_keep;
+
+  /// No description provided for @preDive_runner_valueRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a reading'**
+  String get preDive_runner_valueRequired;
+
+  /// No description provided for @preDive_outOfRange_percent.
+  ///
+  /// In en, this message translates to:
+  /// **'{value}%'**
+  String preDive_outOfRange_percent(String value);
+
+  /// No description provided for @preDive_runner_hideDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide done'**
+  String get preDive_runner_hideDone;
+
+  /// No description provided for @preDive_runner_sectionCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{resolved} / {total}'**
+  String preDive_runner_sectionCount(int resolved, int total);
+
+  /// No description provided for @preDive_runner_allResolved.
+  ///
+  /// In en, this message translates to:
+  /// **'All steps are resolved.'**
+  String get preDive_runner_allResolved;
+
+  /// No description provided for @preDive_runner_expectedBetween.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected {min} to {max}'**
+  String preDive_runner_expectedBetween(String min, String max);
+
+  /// No description provided for @preDive_runner_expectedAtLeast.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected at least {min}'**
+  String preDive_runner_expectedAtLeast(String min);
+
+  /// No description provided for @preDive_runner_expectedAtMost.
+  ///
+  /// In en, this message translates to:
+  /// **'Expected at most {max}'**
+  String preDive_runner_expectedAtMost(String max);
+
   /// No description provided for @preDive_runner_locked.
   ///
   /// In en, this message translates to:
@@ -9534,6 +9671,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Aborted {when}'**
   String preDive_sessions_abortedAt(String when);
+
+  /// No description provided for @settings_manage_checklistRecheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-check after a pause'**
+  String get settings_manage_checklistRecheck;
+
+  /// No description provided for @settings_manage_checklistRecheck_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'For checklists run in strict order'**
+  String get settings_manage_checklistRecheck_subtitle;
 
   /// No description provided for @settings_manage_preDiveChecklists.
   ///
@@ -35671,6 +35820,18 @@ abstract class AppLocalizations {
   /// **'Preparing the video stopped when Submersion went into the background. Share again to start over.'**
   String get media_share_videoInterrupted;
 
+  /// Sharing a video in a browser that refuses to store it, as a private window may.
+  ///
+  /// In en, this message translates to:
+  /// **'This browser window can\'t store a video while it downloads. Try a normal (non-private) window.'**
+  String get media_share_browserNoStorage;
+
+  /// Sharing a video in a browser whose storage has too little room left for it.
+  ///
+  /// In en, this message translates to:
+  /// **'There isn\'t enough free browser storage to download this video.'**
+  String get media_share_browserNoRoom;
+
   /// No description provided for @media_overlayExport_action.
   ///
   /// In en, this message translates to:
@@ -48609,6 +48770,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Starts at (time into dive)'**
   String get settings_conflict_field_startTimestamp;
+
+  /// No description provided for @settings_conflict_field_checklistRecheckMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-check after a pause'**
+  String get settings_conflict_field_checklistRecheckMinutes;
+
+  /// No description provided for @settings_conflict_field_recheckFailedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Found not done at re-check'**
+  String get settings_conflict_field_recheckFailedAt;
+
+  /// No description provided for @settings_conflict_field_reconfirmedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Re-confirmed'**
+  String get settings_conflict_field_reconfirmedAt;
 
   /// No description provided for @settings_conflict_field_startedAt.
   ///
@@ -62330,10 +62509,10 @@ abstract class AppLocalizations {
   /// Intro at the top of the trip visibility scale picker
   ///
   /// In en, this message translates to:
-  /// **'Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip\'s dives. Saving offers to re-rate dives already rated with a chip.'**
+  /// **'Choose which measured distances count as Excellent, Good, Moderate or Poor on this trip\'s dives. Saving offers to re-rate dives already rated with a visibility range.'**
   String get trips_visibilityScale_intro;
 
-  /// Title of the dialog offered after a trip's visibility scale changes, asking whether to re-rate dives rated with chips on the old scale
+  /// Title of the dialog offered after a trip's visibility scale changes, asking whether to re-rate dives rated with a visibility range on the old scale
   ///
   /// In en, this message translates to:
   /// **'Re-rate visibility?'**
@@ -62342,7 +62521,7 @@ abstract class AppLocalizations {
   /// Body of the dialog offered after a trip's visibility scale changes
   ///
   /// In en, this message translates to:
-  /// **'Some dives on this trip were rated with a visibility chip on the old scale. Re-rate them on the new one?'**
+  /// **'Some dives on this trip were rated with a visibility range on the old scale. Re-rate them on the new one?'**
   String get trips_visibilityReRate_body;
 
   /// One line of the re-rate dialog: dives rated {band} whose stored range {from} becomes {to} on the trip's new visibility scale
@@ -69288,6 +69467,18 @@ abstract class AppLocalizations {
   /// **'Display dive profile chart above the table by default'**
   String get settings_appearance_showProfilePanel_subtitle;
 
+  /// No description provided for @settings_checklistRecheck_off.
+  ///
+  /// In en, this message translates to:
+  /// **'Off'**
+  String get settings_checklistRecheck_off;
+
+  /// No description provided for @settings_checklistRecheck_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String settings_checklistRecheck_minutes(int count);
+
   /// No description provided for @settings_appearance_trendGaps.
   ///
   /// In en, this message translates to:
@@ -72859,6 +73050,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No photo library access'**
   String get media_unavailablePlaceholder_accessDenied;
+
+  /// No description provided for @media_unavailablePlaceholder_fileAccessDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'No access to this file'**
+  String get media_unavailablePlaceholder_fileAccessDenied;
 
   /// No description provided for @media_unavailablePlaceholder_limitedAccess.
   ///
@@ -117778,6 +117975,96 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'US'**
   String get training_flags_beachPurple_where;
+
+  /// No description provided for @voiceActions_lastDive_today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get voiceActions_lastDive_today;
+
+  /// No description provided for @voiceActions_lastDive_yesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'Yesterday'**
+  String get voiceActions_lastDive_yesterday;
+
+  /// No description provided for @voiceActions_lastDive_daysAgo.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day ago} other{{count} days ago}}'**
+  String voiceActions_lastDive_daysAgo(int count);
+
+  /// No description provided for @voiceActions_lastDive_onDate.
+  ///
+  /// In en, this message translates to:
+  /// **'On {date}'**
+  String voiceActions_lastDive_onDate(String date);
+
+  /// Spoken by a voice assistant. when is a phrase such as '3 days ago'; site is a dive site name
+  ///
+  /// In en, this message translates to:
+  /// **'{when} at {site}'**
+  String voiceActions_lastDive_atSite(String when, String site);
+
+  /// Adds a depth or a runtime to the sentence so far, with this language's comma
+  ///
+  /// In en, this message translates to:
+  /// **'{text}, {detail}'**
+  String voiceActions_lastDive_withDetail(String text, String detail);
+
+  /// No description provided for @voiceActions_lastDive_minutes.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 minute} other{{count} minutes}}'**
+  String voiceActions_lastDive_minutes(int count);
+
+  /// Closes a spoken sentence with this language's full stop
+  ///
+  /// In en, this message translates to:
+  /// **'{text}.'**
+  String voiceActions_lastDive_sentence(String text);
+
+  /// No description provided for @voiceActions_yearCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{You haven\'t logged any dives this year.} =1{You\'ve logged 1 dive this year.} other{You\'ve logged {count} dives this year.}}'**
+  String voiceActions_yearCount(int count);
+
+  /// No description provided for @voiceActions_noDives.
+  ///
+  /// In en, this message translates to:
+  /// **'You haven\'t logged any dives yet.'**
+  String get voiceActions_noDives;
+
+  /// No description provided for @voiceActions_locked.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion is locked. Open the app to see your dives.'**
+  String get voiceActions_locked;
+
+  /// No description provided for @voiceActions_demoMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion is showing the sample logbook. Open the app to see your dives.'**
+  String get voiceActions_demoMode;
+
+  /// No description provided for @voiceActions_unreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Submersion can\'t read your logbook right now. Open the app and try again.'**
+  String get voiceActions_unreadable;
+
+  /// Spoken by Siri on iPhone only
+  ///
+  /// In en, this message translates to:
+  /// **'Siri can\'t read a logbook kept in a folder you chose. Open the app to see your dives.'**
+  String get voiceActions_folderUnreachable;
+
+  /// No description provided for @voiceActions_upgradePending.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Submersion once to finish updating, then ask again.'**
+  String get voiceActions_upgradePending;
 }
 
 class _AppLocalizationsDelegate

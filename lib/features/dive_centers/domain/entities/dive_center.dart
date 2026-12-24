@@ -35,7 +35,7 @@ class DiveCenter extends Equatable {
   /// unchanged: avatar image caching is keyed by its identity.
   final Uint8List? logo;
 
-  /// Stamp (v478, #6013): the center's stamp as a one-colour SVG document
+  /// Stamp (v485, #6013): the center's stamp as a one-colour SVG document
   /// written by the stamp vectorizer, or null when the diver has none.
   /// Validate it with `StampSvg.parse` before drawing it: it can arrive by
   /// sync or restore.

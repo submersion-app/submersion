@@ -96,12 +96,23 @@ extension RungsFromV454 on AppDatabase {
     if (from < 477) await _assertTripCostDivesSchema();
     if (from < 477) await reportProgress();
 
-    // v478 (issue #6013): dive_centers.stamp_svg, a center's stamp as a
+    // v480 (issue #6075): the diver's two answers at a checklist pause
+    // re-check, pre_dive_session_items.reconfirmed_at and
+    // recheck_failed_at, nullable with no backfill; and
+    // diver_settings.checklist_recheck_minutes, not null, default 10.
+    // Re-asserted in beforeOpen; the floor does not move. Renumbered
+    // from 471 as main passed it.
+    if (from < 480) await _assertSessionItemRecheckColumns();
+    if (from < 480) await _assertChecklistRecheckMinutesColumn();
+    if (from < 480) await reportProgress();
+
+    // v485 (issue #6013): dive_centers.stamp_svg, a center's stamp as a
     // one-colour SVG. Nullable, no backfill, so the floor does not move.
-    // Re-asserted in beforeOpen. Renumbered from 460, 463 and 470 as main
-    // passed each (#5963, #6059, #6070): a database past a rung never runs
-    // it. Numbered 478: open pull requests claim 469 to 477.
-    if (from < 478) await _assertDiveCenterStampColumn();
-    if (from < 478) await reportProgress();
+    // Re-asserted in beforeOpen. Renumbered from 460, 463, 470 and 478 as
+    // main passed each: a database past a rung never runs it. Numbered 485:
+    // open pull requests that main has passed too need the numbers right
+    // after 480.
+    if (from < 485) await _assertDiveCenterStampColumn();
+    if (from < 485) await reportProgress();
   }
 }

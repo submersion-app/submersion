@@ -126,6 +126,8 @@ void main() {
     );
     expect(service.asked.single, (old: null, now: VisibilityScale.tropical));
     expect(find.text(l.trips_visibilityReRate_title), findsOne);
+    // The bands are picked in Range, from a row and not from chips (#6069).
+    expect(find.textContaining('rated with a visibility range'), findsOne);
     expect(
       find.text(
         l.trips_visibilityReRate_line(
