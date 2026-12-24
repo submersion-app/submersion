@@ -25,6 +25,7 @@ import 'package:submersion/features/settings/presentation/widgets/older_schema_p
 import 'package:submersion/features/settings/presentation/widgets/read_failed_peer_banner.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_pane_navigator.dart';
 import 'package:submersion/features/settings/presentation/widgets/skipped_peer_banner.dart';
+import 'package:submersion/features/settings/presentation/widgets/sync/sync_time_text.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync_now_action.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync/database_stopped_reload_button.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync/sync_account_switch.dart';
@@ -547,21 +548,13 @@ class _CloudSyncPageState extends ConsumerState<CloudSyncPage>
   Future<void> _onSyncNowPressed(BuildContext context, WidgetRef ref) =>
       runSyncNow(context, ref);
 
-  String _formatDateTime(AppLocalizations l10n, DateTime dateTime) {
-    final difference = DateTime.now().difference(dateTime);
-
-    if (difference.inMinutes < 1) {
-      return l10n.settings_cloudSync_time_justNow;
-    } else if (difference.inHours < 1) {
-      return l10n.settings_cloudSync_time_minutesAgo(difference.inMinutes);
-    } else if (difference.inDays < 1) {
-      return l10n.settings_cloudSync_time_hoursAgo(difference.inHours);
-    } else if (difference.inDays < 7) {
-      return l10n.settings_cloudSync_time_daysAgo(difference.inDays);
-    } else {
-      // watch, not read: both callers render this into the widget tree, so a
-      // preference change while the page is open must repaint it.
-      return ref.watch(unitFormatterProvider).formatDate(dateTime);
-    }
-  }
+  // watch, not read: the callers render this into the widget tree, so a date
+  // format changed while the page is open must repaint it.
+  String _formatDateTime(AppLocalizations l10n, DateTime dateTime) =>
+      syncTimeText(
+        l10n,
+        ref.watch(unitFormatterProvider),
+        dateTime,
+        now: DateTime.now(),
+      );
 }
