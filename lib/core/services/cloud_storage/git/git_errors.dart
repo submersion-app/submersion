@@ -30,6 +30,17 @@ enum GitErrorCode {
 
   /// The branch's file index is from a newer Submersion version.
   indexUnreadable,
+
+  /// A browser cannot reach this kind of host.
+  hostNotInBrowser,
+
+  /// The repository has other content, and this host could only add a branch
+  /// by copying one of the diver's own.
+  needsEmptyRepository,
+
+  /// The repository is public and the host would publish the diver's own
+  /// email address with every commit.
+  committerExposed,
   server,
   unexpected,
 }
@@ -44,6 +55,18 @@ class GitException extends CloudStorageException {
     this.serverReason,
     Object? cause,
   }) : super(message, cause);
+
+  /// This error naming the refused file's size, when it does not already and
+  /// [bytes] is not zero.
+  GitException withSizeBytes(int bytes) => GitException(
+    message,
+    code: code,
+    statusCode: statusCode,
+    host: host,
+    sizeBytes: sizeBytes ?? (bytes == 0 ? null : bytes),
+    serverReason: serverReason,
+    cause: cause,
+  );
 
   final GitErrorCode code;
   final int? statusCode;

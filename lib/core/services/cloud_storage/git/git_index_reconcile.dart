@@ -1,11 +1,19 @@
+import 'dart:typed_data';
+
 import 'package:submersion/core/services/cloud_storage/git/git_branch_files.dart';
+import 'package:submersion/core/services/cloud_storage/git/git_errors.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_object_id.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_object_store.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_objects.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_tree_editor.dart';
+import 'package:submersion/core/services/logger_service.dart';
 
 /// Tree entry mode of an executable file (octal 100755).
 const int _kGitModeExecutable = 0x81ED;
+
+/// Whether a tree entry of [mode] is a regular file, executable or not.
+bool isGitRegularFile(int mode) =>
+    mode == kGitModeFile || mode == _kGitModeExecutable;
 
 /// A file as a tree or a host's listing names it. [size] is null where the
 /// source does not say.
@@ -53,7 +61,7 @@ GitIndex reconcileGitIndexEntries(
 }) {
   final entries = <String, GitIndexEntry>{};
   for (final (:path, :id, :mode, :size) in files) {
-    if (mode != kGitModeFile && mode != _kGitModeExecutable) continue;
+    if (!isGitRegularFile(mode)) continue;
     if (path == kGitReadmePath || path.startsWith('$kGitOwnFolder/')) continue;
     final known = index.entries[path];
     entries[path] = known != null && known.blobId == id
@@ -61,4 +69,28 @@ GitIndex reconcileGitIndexEntries(
         : GitIndexEntry(blobId: id, size: size, modifiedMs: tipMs);
   }
   return GitIndex(Map.unmodifiable(entries));
+}
+
+/// The index stored as [bytes] on [branch], ready to be reconciled.
+///
+/// A missing (null) or damaged index reads as empty, since reconciling
+/// rebuilds it and no file disappears. A newer version's is refused: the next
+/// commit would write it back in this version's format, losing what the newer
+/// one adds.
+GitIndex readGitIndex(Uint8List? bytes, {required String branch}) {
+  if (bytes == null) return GitIndex.empty;
+  try {
+    return GitIndex.decode(bytes);
+  } on GitIndexTooNew catch (e) {
+    throw GitException(
+      'The file index on the branch $branch is from a newer version.',
+      code: GitErrorCode.indexUnreadable,
+      cause: e,
+    );
+  } on FormatException catch (e) {
+    const LoggerService(
+      'GitIndex',
+    ).warning('Rebuilding the damaged file index on $branch from its tree: $e');
+    return GitIndex.empty;
+  }
 }

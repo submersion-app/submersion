@@ -15,7 +15,6 @@ import 'package:submersion/core/services/cloud_storage/git/git_object_store.dart
 import 'package:submersion/core/services/cloud_storage/git/git_objects.dart';
 import 'package:submersion/core/services/cloud_storage/git/git_tree_editor.dart';
 import 'package:submersion/core/services/cloud_storage/git/pack_writer.dart';
-import 'package:submersion/core/services/logger_service.dart';
 
 export 'package:submersion/core/services/cloud_storage/git/git_branch_client.dart';
 
@@ -112,7 +111,6 @@ class GitBranchSession implements GitBranchClient {
   int _appliedLook = 0;
 
   static final Random _random = Random();
-  static final _log = LoggerService.forClass(GitBranchSession);
   static Duration _jitter(int attempt) =>
       Duration(milliseconds: 200 * attempt + _random.nextInt(300));
 
@@ -295,29 +293,10 @@ class GitBranchSession implements GitBranchClient {
     }
     final metaBytes = await _blob(meta.id, tip);
     final indexEntry = await lookupTreePath(store, commit.tree, kGitIndexPath);
-    // A missing or damaged index is rebuilt from the tree below, so no file
-    // disappears. A newer version's is refused: the next commit would write
-    // it back in this version's format, losing what the newer one adds.
-    var read = GitIndex.empty;
-    var indexBlobSize = 0;
-    if (indexEntry != null && !indexEntry.isTree) {
-      final indexBytes = await _blob(indexEntry.id, tip);
-      indexBlobSize = indexBytes.length;
-      try {
-        read = GitIndex.decode(indexBytes);
-      } on GitIndexTooNew catch (e) {
-        throw GitException(
-          'The file index on the branch $branch is from a newer version.',
-          code: GitErrorCode.indexUnreadable,
-          cause: e,
-        );
-      } on FormatException catch (e) {
-        _log.warning(
-          'Rebuilding the damaged file index on $branch from its tree: $e',
-        );
-        read = GitIndex.empty;
-      }
-    }
+    final indexBytes = indexEntry == null || indexEntry.isTree
+        ? null
+        : await _blob(indexEntry.id, tip);
+    final read = readGitIndex(indexBytes, branch: branch);
     return GitBranchSnapshot(
       tip: tip,
       rootTree: commit.tree,
@@ -329,7 +308,7 @@ class GitBranchSession implements GitBranchClient {
       ),
       meta: GitBranchMeta.decode(metaBytes),
       isDefaultBranch: isDefault,
-      indexBlobSize: indexBlobSize,
+      indexBlobSize: indexBytes?.length ?? 0,
       metaBlobSize: metaBytes.length,
     );
   }
@@ -598,19 +577,9 @@ class GitBranchSession implements GitBranchClient {
           _look(),
         );
       } on GitException catch (e) {
-        if (e.code == GitErrorCode.tooLarge && e.sizeBytes == null) {
-          final biggest = changedPuts.values.fold<int>(
-            0,
-            (m, p) => p.size > m ? p.size : m,
-          );
-          throw GitException(
-            e.message,
-            code: e.code,
-            statusCode: e.statusCode,
-            host: e.host,
-            sizeBytes: biggest == 0 ? null : biggest,
-            serverReason: e.serverReason,
-            cause: e.cause,
+        if (e.code == GitErrorCode.tooLarge) {
+          throw e.withSizeBytes(
+            changedPuts.values.fold(0, (most, p) => max(most, p.size)),
           );
         }
         if (e.code == GitErrorCode.staleTip) {
