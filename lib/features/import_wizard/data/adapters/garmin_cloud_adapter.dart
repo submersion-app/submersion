@@ -369,6 +369,9 @@ class GarminCloudAdapter implements ImportSourceAdapter {
     final importedDiveIds = <String>[];
     // Dives already in the log that a download was merged into.
     final updatedExistingDiveIds = <String>[];
+    // The subset whose dives now hold this import's data (merged into or
+    // source replaced), which take the import's tags (issue #5731).
+    final mergedOrReplacedDiveIds = <String>[];
     // The subset of those a download was folded into. A Replace source is
     // settled by the import service itself, so only these need it here.
     final consolidatedDiveIds = <String>[];
@@ -398,6 +401,7 @@ class GarminCloudAdapter implements ImportSourceAdapter {
             case _ConsolidateOutcome.consolidated:
               consolidated++;
               updatedExistingDiveIds.add(matchResult.diveId);
+              mergedOrReplacedDiveIds.add(matchResult.diveId);
               consolidatedDiveIds.add(matchResult.diveId);
               importedCountByComputerId[comp.id] =
                   (importedCountByComputerId[comp.id] ?? 0) + 1;
@@ -444,6 +448,7 @@ class GarminCloudAdapter implements ImportSourceAdapter {
           );
           updated++;
           updatedExistingDiveIds.add(matchResult.diveId);
+          mergedOrReplacedDiveIds.add(matchResult.diveId);
           // The replaced source is the summary's, with no profile.
           if (parsed.profileMissing) importedWithoutProfile++;
           await _applyConnectExtras(matchResult.diveId, parsed);
@@ -509,6 +514,7 @@ class GarminCloudAdapter implements ImportSourceAdapter {
       skippedCount: skipped,
       importedDiveIds: importedDiveIds,
       updatedExistingDiveIds: updatedExistingDiveIds,
+      mergedOrReplacedDiveIds: mergedOrReplacedDiveIds,
       notices: [
         if (importedWithoutProfile > 0)
           ImportNotice(

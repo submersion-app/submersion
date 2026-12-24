@@ -329,8 +329,10 @@ class SyncData {
   final List<Map<String, dynamic>> itineraryDays;
   final List<Map<String, dynamic>> tripDayWeather;
   final List<Map<String, dynamic>> tripSiteWishes;
+  final List<Map<String, dynamic>> tripCourses;
   final List<Map<String, dynamic>> siteTypeDiveTypes;
   final List<Map<String, dynamic>> tripCosts;
+  final List<Map<String, dynamic>> tripCostDives;
   final List<Map<String, dynamic>> tripCylinders;
   final List<Map<String, dynamic>> tripCylinderEvents;
   final List<Map<String, dynamic>> checklistTemplates;
@@ -509,8 +511,10 @@ class SyncData {
     this.itineraryDays = const [],
     this.tripDayWeather = const [],
     this.tripSiteWishes = const [],
+    this.tripCourses = const [],
     this.siteTypeDiveTypes = const [],
     this.tripCosts = const [],
+    this.tripCostDives = const [],
     this.tripCylinders = const [],
     this.tripCylinderEvents = const [],
     this.checklistTemplates = const [],
@@ -667,8 +671,10 @@ class SyncData {
     'itineraryDays': itineraryDays,
     'tripDayWeather': tripDayWeather,
     'tripSiteWishes': tripSiteWishes,
+    'tripCourses': tripCourses,
     'siteTypeDiveTypes': siteTypeDiveTypes,
     'tripCosts': tripCosts,
+    'tripCostDives': tripCostDives,
     'tripCylinders': tripCylinders,
     'tripCylinderEvents': tripCylinderEvents,
     'checklistTemplates': checklistTemplates,
@@ -832,8 +838,10 @@ class SyncData {
       itineraryDays: _parseList(json['itineraryDays']),
       tripDayWeather: _parseList(json['tripDayWeather']),
       tripSiteWishes: _parseList(json['tripSiteWishes']),
+      tripCourses: _parseList(json['tripCourses']),
       siteTypeDiveTypes: _parseList(json['siteTypeDiveTypes']),
       tripCosts: _parseList(json['tripCosts']),
+      tripCostDives: _parseList(json['tripCostDives']),
       tripCylinders: _parseList(json['tripCylinders']),
       tripCylinderEvents: _parseList(json['tripCylinderEvents']),
       checklistTemplates: _parseList(json['checklistTemplates']),
@@ -1386,6 +1394,7 @@ class SyncDataSerializer {
     ),
     (key: 'tripDayWeather', table: _db.tripDayWeather, blob: false, full: null),
     (key: 'tripSiteWishes', table: _db.tripSiteWishes, blob: false, full: null),
+    (key: 'tripCourses', table: _db.tripCourses, blob: false, full: null),
     (
       key: 'siteTypeDiveTypes',
       table: _db.siteTypeDiveTypes,
@@ -1393,6 +1402,7 @@ class SyncDataSerializer {
       full: null,
     ),
     (key: 'tripCosts', table: _db.tripCosts, blob: false, full: null),
+    (key: 'tripCostDives', table: _db.tripCostDives, blob: false, full: null),
     (key: 'tripCylinders', table: _db.tripCylinders, blob: false, full: null),
     (
       key: 'tripCylinderEvents',
@@ -2265,6 +2275,7 @@ class SyncDataSerializer {
     'equipmentSetItems',
     'diveBuddies',
     'courseRequirementDives',
+    'tripCostDives',
     'diveTags',
     'diveDiveTypes',
     'diveCourses',
@@ -2554,6 +2565,7 @@ class SyncDataSerializer {
     'equipmentSetItems': 'equipment_set_items',
     'diveBuddies': 'dive_buddies',
     'courseRequirementDives': 'course_requirement_dives',
+    'tripCostDives': 'trip_cost_dives',
     'diveTags': 'dive_tags',
     'siteSiteTypes': 'site_site_types',
     'diveDiverRoles': 'dive_diver_roles',
@@ -3091,6 +3103,10 @@ class SyncDataSerializer {
         'tripSiteWishes',
         () => _exportTripSiteWishes(hlcSince),
       ),
+      tripCourses: await _safeExport(
+        'tripCourses',
+        () => _exportTripCourses(hlcSince),
+      ),
       siteTypeDiveTypes: await _safeExport(
         'siteTypeDiveTypes',
         () => _exportSiteTypeDiveTypes(hlcSince),
@@ -3098,6 +3114,14 @@ class SyncDataSerializer {
       tripCosts: await _safeExport(
         'tripCosts',
         () => _exportTripCosts(hlcSince),
+      ),
+      tripCostDives: await _safeExport(
+        'tripCostDives',
+        () async => _withPendingChildren(
+          'tripCostDives',
+          await _exportTripCostDives(hlcSince),
+          pendingChildren,
+        ),
       ),
       tripCylinders: await _safeExport(
         'tripCylinders',
@@ -4217,6 +4241,11 @@ class SyncDataSerializer {
           _db.courseRequirementDives,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
+      case 'tripCostDives':
+        final row = await (_db.select(
+          _db.tripCostDives,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
       case 'serviceRecords':
         final row = await (_db.select(
           _db.serviceRecords,
@@ -4285,6 +4314,11 @@ class SyncDataSerializer {
       case 'tripSiteWishes':
         final row = await (_db.select(
           _db.tripSiteWishes,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'tripCourses':
+        final row = await (_db.select(
+          _db.tripCourses,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
       case 'siteTypeDiveTypes':
@@ -5084,6 +5118,11 @@ class SyncDataSerializer {
       case 'tripSiteWishes':
         final rows = await (_db.select(
           _db.tripSiteWishes,
+        )..where((t) => t.id.isIn(idList))).get();
+        return {for (final r in rows) r.id: r.toJson()};
+      case 'tripCourses':
+        final rows = await (_db.select(
+          _db.tripCourses,
         )..where((t) => t.id.isIn(idList))).get();
         return {for (final r in rows) r.id: r.toJson()};
       case 'siteTypeDiveTypes':
@@ -7061,13 +7100,30 @@ class SyncDataSerializer {
       case 'tripSiteWishes':
         await _applyTripSiteWishRows([data]);
         return;
+      case 'tripCourses':
+        await _db
+            .into(_db.tripCourses)
+            .insertOnConflictUpdate(
+              TripCourseRow.fromJson(data).toCompanion(false),
+            );
+        return;
       case 'siteTypeDiveTypes':
         await _applySiteTypeDiveTypeRows([data]);
         return;
       case 'tripCosts':
+        // toCompanion(false) writes nulls, so a count, course, centre or paid
+        // date cleared on one device clears here too (issue #5959). A key an
+        // older peer omits keeps its value: the merge overlays it first.
         await _db
             .into(_db.tripCosts)
-            .insertOnConflictUpdate(TripCostRow.fromJson(data));
+            .insertOnConflictUpdate(
+              TripCostRow.fromJson(data).toCompanion(false),
+            );
+        return;
+      case 'tripCostDives':
+        await _db
+            .into(_db.tripCostDives)
+            .insertOnConflictUpdate(TripCostDiveRow.fromJson(data));
         return;
       case 'tripCylinders':
         await _db
@@ -8407,6 +8463,16 @@ class SyncDataSerializer {
       case 'tripSiteWishes':
         await _applyTripSiteWishRows(records);
         return;
+      case 'tripCourses':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.tripCourses,
+            records
+                .map((r) => TripCourseRow.fromJson(r).toCompanion(false))
+                .toList(),
+          ),
+        );
+        return;
       case 'siteTypeDiveTypes':
         await _applySiteTypeDiveTypeRows(records);
         return;
@@ -8414,7 +8480,17 @@ class SyncDataSerializer {
         await _db.batch(
           (b) => b.insertAllOnConflictUpdate(
             _db.tripCosts,
-            records.map((r) => TripCostRow.fromJson(r)).toList(),
+            records
+                .map((r) => TripCostRow.fromJson(r).toCompanion(false))
+                .toList(),
+          ),
+        );
+        return;
+      case 'tripCostDives':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.tripCostDives,
+            records.map(TripCostDiveRow.fromJson).toList(),
           ),
         );
         return;
@@ -9833,10 +9909,14 @@ class SyncDataSerializer {
         return plain(_db.tripDayWeather, _db.tripDayWeather.id);
       case 'tripSiteWishes':
         return plain(_db.tripSiteWishes, _db.tripSiteWishes.id);
+      case 'tripCourses':
+        return plain(_db.tripCourses, _db.tripCourses.id);
       case 'siteTypeDiveTypes':
         return plain(_db.siteTypeDiveTypes, _db.siteTypeDiveTypes.id);
       case 'tripCosts':
         return plain(_db.tripCosts, _db.tripCosts.id);
+      case 'tripCostDives':
+        return plain(_db.tripCostDives, _db.tripCostDives.id);
       case 'tripCylinders':
         return plain(_db.tripCylinders, _db.tripCylinders.id);
       case 'tripCylinderEvents':
@@ -10452,10 +10532,14 @@ class SyncDataSerializer {
         return _db.tripDayWeather;
       case 'tripSiteWishes':
         return _db.tripSiteWishes;
+      case 'tripCourses':
+        return _db.tripCourses;
       case 'siteTypeDiveTypes':
         return _db.siteTypeDiveTypes;
       case 'tripCosts':
         return _db.tripCosts;
+      case 'tripCostDives':
+        return _db.tripCostDives;
       case 'tripCylinders':
         return _db.tripCylinders;
       case 'tripCylinderEvents':
@@ -10923,6 +11007,11 @@ class SyncDataSerializer {
           _db.courseRequirementDives,
         )..where((t) => t.id.equals(recordId))).go();
         return;
+      case 'tripCostDives':
+        await (_db.delete(
+          _db.tripCostDives,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
       case 'serviceRecords':
         await (_db.delete(
           _db.serviceRecords,
@@ -10996,6 +11085,11 @@ class SyncDataSerializer {
       case 'tripSiteWishes':
         await (_db.delete(
           _db.tripSiteWishes,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'tripCourses':
+        await (_db.delete(
+          _db.tripCourses,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'siteTypeDiveTypes':
@@ -12396,6 +12490,18 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
+  /// The courses a diver takes on a trip (v520, issue #5913).
+  Future<List<Map<String, dynamic>>> _exportTripCourses(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.tripCourses);
+    if (hlcSince != null) {
+      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
   /// The diver's site type to dive type mapping (v422, issue #2026).
   Future<List<Map<String, dynamic>>> _exportSiteTypeDiveTypes(
     String? hlcSince,
@@ -12414,6 +12520,25 @@ class SyncDataSerializer {
     final query = _db.select(_db.tripCosts);
     if (hlcSince != null) {
       query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+    }
+    final rows = await query.get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// The dives on trip cost lines (v477, issue #5959) go with a changed
+  /// line; a changed link also goes on its own (see [_withPendingChildren]).
+  Future<List<Map<String, dynamic>>> _exportTripCostDives(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.tripCostDives);
+    if (hlcSince != null) {
+      query.where(
+        (t) => t.tripCostId.isInQuery(
+          _db.selectOnly(_db.tripCosts)
+            ..addColumns([_db.tripCosts.id])
+            ..where(_db.tripCosts.hlc.isBiggerThanValue(hlcSince)),
+        ),
+      );
     }
     final rows = await query.get();
     return rows.map((r) => r.toJson()).toList();
@@ -14427,6 +14552,7 @@ class SyncDataSerializer {
       'showBuddyCountryFlags': true,
       'showTripCountryFlags': true,
       'showDiveCenterCountryFlags': true,
+      'autoTripCover': true,
       // Dive profile markers
       'showMaxDepthMarker': true,
       'showPressureThresholdMarkers': false,
@@ -14518,6 +14644,8 @@ class SyncDataSerializer {
       // v281: seed it so payloads predating the column hydrate instead of
       // throwing in DiverSetting.fromJson (issue #3251).
       'trendGapCollapseMonths': 12,
+      // v480: the same, for the checklist pause re-check (issue #6075).
+      'checklistRecheckMinutes': 10,
       'showDataSourceBadges': true,
       'showProfilePanelInTableView': true,
       'showDetailsPaneDives': false,

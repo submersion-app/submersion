@@ -7,6 +7,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
+import 'package:submersion/features/equipment/presentation/utils/equipment_row_label.dart';
 import 'package:submersion/features/trips/presentation/widgets/gear/trip_gear_alert_sheet.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/tile_subtitle_action.dart';
@@ -25,6 +26,7 @@ class TripUnslottedTankRow extends StatefulWidget {
   /// Every blocking clock on the tank, most pressing first: the first is
   /// the tinted line, the sheet lists them all.
   final List<DueClock> alerts;
+  final EquipmentRowLabel? label;
 
   /// Null on an ended trip, which hides the "not on the board" line and
   /// the action both.
@@ -40,6 +42,7 @@ class TripUnslottedTankRow extends StatefulWidget {
     required this.item,
     required this.units,
     this.alerts = const [],
+    this.label,
     this.onPutOnBoard,
     this.onUnpack,
     this.onMoveToBag,
@@ -83,6 +86,7 @@ class _TripUnslottedTankRowState extends State<TripUnslottedTankRow> {
     ];
 
     final lines = [
+      if (widget.label?.subtitle case final detail?) Text(detail),
       if (specs.isNotEmpty) Text(specs.join(' · ')),
       if (alerts.isNotEmpty) TripGearAlertLine(alerts: alerts, units: units),
       // The prompt goes under the subtitle, not in trailing, so a long
