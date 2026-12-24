@@ -15715,6 +15715,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Tartalék';
 
   @override
+  String get enum_equipmentStatus_rental => 'Bérelt';
+
+  @override
   String get enum_equipmentStatus_wanted => 'Kívánt';
 
   @override
@@ -18335,6 +18338,10 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'Állapot';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'Felszerelés, amellyel merülsz, de nem a tiéd. Nincs szervizintervalluma, helye és vásárlási adata.';
 
   @override
   String get equipment_edit_tagsLabel => 'Címkék';
@@ -64483,6 +64490,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get transmitters_noCylinder => 'Nincs palack beállítva';
 
   @override
+  String get transmitters_onRentalCylinders => 'Bérelt palackokon';
+
+  @override
   String get transmitters_section_noKey =>
       'Még nincs sorozatszám vagy csatorna. Adja meg azt, amelyet a búvárcomputere ehhez a jeladóhoz jelez.';
 
@@ -64599,6 +64609,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'A palack, amelynek nyomását ez a jeladó jelenti';
+
+  @override
+  String get transmitters_field_onRentalCylinders =>
+      'Bérelt palackokon használva';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'Olyan jeladóhoz, amelyet bérelt palackok között cserélgetsz. Beállítottnak számít.';
 
   @override
   String get transmitters_field_material => 'Anyag';
@@ -69316,6 +69334,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A bejelentkezési adatok és a jelmondat megőrzése ebben a böngészőben. Kikapcsolva a lap bezárásakor elfelejtődnek. Ez a böngésző a lap bezárása után nem őrzi meg a merüléseket, akár be van kapcsolva, akár nincs.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'Ez a böngésző nem tudta tárolni a bejelentkezési adataidat, ezért csak a lap bezárásáig maradnak meg.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'Az iCloudot csak az Apple-eszközökön futó Submersion alkalmazás éri el.';
 
@@ -69328,7 +69350,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      'Egy weboldal a saját Google Cloud-projekted ügyfélazonosítójával jelentkezik be a Google-ba: Webalkalmazás típusú, ennek az oldalnak a címével engedélyezett JavaScript-forrásként. Illeszd be ide. A többi bejelentkezési adatoddal együtt tároljuk.';
+      'Egy weboldal a saját Google Cloud-projekted ügyfélazonosítójával jelentkezik be a Google-ba: Webalkalmazás típusú, ennek az oldalnak a címével engedélyezett JavaScript-forrásként. Illeszd be ide. Ebben a böngészőben marad, amíg el nem felejted ezt az eszközt.';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -69344,6 +69366,32 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => 'Így hozhatsz létre egyet';
+
+  @override
+  String get web_googleClientId_change => 'Ügyfélazonosító módosítása';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      'Ez az azonosító egy másik Google Cloud-projektből való, ezért másik Google Drive-könyvtárat nyit meg. Minden, amit a jelenlegi azonosítóval szinkronizáltál, a régi projektben marad.';
+
+  @override
+  String get web_googleClientId_reloadTitle =>
+      'Újratöltöd az új ügyfélazonosító használatához?';
+
+  @override
+  String get web_googleClientId_reloadBody =>
+      'A Google-bejelentkezés ezen az oldalon már elindult a régi azonosítóval.';
+
+  @override
+  String get web_googleClientId_reloadForgets =>
+      'Az újratöltés a többi bejelentkezési adatodat és a jelmondatot is elfelejti.';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      'Ez a böngésző nem tud merüléseket megőrizni, ezért az ezen az oldalon lévők elvesznek.';
+
+  @override
+  String get web_googleClientId_reloadLater => 'Később';
 
   @override
   String get web_cors_title_blockedByCors =>

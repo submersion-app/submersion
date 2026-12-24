@@ -15783,6 +15783,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'De rechange';
 
   @override
+  String get enum_equipmentStatus_rental => 'De location';
+
+  @override
   String get enum_equipmentStatus_wanted => 'Souhaité';
 
   @override
@@ -18429,6 +18432,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'Statut';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'Matériel avec lequel vous plongez sans en être propriétaire. Il n\'a ni compteurs d\'entretien, ni emplacement, ni informations d\'achat.';
 
   @override
   String get equipment_edit_tagsLabel => 'Étiquettes';
@@ -64974,6 +64981,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get transmitters_noCylinder => 'Aucun bloc configuré';
 
   @override
+  String get transmitters_onRentalCylinders => 'Sur des blocs de location';
+
+  @override
   String get transmitters_section_noKey =>
       'Pas encore de numéro de série ni de canal. Ajoute celui que ton ordinateur de plongée indique pour cet émetteur.';
 
@@ -65092,6 +65102,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'Le bloc dont cet émetteur signale la pression';
+
+  @override
+  String get transmitters_field_onRentalCylinders =>
+      'Utilisé sur des blocs de location';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'Pour un émetteur que vous déplacez d\'un bloc loué à l\'autre. Il compte comme configuré.';
 
   @override
   String get transmitters_field_material => 'Matériau';
@@ -69851,6 +69869,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Conserve les identifiants et la phrase secrète dans ce navigateur. Désactivé, ils sont oubliés à la fermeture de l\'onglet. Ce navigateur ne conserve aucune plongée après la fermeture de l\'onglet, que ce réglage soit activé ou non.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'Ce navigateur n\'a pas pu enregistrer vos identifiants : ils ne sont conservés que jusqu\'à la fermeture de l\'onglet.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'Seule l\'application Submersion sur un appareil Apple peut accéder à iCloud.';
 
@@ -69863,7 +69885,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      'Une page web se connecte à Google avec un identifiant client de votre propre projet Google Cloud : de type Application Web, avec l\'adresse de ce site comme origine JavaScript autorisée. Collez-le ici. Il est conservé avec vos autres identifiants.';
+      'Une page web se connecte à Google avec un identifiant client de votre propre projet Google Cloud : de type Application Web, avec l\'adresse de ce site comme origine JavaScript autorisée. Collez-le ici. Il est conservé dans ce navigateur jusqu\'à ce que vous oubliiez cet appareil.';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -69879,6 +69901,32 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => 'Comment en créer un';
+
+  @override
+  String get web_googleClientId_change => 'Modifier l\'identifiant client';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      'Cet identifiant vient d\'un autre projet Google Cloud : il ouvre donc une autre bibliothèque Google Drive. Tout ce qui a été synchronisé avec l\'identifiant actuel reste dans l\'ancien projet.';
+
+  @override
+  String get web_googleClientId_reloadTitle =>
+      'Recharger pour utiliser le nouvel identifiant client ?';
+
+  @override
+  String get web_googleClientId_reloadBody =>
+      'La connexion à Google a déjà commencé sur cette page avec l\'ancien identifiant.';
+
+  @override
+  String get web_googleClientId_reloadForgets =>
+      'Le rechargement efface aussi vos autres identifiants et la phrase secrète.';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      'Ce navigateur ne peut pas conserver de plongées : celles de cette page seront perdues.';
+
+  @override
+  String get web_googleClientId_reloadLater => 'Plus tard';
 
   @override
   String get web_cors_title_blockedByCors =>

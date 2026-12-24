@@ -27,7 +27,10 @@ void main() {
     auth = GoogleSignInAuthenticator();
   });
 
-  tearDown(() => GoogleSignInPlatform.instance = originalPlatform);
+  tearDown(() {
+    GoogleSignInPlatform.instance = originalPlatform;
+    GoogleSignInAuthenticator.resetPageClientId();
+  });
 
   group('attemptSilentAuth', () {
     test('succeeds in a fresh process with no authenticate() call', () async {

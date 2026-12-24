@@ -15170,6 +15170,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_equipmentStatus_spare => '予備';
 
   @override
+  String get enum_equipmentStatus_rental => 'レンタル';
+
+  @override
   String get enum_equipmentStatus_wanted => '欲しいもの';
 
   @override
@@ -17743,6 +17746,10 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'ステータス';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      '潜るのに使うが自分のものではない器材。メンテナンス周期、場所、購入情報はありません。';
 
   @override
   String get equipment_edit_tagsLabel => 'タグ';
@@ -62100,6 +62107,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get transmitters_noCylinder => 'タンクが設定されていません';
 
   @override
+  String get transmitters_onRentalCylinders => 'レンタルタンクで使用';
+
+  @override
   String get transmitters_section_noKey =>
       'シリアルまたはチャンネルがまだありません。ダイブコンピューターがこのトランスミッターについて報告するものを追加してください。';
 
@@ -62212,6 +62222,13 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get transmitters_field_gear_subtitle => 'このトランスミッターが圧力を報告するタンク';
+
+  @override
+  String get transmitters_field_onRentalCylinders => 'レンタルタンクで使用';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'レンタルタンクに付け替えて使うトランスミッター用。設定済みとして扱われます。';
 
   @override
   String get transmitters_field_material => '材質';
@@ -66806,6 +66823,10 @@ class AppLocalizationsJa extends AppLocalizations {
       'サインイン情報とパスフレーズをこのブラウザに保存します。オフにすると、タブを閉じたときに消去されます。オン・オフにかかわらず、このブラウザはタブを閉じた後にダイブを保持しません。';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'このブラウザはサインイン情報を保存できなかったため、タブを閉じるまでの間だけ保持されます。';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'iCloudにアクセスできるのはAppleデバイスのSubmersionアプリだけです。';
 
@@ -66817,7 +66838,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      'Webページは、あなた自身のGoogle CloudプロジェクトのクライアントIDでGoogleにサインインします。種類は「ウェブ アプリケーション」とし、このサイトのアドレスを承認済みのJavaScript生成元に指定してください。ここに貼り付けると、他のサインイン情報と一緒に保存されます。';
+      'Webページは、あなた自身のGoogle CloudプロジェクトのクライアントIDでGoogleにサインインします。種類は「ウェブ アプリケーション」とし、このサイトのアドレスを承認済みのJavaScript生成元に指定してください。ここに貼り付けると、このデバイスを登録解除するまでこのブラウザに保存されます。';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -66833,6 +66854,31 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => '作成方法';
+
+  @override
+  String get web_googleClientId_change => 'クライアントIDを変更';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      'このIDは別のGoogle Cloudプロジェクトのものなので、別のGoogle Driveライブラリが開きます。現在のIDで同期したデータは、元のプロジェクトに残ります。';
+
+  @override
+  String get web_googleClientId_reloadTitle => '新しいクライアントIDを使うために再読み込みしますか？';
+
+  @override
+  String get web_googleClientId_reloadBody =>
+      'このページでは、Googleへのサインインがすでに以前のIDで開始されています。';
+
+  @override
+  String get web_googleClientId_reloadForgets =>
+      '再読み込みすると、他のサインイン情報とパスフレーズも消去されます。';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      'このブラウザはダイブを保持できないため、このページのダイブは失われます。';
+
+  @override
+  String get web_googleClientId_reloadLater => '後で';
 
   @override
   String get web_cors_title_blockedByCors => 'ストアがブラウザからのリクエストをブロックしています';

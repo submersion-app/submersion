@@ -234,6 +234,16 @@ own, once:
    `https://dive.example.com`. No redirect URI is needed.
 4. Copy the client id (it ends in `.apps.googleusercontent.com`). The app
    asks for it when you choose Google Drive in a browser; paste it there.
+   This browser then keeps it until you forget the device.
+
+If Google shows an error in its sign-in window, the client id is often the
+cause: it may not list the site's address, or belong to another project.
+Choose **Change client id** in the message that follows, or **Google client
+id** in Settings, Cloud Sync. The app may ask to reload the page, since
+Google's sign-in keeps the id it started with until then. An id from another
+Google Cloud project opens a different Drive library, and the app says so
+before you save it. If that library already has dives, the first sync asks
+before it combines them with the ones in this browser.
 
 A web client id is public by design: it has no secret, and restricting it
 to your site's address is what protects it. One thing to tell whoever
@@ -263,9 +273,9 @@ By default the browser forgets your store's credentials, and the
 passphrase, when the tab closes: the next visit asks again. **Remember
 sign-in on this device**, on the connect screen and in Settings, Cloud
 Sync, keeps them in the browser's storage for this site instead, lightly
-obscured, not encrypted. Leave it off on a shared machine. For Google
-Drive the remembered part is the client id; the sign-in itself cannot be
-kept.
+obscured, not encrypted. Leave it off on a shared machine. A Google sign-in
+cannot be kept either way. A Google client id you entered always is, since
+it is public by design; Forget this device removes it.
 
 The switch covers only the sign-in. Your dives stay in the browser
 whether it is on or off, so closing the tab does not remove them; Forget

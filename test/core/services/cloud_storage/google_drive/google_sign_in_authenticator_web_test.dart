@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 // The app-facing google_sign_in package is driven indirectly here: the
 // authenticator talks to GoogleSignIn.instance, which delegates to whatever
@@ -10,6 +11,7 @@ import 'package:google_sign_in_platform_interface/google_sign_in_platform_interf
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'package:submersion/core/providers/google_web_client_id_provider.dart';
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/core/services/cloud_storage/google_drive/google_drive_errors.dart';
 import 'package:submersion/core/services/cloud_storage/google_drive/google_sign_in_authenticator.dart';
@@ -30,7 +32,10 @@ void main() {
     GoogleSignInPlatform.instance = platform;
   });
 
-  tearDown(() => GoogleSignInPlatform.instance = originalPlatform);
+  tearDown(() {
+    GoogleSignInPlatform.instance = originalPlatform;
+    GoogleSignInAuthenticator.resetPageClientId();
+  });
 
   group('in a browser (#4121)', () {
     const clientId = '433819313354-abc123def.apps.googleusercontent.com';
@@ -65,6 +70,66 @@ void main() {
       expect(await web.userEmail, 'a@b.c');
       expect(platform.initCalls.single.clientId, clientId);
       expect(platform.initCalls.single.serverClientId, isNull);
+    });
+
+    test('records the id the page started with (#4167)', () async {
+      platform.webPlugin = true;
+      expect(GoogleSignInAuthenticator.pageClientId, isNull);
+      await webAuth('a@b.c').attemptSilentAuth();
+      expect(GoogleSignInAuthenticator.pageClientId, clientId);
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+      expect(container.read(googlePageClientIdProvider)(), clientId);
+    });
+
+    // A tap that arrives while Google's script loads shares that start, so
+    // an id changed meanwhile already needs a reload.
+    test('records it while the SDK is still starting (#4167)', () async {
+      platform.webPlugin = true;
+      final gate = platform.initGate = Completer<void>();
+      final silent = webAuth('a@b.c').attemptSilentAuth();
+      await pumpEventQueue();
+      expect(GoogleSignInAuthenticator.pageClientId, clientId);
+      gate.complete();
+      await silent;
+    });
+
+    // The next try starts the SDK anew, with the id stored by then.
+    test('a start that failed holds no id (#4168)', () async {
+      const changed = '99-other.apps.googleusercontent.com';
+      platform.webPlugin = true;
+      platform.initError = const GoogleScriptNotLoaded();
+      var stored = clientId;
+      final web = GoogleSignInAuthenticator(
+        isWeb: true,
+        webClientId: () async => stored,
+        baseClient: () => driveAbout('a@b.c'),
+      );
+      expect(await web.attemptSilentAuth(), isFalse);
+      expect(GoogleSignInAuthenticator.pageClientId, isNull);
+
+      stored = changed;
+      platform.initError = null;
+      expect(await web.attemptSilentAuth(), isTrue);
+      expect(platform.initCalls.last.clientId, changed);
+      expect(GoogleSignInAuthenticator.pageClientId, changed);
+    });
+
+    test(
+      'a second authenticator the SDK refuses keeps the id (#4168)',
+      () async {
+        platform.webPlugin = true;
+        await webAuth('a@b.c').attemptSilentAuth();
+        platform.initError = StateError('already initialized');
+        expect(await webAuth('a@b.c').attemptSilentAuth(), isFalse);
+        expect(GoogleSignInAuthenticator.pageClientId, clientId);
+      },
+    );
+
+    test('an installed app records none (#4167)', () async {
+      platform.lightweightResult = FakeGoogleSignInPlatform.resultsFor('a@b.c');
+      expect(await GoogleSignInAuthenticator().attemptSilentAuth(), isTrue);
+      expect(GoogleSignInAuthenticator.pageClientId, isNull);
     });
 
     test(
