@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/text_sort.dart';
@@ -190,6 +191,11 @@ class TransmitterRepository {
       t,
     ).copyWith(id: t.id.isEmpty ? _uuid.v4() : t.id);
     await _checkConflicts(normalized);
+    // A transmitter is shown through its Equipment item. One saved without
+    // it gets the item from the data repairs (issue #6053).
+    if (normalized.transmitterEquipmentId == null) {
+      await RepairDebt.leaveToNextOpen(_db);
+    }
     final now = DateTime.now().millisecondsSinceEpoch;
     await _insertRow(normalized, now);
     SyncEventBus.notifyLocalChange();

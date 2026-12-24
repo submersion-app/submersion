@@ -7,6 +7,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:sqlite3/sqlite3.dart' as sqlite3;
 
 import 'package:submersion/core/domain/entities/storage_config.dart';
+import 'package:submersion/core/platform/data_isolation/data_isolation_config.dart';
+import 'package:submersion/core/platform/data_isolation/release_library_guard.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/security/database_security_sidecar.dart';
 import 'package:submersion/core/services/security_scoped_bookmark_service.dart';
@@ -209,6 +211,33 @@ void main() {
       // Another dive log opens next launch: the storage cleanup must not
       // trust what the last sync told it about the one it replaces.
       expect(StorageGcStore(prefs).lastRestoreAt, isNotNull);
+    });
+
+    test("an isolated run refuses the release app's library", () async {
+      final live = makeTempDir('startup-recovery-live');
+      final release = makeTempDir('startup-recovery-release');
+      final path = p.join(
+        release.path,
+        DatabaseLocationService.databaseFilename,
+      );
+      _writeDiveLog(path, dives: 7);
+      final previous = releaseLibraries;
+      addTearDown(() => setReleaseLibraries(previous));
+      setReleaseLibraries([ReleaseLibrary(path)]);
+      final service = await serviceFor(live);
+
+      final found =
+          await service.inspectFolder(release.path) as AdoptableDiveLog;
+      await expectLater(
+        service.adopt(found),
+        throwsA(isA<DataIsolationException>()),
+      );
+
+      final prefs = await SharedPreferences.getInstance();
+      final config = await DatabaseLocationService(prefs).getStorageConfig();
+      expect(config.customFolderPath, live.path);
+      expect(StorageGcStore(prefs).lastRestoreAt, isNull);
+      expect(bookmarkCalls, isEmpty);
     });
 
     // Without a bookmark the adopted folder is unreachable on the next launch

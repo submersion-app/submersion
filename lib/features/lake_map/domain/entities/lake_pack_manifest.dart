@@ -82,6 +82,10 @@ class LakePackAsset extends Equatable {
   /// Lower-case hex; changes whenever the file changes.
   final String sha256;
 
+  /// The start of [sha256]: names this revision of the file in cache
+  /// paths, offline copies and bathymetry grid ids.
+  String get revision => sha256.substring(0, 12);
+
   LakePackAsset copyWith({Uri? url, int? size, String? sha256}) =>
       LakePackAsset(
         url: url ?? this.url,
@@ -330,6 +334,11 @@ class LakePackManifest extends Equatable {
 final _idPattern = RegExp(r'^[a-z]{2}-[a-z0-9-]+$');
 final _shaPattern = RegExp(r'^[0-9a-f]{64}$');
 
+/// Source ids end up in grid ids
+/// (`lakepack:<source>:<water>:<revision>`), which are split on ':',
+/// so they hold no ':' (nor anything but plain lower-case words).
+final _sourceIdPattern = RegExp(r'^[a-z0-9][a-z0-9._-]*$');
+
 Never _malformed(String detail) =>
     throw LakePackManifestException(LakePackManifestFailure.malformed, detail);
 
@@ -393,13 +402,17 @@ LakePackAsset _asset(Map<String, Object?> json, bool allowLoopbackHttp) {
   );
 }
 
-LakeSource _source(Map<String, Object?> json) => LakeSource(
-  id: _string(json, 'id'),
-  name: _string(json, 'name'),
-  attribution: _string(json, 'attribution'),
-  license: _string(json, 'license'),
-  url: _httpsUrl(json, 'url'),
-);
+LakeSource _source(Map<String, Object?> json) {
+  final id = _string(json, 'id');
+  if (!_sourceIdPattern.hasMatch(id)) _malformed('source id $id');
+  return LakeSource(
+    id: id,
+    name: _string(json, 'name'),
+    attribution: _string(json, 'attribution'),
+    license: _string(json, 'license'),
+    url: _httpsUrl(json, 'url'),
+  );
+}
 
 LakeBbox _bbox(Map<String, Object?> json) {
   final value = json['bbox'];

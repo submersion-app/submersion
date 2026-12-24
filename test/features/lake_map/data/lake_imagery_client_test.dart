@@ -86,6 +86,47 @@ void main() {
     expect(requests, 2, reason: 'not kept: asked again');
   });
 
+  for (final (name, answers) in [
+    ('whose server never answers', false),
+    ('whose body stalls', true),
+  ]) {
+    test('a request $name is aborted at the timeout', () async {
+      final aborted = <Uri>[];
+      final body = StreamController<List<int>>();
+      // Not awaited: without a listener, closing never completes.
+      addTearDown(() => unawaited(body.close()));
+      final client = LakeImageryClient(
+        MockClient.streaming((request, _) {
+          (request as http.Abortable).abortTrigger!.then(
+            (_) => aborted.add(request.url),
+          );
+          if (!answers) return Completer<http.StreamedResponse>().future;
+          body.add(png);
+          return Future.value(http.StreamedResponse(body.stream, 200));
+        }),
+        MapStyle.openStreetMap,
+        timeout: const Duration(milliseconds: 50),
+      );
+      expect(await client.tile(14, 1, 2), isNull);
+      await pumpEventQueue();
+      expect(aborted, hasLength(1));
+    });
+  }
+
+  test('a tile that arrives in time aborts nothing', () async {
+    var aborted = false;
+    final client = LakeImageryClient(
+      MockClient.streaming((request, _) async {
+        (request as http.Abortable).abortTrigger!.then((_) => aborted = true);
+        return http.StreamedResponse(Stream.value(png), 200);
+      }),
+      MapStyle.openStreetMap,
+    );
+    expect(await client.tile(14, 1, 2), png);
+    await pumpEventQueue();
+    expect(aborted, isFalse);
+  });
+
   test('an empty answer counts as no tile', () async {
     final client = LakeImageryClient(
       MockClient((request) async => http.Response.bytes(const [], 200)),

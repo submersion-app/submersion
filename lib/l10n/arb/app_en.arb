@@ -5987,6 +5987,8 @@
   "@diveLog_fetchConditions_skippedNoLocation": {"description": "Added to the confirm text when some checked dives have no location to fetch conditions for (issue #4329)", "placeholders": {"count": {"type": "int"}}},
   "diveLog_fetchConditions_noneNeededSelected": "None of the selected dives are missing conditions.",
   "@diveLog_fetchConditions_noneNeededSelected": {"description": "Snackbar when no checked dive is missing conditions (issue #4329)"},
+  "diveLog_fetchConditions_noneLocated": "The dives that are missing conditions have no site location or GPS fix.",
+  "@diveLog_fetchConditions_noneLocated": {"description": "Snackbar when the dives missing conditions across the logbook, or among imported dives, all lack a location"},
   "diveLog_fetchConditions_noneLocatedSelected": "The selected dives that are missing conditions have no site location or GPS fix.",
   "@diveLog_fetchConditions_noneLocatedSelected": {"description": "Snackbar when the checked dives missing conditions all lack a location (issue #4329)"},
   "diveLog_fetchConditions_summaryCancelled": "{count, plural, =1{Stopped early; 1 dive was processed.} other{Stopped early; {count} dives were processed.}}",
@@ -17042,6 +17044,7 @@
   "siteDetailSection_depth_description": "Rated depth range and depths reached on dives",
   "siteDetailSection_altitude_description": "Altitude and altitude dive category",
   "siteDetailSection_features_description": "Features marked on the site map",
+  "siteDetailSection_weather_description": "Current weather and a five-day forecast",
   "siteDetailSection_tide_description": "Tide cycle graph and timing",
   "siteDetailSection_reefHealth_description": "Satellite water conditions at the site",
   "siteDetailSection_nearby_description": "Your other sites and built-in sites close by",
@@ -19233,9 +19236,9 @@
   "@settings_speciesId_introPhotos": {
     "description": "The settings page introduction on Linux, where only photos are looked at."
   },
-  "settings_speciesId_linuxFfmpegHint": "Install ffmpeg to identify species in your videos too.",
+  "settings_speciesId_linuxFfmpegHint": "Install the full ffmpeg (on Fedora, from RPM Fusion) to identify species in all your videos.",
   "@settings_speciesId_linuxFfmpegHint": {
-    "description": "Under the species identification intro on Linux when ffmpeg is not installed: videos are scanned for species only with ffmpeg."
+    "description": "Under the species identification intro on Linux when ffmpeg is not installed, or lacks the H.264 or HEVC decoder most camera videos need, as Fedora's own ffmpeg-free does."
   },
   "settings_speciesId_model": "Model",
   "settings_speciesId_diverModel": "Find divers in photos",
@@ -27103,6 +27106,64 @@
   "@settings_relinkSources_result": {"description": "Data tools relink of orphaned downloaded data sources (issue #4465)", "placeholders": {"count": {"type": "int"}}},
   "settings_relinkSources_failed": "Could not relink data sources. Nothing was changed.",
   "@settings_relinkSources_failed": {"description": "Data tools relink of orphaned downloaded data sources (issue #4465)"},
+  "settings_repairDatabase_title": "Repair database",
+  "@settings_repairDatabase_title": {"description": "Row and page title (issue #6053)"},
+  "settings_repairDatabase_subtitle": "Fix problems left by older versions, imports or sync",
+  "@settings_repairDatabase_subtitle": {"description": "Data tools row subtitle (issue #6053)"},
+  "settings_repairDatabase_intro": "Checks your dive log and fixes problems left by older versions, imports or sync. Your dives, notes and photos are not deleted.",
+  "@settings_repairDatabase_intro": {"description": "Repair database page: what the button does (issue #6053)"},
+  "settings_repairDatabase_backupFirst": "A backup is made first.",
+  "@settings_repairDatabase_backupFirst": {"description": "Repair database page (issue #6053)"},
+  "settings_repairDatabase_downloadFirst": "A backup is downloaded first.",
+  "@settings_repairDatabase_downloadFirst": {"description": "Repair database page in a browser, where the backup is a download (issue #6053)"},
+  "settings_repairDatabase_otherDevices": "Most fixes stay on this device. Your other devices make the same ones when they are updated, or when you run this there.",
+  "@settings_repairDatabase_otherDevices": {"description": "Repair database page, shown when sync is on (issue #6053)"},
+  "settings_repairDatabase_action": "Check and repair",
+  "@settings_repairDatabase_action": {"description": "Button that starts the repair (issue #6053)"},
+  "settings_repairDatabase_waitForSync": "Available when the current sync has finished.",
+  "@settings_repairDatabase_waitForSync": {"description": "Why the button is disabled during a sync (issue #6053)"},
+  "settings_repairDatabase_waitForImport": "Available when the current import has finished.",
+  "@settings_repairDatabase_waitForImport": {"description": "Why the button is disabled during an import (issue #6053)"},
+  "settings_repairDatabase_stepFile": "Database file",
+  "@settings_repairDatabase_stepFile": {"description": "Repair step: checking the database file for damage (issue #6053)"},
+  "settings_repairDatabase_stepBackup": "Backup",
+  "@settings_repairDatabase_stepBackup": {"description": "Repair step: saving a backup (issue #6053)"},
+  "settings_repairDatabase_stepStructure": "Tables and indexes",
+  "@settings_repairDatabase_stepStructure": {"description": "Repair step: tables and indexes of the database (issue #6053)"},
+  "settings_repairDatabase_stepDives": "Dive details",
+  "@settings_repairDatabase_stepDives": {"description": "Repair step: values on dives (issue #6053)"},
+  "settings_repairDatabase_stepComputers": "Dive computers",
+  "@settings_repairDatabase_stepComputers": {"description": "Repair step: dive computer records (issue #6053)"},
+  "settings_repairDatabase_waiting": "Waiting",
+  "@settings_repairDatabase_waiting": {"description": "State of a repair step that has not started (issue #6053)"},
+  "settings_repairDatabase_working": "Working",
+  "@settings_repairDatabase_working": {"description": "State of the repair step that is running (issue #6053)"},
+  "settings_repairDatabase_notRun": "Not run",
+  "@settings_repairDatabase_notRun": {"description": "State of a repair step that was not run because an earlier one failed (issue #6053)"},
+  "settings_repairDatabase_noDamage": "No damage found",
+  "@settings_repairDatabase_noDamage": {"description": "Result of the file check (issue #6053)"},
+  "settings_repairDatabase_backupSaved": "Saved",
+  "@settings_repairDatabase_backupSaved": {"description": "Result of the backup step (issue #6053)"},
+  "settings_repairDatabase_failed": "Not finished",
+  "@settings_repairDatabase_failed": {"description": "Result of a repair step that failed (issue #6053)"},
+  "settings_repairDatabase_failedPartly": "Not finished. {fixed}",
+  "@settings_repairDatabase_failedPartly": {"description": "Result of a repair step that failed after fixing some things; {fixed} is the settings_repairDatabase_fixed text (issue #6053)", "placeholders": {"fixed": {"type": "String"}}},
+  "settings_repairDatabase_fixed": "{count, plural, =0{Nothing to fix} =1{1 problem fixed} other{{count} problems fixed}}",
+  "@settings_repairDatabase_fixed": {"description": "Result of a repair step (issue #6053)", "placeholders": {"count": {"type": "int", "format": "decimalPattern"}}},
+  "settings_repairDatabase_resultClean": "No problems found.",
+  "@settings_repairDatabase_resultClean": {"description": "Outcome of the whole repair (issue #6053)"},
+  "settings_repairDatabase_resultRepaired": "Your database has been repaired.",
+  "@settings_repairDatabase_resultRepaired": {"description": "Outcome of the whole repair (issue #6053)"},
+  "settings_repairDatabase_resultPartly": "Some repairs could not be finished. You can try again.",
+  "@settings_repairDatabase_resultPartly": {"description": "Outcome of the whole repair (issue #6053)"},
+  "settings_repairDatabase_resultDamaged": "The database file did not pass the check, so nothing was changed. If this happens again, restore a backup.",
+  "@settings_repairDatabase_resultDamaged": {"description": "Outcome when the file check failed (issue #6053)"},
+  "settings_repairDatabase_resultNoBackup": "The backup could not be saved, so nothing was changed.",
+  "@settings_repairDatabase_resultNoBackup": {"description": "Outcome when the backup failed (issue #6053)"},
+  "settings_repairDatabase_openBackups": "Open backups",
+  "@settings_repairDatabase_openBackups": {"description": "Button to the Backups page after a failed file check (issue #6053)"},
+  "settings_repairDatabase_backupNote": "Before Repair database",
+  "@settings_repairDatabase_backupNote": {"description": "Note on the backup a repair makes, shown in the backup list (issue #6053)"},
   "settings_reparseDives_intro": "Use this after an app update improves how dive computer data is read. Your notes, sites, buddies, and other edits are preserved.",
   "@settings_reparseDives_intro": {"description": "Bulk re-parse (issue #224)"},
   "settings_reparseDives_withRawData": "Dives with raw data: {count}",
@@ -31446,7 +31507,7 @@
     }
   },
   "settings_mediaStorage_quality_downgradeConfirm": "Replace",
-  "settings_mediaStorage_quality_linuxFfmpegHint": "Install ffmpeg to enable video compression. Originals are uploaded until then.",
+  "settings_mediaStorage_quality_linuxFfmpegHint": "Install the full ffmpeg (on Fedora, from RPM Fusion) to enable video compression. Originals are uploaded until then.",
   "settings_mediaStorage_quality_saveFailed": "Could not save the upload quality. Try again.",
   "settings_mediaStorage_quality_noTranscoderHint": "This device cannot compress video. Originals are uploaded from it.",
   "reef_section_title": "Ecosystem",
@@ -36991,12 +37052,6 @@
   "@media_species_unconfirmedLabel": {"placeholders": {"name": {"type": "String"}}},
   "media_species_confirm": "Confirm",
   "speciesReview_title": "Species to review",
-  "speciesReview_tagged": "The app tagged these",
-  "speciesReview_suggested": "The app thinks these might be",
-  "speciesReview_taggedInDives": "{species, plural, =1{1 tagged species} other{{species} tagged species}} in {dives, plural, =1{1 dive} other{{dives} dives}}",
-  "@speciesReview_taggedInDives": {"placeholders": {"species": {"type": "int"}, "dives": {"type": "int"}}},
-  "speciesReview_suggestedInDives": "{species, plural, =1{1 suggested species} other{{species} suggested species}} in {dives, plural, =1{1 dive} other{{dives} dives}}",
-  "@speciesReview_suggestedInDives": {"placeholders": {"species": {"type": "int"}, "dives": {"type": "int"}}},
   "speciesReview_onPhotos": "{count, plural, =1{on 1 photo} other{on {count} photos}}",
   "@speciesReview_onPhotos": {"placeholders": {"count": {"type": "int"}}},
   "speciesReview_onVideos": "{count, plural, =1{on 1 video} other{on {count} videos}}",
@@ -37050,12 +37105,24 @@
   "@speciesReview_resultNamedAs": {"description": "A photo or row answered with another species: tagged as the species the diver named.", "placeholders": {"name": {"type": "String"}}},
   "speciesReview_resultAnother": "Another species on {count} of {total}",
   "@speciesReview_resultAnother": {"description": "A row where some photos were answered with another species, of how many.", "placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
-  "speciesReview_yesToAll": "Yes to all",
-  "speciesReview_yesToAllDives": "Yes to all dives",
-  "speciesReview_noToAll": "No to all",
-  "@speciesReview_noToAll": {"description": "The Suggested section's button that dismisses every suggestion not yet answered, held until Save."},
-  "speciesReview_noToAllDives": "No to all dives",
-  "@speciesReview_noToAllDives": {"description": "The button on top of the whole-log review that dismisses every suggestion not yet answered, on every dive, held until Save."},
+  "speciesReview_rightSpecies": "Is this the right species?",
+  "@speciesReview_rightSpecies": {"description": "The question above a species card's Yes, No and Another species on Species to review, for a species the app tagged or suggested alike."},
+  "speciesReview_progress": "Answered {done} of {total}",
+  "@speciesReview_progress": {"description": "Under the Species to review title: how many species are answered so far, of all listed.", "placeholders": {"done": {"type": "int"}, "total": {"type": "int"}}},
+  "speciesReview_answerAll": "Answer all",
+  "@speciesReview_answerAll": {"description": "Tooltip of the menu that answers every species of a dive, or of every dive, at once."},
+  "speciesReview_yesToTags": "Yes to all the app's tags",
+  "@speciesReview_yesToTags": {"description": "Menu item: confirm every species the app tagged on this dive and not yet answered, held until Save."},
+  "speciesReview_yesToSuggestions": "Yes to all suggestions",
+  "@speciesReview_yesToSuggestions": {"description": "Menu item: add every species the app suggests on this dive and not yet answered, held until Save."},
+  "speciesReview_noToSuggestions": "No to all suggestions",
+  "@speciesReview_noToSuggestions": {"description": "Menu item: dismiss every species the app suggests on this dive and not yet answered, held until Save."},
+  "speciesReview_yesToTagsAllDives": "Yes to the app's tags on every dive",
+  "@speciesReview_yesToTagsAllDives": {"description": "Menu item on the whole-log review: confirm every species the app tagged, on every dive."},
+  "speciesReview_yesToSuggestionsAllDives": "Yes to suggestions on every dive",
+  "@speciesReview_yesToSuggestionsAllDives": {"description": "Menu item on the whole-log review: add every suggested species, on every dive."},
+  "speciesReview_noToSuggestionsAllDives": "No to suggestions on every dive",
+  "@speciesReview_noToSuggestionsAllDives": {"description": "Menu item on the whole-log review: dismiss every suggested species, on every dive."},
   "speciesReview_more": "+{count}",
   "@speciesReview_more": {"description": "The tile at the end of a crop strip; its label reads the full count.", "placeholders": {"count": {"type": "int"}}},
   "speciesReview_moreLabel": "{count, plural, =1{1 more photo} other{{count} more photos}}",
@@ -41403,6 +41470,10 @@
   "@changeLog_label_removeGearPhotos": {
     "description": "Change log entry title for the Media screen's Gear tab Remove, which takes the selected photos off their gear items."
   },
+  "changeLog_label_databaseRepair": "Database repair",
+  "@changeLog_label_databaseRepair": {
+    "description": "Change log entry title for the corrections made by Settings > Data tools > Repair database (issue #6053)."
+  },
   "changeLog_label_visibilityReRate": "Re-rated visibility on a trip's scale",
   "@changeLog_label_visibilityReRate": {
     "description": "Change log entry title for re-rating a trip's chip-rated dives after its visibility scale changed (issue #5543)."
@@ -42928,6 +42999,174 @@
   "@diveLog_edit_siteWeatherReplace_replace": {"description": "Dive editor: site weather question, replace the weather with the new site's"},
   "settings_conflict_field_linked": "Linked",
   "settings_conflict_field_siteDiveTypeIds": "Dive types here",
+  "siteWeather_title": "Weather",
+  "@siteWeather_title": {
+    "description": "Heading of the weather card on a dive site page"
+  },
+  "siteWeather_now": "Now",
+  "@siteWeather_now": {
+    "description": "Label before the current weather conditions"
+  },
+  "siteWeather_wind": "Wind {speed}",
+  "@siteWeather_wind": {
+    "description": "Wind speed with its unit",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_windFrom": "Wind {speed} {direction}",
+  "@siteWeather_windFrom": {
+    "description": "Wind speed with its unit, then the short compass direction it blows from",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      },
+      "direction": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_gusts": "Gusts {speed}",
+  "@siteWeather_gusts": {
+    "description": "Strongest wind gust with its unit",
+    "placeholders": {
+      "speed": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_waves": "Waves {height}",
+  "@siteWeather_waves": {
+    "description": "Wave height with its unit",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_wavesPeriod": "Waves {height}, {seconds} s",
+  "@siteWeather_wavesPeriod": {
+    "description": "Wave height with its unit, then the seconds between waves",
+    "placeholders": {
+      "height": {
+        "type": "String"
+      },
+      "seconds": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_seaTemp": "Sea {temperature}",
+  "@siteWeather_seaTemp": {
+    "description": "Sea surface temperature with its unit",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_high": "High {temperature}",
+  "@siteWeather_high": {
+    "description": "A day's highest air temperature with its unit, read by a screen reader",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_low": "Low {temperature}",
+  "@siteWeather_low": {
+    "description": "A day's lowest air temperature with its unit, read by a screen reader",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_rainChance": "Rain {percent}%",
+  "@siteWeather_rainChance": {
+    "description": "Chance of rain",
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_morning": "Morning",
+  "@siteWeather_morning": {
+    "description": "06:00 to 11:00"
+  },
+  "siteWeather_midday": "Midday",
+  "@siteWeather_midday": {
+    "description": "11:00 to 15:00"
+  },
+  "siteWeather_afternoon": "Afternoon",
+  "@siteWeather_afternoon": {
+    "description": "15:00 to 19:00"
+  },
+  "siteWeather_updated": "Updated {time}",
+  "@siteWeather_updated": {
+    "description": "When the forecast was fetched: a time, with the weekday before it when not today",
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "siteWeather_couldNotUpdate": "Could not update",
+  "@siteWeather_couldNotUpdate": {
+    "description": "Shown beside an older forecast when a new one could not be fetched"
+  },
+  "siteWeather_unavailable": "Forecast unavailable",
+  "@siteWeather_unavailable": {
+    "description": "Shown when there is no forecast at all"
+  },
+  "siteWeather_wavesUnavailable": "Waves unavailable",
+  "@siteWeather_wavesUnavailable": {
+    "description": "Shown when the weather is known but the sea forecast could not be fetched"
+  },
+  "siteWeather_offshoreEstimate": "Waves are an offshore estimate.",
+  "@siteWeather_offshoreEstimate": {
+    "description": "Note that waves near shore may differ from the figures"
+  },
+  "siteWeather_credit": "Weather data by Open-Meteo.com",
+  "@siteWeather_credit": {
+    "description": "Credit for the data source; opens its website"
+  },
+  "siteWeather_dir_n": "N",
+  "@siteWeather_dir_n": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_ne": "NE",
+  "@siteWeather_dir_ne": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_e": "E",
+  "@siteWeather_dir_e": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_se": "SE",
+  "@siteWeather_dir_se": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_s": "S",
+  "@siteWeather_dir_s": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_sw": "SW",
+  "@siteWeather_dir_sw": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_w": "W",
+  "@siteWeather_dir_w": {
+    "description": "Short compass direction the wind blows from"
+  },
+  "siteWeather_dir_nw": "NW",
+  "@siteWeather_dir_nw": {
+    "description": "Short compass direction the wind blows from"
+  },
   "siteTypes_addsDiveTypes": "Adds {names}",
   "@siteTypes_addsDiveTypes": {"description": "Site types page: the dive types a site type adds, as a comma-separated list", "placeholders": {"names": {"type": "String"}}},
   "siteTypes_addsNoDiveTypes": "Adds no dive types",
@@ -43299,6 +43538,8 @@
   "@lakeMap_offline_update": {"description": "Offline maps page, 3D lake map section: tooltip of the button downloading the newer release of a lake kept offline"},
   "lakeMap_offline_cache_clearFailed": "Some lake tiles are in use and were not deleted. Close the lake map and try again.",
   "@lakeMap_offline_cache_clearFailed": {"description": "Offline maps page, 3D lake map section: some cached lake tiles could not be deleted because they are in use"},
+  "lakeMap_offline_removeFailed": "{lake} is in use and could not be fully removed. Close the lake map and try again.",
+  "@lakeMap_offline_removeFailed": {"description": "Offline maps page, 3D lake map section: removing a lake's offline copy left files behind because one is in use", "placeholders": {"lake": {"type": "String"}}},
   "lakeMap_overlay_open": "{lake} in 3D",
   "@lakeMap_overlay_open": {"description": "Dive sites map: button shown after tapping a lake marked on the map, opening that lake in the 3D lake map", "placeholders": {"lake": {"type": "String"}}},
   "lakeMap_action_sites": "Go to a dive site",

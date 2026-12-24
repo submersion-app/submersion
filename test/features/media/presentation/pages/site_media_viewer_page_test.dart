@@ -12,6 +12,7 @@ import 'package:riverpod/src/framework.dart' as riverpod show Override;
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/pages/site_media_viewer_page.dart';
+import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/site_media_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
@@ -738,9 +739,7 @@ void main() {
       await pumpViewer(
         tester,
         extraOverrides: [
-          resolvedFullResolutionProvider(
-            first,
-          ).overrideWith((ref) => gate.future),
+          exportBytesProvider(first).overrideWith((ref) => gate.future),
         ],
       );
 

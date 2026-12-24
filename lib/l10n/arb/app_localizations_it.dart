@@ -10210,6 +10210,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'A nessuna delle immersioni selezionate mancano le condizioni.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'Le immersioni prive di condizioni non hanno né coordinate del sito né posizione GPS.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'Le immersioni selezionate prive di condizioni non hanno né coordinate del sito né posizione GPS.';
 
@@ -26586,6 +26590,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Elementi segnati sulla mappa del sito';
 
   @override
+  String get siteDetailSection_weather_description =>
+      'Meteo attuale e previsioni a cinque giorni';
+
+  @override
   String get siteDetailSection_tide_description =>
       'Grafico ciclo marea e tempi';
 
@@ -32537,7 +32545,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Installa ffmpeg per identificare le specie anche nei tuoi video.';
+      'Installa la versione completa di ffmpeg (su Fedora, da RPM Fusion) per identificare le specie in tutti i tuoi video.';
 
   @override
   String get settings_speciesId_model => 'Modello';
@@ -44847,6 +44855,120 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile ricollegare le fonti dati. Non è stato modificato nulla.';
 
   @override
+  String get settings_repairDatabase_title => 'Ripara il database';
+
+  @override
+  String get settings_repairDatabase_subtitle =>
+      'Corregge i problemi lasciati da versioni precedenti, importazioni o sincronizzazione';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      'Controlla il tuo registro immersioni e corregge i problemi lasciati da versioni precedenti, importazioni o sincronizzazione. Immersioni, note e foto non vengono eliminate.';
+
+  @override
+  String get settings_repairDatabase_backupFirst =>
+      'Prima viene creato un backup.';
+
+  @override
+  String get settings_repairDatabase_downloadFirst =>
+      'Prima viene scaricato un backup.';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      'La maggior parte delle correzioni resta su questo dispositivo. Gli altri tuoi dispositivi fanno le stesse quando vengono aggiornati, o quando esegui la riparazione lì.';
+
+  @override
+  String get settings_repairDatabase_action => 'Controlla e ripara';
+
+  @override
+  String get settings_repairDatabase_waitForSync =>
+      'Disponibile al termine della sincronizzazione in corso.';
+
+  @override
+  String get settings_repairDatabase_waitForImport =>
+      'Disponibile al termine dell\'importazione in corso.';
+
+  @override
+  String get settings_repairDatabase_stepFile => 'File del database';
+
+  @override
+  String get settings_repairDatabase_stepBackup => 'Backup';
+
+  @override
+  String get settings_repairDatabase_stepStructure => 'Tabelle e indici';
+
+  @override
+  String get settings_repairDatabase_stepDives => 'Dettagli delle immersioni';
+
+  @override
+  String get settings_repairDatabase_stepComputers => 'Computer subacquei';
+
+  @override
+  String get settings_repairDatabase_waiting => 'In attesa';
+
+  @override
+  String get settings_repairDatabase_working => 'In corso';
+
+  @override
+  String get settings_repairDatabase_notRun => 'Non eseguito';
+
+  @override
+  String get settings_repairDatabase_noDamage => 'Nessun danno trovato';
+
+  @override
+  String get settings_repairDatabase_backupSaved => 'Salvato';
+
+  @override
+  String get settings_repairDatabase_failed => 'Non completato';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return 'Non completato. $fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString problemi corretti',
+      one: '1 problema corretto',
+      zero: 'Niente da correggere',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean => 'Nessun problema trovato.';
+
+  @override
+  String get settings_repairDatabase_resultRepaired =>
+      'Il database è stato riparato.';
+
+  @override
+  String get settings_repairDatabase_resultPartly =>
+      'Alcune riparazioni non sono state completate. Puoi riprovare.';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      'Il file del database non ha superato il controllo, quindi non è stato modificato nulla. Se succede di nuovo, ripristina un backup.';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup =>
+      'Non è stato possibile salvare il backup, quindi non è stato modificato nulla.';
+
+  @override
+  String get settings_repairDatabase_openBackups => 'Apri i backup';
+
+  @override
+  String get settings_repairDatabase_backupNote =>
+      'Prima della riparazione del database';
+
+  @override
   String get settings_reparseDives_intro =>
       'Usalo quando un aggiornamento dell\'app migliora la lettura dei dati del computer subacqueo. Note, siti, compagni e altre modifiche vengono conservati.';
 
@@ -50706,7 +50828,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Installa ffmpeg per abilitare la compressione video. Fino ad allora vengono caricati gli originali.';
+      'Installa la versione completa di ffmpeg (su Fedora, da RPM Fusion) per abilitare la compressione video. Fino ad allora vengono caricati gli originali.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -61642,47 +61764,6 @@ class AppLocalizationsIt extends AppLocalizations {
   String get speciesReview_title => 'Specie da verificare';
 
   @override
-  String get speciesReview_tagged => 'L\'app ha taggato queste';
-
-  @override
-  String get speciesReview_suggested =>
-      'L\'app pensa che potrebbero essere queste';
-
-  @override
-  String speciesReview_taggedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species specie etichettate',
-      one: '1 specie etichettata',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives immersioni',
-      one: '1 immersione',
-    );
-    return '$_temp0 in $_temp1';
-  }
-
-  @override
-  String speciesReview_suggestedInDives(int species, int dives) {
-    String _temp0 = intl.Intl.pluralLogic(
-      species,
-      locale: localeName,
-      other: '$species specie suggerite',
-      one: '1 specie suggerita',
-    );
-    String _temp1 = intl.Intl.pluralLogic(
-      dives,
-      locale: localeName,
-      other: '$dives immersioni',
-      one: '1 immersione',
-    );
-    return '$_temp0 in $_temp1';
-  }
-
-  @override
   String speciesReview_onPhotos(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -61870,16 +61951,36 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
-  String get speciesReview_yesToAll => 'Sì a tutte';
+  String get speciesReview_rightSpecies => 'È la specie giusta?';
 
   @override
-  String get speciesReview_yesToAllDives => 'Sì per tutte le immersioni';
+  String speciesReview_progress(int done, int total) {
+    return 'Risposte: $done di $total';
+  }
 
   @override
-  String get speciesReview_noToAll => 'No a tutte';
+  String get speciesReview_answerAll => 'Rispondi a tutte';
 
   @override
-  String get speciesReview_noToAllDives => 'No per tutte le immersioni';
+  String get speciesReview_yesToTags => 'Sì a tutti i tag dell\'app';
+
+  @override
+  String get speciesReview_yesToSuggestions => 'Sì a tutti i suggerimenti';
+
+  @override
+  String get speciesReview_noToSuggestions => 'No a tutti i suggerimenti';
+
+  @override
+  String get speciesReview_yesToTagsAllDives =>
+      'Sì ai tag dell\'app in tutte le immersioni';
+
+  @override
+  String get speciesReview_yesToSuggestionsAllDives =>
+      'Sì ai suggerimenti in tutte le immersioni';
+
+  @override
+  String get speciesReview_noToSuggestionsAllDives =>
+      'No ai suggerimenti in tutte le immersioni';
 
   @override
   String speciesReview_more(int count) {
@@ -69722,6 +69823,9 @@ class AppLocalizationsIt extends AppLocalizations {
       'Foto dell\'attrezzatura rimosse';
 
   @override
+  String get changeLog_label_databaseRepair => 'Riparazione del database';
+
+  @override
   String get changeLog_label_visibilityReRate =>
       'Visibilità rivalutata sulla scala del viaggio';
 
@@ -74091,6 +74195,111 @@ class AppLocalizationsIt extends AppLocalizations {
       'Tipi di immersione qui';
 
   @override
+  String get siteWeather_title => 'Meteo';
+
+  @override
+  String get siteWeather_now => 'Adesso';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'Vento $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'Vento $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'Raffiche $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'Onde $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'Onde $height, $seconds s';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'Mare $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return 'Massima $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'Minima $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'Pioggia $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => 'Mattina';
+
+  @override
+  String get siteWeather_midday => 'Mezzogiorno';
+
+  @override
+  String get siteWeather_afternoon => 'Pomeriggio';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'Aggiornato $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'Aggiornamento non riuscito';
+
+  @override
+  String get siteWeather_unavailable => 'Previsioni non disponibili';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'Onde non disponibili';
+
+  @override
+  String get siteWeather_offshoreEstimate =>
+      'Le onde sono una stima in mare aperto.';
+
+  @override
+  String get siteWeather_credit => 'Dati meteo di Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'N';
+
+  @override
+  String get siteWeather_dir_ne => 'NE';
+
+  @override
+  String get siteWeather_dir_e => 'E';
+
+  @override
+  String get siteWeather_dir_se => 'SE';
+
+  @override
+  String get siteWeather_dir_s => 'S';
+
+  @override
+  String get siteWeather_dir_sw => 'SO';
+
+  @override
+  String get siteWeather_dir_w => 'O';
+
+  @override
+  String get siteWeather_dir_nw => 'NO';
+
+  @override
   String siteTypes_addsDiveTypes(String names) {
     return 'Aggiunge $names';
   }
@@ -75082,6 +75291,11 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get lakeMap_offline_cache_clearFailed =>
       'Alcune tessere dei laghi sono in uso e non sono state eliminate. Chiudi la mappa dei laghi e riprova.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake è in uso e non è stato possibile rimuoverlo del tutto. Chiudi la mappa dei laghi e riprova.';
+  }
 
   @override
   String lakeMap_overlay_open(String lake) {

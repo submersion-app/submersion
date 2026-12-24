@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+
 import 'package:submersion/features/lake_map/domain/terrain/tile_cut.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh.dart';
 import 'package:submersion/features/lake_map/domain/terrain/tile_mesh_pool.dart';
@@ -11,6 +12,22 @@ Uint8List ramp(int n, {int x0 = 0}) {
   for (var y = 0; y < n; y++) {
     for (var x = 0; x < n; x++) {
       final v = (x0 + x) + 32768.0;
+      final o = (y * n + x) * 4;
+      out[o] = v ~/ 256;
+      out[o + 1] = v.floor() % 256;
+      out[o + 2] = ((v - v.floor()) * 256).round();
+      out[o + 3] = 255;
+    }
+  }
+  return out;
+}
+
+/// Terrarium RGBA, [n] x [n], elevation from [at] (x east, y south).
+Uint8List field(int n, double Function(int x, int y) at) {
+  final out = Uint8List(n * n * 4);
+  for (var y = 0; y < n; y++) {
+    for (var x = 0; x < n; x++) {
+      final v = at(x, y) + 32768.0;
       final o = (y * n + x) * 4;
       out[o] = v ~/ 256;
       out[o + 1] = v.floor() % 256;
@@ -55,6 +72,29 @@ TileMeshData build(Uint8List rgba, int size, {int pad = 0}) =>
     buildTileMesh(job(rgba, size, pad: pad));
 
 void main() {
+  group('a tile with too little data for a triangle', () {
+    // A coarse tile samples 64 cells across 256 pixels: a narrow strip of
+    // survey pixels gives no complete cell, and so no triangle. It must
+    // still say it holds data, so the finer tiles that can draw the strip
+    // are loaded (PR review).
+    test('says it has data when a strip of pixels has some', () {
+      final rgba = flat(256, double.nan);
+      final strip = flat(1, 400);
+      for (var y = 0; y < 256; y++) {
+        rgba.setRange((y * 256 + 100) * 4, (y * 256 + 101) * 4, strip);
+      }
+      final mesh = build(rgba, 256);
+      expect(mesh.isEmpty, isTrue);
+      expect(mesh.hasData, isTrue);
+    });
+
+    test('says it has none when no pixel has any', () {
+      final mesh = build(flat(256, double.nan), 256);
+      expect(mesh.isEmpty, isTrue);
+      expect(mesh.hasData, isFalse);
+    });
+  });
+
   test('padded cut-out meets its neighbour without a height step', () {
     // Parent columns 63..128: the second quarter (64..127) plus one border
     // pixel each side, as the streamer cuts a tile two levels down.
@@ -78,6 +118,17 @@ void main() {
     expect(tile.isEmpty, isTrue);
     expect(tile.minY, 0);
     expect(tile.maxY, 0);
+  });
+
+  test('a transparent pixel is no data, whatever its colour', () {
+    // The bathymetry grid skips such pixels of the same archive; meshed,
+    // they became opaque ground and drew a water surface over it.
+    final rgba = flat(16, -10);
+    for (var i = 3; i < rgba.length; i += 4) {
+      rgba[i] = 0;
+    }
+    final tile = build(rgba, 16);
+    expect(tile.isEmpty, isTrue);
   });
 
   test('a lake bed gets a water surface, dry land does not', () {
@@ -123,6 +174,66 @@ void main() {
     expect(at(-0.25, 3).waterIndices, isEmpty);
     expect(at(-0.5, 3).waterIndices, isNotEmpty);
     expect(at(-0.5, 0.5).waterIndices, isNotEmpty);
+  });
+
+  test('a border vertex is lit like the interior: no seam at the edge', () {
+    // A padded ramp rising evenly to the east: every vertex has the same
+    // slope, the ones on the tile border included.
+    final tile = build(ramp(34, x0: -1), 34, pad: 1);
+    final g = tile.gridSize;
+    double tiltAt(int ix) => tile.normals[((g ~/ 2) * g + ix) * 3];
+    final inner = tiltAt(g ~/ 2);
+    expect(inner, lessThan(-0.1)); // tilted away from the rising east
+    expect(tiltAt(0), closeTo(inner, 1e-6));
+    expect(tiltAt(g - 1), closeTo(inner, 1e-6));
+  });
+
+  group('baked texture', () {
+    // Land far above the water has one colour, so only the shading varies.
+    int shadeAt(Uint8List rgba, int n, int x, int y) {
+      final tile = buildTileMesh(job(rgba, n, resolution: 8));
+      return tile.texture[(y * tile.textureSize + x) * 4];
+    }
+
+    test('a border texel is shaded like the interior', () {
+      final rgba = field(64, (x, y) => 2000.0 + x);
+      expect(shadeAt(rgba, 64, 0, 32), shadeAt(rgba, 64, 32, 32));
+      expect(shadeAt(rgba, 64, 63, 32), shadeAt(rgba, 64, 32, 32));
+      expect(shadeAt(rgba, 64, 32, 0), shadeAt(rgba, 64, 32, 32));
+    });
+
+    test('the light comes from the north-west', () {
+      int shade(double Function(int x, int y) at) =>
+          shadeAt(field(32, at), 32, 16, 16);
+      final facingWest = shade((x, y) => 2000.0 + x); // rises to the east
+      final facingEast = shade((x, y) => 2100.0 - x);
+      final facingNorth = shade((x, y) => 2000.0 + y); // rises to the south
+      final facingSouth = shade((x, y) => 2100.0 - y);
+      expect(facingWest, greaterThan(facingEast));
+      expect(facingNorth, greaterThan(facingSouth));
+    });
+  });
+
+  test('skirts deepen with the vertical exaggeration', () {
+    double skirtDepth(double exaggeration) {
+      final tile = buildTileMesh(
+        TileMeshJob(
+          rgba: flat(8, 10),
+          size: 8,
+          groundSize: 100,
+          resolution: 4,
+          waterLevel: 0,
+          exaggeration: exaggeration,
+          zoom: 19,
+        ),
+      );
+      // The first skirt vertex hangs below grid vertex 0.
+      const gridVertices = 5 * 5;
+      return tile.positions[1] - tile.positions[gridVertices * 3 + 1];
+    }
+
+    expect(skirtDepth(1), closeTo(25, 1e-6)); // one cell of 100 m / 4
+    expect(skirtDepth(3), closeTo(75, 1e-6));
   });
 
   test('every index points at an existing vertex, skirts included', () {
@@ -205,6 +316,48 @@ void main() {
 
   test('a pool needs at least one worker', () async {
     await expectLater(TileMeshPool.start(0), throwsArgumentError);
+  });
+
+  test('a worker that dies is replaced, and a job waits for it', () async {
+    // Unreplaced, a one-worker pool refused every later build.
+    final pool = await TileMeshPool.start(1);
+    addTearDown(pool.close);
+    await pool.debugKillWorker(0);
+    final tile = await pool.run(job(ramp(16), 16, resolution: 4));
+    expect(tile.isEmpty, isFalse);
+  });
+
+  test('workers are replaced only up to the limit', () async {
+    final pool = await TileMeshPool.start(1, maxRespawns: 0);
+    addTearDown(pool.close);
+    await pool.debugKillWorker(0);
+    await expectLater(pool.run(job(ramp(8), 8)), throwsStateError);
+  });
+
+  test('a replacement that dies at start-up fails jobs, not hangs', () async {
+    // Its spawn waited for a handshake that never came, so a job waiting
+    // for the replacement waited for good.
+    final pool = await TileMeshPool.start(1);
+    addTearDown(pool.close);
+    pool.debugReplacementsDieAtStart = true;
+    await pool.debugKillWorker(0);
+    await expectLater(
+      pool.run(job(ramp(8), 8)).timeout(const Duration(seconds: 20)),
+      throwsStateError,
+    );
+  });
+
+  test('a replacement that failed to start is tried again', () async {
+    // Out of memory at start-up passes: left dead in its slot, a one-worker
+    // pool refused every later build with respawns still to spare.
+    final pool = await TileMeshPool.start(1);
+    addTearDown(pool.close);
+    pool.debugReplacementsDieAtStart = true;
+    await pool.debugKillWorker(0);
+    await expectLater(pool.run(job(ramp(8), 8)), throwsStateError);
+    pool.debugReplacementsDieAtStart = false;
+    final tile = await pool.run(job(ramp(16), 16, resolution: 4));
+    expect(tile.isEmpty, isFalse);
   });
 
   test('a closed pool refuses new jobs', () async {

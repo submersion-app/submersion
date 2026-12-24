@@ -7,13 +7,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:path/path.dart' as p;
 
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_offline_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
 import 'package:submersion/features/lake_map/data/lake_pack_coverage_store.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 
 final _manifestUrl = Uri.parse('https://example.org/v0/manifest.json');
 final _outlinesUrl = Uri.parse('https://example.org/v0/outlines.geojson');
@@ -89,6 +94,15 @@ Future<http.Response> Function(http.Request) _publishing(String id) {
       : http.Response.bytes(manifest, 200);
 }
 
+/// Offline lakes in a folder that cannot be listed.
+class _UnreadableOfflineStore extends LakeOfflineStore {
+  _UnreadableOfflineStore(super.root);
+
+  @override
+  Future<LakePackManifest?> offlineManifest() async =>
+      throw const FileSystemException('denied');
+}
+
 void main() {
   late Directory temp;
 
@@ -115,9 +129,12 @@ void main() {
     Future<http.Response> Function(http.Request) host, {
     Duration retryInterval = const Duration(minutes: 10),
     Duration recheckInterval = const Duration(days: 1),
+    LakeOfflineStore? offline,
   }) {
     final c = ProviderContainer(
       overrides: [
+        // The real store would reach the device's cache folder.
+        lakeOfflineStoreProvider.overrideWith((ref) async => offline),
         lakePackClientProvider.overrideWithValue(
           LakePackClient(client: MockClient(host), url: _manifestUrl),
         ),
@@ -204,6 +221,23 @@ void main() {
     expect(requests, 1);
   });
 
+  test('a retry the diver asked for skips the interval', () async {
+    var calls = 0;
+    final publishing = _publishing('ch-a');
+    final c = container((req) async {
+      if (calls++ == 0) throw http.ClientException('offline');
+      return publishing(req);
+    });
+    await c.read(lakeLocatorProvider.future);
+    final notifier = c.read(lakeLocatorProvider.notifier);
+    expect(notifier.lastFetchFailed, isFalse);
+    await notifier.refresh();
+    expect(notifier.lastFetchFailed, isTrue);
+    await notifier.refresh(retryNow: true);
+    expect(knownWater(c), 'ch-a');
+    expect(notifier.lastFetchFailed, isFalse);
+  });
+
   test('an answered release is not asked for again within a day', () async {
     var manifests = 0;
     final publishing = _publishing('ch-a');
@@ -275,6 +309,23 @@ void main() {
       );
     },
   );
+
+  test('a retry the diver asked for tries again after a refusal', () async {
+    // The proxy that refused may be gone: another network, or signed in.
+    var calls = 0;
+    final publishing = _publishing('ch-a');
+    final c = container((req) async {
+      if (calls++ == 0) return http.Response('', 403);
+      return publishing(req);
+    });
+    await c.read(lakeLocatorProvider.future);
+    final notifier = c.read(lakeLocatorProvider.notifier);
+    await notifier.refresh(retryNow: true);
+    expect(notifier.lastFetchFailed, isTrue);
+    await notifier.refresh(retryNow: true);
+    expect(knownWater(c), 'ch-a');
+    expect(notifier.lastFetchFailed, isFalse);
+  });
 
   test('nothing published twice forgets the kept coverage', () async {
     await keep('ch-kept');
@@ -354,6 +405,26 @@ void main() {
       expect(knownWater(c), 'ch-new');
     });
 
+    test('quick retries of the diver do not end the wait', () async {
+      // Two misses seconds apart say no more than one: the release is found
+      // missing for as long as the upload takes.
+      final publishing = _publishing('ch-new');
+      var uploading = true;
+      final c = container(
+        (req) async => uploading ? http.Response('', 404) : publishing(req),
+      );
+      await c.read(lakeLocatorProvider.future);
+      final notifier = c.read(lakeLocatorProvider.notifier);
+      for (var i = 0; i < 3; i++) {
+        await notifier.refresh(retryNow: true);
+        expect(notifier.lastFetchFailed, isTrue, reason: 'retry $i');
+      }
+      uploading = false;
+      await notifier.refresh(retryNow: true);
+      expect(knownWater(c), 'ch-new');
+      expect(notifier.lastFetchFailed, isFalse);
+    });
+
     test('a release in between starts the count again', () async {
       await keep('ch-kept');
       Future<http.Response> absent(http.Request req) async =>
@@ -393,6 +464,89 @@ void main() {
     expect(LakePackCoverage.locator, isNull);
   });
 
+  group('lakes downloaded for offline use, without a lake list', () {
+    /// An offline store that holds lake [id], as an earlier run left it.
+    Future<LakeOfflineStore> holding(String id) async {
+      final store = LakeOfflineStore(
+        Directory(p.join(temp.path, 'offline')),
+        client: MockClient((req) async => http.Response.bytes([1], 206)),
+      );
+      addTearDown(store.close);
+      final manifest = LakePackManifest.parse(_manifest(id, _outlines(id)));
+      await store.download(manifest.waters.single, manifest: manifest);
+      return store;
+    }
+
+    /// The lakes the screens list, once the check for a release is over.
+    Future<Iterable<String>?> shown(ProviderContainer c) async {
+      final screen = c.listen(lakeScreenManifestProvider, (_, _) {});
+      addTearDown(screen.close);
+      final manifest = await c.read(lakeScreenManifestProvider.future);
+      return manifest?.waters.map((w) => w.id);
+    }
+
+    test(
+      'stay listed and removable when the list has a newer format',
+      () async {
+        await keep('ch-kept');
+        final store = await holding('ch-kept');
+        final newer = jsonEncode({
+          ...jsonDecode(_manifest('ch-kept', _outlines('ch-kept'))) as Map,
+          'schemaVersion': 99,
+        });
+        final c = container(
+          (req) async => http.Response.bytes(utf8.encode(newer), 200),
+          offline: store,
+        );
+        await c.read(lakeLocatorProvider.future);
+        await c.read(lakeLocatorProvider.notifier).refresh();
+        expect(c.read(lakeLocatorProvider).value, isNull, reason: 'forgotten');
+        expect(await shown(c), ['ch-kept']);
+        final lakes = c.listen(lakeOfflineLakesProvider, (_, _) {});
+        addTearDown(lakes.close);
+        expect(await c.read(lakeOfflineLakesProvider.future), {
+          'ch-kept': LakeOfflineState.current,
+        });
+        expect(
+          await store.copyOf('ch-kept'),
+          isNotNull,
+          reason: 'the sweep of dropped lakes leaves it alone',
+        );
+      },
+    );
+
+    test('are listed when the pack cannot be reached', () async {
+      final c = container(
+        (req) async => throw http.ClientException('offline'),
+        offline: await holding('ch-kept'),
+      );
+      expect(await shown(c), ['ch-kept']);
+    });
+
+    test('give way to the release as soon as it is fetched', () async {
+      final publishing = _publishing('ch-new');
+      var offline = true;
+      final c = container(
+        (req) async =>
+            offline ? throw http.ClientException('offline') : publishing(req),
+        retryInterval: Duration.zero,
+        offline: await holding('ch-kept'),
+      );
+      expect(await shown(c), ['ch-kept']);
+      offline = false;
+      await c.read(lakeLocatorProvider.notifier).refresh();
+      expect(await shown(c), ['ch-new']);
+    });
+
+    test('that cannot be listed leave the failed check an error', () async {
+      final c = container(
+        (req) async => throw http.ClientException('offline'),
+        offline: _UnreadableOfflineStore(temp),
+      );
+      await expectLater(shown(c), throwsA(isA<LakePackException>()));
+    });
+  });
+
   group('the manifest the lake map shows', () {
     String? shown(LakePackManifest? m) => m?.waters.single.id;
 
@@ -411,6 +565,9 @@ void main() {
       final screen = c.listen(lakePackManifestProvider, (_, _) {});
       addTearDown(screen.close);
       expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-a');
+      // The release is shown before it is kept: let the save finish before
+      // the folder goes (Windows does not delete a file still open).
+      await c.read(lakeLocatorProvider.notifier).refresh();
     });
 
     test('with nothing known, a failed check is an error a retry clears at '
@@ -436,29 +593,57 @@ void main() {
       );
       expect(calls, 1);
       // What the retry button does.
-      unawaited(c.read(lakeLocatorProvider.notifier).retry());
+      final retried = c
+          .read(lakeLocatorProvider.notifier)
+          .refresh(retryNow: true);
       c.invalidate(lakePackManifestProvider);
       expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-a');
+      // The release is shown before it is kept: let the save finish before
+      // the folder goes (Windows does not delete a file still open).
+      await retried;
     });
 
-    test('nothing published is no error', () async {
-      final c = container((req) async => http.Response('', 404));
+    test('with nothing known, a refused check is an error a retry asks '
+        'again at once', () async {
+      var calls = 0;
+      final publishing = _publishing('ch-a');
+      final c = container((req) async {
+        if (calls++ == 0) return http.Response('', 403);
+        return publishing(req);
+      });
       final screen = c.listen(lakePackManifestProvider, (_, _) {});
       addTearDown(screen.close);
-      expect(await c.read(lakePackManifestProvider.future), isNull);
-      expect(c.read(lakeLocatorProvider.notifier).lastCheckFailed, isFalse);
+      await expectLater(
+        c.read(lakePackManifestProvider.future),
+        throwsA(isA<LakePackException>()),
+      );
+      expect(c.read(lakeLocatorProvider.notifier).lastFetchFailed, isTrue);
+      // A refusal waits for the daily recheck, so only the diver's own retry
+      // asks again today.
+      final retried = c
+          .read(lakeLocatorProvider.notifier)
+          .refresh(retryNow: true);
+      c.invalidate(lakePackManifestProvider);
+      expect(shown(await c.read(lakePackManifestProvider.future)), 'ch-a');
+      await retried;
+      expect(calls, greaterThan(1));
+      expect(c.read(lakeLocatorProvider.notifier).lastFetchFailed, isFalse);
     });
-  });
 
-  test('only a release fetched in this run counts as published', () async {
-    await keep('ch-a');
-    final c = container(_publishing('ch-a'));
-    final kept = (await c.read(lakeLocatorProvider.future))!.manifest;
-    final notifier = c.read(lakeLocatorProvider.notifier);
-    expect(notifier.isFetched(kept), isFalse, reason: 'from an earlier run');
-    await notifier.refresh();
-    final fetched = c.read(lakeLocatorProvider).value!.manifest;
-    expect(notifier.isFetched(fetched), isTrue);
-    expect(notifier.isFetched(kept), isFalse);
+    test('a release found missing is an error first, since it may be '
+        'uploading, and then nothing published', () async {
+      final c = container(
+        (req) async => http.Response('', 404),
+        retryInterval: Duration.zero,
+      );
+      final screen = c.listen(lakePackManifestProvider, (_, _) {});
+      addTearDown(screen.close);
+      await expectLater(
+        c.read(lakePackManifestProvider.future),
+        throwsA(isA<LakePackException>()),
+      );
+      c.invalidate(lakePackManifestProvider);
+      expect(await c.read(lakePackManifestProvider.future), isNull);
+    });
   });
 }

@@ -122,10 +122,13 @@ fragment {
     vec3 gentle = SRGBToLinear(tex.rgb);
     float mode = material_params.imagery_mode;
     bool photo = mode > 0.5 && (mode < 1.5 || depth <= 0.0);
-    if (photo) {
+    // Sampled under `mode` alone, which is the same for every pixel: inside
+    // a branch on the depth, neighbouring pixels at the shore would part
+    // ways, and the mipmap level picked from their difference is undefined.
+    if (mode > 0.5) {
       vec4 rect = material_params.imagery_rect;
       vec3 img = SRGBToLinear(texture(imagery_texture, rect.xy + GetUV0() * rect.z).rgb);
-      gentle = img * (0.8 + 0.35 * shade);
+      if (photo) gentle = img * (0.8 + 0.35 * shade);
     }
 
     float w = 1.0 - smoothstep(material_params.steep_to, material_params.steep_from, n.y);

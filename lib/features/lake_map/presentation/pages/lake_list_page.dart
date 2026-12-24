@@ -3,11 +3,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
-import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_country_groups.dart';
 import 'package:submersion/features/lake_map/presentation/lake_country_name.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_list_folds_provider.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/collapsible_group_header.dart';
@@ -22,27 +22,31 @@ class LakeListPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
-    final manifest = ref.watch(lakePackManifestProvider);
+    final manifest = ref.watch(lakeScreenManifestProvider);
     return Scaffold(
       appBar: AppBar(title: Text(l10n.lakeMap_lakes_title)),
-      body: manifest.when(
-        loading: () => const Center(child: CircularProgressIndicator()),
-        error: (_, _) => LakeMapMessage(
-          text: l10n.lakeMap_error_load,
-          onRetry: () => retryLakePackManifest(ref),
-        ),
-        data: (manifest) {
-          if (manifest == null || manifest.waters.isEmpty) {
-            return LakeMapMessage(text: l10n.lakeMap_error_noPack);
-          }
-          final language = Localizations.localeOf(context).languageCode;
-          return _LakeCountryList(
-            groups: groupLakesByCountry(
-              manifest.waters,
-              (code) => lakeCountryName(code, language),
+      // The list stays while the background check reloads it, and a retry
+      // shows the spinner although it still holds the old error.
+      body: manifest.hasValue
+          ? _lakes(context, manifest.value)
+          : manifest.isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : LakeMapMessage(
+              text: l10n.lakeMap_error_load,
+              onRetry: () => ref.invalidate(lakeScreenManifestProvider),
             ),
-          );
-        },
+    );
+  }
+
+  Widget _lakes(BuildContext context, LakePackManifest? manifest) {
+    if (manifest == null || manifest.waters.isEmpty) {
+      return LakeMapMessage(text: context.l10n.lakeMap_error_noPack);
+    }
+    final language = Localizations.localeOf(context).languageCode;
+    return _LakeCountryList(
+      groups: groupLakesByCountry(
+        manifest.waters,
+        (code) => lakeCountryName(code, language),
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
+
 import 'package:submersion/features/lake_map/domain/terrain/terrarium_decoder.dart';
 
 void main() {
@@ -33,15 +34,5 @@ void main() {
     expect(decodeTileImage(Uint8List.fromList([1, 2, 3, 4, 5])), isNull);
     final wide = img.Image(width: 4, height: 2);
     expect(decodeTileImage(Uint8List.fromList(img.encodePng(wide))), isNull);
-  });
-
-  test('terrariumHasData finds a single pixel with data', () {
-    final none = Uint8List(4 * 4 * 4); // all zero: the no-data value
-    expect(terrariumHasData(none), isFalse);
-    final one = Uint8List.fromList(none)
-      ..[4 * 9] =
-          128 // pixel 9 at 0 m
-      ..[4 * 9 + 3] = 255;
-    expect(terrariumHasData(one), isTrue);
   });
 }

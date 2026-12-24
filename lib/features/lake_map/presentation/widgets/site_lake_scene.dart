@@ -6,18 +6,20 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/core/providers/async_value_extensions.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/presentation/scene_overlay.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_feature.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
-import 'package:submersion/features/lake_map/domain/services/lake_water_to_read.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_retry.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_marker_layer.dart';
 import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
@@ -72,15 +74,6 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
   double? _exaggeration;
   Timer? _settle;
 
-  /// Bumped by the retry after a terrain that failed to load: part of the
-  /// view's key, so the view starts over.
-  int _attempt = 0;
-
-  void _retry() => setState(() {
-    _attempt++;
-    _status = LakeViewStatus.starting;
-  });
-
   @override
   void dispose() {
     _settle?.cancel();
@@ -126,18 +119,19 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     final repositoryAsync = ref.watch(lakeTileRepositoryProvider);
     final overlay = overlayAsync.value;
     final repository = repositoryAsync.value;
-    if (overlayAsync.hasError || repositoryAsync.hasError) {
+    // Only with nothing to draw: a reload that fails keeps the last value,
+    // and the message would tear the running view down, its camera and
+    // every loaded tile with it.
+    if ((overlay == null && overlayAsync.hasError) ||
+        (repository == null && repositoryAsync.hasError)) {
       return LakeMapMessage(
         text: l10n.lakeMap_error_load,
         onRetry: () {
-          // Reload only what failed, down to its source (as the lake map
-          // page does): the repository waits on the cache and the offline
-          // store, so reloading it alone brings their error back, and
-          // reloading it for an overlay error would close the readers other
-          // views still use.
           if (overlayAsync.hasError) {
-            ref.invalidate(lakeSiteOverlayProvider(request));
+            retryLakeSiteOverlay(ref, request, waterId: widget.water.id);
           }
+          // Down to its source: the repository waits on the cache and the
+          // offline store, and an error there would come back unchanged.
           if (repositoryAsync.hasError) {
             ref
               ..invalidate(lakeTileCacheProvider)
@@ -147,7 +141,12 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
         },
       );
     }
-    if (overlay == null || repository == null) {
+    // A copy downloaded for offline use is read instead of the published
+    // archive, whatever its revision, and drawn with its own box, zoom range
+    // and water level. Waited for: the view would read over the network
+    // first, or start over and lose the camera once the copy is known.
+    final copy = ref.watch(offlineLakeCopyProvider(widget.water.id));
+    if (overlay == null || repository == null || !copy.hasSettled) {
       return const Center(child: CircularProgressIndicator());
     }
 
@@ -162,7 +161,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
         (s) => s.seascapeVerticalExaggerationOverrides[widget.siteId],
       ),
     );
-    final exaggeration = _settledExaggeration(override ?? 1.0);
+    final exaggeration = _settledExaggeration(lakeExaggerationOf(override));
     final look = LakeTerrainLook.from(
       appearance,
       contours: widget.visible.contains(SceneOverlay.contours),
@@ -176,9 +175,8 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     final paths = [...overlay.paths, ?active];
     final manifest = ref.watch(lakePackManifestProvider).value;
     final water = widget.water;
-    // A revision downloaded for offline use still opens the lake offline.
-    final read = lakeWaterToRead(water, ref.watch(offlineLakesProvider).value);
-    final staticMarkers = _markers(overlay);
+    final read = copy.value?.waters.single ?? water;
+    final staticMarkers = _markers(overlay, paths);
     final imagery = ref.watch(lakeImageryClientProvider);
 
     return Stack(
@@ -190,11 +188,11 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
             final diver = active?.pointAt(scrub);
             return LakeTerrainView(
               key: ValueKey(
-                'siteLake_${water.id}_${read.asset.sha256}_${exaggeration}_'
-                '$_attempt',
+                'siteLake_${water.id}_${read.asset.sha256}_$exaggeration',
               ),
-              water: water,
+              water: read,
               readTile: (z, x, y) => repository.tile(read, z, x, y),
+              rejectTile: (z, x, y) => repository.forget(read, z, x, y),
               pool: ref.read(lakeMeshPoolProvider.future),
               controls: ref.watch(lakeMapControlsNotifierProvider),
               focus: LakeOverlayPoint(
@@ -226,41 +224,76 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
               insideScrollingPage: widget.insideScrollingPage,
               markerBuilder: (context, marker) =>
                   _marker(context, marker, overlay.features),
+              onFeatureTap: (marker) => _openFeature(marker, overlay.features),
             );
           },
         ),
         if (_status == LakeViewStatus.starting)
           const Center(child: CircularProgressIndicator()),
-        // Over the blank scene, which keeps retrying underneath and takes
-        // the message away when a tile arrives.
-        if (_status == LakeViewStatus.failed)
-          LakeMapMessage(
-            text: l10n.lakeMap_error_load,
-            onRetry: _retry,
-            opaque: true,
-          ),
-        if (_status == LakeViewStatus.ready) ...[
-          Positioned(
-            right: Spacing.s8,
-            bottom: Spacing.s8,
-            child: LakeMapLegend(deepestMeters: look.legendDeepestMeters),
-          ),
+        // The legend above the credit, so a long credit on a narrow card
+        // wraps under it instead of running beneath it.
+        if (_status == LakeViewStatus.ready)
           Positioned(
             left: Spacing.s8,
+            right: Spacing.s8,
             bottom: Spacing.s8,
-            child: LakeMapAttribution(
-              sources: manifest == null
-                  ? const <LakeSource>[]
-                  : lakeSourcesOf(manifest, water),
-              imageryCredit: look.wantsImagery ? imagery?.attribution : null,
+            // Clear of a notch in landscape where the view fills the screen;
+            // the card of a scrolling page is not at its edges.
+            // Touches and the wheel go through to the terrain, as on the
+            // full lake map.
+            child: IgnorePointer(
+              child: SafeArea(
+                left: !widget.insideScrollingPage,
+                right: !widget.insideScrollingPage,
+                top: false,
+                bottom: false,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    LakeMapLegend(
+                      deepestMeters: look.legendDeepestMeters,
+                      bands: look.rampBands,
+                    ),
+                    const SizedBox(height: Spacing.s4),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: LakeMapAttribution(
+                        sources: lakeCreditOf(
+                          water,
+                          published: manifest,
+                          copy: copy.value,
+                        ),
+                        imageryCredit: look.wantsImagery
+                            ? imagery?.attribution
+                            : null,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
-        ],
       ],
     );
   }
 
-  List<LakeMarker> _markers(LakeSiteOverlay overlay) => [
+  List<LakeMarker> _markers(
+    LakeSiteOverlay overlay,
+    List<LakeOverlayPath> paths,
+  ) => [
+    // First, so a name or a glyph is never hidden behind a dot.
+    if (widget.visible.contains(SceneOverlay.markers))
+      for (final path in paths)
+        for (final (i, marker) in path.markers.indexed)
+          LakeMarker(
+            id: '${path.id}#$i',
+            label: marker.label,
+            longitude: marker.point.longitude,
+            latitude: marker.point.latitude,
+            depthMeters: marker.point.depthMeters,
+            kind: LakeMarkerKind.pathMarker,
+          ),
     if (widget.visible.contains(SceneOverlay.markers))
       for (final site in overlay.sites)
         if (site.location case final location?)
@@ -278,10 +311,16 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
           label: feature.name,
           longitude: feature.longitude,
           latitude: feature.latitude,
-          depthMeters: feature.depthMeters ?? 0,
+          depthMeters: feature.depthMeters,
           kind: LakeMarkerKind.feature,
         ),
   ];
+
+  void _openFeature(LakeMarker marker, List<SiteFeature> features) {
+    final feature = features.where((f) => f.id == marker.id).firstOrNull;
+    if (feature == null) return;
+    unawaited(showSiteFeatureInfoSheet(context, ref, feature));
+  }
 
   Widget _marker(
     BuildContext context,
@@ -304,44 +343,67 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
           button: true,
           label: marker.label,
           child: GestureDetector(
-            onTap: feature == null
-                ? null
-                : () => showSiteFeatureInfoSheet(context, ref, feature),
+            onTap: () => _openFeature(marker, features),
             child: SiteFeatureGlyph(
               typeName: feature?.typeName ?? '',
-              size: 16,
+              size: LakeMarkerLayer.featureIconSize,
             ),
           ),
         );
+      case LakeMarkerKind.pathMarker:
+        // The colours a route's markers have on its 2D map.
+        final scheme = Theme.of(context).colorScheme;
+        return Semantics(
+          label: marker.label,
+          child: _Dot(
+            key: ValueKey('lakePathMarker_${marker.id}'),
+            size: 10,
+            color: scheme.tertiary,
+            edge: scheme.onTertiary,
+          ),
+        );
       case LakeMarkerKind.diver:
-        return const _DiverDot();
+        final scheme = Theme.of(context).colorScheme;
+        return _Dot(
+          key: const ValueKey('lakeDiverMarker'),
+          size: 14,
+          color: scheme.error,
+          edge: scheme.surface,
+        );
     }
   }
 }
 
-/// The diver's position while a dive is played back.
-class _DiverDot extends StatelessWidget {
-  const _DiverDot();
+/// A spot on a path: the diver's position while a dive is played back, or a
+/// marker set along a route. Nothing to tap, so a touch passes through to
+/// what lies under it.
+class _Dot extends StatelessWidget {
+  const _Dot({
+    super.key,
+    required this.size,
+    required this.color,
+    required this.edge,
+  });
 
-  static const double _size = 14;
+  final double size;
+  final Color color;
+  final Color edge;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Transform.translate(
+  Widget build(BuildContext context) => IgnorePointer(
+    child: Transform.translate(
       // The view puts a marker's bottom on its spot: half a dot down
       // centres the dot there.
-      offset: const Offset(0, _size / 2),
+      offset: Offset(0, size / 2),
       child: Container(
-        key: const ValueKey('lakeDiverMarker'),
-        width: _size,
-        height: _size,
+        width: size,
+        height: size,
         decoration: BoxDecoration(
-          color: scheme.error,
+          color: color,
           shape: BoxShape.circle,
-          border: Border.all(color: scheme.surface, width: 2),
+          border: Border.all(color: edge, width: 2),
         ),
       ),
-    );
-  }
+    ),
+  );
 }

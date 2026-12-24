@@ -28,7 +28,6 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_con
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
 import 'package:submersion/features/site_scape/presentation/path_provenance_chip.dart';
-import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
@@ -56,23 +55,13 @@ import 'package:submersion/l10n/l10n_extension.dart';
 ///   self-contained implementation (own terrain fetch centered on the
 ///   dive's own entry fix, no markers/features/LOD -- there is no site
 ///   record to hang those on).
-class SpatialSitePage extends ConsumerStatefulWidget {
+class SpatialSitePage extends ConsumerWidget {
   final String diveId;
 
   const SpatialSitePage({super.key, required this.diveId});
 
   @override
-  ConsumerState<SpatialSitePage> createState() => _SpatialSitePageState();
-}
-
-class _SpatialSitePageState extends ConsumerState<SpatialSitePage> {
-  /// The site and lake (with its revision) whose lake terrain could not be
-  /// read on this page.
-  String? _failedLake;
-
-  @override
-  Widget build(BuildContext context) {
-    final diveId = widget.diveId;
+  Widget build(BuildContext context, WidgetRef ref) {
     final diveAsync = ref.watch(diveProvider(diveId));
     // Waits for the dive to resolve rather than reading .valueOrNull before
     // routing: that would read as "no site" while still loading and start
@@ -89,9 +78,15 @@ class _SpatialSitePageState extends ConsumerState<SpatialSitePage> {
     if (siteId == null) {
       return _DiveSeascapeStandalone(diveId: diveId);
     }
+    final pane = Scaffold(
+      appBar: AppBar(title: Text(context.l10n.dive3d_spatial_title)),
+      body: SiteTerrainPane(
+        siteId: siteId,
+        playbackContext: DivePlaybackContext(diveId),
+      ),
+    );
     // A device that cannot draw the lake keeps the rule below: the pane
     // would fall back to a seascape that may have no data for the dive.
-    LakeWater? lake;
     if (ref.watch(lakeMapOfferedProvider) &&
         !ref.watch(lakeRendererUnsupportedProvider)) {
       final lakeAsync = ref.watch(siteLakeProvider(siteId));
@@ -101,39 +96,14 @@ class _SpatialSitePageState extends ConsumerState<SpatialSitePage> {
           body: const Center(child: CircularProgressIndicator()),
         );
       }
-      lake = lakeAsync.valueOrNull;
-    }
-    final lakeKey = lake == null
-        ? null
-        : '$siteId|${lake.id}|${lake.asset.sha256}';
-    final pane = Scaffold(
-      appBar: AppBar(title: Text(context.l10n.dive3d_spatial_title)),
-      body: SiteTerrainPane(
-        siteId: siteId,
-        playbackContext: DivePlaybackContext(diveId),
-        onLakeFailed: lakeKey == null
-            ? null
-            : (failed) {
-                if (mounted && (_failedLake == lakeKey) != failed) {
-                  setState(() => _failedLake = failed ? lakeKey : null);
-                }
-              },
-      ),
-    );
-    if (lake != null) {
-      if (_failedLake != lakeKey) return pane;
-      // The lake's terrain cannot be read: the pane hands over to the
-      // site's seascape when that has terrain, and keeps the lake's own
-      // message while it loads. Without it, the standalone view below still
-      // shows the dive's path.
-      final sceneAsync = ref.watch(
-        siteSeascapeProvider((siteId: siteId, isolatePaths: true)),
-      );
-      if (!sceneAsync.hasSettled ||
-          sceneAsync.valueOrNull is SiteSeascapeReady) {
+      // The value kept through a reload (its site or the pack changed):
+      // valueOrNull is null then, and the lake would give way to the
+      // seascape until the reload ends.
+      final lake = lakeAsync.value;
+      // A lake whose terrain could not be loaded keeps the rule below too.
+      if (lake != null && !ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
         return pane;
       }
-      return _DiveSeascapeStandalone(diveId: diveId);
     }
     // A site that cannot render terrain (no coordinates, or no bathymetry
     // reachable) would leave SiteTerrainPane showing only a message, with

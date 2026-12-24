@@ -44,6 +44,7 @@ final exempt = <String, String>{
   'lib/features/dive_import/data/repositories/health_export_record_store.dart:*':
       'which dives this device saved to Apple Health, device bookkeeping',
   'lib/features/reef/data/repositories/reef_cache_dao.dart:*': 'a cache',
+  'lib/features/weather/data/repositories/forecast_cache_dao.dart:*': 'a cache',
   'lib/features/tides/data/repositories/noaa_station_cache_repository.dart:*':
       'a cache',
   'lib/features/gps_log/data/repositories/track_geometry_cache_repository.dart:*':

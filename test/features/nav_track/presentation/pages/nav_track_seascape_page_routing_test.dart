@@ -1,10 +1,22 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/features/dive_3d/application/site_seascape_providers.dart';
 import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_context.dart';
 import 'package:submersion/features/dive_sites/presentation/providers/site_feature_providers.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
+import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/nav_track/domain/entities/nav_track.dart';
 import 'package:submersion/features/nav_track/presentation/pages/nav_track_seascape_page.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
@@ -12,6 +24,7 @@ import 'package:submersion/features/site_scape/presentation/site_terrain_pane.da
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
+import '../../../lake_map/presentation/lake_map_fixtures.dart';
 import '../../../site_scape/presentation/site_terrain_pane_test_support.dart'
     show readyState;
 
@@ -26,7 +39,21 @@ NavTrack _track({required String id, String? siteId}) => NavTrack(
   updatedAt: DateTime.utc(2026, 7, 28),
 );
 
+/// Stands in for what siteLakeProvider watches (the site, the pack):
+/// bumping it reloads the lake the way a change there does.
+class _LakeInputs extends Notifier<int> {
+  @override
+  int build() => 0;
+
+  void bump() => state++;
+}
+
+final _lakeInputs = NotifierProvider<_LakeInputs, int>(_LakeInputs.new);
+
 void main() {
+  // No Flutter GPU, at once and in every run, bundled ones included.
+  setUp(withoutFlutterGpu);
+
   testWidgets(
     'a route with a site routes to SiteTerrainPane with a nav-track playback context',
     (tester) async {
@@ -128,4 +155,127 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
     },
   );
+
+  testWidgets(
+    'a route at a site in a pack lake opens the pane without building the '
+    'seascape first',
+    (tester) async {
+      final overrides = await getBaseOverrides();
+      final temp = Directory.systemTemp.createTempSync('nav_lake_');
+      addTearDown(() => temp.deleteSync(recursive: true));
+      final water = lakeWater();
+      var seascapeBuilt = false;
+      await tester.pumpWidget(
+        testApp(
+          overrides: [
+            ...overrides,
+            lakeMapOfferedProvider.overrideWithValue(true),
+            navTrackByIdProvider(
+              't1',
+            ).overrideWith((ref) async => _track(id: 't1', siteId: 'site-1')),
+            siteLakeProvider('site-1').overrideWith((ref) async => water),
+            siteSeascapeProvider((
+              siteId: 'site-1',
+              isolatePaths: true,
+            )).overrideWith((ref) async {
+              seascapeBuilt = true;
+              return readyState();
+            }),
+            lakeSiteOverlayProvider.overrideWith(
+              (ref, request) async => LakeSiteOverlay(
+                water: water,
+                center: const GeoPoint(47.05, 9.05),
+                paths: const [],
+                sites: const [],
+                features: const [],
+              ),
+            ),
+            lakeActivePathProvider.overrideWith((ref, request) async => null),
+            lakePackManifestProvider.overrideWith(
+              (ref) async => lakeManifest(),
+            ),
+            lakeTileRepositoryProvider.overrideWith(
+              (ref) async => LakeTileRepository(cache: LakeTileCache(temp)),
+            ),
+            lakeMeshPoolProvider.overrideWith((ref) async => null),
+            offlineLakeCopyProvider.overrideWith((ref, id) async => null),
+          ],
+          child: const NavTrackSeascapePage(trackId: 't1'),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byType(SiteTerrainPane), findsOneWidget);
+      expect(find.byType(SiteLakeScene), findsOneWidget);
+      expect(seascapeBuilt, isFalse);
+    },
+  );
+
+  testWidgets('the lake stays while its lookup reloads', (tester) async {
+    final overrides = await getBaseOverrides();
+    final temp = Directory.systemTemp.createTempSync('nav_lake_reload_');
+    addTearDown(() => temp.deleteSync(recursive: true));
+    final water = lakeWater();
+    final reload = Completer<LakeWater?>();
+    addTearDown(() {
+      if (!reload.isCompleted) reload.complete(water);
+    });
+    var seascapeBuilt = false;
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          ...overrides,
+          lakeMapOfferedProvider.overrideWithValue(true),
+          navTrackByIdProvider(
+            't1',
+          ).overrideWith((ref) async => _track(id: 't1', siteId: 'site-1')),
+          siteLakeProvider('site-1').overrideWith((ref) async {
+            // The first lookup answers; the one after a change never does.
+            return ref.watch(_lakeInputs) == 0 ? water : reload.future;
+          }),
+          siteSeascapeProvider((
+            siteId: 'site-1',
+            isolatePaths: true,
+          )).overrideWith((ref) async {
+            seascapeBuilt = true;
+            return readyState();
+          }),
+          lakeSiteOverlayProvider.overrideWith(
+            (ref, request) async => LakeSiteOverlay(
+              water: water,
+              center: const GeoPoint(47.05, 9.05),
+              paths: const [],
+              sites: const [],
+              features: const [],
+            ),
+          ),
+          lakeActivePathProvider.overrideWith((ref, request) async => null),
+          lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+          lakeTileRepositoryProvider.overrideWith(
+            (ref) async => LakeTileRepository(cache: LakeTileCache(temp)),
+          ),
+          lakeMeshPoolProvider.overrideWith((ref) async => null),
+          offlineLakeCopyProvider.overrideWith((ref, id) async => null),
+        ],
+        child: const NavTrackSeascapePage(trackId: 't1'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(SiteLakeScene), findsOneWidget);
+
+    ProviderScope.containerOf(
+      tester.element(find.byType(NavTrackSeascapePage)),
+    ).read(_lakeInputs.notifier).bump();
+    // The frame the reload starts in, which is where a read of the lake
+    // that ignores the kept value would fall back. (The fixture has no
+    // terrain tiles, so a few frames later the view gives way to the
+    // seascape for that reason instead.)
+    await tester.pump();
+
+    // Still the lake, not the seascape it would fall back to.
+    expect(find.byType(SiteLakeScene), findsOneWidget);
+    expect(seascapeBuilt, isFalse);
+  });
 }
