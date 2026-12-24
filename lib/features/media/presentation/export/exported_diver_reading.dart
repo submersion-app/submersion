@@ -18,9 +18,10 @@ class ExportedDiverRead {
 }
 
 /// The name [chip] gives, as the viewer shows it: [me] for the diver's own
-/// tag, else the buddy's name; null when it would be empty.
+/// tag, else the buddy's name, trimmed; null when nothing would show, so no
+/// blank pill is burned into a file.
 String? _nameOf(MediaPersonChip chip, String me) {
-  final name = chip.tag.isMe ? me : (chip.buddyName ?? '');
+  final name = (chip.tag.isMe ? me : (chip.buddyName ?? '')).trim();
   return name.isEmpty ? null : name;
 }
 

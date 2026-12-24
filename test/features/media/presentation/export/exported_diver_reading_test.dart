@@ -117,6 +117,29 @@ void main() {
         isEmpty,
       );
     });
+
+    test('a name of only spaces is left out, a padded one trimmed', () {
+      expect(
+        exportedDiverTracks(
+          [_track('t')],
+          [_chip('c', atMs: 2000, name: '   ')],
+          me: 'Me',
+        ),
+        isEmpty,
+      );
+      expect(
+        exportedDiverTracks(
+          [_track('t')],
+          [_chip('c', atMs: 2000, name: ' Sam ')],
+          me: 'Me',
+        ).single.nameAt(2000),
+        'Sam',
+      );
+      expect(
+        exportedDiverMarks([_mark(0.1)], [_chip('c', name: ' ')], me: 'Me'),
+        isEmpty,
+      );
+    });
   });
 
   group('exportedDiverMarks', () {
