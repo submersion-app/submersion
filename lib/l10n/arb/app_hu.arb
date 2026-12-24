@@ -14756,6 +14756,8 @@
   "settings_section_trimixMixer_subtitle": "Töltőgázok, keverési körülmények és alapértelmezett számlázási beállítások",
   "settings_security_appLock": "Alkalmazászár",
   "settings_security_appLock_subtitle": "Jelszó vagy biometria szükséges az alkalmazás megnyitásához",
+  "settings_security_holdToEdit": "Nyomva tartás a szerkesztéshez",
+  "settings_security_holdToEdit_subtitle": "Egy sor vagy kártya nyomva tartása szerkesztésre nyitja meg a bejegyzést, előzetes feloldás nélkül",
   "settings_security_biometrics": "Feloldás biometriával",
   "settings_security_autoLock": "Automatikus zárolás",
   "settings_security_autoLock_immediately": "Azonnal",

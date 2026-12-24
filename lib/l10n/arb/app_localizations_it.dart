@@ -49393,6 +49393,13 @@ class AppLocalizationsIt extends AppLocalizations {
       'Richiedi la password o la biometria per aprire l\'app';
 
   @override
+  String get settings_security_holdToEdit => 'Tieni premuto per modificare';
+
+  @override
+  String get settings_security_holdToEdit_subtitle =>
+      'Tenere premuta una riga o una scheda apre il record in modifica senza sbloccarlo prima';
+
+  @override
   String get settings_security_biometrics => 'Sblocca con la biometria';
 
   @override

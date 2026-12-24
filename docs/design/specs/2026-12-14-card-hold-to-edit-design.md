@@ -83,3 +83,7 @@ keep up to date: a card that gains such an element later keeps it working.
    on a photo strip before moving charges the ring, and the move then
    cancels it, as with any long press over a scroller. Maps keep theirs,
    since `FlutterMap` has a long press of its own.
+8. **The same setting as the lists.** A card hold also skips the lock, so
+   it answers the **Hold to edit** switch in Settings > App Security from
+   #5732 (off by default) through the same `HoldToEditScope`: turned off,
+   a card behaves as on a page that offers no editing.

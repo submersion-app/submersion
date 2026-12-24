@@ -77,6 +77,20 @@ void main() {
     expect(openCards(tester), isEmpty);
   });
 
+  testWidgets('with hold to edit turned off, a full hold leaves the page '
+      'locked (issue #5732)', (tester) async {
+    await pumpFakeNotes(tester, const FakeNotePage(), holdToEdit: false);
+
+    final finger = await holdOnText(tester);
+    await tester.pump(HoldToEdit.cardHoldDelay + HoldToEdit.fillTime);
+    expect(find.byKey(HoldToEdit.ringKey), findsNothing);
+    await finger.up();
+    await tester.pumpAndSettle();
+
+    expect(find.byType(RecordEditBar), findsNothing);
+    expect(openCards(tester), isEmpty);
+  });
+
   testWidgets('a page that offers no editing shows no ring', (tester) async {
     await pumpFakeNotes(tester, const FakeNotePage(editable: false));
 

@@ -14939,6 +14939,8 @@
   "settings_section_trimixMixer_subtitle": "Füllgase, Mischbedingungen & Standardeinstellungen für die Abrechnung",
   "settings_security_appLock": "App-Sperre",
   "settings_security_appLock_subtitle": "Passwort oder Biometrie zum Öffnen der App erforderlich",
+  "settings_security_holdToEdit": "Zum Bearbeiten halten",
+  "settings_security_holdToEdit_subtitle": "Halten einer Zeile oder Karte öffnet den Eintrag zum Bearbeiten, ohne ihn vorher zu entsperren",
   "settings_security_biometrics": "Mit Biometrie entsperren",
   "settings_security_autoLock": "Automatisch sperren",
   "settings_security_autoLock_immediately": "Sofort",

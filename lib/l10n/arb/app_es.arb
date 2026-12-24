@@ -14756,6 +14756,8 @@
   "settings_section_trimixMixer_subtitle": "Gases de llenado, condiciones y valores predeterminados de facturación",
   "settings_security_appLock": "Bloqueo de la app",
   "settings_security_appLock_subtitle": "Requiere tu contraseña o biometría para abrir la app",
+  "settings_security_holdToEdit": "Mantener para editar",
+  "settings_security_holdToEdit_subtitle": "Mantener pulsada una fila o tarjeta abre el registro para editarlo sin desbloquearlo antes",
   "settings_security_biometrics": "Desbloquear con biometría",
   "settings_security_autoLock": "Bloqueo automático",
   "settings_security_autoLock_immediately": "Inmediatamente",

@@ -15,8 +15,10 @@ void main() {
     taps = 0;
   });
 
-  Widget host({bool canEdit = true}) => withHaptics(
-    MaterialApp(
+  /// [holdSetting] is the diver's "Hold to edit" setting; null leaves the
+  /// scope out, as a widget pumped on its own has none.
+  Widget host({bool canEdit = true, bool? holdSetting = true}) {
+    final app = MaterialApp(
       locale: const Locale('en'),
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
@@ -30,8 +32,13 @@ void main() {
           ],
         ),
       ),
-    ),
-  );
+    );
+    return withHaptics(
+      holdSetting == null
+          ? app
+          : HoldToEditScope(enabled: holdSetting, child: app),
+    );
+  }
 
   Finder row() => find.text('Row');
 
@@ -189,13 +196,16 @@ void main() {
     tester,
   ) async {
     final opened = <String>[];
-    Widget rowFor(String id) => MaterialApp(
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        body: HoldToEdit(
-          onEdit: () => opened.add(id),
-          child: const ListTile(title: Text('Row')),
+    Widget rowFor(String id) => HoldToEditScope(
+      enabled: true,
+      child: MaterialApp(
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: HoldToEdit(
+            onEdit: () => opened.add(id),
+            child: const ListTile(title: Text('Row')),
+          ),
         ),
       ),
     );
@@ -286,24 +296,29 @@ void main() {
     // Disposed in finally: the end-of-test handle check runs before any
     // addTearDown callback.
     final semantics = tester.ensureSemantics();
-    Widget cards({String? label}) => MaterialApp(
-      locale: const Locale('en'),
-      localizationsDelegates: AppLocalizations.localizationsDelegates,
-      supportedLocales: AppLocalizations.supportedLocales,
-      home: Scaffold(
-        body: Column(
-          children: [
-            HoldToEdit(
-              onEdit: () => edits++,
-              cardLabel: label,
-              child: const Column(children: [Text('Cozumel'), Text('Mexico')]),
-            ),
-            HoldToEdit(
-              onEdit: () {},
-              cardLabel: label == null ? null : 'Other',
-              child: const Text('Elsewhere'),
-            ),
-          ],
+    Widget cards({String? label}) => HoldToEditScope(
+      enabled: true,
+      child: MaterialApp(
+        locale: const Locale('en'),
+        localizationsDelegates: AppLocalizations.localizationsDelegates,
+        supportedLocales: AppLocalizations.supportedLocales,
+        home: Scaffold(
+          body: Column(
+            children: [
+              HoldToEdit(
+                onEdit: () => edits++,
+                cardLabel: label,
+                child: const Column(
+                  children: [Text('Cozumel'), Text('Mexico')],
+                ),
+              ),
+              HoldToEdit(
+                onEdit: () {},
+                cardLabel: label == null ? null : 'Other',
+                child: const Text('Elsewhere'),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -335,33 +350,120 @@ void main() {
     }
   });
 
+  group('the "Hold to edit" setting (off until the diver turns it on)', () {
+    Future<void> holdFull(WidgetTester tester) async {
+      final finger = await tester.startGesture(tester.getCenter(row()));
+      await tester.pump(HoldToEdit.holdDelay);
+      await tester.pump(HoldToEdit.fillTime);
+      await tester.pump();
+      await finger.up();
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('turned off, a hold shows no ring and opens nothing', (
+      tester,
+    ) async {
+      final recorded = recordHaptics();
+      await tester.pumpWidget(host(holdSetting: false));
+
+      final finger = await tester.startGesture(tester.getCenter(row()));
+      await tester.pump(HoldToEdit.holdDelay + HoldToEdit.fillTime);
+      expect(find.byKey(HoldToEdit.ringKey), findsNothing);
+      await finger.up();
+      await tester.pumpAndSettle();
+
+      expect(edits, 0);
+      expect(recorded, isNot(contains(Haptic.vibrate)));
+      expect(taps, 1, reason: 'a held row taps on release, as without hold');
+    });
+
+    testWidgets('without a scope the hold stays off', (tester) async {
+      await tester.pumpWidget(host(holdSetting: null));
+
+      await holdFull(tester);
+
+      expect(edits, 0);
+    });
+
+    testWidgets('turned off, screen readers get no Edit action', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await tester.pumpWidget(host(holdSetting: false));
+
+      final node = tester.getSemantics(row());
+      final actions = node.getSemanticsData().customSemanticsActionIds ?? [];
+      final labels = [
+        for (final id in actions) CustomSemanticsAction.getAction(id)?.label,
+      ];
+      expect(labels, isNot(contains('Edit')));
+
+      semantics.dispose();
+    });
+
+    testWidgets('turned off mid-hold, the charge drops silently', (
+      tester,
+    ) async {
+      final recorded = recordHaptics();
+      await tester.pumpWidget(host());
+
+      final finger = await tester.startGesture(tester.getCenter(row()));
+      await tester.pump(HoldToEdit.holdDelay);
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pumpWidget(host(holdSetting: false));
+      await tester.pump(HoldToEdit.fillTime);
+      await finger.up();
+      await tester.pumpAndSettle();
+
+      expect(edits, 0);
+      expect(recorded, isNot(contains(Haptic.vibrate)));
+      expect(find.byKey(HoldToEdit.ringKey), findsNothing);
+    });
+
+    testWidgets('turned on again, the hold works and the row is the same', (
+      tester,
+    ) async {
+      await tester.pumpWidget(host(holdSetting: false));
+      final before = tester.element(find.byType(ListTile));
+
+      await tester.pumpWidget(host());
+      await holdFull(tester);
+
+      expect(edits, 1);
+      expect(tester.element(find.byType(ListTile)), same(before));
+    });
+  });
+
   group('a button excluded from the hold', () {
     late int deletes;
     setUp(() => deletes = 0);
 
     Widget excludedHost() => withHaptics(
-      MaterialApp(
-        locale: const Locale('en'),
-        localizationsDelegates: AppLocalizations.localizationsDelegates,
-        supportedLocales: AppLocalizations.supportedLocales,
-        home: Scaffold(
-          body: ListView(
-            children: [
-              HoldToEdit(
-                onEdit: () => edits++,
-                child: ListTile(
-                  title: const Text('Row'),
-                  onTap: () => taps++,
-                  trailing: HoldToEditExclusion(
-                    child: IconButton(
-                      icon: const Icon(Icons.delete_outline),
-                      tooltip: 'Delete',
-                      onPressed: () => deletes++,
+      HoldToEditScope(
+        enabled: true,
+        child: MaterialApp(
+          locale: const Locale('en'),
+          localizationsDelegates: AppLocalizations.localizationsDelegates,
+          supportedLocales: AppLocalizations.supportedLocales,
+          home: Scaffold(
+            body: ListView(
+              children: [
+                HoldToEdit(
+                  onEdit: () => edits++,
+                  child: ListTile(
+                    title: const Text('Row'),
+                    onTap: () => taps++,
+                    trailing: HoldToEditExclusion(
+                      child: IconButton(
+                        icon: const Icon(Icons.delete_outline),
+                        tooltip: 'Delete',
+                        onPressed: () => deletes++,
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

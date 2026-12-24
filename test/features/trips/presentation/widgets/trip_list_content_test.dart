@@ -257,8 +257,15 @@ void main() {
         routes: [
           GoRoute(
             path: '/trips',
-            builder: (_, _) => Scaffold(
-              body: TripListContent(showAppBar: false, selectedId: selectedId),
+            // The diver has turned "Hold to edit" on.
+            builder: (_, _) => HoldToEditScope(
+              enabled: true,
+              child: Scaffold(
+                body: TripListContent(
+                  showAppBar: false,
+                  selectedId: selectedId,
+                ),
+              ),
             ),
             routes: [
               GoRoute(

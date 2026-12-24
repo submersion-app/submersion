@@ -13,6 +13,7 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_controller.
 import 'package:submersion/shared/widgets/record_editing/record_edit_host.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_tabs.dart';
 import 'package:submersion/shared/widgets/record_editing/record_satellite.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 
 /// A record small enough to show what the shared editing pieces do for any
 /// record page (issue #4527, phase 3): a parent page with two cards, and a
@@ -305,9 +306,17 @@ Widget fakeNotesApp(FakeNoteProbe probe, Widget home) => ProviderScope(
 );
 
 /// Pumps [home] over a fresh probe, and returns the probe.
-Future<FakeNoteProbe> pumpFakeNotes(WidgetTester tester, Widget home) async {
+/// [holdToEdit] is the diver's "Hold to edit" setting (issue #5732): on, as
+/// the card hold tests need it, unless a test turns it off.
+Future<FakeNoteProbe> pumpFakeNotes(
+  WidgetTester tester,
+  Widget home, {
+  bool holdToEdit = true,
+}) async {
   final probe = FakeNoteProbe();
-  await tester.pumpWidget(fakeNotesApp(probe, home));
+  await tester.pumpWidget(
+    HoldToEditScope(enabled: holdToEdit, child: fakeNotesApp(probe, home)),
+  );
   await tester.pumpAndSettle();
   return probe;
 }
