@@ -8,6 +8,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/map_track_colors.dart';
 import 'package:submersion/features/insights/domain/map/site_map_values.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/sites_layer.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_map_providers.dart';
 import 'package:submersion/features/maps/presentation/widgets/map_track_style.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -64,6 +65,9 @@ class JourneyLayer extends InsightsMapLayer {
 
   @override
   Widget buildLegend(BuildContext context) => const _JourneyLegend();
+
+  @override
+  List<LatLng>? watchFramePoints(WidgetRef ref) => watchSiteFramePoints(ref);
 }
 
 class _JourneyMapLayer extends ConsumerWidget {

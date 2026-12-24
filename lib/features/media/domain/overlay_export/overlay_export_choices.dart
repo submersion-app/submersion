@@ -44,6 +44,7 @@ class OverlayExportChoices extends Equatable {
     this.face = true,
     this.profile = true,
     this.species = true,
+    this.divers = false,
     this.size = OverlaySize.medium,
     this.resolution = ExportResolution.original,
     this.faceFraction = const Offset(1, 0),
@@ -59,6 +60,11 @@ class OverlayExportChoices extends Equatable {
   /// The species names on the animals.
   final bool species;
 
+  /// The names of the divers named in the media (issue #5887). Off until
+  /// the diver turns it on: a buddy's name goes into a shared file only by
+  /// choice.
+  final bool divers;
+
   final OverlaySize size;
 
   /// Videos only; photos keep their size.
@@ -71,6 +77,7 @@ class OverlayExportChoices extends Equatable {
     bool? face,
     bool? profile,
     bool? species,
+    bool? divers,
     OverlaySize? size,
     ExportResolution? resolution,
     Offset? faceFraction,
@@ -79,6 +86,7 @@ class OverlayExportChoices extends Equatable {
     face: face ?? this.face,
     profile: profile ?? this.profile,
     species: species ?? this.species,
+    divers: divers ?? this.divers,
     size: size ?? this.size,
     resolution: resolution ?? this.resolution,
     faceFraction: faceFraction ?? this.faceFraction,
@@ -90,6 +98,7 @@ class OverlayExportChoices extends Equatable {
     face,
     profile,
     species,
+    divers,
     size,
     resolution,
     faceFraction,

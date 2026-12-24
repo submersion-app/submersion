@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
@@ -10,9 +11,11 @@ import 'package:submersion/features/equipment/domain/constants/equipment_attribu
 import 'package:submersion/features/equipment/domain/constants/equipment_fitting.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/services/first_stage_specs.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_pick.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_first_stage_sitting.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_ownership_end_field.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_status_change.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
@@ -20,6 +23,9 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_p
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_owned_for.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_attribute_form_section.dart';
+import 'package:submersion/features/equipment/presentation/widgets/first_stage_move_sheet.dart';
+import 'package:submersion/features/equipment/presentation/widgets/first_stage_specs_section.dart';
+import 'package:submersion/features/equipment/presentation/widgets/first_stages_builder.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_name_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_offer_line.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_value_estimate_line.dart';
@@ -175,6 +181,17 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
   void _attributeCleared(String key) =>
       _session.set(gearAttributeField(key), null);
 
+  /// Holds the set's own first-stage values for [stages], once the diver
+  /// has settled what to keep where the two differ.
+  Future<void> _moveToFirstStage(List<EquipmentItem> stages) async {
+    final targets = await chooseFirstStageMove(
+      context,
+      set: _session.working,
+      stages: stages,
+    );
+    if (targets != null) holdFirstStageMove(_session, targets);
+  }
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -203,33 +220,36 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
             }
           }
         }
-        Widget attributeSection(AttributeGroup group) =>
-            EquipmentAttributeFormSection(
-              // A catalogue review sets values the inputs took once: a new
-              // revision rebuilds them (issue #5118).
-              key: ValueKey(
-                'gear-attrs-${group.name}-${type.name}-'
-                '${gearCatalogueRevision(_session)}',
-              ),
-              type: type,
-              group: group,
-              values: attributes,
-              units: units,
-              onChanged: _attributeChanged,
-              onCleared: _attributeCleared,
-              estimateOffers: estimateOffers,
-              estimatedFrom: estimatedFrom,
-              onUseEstimate: (estimate) =>
-                  holdGearValueEstimate(_session, estimate),
-              fieldOverrides: {
-                // Who sold it: a buddy, a dive centre or a typed name
-                // (issue #5140).
-                EquipmentAttrKeys.retailer: EquipmentSellerField(
-                  value: _session.valueOf(gearSellerField),
-                  onChanged: (v) => _session.set(gearSellerField, v),
-                ),
-              },
-            );
+        Widget attributeSection(
+          AttributeGroup group, {
+          Set<String> hiddenKeys = const {},
+        }) => EquipmentAttributeFormSection(
+          // A catalogue review sets values the inputs took once: a new
+          // revision rebuilds them (issue #5118).
+          key: ValueKey(
+            'gear-attrs-${group.name}-${type.name}-'
+            '${gearCatalogueRevision(_session)}',
+          ),
+          type: type,
+          group: group,
+          values: attributes,
+          units: units,
+          onChanged: _attributeChanged,
+          onCleared: _attributeCleared,
+          estimateOffers: estimateOffers,
+          estimatedFrom: estimatedFrom,
+          onUseEstimate: (estimate) =>
+              holdGearValueEstimate(_session, estimate),
+          hiddenKeys: hiddenKeys,
+          fieldOverrides: {
+            // Who sold it: a buddy, a dive centre or a typed name
+            // (issue #5140).
+            EquipmentAttrKeys.retailer: EquipmentSellerField(
+              value: _session.valueOf(gearSellerField),
+              onChanged: (v) => _session.set(gearSellerField, v),
+            ),
+          },
+        );
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -241,6 +261,12 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
               decoration: InputDecoration(
                 labelText: l10n.equipment_edit_statusLabel,
                 prefixIcon: const Icon(Icons.flag),
+                // What a rental is, said where it is chosen (issue #5838).
+                // Not for a retired one, which reads Retired here.
+                helperText: gearShownStatus(working) == EquipmentStatus.rental
+                    ? l10n.equipment_edit_statusRentalHelper
+                    : null,
+                helperMaxLines: 4,
               ),
               items: [
                 for (final status in EquipmentStatus.values)
@@ -282,7 +308,35 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
             // The catalogue has the model typed (issue #5118).
             GearCatalogueOfferLine(session: _session),
             const SizedBox(height: 16),
-            attributeSection(AttributeGroup.spec),
+            // A regulator set has its first stage's connection, ports and
+            // ratings, read only, in place of the inputs (issue #5807).
+            FirstStagesBuilder(
+              item: working,
+              session: _session,
+              builder: (context, stages) {
+                final firstStages = stages ?? const <EquipmentItem>[];
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    attributeSection(
+                      AttributeGroup.spec,
+                      hiddenKeys: {
+                        if (firstStages.isNotEmpty) ...kFirstStageSpecKeys,
+                      },
+                    ),
+                    if (firstStages.isNotEmpty) ...[
+                      FirstStageSpecsSection(
+                        set: working,
+                        stages: firstStages,
+                        units: units,
+                        onMove: () => _moveToFirstStage(firstStages),
+                      ),
+                      const SizedBox(height: Spacing.s16),
+                    ],
+                  ],
+                );
+              },
+            ),
             // The item's colour and its place on the figure (#2326, #4493).
             attributeSection(AttributeGroup.appearance),
             // A serial once the gear is in hand (#2025).
@@ -300,89 +354,94 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
               const SizedBox(height: 16),
               attributeSection(AttributeGroup.firmware),
             ],
-            const SizedBox(height: 24),
-            Text(
-              l10n.equipment_edit_purchaseInfoTitle,
-              style: Theme.of(context).textTheme.titleMedium,
-            ),
-            const SizedBox(height: 16),
-            // A purchase date waits for the purchase (#2025); a date set
-            // stays and comes back when the status changes.
-            if (!wanted) ...[
-              OutlinedButton.icon(
-                key: const ValueKey('gear-edit-purchase-date'),
-                onPressed: _pickPurchaseDate,
-                icon: const Icon(Icons.calendar_today),
-                label: Text(
-                  purchaseDate != null
-                      ? units.formatDate(purchaseDate)
-                      : l10n.equipment_edit_selectDate,
-                ),
-                style: OutlinedButton.styleFrom(
-                  minimumSize: const Size(double.infinity, 48),
-                ),
+            // A rental (issue #5838) was never bought, so it has no
+            // purchase to record; values stored before stay as they are.
+            if (!working.isRental) ...[
+              const SizedBox(height: 24),
+              Text(
+                l10n.equipment_edit_purchaseInfoTitle,
+                style: Theme.of(context).textTheme.titleMedium,
               ),
-              if (purchaseDate != null)
-                TextButton(
-                  onPressed: () => _session.set(gearPurchaseDateField, null),
-                  child: Text(l10n.equipment_edit_clearDate),
-                ),
               const SizedBox(height: 16),
-            ],
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  flex: 2,
-                  child: ValueListenableBuilder<TextEditingValue>(
-                    valueListenable: _currency,
-                    builder: (context, value, _) {
-                      final symbol = moneySymbol(value.text);
-                      return TextField(
-                        key: const ValueKey('equipment-purchase-price'),
-                        controller: _price,
-                        decoration: InputDecoration(
-                          labelText: wanted
-                              ? l10n.equipment_edit_expectedPriceLabel
-                              : l10n.equipment_edit_purchasePriceLabel,
-                          prefixText: symbol.isEmpty ? null : '$symbol ',
-                          errorText: invalidNumberText(context, _price.text),
-                        ),
-                        keyboardType: const TextInputType.numberWithOptions(
-                          decimal: true,
-                        ),
-                      );
-                    },
+              // A purchase date waits for the purchase (#2025); a date set
+              // stays and comes back when the status changes.
+              if (!wanted) ...[
+                OutlinedButton.icon(
+                  key: const ValueKey('gear-edit-purchase-date'),
+                  onPressed: _pickPurchaseDate,
+                  icon: const Icon(Icons.calendar_today),
+                  label: Text(
+                    purchaseDate != null
+                        ? units.formatDate(purchaseDate)
+                        : l10n.equipment_edit_selectDate,
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(double.infinity, 48),
                   ),
                 ),
-                const SizedBox(width: 16),
-                Expanded(
-                  // Every ISO currency, the diver's preferred ones first,
-                  // searchable by code or name; any other code can still be
-                  // typed. The stored code leads the list when it is not a
-                  // preferred one, so it stays visible and re-selectable.
-                  child: DropdownMenu<String>(
-                    controller: _currency,
-                    expandedInsets: EdgeInsets.zero,
-                    requestFocusOnTap: true,
-                    enableFilter: true,
-                    filterCallback: filterCurrencyMenuEntries,
-                    searchCallback: searchCurrencyMenuEntries,
-                    label: Text(l10n.equipment_edit_currencyLabel),
-                    dropdownMenuEntries: currencyMenuEntries(
-                      allCurrencyCodesWith(
-                        _initialCurrency,
-                        preferred: ref.watch(preferredCurrencyCodesProvider),
+                if (purchaseDate != null)
+                  TextButton(
+                    onPressed: () => _session.set(gearPurchaseDateField, null),
+                    child: Text(l10n.equipment_edit_clearDate),
+                  ),
+                const SizedBox(height: 16),
+              ],
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    flex: 2,
+                    child: ValueListenableBuilder<TextEditingValue>(
+                      valueListenable: _currency,
+                      builder: (context, value, _) {
+                        final symbol = moneySymbol(value.text);
+                        return TextField(
+                          key: const ValueKey('equipment-purchase-price'),
+                          controller: _price,
+                          decoration: InputDecoration(
+                            labelText: wanted
+                                ? l10n.equipment_edit_expectedPriceLabel
+                                : l10n.equipment_edit_purchasePriceLabel,
+                            prefixText: symbol.isEmpty ? null : '$symbol ',
+                            errorText: invalidNumberText(context, _price.text),
+                          ),
+                          keyboardType: const TextInputType.numberWithOptions(
+                            decimal: true,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    // Every ISO currency, the diver's preferred ones first,
+                    // searchable by code or name; any other code can still be
+                    // typed. The stored code leads the list when it is not a
+                    // preferred one, so it stays visible and re-selectable.
+                    child: DropdownMenu<String>(
+                      controller: _currency,
+                      expandedInsets: EdgeInsets.zero,
+                      requestFocusOnTap: true,
+                      enableFilter: true,
+                      filterCallback: filterCurrencyMenuEntries,
+                      searchCallback: searchCurrencyMenuEntries,
+                      label: Text(l10n.equipment_edit_currencyLabel),
+                      dropdownMenuEntries: currencyMenuEntries(
+                        allCurrencyCodesWith(
+                          _initialCurrency,
+                          preferred: ref.watch(preferredCurrencyCodesProvider),
+                        ),
                       ),
                     ),
                   ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            // The receipt trail (#1517), kept with the date and price.
-            attributeSection(AttributeGroup.purchase),
-            const SizedBox(height: 16),
+                ],
+              ),
+              const SizedBox(height: 16),
+              // The receipt trail (#1517), kept with the date and price.
+              attributeSection(AttributeGroup.purchase),
+              const SizedBox(height: 16),
+            ] else
+              const SizedBox(height: Spacing.s16),
             EquipmentCustomFieldsSection(
               fields: _session.valueOf(gearCustomFieldsField),
               onChanged: (fields) =>
