@@ -46,6 +46,7 @@ import 'package:submersion/core/database/tables/site_tables.dart';
 import 'package:submersion/core/database/tables/sync_tables.dart';
 import 'package:submersion/core/database/tables/tag_tables.dart';
 import 'package:submersion/core/database/tables/track_tables.dart';
+import 'package:submersion/core/database/tables/trip_course_tables.dart';
 import 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
 import 'package:submersion/core/database/tables/site_type_dive_type_tables.dart';
 import 'package:submersion/core/database/tables/dive_center_price_tables.dart';
@@ -98,6 +99,7 @@ export 'package:submersion/core/database/tables/site_tables.dart';
 export 'package:submersion/core/database/tables/sync_tables.dart';
 export 'package:submersion/core/database/tables/tag_tables.dart';
 export 'package:submersion/core/database/tables/track_tables.dart';
+export 'package:submersion/core/database/tables/trip_course_tables.dart';
 export 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
 export 'package:submersion/core/database/tables/site_type_dive_type_tables.dart';
 export 'package:submersion/core/database/tables/dive_center_price_tables.dart';
@@ -268,6 +270,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TripDayWeather,
     // A trip's site wish list (v409)
     TripSiteWishes,
+    // The courses taken on a trip (v520, issue #5913)
+    TripCourses,
     // The diver's site type to dive type mapping (v422, issue #2026)
     SiteTypeDiveTypes,
     // Trip cost lines (v414, issue #5286)
@@ -389,7 +393,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 477;
+  static const int currentSchemaVersion = 520;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2225,6 +2229,34 @@ class AppDatabase extends _$AppDatabase {
     // synced table; the floor does not move. Renumbered from 467 as main
     // passed it (#6066); numbered 477: open PRs claim 469 to 476.
     477,
+    // v480: pre_dive_session_items.reconfirmed_at and recheck_failed_at,
+    // and diver_settings.checklist_recheck_minutes (issue #6075). Additive,
+    // so the floor does not move. Renumbered from 471 as main passed
+    // it (#6070); numbered 480: open PRs claim up to 477, and two of them
+    // must move past it.
+    480,
+    // v491: diver_settings.buddy_picker_sort, the order the diver left the
+    // Select Buddies sheet in (issue #6026). A nullable column an older peer
+    // omits, no backfill; the floor does not move. Numbered 491: main is at
+    // 480, open PRs that must pass it will take the next few, and open #6110
+    // claims 492.
+    491,
+    // v500: dive_centers.stamp_svg, a dive center's stamp as a one-colour
+    // SVG (issue #6013). Nullable, no backfill; the floor does not move.
+    // Renumbered five times as main passed it, last from 485 (#6065);
+    // numbered 500: open pull requests claim 492 to 495, and others that
+    // main has passed will take the next few.
+    500,
+    // v513: diver_settings.auto_trip_cover, whether a trip with no chosen
+    // cover shows one of its own photos (issue #6062). Not null, default
+    // true; the floor does not move. Numbered 513: main holds 500, and open
+    // PRs that main has passed will take the next few.
+    513,
+    // v520: trip_courses, the courses a diver takes on a trip and the days
+    // they run (issue #5913). A new synced table; the floor does not move.
+    // Renumbered from 493 as main passed it (#6014); numbered 520: PRs
+    // that main has passed will take the numbers before it.
+    520,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -28,6 +28,7 @@ void main() {
       'tripListSort',
       'courseListSort',
       'buddyListSort',
+      'buddyPickerSort',
       'diveCenterListSort',
       'siteListSort',
       'certificationListSort',
@@ -57,6 +58,13 @@ void main() {
       l10n.settings_conflict_sortValue(
         EquipmentSortField.serviceDue.localizedName(l10n),
         SortDirection.ascending.localizedName(l10n),
+      ),
+    );
+    expect(
+      label('buddyPickerSort', 'lastDive:descending'),
+      l10n.settings_conflict_sortValue(
+        BuddySortField.lastDive.localizedName(l10n),
+        SortDirection.descending.localizedName(l10n),
       ),
     );
   });

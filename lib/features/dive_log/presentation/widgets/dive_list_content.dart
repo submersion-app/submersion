@@ -2482,8 +2482,10 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
     }
 
     return RefreshIndicator(
+      // Every loaded page, not refresh()'s first one alone: the selection is
+      // pruned to the rows that come back, so that would uncheck the rest.
       onRefresh: AppHaptics.of(context).refreshing(
-        () => ref.read(paginatedDiveListProvider.notifier).refresh(),
+        () => ref.read(paginatedDiveListProvider.notifier).reloadLoadedPages(),
       ),
       child: Column(
         children: [
@@ -2541,6 +2543,8 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
                     widget.selectedId ?? ref.watch(highlightedDiveIdProvider),
                 child: CustomScrollView(
                   controller: _scrollController,
+                  // Lets rows that all fit still be pulled to refresh.
+                  physics: const AlwaysScrollableScrollPhysics(),
                   slivers: [
                     if (ref.watch(diveListGroupingPausedBySortProvider))
                       SliverToBoxAdapter(

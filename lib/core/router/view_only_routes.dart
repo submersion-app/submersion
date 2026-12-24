@@ -10,6 +10,7 @@ const String viewOnlyLocation = '/view-only';
 /// says so before anything is typed.
 const viewOnlySealedRoutes = <String>{
   // Dives
+  '/dive-day',
   '/dives/new',
   '/dives/scan',
   '/dives/match-sites',

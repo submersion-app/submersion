@@ -69,3 +69,28 @@ class _VideoThumbnailPlaceholder extends StatelessWidget {
     );
   }
 }
+
+final _imageErrorLog = LoggerService.forClass(MediaItemView);
+
+/// Graceful fallback when image bytes fail to decode (corrupt/unsupported), so
+/// the raw "Invalid image data" exception never reaches the UI. Shows a
+/// broken-image tile rather than the "file not found" placeholder: the file is
+/// present, it just couldn't be rendered.
+///
+/// The underlying error is logged: `errorBuilder` suppresses the framework's
+/// own console report, so without this a load/decode failure (sandbox denial,
+/// truncated bytes, unsupported codec) leaves no trace anywhere.
+Widget _imageError(BuildContext context, Object error, StackTrace? stack) {
+  _imageErrorLog.warning(
+    'Image failed to load/decode',
+    error: error,
+    stackTrace: stack,
+  );
+  final scheme = Theme.of(context).colorScheme;
+  return ColoredBox(
+    color: scheme.surfaceContainerHighest,
+    child: Center(
+      child: Icon(Icons.broken_image_outlined, color: scheme.onSurfaceVariant),
+    ),
+  );
+}

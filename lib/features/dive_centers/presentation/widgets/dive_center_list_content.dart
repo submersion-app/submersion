@@ -743,6 +743,8 @@ class _DiveCenterListContentState extends ConsumerState<DiveCenterListContent> {
             _handleRowTap(centers.firstWhere((c) => c.id == id)),
         child: ListView.builder(
           controller: _scrollController,
+          // Lets rows that all fit still be pulled to refresh.
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 80),
           itemCount: centers.length,
           itemBuilder: (context, index) {
