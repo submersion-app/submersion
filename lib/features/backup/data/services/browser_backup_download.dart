@@ -49,3 +49,15 @@ Future<void> downloadLibraryBeforeRestore({
     browserBackupFileName(clock(), prefix: 'submersion-backup-before-restore'),
   );
 }
+
+/// The browser's stand-in for the backup Repair database takes first (issue
+/// #6053): the library downloads as a backup file.
+Future<void> downloadLibraryBeforeRepair({
+  DateTime Function() clock = DateTime.now,
+  Future<Uint8List> Function() readImage = readLiveLibraryImage,
+  Future<void> Function(Uint8List bytes, String fileName) save =
+      saveBrowserBackup,
+}) async => save(
+  await readImage(),
+  browserBackupFileName(clock(), prefix: 'submersion-backup-before-repair'),
+);

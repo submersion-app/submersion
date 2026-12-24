@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -24,8 +25,9 @@ class LakeImageryClient {
   final MapStyle style;
   final int maxCached;
 
-  /// A request that has not answered by then counts as failed, so a hanging
-  /// connection frees its place for the next tile.
+  /// A tile that has not arrived whole by then counts as failed, and its
+  /// request is aborted: only giving up the wait would leave the transfer
+  /// open beside the next ones.
   final Duration timeout;
 
   /// Insertion-ordered LRU; a running fetch is in it too.
@@ -57,17 +59,25 @@ class LakeImageryClient {
   }
 
   Future<Uint8List?> _fetch(int z, int x, int y) async {
+    final abort = Completer<void>();
+    final request = http.AbortableRequest(
+      'GET',
+      Uri.parse(MapTileConfig.tileUrl(style, z, x, y)),
+      abortTrigger: abort.future,
+    )..headers['User-Agent'] = 'app.submersion';
     try {
+      // One deadline for the answer and its body.
       final response = await _client
-          .get(
-            Uri.parse(MapTileConfig.tileUrl(style, z, x, y)),
-            headers: const {'User-Agent': 'app.submersion'},
-          )
+          .send(request)
+          .then(http.Response.fromStream)
           .timeout(timeout);
       if (response.statusCode != 200 || response.bodyBytes.isEmpty) {
         return null;
       }
       return response.bodyBytes;
+    } on TimeoutException {
+      abort.complete();
+      return null;
     } on Object {
       return null;
     }

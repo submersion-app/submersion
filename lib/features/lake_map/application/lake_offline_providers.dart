@@ -1,11 +1,13 @@
-import 'dart:io';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/bathymetry/application/bathymetry_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_client.dart';
+import 'package:submersion/features/lake_map/data/lake_pack_source.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 
 const _log = LoggerService('lakeOffline');
@@ -20,69 +22,70 @@ enum LakeOfflineState {
   outdated,
 }
 
+/// The lakes the offline section lists: the lake pack's, or, while this
+/// device knows no coverage (a release this build cannot read or reach, a
+/// withdrawn pack), the lakes downloaded here, read from the entries kept
+/// beside their archives, so their space can still be given back (review on
+/// #5739). Fails only when the release could not be reached and there are
+/// none.
+final lakeOfflineListProvider = FutureProvider<LakePackManifest?>((ref) async {
+  try {
+    final pack = await ref.watch(lakePackManifestProvider.future);
+    if (pack != null) return pack;
+  } on Object {
+    final here = await ref.watch(offlineLakesProvider.future);
+    if (here == null) rethrow;
+    return here;
+  }
+  return ref.watch(offlineLakesProvider.future);
+}, retry: noLakePackRetry);
+
 /// The lakes kept for offline use, by id; lakes without a copy are absent.
-/// A copy is told apart by the manifest entry kept beside it
-/// ([LakeOfflineStore.offlineManifest]): of the published revision it is
-/// current, of another one outdated (it still serves the lake offline until
-/// a download updates it). Empty without a manifest or an offline store.
-/// Held only while a screen shows it, so it does not hold the manifest for
-/// the rest of the session.
-///
-/// Copies of waters the published manifest renamed or dropped are removed:
-/// the lake map opens the published lakes only, so nothing else would ever
-/// remove them. Only against a release fetched in this run of the app
-/// ([LakeCoverageNotifier.isFetched]), never the coverage kept from an
-/// earlier one, and best effort: the list must not fail because the sweep
-/// did.
-final lakeOfflineLakesProvider =
-    FutureProvider.autoDispose<Map<String, LakeOfflineState>>((ref) async {
-      // Taken before the first await: a list read once may be disposed
-      // before it finishes, and its ref is unusable then.
-      final coverage = ref.read(lakeLocatorProvider.notifier);
-      final repositoryLater = ref.read(lakeTileRepositoryProvider.future)
-        ..ignore();
-      final manifest = await ref.watch(lakePackManifestProvider.future);
-      if (manifest == null) return const {};
-      final store = await ref.watch(lakeOfflineStoreProvider.future);
-      if (store == null) return const {};
-      // Read from the store, not offlineLakesProvider: a folder that cannot
-      // be listed would leave that provider retrying, and the list waiting.
-      final LakePackManifest? offline;
-      try {
-        offline = await store.offlineManifest();
-      } on FileSystemException catch (e) {
-        _log.warning('Could not list the offline lakes', error: e);
-        return const {};
-      }
-      final published = {for (final w in manifest.waters) w.id: w};
-      final states = <String, LakeOfflineState>{};
-      final orphans = <LakeWater>[];
-      for (final copy in offline?.waters ?? const <LakeWater>[]) {
-        final water = published[copy.id];
-        if (water == null) {
-          orphans.add(copy);
-        } else {
-          states[copy.id] = copy.asset.sha256 == water.asset.sha256
-              ? LakeOfflineState.current
-              : LakeOfflineState.outdated;
-        }
-      }
-      if (orphans.isNotEmpty && coverage.isFetched(manifest)) {
-        final repository = await repositoryLater;
-        for (final orphan in orphans) {
-          try {
-            await repository?.removeOffline(orphan);
-          } on Object catch (e) {
-            _log.warning(
-              'Could not remove an offline lake no longer published',
-              error: e,
-            );
-          }
-        }
-        if (ref.mounted) ref.invalidate(offlineLakesProvider);
-      }
-      return states;
-    });
+/// Empty without a manifest or an offline store.
+final lakeOfflineLakesProvider = FutureProvider<Map<String, LakeOfflineState>>((
+  ref,
+) async {
+  final manifest = await ref.watch(lakeOfflineListProvider.future);
+  final store = await ref.watch(lakeOfflineStoreProvider.future);
+  if (manifest == null || store == null) return const {};
+  // Settled by now: the list waits for it.
+  final pack = ref.watch(lakePackManifestProvider).value;
+  // Copies of lakes the pack no longer has, and stopped downloads of replaced
+  // revisions, would have no row to be removed from: they go here, before the
+  // rows are listed. Only against the pack itself: the lakes on the device
+  // are not a list of what is published.
+  if (pack != null && pack.waters.isNotEmpty) {
+    await store.removeUnknown(pack.waters);
+  }
+  final here = await store.lakesHere();
+  final states = <String, LakeOfflineState>{};
+  for (final water in manifest.waters) {
+    if (!here.contains(water.id)) continue;
+    if (await store.fileFor(water) != null) {
+      states[water.id] = LakeOfflineState.current;
+    } else if (await store.hasArchive(water)) {
+      states[water.id] = LakeOfflineState.outdated;
+    }
+  }
+  return states;
+}, retry: noLakePackRetry);
+
+/// Bytes of each lake's unfinished download, by id, so the settings can
+/// resume it or remove it; lakes without one are absent.
+final lakePartialDownloadsProvider = FutureProvider<Map<String, int>>((
+  ref,
+) async {
+  final manifest = await ref.watch(lakeOfflineListProvider.future);
+  final store = await ref.watch(lakeOfflineStoreProvider.future);
+  if (manifest == null || store == null) return const {};
+  final here = await store.lakesHere();
+  return {
+    for (final water in manifest.waters)
+      if (here.contains(water.id))
+        if (await store.partialBytes(water) case final bytes when bytes > 0)
+          water.id: bytes,
+  };
+}, retry: noLakePackRetry);
 
 /// Bytes the lake map keeps on this device: tiles cached while viewing, and
 /// whole lakes downloaded for offline use (partial downloads included).
@@ -123,48 +126,54 @@ class LakeDownloadsNotifier
   /// failed ([LakeDownloadFailure.cancelled] after [cancel]).
   Future<LakeDownloadFailure?> download(LakeWater water) async {
     if (state.containsKey(water.id)) return null; // already running
-    final repository = await ref.read(lakeTileRepositoryProvider.future);
-    final store = await ref.read(lakeOfflineStoreProvider.future);
-    if (repository == null || store == null) {
-      return LakeDownloadFailure.storage;
-    }
     _cancelled.remove(water.id);
     _set(water.id, LakeDownloadProgress(0, water.asset.size));
     try {
-      final LakePackManifest? manifest;
       try {
-        manifest = await ref.read(lakePackManifestProvider.future);
-      } on Object {
+        final store = await openLakeOfflineStore(ref);
+        if (store == null) return LakeDownloadFailure.storage;
+        // The manifest the water was listed from: its entry is kept beside
+        // the archive, so the lake opens on a cold start offline.
+        final manifest = await ref.read(lakePackManifestProvider.future);
+        if (manifest == null) return LakeDownloadFailure.network;
+        await store.download(
+          water,
+          manifest: manifest,
+          onProgress: (received, total) {
+            // A step per half percent: a chunk arrives every few kilobytes,
+            // and a rebuild for each would keep the page busy for nothing.
+            final shown = state[water.id]?.received ?? 0;
+            if (received - shown >= total / 200 || received >= total) {
+              _set(water.id, LakeDownloadProgress(received, total));
+            }
+          },
+          cancelled: () => _cancelled.contains(water.id),
+        );
+        await _useNewCopy(water, store);
+        return null;
+      } on LakeDownloadException catch (e) {
+        return e.reason;
+      } on LakePackException {
+        // No manifest to list the lake under: the connection is down.
         return LakeDownloadFailure.network;
+      } on Object catch (e) {
+        // Anything else (the folder unreadable, ...) is still reported to
+        // the diver rather than escaping the button's handler.
+        _log.warning('Lake download failed', error: e);
+        return LakeDownloadFailure.storage;
       }
-      // The lake is downloaded with its manifest entry, which a published
-      // manifest has. Its outlines, which place the diver's sites in the
-      // lake offline, are kept with the coverage (LakePackCoverageStore).
-      if (manifest == null) return LakeDownloadFailure.network;
-      // Reading moves over to the copy, and older revisions go.
-      await repository.downloadOffline(
-        water,
-        manifest: manifest,
-        onProgress: (received, total) {
-          // A step per half percent: a chunk arrives every few kilobytes,
-          // and a rebuild for each would keep the page busy for nothing.
-          final shown = state[water.id]?.received ?? 0;
-          if (received - shown >= total / 200 || received >= total) {
-            _set(water.id, LakeDownloadProgress(received, total));
-          }
-        },
-        cancelled: () => _cancelled.contains(water.id),
-      );
-      return null;
-    } on LakeDownloadException catch (e) {
-      return e.reason;
     } finally {
       _cancelled.remove(water.id);
       state = {
         for (final e in state.entries)
           if (e.key != water.id) e.key: e.value,
       };
-      _invalidateOffline();
+      ref
+        ..invalidate(lakeOfflineLakesProvider)
+        ..invalidate(lakePartialDownloadsProvider)
+        ..invalidate(lakeStorageUsageProvider)
+        ..invalidate(offlineLakeCopyProvider)
+        ..invalidate(offlineLakesProvider);
     }
   }
 
@@ -174,39 +183,98 @@ class LakeDownloadsNotifier
     if (state.containsKey(waterId)) _cancelled.add(waterId);
   }
 
-  /// Removes the offline copy of [water] (every revision); the lake is read
-  /// over the network again. False when a file could not be deleted (in
-  /// use); it goes with a later removal.
+  /// Removes the offline copy of [water]; the lake is read over the network
+  /// again. False when a file could not be removed (held open by another
+  /// program on Windows, say): what is left stays listed and counted, and
+  /// the diver can try again.
   Future<bool> remove(LakeWater water) async {
+    var removed = true;
     try {
-      final repository = await ref.read(lakeTileRepositoryProvider.future);
-      await repository?.removeOffline(water);
-      return true;
-    } on LakeDownloadException catch (e) {
+      final store = await openLakeOfflineStore(ref);
+      if (store != null) {
+        // No reader may hold the file while it goes: a file in use cannot be
+        // deleted on Windows.
+        await _withoutReaders(water, () => store.remove(water));
+      }
+    } on Object catch (e) {
       _log.warning('Could not remove an offline lake', error: e);
-      return false;
-    } finally {
-      _invalidateOffline();
+      removed = false;
+    }
+    // Even after a partial removal: the rows show what is left.
+    await _dropStaleGrids();
+    ref
+      ..invalidate(lakeOfflineLakesProvider)
+      ..invalidate(lakePartialDownloadsProvider)
+      ..invalidate(lakeStorageUsageProvider)
+      ..invalidate(offlineLakeCopyProvider)
+      ..invalidate(offlineLakesProvider);
+    return removed;
+  }
+
+  /// Reads the lake from its new copy from now on, and removes the older
+  /// revisions the download could not delete while they were in use. Best
+  /// effort: the download itself is done.
+  Future<void> _useNewCopy(LakeWater water, LakeOfflineStore store) async {
+    try {
+      await _withoutReaders(water, () => store.removeStale(water));
+    } on Object catch (e) {
+      _log.warning('Could not tidy up after a lake download', error: e);
+    }
+    await _dropStaleGrids();
+  }
+
+  /// Runs [change] on [water]'s offline files with no reader of the lake
+  /// open (see [LakeTileRepository.whileClosed]).
+  Future<void> _withoutReaders(
+    LakeWater water,
+    Future<void> Function() change,
+  ) async {
+    LakeTileRepository? repository;
+    try {
+      repository = await ref.read(lakeTileRepositoryProvider.future);
+    } on Object {
+      repository = null; // nothing open to close
+    }
+    if (repository == null) return change();
+    return repository.whileClosed(water, change);
+  }
+
+  /// Drops cached bathymetry grids of lake revisions no longer current, the
+  /// rows and what is held in memory: a grid read from an outdated offline
+  /// copy is cached under that copy's revision, and once the current archive
+  /// is on the device, or the copy is gone, every view reads the lake afresh
+  /// (review on #5739). Best effort: the sweep on the next coverage change
+  /// catches what this misses. Against the coverage known on the device,
+  /// which is the newest release this device fetched, as the repository's own
+  /// sweep is.
+  Future<void> _dropStaleGrids() async {
+    try {
+      final manifest = await ref.read(lakePackManifestProvider.future);
+      final grids = ref.read(bathymetryRepositoryProvider);
+      if (manifest == null || grids == null) return;
+      await grids.clearStaleLakePackRows(
+        LakePackSource.gridSourceIds(manifest),
+      );
+      // After the rows, or a view would read its old grid back from them.
+      ref
+        ..invalidate(bathymetryGridProvider)
+        ..invalidate(mapBathymetryGridProvider)
+        ..invalidate(bathymetryPatchGridProvider);
+    } on Object catch (e) {
+      _log.warning('Could not drop stale lake grids', error: e);
     }
   }
 
-  /// What a download or a removal changes: the offline entries, the lakes
-  /// listed as offline and the bytes they take.
-  void _invalidateOffline() {
-    ref
-      ..invalidate(offlineLakesProvider)
-      ..invalidate(lakeOfflineLakesProvider)
-      ..invalidate(lakeStorageUsageProvider);
-  }
-
   /// Removes every tile cached while viewing lakes. False when some could
-  /// not be removed (in use); what is left stays counted.
+  /// not be removed (in use, or no storage folder); what is left stays
+  /// counted.
   Future<bool> clearCache() async {
     try {
-      final cache = await ref.read(lakeTileCacheProvider.future);
+      final cache = await openLakeTileCache(ref);
       await cache?.clear();
       return true;
-    } on FileSystemException {
+    } on Object catch (e) {
+      _log.warning('Could not clear the lake tile cache', error: e);
       return false;
     } finally {
       ref.invalidate(lakeStorageUsageProvider);

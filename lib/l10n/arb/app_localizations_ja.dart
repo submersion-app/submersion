@@ -9809,6 +9809,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '選択したダイブに、コンディションが不足しているものはありません。';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'コンディションが不足しているダイブには、サイトの位置情報もGPS測位もありません。';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'コンディションが不足している選択したダイブには、サイトの位置情報もGPS測位もありません。';
 
@@ -25552,6 +25556,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get siteDetailSection_features_description => 'サイトマップに記された地形や目印';
 
   @override
+  String get siteDetailSection_weather_description => '現在の天気と5日間の予報';
+
+  @override
   String get siteDetailSection_tide_description => '潮汐サイクルのグラフと時刻';
 
   @override
@@ -31065,7 +31072,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'ffmpeg をインストールすると、動画に写っている種も識別できます。';
+      '完全版の ffmpeg（Fedora では RPM Fusion から）をインストールすると、すべての動画に写っている種を識別できます。';
 
   @override
   String get settings_speciesId_model => 'モデル';
@@ -42838,6 +42845,112 @@ class AppLocalizationsJa extends AppLocalizations {
       'データソースを再リンクできませんでした。変更は行われていません。';
 
   @override
+  String get settings_repairDatabase_title => 'データベースを修復';
+
+  @override
+  String get settings_repairDatabase_subtitle => '旧バージョン、インポート、同期が残した問題を修正します';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      'ダイブログを確認し、旧バージョン、インポート、同期が残した問題を修正します。ダイブ、メモ、写真は削除されません。';
+
+  @override
+  String get settings_repairDatabase_backupFirst => '最初にバックアップを作成します。';
+
+  @override
+  String get settings_repairDatabase_downloadFirst => '最初にバックアップをダウンロードします。';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      'ほとんどの修正はこのデバイスにのみ反映されます。ほかのデバイスでは、更新時またはそのデバイスで実行したときに同じ修正が行われます。';
+
+  @override
+  String get settings_repairDatabase_action => '確認して修復';
+
+  @override
+  String get settings_repairDatabase_waitForSync => '現在の同期が終わると利用できます。';
+
+  @override
+  String get settings_repairDatabase_waitForImport => '現在のインポートが終わると利用できます。';
+
+  @override
+  String get settings_repairDatabase_stepFile => 'データベースファイル';
+
+  @override
+  String get settings_repairDatabase_stepBackup => 'バックアップ';
+
+  @override
+  String get settings_repairDatabase_stepStructure => 'テーブルとインデックス';
+
+  @override
+  String get settings_repairDatabase_stepDives => 'ダイブの詳細';
+
+  @override
+  String get settings_repairDatabase_stepComputers => 'ダイブコンピューター';
+
+  @override
+  String get settings_repairDatabase_waiting => '待機中';
+
+  @override
+  String get settings_repairDatabase_working => '実行中';
+
+  @override
+  String get settings_repairDatabase_notRun => '未実行';
+
+  @override
+  String get settings_repairDatabase_noDamage => '破損は見つかりませんでした';
+
+  @override
+  String get settings_repairDatabase_backupSaved => '保存しました';
+
+  @override
+  String get settings_repairDatabase_failed => '完了できませんでした';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return '完了できませんでした。$fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString件の問題を修正しました',
+      zero: '修正するものはありません',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean => '問題は見つかりませんでした。';
+
+  @override
+  String get settings_repairDatabase_resultRepaired => 'データベースを修復しました。';
+
+  @override
+  String get settings_repairDatabase_resultPartly =>
+      '一部の修復を完了できませんでした。もう一度お試しください。';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      'データベースファイルに問題が見つかったため、何も変更していません。再び起きる場合は、バックアップを復元してください。';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup =>
+      'バックアップを保存できなかったため、何も変更していません。';
+
+  @override
+  String get settings_repairDatabase_openBackups => 'バックアップを開く';
+
+  @override
+  String get settings_repairDatabase_backupNote => 'データベース修復の前';
+
+  @override
   String get settings_reparseDives_intro =>
       'アプリのアップデートでダイブコンピューターのデータの読み取りが改善されたときに使用します。メモ、サイト、バディなどの編集内容は保持されます。';
 
@@ -48490,7 +48603,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      '動画を圧縮するにはffmpegをインストールしてください。それまではオリジナルがアップロードされます。';
+      '動画を圧縮するには完全版のffmpeg（FedoraではRPM Fusionから）をインストールしてください。それまではオリジナルがアップロードされます。';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -66780,6 +66893,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get changeLog_label_removeGearPhotos => '器材の写真を削除';
 
   @override
+  String get changeLog_label_databaseRepair => 'データベースの修復';
+
+  @override
   String get changeLog_label_visibilityReRate => 'トリップのスケールで透明度を再評価';
 
   @override
@@ -70966,6 +71082,110 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_siteDiveTypeIds => 'ここでのダイビングタイプ';
 
   @override
+  String get siteWeather_title => '天気';
+
+  @override
+  String get siteWeather_now => '現在';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return '風 $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return '風 $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return '突風 $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return '波 $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return '波 $height、$seconds秒';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return '海水温 $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return '最高 $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return '最低 $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return '降水確率 $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => '朝';
+
+  @override
+  String get siteWeather_midday => '昼';
+
+  @override
+  String get siteWeather_afternoon => '午後';
+
+  @override
+  String siteWeather_updated(String time) {
+    return '更新: $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => '更新できませんでした';
+
+  @override
+  String get siteWeather_unavailable => '予報を利用できません';
+
+  @override
+  String get siteWeather_wavesUnavailable => '波の情報を利用できません';
+
+  @override
+  String get siteWeather_offshoreEstimate => '波は沖合の推定値です。';
+
+  @override
+  String get siteWeather_credit => '気象データ: Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => '北';
+
+  @override
+  String get siteWeather_dir_ne => '北東';
+
+  @override
+  String get siteWeather_dir_e => '東';
+
+  @override
+  String get siteWeather_dir_se => '南東';
+
+  @override
+  String get siteWeather_dir_s => '南';
+
+  @override
+  String get siteWeather_dir_sw => '南西';
+
+  @override
+  String get siteWeather_dir_w => '西';
+
+  @override
+  String get siteWeather_dir_nw => '北西';
+
+  @override
   String siteTypes_addsDiveTypes(String names) {
     return '$names を追加';
   }
@@ -71904,6 +72124,11 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get lakeMap_offline_cache_clearFailed =>
       '使用中の湖タイルがあるため、一部を削除できませんでした。湖沼マップを閉じてもう一度お試しください。';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake は使用中のため、完全には削除できませんでした。湖沼マップを閉じてもう一度お試しください。';
+  }
 
   @override
   String lakeMap_overlay_open(String lake) {

@@ -21,7 +21,8 @@ import 'package:submersion/core/database/table_columns.dart';
 /// Only an empty column is filled: a temperature the diver entered, or one a
 /// re-parse wrote, is never touched, so a second run finds nothing to do and
 /// a logged value from before the fill still means what it did. That is why
-/// the column needs no entry in `changeLogRewrittenColumns`.
+/// the column needs no entry in `changeLogRewrittenColumns`. A temperature the
+/// diver cleared by hand (`dives.hand_set_fields`) stays empty.
 ///
 /// Runs after a download writes its source row, scoped to that dive, and
 /// again after an inbound sync apply, which is how a dive from a peer below
@@ -49,14 +50,15 @@ Future<int> fillDiveWaterTempsFromSources(
     return 0;
   }
 
-  if (diveIds == null) return _fill(db, null);
+  final marked = diveColumns.contains('hand_set_fields');
+  if (diveIds == null) return _fill(db, null, marked: marked);
   final ids = diveIds.toSet().toList();
   var filled = 0;
   // Chunked well below SQLite's bound-variable limit: one payload can carry
   // a whole library.
   for (var i = 0; i < ids.length; i += _idChunk) {
     final end = i + _idChunk < ids.length ? i + _idChunk : ids.length;
-    filled += await _fill(db, ids.sublist(i, end));
+    filled += await _fill(db, ids.sublist(i, end), marked: marked);
   }
   return filled;
 }
@@ -80,8 +82,22 @@ bool isPlausibleWaterTemp(double celsius) =>
 const _plausible =
     's.water_temp BETWEEN $kMinPlausibleWaterTempC AND $kMaxPlausibleWaterTempC';
 
-/// Fills the empty dives among [ids], or every one when null.
-Future<int> _fill(DatabaseConnectionUser db, List<String>? ids) {
+/// Whether the diver set the dive's water temperature by hand, which an empty
+/// one means they cleared: the `waterTemp` key of `HandSetMarks`, read as it
+/// reads the text, so unreadable text marks nothing. A CASE, since SQL may
+/// run the sides of an AND in any order and `json_each` throws on bad text.
+const _setByHand =
+    'CASE WHEN COALESCE(json_valid(hand_set_fields), 0) = 0 THEN 0 '
+    "ELSE json_type(hand_set_fields) = 'array' AND EXISTS (SELECT 1 "
+    "FROM json_each(hand_set_fields) WHERE value = 'waterTemp') END";
+
+/// Fills the empty dives among [ids], or every one when null. With [marked],
+/// not those the diver cleared.
+Future<int> _fill(
+  DatabaseConnectionUser db,
+  List<String>? ids, {
+  required bool marked,
+}) {
   const sources =
       'FROM dive_data_sources s WHERE s.dive_id = dives.id AND $_plausible';
   final scoped = ids == null
@@ -91,7 +107,8 @@ Future<int> _fill(DatabaseConnectionUser db, List<String>? ids) {
     'UPDATE dives SET water_temp = COALESCE('
     '(SELECT MIN(s.water_temp) $sources AND s.is_primary = 1), '
     '(SELECT MIN(s.water_temp) $sources)) '
-    'WHERE water_temp IS NULL AND EXISTS (SELECT 1 $sources)$scoped',
+    'WHERE water_temp IS NULL AND EXISTS (SELECT 1 $sources)$scoped'
+    '${marked ? ' AND NOT ($_setByHand)' : ''}',
     variables: [
       if (ids != null)
         for (final id in ids) Variable<String>(id),

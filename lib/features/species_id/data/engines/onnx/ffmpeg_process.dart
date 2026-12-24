@@ -11,7 +11,7 @@ abstract interface class FfmpegProcess {
   void kill();
 }
 
-/// A finished `ffprobe` or `ffmpeg -version`: its exit code and stdout.
+/// A finished `ffprobe` or `ffmpeg -decoders`: its exit code and stdout.
 class FfmpegRunResult {
   const FfmpegRunResult({required this.exitCode, required this.stdout});
 

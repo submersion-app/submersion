@@ -15,9 +15,8 @@ class _CountingCoverage extends FixedLakeCoverage {
   static var retries = 0;
 
   @override
-  Future<void> retry() {
-    retries++;
-    return Future<void>.value();
+  Future<void> refresh({bool retryNow = false}) async {
+    if (retryNow) retries++;
   }
 }
 

@@ -6,7 +6,6 @@ import 'package:submersion/core/deco/ascent/ascent_gas_plan.dart';
 import 'package:submersion/core/deco/buhlmann_algorithm.dart';
 import 'package:submersion/core/deco/constants/buhlmann_coefficients.dart';
 import 'package:submersion/core/deco/max_operating_depth.dart';
-import 'package:submersion/core/deco/entities/cns_calculation_method.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/features/dive_log/domain/services/computer_consumption_inputs.dart';
@@ -16,7 +15,6 @@ import 'package:submersion/core/deco/entities/o2_exposure.dart';
 import 'package:submersion/core/deco/entities/otu_run.dart';
 import 'package:submersion/core/deco/entities/profile_gas_segment.dart';
 import 'package:submersion/core/deco/entities/tissue_compartment.dart';
-import 'package:submersion/core/deco/scr_calculator.dart';
 import 'package:submersion/core/providers/provider.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
@@ -36,13 +34,15 @@ import 'package:submersion/features/dive_log/domain/services/multi_cylinder_cons
 import 'package:submersion/features/dive_log/domain/services/ccr_gas_schedule.dart';
 import 'package:submersion/features/dive_log/domain/services/computer_cns_extractor.dart';
 import 'package:submersion/features/dive_log/domain/services/deco_stop_windows.dart';
-import 'package:submersion/features/dive_log/domain/services/gas_time_remaining.dart';
 import 'package:submersion/features/dive_log/domain/services/profile_event_mapper.dart';
 import 'package:submersion/features/dive_log/domain/services/recorded_reading_gaps.dart';
 import 'package:submersion/features/dive_log/presentation/providers/analysis_settings_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_readers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/otu_window_totals.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_memo.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_run.dart';
 
 /// Reports which data source was actually used for each metric in the current profile.
 /// Updated as a side-effect of profileAnalysisProvider.
@@ -1059,126 +1059,6 @@ final profileAnalysisServiceProvider = Provider<ProfileAnalysisService>((ref) {
   );
 });
 
-/// Input parameters for running profile analysis on a background isolate.
-///
-/// All fields must be isolate-safe (primitives, lists, enums, simple classes).
-class _ProfileAnalysisInput {
-  final double gfLow;
-  final double gfHigh;
-  final double ppO2WarningThreshold;
-  final double ppO2CriticalThreshold;
-  final int cnsWarningThreshold;
-  final double ascentRateWarning;
-  final double ascentRateCritical;
-  final double lastStopDepth;
-  final double decoStopIncrement;
-  final String diveId;
-  final List<double> depths;
-  final List<int> timestamps;
-  final double o2Fraction;
-  final double heFraction;
-  final double startCns;
-  final List<double>? pressures;
-  final List<double>? consumptionPressures;
-  final DiveMode diveMode;
-  final double? setpointHigh;
-  final double? setpointLow;
-  final double? scrInjectionRate;
-  final double? scrSupplyO2Percent;
-  final double scrVo2;
-  final List<TissueCompartment>? startCompartments;
-  final double startOtu;
-  final List<ProfileGasSegment>? gasSegments;
-  final List<AvailableGas>? ascentGases; // OC only; null => FixedAscentGas
-  final double ascentMaxPpO2;
-  final List<double>? rebreatherPpO2Curve;
-  final DiveEnvironment environment;
-  final CnsCalculationMethod cnsCalculationMethod;
-  final double gtrReserveBar;
-
-  const _ProfileAnalysisInput({
-    required this.gfLow,
-    required this.gfHigh,
-    required this.ppO2WarningThreshold,
-    required this.ppO2CriticalThreshold,
-    required this.cnsWarningThreshold,
-    required this.ascentRateWarning,
-    required this.ascentRateCritical,
-    required this.lastStopDepth,
-    required this.decoStopIncrement,
-    required this.diveId,
-    required this.depths,
-    required this.timestamps,
-    required this.o2Fraction,
-    required this.heFraction,
-    required this.startCns,
-    this.pressures,
-    this.consumptionPressures,
-    this.diveMode = DiveMode.oc,
-    this.setpointHigh,
-    this.setpointLow,
-    this.scrInjectionRate,
-    this.scrSupplyO2Percent,
-    this.scrVo2 = ScrCalculator.defaultVo2,
-    this.startCompartments,
-    this.startOtu = 0.0,
-    this.gasSegments,
-    this.ascentGases,
-    this.ascentMaxPpO2 = 1.6,
-    this.rebreatherPpO2Curve,
-    this.environment = DiveEnvironment.standard,
-    this.cnsCalculationMethod = CnsCalculationMethod.shearwater,
-    this.gtrReserveBar = defaultGtrReserveBar,
-  });
-}
-
-/// Top-level function for [compute] -- runs Buhlmann profile analysis on a
-/// background isolate so the UI thread stays responsive.
-ProfileAnalysis _runProfileAnalysis(_ProfileAnalysisInput input) {
-  final service = ProfileAnalysisService(
-    gfLow: input.gfLow,
-    gfHigh: input.gfHigh,
-    ppO2WarningThreshold: input.ppO2WarningThreshold,
-    ppO2CriticalThreshold: input.ppO2CriticalThreshold,
-    cnsWarningThreshold: input.cnsWarningThreshold,
-    ascentRateWarning: input.ascentRateWarning,
-    ascentRateCritical: input.ascentRateCritical,
-    lastStopDepth: input.lastStopDepth,
-    decoStopIncrement: input.decoStopIncrement,
-    environment: input.environment,
-    cnsCalculationMethod: input.cnsCalculationMethod,
-  );
-  final ascentGasPlan =
-      input.ascentGases != null && input.ascentGases!.isNotEmpty
-      ? OptimalOcAscentGas(
-          gases: input.ascentGases!,
-          maxPpO2: input.ascentMaxPpO2,
-        )
-      : null;
-  return service.analyze(
-    diveId: input.diveId,
-    depths: input.depths,
-    timestamps: input.timestamps,
-    o2Fraction: input.o2Fraction,
-    heFraction: input.heFraction,
-    startCns: input.startCns,
-    pressures: input.pressures,
-    consumptionPressures: input.consumptionPressures,
-    diveMode: input.diveMode,
-    setpointHigh: input.setpointHigh,
-    setpointLow: input.setpointLow,
-    scrInjectionRate: input.scrInjectionRate,
-    scrSupplyO2Percent: input.scrSupplyO2Percent,
-    scrVo2: input.scrVo2,
-    startCompartments: input.startCompartments,
-    startOtu: input.startOtu,
-    gasSegments: input.gasSegments,
-    ascentGasPlan: ascentGasPlan,
-    rebreatherPpO2Curve: input.rebreatherPpO2Curve,
-    gtrReserveBar: input.gtrReserveBar,
-  );
-}
-
 /// Lean dive hydration for the analysis pipeline: dive-row scalars, tanks,
 /// and the merged profile only -- no joined display entities (WS2, large-DB
 /// performance). Held for [diveDataRetention] after its last use, so a
@@ -1193,6 +1073,7 @@ final analysisDiveProvider = FutureProvider.autoDispose.family<Dive?, String>((
   diveId,
 ) async {
   retainDiveData(ref);
+  trackDiveReads(ref, diveId);
   final repository = ref.watch(diveRepositoryProvider);
   // Analysis-input tick only: this provider feeds profileAnalysisProvider,
   // so invalidating it on the broad detail tick (which includes media)
@@ -1241,6 +1122,7 @@ typedef DiveAnalysisSeries = ({
 final diveAnalysisSeriesProvider = FutureProvider.autoDispose
     .family<DiveAnalysisSeries?, String>((ref, diveId) async {
       retainDiveData(ref);
+      trackDiveReads(ref, diveId);
       final dive = await ref.watch(analysisDiveProvider(diveId).future);
       if (dive == null || dive.profile.isEmpty) return null;
       final DiveAnalysisSeries whole = (
@@ -1288,6 +1170,7 @@ final profileAnalysisProvider = FutureProvider.autoDispose.family<ProfileAnalysi
   diveId,
 ) async {
   retainDiveData(ref);
+  trackDiveReads(ref, diveId, isAnalysis: true);
   try {
     // Await the dive itself (not just its current AsyncValue snapshot). Reading
     // `analysisDiveProvider(id).future` suspends this provider until the dive
@@ -1686,43 +1569,45 @@ Future<ProfileAnalysis?> computeAnalysisForProfile(
       'pressures: ${pressures?.length ?? 0}, mode: ${dive.diveMode}, '
       'startCns: ${startCns.toStringAsFixed(1)}',
     );
-    final computed = await compute(
-      _runProfileAnalysis,
-      _ProfileAnalysisInput(
-        gfLow: gfSource.lowFraction,
-        gfHigh: gfSource.highFraction,
-        ppO2WarningThreshold: inputs.ppO2MaxWorking,
-        ppO2CriticalThreshold: inputs.ppO2MaxDeco,
-        cnsWarningThreshold: inputs.cnsWarningThreshold,
-        ascentRateWarning: inputs.ascentRateWarning,
-        ascentRateCritical: inputs.ascentRateCritical,
-        lastStopDepth: inputs.lastStopDepth,
-        decoStopIncrement: inputs.decoStopIncrement,
-        diveId: diveId,
-        depths: depths,
-        timestamps: timestamps,
-        o2Fraction: o2Fraction,
-        heFraction: heFraction,
-        startCns: startCns,
-        pressures: pressures,
-        consumptionPressures: consumptionPressures,
-        diveMode: dive.diveMode,
-        setpointHigh: dive.setpointHigh,
-        setpointLow: dive.setpointLow,
-        scrInjectionRate: dive.scrInjectionRate,
-        scrSupplyO2Percent: dive.diluentGas?.o2,
-        scrVo2: dive.assumedVo2 ?? 1.3,
-        startCompartments: startCompartments,
-        startOtu: startOtu,
-        gasSegments: gasSegments,
-        ascentGases: ascentGases,
-        cnsCalculationMethod: inputs.cnsCalculationMethod,
-        environment: environment,
-        ascentMaxPpO2: ascentMaxPpO2,
-        rebreatherPpO2Curve: rebreatherPpO2?.curve,
-        gtrReserveBar: gtrReserveBar,
-      ),
-    );
+    final computed = await ref
+        .watch(profileAnalysisMemoProvider(diveId))
+        .analyze(
+          (computerId: computerId, sourceId: sourceId, perSource: perSource),
+          ProfileAnalysisInput(
+            gfLow: gfSource.lowFraction,
+            gfHigh: gfSource.highFraction,
+            ppO2WarningThreshold: inputs.ppO2MaxWorking,
+            ppO2CriticalThreshold: inputs.ppO2MaxDeco,
+            cnsWarningThreshold: inputs.cnsWarningThreshold,
+            ascentRateWarning: inputs.ascentRateWarning,
+            ascentRateCritical: inputs.ascentRateCritical,
+            lastStopDepth: inputs.lastStopDepth,
+            decoStopIncrement: inputs.decoStopIncrement,
+            diveId: diveId,
+            depths: depths,
+            timestamps: timestamps,
+            o2Fraction: o2Fraction,
+            heFraction: heFraction,
+            startCns: startCns,
+            pressures: pressures,
+            consumptionPressures: consumptionPressures,
+            diveMode: dive.diveMode,
+            setpointHigh: dive.setpointHigh,
+            setpointLow: dive.setpointLow,
+            scrInjectionRate: dive.scrInjectionRate,
+            scrSupplyO2Percent: dive.diluentGas?.o2,
+            scrVo2: dive.assumedVo2 ?? 1.3,
+            startCompartments: startCompartments,
+            startOtu: startOtu,
+            gasSegments: gasSegments,
+            ascentGases: ascentGases,
+            cnsCalculationMethod: inputs.cnsCalculationMethod,
+            environment: environment,
+            ascentMaxPpO2: ascentMaxPpO2,
+            rebreatherPpO2Curve: rebreatherPpO2?.curve,
+            gtrReserveBar: gtrReserveBar,
+          ),
+        );
     // The isolate only ever saw two fractions, so it stamped the conservative
     // settings origin. Restore the source resolved above, whose fractions are
     // the very ones it decompressed with. The fingerprint records the
@@ -1817,6 +1702,7 @@ typedef DiveSourceKey = ({String diveId, String? sourceId});
 final sourceProfileAnalysisProvider = FutureProvider.autoDispose
     .family<ProfileAnalysis?, DiveSourceKey>((ref, key) async {
       retainDiveData(ref);
+      trackDiveReads(ref, key.diveId);
       try {
         final sources = await ref.watch(
           diveDataSourcesProvider(key.diveId).future,
@@ -2002,7 +1888,7 @@ Future<({double cnsEnd, Duration? unknownDiveAge})?> _knownCnsEnd(
   // interleave every computer's CNS, so their last reading may be another
   // computer's (#2545).
   if (inputs.cnsSource == MetricDataSource.computer) {
-    final series = await ref.container.awaitFuture(
+    final series = await ref.container.awaitCaughtUpFuture(
       diveAnalysisSeriesProvider(diveId).future,
     );
     // No series means overlapping computers with no one recording to
@@ -2021,8 +1907,10 @@ Future<({double cnsEnd, Duration? unknownDiveAge})?> _knownCnsEnd(
   // invalidations. Each profileAnalysisProvider independently watches
   // settings, so a one-shot lookback is sufficient. Not ref.read: nothing
   // else may be listening to it, and an invalidation mid-load would then
-  // strand this dive and every dive after it (#3807).
-  final analysis = await ref.container.awaitFuture(
+  // strand this dive and every dive after it (#3807). Caught up first: held
+  // without a listener, it may not have followed a change yet, and this dive
+  // would carry the load from before it.
+  final analysis = await ref.container.awaitCaughtUpFuture(
     profileAnalysisProvider(diveId).future,
   );
   if (analysis == null) return null;
@@ -2034,7 +1922,7 @@ Future<({double cnsEnd, Duration? unknownDiveAge})?> _knownCnsEnd(
 /// The highest last computer CNS reading among [diveId]'s data sources, each
 /// read from that source's own samples; null when none logged a CNS series.
 Future<double?> _highestSourceCnsEnd(Ref ref, String diveId) async {
-  final profiles = await ref.container.awaitFuture(
+  final profiles = await ref.container.awaitCaughtUpFuture(
     sourceProfilesProvider(diveId).future,
   );
   double? highest;
@@ -2071,7 +1959,7 @@ Future<List<TissueCompartment>?> _computeResidualTissueState(
       window: kResidualLookback,
       readPrevious: (previousDiveId) async {
         // One-shot await (not watch), as in [_knownCnsEnd].
-        final previousAnalysis = await ref.container.awaitFuture(
+        final previousAnalysis = await ref.container.awaitCaughtUpFuture(
           profileAnalysisProvider(previousDiveId).future,
         );
         // Loaded by that analysis. Read as a value, not awaited: a dive that
@@ -2161,7 +2049,7 @@ Future<double> _computeResidualOtu(Ref ref, String diveId) async {
       to: diveDate,
       // One-shot await (not watch), as in [_knownCnsEnd].
       analysisOf: (id) =>
-          ref.container.awaitFuture(profileAnalysisProvider(id).future),
+          ref.container.awaitCaughtUpFuture(profileAnalysisProvider(id).future),
     );
   } catch (e, stackTrace) {
     _log.error(
@@ -2269,7 +2157,7 @@ final otuRunProvider = FutureProvider.family<OtuRun, String>((
       to: currentEnd.isAfter(endOfDay) ? currentEnd : endOfDay,
       // One-shot await (not watch), as in [_knownCnsEnd].
       analysisOf: (id) =>
-          ref.container.awaitFuture(profileAnalysisProvider(id).future),
+          ref.container.awaitCaughtUpFuture(profileAnalysisProvider(id).future),
     );
   } catch (e, stackTrace) {
     // Reported, not read as a fresh diver: the card falls back to the dive's

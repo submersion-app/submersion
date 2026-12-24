@@ -15,10 +15,9 @@ enum TileState {
   /// Loaded, but the archive has no data there: covered, nothing to draw.
   empty,
 
-  /// Loaded with data, but too little for a mesh at this level (a pond a
-  /// few pixels wide in a coarse tile): nothing to draw here, while its
-  /// finer tiles may well have something.
-  sparse,
+  /// Loaded with data too thin for a single triangle at this level: never
+  /// drawn and no stand-in for its children, which may be able to draw it.
+  thin,
 }
 
 /// Where the pixels of a (possibly virtual) tile come from.
@@ -255,9 +254,8 @@ class TerrainLodSelector {
         render.add(node);
         return true;
       }
-      // A sparse tile has nothing to draw from here: a coarser tile that
-      // has a mesh keeps drawing in its place.
-      return false;
+      // A thin tile has nothing to show at the level asked for.
+      return state == TileState.thin;
     }
     final childRender = <TileId>[];
     var allReady = true;

@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
+import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
@@ -22,6 +23,8 @@ import 'package:submersion/features/media/presentation/widgets/perdix_overlay/pe
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/core/providers/provider.dart';
+
+import '../../../../helpers/global_test_defaults.dart';
 
 class _NoEncoder implements ColorEncoder {
   @override
@@ -157,6 +160,16 @@ void main() {
     await tester.tap(find.text('Share'));
     await tester.pumpAndSettle();
     expect(exports.last.$2, OverlayExportDestination.share);
+  });
+
+  testWidgets('only Save is offered where the share sheet takes no files', (
+    tester,
+  ) async {
+    debugCanShareFiles = false;
+    addTearDown(applyGlobalTestDefaults);
+    await pump(tester, [_item('p1')]);
+    expect(find.text('Save'), findsOneWidget);
+    expect(find.text('Share'), findsNothing);
   });
 
   testWidgets('with no video encoder, a video-only selection cannot export', (

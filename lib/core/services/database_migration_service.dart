@@ -8,6 +8,7 @@ import 'package:path/path.dart' as p;
 import 'package:sqlite3/common.dart' as sqlite3;
 
 import 'package:submersion/core/domain/entities/storage_config.dart';
+import 'package:submersion/core/platform/data_isolation/release_library_guard.dart';
 import 'package:submersion/core/services/database_location_service.dart';
 import 'package:submersion/core/services/database_migration_models.dart';
 import 'package:submersion/core/services/database_service.dart';
@@ -440,25 +441,8 @@ class DatabaseMigrationService {
       DatabaseLocationService.databaseFilename,
     );
 
-    // Verify the target database exists. Bounded, since the share may have
-    // stopped answering since the folder was checked (issue #4834); a
-    // metadata query, not an open, as the file may be the live one under a
-    // second name.
-    final bool found;
-    try {
-      found = await _withTimeout(
-        File(newPath).exists(),
-        'Folder check',
-        timeout: _folderTimeout,
-      );
-    } on TimeoutException {
-      return MigrationResult.failure(_unanswered);
-    }
-    if (!found) {
-      return MigrationResult.failure(
-        'No database found at the selected location',
-      );
-    }
+    final refusal = await _refuseUnlessUsable(newPath);
+    if (refusal != null) return refusal;
 
     String? backupPath;
 

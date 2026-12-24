@@ -10148,6 +10148,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Bij geen van de geselecteerde duiken ontbreken omstandigheden.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'De duiken zonder omstandigheden hebben geen duikstekcoördinaten of GPS-positie.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'De geselecteerde duiken zonder omstandigheden hebben geen duikstekcoördinaten of GPS-positie.';
 
@@ -26419,6 +26423,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'Kenmerken gemarkeerd op de kaart van de duikstek';
 
   @override
+  String get siteDetailSection_weather_description =>
+      'Huidig weer en een vijfdaagse verwachting';
+
+  @override
   String get siteDetailSection_tide_description =>
       'Getijdecyclusgrafiek en timing';
 
@@ -32315,7 +32323,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_speciesId_linuxFfmpegHint =>
-      'Installeer ffmpeg om ook de soorten in je video\'s te herkennen.';
+      'Installeer de volledige ffmpeg (op Fedora via RPM Fusion) om de soorten in al je video\'s te herkennen.';
 
   @override
   String get settings_speciesId_model => 'Model';
@@ -44529,6 +44537,119 @@ class AppLocalizationsNl extends AppLocalizations {
       'Gegevensbronnen konden niet worden gekoppeld. Er is niets gewijzigd.';
 
   @override
+  String get settings_repairDatabase_title => 'Database repareren';
+
+  @override
+  String get settings_repairDatabase_subtitle =>
+      'Verhelpt problemen door oudere versies, imports of synchronisatie';
+
+  @override
+  String get settings_repairDatabase_intro =>
+      'Controleert je duiklogboek en verhelpt problemen die oudere versies, imports of synchronisatie hebben achtergelaten. Je duiken, notities en foto\'s worden niet verwijderd.';
+
+  @override
+  String get settings_repairDatabase_backupFirst =>
+      'Er wordt eerst een back-up gemaakt.';
+
+  @override
+  String get settings_repairDatabase_downloadFirst =>
+      'Er wordt eerst een back-up gedownload.';
+
+  @override
+  String get settings_repairDatabase_otherDevices =>
+      'De meeste correcties blijven op dit apparaat. Je andere apparaten voeren dezelfde uit wanneer ze worden bijgewerkt, of wanneer je dit daar uitvoert.';
+
+  @override
+  String get settings_repairDatabase_action => 'Controleren en repareren';
+
+  @override
+  String get settings_repairDatabase_waitForSync =>
+      'Beschikbaar zodra de huidige synchronisatie klaar is.';
+
+  @override
+  String get settings_repairDatabase_waitForImport =>
+      'Beschikbaar zodra de huidige import klaar is.';
+
+  @override
+  String get settings_repairDatabase_stepFile => 'Databasebestand';
+
+  @override
+  String get settings_repairDatabase_stepBackup => 'Back-up';
+
+  @override
+  String get settings_repairDatabase_stepStructure => 'Tabellen en indexen';
+
+  @override
+  String get settings_repairDatabase_stepDives => 'Duikgegevens';
+
+  @override
+  String get settings_repairDatabase_stepComputers => 'Duikcomputers';
+
+  @override
+  String get settings_repairDatabase_waiting => 'Wacht';
+
+  @override
+  String get settings_repairDatabase_working => 'Bezig';
+
+  @override
+  String get settings_repairDatabase_notRun => 'Niet uitgevoerd';
+
+  @override
+  String get settings_repairDatabase_noDamage => 'Geen schade gevonden';
+
+  @override
+  String get settings_repairDatabase_backupSaved => 'Opgeslagen';
+
+  @override
+  String get settings_repairDatabase_failed => 'Niet voltooid';
+
+  @override
+  String settings_repairDatabase_failedPartly(String fixed) {
+    return 'Niet voltooid. $fixed';
+  }
+
+  @override
+  String settings_repairDatabase_fixed(int count) {
+    final intl.NumberFormat countNumberFormat =
+        intl.NumberFormat.decimalPattern(localeName);
+    final String countString = countNumberFormat.format(count);
+
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countString problemen verholpen',
+      one: '1 probleem verholpen',
+      zero: 'Niets te verhelpen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get settings_repairDatabase_resultClean => 'Geen problemen gevonden.';
+
+  @override
+  String get settings_repairDatabase_resultRepaired =>
+      'Je database is gerepareerd.';
+
+  @override
+  String get settings_repairDatabase_resultPartly =>
+      'Sommige reparaties konden niet worden voltooid. Je kunt het opnieuw proberen.';
+
+  @override
+  String get settings_repairDatabase_resultDamaged =>
+      'Het databasebestand heeft de controle niet doorstaan, dus er is niets gewijzigd. Gebeurt dit opnieuw, zet dan een back-up terug.';
+
+  @override
+  String get settings_repairDatabase_resultNoBackup =>
+      'De back-up kon niet worden opgeslagen, dus er is niets gewijzigd.';
+
+  @override
+  String get settings_repairDatabase_openBackups => 'Back-ups openen';
+
+  @override
+  String get settings_repairDatabase_backupNote => 'Vóór databasereparatie';
+
+  @override
   String get settings_reparseDives_intro =>
       'Gebruik dit nadat een app-update het inlezen van duikcomputerdata verbetert. Je notities, locaties, buddy\'s en andere wijzigingen blijven behouden.';
 
@@ -50366,7 +50487,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get settings_mediaStorage_quality_linuxFfmpegHint =>
-      'Installeer ffmpeg om videocompressie in te schakelen. Tot die tijd worden originelen geüpload.';
+      'Installeer de volledige ffmpeg (op Fedora via RPM Fusion) om videocompressie in te schakelen. Tot die tijd worden originelen geüpload.';
 
   @override
   String get settings_mediaStorage_quality_saveFailed =>
@@ -69263,6 +69384,9 @@ class AppLocalizationsNl extends AppLocalizations {
       'Uitrustingsfoto\'s verwijderd';
 
   @override
+  String get changeLog_label_databaseRepair => 'Databasereparatie';
+
+  @override
   String get changeLog_label_visibilityReRate =>
       'Zicht opnieuw beoordeeld op de schaal van de reis';
 
@@ -73616,6 +73740,111 @@ class AppLocalizationsNl extends AppLocalizations {
   String get settings_conflict_field_siteDiveTypeIds => 'Duiktypen hier';
 
   @override
+  String get siteWeather_title => 'Weer';
+
+  @override
+  String get siteWeather_now => 'Nu';
+
+  @override
+  String siteWeather_wind(String speed) {
+    return 'Wind $speed';
+  }
+
+  @override
+  String siteWeather_windFrom(String speed, String direction) {
+    return 'Wind $speed $direction';
+  }
+
+  @override
+  String siteWeather_gusts(String speed) {
+    return 'Windstoten $speed';
+  }
+
+  @override
+  String siteWeather_waves(String height) {
+    return 'Golven $height';
+  }
+
+  @override
+  String siteWeather_wavesPeriod(String height, String seconds) {
+    return 'Golven $height, $seconds s';
+  }
+
+  @override
+  String siteWeather_seaTemp(String temperature) {
+    return 'Zee $temperature';
+  }
+
+  @override
+  String siteWeather_high(String temperature) {
+    return 'Maximum $temperature';
+  }
+
+  @override
+  String siteWeather_low(String temperature) {
+    return 'Minimum $temperature';
+  }
+
+  @override
+  String siteWeather_rainChance(String percent) {
+    return 'Regen $percent%';
+  }
+
+  @override
+  String get siteWeather_morning => 'Ochtend';
+
+  @override
+  String get siteWeather_midday => 'Middag';
+
+  @override
+  String get siteWeather_afternoon => 'Namiddag';
+
+  @override
+  String siteWeather_updated(String time) {
+    return 'Bijgewerkt $time';
+  }
+
+  @override
+  String get siteWeather_couldNotUpdate => 'Bijwerken mislukt';
+
+  @override
+  String get siteWeather_unavailable => 'Verwachting niet beschikbaar';
+
+  @override
+  String get siteWeather_wavesUnavailable => 'Golven niet beschikbaar';
+
+  @override
+  String get siteWeather_offshoreEstimate =>
+      'De golven zijn een schatting voor open zee.';
+
+  @override
+  String get siteWeather_credit => 'Weergegevens van Open-Meteo.com';
+
+  @override
+  String get siteWeather_dir_n => 'N';
+
+  @override
+  String get siteWeather_dir_ne => 'NO';
+
+  @override
+  String get siteWeather_dir_e => 'O';
+
+  @override
+  String get siteWeather_dir_se => 'ZO';
+
+  @override
+  String get siteWeather_dir_s => 'Z';
+
+  @override
+  String get siteWeather_dir_sw => 'ZW';
+
+  @override
+  String get siteWeather_dir_w => 'W';
+
+  @override
+  String get siteWeather_dir_nw => 'NW';
+
+  @override
   String siteTypes_addsDiveTypes(String names) {
     return 'Voegt $names toe';
   }
@@ -74594,6 +74823,11 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get lakeMap_offline_cache_clearFailed =>
       'Sommige meertegels zijn in gebruik en zijn niet verwijderd. Sluit de merenkaart en probeer het opnieuw.';
+
+  @override
+  String lakeMap_offline_removeFailed(String lake) {
+    return '$lake is in gebruik en kon niet volledig worden verwijderd. Sluit de merenkaart en probeer het opnieuw.';
+  }
 
   @override
   String lakeMap_overlay_open(String lake) {
