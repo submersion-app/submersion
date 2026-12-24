@@ -56,6 +56,40 @@ void main() {
     expect(nextItem(apart, {'status': 'sold'}).purchaseDate, isNull);
   });
 
+  group('a part fitted to gear kept out of the kit', () {
+    const unit = EquipmentItem(
+      id: 'ccr',
+      name: 'Club unit',
+      type: EquipmentType.rebreather,
+      status: EquipmentStatus.rental,
+      isActive: false,
+    );
+    const cell = EquipmentItem(
+      id: 'cell',
+      name: 'My oxygen cell',
+      type: EquipmentType.o2Cell,
+      parentEquipmentId: 'ccr',
+    );
+
+    test('stays fitted through any other write', () {
+      final next = nextItem(cell, {'notes': 'Serviced'}, parent: unit);
+      expect(next.parentEquipmentId, 'ccr');
+    });
+
+    test('is not newly fitted to it', () {
+      final loose = cell.copyWith(clearParentEquipmentId: true);
+      final next = nextItem(loose, {
+        'parent_equipment_id': 'ccr',
+      }, parent: unit);
+      expect(next.parentEquipmentId, isNull);
+      // The same write onto one kept in the kit is allowed.
+      final kept = nextItem(loose, {
+        'parent_equipment_id': 'ccr',
+      }, parent: unit.copyWith(isActive: true));
+      expect(kept.parentEquipmentId, 'ccr');
+    });
+  });
+
   test('a change earlier in the set leaves the switch as it is stored', () {
     const soFar = SetSoFar(
       values: {

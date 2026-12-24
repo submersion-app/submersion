@@ -123,8 +123,8 @@ class EquipmentSetWrites extends WritableEntry with PlannedDiveRescan {
       if (out.isNotEmpty) {
         return PlanBlock(
           BlockReason.invalidValue,
-          'equipment_ids: ${out.join(', ')} is not in the kit (retired, sold '
-          'or wanted).',
+          'equipment_ids: ${out.join(', ')} is not in the kit (retired, sold, '
+          'wanted, or not owned and not kept with the diver\'s gear).',
         );
       }
     }

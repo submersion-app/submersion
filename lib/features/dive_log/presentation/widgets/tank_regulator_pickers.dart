@@ -73,8 +73,7 @@ class _TankRegulatorPickersState extends ConsumerState<TankRegulatorPickers> {
             .where((e) => e.type == EquipmentType.regulator)
             .toList();
     // Rented and borrowed ones not kept with the diver's own, after it
-    // (#3326). They are added
-    // through the dive's gear picker, not here.
+    // (#3326). They are added through the dive's gear picker, not here.
     final rentals = [
       for (final gear
           in ref.watch(notOwnedGearProvider).value ?? const <NotOwnedGear>[])

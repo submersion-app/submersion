@@ -162,10 +162,10 @@ class _EquipmentSetTile extends ConsumerWidget {
         if (setWithItems == null) {
           return const SizedBox.shrink();
         }
-        // A member that is not the diver's gear, wanted (#2025) or not owned
-        // (#3326), stays in the set but is never handed to a dive, plan or
-        // rig, so the tile counts, lists and
-        // enables on the members it will actually apply.
+        // A member outside the diver's kit, wanted (#2025) or a rental not
+        // kept with their gear (#3326), stays in the set but is never handed
+        // to a dive, plan or rig, so the tile counts, lists and enables on
+        // the members it will actually apply.
         final items = [
           for (final item in setWithItems.items ?? const <EquipmentItem>[])
             if (!item.isOutsideKit) item,

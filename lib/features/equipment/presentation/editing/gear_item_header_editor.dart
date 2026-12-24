@@ -51,7 +51,7 @@ final gearItemTagsList = SittingList<EquipmentItem, Tag>(
 
 /// The header block's editor: the item's name, its type (fixed while a dive
 /// computer or transmitter names the item, issue #3676), its tags, and for
-/// wishlist gear Mark purchased, or for gear not owned Add to my gear.
+/// wishlist gear Mark purchased, or for gear not owned I own it now.
 class GearItemHeaderEditor extends ConsumerStatefulWidget {
   const GearItemHeaderEditor({super.key, required this.session});
 

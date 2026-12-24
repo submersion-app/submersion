@@ -12,8 +12,9 @@ import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.da
 /// its own. Shared by the dive form and the dive page's Equipment card,
 /// where it outlives a cancelled sitting (issue #4527).
 ///
-/// A set is the diver's own kit, so the caller leaves gear not owned out of
-/// [topLevelIds] (issue #3326) and passes how many as [leftOut].
+/// A set is of the diver's kit, so the caller leaves rentals not kept with
+/// their gear out of [topLevelIds] (issue #3326) and passes how many as
+/// [leftOut].
 void showSaveGearAsSetDialog(
   BuildContext context, {
   required List<String> topLevelIds,

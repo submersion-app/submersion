@@ -208,8 +208,8 @@ PlanBlock? parentProblem(
   if (outsideKit) {
     return const PlanBlock(
       BlockReason.invalidValue,
-      'parent_equipment_id: an item the diver does not own is fitted to '
-      'nothing.',
+      'parent_equipment_id: a wanted item, or one not owned and not kept '
+      'with the diver\'s gear, is fitted to nothing.',
     );
   }
   final allowed = parentTypesFor(type);
@@ -351,7 +351,10 @@ EquipmentItem nextItem(
         parent != null &&
             parent.id ==
                 kept('parent_equipment_id', current.parentEquipmentId) &&
-            parent.isActive &&
+            // Turning a rental's switch off unfits nothing (#3326), so a part
+            // already on it stays; a new one needs a host in the kit.
+            (parent.isActive ||
+                parent.isRental && parent.id == current.parentEquipmentId) &&
             parentTypesFor(type).contains(parent.type)
         ? parent.id
         : null,
@@ -484,12 +487,7 @@ bool inKitSoFar(
   required String storedStatus,
 }) => switch (soFar.values[('equipment', id)]?['status']) {
   'rental' when storedStatus == 'rental' => stored,
-  final String status => !const {
-    'retired',
-    'sold',
-    'wanted',
-    'notOwned',
-  }.contains(status),
+  final String status => !const {'retired', 'sold', 'wanted'}.contains(status),
   _ => stored,
 };
 
