@@ -13,7 +13,7 @@ import 'package:submersion/features/universal_import/data/parsers/submersion_csv
 
 /// Gear the diver does not own through the equipment CSV (issue #3326).
 void main() {
-  test('it comes back out of use, with its From', () async {
+  test('it comes back as Not owned, with its From', () async {
     final csv = CsvEquipmentWriter(CsvExportUnits.metric).write([
       EquipmentItem(
         id: 'bcd',
@@ -35,7 +35,7 @@ void main() {
       Uint8List.fromList(utf8.encode(csv)),
     )).entitiesOf(ImportEntityType.equipment).single;
 
-    // The file has no status column, for any status: only Active yes or no.
+    expect(item['status'], EquipmentStatus.notOwned.name);
     expect(item['isActive'], isFalse);
     final from = (item['attributes'] as List)
         .cast<Map<String, dynamic>>()
