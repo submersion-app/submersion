@@ -241,7 +241,8 @@ class PreDiveSessionItems extends Table {
   IntColumn get reconfirmedAt => integer().nullable()();
 
   /// The latest "No, take me back" at a pause re-check. History: written by
-  /// that answer and never cleared.
+  /// that answer and never cleared, and sync keeps the later of two copies'
+  /// times whichever row wins (`withLatestRecheckFailure`).
   IntColumn get recheckFailedAt => integer().nullable()();
 
   /// Set for equipment-expanded rows; navigation only.

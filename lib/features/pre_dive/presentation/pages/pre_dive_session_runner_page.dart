@@ -211,25 +211,31 @@ class _PreDiveSessionRunnerPageState
   }
 
   /// The diver's answer about [step], once it is stored; null when there was
-  /// none, or nowhere to store it.
+  /// none, or nowhere to store it. An answer is about the tick the question
+  /// showed: when that was replaced meanwhile, it is dropped.
   Future<bool?> _askAndRecord(PreDiveSessionItem step) async {
     final done = await showRecheckDialog(context, step: step);
     if (done == null) return null;
     final repository = _container.read(preDiveSessionRepositoryProvider);
     try {
+      final bool stored;
       if (done) {
-        await repository.recordReconfirmed(
+        stored = await repository.recordReconfirmed(
           sessionId: sessionId,
           itemId: step.id,
+          tickedAt: step.completedAt!,
         );
       } else {
         _scrollToStep = step.id;
-        await repository.recordRecheckFailed(
+        stored = await repository.recordRecheckFailed(
           sessionId: sessionId,
           itemId: step.id,
+          tickedAt: step.completedAt!,
         );
       }
-      return done;
+      if (stored) return done;
+      _scrollToStep = null;
+      return null;
     } on StateError {
       _scrollToStep = null;
       // The run was completed or aborted on another device while the dialog
@@ -324,6 +330,7 @@ class _PreDiveSessionRunnerPageState
     List<OverdueServiceEntry>? overdueServices,
     bool freezeOverdueServices = false,
     double? sourceValueNumber,
+    bool clearsReading = false,
   }) {
     return _container
         .read(preDiveSessionRepositoryProvider)
@@ -347,6 +354,7 @@ class _PreDiveSessionRunnerPageState
           // Same rule as overdueServices: a call that supplies no fresh
           // reading (a note edit, say) must leave the frozen one alone.
           sourceValueNumber: sourceValueNumber ?? item.sourceValueNumber,
+          clearsReading: clearsReading,
         );
   }
 
@@ -360,6 +368,7 @@ class _PreDiveSessionRunnerPageState
     double? valueNumber,
     String? note,
     double? sourceValueNumber,
+    bool clearsReading = false,
   }) async {
     final overdueServices = await _serviceEntriesFor(item);
     await _setState(
@@ -370,6 +379,7 @@ class _PreDiveSessionRunnerPageState
       overdueServices: overdueServices,
       freezeOverdueServices: true,
       sourceValueNumber: sourceValueNumber,
+      clearsReading: clearsReading,
     );
   }
 
@@ -443,6 +453,7 @@ class _PreDiveSessionRunnerPageState
         valueNumber: entry.value,
         note: entry.note,
         sourceValueNumber: sourceValue,
+        clearsReading: entry.value == null,
       );
       return;
     }

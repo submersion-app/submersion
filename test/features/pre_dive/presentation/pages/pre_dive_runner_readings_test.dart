@@ -169,6 +169,29 @@ void main() {
     expect(store.writes.single.valueNumber, isNull);
   });
 
+  testWidgets('an optional reading erased after a reset is removed', (
+    tester,
+  ) async {
+    final store = await pumpRun(tester, items: [cell(required: false)]);
+    await enter(tester, '38');
+    await tester.tap(find.text('Keep and flag'));
+    await tester.pumpAndSettle();
+    expect(store.items.single.valueNumber, 38);
+    store.items = [
+      store.items.single.copyWith(
+        state: PreDiveItemState.pending,
+        completedAt: null,
+      ),
+    ];
+    store.announce();
+    await tester.pumpAndSettle();
+
+    await enter(tester, '');
+
+    expect(store.items.single.state, PreDiveItemState.done);
+    expect(store.items.single.valueNumber, isNull);
+  });
+
   testWidgets('a long label fits a narrow phone at twice the text size', (
     tester,
   ) async {

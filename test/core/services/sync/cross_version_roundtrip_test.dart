@@ -1385,9 +1385,20 @@ void main() {
           state: pre_dive_session.PreDiveItemState.done,
         );
         await tick();
-        await repository.recordRecheckFailed(sessionId: session.id, itemId: id);
+        Future<DateTime> ticked() async => (await repository.getItemsForSession(
+          session.id,
+        )).single.completedAt!;
+        await repository.recordRecheckFailed(
+          sessionId: session.id,
+          itemId: id,
+          tickedAt: await ticked(),
+        );
         await tick();
-        await repository.recordReconfirmed(sessionId: session.id, itemId: id);
+        await repository.recordReconfirmed(
+          sessionId: session.id,
+          itemId: id,
+          tickedAt: await ticked(),
+        );
         final row = (await SyncDataSerializer().fetchRecord(
           'preDiveSessionItems',
           id,

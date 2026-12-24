@@ -10,6 +10,7 @@ import 'package:submersion/features/pre_dive/data/repositories/pre_dive_session_
 import 'package:submersion/features/pre_dive/domain/checklist_recheck_pause.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_checklist_template.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.dart';
+import 'package:submersion/features/pre_dive/domain/services/checklist_session_engine.dart';
 import 'package:submersion/features/pre_dive/presentation/pages/pre_dive_session_runner_page.dart';
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -54,14 +55,21 @@ class FakeRunStore implements PreDiveSessionRepository {
     return value();
   }
 
-  bool _isDone(String id) =>
-      items.any((i) => i.id == id && i.state == PreDiveItemState.done);
+  bool _isTick(String id, DateTime tickedAt) => items.any(
+    (i) =>
+        i.id == id &&
+        i.state == PreDiveItemState.done &&
+        i.completedAt == tickedAt,
+  );
 
   final _changes = StreamController<void>.broadcast();
 
   void _announce() {
-    if (announceChanges) _changes.add(null);
+    if (announceChanges) announce();
   }
+
+  /// Tells the page that the store changed.
+  void announce() => _changes.add(null);
 
   void _refuseIfLocked() {
     if (lockedElsewhere) throw StateError('locked');
@@ -103,6 +111,7 @@ class FakeRunStore implements PreDiveSessionRepository {
     String? note,
     List<OverdueServiceEntry>? overdueServices,
     double? sourceValueNumber,
+    bool clearsReading = false,
   }) async {
     _refuseIfLocked();
     writes.add((
@@ -117,7 +126,7 @@ class FakeRunStore implements PreDiveSessionRepository {
         state: state,
         completedAt: state == PreDiveItemState.pending ? null : clock.now(),
         reconfirmedAt: null,
-        valueNumber: valueNumber ?? i.valueNumber,
+        valueNumber: clearsReading ? null : valueNumber ?? i.valueNumber,
         note: note ?? i.note,
         sourceValueNumber: sourceValueNumber ?? i.sourceValueNumber,
       ),
@@ -125,23 +134,26 @@ class FakeRunStore implements PreDiveSessionRepository {
   }
 
   @override
-  Future<void> recordReconfirmed({
+  Future<bool> recordReconfirmed({
     required String sessionId,
     required String itemId,
+    required DateTime tickedAt,
   }) async {
     _refuseIfLocked();
-    if (!_isDone(itemId)) return;
+    if (!_isTick(itemId, tickedAt)) return false;
     reconfirmed.add(itemId);
     _replace(itemId, (i) => i.copyWith(reconfirmedAt: clock.now()));
+    return true;
   }
 
   @override
-  Future<void> recordRecheckFailed({
+  Future<bool> recordRecheckFailed({
     required String sessionId,
     required String itemId,
+    required DateTime tickedAt,
   }) async {
     _refuseIfLocked();
-    if (!_isDone(itemId)) return;
+    if (!_isTick(itemId, tickedAt)) return false;
     failed.add(itemId);
     _replace(
       itemId,
@@ -152,17 +164,20 @@ class FakeRunStore implements PreDiveSessionRepository {
         recheckFailedAt: clock.now(),
       ),
     );
+    return true;
   }
 
   @override
-  Future<void> completeSession(String id) async {
+  Future<bool> completeSession(String id) async {
     _refuseIfLocked();
+    if (!ChecklistSessionEngine.canComplete(items)) return false;
     completed.add(id);
     session = session.copyWith(
       status: PreDiveSessionStatus.completed,
       completedAt: clock.now(),
     );
     _announce();
+    return true;
   }
 
   @override

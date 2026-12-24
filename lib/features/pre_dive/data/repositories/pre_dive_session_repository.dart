@@ -8,10 +8,12 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/equipment/domain/entities/overdue_service_entry.dart';
 import 'package:submersion/features/pre_dive/data/repositories/overdue_services_codec.dart';
+import 'package:submersion/features/pre_dive/data/repositories/pre_dive_session_rows.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_checklist_template.dart'
     as domain;
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.dart'
     as domain;
+import 'package:submersion/features/pre_dive/domain/services/checklist_session_engine.dart';
 
 class PreDiveSessionRepository {
   AppDatabase get _db => DatabaseService.instance.database;
@@ -40,7 +42,7 @@ class PreDiveSessionRepository {
                 ..where((s) => s.sessionId.equals(sessionId))
                 ..orderBy([(s) => OrderingTerm.asc(s.sortOrder)]))
               .get();
-      return rows.map(_mapSection).toList();
+      return rows.map(preDiveSessionSectionFromRow).toList();
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get pre-dive session sections',
@@ -182,7 +184,7 @@ class PreDiveSessionRepository {
       final row = await (_db.select(
         _db.preDiveSessions,
       )..where((t) => t.id.equals(id))).getSingleOrNull();
-      return row == null ? null : _mapSession(row);
+      return row == null ? null : preDiveSessionFromRow(row);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get pre-dive session $id',
@@ -202,7 +204,7 @@ class PreDiveSessionRepository {
                 ..where((t) => t.sessionId.equals(sessionId))
                 ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
               .get();
-      return rows.map(_mapItem).toList();
+      return rows.map(preDiveSessionItemFromRow).toList();
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get pre-dive session items',
@@ -275,7 +277,7 @@ class PreDiveSessionRepository {
               .get();
       final grouped = <String, List<domain.PreDiveSessionSection>>{};
       for (final row in rows) {
-        (grouped[row.sessionId] ??= []).add(_mapSection(row));
+        (grouped[row.sessionId] ??= []).add(preDiveSessionSectionFromRow(row));
       }
       return grouped;
     } catch (e, stackTrace) {
@@ -303,7 +305,7 @@ class PreDiveSessionRepository {
               .get();
       final grouped = <String, List<domain.PreDiveSessionItem>>{};
       for (final row in rows) {
-        (grouped[row.sessionId] ??= []).add(_mapItem(row));
+        (grouped[row.sessionId] ??= []).add(preDiveSessionItemFromRow(row));
       }
       return grouped;
     } catch (e, stackTrace) {
@@ -324,7 +326,7 @@ class PreDiveSessionRepository {
         query.where((t) => t.diverId.equals(diverId) | t.diverId.isNull());
       }
       final rows = await query.get();
-      return rows.map(_mapSession).toList();
+      return rows.map(preDiveSessionFromRow).toList();
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get pre-dive sessions',
@@ -347,7 +349,7 @@ class PreDiveSessionRepository {
         query.where((t) => t.diverId.equals(diverId) | t.diverId.isNull());
       }
       final row = await query.getSingleOrNull();
-      return row == null ? null : _mapSession(row);
+      return row == null ? null : preDiveSessionFromRow(row);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get active pre-dive session',
@@ -366,7 +368,7 @@ class PreDiveSessionRepository {
                 ..orderBy([(t) => OrderingTerm.desc(t.startedAt)])
                 ..limit(1))
               .getSingleOrNull();
-      return row == null ? null : _mapSession(row);
+      return row == null ? null : preDiveSessionFromRow(row);
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get pre-dive session for dive $diveId',
@@ -393,7 +395,7 @@ class PreDiveSessionRepository {
         query.where((t) => t.diverId.equals(diverId));
       }
       final rows = await query.get();
-      return rows.map(_mapSession).toList();
+      return rows.map(preDiveSessionFromRow).toList();
     } catch (e, stackTrace) {
       _log.error(
         'Failed to get unlinked pre-dive sessions',
@@ -447,6 +449,9 @@ class PreDiveSessionRepository {
   /// [domain.PreDiveItemState.pending] always clears the snapshot back to
   /// null regardless of what is passed, so the runner UI falls back to a
   /// live-computed overdue list again.
+  ///
+  /// A null [valueNumber] leaves the stored reading alone; [clearsReading]
+  /// removes it, for a diver who erased the number and saved.
   Future<void> updateItemState({
     required String sessionId,
     required String itemId,
@@ -456,6 +461,7 @@ class PreDiveSessionRepository {
     String? note,
     List<OverdueServiceEntry>? overdueServices,
     double? sourceValueNumber,
+    bool clearsReading = false,
   }) async {
     try {
       await _assertMutable(sessionId);
@@ -463,6 +469,7 @@ class PreDiveSessionRepository {
       final isPending = state == domain.PreDiveItemState.pending;
       final isNoteEdit =
           !isPending &&
+          !clearsReading &&
           valueNumber == null &&
           valueText == null &&
           await _storedItemState(itemId) == state.name;
@@ -474,9 +481,11 @@ class PreDiveSessionRepository {
               completedAt: isNoteEdit
                   ? const Value.absent()
                   : Value(isPending ? null : now),
-              valueNumber: valueNumber == null
-                  ? const Value.absent()
-                  : Value(valueNumber),
+              valueNumber: clearsReading
+                  ? const Value(null)
+                  : (valueNumber == null
+                        ? const Value.absent()
+                        : Value(valueNumber)),
               valueText: valueText == null
                   ? const Value.absent()
                   : Value(valueText),
@@ -520,14 +529,17 @@ class PreDiveSessionRepository {
   }
 
   /// "Yes, it's done" at a pause re-check (issue #6075): stores now as the
-  /// item's re-confirmed time and leaves its tick time alone. Does nothing to
-  /// an item that is not done, which has no completion to confirm.
-  Future<void> recordReconfirmed({
+  /// item's re-confirmed time and leaves its tick time alone. False, with
+  /// nothing written, unless the item still holds the tick the diver was asked
+  /// about, [tickedAt]: it may have been reset, or ticked again, elsewhere.
+  Future<bool> recordReconfirmed({
     required String sessionId,
     required String itemId,
+    required DateTime tickedAt,
   }) => _writeRecheckAnswer(
     sessionId,
     itemId,
+    tickedAt: tickedAt,
     changes: (now) => PreDiveSessionItemsCompanion(
       reconfirmedAt: Value(now),
       updatedAt: Value(now),
@@ -536,14 +548,16 @@ class PreDiveSessionRepository {
 
   /// "No, take me back" at a pause re-check: stores now as the item's
   /// found-not-done time and returns it to pending, clearing what a reset
-  /// clears. The found-not-done time is history and is never cleared. Does
-  /// nothing to an item that is not done: it was not found undone, it said so.
-  Future<void> recordRecheckFailed({
+  /// clears. The found-not-done time is history and is never cleared. False,
+  /// with nothing written, on the same terms as [recordReconfirmed].
+  Future<bool> recordRecheckFailed({
     required String sessionId,
     required String itemId,
+    required DateTime tickedAt,
   }) => _writeRecheckAnswer(
     sessionId,
     itemId,
+    tickedAt: tickedAt,
     changes: (now) => PreDiveSessionItemsCompanion(
       state: Value(domain.PreDiveItemState.pending.name),
       completedAt: const Value(null),
@@ -555,9 +569,10 @@ class PreDiveSessionRepository {
     ),
   );
 
-  Future<void> _writeRecheckAnswer(
+  Future<bool> _writeRecheckAnswer(
     String sessionId,
     String itemId, {
+    required DateTime tickedAt,
     required PreDiveSessionItemsCompanion Function(int now) changes,
   }) async {
     try {
@@ -568,16 +583,18 @@ class PreDiveSessionRepository {
                 (t) =>
                     t.id.equals(itemId) &
                     t.sessionId.equals(sessionId) &
-                    t.state.equals(domain.PreDiveItemState.done.name),
+                    t.state.equals(domain.PreDiveItemState.done.name) &
+                    t.completedAt.equals(tickedAt.millisecondsSinceEpoch),
               ))
               .write(changes(now));
-      if (written == 0) return;
+      if (written == 0) return false;
       await _syncRepository.markRecordPending(
         entityType: _itemEntity,
         recordId: itemId,
         localUpdatedAt: now,
       );
       SyncEventBus.notifyLocalChange();
+      return true;
     } catch (e, stackTrace) {
       _log.error(
         'Failed to record a pre-dive re-check answer',
@@ -588,34 +605,47 @@ class PreDiveSessionRepository {
     }
   }
 
-  Future<void> completeSession(String id) =>
+  /// Completes the run and locks it. False, with nothing written, while a
+  /// required step is still open: a tick can be taken back, here or by a sync,
+  /// after the caller last looked, and a completed run is locked for good.
+  Future<bool> completeSession(String id) =>
       _finishSession(id, domain.PreDiveSessionStatus.completed);
 
   Future<void> abortSession(String id) =>
       _finishSession(id, domain.PreDiveSessionStatus.aborted);
 
-  Future<void> _finishSession(
+  Future<bool> _finishSession(
     String id,
     domain.PreDiveSessionStatus status,
   ) async {
     try {
-      await _assertMutable(id);
       final now = DateTime.now().millisecondsSinceEpoch;
-      await (_db.update(
-        _db.preDiveSessions,
-      )..where((t) => t.id.equals(id))).write(
-        PreDiveSessionsCompanion(
-          status: Value(status.name),
-          completedAt: Value(now),
-          updatedAt: Value(now),
-        ),
-      );
+      // Checked and written in one transaction, so no write lands between.
+      final finished = await _db.transaction(() async {
+        await _assertMutable(id);
+        if (status == domain.PreDiveSessionStatus.completed &&
+            !ChecklistSessionEngine.canComplete(await getItemsForSession(id))) {
+          return false;
+        }
+        await (_db.update(
+          _db.preDiveSessions,
+        )..where((t) => t.id.equals(id))).write(
+          PreDiveSessionsCompanion(
+            status: Value(status.name),
+            completedAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+        return true;
+      });
+      if (!finished) return false;
       await _syncRepository.markRecordPending(
         entityType: _sessionEntity,
         recordId: id,
         localUpdatedAt: now,
       );
       SyncEventBus.notifyLocalChange();
+      return true;
     } catch (e, stackTrace) {
       _log.error(
         'Failed to finish pre-dive session $id',
@@ -719,70 +749,4 @@ class PreDiveSessionRepository {
       throw StateError('Pre-dive session $sessionId is locked');
     }
   }
-
-  domain.PreDiveSession _mapSession(PreDiveSession row) =>
-      domain.PreDiveSession(
-        id: row.id,
-        diverId: row.diverId,
-        templateId: row.templateId,
-        templateName: row.templateName,
-        strictOrder: row.strictOrder,
-        diveId: row.diveId,
-        tripId: row.tripId,
-        startedAt: DateTime.fromMillisecondsSinceEpoch(row.startedAt),
-        completedAt: row.completedAt == null
-            ? null
-            : DateTime.fromMillisecondsSinceEpoch(row.completedAt!),
-        status: domain.PreDiveSessionStatus.parse(row.status),
-        equipmentSetId: row.equipmentSetId,
-        equipmentSetName: row.equipmentSetName,
-        notes: row.notes,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
-        updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
-      );
-
-  domain.PreDiveSessionSection _mapSection(PreDiveSessionSectionRow row) =>
-      domain.PreDiveSessionSection(
-        id: row.id,
-        sessionId: row.sessionId,
-        title: row.title,
-        sortOrder: row.sortOrder,
-        createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
-        updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
-      );
-
-  domain.PreDiveSessionItem _mapItem(PreDiveSessionItem row) =>
-      domain.PreDiveSessionItem(
-        id: row.id,
-        sessionId: row.sessionId,
-        sectionId: row.sectionId,
-        title: row.title,
-        notes: row.notes,
-        sortOrder: row.sortOrder,
-        itemType: domain.PreDiveItemType.parse(row.itemType),
-        valueLabel: row.valueLabel,
-        valueUnit: row.valueUnit,
-        valueMin: row.valueMin,
-        valueMax: row.valueMax,
-        isRequired: row.isRequired,
-        state: domain.PreDiveItemState.parse(row.state),
-        valueNumber: row.valueNumber,
-        valueText: row.valueText,
-        note: row.note,
-        completedAt: row.completedAt == null
-            ? null
-            : DateTime.fromMillisecondsSinceEpoch(row.completedAt!),
-        equipmentId: row.equipmentId,
-        overdueServices: decodeOverdueServices(row.overdueServices),
-        sourceItemId: row.sourceItemId,
-        sourceValueNumber: row.sourceValueNumber,
-        reconfirmedAt: row.reconfirmedAt == null
-            ? null
-            : DateTime.fromMillisecondsSinceEpoch(row.reconfirmedAt!),
-        recheckFailedAt: row.recheckFailedAt == null
-            ? null
-            : DateTime.fromMillisecondsSinceEpoch(row.recheckFailedAt!),
-        createdAt: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
-        updatedAt: DateTime.fromMillisecondsSinceEpoch(row.updatedAt),
-      );
 }

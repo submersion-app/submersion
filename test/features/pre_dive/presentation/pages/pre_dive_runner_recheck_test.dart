@@ -337,6 +337,37 @@ void main() {
     expect(find.text(_no), findsOneWidget);
   });
 
+  for (final answer in [_yes, _no]) {
+    testWidgets('"$answer" about a tick replaced elsewhere is dropped', (
+      tester,
+    ) async {
+      final store = await pumpRun(
+        tester,
+        items: [
+          step(0, minutesAgo: 2),
+          step(1, type: PreDiveItemType.value, label: 'Cell 1'),
+        ],
+      );
+      await tester.tap(find.text('Step 1'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), '11');
+      await tester.pump(const Duration(minutes: 20));
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      expect(find.text(_title), findsOneWidget);
+
+      // Another device reset the step and ticked it again meanwhile.
+      store.items = [step(0, minutesAgo: 1), store.items.last];
+      await tester.tap(find.text(answer));
+      await tester.pumpAndSettle();
+
+      expect(store.reconfirmed, isEmpty);
+      expect(store.failed, isEmpty);
+      expect(store.items.first.state, PreDiveItemState.done);
+      expect(store.writes, isEmpty, reason: 'nothing goes on without it');
+    });
+  }
+
   group('the page has not caught up with the store', () {
     testWidgets('a step ticked elsewhere since is not asked about', (
       tester,

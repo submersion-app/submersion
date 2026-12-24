@@ -198,6 +198,30 @@ void main() {
     expect(() => repository.abortSession(session.id), throwsStateError);
   });
 
+  test('a run with a required step pending is not completed', () async {
+    final session = await repository.startSession(
+      template: template(),
+      items: [draft('A').copyWith(isRequired: true), draft('B', order: 1)],
+    );
+
+    expect(await repository.completeSession(session.id), isFalse);
+
+    final open = (await repository.getSessionById(session.id))!;
+    expect(open.status, domain.PreDiveSessionStatus.inProgress);
+    expect(open.completedAt, isNull);
+
+    await repository.updateItemState(
+      sessionId: session.id,
+      itemId: (await repository.getItemsForSession(session.id)).first.id,
+      state: domain.PreDiveItemState.done,
+    );
+    expect(await repository.completeSession(session.id), isTrue);
+    expect(
+      (await repository.getSessionById(session.id))!.status,
+      domain.PreDiveSessionStatus.completed,
+    );
+  });
+
   test('link and unlink work on locked sessions', () async {
     await insertDive('dive-1');
     final session = await start();
@@ -562,6 +586,65 @@ void main() {
       sourceValueNumber: sourceValueNumber,
     );
 
+    /// Both answer about [tickedAt], or about the tick stored now.
+    Future<bool> confirm({DateTime? tickedAt}) async =>
+        repository.recordReconfirmed(
+          sessionId: session.id,
+          itemId: itemId,
+          tickedAt: tickedAt ?? (await read()).completedAt ?? now,
+        );
+
+    Future<bool> sayNo({DateTime? tickedAt}) async =>
+        repository.recordRecheckFailed(
+          sessionId: session.id,
+          itemId: itemId,
+          tickedAt: tickedAt ?? (await read()).completedAt ?? now,
+        );
+
+    test('an answer about an older tick changes nothing', () async {
+      await resolve();
+      final shown = (await read()).completedAt!;
+      await tick();
+      // Reset and ticked again on another device while the question stood.
+      await resolve(state: domain.PreDiveItemState.pending);
+      await resolve();
+      final before = await read();
+
+      expect(await confirm(tickedAt: shown), isFalse);
+      expect(await sayNo(tickedAt: shown), isFalse);
+
+      expect(await read(), before);
+      expect(await confirm(tickedAt: before.completedAt), isTrue);
+      expect(await sayNo(tickedAt: before.completedAt), isTrue);
+    });
+
+    test('a cleared reading is removed, not left as it was', () async {
+      await resolve(state: domain.PreDiveItemState.flagged, valueNumber: 38);
+      await resolve(state: domain.PreDiveItemState.pending);
+      await repository.updateItemState(
+        sessionId: session.id,
+        itemId: itemId,
+        state: domain.PreDiveItemState.done,
+        clearsReading: true,
+      );
+      expect((await read()).valueNumber, isNull);
+    });
+
+    test('clearing the reading of a done step is a new tick', () async {
+      await resolve(valueNumber: 38);
+      final before = await read();
+      await tick();
+      await repository.updateItemState(
+        sessionId: session.id,
+        itemId: itemId,
+        state: domain.PreDiveItemState.done,
+        clearsReading: true,
+      );
+      final after = await read();
+      expect(after.valueNumber, isNull);
+      expect(after.completedAt!.isAfter(before.completedAt!), isTrue);
+    });
+
     test('a note-only write leaves the audit record alone', () async {
       const frozen = [
         OverdueServiceEntry(kindName: 'Visual inspection', divesRemaining: -2),
@@ -607,7 +690,7 @@ void main() {
       await resolve();
       final before = await read();
       await tick();
-      await repository.recordReconfirmed(sessionId: session.id, itemId: itemId);
+      await confirm();
       final after = await read();
       expect(after.validReconfirmedAt, isNotNull);
       expect(after.reconfirmedAfter! > Duration.zero, isTrue);
@@ -618,23 +701,17 @@ void main() {
     test(
       'recordReconfirmed does nothing to an item that is not done',
       () async {
-        await repository.recordReconfirmed(
-          sessionId: session.id,
-          itemId: itemId,
-        );
+        await confirm();
         expect((await read()).reconfirmedAt, isNull);
         await resolve(state: domain.PreDiveItemState.flagged);
-        await repository.recordReconfirmed(
-          sessionId: session.id,
-          itemId: itemId,
-        );
+        await confirm();
         expect((await read()).reconfirmedAt, isNull);
       },
     );
 
     test('a note-only write keeps the re-confirmation', () async {
       await resolve();
-      await repository.recordReconfirmed(sessionId: session.id, itemId: itemId);
+      await confirm();
       final before = await read();
       await resolve(note: 'fine');
       expect((await read()).reconfirmedAt, before.reconfirmedAt);
@@ -644,18 +721,12 @@ void main() {
       'a reset and a fresh resolve both clear the re-confirmation',
       () async {
         await resolve();
-        await repository.recordReconfirmed(
-          sessionId: session.id,
-          itemId: itemId,
-        );
+        await confirm();
         await resolve(state: domain.PreDiveItemState.pending);
         expect((await read()).reconfirmedAt, isNull);
 
         await resolve(valueNumber: 11);
-        await repository.recordReconfirmed(
-          sessionId: session.id,
-          itemId: itemId,
-        );
+        await confirm();
         await resolve(valueNumber: 12);
         expect((await read()).reconfirmedAt, isNull);
       },
@@ -667,11 +738,8 @@ void main() {
         overdueServices: const [OverdueServiceEntry(kindName: 'VIP')],
         sourceValueNumber: 10.1,
       );
-      await repository.recordReconfirmed(sessionId: session.id, itemId: itemId);
-      await repository.recordRecheckFailed(
-        sessionId: session.id,
-        itemId: itemId,
-      );
+      await confirm();
+      await sayNo();
       final after = await read();
       expect(after.state, domain.PreDiveItemState.pending);
       expect(after.completedAt, isNull);
@@ -686,17 +754,11 @@ void main() {
       'later ticks, resets and answers keep the found-not-done time',
       () async {
         await resolve();
-        await repository.recordRecheckFailed(
-          sessionId: session.id,
-          itemId: itemId,
-        );
+        await sayNo();
         final failedAt = (await read()).recheckFailedAt;
         await tick();
         await resolve();
-        await repository.recordReconfirmed(
-          sessionId: session.id,
-          itemId: itemId,
-        );
+        await confirm();
         await resolve(note: 'redone');
         expect((await read()).recheckFailedAt, failedAt);
         expect((await read()).validReconfirmedAt, isNotNull);
@@ -708,16 +770,10 @@ void main() {
     test(
       'recordRecheckFailed does nothing to an item that is not done',
       () async {
-        await repository.recordRecheckFailed(
-          sessionId: session.id,
-          itemId: itemId,
-        );
+        await sayNo();
         expect((await read()).recheckFailedAt, isNull);
         await resolve(state: domain.PreDiveItemState.flagged);
-        await repository.recordRecheckFailed(
-          sessionId: session.id,
-          itemId: itemId,
-        );
+        await sayNo();
         expect((await read()).state, domain.PreDiveItemState.flagged);
         expect((await read()).recheckFailedAt, isNull);
       },
@@ -726,14 +782,8 @@ void main() {
     test('a locked session rejects both answers', () async {
       await resolve();
       await repository.completeSession(session.id);
-      await expectLater(
-        repository.recordReconfirmed(sessionId: session.id, itemId: itemId),
-        throwsStateError,
-      );
-      await expectLater(
-        repository.recordRecheckFailed(sessionId: session.id, itemId: itemId),
-        throwsStateError,
-      );
+      await expectLater(confirm(), throwsStateError);
+      await expectLater(sayNo(), throwsStateError);
       expect((await read()).state, domain.PreDiveItemState.done);
     });
 
@@ -750,13 +800,10 @@ void main() {
 
       await resolve();
       final ticked = await hlc();
-      await repository.recordReconfirmed(sessionId: session.id, itemId: itemId);
+      await confirm();
       final confirmed = await hlc();
       expect(confirmed, isNot(ticked));
-      await repository.recordRecheckFailed(
-        sessionId: session.id,
-        itemId: itemId,
-      );
+      await sayNo();
       expect(await hlc(), isNot(confirmed));
     });
   });

@@ -152,6 +152,10 @@ the diver's pause length is not Off.
 skipped or flagged step makes no claim of completion, so there is nothing to
 confirm (call).
 
+**Which tick.** An answer is about the tick the question showed. When that
+step was reset or ticked again elsewhere while the question stood, neither
+answer is stored and nothing waiting on it goes on.
+
 **The pause.** Reference time is the latest of three values: the candidate's
 `completedAt`; its re-confirmed time when that is valid (see "Validity"
 below); and the latest found-not-done time on any step of the run. The
@@ -303,6 +307,11 @@ battery.
   a value, which is the note-only case from the runner and from agent access.
   A change of state or a new reading still stamps now.
 - **Blank required reading.** Covered in section 2.
+- **Erased optional reading.** Saving an optional reading blank removes the
+  stored number. Leaving a value out of the write still means "unchanged", so
+  the erasure is passed on its own.
+- **Completing.** The store refuses to complete a run while a required step is
+  open, in the same transaction as the write.
 
 ### 6. The pause-length setting
 
@@ -338,13 +347,18 @@ by nothing else. A reset, a new tick and a later re-confirmation all leave it
 alone, so it needs no validity rule: it is history, not a description of the
 step's current state.
 
+Sync keeps that promise too. Rows merge whole, by the newer clock, and a row
+from a device that has not seen the "No" yet carries an explicit null, which
+would otherwise clear it. So the merge, both conflict choices and an adopted
+library join this one column: the later of the two times stands, whichever
+copy wins the rest of the row.
+
 The validity rule is what makes `reconfirmed_at` safe with older app versions
 on the same sync. An older device ignores the unknown key, and a newer device keeps its
 local value when a row arrives without it. If the older device resets and
 re-ticks a step, the newer device is left with a re-confirmed time older than
 the new tick, which the validity rule discards. `recheck_failed_at` has no such
-hazard because no state change is meant to alter it. No sync overlay
-exception is needed and the sync compatibility floor is not raised, in line
+hazard because no state change is meant to alter it. The sync compatibility floor is not raised, in line
 with the rule at `database.dart` for new nullable or defaulted columns.
 
 **Version number.** The worktree is at schema 462, main is at 465, and open

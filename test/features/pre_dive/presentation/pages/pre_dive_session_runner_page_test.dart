@@ -58,6 +58,7 @@ class _FakeSessionRepo implements PreDiveSessionRepository {
     String? note,
     List<OverdueServiceEntry>? overdueServices,
     double? sourceValueNumber,
+    bool clearsReading = false,
   }) async {
     calls.add((
       itemId: itemId,
@@ -70,7 +71,10 @@ class _FakeSessionRepo implements PreDiveSessionRepository {
   }
 
   @override
-  Future<void> completeSession(String id) async => completed.add(id);
+  Future<bool> completeSession(String id) async {
+    completed.add(id);
+    return true;
+  }
 
   @override
   Future<void> abortSession(String id) async => aborted.add(id);
