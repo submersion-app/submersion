@@ -173,7 +173,10 @@ void callbackDispatcher() {
       // First, so everything below reaches the debug log (issue #4572).
       await attachHeadlessFileLogging(prefs);
       log.info('Background task started: $task');
+      // Pinned by background_task_registration_test.
+      // coverage:ignore-start
       await scheduleNextBackupCheck(task, isIOS: HostPlatform.isIOS, log: log);
+      // coverage:ignore-end
 
       // Demo mode (issue #3708): the open database may be the sample logbook,
       // and nothing in it may be backed up or raise a reminder. Checked before
@@ -442,7 +445,10 @@ Future<void> initializeBackgroundService() async {
   }
 
   await Workmanager().initialize(callbackDispatcher);
+  // Only a phone gets here. Pinned by background_task_registration_test.
+  // coverage:ignore-start
   await registerBackgroundTasks(isIOS: HostPlatform.isIOS);
+  // coverage:ignore-end
 }
 
 /// The Android unique names. WorkManager stores periodic work under them, so

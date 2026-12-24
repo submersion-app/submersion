@@ -155,6 +155,23 @@ void main() {
     },
   );
 
+  test('a launch registers the tasks once the dispatcher is known', () {
+    // The rest of initializeBackgroundService runs only on a phone, so the
+    // call is read from the source: without it nothing here is scheduled.
+    final source = File(
+      p.join('lib', 'core', 'services', 'background_service.dart'),
+    ).readAsStringSync();
+    final start = source.indexOf('Future<void> initializeBackgroundService()');
+    expect(start, isNonNegative);
+    final body = source.substring(start, source.indexOf('\n}\n', start));
+    final initialize = body.indexOf('initialize(callbackDispatcher)');
+    expect(initialize, isNonNegative);
+    expect(
+      body.indexOf('registerBackgroundTasks(isIOS: HostPlatform.isIOS)'),
+      greaterThan(initialize),
+    );
+  });
+
   group('scheduleNextBackupCheck', () {
     const log = LoggerService('test');
 
