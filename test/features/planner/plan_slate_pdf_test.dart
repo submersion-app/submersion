@@ -18,6 +18,7 @@ import 'package:submersion/features/planner/domain/services/schedule_lines.dart'
 import 'package:submersion/features/planner/presentation/widgets/plan_export_files.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations_de.dart';
+import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 import '../../helpers/fake_hosts.dart';
 
@@ -111,18 +112,21 @@ Future<List<int>> _build(
   List<PlanSlateProfilePoint> profile = const [],
   List<PlanSlateSetting> settings = const [],
   PlanSlatePdfFormat format = PlanSlatePdfFormat.printable,
+  RangeTable? rangeTable,
+  BailoutOutcome? bailout,
+  PlanOutcome? outcome,
 }) {
   const engine = PlanEngine();
   const contingency = ContingencyService();
   const rangeService = RangeTableService();
-  final outcome = engine.compute(plan);
+  final computed = outcome ?? engine.compute(plan);
   return const PlanSlatePdfService().buildSlate(
     plan: plan,
-    outcome: outcome,
+    outcome: computed,
     deviations: contingency.deviations(plan),
     lostGas: contingency.lostGas(plan),
-    rangeTable: rangeService.compute(plan),
-    bailout: const BailoutSolver().solve(plan),
+    rangeTable: rangeTable ?? rangeService.compute(plan),
+    bailout: bailout ?? const BailoutSolver().solve(plan),
     units: const UnitFormatter(AppSettings()),
     labels: _labels,
     deviationDepthDelta: plan.deviationDepthDelta ?? 5.0,
@@ -168,6 +172,95 @@ void main() {
 
     expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
     expect(bytes, isNotEmpty);
+  });
+
+  test('graphic slate renders optional annotations and settings', () async {
+    final plan = _plan().copyWith(
+      annotations: const [
+        PlanAnnotation(
+          id: 'n-1',
+          runtimeSeconds: 600,
+          depthMeters: 45,
+          tag: 'Junction',
+          icon: PlanAnnotationIcon.junction,
+          description: 'Jump left',
+        ),
+      ],
+      salinityPpt: 34.5,
+    );
+    final bytes = await _build(
+      plan,
+      format: PlanSlatePdfFormat.graphic,
+      settings: const [PlanSlateSetting('Bottom RMV', '15 L/min')],
+    );
+
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+
+  test(
+    'graphic bailout slate prints gas-gap and insufficiency states',
+    () async {
+      const point = BailoutPoint(
+        runtimeSeconds: 1_355,
+        depthMeters: 40,
+        ttsSeconds: 845,
+        litersRequired: 1_500,
+        schedule: DecoSchedule(stops: [], ttsSeconds: 845),
+      );
+      const gap = BailoutOutcome(
+        points: [point],
+        worstCase: point,
+        availableLiters: 1_000,
+        worstCaseRows: [],
+        ccrRows: [],
+        bailoutTanks: [],
+        bailoutTankUsages: [],
+        ceilingTrace: [],
+        ocStops: [],
+        gasGap: BailoutGasGap(depthMeters: 40, deepestModMeters: 30),
+        worstCaseCnsEnd: 0,
+      );
+      final gapBytes = await _build(
+        _plan(mode: domain.PlanMode.ccr),
+        bailout: gap,
+        format: PlanSlatePdfFormat.graphic,
+      );
+      expect(String.fromCharCodes(gapBytes.take(5)), '%PDF-');
+
+      final insufficientBytes = await _build(
+        _plan(mode: domain.PlanMode.ccr),
+        bailout: const BailoutOutcome(
+          points: [point],
+          worstCase: point,
+          availableLiters: 1_000,
+          worstCaseRows: [],
+          ccrRows: [],
+          bailoutTanks: [],
+          bailoutTankUsages: [],
+          ceilingTrace: [],
+          ocStops: [],
+          worstCaseCnsEnd: 0,
+        ),
+        format: PlanSlatePdfFormat.graphic,
+      );
+      expect(String.fromCharCodes(insufficientBytes.take(5)), '%PDF-');
+    },
+  );
+
+  test('printable settings-only slate renders without a range table', () async {
+    final bytes = await _build(
+      _plan(),
+      rangeTable: const RangeTable(depthDeltas: [], timeDeltas: [], cells: []),
+      settings: const [PlanSlateSetting('Last stop', '6 m')],
+    );
+    expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+  });
+
+  test('localized PDF labels replace prime minute marks', () {
+    final labels = planSlateLabels(AppLocalizationsEn());
+    expect(labels.bailoutWorstCase('14′', '40 m'), contains("14'"));
+    expect(labels.bailoutTts('14′'), contains("14'"));
+    expect(planSlatePdfSafeMinuteMarks('TTS 14′'), "TTS 14'");
   });
 
   test('the oxygen role is ASCII-safe in the PDF', () {
@@ -500,4 +593,53 @@ void main() {
       );
     });
   });
+
+  test(
+    'graphic gas cards cover pressure limits and over-budget usage',
+    () async {
+      final computed = const PlanEngine().compute(_plan());
+      final customUsages = [
+        const PlanTankUsage(
+          tankId: 'no-start',
+          litersUsed: 2_500,
+          totalLiters: 2_000,
+          startPressure: 200,
+          remainingPressure: -50,
+          percentUsed: 125,
+          reserveViolation: true,
+          turnPressureGap: PlanGasLimitGap.noStartPressure,
+          minGasGap: PlanGasLimitGap.noStartPressure,
+          problemSolvingLiters: 100,
+          problemSolvingPressure: 10,
+        ),
+        const PlanTankUsage(
+          tankId: 'no-rule',
+          litersUsed: 10,
+          percentUsed: 1,
+          turnPressureGap: PlanGasLimitGap.noTurnRule,
+          minGasGap: PlanGasLimitGap.noVolume,
+        ),
+        const PlanTankUsage(
+          tankId: 'no-start-turn',
+          litersUsed: 10,
+          percentUsed: 1,
+          turnPressureGap: PlanGasLimitGap.noStartPressure,
+          minGasGap: PlanGasLimitGap.noVolume,
+        ),
+        const PlanTankUsage(
+          tankId: 'computed',
+          litersUsed: 10,
+          percentUsed: 1,
+          turnPressureBar: 100,
+          minGasBar: 80,
+        ),
+      ];
+      final bytes = await _build(
+        _plan(),
+        outcome: computed.copyWith(tankUsages: customUsages),
+        format: PlanSlatePdfFormat.graphic,
+      );
+      expect(String.fromCharCodes(bytes.take(5)), '%PDF-');
+    },
+  );
 }

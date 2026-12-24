@@ -323,8 +323,7 @@ class PlanSlatePdfService {
     final pdf = pw.Document(theme: await PdfFonts.instance.themeFor(loc));
     final graphic = format == PlanSlatePdfFormat.graphic;
 
-    pw.Widget section(String title, pw.Widget body) =>
-        _section(title, body, graphic: graphic);
+    pw.Widget section(String title, pw.Widget body) => _section(title, body);
 
     pdf.addPage(
       pw.MultiPage(
@@ -365,15 +364,7 @@ class PlanSlatePdfService {
             pw.SizedBox(height: 10),
             section(
               labels.cylinders,
-              graphic
-                  ? _graphicCylinderCards(plan, outcome, units, labels)
-                  : _cylinderTable(
-                      plan,
-                      outcome,
-                      units,
-                      labels,
-                      graphic: false,
-                    ),
+              _graphicCylinderCards(plan, outcome, units, labels),
             ),
             pw.SizedBox(height: 10),
             section(
@@ -396,9 +387,7 @@ class PlanSlatePdfService {
             pw.NewPage(freeSpace: 210),
             section(
               labels.gasPlan,
-              graphic
-                  ? _graphicGasConsumption(plan, outcome, units, labels)
-                  : _gasTable(plan, outcome, units, labels, graphic: false),
+              _graphicGasConsumption(plan, outcome, units, labels),
             ),
             if (outcome.overhead case final overhead?)
               if (labels.overhead case final overheadLabels?) ...[
@@ -1217,13 +1206,7 @@ class PlanSlatePdfService {
     );
   }
 
-  pw.Widget _section(String title, pw.Widget body, {required bool graphic}) {
-    if (!graphic) {
-      return pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [_sectionTitle(title), body],
-      );
-    }
+  pw.Widget _section(String title, pw.Widget body) {
     // Keep the heading decorative but let the body flow naturally across
     // pages. Wrapping a long results section in one bordered container makes
     // MultiPage reserve the whole section and leaves a large empty card when
@@ -1264,9 +1247,9 @@ class PlanSlatePdfService {
   ) => pw.Row(
     crossAxisAlignment: pw.CrossAxisAlignment.start,
     children: [
-      pw.Expanded(child: _section(leftTitle, leftBody, graphic: true)),
+      pw.Expanded(child: _section(leftTitle, leftBody)),
       pw.SizedBox(width: 8),
-      pw.Expanded(child: _section(rightTitle, rightBody, graphic: true)),
+      pw.Expanded(child: _section(rightTitle, rightBody)),
     ],
   );
 
