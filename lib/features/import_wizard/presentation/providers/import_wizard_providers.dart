@@ -1370,23 +1370,19 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     final (:owners, :failure) = await _ownersOfMergedDives(merged);
     // A dive with no owner goes under the active profile; one that no longer
     // exists has no entry and is left out, as no tag can link to it.
-    String? ownerOf(String diveId) => owners[diveId] ?? _diverId;
-    final existingMerged = [
-      for (final id in merged)
-        if (owners.containsKey(id)) id,
+    final mergedByDiver = <String?, List<String>>{};
+    for (final id in merged) {
+      if (!owners.containsKey(id)) continue;
+      mergedByDiver.putIfAbsent(owners[id] ?? _diverId, () => []).add(id);
+    }
+    // Every profile's created dives come first, so a merged dive that cannot
+    // be tagged never costs them their tags. A profile with no dives is left
+    // out, or its tag would be created for nothing.
+    final groups = [
+      for (final entry in [...createdByDiver.entries, ...mergedByDiver.entries])
+        if (entry.value.isNotEmpty) (diverId: entry.key, diveIds: entry.value),
     ];
-    final divesByDiver = <String?, List<String>>{
-      for (final diverId in {
-        ...createdByDiver.keys,
-        ...existingMerged.map(ownerOf),
-      })
-        diverId: [
-          ...?createdByDiver[diverId],
-          for (final id in existingMerged)
-            if (ownerOf(id) == diverId) id,
-        ],
-    };
-    final total = divesByDiver.values.fold<int>(0, (n, ids) => n + ids.length);
+    final total = groups.fold<int>(0, (n, group) => n + group.diveIds.length);
     if (mounted) {
       state = state.copyWith(
         importPhase: ImportPhase.applyingTags,
@@ -1396,21 +1392,12 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
     }
 
     var done = 0;
-    for (final MapEntry(key: diverId, value: diveIds) in divesByDiver.entries) {
-      // Resolve tag selections to this diver's tag IDs.
-      final tagIds = <String>[];
-      for (final tagSelection in importTags) {
-        if (!tagSelection.isNew && diverId == _diverId) {
-          tagIds.add(tagSelection.existingTagId!);
-        } else {
-          // A new one is offered everywhere, as any new tag is (#4407).
-          final tag = await _tagRepository!.getOrCreateTag(
-            tagSelection.name,
-            diverId: diverId,
-          );
-          tagIds.add(tag.id);
-        }
-      }
+    final tagIdsByDiver = <String?, List<String>>{};
+    for (final (:diverId, :diveIds) in groups) {
+      final tagIds = tagIdsByDiver[diverId] ??= await _importTagIdsFor(
+        diverId,
+        importTags,
+      );
 
       // Apply each tag to each of the diver's imported dives.
       for (final diveId in diveIds) {
@@ -1428,6 +1415,22 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
       Error.throwWithStackTrace(error, stackTrace);
     }
   }
+
+  /// The ids of [diverId]'s own tags for the chosen [importTags].
+  Future<List<String>> _importTagIdsFor(
+    String? diverId,
+    List<TagSelection> importTags,
+  ) async => [
+    for (final tagSelection in importTags)
+      if (!tagSelection.isNew && diverId == _diverId)
+        tagSelection.existingTagId!
+      else
+        // A new one is offered everywhere, as any new tag is (#4407).
+        (await _tagRepository!.getOrCreateTag(
+          tagSelection.name,
+          diverId: diverId,
+        )).id,
+  ];
 
   /// The owner of each merged dive that still exists. When the lookup fails
   /// the map is empty and [failure] holds the error: the created dives are

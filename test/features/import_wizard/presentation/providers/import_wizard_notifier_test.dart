@@ -1960,7 +1960,100 @@ void main() {
 
           verify(mockTagRepo.addTagToDive('dive-1', 'tag-new')).called(1);
           verifyNever(mockTagRepo.addTagToDive('merged-1', any));
-          // The merged dive missed its tags, so the summary says so.
+          // The merged dive missed its tags; the summary shows this.
+          expect(notifier.state.error, contains('tagging failed'));
+        });
+
+        test('tags every profile\'s created dives before any merged '
+            'one', () async {
+          notifier.addImportTag(const TagSelection(name: 'Vacation'));
+          stubImport(
+            const UnifiedImportResult(
+              importedCounts: {ImportEntityType.dives: 2},
+              consolidatedCount: 1,
+              skippedCount: 0,
+              importedDiveIds: ['d1'],
+              mergedOrReplacedDiveIds: ['merged-1'],
+              diverOutcomes: [
+                DiverImportOutcome(
+                  diverId: 'diver-1',
+                  name: 'Me',
+                  isNew: false,
+                  isActive: true,
+                  diveIds: ['d1'],
+                ),
+                DiverImportOutcome(
+                  diverId: 'diver-2',
+                  name: 'Bo Ray',
+                  isNew: false,
+                  isActive: false,
+                  diveIds: ['d2'],
+                ),
+              ],
+            ),
+          );
+          stubOwners({'merged-1': 'diver-1'});
+          stubVacation('diver-1', 'v1');
+          stubVacation('diver-2', 'v2');
+          // The merged dive is deleted between the lookup and its tagging.
+          when(
+            mockTagRepo.addTagToDive('merged-1', any),
+          ).thenThrow(StateError('FOREIGN KEY constraint failed'));
+
+          await notifier.performImport();
+
+          verify(mockTagRepo.addTagToDive('d1', 'v1')).called(1);
+          verify(mockTagRepo.addTagToDive('d2', 'v2')).called(1);
+          expect(notifier.state.error, contains('tagging failed'));
+          // The profile holding both kinds still resolves its tag once.
+          verify(
+            mockTagRepo.getOrCreateTag('Vacation', diverId: 'diver-1'),
+          ).called(1);
+        });
+
+        test('creates no tag for a profile with no dives to tag', () async {
+          notifier.addImportTag(const TagSelection(name: 'Vacation'));
+          stubImport(
+            const UnifiedImportResult(
+              importedCounts: {ImportEntityType.dives: 0},
+              consolidatedCount: 1,
+              skippedCount: 0,
+              mergedOrReplacedDiveIds: ['m2'],
+            ),
+          );
+          stubOwners({'m2': 'diver-2'});
+          stubVacation('diver-1', 'v1');
+          stubVacation('diver-2', 'v2');
+
+          await notifier.performImport();
+
+          verify(mockTagRepo.addTagToDive('m2', 'v2')).called(1);
+          verifyNever(
+            mockTagRepo.getOrCreateTag('Vacation', diverId: 'diver-1'),
+          );
+        });
+
+        test('creates no tag when the owner lookup of a merge-only import '
+            'fails', () async {
+          notifier.addImportTag(const TagSelection(name: 'Vacation'));
+          stubImport(
+            const UnifiedImportResult(
+              importedCounts: {ImportEntityType.dives: 0},
+              consolidatedCount: 1,
+              skippedCount: 0,
+              mergedOrReplacedDiveIds: ['merged-1'],
+            ),
+          );
+          when(
+            mockTagRepo.getDiveOwners(any),
+          ).thenThrow(StateError('database is locked'));
+          stubVacation('diver-1', 'v1');
+
+          await notifier.performImport();
+
+          verifyNever(
+            mockTagRepo.getOrCreateTag('Vacation', diverId: 'diver-1'),
+          );
           expect(notifier.state.error, contains('tagging failed'));
         });
 
