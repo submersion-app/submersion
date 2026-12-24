@@ -145,12 +145,15 @@ Object? _valueOf(EquipmentAttribute attr) =>
 /// With [namesTicked], the diver chose [record] by name (picked in the
 /// catalogue browser, issue #5301): its brand and model rows are offered
 /// even when declined before, and start ticked even over a name the diver
-/// holds, which the review still lets them keep.
+/// holds, which the review still lets them keep. A name in [misspelled]
+/// (`brand`, `model`), found to be a typo of the record's, starts ticked
+/// too (issue #5770).
 CatalogueOffer offerFor(
   EquipmentItem working,
   EquipmentCatalogueRecord record, {
   DateTime? catalogueDate,
   bool namesTicked = false,
+  Set<String> misspelled = const {},
 }) {
   final declined =
       working.catalogueAnswers.declined[record.id] ?? const <String>{};
@@ -196,7 +199,7 @@ CatalogueOffer offerFor(
           name,
           mine,
           theirs,
-          namesTicked || mine == null,
+          namesTicked || mine == null || misspelled.contains(name),
           namesTicked ? null : was(name, mine, theirs),
         ),
     for (final key in record.attributes.keys)
@@ -329,8 +332,8 @@ bool showOfferLine(EquipmentItem working, CatalogueOffer offer) {
 
 /// The link [working] keeps at Save: dropped when its record is in
 /// [catalogue] and the item's brand and model no longer name it
-/// ([catalogueNamesRecord]: exactly, or with extra words, so a link made
-/// from a near miss stays, issue #5196). A record this copy of the
+/// ([catalogueNamesRecord]: exactly, with extra words or through a typo, so
+/// a link made from a near miss stays, issues #5196 and #5770). A record this copy of the
 /// catalogue lacks keeps its link: another device may know it.
 String? catalogueIdAfterRename(
   EquipmentItem working,

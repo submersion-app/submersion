@@ -208,7 +208,7 @@ void main() {
     expect(pairs, isEmpty);
   });
 
-  test('a typo never pairs', () {
+  test('a typo in a short code never pairs', () {
     final pairs = findGearCataloguePairs([
       _item('e1', model: 'MXT-R'),
     ], _catalogue([_mtx]));
@@ -322,6 +322,95 @@ void main() {
       ], _catalogue([moved])).single;
       expect(after.key, isNot(before.key));
       expect(after.key, contains('dry_weight_kg=0.3'));
+    });
+  });
+
+  group('typos (issue #5770)', () {
+    EquipmentCatalogueRecord computer(String id, String model) =>
+        EquipmentCatalogueRecord(
+          id: id,
+          manufacturer: 'Shearwater',
+          manufacturerAliases: const ['Shearwater Research'],
+          model: model,
+          type: EquipmentType.computer,
+        );
+    final catalogue = _catalogue([
+      computer('perdix', 'Perdix'),
+      computer('perdix-2', 'Perdix 2'),
+      computer('petrel', 'Petrel'),
+    ]);
+    GearCataloguePair? pairOf(
+      String? brand,
+      String? model, {
+      EquipmentCatalogue? of,
+      EquipmentCatalogueAnswers answers = EquipmentCatalogueAnswers.empty,
+    }) => findGearCataloguePairs([
+      _item(
+        'e1',
+        brand: brand,
+        model: model,
+        type: EquipmentType.computer,
+        answers: answers,
+      ),
+    ], of ?? catalogue).singleOrNull;
+    Set<String> ticked(GearCataloguePair? pair) => {
+      for (final row in pair!.offer.rows)
+        if (row.startTicked) row.fieldName,
+    };
+
+    test('a misspelled brand is Check these, its spelling ticked', () {
+      final pair = pairOf('Shearwatr', 'Perdix 2');
+      expect(pair?.kind, GearPairKind.checkThese);
+      expect(pair?.record.id, 'perdix-2');
+      expect(ticked(pair), {'brand'});
+    });
+
+    test('a misspelled brand still allows extra words in the model', () {
+      final pair = pairOf('Shearwatr', 'Petrel black');
+      expect(pair?.kind, GearPairKind.checkThese);
+      expect(pair?.record.id, 'petrel');
+      expect(ticked(pair), {'brand'});
+    });
+
+    test('a misspelled model is Check these, its spelling ticked', () {
+      final pair = pairOf('Shearwater', 'Perdx 2');
+      expect(pair?.kind, GearPairKind.checkThese);
+      expect(pair?.record.id, 'perdix-2');
+      expect(ticked(pair), {'model'});
+    });
+
+    test('both misspelled are both corrected', () {
+      final pair = pairOf('Shearwatr', 'Perdx');
+      expect(pair?.record.id, 'perdix');
+      expect(ticked(pair), {'brand', 'model'});
+    });
+
+    test('an alias of the maker is not a misspelling', () {
+      expect(ticked(pairOf('Shearwater Research', 'Perdx 2')), {'model'});
+    });
+
+    test('a tie, a rejected record or no brand offers nothing', () {
+      final twins = _catalogue([
+        computer('a', 'Tericas'),
+        computer('b', 'Tericos'),
+      ]);
+      expect(pairOf('Shearwater', 'Tericus', of: twins), isNull);
+      expect(
+        pairOf(
+          'Shearwater',
+          'Perdx 2',
+          answers: const EquipmentCatalogueAnswers(notSame: {'perdix-2'}),
+        ),
+        isNull,
+      );
+      expect(pairOf(null, 'Perdx 2'), isNull);
+    });
+
+    test('a model short code the catalogue lacks pairs with no sibling', () {
+      expect(
+        pairOf('Shearwater', 'XTX40', of: _catalogue([computer('x', 'XTX50')])),
+        isNull,
+      );
     });
   });
 }

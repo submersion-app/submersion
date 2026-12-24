@@ -100,6 +100,56 @@ void main() {
     expect(operations.map((row) => row.data['label']), ['bulk_edit']);
   });
 
+  group('a misspelled item (issue #5770)', () {
+    const perdix = EquipmentCatalogueRecord(
+      id: 'shearwater-perdix-2',
+      manufacturer: 'Shearwater',
+      model: 'Perdix 2',
+      type: EquipmentType.computer,
+    );
+    final catalogue = EquipmentCatalogue(
+      EquipmentCatalogueFile(
+        format: 1,
+        generatedAt: DateTime.utc(2026, 12, 23),
+        records: const [perdix],
+      ),
+    );
+    Future<EquipmentItem> applied(Set<String> ticked) async {
+      await repo.createEquipment(
+        const EquipmentItem(
+          id: 'a',
+          name: 'Computer',
+          type: EquipmentType.computer,
+          brand: 'Shearwatr',
+          model: 'Perdx 2',
+        ),
+      );
+      final stored = (await repo.getEquipmentById('a'))!;
+      final pair = findGearCataloguePairs([stored], catalogue).single;
+      expect(
+        await service.apply(catalogue: catalogue, [
+          (pair: pair, ticked: ticked),
+        ]),
+        1,
+      );
+      return (await repo.getEquipmentById('a'))!;
+    }
+
+    test('is linked with its spelling corrected', () async {
+      final item = await applied({'brand', 'model'});
+      expect((item.brand, item.model), ('Shearwater', 'Perdix 2'));
+      expect(item.catalogueId, perdix.id);
+    });
+
+    test('is linked with its own spelling when the diver keeps it', () async {
+      final item = await applied(const {});
+      expect((item.brand, item.model), ('Shearwatr', 'Perdx 2'));
+      expect(item.catalogueId, perdix.id);
+      expect(catalogueIdAfterRename(item, catalogue), perdix.id);
+      expect(findGearCataloguePairs([item], catalogue), isEmpty);
+    });
+  });
+
   test('a value changed since listing is not overwritten', () async {
     final pair = await listed(_item('a'));
     final changed = (await repo.getEquipmentById('a'))!.copyWith(

@@ -2,6 +2,7 @@ import 'package:collection/collection.dart';
 
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/equipment/domain/catalogue/catalogue_name_match.dart';
+import 'package:submersion/features/equipment/domain/catalogue/catalogue_name_typo.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
@@ -12,7 +13,7 @@ enum GearPairKind {
   /// The brand and model name the record exactly; ticked by default.
   sameModel,
 
-  /// A near miss (extra words, or no brand); unticked by default.
+  /// A near miss (extra words, a typo, or no brand); unticked by default.
   checkThese,
 
   /// A linked item whose record changed a value the diver holds since they
@@ -56,8 +57,10 @@ class GearCataloguePair {
 /// An unlinked item pairs with the one record its brand and model name
 /// exactly (Same model), or else with a near miss (Check these): the same
 /// maker and a model with extra words (the record sharing the most words;
-/// a tie offers nothing), or, with no brand, the one record of the type
-/// whose model or alias is its model (or its name). A linked item pairs
+/// a tie offers nothing) or else with a typo (the nearest; again no tie),
+/// where a brand that is itself a typo stands for its maker (issue #5770);
+/// or, with no brand, the one record of the type whose model or alias is
+/// its model (or its name). A linked item pairs
 /// only with its own record, while its names still name it and the record
 /// has a value for a field the item has empty (Same model), or has changed
 /// a value the item holds since the diver last saw it (Updated, issue
@@ -91,42 +94,89 @@ GearCataloguePair? _pairFor(EquipmentItem item, EquipmentCatalogue catalogue) {
       offer: offer,
     );
   }
-  final (record, kind) = _match(item, catalogue);
-  if (record == null || kind == null) return null;
+  final match = _match(item, catalogue);
+  if (match == null) return null;
   return GearCataloguePair(
     item: item,
-    record: record,
-    kind: kind,
-    offer: offerFor(item, record, catalogueDate: catalogue.generatedAt),
+    record: match.record,
+    kind: match.kind,
+    offer: offerFor(
+      item,
+      match.record,
+      catalogueDate: catalogue.generatedAt,
+      misspelled: match.misspelled,
+    ),
   );
 }
 
-(EquipmentCatalogueRecord?, GearPairKind?) _match(
-  EquipmentItem item,
-  EquipmentCatalogue catalogue,
-) {
+/// The record an unlinked item pairs with, and which of the item's names
+/// (`brand`, `model`) are misspelled.
+typedef _Match = ({
+  EquipmentCatalogueRecord record,
+  GearPairKind kind,
+  Set<String> misspelled,
+});
+
+_Match? _match(EquipmentItem item, EquipmentCatalogue catalogue) {
   final notSame = item.catalogueAnswers.notSame;
   final brand = catalogueComparableText(item.brand);
   final model = catalogueComparableText(item.model);
-  if (brand != null) {
-    final exact = catalogue.resolve(item.type, brand, model);
-    if (exact != null && !notSame.contains(exact.id)) {
-      return (exact, GearPairKind.sameModel);
-    }
-    if (model == null) return (null, null);
-    final near = _mostSharedWords(model, [
-      for (final entry in catalogue.recordsOf(item.type, brand))
-        if (entry.sameMaker && !notSame.contains(entry.record.id)) entry.record,
-    ]);
-    return (near, near == null ? null : GearPairKind.checkThese);
+  _Match near(
+    EquipmentCatalogueRecord record, [
+    Set<String> typos = const {},
+  ]) => (record: record, kind: GearPairKind.checkThese, misspelled: typos);
+  if (brand == null) {
+    final found = [
+      for (final record in catalogue.recordsNamed(
+        item.type,
+        model ?? item.name,
+      ))
+        if (!notSame.contains(record.id)) record,
+    ];
+    return found.length == 1 ? near(found.single) : null;
   }
-  final found = [
-    for (final record in catalogue.recordsNamed(item.type, model ?? item.name))
+  if (model == null) return null;
+  final closest = catalogueClosestMaker(catalogue, item.type, brand);
+  final maker = closest ?? brand;
+  final brandTypo = {if (closest != null) 'brand'};
+  final exact = catalogue.resolve(item.type, maker, model);
+  if (exact != null && !notSame.contains(exact.id)) {
+    return closest == null
+        ? (record: exact, kind: GearPairKind.sameModel, misspelled: const {})
+        : near(exact, brandTypo);
+  }
+  final records = [
+    for (final record in catalogue.models(item.type, maker))
       if (!notSame.contains(record.id)) record,
   ];
-  return found.length == 1
-      ? (found.single, GearPairKind.checkThese)
-      : (null, null);
+  if (_mostSharedWords(model, records) case final record?) {
+    return near(record, brandTypo);
+  }
+  if (_nearestSpelling(model, records) case final record?) {
+    return near(record, {...brandTypo, 'model'});
+  }
+  return null;
+}
+
+/// The record whose model or alias [model] is the fewest edits from, or
+/// null when it is a typo of none or as near to two (issue #5770).
+EquipmentCatalogueRecord? _nearestSpelling(
+  String model,
+  List<EquipmentCatalogueRecord> records,
+) {
+  EquipmentCatalogueRecord? nearest;
+  int? fewest;
+  var tied = false;
+  for (final record in records) {
+    final edits = catalogueModelTypoEdits(model, [
+      record.model,
+      ...record.aliases,
+    ]);
+    if (edits == null || (fewest != null && edits > fewest)) continue;
+    tied = edits == fewest;
+    (nearest, fewest) = (record, edits);
+  }
+  return tied ? null : nearest;
 }
 
 /// The record whose model or alias shares the most words with [model]
