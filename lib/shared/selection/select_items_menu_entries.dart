@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The overflow-menu value of the "Select items" entry.
@@ -18,22 +19,28 @@ const selectItemsMenuKey = ValueKey('enter_selection');
 /// (issue #2775). Long-press no longer enters selection mode, so on touch this
 /// entry is the only route in. One definition, so every menu shows the same
 /// entry.
+///
+/// A view-only browser shows it only where the selection has something to
+/// offer that changes nothing ([offersReading]), such as an export.
 List<PopupMenuEntry<String>> selectItemsMenuEntries(
   BuildContext context, {
   required VoidCallback onSelect,
+  bool offersReading = false,
 }) => [
-  PopupMenuItem<String>(
-    key: selectItemsMenuKey,
-    value: selectItemsMenuValue,
-    onTap: onSelect,
-    child: Row(
-      children: [
-        const Icon(Icons.checklist, size: 20),
-        const SizedBox(width: 12),
-        // Wraps rather than overflows: some translations are long.
-        Flexible(child: Text(context.l10n.common_selection_enterTooltip)),
-      ],
+  if (offersLogbookChanges || offersReading) ...[
+    PopupMenuItem<String>(
+      key: selectItemsMenuKey,
+      value: selectItemsMenuValue,
+      onTap: onSelect,
+      child: Row(
+        children: [
+          const Icon(Icons.checklist, size: 20),
+          const SizedBox(width: 12),
+          // Wraps rather than overflows: some translations are long.
+          Flexible(child: Text(context.l10n.common_selection_enterTooltip)),
+        ],
+      ),
     ),
-  ),
-  const PopupMenuDivider(),
+    const PopupMenuDivider(),
+  ],
 ];

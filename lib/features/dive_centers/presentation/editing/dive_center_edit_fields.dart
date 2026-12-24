@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import 'package:submersion/core/opening_hours/opening_hours.dart';
+import 'package:submersion/features/dive_centers/domain/affiliation_numbers.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_card_ids.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -38,6 +39,7 @@ DiveCenter _with(
   Object? email = _keep,
   Object? website = _keep,
   List<String>? affiliations,
+  Map<String, String>? affiliationNumbers,
   Object? rating = _keep,
   String? notes,
   Object? fillOpensAt = _keep,
@@ -62,6 +64,7 @@ DiveCenter _with(
   email: _or<String>(email, c.email),
   website: _or<String>(website, c.website),
   affiliations: affiliations ?? c.affiliations,
+  affiliationNumbers: affiliationNumbers ?? c.affiliationNumbers,
   rating: _or<double>(rating, c.rating),
   notes: notes ?? c.notes,
   fillOpensAt: _or<int>(fillOpensAt, c.fillOpensAt),
@@ -172,6 +175,34 @@ final diveCenterAffiliationsField = EditField<DiveCenter, List<String>>(
   read: (c) => c.affiliations,
   write: (c, v) => _with(c, affiliations: List.unmodifiable(v)),
   equals: (a, b) => setEquals(a.toSet(), b.toSet()),
+);
+
+/// The number [affiliation]'s agency gives the centre (issue #5661), blank
+/// for none. A field of its own for each agency, so changing one number
+/// leaves the others following the stored centre.
+///
+/// A number keeps its affiliation: one a sync drops while the number is
+/// being typed comes back with it, since a number without one is not saved.
+EditField<DiveCenter, String> diveCenterAffiliationNumberField(
+  String affiliation,
+) => EditField<DiveCenter, String>(
+  id: 'affiliationNumber:$affiliation',
+  cardId: _header,
+  read: (c) => c.affiliationNumbers[affiliation] ?? '',
+  write: (c, v) => _with(
+    c,
+    affiliations:
+        cleanAffiliationNumber(v).isEmpty ||
+            c.affiliations.contains(affiliation)
+        ? null
+        : List.unmodifiable([...c.affiliations, affiliation]),
+    affiliationNumbers: Map.unmodifiable({
+      for (final entry in c.affiliationNumbers.entries)
+        if (entry.key != affiliation) entry.key: entry.value,
+      if (v.trim().isNotEmpty) affiliation: v,
+    }),
+  ),
+  equals: (a, b) => cleanAffiliationNumber(a) == cleanAffiliationNumber(b),
 );
 
 final diveCenterClosedField = EditField<DiveCenter, bool>(

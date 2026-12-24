@@ -14,6 +14,7 @@ import 'package:submersion/core/services/export/export_service.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_date_formatter.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
@@ -383,7 +384,7 @@ class _CourseDetailContent extends ConsumerWidget {
           _exportTrainingLog(context, ref);
         }
       },
-      itemBuilder: (context) => [
+      itemBuilder: (context) => logbookMenuEntries([
         changeLogHistoryMenuItem(
           context,
           rootTable: 'courses',
@@ -420,7 +421,7 @@ class _CourseDetailContent extends ConsumerWidget {
             ],
           ),
         ),
-      ],
+      ]),
     );
   }
 

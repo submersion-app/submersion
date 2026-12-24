@@ -112,7 +112,7 @@ mixin _NavTrackDetailPageEditing
     final block = _operationBlock;
     final reason = recordOperationReason(l10n, block, plural: true);
     final available = block == null || block == RecordOperationBlock.none;
-    return [
+    return logbookMenuEntries([
       if (reason != null) recordOperationCaption<String>(context, reason),
       if (route.source == NavTrackSource.seacraftEnc)
         PopupMenuItem(
@@ -127,7 +127,7 @@ mixin _NavTrackDetailPageEditing
         enabled: available,
         child: Text(l10n.navTrack_common_delete),
       ),
-    ];
+    ]);
   }
 
   /// Runs [operation] through the sitting, as every whole-record operation

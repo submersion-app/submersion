@@ -7066,6 +7066,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_action_addCenter => '添加潜水中心';
 
   @override
+  String get diveCenters_action_moreAgencies => '更多机构';
+
+  @override
   String get diveCenters_action_clearRating => '清除';
 
   @override
@@ -7202,6 +7205,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveCenters_field_longitude => '经度';
+
+  @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return '$agency 中心编号';
+  }
 
   @override
   String get diveCenters_field_nameRequired => '名称 *';
@@ -66092,6 +66100,70 @@ class AppLocalizationsZh extends AppLocalizations {
       '演示模式会将示例日志与你的数据分开保存，因此无法导入、导出、备份或同步任何内容。';
 
   @override
+  String get viewOnly_title => '仅查看';
+
+  @override
+  String get viewOnly_page_body =>
+      '此浏览器只显示您的潜水日志，无法更改。如需在此编辑，请在设置中忘记此设备，然后重新连接。';
+
+  @override
+  String get viewOnly_refused => '此浏览器仅供查看。未做任何更改。';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return '上次更新：$time';
+  }
+
+  @override
+  String get viewOnly_bar_never => '尚未更新';
+
+  @override
+  String get viewOnly_bar_updating => '正在更新';
+
+  @override
+  String get viewOnly_bar_behind => '未完全更新';
+
+  @override
+  String get viewOnly_bar_refresh => '立即更新';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      '无法读取您其他设备的部分更改，日志中可能缺少这些内容。下次更新时会重试。';
+
+  @override
+  String get viewOnly_behind_newer =>
+      '您的日志由更新版本的 Submersion 保存。请重新加载此页面以获取最新版本。';
+
+  @override
+  String get viewOnly_choice_question => '此浏览器可以做什么？';
+
+  @override
+  String get viewOnly_choice_edit => '查看和编辑';
+
+  @override
+  String get viewOnly_choice_editDetail => '添加和更改潜水记录，并同步到您的其他设备。';
+
+  @override
+  String get viewOnly_choice_viewDetail => '读取您的日志，绝不更改。';
+
+  @override
+  String get viewOnly_useViewOnly => '使用仅查看';
+
+  @override
+  String get viewOnly_cannotWrite => '此连接可以读取您的文件，但无法更改。仅查看不需要更多权限。';
+
+  @override
+  String get viewOnly_noLogbook => '这里还没有日志，因此没有可查看的内容。未连接任何内容。';
+
+  @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceName 已将此资料库移至 $destination，因此新的潜水可能不会再出现在这里。如需跟随此次移动，请在设置中忘记此设备，然后连接到 $destination。';
+  }
+
+  @override
+  String get viewOnly_settings_note => '单位、语言和主题仅适用于此浏览器。其他所有设置均以您的日志为准。';
+
+  @override
   String get web_unavailable_title => '浏览器中不可用';
 
   @override
@@ -69949,6 +70021,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => '任意类型';
+
+  @override
+  String get settings_conflict_field_affiliationNumbers => '机构编号';
 
   @override
   String get settings_conflict_field_pricesAsOf => '价格截至';

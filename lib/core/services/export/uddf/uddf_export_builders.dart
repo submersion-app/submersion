@@ -1150,6 +1150,22 @@ class UddfExportBuilders {
                             nest: center.affiliations.join(','),
                           );
                         }
+                        // The number each agency gives it (issue #5661).
+                        if (center.affiliationNumbers.isNotEmpty) {
+                          builder.element(
+                            'affiliationnumbers',
+                            nest: () {
+                              for (final MapEntry(:key, :value)
+                                  in center.affiliationNumbers.entries) {
+                                builder.element(
+                                  'number',
+                                  attributes: {'agency': key},
+                                  nest: value,
+                                );
+                              }
+                            },
+                          );
+                        }
                         if (center.rating != null) {
                           builder.element(
                             'rating',

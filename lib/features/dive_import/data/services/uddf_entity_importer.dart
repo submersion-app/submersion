@@ -1520,6 +1520,10 @@ class UddfEntityImporter {
         email: centerData['email'] as String?,
         website: centerData['website'] as String?,
         affiliations: affiliations,
+        affiliationNumbers: switch (centerData['affiliationNumbers']) {
+          final Map<String, String> numbers => numbers,
+          _ => const {},
+        },
         rating: centerData['rating'] as double?,
         notes: centerData['notes'] as String? ?? '',
         openingHours: decodeOpeningHours(centerData['openingHours'] as String?),

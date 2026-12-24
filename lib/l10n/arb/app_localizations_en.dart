@@ -7357,6 +7357,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get diveCenters_action_addCenter => 'Add Center';
 
   @override
+  String get diveCenters_action_moreAgencies => 'More agencies';
+
+  @override
   String get diveCenters_action_clearRating => 'Clear';
 
   @override
@@ -7500,6 +7503,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get diveCenters_field_longitude => 'Longitude';
+
+  @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return '$agency center number';
+  }
 
   @override
   String get diveCenters_field_nameRequired => 'Name *';
@@ -69363,6 +69371,76 @@ class AppLocalizationsEn extends AppLocalizations {
       'Demo mode keeps the sample logbook separate from your data, so nothing can be imported, exported, backed up or synced.';
 
   @override
+  String get viewOnly_title => 'View only';
+
+  @override
+  String get viewOnly_page_body =>
+      'This browser shows your logbook and cannot change it. To edit here, forget this device in Settings and connect it again.';
+
+  @override
+  String get viewOnly_refused =>
+      'This browser is view only. Nothing was changed.';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return 'Last updated: $time';
+  }
+
+  @override
+  String get viewOnly_bar_never => 'Not updated yet';
+
+  @override
+  String get viewOnly_bar_updating => 'Updating';
+
+  @override
+  String get viewOnly_bar_behind => 'Not fully up to date';
+
+  @override
+  String get viewOnly_bar_refresh => 'Update now';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      'Some changes from your other devices could not be read, so your logbook may be missing them. The next update tries again.';
+
+  @override
+  String get viewOnly_behind_newer =>
+      'Your logbook was saved by a newer version of Submersion. Reload this page to get the latest version.';
+
+  @override
+  String get viewOnly_choice_question => 'What can this browser do?';
+
+  @override
+  String get viewOnly_choice_edit => 'View and edit';
+
+  @override
+  String get viewOnly_choice_editDetail =>
+      'Add and change dives. They sync to your other devices.';
+
+  @override
+  String get viewOnly_choice_viewDetail =>
+      'Reads your logbook. Never changes it.';
+
+  @override
+  String get viewOnly_useViewOnly => 'Use view only';
+
+  @override
+  String get viewOnly_cannotWrite =>
+      'This connection can read your files but not change them. View only needs nothing more.';
+
+  @override
+  String get viewOnly_noLogbook =>
+      'There is no logbook here yet, so there is nothing to view. Nothing was connected.';
+
+  @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceName moved this library to $destination, so new dives may no longer arrive here. To follow the move, forget this device in Settings and connect to $destination.';
+  }
+
+  @override
+  String get viewOnly_settings_note =>
+      'Units, language and theme apply to this browser only. Every other setting follows your logbook.';
+
+  @override
   String get web_unavailable_title => 'Not available in a browser';
 
   @override
@@ -73518,6 +73596,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Any type';
+
+  @override
+  String get settings_conflict_field_affiliationNumbers =>
+      'Affiliation numbers';
 
   @override
   String get settings_conflict_field_pricesAsOf => 'Prices as of';

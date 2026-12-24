@@ -985,9 +985,8 @@ void main() {
 
 /// Id of the topmost reorderable row, read off its ValueKey.
 String _firstRowId(WidgetTester tester) {
-  final key = tester
-      .widgetList<ListTile>(find.byType(ListTile))
-      .map((tile) => tile.key)
+  final key = tester.allWidgets
+      .map((widget) => widget.key)
       .whereType<ValueKey<String>>()
       .firstWhere((k) => k.value.startsWith('nav-item-'));
   return key.value.substring('nav-item-'.length);

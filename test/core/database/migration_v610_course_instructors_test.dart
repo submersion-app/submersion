@@ -4,7 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/courses/domain/course_instructor_ids.dart';
 
-/// Schema v580: course_instructors (issue #5728), everyone who taught a
+/// Schema v610: course_instructors (issue #5728), everyone who taught a
 /// course. The rung moves each course's single instructor into the table
 /// under a deterministic id, so every device makes the same row.
 void main() {
@@ -46,13 +46,13 @@ void main() {
       row.data,
   ];
 
-  test('v580 is in the ladder', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(580));
-    expect(AppDatabase.migrationVersions, contains(580));
+  test('v610 is in the ladder', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(610));
+    expect(AppDatabase.migrationVersions, contains(610));
   });
 
   test('the new table kept the floor', () {
-    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(580));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(610));
   });
 
   test('upgrading moves each single instructor into the list', () async {

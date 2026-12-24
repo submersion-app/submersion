@@ -155,7 +155,7 @@ void main() {
     });
   });
 
-  group('withDropped', () {
+  group('joined', () {
     Map<String, dynamic> part(String id) => {
       'id': id,
       'parentEquipmentId': 'g1',
@@ -184,7 +184,7 @@ void main() {
     test('adds the rows and deletions to what else goes out, each '
         'once', () async {
       final delta = parts(['w1'], gone: ['x']);
-      final out = await NearbyExportPlanner.withDropped(
+      final out = await NearbyExportPlanner.joined(
         SyncPayload(
           version: delta.version,
           exportedAt: delta.exportedAt,
@@ -211,7 +211,7 @@ void main() {
     });
 
     test('keeps the rows of the same table that go out anyway', () async {
-      final out = await NearbyExportPlanner.withDropped(
+      final out = await NearbyExportPlanner.joined(
         parts(['new']),
         parts(['w1'], gone: ['w2']),
       );
@@ -220,10 +220,7 @@ void main() {
 
     test('goes out alone when there is nothing else', () async {
       final dropped = parts(['w1'], gone: ['w2']);
-      expect(
-        await NearbyExportPlanner.withDropped(null, dropped),
-        same(dropped),
-      );
+      expect(await NearbyExportPlanner.joined(null, dropped), same(dropped));
     });
   });
 }
