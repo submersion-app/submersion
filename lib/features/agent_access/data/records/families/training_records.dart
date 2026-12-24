@@ -15,7 +15,9 @@ import 'package:submersion/features/certifications/domain/entities/certification
 import 'package:submersion/features/certifications/domain/entities/currency_event.dart';
 import 'package:submersion/features/certifications/domain/entities/currency_pref.dart';
 import 'package:submersion/features/certifications/domain/entities/currency_rule.dart';
+import 'package:submersion/features/courses/data/repositories/course_instructor_edits.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/query/data/query_id_set_runner.dart';
@@ -223,6 +225,24 @@ List<RecordEntry> trainingEntries(RecordRepositories r) => [
         );
       },
     },
+  ),
+  // Everyone who taught a course (issue #5728), as the course reads them.
+  childEntity<CourseInstructor>(
+    r,
+    name: 'course_instructors',
+    table: 'course_instructors',
+    scope: viaParent('courses', 'course_id', rootScope(QuerySubject.courses)),
+    parentColumn: 'course_id',
+    orderBy: 'r0.course_id, r0.sort_order',
+    idOf: (x) => x.id,
+    byParents: (courses) => eachParent(
+      courses,
+      (id) async =>
+          (await r.courses.getCourseById(id))?.instructors ?? const [],
+    ),
+    unstoredParents: (ids) => r.courses.coursesOfUnstoredInstructors(ids),
+    document: courseInstructorDocument,
+    summaryKeys: const ['course_id', 'name', 'role'],
   ),
   childEntity<CourseRequirement>(
     r,

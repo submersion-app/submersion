@@ -6644,6 +6644,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String courses_card_instructorMore(Object name, int count) {
+    return 'Tauchlehrer: $name +$count';
+  }
+
+  @override
   String courses_card_started(Object date) {
     return 'Begonnen am $date';
   }
@@ -6710,6 +6715,28 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get courses_field_instructorNumber => 'Tauchlehrernummer';
+
+  @override
+  String get courses_section_instructors => 'Tauchlehrer';
+
+  @override
+  String get courses_action_addInstructor => 'Tauchlehrer hinzufügen';
+
+  @override
+  String get courses_action_removeInstructor => 'Tauchlehrer entfernen';
+
+  @override
+  String get courses_field_instructorRole => 'Rolle';
+
+  @override
+  String get courses_instructorRole_instructor => 'Tauchlehrer';
+
+  @override
+  String get courses_instructorRole_assistantInstructor =>
+      'Assistenztauchlehrer';
+
+  @override
+  String get courses_instructorRole_diveMaster => 'Divemaster';
 
   @override
   String get courses_field_linkCertificationsHint =>

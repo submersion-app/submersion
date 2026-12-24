@@ -1691,6 +1691,38 @@ class UddfExportBuilders {
                             nest: course.instructorNumber,
                           );
                         }
+                        // Everyone who taught it (issue #5728); the single
+                        // fields above keep the first Instructor for other
+                        // readers and older Submersion builds.
+                        if (course.instructors.isNotEmpty) {
+                          builder.element(
+                            'instructors',
+                            nest: () {
+                              for (final e in course.instructors) {
+                                builder.element(
+                                  'instructor',
+                                  attributes: {'role': e.role.name},
+                                  nest: () {
+                                    if (e.name != null) {
+                                      builder.element('name', nest: e.name);
+                                    }
+                                    if (e.number != null) {
+                                      builder.element('number', nest: e.number);
+                                    }
+                                    if (e.buddyId != null) {
+                                      builder.element(
+                                        'link',
+                                        attributes: {
+                                          'ref': 'buddy_${e.buddyId}',
+                                        },
+                                      );
+                                    }
+                                  },
+                                );
+                              }
+                            },
+                          );
+                        }
                         if (course.location != null) {
                           builder.element('location', nest: course.location);
                         }

@@ -318,6 +318,9 @@ class SyncData {
   final List<Map<String, dynamic>> connectedAccounts;
   final List<Map<String, dynamic>> mediaSubscriptions;
   final List<Map<String, dynamic>> diveBuddies;
+
+  /// Everyone who taught a course (issue #5728), each on its own clock.
+  final List<Map<String, dynamic>> courseInstructors;
   final List<Map<String, dynamic>> certifications;
   final List<Map<String, dynamic>> documents;
   final List<Map<String, dynamic>> documentPages;
@@ -500,6 +503,7 @@ class SyncData {
     this.connectedAccounts = const [],
     this.mediaSubscriptions = const [],
     this.diveBuddies = const [],
+    this.courseInstructors = const [],
     this.certifications = const [],
     this.documents = const [],
     this.documentPages = const [],
@@ -664,6 +668,7 @@ class SyncData {
     'documents': documents,
     'documentPages': documentPages,
     'courses': courses,
+    'courseInstructors': courseInstructors,
     'courseRequirements': courseRequirements,
     'courseRequirementDives': courseRequirementDives,
     'serviceRecords': serviceRecords,
@@ -821,6 +826,7 @@ class SyncData {
       connectedAccounts: _parseList(json['connectedAccounts']),
       mediaSubscriptions: _parseList(json['mediaSubscriptions']),
       diveBuddies: _parseList(json['diveBuddies']),
+      courseInstructors: _parseList(json['courseInstructors']),
       certifications: _parseList(json['certifications']),
       documents: _parseList(json['documents']),
       documentPages: _parseList(json['documentPages']),
@@ -1514,6 +1520,12 @@ class SyncDataSerializer {
     (key: 'documents', table: _db.documents, blob: false, full: null),
     (key: 'documentPages', table: _db.documentPages, blob: true, full: null),
     (key: 'courses', table: _db.courses, blob: false, full: null),
+    (
+      key: 'courseInstructors',
+      table: _db.courseInstructors,
+      blob: false,
+      full: null,
+    ),
     (
       key: 'courseRequirements',
       table: _db.courseRequirements,
@@ -3220,6 +3232,10 @@ class SyncDataSerializer {
           pendingChildren,
         ),
       ),
+      courseInstructors: await _safeExport(
+        'courseInstructors',
+        () => _exportCourseInstructors(hlcSince),
+      ),
       certifications: await _safeExport(
         'certifications',
         () => _exportCertifications(hlcSince),
@@ -4409,6 +4425,11 @@ class SyncDataSerializer {
       case 'diveBuddies':
         final row = await (_db.select(
           _db.diveBuddies,
+        )..where((t) => t.id.equals(recordId))).getSingleOrNull();
+        return row?.toJson();
+      case 'courseInstructors':
+        final row = await (_db.select(
+          _db.courseInstructors,
         )..where((t) => t.id.equals(recordId))).getSingleOrNull();
         return row?.toJson();
       case 'certifications':
@@ -7249,6 +7270,14 @@ class SyncDataSerializer {
             .into(_db.diveBuddies)
             .insertOnConflictUpdate(DiveBuddy.fromJson(data));
         return;
+      case 'courseInstructors':
+        // Its name, number and buddy can be cleared, so nulls write through.
+        await _db
+            .into(_db.courseInstructors)
+            .insertOnConflictUpdate(
+              CourseInstructorRow.fromJson(data).toCompanion(false),
+            );
+        return;
       case 'certifications':
         await _db
             .into(_db.certifications)
@@ -8550,6 +8579,16 @@ class SyncDataSerializer {
           (b) => b.insertAllOnConflictUpdate(
             _db.diveBuddies,
             records.map((r) => DiveBuddy.fromJson(r)).toList(),
+          ),
+        );
+        return;
+      case 'courseInstructors':
+        await _db.batch(
+          (b) => b.insertAllOnConflictUpdate(
+            _db.courseInstructors,
+            records
+                .map((r) => CourseInstructorRow.fromJson(r).toCompanion(false))
+                .toList(),
           ),
         );
         return;
@@ -10445,6 +10484,8 @@ class SyncDataSerializer {
         return plain(_db.diveCourses, _db.diveCourses.id);
       case 'diveBuddies':
         return plain(_db.diveBuddies, _db.diveBuddies.id);
+      case 'courseInstructors':
+        return plain(_db.courseInstructors, _db.courseInstructors.id);
       case 'diveProfileEvents':
         return plain(_db.diveProfileEvents, _db.diveProfileEvents.id);
       case 'diveSafetyReviews':
@@ -11032,6 +11073,8 @@ class SyncDataSerializer {
         return _db.diveCourses;
       case 'diveBuddies':
         return _db.diveBuddies;
+      case 'courseInstructors':
+        return _db.courseInstructors;
       case 'diveProfileEvents':
         return _db.diveProfileEvents;
       case 'diveSafetyReviews':
@@ -11279,6 +11322,11 @@ class SyncDataSerializer {
       case 'diveBuddies':
         await (_db.delete(
           _db.diveBuddies,
+        )..where((t) => t.id.equals(recordId))).go();
+        return;
+      case 'courseInstructors':
+        await (_db.delete(
+          _db.courseInstructors,
         )..where((t) => t.id.equals(recordId))).go();
         return;
       case 'certifications':
@@ -12433,6 +12481,29 @@ class SyncDataSerializer {
       return rows.map((r) => r.toJson()).toList();
     }
     final rows = await _db.select(_db.diveBuddies).get();
+    return rows.map((r) => r.toJson()).toList();
+  }
+
+  /// An entry goes out when its own clock moved. One the migration made has
+  /// no clock, so it goes along whenever its course changed: a device that
+  /// got the course after its own upgrade never made that entry, and would
+  /// see only the ones added since (issue #5728). Without a clock it merges
+  /// by updatedAt, so it cannot undo an edit made elsewhere.
+  Future<List<Map<String, dynamic>>> _exportCourseInstructors(
+    String? hlcSince,
+  ) async {
+    final query = _db.select(_db.courseInstructors);
+    if (hlcSince != null) {
+      final changedCourses = _db.selectOnly(_db.courses)
+        ..addColumns([_db.courses.id])
+        ..where(_db.courses.hlc.isBiggerThanValue(hlcSince));
+      query.where(
+        (t) =>
+            t.hlc.isBiggerThanValue(hlcSince) |
+            (t.hlc.isNull() & t.courseId.isInQuery(changedCourses)),
+      );
+    }
+    final rows = await query.get();
     return rows.map((r) => r.toJson()).toList();
   }
 

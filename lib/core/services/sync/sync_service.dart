@@ -2466,6 +2466,12 @@ class SyncService {
           // (Deferred FK already covers ordering, but keep the logical sequence
           // so a future read of this list still tells the dependency story.)
           (type: 'courses', records: data.courses, hasUpdatedAt: true),
+          // A course's instructors, after their course (issue #5728).
+          (
+            type: 'courseInstructors',
+            records: data.courseInstructors,
+            hasUpdatedAt: true,
+          ),
           (type: 'dives', records: data.dives, hasUpdatedAt: true),
           // Child of diveCenters, and of dives when noted on one; applied
           // after both so the deferred-FK commit sees the parent rows.
@@ -3612,7 +3618,11 @@ class SyncService {
   /// Entities whose id is made from what the row is about, so that two
   /// devices write one row. Unlike a random id, such an id can be deleted
   /// again after the row was put back.
-  static const _sharedIdEntities = {'tripCourses', tripSiteWishEntity};
+  static const _sharedIdEntities = {
+    'tripCourses',
+    tripSiteWishEntity,
+    'courseInstructors',
+  };
 
   /// Whether an id of [entityType] can be deleted more than once: one of
   /// [_sharedIdEntities], or one that settling dropped, which another device
@@ -4070,6 +4080,7 @@ class SyncService {
     'species': false,
     'tags': true,
     'courses': true,
+    'courseInstructors': true,
     'courseRequirements': true,
     'courseRequirementDives': false,
     'dives': true,
@@ -4468,6 +4479,11 @@ class SyncService {
     'diveBuddies': [
       (field: 'diveId', parent: 'dives', nullable: false),
       (field: 'buddyId', parent: 'buddies', nullable: false),
+    ],
+    'courseInstructors': [
+      (field: 'courseId', parent: 'courses', nullable: false),
+      // A deleted buddy leaves the typed name (FK set null).
+      (field: 'buddyId', parent: 'buddies', nullable: true),
     ],
     'mediaEnrichment': [
       (field: 'mediaId', parent: 'media', nullable: false),

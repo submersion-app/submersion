@@ -22,6 +22,7 @@ const Set<String> kRawIndexes = {
   'idx_checklist_template_items_template_id',
   'idx_checklist_template_sections_template_id',
   'idx_connection_maps_diver',
+  'idx_course_instructors_course',
   'idx_courses_diver',
   'idx_custom_certification_levels_agency',
   'idx_cylinder_config_items_config',

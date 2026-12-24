@@ -65,6 +65,7 @@ import 'package:submersion/core/database/trip_checklist_default.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/services/sync/changeset_log/rebase_request.dart';
 import 'package:submersion/features/certifications/domain/entities/currency_scope.dart';
+import 'package:submersion/features/courses/domain/course_instructor_ids.dart';
 import 'package:submersion/features/documents/domain/document_ids.dart';
 import 'package:submersion/features/documents/domain/entities/document_page.dart';
 
@@ -149,6 +150,7 @@ part 'helpers/tank_preset_rated_capacity_migrations.dart';
 part 'helpers/firmware_record_migrations.dart';
 part 'helpers/course_requirement_migrations.dart';
 part 'helpers/course_cost_migrations.dart';
+part 'helpers/course_instructor_migrations.dart';
 part 'helpers/trip_cost_dive_migrations.dart';
 part 'helpers/species_group_migrations.dart';
 part 'helpers/rtf_notes_migrations.dart';
