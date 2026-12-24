@@ -414,4 +414,78 @@ void main() {
       expect(t.props, contains('air1'));
     });
   });
+
+  group('re-check times (#6075)', () {
+    final t0 = DateTime(2026, 12, 13, 7, 35);
+    final later = t0.add(const Duration(minutes: 14));
+
+    PreDiveSessionItem recheckItem({
+      PreDiveItemState state = PreDiveItemState.done,
+      DateTime? completedAt,
+      DateTime? reconfirmedAt,
+      DateTime? recheckFailedAt,
+    }) => PreDiveSessionItem(
+      id: 'i1',
+      sessionId: 's1',
+      title: 'Loop assembled',
+      state: state,
+      completedAt: completedAt,
+      reconfirmedAt: reconfirmedAt,
+      recheckFailedAt: recheckFailedAt,
+      createdAt: now,
+      updatedAt: now,
+    );
+
+    test('a re-confirmation at or after the tick is valid', () {
+      final item = recheckItem(completedAt: t0, reconfirmedAt: later);
+      expect(item.validReconfirmedAt, later);
+      expect(item.reconfirmedAfter, const Duration(minutes: 14));
+      expect(
+        recheckItem(completedAt: t0, reconfirmedAt: t0).validReconfirmedAt,
+        t0,
+      );
+    });
+
+    test('a re-confirmation older than the tick is ignored', () {
+      final item = recheckItem(
+        completedAt: t0,
+        reconfirmedAt: t0.subtract(const Duration(minutes: 1)),
+      );
+      expect(item.validReconfirmedAt, isNull);
+      expect(item.reconfirmedAfter, isNull);
+    });
+
+    test('an item that is not done has no valid re-confirmation', () {
+      for (final state in [
+        PreDiveItemState.pending,
+        PreDiveItemState.skipped,
+        PreDiveItemState.flagged,
+      ]) {
+        final item = recheckItem(
+          state: state,
+          completedAt: t0,
+          reconfirmedAt: later,
+        );
+        expect(item.validReconfirmedAt, isNull, reason: state.name);
+      }
+    });
+
+    test('a done item with no tick time has none either', () {
+      expect(recheckItem(reconfirmedAt: later).validReconfirmedAt, isNull);
+    });
+
+    test('copyWith keeps, sets and clears both times; props carry them', () {
+      final item = recheckItem(
+        completedAt: t0,
+        reconfirmedAt: later,
+        recheckFailedAt: t0,
+      );
+      expect(item.copyWith(title: 'x').reconfirmedAt, later);
+      expect(item.copyWith(title: 'x').recheckFailedAt, t0);
+      expect(item.copyWith(reconfirmedAt: null).reconfirmedAt, isNull);
+      expect(item.copyWith(recheckFailedAt: null).recheckFailedAt, isNull);
+      expect(item.copyWith(reconfirmedAt: t0), isNot(item));
+      expect(item.copyWith(recheckFailedAt: later), isNot(item));
+    });
+  });
 }

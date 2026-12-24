@@ -69,7 +69,7 @@ import 'package:submersion/core/services/shared_library/library_site_notes.dart'
 import 'package:submersion/core/services/shared_library/shared_library_store.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/legacy_wire_keys.dart';
-import 'package:submersion/core/services/sync/removed_cylinders_merge.dart';
+import 'package:submersion/core/services/sync/recheck_failed_merge.dart';
 import 'package:submersion/core/services/sync/sync_record_overlay.dart';
 import 'package:submersion/core/services/sync/tag_fill_copy_merge.dart';
 import 'package:submersion/core/services/sync/sync_initializer.dart';
@@ -5034,7 +5034,7 @@ class SyncService {
         if (localHlc != null && remoteHlc != null) {
           if (remoteHlc.compareTo(localHlc) > 0) {
             toUpsert.add(
-              withRemovedCylindersUnion(
+              withGrowOnlyColumns(
                 entityType,
                 overlayOntoLocal(entityType, recordToApply, local),
                 local,
@@ -5043,12 +5043,9 @@ class SyncService {
             applied += 1;
           } else if (local != null) {
             // The local row stands, but the removals the peer recorded join
-            // it (issue #5520).
-            final kept = withRemovedCylindersUnion(
-              entityType,
-              local,
-              recordToApply,
-            );
+            // it (issue #5520), as does a checklist step it found not done
+            // (issue #6075).
+            final kept = withGrowOnlyColumns(entityType, local, recordToApply);
             if (!identical(kept, local)) {
               toUpsert.add(kept);
               applied += 1;
@@ -5079,7 +5076,7 @@ class SyncService {
             localUpdatedAt == null ||
             remoteUpdatedAt >= localUpdatedAt) {
           toUpsert.add(
-            withRemovedCylindersUnion(
+            withGrowOnlyColumns(
               entityType,
               overlayOntoLocal(entityType, recordToApply, local),
               local,
@@ -5457,16 +5454,13 @@ class SyncService {
 
     switch (resolution) {
       case ConflictResolution.keepLocal:
-        // The local dive stands, but the cylinder removals the peer recorded
-        // join it, as an ordered merge does (issue #5520).
+        // The local row stands, but the cylinder removals the peer recorded
+        // join it, as an ordered merge does (issue #5520), and so does a
+        // checklist step it found not done (issue #6075).
         if (!isDeletion) {
           final local = await _serializer.fetchRecord(entityType, recordId);
           if (local != null) {
-            final kept = withRemovedCylindersUnion(
-              entityType,
-              local,
-              remoteData,
-            );
+            final kept = withGrowOnlyColumns(entityType, local, remoteData);
             if (!identical(kept, local)) {
               await _applyConflictRow(entityType, kept);
             }
@@ -5521,9 +5515,10 @@ class SyncService {
           // null still clears. Clockless entities upsert with nullToAbsent, so
           // an omitted key is already preserved -- apply their map directly.
           // A dive keeps the cylinder removals recorded here as well as the
-          // peer's (issue #5520).
+          // peer's (issue #5520), and a checklist step the later time it was
+          // found not done (issue #6075).
           final local = await _serializer.fetchRecord(entityType, recordId);
-          final toApply = withRemovedCylindersUnion(
+          final toApply = withGrowOnlyColumns(
             entityType,
             entityHasUpdatedAt[entityType] == true
                 ? overlayOntoLocal(entityType, remoteData, local)
@@ -6448,12 +6443,17 @@ class SyncService {
           // build omits keeps the earlier copy's value (#2553), as the
           // streaming path's upserts do. A group ordered by its own clock
           // (the naming level, issue #5844) is taken from a later copy only
-          // when its clock is newer, as the live merge decides.
+          // when its clock is newer, as the live merge decides. A checklist
+          // step keeps the later time it was found not done (issue #6075).
           final byId = restored[entityType] ??= {};
           final earlier = byId[id];
-          byId[id] = overlayOntoLocal(
+          byId[id] = withLatestRecheckFailure(
             entityType,
-            withoutOlderFactChoices(entityType, record, earlier),
+            overlayOntoLocal(
+              entityType,
+              withoutOlderFactChoices(entityType, record, earlier),
+              earlier,
+            ),
             earlier,
           );
         }
@@ -6678,9 +6678,11 @@ class SyncService {
       // taken from this copy only when its clock is newer than the copy an
       // earlier unit inserted, as the live merge decides. The tables were
       // cleared, so a row no earlier unit inserted takes this copy as is.
+      // A checklist step keeps the later time it was found not done
+      // (issue #6075).
       // The rows earlier units inserted, read in one batch, not one query
       // per record.
-      final applied = hasUnsetValueFactGroups(table)
+      final applied = hasUnsetValueFactGroups(table) || hasRecheckFailure(table)
           ? await _serializer.fetchRecords(table, [
               for (final r in records) ?recordIdForEntity(table, r),
             ])
@@ -6690,7 +6692,13 @@ class SyncService {
         final id = recordIdForEntity(table, r);
         if (id == null) continue;
         valid.add(
-          applied == null ? r : withoutOlderFactChoices(table, r, applied[id]),
+          applied == null
+              ? r
+              : withLatestRecheckFailure(
+                  table,
+                  withoutOlderFactChoices(table, r, applied[id]),
+                  applied[id],
+                ),
         );
       }
       if (valid.isEmpty) return;

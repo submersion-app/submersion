@@ -575,6 +575,73 @@ void main() {
     });
   });
 
+  // Issue #5731: the dives landed but their tags did not, so the counts stay
+  // and the failure is said beside them.
+  group('ImportSummaryStep - tagging failed after the import', () {
+    const taggingFailed =
+        'Dives imported successfully but tagging failed: database is locked';
+
+    testWidgets('shows the failure and keeps the counts', (tester) async {
+      await tester.binding.setSurfaceSize(const Size(800, 600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final notifier = _makeNotifier();
+      notifier.state = notifier.state.copyWith(
+        error: taggingFailed,
+        importResult: const UnifiedImportResult(
+          importedCounts: {},
+          consolidatedCount: 1,
+          skippedCount: 0,
+        ),
+      );
+
+      await tester.pumpWidget(_buildWidget(notifier));
+      await tester.pump();
+
+      expect(find.text(taggingFailed), findsOneWidget);
+      expect(
+        find.byKey(const Key('import_summary_consolidated_row')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('shows it beside a later profile\'s import error', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(800, 600));
+      addTearDown(() => tester.binding.setSurfaceSize(null));
+
+      final notifier = _makeNotifier();
+      notifier.state = notifier.state.copyWith(
+        error: taggingFailed,
+        importResult: const UnifiedImportResult(
+          importedCounts: {ImportEntityType.dives: 1},
+          consolidatedCount: 0,
+          skippedCount: 0,
+          errorMessage: 'Bo Ray could not be imported',
+          diverOutcomes: [
+            DiverImportOutcome(
+              diverId: 'diver-1',
+              name: 'Me',
+              isNew: false,
+              isActive: true,
+              diveIds: ['d1'],
+            ),
+          ],
+        ),
+      );
+
+      await tester.pumpWidget(_buildWidget(notifier));
+      await tester.pump();
+
+      expect(
+        find.textContaining('Bo Ray could not be imported'),
+        findsOneWidget,
+      );
+      expect(find.textContaining(taggingFailed), findsOneWidget);
+    });
+  });
+
   group('ImportSummaryStep - state.error fallback (importResult is null)', () {
     testWidgets('shows error view when importResult is null but error is set', (
       tester,

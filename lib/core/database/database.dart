@@ -2225,6 +2225,12 @@ class AppDatabase extends _$AppDatabase {
     // synced table; the floor does not move. Renumbered from 467 as main
     // passed it (#6066); numbered 477: open PRs claim 469 to 476.
     477,
+    // v480: pre_dive_session_items.reconfirmed_at and recheck_failed_at,
+    // and diver_settings.checklist_recheck_minutes (issue #6075). Additive,
+    // so the floor does not move. Renumbered from 471 as main passed
+    // it (#6070); numbered 480: open PRs claim up to 477, and two of them
+    // must move past it.
+    480,
     // v481: dive_centers.opening_hours (issue #4667). A nullable column an
     // older peer omits, no backfill; the floor does not move. Renumbered
     // from 474 as main passed it (#6070); numbered 481: open work claims

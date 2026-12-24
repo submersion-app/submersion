@@ -132,5 +132,8 @@ extension BeforeOpenSettingsColumns on AppDatabase {
     // v411 backstop: dive_plans.summary_printed_runtime_minutes (issue
     // #5240). Every saved plans read selects the whole row.
     await _assertPlanPrintedRuntimeColumn();
+
+    // v480 backstop: diver_settings.checklist_recheck_minutes (issue #6075).
+    await _assertChecklistRecheckMinutesColumn();
   }
 }
