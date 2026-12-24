@@ -32,6 +32,10 @@ class MediaCacheSettingsCard extends ConsumerStatefulWidget {
 
 class _MediaCacheSettingsCardState
     extends ConsumerState<MediaCacheSettingsCard> {
+  /// True while an Empty cache runs: a second tap would race the first
+  /// over the same files (#6008).
+  bool _emptying = false;
+
   @override
   void initState() {
     super.initState();
@@ -51,7 +55,13 @@ class _MediaCacheSettingsCardState
   Future<void> _empty(MediaCacheSettingsNotifier notifier) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
-    final result = await notifier.emptyDiskCache();
+    setState(() => _emptying = true);
+    final EmptyDiskCacheResult result;
+    try {
+      result = await notifier.emptyDiskCache();
+    } finally {
+      if (mounted) setState(() => _emptying = false);
+    }
     if (!mounted) return;
     if (result.status != EmptyDiskCacheStatus.failed) {
       ref.read(thumbnailFilesLeftOverNotifierProvider.notifier).state =
@@ -157,7 +167,7 @@ class _MediaCacheSettingsCardState
             },
             trailing: emptyButton(
               key: const ValueKey('media_disk_cache_empty_button'),
-              onPressed: () => _empty(notifier),
+              onPressed: _emptying ? null : () => _empty(notifier),
             ),
           ),
         ],

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -611,6 +613,29 @@ void main() {
       await tester.pump();
 
       expect(tester.widget<Text>(diskUsage).data, 'In use: 0 B');
+    });
+
+    testWidgets('the button waits for a running empty, so two cannot race', (
+      tester,
+    ) async {
+      final running = Completer<PoolClearResult>();
+      emptyDiskCache = () {
+        emptied++;
+        return running.future;
+      };
+      await pumpHub(tester);
+
+      await tester.tap(button);
+      await tester.pump();
+      expect(tester.widget<OutlinedButton>(button).onPressed, isNull);
+      await tester.tap(button, warnIfMissed: false);
+      await tester.pump();
+      expect(emptied, 1);
+
+      running.complete(const PoolClearResult(freedBytes: 0, complete: true));
+      await tester.pump();
+      await tester.pump();
+      expect(tester.widget<OutlinedButton>(button).onPressed, isNotNull);
     });
 
     testWidgets('a second tap names no amount', (tester) async {

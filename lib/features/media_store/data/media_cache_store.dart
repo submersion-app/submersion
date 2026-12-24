@@ -540,7 +540,12 @@ class MediaCacheStore {
     } on FileSystemException {
       // A file held open elsewhere survives; the rest is gone and the index
       // no longer points at it.
-      final left = await _bytesLeftIn(pool);
+      // A delete also fails when a file vanished under it (another clear
+      // removing the same pool): only a file still there is a survivor.
+      final left = await pool.exists() ? await _bytesLeftIn(pool) : 0;
+      if (left == 0) {
+        return PoolClearResult(freedBytes: indexed, complete: true);
+      }
       return PoolClearResult(
         freedBytes: indexed > left ? indexed - left : 0,
         complete: false,
