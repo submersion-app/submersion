@@ -137,13 +137,21 @@ extension RungsFromV454 on AppDatabase {
     if (from < 520) await _assertTripCoursesTable();
     if (from < 520) await reportProgress();
 
+    // v533 (issue #5838): transmitters.on_rental_cylinders, whether the
+    // diver moves a transmitter between rented cylinders. Not null, default
+    // false, no backfill, re-asserted in beforeOpen. The floor does not
+    // move. Renumbered from 475 and then 492 as main passed them: a
+    // database past a rung never runs it.
+    if (from < 533) await _assertTransmitterRentalCylindersColumn();
+    if (from < 533) await reportProgress();
+
     // v540 (issue #5728): course_instructors, everyone who taught a course.
     // A new synced table, seeded with each course's single instructor under
     // a deterministic id (courseInstructorLegacyId), so every device makes
     // the same row. The schema is re-asserted in beforeOpen; the seed runs
     // here only. The floor does not move. Renumbered from 476 and then
     // 478 as main passed them: a database past a rung never runs it.
-    // Numbered 540: main holds 520, and open PRs that main has passed will
+    // Numbered 540: main holds 533, and open PRs that main has passed will
     // take the next few.
     if (from < 540) {
       await _assertCourseInstructorSchema();

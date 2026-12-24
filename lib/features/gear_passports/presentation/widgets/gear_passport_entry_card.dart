@@ -62,13 +62,15 @@ class GearPassportEntryCard extends ConsumerWidget {
                       l10n.gearPassport_title,
                       style: Theme.of(context).textTheme.titleMedium,
                     ),
-                    Text(
-                      last == null
-                          ? l10n.gearPassport_entry_noService
-                          : l10n.gearPassport_entry_lastService(
-                              units.formatDate(last),
-                            ),
-                    ),
+                    // A rental's service is the shop's (issue #5838).
+                    if (!equipment.isRental)
+                      Text(
+                        last == null
+                            ? l10n.gearPassport_entry_noService
+                            : l10n.gearPassport_entry_lastService(
+                                units.formatDate(last),
+                              ),
+                      ),
                   ],
                 ),
               ),

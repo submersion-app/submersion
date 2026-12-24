@@ -16061,6 +16061,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'احتياطي';
 
   @override
+  String get enum_equipmentStatus_rental => 'مستأجر';
+
+  @override
   String get enum_equipmentStatus_wanted => 'مرغوب';
 
   @override
@@ -18737,6 +18740,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipment_edit_statusLabel => 'الحالة';
+
+  @override
+  String get equipment_edit_statusRentalHelper =>
+      'معدات تغوص بها لكنها ليست ملكك. ليس لها عدادات صيانة ولا موقع ولا بيانات شراء.';
 
   @override
   String get equipment_edit_tagsLabel => 'الوسوم';
@@ -65895,6 +65902,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get transmitters_noCylinder => 'لم يتم إعداد أسطوانة';
 
   @override
+  String get transmitters_onRentalCylinders => 'على أسطوانات مستأجرة';
+
+  @override
   String get transmitters_section_noKey =>
       'لا يوجد رقم تسلسلي أو قناة بعد. أضف ما يعرضه حاسوب الغوص لجهاز الإرسال هذا.';
 
@@ -66014,6 +66024,14 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get transmitters_field_gear_subtitle =>
       'الأسطوانة التي يبلغ جهاز الإرسال هذا عن ضغطها';
+
+  @override
+  String get transmitters_field_onRentalCylinders =>
+      'يُستخدم على أسطوانات مستأجرة';
+
+  @override
+  String get transmitters_field_onRentalCylinders_subtitle =>
+      'لجهاز إرسال تنقله بين أسطوانات مستأجرة. يُعد مُعدًّا.';
 
   @override
   String get transmitters_field_material => 'المادة';

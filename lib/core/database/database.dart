@@ -2259,11 +2259,17 @@ class AppDatabase extends _$AppDatabase {
     // Renumbered from 493 as main passed it (#6014); numbered 520: PRs
     // that main has passed will take the numbers before it.
     520,
+    // v533: transmitters.on_rental_cylinders, a transmitter moved between
+    // rented cylinders (issue #5838). Additive with a default, so the floor
+    // does not move. Renumbered from 475 and then 492 as main passed them
+    // (#6070, #6014); numbered 533: main holds 520, and 521 to 532 are
+    // left for the ten open PRs that main has passed.
+    533,
     // v540: course_instructors, everyone who taught a course (issue #5728).
     // A new synced table, seeded from each course's single instructor; the
     // floor does not move. Renumbered from 476 and then 478 as main passed
     // them (#6070, #6077): a database past a rung never runs it. Numbered
-    // 540: main holds 520, and open PRs that main has passed will take the
+    // 540: main holds 533, and open PRs that main has passed will take the
     // next few.
     540,
   ];
