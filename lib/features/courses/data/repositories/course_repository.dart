@@ -41,7 +41,7 @@ class CourseRepository {
     try {
       final query = _db.select(_db.courses)
         ..orderBy([
-          (t) => OrderingTerm.asc(t.startDate.isNull()),
+          (t) => OrderingTerm.desc(t.startDate.isNull()),
           (t) => OrderingTerm.desc(t.startDate),
           (t) => OrderingTerm.asc(t.name),
         ]);
@@ -102,7 +102,7 @@ class CourseRepository {
       final query = _db.select(_db.courses)
         ..where((t) => t.completionDate.isNull())
         ..orderBy([
-          (t) => OrderingTerm.asc(t.startDate.isNull()),
+          (t) => OrderingTerm.desc(t.startDate.isNull()),
           (t) => OrderingTerm.desc(t.startDate),
         ]);
 
@@ -154,7 +154,7 @@ class CourseRepository {
       final query = _db.select(_db.courses)
         ..where((t) => t.agency.equals(agencyId))
         ..orderBy([
-          (t) => OrderingTerm.asc(t.startDate.isNull()),
+          (t) => OrderingTerm.desc(t.startDate.isNull()),
           (t) => OrderingTerm.desc(t.startDate),
         ]);
 
@@ -195,7 +195,7 @@ class CourseRepository {
             )
         ) u
         ORDER BY (u.id IS (SELECT course_id FROM dives WHERE id = ?1)) DESC,
-          u.start_date IS NULL, u.start_date DESC, u.name, u.id
+          u.start_date IS NULL DESC, u.start_date DESC, u.name, u.id
       ''',
             // The second arm is a representative-only link from an older app
             // version that the seed has not reached yet.
@@ -292,7 +292,7 @@ class CourseRepository {
       WHERE (search_fold(name) LIKE ?
          OR search_fold(location) LIKE ?)
       $diverFilter
-      ORDER BY start_date IS NULL, start_date DESC, name ASC
+      ORDER BY start_date IS NULL DESC, start_date DESC, name ASC
     ''', variables: variables).get();
 
     return results.map(_mapQueryRowToCourse).toList();

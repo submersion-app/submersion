@@ -1,0 +1,84 @@
+import 'package:drift/drift.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/database/database.dart'
+    show AppDatabase, DiversCompanion;
+import 'package:submersion/features/courses/data/repositories/course_repository.dart';
+import 'package:submersion/features/courses/domain/entities/course.dart';
+
+import '../../../../helpers/test_database.dart';
+
+void main() {
+  late CourseRepository repository;
+  late AppDatabase db;
+
+  setUp(() async {
+    db = await setUpTestDatabase();
+    repository = CourseRepository();
+    final now = DateTime.now().millisecondsSinceEpoch;
+    await db
+        .into(db.divers)
+        .insert(
+          DiversCompanion(
+            id: const Value('d1'),
+            name: const Value('Diver'),
+            createdAt: Value(now),
+            updatedAt: Value(now),
+          ),
+        );
+  });
+
+  tearDown(() async {
+    await tearDownTestDatabase();
+  });
+
+  Course course({
+    required String id,
+    required String name,
+    DateTime? startDate,
+    String agency = 'padi',
+  }) => Course(
+    id: id,
+    diverId: 'd1',
+    name: name,
+    agency: agency,
+    startDate: startDate,
+    createdAt: DateTime(2024),
+    updatedAt: DateTime(2024),
+  );
+
+  Future<void> seedCourses() async {
+    await repository.createCourse(
+      course(id: 'old', name: 'Old', startDate: DateTime(2022)),
+    );
+    await repository.createCourse(
+      course(id: 'new', name: 'New', startDate: DateTime(2024)),
+    );
+    await repository.createCourse(course(id: 'planned', name: 'Planned'));
+  }
+
+  test('all courses put undated courses before dated courses', () async {
+    await seedCourses();
+
+    final courses = await repository.getAllCourses();
+
+    expect(courses.map((course) => course.id), ['planned', 'new', 'old']);
+  });
+
+  test('in-progress and agency lists keep undated courses first', () async {
+    await seedCourses();
+
+    final inProgress = await repository.getInProgressCourses();
+    final byAgency = await repository.getCoursesByAgency('padi');
+
+    expect(inProgress.map((course) => course.id), ['planned', 'new', 'old']);
+    expect(byAgency.map((course) => course.id), ['planned', 'new', 'old']);
+  });
+
+  test('course search keeps undated matching courses first', () async {
+    await seedCourses();
+
+    final courses = await repository.searchCourses('');
+
+    expect(courses.map((course) => course.id), ['planned', 'new', 'old']);
+  });
+}
