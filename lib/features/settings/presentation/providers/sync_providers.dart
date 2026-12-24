@@ -54,6 +54,7 @@ import 'package:submersion/core/services/sync/sync_initializer.dart';
 import 'package:submersion/core/services/sync/sync_preferences.dart';
 import 'package:submersion/core/services/sync/sync_cleanup_outcome.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/core/services/sync/synced_google_project.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -1032,7 +1033,7 @@ class SyncNotifier extends StateNotifier<SyncState> {
     }
     if (!mounted) return;
     // On every page load, so the project is on record before an id changes.
-    await _settleGoogleProject(inSync: false);
+    await _settleGoogleProject();
     if (!mounted) return;
     await refreshState();
     if (!mounted) return;
@@ -1278,13 +1279,26 @@ class SyncNotifier extends StateNotifier<SyncState> {
   /// library there (issue #4167). Never in the sample logbook, whose
   /// database holds none of these records.
   ///
-  /// True when a sync ([inSync]) dropped the records of another project.
-  Future<bool> _settleGoogleProject({required bool inSync}) async {
+  /// For any step outside a sync. While a sync runs, the records may still
+  /// be another project's, and [_recheckFirstContact] keeps that in mind.
+  Future<void> _settleGoogleProject() async {
+    final settled = await _checkGoogleProject((p) => p.settleBetweenSyncs());
+    _recheckFirstContact = !settled;
+  }
+
+  /// Whether the sync the user starts next has to look for a first contact
+  /// itself: the check before it may have gone by another project's records.
+  /// An earlier sync, or another tab, may drop them before it runs, and then
+  /// it finds nothing amiss.
+  bool _recheckFirstContact = false;
+
+  /// What [check] answers, or false when it fails.
+  Future<bool> _checkGoogleProject(
+    Future<bool> Function(SyncedGoogleProject project) check,
+  ) async {
     if (DemoModeGate.instance.isActive) return false;
     try {
-      final project = _ref.read(syncedGoogleProjectProvider);
-      if (inSync) return await project.settle();
-      await project.settleBetweenSyncs();
+      return await check(_ref.read(syncedGoogleProjectProvider));
     } catch (e, st) {
       _log.warning(
         'Could not check the Google project of the sync records',
@@ -1301,10 +1315,20 @@ class SyncNotifier extends StateNotifier<SyncState> {
   /// dives that were imported separately on each device). The UI must
   /// confirm before running that sync; auto-sync defers it entirely.
   Future<FirstSyncMergeInfo?> firstSyncMergeInfo() async {
+    await _settleGoogleProject();
+    if (!mounted) return null;
+    final info = await _firstContact();
+    // The caller asks now, so the sync need not.
+    if (info != null) _recheckFirstContact = false;
+    return info;
+  }
+
+  /// [firstSyncMergeInfo] by the records as they stand: a sync has settled
+  /// whose they are.
+  Future<FirstSyncMergeInfo?> _firstContact() async {
     try {
       final provider = _ref.read(cloudStorageProviderProvider);
       if (provider == null) return null;
-      await _settleGoogleProject(inSync: false);
       // An established device is never first-contact: a restore wipes the
       // in-DB cursor (lastSyncTime), but this anchor survives, so the gate
       // must not re-fire for a device that already merged here.
@@ -1468,6 +1492,8 @@ class SyncNotifier extends StateNotifier<SyncState> {
       );
       return;
     }
+    await _ref.read(settleBeforeReplaceProvider)();
+    if (!mounted) return;
     final store = _ref.read(libraryEpochStoreProvider);
     // Already armed (a previous attempt failed mid-flight): do not mint a
     // second epoch, just drive the pending one to completion.
@@ -1584,7 +1610,17 @@ class SyncNotifier extends StateNotifier<SyncState> {
         if (type == null) {
           _log.warning('Old-backend cleanup skipped: unknown backend $id');
         } else {
-          await _syncService.cleanupOldBackend(cloudProviderInstanceFor(type));
+          // The offer was made for the library Google Drive opened then. A
+          // client id of another project opens another one, and drops the
+          // stored offer (issue #4167), here or in another tab.
+          await _ref.read(syncedGoogleProjectProvider).settleWaiting();
+          if (store.pendingCleanup == id) {
+            await _syncService.cleanupOldBackend(
+              cloudProviderInstanceFor(type),
+            );
+          } else {
+            _log.info('Old-backend cleanup skipped: $id is not that one now');
+          }
         }
       } catch (e) {
         _log.warning('Old-backend cleanup failed for $id: $e');
@@ -1860,17 +1896,18 @@ class SyncNotifier extends StateNotifier<SyncState> {
     // must not race the async key load and run unencrypted-eyed.
     await _ref.read(encryptionKeyNotifierProvider.notifier).ensureLoaded();
     if (!mounted) return false;
-    final projectMoved = await _settleGoogleProject(inSync: true);
+    final projectMoved = await _checkGoogleProject((p) => p.settle());
     if (!mounted) return false;
 
     // A sync the user started was checked before it began, but not against
-    // records another tab moved to its own project since. A Replace joins no
-    // library, so it has nothing to ask.
+    // records moved to another project since, by this run or before it. A
+    // Replace joins no library, so it has nothing to ask.
     final checkedTooEarly =
-        projectMoved &&
+        (projectMoved || _recheckFirstContact) &&
         _ref.read(libraryEpochStoreProvider).pendingReplace == null;
+    if (!auto) _recheckFirstContact = false;
     if (auto || checkedTooEarly) {
-      final info = await firstSyncMergeInfo();
+      final info = await _firstContact();
       if (!mounted) return false;
       if (info != null) {
         _log.info(

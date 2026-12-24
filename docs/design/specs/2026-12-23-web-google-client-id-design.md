@@ -76,14 +76,22 @@ Google Drive as an account it has not met: it asks before joining a library it
 finds there, and uploads this browser's library in full. This is what a switch
 between two accounts of one kind already does.
 
+Nothing chosen for the old library is carried out on the new one. A Replace that
+still waits, the merge a restore asked for, and an offer to delete old sync data
+on Google Drive are all dropped. Which replaced library this browser has
+accepted is kept for each project, and taken up again on the way back.
+
 **Several tabs.** Tabs share one database, and a reload moves only its own tab
 to the new project. So every sync first checks whose the records are, and drops
 them when another tab has moved them to its project. A sync that drops them
-asks before it joins a library, even when the user started it. Tabs left on two
-projects therefore ask again each time they take turns, until the old one is
-reloaded.
+asks before it joins a library, even when the user started it. So does one the
+user started while another sync ran, when the check behind the button could not
+yet tell whose the records were. Tabs left on two projects therefore ask again
+each time they take turns, until the old one is reloaded.
 
-**Going back.** An account whose other devices retired this one (a year without
+**Going back.** The first sync with an account or project this browser used
+before uploads its library in full again, since dives taken over elsewhere can
+be older than what it last sent there. An account whose other devices retired this one (a year without
 a sync) is met as a first contact too. This device's dives and the account's are
 both kept, where a rejoin otherwise takes the cloud's library and adds only the
 changes it can tell were never sent.
@@ -101,7 +109,12 @@ until the user forgets the device. New strings go in every supported language.
 - Records are dropped only under the lock all tabs sync under, or a sync still
   running would write them back. Steps outside a sync (page load, the check
   before Sync now) take it only when it is free, and otherwise leave it to the
-  next sync.
+  next sync. They still note the first project then, which drops nothing.
+- Steps that must not go by another project's records wait for the lock: before
+  a Replace is recorded (Replace, encryption on or off) and before old sync data
+  is deleted. A restore holds the lock already, so it checks directly.
+- Pending choices and the accepted library epoch name no service, so they stay
+  when sync uses something other than Google Drive.
 - `GoogleSignInAuthenticator` records, per page rather than per instance, which
   id the SDK started with. That decides whether a reload is needed.
 - The remember and database facts come from `rememberCredentialsProvider` and
@@ -117,7 +130,10 @@ until the user forgets the device. New strings go in every supported language.
 - Dialog: filled in, unchanged save, same-project and other-project ids.
 - Tabs: another tab on the old project, a sync that finds the records moved, and
   a page loaded while another tab syncs.
-- Going back to an account that retired this device keeps both sides' dives.
+- Old project: a waiting Replace or merge is not run on the new library, its
+  accepted epoch is not written there, and old data is not deleted from it.
+- Going back to an account that retired this device keeps both sides' dives, and
+  a project returned to receives the dives taken over elsewhere.
 - Reload: asked only when needed, each extra line only when it applies, Later
   does not reload, and the next sign-in asks again.
 - Phone and desktop widths, since the id is long.

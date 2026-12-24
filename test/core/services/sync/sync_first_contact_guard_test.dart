@@ -7,6 +7,8 @@ import 'package:submersion/core/providers/google_web_client_id_provider.dart';
 import 'package:submersion/core/services/cloud_storage/google_drive/google_web_client_id_store.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/changeset_log/publish_state_store.dart';
+import 'package:submersion/core/services/sync/established_provider_store.dart';
+import 'package:submersion/core/services/sync/library_epoch.dart';
 import 'package:submersion/core/services/sync/synced_google_project.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -263,16 +265,18 @@ void main() {
     /// A page that starts Google with [id]: a reload, or another tab, is a new
     /// container over the same database and stored preferences, which each
     /// page reads once and then keeps a copy of. While [otherTabSyncs]
-    /// answers true, another tab holds the lock a sync runs under.
+    /// answers true, another tab holds the lock a sync runs under. [library]
+    /// is the Drive folder of the project, an empty one when left out.
     Future<(ProviderContainer, FakeCloudStorageProvider)> page(
       String? id, {
       bool browser = true,
       String? Function()? readPageId,
       bool Function()? otherTabSyncs,
+      FakeCloudStorageProvider? library,
     }) async {
       SharedPreferences.resetStatic();
       final prefs = await SharedPreferences.getInstance();
-      final drive = _DriveFake();
+      final drive = library ?? _DriveFake();
       final container = ProviderContainer(
         overrides: [
           localeProvider.overrideWithValue('en'),
@@ -306,6 +310,15 @@ void main() {
       addTearDown(container.dispose);
       container.read(syncStateProvider);
       await container.read(syncStateProvider.notifier).refreshState();
+      // A loading page settles whose the records are in the background, and a
+      // browser's lock keeps any other tab out until it is done.
+      final project = id == null ? null : GoogleWebClientIdStore.projectOf(id);
+      while (browser &&
+          project != null &&
+          !(otherTabSyncs?.call() ?? false) &&
+          prefs.getString('sync_google_project') != project) {
+        await Future<void>.delayed(Duration.zero);
+      }
       return (container, drive);
     }
 
@@ -444,6 +457,143 @@ void main() {
 
       await notifier.performSync();
       expect(await hasPublishedLog(elsewhere, deviceId), isTrue);
+    });
+
+    // A changeset carries only rows newer than what this device last sent
+    // there, and dives taken over from another library can be older.
+    test('sends the project it returns to what it took over '
+        'elsewhere', () async {
+      final libraryB = _DriveFake();
+      await seedLocalDive('from-b');
+      await seedPeerLog(libraryB, 'peer-device');
+      await seedLocalDive('local-i');
+      final (before, libraryA) = await page(inA);
+      await before.read(syncStateProvider.notifier).performSync();
+
+      final (moved, _) = await page(inB, library: libraryB);
+      await moved.read(syncStateProvider.notifier).performSync();
+      expect(await DiveRepository().getDiveById('from-b'), isNotNull);
+
+      final (back, _) = await page(inA, library: libraryA);
+      await back.read(syncStateProvider.notifier).performSync();
+      final deviceId = await SyncRepository().getDeviceId();
+      final sent = await cloudBasePayload(libraryA, deviceId);
+      expect(
+        sent!.data.dives.map((dive) => dive['id']),
+        containsAll(<String>['local-i', 'from-b']),
+      );
+    });
+
+    test('a library once replaced in the old project leaves the new one '
+        'alone', () async {
+      final libraryB = _DriveFake();
+      await seedLocalDive('from-b');
+      await seedPeerLog(libraryB, 'peer-device');
+      await seedLocalDive('local-j');
+      final (before, libraryA) = await page(inA);
+      await before
+          .read(syncStateProvider.notifier)
+          .replaceCloudLibraryFromThisDevice();
+      final epochInA = await SyncRepository().getLastAcceptedEpochId();
+      expect(epochInA, isNotNull);
+
+      final (moved, _) = await page(inB, library: libraryB);
+      await moved.read(syncStateProvider.notifier).performSync();
+      expect(await DiveRepository().getDiveById('from-b'), isNotNull);
+      expect(
+        await libraryB.listFiles(namePattern: libraryEpochFileName),
+        isEmpty,
+      );
+
+      // And the old project's is still known on the way back.
+      final (back, _) = await page(inA, library: libraryA);
+      await back.read(syncStateProvider.notifier).performSync();
+      expect(back.read(syncStateProvider).replaceAwaitingAdoption, isFalse);
+      expect(await SyncRepository().getLastAcceptedEpochId(), epochInA);
+    });
+
+    for (final (name, arm)
+        in <(String, Future<void> Function(ProviderContainer))>[
+          (
+            'Replace',
+            (page) => page
+                .read(libraryEpochStoreProvider)
+                .setPendingReplace(
+                  const LibraryEpochMarker(
+                    epochId: 'waiting',
+                    replacedAt: 1,
+                    deviceId: 'this-device',
+                  ),
+                ),
+          ),
+          (
+            'Merge',
+            (page) => page.read(postRestoreSyncStoreProvider).setPending(),
+          ),
+        ]) {
+      test('a $name still waiting for the old project is not run on the '
+          'new one', () async {
+        final libraryB = _DriveFake();
+        await seedPeerManifest(libraryB, 'peer-device');
+        await seedLocalDive('local-k');
+        final (before, _) = await page(inA);
+        await before.read(syncStateProvider.notifier).performSync();
+        await arm(before);
+
+        final (moved, _) = await page(inB, library: libraryB);
+        expect(moved.read(libraryEpochStoreProvider).pendingReplace, isNull);
+        expect(moved.read(postRestoreSyncStoreProvider).pending, isFalse);
+        expect(await asks(moved), isTrue);
+        final deviceId = await SyncRepository().getDeviceId();
+        expect(await hasPublishedLog(libraryB, deviceId), isFalse);
+        expect(await hasPublishedLog(libraryB, 'peer-device'), isTrue);
+      });
+    }
+
+    test('Sync now pressed while another sync waits still asks', () async {
+      await seedLocalDive('local-l');
+      final (before, _) = await page(inA);
+      await before.read(syncStateProvider.notifier).performSync();
+
+      var syncing = true;
+      final (moved, elsewhere) = await page(inB, otherTabSyncs: () => syncing);
+      await seedPeerManifest(elsewhere, 'peer-device');
+      final notifier = moved.read(syncStateProvider.notifier);
+      expect(await asks(moved), isFalse, reason: 'the old records still stand');
+      // The automatic sync is under way, so the pressed one waits for it.
+      await Future.wait([
+        notifier.performSync(auto: true),
+        notifier.performSync(),
+      ]);
+      final deviceId = await SyncRepository().getDeviceId();
+      expect(await hasPublishedLog(elsewhere, deviceId), isFalse);
+      expect(
+        moved.read(syncStateProvider).firstSyncAwaitingConfirmation,
+        isTrue,
+      );
+
+      syncing = false;
+      expect(await asks(moved), isTrue);
+      await notifier.performSync();
+      expect(await hasPublishedLog(elsewhere, deviceId), isTrue);
+    });
+
+    test('notes the project of a first page load that finds a sync '
+        'running', () async {
+      await seedLocalDive('local-m');
+      // Synced before projects were on record.
+      await SyncRepository().updateLastSyncTime(
+        DateTime(2026, 1, 1),
+        providerId: 'googledrive',
+      );
+      await EstablishedProviderStore(
+        await SharedPreferences.getInstance(),
+      ).add('googledrive');
+      await page(inA, otherTabSyncs: () => true);
+
+      final (moved, elsewhere) = await page(inB);
+      await seedPeerManifest(elsewhere, 'peer-device');
+      expect(await asks(moved), isTrue);
     });
 
     test('an installed app has no such project', () async {

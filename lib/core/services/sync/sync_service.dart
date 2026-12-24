@@ -1186,6 +1186,7 @@ class SyncService {
           // same "stale restore" and wipes every peer cursor again -- a full
           // re-download of the whole fleet's data, every sync (#997).
           forceBase: staleRestoreDetected,
+          supersedeOwnLog: await _backFromAnotherAccount(provider.providerId),
           // A full base republish -- what a wiped or replaced backend forces
           // -- can run to hundreds of megabytes. Spread it across the back
           // fifth of the bar so the user sees it advancing, instead of
@@ -5956,6 +5957,13 @@ class SyncService {
       await _syncRepository.getLastSyncTime() != null &&
       await _syncRepository.getLastSyncTime(forProvider: providerId) == null;
 
+  /// Whether this device is back from another account of [providerId]'s kind,
+  /// which dropped where it stood here (SyncRepository.retireCursor), or has
+  /// never been here. Nothing then says which rows this library has seen.
+  Future<bool> _backFromAnotherAccount(String providerId) async =>
+      await _publishStateStore.get(providerId) == null &&
+      await _syncedOnlyElsewhere(providerId);
+
   Future<SyncResult?> _rejoinAfterRetirement({
     required CloudStorageProvider provider,
     required String folderId,
@@ -5965,12 +5973,9 @@ class SyncService {
     required Set<String> retiredPeers,
   }) async {
     final db = DatabaseService.instance.database;
-    final state = await _publishStateStore.get(provider.providerId);
-    if (state == null && await _syncedOnlyElsewhere(provider.providerId)) {
-      // Back from another account of this kind, which dropped where this
-      // device stood here (SyncRepository.retireCursor). Nothing says which
-      // rows this library has never seen, so a rebuild would lose them: join
-      // as on a first contact instead, where both sides' rows are kept.
+    if (await _backFromAnotherAccount(provider.providerId)) {
+      // A rebuild would lose the rows this library has never seen: join as on
+      // a first contact instead, where both sides' rows are kept.
       _log.warning(
         'This device was retired while it synced with another account; '
         'joining the cloud library as on a first contact',
@@ -5986,6 +5991,7 @@ class SyncService {
     // 1. Snapshot unpublished local changes: everything above our last
     //    published watermark (rows AND deletions). This is exactly what the
     //    pending bookkeeping tracks, expressed as an HLC delta.
+    final state = await _publishStateStore.get(provider.providerId);
     final watermark = state?.publishedHlcHigh;
     SyncPayload? pending;
     if (watermark != null) {
