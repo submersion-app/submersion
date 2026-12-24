@@ -75,6 +75,7 @@ class CatalogueOffer {
     required this.addsLink,
     required this.rows,
     this.catalogueDate,
+    this.leftOut = const {},
   });
 
   final EquipmentCatalogueRecord record;
@@ -85,6 +86,10 @@ class CatalogueOffer {
   final DateTime? catalogueDate;
   final bool addsLink;
   final List<CatalogueOfferRow> rows;
+
+  /// The attributes the offer says nothing about, so the diver has not seen
+  /// what the record states for them ([gearAnswersSeeing]).
+  final Set<String> leftOut;
 
   int get tickedByDefault => rows.where((r) => r.startTicked).length;
 
@@ -149,7 +154,8 @@ Object? _valueOf(EquipmentAttribute attr) =>
 /// even when declined before, and start ticked even over a name the diver
 /// holds, which the review still lets them keep.
 ///
-/// The attributes in [leaveOut] are not offered.
+/// The attributes in [leaveOut] are not offered
+/// ([CatalogueOffer.leftOut]).
 CatalogueOffer offerFor(
   EquipmentItem working,
   EquipmentCatalogueRecord record, {
@@ -227,6 +233,7 @@ CatalogueOffer offerFor(
       (key) => _attributeValue(working, key),
     ),
     catalogueDate: catalogueDate,
+    leftOut: leaveOut,
   );
 }
 
@@ -332,8 +339,9 @@ CatalogueOfferRow _row(
 /// once they answered its review: every field the record states, in the
 /// form the offer compares, dated by the catalogue the offer was read from.
 ///
-/// The fields in [unsettled] keep what was remembered of them, so an update
-/// the diver has not answered stays offered. Linking starts afresh, and
+/// The fields in [unsettled], and those the offer left out
+/// ([CatalogueOffer.leftOut]), keep what was remembered of them, so an
+/// update the diver has not answered stays offered. Linking starts afresh, and
 /// what was remembered of any other record is dropped. Nothing is written
 /// when the offer's catalogue is undated or older than the one the diver
 /// last saw the record in.
@@ -348,9 +356,10 @@ EquipmentCatalogueAnswers gearAnswersSeeing(
   if (date == null || !catalogueMayUse(date, base.seen[record.id])) {
     return base;
   }
+  final unanswered = {...unsettled, ...offer.leftOut};
   return base.withSeen(record.id, date, {
     for (final MapEntry(:key, :value) in catalogueSeenValues(record).entries)
-      if (offer.addsLink || !unsettled.contains(key)) key: value,
+      if (offer.addsLink || !unanswered.contains(key)) key: value,
   });
 }
 

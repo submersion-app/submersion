@@ -91,7 +91,11 @@ the review showed.
 
 With **several** first stages the set's offer leaves these keys out, since the
 record does not say which stage it describes. Each stage can take a catalogue
-record of its own.
+record of its own. What the diver last saw of these keys is kept as it was,
+so a change to them is still offered once the set has one stage again.
+
+**Suggest a model** lists the specs the page shows: the stage's values with
+one stage, and none of these keys with several.
 
 ### Filters
 

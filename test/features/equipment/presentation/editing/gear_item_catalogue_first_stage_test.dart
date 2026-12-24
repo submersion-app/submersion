@@ -6,6 +6,7 @@ import 'package:submersion/features/equipment/data/repositories/equipment_reposi
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
+import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_apply.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_catalogue_sitting.dart';
@@ -203,6 +204,62 @@ void main() {
         );
       },
     );
+
+    group('with several first stages', () {
+      final other = gearWith('mk25', EquipmentType.firstStage);
+      final corrected = record(lpPorts: 5);
+      CatalogueOffer offerWith(EquipmentItem item, List<EquipmentItem> parts) =>
+          offerForGear(
+            item,
+            corrected,
+            firstStages: parts,
+            catalogueDate: DateTime.utc(2027),
+          );
+
+      // The set as its review leaves it, by how it was answered.
+      final answers = <String, EquipmentItem Function(CatalogueOffer)>{
+        for (final result in const [
+          GearCatalogueNoThanks(),
+          GearCatalogueApply({}),
+        ])
+          '${result.runtimeType}': (offer) {
+            holdGearCatalogueReview(session, offer, result);
+            return session.working;
+          },
+        "the review list's Apply": (offer) =>
+            gearItemWithCatalogueApplied(session.working, offer, const {}),
+      };
+      for (final MapEntry(key: name, value: answer) in answers.entries) {
+        test('an update it cannot show is offered later, after $name', () {
+          session = EditSession(set());
+          review(record(), stage(), {
+            'environmentally_sealed',
+            'lp_ports',
+            'hp_ports',
+          }, date: DateTime.utc(2026));
+          final dst = firstStageInSitting(session, stage());
+          final several = offerWith(session.working, [dst, other]);
+          expect(several.rows, isEmpty);
+
+          final answered = answer(several);
+
+          final alone = offerWith(answered, [dst]);
+          expect(alone.updates.map((r) => r.fieldName), ['lp_ports']);
+        });
+      }
+
+      test('a new link remembers every value it starts from', () {
+        session = EditSession(set());
+        holdGearCatalogueReview(
+          session,
+          offerWith(session.working, [stage(), other]),
+          const GearCatalogueApply({}),
+        );
+
+        final seen = session.working.catalogueAnswers.seen[corrected.id];
+        expect(seen?.values, containsPair('lp_ports', 5));
+      });
+    });
 
     test('sets no DIN thread on a stage that stays yoke', () {
       const din = EquipmentCatalogueRecord(
