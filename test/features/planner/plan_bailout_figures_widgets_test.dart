@@ -251,6 +251,32 @@ void main() {
     expect(dimmed, findsOneWidget);
   });
 
+  testWidgets('stale bailout summary figures are dimmed', (tester) async {
+    const figures = PlanHeadlineFigures(
+      runtimeSeconds: 3600,
+      ndlSeconds: -1,
+      owesDecompression: true,
+      ttsSeconds: 120,
+      decoSeconds: 0,
+      cnsEnd: 10,
+      runtimeMinutes: 60,
+      ttsMinutes: 2,
+      decoMinutes: 0,
+      ndlMinutes: -1,
+      isBailout: true,
+      stale: true,
+    );
+    await _mount(
+      tester,
+      PlanResultsPane(controller: ScrollController()),
+      overrides: [planHeadlineFiguresProvider.overrideWithValue(figures)],
+    );
+
+    expect(halfOpacityAbove(find.text("60'")), findsOneWidget);
+    expect(halfOpacityAbove(find.text('10%')), findsOneWidget);
+    expect(halfOpacityAbove(find.text('0')), findsNothing);
+  });
+
   testWidgets('chips, readouts and tiles show the same runtime as the table', (
     tester,
   ) async {

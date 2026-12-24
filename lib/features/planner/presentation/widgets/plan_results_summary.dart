@@ -25,25 +25,47 @@ class PlanResultsSummary extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final inDeco = figures?.owesDecompression ?? outcome.owesDecompression;
     String minutes(int seconds) => "${(seconds / 60).round()}'";
-    final runtimeSeconds = figures?.runtimeSeconds ?? outcome.runtimeSeconds;
-    final ttsOrNdlSeconds = inDeco
-        ? (figures?.ttsSeconds ?? outcome.ttsAtBottom)
-        : (figures?.ndlSeconds ?? outcome.ndlAtBottom);
     final cnsEnd = figures?.cnsEnd ?? outcome.cnsEnd;
+    String wholeMinutes(
+      int seconds,
+      int? figureMinutes, {
+      bool clampNegative = false,
+    }) {
+      if (figureMinutes == null) return minutes(seconds);
+      final displayedMinutes = clampNegative && figureMinutes < 0
+          ? 0
+          : figureMinutes;
+      return "$displayedMinutes'";
+    }
 
     final metrics = [
       _Metric(
         label: context.l10n.divePlanner_label_runtime,
-        value: minutes(runtimeSeconds),
+        value: wholeMinutes(
+          figures?.runtimeSeconds ?? outcome.runtimeSeconds,
+          figures?.runtimeMinutes,
+        ),
+        stale: figures?.stale ?? false,
       ),
       _Metric(
         label: inDeco
             ? context.l10n.divePlanner_label_tts
             : context.l10n.divePlanner_label_ndl,
-        value: minutes(ttsOrNdlSeconds),
+        value: wholeMinutes(
+          inDeco
+              ? (figures?.ttsSeconds ?? outcome.ttsAtBottom)
+              : (figures?.ndlSeconds ?? outcome.ndlAtBottom),
+          inDeco ? figures?.ttsMinutes : figures?.ndlMinutes,
+          clampNegative: !inDeco,
+        ),
+        stale: figures?.stale ?? false,
       ),
       // CNS is an untranslatable acronym (same precedent as CCR).
-      _Metric(label: 'CNS', value: '${cnsEnd.round()}%'),
+      _Metric(
+        label: 'CNS',
+        value: '${cnsEnd.round()}%',
+        stale: figures?.stale ?? false,
+      ),
       _Metric(
         label: context.l10n.divePlanner_label_warnings,
         value: '${groupPlanIssues(outcome.issues).length}',
@@ -129,19 +151,21 @@ class _Metric extends StatelessWidget {
     required this.value,
     this.warning = false,
     this.onTap,
+    this.stale = false,
   });
 
   final String label;
   final String value;
   final bool warning;
   final VoidCallback? onTap;
+  final bool stale;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final color = warning ? scheme.error : scheme.onSurface;
-    return Semantics(
+    final metric = Semantics(
       label: '$label: $value',
       button: onTap != null,
       onTap: onTap,
@@ -201,5 +225,6 @@ class _Metric extends StatelessWidget {
         ),
       ),
     );
+    return stale ? Opacity(opacity: 0.5, child: metric) : metric;
   }
 }
