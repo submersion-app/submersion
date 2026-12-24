@@ -583,24 +583,17 @@ class DiverSettings extends Table {
   // v452: this diver's own order of dive roles, a JSON list of ids (issue
   // #5581). Null means the default order: built-ins, then custom roles.
   TextColumn get diveRoleOrder => text().nullable()();
-  // v163: whether synthesized ("(est.)") tank pressure lines are drawn on the
-  // profile chart at all (issue #731). Defaults to true, preserving the
-  // behavior estimates shipped with. Ignored for coverage for the reason
-  // given below: the declaration is a codegen input, never executed. Its
-  // default is pinned by migration_v163_estimated_tank_pressure_default_test.
+  // Drift column declarations are codegen inputs shadowed by the generated
+  // table at runtime, so these lines are never executed; their defaults are
+  // verified by the migration and settings tests.
   // coverage:ignore-start
+  // v163: whether synthesized ("(est.)") tank pressure lines are drawn on the
+  // profile chart at all (issue #731). The default, true, is pinned by
+  // migration_v163_estimated_tank_pressure_default_test.
   BoolColumn get defaultShowEstimatedTankPressure =>
       boolean().withDefault(const Constant(true))();
-  // coverage:ignore-end
-  // Drift column declarations are codegen inputs shadowed by the generated
-  // table at runtime, so this line is never executed (every sibling column
-  // getter is likewise uncovered). The default is verified via the migration
-  // and settings tests, not by exercising this declaration.
-  // coverage:ignore-start
   BoolColumn get defaultShowAscentRateLine =>
       boolean().withDefault(const Constant(false))();
-  // coverage:ignore-end
-  // coverage:ignore-start
   BoolColumn get defaultShowPhotoMarkers =>
       boolean().withDefault(const Constant(true))();
   // coverage:ignore-end
