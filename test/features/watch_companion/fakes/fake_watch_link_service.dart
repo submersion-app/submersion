@@ -28,8 +28,16 @@ class FakeWatchLinkService implements WatchLinkService {
   final _status = StreamController<WatchLinkStatus>.broadcast();
   final _inbox = StreamController<void>.broadcast();
 
+  /// While set, [status] holds its answer back until this completes: the
+  /// answer is what the status was when it was asked for.
+  Completer<void>? statusGate;
+
   @override
-  Future<WatchLinkStatus> status() async => current;
+  Future<WatchLinkStatus> status() async {
+    final answer = current;
+    await statusGate?.future;
+    return answer;
+  }
 
   @override
   Stream<WatchLinkStatus> get statusChanges => _status.stream;

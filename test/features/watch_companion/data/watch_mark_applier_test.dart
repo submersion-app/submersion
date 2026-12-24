@@ -404,6 +404,69 @@ void main() {
     expect((await dives.getDiveById(logged.id))!.exitLocation, fixOut);
   });
 
+  test('a logged dive with a runtime and no exit time ends when the '
+      'runtime does', () async {
+    final logged = await dives.createDive(
+      Dive(
+        id: '',
+        diverId: 'a',
+        dateTime: wall(10),
+        entryTime: wall(10),
+        runtime: const Duration(minutes: 50),
+      ),
+    );
+    await applier.apply(entered('e1', instant(10, 2)), diverId: 'a');
+    await applier.apply(
+      surfaced('s1', instant(10, 52), enteredId: 'e1'),
+      diverId: 'a',
+    );
+
+    expect((await dives.getDiveById(logged.id))!.exitLocation, fixOut);
+  });
+
+  test('of two logged dives close together, an entry goes to the one that '
+      'starts nearest it', () async {
+    Future<Dive> log(int hour, int minute, int minutes) => dives.createDive(
+      Dive(
+        id: '',
+        diverId: 'a',
+        dateTime: wall(hour, minute),
+        entryTime: wall(hour, minute),
+        exitTime: wall(hour, minute).add(Duration(minutes: minutes)),
+      ),
+    );
+    final first = await log(10, 0, 30);
+    final second = await log(10, 35, 30);
+
+    // 10:28 is inside the first dive and within the tolerance before the
+    // second: the second starts nearer.
+    await applier.apply(entered('e2', instant(10, 28)), diverId: 'a');
+    // 10:03 can only be the first.
+    await applier.apply(entered('e1', instant(10, 3)), diverId: 'a');
+
+    expect((await dives.getDiveById(second.id))!.entryLocation, fixIn);
+    expect((await dives.getDiveById(first.id))!.entryLocation, fixIn);
+    expect(await draftsOf('a'), isEmpty);
+  });
+
+  test('with two drafts open, a surfacing whose entry is not known closes '
+      'the one entered last before it', () async {
+    await applier.apply(entered('e1', instant(9)), diverId: 'a');
+    final early = (await draftsOf('a')).single;
+    final late = await drafts.createDraft(diverId: 'a', entryTime: wall(10));
+
+    expect(
+      await applier.apply(
+        surfaced('s1', instant(10, 40), enteredId: null),
+        diverId: 'a',
+      ),
+      WatchMarkOutcome.closedDraft,
+    );
+
+    expect((await dives.getDiveById(late.id))!.exitTime, wall(10, 40));
+    expect((await dives.getDiveById(early.id))!.exitTime, isNull);
+  });
+
   test('a mark just outside a logged dive still belongs to it', () async {
     // A computer's clock drifts; the fill matcher allows ten minutes.
     await dives.createDive(

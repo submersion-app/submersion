@@ -111,14 +111,29 @@ final watchLinkServiceProvider = Provider<WatchLinkService?>((ref) {
 /// Whether a watch is paired and has the app, following the system as it
 /// changes. Unsupported off iOS.
 // no-tick: follows the paired watch, not the database.
-final watchLinkStatusProvider = StreamProvider<WatchLinkStatus>((ref) async* {
+final watchLinkStatusProvider = StreamProvider<WatchLinkStatus>((ref) {
   final link = ref.watch(watchLinkServiceProvider);
-  if (link == null) {
-    yield WatchLinkStatus.unsupported;
-    return;
-  }
-  yield await link.status();
-  yield* link.statusChanges;
+  if (link == null) return Stream.value(WatchLinkStatus.unsupported);
+
+  // Changes are followed from the start, before the first answer is in: one
+  // that arrives while it is being asked for is newer than that answer, so
+  // the answer is then dropped.
+  final statuses = StreamController<WatchLinkStatus>();
+  var changed = false;
+  final changes = link.statusChanges.listen((status) {
+    changed = true;
+    statuses.add(status);
+  });
+  ref.onDispose(() {
+    unawaited(changes.cancel());
+    unawaited(statuses.close());
+  });
+  unawaited(
+    link.status().then((status) {
+      if (!changed && !statuses.isClosed) statuses.add(status);
+    }),
+  );
+  return statuses.stream;
 });
 
 /// Pushes to the watch and applies its marks. Null off iOS.
@@ -169,10 +184,17 @@ final watchLinkLastPushedProvider = Provider<ValueListenable<DateTime?>?>(
   (ref) => ref.watch(watchLinkCoordinatorProvider)?.lastPushed,
 );
 
-/// Keeps the watch in step (issue #637): re-run on every change to dives,
-/// sites or their map points, here or from another device, and on the
-/// link's switch and the settings the watch shows. Listened to for the
-/// app's lifetime; never fails.
+/// Keeps the watch in step (issue #637): applies the marks the watch sent,
+/// then pushes the bound diver's state and sites. Re-run on every change to
+/// dives, sites or their map points, here or from another device, on the
+/// link's switch and the settings the watch shows, and (by invalidation)
+/// when something arrives from the watch. Listened to for the app's
+/// lifetime; never fails.
+///
+/// Marks come first on every run, not only when one arrives: some wait from
+/// while the app was closed, and some from while the link was off, which
+/// belong to the diver it is then turned on for. With none waiting the step
+/// costs one question to the native side.
 final watchLinkSyncProvider = FutureProvider<void>((ref) async {
   final coordinator = ref.watch(watchLinkCoordinatorProvider);
   if (coordinator == null) return;
@@ -189,7 +211,10 @@ final watchLinkSyncProvider = FutureProvider<void>((ref) async {
       (s) => (s.distanceUnit, s.timeFormat, s.noFlyPreset),
     ),
   );
-  ref.watch(watchLinkStatusProvider);
+  // Waited for, so the first run is one run and not one before the watch's
+  // status is known and another after.
+  await ref.watch(watchLinkStatusProvider.future);
+  await coordinator.drainMarks();
   await coordinator.push();
 });
 
@@ -198,34 +223,21 @@ final watchLinkSyncProvider = FutureProvider<void>((ref) async {
 /// on dispose. Does nothing off iOS.
 void Function() startWatchLink(WidgetRef ref) {
   final link = ref.read(watchLinkServiceProvider);
-  final coordinator = ref.read(watchLinkCoordinatorProvider);
-  if (link == null || coordinator == null) return () {};
+  if (link == null) return () {};
 
   ref.listenManual<AsyncValue<void>>(
     watchLinkSyncProvider,
     (_, _) {},
     fireImmediately: true,
   );
-
-  // A mark, or the watch asking for the site list: the push answers both,
-  // since new dives also re-run the sync on their own.
-  Future<void> inbox() async {
-    await coordinator.drainMarks();
-    await coordinator.push();
-  }
-
-  final arrivals = link.inboxChanges.listen((_) => unawaited(inbox()));
-  // Marks that waited while the link was off belong to the diver it is
-  // turned on for; the sync's own push follows the new drafts.
-  ref.listenManual<String?>(watchLinkSettingsProvider, (_, diverId) {
-    if (diverId != null) unawaited(coordinator.drainMarks());
-  });
+  // A mark, or the watch asking for the site list: the sync answers both.
+  final arrivals = link.inboxChanges.listen(
+    (_) => ref.invalidate(watchLinkSyncProvider),
+  );
   // A restored or moved database is another logbook.
   final reopened = DatabaseService.instance.generationChanges.listen(
     (_) => ref.invalidate(watchLinkSyncProvider),
   );
-  // Marks that arrived while the app was closed.
-  unawaited(coordinator.drainMarks());
 
   return () {
     unawaited(arrivals.cancel());

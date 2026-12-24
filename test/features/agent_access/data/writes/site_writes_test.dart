@@ -133,6 +133,10 @@ void main() {
       );
     });
 
+    test('says what it takes', () {
+      expect(writes.fields['shore_bearing_deg']!.describe, contains('360'));
+    });
+
     test('null clears it', () async {
       await writes.update(
         's1',

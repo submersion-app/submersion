@@ -18,6 +18,25 @@ void main() {
     expect(cardinalIndex(337.4), 7);
   });
 
+  test('every compass point has its name', () {
+    final l = AppLocalizationsEn();
+    expect(
+      [
+        for (var point = 0; point < 8; point++) point * 45.0,
+      ].map((degrees) => formatMagneticBearing(degrees, l).split(' ').last),
+      [
+        l.enum_currentDirection_north,
+        l.enum_currentDirection_northEast,
+        l.enum_currentDirection_east,
+        l.enum_currentDirection_southEast,
+        l.enum_currentDirection_south,
+        l.enum_currentDirection_southWest,
+        l.enum_currentDirection_west,
+        l.enum_currentDirection_northWest,
+      ].map((name) => name.split(' ').last),
+    );
+  });
+
   test('a bearing reads as three digits and its compass point', () {
     final l = AppLocalizationsEn();
     expect(formatMagneticBearing(275, l), '275° West');

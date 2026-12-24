@@ -37,6 +37,17 @@ void main() {
     await tester.pump();
   }
 
+  test('the field writes a bearing, north for 360, and none for null', () {
+    const withBearing = DiveSite(id: 's1', name: 's', shoreBearingDeg: 90);
+    expect(siteShoreBearingField.read(withBearing), 90);
+    expect(siteShoreBearingField.write(site, 275).shoreBearingDeg, 275);
+    expect(siteShoreBearingField.write(site, 360).shoreBearingDeg, 0);
+    expect(
+      siteShoreBearingField.write(withBearing, null).shoreBearingDeg,
+      isNull,
+    );
+  });
+
   testWidgets('a typed bearing writes through', (tester) async {
     final h = await pump(tester);
 
