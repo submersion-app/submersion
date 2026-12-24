@@ -56,7 +56,8 @@ All are the builder's proposals.
   and an unknown path returns the app. With a push option it then pushes
   both machine types under the given tags.
 - **`scripts/web/web_image_tags.py`**, with tests, turns a release tag and
-  the Latest release into the tag list, and refuses a pre-release tag.
+  the Latest release into the tag list, and refuses a pre-release tag and
+  any release GitHub does not list as published and stable.
 - **`.github/workflows/publish-web-image.yml`** downloads the zip, runs the
   two scripts, then tries an anonymous pull. A refusal is a warning that
   points at the setup step, not a failure.

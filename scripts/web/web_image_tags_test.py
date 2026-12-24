@@ -93,6 +93,20 @@ class ImageTagsTest(unittest.TestCase):
                 with self.assertRaises(web_image_tags.TagError):
                     web_image_tags.image_tags(tag, "v1.8.9.10100", STABLE)
 
+    def test_a_release_that_is_not_a_published_stable_one_is_refused(self):
+        # A pre-release or a draft can carry a tag that looks stable. The list
+        # leaves both out, and a tag with no release at all.
+        for tag, latest in (
+            ("v1.8.10.10200", "v1.8.9.10100"),
+            ("v1.8.10.10200", "v1.8.10.10200"),
+            ("v1.8.6", ""),
+        ):
+            with self.subTest(tag=tag, latest=latest):
+                with self.assertRaisesRegex(
+                    web_image_tags.TagError, "not a published stable release"
+                ):
+                    web_image_tags.image_tags(tag, latest, STABLE)
+
 
 class MainTest(unittest.TestCase):
     def _run(self, *argv):
@@ -113,7 +127,8 @@ class MainTest(unittest.TestCase):
         self.assertIn("v1.8.9-beta.1", err)
 
     def test_an_older_release_marked_latest_says_why_latest_stays(self):
-        code, out, err = self._run("v1.8.9.10050", "v1.8.9.10050", *STABLE)
+        tag = "v1.8.9.10050"
+        code, out, err = self._run(tag, tag, tag, *STABLE)
         self.assertEqual((code, out), (0, "1.8.9.10050\n"))
         self.assertTrue(err.startswith("::warning::"), err)
         self.assertIn("v1.8.9.10100", err)

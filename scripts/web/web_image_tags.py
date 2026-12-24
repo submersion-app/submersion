@@ -10,7 +10,9 @@ cannot open a library a newer one has already upgraded in the visitor's
 browser. The mark alone is not enough, since promote.yml puts it on whatever
 it promotes and GitHub on any new release, older version or not. A release
 tagged without a build number (v1.8.9) has only the short version for a tag,
-so it is refused once a newer build of that version is out.
+so it is refused once a newer build of that version is out. So is a release
+that is not among the published stable ones: a pre-release or a draft can carry
+a tag that looks stable.
 
 Usage: web_image_tags.py RELEASE_TAG LATEST_TAG STABLE_TAG...
 LATEST_TAG may be empty when no release is marked Latest. The STABLE_TAGs are
@@ -51,6 +53,11 @@ def image_tags(release_tag, latest_tag, stable_tags):
         raise TagError(
             f"{release_tag!r} is not a stable release tag such as "
             "v1.8.9.10100; only stable releases get an image"
+        )
+    if release_tag not in stable_tags:
+        raise TagError(
+            f"{release_tag} is not a published stable release: it is a "
+            "pre-release, a draft, or has no release at all"
         )
     short = match.group(1)
     tags = [release_tag[1:]]
