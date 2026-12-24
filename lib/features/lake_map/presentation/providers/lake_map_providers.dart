@@ -108,6 +108,16 @@ List<LakeSource> lakeSourcesOf(LakePackManifest manifest, LakeWater water) {
   ];
 }
 
+/// The entry a view of [water] draws with: the offline [copy]'s own when that
+/// is another revision, whose box, zoom range and water level belong to its
+/// archive, else [water] itself. The copy of the current archive keeps the
+/// entry it was downloaded with, while the release may since have corrected
+/// the level for that same file.
+LakeWater lakeReadOf(LakeWater water, LakePackManifest? copy) {
+  final read = copy?.waters.single;
+  return read == null || read.asset.sha256 == water.asset.sha256 ? water : read;
+}
+
 /// The credit for what a view of [water] draws: the sources of the
 /// [published] release, or of the offline [copy] drawn instead when that is
 /// another revision, whose survey and licence may differ. A copy of the

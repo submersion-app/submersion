@@ -205,6 +205,14 @@ void main() {
       expect(find.textContaining('Survey A'), findsNothing);
     });
 
+    testWidgets('a copy of the current archive is drawn with the water level '
+        'the release has since corrected', (tester) async {
+      final copy = lakeWater().copyWith(waterLevelM: 399);
+      await pumpPage(tester, copy: () async => lakeCopy(copy));
+      expect(view(tester).water.waterLevelM, lakeWater().waterLevelM);
+      expect(lakeWater().waterLevelM, isNot(399));
+    });
+
     testWidgets('a copy that cannot be looked up leaves the published lake', (
       tester,
     ) async {

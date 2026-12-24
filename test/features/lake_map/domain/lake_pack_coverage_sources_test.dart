@@ -39,6 +39,27 @@ void main() {
     ]);
   });
 
+  test('a grid of another archive names its water, and is credited only from '
+      'the copy it was read from', () {
+    final published = 'lakepack:bathy:ch-test:${'a' * 12}-400.0';
+    final other = 'lakepack:bathy:ch-test:${'b' * 12}-399.0';
+    expect(LakePackCoverage.waterOfOtherArchive(published), isNull);
+    expect(LakePackCoverage.waterOfOtherArchive(other), 'ch-test');
+    expect(LakePackCoverage.waterOfOtherArchive('gmrt'), isNull);
+    expect(LakePackCoverage.waterOfOtherArchive('lakepack:bathy:x:1'), isNull);
+
+    final current = lakeWater();
+    final copy = lakeCopy(
+      current.copyWith(asset: current.asset.copyWith(sha256: 'b' * 64)),
+      attribution: 'Old survey',
+    );
+    expect(LakePackCoverage.sourcesOfCopyGrid(other, copy), [
+      lakeSource('bathy', 'Old survey'),
+    ]);
+    expect(LakePackCoverage.sourcesOfCopyGrid(published, copy), isEmpty);
+    expect(LakePackCoverage.sourcesOfCopyGrid('gmrt', copy), isEmpty);
+  });
+
   test('other grids, unknown sources and no coverage give none', () {
     expect(LakePackCoverage.sourcesOfGrid('gmrt'), isEmpty);
     expect(LakePackCoverage.sourcesOfGrid('lakepack'), isEmpty);

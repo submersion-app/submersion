@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_lod.dart';
-import 'package:submersion/features/bathymetry/presentation/bathymetry_labels.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -49,7 +48,7 @@ class SeascapeSourceChip extends StatelessWidget {
       child: LakeSourceCaptionTap(
         gridId: sourceId,
         borderRadius: BorderRadius.circular(6),
-        child: Container(
+        builder: (context, sourceName) => Container(
           constraints: const BoxConstraints(maxWidth: 360),
           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           decoration: BoxDecoration(
@@ -63,7 +62,7 @@ class SeascapeSourceChip extends StatelessWidget {
               const SizedBox(width: 4),
               Flexible(
                 child: Text(
-                  '${context.l10n.dive3d_seascape_seafloorSource(bathymetrySourceDisplayName(sourceId), resolutionMeters.round().toString())} · $stageLabelText',
+                  '${context.l10n.dive3d_seascape_seafloorSource(sourceName, resolutionMeters.round().toString())} · $stageLabelText',
                   style: Theme.of(context).textTheme.labelSmall,
                 ),
               ),

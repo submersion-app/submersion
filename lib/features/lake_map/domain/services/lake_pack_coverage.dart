@@ -39,8 +39,12 @@ abstract final class LakePackCoverage {
   /// holder), or null while no coverage names it.
   static String? captionOf(String sourceId) {
     final source = locator?.manifest.sourceById(sourceId);
-    return source == null ? null : '${source.name} (${source.attribution})';
+    return source == null ? null : captionFor(source);
   }
+
+  /// [source] as a caption names it.
+  static String captionFor(LakeSource source) =>
+      '${source.name} (${source.attribution})';
 
   /// The sources of a lake pack grid, from its id
   /// `lakepack:<origin source id>:<water id>:<revision>`, for the source sheet
@@ -62,4 +66,41 @@ abstract final class LakePackCoverage {
     };
     return [for (final id in ids) ?manifest.sourceById(id)];
   }
+
+  /// The water of a lake pack grid read from another archive than the
+  /// published one (an outdated offline copy of the lake), whose own entry
+  /// then has its credit; null for any other grid.
+  static String? waterOfOtherArchive(String gridId) {
+    final parts = gridId.split(':');
+    if (parts.length < 4 || parts.first != 'lakepack') return null;
+    final archive = _archive.firstMatch(parts[3])?[1];
+    final published = locator?.manifest.waterById(parts[2]);
+    return archive == null || archive == published?.asset.revision
+        ? null
+        : parts[2];
+  }
+
+  /// [sourcesOfGrid] from the entry kept with an offline [copy], when the
+  /// grid was read from that copy; else empty.
+  static List<LakeSource> sourcesOfCopyGrid(
+    String gridId,
+    LakePackManifest copy,
+  ) {
+    final parts = gridId.split(':');
+    final water = copy.waters.single;
+    if (parts.length < 4 ||
+        parts.first != 'lakepack' ||
+        parts[1] != water.sourceId ||
+        parts[2] != water.id ||
+        _archive.firstMatch(parts[3])?[1] != water.asset.revision) {
+      return const [];
+    }
+    return [
+      for (final id in {water.sourceId, ?water.shoreSourceId})
+        ?copy.sourceById(id),
+    ];
+  }
+
+  /// The archive in a grid id's revision, before the water level.
+  static final _archive = RegExp('^([0-9a-f]{12})-');
 }

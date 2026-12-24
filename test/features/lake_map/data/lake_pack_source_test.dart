@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
+import 'package:submersion/features/bathymetry/domain/bathymetry_grid.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_source.dart';
 import 'package:submersion/features/bathymetry/presentation/bathymetry_labels.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -46,6 +47,7 @@ class _Repo extends LakeTileRepository {
     this.damaged = false,
     this.missingAt,
     this.served,
+    this.servedLater,
   }) : _bytes = bytes ?? _tile(),
        super(cache: LakeTileCache(Directory.systemTemp));
 
@@ -63,6 +65,12 @@ class _Repo extends LakeTileRepository {
   /// The older copy the lake is read from.
   final LakeWater? served;
 
+  /// What serves the lake once tiles were read, when that changed meanwhile.
+  final LakeWater? servedLater;
+
+  /// The revisions tiles were asked of.
+  final revisionsAsked = <String>{};
+
   /// The zoom levels asked for.
   final zooms = <int>{};
   int reads = 0;
@@ -79,7 +87,8 @@ class _Repo extends LakeTileRepository {
   }
 
   @override
-  Future<LakeWater> servedAs(LakeWater water) async => served ?? water;
+  Future<LakeWater> servedAs(LakeWater water) async =>
+      (reads > 0 ? servedLater : null) ?? served ?? water;
 
   @override
   Future<LakeTileRead> tileWithRevision(
@@ -90,6 +99,7 @@ class _Repo extends LakeTileRepository {
   ) async {
     reads++;
     zooms.add(z);
+    revisionsAsked.add(water.asset.revision);
     if (fail != null) throw fail!;
     final old = olderAt?.call(x, y) ?? false;
     if (missingAt?.call(x, y) ?? false) {
@@ -279,6 +289,37 @@ void main() {
     expect(repo.zooms, {12});
     // And it names the survey that was read, not the published one.
     expect(grid.sourceId, startsWith('lakepack:oldsurvey:ch-test:'));
+  });
+
+  test('a lake with an older copy is read from that copy alone, and its '
+      'depths count from the copy\'s water level', () async {
+    final older = _water(level: _level + 2);
+    final served = older.copyWith(
+      asset: older.asset.copyWith(sha256: _Repo.older.padRight(64, 'b')),
+    );
+    Set<int> depthsOf(BathymetryGrid grid) => {
+      for (final d in grid.depthsMeters) ?d?.round(),
+    };
+
+    final repo = _Repo(served: served);
+    final grid = await source(repo: repo).fetch(inLake, spanMeters: 2000);
+    expect(repo.revisionsAsked, {_Repo.older}, reason: 'no current tiles');
+    expect(depthsOf(grid), {32});
+    expect(grid.sourceId, endsWith(':${_Repo.older}-${_level + 2}'));
+
+    // Removed or updated while the tiles were read, whichever way the reads
+    // ended: another archive may have answered, so nothing is kept.
+    for (final fail in [
+      null,
+      const RangeReadException('gone', status: 410, transient: false),
+    ]) {
+      await expectLater(
+        source(
+          repo: _Repo(served: served, servedLater: _water(), fail: fail),
+        ).fetch(inLake, spanMeters: 2000),
+        throwsA(isA<BathymetryFetchException>()),
+      );
+    }
   });
 
   test('an older copy without tiles in the span fails for now', () async {

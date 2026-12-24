@@ -3,7 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/bathymetry/presentation/bathymetry_labels.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_source_licence.dart';
@@ -216,14 +218,18 @@ class _LakeSourceEntryState extends ConsumerState<_LakeSourceEntry> {
   }
 }
 
-/// Makes a depth source caption open the source sheet when its grid comes
-/// from the lake pack (issue #6003); any other grid leaves [child] as it is.
+/// A depth source caption: names the grid's source to [builder], and opens the
+/// source sheet when the grid comes from the lake pack (issue #6003).
+///
+/// A grid read from an outdated offline copy of its lake is credited from the
+/// entry kept with that copy, as the lake map credits it: the published
+/// release may name another survey or licence by now.
 class LakeSourceCaptionTap extends ConsumerWidget {
   const LakeSourceCaptionTap({
     super.key,
     required this.gridId,
     required this.borderRadius,
-    required this.child,
+    required this.builder,
   });
 
   /// The bathymetry grid's source id, `lakepack:...` for the lake pack.
@@ -231,15 +237,34 @@ class LakeSourceCaptionTap extends ConsumerWidget {
 
   /// The caption's corners, so the ink stays inside them.
   final BorderRadius borderRadius;
-  final Widget child;
+
+  /// Builds the caption around the name of its source.
+  final Widget Function(BuildContext context, String sourceName) builder;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    if (!gridId.startsWith('lakepack:')) return child;
+    if (!gridId.startsWith('lakepack:')) {
+      return builder(context, bathymetrySourceDisplayName(gridId));
+    }
     // A cached grid can be shown before the manifest is read; reading it
     // fills the sources and builds the caption again.
     ref.watch(lakePackManifestProvider);
-    final sources = LakePackCoverage.sourcesOfGrid(gridId);
+    final copyOf = LakePackCoverage.waterOfOtherArchive(gridId);
+    final copy = copyOf == null
+        ? null
+        : ref.watch(offlineLakeCopyProvider(copyOf)).value;
+    final fromCopy = copy == null
+        ? const <LakeSource>[]
+        : LakePackCoverage.sourcesOfCopyGrid(gridId, copy);
+    final sources = fromCopy.isEmpty
+        ? LakePackCoverage.sourcesOfGrid(gridId)
+        : fromCopy;
+    final child = builder(
+      context,
+      fromCopy.isEmpty
+          ? bathymetrySourceDisplayName(gridId)
+          : LakePackCoverage.captionFor(fromCopy.first),
+    );
     if (sources.isEmpty) return child;
     return Semantics(
       button: true,

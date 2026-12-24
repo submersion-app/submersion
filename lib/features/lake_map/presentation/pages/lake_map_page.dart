@@ -157,14 +157,15 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
     LakePackManifest? manifest,
   ) {
     // A copy downloaded for offline use is read instead of the published
-    // archive, whatever its revision, and drawn with its own box, zoom range
-    // and water level. Waited for: the view would read over the network
-    // first, or start over and lose the camera once the copy is known.
+    // archive, whatever its revision; one of another revision is drawn with
+    // its own box, zoom range and water level. Waited for: the view would
+    // read over the network first, or start over and lose the camera once the
+    // copy is known.
     final copy = ref.watch(offlineLakeCopyProvider(water.id));
     if (!copy.hasSettled) {
       return const Center(child: CircularProgressIndicator());
     }
-    final read = copy.value?.waters.single ?? water;
+    final read = lakeReadOf(water, copy.value);
     final controls = ref.watch(lakeMapControlsNotifierProvider);
     final focusSiteId = widget.focusSiteId;
     LakeSiteOverlay? focus;
@@ -219,8 +220,8 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
       children: [
         LakeTerrainView(
           key: ValueKey(
-            'lakeTerrain_${water.id}_${read.asset.sha256}_${exaggeration}_'
-            '$_attempt',
+            'lakeTerrain_${water.id}_${read.asset.sha256}_'
+            '${read.waterLevelM}_${exaggeration}_$_attempt',
           ),
           water: read,
           readTile: (z, x, y) => repository.tile(read, z, x, y),

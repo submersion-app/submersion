@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_lod.dart';
 import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
 import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attribution.dart';
@@ -296,21 +297,25 @@ void main() {
       LakePackCoverage.locator = lakeLocator(lakeManifest());
     });
 
-    Widget chip(String sourceId, {Future<LakePackManifest?>? manifest}) =>
-        testApp(
-          locale: _english,
-          overrides: [
-            lakePackManifestProvider.overrideWith(
-              (ref) => manifest ?? Future.value(lakeManifest()),
-            ),
-          ],
-          child: SeascapeSourceChip(
-            sourceId: sourceId,
-            resolutionMeters: 1,
-            stage: BathymetryLodStage.fine,
-            depthUnit: DepthUnit.meters,
-          ),
-        );
+    Widget chip(
+      String sourceId, {
+      Future<LakePackManifest?>? manifest,
+      LakePackManifest? copy,
+    }) => testApp(
+      locale: _english,
+      overrides: [
+        lakePackManifestProvider.overrideWith(
+          (ref) => manifest ?? Future.value(lakeManifest()),
+        ),
+        offlineLakeCopyProvider.overrideWith((ref, id) async => copy),
+      ],
+      child: SeascapeSourceChip(
+        sourceId: sourceId,
+        resolutionMeters: 1,
+        stage: BathymetryLodStage.fine,
+        depthUnit: DepthUnit.meters,
+      ),
+    );
 
     testWidgets('the seascape caption opens the sheet with the survey and '
         'the shore survey of its water', (tester) async {
@@ -337,6 +342,24 @@ void main() {
         find.byKey(const ValueKey('lakeSourceCaptionTap')),
         findsOneWidget,
       );
+    });
+
+    testWidgets('a grid read from an outdated offline copy is credited as that '
+        'copy is', (tester) async {
+      final current = lakeWater();
+      final copy = lakeCopy(
+        current.copyWith(asset: current.asset.copyWith(sha256: 'b' * 64)),
+        attribution: 'Old survey',
+      );
+      await tester.pumpWidget(
+        chip('lakepack:bathy:ch-test:${'b' * 12}-400.0', copy: copy),
+      );
+      await tester.pump();
+      expect(find.textContaining('Old survey'), findsOneWidget);
+      expect(find.textContaining('Survey A'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('lakeSourceCaptionTap')));
+      await tester.pumpAndSettle();
+      expect(find.text('Old survey'), findsOneWidget);
     });
 
     testWidgets('a caption of any other source is no link', (tester) async {
