@@ -20,12 +20,14 @@ void main() {
 
   LiveActivityDecision decide({
     bool enabled = true,
+    bool allowed = true,
     SurfaceStatus? status,
     LiveActivityPresence presence = LiveActivityPresence.none,
     LiveActivityMemory memory = const LiveActivityMemory(),
     DateTime? now,
   }) => decideLiveActivity(
     enabled: enabled,
+    allowed: allowed,
     status: status ?? surfaced(end),
     presence: presence,
     memory: memory,
@@ -125,6 +127,32 @@ void main() {
 
       expect(decision.action, LiveActivityAction.start);
       expect(decision.memory.dismissedDiveEnd, isNull);
+    });
+  });
+
+  group('gone because Live Activities are off in iOS Settings', () {
+    final now = after(const Duration(hours: 3));
+
+    test('is no swipe, so it comes back once they are on', () {
+      final off = decide(allowed: false, memory: running, now: now);
+
+      expect(off.action, LiveActivityAction.nothing);
+      expect(off.memory, const LiveActivityMemory());
+      expect(
+        decide(memory: off.memory, now: now).action,
+        LiveActivityAction.start,
+      );
+    });
+
+    test('leaves an earlier swipe in force', () {
+      final swiped = LiveActivityMemory(dismissedDiveEnd: end);
+      final off = decide(allowed: false, memory: swiped, now: now);
+
+      expect(off.memory, swiped);
+      expect(
+        decide(memory: off.memory, now: now).action,
+        LiveActivityAction.nothing,
+      );
     });
   });
 

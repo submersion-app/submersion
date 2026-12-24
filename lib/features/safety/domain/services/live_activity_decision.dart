@@ -48,8 +48,10 @@ const _systemLimit = Duration(hours: 8);
 const _sameDive = Duration(minutes: 10);
 
 /// What to do with the Live Activity, and what to remember once it is done.
+/// [enabled] is the app's own switch, [allowed] the one in iOS Settings.
 LiveActivityDecision decideLiveActivity({
   required bool enabled,
+  required bool allowed,
   required SurfaceStatus status,
   required LiveActivityPresence presence,
   required LiveActivityMemory memory,
@@ -78,6 +80,15 @@ LiveActivityDecision decideLiveActivity({
   }
 
   if (presence == LiveActivityPresence.none) {
+    if (!allowed) {
+      // Turning Live Activities off in iOS Settings removes the running one
+      // as well. That is no swipe: forgotten here, it comes back once they
+      // are on again.
+      return (
+        action: LiveActivityAction.nothing,
+        memory: LiveActivityMemory(dismissedDiveEnd: memory.dismissedDiveEnd),
+      );
+    }
     final dismissed = _dismissedDive(memory, now);
     if (dismissed != null && !diveEnd.isAfter(dismissed.add(_sameDive))) {
       return (

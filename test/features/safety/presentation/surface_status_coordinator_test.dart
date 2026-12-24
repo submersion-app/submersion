@@ -287,6 +287,22 @@ void main() {
       expect(bridge.log, ['start']);
     });
 
+    test('comes back after being off in iOS Settings', () async {
+      await store.setEnabled(true);
+      await settled(coordinator.start);
+
+      // Turning them off removes the running one.
+      bridge
+        ..supported = LiveActivitySupport.offInSettings
+        ..shown = LiveActivityPresence.none;
+      await settled(() => unawaited(coordinator.check()));
+      expect(store.memory, const LiveActivityMemory());
+
+      bridge.supported = LiveActivitySupport.on;
+      await settled(() => unawaited(coordinator.check()));
+      expect(bridge.log, ['start', 'start']);
+    });
+
     test('swiped away stays away until switched off and on', () async {
       await store.setEnabled(true);
       await settled(coordinator.start);

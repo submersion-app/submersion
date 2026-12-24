@@ -221,6 +221,7 @@ iOS ends an activity after 8 hours and clears it from the Lock Screen up to
 | Switch off, or a switch to a diver with no window | End at once |
 | iOS ended it, window still open, app opened | Start a new one |
 | The diver swiped it away | Stays away until the next dive |
+| Live Activities turned off in iOS Settings, seen when the app is open | iOS removes it. No swipe: it starts again once they are on |
 
 - "The next dive" is a last dive end more than 10 minutes later than the
   dismissed one, so a download that nudges the end time does not bring it back.

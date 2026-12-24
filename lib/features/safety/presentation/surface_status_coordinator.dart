@@ -141,12 +141,16 @@ class SurfaceStatusCoordinator {
     String payload,
   ) async {
     final presence = await bridge.presence();
+    final allowed =
+        presence == LiveActivityPresence.active ||
+        await bridge.support() == LiveActivitySupport.on;
     if (_disposed) return;
 
     final LiveActivityStore store = _container.read(liveActivityStoreProvider);
     final enabled = store.enabled;
     final (:action, :memory) = decideLiveActivity(
       enabled: enabled,
+      allowed: allowed,
       status: status,
       presence: presence,
       memory: store.memory,
@@ -158,7 +162,7 @@ class SurfaceStatusCoordinator {
         break;
       case LiveActivityAction.start:
         if (!_isResumed() ||
-            await bridge.support() != LiveActivitySupport.on ||
+            !allowed ||
             !await bridge.start(payload, staleAt: staleAt)) {
           return;
         }
