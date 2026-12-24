@@ -376,6 +376,35 @@ void main() {
       expect(find.byType(TrackPill), findsOneWidget);
     });
 
+    testWidgets('a pill at the frame\'s edge stays inside it, as the export '
+        'keeps it', (tester) async {
+      const edge = IdentificationBox(x: 0, y: 0.3, width: 0.02, height: 0.5);
+      await pump(
+        tester,
+        item: _video('a'),
+        sources: OverlaySources(
+          diverTracks: [
+            ExportedDiverTrack(
+              trackId: 'e',
+              path: [
+                for (var ms = 1000; ms <= 3000; ms += 250)
+                  TrackSample(ms: ms, box: edge),
+              ],
+              names: const [
+                DiverNameMoment(ms: 2000, name: 'Alexandra Montgomery'),
+              ],
+            ),
+          ],
+          units: const AppSettings(),
+        ),
+        divers: true,
+      );
+      final picture = tester.getRect(find.byType(OverlayExportPreview));
+      final pill = tester.getRect(find.byType(TrackPill));
+      expect(pill.left, greaterThanOrEqualTo(picture.left - 0.5));
+      expect(pill.right, lessThanOrEqualTo(picture.right + 0.5));
+    });
+
     testWidgets('a photo\'s named diver', (tester) async {
       await pump(
         tester,

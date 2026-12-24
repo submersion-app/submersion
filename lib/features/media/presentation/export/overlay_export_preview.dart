@@ -241,6 +241,7 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
       for (final (label, key) in keys)
         ..._labelParts(
           key,
+          frame,
           layout.scale,
           label.opacity,
           const TrackDot(),
@@ -282,6 +283,7 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
       for (final (name, key) in keys)
         ..._labelParts(
           key,
+          frame,
           scale,
           1,
           const TrackDot(icon: Icons.person),
@@ -291,9 +293,12 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
   }
 
   /// One label at [key]: the line from its [marker] to its [pill], each
-  /// drawn at [scale] and [opacity].
+  /// drawn at [scale] and [opacity]. The pill is kept inside the [frame],
+  /// as the export keeps it, so a name at the frame's edge previews where it
+  /// is written.
   List<Widget> _labelParts(
     LabelKey key,
+    Size frame,
     double scale,
     double opacity,
     Widget marker,
@@ -313,15 +318,24 @@ class _OverlayExportPreviewState extends ConsumerState<OverlayExportPreview> {
       width: 1.5 * scale,
       child: _faded(opacity, const TrackLine()),
     ),
-    for (final (centre, child) in [(key.dot, marker), (key.pillCentre, pill)])
-      Positioned(
-        left: centre.dx,
-        top: centre.dy,
-        child: FractionalTranslation(
-          translation: const Offset(-0.5, -0.5),
-          child: _faded(opacity, Transform.scale(scale: scale, child: child)),
-        ),
+    Positioned(
+      left: key.dot.dx,
+      top: key.dot.dy,
+      child: FractionalTranslation(
+        translation: const Offset(-0.5, -0.5),
+        child: _faded(opacity, Transform.scale(scale: scale, child: marker)),
       ),
+    ),
+    Positioned.fill(
+      child: CustomSingleChildLayout(
+        delegate: _KeptInsideLayout(
+          centre: key.pillCentre,
+          frame: frame,
+          scale: scale,
+        ),
+        child: _faded(opacity, Transform.scale(scale: scale, child: pill)),
+      ),
+    ),
   ];
 
   /// [child] at [opacity], as the viewer draws a label fading in or out
@@ -468,4 +482,42 @@ class _FractionLayout extends SingleChildLayoutDelegate {
   @override
   bool shouldRelayout(_FractionLayout old) =>
       old.fraction != fraction || old.layout.scale != layout.scale;
+}
+
+/// Places a child drawn at [scale] (a [Transform.scale] about its centre)
+/// so that it is centred on [centre] and, as drawn, stays inside [frame]:
+/// the preview's twin of the export's keep-inside rule for name pills.
+class _KeptInsideLayout extends SingleChildLayoutDelegate {
+  const _KeptInsideLayout({
+    required this.centre,
+    required this.frame,
+    required this.scale,
+  });
+
+  final Offset centre;
+  final Size frame;
+  final double scale;
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      BoxConstraints.loose(Size(frame.width / scale, frame.height / scale));
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    final drawn = childSize * scale;
+    double kept(double middle, double extent, double room) =>
+        (middle - extent / 2).clamp(0.0, math.max(0.0, room - extent));
+    final left = kept(centre.dx, drawn.width, frame.width);
+    final top = kept(centre.dy, drawn.height, frame.height);
+    // The transform scales about the child's centre: lay it out so that
+    // centre lands in the middle of the kept rect.
+    return Offset(
+      left + drawn.width / 2 - childSize.width / 2,
+      top + drawn.height / 2 - childSize.height / 2,
+    );
+  }
+
+  @override
+  bool shouldRelayout(_KeptInsideLayout old) =>
+      centre != old.centre || frame != old.frame || scale != old.scale;
 }
