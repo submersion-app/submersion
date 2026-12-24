@@ -147,6 +147,7 @@ class SiteMarineLifeSection extends ConsumerWidget {
                           ),
                           category: s.category,
                           count: s.sightingCount,
+                          isGroup: s.isGroup,
                         ),
                       )
                       .toList(),
@@ -209,6 +210,7 @@ class SiteMarineLifeSection extends ConsumerWidget {
                         s.speciesName,
                       ),
                       category: s.category,
+                      isGroup: s.isGroup,
                     ),
                   )
                   .toList(),

@@ -367,6 +367,15 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             const SetupWizardPage(mode: SetupWizardMode.firstRun),
       ),
+      // The no-fly page a tap on the iOS widget opens (issue #5255). It can
+      // come over any page, and pushing the tabs' own 'noFly' over one that
+      // covers the tabs would put the shell in the tree twice.
+      GoRoute(
+        path: '/no-fly',
+        name: 'noFlyLink',
+        builder: (context, state) =>
+            const PlanningDisclaimerGate(child: NoFlyPage()),
+      ),
       ShellRoute(
         builder: (context, state, child) => CallbackShortcuts(
           bindings: AppShortcuts.globalBindings(context),

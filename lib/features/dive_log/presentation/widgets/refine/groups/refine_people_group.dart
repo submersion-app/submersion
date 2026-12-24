@@ -105,6 +105,37 @@ class _RefinePeopleGroupState extends ConsumerState<RefinePeopleGroup> {
     return open.where((n) => foldForSearch(n).contains(last));
   }
 
+  /// The eight closest of [species] to what the diver typed: the name in
+  /// full first, then names it starts, then the rest, and in each a group of
+  /// animals (issue #5692) before the species. The catalogue's own order
+  /// would put the group Turtle behind every turtle, past the eighth.
+  static Iterable<Species> _speciesOptions(
+    String text,
+    Iterable<Species> species,
+    AppLocalizations l10n,
+  ) {
+    final needle = normalize(text);
+    if (needle.isEmpty) return const [];
+    final ranked = List.generate(6, (_) => <Species>[]);
+    for (final s in species) {
+      final names = [
+        normalize(s.localizedCommonName(l10n)),
+        normalize(s.commonName),
+        normalize(s.scientificName ?? ''),
+      ];
+      final closeness = names.contains(needle)
+          ? 0
+          : names.any((n) => n.startsWith(needle))
+          ? 1
+          : names.any((n) => n.contains(needle))
+          ? 2
+          : null;
+      if (closeness == null) continue;
+      ranked[closeness * 2 + (s.isGroup ? 0 : 1)].add(s);
+    }
+    return ranked.expand((s) => s).take(8);
+  }
+
   void _pickBuddy(String selection) {
     // From the draft, not the controller: RawAutocomplete has already
     // replaced the field's text with the selection before this runs, which
@@ -268,21 +299,11 @@ class _RefinePeopleGroupState extends ConsumerState<RefinePeopleGroup> {
           textEditingController: _species,
           focusNode: _speciesFocus,
           displayStringForOption: (s) => s.localizedCommonName(l10n),
-          optionsBuilder: (value) {
-            final needle = normalize(value.text);
-            if (needle.isEmpty) return const Iterable<Species>.empty();
-            return allSpecies
-                .where(
-                  (s) =>
-                      !d.speciesIds.contains(s.id) &&
-                      (normalize(
-                            s.localizedCommonName(l10n),
-                          ).contains(needle) ||
-                          normalize(s.commonName).contains(needle) ||
-                          normalize(s.scientificName ?? '').contains(needle)),
-                )
-                .take(8);
-          },
+          optionsBuilder: (value) => _speciesOptions(
+            value.text,
+            allSpecies.where((s) => !d.speciesIds.contains(s.id)),
+            l10n,
+          ),
           onSelected: (s) {
             widget.onChanged(d.copyWith(speciesIds: [...d.speciesIds, s.id]));
             _species.clear();

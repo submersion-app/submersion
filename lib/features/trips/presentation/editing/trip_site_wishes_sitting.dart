@@ -1,3 +1,4 @@
+import 'package:submersion/core/database/trip_site_wish_identity.dart';
 import 'package:submersion/features/trips/data/repositories/trip_site_wish_repository.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/domain/entities/trip_site_wish.dart';
@@ -21,20 +22,19 @@ SittingList<Trip, TripSiteWish> tripSiteWishes(
       repository.applyChanges(trip.id, loaded, current),
 );
 
-/// [wishes] with a wish for [siteId] added, made with [id] at [now]; the
-/// same list when the trip already wishes for that site.
+/// [wishes] with a wish for [siteId] added, made at [now]; the same list when
+/// the trip already wishes for that site.
 List<TripSiteWish> withSiteWished(
   List<TripSiteWish> wishes, {
   required String tripId,
   required String siteId,
-  required String id,
   required DateTime now,
 }) {
   if (wishes.any((w) => w.siteId == siteId)) return wishes;
   return [
     ...wishes,
     TripSiteWish(
-      id: id,
+      id: tripSiteWishId(tripId, siteId),
       tripId: tripId,
       siteId: siteId,
       createdAt: now,

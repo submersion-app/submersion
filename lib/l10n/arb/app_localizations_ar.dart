@@ -1595,6 +1595,47 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get equipment_firstStage_gone =>
+      'المرحلة الأولى التي ستُنقل إليها هذه التفاصيل لم تعد موجودة. ألغِ وحاول مرة أخرى.';
+
+  @override
+  String equipment_firstStage_from(String name) {
+    return 'من المرحلة الأولى: $name';
+  }
+
+  @override
+  String get equipment_firstStage_empty => 'لم تُدخل أي تفاصيل بعد';
+
+  @override
+  String equipment_firstStage_ownDetails(String details) {
+    return 'لا يزال هذا المنظم يحتفظ بتفاصيل المرحلة الأولى الخاصة به: $details';
+  }
+
+  @override
+  String get equipment_firstStage_move => 'نقل إلى المرحلة الأولى';
+
+  @override
+  String get equipment_firstStage_moveTitle =>
+      'نقل التفاصيل إلى المرحلة الأولى';
+
+  @override
+  String get equipment_firstStage_whichStages =>
+      'أي المراحل الأولى تأخذ هذه التفاصيل؟';
+
+  @override
+  String equipment_firstStage_onSet(String value) {
+    return 'في المنظم: $value';
+  }
+
+  @override
+  String equipment_firstStage_onStage(String value) {
+    return 'في المرحلة الأولى: $value';
+  }
+
+  @override
+  String get equipment_firstStage_moveAction => 'نقل';
+
+  @override
   String get equipment_components_totalsSection => 'المجموع';
 
   @override
@@ -9013,11 +9054,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveLog_detail_soloDive => 'غوصة منفردة أو لم يتم تسجيل زملاء غوص';
 
   @override
-  String diveLog_detail_speciesCount(Object count) {
-    return '$count أنواع';
-  }
-
-  @override
   String get diveLog_detail_stat_bottomTime => 'وقت القاع';
 
   @override
@@ -9653,20 +9689,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveLog_edit_summary_notes => 'ملاحظات';
-
-  @override
-  String diveLog_edit_summary_species(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count نوع',
-      many: '$count نوعًا',
-      few: '$count أنواع',
-      two: 'نوعان',
-      one: 'نوع واحد',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveLog_edit_tankCard_done => 'تم';
@@ -21759,6 +21781,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_lookup_createWithout => 'إنشاء بدون بحث';
 
   @override
+  String get marineLife_lookup_createGroup => 'إنشاء كمجموعة';
+
+  @override
   String get marineLife_lookup_attribution =>
       'بيانات الأنواع والصور من iNaturalist';
 
@@ -21956,6 +21981,37 @@ class AppLocalizationsAr extends AppLocalizations {
       one: 'نوع واحد',
     );
     return '$_temp0';
+  }
+
+  @override
+  String marineLife_groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count مجموعة',
+      many: '$count مجموعة',
+      few: '$count مجموعات',
+      two: 'مجموعتان',
+      one: 'مجموعة واحدة',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_groupBadge => 'مجموعة';
+
+  @override
+  String get marineLife_speciesPage_groupsTitle => 'المجموعات';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => 'لا تُحسب ضمن الأنواع';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel => 'هذه مجموعة وليست نوعًا';
+
+  @override
+  String marineLife_speciesAndGroups(String species, String groups) {
+    return '$species، $groups';
   }
 
   @override
@@ -22253,21 +22309,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speciesMap_card_openSite => 'فتح الموقع';
 
   @override
-  String speciesMap_card_speciesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count نوع',
-      many: '$count نوعًا',
-      few: '$count أنواع',
-      two: 'نوعان',
-      one: 'نوع واحد',
-      zero: 'لا أنواع',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String speciesMap_card_sightingRow(String date, String number, int count) {
     return '$date، الغطسة $number، ×$count';
   }
@@ -22310,18 +22351,8 @@ class AppLocalizationsAr extends AppLocalizations {
   String get speciesMap_attribution => 'السجلات: GBIF.org';
 
   @override
-  String speciesMap_semantics_sitePin(String site, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count نوع',
-      many: '$count نوعًا',
-      few: '$count أنواع',
-      two: 'نوعان',
-      one: 'نوع واحد',
-      zero: 'لا أنواع',
-    );
-    return '$site، $_temp0';
+  String speciesMap_semantics_sitePin(String site, String tally) {
+    return '$site، $tally';
   }
 
   @override
@@ -30397,6 +30428,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_conflict_field_isBuiltIn => 'مدمج';
+
+  @override
+  String get settings_conflict_field_isGroup => 'مجموعة';
 
   @override
   String get settings_conflict_field_isCustom => 'مخصص';
@@ -49352,6 +49386,52 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get surfaceStatus_noFly => 'حظر الطيران';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => 'فترة السطح';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return 'منذ $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return 'إرشاد $hours ساعة، غطسة واحدة';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return 'إرشاد $hours ساعة، غطسات متكررة';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return 'إرشاد $hours ساعة، غطسة بتخفيف الضغط';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => 'لا توجد غطسات حديثة';
+
+  @override
+  String get surfaceStatus_inWater => 'غطسة جارية';
+
+  @override
+  String get surfaceStatus_didYouSurface => 'هل صعدت؟ افتح Submersion';
+
+  @override
+  String get surfaceStatus_switch_title => 'نشاط مباشر بعد الغطسة';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      'الفاصل السطحي ووقت حظر الطيران على شاشة القفل وفي Dynamic Island وعلى Apple Watch';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'الأنشطة المباشرة متوقفة لتطبيق Submersion في إعدادات iOS';
+
+  @override
   String get safetyHub_noFly_disclaimer =>
       'إرشادات DAN/UHMS منذ آخر غطسة. ليست بديلاً عن وقت حظر الطيران في حاسوب الغوص الخاص بك.';
 
@@ -58941,6 +59021,286 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get species_bowmouth_guitarfish_desc =>
       'سمكة شفنين شبيهة بالقرش ذات رأس عريض مستدير، وحواف شوكية فوق العينين وعلى طول الظهر، وبقع بيضاء على خلفية رمادية، ترقد على الرمال قرب الشعاب في غرب المحيطين الهندي والهادئ.';
+
+  @override
+  String get species_group_angelfish_name => 'سمكة الملاك';
+
+  @override
+  String get species_group_angelfish_desc =>
+      'سمكة شعاب عالية الجسم، زاهية النقوش غالبًا، ذات فم صغير وشوكة على كل خد.';
+
+  @override
+  String get species_group_barracuda_name => 'الباراكودا';
+
+  @override
+  String get species_group_barracuda_desc =>
+      'سمكة صيادة طويلة فضية ذات فك سفلي بارز وأسنان كبيرة، تُرى منفردة أو في أسراب.';
+
+  @override
+  String get species_group_butterflyfish_name => 'سمكة الفراشة';
+
+  @override
+  String get species_group_butterflyfish_desc =>
+      'سمكة شعاب صغيرة رفيعة قرصية الشكل ذات خطم مدبب، تسبح غالبًا في أزواج.';
+
+  @override
+  String get species_group_clownfish_name => 'أسماك المهرج';
+
+  @override
+  String get species_group_clownfish_desc =>
+      'سمكة شعاب صغيرة زاهية بأشرطة فاتحة، تعيش بين مجسات شقائق النعمان.';
+
+  @override
+  String get species_group_frogfish_name => 'سمكة الضفدع';
+
+  @override
+  String get species_group_frogfish_desc =>
+      'سمكة مكتلة جيدة التمويه، تمشي على زعانفها وتجذب الفرائس بصنارة صغيرة على رأسها.';
+
+  @override
+  String get species_group_goby_name => 'سمكة القوبيون';
+
+  @override
+  String get species_group_goby_desc =>
+      'سمكة قاعية صغيرة تستقر على الرمل أو المرجان أو الإسفنج وتندفع إلى المخبأ عند الاقتراب منها.';
+
+  @override
+  String get species_group_grouper_name => 'الهامور';
+
+  @override
+  String get species_group_grouper_desc =>
+      'سمكة ضخمة البنية واسعة الفم تنتظر قرب الحواف والكهوف وقد يكبر حجمها كثيرًا.';
+
+  @override
+  String get species_group_lionfish_name => 'سمكة الأسد';
+
+  @override
+  String get species_group_lionfish_desc =>
+      'سمكة مخططة ذات زعانف طويلة مروحية وأشواك سامة، تحوم غالبًا قرب الحواف.';
+
+  @override
+  String get species_group_moray_eel_name => 'ثعبان البحر المورَي';
+
+  @override
+  String get species_group_moray_eel_desc =>
+      'ثعبان بحر عضلي بلا زعانف جانبية، يُرى عادةً ورأسه خارج جحر يفتح فمه ويغلقه.';
+
+  @override
+  String get species_group_parrotfish_name => 'سمكة الببغاء';
+
+  @override
+  String get species_group_parrotfish_desc =>
+      'سمكة شعاب ملونة ذات منقار تكشط به الطحالب عن المرجان والصخور، ويُسمع صوتها غالبًا.';
+
+  @override
+  String get species_group_pufferfish_name => 'سمكة المنفاخ';
+
+  @override
+  String get species_group_pufferfish_desc =>
+      'سمكة مستديرة بطيئة السباحة ذات فم يشبه المنقار، تنتفخ عند الخطر.';
+
+  @override
+  String get species_group_scorpionfish_name => 'السمكة العقربية';
+
+  @override
+  String get species_group_scorpionfish_desc =>
+      'سمكة قاعية مرقطة ذات أشواك ظهرية سامة، تبقى ساكنة ويسهل ألا تُلاحظ.';
+
+  @override
+  String get species_group_seahorse_name => 'حصان البحر';
+
+  @override
+  String get species_group_seahorse_desc =>
+      'سمكة تسبح منتصبة ذات رأس يشبه رأس الحصان، تتشبث بذيلها بالأعشاب أو المرجان أو الحبال.';
+
+  @override
+  String get species_group_triggerfish_name => 'سمكة الزناد';
+
+  @override
+  String get species_group_triggerfish_desc =>
+      'سمكة عالية الجسم ذات فم صغير قوي وشوكة ظهرية يمكنها تثبيتها قائمة، وبعضها يدافع عن عشه.';
+
+  @override
+  String get species_group_wrasse_name => 'الحريد';
+
+  @override
+  String get species_group_wrasse_desc =>
+      'سمكة شعاب نشيطة ملونة غالبًا، تسبح بزعانفها الجانبية أساسًا، وبعضها ينظف الأسماك الأخرى.';
+
+  @override
+  String get species_group_shark_name => 'القرش';
+
+  @override
+  String get species_group_shark_desc =>
+      'سمكة انسيابية ذات هيكل غضروفي وخمس فتحات خيشومية أو أكثر على كل جانب وذيل قوي.';
+
+  @override
+  String get species_group_ray_name => 'الشفنين';
+
+  @override
+  String get species_group_ray_desc =>
+      'قريب مسطح لأسماك القرش ذو زعانف عريضة كالأجنحة، يستقر على القاع أو ينزلق فوقه.';
+
+  @override
+  String get species_group_stingray_name => 'الشفنين اللاسع';
+
+  @override
+  String get species_group_stingray_desc =>
+      'شفنين مسطح قرصي الشكل ذو ذيل كالسوط يحمل شوكة سامة، وغالبًا ما يكون نصف مدفون في الرمل.';
+
+  @override
+  String get species_group_manta_ray_name => 'شفنين المانتا';
+
+  @override
+  String get species_group_manta_ray_desc =>
+      'شفنين كبير جدًا ذو أجنحة مدببة وزعنفتين رأسيتين، يرشح العوالق في المياه المفتوحة.';
+
+  @override
+  String get species_group_turtle_name => 'السلحفاة البحرية';
+
+  @override
+  String get species_group_turtle_desc =>
+      'زاحف بحري يتنفس الهواء، له درع وزعانف كالمجاديف، ويتغذى أو يستريح غالبًا على الشعاب.';
+
+  @override
+  String get species_group_dolphin_name => 'الدلفين';
+
+  @override
+  String get species_group_dolphin_desc =>
+      'ثديي بحري سريع واجتماعي ذو منقار أو رأس مستدير، يصعد إلى السطح ليتنفس.';
+
+  @override
+  String get species_group_whale_name => 'الحوت';
+
+  @override
+  String get species_group_whale_desc =>
+      'ثديي بحري كبير جدًا يصعد ليتنفس بنفثة مرئية، ويُسمع أحيانًا تحت الماء.';
+
+  @override
+  String get species_group_seal_or_sea_lion_name => 'الفقمة أو أسد البحر';
+
+  @override
+  String get species_group_seal_or_sea_lion_desc =>
+      'ثديي بحري مرح ذو زعانف وشوارب، يصطاد تحت الماء ويستريح على الشاطئ.';
+
+  @override
+  String get species_group_anemone_name => 'شقائق النعمان';
+
+  @override
+  String get species_group_anemone_desc =>
+      'حيوان لين مثبت بالقاع، تحيط به مجسات لاسعة، ويؤوي غالبًا أسماكًا صغيرة أو روبيانًا.';
+
+  @override
+  String get species_group_crab_name => 'سرطان البحر';
+
+  @override
+  String get species_group_crab_desc =>
+      'حيوان صلب القشرة بعشر أرجل، الزوج الأمامي منها كلّابات عادةً، ويمشي غالبًا جانبيًا.';
+
+  @override
+  String get species_group_cuttlefish_name => 'السبيدج';
+
+  @override
+  String get species_group_cuttlefish_desc =>
+      'قريب للحبّار عريض الجسم تحيط به زعنفة، يغيّر لونه ونقشه في لحظة.';
+
+  @override
+  String get species_group_jellyfish_name => 'قنديل البحر';
+
+  @override
+  String get species_group_jellyfish_desc =>
+      'حيوان طافٍ جرسي الشكل ذو مجسات متدلية قد تلسع.';
+
+  @override
+  String get species_group_lobster_name => 'الكركند';
+
+  @override
+  String get species_group_lobster_desc =>
+      'حيوان طويل الجسم صلب القشرة ذو قرون استشعار طويلة، يختبئ في الشقوق نهارًا.';
+
+  @override
+  String get species_group_nudibranch_name => 'رخوية عارية الخياشيم';
+
+  @override
+  String get species_group_nudibranch_desc =>
+      'بزاقة بحرية صغيرة بلا صدفة، زاهية الألوان غالبًا، ذات خياشيم ريشية أو زوائد كالأصابع على ظهرها.';
+
+  @override
+  String get species_group_octopus_name => 'الأخطبوط';
+
+  @override
+  String get species_group_octopus_desc =>
+      'حيوان لين الجسم ذو ثماني أذرع عليها ممصات، يعيش في الجحور ويغيّر لونه ليختبئ.';
+
+  @override
+  String get species_group_sea_cucumber_name => 'خيار البحر';
+
+  @override
+  String get species_group_sea_cucumber_desc =>
+      'حيوان لين يشبه النقانق، يزحف على القاع ويتغذى على ما ينخله من الرمل.';
+
+  @override
+  String get species_group_sea_star_name => 'نجم البحر';
+
+  @override
+  String get species_group_sea_star_desc =>
+      'حيوان نجمي الشكل، له عادةً خمس أذرع، يتحرك على أقدام أنبوبية دقيقة كثيرة.';
+
+  @override
+  String get species_group_sea_urchin_name => 'قنفذ البحر';
+
+  @override
+  String get species_group_sea_urchin_desc =>
+      'حيوان مستدير مغطى بأشواك متحركة، يرعى الطحالب ويحتمي في الشقوق.';
+
+  @override
+  String get species_group_shrimp_name => 'الروبيان';
+
+  @override
+  String get species_group_shrimp_desc =>
+      'حيوان صغير طويل الجسم بعشر أرجل وقرون استشعار طويلة، يوجد غالبًا في شقائق النعمان أو ينظف الأسماك.';
+
+  @override
+  String get species_group_squid_name => 'الحبّار';
+
+  @override
+  String get species_group_squid_desc =>
+      'سبّاح على شكل طوربيد ذو عشر أذرع وعينين كبيرتين، يحوم غالبًا في مجموعات صغيرة فوق الشعاب.';
+
+  @override
+  String get species_group_hard_coral_name => 'المرجان الصلب';
+
+  @override
+  String get species_group_hard_coral_desc =>
+      'مرجان ذو هيكل كلسي صلب بأشكال متفرعة أو صفائحية أو كتلية أو دماغية، يبني الشعاب.';
+
+  @override
+  String get species_group_soft_coral_name => 'المرجان اللين';
+
+  @override
+  String get species_group_soft_coral_desc =>
+      'مرجان مرن بلا هيكل صلب يتمايل مع التيار، ويكون غالبًا شجري الشكل أو جلدي الملمس.';
+
+  @override
+  String get species_group_kelp_name => 'عشب البحر البني';
+
+  @override
+  String get species_group_kelp_desc =>
+      'طحلب بني كبير يشكّل غابات عالية تحت الماء في المياه الباردة.';
+
+  @override
+  String get species_group_seagrass_name => 'الأعشاب البحرية';
+
+  @override
+  String get species_group_seagrass_desc =>
+      'نبات زهري بأوراق تشبه العشب، يكوّن مروجًا على القيعان الرملية ويؤوي صغار الحيوانات.';
+
+  @override
+  String get species_group_sea_snake_name => 'ثعبان البحر';
+
+  @override
+  String get species_group_sea_snake_desc =>
+      'ثعبان يتنفس الهواء ذو ذيل مسطح كالمجداف، معظمه سام لكنه نادرًا ما يعض الغواصين.';
 
   @override
   String get common_action_done => 'تم';
@@ -74825,6 +75185,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return 'يصحح: $fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return 'يضيف: $fields';
   }
@@ -74954,6 +75319,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · كتالوج $date';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest =>
+      'لا يوجد تطابق تام. أقرب الطرازات:';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {
