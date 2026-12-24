@@ -92,6 +92,10 @@ void main() {
 
   testWidgets('scan paper log navigates', (tester) async {
     final harness = await pumpSheet(tester);
+    // Under the Dive day row (#6052) it sits below the fold of the test's
+    // surface: the sheet scrolls.
+    await tester.ensureVisible(find.text('Scan Paper Log'));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Scan Paper Log'));
     await tester.pumpAndSettle();
     expect(harness.visited, ['/dives/scan']);

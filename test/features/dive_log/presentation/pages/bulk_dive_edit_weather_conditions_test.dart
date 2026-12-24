@@ -12,6 +12,8 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
+import 'package:submersion/shared/widgets/forms/enum_multi_picker_row.dart';
+import '../../../../helpers/picker_row_tester.dart';
 
 /// Weather conditions set on several dives at once (issue #5578).
 void main() {
@@ -88,13 +90,16 @@ void main() {
   testWidgets('bulk sets {haze} on every dive', (tester) async {
     final dives = await pumpBulk(tester);
     final gate = await enableGate(tester);
-    final haze = find.descendant(
-      of: gate,
-      matching: find.widgetWithText(FilterChip, 'Haze'),
+    await openPickerSheet(
+      tester,
+      find.descendant(
+        of: gate,
+        matching: find.byType(EnumMultiPickerRow<WeatherCondition>),
+      ),
     );
-    await tester.ensureVisible(haze);
-    await tester.tap(haze);
+    await tester.tap(find.widgetWithText(CheckboxListTile, 'Haze'));
     await tester.pumpAndSettle();
+    await dismissSheet(tester);
     await saveAndApply(tester);
 
     for (final d in dives) {

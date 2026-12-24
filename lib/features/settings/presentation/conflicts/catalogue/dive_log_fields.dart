@@ -724,7 +724,7 @@ final Map<String, ConflictField> diveLogFields = {
     (l) => l.transmitters_section_setUp,
     FieldKind.boolean,
   ),
-  // transmitters.on_rental_cylinders (v492, issue #5838).
+  // transmitters.on_rental_cylinders (v533, issue #5838).
   'onRentalCylinders': ConflictField(
     (l) => l.transmitters_field_onRentalCylinders,
     FieldKind.boolean,

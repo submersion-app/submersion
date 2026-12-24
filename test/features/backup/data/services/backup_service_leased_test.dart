@@ -190,6 +190,26 @@ void main() {
       expect(port.resolveCalls, 1);
     });
 
+    test('Apple + unresolvable bookmark in the background -> default for this '
+        'run, setting kept', () async {
+      await preferences.setBackupLocation('/icloud/dir');
+      await preferences.setBackupLocationBookmark([1, 2, 3]);
+      await preferences.setBackupLocationLabel('Dive backups');
+      BackupBookmarkService.debugSupportedOverride = true;
+
+      final lease = await BackupService.resolveBackupsDirectoryLeased(
+        preferences,
+        bookmarks: _FakeBookmarkPort(resolveResult: null),
+        keepUnresolvedBookmark: true,
+      );
+
+      expect(lease.path, contains('Submersion'));
+      expect(lease.fellBack, isTrue);
+      expect(preferences.getSettings().backupLocation, '/icloud/dir');
+      expect(preferences.getBackupLocationBookmark(), [1, 2, 3]);
+      expect(preferences.backupLocationLabel, 'Dive backups');
+    });
+
     test(
       'Apple + custom location but no bookmark -> resets to default',
       () async {
