@@ -6818,7 +6818,7 @@
   "media_overlayExport_reasonNotAnalysed": "Nicht auf Arten analysiert",
   "media_overlayExport_reasonNoNames": "Keine Art benannt",
   "media_overlayExport_scanned": "{done} von {total} durchsucht",
-  "media_overlayExport_noVideoHere": "Videoexport ist unter Linux nicht verfügbar",
+  "media_overlayExport_noVideoHere": "Zum Exportieren von Videos wird ffmpeg mit x264 benötigt. Installiere es und versuche es dann erneut.",
   "media_overlayExport_done": "Exportiert: {exported}. Übersprungen: {skipped}.",
   "media_overlayExport_saved": "Gespeichert",
   "media_overlayExport_saveFailed": "Der Export konnte nicht gespeichert werden. Versuche es erneut.",
