@@ -53,8 +53,10 @@ one size, is left out rather than guessed.
 
 - As you type a **Brand**, the field suggests your own brands first, then
   the catalogue's makers. With a brand typed, **Model** suggests that
-  maker's models of the item's type. Picking a name only fills in the
-  spelling; you can always type your own.
+  maker's models of the item's type. When no name contains what you typed,
+  the fields suggest the ones closest to it in spelling, so "Shearwatr"
+  still finds Shearwater. Picking a name only fills in the spelling; you can
+  always type your own.
 - When the brand and model are a catalogue model, a line under them says
   the catalogue has details for it. Tap **Review** to see them beside your
   own values. A field you have left empty is ticked; a field where your
@@ -69,7 +71,8 @@ one size, is left out rather than guessed.
   catalogue**, in the card's menu, removes the link and keeps your values.
   Changing a linked item's brand or model to another model also unlinks it
   at **Save**. Extra words keep the link: an item linked to the MTX-R stays
-  linked as "MTX-R 2nd stage". A name that is exactly another catalogue
+  linked as "MTX-R 2nd stage". So does a small typo in a longer word, such
+  as "Perdx 2" for the Perdix 2. A name that is exactly another catalogue
   model is that model, so an item linked to the XTX50 Nitrox and renamed
   "XTX50" is unlinked.
 - Under an empty **Dry weight** or **Buoyancy**, the editor may offer an
@@ -99,17 +102,23 @@ be checked against it all at once.
 - **Same model** lists items whose brand and model are a catalogue model
   (by name or a known alternative spelling). They arrive ticked.
 - **Check these** lists near misses, unticked: a model with extra words
-  ("MTX-R 2nd stage" for the MTX-R), or an item with no brand whose model,
-  or name when it has no model, is exactly one catalogue model of its type.
-  When two models fit equally well, nothing is offered: to link it, type
-  the model in the item's editor as the catalogue spells it (the **Model**
-  field suggests the names). A typo ("MXT-R") is never matched.
+  ("MTX-R 2nd stage" for the MTX-R), a brand or model with a small typo
+  ("Shearwatr Perdx 2" for the Shearwater Perdix 2), or an item with no
+  brand whose model, or name when it has no model, is exactly one catalogue
+  model of its type. When two models fit equally well, nothing is offered:
+  to link it, type the model in the item's editor as the catalogue spells
+  it (the **Model** field suggests the names). Only words of four letters or
+  more may hold a typo: a different number, short code or Roman numeral
+  ("MXT-R", "Mark II") may be another model, so it is never matched.
 - Each row shows your item, the catalogue model when its name differs from
-  yours, and what applying adds. Tick a section's title to tick or untick
+  yours, what applying corrects and what it adds. Tick a section's title to tick or untick
   every row in it.
 - **Apply** links each ticked item and fills its empty fields (and any
-  weight or buoyancy that is only an estimate). It never replaces a value
-  you entered and never touches the name or notes. The whole batch is one
+  weight or buoyancy that is only an estimate). For an item with a typo it
+  also corrects the brand or model, as the row's **Corrects** line says; to
+  keep your own spelling and still link the item, tap the row and untick it.
+  It replaces no other value you entered and never touches the name or
+  notes. The whole batch is one
   change in the change log. A row you leave unticked stays for next time.
 - Tap a row to see its details side by side, as in the editor. There you
   can tick a field where your value differs. **Apply** applies that row

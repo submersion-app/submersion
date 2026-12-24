@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/text/text_sort.dart';
@@ -8,6 +9,11 @@ import 'package:submersion/shared/widgets/forms/autocomplete_options_list.dart';
 
 /// How many names the brand and model fields suggest at once.
 const int kCatalogueSuggestionLimit = 8;
+
+/// The names a field suggests. [areGuesses] when none contains what is
+/// typed and each is only close to it (issue #5770), so what is typed may
+/// well be right as it stands.
+typedef CatalogueSuggestions = ({List<String> names, bool areGuesses});
 
 /// [names] that match [typed]: those starting with it first, then those
 /// containing it, without case, spaces or punctuation, each name once and
@@ -47,14 +53,14 @@ List<String> _closest(Map<String, Iterable<String>> spellings, String typed) {
 /// [catalogue] has a [type] record of, found by their own name or any other
 /// name they go by and offered by their own spelling (issue #5118). When
 /// none contains what is typed, the names it is a typo of (issue #5770).
-List<String> brandSuggestions(
+CatalogueSuggestions brandSuggestions(
   EquipmentCatalogue catalogue,
   EquipmentType type,
   Iterable<String> diverBrands,
   String typed,
 ) {
   final query = catalogueNameKey(typed);
-  if (query.isEmpty) return const [];
+  if (query.isEmpty) return (names: const [], areGuesses: false);
   final mine = _matching(diverBrands, typed);
   final taken = {query, ...mine.map(catalogueNameKey)};
   final starts = <String>[];
@@ -68,7 +74,9 @@ List<String> brandSuggestions(
     (keys.any((k) => k.startsWith(query)) ? starts : contains).add(name);
   }
   final found = [...mine, ...starts, ...contains];
-  if (found.isNotEmpty || catalogue.namesMaker(typed)) return found;
+  if (found.isNotEmpty || catalogue.namesMaker(typed)) {
+    return (names: found, areGuesses: false);
+  }
   final spellings = <String, Iterable<String>>{};
   final offered = <String>{};
   for (final (name, names) in [
@@ -78,14 +86,14 @@ List<String> brandSuggestions(
   ]) {
     if (offered.add(catalogueNameKey(name))) spellings[name] = names;
   }
-  return _closest(spellings, typed);
+  return (names: _closest(spellings, typed), areGuesses: true);
 }
 
 /// Model names for the model field: the [catalogue]'s [type] models of the
 /// maker in [brand], or of the one it is a typo of. Nothing until a brand is
 /// typed: model names alone are too short to search usefully. When none
 /// contains what is typed, the models it is a typo of (issue #5770).
-List<String> modelSuggestions(
+CatalogueSuggestions modelSuggestions(
   EquipmentCatalogue catalogue,
   EquipmentType type,
   String brand,
@@ -95,12 +103,13 @@ List<String> modelSuggestions(
   final models = catalogue.models(type, maker);
   final found = _matching(models.map((r) => r.model), typed);
   if (found.isNotEmpty || catalogue.resolve(type, maker, typed) != null) {
-    return found;
+    return (names: found, areGuesses: false);
   }
-  return _closest({
+  final spellings = {
     for (final record in models)
       record.model: [record.model, ...record.aliases],
-  }, typed);
+  };
+  return (names: _closest(spellings, typed), areGuesses: true);
 }
 
 /// A gear editor text field that suggests names as the diver types
@@ -120,7 +129,7 @@ class CatalogueNameField extends StatefulWidget {
   final IconData icon;
 
   /// The names to offer for what is typed now.
-  final List<String> Function(String typed) suggestionsFor;
+  final CatalogueSuggestions Function(String typed) suggestionsFor;
 
   @override
   State<CatalogueNameField> createState() => _CatalogueNameFieldState();
@@ -131,10 +140,40 @@ class _CatalogueNameFieldState extends State<CatalogueNameField> {
   // field owns the node and never disposes the caller's controller.
   final _focusNode = FocusNode();
 
+  /// Whether the list only guesses at what is typed, and whether the diver
+  /// has moved through it since. Enter takes the highlighted name, and the
+  /// first is highlighted from the start: a guess must not overwrite a name
+  /// the catalogue lacks (issue #5770) until the diver reaches for it.
+  bool _areGuesses = false;
+  bool _movedHighlight = false;
+
+  /// The keys [RawAutocomplete] moves its highlight with.
+  static final _highlightKeys = {
+    LogicalKeyboardKey.arrowUp,
+    LogicalKeyboardKey.arrowDown,
+    LogicalKeyboardKey.pageUp,
+    LogicalKeyboardKey.pageDown,
+  };
+
   @override
   void dispose() {
     _focusNode.dispose();
     super.dispose();
+  }
+
+  Iterable<String> _optionsFor(String typed) {
+    final suggestions = widget.suggestionsFor(typed);
+    _areGuesses = suggestions.areGuesses;
+    _movedHighlight = false;
+    return suggestions.names.take(kCatalogueSuggestionLimit);
+  }
+
+  /// Only listens: the key still reaches the autocomplete.
+  KeyEventResult _onKey(FocusNode node, KeyEvent event) {
+    if (event is! KeyUpEvent && _highlightKeys.contains(event.logicalKey)) {
+      _movedHighlight = true;
+    }
+    return KeyEventResult.ignored;
   }
 
   @override
@@ -142,17 +181,24 @@ class _CatalogueNameFieldState extends State<CatalogueNameField> {
     return RawAutocomplete<String>(
       textEditingController: widget.controller,
       focusNode: _focusNode,
-      optionsBuilder: (value) =>
-          widget.suggestionsFor(value.text).take(kCatalogueSuggestionLimit),
+      optionsBuilder: (value) => _optionsFor(value.text),
       fieldViewBuilder: (context, controller, focusNode, onFieldSubmitted) =>
-          TextField(
-            controller: controller,
-            focusNode: focusNode,
-            decoration: InputDecoration(
-              labelText: widget.label,
-              prefixIcon: Icon(widget.icon),
+          Focus(
+            canRequestFocus: false,
+            skipTraversal: true,
+            includeSemantics: false,
+            onKeyEvent: _onKey,
+            child: TextField(
+              controller: controller,
+              focusNode: focusNode,
+              decoration: InputDecoration(
+                labelText: widget.label,
+                prefixIcon: Icon(widget.icon),
+              ),
+              onSubmitted: (_) {
+                if (!_areGuesses || _movedHighlight) onFieldSubmitted();
+              },
             ),
-            onSubmitted: (_) => onFieldSubmitted(),
           ),
       optionsViewBuilder: (context, onSelected, options) =>
           AutocompleteOptionsList<String>(

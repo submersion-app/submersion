@@ -152,6 +152,17 @@ _Match? _match(EquipmentItem item, EquipmentCatalogue catalogue) {
   if (_mostSharedWords(model, records) case final record?) {
     return near(record, brandTypo);
   }
+  // The names of a record the diver rejected, or two records tied on extra
+  // words, are no typo of a third.
+  final isNamed =
+      exact != null ||
+      records.any(
+        (record) => [
+          record.model,
+          ...record.aliases,
+        ].any((name) => catalogueExtraWordsMatch(model, name)),
+      );
+  if (isNamed) return null;
   if (_nearestSpelling(model, records) case final record?) {
     return near(record, {...brandTypo, 'model'});
   }

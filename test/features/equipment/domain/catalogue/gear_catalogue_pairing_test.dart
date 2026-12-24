@@ -412,5 +412,30 @@ void main() {
         isNull,
       );
     });
+
+    test('a model that is exactly a rejected record is no typo', () {
+      final siblings = _catalogue([
+        computer('a', 'Tericas'),
+        computer('b', 'Tericos'),
+      ]);
+      expect(
+        pairOf(
+          'Shearwater',
+          'Tericas',
+          of: siblings,
+          answers: const EquipmentCatalogueAnswers(notSame: {'a'}),
+        ),
+        isNull,
+      );
+    });
+
+    test('a tie on extra words is not settled by a typo', () {
+      final seawings = _catalogue([
+        computer('nova', 'Seawing Nova'),
+        computer('gorilla', 'Seawing Gorilla'),
+        computer('plural', 'Seawings'),
+      ]);
+      expect(pairOf('Shearwater', 'Seawing', of: seawings), isNull);
+    });
   });
 }

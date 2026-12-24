@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
@@ -38,52 +39,57 @@ final _catalogue = EquipmentCatalogue(
   ),
 );
 
+List<String> _brands(
+  EquipmentCatalogue catalogue,
+  EquipmentType type,
+  Iterable<String> diverBrands,
+  String typed,
+) => brandSuggestions(catalogue, type, diverBrands, typed).names;
+
+List<String> _models(
+  EquipmentCatalogue catalogue,
+  EquipmentType type,
+  String brand,
+  String typed,
+) => modelSuggestions(catalogue, type, brand, typed).names;
+
 void main() {
   group('brandSuggestions', () {
     test("the diver's own brands come first", () {
-      expect(
-        brandSuggestions(_catalogue, EquipmentType.computer, [
-          'Sherwood',
-        ], 'sh'),
-        ['Sherwood', 'Shearwater'],
-      );
+      expect(_brands(_catalogue, EquipmentType.computer, ['Sherwood'], 'sh'), [
+        'Sherwood',
+        'Shearwater',
+      ]);
     });
 
     test('prefix matches before contains matches', () {
-      expect(
-        brandSuggestions(_catalogue, EquipmentType.computer, const [], 'he'),
-        ['Heinrichs Weikamp', 'Shearwater'],
-      );
+      expect(_brands(_catalogue, EquipmentType.computer, const [], 'he'), [
+        'Heinrichs Weikamp',
+        'Shearwater',
+      ]);
     });
 
     test('one entry per name, the diver spelling wins', () {
       expect(
-        brandSuggestions(_catalogue, EquipmentType.computer, [
-          'shearwater',
-        ], 'shear'),
+        _brands(_catalogue, EquipmentType.computer, ['shearwater'], 'shear'),
         ['shearwater'],
       );
     });
 
     test("a maker's other name finds its own spelling", () {
       expect(
-        brandSuggestions(
-          _catalogue,
-          EquipmentType.computer,
-          const [],
-          'research',
-        ),
+        _brands(_catalogue, EquipmentType.computer, const [], 'research'),
         ['Shearwater'],
       );
     });
 
     test('nothing for a blank field or another type', () {
       expect(
-        brandSuggestions(_catalogue, EquipmentType.computer, const [], ' '),
+        _brands(_catalogue, EquipmentType.computer, const [], ' '),
         isEmpty,
       );
       expect(
-        brandSuggestions(_catalogue, EquipmentType.light, const [], 'shear'),
+        _brands(_catalogue, EquipmentType.light, const [], 'shear'),
         isEmpty,
       );
     });
@@ -91,36 +97,23 @@ void main() {
 
   group('modelSuggestions', () {
     test('is empty with no brand', () {
-      expect(
-        modelSuggestions(_catalogue, EquipmentType.computer, '', 'per'),
-        isEmpty,
-      );
+      expect(_models(_catalogue, EquipmentType.computer, '', 'per'), isEmpty);
     });
 
     test("lists the brand's models for the type", () {
+      expect(_models(_catalogue, EquipmentType.computer, 'Shearwater', 'per'), [
+        'Perdix',
+        'Perdix 2',
+      ]);
       expect(
-        modelSuggestions(
-          _catalogue,
-          EquipmentType.computer,
-          'Shearwater',
-          'per',
-        ),
-        ['Perdix', 'Perdix 2'],
-      );
-      expect(
-        modelSuggestions(_catalogue, EquipmentType.light, 'Shearwater', 'per'),
+        _models(_catalogue, EquipmentType.light, 'Shearwater', 'per'),
         isEmpty,
       );
     });
 
     test('leaves out the name already typed', () {
       expect(
-        modelSuggestions(
-          _catalogue,
-          EquipmentType.computer,
-          'Shearwater',
-          'perdix 2',
-        ),
+        _models(_catalogue, EquipmentType.computer, 'Shearwater', 'perdix 2'),
         isEmpty,
       );
     });
@@ -143,9 +136,9 @@ void main() {
       ),
     );
     List<String> brands(String typed, {List<String> mine = const []}) =>
-        brandSuggestions(catalogue, EquipmentType.computer, mine, typed);
+        _brands(catalogue, EquipmentType.computer, mine, typed);
     List<String> models(String brand, String typed) =>
-        modelSuggestions(catalogue, EquipmentType.computer, brand, typed);
+        _models(catalogue, EquipmentType.computer, brand, typed);
 
     test('a misspelled brand suggests the maker, also half typed', () {
       expect(brands('Shearwatr'), ['Shearwater']);
@@ -191,7 +184,7 @@ void main() {
   Future<TextEditingController> pump(
     WidgetTester tester, {
     double width = 800,
-    List<String> Function(String typed)? suggestionsFor,
+    CatalogueSuggestions Function(String typed)? suggestionsFor,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = Size(width, 800);
@@ -235,6 +228,54 @@ void main() {
     await tester.tap(find.text('Perdix 2'));
     await tester.pumpAndSettle();
     expect(controller.text, 'Perdix 2');
+  });
+
+  Future<void> submit(WidgetTester tester) async {
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('Enter keeps a name that is only close to a suggestion '
+      '(issue #5770)', (tester) async {
+    final controller = await pump(tester);
+    await tester.enterText(find.byType(TextField), 'Terik');
+    await tester.pumpAndSettle();
+    expect(find.text('Teric'), findsOneWidget);
+    await submit(tester);
+    expect(controller.text, 'Terik');
+  });
+
+  testWidgets('Enter takes a close suggestion the arrow keys chose '
+      '(issue #5770)', (tester) async {
+    final controller = await pump(tester);
+    await tester.enterText(find.byType(TextField), 'Terik');
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.pumpAndSettle();
+    await submit(tester);
+    expect(controller.text, 'Teric');
+  });
+
+  testWidgets('an arrow key pressed before more typing chooses nothing '
+      '(issue #5770)', (tester) async {
+    final controller = await pump(tester);
+    await tester.enterText(find.byType(TextField), 'Teri');
+    await tester.pumpAndSettle();
+    await tester.sendKeyEvent(LogicalKeyboardKey.arrowDown);
+    await tester.enterText(find.byType(TextField), 'Terik');
+    await tester.pumpAndSettle();
+    await submit(tester);
+    expect(controller.text, 'Terik');
+  });
+
+  testWidgets('Enter still takes a suggestion that holds what is typed', (
+    tester,
+  ) async {
+    final controller = await pump(tester);
+    await tester.enterText(find.byType(TextField), 'ter');
+    await tester.pumpAndSettle();
+    await submit(tester);
+    expect(controller.text, 'Teric');
   });
 
   testWidgets('typing free text is kept', (tester) async {
@@ -282,7 +323,8 @@ void main() {
   testWidgets('at most eight suggestions show', (tester) async {
     await pump(
       tester,
-      suggestionsFor: (_) => [for (var i = 0; i < 20; i++) 'Model $i'],
+      suggestionsFor: (_) =>
+          (names: [for (var i = 0; i < 20; i++) 'Model $i'], areGuesses: false),
     );
     await tester.enterText(find.byType(TextField), 'model');
     await tester.pumpAndSettle();

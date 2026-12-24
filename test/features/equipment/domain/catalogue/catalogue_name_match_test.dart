@@ -4,6 +4,7 @@ import 'package:submersion/features/equipment/domain/catalogue/catalogue_name_ma
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_catalogue_answers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 
 /// A near miss (a model name with extra words) names its catalogue record,
@@ -170,6 +171,46 @@ void main() {
       expect(
         catalogueNamesRecord(_item(model: 'XTX40'), _xtx, _catalogue),
         isFalse,
+      );
+    });
+
+    test('a typo nearer another model does not name the record', () {
+      EquipmentCatalogueRecord challenger(String id, String model) =>
+          EquipmentCatalogueRecord(
+            id: id,
+            manufacturer: 'Scubapro',
+            model: model,
+            type: EquipmentType.fins,
+          );
+      final plain = challenger('plain', 'Challenger');
+      final other = challenger('other', 'Challengeros');
+      final both = EquipmentCatalogue(
+        EquipmentCatalogueFile(
+          format: 1,
+          generatedAt: DateTime.utc(2026, 12, 23),
+          records: [plain, other],
+        ),
+      );
+      final item = _item(
+        brand: 'Scubapro',
+        model: 'Challengerox',
+        type: EquipmentType.fins,
+        link: 'plain',
+      );
+      expect(catalogueNamesRecord(item, plain, both), isFalse);
+      expect(catalogueNamesRecord(item, other, both), isTrue);
+      // Nearer, but the diver said it is not theirs.
+      expect(
+        catalogueNamesRecord(
+          item.copyWith(
+            catalogueAnswers: const EquipmentCatalogueAnswers(
+              notSame: {'other'},
+            ),
+          ),
+          plain,
+          both,
+        ),
+        isTrue,
       );
     });
   });

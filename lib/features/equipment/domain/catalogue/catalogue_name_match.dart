@@ -36,7 +36,8 @@ bool catalogueExtraWordsMatch(String a, String b) {
 ///
 /// Names that are exactly another model of [catalogue] name that one
 /// instead: "XTX50" is the XTX50, not the XTX50 Nitrox it shares a word
-/// with.
+/// with. So does a typo nearer another of the maker's models, unless the
+/// diver said that one is not the item.
 bool catalogueNamesRecord(
   EquipmentItem item,
   EquipmentCatalogueRecord record,
@@ -58,10 +59,22 @@ bool catalogueNamesRecord(
   if (!isMaker) return false;
   final modelKey = catalogueNameKey(model);
   final names = [record.model, ...record.aliases];
-  return names.any(
-        (name) =>
-            (modelKey.isNotEmpty && catalogueNameKey(name) == modelKey) ||
-            catalogueExtraWordsMatch(model, name),
-      ) ||
-      catalogueModelTypoEdits(model, names) != null;
+  final isNamed = names.any(
+    (name) =>
+        (modelKey.isNotEmpty && catalogueNameKey(name) == modelKey) ||
+        catalogueExtraWordsMatch(model, name),
+  );
+  if (isNamed) return true;
+  final edits = catalogueModelTypoEdits(model, names);
+  if (edits == null) return false;
+  bool isNearer(EquipmentCatalogueRecord other) {
+    if (item.catalogueAnswers.notSame.contains(other.id)) return false;
+    final others = catalogueModelTypoEdits(model, [
+      other.model,
+      ...other.aliases,
+    ]);
+    return others != null && others < edits;
+  }
+
+  return !catalogue.models(item.type, maker).any(isNearer);
 }

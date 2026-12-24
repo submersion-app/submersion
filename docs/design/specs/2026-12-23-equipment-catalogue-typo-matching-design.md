@@ -78,6 +78,9 @@ Chosen by the maintainer: a plain list, with no label on close spellings.
   with no tie), the model field suggests that maker's models.
 - Picking a suggestion sets that field and nothing else, as today. Once
   both names are right, the existing Review line appears.
+- Enter takes the highlighted name, as today, but a close spelling only once
+  the arrow keys have moved through the list. The catalogue may simply lack
+  what is typed, and Enter must not overwrite it with a guess.
 
 ### Gear review page
 
@@ -86,7 +89,9 @@ nothing:
 
 - A brand close to exactly one maker stands for that maker, and today's
   exact and extra-words rules run within it.
-- If those find nothing, the one nearest model by spelling is offered.
+- If those find nothing, the one nearest model by spelling is offered. Not
+  when they tie, or when the names are exactly a model marked "Not this
+  model": neither is a typo.
 - These pairs go under "Check these", unticked. A tie offers nothing, and a
   record marked "Not this model" stays out.
 - An item with no brand keeps today's exact rule.
@@ -100,7 +105,8 @@ spelling and still gets the link.
 For that, a link stays live while the item's names are the record's exactly,
 with extra words, or by a close spelling. Today a link needs one of the
 first two, so applying a misspelled pair would be skipped without a word.
-Names that are exactly another model still name that one.
+Names that are exactly another model, or a typo nearer to one, name that
+one.
 
 ### Catalogue browser search
 
