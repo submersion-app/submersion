@@ -7,7 +7,7 @@ name: Publish Web Image
 # promote.yml calls it for every promoted release and release.yml for a
 # stable tag pushed by hand. Run it by hand to publish a release again, for
 # example to pick up a newer nginx: `latest` and the short version tag move
-# only for the release GitHub marks Latest.
+# only for the release GitHub marks Latest, and only while none is newer.
 #
 # The image is built from the release's own Submersion-<tag>-Web.zip, whose
 # Dockerfile only copies files, never from a rebuild of the app. It signs in
@@ -47,7 +47,11 @@ jobs:
   publish:
     name: Publish the web app image
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    # Every step has a limit of its own, and this one is above their sum: a
+    # step over its limit fails the job, which opens the callers' tracking
+    # issue, while GitHub ends a job over its limit as cancelled, which opens
+    # none.
+    timeout-minutes: 50
     permissions:
       contents: read
       packages: write
@@ -55,6 +59,7 @@ jobs:
       # From this workflow's own commit, so a release from before these
       # scripts existed can still be published.
       - name: Checkout the image scripts
+        timeout-minutes: 5
         uses: actions/checkout@v7
         with:
           sparse-checkout: |
@@ -64,16 +69,23 @@ jobs:
           persist-credentials: false
 
       - name: Choose the tags
+        timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
         run: |
           set -euo pipefail
           latest=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
-          python3 scripts/web/web_image_tags.py "$TAG" "$latest" > "$RUNNER_TEMP/tags"
+          gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 \
+            --exclude-drafts --exclude-pre-releases \
+            --json tagName --jq '.[].tagName' > "$RUNNER_TEMP/stable"
+          mapfile -t stable < "$RUNNER_TEMP/stable"
+          python3 scripts/web/web_image_tags.py "$TAG" "$latest" "${stable[@]}" \
+            > "$RUNNER_TEMP/tags"
           cat "$RUNNER_TEMP/tags"
 
       - name: Download the release's web bundle
+        timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag }}
@@ -87,11 +99,13 @@ jobs:
           unzip -q "$RUNNER_TEMP/dl/Submersion-${TAG}-Web.zip" -d "$RUNNER_TEMP/bundle"
 
       - name: Sign in to the registry
+        timeout-minutes: 5
         env:
           GH_TOKEN: ${{ github.token }}
         run: echo "$GH_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
 
       - name: Build, check and publish
+        timeout-minutes: 25
         env:
           TAG: ${{ inputs.tag }}
         run: |

@@ -185,7 +185,11 @@ starts it, checks what it serves, and only then pushes. It signs in with the
 run's own token, so there is no secret to set.
 
 A release `v1.8.9.10100` gets the tag `1.8.9.10100`. `1.8.9` and `latest`
-move only when it is the release GitHub marks Latest.
+move only when it is the release GitHub marks Latest and no stable release is
+newer. Promoting an older beta, or pushing a hotfix tag for an older version,
+marks that release Latest, but the image's `latest` stays put and the run
+says so in a warning: people update from it on their own, and an older app
+cannot open the library a newer one has upgraded.
 
 One-time setup, the owner's, right after the workflow first reaches `main`.
 A new package starts private, and no workflow can change that:
