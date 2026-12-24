@@ -522,7 +522,7 @@ Do **not** tick "Data is end-to-end encrypted" on any row. See 3.4.
 | **App activity: everything else** | No | No analytics. Verified: no Firebase, Sentry, Crashlytics, Amplitude, Mixpanel or any analytics SDK in `pubspec.yaml` |
 | **Web browsing** | No | Not collected |
 | **App info and performance: Crash logs** | No | No crash reporting SDK |
-| **App info and performance: Diagnostics** | Yes | A problem report names the app version, the platform and its version (A.6). There is no automatic diagnostics reporting |
+| **App info and performance: Diagnostics** | Yes | A problem report names the app version, the platform and its version (A.6). Google defines this type as information about the app's performance, which a version number barely is; declared to be safe. There is no automatic diagnostics reporting |
 | **Device or other IDs** | Yes | A random installation ID goes with a problem report, to limit and block abuse (A.6). Also tick the purpose **Fraud prevention, security and compliance**. No advertising ID and no hardware identifier |
 
 #### 3.2.1 Which images leave the device, and which do not
@@ -602,7 +602,7 @@ party's data to be uploaded on their behalf. Add it to the revision in 1.1.
 |---|---|---|
 | Is all user data encrypted in transit? | **Yes** | Every network destination is HTTPS. Verified across `lib/`: no plain `http://` endpoints other than XML namespace URIs, which are identifiers rather than requests |
 | Is data end-to-end encrypted? | **No** | Available but off by default on all three paths. See 3.4 |
-| Do you provide a way for users to request data deletion? | **Yes** | Data can be deleted in-app at any time, uninstalling removes the local database, and cloud sync files are in storage the user controls directly |
+| Do you provide a way for users to request data deletion? | **Yes** | Data can be deleted in-app at any time, uninstalling removes the local database, and cloud sync files are in storage the user controls directly. **Remove** under My reports deletes a problem report's key at once, and privacy@submersion.app takes requests about its public text |
 | Have you committed to the Play Families Policy? | **No** | Target audience is adults; see 4.4 |
 | Has your app been independently validated against a global security standard? | **No** | Do not claim this without a completed MASA audit |
 
@@ -766,13 +766,14 @@ band is arguably accurate; it is not worth the added review surface, and
 Answer "No" to appealing to children.
 
 **Content rating questionnaire (IARC):** category "Utility, Productivity,
-Communication or Other". Expect every substantive question to be No:
+Communication or Other". Expect every substantive question except the one about user-generated content
+to be No:
 
 | Question area | Answer |
 |---|---|
 | Violence, sexual content, profanity, controlled substances | No |
 | Gambling or simulated gambling | No |
-| User-generated content shared with other users | **VERIFY** against the question's wording. There are no social features and users cannot share with each other in the app. A problem report is published on GitHub at the user's request, and before sending the app can show titles of similar public issues |
+| User-generated content shared with other users | **Yes** if the question asks whether users can share content with others; **VERIFY** against its exact wording. A problem report is published on GitHub at the user's request, and before sending the app can show titles of similar public issues. There are no other social features. This answer may change the expected rating below |
 | User communication features | No |
 | Shares user location with other users | No. Location is used in-app and, if sync is enabled, in the user's own encrypted storage. It is never shared with other users |
 | Digital purchases | No |
