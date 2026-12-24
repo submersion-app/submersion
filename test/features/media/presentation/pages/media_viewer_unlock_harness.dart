@@ -84,6 +84,9 @@ final harnessDive = Dive(
 
 /// Seeds the test database with a diver, a site, dive `d1`, photos `p1` to
 /// `p3` on it and `lib` with no dive, a species and two buddies.
+///
+/// The dive's photos are taken half a minute apart: its list is sorted by
+/// that time alone, so photos sharing one would come in no certain order.
 Future<void> seedViewerData() async {
   await insertTestDiver('me');
   await insertTestSite('s1', 'Blue Hole');
@@ -96,11 +99,11 @@ Future<void> seedViewerData() async {
   await insertTestSpecies(id: 'sp_turtle', name: 'Turtle');
   await insertTestBuddy(id: 'b1', name: 'Ann', diverId: 'me');
   await insertTestBuddy(id: 'b2', name: 'Bo', diverId: 'me');
-  for (final id in ['p1', 'p2', 'p3']) {
+  for (final (id, seconds) in [('p1', 90), ('p2', 120), ('p3', 150)]) {
     await insertTestMedia(
       id: id,
       diveId: 'd1',
-      takenAt: DateTime(2024, 1, 10, 9, 2),
+      takenAt: DateTime(2024, 1, 10, 9, 0, seconds),
     );
   }
   await insertTestMedia(id: 'lib', takenAt: DateTime(2024, 1, 10, 9, 2));
