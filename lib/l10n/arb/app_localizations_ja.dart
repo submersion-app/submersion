@@ -5654,6 +5654,99 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'しばらく操作がありませんでした';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return '最後にチェックしたのは$elapsed前です：';
+  }
+
+  @override
+  String get preDive_recheck_question => 'この手順は完了しましたか？';
+
+  @override
+  String get preDive_recheck_yes => 'はい、完了しました';
+
+  @override
+  String get preDive_recheck_no => 'いいえ、戻ります';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return '$timeに再確認済み（$elapsedの中断後）';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return '再確認で未完了と判明、$time';
+  }
+
+  @override
+  String get preDive_outOfRange_title => '想定範囲外です';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label：入力値は$valueです。想定範囲は$minから$maxです。';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label：入力値は$valueです。想定は$min以上です。';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label：入力値は$valueです。想定は$max以下です。';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => '直線性';
+
+  @override
+  String get preDive_outOfRange_fix => '修正する';
+
+  @override
+  String get preDive_outOfRange_keep => '保持してフラグを付ける';
+
+  @override
+  String get preDive_runner_valueRequired => '読み取り値を入力してください';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get preDive_runner_hideDone => '完了を隠す';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'すべての手順が処理済みです。';
+
+  @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return '想定範囲：$minから$max';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return '想定：$min以上';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return '想定：$max以下';
+  }
+
+  @override
   String get preDive_runner_locked => 'このチェックリストはロックされています';
 
   @override
@@ -5914,6 +6007,12 @@ class AppLocalizationsJa extends AppLocalizations {
   String preDive_sessions_abortedAt(String when) {
     return '中止$when';
   }
+
+  @override
+  String get settings_manage_checklistRecheck => '中断後の再確認';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle => '順番厳守のチェックリストが対象';
 
   @override
   String get settings_manage_preDiveChecklists => 'ダイブ前チェックリスト';
@@ -29482,6 +29581,15 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_startTimestamp => '開始（ダイブ開始からの経過時間）';
 
   @override
+  String get settings_conflict_field_checklistRecheckMinutes => '中断後の再確認';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt => '再確認で未完了と判明';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => '再確認済み';
+
+  @override
   String get settings_conflict_field_startedAt => '開始日時';
 
   @override
@@ -42465,6 +42573,20 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get settings_appearance_showProfilePanel_subtitle =>
       'デフォルトで表の上にダイブプロファイルのグラフを表示';
+
+  @override
+  String get settings_checklistRecheck_off => 'オフ';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count分',
+      one: '$count分',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get settings_appearance_trendGaps => '傾向グラフの空白期間を詰める';

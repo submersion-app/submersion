@@ -5867,6 +5867,99 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'Je was een tijdje weg';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return 'Je laatste vinkje was $elapsed geleden, bij:';
+  }
+
+  @override
+  String get preDive_recheck_question => 'Heb je deze stap voltooid?';
+
+  @override
+  String get preDive_recheck_yes => 'Ja, het is gedaan';
+
+  @override
+  String get preDive_recheck_no => 'Nee, breng me terug';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return 'Opnieuw bevestigd om $time na een pauze van $elapsed';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return 'Bij hercontrole niet gedaan, $time';
+  }
+
+  @override
+  String get preDive_outOfRange_title => 'Buiten het verwachte bereik';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label: je hebt $value ingevoerd. Verwacht: $min tot $max.';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label: je hebt $value ingevoerd. Verwacht: minstens $min.';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label: je hebt $value ingevoerd. Verwacht: hoogstens $max.';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => 'Lineariteit';
+
+  @override
+  String get preDive_outOfRange_fix => 'Corrigeren';
+
+  @override
+  String get preDive_outOfRange_keep => 'Behouden en markeren';
+
+  @override
+  String get preDive_runner_valueRequired => 'Voer een meting in';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value%';
+  }
+
+  @override
+  String get preDive_runner_hideDone => 'Verberg voltooide';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'Alle stappen zijn afgehandeld.';
+
+  @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return 'Verwacht: $min tot $max';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return 'Verwacht: minstens $min';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return 'Verwacht: hoogstens $max';
+  }
+
+  @override
   String get preDive_runner_locked => 'Deze checklist is vergrendeld';
 
   @override
@@ -6134,6 +6227,14 @@ class AppLocalizationsNl extends AppLocalizations {
   String preDive_sessions_abortedAt(String when) {
     return 'Afgebroken $when';
   }
+
+  @override
+  String get settings_manage_checklistRecheck =>
+      'Opnieuw controleren na een pauze';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle =>
+      'Voor checklists met een vaste volgorde';
 
   @override
   String get settings_manage_preDiveChecklists => 'Pre-dive checklists';
@@ -30678,6 +30779,17 @@ class AppLocalizationsNl extends AppLocalizations {
       'Begint op (tijd in de duik)';
 
   @override
+  String get settings_conflict_field_checklistRecheckMinutes =>
+      'Opnieuw controleren na een pauze';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt =>
+      'Bij hercontrole niet gedaan';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => 'Opnieuw bevestigd';
+
+  @override
   String get settings_conflict_field_startedAt => 'Gestart';
 
   @override
@@ -44140,6 +44252,20 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get settings_appearance_showProfilePanel_subtitle =>
       'Duikprofielgrafiek standaard boven de tabel weergeven';
+
+  @override
+  String get settings_checklistRecheck_off => 'Uit';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minuten',
+      one: '1 minuut',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get settings_appearance_trendGaps =>

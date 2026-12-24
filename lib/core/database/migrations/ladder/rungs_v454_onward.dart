@@ -95,5 +95,15 @@ extension RungsFromV454 on AppDatabase {
     // does not move. Renumbered from 467 as main passed it.
     if (from < 477) await _assertTripCostDivesSchema();
     if (from < 477) await reportProgress();
+
+    // v480 (issue #6075): the diver's two answers at a checklist pause
+    // re-check, pre_dive_session_items.reconfirmed_at and
+    // recheck_failed_at, nullable with no backfill; and
+    // diver_settings.checklist_recheck_minutes, not null, default 10.
+    // Re-asserted in beforeOpen; the floor does not move. Renumbered
+    // from 471 as main passed it.
+    if (from < 480) await _assertSessionItemRecheckColumns();
+    if (from < 480) await _assertChecklistRecheckMinutesColumn();
+    if (from < 480) await reportProgress();
   }
 }
