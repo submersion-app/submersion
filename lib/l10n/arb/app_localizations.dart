@@ -35545,6 +35545,12 @@ abstract class AppLocalizations {
   /// **'Species names'**
   String get media_overlayExport_layerSpecies;
 
+  /// No description provided for @media_overlayExport_layerDivers.
+  ///
+  /// In en, this message translates to:
+  /// **'Diver names'**
+  String get media_overlayExport_layerDivers;
+
   /// No description provided for @media_overlayExport_size.
   ///
   /// In en, this message translates to:
@@ -35622,6 +35628,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No species named'**
   String get media_overlayExport_reasonNoNames;
+
+  /// No description provided for @media_overlayExport_reasonNoNamedDivers.
+  ///
+  /// In en, this message translates to:
+  /// **'No divers named'**
+  String get media_overlayExport_reasonNoNamedDivers;
+
+  /// Under the export sheet's Diver names switch: how many named divers the selection has.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} named diver} other{{count} named divers}}'**
+  String media_overlayExport_namedDivers(int count);
 
   /// No description provided for @media_overlayExport_scanned.
   ///

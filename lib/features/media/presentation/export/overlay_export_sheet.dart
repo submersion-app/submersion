@@ -521,6 +521,8 @@ String _reasonText(AppLocalizations l10n, LayerUnavailable reason) =>
       LayerUnavailable.notAnalysed =>
         l10n.media_overlayExport_reasonNotAnalysed,
       LayerUnavailable.noNames => l10n.media_overlayExport_reasonNoNames,
+      LayerUnavailable.noNamedDivers =>
+        l10n.media_overlayExport_reasonNoNamedDivers,
     };
 
 /// [ms] as m:ss, or h:mm:ss from an hour.

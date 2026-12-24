@@ -22853,6 +22853,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'Noms des espèces';
 
   @override
+  String get media_overlayExport_layerDivers => 'Noms des plongeurs';
+
+  @override
   String get media_overlayExport_size => 'Taille de la superposition';
 
   @override
@@ -22891,6 +22894,20 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'Aucune espèce nommée';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => 'Aucun plongeur nommé';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count plongeurs nommés',
+      one: '$count plongeur nommé',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {

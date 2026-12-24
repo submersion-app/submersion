@@ -29,7 +29,7 @@
 2. A track named by two tags must switch names at the midpoint and start a new run there, not slide one pill's text into the other: tested in Task 3.
 3. A named diver walking out of frame and back (a gap in the path) must close the run and reopen it, never draw a pill across the gap: tested in Task 3.
 4. A selection where only some items have named divers must keep the switch enabled and count only those: tested in Task 6.
-5. An item whose diver read throws must still export its species and face: tested in Task 2.
+5. An item whose diver read throws must still export its species and face: tested in Task 2 (`readExportedDivers` catches, so `readOverlaySources` goes on).
 
 ---
 
@@ -64,7 +64,7 @@
 - Modify: `lib/features/species_id/domain/services/video_diver_rules.dart` (`nameAt` delegates to a generic helper)
 - Modify: `lib/features/media/presentation/export/overlay_timeline_builder.dart` (`OverlaySources` fields only)
 - Modify: `lib/features/media/presentation/export/overlay_sources.dart`
-- Test: `test/features/media/presentation/export/exported_diver_reading_test.dart`, `test/features/media/presentation/export/overlay_sources_test.dart`, `test/features/species_id/domain/video_diver_names_test.dart`
+- Test: `test/features/media/presentation/export/exported_diver_reading_test.dart`, `test/features/species_id/domain/video_diver_names_test.dart`
 
 **Interfaces:**
 - Produces, in `exported_divers.dart` (pure Dart, no Flutter widgets, sendable to an isolate):
@@ -75,15 +75,17 @@
 - Produces, in `exported_diver_reading.dart`:
   - `List<ExportedDiverTrack> exportedDiverTracks(List<DiverTrack> tracks, List<MediaPersonChip> chips, {required String me})`: `tagsNamingTracks` over the chips' tags; each named track becomes one entry whose `names` are its tags' moments with the name `me` for an `isMe` tag, else the chip's `buddyName`; a tag whose resolved name is empty is dropped, and a track left with no names is dropped.
   - `List<ExportedDiverMark> exportedDiverMarks(List<DetectedBox> marks, List<MediaPersonChip> chips, {required String me})`: `diverPillTags(marks, boxes)` over the chips that have a box, names resolved as above.
+  - `class ExportedDiverRead { const ExportedDiverRead({this.tracks = const [], this.marks = const []}); final List<ExportedDiverTrack> tracks; final List<ExportedDiverMark> marks; }`
+  - `Future<ExportedDiverRead> readExportedDivers({required bool video, required bool shown, required Future<String?> Function() peopleDetectorPath, required Future<List<MediaPersonChip>?> Function() chips, required Future<List<DiverTrack>?> Function() tracks, required Future<List<DetectedBox>?> Function() marks, required String me})`: with callbacks, as `resolveEnrichment` is, so it is tested without a `WidgetRef`. Nothing is read when `shown` is false; a video's tracks are read only with a diver model; any read that throws is logged and gives an empty read.
 - Produces, on `OverlaySources`: `final List<ExportedDiverTrack> diverTracks` (default `const []`), `final List<ExportedDiverMark> diverMarks` (default `const []`), `final LayerUnavailable? diverReason`, and `int get namedDiverCount => diverTracks.length + diverMarks.length`.
 
 - [ ] **Step 1: Write the failing tests**
   - `nearestInTime` picks the nearer, the earlier on a tie, and skips a null moment; the existing `nameAt` tests still pass unchanged.
   - `exportedDiverTracks`: a track a tag covers at its moment gives one entry named "Me" for an `isMe` tag and "Sam" for a buddy chip; an unnamed track gives none; a tag whose box covers no track (IoU under 0.5) gives none; two tags on one track give one entry with two moments, and `nameAt` returns the first name before their midpoint and the second after it; a buddy chip with an empty `buddyName` gives none.
   - `exportedDiverMarks`: a mark a tag covers gives one entry with its box and name; a tag covering no mark gives none; a chip with no box is ignored.
-  - `overlay_sources_test.dart`, following that file's existing provider overrides: a video with a stored track and a saved tag naming it reads `diverTracks.length == 1` and `diverReason == null`; with a tag only held in a sitting (not saved) it reads none and `noNamedDivers`; with `diverDetectionEnabled = false` (reset in `addTearDown`) it reads none; with an installed pack whose `peopleDetectorPath` is null the video reads none but a photo with a covered mark still reads one; a diver read that throws leaves `diverTracks` empty and the species and face read as before.
+  - `readExportedDivers`: a video's named track from the saved chips; a photo's named mark; with no diver model a video reads none (its tracks callback never runs) while a photo still reads its mark; with `shown` false nothing is read; a tracks read that throws gives an empty read. (`overlay_sources_test.dart` tests only pure helpers, so `readOverlaySources` itself stays untested there; it passes the saved `mediaPeopleChipsProvider` value, never a sitting's, and `shown: marineLifeLabelsShown && diverDetectionEnabled`.)
 - [ ] **Step 2: Run them to see them fail**
-  Run: `flutter test test/features/media/presentation/export/exported_diver_reading_test.dart test/features/media/presentation/export/overlay_sources_test.dart test/features/species_id/domain/video_diver_names_test.dart`
+  Run: `flutter test test/features/media/presentation/export/exported_diver_reading_test.dart test/features/species_id/domain/video_diver_names_test.dart`
   Expected: compile errors on the new names.
 - [ ] **Step 3: Implement.** `readOverlaySources` reads, through its existing `_readOnce`, `mediaPeopleChipsProvider(item.id)`, then `videoDiverTracksProvider(item.id)` (video, gated on `installedSpeciesPackProvider`'s `peopleDetectorPath`) or `diverMarksProvider(item.id)` (photo), inside its own try so a failure is logged and leaves the lists empty. `me` is `l10n.media_people_me`. `diverReason` is `diverLayerReason(namedDivers: ...)` when the flags allow, else `LayerUnavailable.noNamedDivers`.
 - [ ] **Step 4: Run the tests to see them pass** (same command).

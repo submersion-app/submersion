@@ -23262,6 +23262,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'أسماء الأنواع';
 
   @override
+  String get media_overlayExport_layerDivers => 'أسماء الغواصين';
+
+  @override
   String get media_overlayExport_size => 'حجم الطبقات';
 
   @override
@@ -23299,6 +23302,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'لم يُسمَّ أي نوع';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => 'لم يُسمَّ أي غواص';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count غواص مُسمّى',
+      many: '$count غواصًا مُسمّى',
+      few: '$count غواصين مُسمّين',
+      two: 'غواصان مُسمّيان',
+      one: '$count غواص مُسمّى',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
