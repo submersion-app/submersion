@@ -1985,12 +1985,26 @@ class SyncRepository {
     recordId: scope.encode(),
   );
 
-  /// Stores a peer's scope tombstone for relay. Unlike
-  /// [logDeletionIfMissing], a stored copy is replaced when the incoming
-  /// delete is newer: a later delete of the same scope covers every row the
-  /// earlier one did and more, so keeping the first copy would relay the
-  /// narrower one.
+  /// Stores a peer's scope tombstone for relay, the newest copy of it
+  /// ([relayNewestDeletion]): a later delete of the same scope covers every
+  /// row the earlier one did and more, so keeping the first copy would relay
+  /// the narrower one.
   Future<void> relayScopedDeletion({
+    required String recordId,
+    required int deletedAt,
+    String? originHlc,
+  }) => relayNewestDeletion(
+    entityType: EventScopeTombstone.entityType,
+    recordId: recordId,
+    deletedAt: deletedAt,
+    originHlc: originHlc,
+  );
+
+  /// Stores a peer's tombstone for relay. Unlike [logDeletionIfMissing], a
+  /// stored copy is replaced when the incoming delete is newer, for an id
+  /// that can be deleted more than once.
+  Future<void> relayNewestDeletion({
+    required String entityType,
     required String recordId,
     required int deletedAt,
     String? originHlc,
@@ -1998,8 +2012,7 @@ class SyncRepository {
     final existing =
         await (_db.select(_db.deletionLog)..where(
               (t) =>
-                  t.entityType.equals(EventScopeTombstone.entityType) &
-                  t.recordId.equals(recordId),
+                  t.entityType.equals(entityType) & t.recordId.equals(recordId),
             ))
             .get();
     if (existing.isNotEmpty) {
@@ -2009,7 +2022,7 @@ class SyncRepository {
       if (stored != null && incoming.compareTo(stored) <= 0) return;
     }
     await logDeletion(
-      entityType: EventScopeTombstone.entityType,
+      entityType: entityType,
       recordId: recordId,
       deletedAt: deletedAt,
       relayed: true,

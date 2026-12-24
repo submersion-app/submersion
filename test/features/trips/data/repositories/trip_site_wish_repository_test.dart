@@ -2,6 +2,7 @@ import 'package:drift/drift.dart' hide isNull, isNotNull;
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/trip_site_wish_identity.dart';
 import 'package:submersion/features/trips/data/repositories/trip_site_wish_repository.dart';
 import 'package:submersion/features/trips/domain/entities/trip_site_wish.dart';
 
@@ -110,7 +111,7 @@ void main() {
     );
   });
 
-  test('removes a wish and tombstones it', () async {
+  test('removes a wish and tombstones it and its shared id', () async {
     await repository.applyChanges('trip-1', const [], [
       wish('a', 'reef'),
       wish('b', 'wall'),
@@ -118,7 +119,54 @@ void main() {
     final loaded = await repository.getByTripId('trip-1');
     await repository.applyChanges('trip-1', loaded, [loaded.last]);
     expect((await repository.getByTripId('trip-1')).map((w) => w.id), ['b']);
-    expect(await tombstones(), ['a']);
+    expect(
+      await tombstones(),
+      unorderedEquals(['a', tripSiteWishId('trip-1', 'reef')]),
+    );
+  });
+
+  test(
+    'a site wished for again leaves no tombstone on its shared id',
+    () async {
+      final shared = tripSiteWishId('trip-1', 'reef');
+      await repository.applyChanges('trip-1', const [], [wish(shared, 'reef')]);
+      final loaded = await repository.getByTripId('trip-1');
+      await repository.applyChanges('trip-1', loaded, const []);
+      expect(await tombstones(), [shared]);
+
+      await repository.applyChanges('trip-1', const [], [wish(shared, 'reef')]);
+      expect(await tombstones(), isEmpty);
+      expect(await pendingIds(), contains(shared));
+    },
+  );
+
+  group('a wish a sync settled on another id while the page was open', () {
+    late List<TripSiteWish> loaded;
+
+    setUp(() async {
+      await repository.applyChanges('trip-1', const [], [wish('b', 'reef')]);
+      loaded = await repository.getByTripId('trip-1');
+      await db.customStatement("UPDATE trip_site_wishes SET id = 'a'");
+    });
+
+    test('still takes the tick', () async {
+      final ticked = DateTime(2026, 12, 4, 10);
+      await repository.applyChanges('trip-1', loaded, [
+        loaded.single.copyWith(checkedOffAt: () => ticked),
+      ]);
+      final stored = (await repository.getByTripId('trip-1')).single;
+      expect((stored.id, stored.checkedOffAt), ('a', ticked));
+      expect(await pendingIds(), contains('a'));
+    });
+
+    test('is still removed', () async {
+      await repository.applyChanges('trip-1', loaded, const []);
+      expect(await repository.getByTripId('trip-1'), isEmpty);
+      expect(
+        await tombstones(),
+        unorderedEquals(['a', 'b', tripSiteWishId('trip-1', 'reef')]),
+      );
+    });
   });
 
   test('an unchanged list writes nothing', () async {

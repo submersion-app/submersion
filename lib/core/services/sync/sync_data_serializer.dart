@@ -5874,9 +5874,9 @@ class SyncDataSerializer {
 
   /// Applies incoming `trip_site_wishes` rows.
   ///
-  /// A wish has its own uuid and a unique (trip, site) pair, so two devices
-  /// that each wish for the same site on a trip while apart mint two ids for
-  /// one pair. Both copies are settled into one: the lowest id survives, as
+  /// A wish has a unique (trip, site) pair and an id made from it, but a wish
+  /// stored before that id existed has a random one, so two devices can hold
+  /// two ids for one pair. Both copies are settled into one: the lowest id survives, as
   /// [_reconcileJunctionIds] rules for every junction, and it carries the
   /// tick of whichever copy changed last ([_settleWishes]), so a tick or
   /// untick made on either device outlives the copy it was made on. Both

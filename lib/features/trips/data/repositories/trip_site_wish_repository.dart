@@ -2,13 +2,11 @@ import 'package:drift/drift.dart';
 
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/core/database/trip_site_wish_identity.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/features/trips/domain/entities/trip_site_wish.dart';
-
-/// The sync entity of `trip_site_wishes`.
-const tripSiteWishEntity = 'tripSiteWishes';
 
 /// A trip's site wish list: the dive sites the diver wants to dive there.
 class TripSiteWishRepository {
@@ -47,6 +45,12 @@ class TripSiteWishRepository {
   /// and new ones added, keeping their ids. A new wish for a site the trip
   /// already has a stored wish for (another device's) is not added again,
   /// nor staged for sync. Answers whether any row changed.
+  ///
+  /// A sync since [loaded] was read may have settled a wish on another
+  /// device's copy, under that copy's id, so a tick or a removal goes to the
+  /// row the site has by now. A removal is logged under the wish's shared id
+  /// too ([tripSiteWishId]), which is how it reaches the copies other devices
+  /// made of the wish; while a wish for the site stands, none is kept there.
   Future<bool> applyChanges(
     String tripId,
     List<TripSiteWish> loaded,
@@ -55,9 +59,15 @@ class TripSiteWishRepository {
     try {
       final before = {for (final w in loaded) w.id: w};
       final after = {for (final w in current) w.id};
+      final removedSites = {
+        for (final w in loaded)
+          if (!after.contains(w.id)) w.siteId,
+      };
+      final stored = await getByTripId(tripId);
       final storedSites = {
-        for (final w in await getByTripId(tripId))
-          if (!before.containsKey(w.id) || after.contains(w.id)) w.siteId,
+        for (final w in stored)
+          if (after.contains(w.id) || !removedSites.contains(w.siteId))
+            w.siteId,
       };
       final added = [
         for (final w in current)
@@ -67,10 +77,12 @@ class TripSiteWishRepository {
         for (final w in current)
           if (before[w.id] case final was? when was != w) w,
       ];
-      final removed = [
-        for (final w in loaded)
-          if (!after.contains(w.id)) w.id,
-      ];
+      final storedIds = {for (final w in stored) w.siteId: w.id};
+      final wished = {for (final w in current) w.siteId};
+      final removed = {
+        for (final w in [...loaded, ...stored])
+          if (!after.contains(w.id) && removedSites.contains(w.siteId)) w.id,
+      };
       final now = DateTime.now().millisecondsSinceEpoch;
       // Removals first: a site taken off and wished for again in one save
       // frees its pair before the new wish claims it.
@@ -80,7 +92,11 @@ class TripSiteWishRepository {
         )..where((t) => t.id.isIn(removed))).go();
         await _syncRepository.logDeletions(
           entityType: tripSiteWishEntity,
-          recordIds: removed,
+          recordIds: {
+            ...removed,
+            for (final siteId in removedSites.difference(wished))
+              tripSiteWishId(tripId, siteId),
+          },
         );
       }
       var inserted = 0;
@@ -103,6 +119,10 @@ class TripSiteWishRepository {
             );
         if (row == null) continue;
         inserted++;
+        await _syncRepository.removeDeletion(
+          entityType: tripSiteWishEntity,
+          recordId: tripSiteWishId(tripId, w.siteId),
+        );
         await _syncRepository.markRecordPending(
           entityType: tripSiteWishEntity,
           recordId: w.id,
@@ -110,9 +130,10 @@ class TripSiteWishRepository {
         );
       }
       for (final w in changed) {
+        final id = storedIds[w.siteId] ?? w.id;
         await (_db.update(
           _db.tripSiteWishes,
-        )..where((t) => t.id.equals(w.id))).write(
+        )..where((t) => t.id.equals(id))).write(
           TripSiteWishesCompanion(
             checkedOffAt: Value(w.checkedOffAt?.millisecondsSinceEpoch),
             updatedAt: Value(now),
@@ -120,7 +141,7 @@ class TripSiteWishRepository {
         );
         await _syncRepository.markRecordPending(
           entityType: tripSiteWishEntity,
-          recordId: w.id,
+          recordId: id,
           localUpdatedAt: now,
         );
       }

@@ -12,6 +12,7 @@ import 'package:submersion/core/services/sync/changeset_log/sync_temp_files.dart
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/transmitter_label_tank_name_repair.dart';
 import 'package:submersion/core/database/engine_failure.dart';
+import 'package:submersion/core/database/trip_site_wish_identity.dart';
 import 'package:submersion/core/database/device_gear_heal.dart';
 import 'package:submersion/core/database/database.dart'
     show AppDatabase, SyncRecord, DeletionLogData;
@@ -72,6 +73,7 @@ import 'package:submersion/core/services/sync/legacy_wire_keys.dart';
 import 'package:submersion/core/services/sync/removed_cylinders_merge.dart';
 import 'package:submersion/core/services/sync/sync_record_overlay.dart';
 import 'package:submersion/core/services/sync/tag_fill_copy_merge.dart';
+import 'package:submersion/core/services/sync/trip_site_wish_deletions.dart';
 import 'package:submersion/core/services/sync/sync_initializer.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -3378,6 +3380,50 @@ class SyncService {
     }
   }
 
+  /// [deletions] of trip site wishes, read by the wish they remove rather
+  /// than by id alone ([wishDeletionsByPair]).
+  Future<List<SyncDeletion>> _wishDeletionsByPair(
+    List<SyncDeletion> deletions, {
+    required Set<String> pending,
+    required Set<String> contradicted,
+  }) async {
+    if (deletions.isEmpty) return deletions;
+    // Also those of a removal that turns out to be older than the wish.
+    for (final deletion in deletions) {
+      final clock = _parseHlc(deletion.hlc);
+      if (clock != null) SyncClock.instance.receive(clock);
+    }
+    final db = DatabaseService.instance.database;
+    return wishDeletionsByPair(
+      deletions,
+      held: await db.select(db.tripSiteWishes).get(),
+      pending: pending,
+      contradicted: contradicted,
+    );
+  }
+
+  /// Keeps an applied tombstone for the devices that read this one's log. A
+  /// wish's shared id is removed again each time its site is wished for
+  /// again, so there the newest removal counts; any other id is deleted once.
+  Future<void> _relayDeletion({
+    required String entityType,
+    required String recordId,
+    required int deletedAt,
+    required String? originHlc,
+  }) => entityType == tripSiteWishEntity
+      ? _syncRepository.relayNewestDeletion(
+          entityType: entityType,
+          recordId: recordId,
+          deletedAt: deletedAt,
+          originHlc: originHlc,
+        )
+      : _syncRepository.logDeletionIfMissing(
+          entityType: entityType,
+          recordId: recordId,
+          deletedAt: deletedAt,
+          originHlc: originHlc,
+        );
+
   Future<_MergeResult> _applyRemoteDeletions(
     Map<String, List<SyncDeletion>> deletions,
     int? lastSyncMs,
@@ -3401,7 +3447,15 @@ class SyncService {
 
     for (final entry in deletions.entries) {
       final entityType = entry.key;
-      for (final deletion in entry.value) {
+      final isWishes = entityType == tripSiteWishEntity;
+      final entityDeletions = isWishes
+          ? await _wishDeletionsByPair(
+              entry.value,
+              pending: pendingByEntity[entityType] ?? const {},
+              contradicted: contradictedByEntity[entityType] ?? const {},
+            )
+          : entry.value;
+      for (final deletion in entityDeletions) {
         final recordId = deletion.id;
         try {
           // One tombstone for a set of events (#1926): expanded here into
@@ -3508,7 +3562,10 @@ class SyncService {
               }
             }
           }
-          if (pendingByEntity[entityType]?.contains(recordId) == true) {
+          // A pending wish was already judged, by its clock
+          // (wishDeletionsByPair).
+          if (!isWishes &&
+              pendingByEntity[entityType]?.contains(recordId) == true) {
             continue;
           }
           if (contradictedByEntity[entityType]?.contains(recordId) == true) {
@@ -3542,7 +3599,7 @@ class SyncService {
               // Before the log: a log that fails is caught below, and the
               // delete still commits.
               _noteDeletedIdentification(entityType, local);
-              await _syncRepository.logDeletionIfMissing(
+              await _relayDeletion(
                 entityType: entityType,
                 recordId: recordId,
                 deletedAt: deletionTimestamp,
@@ -3619,7 +3676,7 @@ class SyncService {
 
           await _serializer.deleteRecord(entityType, recordId);
           _noteDeletedIdentification(entityType, local);
-          await _syncRepository.logDeletionIfMissing(
+          await _relayDeletion(
             entityType: entityType,
             recordId: recordId,
             deletedAt: deletionTimestamp,
@@ -4786,6 +4843,30 @@ class SyncService {
           }
         }
         if (droppedByParent) continue;
+
+        // A wish removed under its shared id is removed whatever id this
+        // copy has: one that lost to a lower id before the removal is still
+        // in the log of the device that made it, and nothing there cancels
+        // it. A copy changed after the removal brings the wish back.
+        if (entityType == tripSiteWishEntity) {
+          final sharedId = sharedIdOfOtherWish(record);
+          final deletedAt = selfTombstones[sharedId];
+          if (sharedId != null && deletedAt != null) {
+            if (!contradicted.contains(recordId) &&
+                !_outlivesDelete(
+                  copyClock: _ownClock(entityType, record),
+                  copyUpdatedAt: _extractUpdatedAtMillis(record),
+                  deleteClock: selfTombstoneClocks[sharedId],
+                  deletedAt: deletedAt,
+                )) {
+              continue;
+            }
+            await _syncRepository.removeDeletion(
+              entityType: entityType,
+              recordId: sharedId,
+            );
+          }
+        }
 
         // Local-deletion guard: if we deleted this record, a remote LIVE copy
         // must not resurrect it unless the remote edit is newer than our
