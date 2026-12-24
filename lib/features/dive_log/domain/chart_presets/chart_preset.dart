@@ -1,3 +1,4 @@
+import 'package:characters/characters.dart';
 import 'package:flutter/foundation.dart';
 
 import 'package:submersion/core/constants/app_enums.dart';
@@ -8,17 +9,20 @@ import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset_s
 /// columns read as a preset, so it has no row and this id is never stored.
 const kDefaultChartPresetId = 'default';
 
-/// The longest name a preset can have.
+/// The longest name a preset can have, in characters as a diver sees them
+/// (an emoji or an accented letter is one), which is how the name fields
+/// count their limit.
 const kChartPresetNameMaxLength = 40;
 
 /// [input] as a preset name: trimmed and cut to
-/// [kChartPresetNameMaxLength], or null when nothing is left.
+/// [kChartPresetNameMaxLength] characters, never inside one, or null when
+/// nothing is left.
 String? validChartPresetName(String input) {
   final trimmed = input.trim();
   if (trimmed.isEmpty) return null;
-  final runes = trimmed.runes;
-  if (runes.length <= kChartPresetNameMaxLength) return trimmed;
-  return String.fromCharCodes(runes.take(kChartPresetNameMaxLength)).trim();
+  final characters = trimmed.characters;
+  if (characters.length <= kChartPresetNameMaxLength) return trimmed;
+  return characters.take(kChartPresetNameMaxLength).toString().trim();
 }
 
 /// What a chart preset holds: every [ChartPresetSwitch], on or off, and the

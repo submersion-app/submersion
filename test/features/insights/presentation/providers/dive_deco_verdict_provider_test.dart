@@ -9,7 +9,9 @@ import 'package:submersion/core/database/local_cache_database.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
 import 'package:submersion/features/dive_log/domain/models/dive_filter_state.dart';
 import 'package:submersion/features/dive_log/presentation/providers/analysis_settings_provider.dart';
+import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/insights/data/repositories/insights_repository.dart';
 import 'package:submersion/features/insights/presentation/providers/dive_deco_verdict_provider.dart';
 import 'package:submersion/features/insights/presentation/providers/insights_providers.dart';
@@ -83,7 +85,11 @@ void main() {
     _FakeInsightsRepository repo,
     int Function() analyses,
   })
-  build(DecoSignalScan? scan, {List<int>? ndlCurve}) {
+  build(
+    DecoSignalScan? scan, {
+    List<int>? ndlCurve,
+    String Function(Ref ref)? ranOn,
+  }) {
     final repo = _FakeInsightsRepository(scan);
     var analyses = 0;
     final profile = rapidAscentProfile();
@@ -100,9 +106,9 @@ void main() {
             timestamps: profile.timestamps,
           ).copyWith(
             ndlCurve: ndlCurve ?? const [60],
-            inputsFingerprint: ref
-                .read(diverAnalysisSettingsProvider)
-                .fingerprint,
+            inputsFingerprint:
+                ranOn?.call(ref) ??
+                ref.read(diverAnalysisSettingsProvider).fingerprint,
           );
         }),
       ],
@@ -177,6 +183,49 @@ void main() {
       isFalse,
     );
   });
+
+  test(
+    'a source switched on the chart does not cost a dive its verdict',
+    () async {
+      // The analysis on screen runs on the chart's own sources, which carry
+      // over from dive to dive. The classification keeps no answer from it,
+      // but the dive's deco obligation does not depend on a source.
+      final t = build(
+        _scan(compute: {diveId: 7}),
+        ndlCurve: const [20, -1],
+        ranOn: (ref) => ref.read(analysisSettingsProvider).fingerprint,
+      );
+      addTearDown(t.container.listen(profileLegendProvider, (_, _) {}).close);
+      t.container
+          .read(profileLegendProvider.notifier)
+          .setNdlSource(MetricDataSource.calculated);
+      expect(
+        t.container.read(analysisSettingsProvider).fingerprint,
+        isNot(t.container.read(diverAnalysisSettingsProvider).fingerprint),
+      );
+
+      expect(
+        await t.container.read(diveDecoVerdictProvider(diveId).future),
+        isTrue,
+      );
+    },
+  );
+
+  test(
+    'an analysis run on other inputs than the chart\'s gives no verdict',
+    () async {
+      final t = build(
+        _scan(compute: {diveId: 7}),
+        ndlCurve: const [20, -1],
+        ranOn: (_) => 'some other settings',
+      );
+
+      expect(
+        await t.container.read(diveDecoVerdictProvider(diveId).future),
+        isNull,
+      );
+    },
+  );
 
   test(
     'the verdict is finished once begun, with nobody left listening',

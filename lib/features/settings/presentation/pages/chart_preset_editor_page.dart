@@ -13,6 +13,7 @@ import 'package:submersion/features/settings/presentation/pages/chart_presets_pa
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_rule_section.dart';
 import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_switch_groups.dart';
+import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_write_error.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The editor of one chart preset (issue #5504): its name, the rule that
@@ -39,8 +40,17 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
   /// so a switch does not flick back while its write lands.
   ChartPreset? _edited;
 
-  /// The id whose name the field was last filled with.
-  String? _nameFilledFor;
+  /// The text this page last put in the name field: the stored name, until
+  /// the diver types. Null before the field is first filled.
+  String? _nameFilled;
+
+  /// Whether the field holds something the diver typed. Only then is there
+  /// a name to save: a field left as the page filled it must never write,
+  /// or a rename made on another device since would be undone.
+  bool get _nameTyped => _name.text != _nameFilled;
+
+  /// A copy is being made, so a second tap on Duplicate makes no second one.
+  var _duplicating = false;
 
   /// The preset as last shown and where it is stored, kept for [dispose],
   /// where `ref` can no longer be read.
@@ -56,7 +66,7 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
     // here is. An empty one is dropped, and the old name kept.
     final shown = _shown;
     final name = validChartPresetName(_name.text);
-    if (shown != null && name != null && name != shown.name) {
+    if (_nameTyped && shown != null && name != null && name != shown.name) {
       _repository?.rename(shown.id, name).ignore();
     }
     _name.dispose();
@@ -72,6 +82,11 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
 
   bool _sameContent(ChartPreset a, ChartPreset b) =>
       a.name == b.name && a.values == b.values && a.rule == b.rule;
+
+  void _fillName(String name) {
+    _nameFilled = name;
+    if (_name.text != name) _name.text = name;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -106,8 +121,14 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
     ref.listen(chartPresetsProvider, (_, next) {
       final edited = _edited;
       final stored = _stored(next.value);
-      if (edited != null && stored != null && _sameContent(edited, stored)) {
-        setState(() => _edited = null);
+      if (stored == null) return;
+      final caughtUp = edited == null || _sameContent(edited, stored);
+      if (edited != null && caughtUp) setState(() => _edited = null);
+      // A name changed elsewhere (another device, through sync) reaches a
+      // field the diver has not typed in. One being typed is theirs to
+      // finish, and a write of this page's own is waited for first.
+      if (caughtUp && !_nameTyped && _nameFilled != stored.name) {
+        _fillName(stored.name);
       }
     });
     final stored = _stored(presets.value);
@@ -120,7 +141,10 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
                 child: Padding(
                   padding: const EdgeInsets.all(Spacing.s24),
                   child: Text(
-                    l10n.settings_chartPresets_editor_notFound,
+                    // A list that could not be read is not a preset gone.
+                    presets.hasError && !presets.hasValue
+                        ? '${l10n.common_label_error}: ${presets.error}'
+                        : l10n.settings_chartPresets_editor_notFound,
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -130,10 +154,7 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
     final preset = _edited ?? stored;
     _shown = preset;
     _repository = ref.read(chartPresetRepositoryProvider);
-    if (_nameFilledFor != preset.id) {
-      _nameFilledFor = preset.id;
-      _name.text = preset.name;
-    }
+    if (_nameFilled == null) _fillName(preset.name);
 
     return _scaffold(
       title: preset.name,
@@ -213,17 +234,17 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
   ChartPreset? get _latest =>
       _edited ?? _stored(ref.read(chartPresetsProvider).value);
 
-  /// Saves the name in the field. An empty one is refused: the field goes
+  /// Saves the name the diver typed. An empty one is refused: the field goes
   /// back to the name the preset has.
   Future<void> _rename() async {
     final current = _latest;
-    if (current == null) return;
+    if (current == null || !_nameTyped) return;
     final name = validChartPresetName(_name.text);
     if (name == null || name == current.name) {
-      _name.text = current.name;
+      _fillName(current.name);
       return;
     }
-    _name.text = name;
+    _fillName(name);
     final repository = ref.read(chartPresetRepositoryProvider);
     final renamed = current.copyWith(name: name);
     setState(() => _edited = renamed);
@@ -232,7 +253,7 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
     } catch (error) {
       _writeFailed(renamed, error);
       // The field goes back to the name that is stored.
-      if (mounted) _name.text = _latest?.name ?? current.name;
+      if (mounted) _fillName(_latest?.name ?? current.name);
       return;
     }
     // The page may have been left while the write ran.
@@ -246,6 +267,9 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
     final current = _latest;
     if (current == null) return;
     final next = change(current);
+    // A tap on the choice already selected changes nothing, and writing it
+    // anyway would queue the preset for sync with a newer clock.
+    if (_sameContent(next, current)) return;
     final repository = ref.read(chartPresetRepositoryProvider);
     setState(() => _edited = next);
     try {
@@ -267,38 +291,45 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
   void _writeFailed(ChartPreset attempted, Object error) {
     if (!mounted) return;
     if (identical(_edited, attempted)) setState(() => _edited = null);
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        SnackBar(
-          content: Text('${context.l10n.common_label_error}: $error'),
-          backgroundColor: Theme.of(context).colorScheme.error,
-        ),
-      );
+    ChartPresetWriteError.of(context).show(error);
   }
 
   /// Makes a copy named after [preset] ("Tech CCR copy") directly after it,
   /// with the same values and no rule, and opens it in place of this page.
   Future<void> _duplicate(ChartPreset preset) async {
+    if (_duplicating) return;
+    _duplicating = true;
     final l10n = context.l10n;
-    // The copy's name keeps the word that marks it as one, within the limit.
+    final failure = ChartPresetWriteError.of(context);
+    // The copy's name keeps the word that marks it as one, within the limit,
+    // which counts characters as the diver sees them.
     final suffix = l10n.settings_chartPresets_editor_copyName('').trim();
-    final room = kChartPresetNameMaxLength - suffix.length - 1;
-    final base = preset.name.runes.length <= room
+    final room = kChartPresetNameMaxLength - suffix.characters.length - 1;
+    final base = preset.name.characters.length <= room
         ? preset.name
-        : String.fromCharCodes(preset.name.runes.take(room)).trim();
-    final copy = await ref
-        .read(chartPresetRepositoryProvider)
-        .create(
-          diverId: preset.diverId,
-          name:
-              validChartPresetName(
-                l10n.settings_chartPresets_editor_copyName(base),
-              ) ??
-              preset.name,
-          values: preset.values,
-          afterId: preset.id,
-        );
+        : preset.name.characters.take(room).toString().trim();
+    final ChartPreset copy;
+    try {
+      copy = await ref
+          .read(chartPresetRepositoryProvider)
+          .create(
+            diverId: preset.diverId,
+            name:
+                validChartPresetName(
+                  l10n.settings_chartPresets_editor_copyName(base),
+                ) ??
+                preset.name,
+            values: preset.values,
+            afterId: preset.id,
+          );
+    } catch (error) {
+      // No copy was made: the page stays, and Duplicate works again.
+      _duplicating = false;
+      failure.show(error);
+      return;
+    }
+    // Left set: this page is replaced by the copy's, and a tap that lands
+    // before it is must not make another.
     if (!mounted) return;
     ref.invalidate(chartPresetsProvider);
     context.pushReplacement(chartPresetEditorLocation(copy.id));

@@ -207,6 +207,59 @@ void main() {
     expect(names, ['Tech CCR', 'Reef', 'Mine']);
   });
 
+  testWidgets('a delete that fails keeps the row and says why', (tester) async {
+    final repo = await open(tester, presets: _three);
+    repo.fail = StateError('disk full');
+
+    await tester.tap(
+      find.descendant(
+        of: find.widgetWithText(ChartPresetTile, 'Reef'),
+        matching: find.byTooltip('Delete preset'),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(find.widgetWithText(ChartPresetTile, 'Reef'), findsOneWidget);
+    expect(find.text('Reef deleted'), findsNothing);
+    expect(find.textContaining('disk full'), findsOneWidget);
+  });
+
+  testWidgets('an Undo that fails says why', (tester) async {
+    final repo = await open(tester, presets: _three);
+    await tester.tap(
+      find.descendant(
+        of: find.widgetWithText(ChartPresetTile, 'Reef'),
+        matching: find.byTooltip('Delete preset'),
+      ),
+    );
+    await tester.pumpAndSettle();
+    repo.fail = StateError('disk full');
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(repo.restored, isEmpty);
+    expect(find.textContaining('disk full'), findsOneWidget);
+  });
+
+  testWidgets('an add that fails says why', (tester) async {
+    final repo = await open(tester);
+    repo.fail = StateError('disk full');
+
+    await tester.tap(find.text('Add preset'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'Cave');
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(repo.presets, isEmpty);
+    expect(find.textContaining('disk full'), findsOneWidget);
+    expect(find.textContaining('editor'), findsNothing);
+  });
+
   testWidgets('Add refuses an empty name', (tester) async {
     final repo = await open(tester);
 

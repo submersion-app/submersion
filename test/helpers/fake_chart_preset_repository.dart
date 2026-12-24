@@ -10,6 +10,9 @@ class FakeChartPresetRepository implements ChartPresetRepository {
   List<ChartPreset> presets;
   final reorders = <List<String>>[];
   final restored = <ChartPreset>[];
+
+  /// How many times a preset's config was written.
+  var configWrites = 0;
   var _nextId = 1;
 
   /// When set, every write waits for it before it lands.
@@ -82,6 +85,7 @@ class FakeChartPresetRepository implements ChartPresetRepository {
     Map<String, dynamic> raw = const {},
   }) async {
     await _gate();
+    configWrites++;
     presets = [
       for (final preset in presets)
         preset.id == id
@@ -103,11 +107,13 @@ class FakeChartPresetRepository implements ChartPresetRepository {
 
   @override
   Future<void> delete(String id) async {
+    await _gate();
     presets = presets.where((preset) => preset.id != id).toList();
   }
 
   @override
   Future<void> restore(ChartPreset preset) async {
+    await _gate();
     restored.add(preset);
     final list = [...presets, preset]
       ..sort((a, b) => a.sortOrder.compareTo(b.sortOrder));

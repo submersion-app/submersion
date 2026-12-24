@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_log/presentation/chart_presets/chart_pr
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_name_dialog.dart';
 import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_tile.dart';
+import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_write_error.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/fab_clearance.dart';
 
@@ -133,21 +134,15 @@ class _ChartPresetsPageState extends ConsumerState<ChartPresetsPage> {
     // is drawn back in its old place until the write lands.
     setState(() => _droppedOrder = orderedIds);
     final repository = ref.read(chartPresetRepositoryProvider);
-    final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
+    final failure = ChartPresetWriteError.of(context);
     try {
+      final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
       if (diverId != null) await repository.reorder(diverId, orderedIds);
     } catch (error) {
       // Not stored: the list goes back to the order that is, and says why.
       if (!mounted) return;
       setState(() => _droppedOrder = null);
-      ScaffoldMessenger.of(context)
-        ..hideCurrentSnackBar()
-        ..showSnackBar(
-          SnackBar(
-            content: Text('${context.l10n.common_label_error}: $error'),
-            backgroundColor: Theme.of(context).colorScheme.error,
-          ),
-        );
+      failure.show(error);
       return;
     }
     // The reload ends the dropped order: it arrives in that order, or, with
@@ -164,15 +159,23 @@ class _ChartPresetsPageState extends ConsumerState<ChartPresetsPage> {
       confirmLabel: context.l10n.common_action_add,
     );
     if (name == null || !mounted) return;
-    final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
-    if (diverId == null || !mounted) return;
-    final created = await ref
-        .read(chartPresetRepositoryProvider)
-        .create(
-          diverId: diverId,
-          name: name,
-          values: ref.read(defaultChartPresetValuesProvider),
-        );
+    final failure = ChartPresetWriteError.of(context);
+    final ChartPreset created;
+    try {
+      final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
+      if (diverId == null || !mounted) return;
+      created = await ref
+          .read(chartPresetRepositoryProvider)
+          .create(
+            diverId: diverId,
+            name: name,
+            values: ref.read(defaultChartPresetValuesProvider),
+          );
+    } catch (error) {
+      // Nothing was added: the list stays as it is, and says why.
+      failure.show(error);
+      return;
+    }
     if (!mounted) return;
     ref.invalidate(chartPresetsProvider);
     await context.push(chartPresetEditorLocation(created.id));
@@ -185,7 +188,15 @@ class _ChartPresetsPageState extends ConsumerState<ChartPresetsPage> {
     // Read through the container, not this page's ref: the snack bar
     // outlives the page, so Undo can be tapped after the diver leaves it.
     final container = ProviderScope.containerOf(context, listen: false);
-    await ref.read(chartPresetRepositoryProvider).delete(preset.id);
+    // Made now: the page may be gone when a write fails.
+    final failure = ChartPresetWriteError.of(context);
+    try {
+      await ref.read(chartPresetRepositoryProvider).delete(preset.id);
+    } catch (error) {
+      // Not deleted: the row stays, and the diver is told why.
+      failure.show(error);
+      return;
+    }
     // Through the container: the page may have been left meanwhile.
     container.invalidate(chartPresetsProvider);
     messenger
@@ -201,13 +212,19 @@ class _ChartPresetsPageState extends ConsumerState<ChartPresetsPage> {
               // The preset belongs to the diver who deleted it: an Undo
               // tapped after a switch to another profile must not put it in
               // front of them.
-              final active = await container.read(
-                validatedCurrentDiverIdProvider.future,
-              );
-              if (active != preset.diverId) return;
-              await container
-                  .read(chartPresetRepositoryProvider)
-                  .restore(preset);
+              try {
+                final active = await container.read(
+                  validatedCurrentDiverIdProvider.future,
+                );
+                if (active != preset.diverId) return;
+                await container
+                    .read(chartPresetRepositoryProvider)
+                    .restore(preset);
+              } catch (error) {
+                // Not put back: the snack bar has closed, so say so.
+                failure.show(error);
+                return;
+              }
               container.invalidate(chartPresetsProvider);
             },
           ),

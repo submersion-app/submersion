@@ -4,8 +4,8 @@ import 'package:flutter/scheduler.dart';
 import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_gate.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_title.dart';
-import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_log/presentation/utils/chart_drag_crossing.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -338,14 +338,12 @@ class _DiveProfilePanelContentState
     );
 
     // Profile markers (same as dive detail page)
-    // The chart's own switches, which the chart preset in effect sets
-    // (issue #5504); both seed from the diver's defaults.
-    final showMaxDepthMarker = ref.watch(
-      profileLegendProvider.select((s) => s.showMaxDepthMarker),
-    );
-    final showPressureThresholdMarkers = ref.watch(
-      profileLegendProvider.select((s) => s.showPressureMarkers),
-    );
+    // Both markers are on offer wherever the chart picks presets (issue
+    // #5504). Whether each is drawn is the chart state's own switch, which
+    // the chart reads itself, so one switched off there can be switched
+    // back on.
+    final showMaxDepthMarker = watchChartOffersMarkers(ref);
+    final showPressureThresholdMarkers = showMaxDepthMarker;
     final markers = <ProfileMarker>[];
     if (chartProfile.isNotEmpty) {
       if (showMaxDepthMarker && analysis != null) {

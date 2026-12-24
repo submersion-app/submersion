@@ -13,6 +13,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/source_profile.dart';
 import 'package:submersion/features/dive_log/domain/services/source_name_resolver.dart';
 import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_gate.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/dive_log/presentation/info/dive_profile_info.dart';
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_event.dart';
@@ -292,14 +293,12 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
     final tooltipFollowsCursor = ref.watch(
       profileLegendProvider.select((s) => s.tooltipFollowsCursor),
     );
-    // The chart's own switches, which the chart preset in effect sets
-    // (issue #5504); both seed from the diver's defaults.
-    final showMaxDepthMarker = ref.watch(
-      profileLegendProvider.select((s) => s.showMaxDepthMarker),
-    );
-    final showPressureThresholdMarkers = ref.watch(
-      profileLegendProvider.select((s) => s.showPressureMarkers),
-    );
+    // Both markers are on offer wherever the chart picks presets (issue
+    // #5504). Whether each is drawn is the chart state's own switch, which
+    // the chart reads itself, so one switched off there can be switched
+    // back on.
+    final showMaxDepthMarker = watchChartOffersMarkers(ref);
+    final showPressureThresholdMarkers = showMaxDepthMarker;
     final photoMedia =
         ref.watch(mediaForDiveProvider(widget.diveId)).value ?? const [];
 

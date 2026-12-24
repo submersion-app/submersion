@@ -33,7 +33,8 @@ mixin _ProfileLegendPresets on _$ProfileLegend {
 
   /// [base] with the stored values of the preset in effect, which is what a
   /// freshly built or reset chart state starts from. A wait in progress
-  /// carries on: the result is held and its masked form returned.
+  /// carries on, with the result held and its masked form returned, unless
+  /// its answer is already in.
   ProfileLegendState _seededWithPresetInEffect(ProfileLegendState base) {
     final named = _loadedPresets;
     // A rebuild closed every subscription the last build made.
@@ -50,8 +51,21 @@ mixin _ProfileLegendPresets on _$ProfileLegend {
     );
     final pending = _presets.pending;
     if (pending == null) return seeded;
+    // A notifier due a rebuild has its listeners paused until it runs, so a
+    // verdict or a preset list that landed in between told nobody. The dive
+    // is resolved again here: listening afresh alone would wait for a change
+    // that already happened.
+    final resolution = _resolution(pending, named);
+    if (resolution is ChartPresetResolved && named != null) {
+      _closeVerdictSubscription();
+      _presets
+        ..pending = null
+        ..held = null;
+      final changed = resolution.presetId != _presets.calledFor;
+      _presets.calledFor = resolution.presetId;
+      return changed ? _loaded(base, resolution.presetId, named) : seeded;
+    }
     _presets.held = seeded;
-    if (_presets.pendingOnVerdict) _listenForVerdict(pending);
     return legendMaskedForPending(seeded);
   }
 
@@ -206,8 +220,14 @@ mixin _ProfileLegendPresets on _$ProfileLegend {
   void _pendingMoved() {
     final facts = _presets.pending;
     if (facts == null) return;
-    if (_resolution(facts, _loadedPresets) is! ChartPresetResolved) return;
-    _apply(facts, _withoutPending());
+    final named = _loadedPresets;
+    if (_resolution(facts, named) is! ChartPresetResolved) return;
+    // A preset loaded here takes its stored values as they are now. One
+    // left in place got the held switches back, and its stored values may
+    // have changed while the chart waited.
+    if (!_apply(facts, _withoutPending()) && named != null) {
+      _followStoredValues(named);
+    }
   }
 
   /// Ends any wait and returns the chart state with the held switches put
@@ -243,16 +263,21 @@ mixin _ProfileLegendPresets on _$ProfileLegend {
   /// Settings, a sync, another diver becoming active, or a save from this
   /// chart.
   void _storedPresetsChanged() {
+    final named = _loadedPresets;
+    // Noted before anything else, a wait included: a list change that
+    // arrives during one must not read as a rule change the next time.
+    var rulesChanged = false;
+    if (named != null) {
+      final signature = chartPresetRulesSignature(named);
+      rulesChanged = signature != _presets.rulesSignature;
+      _presets.rulesSignature = signature;
+    }
     if (_presets.pending != null) {
       _pendingMoved();
       return;
     }
-    final named = _loadedPresets;
     if (named == null) return;
 
-    final signature = chartPresetRulesSignature(named);
-    final rulesChanged = signature != _presets.rulesSignature;
-    _presets.rulesSignature = signature;
     final inEffectGone = !_presetExists(state.presetId, named);
     if (rulesChanged || inEffectGone) {
       // The rules, the order or the preset in effect itself moved: the dive
@@ -266,10 +291,14 @@ mixin _ProfileLegendPresets on _$ProfileLegend {
       }
     }
 
-    // The stored values of the preset in effect: a change to them resets the
-    // chart to them, as a change to a default always has. A change that
-    // only brings them to what the chart already shows is this chart's own
-    // save, which must reset nothing.
+    _followStoredValues(named);
+  }
+
+  /// Follows the stored values of the preset in effect: a change to them
+  /// resets the chart to them, as a change to a default always has. A
+  /// change that only brings them to what the chart already shows is this
+  /// chart's own save, which must reset nothing.
+  void _followStoredValues(List<ChartPreset> named) {
     final stored = storedChartPresetValues(
       state.presetId,
       named,

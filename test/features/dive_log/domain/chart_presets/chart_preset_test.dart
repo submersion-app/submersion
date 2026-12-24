@@ -74,6 +74,26 @@ void main() {
     test('a name longer than 40 characters is cut to 40', () {
       expect(validChartPresetName('x' * 50), 'x' * 40);
     });
+
+    // One family emoji is one character on screen, and to the name fields'
+    // limit, but seven code points.
+    final family = String.fromCharCodes([
+      0x1F468,
+      0x200D,
+      0x1F469,
+      0x200D,
+      0x1F467,
+      0x200D,
+      0x1F466,
+    ]);
+
+    test('40 characters of several code points each are kept whole', () {
+      expect(validChartPresetName(family * 40), family * 40);
+    });
+
+    test('the cut falls between characters, never inside one', () {
+      expect(validChartPresetName(family * 41), family * 40);
+    });
   });
 
   group('ChartPresetRule', () {

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_gate.dart';
-import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/species_profile_providers.dart';
 import 'package:submersion/features/pop_out/presentation/widgets/pop_out_cursor_bridge.dart';
 import 'package:submersion/features/dive_log/presentation/utils/chart_drag_crossing.dart';
@@ -214,14 +214,12 @@ class DiveProfileChartHost extends ConsumerWidget {
       )).select((a) => a.value),
     );
 
-    // The chart's own switches, which the chart preset in effect sets
-    // (issue #5504); both seed from the diver's defaults.
-    final showMaxDepthMarker = ref.watch(
-      profileLegendProvider.select((s) => s.showMaxDepthMarker),
-    );
-    final showPressureThresholdMarkers = ref.watch(
-      profileLegendProvider.select((s) => s.showPressureMarkers),
-    );
+    // Both markers are on offer wherever the chart picks presets (issue
+    // #5504). Whether each is drawn is the chart state's own switch, which
+    // the chart reads itself, so one switched off there can be switched
+    // back on.
+    final showMaxDepthMarker = watchChartOffersMarkers(ref);
+    final showPressureThresholdMarkers = showMaxDepthMarker;
 
     final storedSwitches = ref.watch(
       gasSwitchesProvider(diveId).select((a) => a.value),

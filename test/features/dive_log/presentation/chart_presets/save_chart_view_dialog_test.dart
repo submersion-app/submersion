@@ -145,6 +145,18 @@ void main() {
     expect(find.byType(AlertDialog), findsNothing);
   });
 
+  testWidgets('Enter pressed twice saves one preset', (tester) async {
+    final t = await harness(tester);
+
+    await openDialog(tester);
+    await tester.enterText(find.byType(TextField), 'Wreck');
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.testTextInput.receiveAction(TextInputAction.done);
+    await tester.pumpAndSettle();
+
+    expect(t.repo.presets.map((p) => p.name), ['Wreck']);
+  });
+
   testWidgets('with no diver to save for it closes and saves nothing', (
     tester,
   ) async {

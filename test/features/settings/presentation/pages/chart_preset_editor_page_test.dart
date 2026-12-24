@@ -63,6 +63,7 @@ void main() {
     List<ChartPreset> presets = const [],
     AppSettings settings = const AppSettings(),
     Size size = const Size(800, 5200),
+    Object? listError,
   }) async {
     tester.view.devicePixelRatio = 1;
     tester.view.physicalSize = size;
@@ -94,7 +95,9 @@ void main() {
           validatedCurrentDiverIdProvider.overrideWith((ref) async => 'me'),
           chartPresetRepositoryProvider.overrideWithValue(repo),
           chartPresetsProvider.overrideWith(
-            (ref) => repo.getAll('me', builtIn: builtInChartPresetValues),
+            (ref) => listError != null
+                ? Future.error(listError)
+                : repo.getAll('me', builtIn: builtInChartPresetValues),
           ),
         ],
         child: MaterialApp.router(
@@ -117,6 +120,23 @@ void main() {
 
   bool isOn(WidgetTester tester, ChartPresetSwitch s) =>
       tester.widget<SwitchListTile>(switchFor(s)).value;
+
+  /// Another device renamed the preset [id] and the sync has landed.
+  Future<void> renameElsewhere(
+    WidgetTester tester,
+    _Opened t,
+    String id,
+    String name,
+  ) async {
+    t.repo.presets = [
+      for (final preset in t.repo.presets)
+        preset.id == id ? preset.copyWith(name: name) : preset,
+    ];
+    ProviderScope.containerOf(
+      tester.element(find.byType(ChartPresetEditorPage)),
+    ).invalidate(chartPresetsProvider);
+    await tester.pumpAndSettle();
+  }
 
   group('Default', () {
     testWidgets('has no name, rule or Duplicate', (tester) async {
@@ -405,6 +425,69 @@ void main() {
       expect(t.repo.presets.single.name, 'Tech CCR');
     });
 
+    testWidgets('a rename made on another device shows in the name field', (
+      tester,
+    ) async {
+      final t = await open(tester, 'a', presets: [tech]);
+
+      await renameElsewhere(tester, t, 'a', 'Tech OC');
+
+      expect(find.widgetWithText(AppBar, 'Tech OC'), findsOneWidget);
+      expect(find.widgetWithText(TextField, 'Tech OC'), findsOneWidget);
+    });
+
+    testWidgets('leaving after a rename made on another device keeps it', (
+      tester,
+    ) async {
+      final t = await open(tester, 'a', presets: [tech]);
+      await renameElsewhere(tester, t, 'a', 'Tech OC');
+
+      t.router.pop();
+      await tester.pumpAndSettle();
+
+      expect(t.repo.presets.single.name, 'Tech OC');
+    });
+
+    testWidgets('a name being typed is kept through a rename made elsewhere', (
+      tester,
+    ) async {
+      final t = await open(tester, 'a', presets: [tech]);
+      await tester.enterText(find.byType(TextField), 'Trimix');
+
+      await renameElsewhere(tester, t, 'a', 'Tech OC');
+      expect(find.widgetWithText(TextField, 'Trimix'), findsOneWidget);
+
+      t.router.pop();
+      await tester.pumpAndSettle();
+      expect(t.repo.presets.single.name, 'Trimix');
+    });
+
+    testWidgets('a stored name over the limit is left alone by a visit', (
+      tester,
+    ) async {
+      // A later version may allow more: opening the preset must not cut it.
+      final long = 'W' * 45;
+      final t = await open(tester, 'a', presets: [_preset('a', long)]);
+
+      t.router.pop();
+      await tester.pumpAndSettle();
+
+      expect(t.repo.presets.single.name, long);
+    });
+
+    testWidgets('tapping the choice already selected writes nothing', (
+      tester,
+    ) async {
+      final t = await open(tester, 'a', presets: [tech]);
+
+      // Helium is "Any" on this preset, and so is deco.
+      await tester.tap(find.widgetWithText(ChoiceChip, 'Any').first);
+      await tester.pumpAndSettle();
+
+      expect(t.repo.configWrites, 0);
+      expect(t.repo.presets.single.rule, tech.rule);
+    });
+
     testWidgets('a mode chip writes the rule at once', (tester) async {
       final t = await open(tester, 'a', presets: [tech]);
 
@@ -596,6 +679,51 @@ void main() {
       expect(t.repo.presets[1].name.length, lessThanOrEqualTo(40));
       expect(t.repo.presets[1].name, endsWith('copy'));
     });
+
+    testWidgets('a duplicate of an emoji name keeps whole characters', (
+      tester,
+    ) async {
+      // One family emoji is one character on screen and seven code points.
+      final family = String.fromCharCodes([
+        0x1F468,
+        0x200D,
+        0x1F469,
+        0x200D,
+        0x1F467,
+        0x200D,
+        0x1F466,
+      ]);
+      final t = await open(tester, 'a', presets: [_preset('a', family * 38)]);
+
+      await tester.tap(find.byTooltip('Duplicate'));
+      await tester.pumpAndSettle();
+
+      // Forty characters in all: 35 whole emoji, a space and "copy".
+      expect(t.repo.presets[1].name, '${family * 35} copy');
+    });
+
+    testWidgets('Duplicate tapped twice makes one copy', (tester) async {
+      final t = await open(tester, 'a', presets: [tech]);
+
+      await tester.tap(find.byTooltip('Duplicate'));
+      await tester.tap(find.byTooltip('Duplicate'), warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(t.repo.presets.map((p) => p.name), ['Tech CCR', 'Tech CCR copy']);
+    });
+
+    testWidgets('a duplicate that fails to save says why', (tester) async {
+      final t = await open(tester, 'a', presets: [tech]);
+      t.repo.fail = StateError('disk full');
+
+      await tester.tap(find.byTooltip('Duplicate'));
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(t.repo.presets, hasLength(1));
+      expect(find.textContaining('disk full'), findsOneWidget);
+      expect(find.widgetWithText(AppBar, 'Tech CCR'), findsOneWidget);
+    });
   });
 
   testWidgets('a preset that is gone says so and offers the way back', (
@@ -605,6 +733,14 @@ void main() {
 
     expect(find.text('This preset no longer exists.'), findsOneWidget);
     expect(find.byType(SwitchListTile), findsNothing);
+  });
+
+  testWidgets('a list that fails to load says why, not that the preset is '
+      'gone', (tester) async {
+    await open(tester, 'a', listError: StateError('no diver'));
+
+    expect(find.textContaining('no diver'), findsOneWidget);
+    expect(find.text('This preset no longer exists.'), findsNothing);
   });
 
   for (final size in [const Size(360, 5600), const Size(1280, 5200)]) {

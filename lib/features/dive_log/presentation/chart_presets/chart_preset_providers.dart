@@ -50,3 +50,12 @@ enum ChartPresetSurface {
 final chartPresetSurfaceProvider = Provider<ChartPresetSurface>(
   (ref) => ChartPresetSurface.full,
 );
+
+/// Whether the chart in [ref]'s scope offers the max depth and pressure
+/// threshold markers: it is handed them, and its chart options list their
+/// rows, whenever the dive has them. Whether they are drawn is the chart
+/// state's own switches, which a preset sets, so a marker switched off on
+/// the chart is still there to switch back on. A chart that keeps its own
+/// fixed lines ([ChartPresetSurface.none]) offers neither.
+bool watchChartOffersMarkers(WidgetRef ref) =>
+    ref.watch(chartPresetSurfaceProvider) != ChartPresetSurface.none;
