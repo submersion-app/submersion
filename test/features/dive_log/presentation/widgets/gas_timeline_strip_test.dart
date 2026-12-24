@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/features/dive_log/data/services/gas_usage_segments_service.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_timeline_strip.dart';
@@ -112,6 +113,31 @@ void main() {
         find.byWidgetPredicate((w) => w is Tooltip && w.message == 'EAN50'),
         findsOneWidget,
       );
+    });
+
+    testWidgets('its popups take the dark chart tooltip colours, not the '
+        'near-white Material default (#6068)', (tester) async {
+      await tester.pumpWidget(
+        _strip([
+          _seg(start: 0, end: 1500, o2: 21, label: 'Air'),
+          _seg(start: 1500, end: 3000, o2: 50, label: 'EAN50'),
+        ], 3000),
+      );
+
+      final tooltips = tester
+          .widgetList<Tooltip>(find.byType(Tooltip))
+          .toList();
+      expect(tooltips, hasLength(2));
+      for (final tooltip in tooltips) {
+        final decoration = tooltip.decoration as BoxDecoration?;
+        expect(decoration?.color, ChartTooltipColors.background);
+        expect(
+          (decoration?.border as Border?)?.top.color,
+          ChartTooltipColors.outline,
+        );
+        expect(tooltip.textStyle?.color, ChartTooltipColors.text);
+        expect(tooltip.waitDuration, const Duration(milliseconds: 400));
+      }
     });
 
     testWidgets('shows label text for a wide segment', (tester) async {

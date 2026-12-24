@@ -2355,6 +2355,11 @@ class SyncService {
           // After its parents: the trip, the diver and the centre (v414,
           // issue #5286).
           (type: 'tripCosts', records: data.tripCosts, hasUpdatedAt: true),
+          (
+            type: 'tripCostDives',
+            records: data.tripCostDives,
+            hasUpdatedAt: false,
+          ),
           (type: 'diveTanks', records: data.diveTanks, hasUpdatedAt: false),
           (type: 'diveWeights', records: data.diveWeights, hasUpdatedAt: false),
           (
@@ -3745,6 +3750,7 @@ class SyncService {
     'tripSiteWishes': true,
     'siteTypeDiveTypes': true,
     'tripCosts': true,
+    'tripCostDives': false,
     'tripCylinders': true,
     'tripCylinderEvents': true,
     'checklistTemplates': true,
@@ -4450,6 +4456,11 @@ class SyncService {
       (field: 'tripId', parent: 'trips', nullable: false),
       (field: 'diverId', parent: 'divers', nullable: false),
       (field: 'diveCenterId', parent: 'diveCenters', nullable: true),
+      (field: 'courseId', parent: 'courses', nullable: true),
+    ],
+    'tripCostDives': [
+      (field: 'tripCostId', parent: 'tripCosts', nullable: false),
+      (field: 'diveId', parent: 'dives', nullable: false),
     ],
     'tripCylinders': [
       (field: 'tripId', parent: 'trips', nullable: false),

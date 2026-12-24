@@ -62,4 +62,68 @@ void main() {
     expect(data.sources.firstWhere((s) => s.amount == 45).diveId, 'own');
     expect(data.loggedDivesByTrip['t1'], 2);
   });
+
+  group('a dive on a cost line', () {
+    Future<void> package(String status) async {
+      await db.customStatement(
+        'INSERT INTO trip_costs (id, trip_id, diver_id, kind, quantity, '
+        'unit_amount, currency, status, dives_each, created_at, updated_at) '
+        "VALUES ('boats', 't1', 'd1', 'divePackage', 4, 121.8, 'EUR', "
+        "'$status', 2, 0, 0)",
+      );
+      await db.customStatement(
+        'INSERT INTO trip_cost_dives (id, trip_cost_id, dive_id, created_at) '
+        "VALUES ('l1', 'boats', 'on', 0), ('l2', 'boats', 'plain', 0)",
+      );
+    }
+
+    setUp(() async {
+      await dive('on', cost: 60.9);
+      await dive('plain');
+      await dive('off', cost: 45);
+    });
+
+    test('is not a second source once the line is paid', () async {
+      await package('paid');
+      final data = await DiveSpendingRepository().load('d1');
+      expect(
+        {for (final s in data.sources) s.diveId: s.amount},
+        {null: closeTo(487.2, 1e-9), 'off': 45},
+      );
+      final line = data.sources.firstWhere((s) => s.diveId == null);
+      expect(line.divesCovered, 8);
+      expect(line.lineDiveIds, unorderedEquals(['on', 'plain']));
+    });
+
+    test('still counts its own cost while the line is planned', () async {
+      await package('planned');
+      final data = await DiveSpendingRepository().load('d1');
+      expect(
+        {for (final s in data.sources) s.diveId: s.amount},
+        {'on': 60.9, 'off': 45},
+      );
+    });
+
+    test('counts its own cost again once it leaves the trip', () async {
+      await package('paid');
+      await db.customStatement(
+        "UPDATE dives SET trip_id = NULL WHERE id = 'on'",
+      );
+      final data = await DiveSpendingRepository().load('d1');
+      expect(data.sources.map((s) => s.diveId), contains('on'));
+      expect(data.sources.firstWhere((s) => s.diveId == null).lineDiveIds, [
+        'plain',
+      ]);
+    });
+
+    test('ticks the report when it is put on or taken off', () async {
+      await package('paid');
+      final tick = expectLater(
+        DiveSpendingRepository().watchChanges(),
+        emits(anything),
+      );
+      await db.delete(db.tripCostDives).go();
+      await tick;
+    });
+  });
 }

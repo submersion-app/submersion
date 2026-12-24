@@ -5,6 +5,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/services/database_file_turn.dart';
 import 'package:submersion/core/services/security/database_encryption_migrator.dart';
 import 'package:submersion/core/services/security/database_security_key_store.dart';
 import 'package:submersion/core/services/security/database_security_service.dart';
@@ -243,6 +244,30 @@ void main() {
       await sync;
       await enabling;
       expect(phases, contains('backup'));
+    });
+
+    test('changing encryption waits for a voice question that is reading the '
+        'file', () async {
+      await svc.enableSecurity(password: 'pw', dbPath: dbPath, kdf: testKdf);
+      File(dbPath).writeAsStringSync('PLAIN');
+      final calls = <String>[];
+      final changes = [svc.enableEncryption, svc.disableEncryption];
+      for (final (done, change) in changes.indexed) {
+        final read = Completer<void>();
+        final reading = inDatabaseFileTurn(dbPath, () => read.future);
+        final changing = change(
+          migrator: fakeMigrator(calls),
+          dbPathOverride: dbPath,
+          skipReopenForTesting: true,
+        );
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+        expect(calls, hasLength(done));
+
+        read.complete();
+        await reading;
+        await changing;
+        expect(calls, hasLength(done + 1));
+      }
     });
 
     test('disableEncryption reverses and clears the derived key', () async {
