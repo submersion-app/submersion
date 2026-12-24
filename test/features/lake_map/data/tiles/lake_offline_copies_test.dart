@@ -125,6 +125,25 @@ void main() {
     expect(await fileOf(newer, '.json').exists(), isFalse);
   });
 
+  test('a lake removed while its entry is corrected stays removed', () async {
+    final corrected = older.copyWith(waterLevelM: 401);
+    // The removal starts at a different step of the correction each time.
+    for (var steps = 0; steps < 40; steps++) {
+      final store = open();
+      await store.download(older, manifest: _manifestFor(older));
+      final correcting = store.refreshEntry(
+        corrected,
+        manifest: _manifestFor(corrected),
+      );
+      for (var i = 0; i < steps; i++) {
+        await Future<void>.delayed(Duration.zero);
+      }
+      await store.remove(older);
+      await correcting;
+      expect(await root.list().toList(), isEmpty, reason: 'after $steps steps');
+    }
+  });
+
   test('a copy cut short is dropped, and the lake read over the network '
       'again', () async {
     await open().download(older, manifest: _manifestFor(older));

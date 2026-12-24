@@ -60,6 +60,11 @@ class LakeOfflineStore {
   /// it deletes are never the new download's.
   final Map<String, Future<void>> _removals = {};
 
+  /// Corrections of a kept entry in progress, by water id; they never fail.
+  /// A removal of the lake waits for them, so none writes the entry back
+  /// after it was deleted.
+  final Map<String, Future<void>> _refreshes = {};
+
   /// How often a running download asks its callers whether they cancelled:
   /// a stalled connection brings no chunk to ask on.
   static const _cancelPoll = Duration(milliseconds: 250);
@@ -426,17 +431,30 @@ class LakeOfflineStore {
   Future<void> refreshEntry(
     LakeWater water, {
     required LakePackManifest manifest,
-  }) async {
+  }) {
+    final id = water.id;
+    // One at a time: two would write the same temporary file.
+    final run = (_refreshes[id] ?? Future<void>.value()).then(
+      (_) => _refreshEntry(water, manifest),
+    );
+    _refreshes[id] = run;
+    return run.whenComplete(() {
+      if (identical(_refreshes[id], run)) _refreshes.remove(id);
+    });
+  }
+
+  Future<void> _refreshEntry(LakeWater water, LakePackManifest manifest) async {
     if (await fileFor(water) == null) return;
     try {
       final file = _metadataFile(water);
       final current = encodeLakeOfflineMetadata(manifest, water);
       if (await file.exists() && await file.readAsString() == current) return;
-      // A lake being removed must not get its entry back.
+      // A removal that began meanwhile waits for this call: leave it nothing
+      // more to delete.
       if (_removals.containsKey(water.id)) return;
       await _writeMetadata(water, manifest);
-    } on FileSystemException {
-      // In use, or no space: the old entry stays.
+    } on Exception {
+      // In use, no space, or not readable as text: the old entry stays.
     }
   }
 
@@ -472,6 +490,7 @@ class LakeOfflineStore {
       job.stop();
       await job.future.then<void>((_) {}, onError: (Object _) {});
     }
+    await _refreshes[water.id];
     final left = await _removeMatching(water);
     if (left.isNotEmpty) {
       throw LakeDownloadException(
