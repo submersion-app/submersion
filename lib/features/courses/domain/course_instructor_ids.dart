@@ -4,7 +4,7 @@ import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 
 /// The id of the entry made from a course's single-instructor columns
-/// (issue #5728): by the v476 migration on every device, and by an upgraded
+/// (issue #5728): by the v478 migration on every device, and by an upgraded
 /// device reading a course an older version wrote. Deterministic, so every
 /// device makes the same row and sync merges them into one.
 ///
