@@ -89,16 +89,23 @@ extension RungsFromV454 on AppDatabase {
     if (from < 468) await _assertMediaDiverDismissalVideoPosition();
     if (from < 468) await reportProgress();
 
-    // v476 (issue #5728): course_instructors, everyone who taught a course.
+    // v477 (issue #5959): trip_costs.dives_each and course_id, and
+    // trip_cost_dives, the dives that used a cost line. Nullable columns and
+    // a new synced table, no backfill, re-asserted in beforeOpen. The floor
+    // does not move. Renumbered from 467 as main passed it.
+    if (from < 477) await _assertTripCostDivesSchema();
+    if (from < 477) await reportProgress();
+
+    // v478 (issue #5728): course_instructors, everyone who taught a course.
     // A new synced table, seeded with each course's single instructor under
     // a deterministic id (courseInstructorLegacyId), so every device makes
     // the same row. The schema is re-asserted in beforeOpen; the seed runs
-    // here only. The floor does not move. Numbered 476: open #6064 to #6111
-    // claim 466 to 475.
-    if (from < 476) {
+    // here only. The floor does not move. Renumbered from 476 as main
+    // passed it (#6070): a database past a rung never runs it.
+    if (from < 478) {
       await _assertCourseInstructorSchema();
       await _seedCourseInstructorsFromLegacy();
     }
-    if (from < 476) await reportProgress();
+    if (from < 478) await reportProgress();
   }
 }

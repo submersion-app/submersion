@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:submersion_transcoder/src/channel_transcode_engine.dart';
 import 'package:submersion_transcoder/src/color_encoder.dart';
+import 'package:submersion_transcoder/src/linux/linux_ffmpeg_color_encoder.dart';
 import 'package:submersion_transcoder/src/linux_ffmpeg_engine.dart';
 import 'package:submersion_transcoder/src/transcode_engine.dart';
 
@@ -26,8 +27,8 @@ TranscodeEngine? engineForThisPlatform() {
 }
 
 /// The colour encoder for the current platform (issue #3521), or null where
-/// there is none: iOS, macOS, Android and Windows have one; Linux does not,
-/// since Share cannot hand files over there (issue #3606).
+/// there is none. On Linux it is the system's ffmpeg (issue #3606), whether
+/// or not one is installed: the app looks for that.
 ColorEncoder? colorEncoderForThisPlatform() {
   if (Platform.isIOS ||
       Platform.isMacOS ||
@@ -35,5 +36,6 @@ ColorEncoder? colorEncoderForThisPlatform() {
       Platform.isWindows) {
     return ChannelTranscodeEngine();
   }
+  if (Platform.isLinux) return LinuxFfmpegColorEncoder();
   return null;
 }

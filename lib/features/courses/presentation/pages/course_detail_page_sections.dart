@@ -69,7 +69,12 @@ extension _CourseDetailSections on _CourseDetailContent {
     );
   }
 
-  Widget _buildDetailsCard(BuildContext context, UnitFormatter formatter) {
+  Widget _buildDetailsCard(
+    BuildContext context,
+    WidgetRef ref,
+    UnitFormatter formatter,
+  ) {
+    final tripCosts = ref.watch(courseTripCostsProvider(course.id)).value;
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -112,7 +117,14 @@ extension _CourseDetailSections on _CourseDetailContent {
                   course.location!,
                   Icons.place,
                 ),
-              if (course.cost case final cost?)
+              // Paid trip cost lines set the course's cost (issue #5959), and
+              // planned ones stand beside the typed one.
+              if (tripCosts != null && !tripCosts.paid.isEmpty)
+                CourseTripCostRow(
+                  label: context.l10n.courses_label_cost,
+                  part: tripCosts.paid,
+                )
+              else if (course.cost case final cost?)
                 _buildDetailRow(
                   context,
                   context.l10n.courses_label_cost,
@@ -124,6 +136,11 @@ extension _CourseDetailSections on _CourseDetailContent {
                     ),
                   ),
                   Icons.payments_outlined,
+                ),
+              if (tripCosts != null && !tripCosts.planned.isEmpty)
+                CourseTripCostRow(
+                  label: context.l10n.courses_label_plannedCost,
+                  part: tripCosts.planned,
                 ),
             ],
           ),

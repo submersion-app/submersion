@@ -99,6 +99,7 @@ void main() {
         'tripId->trips:false',
         'diverId->divers:false',
         'diveCenterId->diveCenters:true',
+        'courseId->courses:true',
       ],
     );
     expect(

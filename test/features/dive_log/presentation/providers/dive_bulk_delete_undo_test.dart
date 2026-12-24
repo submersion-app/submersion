@@ -294,6 +294,29 @@ void main() {
     expect(await count('deletion_log', "record_id = 'file'"), 0);
   });
 
+  test("Undo restores a dive on a line of another diver's trip whole "
+      '(issue #5959)', () async {
+    for (final sql in [
+      "INSERT INTO divers (id, name, created_at, updated_at) "
+          "VALUES ('owner', 'Owner', 0, 0)",
+      "INSERT INTO trips (id, name, start_date, end_date, diver_id, "
+          "is_shared, created_at, updated_at) "
+          "VALUES ('trip', 'Bonaire', 0, 0, 'owner', 1, 0, 0)",
+      "INSERT INTO trip_costs (id, trip_id, diver_id, kind, unit_amount, "
+          "status, dives_each, created_at, updated_at) VALUES ('line', "
+          "'trip', '$diverId', 'divePackage', 400, 'paid', 10, 0, 0)",
+      "INSERT INTO trip_cost_dives (id, trip_cost_id, dive_id, created_at) "
+          "VALUES ('link', 'line', '$diveId', 0)",
+    ]) {
+      await db.customStatement(sql);
+    }
+
+    expect(await deleteAndUndo([diveId]), isTrue);
+
+    expect(await count('trip_cost_dives', "dive_id = '$diveId'"), 1);
+    expect(await count('dive_data_sources'), 2);
+  });
+
   test('Undo relinks what the delete unlinked', () async {
     await db.customStatement(
       'INSERT INTO dive_plans (id, name, linked_dive_id, created_at, '

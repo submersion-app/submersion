@@ -241,7 +241,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     RuleRunChanges,
     // Training courses (v1.5)
     Courses,
-    // Everyone who taught a course (v476, issue #5728)
+    // Everyone who taught a course (v478, issue #5728)
     CourseInstructors,
     // Course requirement tracker (v121)
     CourseRequirements,
@@ -274,6 +274,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     SiteTypeDiveTypes,
     // Trip cost lines (v414, issue #5286)
     TripCosts,
+    TripCostDives,
     ChecklistTemplates,
     // Multiple checklists per trip (v336, issue #3356)
     TripChecklists,
@@ -390,7 +391,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 476;
+  static const int currentSchemaVersion = 478;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2221,10 +2222,16 @@ class AppDatabase extends _$AppDatabase {
     // not move. Numbered 468: open #6014, #6043, #6045, #6048 and #6065
     // claim 463, #6018 464, #6064 466 and #6070 467.
     468,
-    // v476: course_instructors, everyone who taught a course (issue #5728).
+    // v477: trip_costs.dives_each and course_id, and trip_cost_dives, the
+    // dives that used a cost line (issue #5959). Nullable columns and a new
+    // synced table; the floor does not move. Renumbered from 467 as main
+    // passed it (#6066); numbered 477: open PRs claim 469 to 476.
+    477,
+    // v478: course_instructors, everyone who taught a course (issue #5728).
     // A new synced table, seeded from each course's single instructor; the
-    // floor does not move. Numbered 476: open PRs claim 466 to 475.
-    476,
+    // floor does not move. Renumbered from 476 as main passed it (#6070): a
+    // database past a rung never runs it.
+    478,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

@@ -527,6 +527,30 @@ class CourseRepository {
           );
         }
 
+        // A trip cost line that paid for it stays, without the course
+        // (issue #5959).
+        final costIds = [
+          for (final c in await (_db.select(
+            _db.tripCosts,
+          )..where((t) => t.courseId.equals(id))).get())
+            c.id,
+        ];
+        await (_db.update(
+          _db.tripCosts,
+        )..where((t) => t.courseId.equals(id))).write(
+          TripCostsCompanion(
+            courseId: const Value(null),
+            updatedAt: Value(now),
+          ),
+        );
+        for (final costId in costIds) {
+          await _syncRepository.markRecordPending(
+            entityType: 'tripCosts',
+            recordId: costId,
+            localUpdatedAt: now,
+          );
+        }
+
         // Collect requirement/link ids before the cascade removes the rows.
         final requirements = await (_db.select(
           _db.courseRequirements,
