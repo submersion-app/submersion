@@ -16,6 +16,7 @@ import 'package:submersion/core/services/sync/changeset_log/base_chunker.dart';
 import 'package:submersion/core/services/sync/changeset_log/base_json_stream_reader.dart';
 import 'package:submersion/core/services/sync/changeset_log/byte_progress_stream.dart';
 import 'package:submersion/core/utils/concat_bytes.dart';
+import 'package:submersion/features/media/data/services/corrected_jpeg.dart';
 
 /// Runs every [ComputeJob], in the worker or inline.
 ///
@@ -27,12 +28,17 @@ import 'package:submersion/core/utils/concat_bytes.dart';
 class ComputeJobHandler {
   ComputeJobHandler({
     required this.files,
+    this.downloads = const UnavailableOpfsFiles(),
     this.parseBatchSize = kBaseApplyBatchRows,
     this.parseBatchBytes = kBaseApplyBatchBytes,
     this.readChunkBytes = 1 << 20,
   });
 
   final OpfsFiles files;
+
+  /// Where media being downloaded is put together (issue #4169). Never one
+  /// that falls back to memory: a video may be larger than memory is.
+  final OpfsFiles downloads;
 
   /// Rows per `baseParseNext` reply; the isolate worker's bound.
   final int parseBatchSize;
@@ -176,6 +182,26 @@ class ComputeJobHandler {
           }
         }
         return removed;
+      case ComputeJob.downloadCreate:
+        return downloads.create(_string(args, 'name'));
+      case ComputeJob.downloadAppend:
+        await downloads.append(_int(args, 'handle'), _bytes(args, 'bytes'));
+        return null;
+      case ComputeJob.downloadClose:
+        await downloads.close(_int(args, 'handle'));
+        return null;
+      case ComputeJob.correctedJpeg:
+        return correctedJpegFromArgs(
+          rgba: _bytes(args, 'rgba'),
+          width: _int(args, 'width'),
+          height: _int(args, 'height'),
+          // A browser hands whole numbers back as ints.
+          matrix: [
+            for (final value in args['matrix']! as List)
+              (value as num).toDouble(),
+          ],
+          exif: _optionalBytes(args, 'exif'),
+        );
       case ComputeJob.baseParseScalars:
         return _scalarsAndDeletions(_string(args, 'path'), onProgress);
       case ComputeJob.baseParseStart:

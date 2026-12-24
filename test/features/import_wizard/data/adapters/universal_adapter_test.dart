@@ -734,6 +734,7 @@ void main() {
           );
 
           expect(result.consolidatedCount, equals(1));
+          expect(result.mergedOrReplacedDiveIds, ['target-dive']);
           // The folded dive was imported as a standalone then tombstoned by the
           // fold, so it must NOT also be counted as a new imported dive.
           expect(

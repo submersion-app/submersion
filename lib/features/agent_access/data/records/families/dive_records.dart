@@ -4,6 +4,7 @@ import 'package:submersion/core/query/domain/query_subject.dart';
 import 'package:submersion/features/agent_access/data/documents/dive_document.dart';
 import 'package:submersion/features/agent_access/data/documents/dive_summary_document.dart';
 import 'package:submersion/features/agent_access/data/documents/media_document.dart';
+import 'package:submersion/features/agent_access/data/documents/trip_documents.dart';
 import 'package:submersion/features/agent_access/data/records/record_entity.dart';
 import 'package:submersion/features/agent_access/data/records/record_reader.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
@@ -49,6 +50,18 @@ List<RecordEntry> diveEntries(RecordRepositories r) => [
     scope: rootScope(QuerySubject.dives),
     load: (ids, load) => _loadDives(r, ids, load),
     document: diveDocument,
+    extraFields: (ids, _) async {
+      final lines = await r.tripCosts.getForDives(ids);
+      return {
+        for (final id in ids)
+          id: {
+            'package_cost': switch (lines[id]) {
+              final line? => divePackageCostDocument(line),
+              null => null,
+            },
+          },
+      };
+    },
     summaryKeys: const [],
     summarize: (ids, _) => _diveSummaries(r, ids),
     blocks: {

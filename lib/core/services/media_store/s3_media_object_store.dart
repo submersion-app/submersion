@@ -20,7 +20,11 @@ import 'package:submersion/core/services/media_store/resumable_download.dart';
 /// downloads above [downloadChunkBytes] stream Range chunks to disk so
 /// memory stays bounded for arbitrarily large media.
 class S3MediaObjectStore
-    implements MediaObjectStore, DirectLinkStore, ResumableDownloadStore {
+    implements
+        MediaObjectStore,
+        DirectLinkStore,
+        NamedLinkStore,
+        ResumableDownloadStore {
   S3MediaObjectStore({
     required S3ApiClient client,
     required String keyPrefix,
@@ -67,6 +71,15 @@ class S3MediaObjectStore
     );
     return DirectLink(url: url, expiresAt: issuedAt.add(kS3PresignLifetime));
   }
+
+  /// A presigned link that saves the object as [fileName] (issue #4169).
+  @override
+  Future<Uri> namedLink(String key, {required String fileName}) async =>
+      _client.presignGet(
+        _wire(key),
+        expiresIn: kS3PresignLifetime,
+        downloadName: fileName,
+      );
 
   @override
   Future<StoreObjectInfo?> head(String key) async {

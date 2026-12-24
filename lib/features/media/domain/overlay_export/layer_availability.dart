@@ -15,6 +15,10 @@ enum LayerUnavailable {
 
   /// Animals were found, but none has a name the export carries.
   noNames,
+
+  /// No diver on the item has a name the export can carry (issue #5887):
+  /// none found, none named, or diver finding off.
+  noNamedDivers,
 }
 
 /// Why the dive computer face and the mini profile cannot be drawn, or null
@@ -39,6 +43,11 @@ LayerUnavailable? speciesLayerReason({
   if (!hasNames) return LayerUnavailable.noNames;
   return null;
 }
+
+/// Why diver names cannot be drawn, or null when [namedDivers] of them
+/// can (issue #5887).
+LayerUnavailable? diverLayerReason({required int namedDivers}) =>
+    namedDivers > 0 ? null : LayerUnavailable.noNamedDivers;
 
 /// A selection's reason: none when any item has the layer, else the first
 /// item's.

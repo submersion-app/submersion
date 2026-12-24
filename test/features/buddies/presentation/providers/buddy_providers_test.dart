@@ -398,6 +398,58 @@ void main() {
 
       expect((await buddyRepo.getBuddyById(buddy.id))!.isFavorite, isFalse);
     });
+
+    // A list under the buddy's page is paused, and hears of the write only
+    // after it resumes: its first frame back must know its rows are old
+    // (issue #6081).
+    test('setFavorite leaves a paused list knowing its rows are old', () async {
+      final diver = await seedCurrentDiver();
+      final buddy = await buddyRepo.createBuddy(
+        _makeBuddy(name: 'Ann', diverId: diver.id),
+      );
+      final container = makeContainer();
+      addTearDown(container.dispose);
+      final list = container.listen(allBuddiesWithDiveCountProvider, (_, _) {});
+      addTearDown(list.close);
+      await container.read(allBuddiesWithDiveCountProvider.future);
+
+      list.pause();
+      await container
+          .read(buddyListNotifierProvider.notifier)
+          .setFavorite(buddy.id, true);
+      list.resume();
+
+      expect(list.read().isLoading, isTrue);
+      final rows = await container.read(allBuddiesWithDiveCountProvider.future);
+      expect(rows.single.buddy.isFavorite, isTrue);
+    });
+
+    test('setFavorites saves every buddy and refreshes their pages '
+        '(issue #6081)', () async {
+      final diver = await seedCurrentDiver();
+      final ids = [
+        for (final name in ['Ann', 'Bo'])
+          (await buddyRepo.createBuddy(
+            _makeBuddy(name: name, diverId: diver.id),
+          )).id,
+      ];
+      final container = makeContainer();
+      addTearDown(container.dispose);
+      for (final id in ids) {
+        await container.read(buddyByIdProvider(id).future);
+      }
+
+      await container
+          .read(buddyListNotifierProvider.notifier)
+          .setFavorites(ids, true);
+
+      for (final id in ids) {
+        expect(
+          (await container.read(buddyByIdProvider(id).future))!.isFavorite,
+          isTrue,
+        );
+      }
+    });
   });
 
   group('applyBuddyWithDiveCountSorting (issue #638)', () {
@@ -716,6 +768,70 @@ void main() {
 
       expect(descending.map((b) => b.name), ['Alice', 'Bob', 'Charlie']);
       expect(ascending.map((b) => b.name), ['Charlie', 'Bob', 'Alice']);
+    });
+  });
+
+  group('orderBuddiesForPicker (issue #6026)', () {
+    BuddyWithDiveCount entry(
+      String name, {
+      int dives = 0,
+      DateTime? last,
+      bool favorite = false,
+    }) => BuddyWithDiveCount(
+      buddy: Buddy(
+        id: name,
+        name: name,
+        isFavorite: favorite,
+        createdAt: DateTime.utc(2026),
+        updatedAt: DateTime.utc(2026),
+      ),
+      diveCount: dives,
+      lastDiveAt: last,
+    );
+
+    final buddies = [
+      entry('Zoe'),
+      entry('Tom', dives: 3, last: DateTime.utc(2026, 12, 22, 9)),
+      entry('Jo', dives: 61, last: DateTime.utc(2026, 8, 3), favorite: true),
+      entry('Al'),
+      entry('Mia', dives: 4, last: DateTime.utc(2026, 12, 22, 14)),
+      entry('Ben', dives: 9, last: DateTime.utc(2026, 12, 22, 9)),
+    ];
+
+    List<String> order(BuddySortField field) => [
+      for (final e in orderBuddiesForPicker(buddies, SortState(field: field)))
+        e.buddy.name,
+    ];
+
+    test('last dive is newest first, with no favorite pinned', () {
+      // Ben and Tom share a dive, so they read A to Z; Al and Zoe have none.
+      expect(order(BuddySortField.lastDive), [
+        'Mia',
+        'Ben',
+        'Tom',
+        'Jo',
+        'Al',
+        'Zoe',
+      ]);
+    });
+
+    test('dive count and name still lead with the favorites', () {
+      expect(order(BuddySortField.diveCount), [
+        'Jo',
+        'Ben',
+        'Mia',
+        'Tom',
+        'Al',
+        'Zoe',
+      ]);
+      expect(order(BuddySortField.name), [
+        'Jo',
+        'Al',
+        'Ben',
+        'Mia',
+        'Tom',
+        'Zoe',
+      ]);
     });
   });
 

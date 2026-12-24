@@ -65,7 +65,7 @@ class StoredVisibility {
 /// What a save writes for the visibility input.
 ///
 /// Only the active mode counts, and each mode tracks its own touch: until
-/// the diver edits the active mode (types a number in Precise, taps a chip
+/// the diver edits the active mode (types a number in Precise, picks a band
 /// in Range) the dive keeps exactly what it had. Re-saving to fix the notes
 /// must not round a measurement or rewrite a range under a changed scale,
 /// and neither must a detour through the other mode. Once the active mode
@@ -93,7 +93,7 @@ StoredVisibility resolveVisibilityEntry({
   }
 }
 
-/// The chip shown selected: the diver's pick once Range is touched, else the
+/// The band shown picked: the diver's pick once Range is touched, else the
 /// band whose range equals the stored range on the current scale. Derived at
 /// build time so it follows the scale once settings finish loading.
 VisibilityBand? effectiveVisibilityBand({
@@ -108,7 +108,7 @@ VisibilityBand? effectiveVisibilityBand({
 }
 
 /// The caption under the visibility input: the band a typed number falls
-/// in, the range a picked chip saves, or, before the diver touches the
+/// in, the range a picked band saves, or, before the diver touches the
 /// active mode, the stored range or legacy bucket it will keep.
 String? visibilityEntryCaption({
   required VisibilityInputMode mode,
