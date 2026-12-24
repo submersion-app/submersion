@@ -73432,6 +73432,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return 'Corrigeert: $fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return 'Voegt toe: $fields';
   }
@@ -73552,6 +73557,10 @@ class AppLocalizationsNl extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · catalogus van $date';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest =>
+      'Geen exacte overeenkomst. Meest gelijkende modellen:';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {

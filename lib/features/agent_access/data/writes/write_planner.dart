@@ -310,6 +310,7 @@ class _Pass {
     final document = await entry.stored(op.id, read);
     final parsed = _parse(op.index, entry, op.fields, document);
     final links = await _relations(op, entry, row.ownerId);
+    final viewerId = await _viewerOf(op, entry, row.ownerId);
     final check = WriteCheck(
       kind: ChangeKind.update,
       id: op.id,
@@ -325,7 +326,13 @@ class _Pass {
         links.block ??
         _rewrittenFirst(entry, op.id, row.parentId) ??
         _fixed(entry, parsed) ??
-        await _checkFieldRefs(entry, parsed.values, row.ownerId) ??
+        await _checkFieldRefs(
+          entry,
+          parsed.values,
+          row.ownerId,
+          document: document,
+          viewerId: viewerId,
+        ) ??
         await entry.refuse(check) ??
         _claimUnique(op, entry, check);
     final update = RecordUpdate(
@@ -376,7 +383,7 @@ class _Pass {
         ),
       );
       await _markReferences(entry, links.deltas);
-      await _markFieldRefs(entry, parsed.values);
+      await _markFieldRefs(entry, parsed.values, document: document);
       _recordSoFar(
         op,
         entry,
@@ -416,7 +423,12 @@ class _Pass {
           for (final MapEntry(:key, :value) in effects.lost.entries)
             key: {...?effects.relations[key], ...value},
         }, row.ownerId),
-        ...await _referenceNames(entry, fields, row.ownerId),
+        ...await _referenceNames(
+          entry,
+          fields,
+          row.ownerId,
+          viewerId: viewerId,
+        ),
       },
       block: block,
     );

@@ -104,9 +104,15 @@ void main() {
       'email': 'dive@bluehole.bz',
       'website': 'bluehole.bz',
       'opening_hours': {'v': 1, 'alwaysOpen': true, 'schedules': <Object?>[]},
+      'altitude_m': 12.0,
+      'entry_methods': ['shore', 'boat'],
+      'exit_methods': ['boat'],
+      'dive_type_ids': ['wreck'],
       'is_shared': true,
     };
-    expect(samples.keys.toSet(), writes.fields.keys.toSet());
+    // The cover needs a photo that may stand for the site
+    // (cover_writes_test.dart).
+    expect({...samples.keys, 'cover_media_id'}, writes.fields.keys.toSet());
 
     await writes.update('s1', kDiverA, const RecordUpdate(values: samples));
 

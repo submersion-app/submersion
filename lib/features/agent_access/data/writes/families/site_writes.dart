@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart' show QueryRow, Variable;
 
 import 'package:submersion/features/agent_access/data/writes/opening_hours_field.dart';
+import 'package:submersion/features/dive_sites/domain/entry_method_list.dart';
 import 'package:submersion/features/dive_sites/domain/services/site_contact_rules.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/visibility/shared_item_policy.dart'
@@ -8,6 +9,7 @@ import 'package:submersion/core/data/visibility/shared_item_policy.dart'
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/shared_library/library_edit_stamper.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
+import 'package:submersion/features/agent_access/data/writes/families/cover_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/families/item_share_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/merge_reach.dart';
 import 'package:submersion/features/agent_access/data/writes/families/write_reach.dart';
@@ -16,11 +18,13 @@ import 'package:submersion/features/agent_access/data/writes/writable_entity.dar
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/services/site_country_code.dart';
+import 'package:submersion/features/dive_sites/domain/site_dive_type_ids_codec.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart'
     show DocumentOwner, DocumentOwnerKind;
 
-/// What a library reader may change: never in the library, kept per profile.
-const _privateKeys = {'notes', 'rating'};
+/// What a library reader may change: never in the library, kept per profile,
+/// or on this device for the cover.
+const _privateKeys = {'notes', 'rating', coverKey};
 
 class SiteWrites extends WritableEntry {
   SiteWrites(this._r, {LibraryEditStamper? stamper})
@@ -74,6 +78,19 @@ class SiteWrites extends WritableEntry {
       maxLength: 2000,
     ),
     'opening_hours': openingHoursField,
+    // What a dive here takes from the site (issue #5778). An empty list of
+    // exits means the same as the entry.
+    'entry_methods': FieldCodec.enumSet(EntryMethod.values),
+    'exit_methods': FieldCodec.enumSet(EntryMethod.values),
+    // From sea level up, as the site editor takes it.
+    'altitude_m': const FieldCodec.number(min: 0, max: 6000, nullable: true),
+    // The dive types this site adds to a dive (issue #2026): null follows
+    // the site's types, a list, even an empty one, replaces them.
+    'dive_type_ids': const FieldCodec.referenceList(
+      'dive_types',
+      nullable: true,
+    ),
+    coverKey: coverCodec,
     'is_shared': const FieldCodec.flag(),
   };
 
@@ -89,7 +106,14 @@ class SiteWrites extends WritableEntry {
   };
 
   @override
-  String get note => shareNote;
+  String get note =>
+      '$shareNote exit_methods [] means the same as the entry. '
+      'dive_type_ids are the dive types a dive here gets: null follows the '
+      'site\'s types, [] adds none. $coverKey takes '
+      '${AgentCover.site.rule}, in an update';
+
+  @override
+  Set<String> get viewerReferences => const {coverKey, 'dive_type_ids'};
 
   /// A country written as it stands still re-reads a code the row lacks: an
   /// import may have stored the text alone, and the plan must not drop the
@@ -189,8 +213,12 @@ class SiteWrites extends WritableEntry {
 
   @override
   Future<PlanBlock?> refuse(WriteCheck check) async {
-    final point = _pointBlock(check) ?? await _siteTagBlock(check);
-    if (point != null) return point;
+    final problem =
+        _pointBlock(check) ??
+        await _siteTagBlock(check) ??
+        await _unseenTypeBlock(check) ??
+        await coverProblem(_r, AgentCover.site, check);
+    if (problem != null) return problem;
     if (check.kind == ChangeKind.create) return null;
     final library = check.document?['shared_library_id'] != null;
     if (check.kind == ChangeKind.update) {
@@ -243,8 +271,8 @@ class SiteWrites extends WritableEntry {
     }
     return const PlanBlock(
       BlockReason.notPermitted,
-      'This profile may only change its own notes and rating on this '
-      'shared library site.',
+      'This profile may only change its own notes, rating and cover photo '
+      'on this shared library site.',
     );
   }
 
@@ -280,6 +308,40 @@ class SiteWrites extends WritableEntry {
     );
   }
 
+  /// A block for a list of dive types that drops one this profile cannot
+  /// see: another profile's, or another library member's, which may be on no
+  /// row here. Only its owner can drop it, so the site editor keeps it too.
+  /// Null, following the site's types, still clears the list.
+  Future<PlanBlock?> _unseenTypeBlock(WriteCheck check) async {
+    final wanted = decodeSiteDiveTypeIds(
+      check.values['dive_type_ids'] as String?,
+    );
+    final stored = check.document?['dive_type_ids'];
+    if (wanted == null || stored is! List) return null;
+    final dropped = stored.cast<String>().toSet().difference(wanted.toSet());
+    if (dropped.isEmpty) return null;
+    // The owner's own, and those of the profile active in the app, which
+    // edits a site shared with it and a library site, which has no owner.
+    final seen = {
+      for (final diverId in {check.ownerId, await _r.activeDiverId?.call()})
+        for (final type in await _r.diveTypes.getAllDiveTypes(diverId: diverId))
+          type.id,
+    };
+    final library = check.document?['shared_library_id'] != null;
+    final kept = [
+      for (final id in dropped.difference(seen))
+        // Outside a library, an id nothing has is a deleted type's.
+        if (library || await _r.diveTypes.getDiveTypeById(id) != null) id,
+    ];
+    if (kept.isEmpty) return null;
+    return PlanBlock(
+      BlockReason.notPermitted,
+      'dive_type_ids: ${kept.join(', ')} is a dive type this profile cannot '
+      'see, so only its owner can drop it. Keep it in the list, or send null '
+      'to follow the site\'s types.',
+    );
+  }
+
   /// A site has a position or none, never half of one.
   PlanBlock? _pointBlock(WriteCheck check) {
     final values = check.values;
@@ -308,7 +370,8 @@ class SiteWrites extends WritableEntry {
 
   @override
   Future<void> update(String id, String? ownerId, RecordUpdate update) async {
-    if (update.values.isNotEmpty) {
+    final values = withoutCover(update.values);
+    if (values.isNotEmpty) {
       final site = await _r.sites.getSiteById(id);
       if (site == null) {
         throw AgentToolException(
@@ -317,10 +380,7 @@ class SiteWrites extends WritableEntry {
           details: {'id': id},
         );
       }
-      await _r.sites.updateSite(
-        _applied(site, update.values),
-        actingDiverId: ownerId,
-      );
+      await _r.sites.updateSite(_applied(site, values), actingDiverId: ownerId);
     }
     // Tags as the site editor saves them, the whole list at once.
     if (update.relations['tags'] case final tags? when !tags.isEmpty) {
@@ -362,6 +422,7 @@ class SiteWrites extends WritableEntry {
         );
       }
     }
+    await writeCover(_r, AgentCover.site, id, update.values);
   }
 
   @override
@@ -499,11 +560,29 @@ class SiteWrites extends WritableEntry {
       clearEmail: clears('email'),
       website: value<String>('website'),
       clearWebsite: clears('website'),
+      entryMethods: _methodsOf(v['entry_methods']),
+      exitMethods: _methodsOf(v['exit_methods']),
+      diveTypeIds: switch (v['dive_type_ids']) {
+        final String json => decodeSiteDiveTypeIds(json),
+        final List<Object?> ids => ids.cast<String>(),
+        _ => null,
+      },
+      clearDiveTypeIds: clears('dive_type_ids'),
+      altitude: value<double>('altitude_m'),
+      clearAltitude: clears('altitude_m'),
       openingHours: openingHoursFromWrite(v['opening_hours']),
       clearOpeningHours: clears('opening_hours'),
     );
   }
 }
+
+/// Entry or exit methods as sent (a list) or as parsed (names joined with
+/// commas); null when the change leaves them alone.
+List<EntryMethod>? _methodsOf(Object? raw) => switch (raw) {
+  final String joined => decodeEntryMethods(joined),
+  final List<Object?> names => decodeEntryMethods(names.join(',')),
+  _ => null,
+};
 
 /// Text that must pass [check] to be written: a site's email or website,
 /// which the site page hands to another app.

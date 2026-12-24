@@ -1945,6 +1945,10 @@ jobs:
     name: Build Android
     needs: codegen
     runs-on: ubuntu-latest
+    # Gradle waits up to a minute for each file a server refuses
+    # (android/gradle.properties), so a long outage would otherwise hold this
+    # job for hours. A build without a cache takes under 30 minutes.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with:
@@ -1976,13 +1980,27 @@ jobs:
           restore-keys: |
             pub-${{ runner.os }}-
 
-      - name: Cache Gradle
-        uses: actions/cache@v6
+      # Pull requests only read this cache; main alone saves it, in "Save
+      # Gradle cache" below (issue #6141). An entry is about 3.2 GB and one
+      # saved by a pull request is readable by that pull request only, so a few
+      # of them filled the repository's 10 GB limit and evicted main's entry,
+      # the one every pull request can read. Builds then fetched some 3,600
+      # files each and Maven Central refused them with HTTP 429.
+      # ONNX Runtime comes from Maven Central too, through the build hook in
+      # packages/submersion_vision, which checks each file's SHA-256 before use.
+      # Plugins and the Flutter SDK bring their own Gradle dependencies, hence
+      # pubspec.lock and the Flutter version in the key.
+      - name: Restore Gradle cache
+        id: gradle-cache
+        uses: actions/cache/restore@v6
         with:
+          # Keep identical to the paths in "Save Gradle cache": a different
+          # list never matches the saved entry.
           path: |
             ~/.gradle/caches
             ~/.gradle/wrapper
-          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+            .dart_tool/hooks_runner/shared/submersion_vision/build/onnxruntime
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties', 'pubspec.lock', '.github/flutter-version.txt', 'packages/submersion_vision/lib/src/ort/ort_release.dart') }}
           restore-keys: |
             gradle-${{ runner.os }}-
 
@@ -2032,6 +2050,18 @@ jobs:
       - name: Run libdivecomputer_plugin Kotlin unit tests
         working-directory: android
         run: ./gradlew :libdivecomputer_plugin:testDebugUnitTest
+
+      - name: Save Gradle cache
+        if: >
+          github.ref == 'refs/heads/main' && github.event_name == 'push' &&
+          steps.gradle-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+            .dart_tool/hooks_runner/shared/submersion_vision/build/onnxruntime
+          key: ${{ steps.gradle-cache.outputs.cache-primary-key }}
 
       # Guards against issue #318: a 4 KB-aligned native lib (liblibdc_jni.so)
       # silently shipped and crashed the app on Android 15+ 16 KB-page devices.
