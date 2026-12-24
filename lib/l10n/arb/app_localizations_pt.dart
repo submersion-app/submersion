@@ -2455,7 +2455,7 @@ class AppLocalizationsPt extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Apenas mergulhos com exatamente $count cilindros recebem estas funções, pela ordem dos cilindros.',
+          'Apenas mergulhos com exatamente $count cilindros recebem estas funções, pela ordem em que foram registados.',
       one:
           'Apenas mergulhos com exatamente $count cilindro recebem esta função.',
     );

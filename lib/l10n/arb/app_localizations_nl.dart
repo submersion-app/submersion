@@ -2442,7 +2442,7 @@ class AppLocalizationsNl extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Alleen duiken met precies $count flessen krijgen deze rollen, in flesvolgorde.',
+          'Alleen duiken met precies $count flessen krijgen deze rollen, in de volgorde waarin ze zijn vastgelegd.',
       one: 'Alleen duiken met precies $count fles krijgen deze rol.',
     );
     return '$_temp0';

@@ -553,7 +553,7 @@
   "diveLog_bulkEdit_tankRoleByPosition": "Szerep palackpozíció szerint",
   "diveLog_bulkEdit_tankRoleAddPosition": "Pozíció hozzáadása",
   "diveLog_bulkEdit_tankRoleRemovePosition": "Pozíció eltávolítása",
-  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, one{Csak a pontosan {count} palackos merülések kapják meg ezt a szerepet.} other{Csak a pontosan {count} palackos merülések kapják meg ezeket a szerepeket, palacksorrendben.}}",
+  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, one{Csak a pontosan {count} palackos merülések kapják meg ezt a szerepet.} other{Csak a pontosan {count} palackos merülések kapják meg ezeket a szerepeket, a rögzítésük sorrendjében.}}",
   "diveLog_bulkEdit_tankRolesSkipped": "{count, plural, one{{count} merülés nem illeszkedik a palackpozíciókhoz, ezért a palackszerepei változatlanok maradnak.} other{{count} merülés nem illeszkedik a palackpozíciókhoz, ezért a palackszerepeik változatlanok maradnak.}}",
   "diveLog_bulkEdit_tankOnlyIfEmpty": "Csak a meglévő palack nélküli merülések",
   "diveLog_bulkEdit_confirmTitle": "Alkalmazza a módosításokat?",

@@ -2447,7 +2447,7 @@ class AppLocalizationsHu extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Csak a pontosan $count palackos merülések kapják meg ezeket a szerepeket, palacksorrendben.',
+          'Csak a pontosan $count palackos merülések kapják meg ezeket a szerepeket, a rögzítésük sorrendjében.',
       one:
           'Csak a pontosan $count palackos merülések kapják meg ezt a szerepet.',
     );

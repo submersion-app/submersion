@@ -553,7 +553,7 @@
   "diveLog_bulkEdit_tankRoleByPosition": "Função por posição do cilindro",
   "diveLog_bulkEdit_tankRoleAddPosition": "Adicionar posição",
   "diveLog_bulkEdit_tankRoleRemovePosition": "Remover posição",
-  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, one{Apenas mergulhos com exatamente {count} cilindro recebem esta função.} other{Apenas mergulhos com exatamente {count} cilindros recebem estas funções, pela ordem dos cilindros.}}",
+  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, one{Apenas mergulhos com exatamente {count} cilindro recebem esta função.} other{Apenas mergulhos com exatamente {count} cilindros recebem estas funções, pela ordem em que foram registados.}}",
   "diveLog_bulkEdit_tankRolesSkipped": "{count, plural, one{{count} mergulho não corresponde às posições dos cilindros, por isso as funções ficam como estão.} other{{count} mergulhos não correspondem às posições dos cilindros, por isso as funções ficam como estão.}}",
   "diveLog_bulkEdit_tankOnlyIfEmpty": "Apenas mergulhos sem cilindro existente",
   "diveLog_bulkEdit_confirmTitle": "Aplicar alterações?",

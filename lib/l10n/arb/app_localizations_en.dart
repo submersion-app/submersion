@@ -2432,7 +2432,7 @@ class AppLocalizationsEn extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Only dives with exactly $count cylinders get these roles, in cylinder order.',
+          'Only dives with exactly $count cylinders get these roles, in the order they were logged.',
       one: 'Only dives with exactly $count cylinder get this role.',
     );
     return '$_temp0';

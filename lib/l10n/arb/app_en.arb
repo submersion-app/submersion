@@ -1447,7 +1447,7 @@
   "diveLog_bulkEdit_tankRoleByPosition": "Role by cylinder position",
   "diveLog_bulkEdit_tankRoleAddPosition": "Add position",
   "diveLog_bulkEdit_tankRoleRemovePosition": "Remove position",
-  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, one{Only dives with exactly {count} cylinder get this role.} other{Only dives with exactly {count} cylinders get these roles, in cylinder order.}}",
+  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, one{Only dives with exactly {count} cylinder get this role.} other{Only dives with exactly {count} cylinders get these roles, in the order they were logged.}}",
   "@diveLog_bulkEdit_tankRolesByPositionHint": {
     "placeholders": {
       "count": {

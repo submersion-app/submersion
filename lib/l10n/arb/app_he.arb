@@ -553,7 +553,7 @@
   "diveLog_bulkEdit_tankRoleByPosition": "תפקיד לפי מיקום הבלון",
   "diveLog_bulkEdit_tankRoleAddPosition": "הוספת מיקום",
   "diveLog_bulkEdit_tankRoleRemovePosition": "הסרת מיקום",
-  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, one{רק צלילות עם בלון אחד בדיוק יקבלו את התפקיד הזה.} other{רק צלילות עם בדיוק {count} בלונים יקבלו את התפקידים האלה, לפי סדר הבלונים.}}",
+  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, one{רק צלילות עם בלון אחד בדיוק יקבלו את התפקיד הזה.} other{רק צלילות עם בדיוק {count} בלונים יקבלו את התפקידים האלה, לפי הסדר שבו נרשמו.}}",
   "diveLog_bulkEdit_tankRolesSkipped": "{count, plural, one{צלילה אחת אינה תואמת את מיקומי הבלונים, ולכן תפקידי הבלונים שלה נשארים כפי שהם.} other{{count} צלילות אינן תואמות את מיקומי הבלונים, ולכן תפקידי הבלונים שלהן נשארים כפי שהם.}}",
   "diveLog_bulkEdit_tankOnlyIfEmpty": "רק צלילות ללא בלון קיים",
   "diveLog_bulkEdit_confirmTitle": "להחיל שינויים?",

@@ -553,7 +553,7 @@
   "diveLog_bulkEdit_tankRoleByPosition": "按气瓶位置设置用途",
   "diveLog_bulkEdit_tankRoleAddPosition": "添加位置",
   "diveLog_bulkEdit_tankRoleRemovePosition": "移除位置",
-  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, other{仅恰好有 {count} 个气瓶的潜水会按气瓶顺序获得这些用途。}}",
+  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, other{仅恰好有 {count} 个气瓶的潜水会按记录顺序获得这些用途。}}",
   "diveLog_bulkEdit_tankRolesSkipped": "{count, plural, other{{count} 次潜水与气瓶位置不匹配，其气瓶用途保持不变。}}",
   "diveLog_bulkEdit_tankOnlyIfEmpty": "仅没有气瓶的潜水",
   "diveLog_bulkEdit_confirmTitle": "应用更改？",
