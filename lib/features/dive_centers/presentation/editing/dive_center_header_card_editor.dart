@@ -4,6 +4,7 @@ import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_affiliations_editor.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_autofill.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_fields.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_search_button.dart';
@@ -14,21 +15,6 @@ import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
-
-/// The agencies a centre can be affiliated with, as the form offers them.
-const List<String> diveCenterAffiliationChoices = [
-  'PADI',
-  'SSI',
-  'NAUI',
-  'SDI/TDI',
-  'GUE',
-  'RAID',
-  'BSAC',
-  'CMAS',
-  'FFESSM',
-  'IANTD',
-  'PSAI',
-];
 
 /// The dive centre header block's editor (issue #4527, phase 3): the logo,
 /// the name, which is required, the rating, the address, the affiliations
@@ -182,7 +168,6 @@ class _DiveCenterHeaderCardEditorState
     return ListenableBuilder(
       listenable: _session,
       builder: (context, _) {
-        final affiliations = _session.valueOf(diveCenterAffiliationsField);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -266,30 +251,7 @@ class _DiveCenterHeaderCardEditorState
               ),
             ),
             const SizedBox(height: 16),
-            Text(
-              l10n.diveCenters_hint_affiliationsDescription,
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: outline),
-            ),
-            const SizedBox(height: 8),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final affiliation in diveCenterAffiliationChoices)
-                  FilterChip(
-                    label: Text(affiliation),
-                    selected: affiliations.contains(affiliation),
-                    onSelected: (selected) =>
-                        _session.set(diveCenterAffiliationsField, [
-                          for (final a in affiliations)
-                            if (a != affiliation) a,
-                          if (selected) affiliation,
-                        ]),
-                  ),
-              ],
-            ),
+            DiveCenterAffiliationsEditor(session: _session),
             const SizedBox(height: 8),
             SwitchListTile(
               key: const ValueKey('dive-center-edit-closed'),

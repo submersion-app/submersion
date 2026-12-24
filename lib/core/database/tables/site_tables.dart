@@ -190,6 +190,10 @@ class DiveCenters extends Table {
   /// v570: when the center is open, as versioned JSON (OpeningHours, issue
   /// #4667); null when not recorded.
   TextColumn get openingHours => text().nullable()();
+
+  /// v590: the number each agency gives the center (issue #5661), a JSON
+  /// object from a name in [affiliations] to its number; null when none.
+  TextColumn get affiliationNumbers => text().nullable()();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 

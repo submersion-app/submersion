@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/cylinder_passports/presentation/providers/cylinder_passport_providers.dart';
 import 'package:submersion/features/cylinder_passports/presentation/utils/write_fill_to_tag.dart';
 import 'package:submersion/features/cylinder_passports/presentation/widgets/log_fill_sheet.dart';
@@ -106,15 +107,16 @@ class BlenderProcedureCard extends ConsumerWidget {
                 ),
               ),
             ],
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                key: const Key('blender-log-fill'),
-                icon: const Icon(Icons.playlist_add, size: 18),
-                label: Text(context.l10n.gasCalculators_blender_logFill),
-                onPressed: () => _logFill(context, ref),
+            if (offersLogbookChanges)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  key: const Key('blender-log-fill'),
+                  icon: const Icon(Icons.playlist_add, size: 18),
+                  label: Text(context.l10n.gasCalculators_blender_logFill),
+                  onPressed: () => _logFill(context, ref),
+                ),
               ),
-            ),
           ],
         ),
       ),
