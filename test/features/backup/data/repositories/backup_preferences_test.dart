@@ -1,11 +1,23 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
+import 'package:shared_preferences_platform_interface/types.dart';
 
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
 import 'package:submersion/features/backup/domain/entities/backup_copy_account.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
 import 'package:submersion/features/backup/domain/entities/backup_settings.dart';
+
+/// Takes writes, but fails every read.
+class _UnreadableStore extends InMemorySharedPreferencesStore {
+  _UnreadableStore() : super.empty();
+
+  @override
+  Future<Map<String, Object>> getAllWithParameters(
+    GetAllParameters parameters,
+  ) async => throw StateError('unreadable');
+}
 
 void main() {
   late BackupPreferences backupPreferences;
@@ -349,15 +361,83 @@ void main() {
       expect(history, hasLength(1));
     });
 
-    test('updateRecord replaces matching record', () async {
+    test('changeRecord changes the matching record only', () async {
       await backupPreferences.addRecord(createRecord('r1', diveCount: 10));
+      await backupPreferences.addRecord(createRecord('r2', diveCount: 20));
 
-      final updated = createRecord('r1', diveCount: 99);
-      await backupPreferences.updateRecord(updated);
+      final changed = await backupPreferences.changeRecord(
+        'r1',
+        (stored) => stored.copyWith(diveCount: stored.diveCount! + 1),
+      );
+
+      expect(changed?.diveCount, 11);
+      final history = backupPreferences.getHistory();
+      expect(history.map((r) => r.diveCount), [20, 11]);
+    });
+
+    test('changeRecord returns null for a record that is gone', () async {
+      await backupPreferences.addRecord(createRecord('r1'));
+
+      final changed = await backupPreferences.changeRecord(
+        'gone',
+        (stored) => stored.copyWith(diveCount: 99),
+      );
+
+      expect(changed, isNull);
+      expect(backupPreferences.getHistory().single.diveCount, 10);
+    });
+
+    // Issue #6088: a background run on iOS writes the same store beside the
+    // suspended app.
+    test('changes started together all land', () async {
+      await backupPreferences.addRecord(createRecord('r1'));
+      final sameStore = BackupPreferences(
+        await SharedPreferences.getInstance(),
+      );
+
+      await Future.wait([
+        backupPreferences.addRecord(createRecord('r2')),
+        sameStore.changeRecord('r1', (stored) => stored.copyWith(pinned: true)),
+        backupPreferences.reload(),
+        backupPreferences.addRecord(createRecord('r3')),
+        sameStore.removeRecord('r2'),
+      ]);
 
       final history = backupPreferences.getHistory();
-      expect(history, hasLength(1));
-      expect(history.first.diveCount, 99);
+      expect(history.map((r) => r.id), ['r3', 'r1']);
+      expect(history.last.pinned, isTrue);
+    });
+
+    test('a store that cannot be reread keeps what is known', () async {
+      await backupPreferences.addRecord(createRecord('r1'));
+      final readable = SharedPreferencesStorePlatform.instance;
+      addTearDown(() => SharedPreferencesStorePlatform.instance = readable);
+      SharedPreferencesStorePlatform.instance = _UnreadableStore();
+
+      await backupPreferences.addRecord(createRecord('r2'));
+
+      expect(backupPreferences.getHistory().map((r) => r.id), ['r2', 'r1']);
+    });
+
+    test('a change that fails does not block the next one', () async {
+      await backupPreferences.addRecord(createRecord('r1'));
+
+      final failing = backupPreferences.changeHistory(
+        (_) => throw StateError('bad change'),
+      );
+      final next = backupPreferences.addRecord(createRecord('r2'));
+
+      await expectLater(failing, throwsStateError);
+      await next;
+      expect(backupPreferences.getHistory().map((r) => r.id), ['r2', 'r1']);
+    });
+
+    test('unfinishedCopiesOf defaults null, round-trips and clears', () async {
+      expect(backupPreferences.unfinishedCopiesOf, isNull);
+      await backupPreferences.setUnfinishedCopiesOf('r1');
+      expect(backupPreferences.unfinishedCopiesOf, 'r1');
+      await backupPreferences.setUnfinishedCopiesOf(null);
+      expect(backupPreferences.unfinishedCopiesOf, isNull);
     });
 
     test('setHistory replaces entire history', () async {

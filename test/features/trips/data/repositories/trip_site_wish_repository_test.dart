@@ -169,6 +169,42 @@ void main() {
     });
   });
 
+  group('a site taken off and wished for again in one sitting', () {
+    final shared = tripSiteWishId('trip-1', 'reef');
+    final ticked = DateTime(2026, 12, 4, 10);
+    final again = wish(
+      shared,
+      'reef',
+    ).copyWith(createdAt: t0.add(const Duration(days: 1)));
+
+    test('replaces the wish a sync settled on the shared id', () async {
+      await repository.applyChanges('trip-1', const [], [
+        wish('w', 'reef', checkedOffAt: ticked),
+      ]);
+      final loaded = await repository.getByTripId('trip-1');
+      await db.customStatement('UPDATE trip_site_wishes SET id = ?', [shared]);
+      await db.customStatement('DELETE FROM sync_records');
+
+      await repository.applyChanges('trip-1', loaded, [again]);
+      final stored = (await repository.getByTripId('trip-1')).single;
+      expect((stored.id, stored.checkedOffAt), (shared, null));
+      // Published after the removal of the old id, so it outlives it.
+      expect(await pendingIds(), [shared]);
+      expect(await tombstones(), ['w']);
+    });
+
+    test('is kept when a sync removed the old wish meanwhile', () async {
+      await repository.applyChanges('trip-1', const [], [wish(shared, 'reef')]);
+      final loaded = await repository.getByTripId('trip-1');
+      await db.customStatement('DELETE FROM trip_site_wishes');
+
+      expect(await repository.applyChanges('trip-1', loaded, [again]), isTrue);
+      expect((await repository.getByTripId('trip-1')).single.id, shared);
+      expect(await pendingIds(), [shared]);
+      expect(await tombstones(), isEmpty);
+    });
+  });
+
   test('an unchanged list writes nothing', () async {
     await repository.applyChanges('trip-1', const [], [wish('a', 'reef')]);
     final loaded = await repository.getByTripId('trip-1');

@@ -5,6 +5,7 @@ import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/trip_site_wish_identity.dart';
 import 'package:submersion/core/services/database_service.dart';
+import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
@@ -212,6 +213,78 @@ void main() {
     await expectNoWishOn('a');
     await expectNoWishOn('c');
   });
+
+  for (final (name, id) in [('a stored id', 'w'), ('the shared id', null)]) {
+    test('a wish made again elsewhere replaces an unpublished one '
+        '($name)', () async {
+      await onDevice('a');
+      await haveTripAndSite();
+      // Enough beside the wish that each sync publishes a changeset of its
+      // own, so the removal and the new wish are read one after the other.
+      for (var i = 0; i < 200; i++) {
+        await db().customStatement(
+          'INSERT INTO buddies (id, name, created_at, updated_at) '
+          'VALUES (?, ?, 0, 0)',
+          ['buddy-$i', 'Buddy $i'],
+        );
+      }
+      await wishFor(id: id);
+      await sync();
+      await onDevice('b');
+      await haveTripAndSite();
+      await sync();
+      await tick(DateTime(2026, 12, 4, 10));
+      await onDevice('a');
+      await removeAll();
+      await sync();
+      await wishFor(id: id);
+      await sync();
+      await onDevice('b');
+      await sync();
+      expect((await wishes()).single.isCheckedOff, isFalse);
+    });
+  }
+
+  test(
+    'a copy its own removal rejects leaves the shared one in place',
+    () async {
+      await onDevice('c');
+      await haveTripAndSite();
+      String at(int time) => Hlc(time, 0, 'device').toString();
+      for (final (id, time) in [(shared, 5), ('w', 8)]) {
+        await SyncRepository().logDeletion(
+          entityType: tripSiteWishEntity,
+          recordId: id,
+          deletedAt: time,
+          relayed: true,
+          originHlc: at(time),
+        );
+      }
+      // Two devices that have not read either removal, one after the other.
+      for (final (device, id, time) in [('x', 'w', 7), ('y', 'w2', 4)]) {
+        await onDevice(device);
+        await haveTripAndSite();
+        await db().customStatement(
+          'INSERT INTO trip_site_wishes '
+          '(id, trip_id, site_id, created_at, updated_at, hlc) '
+          "VALUES (?, 'trip', 'reef', ?, ?, ?)",
+          [id, time, time, at(time)],
+        );
+        final published = await SyncDataSerializer().exportChangeset(
+          deviceId: device,
+          hlcWatermark: null,
+          deletions: const [],
+        );
+        await onDevice('c');
+        await SyncService(
+          syncRepository: SyncRepository(),
+          serializer: SyncDataSerializer(),
+          cloudProvider: cloud,
+        ).debugApplyPayload(published);
+        expect(await wishes(), isEmpty, reason: id);
+      }
+    },
+  );
 
   for (final (name, firstId, secondId) in [
     ('stored ids', 'w2', 'w1'),

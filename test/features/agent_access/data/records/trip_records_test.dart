@@ -380,6 +380,43 @@ void main() {
       },
     );
 
+    test("trip_courses are the diver's own courses, on a shared trip "
+        'too', () async {
+      for (final (id, diver) in [('c-mine', kDiverA), ('c-theirs', kDiverB)]) {
+        await db
+            .into(db.courses)
+            .insert(
+              CoursesCompanion.insert(
+                id: id,
+                diverId: diver,
+                name: id,
+                agency: 'padi',
+                startDate: t,
+                createdAt: t,
+                updatedAt: t,
+              ),
+            );
+        await db
+            .into(db.tripCourses)
+            .insert(
+              TripCoursesCompanion.insert(
+                id: 'link-$id',
+                tripId: 'mine',
+                courseId: id,
+                days: const Value('["2027-03-15"]'),
+                createdAt: t,
+                updatedAt: t,
+              ),
+            );
+      }
+      final doc = (await h.one('trip_courses', 'link-c-mine'))!;
+      expect(doc['trip_id'], 'mine');
+      expect(doc['course_id'], 'c-mine');
+      expect(doc['days'], ['2027-03-15']);
+      expect(await h.one('trip_courses', 'link-c-theirs'), isNull);
+      expect(await h.list('trip_courses', parentId: 'mine'), ['link-c-mine']);
+    });
+
     for (final (entity, own, other) in [
       ('trip_checklist_sections', 'sec-mine', 'sec-theirs'),
       ('trip_checklist_items', 'chk-mine', 'chk-theirs'),
