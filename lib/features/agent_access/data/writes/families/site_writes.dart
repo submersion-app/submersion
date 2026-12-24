@@ -220,6 +220,7 @@ class SiteWrites extends WritableEntry {
     final problem =
         _pointBlock(check) ??
         await _siteTagBlock(check) ??
+        await _unseenTypeBlock(check) ??
         await coverProblem(_r, AgentCover.site, check);
     if (problem != null) return problem;
     if (check.kind == ChangeKind.create) return null;
@@ -308,6 +309,39 @@ class SiteWrites extends WritableEntry {
       BlockReason.invalidValue,
       'tags: ${other.join(', ')} is not used for sites. Add sites to its '
       'scopes first.',
+    );
+  }
+
+  /// A block for a list of dive types that drops one this profile cannot
+  /// see: another profile's, or another library member's, which may be on no
+  /// row here. Only its owner can drop it, so the site editor keeps it too.
+  /// Null, following the site's types, still clears the list.
+  Future<PlanBlock?> _unseenTypeBlock(WriteCheck check) async {
+    final wanted = decodeSiteDiveTypeIds(
+      check.values['dive_type_ids'] as String?,
+    );
+    final stored = check.document?['dive_type_ids'];
+    if (wanted == null || stored is! List) return null;
+    final dropped = stored.cast<String>().toSet().difference(wanted.toSet());
+    if (dropped.isEmpty) return null;
+    // A library site has no owner: the profile active in the app edits it.
+    final diverId = check.ownerId ?? await _r.activeDiverId?.call();
+    final seen = {
+      for (final type in await _r.diveTypes.getAllDiveTypes(diverId: diverId))
+        type.id,
+    };
+    final library = check.document?['shared_library_id'] != null;
+    final kept = [
+      for (final id in dropped.difference(seen))
+        // Outside a library, an id nothing has is a deleted type's.
+        if (library || await _r.diveTypes.getDiveTypeById(id) != null) id,
+    ];
+    if (kept.isEmpty) return null;
+    return PlanBlock(
+      BlockReason.notPermitted,
+      'dive_type_ids: ${kept.join(', ')} is a dive type this profile cannot '
+      'see, so only its owner can drop it. Keep it in the list, or send null '
+      'to follow the site\'s types.',
     );
   }
 

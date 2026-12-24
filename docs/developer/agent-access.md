@@ -329,7 +329,8 @@ shows a dive's or a species' name. A reference into a table with no
 `updated_at`, such as `species`, is marked by whether the row still exists.
 `FieldCodec.referenceList` holds a list of ids, such as a site's own
 `dive_type_ids`. Only an id the stored list lacks is checked, so a list may
-keep one this profile cannot see.
+keep one this profile cannot see. The site writer refuses a list that drops
+one, since only its owner can, as in the site editor.
 
 A record's cover photo, `cover_media_id`, goes through `cover_writes.dart` for
 sites, dives, trips and gear. `coverProblem` asks the app's own cover rule
