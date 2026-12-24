@@ -22915,6 +22915,9 @@ class AppLocalizationsNl extends AppLocalizations {
   String get media_overlayExport_layerSpecies => 'Soortnamen';
 
   @override
+  String get media_overlayExport_layerDivers => 'Duikernamen';
+
+  @override
   String get media_overlayExport_size => 'Grootte van de overlay';
 
   @override
@@ -22954,6 +22957,20 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => 'Geen soort benoemd';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => 'Geen duiker benoemd';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count benoemde duikers',
+      one: '$count benoemde duiker',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {

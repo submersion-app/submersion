@@ -13943,6 +13943,7 @@
   "media_overlayExport_layerFace": "Dive computer",
   "media_overlayExport_layerProfile": "Dive profile",
   "media_overlayExport_layerSpecies": "Species names",
+  "media_overlayExport_layerDivers": "Diver names",
   "media_overlayExport_size": "Overlay size",
   "media_overlayExport_sizeSmall": "Small",
   "media_overlayExport_sizeMedium": "Medium",
@@ -13956,6 +13957,17 @@
   "media_overlayExport_reasonNoProfile": "No dive profile",
   "media_overlayExport_reasonNotAnalysed": "Not analysed for species",
   "media_overlayExport_reasonNoNames": "No species named",
+  "media_overlayExport_reasonNoNamedDivers": "No divers named",
+  "media_overlayExport_namedDivers": "{count, plural, one{{count} named diver} other{{count} named divers}}",
+  "@media_overlayExport_namedDivers": {
+    "description": "Under the export sheet's Diver names switch: how many named divers the selection has.",
+    "placeholders": {
+      "count": {
+        "type": "int",
+        "example": "2"
+      }
+    }
+  },
   "media_overlayExport_scanned": "Scanned {done} of {total}",
   "@media_overlayExport_scanned": {
     "placeholders": {
