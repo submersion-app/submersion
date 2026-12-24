@@ -8,6 +8,7 @@ import 'package:submersion/features/media/domain/value_objects/media_source_data
 import 'package:submersion/features/media/presentation/providers/photo_access_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/first_tap_detector.dart';
+import 'package:submersion/features/media/presentation/widgets/media_nav_arrows.dart';
 import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -130,7 +131,8 @@ class _LimitedAccessActionsState extends ConsumerState<LimitedAccessActions> {
 
 /// A full-size viewer page for a photo outside the user's limited selection:
 /// what is wrong, with the ways back right below it. In the middle of the
-/// page, since the viewers lay their date and tags over its bottom edge.
+/// page, since the viewers lay their date and tags over its bottom edge, and
+/// between their arrows.
 class LimitedAccessPage extends StatelessWidget {
   const LimitedAccessPage({
     super.key,
@@ -147,14 +149,19 @@ class LimitedAccessPage extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     color: Theme.of(context).colorScheme.surfaceContainerHighest,
     alignment: Alignment.center,
-    padding: const EdgeInsets.all(Spacing.s8),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      spacing: Spacing.s8,
-      children: [
-        UnavailableMediaMessage(data: data),
-        LimitedAccessActions(onChanged: onChanged, overPhoto: true),
-      ],
+    child: SafeArea(
+      minimum: const EdgeInsets.symmetric(vertical: Spacing.s8),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: MediaNavArrows.reach),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: Spacing.s8,
+          children: [
+            UnavailableMediaMessage(data: data),
+            LimitedAccessActions(onChanged: onChanged, overPhoto: true),
+          ],
+        ),
+      ),
     ),
   );
 }

@@ -19,6 +19,7 @@ import 'package:submersion/features/media/presentation/providers/photo_access_pr
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/presentation/providers/site_media_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
+import 'package:submersion/features/media/presentation/widgets/media_nav_arrows.dart';
 import 'package:submersion/features/media/presentation/widgets/media_viewer_still_loading.dart';
 import 'package:submersion/features/media/presentation/widgets/unavailable_media_placeholder.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -299,6 +300,51 @@ void main() {
 
     expect(resolver.resolvedFullSize, ['m1', 'm1']);
     expect(find.text('1 / 1'), findsOneWidget, reason: 'the controls stay');
+  });
+
+  // The arrows are drawn over the page, so a button that reached under one
+  // would turn the page instead.
+  testWidgets('the photo access buttons stay clear of the arrows', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(360, 740)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await pumpViewer(
+      tester,
+      initialMediaId: 'm2',
+      items: [
+        first,
+        second,
+        first.copyWith(id: 'm3'),
+      ],
+      resolver: FakeLocalFileResolver(
+        const UnavailableData(
+          kind: UnavailableKind.accessDenied,
+          limitedAccess: true,
+        ),
+      ),
+    );
+
+    List<Rect> rects(Finder finder) => [
+      for (final element in finder.evaluate())
+        tester.getRect(find.byWidget(element.widget)),
+    ];
+    final arrows = rects(
+      find.descendant(
+        of: find.byType(MediaNavArrows),
+        matching: find.byType(IconButton),
+      ),
+    );
+    final buttons = rects(find.byType(TextButton));
+    expect(arrows, hasLength(2));
+    expect(buttons, hasLength(2));
+    for (final button in buttons) {
+      for (final arrow in arrows) {
+        expect(button.overlaps(arrow), isFalse, reason: '$button, $arrow');
+      }
+    }
   });
 
   testWidgets('a photo outside the allowed ones can be allowed from here', (
