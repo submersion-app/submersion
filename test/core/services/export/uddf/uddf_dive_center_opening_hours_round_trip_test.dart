@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:xml/xml.dart';
 
@@ -8,6 +10,9 @@ import 'package:submersion/core/services/export/uddf/uddf_import_parsers.dart';
 import 'package:submersion/features/dive_centers/data/repositories/dive_center_repository.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_import/data/services/uddf_entity_importer.dart';
+import 'package:submersion/features/universal_import/data/models/import_enums.dart';
+import 'package:submersion/features/universal_import/data/parsers/uddf_import_parser.dart';
+import 'package:submersion/features/universal_import/data/services/payload_merger.dart';
 
 import '../../../../helpers/test_database.dart';
 import 'uddf_raw_data_round_trip_test.dart'
@@ -88,6 +93,28 @@ void main() {
     final xml = await export(hours);
     expect(xml, isNot(contains('permanentlyclosed')));
     expect((await restore(xml)).isPermanentlyClosed, isFalse);
+  });
+
+  // Files imported together fold a center they share, a later one filling
+  // only what an earlier one left out: silence must not read as "open".
+  test('a closed mark in one of two files imported together is kept', () async {
+    final older = await export(null);
+    await tearDownTestDatabase();
+    await setUpTestDatabase();
+    final newer = await export(hours, closed: true);
+
+    final merged = const PayloadMerger().merge([
+      for (final (i, xml) in [older, newer].indexed)
+        FilePayload(
+          fileId: 'f$i',
+          fileName: '$i.uddf',
+          payload: await UddfImportParser().parse(utf8.encode(xml)),
+        ),
+    ]);
+
+    final center = merged.entitiesOf(ImportEntityType.diveCenters).single;
+    expect(center['openingHours'], isNotNull);
+    expect(center['isPermanentlyClosed'], isTrue);
   });
 
   test('fill hours round-trip beside the opening hours', () async {

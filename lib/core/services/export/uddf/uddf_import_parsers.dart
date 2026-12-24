@@ -1353,9 +1353,12 @@ class UddfImportParsers {
       center['fillOpensAt'] = opens;
       center['fillClosesAt'] = closes;
     }
-    center['isPermanentlyClosed'] =
-        getElementText(centerElement, 'permanentlyclosed')?.toLowerCase() ==
-        'true';
+    // Set only when marked: files imported together fill what an earlier one
+    // left out, and a false here would hide a later file's mark.
+    if (getElementText(centerElement, 'permanentlyclosed')?.toLowerCase() ==
+        'true') {
+      center['isPermanentlyClosed'] = true;
+    }
 
     return center;
   }
