@@ -29,7 +29,6 @@ import 'package:submersion/features/equipment/data/services/sensor_summary_sched
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/core/app/app_exit.dart';
 import 'package:submersion/core/app/app_exit_guard.dart';
-import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/presentation/localizations/week_start_material_localizations.dart';
 import 'package:submersion/core/presentation/providers/app_lock_provider.dart';
 import 'package:submersion/core/presentation/widgets/lock_barrier.dart';
@@ -64,6 +63,7 @@ import 'package:submersion/features/dive_computer/presentation/services/dive_cab
 import 'package:submersion/features/dive_computer/presentation/services/open_dive_cable_import.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/query/presentation/providers/query_caches_keeper.dart';
+import 'package:submersion/features/safety/presentation/providers/surface_status_providers.dart';
 import 'package:submersion/features/safety/presentation/services/no_fly_link_dispatcher.dart';
 import 'package:submersion/features/safety/presentation/surface_status_coordinator.dart';
 import 'package:submersion/features/media/presentation/providers/subscription_polling.dart';
@@ -347,7 +347,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   }
 
   void _startSurfaceStatus() {
-    if (!HostPlatform.isIOS) return;
+    if (!ref.read(surfaceStatusPlatformProvider)) return;
     _surfaceStatus = SurfaceStatusCoordinator(
       container: ref.container,
       locale: _shownLocale,

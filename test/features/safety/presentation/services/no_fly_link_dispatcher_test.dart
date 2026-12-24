@@ -55,6 +55,15 @@ void main() {
     expect(BuddyCardCodec.isCardLink(kNoFlyLink), isFalse);
   });
 
+  test('keeps listening after a link that could not be read', () {
+    dispatcher.setReady(true);
+    source.controller
+      ..addError(const FormatException('no link'))
+      ..add(kNoFlyLink);
+
+    expect(opened, 1);
+  });
+
   test('goes quiet once disposed', () async {
     dispatcher.setReady(true);
     await dispatcher.dispose();

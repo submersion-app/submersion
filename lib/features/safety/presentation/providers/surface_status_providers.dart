@@ -1,5 +1,6 @@
 import 'package:clock/clock.dart';
 
+import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -60,6 +61,12 @@ SurfaceStatus _surfaceStatus(
     inWaterSince: inWaterSince,
   );
 }
+
+/// Whether this platform has a widget and a Live Activity to fill. A provider
+/// so that tests can stand in for iOS.
+final surfaceStatusPlatformProvider = Provider<bool>(
+  (ref) => HostPlatform.isIOS,
+);
 
 final surfaceStatusBridgeProvider = Provider<SurfaceStatusBridge>(
   (ref) => MethodChannelSurfaceStatusBridge(),

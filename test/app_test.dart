@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
 
@@ -37,7 +38,13 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_s
 import 'package:submersion/features/insights/presentation/providers/dive_deco_status_providers.dart';
 import 'package:submersion/features/query/presentation/providers/query_caches_keeper.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
+import 'package:submersion/features/safety/data/services/surface_status_bridge.dart';
+import 'package:submersion/features/safety/domain/entities/surface_status.dart';
+import 'package:submersion/features/safety/domain/services/live_activity_decision.dart';
+import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
+import 'package:submersion/features/safety/presentation/providers/surface_status_providers.dart';
 import 'package:submersion/features/safety/presentation/services/no_fly_link_dispatcher.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/storage_gc_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_sync_notifier.dart';
@@ -285,6 +292,37 @@ class _InstantBatchImport extends UniversalImportNotifier {
   Future<void> loadFilesFromPaths(List<String> paths) async {
     loadedBatches.add(paths);
   }
+}
+
+/// Records what the app root shows outside the app.
+class _RecordingSurfaceBridge implements SurfaceStatusBridge {
+  final languages = <String>[];
+  var starts = 0;
+
+  @override
+  Future<bool> publish(String payload) async {
+    languages.add((jsonDecode(payload) as Map)['language'] as String);
+    return true;
+  }
+
+  @override
+  Future<LiveActivitySupport> support() async => LiveActivitySupport.on;
+
+  @override
+  Future<LiveActivityPresence> presence() async =>
+      starts == 0 ? LiveActivityPresence.none : LiveActivityPresence.active;
+
+  @override
+  Future<bool> start(String payload, {DateTime? staleAt}) async {
+    starts++;
+    return true;
+  }
+
+  @override
+  Future<void> update(String payload, {DateTime? staleAt}) async {}
+
+  @override
+  Future<void> end() async {}
 }
 
 /// Minimal router wired to the real [rootNavigatorKey] so the app-root adopt
@@ -631,6 +669,79 @@ void main() {
     );
     return links;
   }
+
+  Future<ProviderContainer> pumpSurfaceStatusApp(
+    WidgetTester tester,
+    _RecordingSurfaceBridge bridge, {
+    bool isIOS = true,
+  }) async {
+    final end = DateTime.now().toUtc().subtract(const Duration(hours: 1));
+    final status = SurfaceStatus(
+      lastDiveEnd: end,
+      noFly: NoFlyStatus(
+        until: end.add(const Duration(hours: 24)),
+        category: NoFlyCategory.deco,
+        interval: const Duration(hours: 24),
+      ),
+    );
+    await pumpApp(
+      tester,
+      _DrivableSyncNotifier(const SyncState()),
+      extraOverrides: [
+        surfaceStatusPlatformProvider.overrideWithValue(isIOS),
+        surfaceStatusBridgeProvider.overrideWithValue(bridge),
+        surfaceStatusProvider.overrideWith((ref) async => status),
+      ],
+    );
+    return ProviderScope.containerOf(
+      tester.element(find.byType(SubmersionApp)),
+    );
+  }
+
+  testWidgets('the widget speaks the language of the app: the phone\'s first '
+      'one it has, or the one chosen in Settings (#5255)', (tester) async {
+    tester.platformDispatcher.localesTestValue = const [
+      Locale('xx'),
+      Locale('de'),
+    ];
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final bridge = _RecordingSurfaceBridge();
+    final container = await pumpSurfaceStatusApp(tester, bridge);
+    expect(bridge.languages, ['de']);
+
+    tester.platformDispatcher.localesTestValue = const [Locale('nl')];
+    await tester.pumpAndSettle();
+    expect(bridge.languages, ['de', 'nl']);
+
+    await container.read(settingsProvider.notifier).setLocale('fr');
+    await tester.pumpAndSettle();
+    expect(bridge.languages, ['de', 'nl', 'fr']);
+  });
+
+  testWidgets('the Live Activity starts only with the app in front (#5255)', (
+    tester,
+  ) async {
+    final bridge = _RecordingSurfaceBridge();
+    final container = await pumpSurfaceStatusApp(tester, bridge);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+
+    await container.read(liveActivityEnabledProvider.notifier).set(true);
+    await tester.pumpAndSettle();
+    expect(bridge.starts, 0);
+
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pumpAndSettle();
+    expect(bridge.starts, 1);
+  });
+
+  testWidgets('nothing is shown outside the app off iOS (#5255)', (
+    tester,
+  ) async {
+    final bridge = _RecordingSurfaceBridge();
+    await pumpSurfaceStatusApp(tester, bridge, isIOS: false);
+
+    expect(bridge.languages, isEmpty);
+  });
 
   testWidgets('a tap on the widget opens the no-fly page once, over a page '
       'that covers the tabs (#5255)', (tester) async {
