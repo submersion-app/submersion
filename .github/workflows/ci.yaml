@@ -148,7 +148,9 @@ jobs:
               .github/flutter-version.txt|.github/actions/setup-flutter/*) macos_native=true ;;
               macos/*|packages/submersion_transcoder/*) macos_native=true ;;
               lib/core/services/secure_storage/*|lib/core/services/security/*) macos_native=true ;;
+              lib/core/platform/data_isolation/*) macos_native=true ;;
               integration_test/darwin_transcode_test.dart|integration_test/db_security_test.dart) macos_native=true ;;
+              integration_test/data_isolation_test.dart) macos_native=true ;;
             esac
             # What the fastlane bundle install check can see change: each
             # platform's bundle and the lanes it loads.
@@ -161,9 +163,12 @@ jobs:
           # A version change of a native package that db_security_test runs on
           # macOS also counts: sqlite3 (whose build hook, selected by the
           # pubspec `hooks:` block, supplies the macOS SQLCipher binary) and
-          # the flutter_secure_storage Keychain plugin. Only those entries are
-          # compared, so an unrelated dependency bump takes no macOS runner. A
-          # merge base that cannot be found counts as a change (fail-safe).
+          # the flutter_secure_storage Keychain plugin. So does one of the
+          # plugins data_isolation_test redirects, which can move where macOS
+          # keeps data: path_provider, shared_preferences and google_sign_in.
+          # Only those entries are compared, so an unrelated dependency bump
+          # takes no macOS runner. A merge base that cannot be found counts as
+          # a change (fail-safe).
           if [ "$macos_native" = false ] && printf '%s\n' "$files" | grep -qxE 'pubspec\.(yaml|lock)'; then
             if [ "$EVENT" = "pull_request" ]; then
               cmp_base="$(git merge-base "$base" "$head")" || cmp_base=""
@@ -174,7 +179,7 @@ jobs:
               {
                 git show "$1:pubspec.lock" 2>/dev/null | awk '
                   /^[^ ]/ { keep = 0 }
-                  /^  [^ ]/ { keep = ($1 ~ /^(sqlite3|flutter_secure_storage|flutter_secure_storage_darwin):$/) }
+                  /^  [^ ]/ { keep = ($1 ~ /^(sqlite3|flutter_secure_storage(_darwin)?|(path_provider|shared_preferences)(_foundation)?|google_sign_in(_ios)?):$/) }
                   keep'
                 git show "$1:pubspec.yaml" 2>/dev/null | awk '
                   /^[^ #]/ { keep = ($1 == "hooks:") }
@@ -182,7 +187,7 @@ jobs:
               } || true
             }
             if [ -z "$cmp_base" ] || [ "$(macos_deps "$cmp_base")" != "$(macos_deps "$head")" ]; then
-              echo "A macOS native dependency changed (sqlite3, flutter_secure_storage or pubspec hooks)."
+              echo "A macOS native dependency changed (sqlite3, a storage or sign-in plugin, or pubspec hooks)."
               macos_native=true
             fi
           fi
@@ -785,7 +790,7 @@ jobs:
       - name: Run Python guard tests with coverage
         run: |
           mkdir -p coverage
-          guards='scripts/checks/check_proguard_serial_keep.py,scripts/checks/check_apk_signing_cert.py,scripts/checks/check_native_libs_present.py,scripts/checks/check_bundled_native_assets.py,scripts/checks/check_glibc_floor.py,scripts/checks/check_jni_local_refs.py,scripts/checks/check_dc_process_isolation.py,scripts/checks/check_ci_success_gate.py,scripts/checks/check_flutter_setup_retried.py,scripts/checks/check_pr_issue_link.py,scripts/ci/fix_macho_symbol_order.py,scripts/release/sanitize_apple_store_notes.py,scripts/testing/bundle_tests.py,scripts/testing/filter_trivial_coverage.py,scripts/bots/beta_failure_alert.py,scripts/release/play_beta_cooldown.py,scripts/testing/report_inherited_failures.py,scripts/bots/export_support_matrix_catalog.py,scripts/checks/check_no_skipped_tests.py,scripts/checks/check_docs_links.py,scripts/checks/check_dependabot_gemfiles.py,scripts/bots/dependabot_failure_alert.py,scripts/checks/check_ruby_versions.py,scripts/checks/check_apt_mirror.py,scripts/ci/apt_mirror.py,scripts/demo_data/fetch_demo_db.py,scripts/bots/demo_package_age_alert.py,scripts/demo_data/fetch_published_manifest.py,scripts/bots/snapshot_downloads.py,scripts/checks/check_web_bundle.py,scripts/web/check_sqlite3_wasm_lock.py,scripts/web/check_junit_ran.py,scripts/web/serve_bundle.py,scripts/web/stage_hosted_site.py,scripts/bots/wiki_howto_index.py,scripts/datasets/geography/generate_country_names.py,scripts/datasets/site_catalogue/site_catalogue_intake.py,scripts/checks/check_scripts_index.py,scripts/datasets/equipment_catalogue/equipment_catalogue_intake.py,scripts/datasets/species_names/check_catalogue_names.py,scripts/bots/rerun_failed_ci.py'
+          guards='scripts/checks/check_proguard_serial_keep.py,scripts/checks/check_apk_signing_cert.py,scripts/checks/check_native_libs_present.py,scripts/checks/check_bundled_native_assets.py,scripts/checks/check_glibc_floor.py,scripts/checks/check_jni_local_refs.py,scripts/checks/check_dc_process_isolation.py,scripts/checks/check_ci_success_gate.py,scripts/checks/check_flutter_setup_retried.py,scripts/checks/check_pr_issue_link.py,scripts/ci/fix_macho_symbol_order.py,scripts/release/sanitize_apple_store_notes.py,scripts/testing/bundle_tests.py,scripts/testing/filter_trivial_coverage.py,scripts/bots/beta_failure_alert.py,scripts/release/play_beta_cooldown.py,scripts/testing/report_inherited_failures.py,scripts/bots/export_support_matrix_catalog.py,scripts/checks/check_no_skipped_tests.py,scripts/checks/check_docs_links.py,scripts/checks/check_dependabot_gemfiles.py,scripts/bots/dependabot_failure_alert.py,scripts/checks/check_ruby_versions.py,scripts/checks/check_apt_mirror.py,scripts/ci/apt_mirror.py,scripts/ci/pull_image.py,scripts/demo_data/fetch_demo_db.py,scripts/bots/demo_package_age_alert.py,scripts/demo_data/fetch_published_manifest.py,scripts/bots/snapshot_downloads.py,scripts/checks/check_web_bundle.py,scripts/web/check_sqlite3_wasm_lock.py,scripts/web/check_junit_ran.py,scripts/web/serve_bundle.py,scripts/web/stage_hosted_site.py,scripts/bots/wiki_howto_index.py,scripts/datasets/geography/generate_country_names.py,scripts/datasets/site_catalogue/site_catalogue_intake.py,scripts/checks/check_scripts_index.py,scripts/datasets/equipment_catalogue/equipment_catalogue_intake.py,scripts/datasets/species_names/check_catalogue_names.py,scripts/bots/rerun_failed_ci.py'
           python3 -m coverage run --include="$guards" \
             scripts/checks/check_proguard_serial_keep_test.py
           python3 -m coverage run --append --include="$guards" \
@@ -838,6 +843,8 @@ jobs:
             scripts/checks/check_scripts_index_test.py
           python3 -m coverage run --append --include="$guards" \
             scripts/ci/apt_mirror_test.py
+          python3 -m coverage run --append --include="$guards" \
+            scripts/ci/pull_image_test.py
           python3 -m coverage run --append --include="$guards" \
             scripts/bots/dependabot_failure_alert_test.py
           python3 -m coverage run --append --include="$guards" \
@@ -1108,15 +1115,18 @@ jobs:
           submodules: true
 
       - name: Start MinIO, open to every origin and refusing this one
+        # Docker Hub refuses some shared runner addresses, so the pull goes
+        # through a mirror first.
         run: |
-          docker run -d --name minio -p 9000:9000 \
+          image="$(python3 scripts/ci/pull_image.py "$MINIO_IMAGE")"
+          docker run -d --pull=never --name minio -p 9000:9000 \
             -e MINIO_ROOT_USER -e MINIO_ROOT_PASSWORD \
             -e MINIO_API_CORS_ALLOW_ORIGIN='*' \
-            "$MINIO_IMAGE" server /data
-          docker run -d --name minio-nocors -p 9001:9000 \
+            "$image" server /data
+          docker run -d --pull=never --name minio-nocors -p 9001:9000 \
             -e MINIO_ROOT_USER -e MINIO_ROOT_PASSWORD \
             -e MINIO_API_CORS_ALLOW_ORIGIN='https://example.invalid' \
-            "$MINIO_IMAGE" server /data
+            "$image" server /data
           for port in 9000 9001; do
             for attempt in $(seq 1 30); do
               if curl -sf "http://localhost:$port/minio/health/live" > /dev/null; then
@@ -1237,11 +1247,14 @@ jobs:
           submodules: true
 
       - name: Start MinIO, open to every origin
+        # Docker Hub refuses some shared runner addresses, so the pull goes
+        # through a mirror first.
         run: |
-          docker run -d --name minio -p 9000:9000 \
+          image="$(python3 scripts/ci/pull_image.py "$MINIO_IMAGE")"
+          docker run -d --pull=never --name minio -p 9000:9000 \
             -e MINIO_ROOT_USER -e MINIO_ROOT_PASSWORD \
             -e MINIO_API_CORS_ALLOW_ORIGIN='*' \
-            "$MINIO_IMAGE" server /data
+            "$image" server /data
           for attempt in $(seq 1 30); do
             if curl -sf http://localhost:9000/minio/health/live > /dev/null; then
               break
@@ -1360,6 +1373,19 @@ jobs:
             --junitxml="$RUNNER_TEMP/stream.xml"
           # MinIO is up here, so nothing may skip.
           python3 scripts/web/check_junit_ran.py stream "$RUNNER_TEMP/stream.xml"
+
+      - name: Save media downloads in three browsers
+        env:
+          MINIO_ENDPOINT: http://localhost:9000
+          MINIO_ACCESS_KEY: ${{ env.MINIO_ROOT_USER }}
+          MINIO_SECRET_KEY: ${{ env.MINIO_ROOT_PASSWORD }}
+        # Issue #4169: sharing media from a browser follows signed links or
+        # saves a file staged in private storage.
+        run: |
+          xvfb-run -a python3 -m pytest scripts/web/media_download_test.py -v -rP \
+            --junitxml="$RUNNER_TEMP/download.xml"
+          # MinIO is up here, so nothing may skip.
+          python3 scripts/web/check_junit_ran.py download "$RUNNER_TEMP/download.xml"
 
       - name: Keep the server log
         if: failure()
@@ -1500,6 +1526,10 @@ jobs:
   # whose key write goes through FallbackSecureStorage. Its probe picks the
   # data-protection or the legacy file-based keychain (the -34018 fallback),
   # a decision only macOS makes; Linux stores the key with libsecret.
+  # data_isolation_test checks that a dev build's folders, preferences
+  # (NSUserDefaults there), keychain keys and Google sign-in stay apart from
+  # the release app's; Linux runs it in the job above, Windows in
+  # data-isolation-windows.yml.
   # Gated on changes.macos_native so a PR that cannot affect them does not
   # take a macOS runner; Build iOS and Build macOS already use two of the
   # organization's 5 per PR.
@@ -1628,7 +1658,7 @@ jobs:
           # stopped unexpectedly"). Keep this list in step with the test files
           # in the changes job's macos_native pattern.
           reports=()
-          for name in darwin_transcode_test db_security_test; do
+          for name in darwin_transcode_test db_security_test data_isolation_test; do
             echo "== Running integration_test/$name.dart =="
             report="$RUNNER_TEMP/$name.json"
             flutter test "integration_test/$name.dart" \

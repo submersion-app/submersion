@@ -37,6 +37,8 @@ class OverlayExportChoicesNotifier extends StateNotifier<OverlayExportChoices>
           prefs.getBool(SettingsKeys.overlayExportProfile) ?? defaults.profile,
       species:
           prefs.getBool(SettingsKeys.overlayExportSpecies) ?? defaults.species,
+      divers:
+          prefs.getBool(SettingsKeys.overlayExportDivers) ?? defaults.divers,
       size: OverlaySize.fromId(prefs.getString(SettingsKeys.overlayExportSize)),
       resolution: ExportResolution.fromId(
         prefs.getString(SettingsKeys.overlayExportResolution),
@@ -71,6 +73,7 @@ class OverlayExportChoicesNotifier extends StateNotifier<OverlayExportChoices>
         prefs.setBool(SettingsKeys.overlayExportFace, choices.face),
         prefs.setBool(SettingsKeys.overlayExportProfile, choices.profile),
         prefs.setBool(SettingsKeys.overlayExportSpecies, choices.species),
+        prefs.setBool(SettingsKeys.overlayExportDivers, choices.divers),
         prefs.setString(SettingsKeys.overlayExportSize, choices.size.id),
         prefs.setString(
           SettingsKeys.overlayExportResolution,

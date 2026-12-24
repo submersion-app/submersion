@@ -73,6 +73,10 @@ class EquipmentConditionRefresher {
     required bool engineEnabled,
     DateTime? now,
   }) async {
+    // Rental gear is not the diver's to maintain (issue #5838): nothing is
+    // computed or stored for it, whoever reads. Findings from before it
+    // became a rental stay stored and are served again once it is theirs.
+    if (item.isRental) return const [];
     // The repository's one wiring, shared with the service clocks and the
     // exposure card: the same parent dives from the install date, and a
     // replaced part's dives stop at its successor.

@@ -297,6 +297,32 @@ void main() {
     expect(requests, isEmpty);
   });
 
+  // "No dives are missing conditions." was untrue here, and hid what the
+  // diver can do about it: give the dives a location.
+  testWidgets('says so when the dives missing conditions have no location', (
+    tester,
+  ) async {
+    await insertSitelessDive('nowhere');
+    BulkActionOutcome? outcome;
+
+    final (:widget, :requests) = harness(onOutcome: (o) => outcome = o);
+    await tester.pumpWidget(widget);
+    await tester.tap(find.text('go'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Fetch conditions?'), findsNothing);
+    expect(find.text('No dives are missing conditions.'), findsNothing);
+    expect(
+      find.text(
+        'The dives that are missing conditions have no site location or GPS '
+        'fix.',
+      ),
+      findsOneWidget,
+    );
+    expect(outcome, BulkActionOutcome.cancelled);
+    expect(requests, isEmpty);
+  });
+
   testWidgets('progress dialog shows the count and Cancel stops the run', (
     tester,
   ) async {
@@ -669,6 +695,27 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.text('No dives are missing conditions.'), findsOneWidget);
+      expect(requests, isEmpty);
+    });
+
+    testWidgets('without confirm, nowhere to fetch for is not worded as a '
+        'selection', (tester) async {
+      await insertSitelessDive('nowhere');
+      final (:widget, :requests) = harness(
+        diveIds: {'nowhere'},
+        confirm: false,
+      );
+      await tester.pumpWidget(widget);
+      await tester.tap(find.text('go'));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.text(
+          'The dives that are missing conditions have no site location or GPS '
+          'fix.',
+        ),
+        findsOneWidget,
+      );
       expect(requests, isEmpty);
     });
 

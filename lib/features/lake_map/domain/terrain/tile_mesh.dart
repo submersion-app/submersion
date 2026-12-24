@@ -22,6 +22,7 @@ class TileMeshData {
     required this.minY,
     required this.maxY,
     required this.buildMicros,
+    required this.hasData,
   });
 
   final Float32List positions;
@@ -52,6 +53,12 @@ class TileMeshData {
   final double minY;
   final double maxY;
   final int buildMicros;
+
+  /// Whether any pixel of the tile holds data. A mesh can be [isEmpty]
+  /// while this is true: a strip of survey pixels too narrow for a cell at
+  /// this level of detail. Finer tiles may still draw it, so such a tile
+  /// is not the end of its branch (PR review).
+  final bool hasData;
 
   bool get isEmpty => indices.isEmpty;
 }
@@ -290,7 +297,18 @@ TileMeshData buildTileMesh(TileMeshJob job) {
     minY: minY.isFinite ? minY : 0,
     maxY: maxY.isFinite ? maxY : 0,
     buildMicros: watch.elapsedMicroseconds,
+    hasData: _anyData(heights, n, pad),
   );
+}
+
+/// Whether a pixel of the tile itself (the border left out) has a height.
+bool _anyData(Float32List heights, int n, int pad) {
+  for (var y = pad; y < n - pad; y++) {
+    for (var x = pad; x < n - pad; x++) {
+      if (!heights[y * n + x].isNaN) return true;
+    }
+  }
+  return false;
 }
 
 /// The inner `(n - 2 * pad)` square of an `n` x `n` RGBA image.

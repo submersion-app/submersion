@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_log/data/repositories/profile_series_re
 import 'package:submersion/features/dive_log/data/repositories/tank_pressure_series_repository.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_credits.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_findings.dart';
+import 'package:submersion/features/dive_log/data/services/dive_fold_trip_costs.dart';
 import 'package:submersion/features/dive_log/data/services/dive_fold_links.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_series_revision.dart';
 import 'package:submersion/features/dive_roles/domain/services/dive_role_set.dart';
@@ -49,6 +50,7 @@ class DiveMergeSnapshot {
     this.courseCreditRows = const [],
     this.creditCourses = const {},
     this.planLinks = const [],
+    this.tripCostLinks = const [],
     this.speciesTagRows = const [],
     this.findings = const DiveFoldFindings(),
     this.foldedDives = const {},
@@ -152,6 +154,10 @@ class DiveMergeSnapshot {
   /// when captured (see `DiveFoldCredits.restore`).
   final Map<String, String> creditCourses;
   final List<PlanDiveLink> planLinks;
+
+  /// The trip cost lines the dives used (issue #5959), which a fold moves to
+  /// the dive it keeps, for an undo to put back.
+  final List<TripCostDiveRow> tripCostLinks;
 
   /// The photo species tags on [sightingRows], whose link a fold moves to
   /// the kept dive's sighting, for an undo to point back.
@@ -271,6 +277,10 @@ class DiveMergeSnapshot {
         for (final r in creditRows) r.requirementId,
       }),
       planLinks: await credits.readPlanLinks(diveIds),
+      tripCostLinks: await DiveFoldTripCosts(
+        db,
+        SyncRepository(database: db),
+      ).readLinks(diveIds),
       speciesTagRows: await readSightingTags(db, [
         for (final r in sightingRows) r.id,
       ]),

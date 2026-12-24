@@ -18,6 +18,8 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_controller.
 
 import '../../../../../../helpers/mock_providers.dart';
 import '../../../../../../helpers/test_database.dart';
+import 'package:submersion/shared/widgets/forms/enum_multi_picker_row.dart';
+import '../../../../../../helpers/picker_row_tester.dart';
 
 http.Client _noNetwork() => MockClient((_) async => http.Response('', 500));
 
@@ -83,25 +85,36 @@ void main() {
     return edit;
   }
 
-  Finder chip(String name) => find.widgetWithText(FilterChip, name);
+  final conditionsRow = find.byType(EnumMultiPickerRow<WeatherCondition>);
+
+  Finder option(String name) => find.widgetWithText(CheckboxListTile, name);
 
   group('the editor', () {
-    testWidgets('tapping Fog and Storm saves {fog, storm}', (tester) async {
+    testWidgets('ticking Fog and Storm saves {fog, storm}', (tester) async {
       final edit = await pumpEditor(tester, dive);
-      await tester.ensureVisible(chip('Fog'));
-      await tester.tap(chip('Fog'));
+      expect(
+        find.descendant(of: conditionsRow, matching: find.text('Not set')),
+        findsOneWidget,
+      );
+      await openPickerSheet(tester, conditionsRow);
+      await tester.tap(option('Fog'));
       await tester.pump();
-      await tester.tap(chip('Storm'));
+      await tester.tap(option('Storm'));
       await tester.pump();
       expect(edit.session!.valueOf(diveWeatherConditionsField), {
         WeatherCondition.fog,
         WeatherCondition.storm,
       });
-      await tester.tap(chip('Fog'));
+      await tester.tap(option('Fog'));
       await tester.pump();
       expect(edit.session!.valueOf(diveWeatherConditionsField), {
         WeatherCondition.storm,
       });
+      await dismissSheet(tester);
+      expect(
+        find.descendant(of: conditionsRow, matching: find.text('Storm')),
+        findsOneWidget,
+      );
     });
 
     testWidgets('toggling a condition drops the fetched code', (tester) async {
@@ -110,21 +123,42 @@ void main() {
         weatherSource: WeatherSource.openMeteo,
       );
       final edit = await pumpEditor(tester, fetched);
-      await tester.ensureVisible(chip('Haze'));
-      await tester.tap(chip('Haze'));
+      await openPickerSheet(tester, conditionsRow);
+      await tester.tap(option('Haze'));
       await tester.pump();
       expect(edit.session!.valueOf(diveWeatherCodeField), isNull);
-      await tester.tap(chip('Haze'));
+      await tester.tap(option('Haze'));
       await tester.pump();
       expect(edit.session!.valueOf(diveWeatherCodeField), 3);
     });
 
-    testWidgets('chips wrap at 360 px and each is tappable', (tester) async {
+    // The fetch updates the sitting at once, but the row shows it only from
+    // the next frame, and a tick can land in between.
+    testWidgets('a tick keeps a condition fetched since the last frame', (
+      tester,
+    ) async {
+      final edit = await pumpEditor(tester, dive);
+      await openPickerSheet(tester, conditionsRow);
+
+      applyFetchedWeather(
+        edit.session!,
+        const WeatherData(weatherCode: 45),
+        now: DateTime(2024, 6, 2),
+      );
+      await tester.tap(option('Storm'));
+      await tester.pump();
+
+      expect(edit.session!.valueOf(diveWeatherConditionsField), {
+        WeatherCondition.fog,
+        WeatherCondition.storm,
+      });
+    });
+
+    testWidgets('every condition can be ticked at 360 px', (tester) async {
       final edit = await pumpEditor(tester, dive, width: 360);
+      await openPickerSheet(tester, conditionsRow);
       for (final name in ['Fog', 'Haze', 'Storm', 'Thunderstorm']) {
-        await tester.ensureVisible(chip(name));
-        expect(tester.getRect(chip(name)).right, lessThanOrEqualTo(360));
-        await tester.tap(chip(name));
+        await tester.tap(option(name));
         await tester.pump();
       }
       expect(

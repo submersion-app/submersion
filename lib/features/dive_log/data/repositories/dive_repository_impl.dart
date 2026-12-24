@@ -4,6 +4,7 @@ import 'package:drift/drift.dart';
 import 'package:meta/meta.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/features/dive_log/data/repositories/depth_bucket_sql.dart';
 import 'package:submersion/features/dive_log/data/repositories/trip_cylinder_links.dart';
@@ -1995,6 +1996,8 @@ class DiveRepository {
             ],
             now: now,
           );
+          // As for a new dive: the data repairs give it its source.
+          if (primarySource == null) await RepairDebt.leaveToNextOpen(_db);
         }
 
         // Recalculate dive stats from edited profile
@@ -3035,6 +3038,13 @@ class DiveRepository {
             ],
             now: now,
           );
+        }
+        // Its data source, and the link to a computer it only names, are the
+        // caller's to write. One that writes neither leaves them to the data
+        // repairs (issue #6053).
+        if (dive.profile.isNotEmpty ||
+            (dive.diveComputerModel?.trim().isNotEmpty ?? false)) {
+          await RepairDebt.leaveToNextOpen(_db);
         }
 
         // Insert tag associations
@@ -5559,6 +5569,7 @@ class DiveRepository {
         notes: center.notes,
         isPermanentlyClosed: center.isPermanentlyClosed,
         logo: center.logo,
+        stampSvg: center.stampSvg,
         createdAt: DateTime.fromMillisecondsSinceEpoch(center.createdAt),
         updatedAt: DateTime.fromMillisecondsSinceEpoch(center.updatedAt),
       );
@@ -6011,6 +6022,7 @@ class DiveRepository {
           notes: centerRow.notes,
           isPermanentlyClosed: centerRow.isPermanentlyClosed,
           logo: centerRow.logo,
+          stampSvg: centerRow.stampSvg,
           createdAt: DateTime.fromMillisecondsSinceEpoch(centerRow.createdAt),
           updatedAt: DateTime.fromMillisecondsSinceEpoch(centerRow.updatedAt),
         );
@@ -8138,6 +8150,11 @@ class DiveRepository {
     await (_db.update(_db.dives)..where((t) => t.id.isIn(diveIds))).write(
       partial.copyWith(updatedAt: Value(now)),
     );
+    // A computer named here is only text until the data repairs link the
+    // dive to it, which the computer filter reads (issue #6053).
+    if (partial.diveComputerModel.value?.trim().isNotEmpty ?? false) {
+      await RepairDebt.leaveToNextOpen(_db);
+    }
     for (final diveId in diveIds) {
       await _syncRepository.markRecordPending(
         entityType: 'dives',

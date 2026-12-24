@@ -24,6 +24,7 @@ void main() {
         SiteDetailSectionId.location,
         SiteDetailSectionId.contact,
         SiteDetailSectionId.openingHours,
+        SiteDetailSectionId.weather,
         SiteDetailSectionId.tide,
         SiteDetailSectionId.seascape,
         SiteDetailSectionId.features,
@@ -57,6 +58,7 @@ void main() {
           SiteDetailSectionId.depth: 'Depth Range',
           SiteDetailSectionId.altitude: 'Altitude',
           SiteDetailSectionId.features: 'Features',
+          SiteDetailSectionId.weather: 'Weather',
           SiteDetailSectionId.tide: 'Tides',
           SiteDetailSectionId.reefHealth: 'Ecosystem',
           SiteDetailSectionId.nearby: 'Nearby',
@@ -270,6 +272,29 @@ void main() {
         isFalse,
       );
       expect(ids.last, SiteDetailSectionId.description);
+    });
+
+    test('an order saved before the weather card existed gains it, '
+        'visible, just before Tides (issue #6022)', () {
+      // Every card a v1.8.8 diver could have saved, in the default order with
+      // Tides hidden: the new card joins ahead of it, and shows.
+      final saved = [
+        for (final id in SiteDetailSectionId.values)
+          if (id != SiteDetailSectionId.weather)
+            SiteDetailSectionConfig(
+              id: id,
+              visible: id != SiteDetailSectionId.tide,
+            ),
+      ];
+      final result = SiteDetailSectionConfig.sectionsFromJson(
+        SiteDetailSectionConfig.sectionsToJson(saved),
+      );
+      final ids = _ids(result);
+      final weather = ids.indexOf(SiteDetailSectionId.weather);
+
+      expect(ids[weather + 1], SiteDetailSectionId.tide);
+      expect(result[weather].visible, isTrue);
+      expect(result[weather + 1].visible, isFalse);
     });
 
     test('an order saved before the Nearby card existed gains it, '

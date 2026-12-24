@@ -514,6 +514,17 @@ void main() {
       });
     });
 
+    test('backups made within one second keep separate files', () async {
+      final service = BackupService(
+        dbAdapter: fakeDb,
+        preferences: preferences,
+      );
+      final names = [
+        for (var i = 0; i < 4; i++) (await service.performBackup()).filename,
+      ];
+      expect(names.toSet(), hasLength(4));
+    });
+
     group('backup notes', () {
       test('Backup Now passes the note to the copy and records it', () async {
         final service = BackupService(
