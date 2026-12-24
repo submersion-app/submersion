@@ -94,8 +94,8 @@ extension SiteMigrations on AppDatabase {
     );
   }
 
-  /// dive_centers.affiliation_numbers (v550, issue #5661). Column only, no
-  /// backfill. Called from the v550 rung and the beforeOpen backstop.
+  /// dive_centers.affiliation_numbers (v590, issue #5661). Column only, no
+  /// backfill. Called from the v590 rung and the beforeOpen backstop.
   Future<void> _assertAffiliationNumbersColumn() async {
     await _addColumnIfMissing('dive_centers', 'affiliation_numbers', 'TEXT');
   }

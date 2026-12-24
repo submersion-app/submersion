@@ -20,6 +20,8 @@ enum DiveCenterCardId {
   photos,
   // Issue #6013: the center's stamp, as a one-colour SVG.
   stamp,
+  // Issue #4667: when the center is open, day by day.
+  openingHours,
 }
 
 /// What each card of the dive centre page is called.
@@ -37,5 +39,6 @@ extension DiveCenterCardIdNames on DiveCenterCardId {
     DiveCenterCardId.tags => l.diveLog_detail_section_tags,
     DiveCenterCardId.photos => l.diveCenters_photos_title,
     DiveCenterCardId.stamp => l.diveCenters_field_stamp,
+    DiveCenterCardId.openingHours => l.diveCenters_section_openingHours,
   };
 }

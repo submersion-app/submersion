@@ -7691,6 +7691,9 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveCenters_section_contact => 'יצירת קשר';
 
   @override
+  String get diveCenters_section_openingHours => 'שעות פתיחה';
+
+  @override
   String get diveCenters_section_fillHours => 'שעות מילוי';
 
   @override
@@ -38075,6 +38078,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get importWizard_photos_skip => 'דלג על התמונות';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'דפדפן אינו יכול לקרוא תיקיית תמונות מהדיסק שלך. כדי לכלול את התמונות, הרץ את הייבוא באפליקציית Submersion במחשב. צלילות ואתרים מיובאים כרגיל.';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       'ייבוא תמונות מחייב תיקייה בדיסק של המכשיר הזה. הרץ את הייבוא במחשב כדי לכלול אותן. צלילות ואתרים מיובאים כרגיל.';
 
@@ -39005,10 +39012,6 @@ class AppLocalizationsHe extends AppLocalizations {
       '\"ייבוא נתונים\" מזהה אוטומטית את פורמט הקובץ ואת אפליקציית המקור. הפורמטים הנתמכים כוללים CSV, UDDF, Subsurface XML ו-Garmin FIT, וגם את מסדי נתוני היומן של MacDive, Diving Log, DiveMate ו-Shearwater Cloud.';
 
   @override
-  String get transfer_import_aboutContentWeb =>
-      '\"ייבוא נתונים\" מזהה אוטומטית את פורמט הקובץ ואת אפליקציית המקור. הפורמטים הנתמכים כוללים CSV, UDDF, Subsurface XML ו-Garmin FIT.';
-
-  @override
   String get transfer_import_aboutTitle => 'אודות ייבוא';
 
   @override
@@ -39018,10 +39021,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get transfer_import_fileImportSubtitle =>
       'CSV, UDDF, Subsurface XML, Garmin FIT ויומנים מ-MacDive, Diving Log, DiveMate ו-Shearwater Cloud';
-
-  @override
-  String get transfer_import_fileImportSubtitleWeb =>
-      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'ייבוא נתונים';
@@ -39117,9 +39116,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get transfer_section_importSubtitle =>
       'CSV, UDDF ויומנים מאפליקציות אחרות';
-
-  @override
-  String get transfer_section_importSubtitleWeb => 'קבצי CSV, UDDF';
 
   @override
   String get transfer_section_importTitle => 'ייבוא קובץ';
@@ -40947,7 +40943,15 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody =>
-      'המכשיר הזה לא הצליח לפענח את נתוני מחשב הצלילה שבקובץ, ולכן הצלילות האלה יובאו ללא פרופיל עומק.';
+      'המכשיר הזה לא הצליח לפענח את נתוני מחשב הצלילה שבקובץ, ולכן הצלילות האלה יובאו ללא פרופיל עומק. הנתונים נשמרו: כדי להוסיף את הפרופילים, פתחו ב-Submersion בטלפון או במחשב את \'הגדרות > נתונים > כלי נתונים > נתח צלילות מחדש\'.';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'נשמרו נתונים נוספים ממחשב הצלילה';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'הצלילות האלה יובאו עם פרופילי העומק של MacDive. הקובץ מכיל גם את נתוני מחשב הצלילה שלהן, שהמכשיר הזה לא הצליח לפענח ושיכולים לכלול מידע נוסף, כמו החלפות גז. הנתונים נשמרו: כדי להחליף את הפרופילים של MacDive בפרופילים של מחשב הצלילה, פתחו ב-Submersion בטלפון או במחשב את \'הגדרות > נתונים > כלי נתונים > נתח צלילות מחדש\'.';
 
   @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
@@ -41234,10 +41238,6 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get universalImport_description_supportedFormats =>
       'בחר קובץ יומן צלילה לייבוא. הפורמטים הנתמכים כוללים CSV, UDDF, Subsurface XML ו-Garmin FIT, וגם את מסדי נתוני היומן של MacDive, Diving Log, DiveMate ו-Shearwater Cloud.';
-
-  @override
-  String get universalImport_description_supportedFormatsWeb =>
-      'בחר קובץ יומן צלילה לייבוא. הפורמטים הנתמכים כוללים CSV, UDDF, Subsurface XML ו-Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -72387,6 +72387,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return 'מתקן: $fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return 'מוסיף: $fields';
   }
@@ -72506,6 +72511,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · קטלוג מתאריך $date';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest =>
+      'אין התאמה מדויקת. הדגמים הקרובים ביותר:';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {

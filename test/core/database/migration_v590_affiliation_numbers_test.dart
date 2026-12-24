@@ -3,9 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/app_sql_functions.dart';
 import 'package:submersion/core/database/database.dart';
 
-/// Schema v550: dive_centers.affiliation_numbers (issue #5661).
+/// Schema v590: dive_centers.affiliation_numbers (issue #5661).
 void main() {
-  /// A v465 database: `dive_centers` with its pre-v550 columns and one
+  /// A v465 database: `dive_centers` with its pre-v590 columns and one
   /// center, Toucan Diving, an SSI one.
   NativeDatabase setupDb({int userVersion = 465}) {
     return NativeDatabase.memory(
@@ -64,16 +64,16 @@ void main() {
     return null;
   }
 
-  test('v550 is in the ladder and raised the floor', () {
-    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(550));
-    expect(AppDatabase.migrationVersions, contains(550));
+  test('v590 is in the ladder and raised the floor', () {
+    expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(590));
+    expect(AppDatabase.migrationVersions, contains(590));
     expect(
-      AppDatabase.migrationStepCount(549),
-      AppDatabase.migrationStepCount(550) + 1,
+      AppDatabase.migrationStepCount(589),
+      AppDatabase.migrationStepCount(590) + 1,
     );
     expect(
       AppDatabase.minimumCompatibleSchemaVersion,
-      greaterThanOrEqualTo(550),
+      greaterThanOrEqualTo(590),
     );
   });
 
@@ -95,9 +95,9 @@ void main() {
   );
 
   test(
-    'a database stamped v550 without the column gets it back in beforeOpen',
+    'a database stamped v590 without the column gets it back in beforeOpen',
     () async {
-      final db = AppDatabase(setupDb(userVersion: 550));
+      final db = AppDatabase(setupDb(userVersion: 590));
       addTearDown(db.close);
 
       expect(await numbersColumn(db), isNotNull);

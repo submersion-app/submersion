@@ -4719,6 +4719,7 @@
     "description": "A card's title on a record page unlocked for editing, and in History's list of the cards an edit changed."
   },
   "diveCenters_section_contact": "Contact",
+  "diveCenters_section_openingHours": "Opening hours",
   "diveCenters_section_fillHours": "Fill hours",
   "diveCenters_fillHours_caption": "When the station fills cylinders. The trip fill forecast uses the closing time.",
   "diveCenters_fillHours_opens": "Opens",
@@ -22747,6 +22748,10 @@
   "@importWizard_photos_skip": {
     "description": "Button to continue the import without photos"
   },
+  "importWizard_photos_browserUnsupported": "A browser cannot read a photo folder on your disk. To include the photos, run this import in the Submersion app on a computer. Dives and sites import normally.",
+  "@importWizard_photos_browserUnsupported": {
+    "description": "Shown in the web app, where a photo folder cannot be picked"
+  },
   "importWizard_photos_mobileUnsupported": "Importing photos needs a folder on this device's disk. Run this import on a computer to include them. Dives and sites import normally.",
   "@importWizard_photos_mobileUnsupported": {
     "description": "Shown on mobile, where a photo folder cannot be picked"
@@ -23207,11 +23212,9 @@
   "transfer_export_uddfSubtitle": "Universal Dive Data Format",
   "transfer_export_uddfTitle": "UDDF Export",
   "transfer_import_aboutContent": "File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.",
-  "transfer_import_aboutContentWeb": "File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.",
   "transfer_import_aboutTitle": "About Import",
   "transfer_import_fileImportSemanticLabel": "Import dive data from file",
   "transfer_import_fileImportSubtitle": "CSV, UDDF, Subsurface XML, Garmin FIT, and logbooks from MacDive, Diving Log, DiveMate and Shearwater Cloud",
-  "transfer_import_fileImportSubtitleWeb": "CSV, UDDF, Subsurface XML, Garmin FIT",
   "transfer_import_fileImportTitle": "File Import",
   "transfer_import_sectionHeader": "Import Data",
   "transfer_pdfExport_cancelButton": "Cancel",
@@ -23240,7 +23243,6 @@
   "transfer_section_exportSubtitle": "CSV, UDDF, PDF logbook",
   "transfer_section_exportTitle": "File Export",
   "transfer_section_importSubtitle": "CSV, UDDF, and logbooks from other apps",
-  "transfer_section_importSubtitleWeb": "CSV, UDDF files",
   "transfer_section_importTitle": "File Import",
   "transfer_summary_description": "Import and export dive data",
   "transfer_summary_selectSection": "Select a section from the list",
@@ -24368,7 +24370,9 @@
   "universalImport_summary_noticeMacdiveProfileUndecodableTitle": "MacDive profiles not decoded",
   "universalImport_summary_noticeMacdiveProfileUndecodableBody": "MacDive stored these profiles in a form Submersion cannot read. To import them, export from MacDive as XML (File > Export > MacDive XML) and import that file instead.",
   "universalImport_summary_noticeProfileUndecodableOnPlatformTitle": "Profiles not decoded on this device",
-  "universalImport_summary_noticeProfileUndecodableOnPlatformBody": "This device could not decode the dive computer data in the file, so these dives were imported without depth profiles.",
+  "universalImport_summary_noticeProfileUndecodableOnPlatformBody": "This device could not decode the dive computer data in the file, so these dives were imported without depth profiles. The data was kept: to add the profiles, open Settings > Data > Data tools > Re-parse dives in Submersion on a phone or computer.",
+  "universalImport_summary_noticeMacdiveLogKeptTitle": "More dive computer data kept",
+  "universalImport_summary_noticeMacdiveLogKeptBody": "These dives were imported with MacDive's own depth profiles. The file also has their dive computer data, which this device could not decode and which can hold more, such as gas switches. The data was kept: to replace MacDive's profiles with the dive computer's, open Settings > Data > Data tools > Re-parse dives in Submersion on a phone or computer.",
   "universalImport_summary_noticeColumnsNotImportedTitle": "Some columns were not imported",
   "universalImport_summary_noticeColumnsNotImportedBody": "These columns matched a field that another column already fills, so they were left out: {names}. To use one of them instead, import the file again and choose it on the Map Fields step.",
   "@universalImport_summary_noticeColumnsNotImportedBody": {
@@ -24533,7 +24537,6 @@
   "universalImport_bulk_skipAll": "Skip all ({count})",
   "universalImport_bulk_replaceSourceAll": "Replace all ({count})",
   "universalImport_description_supportedFormats": "Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.",
-  "universalImport_description_supportedFormatsWeb": "Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.",
   "universalImport_error_unsupportedFormat": "This format is not yet supported. Please export as UDDF or CSV.",
   "universalImport_fillDraft_ambiguous": "{count, plural, =1{Another dive fits this draft too. Choose the draft it fills.} other{Fits {count} drafts. Choose the one it fills.}}",
   "@universalImport_fillDraft_ambiguous": {
@@ -24987,18 +24990,6 @@
   },
   "@universalImport_description_supportedFormats": {
     "description": "Description text on the file selection step listing supported formats"
-  },
-  "@transfer_import_fileImportSubtitleWeb": {
-    "description": "Subtitle of the File Import row on the Transfer page in the web app, which reads no logbook databases"
-  },
-  "@transfer_import_aboutContentWeb": {
-    "description": "About File Import text on the Transfer page in the web app, which reads no logbook databases"
-  },
-  "@universalImport_description_supportedFormatsWeb": {
-    "description": "Supported formats on the file selection step in the web app, which reads no logbook databases"
-  },
-  "@transfer_section_importSubtitleWeb": {
-    "description": "Subtitle of the Import row in the Transfer list in the web app, which reads no logbook databases"
   },
   "@universalImport_detected_unknown": {
     "description": "Source confirmation step: the file's format was not recognized."
@@ -42847,6 +42838,8 @@
   "@equipment_catalogueReview_changed": {"placeholders": {"fields": {"type": "String"}}},
   "equipment_catalogueReview_changedField": "{field} {value} (yours {yours})",
   "@equipment_catalogueReview_changedField": {"placeholders": {"field": {"type": "String"}, "value": {"type": "String"}, "yours": {"type": "String"}}},
+  "equipment_catalogueReview_corrects": "Corrects: {fields}",
+  "@equipment_catalogueReview_corrects": {"placeholders": {"fields": {"type": "String"}}},
   "equipment_catalogueReview_adds": "Adds: {fields}",
   "@equipment_catalogueReview_adds": {"placeholders": {"fields": {"type": "String"}}},
   "equipment_catalogueReview_addsLinks": "manufacturer links",
@@ -42882,6 +42875,7 @@
   "@equipment_catalogueBrowser_modelCount": {"placeholders": {"count": {"type": "int"}}},
   "equipment_catalogueBrowser_header": "{models} · catalogue of {date}",
   "@equipment_catalogueBrowser_header": {"placeholders": {"models": {"type": "String"}, "date": {"type": "String"}}},
+  "equipment_catalogueBrowser_closest": "No exact match. Closest models:",
   "equipment_catalogueBrowser_noMatch": "No models match in {type}.",
   "@equipment_catalogueBrowser_noMatch": {"placeholders": {"type": {"type": "String"}}},
   "equipment_catalogueBrowser_suggestModel": "Suggest a model",

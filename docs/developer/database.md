@@ -460,9 +460,10 @@ CREATE TABLE dive_centers (
   email TEXT,
   website TEXT,
   affiliations TEXT,
-  affiliation_numbers TEXT, -- JSON object: affiliation to its number (v550)
+  affiliation_numbers TEXT, -- JSON object: affiliation to its number (v590)
   rating REAL,
   notes TEXT DEFAULT '',
+  opening_hours TEXT,     -- OpeningHours as versioned JSON (v474)
   created_at INTEGER NOT NULL,
   updated_at INTEGER NOT NULL
 );

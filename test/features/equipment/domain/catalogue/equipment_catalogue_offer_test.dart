@@ -142,6 +142,16 @@ void main() {
       expect(_row(offer, 'model')!.startTicked, isTrue);
     });
 
+    test('a misspelled name starts ticked, the other one does not', () {
+      final offer = offerFor(
+        _item(brand: 'Shearwatr', model: 'Thing'),
+        _perdix,
+        misspelled: const {'brand'},
+      );
+      expect(_row(offer, 'brand')!.startTicked, isTrue);
+      expect(_row(offer, 'model')!.startTicked, isFalse);
+    });
+
     test('an unlinked item adds the link', () {
       expect(offerFor(_item(), _perdix).addsLink, isTrue);
       expect(

@@ -67,8 +67,8 @@
 // older peer's edit of a group arriving here without the key, is the second
 // to last group below: the flag this device holds must survive it.
 //
-// The floor moved 540 -> 550 with the numbers agencies give a dive center
-// (#5661): v550 adds the synced column dive_centers.affiliation_numbers. The
+// The floor moved 540 -> 590 with the numbers agencies give a dive center
+// (#5661): v590 adds the synced column dive_centers.affiliation_numbers. The
 // direction the floor cannot reach, an older peer's edit of a center
 // arriving here without the key, is the last group below.
 import 'dart:convert';

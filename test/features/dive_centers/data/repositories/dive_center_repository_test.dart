@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/dive_centers/data/repositories/dive_center_repository.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
@@ -581,6 +582,58 @@ void main() {
 
         expect(countries, equals(['USA']));
       });
+    });
+  });
+
+  group('opening hours (#4667)', () {
+    final hours = OpeningHours(
+      schedules: [
+        OpeningSchedule(
+          days: {
+            DateTime.monday: DayHours.ranges(const [TimeRange(1020, 1200)]),
+            DateTime.saturday: DayHours.ranges(const [
+              TimeRange(600, 840),
+              TimeRange(900, 1020),
+            ]),
+          },
+        ),
+      ],
+      note: 'Trimix on Wednesdays',
+    );
+
+    test('round-trip through both mappers and clear', () async {
+      final created = await repository.createDiveCenter(
+        createTestCenter(name: 'Dive Friends').copyWith(openingHours: hours),
+      );
+      final byId = await repository.getDiveCenterById(created.id);
+      expect(byId!.openingHours, hours);
+      final found = await repository.searchDiveCenters('Dive Friends');
+      expect(found.single.openingHours, hours);
+
+      await repository.updateDiveCenter(byId.copyWith(openingHours: null));
+      final cleared = await repository.getDiveCenterById(created.id);
+      expect(cleared!.openingHours, isNull);
+    });
+
+    // An older app must not strip what a newer one wrote.
+    test('hours from a newer version survive another edit', () async {
+      const newer = '{"v":2,"alwaysOpen":true,"holidays":["12-25"]}';
+      final created = await repository.createDiveCenter(
+        createTestCenter(name: 'Dive Friends'),
+      );
+      final db = DatabaseService.instance.database;
+      await db.customStatement(
+        'UPDATE dive_centers SET opening_hours = ? WHERE id = ?',
+        [newer, created.id],
+      );
+      final stored = await repository.getDiveCenterById(created.id);
+
+      await repository.updateDiveCenter(stored!.copyWith(name: 'Renamed'));
+
+      final row = await db
+          .customSelect('SELECT name, opening_hours FROM dive_centers')
+          .getSingle();
+      expect(row.data, {'name': 'Renamed', 'opening_hours': newer});
     });
   });
 

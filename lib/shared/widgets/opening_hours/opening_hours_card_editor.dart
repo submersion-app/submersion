@@ -1,30 +1,36 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/opening_hours/opening_hours.dart';
-import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
-import 'package:submersion/features/dive_sites/presentation/editing/opening_hours_validation.dart';
-import 'package:submersion/features/dive_sites/presentation/editing/opening_schedule_editor.dart';
-import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
+import 'package:submersion/core/opening_hours/opening_hours_validation.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/shared/widgets/forms/form_style.dart';
+import 'package:submersion/shared/widgets/opening_hours/opening_hours_validation.dart';
+import 'package:submersion/shared/widgets/opening_hours/opening_schedule_editor.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/record_editing/edit_field.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
-export 'package:submersion/features/dive_sites/presentation/editing/opening_hours_validation.dart'
-    show siteOpeningHoursIsValid;
+/// The editor of an Opening hours card, on a dive site (issue #5073) or a
+/// dive center (#4667): open 24/7, or one or more weekly schedules with
+/// optional seasons, and a note.
+class OpeningHoursCardEditor<T> extends StatefulWidget {
+  const OpeningHoursCardEditor({
+    super.key,
+    required this.session,
+    required this.field,
+  });
 
-/// The Opening hours card's editor (issue #5073): open 24/7, or one or more
-/// weekly schedules with optional seasons, and a note.
-class SiteOpeningHoursCardEditor extends StatefulWidget {
-  const SiteOpeningHoursCardEditor({super.key, required this.session});
+  final EditSession<T> session;
 
-  final EditSession<DiveSite> session;
+  /// The record's opening hours; none is written when they hold nothing.
+  final EditField<T, OpeningHours?> field;
 
   @override
-  State<SiteOpeningHoursCardEditor> createState() =>
-      _SiteOpeningHoursCardEditorState();
+  State<OpeningHoursCardEditor<T>> createState() =>
+      _OpeningHoursCardEditorState<T>();
 }
 
-class _SiteOpeningHoursCardEditorState
-    extends State<SiteOpeningHoursCardEditor> {
+class _OpeningHoursCardEditorState<T> extends State<OpeningHoursCardEditor<T>> {
   late final TextEditingController _note = TextEditingController(
     text: _hours.note ?? '',
   );
@@ -35,11 +41,11 @@ class _SiteOpeningHoursCardEditorState
   int _nextId = 0;
 
   OpeningHours get _hours =>
-      widget.session.valueOf(siteOpeningHoursField) ?? OpeningHours.empty;
+      widget.session.valueOf(widget.field) ?? OpeningHours.empty;
 
   /// Hours with nothing in them are no hours.
   void _set(OpeningHours hours) =>
-      widget.session.set(siteOpeningHoursField, hours.isEmpty ? null : hours);
+      widget.session.set(widget.field, hours.isEmpty ? null : hours);
 
   List<int> _idsFor(int count) {
     if (_ids.length != count) {
@@ -51,7 +57,7 @@ class _SiteOpeningHoursCardEditorState
   /// Another sitting (a retake after a whole-record operation): show its
   /// note, and give its schedules fresh editors.
   @override
-  void didUpdateWidget(SiteOpeningHoursCardEditor oldWidget) {
+  void didUpdateWidget(OpeningHoursCardEditor<T> oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.session == widget.session) return;
     _note.text = _hours.note ?? '';
@@ -75,7 +81,7 @@ class _SiteOpeningHoursCardEditorState
         final ids = _idsFor(hours.schedules.length);
         final invalid = invalidOpeningDays(hours);
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          padding: const EdgeInsets.symmetric(horizontal: FormStyle.rowInset),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -90,7 +96,7 @@ class _SiteOpeningHoursCardEditorState
               if (!hours.alwaysOpen) ...[
                 if (hours.schedules.isEmpty)
                   Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    padding: const EdgeInsets.symmetric(vertical: Spacing.s4),
                     child: Text(
                       l10n.diveSites_hours_noSchedule,
                       style: theme.textTheme.bodyMedium?.copyWith(
@@ -142,9 +148,9 @@ class _SiteOpeningHoursCardEditorState
                 ),
               ],
               if (invalid.isNotEmpty &&
-                  !siteOpeningHoursIsValid(widget.session))
+                  !openingHoursCanBeSaved(widget.session, widget.field))
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+                  padding: const EdgeInsets.only(bottom: Spacing.s8),
                   child: Text(
                     l10n.diveSites_hours_invalid,
                     style: TextStyle(color: theme.colorScheme.error),
@@ -165,7 +171,7 @@ class _SiteOpeningHoursCardEditorState
                       : _hours.copyWith(note: text),
                 ),
               ),
-              const SizedBox(height: 8),
+              const SizedBox(height: Spacing.s8),
             ],
           ),
         );

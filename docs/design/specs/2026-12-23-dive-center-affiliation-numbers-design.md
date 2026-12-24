@@ -73,7 +73,7 @@ number at its end is never cut off.
   The sync floor rises to the same version: an older app drops the numbers,
   and after it updates, its next edit of the center would send them as none
   and erase them on every device.
-  The version is the first one free of `main` and open PRs, 550 on 2026-12-23,
+  The version is the first one free of `main` and open PRs, 590 on 2026-12-24,
   checked again before the PR opens.
 
 ## Everywhere a center is copied or listed

@@ -1,4 +1,4 @@
-import 'package:submersion/features/dive_sites/presentation/opening_hours_summary.dart';
+import 'package:submersion/shared/widgets/opening_hours/opening_hours_summary.dart';
 import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/util/wall_clock_utc.dart';
 import 'package:submersion/core/utils/elapsed_duration_format.dart';

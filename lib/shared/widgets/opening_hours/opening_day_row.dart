@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
-import 'package:submersion/features/dive_sites/presentation/opening_hours_summary.dart';
+import 'package:submersion/shared/widgets/opening_hours/opening_hours_summary.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The default range for a day just set to hours: 08:00 to 12:00.
@@ -85,7 +86,7 @@ class OpeningDayRow extends ConsumerWidget {
     final canAdd = nextOpen < minutesPerDay;
 
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+      padding: const EdgeInsets.symmetric(vertical: Spacing.s4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -114,8 +115,8 @@ class OpeningDayRow extends ConsumerWidget {
             ],
           ),
           Wrap(
-            spacing: 8,
-            runSpacing: 4,
+            spacing: Spacing.s8,
+            runSpacing: Spacing.s4,
             children: [
               kindChip(
                 DayHoursKind.closed,

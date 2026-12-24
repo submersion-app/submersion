@@ -89,8 +89,8 @@ mixin _DiveCenterDetailPageEditing
     return container.read(diveCenterByIdProvider(stored.id).future);
   }
 
-  /// The cards the page leaves out while they are empty: Map, Contact,
-  /// Notes and Stamp.
+  /// The cards the page leaves out while they are empty
+  /// ([diveCenterOptionalCards]).
   @override
   List<AddStripEntry> addStripEntries(DiveCenter working) {
     final session = maybeEditController?.session;

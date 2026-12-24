@@ -132,6 +132,16 @@ abstract class FieldCodec {
   const factory FieldCodec.reference(String refEntity, {bool nullable}) =
       ReferenceCodec;
 
+  /// A list of ids of [refEntity] records, in order, each once. An id the
+  /// stored list lacks is checked as [reference] is; one it holds may stay,
+  /// even a record this profile cannot see. The parsed value is the list as
+  /// JSON, so an empty list and null stay apart.
+  const factory FieldCodec.referenceList(
+    String refEntity, {
+    int maxItems,
+    bool nullable,
+  }) = ReferenceListCodec;
+
   final bool nullable;
 
   /// The value to write. Throws [FieldRefusal] when it cannot be.
@@ -396,6 +406,48 @@ class ReferenceCodec extends FieldCodec {
     if (raw is String && raw.trim().isNotEmpty) return raw;
     throw FieldRefusal('This field takes the id of a $refEntity record.');
   }
+}
+
+class ReferenceListCodec extends FieldCodec {
+  const ReferenceListCodec(
+    this.refEntity, {
+    this.maxItems = 50,
+    super.nullable,
+  });
+
+  /// The read catalogue's name for what the ids point at.
+  final String refEntity;
+  final int maxItems;
+
+  @override
+  String get describe => 'a list of ids of $refEntity records';
+
+  @override
+  Object parseValue(Object raw) {
+    if (raw is! List) {
+      throw FieldRefusal(
+        'This field takes a list of ids of $refEntity records.',
+      );
+    }
+    if (raw.length > maxItems) {
+      throw FieldRefusal('This field holds at most $maxItems ids.');
+    }
+    final ids = <String>{};
+    for (final id in raw) {
+      if (id is! String || id.trim().isEmpty) {
+        throw FieldRefusal('Each item is the id of a $refEntity record.');
+      }
+      if (!ids.add(id)) throw FieldRefusal('$id is listed more than once.');
+    }
+    return jsonEncode([...ids]);
+  }
+
+  @override
+  Object? canonical(Object? documentValue) =>
+      documentValue is List ? jsonEncode(documentValue) : documentValue;
+
+  @override
+  Object? wire(Object? value) => value is String ? jsonDecode(value) : value;
 }
 
 class _CalendarDateCodec extends FieldCodec {
