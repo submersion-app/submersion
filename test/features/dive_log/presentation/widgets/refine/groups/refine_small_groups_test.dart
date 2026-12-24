@@ -382,6 +382,54 @@ void main() {
       await tester.pump();
       expect(h.draft.speciesIds, isEmpty);
     });
+
+    // The list shows eight, and the catalogue's order put the group Turtle
+    // (issue #5692) after every species with turtle in its name.
+    testWidgets('the name typed leads the suggestions, groups before species', (
+      tester,
+    ) async {
+      Species turtle(String id, String name, {bool isGroup = false}) => Species(
+        id: id,
+        commonName: name,
+        category: SpeciesCategory.turtle,
+        isGroup: isGroup,
+      );
+      final h = await pumpGroup(
+        tester,
+        (d, on) => RefinePeopleGroup(draft: d, onChanged: on),
+        overrides: [
+          allSpeciesProvider.overrideWith(
+            (ref) async => [
+              for (var i = 0; i < 9; i++) turtle('s$i', 'Sea Turtle $i'),
+              turtle('starts', 'Turtlegrass Turtle'),
+              turtle('other-group', 'Pond Turtle', isGroup: true),
+              turtle('group', 'Turtle', isGroup: true),
+            ],
+          ),
+        ],
+      );
+      await tester.enterText(find.byKey(kRefineSpeciesFieldKey), 'turtle');
+      await tester.pumpAndSettle();
+      final options = tester
+          .widgetList<Text>(
+            find.descendant(
+              of: find.byType(ListView),
+              matching: find.byType(Text),
+            ),
+          )
+          .map((t) => t.data)
+          .toList();
+      expect(options, [
+        'Turtle',
+        'Turtlegrass Turtle',
+        'Pond Turtle',
+        // The list builds the rows in view.
+        'Sea Turtle 0',
+      ]);
+      await tester.tap(find.text('Turtle'));
+      await tester.pumpAndSettle();
+      expect(h.draft.speciesIds, ['group']);
+    });
   });
 
   group('Organization', () {
