@@ -15,6 +15,7 @@ import 'package:submersion/features/trips/data/repositories/itinerary_day_reposi
 import 'package:submersion/features/trips/domain/entities/itinerary_day.dart';
 
 import '../../../../helpers/test_database.dart';
+import '../records/record_harness.dart';
 import 'child_write_harness.dart';
 
 /// A profile that may read a shared library's sites and change none.
@@ -74,9 +75,14 @@ void main() {
   Future<Object?> cover(String entity, String id) async =>
       (await h.one(entity, id))!['cover_media_id'];
 
-  Future<void> choose(String entity, String id, String? media) => h.run([
-    updateOp(entity, id, {'cover_media_id': media}),
-  ]);
+  /// The harness applies a blocked plan too, so this insists on a clear one.
+  Future<void> choose(String entity, String id, String? media) async {
+    final plan = await h.preview([
+      updateOp(entity, id, {'cover_media_id': media}),
+    ]);
+    expect(plan.items.single.block?.detail, isNull);
+    await h.apply(plan);
+  }
 
   Future<PlanBlock?> blockOf(String entity, String id, String? media) async =>
       (await h.preview([
@@ -235,6 +241,43 @@ void main() {
       expect(await cover('sites', site), first);
     });
 
+    // The cover picker offers the profile in use the photos of its own dives
+    // at a site another profile shares.
+    test('one shared by its owner takes the active profile\'s photo', () async {
+      final theirs = (await h.run([
+        createOp('sites', {
+          'name': 'Karpata',
+          'is_shared': true,
+        }, diver: kDiverB),
+      ])).created.single.id;
+      await db.customStatement("UPDATE dives SET site_id = ? WHERE id = 'd1'", [
+        theirs,
+      ]);
+      final mine = await photo(dive: 'd1', caption: 'Turtle');
+
+      final plan = await h.preview([
+        updateOp('sites', theirs, {'cover_media_id': mine}),
+      ]);
+      expect(plan.items.single.block, isNull);
+      expect(plan.items.single.names[mine], 'Turtle');
+      await h.apply(plan);
+
+      expect(await cover('sites', theirs), mine);
+    });
+
+    test('one its owner keeps private does not', () async {
+      final theirs = (await h.run([
+        createOp('sites', {'name': 'Karpata'}, diver: kDiverB),
+      ])).created.single.id;
+      await db.customStatement("UPDATE dives SET site_id = ? WHERE id = 'd1'", [
+        theirs,
+      ]);
+
+      final block = await blockOf('sites', theirs, await photo(dive: 'd1'));
+
+      expect(block?.reason, BlockReason.otherProfileReference);
+    });
+
     // In the app a shared library site's cover is the reader's own.
     test('a library reader chooses the cover and nothing else', () async {
       final own = await photo(site: site);
@@ -366,6 +409,25 @@ void main() {
       }
     });
 
+    test('one shared by its owner takes the active profile\'s photo', () async {
+      final theirs = (await h.run([
+        createOp('trips', {
+          'name': 'Curacao',
+          'start_date': '2024-03-10',
+          'end_date': '2024-03-20',
+          'is_shared': true,
+        }, diver: kDiverB),
+      ])).created.single.id;
+      await db.customStatement("UPDATE dives SET trip_id = ? WHERE id = 'd1'", [
+        theirs,
+      ]);
+      final mine = await photo(dive: 'd1');
+
+      await choose('trips', theirs, mine);
+
+      expect(await cover('trips', theirs), mine);
+    });
+
     test('is refused a photo of a dive that is not on it', () async {
       final block = await blockOf('trips', trip, await photo(dive: 'd1'));
       expect(block?.reason, BlockReason.invalidValue);
@@ -440,6 +502,35 @@ void main() {
 
       await choose('equipment', item, null);
       expect(await cover('equipment', item), isNull);
+    });
+
+    // A photo of the item may also be on a dive of the profile using it.
+    test('one shared by its owner takes the active profile\'s photo', () async {
+      final theirs = (await h.run([
+        createOp('equipment', {
+          'name': 'Loaner',
+          'type': 'regulator',
+        }, diver: kDiverB),
+      ])).created.single.id;
+      final own = await photo(dive: 'd1', gear: theirs);
+      expect(
+        (await blockOf('equipment', theirs, own))?.reason,
+        BlockReason.otherProfileReference,
+      );
+
+      await h.run([
+        {
+          ...updateOp('equipment', theirs, const {}),
+          'relations': {
+            'shared_with': {
+              'add': [kDiverA],
+            },
+          },
+        },
+      ]);
+      await choose('equipment', theirs, own);
+
+      expect(await cover('equipment', theirs), own);
     });
 
     test('is refused a video, a check-in photo or another item\'s', () async {

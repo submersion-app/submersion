@@ -231,8 +231,9 @@ extension _ChildRules on _Pass {
   Future<Map<String, String>> _referenceNames(
     WritableEntry entry,
     Map<String, FieldChange> fields,
-    String? ownerId,
-  ) async {
+    String? ownerId, {
+    String? viewerId,
+  }) async {
     final names = <String, String>{};
     for (final MapEntry(:key, :value) in fields.entries) {
       final (refEntity, ids) = switch (entry.fields[key]) {
@@ -247,12 +248,16 @@ extension _ChildRules on _Pass {
         _ => (null, const <Object?>{}),
       };
       if (refEntity == null) continue;
+      final viewer = entry.viewerReferences.contains(key) ? viewerId : null;
       for (final id in ids.whereType<String>()) {
-        final document = await _readDocument(
+        final owned = await _readDocument(
           records.named(refEntity),
           id,
           ownerId ?? await resolveDiver(null),
         );
+        final document = owned.isEmpty && viewer != null
+            ? await _readDocument(records.named(refEntity), id, viewer)
+            : owned;
         final name =
             writes.named(refEntity)?.titleOf(document) ??
             document['name'] as String? ??
@@ -354,18 +359,47 @@ extension _ChildRules on _Pass {
       value is List ? value : const [];
 
   /// Checks each reference a change sets, as a relation's links are checked.
+  /// One of [WritableEntry.viewerReferences] may also be what [viewerId]
+  /// sees.
   Future<PlanBlock?> _checkFieldRefs(
     WritableEntry entry,
     Map<String, Object?> values,
     String? ownerId, {
     Map<String, Object?> document = const {},
+    String? viewerId,
   }) async {
     for (final ref in _fieldRefs(entry, values, document)) {
-      final block = await _checkRefs(ref.key, ref.refEntity, {ref.id}, ownerId);
+      final byViewer =
+          viewerId != null &&
+          entry.viewerReferences.contains(ref.key) &&
+          await _sees(viewerId, ref.refEntity, ref.id);
+      final block = await _checkRefs(ref.key, ref.refEntity, {
+        ref.id,
+      }, byViewer ? viewerId : ownerId);
       if (block != null) return block;
     }
     return null;
   }
+
+  /// The profile in use when [op] sets one of
+  /// [WritableEntry.viewerReferences] on another's record, shared with it;
+  /// null for its own record, one with no owner, or one it does not see.
+  Future<String?> _viewerOf(
+    UpdateOp op,
+    WritableEntry entry,
+    String? ownerId,
+  ) async {
+    if (ownerId == null) return null;
+    if (!entry.viewerReferences.any(op.fields.containsKey)) return null;
+    final active = await resolveDiver(null);
+    if (active == ownerId) return null;
+    return await _sees(active, entry.name, op.id) ? active : null;
+  }
+
+  Future<bool> _sees(String diverId, String entity, String id) async =>
+      (await RecordReader(
+        db,
+      ).visibleIds(records.named(entity), [id], diverId)).isNotEmpty;
 
   Future<void> _markFieldRefs(
     WritableEntry entry,

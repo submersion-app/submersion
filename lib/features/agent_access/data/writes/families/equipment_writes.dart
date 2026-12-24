@@ -115,6 +115,9 @@ class EquipmentWrites extends WritableEntry {
       'pounds, cubicFeet, dual on a gauge range, ...), while value_num stays '
       'metric; $coverKey takes ${AgentCover.gear.rule}, in an update';
 
+  @override
+  Set<String> get viewerReferences => const {coverKey};
+
   /// The attributes as the plan compares them: the app's system keys left
   /// out, built-in ones by key, custom ones in the diver's order.
   @override

@@ -306,6 +306,9 @@ class _PlanItemRow extends StatelessWidget {
         ids.map((id) => shown(key, id, pressure)).join(', '),
       _ => agentValueText(l, units, key, value, workingPressureBar: pressure),
     };
+    // A new record had nothing, whatever null says on one that exists.
+    bool startsFromNone(FieldChange change) =>
+        item.kind == ChangeKind.create && change.oldValue == null;
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Column(
@@ -349,7 +352,7 @@ class _PlanItemRow extends StatelessWidget {
             ),
           for (final MapEntry(:key, :value) in item.fields.entries)
             Text(
-              '$key: ${shown(key, value.oldValue, oldPressure)} '
+              '$key: ${startsFromNone(value) ? l.settings_agentAccess_confirm_none : shown(key, value.oldValue, oldPressure)} '
               '→ ${shown(key, value.newValue, newPressure)}',
               style: theme.textTheme.bodySmall,
             ),
@@ -380,6 +383,27 @@ class _PlanItemRow extends StatelessWidget {
   }
 }
 
+/// What null says where it stands for a default, worded as the editors word
+/// it: a site follows its types, a card's currency setting its rule.
+String _unsetText(AppLocalizations l, String key) => switch (key) {
+  'dive_type_ids' => l.diveSites_diveTypesUseDefaults,
+  'counted_dive_type_ids' ||
+  'counted_dive_modes' => l.certifications_currency_mappingDialog_reset,
+  _ => l.settings_agentAccess_confirm_none,
+};
+
+/// What a list with nothing in it says: none, or any where the list only
+/// narrows what a currency rule or a service type applies to.
+String _emptyListText(AppLocalizations l, String key) => switch (key) {
+  'dive_type_ids' => l.diveSites_diveTypesNoneFromSite,
+  'agencies' ||
+  'levels' ||
+  'applicable_types' ||
+  'counted_dive_type_ids' ||
+  'counted_dive_modes' => l.media_library_filter_any,
+  _ => l.settings_agentAccess_confirm_none,
+};
+
 /// A plan value in the diver's units. A key names its metric unit, as every
 /// document does.
 String agentValueText(
@@ -389,16 +413,8 @@ String agentValueText(
   Object? value, {
   num? workingPressureBar,
 }) {
-  if (value == null || value is List && value.isEmpty) {
-    // A site's own dive types: null follows its site types, an empty list
-    // adds none, so the two read as the site editor words them.
-    if (key == 'dive_type_ids') {
-      return value == null
-          ? l.diveSites_diveTypesUseDefaults
-          : l.diveSites_diveTypesNoneFromSite;
-    }
-    return l.settings_agentAccess_confirm_none;
-  }
+  if (value == null) return _unsetText(l, key);
+  if (value is List && value.isEmpty) return _emptyListText(l, key);
   // A list written whole, such as a preset's entries: each item reads as it
   // would alone, and each value of an object by its own key.
   if (value is List) {

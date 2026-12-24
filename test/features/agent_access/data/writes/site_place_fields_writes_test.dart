@@ -274,6 +274,35 @@ void main() {
       );
     });
 
+    // The site editor offers a profile its own types on a site another
+    // profile shares, and lets it take them off again.
+    test('a shared site takes and drops the active profile\'s type', () async {
+      final mine = await diveType('Night muck', kDiverA);
+      final theirs = (await h.run([
+        createOp('sites', {
+          'name': 'Karpata',
+          'is_shared': true,
+        }, diver: kDiverB),
+      ])).created.single.id;
+
+      final plan = await h.preview([
+        updateOp('sites', theirs, {
+          'dive_type_ids': [mine, 'wreck'],
+        }),
+      ]);
+      expect(plan.items.single.block, isNull);
+      expect(plan.items.single.names[mine], 'Night muck');
+      await h.apply(plan);
+
+      final dropped = await h.preview([
+        updateOp('sites', theirs, {
+          'dive_type_ids': ['wreck'],
+        }),
+      ]);
+      expect(dropped.items.single.block, isNull);
+      expect(dropped.items.single.names[mine], 'Night muck');
+    });
+
     test('a plan names the types it adds', () async {
       final mine = await diveType('Night muck', kDiverA);
       final plan = await h.preview([

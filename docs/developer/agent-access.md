@@ -338,6 +338,11 @@ whether the photo may stand for the record, and `writeCover` runs last, so the
 photo is judged against the record as the change leaves it. A create cannot
 name one, and a cover alone never runs the record's own save.
 
+A reference is judged by what the record's owner sees. On a record another
+profile shares with the active one, a field in `viewerReferences` (a cover, or
+a site's `dive_type_ids`) also takes what the active profile sees, as the
+app's own pickers offer it.
+
 A marker's `readFootprint` lives as long as the plan, up to 15 minutes, so it
 must not capture the preview pass: the pass holds the database strongly, and a
 plan keeps only a weak reference to it, so a restored logbook is not kept

@@ -56,6 +56,34 @@ void main() {
     );
   });
 
+  // A currency rule or a service type with nothing listed is not narrowed.
+  test('an empty list that limits nothing reads as any', () {
+    for (final key in [
+      'agencies',
+      'levels',
+      'applicable_types',
+      'counted_dive_type_ids',
+      'counted_dive_modes',
+    ]) {
+      expect(
+        agentValueText(l, feet, key, const <String>[]),
+        l.media_library_filter_any,
+        reason: key,
+      );
+    }
+  });
+
+  // On a card's own setting, null keeps the list its rule has.
+  test('a card following its rule tells that from any dive', () {
+    for (final key in ['counted_dive_type_ids', 'counted_dive_modes']) {
+      expect(
+        agentValueText(l, feet, key, null),
+        l.certifications_currency_mappingDialog_reset,
+        reason: key,
+      );
+    }
+  });
+
   // Null follows the site's types; an empty list adds none.
   test('a site\'s dive types tell the default from no types', () {
     expect(

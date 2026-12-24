@@ -98,6 +98,9 @@ class TripWrites extends WritableEntry {
       '${AgentCover.trip.rule}, in an update';
 
   @override
+  Set<String> get viewerReferences => const {coverKey};
+
+  @override
   Future<Set<String>> currentRelation(String id, String relation) async {
     if (shareRelations.containsKey(relation)) {
       return shareRelation(_r, SharedItemKind.trip, id, relation);

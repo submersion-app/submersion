@@ -119,6 +119,9 @@ class SiteWrites extends WritableEntry {
       'site\'s types, [] adds none. $coverKey takes '
       '${AgentCover.site.rule}, in an update';
 
+  @override
+  Set<String> get viewerReferences => const {coverKey, 'dive_type_ids'};
+
   /// A country written as it stands still re-reads a code the row lacks: an
   /// import may have stored the text alone, and the plan must not drop the
   /// write as unchanged.
@@ -324,11 +327,12 @@ class SiteWrites extends WritableEntry {
     if (wanted == null || stored is! List) return null;
     final dropped = stored.cast<String>().toSet().difference(wanted.toSet());
     if (dropped.isEmpty) return null;
-    // A library site has no owner: the profile active in the app edits it.
-    final diverId = check.ownerId ?? await _r.activeDiverId?.call();
+    // The owner's own, and those of the profile active in the app, which
+    // edits a site shared with it and a library site, which has no owner.
     final seen = {
-      for (final type in await _r.diveTypes.getAllDiveTypes(diverId: diverId))
-        type.id,
+      for (final diverId in {check.ownerId, await _r.activeDiverId?.call()})
+        for (final type in await _r.diveTypes.getAllDiveTypes(diverId: diverId))
+          type.id,
     };
     final library = check.document?['shared_library_id'] != null;
     final kept = [
