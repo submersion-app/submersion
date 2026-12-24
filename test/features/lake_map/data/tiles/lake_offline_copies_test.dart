@@ -114,6 +114,17 @@ void main() {
     await file.writeAsBytes(bytes.sublist(0, bytes.length ~/ 2));
   }
 
+  test('the kept entry follows a level corrected for its archive', () async {
+    await open().download(older, manifest: _manifestFor(older));
+    final corrected = older.copyWith(waterLevelM: 401);
+    await open().refreshEntry(corrected, manifest: _manifestFor(corrected));
+    expect(await open().copyOf(older.id), corrected);
+    // Another archive's level says nothing about this copy.
+    await open().refreshEntry(newer, manifest: _manifestFor(newer));
+    expect(await open().copyOf(older.id), corrected);
+    expect(await fileOf(newer, '.json').exists(), isFalse);
+  });
+
   test('a copy cut short is dropped, and the lake read over the network '
       'again', () async {
     await open().download(older, manifest: _manifestFor(older));

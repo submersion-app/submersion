@@ -11,13 +11,13 @@ void main() {
     Set<TileId> answered = const {},
     Set<TileId> wanted = const {},
     Map<TileId, int> failures = const {},
-    Set<TileId> meshes = const {},
+    Set<TileId> withData = const {},
   }) => firstViewState(
     anyDrawn: drawn,
     roots: roots,
     wanted: wanted,
     answered: answered.contains,
-    hasMesh: meshes.contains,
+    isBlank: (id) => !withData.contains(id),
     failures: (id) => failures[id] ?? 0,
   );
 
@@ -29,13 +29,13 @@ void main() {
     expect(state(drawn: true), FirstViewState.drawn);
   });
 
-  test('empty once every root has answered with nothing to draw', () {
+  test('empty once every root has answered without data', () {
     expect(state(answered: roots.toSet()), FirstViewState.empty);
   });
 
-  test('not empty when the last tile has a mesh the next frame draws', () {
+  test('not empty when a tile has data that is not drawn (yet)', () {
     expect(
-      state(answered: roots.toSet(), meshes: {roots.last}),
+      state(answered: roots.toSet(), withData: {roots.last}),
       FirstViewState.drawn,
     );
   });
@@ -85,7 +85,7 @@ void main() {
       );
     });
 
-    test('empty once the finer ones answered with nothing too', () {
+    test('empty once the finer ones answered without data too', () {
       expect(state(answered: wanted, wanted: wanted), FirstViewState.empty);
     });
   });

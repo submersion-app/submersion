@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/storage/cache_location.dart';
 import 'package:submersion/core/services/storage/device_storage_service.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_offline_store.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
 import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
@@ -65,10 +66,20 @@ final offlineLakesProvider = FutureProvider<LakePackManifest?>((ref) async {
 /// the copy is there without a connection, and the settings offer the update.
 /// An older archive is drawn with the copy's own box, zoom range and reference
 /// level. So a view waits for this answer before it picks the archive to read.
+///
+/// The entry follows what is published for the copy's archive, such as a
+/// corrected water level, for as long as that archive is the published one.
 final offlineLakeCopyProvider =
     FutureProvider.family<LakePackManifest?, String>((ref, waterId) async {
       final store = await ref.watch(lakeOfflineStoreProvider.future);
-      return store?.copyEntryOf(waterId);
+      if (store == null) return null;
+      // The coverage known on the device: never a wait on the pack host.
+      final pack = (await ref.watch(lakeLocatorProvider.future))?.manifest;
+      final published = pack?.waterById(waterId);
+      if (pack != null && published != null) {
+        await store.refreshEntry(published, manifest: pack);
+      }
+      return store.copyEntryOf(waterId);
     });
 
 /// Reads lake tiles from the cache, an offline copy or the network; null on

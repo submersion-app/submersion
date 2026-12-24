@@ -271,14 +271,14 @@ class TerrainStreamer {
   /// True until the first tile has been drawn.
   bool get loading => _render.isEmpty;
 
-  /// Whether the first view is still loading, on screen, without anything to
-  /// draw, or stuck because its tiles keep failing (the archive out of reach).
+  /// Whether the first view is still loading, on screen, without any data
+  /// to draw, or stuck because its tiles keep failing (the archive out of reach).
   FirstViewState get firstView => firstViewState(
     anyDrawn: _render.isNotEmpty,
     roots: selector.roots,
     wanted: _wanted,
     answered: _live.containsKey,
-    hasMesh: (id) => _live[id]?.node != null,
+    isBlank: (id) => _stateOf(id) == TileState.empty,
     failures: (id) => _failed[id]?.failures ?? 0,
   );
 

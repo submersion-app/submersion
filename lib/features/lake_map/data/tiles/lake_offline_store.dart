@@ -417,6 +417,29 @@ class LakeOfflineStore {
     await tmp.rename(file.path);
   }
 
+  /// Brings the entry kept beside the copy of [water] in line with [water],
+  /// as [manifest] publishes it: a release can correct a lake's water level
+  /// and leave its archive unchanged, and once a later release replaces the
+  /// archive, only this entry still has the level of the copy (issue #6127).
+  /// Does nothing without a copy of that archive. Never throws: an entry
+  /// that cannot be written now is brought in line on a later call.
+  Future<void> refreshEntry(
+    LakeWater water, {
+    required LakePackManifest manifest,
+  }) async {
+    if (await fileFor(water) == null) return;
+    try {
+      final file = _metadataFile(water);
+      final current = encodeLakeOfflineMetadata(manifest, water);
+      if (await file.exists() && await file.readAsString() == current) return;
+      // A lake being removed must not get its entry back.
+      if (_removals.containsKey(water.id)) return;
+      await _writeMetadata(water, manifest);
+    } on FileSystemException {
+      // In use, or no space: the old entry stays.
+    }
+  }
+
   /// Removes [water]'s offline copy (every revision), its kept entry and
   /// any partial download. A running download of the lake is cancelled and
   /// awaited first, so it cannot write on or put the lake back.
