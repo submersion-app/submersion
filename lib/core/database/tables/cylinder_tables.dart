@@ -154,6 +154,12 @@ class Transmitters extends Table {
   /// registry matcher ignores it until the diver saves it, so its placeholder
   /// name and guessed role never reach a tank.
   BoolColumn get isConfigured => boolean().withDefault(const Constant(true))();
+
+  /// Whether the diver moves this transmitter between rented cylinders
+  /// (v533, issue #5838). Such an entry is set up without naming a
+  /// cylinder, and a reader ignores equipment_id while this is set
+  BoolColumn get onRentalCylinders =>
+      boolean().withDefault(const Constant(false))();
   IntColumn get createdAt => integer()();
   IntColumn get updatedAt => integer()();
 

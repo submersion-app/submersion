@@ -82,6 +82,31 @@ void main() {
     );
   });
 
+  testWidgets('lists the cylinders in the order of their numbers', (
+    tester,
+  ) async {
+    await show(
+      tester,
+      overwrites: const [
+        OverwriteTank(
+          tankId: 't3',
+          tankRole: TankRole.bailout,
+          volumeL: SpecChange(12, 11.1),
+        ),
+        OverwriteTank(
+          tankId: 't1',
+          tankRole: TankRole.diluent,
+          volumeL: SpecChange(3, 2),
+        ),
+      ],
+    );
+
+    expect(
+      tester.getTopLeft(find.text('Cylinder 1 · Diluent')).dy,
+      lessThan(tester.getTopLeft(find.text('Cylinder 3 · Bailout')).dy),
+    );
+  });
+
   testWidgets('pressures are shown in the diver\'s units', (tester) async {
     await show(
       tester,

@@ -11,8 +11,8 @@ Object? keyValue(WriteCheck check, String key) =>
 
 /// A block for a key the edit page would not save: one with neither a
 /// serial nor a computer and its channel, a channel with no computer, a
-/// cylinder that is not a tank in the kit, or an item that is not a
-/// transmitter.
+/// cylinder that is not a tank in the kit or that a transmitter on rental
+/// cylinders would not keep, or an item that is not a transmitter.
 Future<PlanBlock?> transmitterKeyProblem(
   WriteCheck check,
   RecordRepositories r,
@@ -47,6 +47,18 @@ Future<PlanBlock?> transmitterKeyProblem(
     );
   }
   final cylinderId = check.values['equipment_id'] as String?;
+  // On rental cylinders (issue #5838) a key names no cylinder, and the save
+  // would drop this one without saying so. A write that sets the switch
+  // itself has chosen between the two, as the page's switch does.
+  if (cylinderId != null &&
+      check.document?['on_rental_cylinders'] == true &&
+      !check.values.containsKey('on_rental_cylinders')) {
+    return const PlanBlock(
+      BlockReason.invalidValue,
+      'equipment_id: this transmitter is used on rental cylinders and names '
+      'no cylinder; set on_rental_cylinders to false to link one.',
+    );
+  }
   if (cylinderId != null) {
     final cylinder = await r.equipment.getEquipmentById(cylinderId);
     if (cylinder != null &&

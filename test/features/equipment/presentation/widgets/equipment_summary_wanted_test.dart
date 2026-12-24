@@ -91,6 +91,21 @@ void main() {
     handle.dispose();
   });
 
+  // Issue #5838: a rental is in the kit, but was never bought.
+  testWidgets('a rental counts as an item and adds nothing to the value', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpSummary(tester, [
+      _item('a', 300),
+      _item('r', 900, status: EquipmentStatus.rental),
+    ]);
+
+    expect(find.bySemanticsLabel('Total Items: 2'), findsWidgets);
+    expect(find.bySemanticsLabel('Total Value (USD): \$300'), findsWidgets);
+    handle.dispose();
+  });
+
   testWidgets('wanted gear gets its own count and value cards', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpSummary(tester, [

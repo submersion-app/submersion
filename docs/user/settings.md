@@ -23,7 +23,7 @@ light or dark mode, the navigation layout, and service reminders.
 | **Notifications** | Service reminders, firmware update checks and, on iPhone and Android, haptic feedback; see [Equipment](equipment.md#service-reminders) |
 | **Manage** | Dive types, presets, catalogs and other reusable lists |
 | **Data** | Backup, sync, storage, import preferences and data tools |
-| **Safety** | The post-dive review, flying after diving and equipment condition; see [Safety](safety.md) |
+| **Safety** | The post-dive review, flying after diving, the iPhone and iPad Live Activity after a dive, and equipment condition; see [Safety](safety.md) |
 | **App Security** | App lock and database encryption |
 | **Shared data** | Sharing sites, trips and gear between profiles (with two or more profiles) |
 | **Apple HealthKit** | Importing dives from Apple Health, and saving dives to it (iPhone and iPad only) |

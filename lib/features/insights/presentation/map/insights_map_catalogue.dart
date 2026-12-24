@@ -1,15 +1,38 @@
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/insights/presentation/map/insights_map_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/coverage_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/density_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/entry_exit_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/gps_tracks_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/journey_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/photo_density_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/photos_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/planned_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/records_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/sightings_layer.dart';
 import 'package:submersion/features/insights/presentation/map/layers/sites_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/trips_layer.dart';
+import 'package:submersion/features/insights/presentation/map/layers/underwater_routes_layer.dart';
 
-/// Every Insights map layer, in the order the layers panel lists them. A
-/// new layer is added here and nowhere else.
+/// Every Insights map layer, in the order the layers panel lists them
+/// within its sections. A new layer is added here and nowhere else.
 const List<InsightsMapLayer> kInsightsMapLayers = [
+  // Your dives
   SitesLayer(),
   DensityLayer(),
   JourneyLayer(),
+  EntryExitLayer(),
+  RecordsLayer(),
+  PlannedLayer(),
+  // Tracks and trips
+  GpsTracksLayer(),
+  UnderwaterRoutesLayer(),
+  CoverageLayer(),
+  TripsLayer(),
+  // Life and photos
+  SightingsLayer(),
+  PhotosLayer(),
+  PhotoDensityLayer(),
 ];
 
 /// The ids of the layers that are on when the map first opens.
