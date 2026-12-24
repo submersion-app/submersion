@@ -101,6 +101,8 @@ Preparing a CI runner, or fixing a build output before it ships.
   from a slow regional mirror.
 - `scripts/ci/fix_macho_symbol_order.py`: sorts the exported symbol table of
   the macOS App.framework so older dyld can resolve it.
+- `scripts/ci/pull_image.py`: pulls a pinned Docker Hub image through a
+  mirror first, with retries.
 
 ## release/
 
