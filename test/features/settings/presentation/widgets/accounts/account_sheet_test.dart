@@ -5,15 +5,26 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/services/accounts/account_group.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
 import 'package:submersion/core/services/accounts/account_location.dart';
 import 'package:submersion/core/services/accounts/account_provider_adapter.dart';
 import 'package:submersion/core/services/accounts/connected_account.dart';
+import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
 import 'package:submersion/features/shared_library/presentation/widgets/library_location_fields.dart';
 import 'package:submersion/features/settings/presentation/widgets/accounts/account_sheet.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../../helpers/fake_cloud_storage_provider.dart';
+
+class _FailingDrive extends FakeCloudStorageProvider {
+  @override
+  Future<void> authenticate() async =>
+      throw const CloudStorageException('window blocked');
+}
 
 final _t = DateTime.utc(2026);
 
@@ -68,10 +79,11 @@ void main() {
     Set<AccountKind>? allowedKinds,
     String? Function(AccountGroup)? consequenceOf,
     Set<String> excludedKeys = const {},
+    Size size = const Size(500, 1200),
   }) async {
     AccountGroup? result;
     var done = false;
-    await tester.binding.setSurfaceSize(const Size(500, 1200));
+    await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       ProviderScope(
@@ -81,6 +93,9 @@ void main() {
             libraryKindsKey,
           ).overrideWith((ref) async => groups),
           offerableAccountKindsProvider.overrideWithValue(offers),
+          cloudStorageProviderForProvider(
+            CloudProviderType.googledrive,
+          ).overrideWithValue(_FailingDrive()),
         ],
         child: MaterialApp(
           locale: const Locale('en'),
@@ -143,6 +158,23 @@ void main() {
     // Listed once, as the diver's account, not again under Add.
     expect(find.text('Google Drive'), findsOneWidget);
   });
+
+  // Issue #4168: on a page outside the app's navigation frame, such as the
+  // first-run wizard, the message was drawn under the sheet.
+  for (final size in const [Size(390, 844), Size(1280, 900)]) {
+    testWidgets('a sign-in that fails says why on the sheet itself, at '
+        '${size.width.round()} wide', (tester) async {
+      await pumpSheet(tester, size: size);
+      await open(tester);
+      await tester.tap(find.text('Google Drive'));
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('window blocked').hitTestable(),
+        findsOneWidget,
+      );
+      expect(find.text('Add an account'), findsOneWidget);
+    });
+  }
 
   // Issue #3782: the extra backup copy's picker leaves out the accounts
   // that already get a copy, without offering their kind again.
