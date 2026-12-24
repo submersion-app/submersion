@@ -82,6 +82,31 @@ void main() {
     expect(recorded, isNot(contains(Haptic.vibrate)));
   });
 
+  testWidgets(
+    'with animations turned off, the ring still takes its full time',
+    (tester) async {
+      // Flutter runs a normal controller at 5 % of its time while the platform
+      // disables animations: the hold must not turn into a short touch.
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await tester.pumpWidget(host());
+
+      final finger = await tester.startGesture(tester.getCenter(row()));
+      await tester.pump(HoldToEdit.holdDelay);
+      await tester.pump(HoldToEdit.fillTime ~/ 2);
+      expect(edits, 0, reason: 'half the fill time is not a full hold');
+
+      await tester.pump(HoldToEdit.fillTime ~/ 2);
+      await tester.pump();
+      expect(edits, 1);
+      await finger.up();
+      await tester.pumpAndSettle();
+    },
+  );
+
   testWidgets('a quick tap still taps', (tester) async {
     await tester.pumpWidget(host());
 
