@@ -16,6 +16,10 @@ import 'package:submersion/features/media/presentation/widgets/perdix_overlay/pe
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
 
+import 'package:submersion/features/media/domain/overlay_export/exported_divers.dart';
+import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/entities/track_sample.dart';
+
 import '../../../species_id/data/identification_fixtures.dart';
 
 /// The overlay an export draws, as sprites and where they go (issue #5143).
@@ -286,6 +290,141 @@ void main() {
       final dot = result.timeline.placements[1].rectAt(1000);
       expect(dot.width, closeTo(TrackDot.size + 2 * shadowRoom, 0.01));
       expect(line.width, closeTo(1.5 + 2 * shadowRoom, 0.01));
+    });
+  });
+
+  group('named divers (issue #5887)', () {
+    const diverBox = IdentificationBox(x: 0.5, y: 0.3, width: 0.2, height: 0.5);
+    final diver = ExportedDiverTrack(
+      trackId: 't',
+      path: [
+        for (var ms = 1000; ms <= 3000; ms += 250)
+          TrackSample(ms: ms, box: diverBox),
+      ],
+      names: const [DiverNameMoment(ms: 2000, name: 'Sam')],
+    );
+    const onlyDivers = OverlayExportChoices(
+      face: false,
+      profile: false,
+      species: false,
+      divers: true,
+    );
+
+    String rects(OverlayPlacement p) => [
+      p.startMs,
+      p.endMs,
+      for (final k in p.keys)
+        '${k.timeMs}:${k.rect.left},${k.rect.top},${k.rect.width}',
+    ].join('|');
+
+    testWidgets('a named diver is a line, a person marker and a pill, never '
+        'faded', (tester) async {
+      await tester.runAsync(() async {
+        final result = await build(
+          OverlaySources(diverTracks: [diver], units: units),
+          choices: onlyDivers,
+          clipMs: 4000,
+        );
+        final placements = result.timeline.placements;
+        expect(placements, hasLength(3));
+        for (final p in placements) {
+          expect(p.startMs, 1000);
+          expect(p.endMs, 3100);
+        }
+        final pill = placements[2].keys.first.rect;
+        expect(pill.left, greaterThanOrEqualTo(0));
+        expect(pill.top, greaterThanOrEqualTo(0));
+        expect(pill.left + pill.width, lessThanOrEqualTo(frame.width));
+
+        // The marker is the person icon, larger than a fish's plain dot.
+        final fish = await build(
+          OverlaySources(species: [track('a', confident: true)], units: units),
+          choices: const OverlayExportChoices(face: false, profile: false),
+          clipMs: 4000,
+        );
+        int widthOf(OverlayBuild b, OverlayPlacement p) =>
+            b.timeline.sprites.firstWhere((s) => s.id == p.spriteId).width;
+        expect(
+          widthOf(result, placements[1]),
+          greaterThan(widthOf(fish, fish.timeline.placements[1])),
+        );
+      });
+    });
+
+    testWidgets('with diver names off, none are drawn', (tester) async {
+      await tester.runAsync(() async {
+        final result = await build(
+          OverlaySources(diverTracks: [diver], units: units),
+          choices: onlyDivers.copyWith(divers: false),
+          clipMs: 4000,
+        );
+        expect(result.timeline.placements, isEmpty);
+      });
+    });
+
+    testWidgets('species are drawn the same with a named diver beside them, '
+        'divers after them and under the face', (tester) async {
+      await tester.runAsync(() async {
+        final fishOnly = await build(
+          OverlaySources(
+            species: [track('a', confident: true)],
+            faceAt: everyTwo,
+            units: units,
+          ),
+          choices: const OverlayExportChoices(profile: false),
+          clipMs: 4000,
+        );
+        final both = await build(
+          OverlaySources(
+            species: [track('a', confident: true)],
+            diverTracks: [diver],
+            faceAt: everyTwo,
+            units: units,
+          ),
+          choices: const OverlayExportChoices(profile: false, divers: true),
+          clipMs: 4000,
+        );
+        const faces = 2;
+        final fishCount = fishOnly.timeline.placements.length - faces;
+        final withDivers = both.timeline.placements;
+        expect(withDivers.length, fishOnly.timeline.placements.length + 3);
+        expect(
+          [for (final p in withDivers.take(fishCount)) rects(p)],
+          [
+            for (final p in fishOnly.timeline.placements.take(fishCount))
+              rects(p),
+          ],
+        );
+        // Then the diver's three, then the face's readouts on top.
+        for (final p in withDivers.skip(fishCount).take(3)) {
+          expect(p.startMs, 1000);
+        }
+        expect(
+          [for (final p in withDivers.skip(fishCount + 3)) rects(p)],
+          [
+            for (final p in fishOnly.timeline.placements.skip(fishCount))
+              rects(p),
+          ],
+        );
+      });
+    });
+
+    testWidgets('a photo\'s named diver is three still pieces', (tester) async {
+      await tester.runAsync(() async {
+        final result = await build(
+          const OverlaySources(
+            diverMarks: [ExportedDiverMark(box: diverBox, name: 'Me')],
+            units: units,
+          ),
+          choices: onlyDivers,
+          clipMs: 0,
+        );
+        final placements = result.timeline.placements;
+        expect(placements, hasLength(3));
+        for (final p in placements) {
+          expect(p.keys, hasLength(1));
+        }
+      });
     });
   });
 }
