@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/app_enums.dart' show DiveMode;
 import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset.dart';
 import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset_switch.dart';
 import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
@@ -15,8 +16,10 @@ import 'package:submersion/features/settings/presentation/pages/chart_presets_pa
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_tile.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 import '../../../../helpers/fake_chart_preset_repository.dart';
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 
 ChartPreset _preset(
@@ -258,6 +261,24 @@ void main() {
     expect(repo.presets, isEmpty);
     expect(find.textContaining('disk full'), findsOneWidget);
     expect(find.textContaining('editor'), findsNothing);
+  });
+
+  testWidgets('a view-only browser lists the presets and offers no change', (
+    tester,
+  ) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await open(tester, presets: _three);
+
+    expect(find.byType(ViewOnlySettingsNote), findsOneWidget);
+    expect(find.text('Add preset'), findsNothing);
+    expect(find.byTooltip('Delete preset'), findsNothing);
+    expect(find.byKey(chartPresetDragHandleKey('b')), findsNothing);
+
+    // A preset can still be opened, to see what it holds.
+    await tester.tap(find.text('Reef'));
+    await tester.pumpAndSettle();
+    expect(find.text('editor b'), findsOneWidget);
   });
 
   testWidgets('Add refuses an empty name', (tester) async {

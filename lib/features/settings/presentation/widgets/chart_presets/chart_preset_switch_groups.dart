@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset_s
 import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_labels.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/label_with_control.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// The key of [s]'s switch in the preset editor.
 Key chartPresetSwitchKey(ChartPresetSwitch s) =>
@@ -15,7 +16,8 @@ Key chartPresetSwitchKey(ChartPresetSwitch s) =>
 /// Every switch a chart preset holds, group by group, then its right axis
 /// metric (issue #5504). Built from [ChartPresetSwitch.values], so the
 /// editor of Default and of a named preset always list the same switches in
-/// the same order.
+/// the same order. In a view-only browser each row is shown and locked
+/// (issue #4165).
 class ChartPresetSwitchGroups extends StatelessWidget {
   const ChartPresetSwitchGroups({
     super.key,
@@ -38,38 +40,44 @@ class ChartPresetSwitchGroups extends StatelessWidget {
           ChartPresetSectionHeader(chartPresetGroupTitle(l10n, group)),
           for (final s in ChartPresetSwitch.values)
             if (s.group == group)
-              SwitchListTile(
-                key: chartPresetSwitchKey(s),
-                title: Text(s.label(l10n)),
-                subtitle: switch (s.subtitle(l10n)) {
-                  final text? => Text(text),
-                  null => null,
-                },
-                value: values[s],
-                onChanged: (on) => onSwitchChanged(s, on),
-              ),
-          if (group == ChartPresetGroup.markers)
-            ListTile(
-              title: LabelWithControl(
-                label: Text(l10n.settings_appearance_rightYAxisMetric),
-                control: DropdownButton<ProfileRightAxisMetric>(
-                  key: const ValueKey('chart-preset-right-axis'),
-                  value: values.rightAxisMetric,
-                  underline: const SizedBox(),
-                  onChanged: (metric) {
-                    if (metric != null) onRightAxisChanged(metric);
+              ViewOnlyLock(
+                child: SwitchListTile(
+                  key: chartPresetSwitchKey(s),
+                  title: Text(s.label(l10n)),
+                  subtitle: switch (s.subtitle(l10n)) {
+                    final text? => Text(text),
+                    null => null,
                   },
-                  items: [
-                    for (final metric in ProfileRightAxisMetric.values)
-                      DropdownMenuItem(
-                        value: metric,
-                        child: Text(profileRightAxisMetricLabel(l10n, metric)),
-                      ),
-                  ],
+                  value: values[s],
+                  onChanged: (on) => onSwitchChanged(s, on),
                 ),
               ),
-              subtitle: Text(
-                l10n.settings_appearance_rightYAxisMetric_subtitle,
+          if (group == ChartPresetGroup.markers)
+            ViewOnlyLock(
+              child: ListTile(
+                title: LabelWithControl(
+                  label: Text(l10n.settings_appearance_rightYAxisMetric),
+                  control: DropdownButton<ProfileRightAxisMetric>(
+                    key: const ValueKey('chart-preset-right-axis'),
+                    value: values.rightAxisMetric,
+                    underline: const SizedBox(),
+                    onChanged: (metric) {
+                      if (metric != null) onRightAxisChanged(metric);
+                    },
+                    items: [
+                      for (final metric in ProfileRightAxisMetric.values)
+                        DropdownMenuItem(
+                          value: metric,
+                          child: Text(
+                            profileRightAxisMetricLabel(l10n, metric),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+                subtitle: Text(
+                  l10n.settings_appearance_rightYAxisMetric_subtitle,
+                ),
               ),
             ),
         ],

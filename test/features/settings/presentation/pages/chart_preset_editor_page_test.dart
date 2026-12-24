@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/app_enums.dart' show DiveMode;
 import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset.dart';
 import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset_switch.dart';
 import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_labels.dart';
@@ -15,9 +16,11 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/settings/presentation/pages/chart_preset_editor_page.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
 
 import '../../../../helpers/fake_chart_preset_repository.dart';
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 
 final _l10n = AppLocalizationsEn();
@@ -733,6 +736,54 @@ void main() {
 
     expect(find.text('This preset no longer exists.'), findsOneWidget);
     expect(find.byType(SwitchListTile), findsNothing);
+  });
+
+  group('in a view-only browser', () {
+    setUp(() => ViewOnlyMode.instance.debugActive = true);
+    tearDown(applyGlobalTestDefaults);
+
+    testWidgets('Default shows its switches locked, and says why', (
+      tester,
+    ) async {
+      final t = await open(tester, kDefaultChartPresetId);
+      final before = t.settings.state;
+
+      expect(find.byType(ViewOnlySettingsNote), findsOneWidget);
+      await tester.tap(switchFor(ChartPresetSwitch.cns), warnIfMissed: false);
+      await tester.tap(
+        find.byKey(const ValueKey('chart-preset-right-axis')),
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+
+      expect(t.settings.state, same(before));
+      expect(find.byType(SwitchListTile), findsNWidgets(36));
+    });
+
+    testWidgets('a named preset is shown locked, with no Duplicate', (
+      tester,
+    ) async {
+      final t = await open(
+        tester,
+        'a',
+        presets: [
+          _preset('a', 'Tech CCR', on: {ChartPresetSwitch.ppO2}),
+        ],
+      );
+
+      expect(find.byType(ViewOnlySettingsNote), findsOneWidget);
+      expect(find.byTooltip('Duplicate'), findsNothing);
+      await tester.tap(switchFor(ChartPresetSwitch.cns), warnIfMissed: false);
+      await tester.tap(
+        find.widgetWithText(FilterChip, 'CCR'),
+        warnIfMissed: false,
+      );
+      await tester.tap(find.byType(TextField), warnIfMissed: false);
+      await tester.pumpAndSettle();
+
+      expect(t.repo.configWrites, 0);
+      expect(find.widgetWithText(AppBar, 'Tech CCR'), findsOneWidget);
+    });
   });
 
   testWidgets('a list that fails to load says why, not that the preset is '

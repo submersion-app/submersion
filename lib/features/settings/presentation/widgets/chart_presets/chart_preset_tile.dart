@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset.dart';
 import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_rule_summary.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -23,7 +24,9 @@ String _subtitle(BuildContext context, String rule, ChartPresetValues values) =>
 /// delete buttons.
 ///
 /// Lives inside a reorderable list: [index] is its position there, which
-/// the drag handle reports when the diver starts a drag.
+/// the drag handle reports when the diver starts a drag. A view-only
+/// browser (issue #4165) gets the row without the handle and the delete
+/// button: it can open a preset, not move or remove one.
 class ChartPresetTile extends StatelessWidget {
   const ChartPresetTile({
     super.key,
@@ -47,18 +50,27 @@ class ChartPresetTile extends StatelessWidget {
           start: Spacing.s4,
           end: Spacing.s16,
         ),
-        leading: ReorderableDragStartListener(
-          key: chartPresetDragHandleKey(preset.id),
-          index: index,
-          child: Semantics(
-            label: l10n.settings_chartPresets_dragHandle(preset.name),
-            child: const SizedBox(
-              width: _leadingExtent,
-              height: _leadingExtent,
-              child: Icon(Icons.drag_handle),
-            ),
-          ),
-        ),
+        leading: offersLogbookChanges
+            ? ReorderableDragStartListener(
+                key: chartPresetDragHandleKey(preset.id),
+                index: index,
+                child: Semantics(
+                  label: l10n.settings_chartPresets_dragHandle(preset.name),
+                  child: const SizedBox(
+                    width: _leadingExtent,
+                    height: _leadingExtent,
+                    child: Icon(Icons.drag_handle),
+                  ),
+                ),
+              )
+            : SizedBox(
+                width: _leadingExtent,
+                height: _leadingExtent,
+                child: Icon(
+                  Icons.layers_outlined,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
         title: Text(preset.name, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text(
           _subtitle(
@@ -78,11 +90,12 @@ class ChartPresetTile extends StatelessWidget {
               onPressed: onEdit,
               tooltip: l10n.settings_chartPresets_editTooltip,
             ),
-            IconButton(
-              icon: const Icon(Icons.delete_outline),
-              onPressed: onDelete,
-              tooltip: l10n.settings_chartPresets_deleteTooltip,
-            ),
+            if (offersLogbookChanges)
+              IconButton(
+                icon: const Icon(Icons.delete_outline),
+                onPressed: onDelete,
+                tooltip: l10n.settings_chartPresets_deleteTooltip,
+              ),
           ],
         ),
       ),

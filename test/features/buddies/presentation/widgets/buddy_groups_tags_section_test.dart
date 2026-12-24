@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_group_providers.dart';
 import 'package:submersion/features/buddies/presentation/widgets/buddy_groups_section.dart';
@@ -7,6 +8,7 @@ import 'package:submersion/features/buddies/presentation/widgets/buddy_tags_sect
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 import 'package:submersion/features/tags/presentation/providers/tag_link_providers.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/test_app.dart';
 
 /// A buddy's groups and tags on the buddy page (issue #5814).
@@ -70,5 +72,15 @@ void main() {
     );
     expect(tester.takeException(), isNull);
     expect(find.byType(ActionChip), findsNWidgets(6));
+  });
+
+  testWidgets('a view-only browser names the groups and links to none '
+      '(issue #4165)', (tester) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pump(tester, groups: [group('g2', 'Club')]);
+
+    expect(find.text('Club'), findsOneWidget);
+    expect(find.byType(ActionChip), findsNothing);
   });
 }

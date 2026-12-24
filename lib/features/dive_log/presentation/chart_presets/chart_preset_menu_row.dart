@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset.dart';
 import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_legend_bindings.dart';
 import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
@@ -31,7 +32,8 @@ const _presetPickPrefix = 'preset:';
 /// on the one in effect; picking one loads its stored values. On a chart
 /// that can write ([ChartPresetSurface.full]) it also offers "Save current
 /// view" and "Manage presets". The row is absent where the chart keeps its
-/// own lines ([ChartPresetSurface.none]).
+/// own lines ([ChartPresetSurface.none]). A view-only browser (issue #4165)
+/// picks presets like any other and is not offered the save.
 class ChartPresetMenuRow extends ConsumerWidget {
   const ChartPresetMenuRow({super.key});
 
@@ -76,15 +78,16 @@ class ChartPresetMenuRow extends ConsumerWidget {
             _presetItem(kDefaultChartPresetId, defaultName, legend.presetId),
             if (surface == ChartPresetSurface.full) ...[
               const PopupMenuDivider(),
-              PopupMenuItem<String>(
-                value: _savePick,
-                // Nothing to save while the chart is masked for the wait.
-                enabled: !pending,
-                child: _ActionLabel(
-                  icon: Icons.save_outlined,
-                  text: l10n.settings_chartPresets_chart_saveCurrentView,
+              if (offersLogbookChanges)
+                PopupMenuItem<String>(
+                  value: _savePick,
+                  // Nothing to save while the chart is masked for the wait.
+                  enabled: !pending,
+                  child: _ActionLabel(
+                    icon: Icons.save_outlined,
+                    text: l10n.settings_chartPresets_chart_saveCurrentView,
+                  ),
                 ),
-              ),
               PopupMenuItem<String>(
                 value: _managePick,
                 child: _ActionLabel(

@@ -11,6 +11,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/core/text/text_sort.dart';
+import 'package:submersion/core/view_only/trusted_writes.dart';
 import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
 import 'package:submersion/features/marine_life/data/services/builtin_species_seed_version_store.dart';
 import 'package:submersion/features/marine_life/data/services/custom_species_twins.dart';
@@ -655,7 +656,7 @@ class SpeciesRepository {
   /// (issue #5274).
   Future<void> seedBuiltInSpecies({
     BuiltInSpeciesSeedVersionStore? versionStore,
-  }) async {
+  }) => trustedWrites(TrustedWriter.startup, () async {
     final catalog = await SpeciesSeedService.loadBundledCatalog();
     final store = versionStore;
     final upgrade =
@@ -675,7 +676,7 @@ class SpeciesRepository {
     // A failed fold leaves the version unapplied, so the next launch tries
     // again.
     if (folded) await store.markApplied(catalog.version);
-  }
+  });
 
   /// The INSERT OR IGNORE batch, or with [upgrade] the upsert that rewrites
   /// rows the diver never touched.

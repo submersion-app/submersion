@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// What to do with a plan that has unsaved changes.
@@ -38,10 +39,13 @@ Future<UnsavedPlanChoice> showUnsavedPlanDialog(
             onPressed: () => choose(UnsavedPlanChoice.discard),
             child: Text(l10n.plannerSeries_unsaved_discard),
           ),
-          FilledButton(
-            onPressed: () => choose(UnsavedPlanChoice.save),
-            child: Text(l10n.common_action_save),
-          ),
+          // A view-only browser keeps no plan, so it can only be left or
+          // stayed with.
+          if (offersLogbookChanges)
+            FilledButton(
+              onPressed: () => choose(UnsavedPlanChoice.save),
+              child: Text(l10n.common_action_save),
+            ),
         ],
       );
     },

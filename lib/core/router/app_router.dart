@@ -282,8 +282,10 @@ import 'package:submersion/features/certification_agencies/presentation/pages/ce
 import 'package:submersion/features/demo_mode/presentation/demo_sealed_routes.dart';
 import 'package:submersion/features/demo_mode/presentation/pages/demo_unavailable_page.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
-import 'package:submersion/core/router/dive_day_location.dart';
+import 'package:submersion/core/router/view_only_routes.dart';
 import 'package:submersion/core/router/web_unavailable_routes.dart';
+import 'package:submersion/shared/widgets/view_only_page.dart';
+import 'package:submersion/core/router/dive_day_location.dart';
 import 'package:submersion/features/dive_day/presentation/dive_day_availability.dart';
 import 'package:submersion/features/dive_day/presentation/pages/dive_day_page.dart';
 import 'package:submersion/shared/widgets/web_unavailable_page.dart';
@@ -329,6 +331,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         state.uri.toString(),
       );
       if (unavailable != null) return unavailable;
+
+      // A view-only browser (issue #4165): a screen that changes the logbook
+      // says it cannot be used here.
+      final viewOnly = viewOnlyRedirect(state.uri.toString());
+      if (viewOnly != null) return viewOnly;
 
       final hasDivers = await ref.read(hasAnyDiversProvider.future);
       final isOnWelcome = state.matchedLocation == '/welcome';
@@ -397,6 +404,11 @@ final appRouterProvider = Provider<GoRouter>((ref) {
                 state.uri.queryParameters['feature'],
               ),
             ),
+          ),
+          GoRoute(
+            path: viewOnlyLocation,
+            name: 'viewOnly',
+            builder: (context, state) => const ViewOnlyPage(),
           ),
           // Dashboard (Home)
           GoRoute(

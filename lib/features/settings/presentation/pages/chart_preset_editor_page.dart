@@ -14,7 +14,10 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_rule_section.dart';
 import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_switch_groups.dart';
 import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_write_error.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// The editor of one chart preset (issue #5504): its name, the rule that
 /// picks it for a dive, its switches and its right axis metric. Every
@@ -23,6 +26,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// [presetId] is a named preset's id, or [kDefaultChartPresetId] for
 /// Default, which is the diver's settings: it has no name and no rule, and
 /// its switches write the same default columns they always have.
+///
+/// A view-only browser (issue #4165) shows a preset with every row locked
+/// and says why, as it does a preference page.
 class ChartPresetEditorPage extends ConsumerStatefulWidget {
   const ChartPresetEditorPage({super.key, required this.presetId});
 
@@ -97,6 +103,7 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
         body: ListView(
           padding: const EdgeInsets.only(bottom: Spacing.s32),
           children: [
+            const ViewOnlySettingsNote(),
             ChartPresetSwitchGroups(
               values: ref.watch(defaultChartPresetValuesProvider),
               onSwitchChanged: (s, on) => ref
@@ -159,40 +166,18 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
     return _scaffold(
       title: preset.name,
       actions: [
-        IconButton(
-          icon: const Icon(Icons.copy_outlined),
-          tooltip: l10n.settings_chartPresets_editor_duplicate,
-          onPressed: () => _duplicate(preset),
-        ),
+        if (offersLogbookChanges)
+          IconButton(
+            icon: const Icon(Icons.copy_outlined),
+            tooltip: l10n.settings_chartPresets_editor_duplicate,
+            onPressed: () => _duplicate(preset),
+          ),
       ],
       body: ListView(
         padding: const EdgeInsets.only(bottom: Spacing.s32),
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(
-              Spacing.s16,
-              Spacing.s16,
-              Spacing.s16,
-              Spacing.s8,
-            ),
-            child: TextField(
-              controller: _name,
-              textCapitalization: TextCapitalization.sentences,
-              textInputAction: TextInputAction.done,
-              inputFormatters: [
-                LengthLimitingTextInputFormatter(kChartPresetNameMaxLength),
-              ],
-              decoration: InputDecoration(
-                labelText: l10n.settings_chartPresets_nameLabel,
-                border: const OutlineInputBorder(),
-              ),
-              onSubmitted: (_) => _rename(),
-              onTapOutside: (_) {
-                FocusManager.instance.primaryFocus?.unfocus();
-                _rename();
-              },
-            ),
-          ),
+          const ViewOnlySettingsNote(),
+          ViewOnlyLock(child: _nameField(l10n)),
           ChartPresetRuleSection(
             rule: preset.rule,
             onChanged: (rule) => _save((p) => p.copyWith(rule: rule)),
@@ -209,6 +194,32 @@ class _ChartPresetEditorPageState extends ConsumerState<ChartPresetEditorPage> {
       ),
     );
   }
+
+  Widget _nameField(AppLocalizations l10n) => Padding(
+    padding: const EdgeInsets.fromLTRB(
+      Spacing.s16,
+      Spacing.s16,
+      Spacing.s16,
+      Spacing.s8,
+    ),
+    child: TextField(
+      controller: _name,
+      textCapitalization: TextCapitalization.sentences,
+      textInputAction: TextInputAction.done,
+      inputFormatters: [
+        LengthLimitingTextInputFormatter(kChartPresetNameMaxLength),
+      ],
+      decoration: InputDecoration(
+        labelText: l10n.settings_chartPresets_nameLabel,
+        border: const OutlineInputBorder(),
+      ),
+      onSubmitted: (_) => _rename(),
+      onTapOutside: (_) {
+        FocusManager.instance.primaryFocus?.unfocus();
+        _rename();
+      },
+    ),
+  );
 
   Widget _scaffold({
     required String title,

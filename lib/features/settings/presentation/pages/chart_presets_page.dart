@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/ordering/id_order.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset.dart';
 import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -13,6 +14,7 @@ import 'package:submersion/features/settings/presentation/widgets/chart_presets/
 import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_write_error.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/fab_clearance.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// Where the editor of the preset [presetId] lives.
 String chartPresetEditorLocation(String presetId) =>
@@ -20,7 +22,8 @@ String chartPresetEditorLocation(String presetId) =>
 
 /// Settings > Appearance > Chart presets (issue #5504): the diver's named
 /// dive profile chart presets in the order their rules are tried, then
-/// Default.
+/// Default. A view-only browser (issue #4165) lists them and can open one,
+/// with nothing to add, move or delete.
 class ChartPresetsPage extends ConsumerStatefulWidget {
   const ChartPresetsPage({super.key});
 
@@ -61,12 +64,14 @@ class _ChartPresetsPageState extends ConsumerState<ChartPresetsPage> {
           tooltip: l10n.common_action_back,
         ),
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _add,
-        tooltip: l10n.settings_chartPresets_add,
-        icon: const Icon(Icons.add),
-        label: Text(l10n.settings_chartPresets_add),
-      ),
+      floatingActionButton: offersLogbookChanges
+          ? FloatingActionButton.extended(
+              onPressed: _add,
+              tooltip: l10n.settings_chartPresets_add,
+              icon: const Icon(Icons.add),
+              label: Text(l10n.settings_chartPresets_add),
+            )
+          : null,
       body: presets.when(
         skipLoadingOnReload: true,
         loading: () => const Center(child: CircularProgressIndicator()),
@@ -76,6 +81,7 @@ class _ChartPresetsPageState extends ConsumerState<ChartPresetsPage> {
           final ids = [for (final preset in named) preset.id];
           return CustomScrollView(
             slivers: [
+              const SliverToBoxAdapter(child: ViewOnlySettingsNote()),
               SliverToBoxAdapter(
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(

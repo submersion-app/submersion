@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset.d
 import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_rule_summary.dart';
 import 'package:submersion/features/settings/presentation/widgets/chart_presets/chart_preset_switch_groups.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// "Use automatically" in the preset editor (issue #5504): the dive modes,
 /// helium and deco conditions of a preset's rule, each written as it is
@@ -139,20 +140,23 @@ class _Condition extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        Spacing.s16,
-        Spacing.s4,
-        Spacing.s16,
-        Spacing.s4,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(label, style: Theme.of(context).textTheme.labelLarge),
-          const SizedBox(height: Spacing.s4),
-          Wrap(spacing: Spacing.s8, runSpacing: Spacing.s4, children: chips),
-        ],
+    // Shown and locked in a view-only browser (issue #4165).
+    return ViewOnlyLock(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          Spacing.s16,
+          Spacing.s4,
+          Spacing.s16,
+          Spacing.s4,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(label, style: Theme.of(context).textTheme.labelLarge),
+            const SizedBox(height: Spacing.s4),
+            Wrap(spacing: Spacing.s8, runSpacing: Spacing.s4, children: chips),
+          ],
+        ),
       ),
     );
   }

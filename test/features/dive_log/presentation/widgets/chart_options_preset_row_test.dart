@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/app_enums.dart' show DiveMode;
 import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset.dart';
 import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset_resolver.dart';
 import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset_switch.dart';
@@ -23,6 +24,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/cylinder_namer_fixture.dart';
 import '../../../../helpers/fake_chart_preset_repository.dart';
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 
 ChartPresetValues _values(Set<ChartPresetSwitch> on) => ChartPresetValues(
@@ -298,6 +300,23 @@ void main() {
     expect(menuItem('Default'), findsOneWidget);
     expect(menuItem('Save current view'), findsNothing);
     expect(menuItem('Manage presets'), findsNothing);
+  });
+
+  testWidgets('a view-only browser picks presets and saves none', (
+    tester,
+  ) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    final t = await open(tester, presets: _two);
+    await openMenu(tester);
+
+    // Saving would write the logbook, which a view-only browser cannot.
+    expect(menuItem('Save current view'), findsNothing);
+    expect(menuItem('Manage presets'), findsOneWidget);
+
+    await tester.tap(menuItem('Tech CCR'));
+    await tester.pumpAndSettle();
+    expect(t.state.presetId, 'tech');
   });
 
   testWidgets('a chart that keeps its own lines has no preset row', (
