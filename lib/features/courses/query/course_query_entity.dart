@@ -61,6 +61,13 @@ final courseQueryEntity = QueryEntity(
           "AND ({r}.instructor_name IS NULL "
           "OR TRIM({r}.instructor_name) = ''))",
       labelKey: 'query_courses_instructorName',
+      // `=`, `!=` and `in` ask about each instructor, not the joined names.
+      setMemberSql:
+          'SELECT ci.name AS value FROM course_instructors ci '
+          'WHERE ci.course_id = {r}.id AND ci.name IS NOT NULL '
+          'UNION ALL SELECT {r}.instructor_name AS value '
+          'WHERE {r}.instructor_name IS NOT NULL AND NOT EXISTS '
+          '(SELECT 1 FROM course_instructors x WHERE x.course_id = {r}.id)',
       tables: ['course_instructors'],
     ),
     _text('notes', 'notes'),

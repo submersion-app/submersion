@@ -122,6 +122,13 @@ void main() {
       expect(await ids('instructorName ~ "Anna"'), {'tec'});
     });
 
+    test('= and != ask about each instructor, folding case', () async {
+      expect(await ids('instructorName = "Marco Rossi"'), {'tec'});
+      expect(await ids('instructorName = "anna lee"'), {'tec'});
+      expect(await ids('instructorName != "Anna Lee"'), {'aow'});
+      expect(await ids('instructorName = "Ian"'), {'aow'});
+    });
+
     test('a course with no entries matches its old single name', () async {
       expect(await ids('instructorName ~ "Ian"'), {'aow'});
     });

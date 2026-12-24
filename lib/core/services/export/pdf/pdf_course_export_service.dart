@@ -116,7 +116,10 @@ class PdfCourseExportService {
                       ),
                     for (final entry in course.instructors)
                       if (!entry.isBlank) ...[
-                        _buildInfoRow(entry.role.label(l10n), entry.name ?? ''),
+                        _buildInfoRow(
+                          entry.role.label(l10n),
+                          entry.name ?? 'Unknown Instructor',
+                        ),
                         if (entry.number != null)
                           _buildInfoRow(
                             l10n.pdf_instructorNumber,

@@ -368,6 +368,23 @@ void main() {
       expect(instructorsOf((await h.one('courses', id))!), isEmpty);
     });
 
+    test('an instructor naming nobody is refused', () async {
+      final id = await course();
+      final empty = await h.preview([
+        createOp('course_instructors', {'course_id': id}),
+      ]);
+      expect(empty.items.single.block?.reason, BlockReason.invalidValue);
+
+      final entryId = await make('course_instructors', {
+        'course_id': id,
+        'name': 'Kim',
+      });
+      final cleared = await h.preview([
+        updateOp('course_instructors', entryId, {'name': null}),
+      ]);
+      expect(cleared.items.single.block?.reason, BlockReason.invalidValue);
+    });
+
     test('an unknown role is refused', () async {
       final id = await course();
       final plan = await h.preview([

@@ -171,6 +171,29 @@ void main() {
     expect(text, isNot(contains('Unknown Instructor')));
   });
 
+  test(
+    'a buddy linked with no name written prints Unknown Instructor',
+    () async {
+      final text = await exportText(
+        [],
+        of: course.copyWith(
+          instructors: [
+            CourseInstructor(
+              id: 'b',
+              courseId: course.id,
+              buddyId: 'buddy-1',
+              number: '42',
+              createdAt: DateTime(2026),
+              updatedAt: DateTime(2026),
+            ),
+          ],
+        ),
+      );
+      expect(text, contains('Unknown Instructor'));
+      expect(text, contains('42'));
+    },
+  );
+
   test('a course with no instructors prints Unknown Instructor', () async {
     final text = await exportText(
       [],

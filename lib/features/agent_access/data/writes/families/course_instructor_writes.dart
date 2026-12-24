@@ -42,6 +42,25 @@ class CourseInstructorWrites extends WritableEntry {
   @override
   Set<String> get requiredOnCreate => const {};
 
+  /// An entry names somebody: a buddy, a name or a number, judged as it
+  /// would be after the change. The store drops a blank entry, so a write
+  /// leaving one would report a record that is not there.
+  @override
+  Future<PlanBlock?> refuse(WriteCheck check) async {
+    if (check.kind == ChangeKind.delete) return null;
+    final entry = {...?check.document, ...check.values};
+    String text(String key) => (entry[key] as String?)?.trim() ?? '';
+    if (entry['buddy_id'] != null ||
+        text('name').isNotEmpty ||
+        text('number').isNotEmpty) {
+      return null;
+    }
+    return const PlanBlock(
+      BlockReason.invalidValue,
+      'an instructor needs a buddy_id, a name or a number.',
+    );
+  }
+
   @override
   Future<Map<String, Object?>> createDefaults(
     String diverId,
