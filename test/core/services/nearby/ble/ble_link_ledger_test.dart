@@ -62,7 +62,7 @@ void main() {
     test('is waited for by its device alone', () async {
       final disconnect = Completer<void>();
       unawaited(ledger.disconnecting(a, disconnect.future));
-      await ledger.disconnected(b, within: patience);
+      expect(await ledger.disconnected(b, within: patience), isTrue);
 
       var through = false;
       final wait = ledger
@@ -73,7 +73,7 @@ void main() {
 
       disconnect.complete();
       await wait;
-      await ledger.disconnected(a, within: Duration.zero);
+      expect(await ledger.disconnected(a, within: Duration.zero), isTrue);
     });
 
     test('that fails is through as well', () async {
@@ -82,12 +82,15 @@ void main() {
       final wait = ledger.disconnected(a, within: patience);
       disconnect.completeError(StateError('already gone'));
       await expectLater(reported, throwsStateError);
-      await wait;
+      expect(await wait, isTrue);
     });
 
-    test('is not waited for without end', () async {
+    test('is not waited for without end, and is then not through', () async {
       unawaited(ledger.disconnecting(a, Completer<void>().future));
-      await ledger.disconnected(a, within: const Duration(milliseconds: 1));
+      expect(
+        await ledger.disconnected(a, within: const Duration(milliseconds: 1)),
+        isFalse,
+      );
     });
 
     test('does not count as through while a later one runs', () async {

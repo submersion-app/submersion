@@ -326,8 +326,8 @@ void main() {
     expect(connections, [(phone, true)]);
   });
 
-  test('a subscription, which names no device, reports every connected one '
-      'as connected again and opens nothing', () async {
+  test('a subscription, which names no device, reports the only connected '
+      'one as connected again and opens nothing', () async {
     final fake = await FakeBluez.start();
     final platform = await hosting(fake);
     await fake.connect(phone);
@@ -343,6 +343,27 @@ void main() {
     await pumpEventQueue();
     expect(connections, [(phone, true)]);
     expect(subscriptions, 0);
+  });
+
+  test('a subscription while several devices are connected reports none: it '
+      'would reopen a session of one that did not subscribe', () async {
+    const other = '11:22:33:44:55:66';
+    final fake = await FakeBluez.start();
+    final platform = await hosting(fake);
+    final connections = connectionsOf(platform);
+    await fake.connect(phone);
+    await fake.connect(other);
+    await waitUntil(() async => connections.length == 2);
+
+    await fake.startNotify(nearbyDoorbellUuid);
+    await pumpEventQueue();
+    expect(connections, [(phone, true), (other, true)]);
+
+    await fake.disconnect(other);
+    await waitUntil(() async => connections.length == 3);
+    await fake.startNotify(nearbyDoorbellUuid);
+    await waitUntil(() async => connections.length == 4);
+    expect(connections.skip(2), [(other, false), (phone, true)]);
   });
 
   test('a write on the heels of a subscription is handled after it: BlueZ '

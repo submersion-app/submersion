@@ -54,13 +54,14 @@ class BleLinkLedger {
   }
 
   /// Waits for a disconnect from [id] that is still under way, for at most
-  /// [within]: until it is through the system takes the old connection for a
-  /// usable one.
-  Future<void> disconnected(String id, {required Duration within}) async {
-    try {
-      await _disconnecting[id.toLowerCase()]?.timeout(within);
-    } on Object {
-      // Whoever asked for it hears why. Here only its end counts.
-    }
+  /// [within], and says whether none is left: until it is through the system
+  /// takes the old connection for a usable one, and then ends it.
+  Future<bool> disconnected(String id, {required Duration within}) async {
+    final disconnect = _disconnecting[id.toLowerCase()];
+    if (disconnect == null) return true;
+    // Whoever asked for it hears why it failed. Here only its end counts.
+    return disconnect
+        .then((_) => true, onError: (Object _) => true)
+        .timeout(within, onTimeout: () => false);
   }
 }

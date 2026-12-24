@@ -129,9 +129,13 @@ is then true on Linux.
   disconnected if the device was connected.
 - **`StartNotify`** means some device began a new session without saying
   which. The carrier ignores writes from a device whose session it ended until
-  that device connects or subscribes again, so the backend reports every
-  connected device as connected once more, which clears those marks and does
-  nothing else.
+  that device connects or subscribes again. When one device is connected, it is
+  the one that subscribed, so the backend reports it as connected once more,
+  which clears its mark and does nothing else. When several are, the backend
+  reports none: clearing the mark of a device that did not subscribe would let
+  a late write of its ended session open a link. The cost is that a second
+  session over a connection that stayed up is then ignored, and that device
+  gets through after it has disconnected and dialled again.
 - **Losing the daemon or the adapter.** When Bluetooth is switched off, the
   advertisement is forgotten; when the daemon goes away, everything is. The
   next `startAdvertising` starts again.
@@ -168,7 +172,8 @@ endpoint in either direction:
 2. After holding a disconnect back, the carrier disconnects once the last link
    to that device closes. A dial to that device waits for a disconnect still
    under way, for up to five seconds: BlueZ takes about two, and reports the
-   ending connection as connected until then.
+   ending connection as connected until then. A dial that waited in vain fails,
+   and a later sighting tries again: the old disconnect could still end it.
 3. While any link is open, the advertisement is withdrawn. It returns when the
    last link closes, if the manager still wants it, and is asked for again when
    a device disconnects: some adapters cannot advertise while one is connected,

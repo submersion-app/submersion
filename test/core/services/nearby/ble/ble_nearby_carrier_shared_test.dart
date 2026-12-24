@@ -140,7 +140,10 @@ void main() {
   late BleNearbyCarrier carrier;
   late List<NearbyEndpoint> incoming;
 
-  void build({bool sharedConnection = true}) {
+  void build({
+    bool sharedConnection = true,
+    Duration hangUpPatience = const Duration(seconds: 5),
+  }) {
     log = [];
     central = _Central(log);
     peripheral = _Peripheral(log);
@@ -149,6 +152,7 @@ void main() {
       canAdvertise: true,
       needsPermission: false,
       sharedConnection: sharedConnection,
+      hangUpPatience: hangUpPatience,
     );
     addTearDown(carrier.dispose);
     incoming = [];
@@ -470,6 +474,33 @@ void main() {
       expect(of('advertise'), isEmpty);
       expect(of('withdraw'), isEmpty);
     });
+  });
+
+  test('a dial gives up on a disconnect that takes too long, which would '
+      'otherwise end the new session, and may be tried again', () async {
+    build(hangUpPatience: const Duration(milliseconds: 1));
+    await carrier.startAdvertising();
+    final first = await carrier.connect(peer);
+    final held = central.holdDisconnects = Completer<void>();
+    addTearDown(() => held.isCompleted ? null : held.complete());
+    final closing = first.close();
+    await pumpEventQueue();
+    expect(of('disconnect'), ['disconnect $peer']);
+    log.clear();
+
+    await expectLater(
+      carrier.connect(peer),
+      throwsA(isA<NearbyConnectFailed>()),
+    );
+    await pumpEventQueue();
+    expect(of('connect'), isEmpty);
+    expect(of('disconnect'), isEmpty);
+    expect(peripheral.advertising, isTrue, reason: 'no link is left open');
+
+    held.complete();
+    await closing;
+    final again = await carrier.connect(peer);
+    await expectLater(again.send(Uint8List(1)), completes);
   });
 
   test('platforms with a connection per link keep hanging up at once and '

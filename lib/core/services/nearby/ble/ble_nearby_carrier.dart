@@ -32,6 +32,7 @@ class BleNearbyCarrier implements NearbyCarrier {
     this.peripheralPoll = const Duration(milliseconds: 50),
     this.peripheralPatience = const Duration(seconds: 5),
     this.sharedConnection = false,
+    this.hangUpPatience = const Duration(seconds: 5),
     bool? canAdvertise,
     bool? needsPermission,
     Future<AvailabilityState> Function()? readAvailability,
@@ -77,8 +78,8 @@ class BleNearbyCarrier implements NearbyCarrier {
   final _ledger = BleLinkLedger();
 
   /// How long a dial waits for the last connection to the same device to
-  /// end. BlueZ takes about two seconds.
-  static const hangUpPatience = Duration(seconds: 5);
+  /// end before it fails. BlueZ takes about two seconds.
+  final Duration hangUpPatience;
 
   static final _log = LoggerService.forClass(BleNearbyCarrier);
 
@@ -237,7 +238,10 @@ class BleNearbyCarrier implements NearbyCarrier {
     _ledger.releaseHold(transportId);
     if (sharedConnection) {
       await _matchAdvertisingQuietly();
-      await _ledger.disconnected(transportId, within: hangUpPatience);
+      if (!await _ledger.disconnected(transportId, within: hangUpPatience)) {
+        _linkClosed(transportId);
+        throw NearbyConnectFailed('$transportId is still disconnecting');
+      }
     }
     var open = true;
     void gone() {
