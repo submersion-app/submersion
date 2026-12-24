@@ -82,6 +82,15 @@ void main() {
       expect(l.changes, isNull);
     });
 
+    test('an address that is not https is no link and stays in the name', () {
+      final l = LakeSourceLicence.parse(
+        'CC BY 4.0, http://example.org/licence; modified',
+      );
+      expect(l.url, isNull);
+      expect(l.name, 'CC BY 4.0, http://example.org/licence');
+      expect(l.changes, 'modified');
+    });
+
     test('an empty licence gives an empty name and nothing else', () {
       final l = LakeSourceLicence.parse('');
       expect(l.name, isEmpty);

@@ -145,6 +145,10 @@ void main() {
         find.byKey(const ValueKey('lakeSourceLicence_ogd')),
       );
       expect(licence.onTap, isNull);
+      expect(
+        find.text('Licence: CC BY, http://example.org/licence'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('says so inside the sheet when no app takes a link, and '

@@ -8,8 +8,9 @@ import 'package:equatable/equatable.dart';
 class LakeSourceLicence extends Equatable {
   const LakeSourceLicence({required this.name, this.url, this.changes});
 
-  /// Reads [license] as the pack writes it. The first web address anywhere
-  /// in the text is the licence link; the text after the first `;` is the
+  /// Reads [license] as the pack writes it. The first https address anywhere
+  /// in the text is the licence link (any other address stays in the text,
+  /// so it is still shown); the text after the first `;` is the
   /// note on what was changed; what is left before it is the licence name.
   factory LakeSourceLicence.parse(String license) {
     final match = _url.firstMatch(license);
@@ -43,7 +44,7 @@ class LakeSourceLicence extends Equatable {
   /// What was done to the data ("modified: reprojected, resampled, tiled").
   final String? changes;
 
-  static final _url = RegExp(r'https?://[^\s;,]+', caseSensitive: false);
+  static final _url = RegExp(r'https://[^\s;,]+', caseSensitive: false);
 
   /// Punctuation that closes the prose around a link, not part of it: a
   /// link in brackets or at the end of a sentence.
