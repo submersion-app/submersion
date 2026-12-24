@@ -322,6 +322,58 @@ void main() {
       );
     });
 
+    test('so is a custom attribute', () async {
+      const attributes = 'equipmentAttributes';
+      for (final (id, time) in [('w1', 10), ('w2', 20)]) {
+        await serializer.upsertRecord(attributes, {
+          'id': id,
+          'equipmentId': 'g1',
+          'attrKey': 'Colour',
+          'isCustom': true,
+          'valueText': 'from $id',
+          'sortOrder': 0,
+          'createdAt': 1,
+          'updatedAt': 1,
+          'hlc': '0000000000000$time:000000:phone-b',
+        });
+      }
+
+      final sent = (await engine.exportDropped(since: null))!;
+      expect(sent.deletions[attributes]!.map((d) => d.id), ['w2']);
+      expect(
+        sent.data.equipmentAttributes.map((r) => (r['id'], r['valueText'])),
+        [('w1', 'from w2')],
+      );
+    });
+
+    test('a removal older than the part here is a conflict to answer, and '
+        'is counted', () async {
+      final data = SyncData.fromJson(const {});
+      final result = await engine.applyPayload(
+        SyncPayload(
+          version: syncFormatVersion,
+          exportedAt: DateTime.now().millisecondsSinceEpoch,
+          deviceId: 'phone-b',
+          checksum: SyncDataSerializer.checksumOf(data),
+          data: data,
+          deletions: const {
+            entity: [
+              SyncDeletion(
+                id: 'w1',
+                deletedAt: 5,
+                hlc: '000000000000005:000000:phone-b',
+              ),
+            ],
+          },
+        ),
+        peerDeviceId: 'phone-b',
+      );
+
+      expect(result.conflictsFound, 1);
+      expect((await repo.getConflictRecords()).map((r) => r.recordId), ['w1']);
+      expect(await parts(), ['w1']);
+    });
+
     test('a part the diver removed is not one', () async {
       await EquipmentComponentRepository().removeComponent('w1');
       expect(await engine.exportDropped(since: null), isNull);
@@ -385,4 +437,28 @@ void main() {
       isTrue,
     );
   });
+
+  test(
+    'applyBaseFile merges a full copy and reports what it applied',
+    () async {
+      await DiveRepository().createDive(
+        createTestDiveWithBottomTime(id: 'd1', diveNumber: 1),
+      );
+      final base = await engine.exportFull();
+      addTearDown(() => File(base.path).delete());
+      // Gone here without a tombstone or a pending edit, as if never held.
+      await db.customStatement("DELETE FROM dives WHERE id = 'd1'");
+      await repo.clearAllSyncRecords();
+
+      final result = await engine.applyBaseFile(
+        base.path,
+        peerDeviceId: 'peer',
+      );
+
+      expect(result.recordsApplied, greaterThanOrEqualTo(1));
+      expect(result.recordsFailed, 0);
+      expect(result.conflictsFound, 0);
+      expect((await db.select(db.dives).get()).map((d) => d.id), ['d1']);
+    },
+  );
 }
