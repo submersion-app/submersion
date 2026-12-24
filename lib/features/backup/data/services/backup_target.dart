@@ -32,15 +32,15 @@ abstract class BackupTarget {
   /// Writes a backup named [fileName] using [adapter] to produce the bytes,
   /// with [note] stamped into the copy.
   ///
-  /// Once the backup is stored, [whileWritten] gets a filesystem path holding
-  /// the same bytes, for the cloud copy to upload: the stored file itself, or
+  /// Once the backup is stored, [whileWritten] gets what [write] returns and
+  /// a filesystem path holding the same bytes, for the cloud copy to upload: the stored file itself, or
   /// for SAF the staged export, which is still deleted afterwards (also when
   /// [whileWritten] throws). A `content://` ref is never handed over.
   Future<BackupWriteResult> write(
     BackupDatabaseAdapter adapter,
     String fileName, {
     String? note,
-    Future<void> Function(String path)? whileWritten,
+    Future<void> Function(BackupWriteResult stored, String path)? whileWritten,
   });
 
   /// Writes an already-materialized file at [sourcePath] into the target as
@@ -61,12 +61,12 @@ class FilesystemBackupTarget implements BackupTarget {
     BackupDatabaseAdapter adapter,
     String fileName, {
     String? note,
-    Future<void> Function(String path)? whileWritten,
+    Future<void> Function(BackupWriteResult stored, String path)? whileWritten,
   }) async {
     final dest = p.join(dir, fileName);
     await adapter.backup(dest, note: note);
     final result = BackupWriteResult(dest, await File(dest).length());
-    await whileWritten?.call(dest);
+    await whileWritten?.call(result, dest);
     return result;
   }
 
@@ -103,7 +103,7 @@ class SafBackupTarget implements BackupTarget {
     BackupDatabaseAdapter adapter,
     String fileName, {
     String? note,
-    Future<void> Function(String path)? whileWritten,
+    Future<void> Function(BackupWriteResult stored, String path)? whileWritten,
   }) async {
     final dir = await (tempDir?.call() ?? resolveSyncTempDir());
     // Per-invocation prefix so a foreground backup and the scheduled
@@ -117,8 +117,9 @@ class SafBackupTarget implements BackupTarget {
         fileName: fileName,
         sourcePath: staged,
       );
-      await whileWritten?.call(staged);
-      return BackupWriteResult(ref, sizeBytes);
+      final result = BackupWriteResult(ref, sizeBytes);
+      await whileWritten?.call(result, staged);
+      return result;
     } finally {
       // Never leave a plaintext copy of the whole library in the temp dir,
       // including when the stream above threw.
@@ -144,9 +145,13 @@ class SafBackupTarget implements BackupTarget {
 /// security-scoped access for filesystem targets; it is a no-op for SAF and the
 /// default location.
 class BackupTargetLease {
-  const BackupTargetLease(this.target, this._release);
+  const BackupTargetLease(this.target, this._release, {this.fellBack = false});
 
   final BackupTarget target;
+
+  /// Whether [target] is the default standing in for a chosen folder that
+  /// could not be reached.
+  final bool fellBack;
   final Future<void> Function() _release;
 
   Future<void> release() => _release();
