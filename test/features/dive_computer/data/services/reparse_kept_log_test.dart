@@ -146,6 +146,164 @@ void main() {
     expect(result.failures.single.error, contains('model 19'));
   });
 
+  group('what MacDive recorded, which the diver may have corrected', () {
+    Future<void> setDive(DivesCompanion values) =>
+        (db.update(db.dives)..where((t) => t.id.equals('d1'))).write(values);
+    Future<Dive> dive() =>
+        (db.select(db.dives)..where((t) => t.id.equals('d1'))).getSingle();
+    Future<void> addTank({double? start, double? end, double? volume}) => db
+        .into(db.diveTanks)
+        .insert(
+          DiveTanksCompanion(
+            id: const Value('back'),
+            diveId: const Value('d1'),
+            tankOrder: const Value(0),
+            o2Percent: const Value(32),
+            startPressure: Value(start),
+            endPressure: Value(end),
+            volume: Value(volume),
+          ),
+        );
+    Future<DiveTank> tank() => db.select(db.diveTanks).getSingle();
+
+    /// The computer's own reading of the dive: air from 230 to 90 bar.
+    pigeon.ParsedDive reading({bool pressureInHeader = true}) =>
+        pigeon.ParsedDive(
+          fingerprint: 'fp',
+          dateTimeYear: 2026,
+          dateTimeMonth: 1,
+          dateTimeDay: 15,
+          dateTimeHour: 10,
+          dateTimeMinute: 0,
+          dateTimeSecond: 0,
+          maxDepthMeters: 21,
+          avgDepthMeters: 11,
+          durationSeconds: 3000,
+          minTemperatureCelsius: 9,
+          decoAlgorithm: 'buhlmann',
+          gfLow: 30,
+          gfHigh: 70,
+          samples: [
+            pigeon.ProfileSample(
+              timeSeconds: 0,
+              depthMeters: 0,
+              pressureBar: 230,
+              tankIndex: 0,
+              gasMixIndex: 0,
+            ),
+            pigeon.ProfileSample(
+              timeSeconds: 1500,
+              depthMeters: 21,
+              pressureBar: 160,
+              tankIndex: 0,
+            ),
+            pigeon.ProfileSample(
+              timeSeconds: 3000,
+              depthMeters: 0,
+              pressureBar: 90,
+              tankIndex: 0,
+            ),
+          ],
+          tanks: [
+            pigeon.TankInfo(
+              index: 0,
+              gasMixIndex: 0,
+              volumeLiters: 12,
+              startPressureBar: pressureInHeader ? 230 : null,
+              endPressureBar: pressureInHeader ? 90 : null,
+            ),
+          ],
+          gasMixes: [pigeon.GasMix(index: 0, o2Percent: 21, hePercent: 0)],
+          events: const [],
+        );
+    Future<ReparseBatchResult> decode(pigeon.ParsedDive log) =>
+        batch.run(['d1'], parseFn: (vendor, product, model, raw) async => log);
+
+    Future<void> seedCorrectedDive() async {
+      await addSource(vendor: 'Suunto', product: 'EON Steel', model: 0);
+      await setDive(
+        const DivesCompanion(
+          maxDepth: Value(18),
+          avgDepth: Value(9),
+          runtime: Value(2400),
+          waterTemp: Value(14),
+          decoAlgorithm: Value('RGBM'),
+        ),
+      );
+    }
+
+    test('stays when the log is decoded, and the log fills the gaps', () async {
+      await seedCorrectedDive();
+
+      expect((await decode(reading())).succeeded, 1);
+
+      final stored = await dive();
+      expect((stored.maxDepth, stored.avgDepth), (18, 9));
+      expect(stored.runtime, 2400);
+      expect(stored.waterTemp, 14);
+      expect(stored.decoAlgorithm, 'RGBM');
+      expect((stored.gradientFactorLow, stored.gradientFactorHigh), (30, 70));
+      final start = stored.entryTime ?? stored.diveDateTime;
+      expect(stored.exitTime, start + 2400 * 1000);
+      expect(stored.bottomTime, lessThanOrEqualTo(2400));
+      expect(await db.select(db.diveProfileSeries).get(), hasLength(1));
+      // The source records what the computer itself read.
+      expect((await source()).maxDepth, 21);
+    });
+
+    test('stays at every later re-parse too', () async {
+      await seedCorrectedDive();
+      await addTank(start: 200, end: 50, volume: 15);
+
+      await decode(reading());
+      await decode(reading());
+
+      final stored = await dive();
+      expect((stored.maxDepth, stored.runtime), (18, 2400));
+      expect((stored.waterTemp, stored.decoAlgorithm), (14, 'RGBM'));
+      final cylinder = await tank();
+      expect((cylinder.startPressure, cylinder.endPressure), (200, 50));
+      expect((cylinder.o2Percent, cylinder.volume), (32, 15));
+    });
+
+    test("a cylinder's pressures stay when only the samples carry "
+        'them', () async {
+      await seedCorrectedDive();
+      await addTank(start: 200, end: 50);
+
+      await decode(reading(pressureInHeader: false));
+      await decode(reading(pressureInHeader: false));
+
+      final cylinder = await tank();
+      expect((cylinder.startPressure, cylinder.endPressure), (200, 50));
+      expect(cylinder.volume, 12, reason: 'MacDive had no size');
+    });
+
+    test('a dive MacDive knew nothing about takes the log whole', () async {
+      await addSource(vendor: 'Suunto', product: 'EON Steel', model: 0);
+      await addTank();
+
+      await decode(reading());
+
+      final stored = await dive();
+      expect((stored.maxDepth, stored.runtime), (21, 3000));
+      expect((stored.waterTemp, stored.decoAlgorithm), (9, 'buhlmann'));
+      expect((await tank()).startPressure, 230);
+    });
+
+    test('a Shearwater export gives way to its log, as its import '
+        'does', () async {
+      await seedCorrectedDive();
+      await (db.update(db.diveDataSources)).write(
+        const DiveDataSourcesCompanion(sourceFileFormat: Value('shearwaterDb')),
+      );
+
+      await decode(reading());
+
+      expect((await dive()).maxDepth, 21);
+    });
+  });
+
   test("a download's own computer is taken at its word", () async {
     await addSource(fileFormat: null);
     final tried = <int>[];

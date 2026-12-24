@@ -74,6 +74,48 @@ void main() {
       expect(payload.warnings, isEmpty);
     });
 
+    group('a log that ends early', () {
+      final whole = Uint8List.fromList(
+        List.generate(3000, (i) => (i * 7 + i ~/ 11) % 251),
+      );
+      ShearwaterTestDive packed(Uint8List blob) => ShearwaterTestDive(
+        diveId: 'cut',
+        diveDate: '2025-01-01',
+        fileName: 'Teric[AABB1234]#1 2025-01-01 10-00-00.swlogzp',
+        dataBytes1: blob,
+      );
+
+      test('is not kept, and is reported as unreadable', () async {
+        // Decoding what is left would give the dive a profile that stops
+        // partway, and its depth and runtime with it.
+        final blob = createCompressedLogData(whole);
+        final payload = await parse([
+          packed(Uint8List.sublistView(blob, 0, blob.length ~/ 2)),
+        ]);
+
+        final dives = payload.entitiesOf(ImportEntityType.dives);
+        expect(logOf(dives.single), isNull);
+        expect(counts(payload), {ImportWarningCode.profileUnreadable: 1});
+      });
+
+      test('is told apart from a whole one by the size in front', () async {
+        final payload = await parse([
+          packed(createCompressedLogDataWithZeroedCrc(whole)),
+        ]);
+
+        final dives = payload.entitiesOf(ImportEntityType.dives);
+        expect(logOf(dives.single)?.bytes, whole);
+      });
+
+      test('is not one whose own trailer agrees', () async {
+        final blob = createCompressedLogData(whole)..fillRange(1, 3, 0xff);
+        final payload = await parse([packed(blob)]);
+
+        final dives = payload.entitiesOf(ImportEntityType.dives);
+        expect(logOf(dives.single)?.bytes, whole);
+      });
+    });
+
     test('a log from an unknown computer is reported as unreadable', () async {
       final payload = await parse([
         dive('known'),

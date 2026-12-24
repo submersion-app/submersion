@@ -41,6 +41,7 @@ class ShearwaterDiveMapper {
   ///
   /// A log from a computer the app does not know keeps nothing, because
   /// nothing could decode it, and is added to [warnings] as [mapDive] does.
+  /// So does one that is cut short: it would decode to part of the dive.
   static Map<String, dynamic> mapUndecodedDive(
     ShearwaterRawDive rawDive, {
     List<ImportWarning>? warnings,
@@ -48,6 +49,10 @@ class ShearwaterDiveMapper {
     final metadata = mapDiveMetadata(rawDive);
     final log = rawDive.decompressedLogData;
     if (log == null || log.isEmpty) return metadata;
+    if (rawDive.logCutShort) {
+      warnings?.add(_damagedLog);
+      return metadata;
+    }
 
     final name = _decoderName(rawDive);
     final computer = name == null
@@ -78,6 +83,13 @@ class ShearwaterDiveMapper {
     severity: ImportWarningSeverity.warning,
     code: ImportWarningCode.profileUnreadable,
     message: 'Could not determine dive computer model for profile parsing',
+    entityType: ImportEntityType.dives,
+  );
+
+  static const _damagedLog = ImportWarning(
+    severity: ImportWarningSeverity.warning,
+    code: ImportWarningCode.profileUnreadable,
+    message: 'The dive computer log is damaged: it ends before the dive does',
     entityType: ImportEntityType.dives,
   );
 

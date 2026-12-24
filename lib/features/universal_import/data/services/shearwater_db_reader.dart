@@ -70,6 +70,10 @@ class ShearwaterRawDive {
   final double? endGF99;
   final String? fileName;
   final Uint8List? decompressedLogData;
+
+  /// Whether [decompressedLogData] ends before the log does, because its
+  /// packed bytes are damaged.
+  final bool logCutShort;
   final Map<String, dynamic>? tankProfileData;
   final Map<String, dynamic>? calculatedValues;
   final Map<String, dynamic>? headerJson;
@@ -127,6 +131,7 @@ class ShearwaterRawDive {
     this.endGF99,
     this.fileName,
     this.decompressedLogData,
+    this.logCutShort = false,
     this.tankProfileData,
     this.calculatedValues,
     this.headerJson,
@@ -377,6 +382,7 @@ ORDER BY currentTime
     Row? header,
     List<ShearwaterGf99Sample> gf99Samples = const [],
   }) {
+    final log = _decompressDataBytes1(row['data_bytes_1']);
     return ShearwaterRawDive(
       diveId: row['DiveId'].toString(),
       diveDate: _str(row['DiveDate']),
@@ -409,7 +415,8 @@ ORDER BY currentTime
       issueNotes: _str(row['IssueNotes']),
       endGF99: _double(row['EndGF99']),
       fileName: _str(row['file_name']),
-      decompressedLogData: _decompressDataBytes1(row['data_bytes_1']),
+      decompressedLogData: log,
+      logCutShort: log != null && _isCutShort(log, row['data_bytes_1']),
       headerJson: _decodeJsonBlob(row['data_bytes_2']),
       footerJson: _decodeJsonBlob(row['data_bytes_3']),
       tankProfileData: _decodeJsonString(row['TankProfileData']),
@@ -502,6 +509,23 @@ ORDER BY currentTime
     } catch (_) {
       return null;
     }
+  }
+
+  /// Whether [log], unpacked from [packed], ends before the log does.
+  ///
+  /// Damaged bytes can end the unpacking early with no error, in a browser
+  /// also where the native decoder reports one. The size is written twice, in
+  /// front of the stream and as its last four bytes. The second is zeroed in
+  /// some real files, so a log is whole when either agrees.
+  static bool _isCutShort(Uint8List log, Object? packed) {
+    if (packed is! List<int>) return false;
+    final bytes = ByteData.sublistView(
+      packed is Uint8List ? packed : Uint8List.fromList(packed),
+    );
+    final trailer = bytes.getUint32(bytes.lengthInBytes - 4, Endian.little);
+    if (trailer == log.length) return false;
+    final declared = bytes.getUint32(0, Endian.little);
+    return declared > log.length && declared <= rawLogCeilingBytes;
   }
 
   /// Returns the byte offset where the deflate data starts in a gzip stream.

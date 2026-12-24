@@ -135,7 +135,9 @@ offered, and the app says so where they would be:
   import in the browser. A Shearwater Cloud dive, or a MacDive dive with
   only its raw download, arrives without its profile, and the raw log is
   kept. Once your dives have synced, run **Settings > Data > Data tools >
-  Re-parse dives** on your phone or computer to fill the profiles in.
+  Re-parse dives** on your phone or computer to fill the profiles in. The
+  GF99 readings of a Shearwater Cloud file are only read by an import on a
+  phone or computer.
 - **Linking photos during an import**. Import the logbook on your phone or
   computer to bring its photos along.
 - The **in-app updater** (the site shows its version; whoever hosts it

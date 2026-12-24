@@ -33,6 +33,7 @@ import 'package:submersion/features/dive_computer/data/services/parsed_dive_star
 import 'package:submersion/features/dive_computer/data/services/reparse_batch_service.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_empty_parse.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_file_cylinders.dart';
+import 'package:submersion/features/dive_computer/data/services/reparse_file_values.dart';
 import 'package:submersion/features/dive_computer/data/services/reparse_tank_pairing.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
@@ -325,6 +326,7 @@ class ReparseService {
               ))
               .getSingle();
       final replayingRaw = originalSource.rawData != null && rawData == null;
+      final keepsMacDive = replayingRaw && macDiveValuesWin(originalSource);
 
       // ------------------------------------------------------------------
       // 1. Update DiveDataSources snapshot fields
@@ -465,6 +467,7 @@ class ReparseService {
           surfacePressure: filledSurfacePressure,
           replaceHandSet: replaceHandSet.whereType<HandSetChange>(),
           preserveStart: replayingRaw && originalSource.entryTime != null,
+          keepsMacDive: keepsMacDive,
           source: originalSource,
         );
         handSetKept = written.kept;
@@ -598,6 +601,7 @@ class ReparseService {
         final carried = await _carryOverTanks(
           diveId: diveId,
           source: sourceRow,
+          keepsMacDive: keepsMacDive,
           resolvedTanks: resolvedTanks,
           parsed: parsed,
           switches: switches,
@@ -647,7 +651,11 @@ class ReparseService {
           now: now.millisecondsSinceEpoch,
           only: Set.of(cylindersWritten),
         );
-        cylindersKept = [...carried.kept, ...backfill.kept];
+        cylindersKept = [
+          ...carried.kept,
+          // Values MacDive recorded stay without a word, as in an import.
+          if (!keepsMacDive) ...backfill.kept,
+        ];
         if (rewritesSwitches) {
           insertedSwitchIds = await _insertGasSwitches(
             diveId: diveId,
@@ -902,6 +910,7 @@ class ReparseService {
       beneathEdit: keptEdits.anyLive,
       surfacePressure: null,
       preserveStart: sourceRow.rawData != null && sourceRow.entryTime != null,
+      keepsMacDive: macDiveValuesWin(sourceRow),
     );
     return keepHandSetFields(
       companion,
@@ -1177,6 +1186,7 @@ class ReparseService {
     required double? surfacePressure,
     required Iterable<HandSetChange> replaceHandSet,
     required bool preserveStart,
+    required bool keepsMacDive,
     required DiveDataSourcesData source,
   }) async {
     final guarded = keepHandSetFields(
@@ -1188,6 +1198,7 @@ class ReparseService {
         beneathEdit: beneathEdit,
         surfacePressure: surfacePressure,
         preserveStart: preserveStart,
+        keepsMacDive: keepsMacDive,
       ),
       diveRow,
       replace: replaceHandSet,
@@ -1212,6 +1223,8 @@ class ReparseService {
   ///
   /// [surfacePressure] is the value to fill, null to leave the stored one;
   /// the caller decides from the dive row it read (see applyParsedUpdate).
+  /// [keepsMacDive] leaves what a MacDive logbook recorded as it is (see
+  /// [macDiveValuesWin]).
   Future<DivesCompanion> _diveRowCompanion({
     required Dive diveRow,
     required pigeon.ParsedDive parsed,
@@ -1220,6 +1233,7 @@ class ReparseService {
     required bool beneathEdit,
     required double? surfacePressure,
     required bool preserveStart,
+    required bool keepsMacDive,
   }) async {
     final diveId = diveRow.id;
     // A parse with no date leaves both start columns as stored, and the exit
@@ -1258,7 +1272,7 @@ class ReparseService {
 
     final entryFix = parsedGpsFix(parsed.entryLatitude, parsed.entryLongitude);
     final exitFix = parsedGpsFix(parsed.exitLatitude, parsed.exitLongitude);
-    return DivesCompanion(
+    final companion = DivesCompanion(
       diluentO2: diluent != null ? Value(diluent.o2) : const Value.absent(),
       diluentHe: diluent != null ? Value(diluent.he) : const Value.absent(),
       maxDepth: beneathEdit
@@ -1310,6 +1324,7 @@ class ReparseService {
       surfacePressure: Value.absentIfNull(surfacePressure),
       updatedAt: Value(now.millisecondsSinceEpoch),
     );
+    return keepsMacDive ? withMacDiveValues(companion, diveRow) : companion;
   }
 
   /// [timeOffset] shifts every re-inserted sample onto the dive's timeline;
@@ -1743,6 +1758,7 @@ class ReparseService {
   _carryOverTanks({
     required String diveId,
     required DiveDataSourcesData source,
+    required bool keepsMacDive,
     required List<DownloadedTank> resolvedTanks,
     required pigeon.ParsedDive parsed,
     required List<GasSwitchEvent> switches,
@@ -1973,6 +1989,12 @@ class ReparseService {
           )
         : (tanks: claim.tanks, dropped: const <int>{});
 
+    // The pressures of a cylinder whose summary has none, which the pass
+    // after this one writes.
+    final sampleReadings = keepsMacDive
+        ? _backfilledEndpoints(parsed)
+        : const <int, ({double? start, double? end})>{};
+
     final accounted = removedRecord.isReconciled(sourceId);
     final newlyRemoved = <RemovedCylinder>[];
     final allStoredMatched = existingTanks.every(
@@ -2010,8 +2032,15 @@ class ReparseService {
         final parsedRole = tank.role ?? TankRole.backGas.name;
         final isComputers = roleIsComputers(existing, tank.index);
         // Update existing tank: overwrite computer fields, preserve user fields
+        final computerValues = keepsMacDive
+            ? withMacDiveCylinder(
+                _computerCylinderValues(tank),
+                existing,
+                readings: sampleReadings[tank.index],
+              )
+            : _computerCylinderValues(tank);
         final guarded = keepCylinderHandSetFields(
-          _computerCylinderValues(tank).copyWith(
+          computerValues.copyWith(
             workingPressure: const Value.absent(),
             // The transmitter serial is computer-owned and written
             // unconditionally, so a re-parse is how a tank downloaded
