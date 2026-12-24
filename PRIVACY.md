@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **App:** Submersion
-**Last Updated:** 2026-12-22
+**Last Updated:** 2026-12-24
 
 ## Data Collection
 
@@ -169,6 +169,16 @@ If you would rather not contact them, do not open those features. Maps can
 also be used offline by downloading a region in advance, which avoids further
 tile requests for that area.
 
+### Searching for a dive center's details
+
+When you add or edit a dive center, **Search for details** looks it up by name
+on OpenStreetMap Nominatim. Tapping it sends the text in its search box: the
+center's name, with its city and country if you have filled them in, or
+whatever you type there instead. It also sends the language you want place
+names in. Nothing about you or your dives is sent, and nothing is sent while
+you type. OpenStreetMap sees that text and the IP address the request came
+from.
+
 ### Downloading the marine life identification model
 
 On iPhone, iPad and Mac, opening Marine life identification in Settings asks
@@ -233,9 +243,9 @@ connect and control.
 Separately from that, the online features described above send coordinates to
 public map, weather, tide and marine data services in order to answer a
 question you asked. That is a real transfer and we would rather name it than
-hide it behind the word "never". It is limited to coordinates, it carries
-nothing that identifies you, and it happens only when you open the feature
-that needs it.
+hide it behind the word "never". It is limited to coordinates and to the text
+of a dive center search, it carries nothing that identifies you, and it
+happens only when you open the feature that needs it.
 
 ## Device Permissions
 

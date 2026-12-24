@@ -58,7 +58,7 @@ backup". What actually leaves the device:
 | Destination | What is sent | Triggered by |
 |---|---|---|
 | Google Drive, Dropbox, S3-compatible storage (user's own account) | Encrypted sync and backup envelopes | User enables sync or takes a backup |
-| `nominatim.openstreetmap.org` | Dive site coordinates, for reverse geocoding | User geocodes a site |
+| `nominatim.openstreetmap.org` | Dive site coordinates, for reverse geocoding; a dive center's name, city and country, to find its details | User geocodes a site, or taps Search for details on a dive center |
 | `tile.openstreetmap.org`, `tile.opentopomap.org`, `server.arcgisonline.com`, `data.geo.admin.ch` | Map tile requests, which imply the viewed area | User opens a map |
 | `connectapi.garmin.com`, `sso.garmin.com` | Garmin account credentials via Garmin's own OAuth, then dive downloads | User connects Garmin Connect |
 | `lr.adobe.io`, `ims-na1.adobelogin.com` | Adobe account OAuth, then photo library queries | User connects Lightroom |
@@ -1036,7 +1036,7 @@ dive site's coordinates to any of these:
 
 | Destination | Feature |
 |---|---|
-| `nominatim.openstreetmap.org` | Reverse and forward geocoding |
+| `nominatim.openstreetmap.org` | Reverse and forward geocoding, and Search for details on a dive center, which sends its name, city and country |
 | `tile.openstreetmap.org`, `tile.opentopomap.org`, `server.arcgisonline.com`, `data.geo.admin.ch` | Map tiles, which imply the viewed area |
 | `archive-api.open-meteo.com` | Historical weather for a dive's date and place |
 | `api.open-meteo.com` | Elevation lookup, and the forecast on a dive site's page |

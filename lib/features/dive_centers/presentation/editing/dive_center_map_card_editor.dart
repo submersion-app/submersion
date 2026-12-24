@@ -114,9 +114,16 @@ class _DiveCenterMapCardEditorState
     final typed = _typed();
     if (typed.readable && typed.value == value) return false;
     if (!typed.readable && value == null) return false;
+    final latitude = value?.latitude.toStringAsFixed(6) ?? '';
+    final longitude = value?.longitude.toStringAsFixed(6) ?? '';
+    // A place with more decimals than are shown never reads back as itself.
+    // Its text is still the one here, and what is being typed over it stays.
+    if (_latitude.text == latitude && _longitude.text == longitude) {
+      return false;
+    }
     _writing = true;
-    _latitude.text = value?.latitude.toStringAsFixed(6) ?? '';
-    _longitude.text = value?.longitude.toStringAsFixed(6) ?? '';
+    _latitude.text = latitude;
+    _longitude.text = longitude;
     _writing = false;
     rememberHalfTypedCoordinates(_session, false);
     return true;

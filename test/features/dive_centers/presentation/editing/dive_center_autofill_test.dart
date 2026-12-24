@@ -145,6 +145,24 @@ void main() {
       expect(fill.count, 10);
     });
 
+    test('from an address lookup that found the same place count none', () {
+      final session = sitting()..set(diveCenterCoordinatesField, _matched);
+      rememberAddressCoordinates(session, _matched);
+
+      final fill = fillDiveCenterFrom(
+        session,
+        const OsmPlace(
+          name: 'X',
+          isDiveBusiness: true,
+          latitude: -16.92,
+          longitude: 145.77,
+        ),
+      );
+
+      expect(fill.count, 0);
+      expect(session.valueOf(diveCenterCoordinatesField), _matched);
+    });
+
     test('from an address lookup stay when the match has none', () {
       final session = sitting()..set(diveCenterCoordinatesField, _townCentre);
       rememberAddressCoordinates(session, _townCentre);

@@ -81,7 +81,11 @@ OsmPlace? _readPlace(Object? entry) {
       'contact:mobile',
     ]),
     email: _firstOfList(tags, const ['email', 'contact:email']),
-    website: _firstOfList(tags, const ['website', 'contact:website', 'url']),
+    website: _firstOfList(tags, const [
+      'website',
+      'contact:website',
+      'url',
+    ], separator: _nextWebsite),
     openingHours: _text(tags['opening_hours']),
   );
 }
@@ -133,10 +137,20 @@ String? _text(Object? value) {
 String? _firstText(Map<Object?, Object?> from, List<String> keys) =>
     keys.map((key) => _text(from[key])).nonNulls.firstOrNull;
 
+/// The semicolon between two websites. One inside a web address is part of
+/// it, so it counts only at a space, the end, or the start of an address.
+final RegExp _nextWebsite = RegExp(
+  r';(?=\s|$|https?://|[^\s/?#=;.]+(?:\.[^\s/?#=;.]+)+(?:[/?#;\s]|$))',
+);
+
 /// The first value under the first of [keys] that has one: OpenStreetMap
 /// lists several values of a tag separated by semicolons.
-String? _firstOfList(Map<Object?, Object?> from, List<String> keys) => keys
-    .expand((key) => _text(from[key])?.split(';') ?? const <String>[])
+String? _firstOfList(
+  Map<Object?, Object?> from,
+  List<String> keys, {
+  Pattern separator = ';',
+}) => keys
+    .expand((key) => _text(from[key])?.split(separator) ?? const <String>[])
     .map(_text)
     .nonNulls
     .firstOrNull;

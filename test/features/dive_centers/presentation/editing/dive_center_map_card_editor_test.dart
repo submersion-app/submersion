@@ -266,6 +266,36 @@ void main() {
       expect(tester.widget<TextField>(latitude).controller!.text, '48.1');
     });
 
+    testWidgets('leaves a longitude being retyped over a looked-up place', (
+      tester,
+    ) async {
+      final session = await pump(tester);
+      // OpenStreetMap gives seven decimals and the card shows six.
+      const lookedUp = (latitude: 28.1234567, longitude: 34.7654321);
+      rememberAddressCoordinates(session, lookedUp);
+      session.set(diveCenterCoordinatesField, lookedUp);
+      await tester.pumpAndSettle();
+      final longitude = find.byType(TextField).at(1);
+      await tester.enterText(longitude, '');
+      await tester.pump();
+
+      fillDiveCenterFrom(
+        session,
+        const OsmPlace(
+          name: 'Reef Divers',
+          isDiveBusiness: true,
+          street: 'Lagoon Road',
+          latitude: 28.5,
+          longitude: 34.5,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(session.valueOf(diveCenterStreetField), 'Lagoon Road');
+      expect(session.valueOf(diveCenterCoordinatesField), lookedUp);
+      expect(tester.widget<TextField>(longitude).controller!.text, isEmpty);
+    });
+
     testWidgets('fills them once that latitude is cleared', (tester) async {
       final session = await pump(tester);
       final latitude = find.byType(TextField).at(0);

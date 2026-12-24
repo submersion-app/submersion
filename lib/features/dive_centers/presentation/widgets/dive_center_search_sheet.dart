@@ -90,6 +90,12 @@ class _DiveCenterSearchSheetState extends ConsumerState<DiveCenterSearchSheet> {
     _restart(query);
   }
 
+  /// Searches for what the box says by now, or as before when it is blank.
+  void _retry() {
+    final query = _text.text.trim();
+    _restart(query.isEmpty ? _query : query);
+  }
+
   /// Searches again, showing at once that it does.
   void _restart(String query) {
     unawaited(_search(query));
@@ -127,7 +133,12 @@ class _DiveCenterSearchSheetState extends ConsumerState<DiveCenterSearchSheet> {
       padding: EdgeInsets.only(
         left: Spacing.s16,
         right: Spacing.s16,
-        bottom: MediaQuery.viewInsetsOf(context).bottom + Spacing.s16,
+        // The keyboard, or else the system's navigation bar: the sheet's own
+        // safe area leaves the bottom edge out.
+        bottom:
+            MediaQuery.viewInsetsOf(context).bottom +
+            MediaQuery.paddingOf(context).bottom +
+            Spacing.s16,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -164,7 +175,7 @@ class _DiveCenterSearchSheetState extends ConsumerState<DiveCenterSearchSheet> {
               title: l10n.diveCenters_search_failed,
               action: OutlinedButton(
                 key: const ValueKey('dive-center-search-retry'),
-                onPressed: () => _restart(_query),
+                onPressed: _retry,
                 child: Text(l10n.recordEdit_tryAgain),
               ),
             ),

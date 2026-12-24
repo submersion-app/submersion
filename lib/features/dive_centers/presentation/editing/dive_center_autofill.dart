@@ -55,8 +55,11 @@ DiveCenterFill fillDiveCenterFrom(
   void fill<V>(EditField<DiveCenter, V?> field, V? value) {
     if (value == null) return;
     final before = session.valueOf(field);
+    final revisionBefore = session.fieldRevisionOf(field.id);
     session.set(field, value);
     final revision = session.fieldRevisionOf(field.id);
+    // The very place the address lookup had found already.
+    if (revision == revisionBefore) return;
     undos.add(() {
       if (session.fieldRevisionOf(field.id) != revision) return;
       session.set(field, before);

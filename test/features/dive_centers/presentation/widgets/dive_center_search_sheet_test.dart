@@ -248,6 +248,26 @@ void main() {
     expect(search.asked.last.fallbackQuery, 'Pro Dive');
   });
 
+  testWidgets('Try again searches for what the box says by then', (
+    tester,
+  ) async {
+    await open(tester);
+    await answer(tester, 0, const OsmPlaceSearchFailed());
+
+    await tester.enterText(field, 'Reef Teach');
+    await tester.tap(retry);
+    await tester.pump();
+    expect(search.asked.last.query, 'Reef Teach');
+    await answer(tester, 1, const OsmPlaceSearchFailed());
+
+    // Nothing to search for: the last search again.
+    await tester.enterText(field, ' ');
+    await tester.tap(retry);
+    await tester.pump();
+    expect(search.asked, hasLength(3));
+    expect(search.asked.last.query, 'Reef Teach');
+  });
+
   testWidgets('only the newest search shows', (tester) async {
     await open(tester);
     await tester.enterText(field, 'Hotel');
@@ -290,6 +310,19 @@ void main() {
     await tester.pump();
 
     expect(launcher.launched, ['https://www.openstreetmap.org/copyright']);
+  });
+
+  testWidgets('its end stays clear of the navigation bar', (tester) async {
+    tester.view.padding = const FakeViewPadding(bottom: 48);
+    tester.view.viewPadding = const FakeViewPadding(bottom: 48);
+    await open(tester);
+    await found(tester, [_shop]);
+
+    final credit = find.widgetWithText(
+      TextButton,
+      '© OpenStreetMap contributors',
+    );
+    expect(tester.getBottomLeft(credit).dy, lessThanOrEqualTo(1000 - 48));
   });
 
   testWidgets('twenty long results fit a phone', (tester) async {

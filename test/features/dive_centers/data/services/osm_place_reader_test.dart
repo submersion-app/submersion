@@ -164,6 +164,21 @@ void main() {
       expect(place.website, 'https://a.example');
     });
 
+    test('keep a semicolon that is part of a website', () {
+      const address = 'https://a.example/page;jsessionid=1?id=7';
+      expect(tagged({'website': address}).website, address);
+      expect(
+        tagged({'website': '$address; https://b.example'}).website,
+        address,
+      );
+      expect(
+        tagged({'website': 'a.example; www.b.example'}).website,
+        'a.example',
+      );
+      expect(tagged({'website': 'a.example;b.example/c'}).website, 'a.example');
+      expect(tagged({'website': 'a.example;'}).website, 'a.example');
+    });
+
     test('that are blank fall through and are no value', () {
       expect(tagged({'phone': ' ; ', 'contact:phone': '2'}).phone, '2');
       expect(tagged({'phone': ' ; '}).phone, isNull);
