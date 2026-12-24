@@ -7,6 +7,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/theme/status_colors.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/insights/domain/observations/observation.dart';
 import 'package:submersion/features/insights/domain/observations/observation_facts.dart';
@@ -138,24 +139,27 @@ class ObservationTile extends ConsumerWidget {
         style: Theme.of(context).textTheme.bodyMedium,
       ),
       onTap: () => openObservationTarget(context, observation.target),
-      trailing: PopupMenuButton<_Action>(
-        tooltip: l10n.insights_observations_actions,
-        onSelected: (action) => switch (action) {
-          _Action.dismiss => _dismiss(context, ref),
-          _Action.mute => _mute(context, ref),
-        },
-        itemBuilder: (context) => [
-          if (canDismiss)
-            PopupMenuItem(
-              value: _Action.dismiss,
-              child: Text(l10n.insights_observations_dismiss),
+      // Dismissing and muting are kept in the logbook.
+      trailing: !offersLogbookChanges
+          ? null
+          : PopupMenuButton<_Action>(
+              tooltip: l10n.insights_observations_actions,
+              onSelected: (action) => switch (action) {
+                _Action.dismiss => _dismiss(context, ref),
+                _Action.mute => _mute(context, ref),
+              },
+              itemBuilder: (context) => [
+                if (canDismiss)
+                  PopupMenuItem(
+                    value: _Action.dismiss,
+                    child: Text(l10n.insights_observations_dismiss),
+                  ),
+                PopupMenuItem(
+                  value: _Action.mute,
+                  child: Text(l10n.insights_observations_mute),
+                ),
+              ],
             ),
-          PopupMenuItem(
-            value: _Action.mute,
-            child: Text(l10n.insights_observations_mute),
-          ),
-        ],
-      ),
     );
   }
 

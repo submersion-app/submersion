@@ -6628,6 +6628,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String courses_card_instructorMore(Object name, int count) {
+    return 'Oktató: $name +$count';
+  }
+
+  @override
   String courses_card_started(Object date) {
     return 'Kezdés: $date';
   }
@@ -6695,6 +6700,27 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get courses_field_instructorNumber => 'Oktató száma';
+
+  @override
+  String get courses_section_instructors => 'Oktatók';
+
+  @override
+  String get courses_action_addInstructor => 'Oktató hozzáadása';
+
+  @override
+  String get courses_action_removeInstructor => 'Oktató eltávolítása';
+
+  @override
+  String get courses_field_instructorRole => 'Szerep';
+
+  @override
+  String get courses_instructorRole_instructor => 'Oktató';
+
+  @override
+  String get courses_instructorRole_assistantInstructor => 'Oktatóasszisztens';
+
+  @override
+  String get courses_instructorRole_diveMaster => 'Divemaster';
 
   @override
   String get courses_field_linkCertificationsHint =>
@@ -7422,6 +7448,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveCenters_action_addCenter => 'Központ hozzáadása';
 
   @override
+  String get diveCenters_action_moreAgencies => 'További szervezetek';
+
+  @override
   String get diveCenters_action_clearRating => 'Törlés';
 
   @override
@@ -7568,6 +7597,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveCenters_field_longitude => 'Földrajzi hosszúság';
+
+  @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return 'Központ száma ($agency)';
+  }
 
   @override
   String get diveCenters_field_nameRequired => 'Név *';
@@ -53445,7 +53479,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Rombusz alakú rája, gyakori Kalifornia moszaterdeiben és homokos öbleiben.';
 
   @override
-  String get species_undulate_ray_name => 'Hullámos rája';
+  String get species_undulate_ray_name => 'Cifra rája';
 
   @override
   String get species_undulate_ray_desc =>
@@ -55969,7 +56003,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'A valaha élt legnagyobb állat, amellyel búvárok olykor a mély kék vízben találkoznak.';
 
   @override
-  String get species_sperm_whale_name => 'Ámbráscet';
+  String get species_sperm_whale_name => 'Nagy ámbráscet';
 
   @override
   String get species_sperm_whale_desc =>
@@ -56095,7 +56129,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nagy tengeri teknős, gyakran látható tengerifüvet legelni a trópusi vizekben.';
 
   @override
-  String get species_hawksbill_sea_turtle_name => 'Cserepesteknős';
+  String get species_hawksbill_sea_turtle_name => 'Közönséges cserepesteknős';
 
   @override
   String get species_hawksbill_sea_turtle_desc =>
@@ -57152,7 +57186,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Páncélos, tapadószájú harcsa magas hátúszóval és leopárdfoltokkal, fáról és szikláról kaparja le az algát.';
 
   @override
-  String get species_cardinal_tetra_name => 'Kardinálishal';
+  String get species_cardinal_tetra_name => 'Vörös neonhal';
 
   @override
   String get species_cardinal_tetra_desc =>
@@ -70007,6 +70041,76 @@ class AppLocalizationsHu extends AppLocalizations {
       'A demó mód elkülöníti a mintanaplót az adataidtól, ezért semmit sem lehet importálni, exportálni, menteni vagy szinkronizálni.';
 
   @override
+  String get viewOnly_title => 'Csak megtekintés';
+
+  @override
+  String get viewOnly_page_body =>
+      'Ez a böngésző megmutatja a merülési naplódat, de nem tudja módosítani. Ha itt szerkesztenél, felejtsd el ezt az eszközt a Beállításokban, majd csatlakoztasd újra.';
+
+  @override
+  String get viewOnly_refused =>
+      'Ez a böngésző csak megtekintésre szolgál. Semmi sem változott.';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return 'Utoljára frissítve: $time';
+  }
+
+  @override
+  String get viewOnly_bar_never => 'Még nincs frissítve';
+
+  @override
+  String get viewOnly_bar_updating => 'Frissítés';
+
+  @override
+  String get viewOnly_bar_behind => 'Nem teljesen naprakész';
+
+  @override
+  String get viewOnly_bar_refresh => 'Frissítés most';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      'A többi eszközöd néhány módosítását nem sikerült beolvasni, ezért ezek hiányozhatnak a naplódból. A következő frissítés újra megpróbálja.';
+
+  @override
+  String get viewOnly_behind_newer =>
+      'A naplódat a Submersion újabb verziója mentette. Töltsd be újra ezt az oldalt a legújabb verzióért.';
+
+  @override
+  String get viewOnly_choice_question => 'Mit tehet ez a böngésző?';
+
+  @override
+  String get viewOnly_choice_edit => 'Megtekintés és szerkesztés';
+
+  @override
+  String get viewOnly_choice_editDetail =>
+      'Merülések hozzáadása és módosítása. Szinkronizálódnak a többi eszközöddel.';
+
+  @override
+  String get viewOnly_choice_viewDetail =>
+      'Beolvassa a naplódat. Soha nem módosítja.';
+
+  @override
+  String get viewOnly_useViewOnly => 'Csak megtekintés használata';
+
+  @override
+  String get viewOnly_cannotWrite =>
+      'Ez a kapcsolat olvasni tudja a fájljaidat, módosítani nem. A megtekintéshez ennyi elég.';
+
+  @override
+  String get viewOnly_noLogbook =>
+      'Itt még nincs napló, így nincs mit megtekinteni. Semmi sem lett csatlakoztatva.';
+
+  @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return 'A(z) $deviceName áthelyezte ezt a könyvtárat ide: $destination, ezért az új merülések talán már nem érkeznek meg ide. Az áthelyezés követéséhez felejtsd el ezt az eszközt a Beállításokban, majd csatlakoztasd ehhez: $destination.';
+  }
+
+  @override
+  String get viewOnly_settings_note =>
+      'A mértékegységek, a nyelv és a téma csak erre a böngészőre vonatkoznak. Minden más beállítás a naplódat követi.';
+
+  @override
   String get web_unavailable_title => 'Böngészőben nem érhető el';
 
   @override
@@ -74184,6 +74288,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Bármely típus';
+
+  @override
+  String get settings_conflict_field_affiliationNumbers => 'Tagsági számok';
 
   @override
   String get settings_conflict_field_pricesAsOf => 'Árak dátuma';

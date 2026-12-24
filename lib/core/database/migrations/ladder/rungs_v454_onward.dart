@@ -158,5 +158,26 @@ extension RungsFromV454 on AppDatabase {
     // move. Renumbered from 474 as main passed it.
     if (from < 570) await _assertDiveCenterOpeningHoursColumn();
     if (from < 570) await reportProgress();
+
+    // v590 (issue #5661): dive_centers.affiliation_numbers, the number each
+    // agency gives a center. Nullable, no backfill, re-asserted in
+    // beforeOpen. The floor moves to 590: an older reader would drop the
+    // numbers and later publish them as null. Renumbered from 550 when #6087
+    // passed it.
+    if (from < 590) await _assertAffiliationNumbersColumn();
+    if (from < 590) await reportProgress();
+
+    // v610 (issue #5728): course_instructors, everyone who taught a course.
+    // A new synced table, seeded with each course's single instructor under
+    // a deterministic id (courseInstructorLegacyId), so every device makes
+    // the same row. The schema is re-asserted in beforeOpen; the seed runs
+    // here only. The floor does not move. Renumbered from 476, 478, 540 and
+    // then 580 as main passed them: a database past a rung never runs it.
+    // Numbered 610: main holds 590, and an open PR claims 600.
+    if (from < 610) {
+      await _assertCourseInstructorSchema();
+      await _seedCourseInstructorsFromLegacy();
+    }
+    if (from < 610) await reportProgress();
   }
 }

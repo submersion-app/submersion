@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_prefill.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/presentation/widgets/site_picker/site_picker_sheet.dart';
@@ -78,7 +79,7 @@ class TripSiteWishSection extends ConsumerWidget {
           for (final d in dives)
             if (d.isPlanned) d.id,
         };
-    final canEdit = slots != null;
+    final canEdit = slots != null && offersLogbookChanges;
     // A planned dive would date a trip not dated yet (issue #5287).
     final canPlan =
         (slots?.shown ?? ref.watch(tripByIdProvider(tripId)).value)?.hasDates ??

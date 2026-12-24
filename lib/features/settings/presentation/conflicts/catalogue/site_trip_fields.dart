@@ -21,6 +21,11 @@ final Map<String, ConflictField> siteTripFields = {
     (l) => DiveCenterField.affiliations.localizedDisplayName(l),
     FieldKind.shortText,
   ),
+  // The number each agency gives a dive center (issue #5661).
+  'affiliationNumbers': ConflictField(
+    (l) => l.settings_conflict_field_affiliationNumbers,
+    FieldKind.affiliationNumbers,
+  ),
   'analyzedHe': ConflictField(
     (l) => l.settings_conflict_field_analyzedHe,
     FieldKind.percent,

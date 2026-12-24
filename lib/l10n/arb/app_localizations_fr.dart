@@ -6656,6 +6656,11 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String courses_card_instructorMore(Object name, int count) {
+    return 'Instructeur : $name +$count';
+  }
+
+  @override
   String courses_card_started(Object date) {
     return 'Commencé le $date';
   }
@@ -6723,6 +6728,28 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get courses_field_instructorNumber => 'Numéro d\'instructeur';
+
+  @override
+  String get courses_section_instructors => 'Instructeurs';
+
+  @override
+  String get courses_action_addInstructor => 'Ajouter un instructeur';
+
+  @override
+  String get courses_action_removeInstructor => 'Retirer l\'instructeur';
+
+  @override
+  String get courses_field_instructorRole => 'Rôle';
+
+  @override
+  String get courses_instructorRole_instructor => 'Instructeur';
+
+  @override
+  String get courses_instructorRole_assistantInstructor =>
+      'Assistant instructeur';
+
+  @override
+  String get courses_instructorRole_diveMaster => 'Directeur de plongée';
 
   @override
   String get courses_field_linkCertificationsHint =>
@@ -7451,6 +7478,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveCenters_action_addCenter => 'Ajouter un centre';
 
   @override
+  String get diveCenters_action_moreAgencies => 'Autres organismes';
+
+  @override
   String get diveCenters_action_clearRating => 'Effacer';
 
   @override
@@ -7600,6 +7630,11 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get diveCenters_field_longitude => 'Longitude';
+
+  @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return 'Numéro de centre $agency';
+  }
 
   @override
   String get diveCenters_field_nameRequired => 'Nom *';
@@ -70545,6 +70580,76 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le mode démo garde le carnet d\'exemple séparé de vos données : rien ne peut être importé, exporté, sauvegardé ni synchronisé.';
 
   @override
+  String get viewOnly_title => 'Lecture seule';
+
+  @override
+  String get viewOnly_page_body =>
+      'Ce navigateur affiche votre carnet de plongée et ne peut pas le modifier. Pour modifier ici, oubliez cet appareil dans les réglages, puis reconnectez-le.';
+
+  @override
+  String get viewOnly_refused =>
+      'Ce navigateur est en lecture seule. Rien n\'a été modifié.';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return 'Dernière mise à jour : $time';
+  }
+
+  @override
+  String get viewOnly_bar_never => 'Pas encore mis à jour';
+
+  @override
+  String get viewOnly_bar_updating => 'Mise à jour en cours';
+
+  @override
+  String get viewOnly_bar_behind => 'Pas entièrement à jour';
+
+  @override
+  String get viewOnly_bar_refresh => 'Mettre à jour maintenant';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      'Certaines modifications de vos autres appareils n\'ont pas pu être lues et peuvent manquer dans votre carnet. La prochaine mise à jour réessaiera.';
+
+  @override
+  String get viewOnly_behind_newer =>
+      'Votre carnet a été enregistré par une version plus récente de Submersion. Rechargez cette page pour obtenir la dernière version.';
+
+  @override
+  String get viewOnly_choice_question => 'Que peut faire ce navigateur ?';
+
+  @override
+  String get viewOnly_choice_edit => 'Consulter et modifier';
+
+  @override
+  String get viewOnly_choice_editDetail =>
+      'Ajoutez et modifiez des plongées. Elles sont synchronisées avec vos autres appareils.';
+
+  @override
+  String get viewOnly_choice_viewDetail =>
+      'Lit votre carnet. Ne le modifie jamais.';
+
+  @override
+  String get viewOnly_useViewOnly => 'Utiliser en lecture seule';
+
+  @override
+  String get viewOnly_cannotWrite =>
+      'Cette connexion peut lire vos fichiers, mais pas les modifier. La lecture seule n\'a besoin de rien de plus.';
+
+  @override
+  String get viewOnly_noLogbook =>
+      'Il n\'y a pas encore de carnet ici, donc rien à consulter. Rien n\'a été connecté.';
+
+  @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceName a déplacé cette bibliothèque vers $destination : les nouvelles plongées n\'arrivent peut-être plus ici. Pour suivre le déplacement, oubliez cet appareil dans les réglages, puis connectez-le à $destination.';
+  }
+
+  @override
+  String get viewOnly_settings_note =>
+      'Les unités, la langue et le thème ne concernent que ce navigateur. Tous les autres réglages suivent votre carnet.';
+
+  @override
   String get web_unavailable_title => 'Indisponible dans un navigateur';
 
   @override
@@ -74752,6 +74857,10 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Tous les types';
+
+  @override
+  String get settings_conflict_field_affiliationNumbers =>
+      'Numéros d\'affiliation';
 
   @override
   String get settings_conflict_field_pricesAsOf => 'Prix à jour au';

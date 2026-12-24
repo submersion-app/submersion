@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/cylinder_passports/presentation/pages/passport_page.dart';
 import 'package:submersion/features/cylinder_passports/presentation/providers/cylinder_passport_providers.dart';
 import 'package:submersion/features/cylinder_passports/presentation/utils/print_passport_labels.dart';
@@ -116,6 +117,7 @@ class _GearPassportPageState extends ConsumerState<GearPassportPage>
   }
 
   Future<void> _mintIfNeeded() async {
+    if (!offersLogbookChanges) return;
     final id = widget.equipmentId;
     try {
       final existing = await ref.read(passportIdProvider(id).future);

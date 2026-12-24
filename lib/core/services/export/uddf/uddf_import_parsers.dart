@@ -935,6 +935,20 @@ class UddfImportParsers {
       courseElement,
       'instructornumber',
     );
+    // Everyone who taught it (issue #5728); a file without the list carries
+    // only the single instructor above.
+    final instructors = courseElement.findElements('instructors').firstOrNull;
+    if (instructors != null) {
+      course['instructors'] = [
+        for (final e in instructors.findElements('instructor'))
+          {
+            'role': e.getAttribute('role'),
+            'name': getElementText(e, 'name'),
+            'number': getElementText(e, 'number'),
+            'buddyRef': e.findElements('link').firstOrNull?.getAttribute('ref'),
+          },
+      ];
+    }
     course['location'] = getElementText(courseElement, 'location');
     final cost = getElementText(courseElement, 'cost');
     if (cost != null) {
@@ -1329,6 +1343,18 @@ class UddfImportParsers {
           .split(',')
           .map((s) => s.trim())
           .toList();
+    }
+
+    // The number each agency gives the center (issue #5661).
+    final numbers = centerElement
+        .findElements('affiliationnumbers')
+        .firstOrNull;
+    if (numbers != null) {
+      center['affiliationNumbers'] = <String, String>{
+        for (final number in numbers.findElements('number'))
+          if (number.getAttribute('agency') case final agency?)
+            agency.trim(): number.innerText.trim(),
+      };
     }
 
     final rating = getElementText(centerElement, 'rating');

@@ -52,6 +52,12 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'due_offset_days': 'Days before trip start the item is due (14 = "two weeks out")',
     'section_id': 'The section this item is grouped under, if any',
   },
+  'course_instructors': {
+    'buddy_id': 'The buddy picked',
+    'name': 'The name written down, the snapshot that survives a buddy delete',
+    'number': 'The instructor\'s certification number',
+    'role': 'A CourseInstructorRole name: instructor, assistantInstructor or diveMaster',
+  },
   'course_requirements': {
     'completed_at': 'Unix ms, checklist',
     'equipment_id': 'the rebreather an hours-on-CCR requirement counts, null for any unit',
@@ -108,6 +114,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'unit': 'What amount is charged per, by `PriceUnit` name: perDive, perDay, perFill or each',
   },
   'dive_centers': {
+    'affiliation_numbers': 'the number each agency gives the center, a JSON object from a name in affiliations to its number',
     'affiliations': 'PADI, SSI, etc. comma-separated',
     'fill_opens_at': 'fill hours for the trip fill forecast, minutes after local midnight',
     'is_permanently_closed': 'the center is out of business',

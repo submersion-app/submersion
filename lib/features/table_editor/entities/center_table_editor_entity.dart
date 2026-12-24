@@ -117,6 +117,7 @@ class CenterTableEditorEntity
       email: pick<String?>(DiveCenterField.email, c.email),
       website: pick<String?>(DiveCenterField.website, c.website),
       affiliations: c.affiliations,
+      affiliationNumbers: c.affiliationNumbers,
       rating: pick<double?>(DiveCenterField.rating, c.rating),
       notes: pick<String?>(DiveCenterField.notes, c.notes) ?? '',
       fillOpensAt: c.fillOpensAt,

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_computer_providers.dart';
 import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -87,27 +88,29 @@ class _FirmwareCardState extends ConsumerState<FirmwareCard> {
               const SizedBox(height: 4),
               _link(context, l10n.attrLabel_firmware_page_url, pageLink),
             ],
-            const SizedBox(height: 8),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: OutlinedButton.icon(
-                key: const ValueKey('firmware-log-update'),
-                icon: const Icon(Icons.system_update_alt),
-                label: Text(l10n.firmware_card_log),
-                // While the page is unlocked its Save writes the item's
-                // attributes as the sitting holds them, which would undo a
-                // version written here; Service history holds one instead.
-                onPressed: unlocked
-                    ? null
-                    : () => showLogFirmwareUpdateDialog(
-                        context,
-                        item: item,
-                        suggestedVersion: status is FirmwareUpdateAvailable
-                            ? status.latest.version
-                            : null,
-                      ),
+            if (offersLogbookChanges) ...[
+              const SizedBox(height: 8),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: OutlinedButton.icon(
+                  key: const ValueKey('firmware-log-update'),
+                  icon: const Icon(Icons.system_update_alt),
+                  label: Text(l10n.firmware_card_log),
+                  // While the page is unlocked its Save writes the item's
+                  // attributes as the sitting holds them, which would undo a
+                  // version written here; Service history holds one instead.
+                  onPressed: unlocked
+                      ? null
+                      : () => showLogFirmwareUpdateDialog(
+                          context,
+                          item: item,
+                          suggestedVersion: status is FirmwareUpdateAvailable
+                              ? status.latest.version
+                              : null,
+                        ),
+                ),
               ),
-            ),
+            ],
           ],
         ),
       ),
