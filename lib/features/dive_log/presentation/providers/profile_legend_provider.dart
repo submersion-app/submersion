@@ -4,12 +4,19 @@ import 'package:submersion/core/constants/o2_cell_unit.dart';
 import 'package:submersion/core/constants/profile_metrics.dart';
 import 'package:submersion/core/constants/profile_zoom_mode.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset.dart';
+import 'package:submersion/features/dive_log/domain/chart_presets/chart_preset_resolver.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_legend_bindings.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_session.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_legend_state.dart';
+import 'package:submersion/features/insights/presentation/providers/dive_deco_verdict_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 export 'package:submersion/features/dive_log/presentation/providers/profile_legend_state.dart';
 
 part 'profile_legend_provider.g.dart';
+part 'profile_legend_presets.dart';
 
 /// Provider for managing dive profile legend toggle state.
 ///
@@ -20,53 +27,21 @@ part 'profile_legend_provider.g.dart';
 /// legendNotifier.toggleTemperature();
 /// ```
 @riverpod
-class ProfileLegend extends _$ProfileLegend {
+class ProfileLegend extends _$ProfileLegend with _ProfileLegendPresets {
   @override
   ProfileLegendState build() {
-    // Initialize from user settings. Select ONLY the default-visibility
-    // fields consumed below: watching the whole settingsProvider would
-    // rebuild this provider (discarding the session's toggle state) on any
-    // unrelated settings write, e.g. persisting the fullscreen readout
-    // card position on drag end.
+    // Select ONLY the settings consumed below: watching the whole
+    // settingsProvider would rebuild this provider (discarding the session's
+    // toggle state) on any unrelated settings write, e.g. persisting the
+    // fullscreen readout card position on drag end.
+    //
+    // The default-visibility switches are not among them. They are the
+    // Default chart preset (issue #5504), and the stored values of the
+    // preset in effect are followed in place (_listenToStoredPresets), so a
+    // save from the chart itself resets nothing.
     final settings = ref.watch(
       settingsProvider.select(
         (s) => (
-          defaultShowTemperature: s.defaultShowTemperature,
-          defaultShowPressure: s.defaultShowPressure,
-          showCeilingOnProfile: s.showCeilingOnProfile,
-          showDecoStopsOnProfile: s.showDecoStopsOnProfile,
-          defaultShowHeartRate: s.defaultShowHeartRate,
-          defaultShowSac: s.defaultShowSac,
-          showAscentRateColors: s.showAscentRateColors,
-          defaultShowAscentRateLine: s.defaultShowAscentRateLine,
-          defaultShowEvents: s.defaultShowEvents,
-          showMaxDepthMarker: s.showMaxDepthMarker,
-          showPressureThresholdMarkers: s.showPressureThresholdMarkers,
-          defaultShowGasSwitchMarkers: s.defaultShowGasSwitchMarkers,
-          defaultShowLateGasSwitches: s.defaultShowLateGasSwitches,
-          defaultShowPhotoMarkers: s.defaultShowPhotoMarkers,
-          defaultShowGasTimeline: s.defaultShowGasTimeline,
-          defaultShowO2CellMv: s.defaultShowO2CellMv,
-          defaultShowCounterdiffusion: s.defaultShowCounterdiffusion,
-          defaultShowBuoyancy: s.defaultShowBuoyancy,
-          defaultShowAveloBuoyancy: s.defaultShowAveloBuoyancy,
-          defaultShowAveloGasRemaining: s.defaultShowAveloGasRemaining,
-          defaultShowComputerRmv: s.defaultShowComputerRmv,
-          defaultShowTrim: s.defaultShowTrim,
-          defaultShowDecoZone: s.defaultShowDecoZone,
-          defaultShowEstimatedTankPressure: s.defaultShowEstimatedTankPressure,
-          showNdlOnProfile: s.showNdlOnProfile,
-          defaultShowPpO2: s.defaultShowPpO2,
-          defaultShowPpN2: s.defaultShowPpN2,
-          defaultShowPpHe: s.defaultShowPpHe,
-          defaultShowGasDensity: s.defaultShowGasDensity,
-          defaultShowGf: s.defaultShowGf,
-          defaultShowSurfaceGf: s.defaultShowSurfaceGf,
-          defaultShowMeanDepth: s.defaultShowMeanDepth,
-          defaultShowTts: s.defaultShowTts,
-          defaultShowGtr: s.defaultShowGtr,
-          defaultShowCns: s.defaultShowCns,
-          defaultShowOtu: s.defaultShowOtu,
           defaultNdlSource: s.defaultNdlSource,
           defaultTtsSource: s.defaultTtsSource,
           defaultGtrSource: s.defaultGtrSource,
@@ -91,56 +66,24 @@ class ProfileLegend extends _$ProfileLegend {
       settingsProvider.select((s) => s.counterdiffusionShowAll),
       (_, showAll) => state = state.copyWith(counterdiffusionShowAll: showAll),
     );
-    return ProfileLegendState(
-      // rightAxisMetric is null initially - uses setting default via fallback
-      showTemperature: settings.defaultShowTemperature,
-      showPressure: settings.defaultShowPressure,
-      showCeiling: settings.showCeilingOnProfile,
-      showDecoStops: settings.showDecoStopsOnProfile,
-      showHeartRate: settings.defaultShowHeartRate,
-      showSac: settings.defaultShowSac,
-      showAscentRateColors: settings.showAscentRateColors,
-      showAscentRateLine: settings.defaultShowAscentRateLine,
-      showEvents: settings.defaultShowEvents,
-      showMaxDepthMarker: settings.showMaxDepthMarker,
-      showPressureMarkers: settings.showPressureThresholdMarkers,
-      showGasSwitchMarkers: settings.defaultShowGasSwitchMarkers,
-      showLateGasSwitches: settings.defaultShowLateGasSwitches,
-      showPhotoMarkers: settings.defaultShowPhotoMarkers,
-      showGas: settings.defaultShowGasTimeline,
-      showO2Cells: settings.defaultShowO2CellMv,
-      o2CellUnit: ref.read(settingsProvider).o2CellUnit,
-      showCounterdiffusion: settings.defaultShowCounterdiffusion,
-      showBuoyancy: settings.defaultShowBuoyancy,
-      showAveloBuoyancy: settings.defaultShowAveloBuoyancy,
-      showAveloGasRemaining: settings.defaultShowAveloGasRemaining,
-      showComputerRmv: settings.defaultShowComputerRmv,
-      showTrim: settings.defaultShowTrim,
-      showDecoZone: settings.defaultShowDecoZone,
-      showEstimatedTankPressure: settings.defaultShowEstimatedTankPressure,
-      counterdiffusionShowAll: ref
-          .read(settingsProvider)
-          .counterdiffusionShowAll,
-      showNdl: settings.showNdlOnProfile,
-      showPpO2: settings.defaultShowPpO2,
-      showPpN2: settings.defaultShowPpN2,
-      showPpHe: settings.defaultShowPpHe,
-      showMod: false, // MOD not in settings yet
-      showDensity: settings.defaultShowGasDensity,
-      showGf: settings.defaultShowGf,
-      showSurfaceGf: settings.defaultShowSurfaceGf,
-      showMeanDepth: settings.defaultShowMeanDepth,
-      showTts: settings.defaultShowTts,
-      showCns: settings.defaultShowCns,
-      showOtu: settings.defaultShowOtu,
-      showGtr: settings.defaultShowGtr,
-      ndlSource: settings.defaultNdlSource,
-      ttsSource: settings.defaultTtsSource,
-      cnsSource: settings.defaultCnsSource,
-      decoStopSource: settings.defaultDecoStopSource,
-      gtrSource: settings.defaultGtrSource,
-      metricsFollowViewport: settings.profileMetricsFollowViewport,
-      zoomTimeOnly: settings.profileZoomTimeOnly,
+    _listenToStoredPresets();
+    // The switches, and the right axis metric behind a session pick, come
+    // from the preset in effect: Default, which is the diver's defaults,
+    // until a dive calls for another. MOD has no default and starts off.
+    return _seededWithPresetInEffect(
+      ProfileLegendState(
+        o2CellUnit: ref.read(settingsProvider).o2CellUnit,
+        counterdiffusionShowAll: ref
+            .read(settingsProvider)
+            .counterdiffusionShowAll,
+        ndlSource: settings.defaultNdlSource,
+        ttsSource: settings.defaultTtsSource,
+        cnsSource: settings.defaultCnsSource,
+        decoStopSource: settings.defaultDecoStopSource,
+        gtrSource: settings.defaultGtrSource,
+        metricsFollowViewport: settings.profileMetricsFollowViewport,
+        zoomTimeOnly: settings.profileZoomTimeOnly,
+      ),
     );
   }
 
