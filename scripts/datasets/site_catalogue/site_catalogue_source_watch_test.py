@@ -2,14 +2,40 @@
 """Tests for the OpenCaves source watcher."""
 
 import json
+import runpy
 import sys
 import tempfile
 import unittest
+from contextlib import redirect_stdout
+from io import StringIO
 from pathlib import Path
+from unittest.mock import patch
+from urllib.error import HTTPError, URLError
+from urllib.request import Request
 
 sys.path.insert(0, str(Path(__file__).parent))
 
 import site_catalogue_source_watch as watch  # noqa: E402
+
+
+class _FakeHeaders:
+    def get_content_charset(self):
+        return "utf-8"
+
+
+class _FakeResponse:
+    def __init__(self, document):
+        self.headers = _FakeHeaders()
+        self._document = document
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        return False
+
+    def read(self):
+        return self._document.encode("utf-8")
 
 
 class SourceWatchTest(unittest.TestCase):
@@ -27,6 +53,33 @@ class SourceWatchTest(unittest.TestCase):
             self.snapshot["sources"][0]["sha256"],
             watch.make_snapshot(equivalent, "later")["sources"][0]["sha256"],
         )
+
+    def test_fetch_decodes_the_source_and_sets_the_user_agent(self):
+        url = "https://example.test/caves"
+        with patch.object(
+            watch, "urlopen", return_value=_FakeResponse("<p>OpenCaves</p>")
+        ) as opener:
+            self.assertEqual(watch.fetch(url), "<p>OpenCaves</p>")
+
+        request = opener.call_args.args[0]
+        self.assertIsInstance(request, Request)
+        self.assertEqual(request.full_url, url)
+        self.assertEqual(request.get_header("User-agent"), watch.USER_AGENT)
+
+    def test_fetch_wraps_network_and_decode_failures(self):
+        errors = (
+            HTTPError("https://example.test/caves", 503, "busy", {}, None),
+            URLError("offline"),
+            TimeoutError("timed out"),
+            UnicodeError("bad encoding"),
+        )
+        for error in errors:
+            with self.subTest(error=type(error).__name__):
+                with patch.object(watch, "urlopen", side_effect=error):
+                    with self.assertRaisesRegex(
+                        RuntimeError, "could not fetch https://example.test/caves"
+                    ):
+                        watch.fetch("https://example.test/caves")
 
     def test_missing_previous_state_marks_all_sources_changed(self):
         changed = watch.changed_sources(None, self.snapshot)
@@ -47,6 +100,84 @@ class SourceWatchTest(unittest.TestCase):
             path = Path(directory) / "issue.md"
             path.write_text(watch.render_report(self.snapshot, []), encoding="utf-8")
             self.assertEqual(watch.load_previous_body(path), self.snapshot)
+
+    def test_malformed_or_missing_previous_state_is_ignored(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            self.assertIsNone(watch.load_previous_body(None))
+            self.assertIsNone(watch.load_previous_body(directory / "missing.md"))
+
+            for name, body in (
+                ("no-marker.md", "old issue body"),
+                ("bad-json.md", "<!-- source-watch-state: {not json} -->"),
+            ):
+                path = directory / name
+                path.write_text(body, encoding="utf-8")
+                self.assertIsNone(watch.load_previous_body(path))
+
+    def test_cli_writes_changed_report_and_machine_output(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            report = directory / "report.md"
+            output = directory / "output.json"
+            stdout = StringIO()
+            with patch.object(watch, "fetch", return_value=self.documents["opencaves"]):
+                with redirect_stdout(stdout):
+                    self.assertEqual(
+                        watch.main(
+                            ["--report", str(report), "--output", str(output)]
+                        ),
+                        0,
+                    )
+
+            self.assertIn("changed=True", stdout.getvalue())
+            self.assertIn("changed_sources=opencaves", stdout.getvalue())
+            self.assertIn("OpenCaves cave catalogue", report.read_text(encoding="utf-8"))
+            self.assertTrue(json.loads(output.read_text(encoding="utf-8"))["changed"])
+
+            unchanged_report = directory / "unchanged-report.md"
+            unchanged_output = directory / "unchanged-output.json"
+            stdout = StringIO()
+            with patch.object(watch, "fetch", return_value=self.documents["opencaves"]):
+                with redirect_stdout(stdout):
+                    self.assertEqual(
+                        watch.main(
+                            [
+                                "--previous-body",
+                                str(report),
+                                "--report",
+                                str(unchanged_report),
+                                "--output",
+                                str(unchanged_output),
+                            ]
+                        ),
+                        0,
+                    )
+            self.assertEqual(stdout.getvalue().strip(), "changed=False")
+            self.assertFalse(
+                json.loads(unchanged_output.read_text(encoding="utf-8"))["changed"]
+            )
+
+    def test_script_entrypoint_runs_the_real_cli_with_mocked_network(self):
+        with tempfile.TemporaryDirectory() as directory:
+            directory = Path(directory)
+            report = directory / "report.md"
+            output = directory / "output.json"
+            argv = [
+                str(Path(watch.__file__)),
+                "--report",
+                str(report),
+                "--output",
+                str(output),
+            ]
+            with patch("urllib.request.urlopen", return_value=_FakeResponse("<p>cave</p>")):
+                with patch.object(sys, "argv", argv):
+                    with self.assertRaises(SystemExit) as exit_info:
+                        runpy.run_path(watch.__file__, run_name="__main__")
+            self.assertEqual(exit_info.exception.code, 0)
+
+            self.assertTrue(report.exists())
+            self.assertTrue(json.loads(output.read_text(encoding="utf-8"))["changed"])
 
     def test_report_contains_review_route_and_machine_state(self):
         report = watch.render_report(self.snapshot, [self.snapshot["sources"][0]])

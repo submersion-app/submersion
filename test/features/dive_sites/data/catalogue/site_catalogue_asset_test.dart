@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:drift/native.dart';
+import 'package:flutter/foundation.dart' show LicenseRegistry;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
@@ -18,6 +19,7 @@ import 'package:submersion/core/text/fuzzy_match.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/local_site_catalogue.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_importer.dart';
 import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_parser.dart';
+import 'package:submersion/features/dive_sites/data/catalogue/site_catalogue_attribution.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_bounds.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
@@ -90,6 +92,23 @@ void main() {
       expect(source['licence'], isNotEmpty);
       expect(source['credit'], isNotEmpty);
     }
+  });
+
+  test('the license registry credits OpenCaves under CC BY-SA 4.0', () async {
+    LicenseRegistry.reset();
+    addTearDown(LicenseRegistry.reset);
+
+    SiteCatalogueAttribution.registerLicense();
+    final entries = await LicenseRegistry.licenses.toList();
+    final entry = entries.singleWhere(
+      (e) => e.packages.contains(SiteCatalogueAttribution.packageName),
+    );
+    final text = entry.paragraphs.map((p) => p.text).join(' ');
+
+    expect(text, contains('OpenCaves cave information'));
+    expect(text, contains('Creative Commons Attribution-ShareAlike 4.0'));
+    expect(text, contains('https://opencaves.org/terms'));
+    expect(text, contains('https://creativecommons.org/licenses/by-sa/4.0/'));
   });
 
   test('the shipped file carries the Texas credit line and the federal '
