@@ -7286,6 +7286,77 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_field_logo => '徽标';
 
   @override
+  String get diveCenters_field_stamp => '印章';
+
+  @override
+  String get diveCenters_stamp_editorTitle => '调整印章';
+
+  @override
+  String get diveCenters_stamp_photo => '照片';
+
+  @override
+  String get diveCenters_stamp_traced => '描摹的印章';
+
+  @override
+  String get diveCenters_stamp_ink => '墨水';
+
+  @override
+  String get diveCenters_stamp_inkLighter => '更浅';
+
+  @override
+  String get diveCenters_stamp_inkBolder => '更深';
+
+  @override
+  String get diveCenters_stamp_paperLines => '去除纸张线条';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint => '从印章中去除横线、方格和印刷的边框。';
+
+  @override
+  String get diveCenters_stamp_color => '墨水颜色';
+
+  @override
+  String get diveCenters_stamp_color_photo => '照片原色';
+
+  @override
+  String get diveCenters_stamp_color_black => '黑色';
+
+  @override
+  String get diveCenters_stamp_color_blue => '蓝色';
+
+  @override
+  String get diveCenters_stamp_color_red => '红色';
+
+  @override
+  String get diveCenters_stamp_color_purple => '紫色';
+
+  @override
+  String get diveCenters_stamp_tracing => '正在描摹印章';
+
+  @override
+  String get diveCenters_stamp_error_noInk => '此照片中未找到印章。请在更亮的光线下拍摄，或裁剪得更贴近印章。';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      '此印章细节过多，无法保存。请裁剪得更贴近印章，或将墨水滑块移向“更浅”。';
+
+  @override
+  String get diveCenters_stamp_error_unreadable => '无法读取此照片。请换一张照片。';
+
+  @override
+  String get diveCenters_stamp_add => '添加印章';
+
+  @override
+  String get diveCenters_stamp_replace => '替换印章';
+
+  @override
+  String get diveCenters_stamp_remove => '移除印章';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      '拍下此潜水中心盖在你日志上的印章。使用“详细”模板并开启“包含验证区域”和“打印潜水中心印章”导出时，它会打印在 PDF 日志中。';
+
+  @override
   String get diveCenters_map_addCoordinatesHint => '为您的潜水中心添加坐标以在地图上显示';
 
   @override
@@ -21761,6 +21832,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_overlayExport_layerSpecies => '物种名称';
 
   @override
+  String get media_overlayExport_layerDivers => '潜水员姓名';
+
+  @override
   String get media_overlayExport_size => '叠加层大小';
 
   @override
@@ -21798,6 +21872,19 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => '未识别出物种';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => '未识别出潜水员';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已命名 $count 位潜水员',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
@@ -25379,6 +25466,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_header_equipmentDetails => '装备详情';
 
   @override
+  String get settings_appearance_header_tripDetails => '旅行详情';
+
+  @override
+  String get settings_appearance_autoTripCover => '自动旅行照片';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      '在你选择封面照片之前，在旅行页面顶部显示该旅行的一张照片';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections => '装备详情分区';
 
   @override
@@ -28705,6 +28802,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_logo => '徽标';
 
   @override
+  String get settings_conflict_field_stampSvg => '印章';
+
+  @override
   String get settings_conflict_field_photoBack => '证卡背面';
 
   @override
@@ -29144,6 +29244,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get settings_conflict_field_showTripCountryFlags => '国家/地区旗帜（旅行）';
+
+  @override
+  String get settings_conflict_field_autoTripCover => '自动旅行照片';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -37265,6 +37368,12 @@ class AppLocalizationsZh extends AppLocalizations {
       '添加机构验证所需的印章和签名框';
 
   @override
+  String get transfer_pdfExport_printCenterStamps => '打印潜水中心印章';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle => '用潜水中心已保存的印章填充印章框';
+
+  @override
   String get transfer_pdfExport_languageHeader => '语言';
 
   @override
@@ -44088,8 +44197,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_nearby_auto_subtitle => '当附近已配对的设备打开时，通过蓝牙同步';
 
   @override
-  String get settings_nearby_linuxNote =>
-      '其他设备无法发现这台电脑，因此它可以与除另一台 Linux 电脑以外的任何附近设备同步';
+  String get settings_nearby_notFindableNote =>
+      '其他设备无法发现这台电脑的蓝牙，因此它可以与除另一台同类电脑以外的任何附近设备同步';
 
   @override
   String get settings_nearby_pair => '配对设备';
@@ -54810,6 +54919,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get common_action_remove => '移除';
+
+  @override
+  String common_action_removeNamed(String name) {
+    return '移除$name';
+  }
 
   @override
   String get equipment_documents_linkedTitle => '已链接的文件';
@@ -66458,6 +66572,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_cover_choose => '选择封面照片';
 
   @override
+  String get media_cover_automatic => '自动选择';
+
+  @override
   String get media_cover_remove => '移除封面照片';
 
   @override
@@ -69093,6 +69210,57 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_checkedOffAt => '已勾选';
 
   @override
+  String get trips_courses_add => '添加课程';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '第 $days 天',
+      one: '第 $days 天',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return '$from 至 $to';
+  }
+
+  @override
+  String get trips_courses_noDays => '未选择日期';
+
+  @override
+  String get trips_courses_daysOutside => '其日期不在行程日期内';
+
+  @override
+  String get trips_courses_fromDives => '来自你的潜水记录';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return '在 $tripName';
+  }
+
+  @override
+  String get trips_courses_loggedDay => '你在这一天记录了该课程的潜水';
+
+  @override
+  String get trips_courses_errorLoading => '无法加载课程';
+
+  @override
+  String get courses_trips_add => '添加行程';
+
+  @override
+  String get courses_trips_alreadyAdded => '已添加';
+
+  @override
+  String get courses_trips_errorLoading => '无法加载行程';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => '天数';
+
+  @override
   String get dashboard_greeting_afternoon => '下午好';
 
   @override
@@ -70992,6 +71160,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_buddyListGroupBy => '潜伴：分组';
 
   @override
+  String get settings_conflict_field_buddyPickerSort => '选择潜伴：排序';
+
+  @override
   String get settings_conflict_field_appliesToBuddies => '可用于潜伴';
 
   @override
@@ -71322,6 +71493,138 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => '美国';
+
+  @override
+  String get diveDay_title => '潜水日';
+
+  @override
+  String get diveDay_start => '开始潜水日';
+
+  @override
+  String get diveDay_end => '结束潜水日';
+
+  @override
+  String get diveDay_status_notRecording => '未在记录';
+
+  @override
+  String diveDay_inSince(String time) {
+    return '$time 入水';
+  }
+
+  @override
+  String diveDay_surfaceInterval(String duration) {
+    return '已出水 $duration';
+  }
+
+  @override
+  String get diveDay_chooseDiver => '请选择潜水员以标记潜水。';
+
+  @override
+  String get diveDay_locationOff => '定位已关闭，因此潜水只标记时间，不含位置。';
+
+  @override
+  String get diveDay_locationDenied =>
+      'Submersion 无法使用你的位置，因此潜水只标记时间，不含位置。请在系统设置中允许。';
+
+  @override
+  String get diveDay_saveFailed => '无法保存，请重试。';
+
+  @override
+  String diveDay_diveNumber(int number) {
+    return '第 $number 潜';
+  }
+
+  @override
+  String get diveDay_dive_inWater => '水中';
+
+  @override
+  String get diveDay_dive_position => '已保存位置';
+
+  @override
+  String get diveDay_dive_noPosition => '无位置';
+
+  @override
+  String diveDay_dive_debriefProgress(int answered, int total) {
+    return '小结 $answered/$total';
+  }
+
+  @override
+  String get diveDay_dive_open => '打开潜水';
+
+  @override
+  String get diveDay_summary_dives => '潜水';
+
+  @override
+  String get diveDay_summary_withPosition => '有位置';
+
+  @override
+  String get diveDay_summary_awaitingDownload => '等待下载';
+
+  @override
+  String get diveDay_downloadFromComputer => '从潜水电脑下载';
+
+  @override
+  String get diveDay_saveSpot => '将此处保存为潜水点';
+
+  @override
+  String get diveDay_noFix => '尚无位置。请确认定位已开启，并且上方天空开阔。';
+
+  @override
+  String diveDay_debrief_progress(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get diveDay_debrief_visibility => '能见度如何？';
+
+  @override
+  String get diveDay_debrief_current => '水流有多强？';
+
+  @override
+  String get diveDay_debrief_swell => '涌浪有多大？';
+
+  @override
+  String get diveDay_debrief_rating => '这次潜水怎么样？';
+
+  @override
+  String get diveDay_debrief_note => '有什么想记下的吗？';
+
+  @override
+  String get diveDay_debrief_noteHint => '写几句这次潜水的情况';
+
+  @override
+  String get diveDay_debrief_noteAdded => '将追加到此潜水已有的备注中。';
+
+  @override
+  String get diveDay_debrief_back => '返回';
+
+  @override
+  String get diveDay_debrief_skip => '跳过';
+
+  @override
+  String get diveDay_debrief_close => '关闭小结';
+
+  @override
+  String get diveDay_debrief_done => '完成';
+
+  @override
+  String diveDay_debrief_stars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 星',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveDay_debrief_gone => '此潜水已不在你的日志中。';
+
+  @override
+  String get diveDay_open => '打开潜水日';
+
+  @override
+  String get diveDay_addSheet_subtitle => '用大按钮在潜水点标记潜水并记录海况';
 
   @override
   String get voiceActions_lastDive_today => '今天';

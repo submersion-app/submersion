@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/auto_trip_cover_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/card_photo_overlay_slider.dart';
 import 'package:submersion/features/settings/presentation/widgets/dive_details_appearance_tiles.dart';
 import 'package:submersion/features/settings/presentation/widgets/gradient_preset_picker.dart';
@@ -27,6 +28,7 @@ class _SectionConfig {
   final bool hasDiveDetails;
   final bool hasSiteDetails;
   final bool hasEquipmentDetails;
+  final bool hasTripDetails;
   final bool hasDiveTableExtras;
 
   const _SectionConfig({
@@ -39,6 +41,7 @@ class _SectionConfig {
     this.hasDiveDetails = false,
     this.hasSiteDetails = false,
     this.hasEquipmentDetails = false,
+    this.hasTripDetails = false,
     this.hasDiveTableExtras = false,
   });
 }
@@ -83,6 +86,7 @@ const _sectionConfigs = <String, _SectionConfig>{
       ListViewMode.compact,
       ListViewMode.table,
     ],
+    hasTripDetails: true,
   ),
   'equipment': _SectionConfig(
     key: 'equipment',
@@ -282,6 +286,16 @@ class SectionAppearancePage extends ConsumerWidget {
             context,
             '/settings/equipment-detail-sections',
           ),
+        ],
+
+        // -- Trip Details section (trips only, issue #6062) --
+        if (config.hasTripDetails) ...[
+          const Divider(),
+          _buildSectionHeader(
+            context,
+            context.l10n.settings_appearance_header_tripDetails,
+          ),
+          const AutoTripCoverTile(),
         ],
 
         const SizedBox(height: 32),

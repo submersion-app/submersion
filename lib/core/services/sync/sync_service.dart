@@ -2272,7 +2272,7 @@ class SyncService {
             records: data.connectionMaps,
             hasUpdatedAt: true,
           ),
-          // Named dive profile chart presets (v494, issue #5504): no FK but
+          // Named dive profile chart presets (v560, issue #5504): no FK but
           // the diver, so they can apply anywhere in the order.
           (
             type: 'chartPresets',
@@ -2357,6 +2357,8 @@ class SyncService {
             records: data.tripSiteWishes,
             hasUpdatedAt: true,
           ),
+          // After both its parents, the trip and the course (issue #5913).
+          (type: 'tripCourses', records: data.tripCourses, hasUpdatedAt: true),
           // After its parents: the trip, the diver and the centre (v414,
           // issue #5286).
           (type: 'tripCosts', records: data.tripCosts, hasUpdatedAt: true),
@@ -3390,6 +3392,51 @@ class SyncService {
     }
   }
 
+  /// Entities whose id is made from what the row is about, so that two
+  /// devices write one row. Unlike a random id, such an id can be deleted
+  /// again after the row was put back, and a row waiting to be published here
+  /// can be one a peer holds and deleted.
+  static const _sharedIdEntities = {'tripCourses'};
+
+  /// Keeps an applied tombstone for the devices that read this one's log: the
+  /// newest one of an id that can be deleted again ([_sharedIdEntities]), the
+  /// only one of any other.
+  Future<void> _relayDeletion({
+    required String entityType,
+    required String recordId,
+    required int deletedAt,
+    required String? originHlc,
+  }) => _sharedIdEntities.contains(entityType)
+      ? _syncRepository.relayNewestDeletion(
+          entityType: entityType,
+          recordId: recordId,
+          deletedAt: deletedAt,
+          originHlc: originHlc,
+        )
+      : _syncRepository.logDeletionIfMissing(
+          entityType: entityType,
+          recordId: recordId,
+          deletedAt: deletedAt,
+          originHlc: originHlc,
+        );
+
+  /// Whether a peer's [deletion] removes a row still waiting to be published
+  /// here. Only one with a shared id ([_sharedIdEntities]), whose clock is
+  /// what the other devices will judge it by: one changed after the delete
+  /// stays, as does any row without two clocks to compare.
+  Future<bool> _removedAfterPendingChange(
+    String entityType,
+    SyncDeletion deletion,
+  ) async {
+    if (!_sharedIdEntities.contains(entityType)) return false;
+    final local = await _serializer.fetchRecord(entityType, deletion.id);
+    final rowClock = _ownClock(entityType, local);
+    final deleteClock = _parseHlc(deletion.hlc);
+    return rowClock != null &&
+        deleteClock != null &&
+        rowClock.compareTo(deleteClock) <= 0;
+  }
+
   Future<_MergeResult> _applyRemoteDeletions(
     Map<String, List<SyncDeletion>> deletions,
     int? lastSyncMs,
@@ -3520,7 +3567,8 @@ class SyncService {
               }
             }
           }
-          if (pendingByEntity[entityType]?.contains(recordId) == true) {
+          if (pendingByEntity[entityType]?.contains(recordId) == true &&
+              !await _removedAfterPendingChange(entityType, deletion)) {
             continue;
           }
           if (contradictedByEntity[entityType]?.contains(recordId) == true) {
@@ -3542,7 +3590,9 @@ class SyncService {
           // here look edited whenever that writer's clock ran ahead (#2943).
           // A later row was edited after the delete: a child with its own
           // clock keeps it with no card (children resolve per row, as their
-          // upserts do), anything else raises the deletion conflict below.
+          // upserts do), as does a row put back under the id it had, whose
+          // old delete is still in other devices' logs; anything else raises
+          // the deletion conflict below.
           // Either clock missing: the wall-clock rules below.
           final localHlc = _ownClock(entityType, local);
           final deletionHlc = _parseHlc(deletion.hlc);
@@ -3554,7 +3604,7 @@ class SyncService {
               // Before the log: a log that fails is caught below, and the
               // delete still commits.
               _noteDeletedIdentification(entityType, local);
-              await _syncRepository.logDeletionIfMissing(
+              await _relayDeletion(
                 entityType: entityType,
                 recordId: recordId,
                 deletedAt: deletionTimestamp,
@@ -3563,7 +3613,8 @@ class SyncService {
               applied += 1;
               continue;
             }
-            if (SyncDataSerializer.ownClockEntities.contains(entityType)) {
+            if (SyncDataSerializer.ownClockEntities.contains(entityType) ||
+                _sharedIdEntities.contains(entityType)) {
               continue;
             }
           }
@@ -3631,7 +3682,7 @@ class SyncService {
 
           await _serializer.deleteRecord(entityType, recordId);
           _noteDeletedIdentification(entityType, local);
-          await _syncRepository.logDeletionIfMissing(
+          await _relayDeletion(
             entityType: entityType,
             recordId: recordId,
             deletedAt: deletionTimestamp,
@@ -3698,6 +3749,7 @@ class SyncService {
     'itineraryDays': true,
     'tripDayWeather': true,
     'tripSiteWishes': true,
+    'tripCourses': true,
     'siteTypeDiveTypes': true,
     'tripCosts': true,
     'tripCostDives': false,
@@ -4399,6 +4451,10 @@ class SyncService {
     'tripSiteWishes': [
       (field: 'tripId', parent: 'trips', nullable: false),
       (field: 'siteId', parent: 'diveSites', nullable: false),
+    ],
+    'tripCourses': [
+      (field: 'tripId', parent: 'trips', nullable: false),
+      (field: 'courseId', parent: 'courses', nullable: false),
     ],
     'siteTypeDiveTypes': [
       (field: 'diverId', parent: 'divers', nullable: false),

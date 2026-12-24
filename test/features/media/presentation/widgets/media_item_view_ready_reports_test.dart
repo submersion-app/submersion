@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
@@ -182,6 +183,31 @@ void main() {
       await tester.pump();
     });
 
+    expect(failures, 1);
+  });
+
+  testWidgets('a web photo that does not load reports a failure', (
+    tester,
+  ) async {
+    var failures = 0;
+    final url = Uri.parse('https://example.invalid/photo.jpg');
+    await tester.pumpWidget(
+      app(
+        {'web': NetworkData(url: url)},
+        ValueNotifier('web'),
+        onFailed: () => failures++,
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    // No test reaches a server, so the failed load is told as the package
+    // tells it: by building its error tile.
+    final finder = find.byType(CachedNetworkImage);
+    final image = tester.widget<CachedNetworkImage>(finder);
+    image.errorWidget!(tester.element(finder), '$url', Exception('404'));
+    expect(failures, 0, reason: 'told after the frame');
+    await tester.pump();
     expect(failures, 1);
   });
 

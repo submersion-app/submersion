@@ -7397,6 +7397,79 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveCenters_field_logo => 'ロゴ';
 
   @override
+  String get diveCenters_field_stamp => 'スタンプ';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'スタンプを調整';
+
+  @override
+  String get diveCenters_stamp_photo => '写真';
+
+  @override
+  String get diveCenters_stamp_traced => 'トレースしたスタンプ';
+
+  @override
+  String get diveCenters_stamp_ink => 'インク';
+
+  @override
+  String get diveCenters_stamp_inkLighter => '薄く';
+
+  @override
+  String get diveCenters_stamp_inkBolder => '濃く';
+
+  @override
+  String get diveCenters_stamp_paperLines => '用紙の罫線を除去';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint => '罫線、方眼、印刷された枠をスタンプから除きます。';
+
+  @override
+  String get diveCenters_stamp_color => 'インクの色';
+
+  @override
+  String get diveCenters_stamp_color_photo => '写真のまま';
+
+  @override
+  String get diveCenters_stamp_color_black => '黒';
+
+  @override
+  String get diveCenters_stamp_color_blue => '青';
+
+  @override
+  String get diveCenters_stamp_color_red => '赤';
+
+  @override
+  String get diveCenters_stamp_color_purple => '紫';
+
+  @override
+  String get diveCenters_stamp_tracing => 'スタンプをトレース中';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'この写真にスタンプが見つかりません。明るい場所で撮るか、スタンプの近くで切り抜いてください。';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'このスタンプは細部が多すぎて保存できません。スタンプの近くで切り抜くか、インクを「薄く」側に動かしてください。';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'この写真を読み込めませんでした。別の写真を試してください。';
+
+  @override
+  String get diveCenters_stamp_add => 'スタンプを追加';
+
+  @override
+  String get diveCenters_stamp_replace => 'スタンプを置き換え';
+
+  @override
+  String get diveCenters_stamp_remove => 'スタンプを削除';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'このダイブセンターがログブックに押すスタンプを撮影してください。「詳細」テンプレートで「確認欄を含める」と「ダイブセンターのスタンプを印刷」をオンにして書き出すと、PDF ログブックに印刷されます。';
+
+  @override
   String get diveCenters_map_addCoordinatesHint => 'ダイブセンターに座標を追加するとマップに表示されます';
 
   @override
@@ -22071,6 +22144,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_overlayExport_layerSpecies => '種名';
 
   @override
+  String get media_overlayExport_layerDivers => 'ダイバー名';
+
+  @override
   String get media_overlayExport_size => 'オーバーレイのサイズ';
 
   @override
@@ -22108,6 +22184,20 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get media_overlayExport_reasonNoNames => '名前の付いた種がありません';
+
+  @override
+  String get media_overlayExport_reasonNoNamedDivers => '名前の付いたダイバーがいません';
+
+  @override
+  String media_overlayExport_namedDivers(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '名前の付いたダイバー$count人',
+      one: '名前の付いたダイバー$count人',
+    );
+    return '$_temp0';
+  }
 
   @override
   String media_overlayExport_scanned(String done, String total) {
@@ -25741,6 +25831,16 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_appearance_header_equipmentDetails => '器材の詳細';
 
   @override
+  String get settings_appearance_header_tripDetails => 'トリップの詳細';
+
+  @override
+  String get settings_appearance_autoTripCover => 'トリップ写真の自動表示';
+
+  @override
+  String get settings_appearance_autoTripCover_subtitle =>
+      'カバー写真を選択するまで、トリップの写真を1枚ページ上部に表示します';
+
+  @override
   String get settings_conflict_field_equipmentDetailSections => '器材詳細のセクション';
 
   @override
@@ -29139,6 +29239,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_logo => 'ロゴ';
 
   @override
+  String get settings_conflict_field_stampSvg => 'スタンプ';
+
+  @override
   String get settings_conflict_field_photoBack => 'カードの裏面';
 
   @override
@@ -29586,6 +29689,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get settings_conflict_field_showTripCountryFlags => '国旗（トリップ）';
+
+  @override
+  String get settings_conflict_field_autoTripCover => 'トリップ写真の自動表示';
 
   @override
   String get settings_conflict_field_showDiveCenterCountryFlags =>
@@ -37841,6 +37947,13 @@ class AppLocalizationsJa extends AppLocalizations {
       '指導団体の確認用にスタンプ欄と署名欄を追加';
 
   @override
+  String get transfer_pdfExport_printCenterStamps => 'ダイブセンターのスタンプを印刷';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'スタンプ欄に、保存したダイブセンターのスタンプを印刷';
+
+  @override
   String get transfer_pdfExport_languageHeader => '言語';
 
   @override
@@ -44871,8 +44984,8 @@ class AppLocalizationsJa extends AppLocalizations {
       'ペアリング済みのデバイスが近くで開いているとき、Bluetooth経由で同期';
 
   @override
-  String get settings_nearby_linuxNote =>
-      '他のデバイスからこのコンピューターは見つけられないため、別のLinuxコンピューター以外の近くのデバイスと同期します';
+  String get settings_nearby_notFindableNote =>
+      '他のデバイスからこのコンピューターのBluetoothを見つけられないため、同じようなコンピューター以外の近くのデバイスと同期します';
 
   @override
   String get settings_nearby_pair => 'デバイスをペアリング';
@@ -55988,6 +56101,11 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get common_action_remove => '削除';
+
+  @override
+  String common_action_removeNamed(String name) {
+    return '$nameを削除';
+  }
 
   @override
   String get equipment_documents_linkedTitle => 'リンクされたファイル';
@@ -67851,6 +67969,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_cover_choose => 'カバー写真を選択';
 
   @override
+  String get media_cover_automatic => '自動で選択';
+
+  @override
   String get media_cover_remove => 'カバー写真を解除';
 
   @override
@@ -70646,6 +70767,57 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_checkedOffAt => 'チェック済み';
 
   @override
+  String get trips_courses_add => 'コースを追加';
+
+  @override
+  String trips_courses_days(int count, String days) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$days日目',
+      one: '$days日目',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String trips_courses_dayRange(int from, int to) {
+    return '$from〜$to';
+  }
+
+  @override
+  String get trips_courses_noDays => '日が選択されていません';
+
+  @override
+  String get trips_courses_daysOutside => 'コースの日が旅行の日程外です';
+
+  @override
+  String get trips_courses_fromDives => 'ダイブ記録から';
+
+  @override
+  String trips_courses_sideTrip(String tripName) {
+    return '$tripNameで';
+  }
+
+  @override
+  String get trips_courses_loggedDay => 'この日にこのコースのダイブを記録しています';
+
+  @override
+  String get trips_courses_errorLoading => 'コースを読み込めませんでした';
+
+  @override
+  String get courses_trips_add => '旅行を追加';
+
+  @override
+  String get courses_trips_alreadyAdded => '追加済み';
+
+  @override
+  String get courses_trips_errorLoading => '旅行を読み込めませんでした';
+
+  @override
+  String get settings_conflict_field_tripCourses_days => '日';
+
+  @override
   String get dashboard_greeting_afternoon => 'こんにちは';
 
   @override
@@ -72565,6 +72737,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_buddyListGroupBy => 'バディ一覧のグループ化';
 
   @override
+  String get settings_conflict_field_buddyPickerSort => 'バディ選択の並べ替え';
+
+  @override
   String get settings_conflict_field_appliesToBuddies => 'バディで使用';
 
   @override
@@ -72900,6 +73075,138 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'アメリカ';
+
+  @override
+  String get diveDay_title => 'ダイブデイ';
+
+  @override
+  String get diveDay_start => 'ダイブデイを開始';
+
+  @override
+  String get diveDay_end => 'ダイブデイを終了';
+
+  @override
+  String get diveDay_status_notRecording => '記録していません';
+
+  @override
+  String diveDay_inSince(String time) {
+    return '$time にエントリー';
+  }
+
+  @override
+  String diveDay_surfaceInterval(String duration) {
+    return '浮上から $duration';
+  }
+
+  @override
+  String get diveDay_chooseDiver => 'ダイブを記録するダイバーを選んでください。';
+
+  @override
+  String get diveDay_locationOff => '位置情報がオフのため、ダイブは時刻のみで記録され、位置は記録されません。';
+
+  @override
+  String get diveDay_locationDenied =>
+      'Submersion は位置情報を使用できないため、ダイブは時刻のみで記録され、位置は記録されません。システム設定で許可してください。';
+
+  @override
+  String get diveDay_saveFailed => '保存できませんでした。もう一度お試しください。';
+
+  @override
+  String diveDay_diveNumber(int number) {
+    return '$number 本目';
+  }
+
+  @override
+  String get diveDay_dive_inWater => '水中';
+
+  @override
+  String get diveDay_dive_position => '位置を保存済み';
+
+  @override
+  String get diveDay_dive_noPosition => '位置なし';
+
+  @override
+  String diveDay_dive_debriefProgress(int answered, int total) {
+    return '振り返り $answered/$total';
+  }
+
+  @override
+  String get diveDay_dive_open => 'ダイブを開く';
+
+  @override
+  String get diveDay_summary_dives => 'ダイブ';
+
+  @override
+  String get diveDay_summary_withPosition => '位置あり';
+
+  @override
+  String get diveDay_summary_awaitingDownload => 'ダウンロード待ち';
+
+  @override
+  String get diveDay_downloadFromComputer => 'ダイブコンピューターからダウンロード';
+
+  @override
+  String get diveDay_saveSpot => 'この場所をサイトとして保存';
+
+  @override
+  String get diveDay_noFix => 'まだ位置がありません。位置情報がオンで、空が見える場所か確認してください。';
+
+  @override
+  String diveDay_debrief_progress(int current, int total) {
+    return '$current/$total';
+  }
+
+  @override
+  String get diveDay_debrief_visibility => '透明度はどうでしたか？';
+
+  @override
+  String get diveDay_debrief_current => '流れの強さは？';
+
+  @override
+  String get diveDay_debrief_swell => 'うねりの大きさは？';
+
+  @override
+  String get diveDay_debrief_rating => 'ダイブはどうでしたか？';
+
+  @override
+  String get diveDay_debrief_note => '覚えておきたいことは？';
+
+  @override
+  String get diveDay_debrief_noteHint => 'ダイブについてひとこと';
+
+  @override
+  String get diveDay_debrief_noteAdded => 'このダイブの既存のメモに追加されます。';
+
+  @override
+  String get diveDay_debrief_back => '戻る';
+
+  @override
+  String get diveDay_debrief_skip => 'スキップ';
+
+  @override
+  String get diveDay_debrief_close => '振り返りを閉じる';
+
+  @override
+  String get diveDay_debrief_done => '完了';
+
+  @override
+  String diveDay_debrief_stars(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '星 $count つ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveDay_debrief_gone => 'このダイブはログにありません。';
+
+  @override
+  String get diveDay_open => 'ダイブデイを開く';
+
+  @override
+  String get diveDay_addSheet_subtitle => '大きなボタンで、現地でダイブを記録しコンディションを残せます';
 
   @override
   String get voiceActions_lastDive_today => '今日';

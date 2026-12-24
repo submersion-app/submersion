@@ -27,7 +27,7 @@ class NearbyDevicesSection extends ConsumerWidget {
     final peers = ref.watch(nearbyPeersProvider).value ?? const <NearbyPeer>[];
     final progress =
         ref.watch(nearbyProgressProvider).value ?? const <String, Never>{};
-    final canAdvertise = ref.watch(nearbyCanAdvertiseProvider);
+    final findable = ref.watch(nearbyFindableProvider);
     final formatter = ref.watch(unitFormatterProvider);
     final status = StatusColors.of(context);
     final now = DateTime.now();
@@ -54,10 +54,10 @@ class NearbyDevicesSection extends ConsumerWidget {
           key: const Key('nearby-auto'),
           title: Text(l10n.settings_nearby_auto_title),
           subtitle: Text(
-            canAdvertise
+            findable
                 ? l10n.settings_nearby_auto_subtitle
                 : '${l10n.settings_nearby_auto_subtitle}\n'
-                      '${l10n.settings_nearby_linuxNote}',
+                      '${l10n.settings_nearby_notFindableNote}',
           ),
           value: behavior.nearbyAutoEnabled,
           onChanged: (v) =>

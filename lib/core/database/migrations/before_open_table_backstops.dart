@@ -153,7 +153,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // idempotent, issue #5887).
     await _assertMediaDiverDismissalVideoPosition();
 
-    // v494 backstop: named dive profile chart presets (synced, idempotent,
+    // v560 backstop: named dive profile chart presets (synced, idempotent,
     // issue #5504).
     await _assertChartPresetSchema();
 
@@ -222,6 +222,10 @@ extension TableBackstopsFromV217 on AppDatabase {
 
     // v409 backstop: a trip's site wish list (synced, idempotent).
     await _assertTripSiteWishesTable();
+
+    // v520 backstop: the courses taken on a trip (synced, idempotent, issue
+    // #5913).
+    await _assertTripCoursesTable();
 
     // v422 backstop: the site type to dive type mapping (synced,
     // idempotent, issue #2026).

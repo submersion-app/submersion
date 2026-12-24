@@ -228,7 +228,10 @@ extension BackupServiceRetention on BackupService {
       final id = r.cloudFileId;
       if (id == null || !gone.contains(id) || !here(r)) continue;
       if (r.localPath != null) {
-        await _preferences.updateRecord(r.withoutCloudCopy());
+        await _preferences.changeRecord(
+          r.id,
+          (stored) => stored.withoutCloudCopy(),
+        );
       } else {
         // Its extra copies (issue #3782) go with the record.
         await _deleteExtraCopies(r, deferFlushTo: extraFlushes);

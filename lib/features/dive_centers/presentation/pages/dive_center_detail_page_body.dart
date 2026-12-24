@@ -93,6 +93,19 @@ extension _DiveCenterDetailPageBody on _DiveCenterDetailPageState {
               ),
             ),
           ],
+          // Its stamp (issue #6013): left out while there is none, unless
+          // brought in from the strip.
+          if (drawableStamp(center.stampSvg) != null ||
+              _showsWhileEmpty(DiveCenterCardId.stamp)) ...[
+            const Divider(height: Spacing.s32),
+            _framed(
+              DiveCenterCardId.stamp,
+              DiveCenterStampSection(
+                center: center,
+                pencil: _pencil(DiveCenterCardId.stamp),
+              ),
+            ),
+          ],
           // The center's own photos (issue #1744): left out while there are
           // none and the page is locked; unlocked, the card is there to add
           // them. A center not yet created has none to link.

@@ -702,6 +702,9 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   @override
   Future<void> setShowTripCountryFlags(bool value) async =>
       state = state.copyWith(showTripCountryFlags: value);
+  @override
+  Future<void> setAutoTripCover(bool value) async =>
+      state = state.copyWith(autoTripCover: value);
 
   @override
   Future<void> setShowDiveCenterCountryFlags(bool value) async =>
