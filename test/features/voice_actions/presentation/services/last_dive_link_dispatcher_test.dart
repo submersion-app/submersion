@@ -47,6 +47,17 @@ void main() {
     expect(opened, 2);
   });
 
+  test('a phone clock set back does not hold up the next request', () async {
+    var now = DateTime(2026, 1, 1, 12);
+    dispatcher(clock: () => now).setReady(true);
+    source.controller.add(lastDiveLink);
+    await pumpEventQueue();
+    now = now.subtract(const Duration(hours: 1));
+    source.controller.add(lastDiveLink);
+    await pumpEventQueue();
+    expect(opened, 2);
+  });
+
   test('waits until the app can show a dive, then opens once', () async {
     final d = dispatcher();
     source.controller.add(lastDiveLink);

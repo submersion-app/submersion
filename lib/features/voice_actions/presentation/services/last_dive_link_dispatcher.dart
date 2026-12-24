@@ -54,8 +54,14 @@ class LastDiveLinkDispatcher {
   void _onLink(String text) {
     if (!_isLastDiveLink(text)) return;
     final now = _clock();
-    final last = _lastAt;
-    if (last != null && now.difference(last) < _repeatWindow) return;
+    final sinceLast = _lastAt == null ? null : now.difference(_lastAt!);
+    // Negative once the phone's clock was set back: a new request, not a
+    // repeat.
+    if (sinceLast != null &&
+        !sinceLast.isNegative &&
+        sinceLast < _repeatWindow) {
+      return;
+    }
     _lastAt = now;
     if (_ready) {
       _openContained();
