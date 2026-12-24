@@ -1,3 +1,4 @@
+import 'package:submersion/core/opening_hours/osm_opening_hours.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/domain/entities/osm_place.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_fields.dart';
@@ -79,6 +80,11 @@ DiveCenterFill fillDiveCenterFrom(
   }
   if (_takesCoordinates(session)) {
     fill(diveCenterCoordinatesField, _coordinatesOf(place));
+  }
+  // Read from the center, not the field: hours from a newer version that
+  // show nothing here are still the center's, and are kept.
+  if (session.working.openingHours == null) {
+    fill(diveCenterOpeningHoursField, openingHoursFromOsm(place.openingHours));
   }
   return DiveCenterFill._(undos);
 }

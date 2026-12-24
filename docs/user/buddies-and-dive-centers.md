@@ -145,7 +145,7 @@ Tap **+** (or **Add Center** on desktop). The new center opens on its own page, 
 
 ### Filling in a center's details from its name
 
-Type the center's name and tap **Search for details** under it. The app looks the name up on OpenStreetMap, together with the city and country if you have filled them in, and lists what it finds, with dive businesses first. Tap the right one to fill in its address, coordinates, phone, email and website, where OpenStreetMap has them.
+Type the center's name and tap **Search for details** under it. The app looks the name up on OpenStreetMap, together with the city and country if you have filled them in, and lists what it finds, with dive businesses first. Tap the right one to fill in its address, coordinates, phone, email, website and opening hours, where OpenStreetMap has them. Opening hours that do not fit a plain week, such as different hours by season, go in the opening hours note as OpenStreetMap has them.
 
 Only empty fields are filled, so nothing you typed is replaced; coordinates the app looked up from the address are the exception, because the match is more exact. The message that says how many details were filled has an **Undo**, and nothing is stored until you tap **Save**.
 

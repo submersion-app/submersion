@@ -1,5 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/opening_hours/opening_hours.dart';
+import 'package:submersion/core/opening_hours/osm_opening_hours.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_centers/domain/entities/osm_place.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_autofill.dart';
@@ -19,6 +21,7 @@ const _place = OsmPlace(
   phone: '+61 7 4031 5255',
   email: 'info@prodive.example',
   website: 'https://prodive.example',
+  openingHours: 'Mo-Fr 08:00-17:00',
 );
 
 const _matched = (latitude: -16.92, longitude: 145.77);
@@ -32,6 +35,7 @@ void main() {
     String? phone,
     double? latitude,
     double? longitude,
+    OpeningHours? openingHours,
   }) {
     final session = EditSession(
       DiveCenter(
@@ -41,6 +45,7 @@ void main() {
         phone: phone,
         latitude: latitude,
         longitude: longitude,
+        openingHours: openingHours,
         createdAt: DateTime(2020),
         updatedAt: DateTime(2020),
       ),
@@ -65,8 +70,9 @@ void main() {
     expect(filled.phone, '+61 7 4031 5255');
     expect(filled.email, 'info@prodive.example');
     expect(filled.website, 'https://prodive.example');
-    // The coordinates are one detail.
-    expect(fill.count, 9);
+    expect(filled.openingHours, openingHoursFromOsm('Mo-Fr 08:00-17:00'));
+    // The coordinates are one detail, and so are the hours.
+    expect(fill.count, 10);
   });
 
   test('keeps the name', () {
@@ -84,7 +90,7 @@ void main() {
 
     expect(session.working.street, 'Old Street');
     expect(session.working.city, 'My town');
-    expect(fill.count, 7);
+    expect(fill.count, 8);
   });
 
   test('a blank value counts as empty', () {
@@ -136,7 +142,7 @@ void main() {
       final fill = fillDiveCenterFrom(session, _place);
 
       expect(session.valueOf(diveCenterCoordinatesField), _matched);
-      expect(fill.count, 9);
+      expect(fill.count, 10);
     });
 
     test('from an address lookup stay when the match has none', () {
@@ -194,6 +200,55 @@ void main() {
     });
   });
 
+  group('opening hours', () {
+    const reads = OsmPlace(
+      name: 'X',
+      isDiveBusiness: true,
+      openingHours: 'Mo-Fr 08:00-17:00',
+    );
+
+    test('the center has are kept', () {
+      final own = OpeningHours(alwaysOpen: true);
+      final session = sitting(openingHours: own);
+
+      expect(fillDiveCenterFrom(session, reads).count, 0);
+      expect(session.working.openingHours, own);
+    });
+
+    test('from a newer version are kept, though they show nothing', () {
+      final session = sitting(openingHours: OpeningHours.empty);
+
+      expect(fillDiveCenterFrom(session, reads).count, 0);
+      expect(session.isDirty, isFalse);
+    });
+
+    test('the diver took away are filled', () {
+      final session = sitting(openingHours: OpeningHours(alwaysOpen: true))
+        ..set(diveCenterOpeningHoursField, OpeningHours.empty);
+
+      expect(fillDiveCenterFrom(session, reads).count, 1);
+      expect(session.working.openingHours?.schedules, hasLength(1));
+    });
+
+    test('that cannot be read as a week are filled as the note', () {
+      final session = sitting();
+      final fill = fillDiveCenterFrom(
+        session,
+        const OsmPlace(
+          name: 'X',
+          isDiveBusiness: true,
+          openingHours: 'Apr-Oct: Mo-Su 08:00-18:00',
+        ),
+      );
+
+      expect(fill.count, 1);
+      expect(
+        session.working.openingHours,
+        OpeningHours(note: 'Apr-Oct: Mo-Su 08:00-18:00'),
+      );
+    });
+  });
+
   group('Undo', () {
     test('puts back what it filled, looked-up coordinates included', () {
       final session = sitting(street: 'Old Street')
@@ -220,6 +275,7 @@ void main() {
 
       fill.undo();
 
+      expect(session.working.openingHours, isNull);
       expect(session.working.phone, '999');
       expect(session.working.city, isNull);
     });

@@ -100,6 +100,7 @@ void main() {
             latitude: 28.5,
             longitude: 34.5,
             phone: '123',
+            openingHours: 'Mo-Fr 08:00-17:00',
           ),
         ],
       ),
@@ -115,6 +116,7 @@ void main() {
     expect(created.latitude, 28.5);
     expect(created.longitude, 34.5);
     expect(created.phone, '123');
+    expect(created.openingHours?.schedules, hasLength(1));
   });
 
   /// Opens the time picker on fill hours row [key] and takes its time.
