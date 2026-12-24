@@ -9,6 +9,7 @@ import 'package:submersion/features/marine_life/presentation/providers/species_p
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/marine_life/presentation/utils/species_category_color.dart';
 import 'package:submersion/features/marine_life/presentation/utils/species_category_icon.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_group_badge.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -97,7 +98,10 @@ class _SpeciesMapListPaneState extends ConsumerState<SpeciesMapListPane> {
               ? byCount
               : names[a.species.id]!.compareTo(names[b.species.id]!);
         });
-      rows = [for (final s in sorted) s.species];
+      // Groups of animals follow the species (issue #5692).
+      rows = groupsLast([
+        for (final s in sorted) s.species,
+      ], isGroup: (s) => s.isGroup);
     } else {
       final folded = _foldedNames(
         catalog,
@@ -111,7 +115,7 @@ class _SpeciesMapListPaneState extends ConsumerState<SpeciesMapListPane> {
       }
 
       int seenRank(Species s) => seenById.containsKey(s.id) ? 0 : 1;
-      rows = catalog.where(matches).toList()
+      final found = catalog.where(matches).toList()
         ..sort((a, b) {
           // Seen species first, then by name.
           final bySeen = seenRank(a).compareTo(seenRank(b));
@@ -119,6 +123,7 @@ class _SpeciesMapListPaneState extends ConsumerState<SpeciesMapListPane> {
               ? bySeen
               : folded[a.id]!.common.compareTo(folded[b.id]!.common);
         });
+      rows = groupsLast(found, isGroup: (s) => s.isGroup, runOf: seenRank);
     }
 
     return Column(
@@ -171,6 +176,7 @@ class _SpeciesMapListPaneState extends ConsumerState<SpeciesMapListPane> {
                   ),
                 ),
                 title: Text(species.localizedCommonName(l10n)),
+                trailing: species.isGroup ? const SpeciesGroupBadge() : null,
                 subtitle: Text(
                   entry == null
                       ? l10n.speciesMap_list_notSeen

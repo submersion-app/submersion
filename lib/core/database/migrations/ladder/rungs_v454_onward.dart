@@ -145,12 +145,20 @@ extension RungsFromV454 on AppDatabase {
     if (from < 533) await _assertTransmitterRentalCylindersColumn();
     if (from < 533) await reportProgress();
 
-    // v535 (issue #5786): diver_health_measurements, the provenance retained
+    // v540 (issue #5692): species.is_group, whether an entry stands for a
+    // kind of animal rather than one species. Not null, default false, no
+    // backfill, re-asserted in beforeOpen. The floor moves to 540: an older
+    // reader would drop the flag and later publish it as false. Numbered
+    // 540: main is at 533, and open PRs it has passed took lower numbers.
+    if (from < 540) await _assertSpeciesGroupColumn();
+    if (from < 540) await reportProgress();
+
+    // v542 (issue #5786): diver_health_measurements, the provenance retained
     // for body measurements imported from Apple Health. The table is additive
-    // and local to a diver, so the compatibility floor does not move. v534 is
-    // reserved for #6043 and v536 for #6048; merge order must stay #6043,
+    // and local to a diver, so the compatibility floor remains 541. v541 is
+    // reserved for #6043 and v543 for #6048; merge order must stay #6043,
     // #6045, #6048 or the later migrations need renumbering again.
-    if (from < 535) await _assertDiverHealthMeasurementsTable();
-    if (from < 535) await reportProgress();
+    if (from < 542) await _assertDiverHealthMeasurementsTable();
+    if (from < 542) await reportProgress();
   }
 }

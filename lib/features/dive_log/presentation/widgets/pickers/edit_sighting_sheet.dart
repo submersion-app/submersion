@@ -215,6 +215,7 @@ class _EditSightingSheetState extends State<EditSightingSheet> {
         speciesId: species.id,
         speciesName: species.commonName,
         speciesCategory: species.category,
+        isGroup: species.isGroup,
       );
     });
   }

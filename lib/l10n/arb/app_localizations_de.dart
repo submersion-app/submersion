@@ -8885,11 +8885,6 @@ class AppLocalizationsDe extends AppLocalizations {
       'Solotauchgang oder keine Tauchpartner erfasst';
 
   @override
-  String diveLog_detail_speciesCount(Object count) {
-    return '$count Arten';
-  }
-
-  @override
   String get diveLog_detail_stat_bottomTime => 'Grundzeit';
 
   @override
@@ -9514,17 +9509,6 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveLog_edit_summary_notes => 'Notizen';
-
-  @override
-  String diveLog_edit_summary_species(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Arten',
-      one: '1 Art',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveLog_edit_tankCard_done => 'Fertig';
@@ -21418,6 +21402,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get marineLife_lookup_createWithout => 'Ohne Nachschlagen anlegen';
 
   @override
+  String get marineLife_lookup_createGroup => 'Als Gruppe anlegen';
+
+  @override
   String get marineLife_lookup_attribution =>
       'Artdaten und Fotos von iNaturalist';
 
@@ -21603,6 +21590,35 @@ class AppLocalizationsDe extends AppLocalizations {
       one: '1 Art',
     );
     return '$_temp0';
+  }
+
+  @override
+  String marineLife_groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gruppen',
+      one: '$count Gruppe',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_groupBadge => 'Gruppe';
+
+  @override
+  String get marineLife_speciesPage_groupsTitle => 'Gruppen';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => 'Nicht als Arten gezählt';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel =>
+      'Dies ist eine Gruppe, keine Art';
+
+  @override
+  String marineLife_speciesAndGroups(String species, String groups) {
+    return '$species, $groups';
   }
 
   @override
@@ -21887,17 +21903,6 @@ class AppLocalizationsDe extends AppLocalizations {
   String get speciesMap_card_openSite => 'Tauchplatz öffnen';
 
   @override
-  String speciesMap_card_speciesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Arten',
-      one: '$count Art',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String speciesMap_card_sightingRow(String date, String number, int count) {
     return '$date, Tauchgang $number, ×$count';
   }
@@ -21940,14 +21945,8 @@ class AppLocalizationsDe extends AppLocalizations {
   String get speciesMap_attribution => 'Nachweise: GBIF.org';
 
   @override
-  String speciesMap_semantics_sitePin(String site, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count Arten',
-      one: '$count Art',
-    );
-    return '$site, $_temp0';
+  String speciesMap_semantics_sitePin(String site, String tally) {
+    return '$site, $tally';
   }
 
   @override
@@ -29957,6 +29956,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get settings_conflict_field_isBuiltIn => 'Integriert';
+
+  @override
+  String get settings_conflict_field_isGroup => 'Ist eine Gruppe';
 
   @override
   String get settings_conflict_field_isCustom => 'Benutzerdefiniert';
@@ -48532,6 +48534,54 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get surfaceStatus_noFly => 'Flugverbot';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => 'OFP';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return 'Seit $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return '$hours h Richtwert, einzelner Tauchgang';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return '$hours h Richtwert, Wiederholungstauchgänge';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return '$hours h Richtwert, Deko-Tauchgang';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => 'Keine Tauchgänge in letzter Zeit';
+
+  @override
+  String get surfaceStatus_inWater => 'Tauchgang läuft';
+
+  @override
+  String get surfaceStatus_didYouSurface =>
+      'Bist du aufgetaucht? Submersion öffnen';
+
+  @override
+  String get surfaceStatus_switch_title =>
+      'Live-Aktivität nach einem Tauchgang';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      'Oberflächenpause und Flugverbot auf dem Sperrbildschirm, in der Dynamic Island und auf der Apple Watch';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'Live-Aktivitäten sind für Submersion in den iOS-Einstellungen ausgeschaltet';
+
+  @override
   String get safetyHub_noFly_disclaimer =>
       'DAN/UHMS-Richtwerte ab dem letzten Tauchgang. Kein Ersatz für die Flugverbotszeit deines Tauchcomputers.';
 
@@ -57975,6 +58025,286 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get species_bowmouth_guitarfish_desc =>
       'Haiähnlicher Rochen mit breitem, abgerundetem Kopf, dornigen Kämmen über den Augen und auf dem Rücken und weißen Punkten auf grauem Grund, der auf Sand nahe den Riffen des westlichen Indopazifiks ruht.';
+
+  @override
+  String get species_group_angelfish_name => 'Kaiserfisch';
+
+  @override
+  String get species_group_angelfish_desc =>
+      'Hochrückiger, oft leuchtend gemusterter Rifffisch mit kleinem Maul und einem Stachel an jeder Wange.';
+
+  @override
+  String get species_group_barracuda_name => 'Barrakuda';
+
+  @override
+  String get species_group_barracuda_desc =>
+      'Langer, silbriger Raubfisch mit vorstehendem Unterkiefer und großen Zähnen, einzeln oder im Schwarm.';
+
+  @override
+  String get species_group_butterflyfish_name => 'Falterfisch';
+
+  @override
+  String get species_group_butterflyfish_desc =>
+      'Kleiner, flacher, scheibenförmiger Rifffisch mit spitzer Schnauze, oft paarweise unterwegs.';
+
+  @override
+  String get species_group_clownfish_name => 'Anemonenfisch';
+
+  @override
+  String get species_group_clownfish_desc =>
+      'Kleiner, bunter Rifffisch mit hellen Streifen, der zwischen den Tentakeln einer Anemone lebt.';
+
+  @override
+  String get species_group_frogfish_name => 'Anglerfisch';
+
+  @override
+  String get species_group_frogfish_desc =>
+      'Klumpiger, gut getarnter Fisch, der auf seinen Flossen läuft und Beute mit einer kleinen Angel am Kopf anlockt.';
+
+  @override
+  String get species_group_goby_name => 'Grundel';
+
+  @override
+  String get species_group_goby_desc =>
+      'Kleiner Bodenfisch, der auf Sand, Korallen oder Schwämmen ruht und bei Annäherung in Deckung huscht.';
+
+  @override
+  String get species_group_grouper_name => 'Zackenbarsch';
+
+  @override
+  String get species_group_grouper_desc =>
+      'Kräftiger Fisch mit großem Maul, der an Überhängen und Höhlen lauert und sehr groß werden kann.';
+
+  @override
+  String get species_group_lionfish_name => 'Feuerfisch';
+
+  @override
+  String get species_group_lionfish_desc =>
+      'Gestreifter Fisch mit langen, fächerartigen Flossen und giftigen Stacheln, oft schwebend an Überhängen.';
+
+  @override
+  String get species_group_moray_eel_name => 'Muräne';
+
+  @override
+  String get species_group_moray_eel_desc =>
+      'Muskulöser Aal ohne Brustflossen, meist mit dem Kopf aus einem Loch schauend, das Maul öffnend und schließend.';
+
+  @override
+  String get species_group_parrotfish_name => 'Papageifisch';
+
+  @override
+  String get species_group_parrotfish_desc =>
+      'Bunter Rifffisch mit einem Schnabel, der oft hörbar Algen von Korallen und Fels schabt.';
+
+  @override
+  String get species_group_pufferfish_name => 'Kugelfisch';
+
+  @override
+  String get species_group_pufferfish_desc =>
+      'Rundlicher, langsam schwimmender Fisch mit schnabelartigem Maul, der sich bei Gefahr aufblasen kann.';
+
+  @override
+  String get species_group_scorpionfish_name => 'Drachenkopf';
+
+  @override
+  String get species_group_scorpionfish_desc =>
+      'Marmorierter Bodenfisch mit giftigen Rückenstacheln, der still liegt und leicht übersehen wird.';
+
+  @override
+  String get species_group_seahorse_name => 'Seepferdchen';
+
+  @override
+  String get species_group_seahorse_desc =>
+      'Aufrecht schwimmender Fisch mit pferdeähnlichem Kopf, der sich mit dem Schwanz an Gras, Korallen oder Seilen festhält.';
+
+  @override
+  String get species_group_triggerfish_name => 'Drückerfisch';
+
+  @override
+  String get species_group_triggerfish_desc =>
+      'Hochrückiger Fisch mit kleinem, kräftigem Maul und einem aufstellbaren Rückenstachel; manche verteidigen ihr Nest.';
+
+  @override
+  String get species_group_wrasse_name => 'Lippfisch';
+
+  @override
+  String get species_group_wrasse_desc =>
+      'Lebhafter, oft bunter Rifffisch, der vor allem mit den Brustflossen schwimmt; manche putzen andere Fische.';
+
+  @override
+  String get species_group_shark_name => 'Hai';
+
+  @override
+  String get species_group_shark_desc =>
+      'Stromlinienförmiger Fisch mit Knorpelskelett, fünf oder mehr Kiemenspalten je Seite und kräftigem Schwanz.';
+
+  @override
+  String get species_group_ray_name => 'Rochen';
+
+  @override
+  String get species_group_ray_desc =>
+      'Flacher Verwandter der Haie mit breiten, flügelartigen Flossen, der am Grund ruht oder darüber gleitet.';
+
+  @override
+  String get species_group_stingray_name => 'Stechrochen';
+
+  @override
+  String get species_group_stingray_desc =>
+      'Flacher, scheibenförmiger Rochen mit peitschenartigem Schwanz und Giftstachel, oft halb im Sand vergraben.';
+
+  @override
+  String get species_group_manta_ray_name => 'Manta';
+
+  @override
+  String get species_group_manta_ray_desc =>
+      'Sehr großer Rochen mit spitzen Flügeln und zwei Kopfflossen, der im Freiwasser Plankton filtert.';
+
+  @override
+  String get species_group_turtle_name => 'Meeresschildkröte';
+
+  @override
+  String get species_group_turtle_desc =>
+      'Luftatmendes Meeresreptil mit Panzer und paddelartigen Flossen, oft fressend oder ruhend am Riff.';
+
+  @override
+  String get species_group_dolphin_name => 'Delfin';
+
+  @override
+  String get species_group_dolphin_desc =>
+      'Schneller, geselliger Meeressäuger mit Schnabel oder rundem Kopf, der zum Atmen auftaucht.';
+
+  @override
+  String get species_group_whale_name => 'Wal';
+
+  @override
+  String get species_group_whale_desc =>
+      'Sehr großer Meeressäuger, der zum Atmen mit sichtbarem Blas auftaucht und manchmal unter Wasser zu hören ist.';
+
+  @override
+  String get species_group_seal_or_sea_lion_name => 'Robbe';
+
+  @override
+  String get species_group_seal_or_sea_lion_desc =>
+      'Verspielter Meeressäuger mit Flossen und Barthaaren, der unter Wasser jagt und an Land ruht.';
+
+  @override
+  String get species_group_anemone_name => 'Seeanemone';
+
+  @override
+  String get species_group_anemone_desc =>
+      'Weiches, festsitzendes Tier mit einem Kranz nesselnder Tentakel, oft Heim kleiner Fische oder Garnelen.';
+
+  @override
+  String get species_group_crab_name => 'Krabbe';
+
+  @override
+  String get species_group_crab_desc =>
+      'Tier mit hartem Panzer und zehn Beinen, das vordere Paar meist Scheren, das oft seitwärts läuft.';
+
+  @override
+  String get species_group_cuttlefish_name => 'Sepia';
+
+  @override
+  String get species_group_cuttlefish_desc =>
+      'Breiter Verwandter der Kalmare mit umlaufendem Flossensaum, der Farbe und Muster blitzschnell wechselt.';
+
+  @override
+  String get species_group_jellyfish_name => 'Qualle';
+
+  @override
+  String get species_group_jellyfish_desc =>
+      'Treibendes, glockenförmiges Tier mit herabhängenden Tentakeln, die nesseln können.';
+
+  @override
+  String get species_group_lobster_name => 'Hummer oder Languste';
+
+  @override
+  String get species_group_lobster_desc =>
+      'Langgestrecktes Krebstier mit hartem Panzer und langen Antennen, das sich tagsüber in Spalten versteckt.';
+
+  @override
+  String get species_group_nudibranch_name => 'Nacktschnecke';
+
+  @override
+  String get species_group_nudibranch_desc =>
+      'Kleine, oft leuchtend bunte Meeresschnecke ohne Gehäuse, mit federartigen Kiemen oder fingerförmigen Anhängen auf dem Rücken.';
+
+  @override
+  String get species_group_octopus_name => 'Krake';
+
+  @override
+  String get species_group_octopus_desc =>
+      'Weichtier mit acht saugnapfbesetzten Armen, das in Höhlen lebt und zur Tarnung die Farbe wechselt.';
+
+  @override
+  String get species_group_sea_cucumber_name => 'Seegurke';
+
+  @override
+  String get species_group_sea_cucumber_desc =>
+      'Weiches, wurstförmiges Tier, das über den Grund kriecht und frisst, was es aus dem Sand siebt.';
+
+  @override
+  String get species_group_sea_star_name => 'Seestern';
+
+  @override
+  String get species_group_sea_star_desc =>
+      'Sternförmiges Tier, meist mit fünf Armen, das sich auf vielen winzigen Saugfüßchen bewegt.';
+
+  @override
+  String get species_group_sea_urchin_name => 'Seeigel';
+
+  @override
+  String get species_group_sea_urchin_desc =>
+      'Rundes Tier voller beweglicher Stacheln, das Algen abweidet und in Spalten Schutz sucht.';
+
+  @override
+  String get species_group_shrimp_name => 'Garnele';
+
+  @override
+  String get species_group_shrimp_desc =>
+      'Kleines, langgestrecktes Tier mit zehn Beinen und langen Antennen, oft in Anemonen oder beim Putzen von Fischen.';
+
+  @override
+  String get species_group_squid_name => 'Kalmar';
+
+  @override
+  String get species_group_squid_desc =>
+      'Torpedoförmiger Schwimmer mit zehn Armen und großen Augen, oft in kleinen Gruppen über dem Riff schwebend.';
+
+  @override
+  String get species_group_hard_coral_name => 'Steinkoralle';
+
+  @override
+  String get species_group_hard_coral_desc =>
+      'Koralle mit starrem Kalkskelett in Ast-, Platten-, Block- oder Hirnform, die Riffe aufbaut.';
+
+  @override
+  String get species_group_soft_coral_name => 'Weichkoralle';
+
+  @override
+  String get species_group_soft_coral_desc =>
+      'Biegsame Koralle ohne hartes Skelett, die sich in der Strömung wiegt, oft baumförmig oder lederartig.';
+
+  @override
+  String get species_group_kelp_name => 'Kelp';
+
+  @override
+  String get species_group_kelp_desc =>
+      'Große Braunalge, die in kühlem Wasser hohe Unterwasserwälder bildet.';
+
+  @override
+  String get species_group_seagrass_name => 'Seegras';
+
+  @override
+  String get species_group_seagrass_desc =>
+      'Blütenpflanze mit grasartigen Blättern, die auf Sandboden Wiesen bildet und Jungtieren Schutz bietet.';
+
+  @override
+  String get species_group_sea_snake_name => 'Seeschlange';
+
+  @override
+  String get species_group_sea_snake_desc =>
+      'Luftatmende Schlange mit abgeflachtem Ruderschwanz; die meisten sind giftig, beißen Taucher aber selten.';
 
   @override
   String get common_action_done => 'Fertig';

@@ -5,6 +5,7 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/marine_life/domain/entities/seen_species.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_group_badge.dart';
 import 'package:submersion/features/marine_life/presentation/widgets/species_picture_view.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
@@ -14,8 +15,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 const kSeenSpeciesThumbSize = 56.0;
 
 /// One row of the Species page: the newest tagged photo (or the category
-/// avatar when there is none), the localized name, the scientific name, and
-/// the sighting aggregates.
+/// avatar when there is none), the localized name, the scientific name (or a
+/// group's badge, issue #5692), and the sighting aggregates.
 class SeenSpeciesTile extends ConsumerWidget {
   final SeenSpecies entry;
 
@@ -45,7 +46,9 @@ class SeenSpeciesTile extends ConsumerWidget {
     final units = ref.watch(unitFormatterProvider);
     final species = entry.species;
     final scientific = species.scientificName;
-    final hasScientific = scientific != null && scientific.isNotEmpty;
+    final isGroup = species.isGroup;
+    final hasScientific =
+        !isGroup && scientific != null && scientific.isNotEmpty;
     final counts = [
       l10n.marineLife_speciesPage_divesCount(entry.diveCount),
       l10n.marineLife_speciesPage_lastSeen(units.formatDate(entry.lastSeen)),
@@ -74,6 +77,7 @@ class SeenSpeciesTile extends ConsumerWidget {
       subtitle: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          if (isGroup) const SpeciesGroupBadge(),
           if (hasScientific)
             Text(
               scientific,
@@ -82,7 +86,7 @@ class SeenSpeciesTile extends ConsumerWidget {
           Text(counts),
         ],
       ),
-      isThreeLine: hasScientific,
+      isThreeLine: hasScientific || isGroup,
       selected: selected,
       onTap: onTap,
     );

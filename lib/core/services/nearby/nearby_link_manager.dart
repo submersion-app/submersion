@@ -695,7 +695,10 @@ class NearbyLinkManager {
       await _peers.markSeen(peerId, at.millisecondsSinceEpoch);
       await _peers.setError(peerId, error);
       if (error == null) {
-        await _peers.markSynced(peerId, at: at.millisecondsSinceEpoch);
+        await _peers.markSynced(
+          peerId,
+          at: live.startedAt.millisecondsSinceEpoch,
+        );
       }
     }
     if (outcome.applied > 0 && !_appliedController.isClosed) {

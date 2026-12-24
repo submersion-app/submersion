@@ -47,11 +47,12 @@ class NameIndexLoader {
     QuerySubject.certifications,
   ];
 
-  /// The columns read beside the name, for alternates, places and the
-  /// built-in flag that decides a translated name.
+  /// The columns read beside the name, for alternates, places, the built-in
+  /// flag that decides a translated name, and whether a species entry is a
+  /// group of animals (issue #5692).
   static const _extra = {
     QuerySubject.sites: ['country', 'region', 'island', 'city'],
-    QuerySubject.species: ['scientific_name', 'is_built_in'],
+    QuerySubject.species: ['scientific_name', 'is_built_in', 'is_group'],
     QuerySubject.equipment: ['brand', 'model'],
     QuerySubject.diveTypes: ['is_built_in'],
     QuerySubject.diveRoles: ['is_built_in'],
@@ -348,6 +349,7 @@ class NameIndexLoader {
     }
     final species = subject == QuerySubject.species;
     final builtIn = species && (row.read<int?>('is_built_in') ?? 0) == 1;
+    final isGroup = species && (row.read<int?>('is_group') ?? 0) == 1;
     // A renamed built-in resolves to its own label (#3669), so the catalog
     // name is not offered and the diver's name keeps rank 0.
     final localized = !builtIn
@@ -363,6 +365,7 @@ class NameIndexLoader {
         ids: [id],
         target: NameTarget.speciesId,
         primary: true,
+        isGroup: isGroup,
       );
     }
     if (label.isNotEmpty) {
@@ -373,6 +376,7 @@ class NameIndexLoader {
         target: rowTargetFor(subject),
         rank: !species || (builtIn && !distinctLocalized) ? 0 : 1,
         primary: !distinctLocalized,
+        isGroup: isGroup,
       );
     }
     switch (subject) {

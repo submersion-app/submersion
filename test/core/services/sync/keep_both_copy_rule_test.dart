@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/services/sync/settled_links.dart';
+import 'package:submersion/core/services/sync/settled_rows.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 
 /// The one rule for when resolving a conflict with Keep both makes a copy of
@@ -24,6 +26,16 @@ void main() {
       }),
       isFalse,
     );
+  });
+
+  test('a row that only one of may exist is not copied', () {
+    for (final entity in [...settledRowKeys.keys, ...settledLinkKeys.keys]) {
+      expect(
+        SyncService.keepBothMakesCopy(entity, {'id': 'w1'}),
+        isFalse,
+        reason: entity,
+      );
+    }
   });
 
   test('settings are not copied', () {
