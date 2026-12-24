@@ -63,6 +63,8 @@ final exempt = <String, String>{
       'a cache',
   'lib/features/species_id/data/repositories/diver_mark_repository.dart:*':
       'a cache',
+  'lib/features/species_id/data/repositories/diver_track_repository.dart:*':
+      'a cache',
   'lib/features/media/data/repositories/media_diver_dismissal_repository.dart:*':
       'which found divers not to ask about: the state of marks the app '
       'derives on a device with the model, which an agent never sees',

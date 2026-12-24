@@ -96613,6 +96613,12 @@ abstract class AppLocalizations {
   /// **'{count, plural, =1{1 of them is not on this device.} other{{count} of them are not on this device.}}'**
   String speciesBatch_notOnDevice(int count);
 
+  /// Line in the Find species confirmation (issue #5887): how many of the photos and videos to look at already have their species found and are only checked for the divers in them.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 of them is only checked for divers.} other{{count} of them are only checked for divers.}}'**
+  String speciesBatch_diversOnly(int count);
+
   /// No description provided for @speciesBatch_downloadThem.
   ///
   /// In en, this message translates to:
