@@ -291,7 +291,10 @@ class PlanRuntimeTable extends ConsumerWidget {
         context: context,
         builder: (dialogContext) => _StopMinimumDialog(
           stopDepth: stopDepth,
-          currentMinutes: (line.row.durationSeconds / 60).round(),
+          // The minutes the line prints: a stop held only to the dive
+          // clock's next minute can last seconds (#5929), and its own
+          // seconds rounded would open the dialog on 0.
+          currentMinutes: line.durationMinutes,
           currentMinimumSeconds: stopMinimums[stopDepth],
           depthLabel: units.formatDepth(stopDepth.toDouble(), decimals: 0),
         ),
