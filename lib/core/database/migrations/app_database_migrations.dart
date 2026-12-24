@@ -147,6 +147,7 @@ part 'helpers/trip_cost_dive_migrations.dart';
 part 'helpers/rtf_notes_migrations.dart';
 part 'helpers/saved_query_migrations.dart';
 part 'helpers/dive_center_logo_migrations.dart';
+part 'helpers/dive_center_stamp_migrations.dart';
 part 'helpers/scr_flow_migrations.dart';
 part 'helpers/dive_type_favourites_migrations.dart';
 part 'helpers/preferred_currencies_migrations.dart';

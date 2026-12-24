@@ -3,7 +3,11 @@ import Foundation
 /// Centralized logger that sends log events back to Flutter via Pigeon
 /// while also printing to the system console.
 class NativeLogger {
-    static var flutterApi: DiveComputerFlutterApi?
+    /// One link per Flutter engine this plugin is registered on. The app can
+    /// run a second one for a background task, in the same process, and every
+    /// engine gets every line: only the engine whose Dart side listens keeps
+    /// them. Read and changed on `queue` only.
+    private static var flutterApis: [DiveComputerFlutterApi] = []
 
     // All log output is funneled through this single serial queue so a log call
     // never blocks its caller. The CoreBluetooth delegate queue logs every GATT
@@ -14,6 +18,16 @@ class NativeLogger {
     // Flutter hand-off off the hot path.
     private static let queue = DispatchQueue(label: "app.submersion.native-logger",
                                              qos: .utility)
+
+    /// Sends log lines to `api` as well, from the next one on.
+    static func attach(_ api: DiveComputerFlutterApi) {
+        queue.async { flutterApis.append(api) }
+    }
+
+    /// Stops sending to `api`, whose engine is going away.
+    static func detach(_ api: DiveComputerFlutterApi) {
+        queue.async { flutterApis.removeAll { $0 === api } }
+    }
 
     // The message is an @autoclosure so its construction is deferred to the
     // logger queue. Hot-path callers (the per-notification BLE log builds a hex
@@ -49,10 +63,13 @@ class NativeLogger {
             // for both the console print and the Flutter log event.
             let text = message()
             print("[\(tag)] \(prefix)\(text)")
-            guard let api = flutterApi else { return }
+            let apis = flutterApis
+            guard !apis.isEmpty else { return }
             DispatchQueue.main.async {
-                api.onLogEvent(category: category, level: level, message: text) { _ in
-                    // Ignore callback result - don't let logging failures crash the app
+                for api in apis {
+                    api.onLogEvent(category: category, level: level, message: text) { _ in
+                        // Ignore callback result - don't let logging failures crash the app
+                    }
                 }
             }
         }

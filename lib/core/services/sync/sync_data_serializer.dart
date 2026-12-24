@@ -12490,7 +12490,7 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
-  /// The courses a diver takes on a trip (v493, issue #5913).
+  /// The courses a diver takes on a trip (v520, issue #5913).
   Future<List<Map<String, dynamic>>> _exportTripCourses(
     String? hlcSince,
   ) async {

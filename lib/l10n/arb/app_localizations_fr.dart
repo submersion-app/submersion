@@ -7713,6 +7713,80 @@ class AppLocalizationsFr extends AppLocalizations {
   String get diveCenters_field_logo => 'Logo';
 
   @override
+  String get diveCenters_field_stamp => 'Tampon';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'Ajuster le tampon';
+
+  @override
+  String get diveCenters_stamp_photo => 'Photo';
+
+  @override
+  String get diveCenters_stamp_traced => 'Tampon vectorisé';
+
+  @override
+  String get diveCenters_stamp_ink => 'Encre';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'Plus clair';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'Plus marqué';
+
+  @override
+  String get diveCenters_stamp_paperLines => 'Retirer les lignes du papier';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'Exclut du tampon les lignes, quadrillages et cadres imprimés.';
+
+  @override
+  String get diveCenters_stamp_color => 'Couleur de l\'encre';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'Comme sur la photo';
+
+  @override
+  String get diveCenters_stamp_color_black => 'Noir';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'Bleu';
+
+  @override
+  String get diveCenters_stamp_color_red => 'Rouge';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'Violet';
+
+  @override
+  String get diveCenters_stamp_tracing => 'Vectorisation du tampon';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'Aucun tampon trouvé sur cette photo. Essayez avec plus de lumière, ou recadrez plus près du tampon.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'Ce tampon contient trop de détails pour être enregistré. Recadrez plus près du tampon, ou déplacez Encre vers Plus clair.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'Impossible de lire cette photo. Essayez une autre photo.';
+
+  @override
+  String get diveCenters_stamp_add => 'Ajouter un tampon';
+
+  @override
+  String get diveCenters_stamp_replace => 'Remplacer le tampon';
+
+  @override
+  String get diveCenters_stamp_remove => 'Supprimer le tampon';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'Photographiez le tampon que ce centre de plongée appose dans votre carnet. Il est imprimé dans le carnet PDF si vous exportez avec le modèle Détaillé et activez Inclure les zones de vérification et Imprimer les tampons des centres de plongée.';
+
+  @override
   String get diveCenters_map_addCoordinatesHint =>
       'Ajoutez des coordonnées à vos centres de plongée pour les voir sur la carte';
 
@@ -30385,6 +30459,9 @@ class AppLocalizationsFr extends AppLocalizations {
   String get settings_conflict_field_logo => 'Logo';
 
   @override
+  String get settings_conflict_field_stampSvg => 'Tampon';
+
+  @override
   String get settings_conflict_field_photoBack => 'Verso de la carte';
 
   @override
@@ -39612,6 +39689,14 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get transfer_pdfExport_includeVerificationAreasSubtitle =>
       'Ajouter des cases tampon et signature pour la vérification';
+
+  @override
+  String get transfer_pdfExport_printCenterStamps =>
+      'Imprimer les tampons des centres de plongée';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'Remplir la case tampon avec le tampon enregistré du centre de plongée';
 
   @override
   String get transfer_pdfExport_languageHeader => 'Langue';

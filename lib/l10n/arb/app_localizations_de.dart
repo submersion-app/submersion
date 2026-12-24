@@ -7698,6 +7698,80 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveCenters_field_logo => 'Logo';
 
   @override
+  String get diveCenters_field_stamp => 'Stempel';
+
+  @override
+  String get diveCenters_stamp_editorTitle => 'Stempel anpassen';
+
+  @override
+  String get diveCenters_stamp_photo => 'Foto';
+
+  @override
+  String get diveCenters_stamp_traced => 'Nachgezeichneter Stempel';
+
+  @override
+  String get diveCenters_stamp_ink => 'Tinte';
+
+  @override
+  String get diveCenters_stamp_inkLighter => 'Heller';
+
+  @override
+  String get diveCenters_stamp_inkBolder => 'Kräftiger';
+
+  @override
+  String get diveCenters_stamp_paperLines => 'Papierlinien entfernen';
+
+  @override
+  String get diveCenters_stamp_paperLinesHint =>
+      'Lässt Linien, Kästchen und gedruckte Rahmen aus dem Stempel weg.';
+
+  @override
+  String get diveCenters_stamp_color => 'Tintenfarbe';
+
+  @override
+  String get diveCenters_stamp_color_photo => 'Wie fotografiert';
+
+  @override
+  String get diveCenters_stamp_color_black => 'Schwarz';
+
+  @override
+  String get diveCenters_stamp_color_blue => 'Blau';
+
+  @override
+  String get diveCenters_stamp_color_red => 'Rot';
+
+  @override
+  String get diveCenters_stamp_color_purple => 'Lila';
+
+  @override
+  String get diveCenters_stamp_tracing => 'Stempel wird nachgezeichnet';
+
+  @override
+  String get diveCenters_stamp_error_noInk =>
+      'Auf diesem Foto wurde kein Stempel gefunden. Versuche mehr Licht oder schneide enger um den Stempel zu.';
+
+  @override
+  String get diveCenters_stamp_error_tooComplex =>
+      'Dieser Stempel hat zu viele Details zum Speichern. Schneide enger um den Stempel zu oder schiebe Tinte in Richtung Heller.';
+
+  @override
+  String get diveCenters_stamp_error_unreadable =>
+      'Dieses Foto konnte nicht gelesen werden. Versuche ein anderes Foto.';
+
+  @override
+  String get diveCenters_stamp_add => 'Stempel hinzufügen';
+
+  @override
+  String get diveCenters_stamp_replace => 'Stempel ersetzen';
+
+  @override
+  String get diveCenters_stamp_remove => 'Stempel entfernen';
+
+  @override
+  String get diveCenters_stamp_emptyHint =>
+      'Fotografiere den Stempel, den dieses Tauchcenter in dein Logbuch setzt. Er wird im PDF-Logbuch gedruckt, wenn du mit der Vorlage „Detailliert“ exportierst und dabei „Bestätigungsfelder einfügen“ und „Stempel der Tauchcenter drucken“ einschaltest.';
+
+  @override
   String get diveCenters_map_addCoordinatesHint =>
       'Füge deinen Tauchcentern Koordinaten hinzu, um sie auf der Karte zu sehen';
 
@@ -30265,6 +30339,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get settings_conflict_field_logo => 'Logo';
 
   @override
+  String get settings_conflict_field_stampSvg => 'Stempel';
+
+  @override
   String get settings_conflict_field_photoBack => 'Kartenrückseite';
 
   @override
@@ -39419,6 +39496,14 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get transfer_pdfExport_includeVerificationAreasSubtitle =>
       'Stempel- und Unterschriftsfelder für die Verbandsprüfung';
+
+  @override
+  String get transfer_pdfExport_printCenterStamps =>
+      'Stempel der Tauchcenter drucken';
+
+  @override
+  String get transfer_pdfExport_printCenterStampsSubtitle =>
+      'Das Stempelfeld mit dem gespeicherten Stempel des Tauchcenters füllen';
 
   @override
   String get transfer_pdfExport_languageHeader => 'Sprache';

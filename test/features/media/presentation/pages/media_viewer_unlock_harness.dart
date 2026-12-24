@@ -84,6 +84,9 @@ final harnessDive = Dive(
 
 /// Seeds the test database with a diver, a site, dive `d1`, photos `p1` to
 /// `p3` on it and `lib` with no dive, a species and two buddies.
+///
+/// The dive's photos are taken half a minute apart: its list is sorted by
+/// that time alone, so photos sharing one would come in no certain order.
 Future<void> seedViewerData() async {
   await insertTestDiver('me');
   await insertTestSite('s1', 'Blue Hole');
@@ -96,11 +99,11 @@ Future<void> seedViewerData() async {
   await insertTestSpecies(id: 'sp_turtle', name: 'Turtle');
   await insertTestBuddy(id: 'b1', name: 'Ann', diverId: 'me');
   await insertTestBuddy(id: 'b2', name: 'Bo', diverId: 'me');
-  for (final id in ['p1', 'p2', 'p3']) {
+  for (final (id, seconds) in [('p1', 90), ('p2', 120), ('p3', 150)]) {
     await insertTestMedia(
       id: id,
       diveId: 'd1',
-      takenAt: DateTime(2024, 1, 10, 9, 2),
+      takenAt: DateTime(2024, 1, 10, 9, 0, seconds),
     );
   }
   await insertTestMedia(id: 'lib', takenAt: DateTime(2024, 1, 10, 9, 2));
@@ -179,6 +182,30 @@ Future<void> settleViewer(WidgetTester tester, {int rounds = 6}) async {
       () => Future<void>.delayed(const Duration(milliseconds: 30)),
     );
     await tester.pump(const Duration(milliseconds: 50));
+  }
+}
+
+/// [settleViewer] until [condition] holds, for a change the page hears of
+/// only once a debounce has run (the media repository's is 300 ms).
+///
+/// That timer runs on the real clock or the fake one, depending on whether
+/// the page subscribed inside `runAsync` or during a pump, so each round
+/// moves both. A fixed number of rounds guesses how long that takes: ten
+/// are 300 ms of real time, the debounce exactly, and a test waiting that
+/// long failed in CI now and then (issue #6079).
+///
+/// Fails the test if [condition] is still false after [maxRounds].
+Future<void> settleViewerUntil(
+  WidgetTester tester,
+  bool Function() condition, {
+  required String reason,
+  int maxRounds = 200,
+}) async {
+  for (var round = 0; round < maxRounds && !condition(); round++) {
+    await settleViewer(tester, rounds: 1);
+  }
+  if (!condition()) {
+    fail('settleViewerUntil: not met within $maxRounds rounds ($reason)');
   }
 }
 

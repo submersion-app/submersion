@@ -9,6 +9,7 @@ import 'package:submersion/core/services/pdf_templates/pdf_fonts.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_template_detailed.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_template_simple.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -56,6 +57,34 @@ void main() {
     waterTemp: 21.0,
     site: site,
   );
+
+  test('prints center stamps only when the option is on (#6013)', () async {
+    final stamped = makeDive().copyWith(
+      diveCenter: DiveCenter(
+        id: 'c1',
+        name: 'Blue Reef',
+        stampSvg:
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">'
+            '<path d="M0 0L20 0L20 20Z" fill="#2a3f9c"/></svg>',
+        createdAt: DateTime(2020),
+        updatedAt: DateTime(2020),
+      ),
+    );
+    Future<int> stampsIn(PdfExportOptions options) async {
+      final pdf = await service.generateDivePdfBytes(
+        [stamped],
+        dates: dates,
+        units: units,
+        options: options,
+        gearArrangement: EquipmentArrangement.defaults,
+      );
+      return pdfFormMatrices(pdf.bytes).length;
+    }
+
+    const boxes = PdfExportOptions(includeVerificationAreas: true);
+    expect(await stampsIn(boxes), 0);
+    expect(await stampsIn(boxes.copyWith(printCenterStamps: true)), 1);
+  });
 
   test('honours the selected template', () async {
     final dives = [makeDive(), makeDive(id: 'dive-2')];

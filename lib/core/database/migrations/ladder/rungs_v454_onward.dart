@@ -114,10 +114,19 @@ extension RungsFromV454 on AppDatabase {
     if (from < 491) await _assertListArrangementColumns();
     if (from < 491) await reportProgress();
 
-    // v493 (issue #5913): trip_courses, the courses a diver takes on a trip
+    // v500 (issue #6013): dive_centers.stamp_svg, a center's stamp as a
+    // one-colour SVG. Nullable, no backfill, so the floor does not move.
+    // Re-asserted in beforeOpen. Renumbered five times as main passed it,
+    // last from 485 (#6065): a database past a rung never runs it. Numbered
+    // 500: open pull requests claim 492 to 495, and others that main has
+    // passed will take the next few.
+    if (from < 500) await _assertDiveCenterStampColumn();
+    if (from < 500) await reportProgress();
+
+    // v520 (issue #5913): trip_courses, the courses a diver takes on a trip
     // and the days they run. A new synced table, re-asserted in beforeOpen.
-    // The floor does not move. Renumbered from 478 as main passed it.
-    if (from < 493) await _assertTripCoursesTable();
-    if (from < 493) await reportProgress();
+    // The floor does not move. Renumbered from 493 as main passed it.
+    if (from < 520) await _assertTripCoursesTable();
+    if (from < 520) await reportProgress();
   }
 }
