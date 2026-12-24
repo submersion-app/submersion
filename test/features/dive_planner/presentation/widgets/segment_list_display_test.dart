@@ -419,6 +419,36 @@ void main() {
       expect(subtitleAt(tester, 1), isNot(contains('Setpoint change')));
     });
 
+    testWidgets('two setpoint changes on one leg are both named, in order', (
+      tester,
+    ) async {
+      // #6021 review: a 1.0 bar override ends at 6 m; the descent after it
+      // takes the low setpoint at once and the high one at the 10 m switch.
+      await tester.pumpWidget(harness());
+      final container = containerOf(tester);
+      final notifier = container.read(divePlanNotifierProvider.notifier)
+        ..updateMode(PlanMode.ccr)
+        ..updateSetpoints(low: 0.7, high: 1.3, switchDepth: 10);
+      final tank = container.read(divePlanNotifierProvider).tanks.first;
+      notifier.addSegment(
+        PlanSegment(
+          id: 'override',
+          targetDepth: 6,
+          durationSeconds: 5 * 60,
+          tankId: tank.id,
+          gasMix: tank.gasMix,
+          setpointBar: 1.0,
+        ),
+      );
+      addSegment(container, id: 'down', depth: 20, minutes: 2);
+      await tester.pumpAndSettle();
+
+      expect(
+        subtitleAt(tester, 1),
+        contains('Setpoint change to 0.7 bar • Setpoint change to 1.3 bar'),
+      );
+    });
+
     testWidgets('open circuit names no setpoint', (tester) async {
       await tester.pumpWidget(harness());
       final container = containerOf(tester);

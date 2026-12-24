@@ -12,6 +12,7 @@ import 'package:submersion/features/planner/domain/services/overhead/overhead_ro
 import 'package:submersion/features/planner/domain/services/plan_setpoint_changes.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
+import 'package:submersion/features/planner/presentation/widgets/setpoint_label.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_field.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
@@ -287,9 +288,14 @@ class PlanRuntimeTable extends ConsumerWidget {
             flex: 2,
           ),
           // A setpoint change is marked in the ppO2 it changes, as a gas
-          // switch is in the gas.
+          // switch is in the gas. A line whose ppO2 does not show the new
+          // setpoint (a computed ascent, read at its deeper end) names it
+          // under the ppO2, so a narrow column never breaks it mid-label.
           cell(
-            line.row.ppO2.toStringAsFixed(2),
+            setpoint == null || ppO2ShowsSetpoint(line.row.ppO2, setpoint)
+                ? line.row.ppO2.toStringAsFixed(2)
+                : '${line.row.ppO2.toStringAsFixed(2)}\n'
+                      '${setpointFlagLabel(context.l10n, setpoint)}',
             style: setpoint != null ? switchStyle : null,
           ),
           cell(units.formatDepth(line.row.endMeters, decimals: 0)),

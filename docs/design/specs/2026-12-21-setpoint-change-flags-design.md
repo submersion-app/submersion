@@ -51,12 +51,17 @@ changes out from the ppO2 column.
   flags its own changes, as with its gas switches; the bailout picture has
   none.
 - **Runtime table.** The ppO2 of the line a change falls in is highlighted in
-  the gas switch colour, as the gas of a switch line is; the ppO2 column
-  already shows the new setpoint, so no label is added. An ascent line reads
-  its ppO2 at its deeper end, before a change on the way up, so the line
-  after it carries that change.
+  the gas switch colour, as the gas of a switch line is. Where the ppO2
+  column already shows the new setpoint, no label is added. A computed
+  ascent line reads its ppO2 at its deeper end, before a change on the way
+  up, so it adds the label under its ppO2: "1.30", then "SP 0.7". The mark
+  stays on that line rather than moving to the next, which a no-stop ascent
+  does not have and which an authored ascent, read at its end, does not
+  need.
 - **Segment list.** A leg on which the setpoint changes adds "Setpoint change
   to 1.3 bar" to its subtitle, as a gas switch adds "Gas switch to EAN50".
+  A leg with two changes, such as a descent leaving an override for the low
+  setpoint and then crossing the switch, names both in order.
 - **Format.** A setpoint prints to the tenth, or to the hundredth when it is
   set that finely. It is in bar and needs no unit conversion.
 

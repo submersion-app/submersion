@@ -54,8 +54,51 @@ domain.DivePlan _plan(domain.PlanMode mode) => domain.DivePlan(
   ],
 );
 
-Future<void> _pump(WidgetTester tester, domain.PlanMode mode) async {
-  tester.view.physicalSize = const Size(600, 1200);
+Future<void> _pump(WidgetTester tester, domain.PlanMode mode) =>
+    _pumpPlan(tester, _plan(mode));
+
+const _air = GasMix(o2: 21);
+
+/// A CCR dive on air diluent to 18 m for 10 min, with [ascent] after it.
+domain.DivePlan _shallow(List<PlanSegment> ascent) =>
+    _plan(domain.PlanMode.ccr).copyWith(
+      tanks: const [
+        DiveTank(
+          id: 'dil',
+          volume: 3,
+          startPressure: 200,
+          gasMix: _air,
+          role: TankRole.diluent,
+        ),
+      ],
+      segments: [
+        PlanSegment.travel(
+          id: 'descent',
+          fromDepth: 0,
+          targetDepth: 18,
+          tankId: 'dil',
+          gasMix: _air,
+          order: 0,
+          ratePerMinute: 18,
+        ),
+        PlanSegment.hold(
+          id: 'bottom',
+          depth: 18,
+          durationMinutes: 10,
+          tankId: 'dil',
+          gasMix: _air,
+          order: 1,
+        ),
+        ...ascent,
+      ],
+    );
+
+Future<void> _pumpPlan(
+  WidgetTester tester,
+  domain.DivePlan plan, {
+  Size size = const Size(600, 1200),
+}) async {
+  tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
   addTearDown(tester.view.resetPhysicalSize);
   addTearDown(tester.view.resetDevicePixelRatio);
@@ -64,7 +107,7 @@ Future<void> _pump(WidgetTester tester, domain.PlanMode mode) async {
       locale: const Locale('en'),
       child: SingleChildScrollView(
         child: PlanRuntimeTable(
-          outcome: const PlanEngine().compute(_plan(mode)),
+          outcome: const PlanEngine().compute(plan),
           units: const UnitFormatter(AppSettings()),
           editable: false,
           stopMinimums: const {},
@@ -79,7 +122,7 @@ Future<void> _pump(WidgetTester tester, domain.PlanMode mode) async {
 /// The ppO2 cells of the table, by text, with whether they are highlighted.
 List<(String, bool)> _ppO2Cells(WidgetTester tester) => [
   for (final text in tester.widgetList<Text>(find.byType(Text)))
-    if (RegExp(r'^\d\.\d\d$').hasMatch(text.data ?? ''))
+    if (RegExp(r'^\d\.\d\d(\n|$)').hasMatch(text.data ?? ''))
       (text.data!, text.style?.fontWeight == FontWeight.w600),
 ];
 
@@ -92,8 +135,71 @@ void main() {
       for (final (text, marked) in _ppO2Cells(tester))
         if (marked) text,
     ];
-    expect(highlighted, ['1.30', '0.70']);
-    expect(find.textContaining('SP '), findsNothing);
+    // The change to the low setpoint falls on the ascent from 40 m to the
+    // 9 m stop, whose ppO2 is read at 40 m, so that line names it.
+    expect(highlighted, ['1.30', '1.30\nSP 0.7']);
+  });
+
+  // #6021 review: a no-stop ascent is one line, its ppO2 read at the
+  // bottom, so the line itself names the setpoint it changes to.
+  for (final size in [const Size(390, 900), const Size(1280, 900)]) {
+    testWidgets('a no-stop ascent names its new setpoint at ${size.width}', (
+      tester,
+    ) async {
+      await _pumpPlan(tester, _shallow(const []), size: size);
+      final highlighted = [
+        for (final (text, marked) in _ppO2Cells(tester))
+          if (marked) text,
+      ];
+      expect(highlighted, ['1.30', '1.30\nSP 0.7']);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('an authored ascent that shows the new setpoint is marked', (
+    tester,
+  ) async {
+    // 12 m to 9 m across the 10 m switch: the line reads 0.70 at its end,
+    // so it carries the mark itself, not the stop after it.
+    await _pumpPlan(
+      tester,
+      _shallow([
+        PlanSegment.travel(
+          id: 'up',
+          fromDepth: 18,
+          targetDepth: 12,
+          tankId: 'dil',
+          gasMix: _air,
+          order: 2,
+          ratePerMinute: 9,
+        ),
+        PlanSegment.travel(
+          id: 'across',
+          fromDepth: 12,
+          targetDepth: 9,
+          tankId: 'dil',
+          gasMix: _air,
+          order: 3,
+          ratePerMinute: 9,
+        ),
+        PlanSegment.hold(
+          id: 'stop',
+          depth: 9,
+          durationMinutes: 5,
+          tankId: 'dil',
+          gasMix: _air,
+          order: 4,
+        ),
+      ]),
+    );
+    expect(_ppO2Cells(tester), [
+      ('1.30', true),
+      ('1.30', false),
+      ('1.30', false),
+      ('0.70', true),
+      ('0.70', false),
+      ('0.70', false),
+    ]);
   });
 
   testWidgets('open circuit highlights no ppO2', (tester) async {

@@ -178,9 +178,11 @@ class SegmentList extends ConsumerWidget {
       printedMinutes[leg.segment.id] = previousMinutes;
     }
     int runtimeMinutesFor(String segmentId) => printedMinutes[segmentId]!;
-    // The setpoint each segment changes the loop to (#6017): where it
-    // crosses the switch depth, or sets its own.
-    final setpointChanges = <String, double>{};
+    // The setpoints each segment changes the loop to, in order (#6017):
+    // where it crosses the switch depth, or sets its own. One leg can hold
+    // two, as a descent leaving an override for the low setpoint and then
+    // crossing the switch (#6021 review).
+    final setpointChanges = <String, List<double>>{};
     for (final change in setpointChangesAlong(
       legSetpointPieces(resolvedPlan, adjustedLegs, config),
       cutDepths: setpointCutDepths(resolvedPlan, config),
@@ -188,7 +190,10 @@ class SegmentList extends ConsumerWidget {
       for (final leg in adjustedLegs) {
         if (change.seconds >= leg.startRuntimeSeconds &&
             change.seconds < leg.runtimeSeconds) {
-          setpointChanges[leg.segment.id] = change.setpointBar;
+          setpointChanges[leg.segment.id] = [
+            ...?setpointChanges[leg.segment.id],
+            change.setpointBar,
+          ];
           break;
         }
       }
@@ -504,9 +509,9 @@ class _SegmentTile extends StatelessWidget {
   final bool bottomWithDescent;
   final bool switchedGas;
 
-  /// The setpoint the loop changes to on this leg (#6017), null when it
-  /// keeps the one before.
-  final double? setpointChange;
+  /// The setpoints the loop changes to on this leg, in order (#6017), null
+  /// when it keeps the one before.
+  final List<double>? setpointChange;
   final UnitFormatter units;
   final int index;
   final bool selected;
@@ -647,9 +652,10 @@ class _SegmentTile extends StatelessWidget {
     final duration = segment
         .copyWith(durationSeconds: flownSeconds)
         .durationFormatted;
-    final setpoint = setpointChange == null
-        ? ''
-        : ' • ${l10n.divePlanner_segmentList_setpointChange(formatSetpoint(setpointChange!))}';
+    final setpoint = [
+      for (final bar in setpointChange ?? const <double>[])
+        ' • ${l10n.divePlanner_segmentList_setpointChange(formatSetpoint(bar))}',
+    ].join();
     return '$duration • $rt • $gas$setpoint';
   }
 

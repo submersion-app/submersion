@@ -144,8 +144,12 @@ List<double> setpointCutDepths(domain.DivePlan plan, PlanEngineConfig config) {
 
 /// The setpoint each line of [rows] changes to, by line index: the line
 /// whose stretch of run time a change of [changes] falls in, the last one
-/// when several do. An ascent line reads its ppO2 at its deeper end, before
-/// a change on the way up, so the line after it carries that change.
+/// when several do.
+///
+/// A computed ascent line reads its ppO2 at its deeper end, before a change
+/// on the way up, so the table names the new setpoint on such a line rather
+/// than marking the line after it: a no-stop ascent has no line after it,
+/// and an authored ascent already reads the new setpoint (#6021 review).
 Map<int, double> setpointChangesByRow(
   List<PlanScheduleRow> rows,
   List<PlanSetpointChange> changes,
@@ -157,14 +161,15 @@ Map<int, double> setpointChangesByRow(
       row++;
     }
     if (row == rows.length) break;
-    final shown =
-        rows[row].kind == PlanScheduleRowKind.ascent && row + 1 < rows.length
-        ? row + 1
-        : row;
-    byRow[shown] = change.setpointBar;
+    byRow[row] = change.setpointBar;
   }
   return byRow;
 }
+
+/// Whether a line whose ppO2 reads [ppO2Bar] already shows the setpoint
+/// [setpointBar] it changes to, to the table's two decimals.
+bool ppO2ShowsSetpoint(double ppO2Bar, double setpointBar) =>
+    (ppO2Bar - setpointBar).abs() < 0.005;
 
 /// Setpoints closer than this are one setpoint.
 const double _epsilon = 0.0005;

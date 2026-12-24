@@ -118,16 +118,20 @@ void main() {
       );
     });
 
-    test('an ascent line passes its change to the line after it', () {
+    test('an ascent line keeps its change, the last line included', () {
+      // The table says so on the line itself when its ppO2, read at the
+      // deeper end, still shows the setpoint before (#6021 review).
       final rows = [
         _row(100, 100, kind: PlanScheduleRowKind.ascent),
         _row(200, 100),
+        _row(300, 100, kind: PlanScheduleRowKind.ascent),
       ];
       expect(
         setpointChangesByRow(rows, [
-          (seconds: 50, depthMeters: 10, setpointBar: 0.7),
+          (seconds: 50, depthMeters: 12, setpointBar: 0.7),
+          (seconds: 250, depthMeters: 10, setpointBar: 0.5),
         ]),
-        {1: 0.7},
+        {0: 0.7, 2: 0.5},
       );
     });
 
