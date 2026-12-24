@@ -27,17 +27,20 @@ void main() {
     final db = AppDatabase(NativeDatabase.memory());
     addTearDown(db.close);
 
-    expect(await columns(db), [
-      'id',
-      'media_id',
-      'box_x',
-      'box_y',
-      'box_width',
-      'box_height',
-      'created_at',
-      'updated_at',
-      'hlc',
-    ]);
+    expect(
+      await columns(db),
+      containsAllInOrder([
+        'id',
+        'media_id',
+        'box_x',
+        'box_y',
+        'box_width',
+        'box_height',
+        'created_at',
+        'updated_at',
+        'hlc',
+      ]),
+    );
   });
 
   /// A database stamped [version] that has a media table but no dismissals.

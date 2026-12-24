@@ -39,6 +39,26 @@ class PlayheadReport extends Equatable {
 /// One stretch of video for the scan to cover next.
 typedef VideoChunk = ({int startMs, int endMs});
 
+/// [chunk], ended where the fish or the divers (issue #5887) change from
+/// scanned to not, or back: across what is left, each kind is wholly
+/// scanned or wholly not, so a chunk never scans one kind twice. Unchanged
+/// with no [divers] to find.
+VideoChunk clipToCoverage(
+  VideoChunk chunk, {
+  required ScannedRanges fish,
+  required ScannedRanges? divers,
+}) {
+  if (divers == null) return chunk;
+  var end = chunk.endMs;
+  for (final change in [
+    fish.nextChangeAfter(chunk.startMs),
+    divers.nextChangeAfter(chunk.startMs),
+  ]) {
+    if (change != null && change < end) end = change;
+  }
+  return (startMs: chunk.startMs, endMs: end);
+}
+
 /// The next chunk to scan, or null when the whole video is scanned.
 ///
 /// With a [report] it starts at the first gap at or after the playhead.
