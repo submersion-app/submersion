@@ -154,19 +154,35 @@ void main() {
     expect(await eventIds(), {'e-legacy-new'});
   });
 
-  test('a locally pending event survives', () async {
-    await addEvent('e-pending', hlc: at(-1000));
+  /// Marks [id] as changed here and not published, and gives it back the
+  /// clock [hlc], which marking it replaced.
+  Future<void> markPending(String id, {Hlc? hlc}) async {
     await SyncRepository().markRecordPending(
       entityType: 'diveProfileEvents',
-      recordId: 'e-pending',
+      recordId: id,
       localUpdatedAt: 1,
     );
-    // markRecordPending stamps a fresh clock; put it back below the delete
-    // so only the pending mark can be what keeps the row.
     await db.customStatement(
-      "UPDATE dive_profile_events SET hlc = ? WHERE id = 'e-pending'",
-      [at(-1000).toString()],
+      'UPDATE dive_profile_events SET hlc = ? WHERE id = ?',
+      [hlc?.toString(), id],
     );
+  }
+
+  test('a pending event goes when the delete is later, and stays when it is '
+      'not', () async {
+    await addEvent('e-before');
+    await markPending('e-before', hlc: at(-1000));
+    await addEvent('e-after');
+    await markPending('e-after', hlc: at(1000));
+
+    await pull(deletions: scope('d1'));
+
+    expect(await eventIds(), {'e-after'});
+  });
+
+  test('a pending event with no clock survives', () async {
+    await addEvent('e-pending');
+    await markPending('e-pending');
 
     await pull(deletions: scope('d1'));
 

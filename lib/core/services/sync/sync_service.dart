@@ -3388,8 +3388,7 @@ class SyncService {
 
   /// Entities whose id is made from what the row is about, so that two
   /// devices write one row. Unlike a random id, such an id can be deleted
-  /// again after the row was put back, and a row waiting to be published here
-  /// can be one a peer holds and deleted.
+  /// again after the row was put back.
   static const _sharedIdEntities = {'tripCourses'};
 
   /// Keeps an applied tombstone for the devices that read this one's log: the
@@ -3415,14 +3414,14 @@ class SyncService {
         );
 
   /// Whether a peer's [deletion] removes a row still waiting to be published
-  /// here. Only one with a shared id ([_sharedIdEntities]), whose clock is
-  /// what the other devices will judge it by: one changed after the delete
-  /// stays, as does any row without two clocks to compare.
+  /// here. Its clock is what the other devices will judge it by, so one
+  /// changed after the delete stays and any other goes. A peer can well hold
+  /// such a row: a mark ends with a cloud publish, so on a device that syncs
+  /// only nearby it never does. Without two clocks to compare, the row stays.
   Future<bool> _removedAfterPendingChange(
     String entityType,
     SyncDeletion deletion,
   ) async {
-    if (!_sharedIdEntities.contains(entityType)) return false;
     final local = await _serializer.fetchRecord(entityType, deletion.id);
     final rowClock = _ownClock(entityType, local);
     final deleteClock = _parseHlc(deletion.hlc);
@@ -4746,7 +4745,8 @@ class SyncService {
     // then given a fresh clock (see below).
     final scopeSurvivors = <String>{};
     final factGroups = SyncFactGroups.of(entityType);
-    final localById = hasUpdatedAt || clockGuarded || factGroups.isNotEmpty
+    final localRowsRead = hasUpdatedAt || clockGuarded || factGroups.isNotEmpty;
+    final localById = localRowsRead
         ? await _serializer.fetchRecords(entityType, [
             for (final record in records)
               ?recordIdForEntity(entityType, record),
@@ -4812,8 +4812,16 @@ class SyncService {
         // facts for good. Such a row keeps its local user fields, exactly
         // as the skip intends, and falls through to the per-group merge
         // below, which takes only the groups the peer's clocks win.
+        //
+        // Nor is a row that was deleted an unpublished edit, though its mark
+        // stays until the publish: the tombstone guard below judges the copy.
+        final deletedHere =
+            localRowsRead &&
+            localById[recordId] == null &&
+            selfTombstones.containsKey(recordId);
         final pendingUnorderable =
             pendingRecordIds.contains(recordId) &&
+            !deletedHere &&
             !_orderable(localById[recordId], record);
         if (pendingUnorderable &&
             (localById[recordId] == null ||
