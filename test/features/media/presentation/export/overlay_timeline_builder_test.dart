@@ -7,6 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:submersion_transcoder/submersion_transcoder.dart';
 
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/media/domain/overlay_export/layer_availability.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_layout.dart';
 import 'package:submersion/features/media/presentation/export/label_fade_slices.dart';
@@ -316,6 +317,34 @@ void main() {
       for (final k in p.keys)
         '${k.timeMs}:${k.rect.left},${k.rect.top},${k.rect.width}',
     ].join('|');
+
+    test('without diver paths: the count and every other field kept', () {
+      final full = OverlaySources(
+        diverTracks: [
+          diver,
+          diver.copyWith(trackId: 'u'),
+        ],
+        species: [track('a', confident: true)],
+        speciesNames: const {'sp': 'Name'},
+        diverReason: null,
+        speciesReason: LayerUnavailable.noNames,
+        baseElapsedSeconds: 42,
+        scannedMs: 1000,
+        videoMs: 2000,
+        units: units,
+      );
+      final light = full.withoutDiverPaths();
+      expect(light.namedDiverCount, 2);
+      expect(light.diverTracks.every((t) => t.path.isEmpty), isTrue);
+      expect(light.diverTracks.map((t) => t.names), [diver.names, diver.names]);
+      expect(light.species, full.species);
+      expect(light.speciesNames, full.speciesNames);
+      expect(light.speciesReason, LayerUnavailable.noNames);
+      expect(light.diverReason, isNull);
+      expect(light.baseElapsedSeconds, 42);
+      expect(light.scannedMs, 1000);
+      expect(light.videoMs, 2000);
+    });
 
     testWidgets('a named diver is a line, a person marker and a pill, never '
         'faded', (tester) async {

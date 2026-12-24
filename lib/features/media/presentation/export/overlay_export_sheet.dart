@@ -210,7 +210,10 @@ class _OverlayExportSheetState extends ConsumerState<OverlayExportSheet> {
     required bool withFace,
   }) async {
     try {
-      return await read(ref, item, l10n, withFace: withFace);
+      final sources = await read(ref, item, l10n, withFace: withFace);
+      // Only the previewed item draws its divers here; the rest need only
+      // their count, not every sample of every named track.
+      return withFace ? sources : sources.withoutDiverPaths();
     } on Object catch (e, stackTrace) {
       if (mounted) {
         _log.warning(

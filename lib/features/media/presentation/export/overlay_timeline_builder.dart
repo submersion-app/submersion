@@ -89,6 +89,27 @@ class OverlaySources {
   /// How many named divers the item carries.
   int get namedDiverCount => diverTracks.length + diverMarks.length;
 
+  /// These sources with each named track's path dropped: what the export
+  /// sheet keeps for an item it does not preview, which needs only the
+  /// count. The export reads an item's sources again for itself.
+  OverlaySources withoutDiverPaths() => OverlaySources(
+    faceAt: faceAt,
+    profile: profile,
+    baseElapsedSeconds: baseElapsedSeconds,
+    species: species,
+    unconfirmedSpeciesIds: unconfirmedSpeciesIds,
+    speciesNames: speciesNames,
+    packNames: packNames,
+    units: units,
+    diveReason: diveReason,
+    speciesReason: speciesReason,
+    diverTracks: [for (final t in diverTracks) t.copyWith(path: const [])],
+    diverMarks: diverMarks,
+    diverReason: diverReason,
+    scannedMs: scannedMs,
+    videoMs: videoMs,
+  );
+
   /// How much of a video its scan has covered, when it has not covered it
   /// all: labels are drawn only there.
   final int? scannedMs;
