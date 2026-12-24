@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 
 /// Types of markers that can be displayed on the dive profile
 enum ProfileMarkerType {
@@ -17,7 +18,7 @@ class ProfileMarker {
   final ProfileMarkerType type;
   final String? tankId; // for pressure markers
   final String? tankName; // display name
-  final int tankIndex; // for color coding (0-based)
+  final int tankIndex; // place in gas order (0-based), for number and color
   final double? value; // threshold value or depth value
 
   const ProfileMarker({
@@ -163,16 +164,26 @@ class ProfileMarkersService {
       return markers;
     }
 
+    // Each cylinder's place as the dive page lists the whole dive, so "T2" is
+    // its Cylinder 2 (issue #5806), whichever cylinders have no pressures.
+    final placeOf = {
+      for (final (index, tank) in tanks.inGasOrder.indexed) tank.id: index,
+    };
+
     // Check if we have per-tank pressure data
     final hasMultiTankData = tankPressures != null && tankPressures.isNotEmpty;
 
     if (!hasMultiTankData) {
       // No time-series pressure data - estimate based on linear consumption
-      return _estimatePressureMarkersLinear(profile, tanksWithPressure);
+      return _estimatePressureMarkersLinear(
+        profile,
+        tanksWithPressure,
+        placeOf,
+      );
     }
 
-    for (var tankIndex = 0; tankIndex < tanksWithPressure.length; tankIndex++) {
-      final tank = tanksWithPressure[tankIndex];
+    for (final tank in tanksWithPressure) {
+      final tankIndex = placeOf[tank.id]!;
       final startPressure = tank.startPressure!;
 
       // Calculate threshold values
@@ -340,11 +351,12 @@ class ProfileMarkersService {
   static List<ProfileMarker> _estimatePressureMarkersLinear(
     List<DiveProfilePoint> profile,
     List<DiveTank> tanks,
+    Map<String, int> placeOf,
   ) {
     final markers = <ProfileMarker>[];
 
-    for (var tankIndex = 0; tankIndex < tanks.length; tankIndex++) {
-      final tank = tanks[tankIndex];
+    for (final tank in tanks) {
+      final tankIndex = placeOf[tank.id]!;
       final startPressure = tank.startPressure;
 
       if (startPressure == null) continue;

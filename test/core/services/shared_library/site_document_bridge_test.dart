@@ -15,6 +15,7 @@ import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
+import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/tags/data/repositories/tag_repository.dart';
 import 'package:submersion/features/tags/domain/entities/tag.dart';
 
@@ -121,6 +122,80 @@ void main() {
     await bridge.apply(doc, libraryId: 'L', vocabularyDiverId: 'd1');
     final types = await SiteClassificationRepository().getTypesForSite('s1');
     expect(types.single.isBuiltIn, isTrue, reason: 'the built-in Reef');
+  });
+
+  group('expected animal groups (issue #5692)', () {
+    Future<List<Species>> applySpecies(List<Map<String, Object?>> list) async {
+      await bridge.apply(
+        SiteDocument(
+          id: 's1',
+          fields: {'name': 'Salt Pier', 'species': list},
+          clocks: allClocks(),
+        ),
+        libraryId: 'L',
+        vocabularyDiverId: 'd1',
+      );
+      final repository = SpeciesRepository();
+      return [
+        for (final entry in await repository.getExpectedSpeciesForSite('s1'))
+          (await repository.getSpeciesById(entry.speciesId))!,
+      ];
+    }
+
+    test('a shared site keeps a custom group a group', () async {
+      final repository = SpeciesRepository();
+      await SiteRepository().createSite(
+        const DiveSite(id: 's4', name: 'S', sharedLibraryId: 'L'),
+      );
+      final group = await repository.createSpecies(
+        commonName: 'Slipper Lobster',
+        category: SpeciesCategory.invertebrate,
+        isGroup: true,
+      );
+      final species = await repository.createSpecies(
+        commonName: 'Blue Dragon',
+        category: SpeciesCategory.invertebrate,
+      );
+      for (final entry in [group, species]) {
+        await repository.addExpectedSpecies(siteId: 's4', speciesId: entry.id);
+      }
+
+      final doc = await bridge.build(
+        's4',
+        const SharedSiteState(siteId: 's4', libraryId: 'L', clocks: {}),
+      );
+      final list = (doc.fields['species']! as List)
+          .cast<Map<String, Object?>>();
+      final byName = {for (final s in list) s['name']: s};
+      expect(byName['Slipper Lobster']!['isGroup'], isTrue);
+      // Absent on a species, so its document reads as it always has.
+      expect(byName['Blue Dragon']!.containsKey('isGroup'), isFalse);
+
+      // A member's device, which has neither.
+      await tearDownTestDatabase();
+      await setUpTestDatabase();
+      final applied = await applySpecies(list);
+      expect(
+        {for (final s in applied) s.commonName: s.isGroup},
+        {'Slipper Lobster': true, 'Blue Dragon': false},
+      );
+    });
+
+    test('a shared species with a scientific name skips a group '
+        'namesake', () async {
+      final group = await SpeciesRepository().createSpecies(
+        commonName: 'Dolphin',
+        category: SpeciesCategory.mammal,
+        isGroup: true,
+      );
+
+      final applied = await applySpecies([
+        {'name': 'Dolphin', 'scientificName': 'Coryphaena hippurus'},
+      ]);
+
+      expect(applied.single.id, isNot(group.id));
+      expect(applied.single.scientificName, 'Coryphaena hippurus');
+    });
   });
 
   test('apply with a field subset leaves other columns alone', () async {

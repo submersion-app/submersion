@@ -124,6 +124,9 @@ void main() {
       await expectLater(advertise(platform), failsQuietly);
       await pumpEventQueue();
       expect(changes, isEmpty);
+      // Nothing waits for the new connection, and what the daemon does before
+      // it listens is never announced to it.
+      await waitUntil(() async => fake.listening == 2);
 
       fake.silent = false;
       await fake.stopDaemon();

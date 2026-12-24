@@ -1205,6 +1205,9 @@ class UddfExportBuilders {
                           );
                         }
                         builder.element('category', nest: spec.category.name);
+                        // Whether the entry names a group of animals rather
+                        // than one species (issue #5692).
+                        builder.element('isgroup', nest: '${spec.isGroup}');
                         if (spec.taxonomyClass != null) {
                           builder.element(
                             'taxonomyclass',

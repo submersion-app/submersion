@@ -14,6 +14,7 @@ import 'package:submersion/features/dive_log/presentation/providers/profile_anal
 import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart_host.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
+import 'package:submersion/features/dive_planner/presentation/widgets/plan_tank_chip.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/plan_tank_list.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/segment_list.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_editor_pane.dart';
@@ -221,6 +222,49 @@ void main() {
 
     expect(find.byType(LoggedDiveDetailsCard), findsNothing);
     expect(find.byType(PlanTankList), findsOneWidget);
+  });
+
+  testWidgets('a logged dive lists its cylinders in gas order, and so does '
+      'what it carries on (issue #5806)', (tester) async {
+    await pumpPlan(tester, [
+      loggedDive(
+        'd42',
+        morning,
+        number: 42,
+        tanks: const [
+          DiveTank(id: 'rich', endPressure: 140, gasMix: GasMix(o2: 50)),
+          DiveTank(id: 'lean', endPressure: 90, order: 1),
+        ],
+      ),
+    ]);
+    await follow(tester, 'd42');
+    await tester.tap(find.byTooltip('Logged dive #42'));
+    await tester.pumpAndSettle();
+
+    expect(
+      [
+        for (final chip in tester.widgetList<PlanTankChip>(
+          find.descendant(
+            of: find.byType(LoggedDiveTanksCard),
+            matching: find.byType(PlanTankChip),
+          ),
+        ))
+          chip.tank.id,
+      ],
+      ['lean', 'rich'],
+    );
+    Offset carried(String pressure) => tester.getTopLeft(
+      find.descendant(
+        of: find.byKey(const Key('loggedDiveCarryCard')),
+        matching: find.text(pressure),
+      ),
+    );
+    final (first, second) = (carried('90 bar'), carried('140 bar'));
+    expect(
+      first.dy < second.dy || (first.dy == second.dy && first.dx < second.dx),
+      isTrue,
+      reason: '$first then $second',
+    );
   });
 
   testWidgets('a named logged dive goes by its name', (tester) async {

@@ -68,6 +68,15 @@ final _turtle = SeenSpecies(
   lastSeen: DateTime(2024, 6, 1),
 );
 
+/// A group of animals (issue #5692).
+SeenSpecies _group(
+  String id,
+  String name, {
+  SpeciesCategory category = SpeciesCategory.invertebrate,
+}) => _turtle.copyWith(
+  species: Species(id: id, commonName: name, category: category, isGroup: true),
+);
+
 GoRouter _router() => GoRouter(
   initialLocation: '/species',
   routes: [
@@ -292,6 +301,87 @@ void main() {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
   }
+
+  group('groups of animals (issue #5692)', () {
+    const section = ValueKey('species_groups_section');
+    const note = 'Not counted as species';
+    double top(WidgetTester tester, String text) =>
+        tester.getTopLeft(find.text(text)).dy;
+    void tall(WidgetTester tester) {
+      tester.view.physicalSize = const Size(390, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+    }
+
+    final lobster = _group('g1', 'Lobster');
+
+    testWidgets('groups sit after the species with their note', (tester) async {
+      tall(tester);
+      await _pumpPage(tester, [lobster, _whaleShark]);
+
+      expect(find.byKey(section), findsOneWidget);
+      expect(find.text(note), findsOneWidget);
+      expect(top(tester, 'Whale Shark'), lessThan(top(tester, 'Groups')));
+      expect(top(tester, 'Groups'), lessThan(top(tester, 'Lobster')));
+      expect(find.text('All 1'), findsOneWidget);
+    });
+
+    testWidgets('no group logged, no section', (tester) async {
+      tall(tester);
+      await _pumpPage(tester, [_whaleShark]);
+      expect(find.byKey(section), findsNothing);
+    });
+
+    testWidgets('only groups shows the section, and no 0 species', (
+      tester,
+    ) async {
+      tall(tester);
+      await _pumpPage(tester, [lobster]);
+
+      expect(find.byKey(section), findsOneWidget);
+      expect(find.text('Lobster'), findsOneWidget);
+      expect(find.text('No species match'), findsNothing);
+      expect(find.textContaining('0 species'), findsNothing);
+      expect(find.text('All'), findsOneWidget);
+      expect(find.text('Life list'), findsOneWidget);
+    });
+
+    testWidgets('a group only category keeps a chip without a number, and '
+        'narrows to its groups', (tester) async {
+      tall(tester);
+      await _pumpPage(tester, [lobster, _whaleShark]);
+
+      await tester.ensureVisible(find.text('Invertebrate'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Invertebrate'));
+      await tester.pumpAndSettle();
+      expect(find.text('Lobster'), findsOneWidget);
+      expect(find.text('Whale Shark'), findsNothing);
+
+      await tester.ensureVisible(find.text('Shark 1'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Shark 1'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(section), findsNothing);
+      expect(find.text('Whale Shark'), findsOneWidget);
+    });
+
+    testWidgets('grouped by year, groups stay in one last section', (
+      tester,
+    ) async {
+      tall(tester);
+      await _pumpPage(tester, [
+        lobster,
+        _whaleShark,
+        _turtle,
+      ], groupBy: SpeciesGroupBy.firstSeen);
+      expect(find.byKey(section), findsOneWidget);
+      expect(find.text('Lobster'), findsOneWidget);
+      expect(top(tester, 'Green Sea Turtle'), lessThan(top(tester, 'Groups')));
+      // The year heading counts its species alone.
+      expect(find.text('2 species'), findsOneWidget);
+    });
+  });
 
   testWidgets('tapping a species opens its detail page', (tester) async {
     phoneWidth(tester);

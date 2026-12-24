@@ -4218,6 +4218,9 @@ class UddfEntityImporter {
           category: category is SpeciesCategory ? category : null,
           taxonomyClass: text(entry['speciesTaxonomyClass']),
           description: text(entry['speciesDescription']),
+          isGroup: entry['speciesIsGroup'] is bool
+              ? entry['speciesIsGroup'] as bool
+              : null,
         );
         final amount = UddfSightingAmount.amountOf(entry);
         await repository.addSighting(

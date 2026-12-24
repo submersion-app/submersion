@@ -10,10 +10,16 @@ SeenSpecies seenEntry(
   int dives = 2,
   DateTime? first,
   DateTime? last,
+  bool isGroup = false,
 }) {
   final firstSeen = first ?? DateTime.utc(2024, 1, 1);
   return SeenSpecies(
-    species: Species(id: id, commonName: id, category: category),
+    species: Species(
+      id: id,
+      commonName: id,
+      category: category,
+      isGroup: isGroup,
+    ),
     totalSightings: dives,
     diveCount: dives,
     siteCount: 1,
