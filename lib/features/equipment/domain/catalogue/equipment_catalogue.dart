@@ -73,6 +73,16 @@ class EquipmentCatalogue {
   List<String> manufacturers(EquipmentType type) =>
       manufacturerKeys(type).keys.toList()..sort(compareTextForSort);
 
+  /// Every key a maker of any type goes by, for [namesMaker].
+  late final Set<String> _makerKeys = {
+    for (final entries in _byType.values)
+      for (final entry in entries) ...entry.makerKeys,
+  };
+
+  /// Whether [brand] is a maker the catalogue knows, by name or alias,
+  /// whatever types it has records of.
+  bool namesMaker(String brand) => _makerKeys.contains(catalogueNameKey(brand));
+
   /// Each maker with a record of [type], by its own spelling, with the
   /// normalised keys of that spelling and every alias it goes by.
   Map<String, Set<String>> manufacturerKeys(EquipmentType type) {
