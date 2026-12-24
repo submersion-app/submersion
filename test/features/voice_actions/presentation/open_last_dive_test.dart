@@ -64,10 +64,21 @@ void main() {
     expect(find.byType(TextField), findsOneWidget);
   });
 
-  testWidgets('with no dives the dive list opens', (tester) async {
+  // A new diver may ask while their first dives download.
+  testWidgets('with no dives the dive list opens on top as well, once', (
+    tester,
+  ) async {
     final router = await pumpApp(tester);
-    await openLastDive(router: router, lastDive: () async => null);
+    await tester.enterText(find.byType(TextField), 'half a note');
+    for (var i = 0; i < 2; i++) {
+      await openLastDive(router: router, lastDive: () async => null);
+      await tester.pumpAndSettle();
+      expect(find.text('dive list'), findsOneWidget);
+    }
+
+    expect(router.canPop(), isTrue);
+    router.pop();
     await tester.pumpAndSettle();
-    expect(find.text('dive list'), findsOneWidget);
+    expect(find.text('half a note'), findsOneWidget);
   });
 }
