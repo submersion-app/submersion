@@ -151,7 +151,7 @@ extension TableBackstopsFromV217 on AppDatabase {
 
     // v462 backstop: found divers not to be asked about (synced,
     // idempotent, issue #5887).
-    await _assertMediaDiverDismissalSchema();
+    await _assertMediaDiverDismissalVideoPosition();
 
     // v336 backstop: trip_checklists and the checklist_id backfill+drop of
     // trip_id on trip_checklist_sections/trip_checklist_items (idempotent;

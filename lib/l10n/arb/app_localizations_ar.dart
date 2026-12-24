@@ -10386,6 +10386,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا تنقص الظروف في أي من الغطسات المحددة.';
 
   @override
+  String get diveLog_fetchConditions_noneLocated =>
+      'الغطسات التي تنقصها الظروف ليس لها إحداثيات موقع غوص ولا موضع GPS.';
+
+  @override
   String get diveLog_fetchConditions_noneLocatedSelected =>
       'الغطسات المحددة التي تنقصها الظروف ليس لها إحداثيات موقع غوص ولا موضع GPS.';
 
@@ -63130,6 +63134,20 @@ class AppLocalizationsAr extends AppLocalizations {
       few: '$count منها غير موجودة على هذا الجهاز.',
       two: 'اثنان منها غير موجودين على هذا الجهاز.',
       one: 'واحد منها غير موجود على هذا الجهاز.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count منها تُفحص بحثًا عن الغواصين فقط.',
+      many: '$count منها تُفحص بحثًا عن الغواصين فقط.',
+      few: '$count منها تُفحص بحثًا عن الغواصين فقط.',
+      two: 'اثنان منها يُفحصان بحثًا عن الغواصين فقط.',
+      one: 'واحد منها يُفحص بحثًا عن الغواصين فقط.',
     );
     return '$_temp0';
   }
