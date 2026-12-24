@@ -145,3 +145,12 @@ swiftc -o "$BUILD_DIR/read_poll_policy_tests" \
     Tests/ReadPollPolicyTests/main.swift
 
 "$BUILD_DIR/read_poll_policy_tests"
+
+# Log link per engine (issue #6088). A background task runs on a Flutter
+# engine of its own in the same process, and registering plugins on it must
+# not take the app's native log lines away.
+swiftc -o "$BUILD_DIR/native_logger_tests" \
+    Sources/LibDCDarwin/NativeLogger.swift \
+    Tests/NativeLoggerTests/main.swift
+
+"$BUILD_DIR/native_logger_tests"

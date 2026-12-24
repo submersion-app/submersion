@@ -71,9 +71,11 @@ TripDates? tripDatesOf(Trip trip) => switch ((trip.startDate, trip.endDate)) {
 };
 
 /// When the diver flies home, as wall-clock-as-UTC ([tripReturnFlightAt]).
+/// The itinerary shows it, and sets it, on its day (issue #5837).
 final tripReturnFlightField = EditField<Trip, DateTime?>(
   id: 'returnFlightAt',
   cardId: _header,
+  alsoShownOn: {TripCardId.itineraryDays.name},
   read: (t) => t.returnFlightAt,
   write: (t, v) => t.copyWith(returnFlightAt: v),
 );

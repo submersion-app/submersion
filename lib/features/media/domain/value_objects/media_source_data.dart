@@ -207,10 +207,16 @@ class UnavailableData extends MediaSourceData {
   /// 6.3). The viewer offers full access or the selection sheet for it.
   final bool limitedAccess;
 
+  /// With [UnavailableKind.accessDenied] only: a linked file refused to open
+  /// (issue #5589), rather than the photo library. The way to put it right
+  /// is a different one, so the placeholder says which.
+  final bool deniedFile;
+
   const UnavailableData({
     required this.kind,
     this.userMessage,
     this.originDeviceLabel,
     this.limitedAccess = false,
+    this.deniedFile = false,
   });
 }

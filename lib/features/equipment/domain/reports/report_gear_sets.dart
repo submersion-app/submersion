@@ -17,14 +17,15 @@ bool isOwnedNow(EquipmentItem item, String? diverId) =>
     isOwnedByDiver(item, diverId) && isServiceable(item);
 
 /// The service report's "All gear". The caller has already narrowed the list
-/// to what the diver can see, so shared gear stays: the diver dives it.
+/// to what the diver can see, so shared gear stays: the diver dives it. A
+/// rental (issue #5838) is dived too, but is not the diver's to service.
 bool isServiceable(EquipmentItem item) =>
-    item.isFitted && item.status != EquipmentStatus.lost;
+    item.isMaintained && item.status != EquipmentStatus.lost;
 
 /// Cost of ownership: sold and retired gear still cost that money, and
-/// wishlist gear never did.
+/// wishlist gear never did. Nor did a rental, which was never bought.
 bool isEverOwned(EquipmentItem item, String? diverId) =>
-    isOwnedByDiver(item, diverId) && !item.isWanted;
+    isOwnedByDiver(item, diverId) && !item.isWanted && !item.isRental;
 
 /// Idle gear: a spare is meant to sit on the shelf.
 bool isIdleCandidate(EquipmentItem item, String? diverId) =>

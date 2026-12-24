@@ -24,13 +24,50 @@ extension BackupServicePruning on BackupService {
   /// device has pinned keeps that copy. With "count backups from all
   /// devices" on for this folder, the whole folder is then pruned to
   /// [keepCount] as well (issue #3503). Neither step can fail the prune.
-  Future<void> pruneOldBackups(int keepCount) => _oneAtATime(
-    () => _pruneRecords(
-      previewOwnRetention(keepCount),
+  ///
+  /// With [chosenFolderUnreachable] the backups in the chosen folder are left
+  /// alone, as [_prunableNow] says.
+  Future<void> pruneOldBackups(
+    int keepCount, {
+    bool chosenFolderUnreachable = false,
+  }) => _oneAtATime(
+    () async => _pruneRecords(
+      await _prunableNow(
+        keepCount,
+        chosenFolderUnreachable: chosenFolderUnreachable,
+      ),
       keepCount: keepCount,
       allowAcrossDevices: true,
     ),
   );
+
+  /// [previewOwnRetention], less what this run cannot delete. With
+  /// [chosenFolderUnreachable] (issue #6088) only the app's own folder can be
+  /// read: every file outside it looks gone, so pruning its backup would drop
+  /// the entry and leave the file behind for good. They wait for a run that
+  /// can open the folder.
+  Future<List<BackupRecord>> _prunableNow(
+    int keepCount, {
+    required bool chosenFolderUnreachable,
+  }) async {
+    final pruned = previewOwnRetention(keepCount);
+    if (!chosenFolderUnreachable) return pruned;
+    final ownFolder = await BackupService.defaultBackupsDirectoryPath();
+    final reachable = <BackupRecord>[];
+    for (final record in pruned) {
+      final ref = record.localPath;
+      if (ref == null ||
+          p.isWithin(ownFolder, ref) ||
+          await _relocatedIntoDefaultFolder(ref) != null) {
+        reachable.add(record);
+      }
+    }
+    final held = pruned.length - reachable.length;
+    if (held > 0) {
+      _log.info('Kept $held old backups in the folder this run cannot open');
+    }
+    return reachable;
+  }
 
   /// Runs [prune] once every prune of this device's history started before
   /// it in this isolate has ended, so a backup's prune, a lower Keep number
@@ -163,9 +200,12 @@ extension BackupServicePruning on BackupService {
         // Saved per record, not once at the end: [_deleteLocalCopy] reads the
         // history to see who else uses a path, and a worker stopped mid-way
         // leaves no record pointing at a file it deleted.
-        final cloudOnly = record.withoutLocalCopy();
-        await _preferences.updateRecord(cloudOnly);
-        remaining.add(cloudOnly);
+        final cloudOnly = await _preferences.changeRecord(
+          record.id,
+          (stored) => stored.withoutLocalCopy(),
+        );
+        // Null when it was deleted meanwhile, its cloud copy included.
+        if (cloudOnly != null) remaining.add(cloudOnly);
       } catch (e, st) {
         // Best-effort, as below: a backup this platform refuses to delete
         // stays in history and is retried on every future prune.
@@ -184,26 +224,33 @@ extension BackupServicePruning on BackupService {
   /// document URI), if it has one and no other record in the history uses
   /// it: backup filenames are only second-precise, so two backups made in
   /// the same second share one path, and the one kept must keep its file.
+  ///
+  /// A file iOS moved with the app's folder is deleted where it is now: only
+  /// the Backups page repoints the history, and a scheduled backup prunes
+  /// without anyone opening it (issue #6088).
   Future<void> _deleteLocalCopy(BackupRecord record) async {
     final ref = record.localPath;
-    if (ref == null) return;
-    final shared = _preferences.getHistory().any(
-      (r) => r.id != record.id && r.localPath == ref,
-    );
-    if (shared) {
-      _log.info('Kept local file another backup still uses: $ref');
-      return;
-    }
+    if (ref == null || _keptForAnother(record, ref)) return;
     if (isSafRef(ref)) {
       await _safPort.delete(ref);
       _log.info('Deleted SAF backup: $ref');
-    } else {
-      final file = File(ref);
-      if (await file.exists()) {
-        await file.delete();
-        _log.info('Deleted local file: $ref');
-      }
+      return;
     }
+    final path = await File(ref).exists()
+        ? ref
+        : await _relocatedIntoDefaultFolder(ref);
+    if (path == null || (path != ref && _keptForAnother(record, path))) return;
+    await File(path).delete();
+    _log.info('Deleted local file: $path');
+  }
+
+  /// Whether another record than [record] has its file at [ref].
+  bool _keptForAnother(BackupRecord record, String ref) {
+    final shared = _preferences.getHistory().any(
+      (r) => r.id != record.id && r.localPath == ref,
+    );
+    if (shared) _log.info('Kept local file another backup still uses: $ref');
+    return shared;
   }
 
   /// [pruneOldBackups] for this device's own history: deletes [toDelete],

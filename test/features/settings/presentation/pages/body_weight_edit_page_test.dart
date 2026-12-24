@@ -8,6 +8,8 @@ import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/divers/data/repositories/diver_weight_entry_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver_weight_entry.dart';
+import 'package:submersion/features/dive_import/domain/entities/health_body_measurement.dart';
+import 'package:submersion/features/divers/domain/entities/diver_health_measurement.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_weight_entry_providers.dart';
 import 'package:submersion/features/settings/presentation/pages/body_weight_edit_page.dart';
@@ -186,6 +188,56 @@ void main() {
 
     expect(find.text('Not recorded'), findsOneWidget);
     expect(await repository.getEntriesForDiver(diverId), isEmpty);
+  });
+
+  testWidgets('shows each imported Health measurement with its source', (
+    tester,
+  ) async {
+    final at = DateTime(2026, 6, 1);
+    final imported = [
+      for (final (type, value) in [
+        (HealthBodyMeasurementType.bodyMass, 80.0),
+        (HealthBodyMeasurementType.bodyFatPercentage, 22.5),
+        (HealthBodyMeasurementType.height, 180.0),
+        (HealthBodyMeasurementType.leanBodyMass, 65.0),
+      ])
+        DiverHealthMeasurement(
+          id: type.name,
+          diverId: diverId,
+          type: type,
+          value: value,
+          canonicalUnit: type == HealthBodyMeasurementType.bodyFatPercentage
+              ? '%'
+              : 'kg',
+          sourceUnit: 'Apple Health',
+          measuredAt: at,
+          endedAt: at,
+          sourceId: type.name,
+          sourceName: 'Apple Watch',
+          sourceDeviceId: 'watch',
+          createdAt: at,
+          updatedAt: at,
+        ),
+    ];
+    final base = await getBaseOverrides();
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          ...base,
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => diverId),
+          diverHealthMeasurementsProvider.overrideWith((ref) async => imported),
+        ],
+        child: const BodyWeightEditPage(),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Apple Health measurements'), findsOneWidget);
+    expect(find.text('Weight: 80.0 kg'), findsOneWidget);
+    expect(find.text('Body fat: 22.5%'), findsOneWidget);
+    expect(find.text('Height: 180 cm'), findsOneWidget);
+    expect(find.text('Lean body mass: 65.0 kg'), findsOneWidget);
+    expect(find.textContaining('Source: Apple Watch'), findsNWidgets(4));
   });
 
   testWidgets(

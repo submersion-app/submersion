@@ -127,6 +127,7 @@ void main() {
             type: 'courseRequirementDives',
             table: db.courseRequirementDives.actualTableName,
           ),
+          (type: 'tripCostDives', table: db.tripCostDives.actualTableName),
           (type: 'serviceRecords', table: db.serviceRecords.actualTableName),
           (type: 'diveCenters', table: db.diveCenters.actualTableName),
           (type: 'trips', table: db.trips.actualTableName),

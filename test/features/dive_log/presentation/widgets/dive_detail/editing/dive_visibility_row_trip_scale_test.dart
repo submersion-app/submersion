@@ -17,6 +17,8 @@ import 'package:submersion/shared/widgets/record_editing/record_edit_controller.
 
 import '../../../../../../helpers/mock_providers.dart';
 import '../../../../../../helpers/test_database.dart';
+import 'package:submersion/shared/widgets/forms/enum_picker_row.dart';
+import '../../../../../../helpers/picker_row_tester.dart';
 
 /// The visibility row reads on the dive's trip scale (issue #5543) and
 /// says which scale is in use and where it comes from.
@@ -55,14 +57,21 @@ void main() {
     'Cozumel',
     preset: VisibilityScalePreset.tropical,
   );
+  // A side trip whose stored row is still being read: until then nothing
+  // says which scale it inherits.
+  final loading = trip('loading', 'Ras Mohammed', parent: 'red');
   final trips = {
     for (final t in [redSea, dahab, quarry]) t.id: t,
   };
 
   Future<RecordEditController<Dive>> pumpRow(
     WidgetTester tester,
-    Dive dive,
-  ) async {
+    Dive dive, {
+    ValueNotifier<Key>? rowKey,
+    Future<Trip?>? loadingRead,
+  }) async {
+    final key = rowKey ?? ValueNotifier<Key>(const ValueKey('row'));
+    if (rowKey == null) addTearDown(key.dispose);
     final overrides = await getBaseOverrides(
       settingsNotifier: MockSettingsNotifier(
         const AppSettings(
@@ -84,6 +93,9 @@ void main() {
           tripByIdProvider(
             pending.id,
           ).overrideWith((ref) => Completer<Trip?>().future),
+          tripByIdProvider(
+            loading.id,
+          ).overrideWith((ref) => loadingRead ?? Completer<Trip?>().future),
           // Stored without the scale the sitting's copy still carries.
           tripByIdProvider(stale.id).overrideWith(
             (ref) async => stale.copyWith(visibilityScalePreset: null),
@@ -96,7 +108,11 @@ void main() {
           home: Scaffold(
             body: RecordEditScope<Dive>(
               controller: controller,
-              child: DiveVisibilityRow(session: controller.session!),
+              child: ValueListenableBuilder<Key>(
+                valueListenable: key,
+                builder: (context, key, _) =>
+                    DiveVisibilityRow(key: key, session: controller.session!),
+              ),
             ),
           ),
         ),
@@ -124,8 +140,11 @@ void main() {
 
     await tester.tap(find.text(l.diveLog_edit_visibility_modeRange));
     await tester.pump();
-    await tester.tap(find.text(l.enum_visibilityBand_good));
-    await tester.pump();
+    await pickFromRow(
+      tester,
+      find.byType(EnumPickerRow<VisibilityBand>),
+      l.enum_visibilityBand_good,
+    );
 
     expect(
       controller.session!.valueOf(diveVisibilityField).range,
@@ -150,8 +169,11 @@ void main() {
     expect(find.text(l.diveLog_visibility_scaleOwn(cold())), findsOne);
     await tester.tap(find.text(l.diveLog_edit_visibility_modeRange));
     await tester.pump();
-    await tester.tap(find.text(l.enum_visibilityBand_good));
-    await tester.pump();
+    await pickFromRow(
+      tester,
+      find.byType(EnumPickerRow<VisibilityBand>),
+      l.enum_visibilityBand_good,
+    );
     expect(
       controller.session!.valueOf(diveVisibilityField).range,
       VisibilityScale.coldWater.rangeFor(VisibilityBand.good),
@@ -168,7 +190,7 @@ void main() {
     );
   });
 
-  testWidgets('a range stored on the trip scale selects its chip', (
+  testWidgets('a range stored on the trip scale shows its band', (
     tester,
   ) async {
     final good = VisibilityScale.tropical.rangeFor(VisibilityBand.good);
@@ -179,10 +201,10 @@ void main() {
         visibilityMaxMeters: good.maxM,
       ),
     );
-    final chip = tester.widget<ChoiceChip>(
-      find.widgetWithText(ChoiceChip, l.enum_visibilityBand_good),
+    final row = tester.widget<EnumPickerRow<VisibilityBand>>(
+      find.byType(EnumPickerRow<VisibilityBand>),
     );
-    expect(chip.selected, isTrue);
+    expect(row.value, VisibilityBand.good);
     expect(good, isA<VisibilityRange>());
   });
 
@@ -196,13 +218,57 @@ void main() {
     expect(find.text(l.diveLog_visibility_scaleFromTrip(tropical())), findsOne);
     await tester.tap(find.text(l.diveLog_edit_visibility_modeRange));
     await tester.pump();
-    await tester.tap(find.text(l.enum_visibilityBand_good));
-    await tester.pump();
+    await pickFromRow(
+      tester,
+      find.byType(EnumPickerRow<VisibilityBand>),
+      l.enum_visibilityBand_good,
+    );
     expect(
       controller.session!.valueOf(diveVisibilityField).range,
       VisibilityScale.tropical.rangeFor(VisibilityBand.good),
     );
   });
+
+  // A window resized past the two-column breakpoint gives the card a new row
+  // under the open sheet, which still answers to the old one.
+  testWidgets(
+    'a band picked after the row is replaced reads the scale of now',
+    (tester) async {
+      final rowKey = ValueNotifier<Key>(const ValueKey('narrow'));
+      addTearDown(rowKey.dispose);
+      final read = Completer<Trip?>();
+      final controller = await pumpRow(
+        tester,
+        diveOn(loading),
+        rowKey: rowKey,
+        loadingRead: read.future,
+      );
+      expect(find.text(l.diveLog_visibility_scaleOwn(cold())), findsOne);
+      await tester.tap(find.text(l.diveLog_edit_visibility_modeRange));
+      await tester.pump();
+      await openPickerSheet(tester, find.byType(EnumPickerRow<VisibilityBand>));
+
+      rowKey.value = const ValueKey('wide');
+      await tester.pump();
+      read.complete(loading);
+      await tester.pumpAndSettle();
+      expect(
+        find.text(
+          l.diveLog_visibility_scaleFromParentTrip(tropical(), 'Red Sea'),
+        ),
+        findsOne,
+      );
+      await tester.tap(
+        find.widgetWithText(ListTile, l.enum_visibilityBand_good),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        controller.session!.valueOf(diveVisibilityField).range,
+        VisibilityScale.tropical.rangeFor(VisibilityBand.good),
+      );
+    },
+  );
 
   testWidgets('a stored trip with no scale wins over a stale picked copy', (
     tester,

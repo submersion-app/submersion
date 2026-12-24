@@ -41,6 +41,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show TurnPressureRule;
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric.dart';
 import 'package:submersion/features/dive_log/presentation/profile_colors/profile_metric_color_overrides.dart';
+import 'package:submersion/features/pre_dive/domain/checklist_recheck_pause.dart';
 import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
@@ -256,6 +257,7 @@ class SettingsKeys {
   static const String overlayExportFace = 'overlay_export_face';
   static const String overlayExportProfile = 'overlay_export_profile';
   static const String overlayExportSpecies = 'overlay_export_species';
+  static const String overlayExportDivers = 'overlay_export_divers';
   static const String overlayExportSize = 'overlay_export_size';
   static const String overlayExportResolution = 'overlay_export_resolution';
   static const String overlayExportFaceX = 'overlay_export_face_x';
@@ -595,6 +597,10 @@ class AppSettings implements UnitFormatterSettings {
   /// trend charts (issue #3251).
   final TrendGapThreshold trendGapThreshold;
 
+  /// How long a strict-order checklist run may sit before the diver is asked
+  /// to confirm the last ticked step (issue #6075).
+  final ChecklistRecheckPause checklistRecheckPause;
+
   /// The statuses the Equipment list shows with no filter set (issue
   /// #2628). Never empty.
   final Set<EquipmentStatus> equipmentDefaultStatuses;
@@ -780,6 +786,10 @@ class AppSettings implements UnitFormatterSettings {
 
   /// The flags of each trip's countries (issue #5001).
   final bool showTripCountryFlags;
+
+  /// Whether a trip with no chosen cover shows one of its own photos at the
+  /// top of its page (issue #6062).
+  final bool autoTripCover;
 
   /// A flag beside each dive center's location (issue #5333).
   final bool showDiveCenterCountryFlags;
@@ -1176,6 +1186,7 @@ class AppSettings implements UnitFormatterSettings {
     this.conditionDisabledRules = const {},
     this.insightsMutedObservationRules = const {},
     this.trendGapThreshold = TrendGapThreshold.year1,
+    this.checklistRecheckPause = ChecklistRecheckPause.defaultValue,
     this.equipmentDefaultStatuses = factoryDefaultEquipmentStatuses,
     this.profileMetricColors = ProfileMetricColorOverrides.none,
     this.listArrangements = ListArrangements.none,
@@ -1231,6 +1242,7 @@ class AppSettings implements UnitFormatterSettings {
     this.showDiveCountryFlags = true,
     this.showBuddyCountryFlags = true,
     this.showTripCountryFlags = true,
+    this.autoTripCover = true,
     this.showDiveCenterCountryFlags = true,
     // Dive profile marker defaults
     this.showMaxDepthMarker = true,
@@ -1452,6 +1464,7 @@ class AppSettings implements UnitFormatterSettings {
     Set<String>? conditionDisabledRules,
     Set<String>? insightsMutedObservationRules,
     TrendGapThreshold? trendGapThreshold,
+    ChecklistRecheckPause? checklistRecheckPause,
     Set<EquipmentStatus>? equipmentDefaultStatuses,
     ProfileMetricColorOverrides? profileMetricColors,
     ListArrangements? listArrangements,
@@ -1508,6 +1521,7 @@ class AppSettings implements UnitFormatterSettings {
     bool? showDiveCountryFlags,
     bool? showBuddyCountryFlags,
     bool? showTripCountryFlags,
+    bool? autoTripCover,
     bool? showDiveCenterCountryFlags,
     bool? showMaxDepthMarker,
     bool? showPressureThresholdMarkers,
@@ -1725,6 +1739,8 @@ class AppSettings implements UnitFormatterSettings {
       insightsMutedObservationRules:
           insightsMutedObservationRules ?? this.insightsMutedObservationRules,
       trendGapThreshold: trendGapThreshold ?? this.trendGapThreshold,
+      checklistRecheckPause:
+          checklistRecheckPause ?? this.checklistRecheckPause,
       equipmentDefaultStatuses:
           equipmentDefaultStatuses ?? this.equipmentDefaultStatuses,
       profileMetricColors: profileMetricColors ?? this.profileMetricColors,
@@ -1797,6 +1813,7 @@ class AppSettings implements UnitFormatterSettings {
       showBuddyCountryFlags:
           showBuddyCountryFlags ?? this.showBuddyCountryFlags,
       showTripCountryFlags: showTripCountryFlags ?? this.showTripCountryFlags,
+      autoTripCover: autoTripCover ?? this.autoTripCover,
       showDiveCenterCountryFlags:
           showDiveCenterCountryFlags ?? this.showDiveCenterCountryFlags,
       showMaxDepthMarker: showMaxDepthMarker ?? this.showMaxDepthMarker,
@@ -3580,6 +3597,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   Future<void> setTrendGapThreshold(TrendGapThreshold value) =>
       _update((s) => s.copyWith(trendGapThreshold: value));
 
+  Future<void> setChecklistRecheckPause(ChecklistRecheckPause value) =>
+      _update((s) => s.copyWith(checklistRecheckPause: value));
+
   /// The default equipment view (issue #2628). An empty set is ignored:
   /// the default view always shows something.
   Future<void> setEquipmentDefaultStatuses(Set<EquipmentStatus> value) async {
@@ -3810,6 +3830,9 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
 
   Future<void> setShowTripCountryFlags(bool value) =>
       _update((s) => s.copyWith(showTripCountryFlags: value));
+
+  Future<void> setAutoTripCover(bool value) =>
+      _update((s) => s.copyWith(autoTripCover: value));
 
   Future<void> setShowDiveCenterCountryFlags(bool value) =>
       _update((s) => s.copyWith(showDiveCenterCountryFlags: value));
@@ -4626,6 +4649,12 @@ final showTripCountryFlagsProvider = Provider<bool>((ref) {
   return ref.watch(settingsProvider.select((s) => s.showTripCountryFlags));
 });
 
+/// Whether a trip with no chosen cover shows one of its own photos (issue
+/// #6062).
+final autoTripCoverProvider = Provider<bool>((ref) {
+  return ref.watch(settingsProvider.select((s) => s.autoTripCover));
+});
+
 /// Whether flags show on dive center rows and the dive center page (issue
 /// #5333).
 final showDiveCenterCountryFlagsProvider = Provider<bool>((ref) {
@@ -4770,6 +4799,11 @@ final defaultShowGasSwitchMarkersProvider = Provider<bool>((ref) {
 /// The active diver's gap threshold for every `DiveTrendChart`.
 final trendGapThresholdProvider = Provider<TrendGapThreshold>((ref) {
   return ref.watch(settingsProvider.select((s) => s.trendGapThreshold));
+});
+
+/// The active diver's pause length for the checklist re-check.
+final checklistRecheckPauseProvider = Provider<ChecklistRecheckPause>((ref) {
+  return ref.watch(settingsProvider.select((s) => s.checklistRecheckPause));
 });
 
 /// The diver's default equipment view (issue #2628).

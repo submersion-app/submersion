@@ -9,7 +9,7 @@ import 'package:submersion/features/buddies/domain/constants/buddy_field.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_with_dive_count.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
-import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_button.dart';
+import 'package:submersion/features/buddies/presentation/widgets/buddy_favorite_badge.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/selection/selection_checkbox_slot.dart';
@@ -126,31 +126,26 @@ class CompactBuddyListTile extends ConsumerWidget {
                   Row(
                     children: [
                       Expanded(
-                        child: title == null
-                            ? BuddyName.of(
-                                buddy,
-                                style: Theme.of(context).textTheme.bodyMedium
-                                    ?.copyWith(fontWeight: FontWeight.w600),
-                              )
-                            : Text(
-                                title,
-                                style: Theme.of(context).textTheme.bodyMedium
-                                    ?.copyWith(fontWeight: FontWeight.w600),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                        child: BuddyNameWithBadge(
+                          buddy: buddy,
+                          name: title == null
+                              ? BuddyName.of(
+                                  buddy,
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(fontWeight: FontWeight.w600),
+                                )
+                              : Text(
+                                  title,
+                                  style: Theme.of(context).textTheme.bodyMedium
+                                      ?.copyWith(fontWeight: FontWeight.w600),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                        ),
                       ),
                       const SizedBox(width: Spacing.s8),
                       stat(
                         resolveCardSlot(slots, 'stat1', BuddyField.diveCount),
-                      ),
-                      // The favorite (issue #1336), shown and tappable
-                      // whatever the bulk selection; saves at once.
-                      BuddyFavoriteButton(
-                        buddyId: buddy.id,
-                        isFavorite: buddy.isFavorite,
-                        iconSize: 18,
-                        unselectedColor: secondaryTextColor,
                       ),
                     ],
                   ),

@@ -1,6 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/features/dive_import/domain/entities/health_body_measurement.dart';
+import 'package:submersion/features/divers/data/repositories/diver_health_measurement_repository.dart';
+import 'package:submersion/features/divers/domain/entities/diver_health_measurement.dart';
 import 'package:submersion/features/divers/domain/entities/diver.dart';
 import 'package:submersion/features/divers/domain/entities/diver_weight_entry.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -67,6 +70,77 @@ void main() {
       entry('w1', DateTime(2026, 6, 1), heightCm: 170),
     ]);
     expect((await c.read(latestDiverWeightProvider.future))?.id, 'w2');
+  });
+
+  test('newer imported body mass becomes the effective weight', () async {
+    final measuredAt = DateTime(2026, 8, 1);
+    final imported = DiverHealthMeasurement(
+      id: 'health-weight',
+      diverId: 'diver-1',
+      type: HealthBodyMeasurementType.bodyMass,
+      value: 82,
+      canonicalUnit: 'kg',
+      sourceUnit: 'kg',
+      measuredAt: measuredAt,
+      endedAt: measuredAt,
+      sourceId: 'sample',
+      sourceName: 'Apple Watch',
+      sourceDeviceId: 'watch',
+      createdAt: measuredAt,
+      updatedAt: measuredAt,
+    );
+    final c = ProviderContainer(
+      overrides: [
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => 'diver-1'),
+        diverWeightEntriesProvider.overrideWith((ref) async => const []),
+        diverHealthMeasurementRepositoryProvider.overrideWithValue(
+          _FakeHealthRepository(imported),
+        ),
+      ],
+    );
+    addTearDown(c.dispose);
+
+    final result = await c.read(latestDiverWeightProvider.future);
+    expect(result?.id, 'health:health-weight');
+    expect(result?.weightKg, 82);
+    expect(result?.sourceName, 'Apple Watch');
+  });
+
+  test('imported height and body fat are selected independently', () async {
+    final at = DateTime(2026, 8, 1);
+    final c = ProviderContainer(
+      overrides: [
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => 'diver-1'),
+        diverWeightEntriesProvider.overrideWith((ref) async => const []),
+        diverHealthMeasurementRepositoryProvider.overrideWithValue(
+          _FakeHealthRepository(
+            null,
+            values: {
+              HealthBodyMeasurementType.height: _measurement(
+                HealthBodyMeasurementType.height,
+                180,
+                at,
+              ),
+              HealthBodyMeasurementType.bodyFatPercentage: _measurement(
+                HealthBodyMeasurementType.bodyFatPercentage,
+                22,
+                at,
+              ),
+              HealthBodyMeasurementType.leanBodyMass: _measurement(
+                HealthBodyMeasurementType.leanBodyMass,
+                65,
+                at,
+              ),
+            },
+          ),
+        ),
+      ],
+    );
+    addTearDown(c.dispose);
+
+    expect(await c.read(latestDiverHeightProvider.future), 180);
+    expect(await c.read(latestDiverBodyFatProvider.future), 22);
+    expect(await c.read(latestDiverLeanBodyMassProvider.future), 65);
   });
 
   group('body fat, sex and age (issue #4525)', () {
@@ -136,4 +210,43 @@ void main() {
       expect((await c.read(diverBodyProfileProvider.future)).ageYears, isNull);
     });
   });
+}
+
+DiverHealthMeasurement _measurement(
+  HealthBodyMeasurementType type,
+  double value,
+  DateTime at,
+) => DiverHealthMeasurement(
+  id: type.name,
+  diverId: 'diver-1',
+  type: type,
+  value: value,
+  canonicalUnit: type == HealthBodyMeasurementType.bodyFatPercentage
+      ? '%'
+      : 'kg',
+  sourceUnit: 'Apple Health',
+  measuredAt: at,
+  endedAt: at,
+  sourceId: type.name,
+  sourceName: 'Apple Watch',
+  sourceDeviceId: 'watch',
+  createdAt: at,
+  updatedAt: at,
+);
+
+class _FakeHealthRepository extends DiverHealthMeasurementRepository {
+  _FakeHealthRepository(this.bodyMass, {this.values = const {}});
+
+  final DiverHealthMeasurement? bodyMass;
+  final Map<HealthBodyMeasurementType, DiverHealthMeasurement> values;
+
+  @override
+  Stream<void> watchChanges() => const Stream<void>.empty();
+
+  @override
+  Future<DiverHealthMeasurement?> latest(
+    String diverId,
+    HealthBodyMeasurementType type,
+  ) async =>
+      type == HealthBodyMeasurementType.bodyMass ? bodyMass : values[type];
 }

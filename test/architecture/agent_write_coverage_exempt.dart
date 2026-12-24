@@ -66,6 +66,8 @@ final exempt = <String, String>{
       'a cache',
   'lib/features/species_id/data/repositories/diver_mark_repository.dart:*':
       'a cache',
+  'lib/features/species_id/data/repositories/diver_track_repository.dart:*':
+      'a cache',
   'lib/features/media/data/repositories/media_diver_dismissal_repository.dart:*':
       'which found divers not to ask about: the state of marks the app '
       'derives on a device with the model, which an agent never sees',
@@ -557,4 +559,12 @@ final exempt = <String, String>{
     method:
         'a deletion cascade step of deleteTrip and the profile delete, '
         'not a write of its own',
+  // Issue #6075.
+  for (final method in const [
+    'lib/features/pre_dive/data/repositories/pre_dive_session_repository.dart:recordReconfirmed',
+    'lib/features/pre_dive/data/repositories/pre_dive_session_repository.dart:recordRecheckFailed',
+  ])
+    method:
+        'a checklist re-check answer is the diver\'s own act at the unit; an '
+        'agent never answers for them',
 };

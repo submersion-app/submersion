@@ -10,6 +10,7 @@ import 'package:submersion/features/dive_import/data/services/health_export_runn
 import 'package:submersion/features/dive_import/data/services/health_export_scheduler.dart';
 import 'package:submersion/features/dive_import/data/services/health_export_sweep.dart';
 import 'package:submersion/features/dive_import/domain/services/health_import_service.dart';
+import 'package:submersion/features/dive_import/domain/entities/health_body_measurement.dart';
 import 'package:submersion/features/dive_import/presentation/health_auto_export.dart';
 import 'package:submersion/features/dive_import/presentation/providers/dive_import_providers.dart';
 import 'package:submersion/features/dive_import/presentation/providers/health_export_providers.dart';
@@ -41,6 +42,22 @@ class _Health extends Fake implements HealthImportService {
     asked.add('metrics');
     return completes;
   }
+
+  @override
+  Future<bool> requestBodyCompositionPermissions() async {
+    asked.add('bodyComposition');
+    return completes;
+  }
+
+  @override
+  Future<HealthPermissionStatus> permissionStatus() async =>
+      HealthPermissionStatus.granted;
+
+  @override
+  Future<List<HealthBodyMeasurement>> fetchBodyMeasurements({
+    required DateTime start,
+    required DateTime end,
+  }) async => const [];
 }
 
 /// The Apple Health switches (issue #637): iOS only, each asks Health for
@@ -163,6 +180,18 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(health.asked, ['metrics']);
+    expect(find.text('For: Alex'), findsOneWidget);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
+  testWidgets('turning on body composition imports the history', (
+    tester,
+  ) async {
+    final health = await pump(tester);
+
+    await tester.tap(find.text('Body composition from Apple Health'));
+    await tester.pumpAndSettle();
+
+    expect(health.asked, ['bodyComposition']);
     expect(find.text('For: Alex'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 

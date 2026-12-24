@@ -2,6 +2,9 @@ import 'package:flutter/widgets.dart';
 
 /// Maps the square crop viewport back into source-image pixel coordinates.
 ///
+/// The result is the part of the image inside the viewport, so it is square
+/// only while the image covers the viewport.
+///
 /// The crop is computed as GEOMETRY rather than by rasterizing the widget
 /// through a `RepaintBoundary`. Rasterizing would bake in the device pixel
 /// ratio, cap the output at whatever the viewport happened to render, and be
@@ -39,9 +42,10 @@ Rect cropRectInSourcePixels({
   final rawRight = bottomRight.dx * scaleX;
   final rawBottom = bottomRight.dy * scaleY;
 
-  // Clamp into the image. minScale is set to the cover scale at the call
-  // site, so a gap is not normally representable; this is a guard, not
-  // routine control flow.
+  // Clamp into the image. For an image stored square, minScale is the cover
+  // scale at the call site, so a gap is not normally representable. One that
+  // is not may be zoomed out past that, and the blank around it is left out
+  // here.
   final left = rawLeft.clamp(0.0, sourceSize.width);
   final top = rawTop.clamp(0.0, sourceSize.height);
   final right = rawRight.clamp(0.0, sourceSize.width);

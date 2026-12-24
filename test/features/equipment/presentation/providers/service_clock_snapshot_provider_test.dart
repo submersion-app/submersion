@@ -101,6 +101,32 @@ void main() {
     );
   });
 
+  // Issue #5838: the item page's overdue banner and its Service clocks card
+  // both read these verdicts, so a rental must have none.
+  test('a rental keeps its clocks stored and has no verdict on any', () async {
+    const reg = EquipmentItem(
+      id: 'reg',
+      name: 'Shop regulator',
+      type: EquipmentType.regulator,
+    );
+    await create(reg);
+    await ServiceScheduleRepository().createSchedule(
+      clock('s1', 'reg', 'k-annual'),
+    );
+    await EquipmentRepository().updateEquipment(
+      reg.copyWith(status: EquipmentStatus.rental),
+    );
+    final c = await container();
+
+    final snapshot = (await c.read(
+      serviceClockSnapshotProvider('reg').future,
+    ))!;
+
+    expect(snapshot.schedules.map((s) => s.id), ['s1']);
+    expect(snapshot.statuses, isEmpty);
+    expect(await c.read(serviceClockStatusesProvider('reg').future), isEmpty);
+  });
+
   test('a transmitter\'s clocks are read, and a clock held beside them is '
       'evaluated over the same read', () async {
     const tx = EquipmentItem(
