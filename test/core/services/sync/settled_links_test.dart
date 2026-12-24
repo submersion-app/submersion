@@ -24,8 +24,8 @@ void main() {
     'tripDayWeather': 'the id is made from the trip and the day',
     'siteTypeDiveTypes': 'a removal is an edit of the row, not a delete',
     'viewConfigs': 'a layout is replaced, never removed by itself',
-    'equipmentAttributes': 'the id of a built-in one is made from its key',
-    'equipmentComponents': 'the merge does not settle two ids for a part',
+    'equipmentAttributes': 'its values are settled too (settledRowKeys)',
+    'equipmentComponents': 'its values are settled too (settledRowKeys)',
   };
 
   test('every synced link table with an id of its own is listed, by its '

@@ -33,6 +33,7 @@ import 'package:submersion/core/services/sync/held_media_store.dart';
 import 'package:submersion/core/services/sync/held_references.dart';
 import 'package:submersion/core/services/sync/legacy_wire_keys.dart';
 import 'package:submersion/core/services/sync/settled_links.dart';
+import 'package:submersion/core/services/sync/settled_rows.dart';
 import 'package:submersion/core/services/sync/sync_fact_groups.dart';
 import 'package:submersion/core/services/sync/sync_json_weight.dart';
 import 'package:submersion/core/services/sync/sync_record_overlay.dart';
@@ -6896,18 +6897,10 @@ class SyncDataSerializer {
             );
         return;
       case 'equipmentAttributes':
-        await _db
-            .into(_db.equipmentAttributes)
-            .insertOnConflictUpdate(
-              EquipmentAttributeRow.fromJson(data).toCompanion(false),
-            );
+        await _upsertRecordsApply(entityType, [data]);
         return;
       case 'equipmentComponents':
-        await _db
-            .into(_db.equipmentComponents)
-            .insertOnConflictUpdate(
-              EquipmentComponentRow.fromJson(data).toCompanion(false),
-            );
+        await _upsertRecordsApply(entityType, [data]);
         return;
       case 'cylinderPairings':
         await _db
@@ -8149,26 +8142,32 @@ class SyncDataSerializer {
         );
         return;
       case 'equipmentAttributes':
-        await _db.batch(
-          (b) => b.insertAllOnConflictUpdate(
-            _db.equipmentAttributes,
-            records
-                .map(
-                  (r) => EquipmentAttributeRow.fromJson(r).toCompanion(false),
-                )
-                .toList(),
+        await applySettlingRows(
+          _db,
+          _syncRepository,
+          entityType,
+          records,
+          table: _db.equipmentAttributes,
+          write: (rows) => _db.batch(
+            (b) => b.insertAllOnConflictUpdate(_db.equipmentAttributes, [
+              for (final row in rows)
+                EquipmentAttributeRow.fromJson(row).toCompanion(false),
+            ]),
           ),
         );
         return;
       case 'equipmentComponents':
-        await _db.batch(
-          (b) => b.insertAllOnConflictUpdate(
-            _db.equipmentComponents,
-            records
-                .map(
-                  (r) => EquipmentComponentRow.fromJson(r).toCompanion(false),
-                )
-                .toList(),
+        await applySettlingRows(
+          _db,
+          _syncRepository,
+          entityType,
+          records,
+          table: _db.equipmentComponents,
+          write: (rows) => _db.batch(
+            (b) => b.insertAllOnConflictUpdate(_db.equipmentComponents, [
+              for (final row in rows)
+                EquipmentComponentRow.fromJson(row).toCompanion(false),
+            ]),
           ),
         );
         return;
@@ -11954,12 +11953,28 @@ class SyncDataSerializer {
     return rows.map((r) => r.toJson()).toList();
   }
 
+  /// The rows of [entityType] waiting to be sent, whatever their clock. A row
+  /// [applySettlingRows] settled keeps the clock of the values it took, which
+  /// can lie below everything this device has published.
+  JoinedSelectStatement<HasResultSet, dynamic> _pendingIdsOf(
+    String entityType,
+  ) => _db.selectOnly(_db.syncRecords)
+    ..addColumns([_db.syncRecords.recordId])
+    ..where(
+      _db.syncRecords.entityType.equals(entityType) &
+          _db.syncRecords.syncStatus.equals('pending'),
+    );
+
   Future<List<Map<String, dynamic>>> _exportEquipmentAttributes(
     String? hlcSince,
   ) async {
     final query = _db.select(_db.equipmentAttributes);
     if (hlcSince != null) {
-      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+      query.where(
+        (t) =>
+            t.hlc.isBiggerThanValue(hlcSince) |
+            t.id.isInQuery(_pendingIdsOf('equipmentAttributes')),
+      );
     }
     final rows = await query.get();
     return rows.map((r) => r.toJson()).toList();
@@ -11970,7 +11985,11 @@ class SyncDataSerializer {
   ) async {
     final query = _db.select(_db.equipmentComponents);
     if (hlcSince != null) {
-      query.where((t) => t.hlc.isBiggerThanValue(hlcSince));
+      query.where(
+        (t) =>
+            t.hlc.isBiggerThanValue(hlcSince) |
+            t.id.isInQuery(_pendingIdsOf('equipmentComponents')),
+      );
     }
     final rows = await query.get();
     return rows.map((r) => r.toJson()).toList();
