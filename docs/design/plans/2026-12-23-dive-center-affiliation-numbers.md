@@ -12,7 +12,7 @@
 
 ## Global Constraints
 
-- Schema version 479, checked again against `main` and open PRs before the PR opens. Additive: the sync floor does not move, no backfill.
+- Schema version 495, checked again against `main` and open PRs before the PR opens. Additive: the sync floor does not move, no backfill.
 - `affiliations` is never rewritten, and "SDI/TDI" stays one choice.
 - A number is at most 40 characters. The page reads `SSI #810100`, or `SSI` with no number.
 - The list, table columns, map, filters and search do not show the number.
@@ -79,12 +79,12 @@ expect(center.affiliationLabel('PADI'), 'PADI');
 - Modify: `lib/features/agent_access/data/documents/site_documents.dart` (`affiliation_numbers`), `docs/developer/database.md`
 - Modify: `lib/features/settings/presentation/conflicts/catalogue/site_trip_fields.dart` (`affiliationNumbers`, `FieldKind.shortText`) and the ARB files (`settings_conflict_field_affiliationNumbers`, "Affiliation numbers")
 - Regenerate: Drift code, `flutter gen-l10n`, `dart run tool/generate_sql_column_notes.dart`
-- Test: `test/core/database/migration_v479_affiliation_numbers_test.dart`, and additions to `dive_center_repository_test.dart`, `center_table_editor_entity_test.dart`, `dive_center_edit_fields_test.dart` and `center_writes_test.dart`
+- Test: `test/core/database/migration_v495_affiliation_numbers_test.dart`, and additions to `dive_center_repository_test.dart`, `center_table_editor_entity_test.dart`, `dive_center_edit_fields_test.dart` and `center_writes_test.dart`
 
 **Interfaces:** consumes Task 1. Produces the SQL column `affiliation_numbers TEXT` and `_assertAffiliationNumbersColumn()`.
 
 - [ ] **Step 1: Write the failing tests**
-  - Migration, modelled on `migration_v313_dive_center_closed_test.dart`: 479 is in the ladder; a v465 center upgrades with `affiliation_numbers` null; a database stamped 479 without the column gets it back; the upgraded column matches a fresh one.
+  - Migration, modelled on `migration_v313_dive_center_closed_test.dart`: 495 is in the ladder; a v465 center upgrades with `affiliation_numbers` null; a database stamped 495 without the column gets it back; the upgraded column matches a fresh one.
   - Repository: create with `{'SSI': '#810100', 'GUE': '7'}` and affiliations `['SSI']` reads back `{'SSI': '810100'}`; an update to affiliations `['PADI']` reads back empty and stores SQL null; `searchDiveCenters` returns the numbers too.
   - Table editor: changing `phone` keeps `{'SSI': '810100'}`.
   - Edit fields: setting the name leaves `session.working.affiliationNumbers` unchanged.
@@ -153,5 +153,5 @@ expect(center.affiliationLabel('PADI'), 'PADI');
 
 - [ ] **Step 1:** Before Task 1 touches any code, take the before pictures of the editor and the page at phone and desktop width, with a throwaway golden test in `test/_pr_shots/` that is never committed. The dev app is not launched, because it shares its container with a synced log.
 - [ ] **Step 2:** After Task 5, take the after pictures the same way and look at each one, then delete the folder.
-- [ ] **Step 3:** Fetch `main`, check that 479 is still free there and in open PRs, and renumber if not.
+- [ ] **Step 3:** Fetch `main`, check that 495 is still free there and in open PRs, and renumber if not.
 - [ ] **Step 4:** `dart format .` and `flutter analyze`. Expected: no changes left unstaged and no issues.

@@ -21,7 +21,7 @@ class DiveCenter extends Equatable {
   final String? website;
   final List<String> affiliations; // PADI, SSI, etc.
 
-  /// The number each agency gives this center (v479, issue #5661), by its
+  /// The number each agency gives this center (v495, issue #5661), by its
   /// name in [affiliations]. An affiliation with no number has no entry.
   final Map<String, String> affiliationNumbers;
   final double? rating;

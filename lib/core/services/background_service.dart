@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -23,8 +24,8 @@ import 'package:submersion/features/backup/data/repositories/backup_preferences.
 import 'package:submersion/features/backup/data/services/backup_encryption_key_store.dart';
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
-import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
-import 'package:submersion/features/notifications/data/repositories/scheduled_notification_repository.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart'
+    show loadActiveDiverId;
 import 'package:submersion/features/notifications/data/services/notification_scheduler.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/demo_mode/data/demo_paths.dart';
@@ -214,7 +215,7 @@ void callbackDispatcher() {
       await NotificationService.instance.initialize();
 
       if (task == kNotificationRefreshTask) {
-        await _refreshNotifications(log);
+        await refreshNotifications(prefs: prefs, log: log);
       } else if (task == kBackupTask) {
         await runScheduledBackup(
           prefs: prefs,
@@ -238,28 +239,38 @@ void callbackDispatcher() {
   Workmanager().executeTask(flushingLogs(runTask));
 }
 
-Future<void> _refreshNotifications(LoggerService log) async {
+/// Schedules the active diver's reminders again, as the open app does, so
+/// those that came into range while it was closed are set.
+///
+/// [scheduler] is a seam for tests; production passes none.
+@visibleForTesting
+Future<void> refreshNotifications({
+  required SharedPreferences prefs,
+  required LoggerService log,
+  NotificationScheduler? scheduler,
+}) async {
   log.info('Refreshing notification schedule');
 
-  final settingsRepository = DiverSettingsRepository();
-  final equipmentRepository = EquipmentRepository();
-  final scheduledNotificationRepository = ScheduledNotificationRepository();
+  final diverId = await loadActiveDiverId(prefs);
+  if (diverId == null) {
+    log.info('No diver yet, skipping refresh');
+    return;
+  }
 
-  // Get the default diver's settings
-  // In background, we use the most recently active diver
-  final settings = await settingsRepository.getSettingsForDiver('default');
-  if (settings == null || !settings.notificationsEnabled) {
+  final settings = await DiverSettingsRepository().getSettingsForDiver(diverId);
+  if (settings == null) {
+    log.info('The active diver has no settings yet, skipping refresh');
+    return;
+  }
+  if (!settings.notificationsEnabled) {
     log.info('Notifications disabled, skipping refresh');
     return;
   }
 
-  final scheduler = NotificationScheduler(
-    notificationService: NotificationService.instance,
-    equipmentRepository: equipmentRepository,
-    scheduledNotificationRepository: scheduledNotificationRepository,
+  await (scheduler ?? NotificationScheduler()).scheduleAll(
+    settings: settings,
+    diverId: diverId,
   );
-
-  await scheduler.scheduleAll(settings: settings);
 }
 
 /// The [BackupService] the scheduled backup runs on.

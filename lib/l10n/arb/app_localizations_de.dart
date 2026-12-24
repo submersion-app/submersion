@@ -5895,6 +5895,99 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get preDive_recheck_title => 'Du warst eine Weile weg';
+
+  @override
+  String preDive_recheck_body(String elapsed) {
+    return 'Zuletzt abgehakt vor $elapsed:';
+  }
+
+  @override
+  String get preDive_recheck_question => 'Hast du diesen Schritt erledigt?';
+
+  @override
+  String get preDive_recheck_yes => 'Ja, erledigt';
+
+  @override
+  String get preDive_recheck_no => 'Nein, zurück zum Schritt';
+
+  @override
+  String preDive_runner_reconfirmedLine(String time, String elapsed) {
+    return 'Erneut bestätigt um $time nach $elapsed Pause';
+  }
+
+  @override
+  String preDive_runner_recheckFailedLine(String time) {
+    return 'Bei erneuter Prüfung nicht erledigt, $time';
+  }
+
+  @override
+  String get preDive_outOfRange_title => 'Außerhalb des erwarteten Bereichs';
+
+  @override
+  String preDive_outOfRange_between(
+    String label,
+    String value,
+    String min,
+    String max,
+  ) {
+    return '$label: Du hast $value eingegeben. Erwartet: $min bis $max.';
+  }
+
+  @override
+  String preDive_outOfRange_atLeast(String label, String value, String min) {
+    return '$label: Du hast $value eingegeben. Erwartet: mindestens $min.';
+  }
+
+  @override
+  String preDive_outOfRange_atMost(String label, String value, String max) {
+    return '$label: Du hast $value eingegeben. Erwartet: höchstens $max.';
+  }
+
+  @override
+  String get preDive_outOfRange_linearityLabel => 'Linearität';
+
+  @override
+  String get preDive_outOfRange_fix => 'Korrigieren';
+
+  @override
+  String get preDive_outOfRange_keep => 'Behalten und markieren';
+
+  @override
+  String get preDive_runner_valueRequired => 'Messwert eingeben';
+
+  @override
+  String preDive_outOfRange_percent(String value) {
+    return '$value %';
+  }
+
+  @override
+  String get preDive_runner_hideDone => 'Erledigte ausblenden';
+
+  @override
+  String preDive_runner_sectionCount(int resolved, int total) {
+    return '$resolved / $total';
+  }
+
+  @override
+  String get preDive_runner_allResolved => 'Alle Schritte sind bearbeitet.';
+
+  @override
+  String preDive_runner_expectedBetween(String min, String max) {
+    return 'Erwartet: $min bis $max';
+  }
+
+  @override
+  String preDive_runner_expectedAtLeast(String min) {
+    return 'Erwartet: mindestens $min';
+  }
+
+  @override
+  String preDive_runner_expectedAtMost(String max) {
+    return 'Erwartet: höchstens $max';
+  }
+
+  @override
   String get preDive_runner_locked => 'Diese Checkliste ist gesperrt';
 
   @override
@@ -6166,6 +6259,14 @@ class AppLocalizationsDe extends AppLocalizations {
   String preDive_sessions_abortedAt(String when) {
     return 'Abgebrochen $when';
   }
+
+  @override
+  String get settings_manage_checklistRecheck =>
+      'Nach einer Pause erneut prüfen';
+
+  @override
+  String get settings_manage_checklistRecheck_subtitle =>
+      'Für Checklisten mit fester Reihenfolge';
 
   @override
   String get settings_manage_preDiveChecklists =>
@@ -22782,6 +22883,14 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Videovorbereitung wurde angehalten, als Submersion in den Hintergrund wechselte. Teile erneut, um neu zu beginnen.';
 
   @override
+  String get media_share_browserNoStorage =>
+      'Dieses Browserfenster kann ein Video während des Herunterladens nicht zwischenspeichern. Versuche es in einem normalen (nicht privaten) Fenster.';
+
+  @override
+  String get media_share_browserNoRoom =>
+      'Im Browser ist nicht genug Speicherplatz frei, um dieses Video herunterzuladen.';
+
+  @override
   String get media_overlayExport_action => 'Mit Overlays exportieren';
 
   @override
@@ -30805,6 +30914,17 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get settings_conflict_field_startTimestamp =>
       'Beginnt bei (Zeit im Tauchgang)';
+
+  @override
+  String get settings_conflict_field_checklistRecheckMinutes =>
+      'Nach einer Pause erneut prüfen';
+
+  @override
+  String get settings_conflict_field_recheckFailedAt =>
+      'Bei erneuter Prüfung nicht erledigt';
+
+  @override
+  String get settings_conflict_field_reconfirmedAt => 'Erneut bestätigt';
 
   @override
   String get settings_conflict_field_startedAt => 'Begonnen';
@@ -39674,14 +39794,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get trips_visibilityScale_intro =>
-      'Wähle, welche gemessenen Sichtweiten bei den Tauchgängen dieser Reise als Ausgezeichnet, Gut, Mäßig oder Schlecht gelten. Beim Speichern kannst du bereits mit einem Chip bewertete Tauchgänge neu bewerten.';
+      'Wähle, welche gemessenen Sichtweiten bei den Tauchgängen dieser Reise als Ausgezeichnet, Gut, Mäßig oder Schlecht gelten. Beim Speichern kannst du bereits mit einem Sichtweiten-Bereich bewertete Tauchgänge neu bewerten.';
 
   @override
   String get trips_visibilityReRate_title => 'Sichtweite neu bewerten?';
 
   @override
   String get trips_visibilityReRate_body =>
-      'Einige Tauchgänge dieser Reise wurden mit einem Sichtweiten-Chip auf der alten Skala bewertet. Auf der neuen Skala neu bewerten?';
+      'Einige Tauchgänge dieser Reise wurden mit einem Sichtweiten-Bereich auf der alten Skala bewertet. Auf der neuen Skala neu bewerten?';
 
   @override
   String trips_visibilityReRate_line(
@@ -44343,6 +44463,20 @@ class AppLocalizationsDe extends AppLocalizations {
       'Tauchprofildiagramm standardmäßig über der Tabelle anzeigen';
 
   @override
+  String get settings_checklistRecheck_off => 'Aus';
+
+  @override
+  String settings_checklistRecheck_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Minuten',
+      one: '1 Minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get settings_appearance_trendGaps =>
       'Lücken in Trenddiagrammen zusammenfassen';
 
@@ -46762,6 +46896,10 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get media_unavailablePlaceholder_accessDenied =>
       'Kein Zugriff auf die Fotomediathek';
+
+  @override
+  String get media_unavailablePlaceholder_fileAccessDenied =>
+      'Kein Zugriff auf diese Datei';
 
   @override
   String get media_unavailablePlaceholder_limitedAccess =>
@@ -75691,4 +75829,87 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'USA';
+
+  @override
+  String get voiceActions_lastDive_today => 'Heute';
+
+  @override
+  String get voiceActions_lastDive_yesterday => 'Gestern';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vor $count Tagen',
+      one: 'Vor $count Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return 'Am $date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when bei $site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text, $detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Minuten',
+      one: '$count Minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text.';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Du hast dieses Jahr $count Tauchgänge erfasst.',
+      one: 'Du hast dieses Jahr $count Tauchgang erfasst.',
+      zero: 'Du hast dieses Jahr noch keine Tauchgänge erfasst.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => 'Du hast noch keine Tauchgänge erfasst.';
+
+  @override
+  String get voiceActions_locked =>
+      'Submersion ist gesperrt. Öffne die App, um deine Tauchgänge zu sehen.';
+
+  @override
+  String get voiceActions_demoMode =>
+      'Submersion zeigt gerade das Beispiel-Logbuch. Öffne die App, um deine Tauchgänge zu sehen.';
+
+  @override
+  String get voiceActions_unreadable =>
+      'Submersion kann dein Logbuch gerade nicht lesen. Öffne die App und versuche es erneut.';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'Siri kann kein Logbuch lesen, das in einem von dir gewählten Ordner liegt. Öffne die App, um deine Tauchgänge zu sehen.';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'Öffne Submersion einmal, um die Aktualisierung abzuschließen, und frag dann noch einmal.';
 }
