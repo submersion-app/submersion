@@ -15,7 +15,7 @@
 - The sheet opens on Dive Count when nothing is saved or the value is unknown.
 - Menu order: Dive Count, Name, Last Dive. Every option is stored as `<field>:descending`; for Name, `descending` is A to Z in this codebase.
 - No existing row is rewritten, and the minimum compatible schema version does not move.
-- Schema version 477, renumbered on merge if main has passed it.
+- Schema version 479, renumbered on merge if main has passed it.
 - New strings exist in `app_en.arb` and all 11 translations.
 - Styling comes from `docs/developer/ui-conventions.md`, never literals.
 - Run only the test files written or changed, by path.
@@ -38,19 +38,19 @@
 - Modify: `lib/features/settings/domain/list_arrangements.dart`, `lib/features/settings/data/repositories/list_arrangement_columns.dart`, `lib/features/settings/presentation/providers/list_arrangement_writes.dart`
 - Modify: `lib/features/settings/presentation/conflicts/catalogue/diver_settings_fields.dart`, `lib/l10n/arb/app_*.arb`
 - Modify: `lib/features/buddies/presentation/providers/buddy_providers.dart`
-- Test: `test/core/database/migration_v477_buddy_picker_sort_test.dart` (new), and the existing arrangement tests under `test/features/settings/`
+- Test: `test/core/database/migration_v479_buddy_picker_sort_test.dart` (new), and the existing arrangement tests under `test/features/settings/`
 
 **Interfaces:**
 - Produces: `DiverSettings.buddyPickerSort` (`buddy_picker_sort TEXT`, nullable), `ListArrangements.buddyPickerSort` (`String?`), `SettingsNotifier.setBuddyPickerSort(SortState<BuddySortField>)`, and `buddyPickerSortProvider` as a read-only `Provider<SortState<BuddySortField>>`.
 
 - [ ] **Step 1: Write the failing tests**
-  - Migration, shaped like `migration_v458_dive_detail_order_customised_test.dart`: 477 is in the ladder, the floor did not move, an upgrade from 476 adds the column reading null, `beforeOpen` heals a database at 477 without it, and a stored `lastDive:descending` survives both.
+  - Migration, shaped like `migration_v458_dive_detail_order_customised_test.dart`: 479 is in the ladder, the floor did not move, an upgrade from 478 adds the column reading null, `beforeOpen` heals a database at 479 without it, and a stored `lastDive:descending` survives both.
   - Repository round trip: `buddyPickerSort: 'lastDive:descending'` in `saved`.
   - Setter: after `setBuddyPickerSort(lastDive)`, `a.buddyPickerSort == 'lastDive:descending'` and `a.buddySort` is unchanged.
   - Provider: reads the saved value, ignores `buddySort`, gives `diveCount:descending` for null and for `'bogus:descending'`, and follows a diver switch.
   - Conflict label: `label('buddyPickerSort', 'lastDive:descending')` reads as the Last Dive label and direction.
 - [ ] **Step 2: Run them and see them fail**
-- [ ] **Step 3: Implement**, following every place `buddyListSort` appears. Add the column to `_valueColumns`, so the v477 rung calls `_assertListArrangementColumns()` and the existing backstop covers it. Conflict label in English: "Buddy picker sort".
+- [ ] **Step 3: Implement**, following every place `buddyListSort` appears. Add the column to `_valueColumns`, so the v479 rung calls `_assertListArrangementColumns()` and the existing backstop covers it. Conflict label in English: "Buddy picker sort".
 - [ ] **Step 4: Regenerate** Drift code, localizations and `tool/generate_sql_column_notes.dart`
 - [ ] **Step 5: Run the tests and see them pass**
 - [ ] **Step 6: Commit** `feat(buddies): save the buddy picker's sort per diver`
