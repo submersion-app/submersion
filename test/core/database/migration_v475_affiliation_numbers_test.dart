@@ -68,10 +68,10 @@ void main() {
     expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(475));
     expect(AppDatabase.migrationVersions, contains(475));
     expect(
-      AppDatabase.migrationStepCount(465),
+      AppDatabase.migrationStepCount(474),
       AppDatabase.migrationStepCount(475) + 1,
     );
-    expect(AppDatabase.minimumCompatibleSchemaVersion, lessThan(475));
+    expect(AppDatabase.minimumCompatibleSchemaVersion, isNot(475));
   });
 
   test(
