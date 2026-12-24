@@ -451,7 +451,8 @@ class UddfFullExportService {
     List<Course>? courses,
     // A backup's trips, dated or not (issue #5287).
     List<Trip>? trips,
-    // A backup's dive centers and their opening hours (issue #4667).
+    // A backup's dive centers, with their opening hours (issue #4667) and
+    // affiliation numbers (issue #5661).
     List<DiveCenter>? diveCenters,
     UddfExportOptions options = const UddfExportOptions(),
     // Read each run's heavy data through this instead of from [dives],

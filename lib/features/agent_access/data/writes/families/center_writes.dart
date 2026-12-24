@@ -238,6 +238,8 @@ class CenterWrites extends WritableEntry {
       affiliations: affiliations is String
           ? [for (final a in jsonDecode(affiliations) as List) '$a']
           : center.affiliations,
+      // Agents read the numbers but do not set them (issue #5661).
+      affiliationNumbers: center.affiliationNumbers,
       rating: kept('rating', center.rating),
       notes: v['notes'] as String? ?? center.notes,
       fillOpensAt: kept('fill_opens_at_min', center.fillOpensAt),

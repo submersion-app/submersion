@@ -11513,6 +11513,12 @@ abstract class AppLocalizations {
   /// **'Add Center'**
   String get diveCenters_action_addCenter;
 
+  /// Chip after the affiliation chips of a dive center: opens the list of every agency
+  ///
+  /// In en, this message translates to:
+  /// **'More agencies'**
+  String get diveCenters_action_moreAgencies;
+
   /// No description provided for @diveCenters_action_clearRating.
   ///
   /// In en, this message translates to:
@@ -11728,6 +11734,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Longitude'**
   String get diveCenters_field_longitude;
+
+  /// Label of an optional text field: the number a training agency gives this dive center, such as SSI center number
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} center number'**
+  String diveCenters_field_affiliationNumber(String agency);
 
   /// No description provided for @diveCenters_field_nameRequired.
   ///
@@ -116019,6 +116031,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any type'**
   String get equipment_typePicker_anyType;
+
+  /// Sync conflict field: the numbers agencies give a dive center, one for each of its affiliations
+  ///
+  /// In en, this message translates to:
+  /// **'Affiliation numbers'**
+  String get settings_conflict_field_affiliationNumbers;
 
   /// Sync conflict field: the date a dive center's price list was last checked
   ///

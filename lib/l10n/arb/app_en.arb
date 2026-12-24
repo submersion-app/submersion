@@ -4589,6 +4589,8 @@
   "diveCenters_accessibility_viewFullscreenMap": "View fullscreen map",
   "diveCenters_accessibility_viewSavedCenter": "View saved dive center {name}",
   "diveCenters_action_addCenter": "Add Center",
+  "diveCenters_action_moreAgencies": "More agencies",
+  "@diveCenters_action_moreAgencies": {"description": "Chip after the affiliation chips of a dive center: opens the list of every agency"},
   "diveCenters_action_clearRating": "Clear",
   "diveCenters_action_import": "Import",
   "diveCenters_action_importToMyCenters": "Import to My Centers",
@@ -4625,6 +4627,13 @@
   "diveCenters_field_country": "Country",
   "diveCenters_field_latitude": "Latitude",
   "diveCenters_field_longitude": "Longitude",
+  "diveCenters_field_affiliationNumber": "{agency} center number",
+  "@diveCenters_field_affiliationNumber": {
+    "description": "Label of an optional text field: the number a training agency gives this dive center, such as SSI center number",
+    "placeholders": {
+      "agency": {"type": "String"}
+    }
+  },
   "diveCenters_field_nameRequired": "Name *",
   "diveCenters_field_postalCode": "Postal Code",
   "diveCenters_field_rating": "Rating",
@@ -43150,6 +43159,8 @@
   "@equipment_typePicker_noMatches": {"description": "Shown in the equipment type picker when the search matches no type"},
   "equipment_typePicker_anyType": "Any type",
   "@equipment_typePicker_anyType": {"description": "Service type editor: shown in the Applies to field when no equipment type is chosen, meaning the service type applies to every type"},
+  "settings_conflict_field_affiliationNumbers": "Affiliation numbers",
+  "@settings_conflict_field_affiliationNumbers": {"description": "Sync conflict field: the numbers agencies give a dive center, one for each of its affiliations"},
   "settings_conflict_field_pricesAsOf": "Prices as of",
   "@settings_conflict_field_pricesAsOf": {"description": "Sync conflict field: the date a dive center's price list was last checked"},
   "settings_conflict_field_priceKind": "Price type",

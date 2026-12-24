@@ -393,7 +393,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 570;
+  static const int currentSchemaVersion = 590;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -644,7 +644,17 @@ class AppDatabase extends _$AppDatabase {
   /// are held until they update. Their own payloads still arrive here and
   /// decode cleanly: a missing flag keeps this device's, or is false for an
   /// entry new here.
-  static const int minimumCompatibleSchemaVersion = 540;
+  ///
+  /// Raised 540 -> 590 by the numbers agencies give a dive center (#5661):
+  /// v590 adds the synced column dive_centers.affiliation_numbers, where
+  /// null is no numbers. A peer below 590 drops them. Once that peer
+  /// upgrades, the column is null there, and its next edit of the center
+  /// publishes an explicit null, which the merge applies as a real value
+  /// (only an omitted key is refilled from the local row), erasing the
+  /// numbers on every device. Peers below 590 are held until they update.
+  /// Their own payloads still arrive here and decode cleanly: a missing key
+  /// keeps this device's numbers, or is none for a center new here.
+  static const int minimumCompatibleSchemaVersion = 590;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2282,6 +2292,10 @@ class AppDatabase extends _$AppDatabase {
     // from 474 as main passed it, last by #6110; numbered 570: main holds
     // 540, and open PRs have taken the numbers up to 560.
     570,
+    // v590: dive_centers.affiliation_numbers (issue #5661). A synced column,
+    // and the floor moves to it. Renumbered from 550 when #6087 passed it;
+    // numbered 590: main is at 570, and open PRs claim up to 580.
+    590,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

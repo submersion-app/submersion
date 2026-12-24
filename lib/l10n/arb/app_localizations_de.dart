@@ -7439,6 +7439,9 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveCenters_action_addCenter => 'Center hinzufügen';
 
   @override
+  String get diveCenters_action_moreAgencies => 'Weitere Verbände';
+
+  @override
   String get diveCenters_action_clearRating => 'Löschen';
 
   @override
@@ -7586,6 +7589,11 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get diveCenters_field_longitude => 'Längengrad';
+
+  @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return 'Centernummer bei $agency';
+  }
 
   @override
   String get diveCenters_field_nameRequired => 'Name *';
@@ -74528,6 +74536,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Alle Typen';
+
+  @override
+  String get settings_conflict_field_affiliationNumbers => 'Verbandsnummern';
 
   @override
   String get settings_conflict_field_pricesAsOf => 'Preise Stand';

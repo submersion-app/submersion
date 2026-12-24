@@ -7422,6 +7422,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveCenters_action_addCenter => 'Központ hozzáadása';
 
   @override
+  String get diveCenters_action_moreAgencies => 'További szervezetek';
+
+  @override
   String get diveCenters_action_clearRating => 'Törlés';
 
   @override
@@ -7568,6 +7571,11 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveCenters_field_longitude => 'Földrajzi hosszúság';
+
+  @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return 'Központ száma ($agency)';
+  }
 
   @override
   String get diveCenters_field_nameRequired => 'Név *';
@@ -74254,6 +74262,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Bármely típus';
+
+  @override
+  String get settings_conflict_field_affiliationNumbers => 'Tagsági számok';
 
   @override
   String get settings_conflict_field_pricesAsOf => 'Árak dátuma';
