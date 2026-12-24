@@ -1610,7 +1610,7 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
 
     return RefreshIndicator(
       onRefresh: AppHaptics.of(context).refreshing(() async {
-        ref.invalidate(sortedSitesWithCountsProvider);
+        _readSitesAgain();
       }),
       child: KeyboardListNavigator(
         keys: navStops.keys,
@@ -1653,6 +1653,8 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
         },
         child: ListView.builder(
           controller: _scrollController,
+          // Lets rows that all fit still be pulled to refresh.
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 80),
           itemCount: rows?.length ?? sites.length,
           itemBuilder: (context, index) {
@@ -1850,6 +1852,14 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
     );
   }
 
+  /// Reads the sites from the database again, and the ids an active filter
+  /// narrows them to. [sortedSitesWithCountsProvider] only narrows and sorts
+  /// what these two read, so invalidating it alone would reload nothing.
+  void _readSitesAgain() {
+    ref.invalidate(queryFilteredSiteIdsProvider);
+    ref.invalidate(sitesWithCountsProvider);
+  }
+
   Widget _buildErrorState(BuildContext context, Object error) {
     return Center(
       child: Column(
@@ -1862,7 +1872,7 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
           ),
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: () => ref.invalidate(sortedSitesWithCountsProvider),
+            onPressed: _readSitesAgain,
             child: Text(context.l10n.diveSites_list_error_retry),
           ),
         ],

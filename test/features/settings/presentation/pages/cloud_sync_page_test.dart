@@ -583,7 +583,7 @@ void main() {
           nearbyProgressProvider.overrideWith(
             (ref) => Stream.value(const <String, NearbySyncProgress>{}),
           ),
-          nearbyCanAdvertiseProvider.overrideWithValue(true),
+          nearbyFindableProvider.overrideWithValue(true),
           if (dropboxInstance != null)
             dropboxStorageProviderInstanceProvider.overrideWithValue(
               dropboxInstance,

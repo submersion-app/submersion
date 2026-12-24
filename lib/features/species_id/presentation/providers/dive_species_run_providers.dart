@@ -212,17 +212,23 @@ final diveSpeciesRunProvider =
         upToDate: (items, where) async {
           final installed = await ref.read(installedSpeciesPackProvider.future);
           if (installed == null) return const {};
-          return ref
-              .read(mediaIdentificationServiceProvider)
-              .upToDate(
-                items,
-                manifest: installed.manifest,
-                locationOf: (m) => mediaLocation(
-                  m,
-                  siteLocation: where.site,
-                  entryLocation: where.entry,
-                ),
-              );
+          final service = ref.read(mediaIdentificationServiceProvider);
+          final current = await service.upToDate(
+            items,
+            manifest: installed.manifest,
+            locationOf: (m) => mediaLocation(
+              m,
+              siteLocation: where.site,
+              entryLocation: where.entry,
+            ),
+          );
+          // A run looks at, and downloads, an item whose divers are still
+          // to be found too (issue #5887).
+          final divers = await service.diversNeeded([
+            for (final m in items)
+              if (current.contains(m.id)) m,
+          ]);
+          return current.difference(divers);
         },
         holdDownloads: (item) => ref.read(speciesRunDownloadsProvider)(item),
         databaseGeneration: () => DatabaseService.instance.generation,

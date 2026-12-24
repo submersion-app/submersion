@@ -85,6 +85,48 @@ extension Readiness on MediaIdentificationService {
     }
     return current;
   }
+
+  /// The photos and videos among [items] that need finding divers (issue
+  /// #5887): a photo without a check made with the installed diver model
+  /// ([needsDiverCheck]), a video whose divers are not current
+  /// ([needsVideoDiverScan]). Empty with no diver model installed, and
+  /// while the diver model is off after failing ([_peopleIsOff]): a run
+  /// would do nothing for divers until the models load again. Apart from
+  /// [upToDate], which says nothing of divers.
+  Future<Set<String>> diversNeeded(List<MediaItem> items) async {
+    if (items.isEmpty) return const {};
+    final pack = _pack ??= await _loadPack();
+    if (pack == null) return const {};
+    final id = _peopleDetectorId(pack);
+    final marks = _divers;
+    final tracks = _diverTracks;
+    if (id == null || marks == null || _peopleIsOff) return const {};
+    // Read in batches: a library of thousands takes a few queries.
+    final photoChecks = await marks.detectorIdsFor([
+      for (final item in items)
+        if (item.mediaType == MediaType.photo) item.id,
+    ]);
+    final videoChecks = tracks == null
+        ? const <String, VideoDiverCheck>{}
+        : await tracks.checksFor([
+            for (final item in items)
+              if (item.mediaType == MediaType.video) item.id,
+          ]);
+    return {
+      for (final item in items)
+        if (switch (item.mediaType) {
+          MediaType.photo => photoChecks[item.id] != id,
+          MediaType.video =>
+            tracks != null &&
+                needsVideoDiverScan(
+                  check: videoChecks[item.id],
+                  peopleDetectorId: id,
+                ),
+          _ => false,
+        })
+          item.id,
+    };
+  }
 }
 
 /// The detector id a current run holds: the pack's detector set, and for

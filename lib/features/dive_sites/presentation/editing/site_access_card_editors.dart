@@ -151,6 +151,7 @@ class _SiteAccessCardEditorState extends ConsumerState<SiteAccessCardEditor> {
         ) => EnumMultiPickerRow<EntryMethod>(
           label: label,
           value: session.valueOf(field),
+          currentValue: () => session.valueOf(field),
           values: EntryMethod.values,
           displayName: (v) => v.localizedName(l10n),
           onChanged: (value) => session.set(field, value),

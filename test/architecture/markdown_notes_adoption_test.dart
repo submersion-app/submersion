@@ -146,6 +146,9 @@ void main() {
     'lib/features/pre_dive/presentation/widgets/session_item_tile.dart '
             'item.notes':
         'pre-dive item notes are a one-line field',
+    'lib/features/pre_dive/presentation/widgets/recheck_dialog.dart '
+            'step.notes':
+        'pre-dive item notes are a one-line field',
     'lib/features/checklists/presentation/widgets/checklist_item_tile.dart '
             'item.notes':
         'checklist item notes are a one-line field',
