@@ -75680,4 +75680,87 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'USA';
+
+  @override
+  String get voiceActions_lastDive_today => 'Heute';
+
+  @override
+  String get voiceActions_lastDive_yesterday => 'Gestern';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Vor $count Tagen',
+      one: 'Vor $count Tag',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return 'Am $date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when bei $site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text, $detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Minuten',
+      one: '$count Minute',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text.';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Du hast dieses Jahr $count Tauchgänge erfasst.',
+      one: 'Du hast dieses Jahr $count Tauchgang erfasst.',
+      zero: 'Du hast dieses Jahr noch keine Tauchgänge erfasst.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => 'Du hast noch keine Tauchgänge erfasst.';
+
+  @override
+  String get voiceActions_locked =>
+      'Submersion ist gesperrt. Öffne die App, um deine Tauchgänge zu sehen.';
+
+  @override
+  String get voiceActions_demoMode =>
+      'Submersion zeigt gerade das Beispiel-Logbuch. Öffne die App, um deine Tauchgänge zu sehen.';
+
+  @override
+  String get voiceActions_unreadable =>
+      'Submersion kann dein Logbuch gerade nicht lesen. Öffne die App und versuche es erneut.';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'Siri kann kein Logbuch lesen, das in einem von dir gewählten Ordner liegt. Öffne die App, um deine Tauchgänge zu sehen.';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'Öffne Submersion einmal, um die Aktualisierung abzuschließen, und frag dann noch einmal.';
 }

@@ -21663,5 +21663,20 @@
   "training_flags_beachChequered_where": "Reino Unido e outros países",
   "training_flags_beachPurple_name": "Roxa",
   "training_flags_beachPurple_means": "Animais marinhos perigosos, como alforrecas ou raias; não se destina a assinalar tubarões",
-  "training_flags_beachPurple_where": "EUA"
+  "training_flags_beachPurple_where": "EUA",
+  "voiceActions_lastDive_today": "Hoje",
+  "voiceActions_lastDive_yesterday": "Ontem",
+  "voiceActions_lastDive_daysAgo": "{count, plural, =1{{count} dia atrás} other{{count} dias atrás}}",
+  "voiceActions_lastDive_onDate": "Em {date}",
+  "voiceActions_lastDive_atSite": "{when} em {site}",
+  "voiceActions_lastDive_withDetail": "{text}, {detail}",
+  "voiceActions_lastDive_minutes": "{count, plural, =1{{count} minuto} other{{count} minutos}}",
+  "voiceActions_lastDive_sentence": "{text}.",
+  "voiceActions_yearCount": "{count, plural, =0{Você não registrou nenhum mergulho este ano.} =1{Você registrou {count} mergulho este ano.} other{Você registrou {count} mergulhos este ano.}}",
+  "voiceActions_noDives": "Você ainda não registrou nenhum mergulho.",
+  "voiceActions_locked": "O Submersion está bloqueado. Abra o app para ver seus mergulhos.",
+  "voiceActions_demoMode": "O Submersion está mostrando o diário de exemplo. Abra o app para ver seus mergulhos.",
+  "voiceActions_unreadable": "O Submersion não consegue ler seu diário agora. Abra o app e tente novamente.",
+  "voiceActions_folderUnreachable": "A Siri não consegue ler um diário guardado em uma pasta que você escolheu. Abra o app para ver seus mergulhos.",
+  "voiceActions_upgradePending": "Abra o Submersion uma vez para concluir a atualização e pergunte de novo."
 }

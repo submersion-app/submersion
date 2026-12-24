@@ -21663,5 +21663,20 @@
   "training_flags_beachChequered_where": "Egyesült Királyság és más országok",
   "training_flags_beachPurple_name": "Lila",
   "training_flags_beachPurple_means": "Veszélyes tengeri élőlények, például medúzák vagy ráják; nem cápák jelzésére szolgál",
-  "training_flags_beachPurple_where": "USA"
+  "training_flags_beachPurple_where": "USA",
+  "voiceActions_lastDive_today": "Ma",
+  "voiceActions_lastDive_yesterday": "Tegnap",
+  "voiceActions_lastDive_daysAgo": "{count, plural, =1{{count} napja} other{{count} napja}}",
+  "voiceActions_lastDive_onDate": "{date}",
+  "voiceActions_lastDive_atSite": "{when}, helyszín: {site}",
+  "voiceActions_lastDive_withDetail": "{text}, {detail}",
+  "voiceActions_lastDive_minutes": "{count, plural, =1{{count} perc} other{{count} perc}}",
+  "voiceActions_lastDive_sentence": "{text}.",
+  "voiceActions_yearCount": "{count, plural, =0{Idén még nem rögzítettél merülést.} =1{Idén {count} merülést rögzítettél.} other{Idén {count} merülést rögzítettél.}}",
+  "voiceActions_noDives": "Még nem rögzítettél merülést.",
+  "voiceActions_locked": "A Submersion zárolva van. Nyisd meg az alkalmazást a merüléseid megtekintéséhez.",
+  "voiceActions_demoMode": "A Submersion a mintanaplót mutatja. Nyisd meg az alkalmazást a merüléseid megtekintéséhez.",
+  "voiceActions_unreadable": "A Submersion most nem tudja olvasni a naplódat. Nyisd meg az alkalmazást, és próbáld újra.",
+  "voiceActions_folderUnreachable": "A Siri nem tudja olvasni az általad választott mappában tárolt naplót. Nyisd meg az alkalmazást a merüléseid megtekintéséhez.",
+  "voiceActions_upgradePending": "Nyisd meg egyszer a Submersiont a frissítés befejezéséhez, majd kérdezz újra."
 }

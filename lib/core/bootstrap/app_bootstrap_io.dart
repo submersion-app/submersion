@@ -23,6 +23,11 @@ import 'package:submersion/core/services/windows_app_data_migration.dart';
 import 'package:submersion/features/demo_mode/data/demo_paths.dart';
 import 'package:submersion/features/species_id/data/engines/onnx/ffmpeg_presence.dart';
 
+// Nothing in Dart calls voiceActionMain: Swift and Kotlin start it by name.
+// Exported here so that a build of `main` contains it.
+export 'package:submersion/features/voice_actions/voice_entry_point.dart'
+    show voiceActionMain;
+
 /// Starts the app on a native platform. The body is startup wiring that
 /// never runs under test, so it is excluded from coverage.
 // coverage:ignore-start

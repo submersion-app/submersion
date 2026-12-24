@@ -21663,5 +21663,20 @@
   "training_flags_beachChequered_where": "英国及其他国家",
   "training_flags_beachPurple_name": "紫旗",
   "training_flags_beachPurple_means": "有水母或魟鱼等危险海洋生物（并非用于警示鲨鱼）",
-  "training_flags_beachPurple_where": "美国"
+  "training_flags_beachPurple_where": "美国",
+  "voiceActions_lastDive_today": "今天",
+  "voiceActions_lastDive_yesterday": "昨天",
+  "voiceActions_lastDive_daysAgo": "{count, plural, other{{count} 天前}}",
+  "voiceActions_lastDive_onDate": "{date}",
+  "voiceActions_lastDive_atSite": "{when}，{site}",
+  "voiceActions_lastDive_withDetail": "{text}，{detail}",
+  "voiceActions_lastDive_minutes": "{count, plural, other{{count} 分钟}}",
+  "voiceActions_lastDive_sentence": "{text}。",
+  "voiceActions_yearCount": "{count, plural, =0{你今年还没有记录潜水。} other{你今年记录了 {count} 次潜水。}}",
+  "voiceActions_noDives": "你还没有记录任何潜水。",
+  "voiceActions_locked": "Submersion 已锁定。请打开应用查看你的潜水记录。",
+  "voiceActions_demoMode": "Submersion 正在显示示例日志。请打开应用查看你的潜水记录。",
+  "voiceActions_unreadable": "Submersion 现在无法读取你的日志。请打开应用后重试。",
+  "voiceActions_folderUnreachable": "Siri 无法读取保存在你所选文件夹中的日志。请打开应用查看你的潜水记录。",
+  "voiceActions_upgradePending": "请先打开一次 Submersion 完成更新，然后再问一次。"
 }

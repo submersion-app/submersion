@@ -75344,4 +75344,87 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'USA';
+
+  @override
+  String get voiceActions_lastDive_today => 'Ma';
+
+  @override
+  String get voiceActions_lastDive_yesterday => 'Tegnap';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count napja',
+      one: '$count napja',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return '$date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when, helyszín: $site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text, $detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count perc',
+      one: '$count perc',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text.';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Idén $count merülést rögzítettél.',
+      one: 'Idén $count merülést rögzítettél.',
+      zero: 'Idén még nem rögzítettél merülést.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => 'Még nem rögzítettél merülést.';
+
+  @override
+  String get voiceActions_locked =>
+      'A Submersion zárolva van. Nyisd meg az alkalmazást a merüléseid megtekintéséhez.';
+
+  @override
+  String get voiceActions_demoMode =>
+      'A Submersion a mintanaplót mutatja. Nyisd meg az alkalmazást a merüléseid megtekintéséhez.';
+
+  @override
+  String get voiceActions_unreadable =>
+      'A Submersion most nem tudja olvasni a naplódat. Nyisd meg az alkalmazást, és próbáld újra.';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'A Siri nem tudja olvasni az általad választott mappában tárolt naplót. Nyisd meg az alkalmazást a merüléseid megtekintéséhez.';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'Nyisd meg egyszer a Submersiont a frissítés befejezéséhez, majd kérdezz újra.';
 }

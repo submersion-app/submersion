@@ -75376,4 +75376,87 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get training_flags_beachPurple_where => 'VS';
+
+  @override
+  String get voiceActions_lastDive_today => 'Vandaag';
+
+  @override
+  String get voiceActions_lastDive_yesterday => 'Gisteren';
+
+  @override
+  String voiceActions_lastDive_daysAgo(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dagen geleden',
+      one: '$count dag geleden',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_onDate(String date) {
+    return 'Op $date';
+  }
+
+  @override
+  String voiceActions_lastDive_atSite(String when, String site) {
+    return '$when bij $site';
+  }
+
+  @override
+  String voiceActions_lastDive_withDetail(String text, String detail) {
+    return '$text, $detail';
+  }
+
+  @override
+  String voiceActions_lastDive_minutes(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count minuten',
+      one: '$count minuut',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String voiceActions_lastDive_sentence(String text) {
+    return '$text.';
+  }
+
+  @override
+  String voiceActions_yearCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Je hebt dit jaar $count duiken gelogd.',
+      one: 'Je hebt dit jaar $count duik gelogd.',
+      zero: 'Je hebt dit jaar nog geen duiken gelogd.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get voiceActions_noDives => 'Je hebt nog geen duiken gelogd.';
+
+  @override
+  String get voiceActions_locked =>
+      'Submersion is vergrendeld. Open de app om je duiken te bekijken.';
+
+  @override
+  String get voiceActions_demoMode =>
+      'Submersion toont het voorbeeldlogboek. Open de app om je duiken te bekijken.';
+
+  @override
+  String get voiceActions_unreadable =>
+      'Submersion kan je logboek nu niet lezen. Open de app en probeer het opnieuw.';
+
+  @override
+  String get voiceActions_folderUnreachable =>
+      'Siri kan geen logboek lezen dat in een door jou gekozen map staat. Open de app om je duiken te bekijken.';
+
+  @override
+  String get voiceActions_upgradePending =>
+      'Open Submersion één keer om het bijwerken af te ronden en vraag het dan opnieuw.';
 }

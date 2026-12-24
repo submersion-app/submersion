@@ -21663,5 +21663,20 @@
   "training_flags_beachChequered_where": "Reino Unido y otros países",
   "training_flags_beachPurple_name": "Morada",
   "training_flags_beachPurple_means": "Fauna marina peligrosa, como medusas o rayas; no está pensada para avisar de tiburones",
-  "training_flags_beachPurple_where": "EE. UU."
+  "training_flags_beachPurple_where": "EE. UU.",
+  "voiceActions_lastDive_today": "Hoy",
+  "voiceActions_lastDive_yesterday": "Ayer",
+  "voiceActions_lastDive_daysAgo": "{count, plural, =1{Hace {count} día} other{Hace {count} días}}",
+  "voiceActions_lastDive_onDate": "El {date}",
+  "voiceActions_lastDive_atSite": "{when} en {site}",
+  "voiceActions_lastDive_withDetail": "{text}, {detail}",
+  "voiceActions_lastDive_minutes": "{count, plural, =1{{count} minuto} other{{count} minutos}}",
+  "voiceActions_lastDive_sentence": "{text}.",
+  "voiceActions_yearCount": "{count, plural, =0{No has registrado ninguna inmersión este año.} =1{Has registrado {count} inmersión este año.} other{Has registrado {count} inmersiones este año.}}",
+  "voiceActions_noDives": "Todavía no has registrado ninguna inmersión.",
+  "voiceActions_locked": "Submersion está bloqueada. Abre la app para ver tus inmersiones.",
+  "voiceActions_demoMode": "Submersion está mostrando el diario de ejemplo. Abre la app para ver tus inmersiones.",
+  "voiceActions_unreadable": "Submersion no puede leer tu diario en este momento. Abre la app e inténtalo de nuevo.",
+  "voiceActions_folderUnreachable": "Siri no puede leer un diario guardado en una carpeta que elegiste. Abre la app para ver tus inmersiones.",
+  "voiceActions_upgradePending": "Abre Submersion una vez para terminar la actualización y vuelve a preguntar."
 }

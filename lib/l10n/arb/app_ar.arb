@@ -21663,5 +21663,20 @@
   "training_flags_beachChequered_where": "المملكة المتحدة وبلدان أخرى",
   "training_flags_beachPurple_name": "بنفسجي",
   "training_flags_beachPurple_means": "كائنات بحرية خطرة مثل قناديل البحر أو الراي، وليس المقصود به التحذير من أسماك القرش",
-  "training_flags_beachPurple_where": "الولايات المتحدة"
+  "training_flags_beachPurple_where": "الولايات المتحدة",
+  "voiceActions_lastDive_today": "اليوم",
+  "voiceActions_lastDive_yesterday": "أمس",
+  "voiceActions_lastDive_daysAgo": "{count, plural, =1{منذ يوم واحد} two{منذ يومين} few{منذ {count} أيام} many{منذ {count} يومًا} other{منذ {count} يوم}}",
+  "voiceActions_lastDive_onDate": "في {date}",
+  "voiceActions_lastDive_atSite": "{when} في {site}",
+  "voiceActions_lastDive_withDetail": "{text}، {detail}",
+  "voiceActions_lastDive_minutes": "{count, plural, =1{دقيقة واحدة} two{دقيقتان} few{{count} دقائق} many{{count} دقيقة} other{{count} دقيقة}}",
+  "voiceActions_lastDive_sentence": "{text}.",
+  "voiceActions_yearCount": "{count, plural, =0{لم تسجّل أي غطسات هذا العام.} =1{سجّلت غطسة واحدة هذا العام.} two{سجّلت غطستين هذا العام.} few{سجّلت {count} غطسات هذا العام.} many{سجّلت {count} غطسة هذا العام.} other{سجّلت {count} غطسة هذا العام.}}",
+  "voiceActions_noDives": "لم تسجّل أي غطسات بعد.",
+  "voiceActions_locked": "Submersion مقفل. افتح التطبيق لرؤية غطساتك.",
+  "voiceActions_demoMode": "يعرض Submersion السجل التجريبي. افتح التطبيق لرؤية غطساتك.",
+  "voiceActions_unreadable": "لا يستطيع Submersion قراءة سجلك الآن. افتح التطبيق وحاول مرة أخرى.",
+  "voiceActions_folderUnreachable": "لا يستطيع Siri قراءة سجل محفوظ في مجلد اخترته. افتح التطبيق لرؤية غطساتك.",
+  "voiceActions_upgradePending": "افتح Submersion مرة واحدة لإكمال التحديث، ثم اسأل مجددًا."
 }

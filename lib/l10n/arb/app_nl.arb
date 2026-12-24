@@ -21663,5 +21663,20 @@
   "training_flags_beachChequered_where": "VK en andere landen",
   "training_flags_beachPurple_name": "Paars",
   "training_flags_beachPurple_means": "Gevaarlijke zeedieren zoals kwallen of pijlstaartroggen; niet bedoeld als haaienwaarschuwing",
-  "training_flags_beachPurple_where": "VS"
+  "training_flags_beachPurple_where": "VS",
+  "voiceActions_lastDive_today": "Vandaag",
+  "voiceActions_lastDive_yesterday": "Gisteren",
+  "voiceActions_lastDive_daysAgo": "{count, plural, =1{{count} dag geleden} other{{count} dagen geleden}}",
+  "voiceActions_lastDive_onDate": "Op {date}",
+  "voiceActions_lastDive_atSite": "{when} bij {site}",
+  "voiceActions_lastDive_withDetail": "{text}, {detail}",
+  "voiceActions_lastDive_minutes": "{count, plural, =1{{count} minuut} other{{count} minuten}}",
+  "voiceActions_lastDive_sentence": "{text}.",
+  "voiceActions_yearCount": "{count, plural, =0{Je hebt dit jaar nog geen duiken gelogd.} =1{Je hebt dit jaar {count} duik gelogd.} other{Je hebt dit jaar {count} duiken gelogd.}}",
+  "voiceActions_noDives": "Je hebt nog geen duiken gelogd.",
+  "voiceActions_locked": "Submersion is vergrendeld. Open de app om je duiken te bekijken.",
+  "voiceActions_demoMode": "Submersion toont het voorbeeldlogboek. Open de app om je duiken te bekijken.",
+  "voiceActions_unreadable": "Submersion kan je logboek nu niet lezen. Open de app en probeer het opnieuw.",
+  "voiceActions_folderUnreachable": "Siri kan geen logboek lezen dat in een door jou gekozen map staat. Open de app om je duiken te bekijken.",
+  "voiceActions_upgradePending": "Open Submersion één keer om het bijwerken af te ronden en vraag het dan opnieuw."
 }
