@@ -16,7 +16,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// A person dot on each diver found on a photo that nobody has named or
-/// dismissed (issue #5887), beside the animals' labels and under the same
+/// dismissed, and a person marker with the name in a pill on each one a
+/// people tag names (issue #5887), beside the animals' labels and under the same
 /// rules: shown with labels, inside the photo's zoom, and taking a tap only
 /// on an [editable] photo with its [sitting] open, through the viewer's own
 /// tap layer ([identificationLabelTap]).
@@ -65,7 +66,8 @@ class PhotoDiverLayer extends ConsumerWidget {
 
   Widget _dots(BuildContext context, WidgetRef ref, Size size) {
     final marks = diverMarksShown(ref, item.id, sitting);
-    if (marks.isEmpty) return const SizedBox.shrink();
+    final named = namedDiverMarksShown(ref, item.id, sitting);
+    if (marks.isEmpty && named.isEmpty) return const SizedBox.shrink();
     final session = sitting;
     final holdIn = editable && session != null && !session.isDisposed
         ? session
@@ -75,8 +77,25 @@ class PhotoDiverLayer extends ConsumerWidget {
       zoom: zoom,
       imageSize: size,
       bottomInset: bottomInset,
-      builder: (context, picture, _) => Stack(
+      builder: (context, picture, floor) => Stack(
         children: [
+          // A diver someone named: their name in a pill, as a named animal
+          // is labelled, in place of the people tag's box.
+          for (final (i, (:mark, :chip)) in named.indexed)
+            ...namedDiverLabelParts(
+              onScreen: Rect.fromLTWH(
+                picture.left + mark.box.x * picture.width,
+                picture.top + mark.box.y * picture.height,
+                mark.box.width * picture.width,
+                mark.box.height * picture.height,
+              ),
+              picture: picture,
+              floor: floor,
+              name: chip.tag.isMe
+                  ? l10n.media_people_me
+                  : (chip.buddyName ?? ''),
+              markerKey: ValueKey('photo_diver_marker_$i'),
+            ),
           for (final (rank, mark) in marks.indexed)
             Positioned.fromRect(
               rect: touchTarget(

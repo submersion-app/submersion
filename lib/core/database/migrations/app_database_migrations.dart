@@ -1,5 +1,5 @@
 /// The migrations of [AppDatabase]: the upgrade ladder, the helpers its
-/// rungs call, and the backstops that run on every open.
+/// rungs call, and the backstops that run on a full pass.
 ///
 /// Kept out of `database.dart` on purpose. During code generation
 /// drift_dev resolves the whole library that declares the database, so
@@ -33,6 +33,7 @@ import 'package:submersion/core/database/dive_water_temp_fill.dart';
 import 'package:submersion/core/database/site_derived_dive_values.dart';
 import 'package:submersion/core/database/computer_tissue_scalar_move.dart';
 import 'package:submersion/core/database/weather_fetched_at_repair.dart';
+import 'package:submersion/core/database/data_repairs.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_computer_connection_seed.dart';
 import 'package:submersion/core/database/device_gear_heal.dart';
@@ -47,6 +48,8 @@ import 'package:submersion/core/database/last_service_date_repair.dart';
 import 'package:submersion/core/database/shearwater_serial_heal.dart';
 import 'package:submersion/core/database/snapshot_serial_heal.dart';
 import 'package:submersion/core/database/source_computer_relink.dart';
+import 'package:submersion/core/database/open_check/open_check_store.dart';
+import 'package:submersion/core/database/open_check/structure_check.dart';
 import 'package:submersion/core/database/performance_indexes.dart';
 import 'package:submersion/core/database/profile_series_pack_coverage.dart';
 import 'package:submersion/core/database/profile_series_pack.dart';
@@ -71,9 +74,12 @@ part 'before_open_change_log.dart';
 part 'before_open_child_columns.dart';
 part 'before_open_settings_columns.dart';
 part 'before_open_course_links.dart';
+part 'before_open_decision.dart';
 part 'before_open_device_gear.dart';
 part 'before_open_table_backstops.dart';
 part 'before_open_view_configs.dart';
+part 'data_repairs_run.dart';
+part 'helpers/auto_trip_cover_migrations.dart';
 part 'helpers/buddy_card_migrations.dart';
 part 'helpers/buddy_migrations.dart';
 part 'helpers/emergency_tag_migrations.dart';
@@ -96,6 +102,7 @@ part 'helpers/derived_metrics_migrations.dart';
 part 'helpers/dive_computer_auto_download_migrations.dart';
 part 'helpers/dive_computer_connection_migrations.dart';
 part 'helpers/dive_computer_stand_in_migrations.dart';
+part 'helpers/transmitter_rental_migrations.dart';
 part 'helpers/dive_hand_set_fields_migrations.dart';
 part 'helpers/dive_removed_cylinders_migrations.dart';
 part 'helpers/dive_swell_range_migrations.dart';
@@ -103,6 +110,7 @@ part 'helpers/dive_role_order_migrations.dart';
 part 'helpers/dive_type_order_migrations.dart';
 part 'helpers/dive_weight_side_migrations.dart';
 part 'helpers/dive_health_migrations.dart';
+part 'helpers/trip_course_migrations.dart';
 part 'helpers/trip_site_wish_migrations.dart';
 part 'helpers/site_dive_type_migrations.dart';
 part 'helpers/visibility_scale_water_type_migrations.dart';
@@ -137,9 +145,11 @@ part 'helpers/tank_preset_rated_capacity_migrations.dart';
 part 'helpers/firmware_record_migrations.dart';
 part 'helpers/course_requirement_migrations.dart';
 part 'helpers/course_cost_migrations.dart';
+part 'helpers/trip_cost_dive_migrations.dart';
 part 'helpers/rtf_notes_migrations.dart';
 part 'helpers/saved_query_migrations.dart';
 part 'helpers/dive_center_logo_migrations.dart';
+part 'helpers/dive_center_stamp_migrations.dart';
 part 'helpers/scr_flow_migrations.dart';
 part 'helpers/dive_type_favourites_migrations.dart';
 part 'helpers/preferred_currencies_migrations.dart';
@@ -161,6 +171,7 @@ part 'helpers/media_migrations.dart';
 part 'helpers/media_equipment_migrations.dart';
 part 'helpers/owner_link_migrations.dart';
 part 'helpers/media_diver_dismissal_migrations.dart';
+part 'helpers/open_check_migrations.dart';
 part 'helpers/media_people_migrations.dart';
 part 'helpers/planner_defaults_migrations.dart';
 part 'helpers/air_breaks_turn_pressure_migrations.dart';
@@ -267,6 +278,8 @@ class _MigrationOutcome {
   bool droppedLegacySampleTables = false;
   bool recompressedRawBlobs = false;
   int rawBlobsLeftUncompressed = 0;
+  DataRepairCounts repaired = const DataRepairCounts();
+  bool ranFullPass = false;
 }
 
 final _migrationOutcomes = Expando<_MigrationOutcome>();

@@ -48,6 +48,7 @@ mixin _CourseDetailPageEditing
     // change.
     courseRequirementsList.load(session);
     courseCertificationsList.load(session);
+    courseTripLinks(container.read(tripCourseRepositoryProvider)).load(session);
     holdDocumentLinks(
       session,
       container.read,
@@ -97,13 +98,20 @@ mixin _CourseDetailPageEditing
   }
 
   /// Whether the optional card [id] has nothing to show in the sitting. The
-  /// earned certifications are the sitting's list, not the course's values.
+  /// earned certifications and the trips are the sitting's lists, not the
+  /// course's values.
   bool _isEmptyInSitting(CourseCardId id, Course working) {
     if (id == CourseCardId.earnedCertifications) {
       final certifications = _certificationsInSitting(
         ref.read(certificationsForCourseProvider(hostRecordId)).value,
       );
       return certifications != null && certifications.isEmpty;
+    }
+    if (id == CourseCardId.trips) {
+      // A new course has its trips added once it exists.
+      final session = maybeEditController?.session;
+      if (widget.newCourse || session == null) return false;
+      return courseTripsInSitting(ref.read, session)?.isEmpty ?? false;
     }
     return courseEditCards[id]!.isEmpty(working);
   }

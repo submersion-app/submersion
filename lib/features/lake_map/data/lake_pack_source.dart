@@ -41,8 +41,11 @@ class LakePackSource implements BathymetrySource {
     this.maxCells = 2048,
     this.maxTiles = 64,
     this.reachMeters = 4000,
+    this.goneAfter = const Duration(minutes: 10),
+    DateTime Function()? clock,
   }) : _locator = locator,
-       _tiles = tiles;
+       _tiles = tiles,
+       _clock = clock ?? DateTime.now;
 
   /// At most this many tiles per grid: a coarser zoom is taken before more.
   final int maxTiles;
@@ -52,12 +55,19 @@ class LakePackSource implements BathymetrySource {
   /// with its own span.
   final double reachMeters;
 
+  /// How long an archive has to stay missing (HTTP 404) before it counts as
+  /// gone: the pack replaces a release's files in place, and for a few
+  /// minutes the file is not there.
+  final Duration goneAfter;
+
   /// The grid source id of [water]: origin source (for the caption), water
   /// and revision (archive and reference level, so grids of an old revision
-  /// can be dropped; see [LakePackCoverage.revisionOf]).
-  static String gridSourceId(LakeWater water) =>
+  /// can be dropped; see [LakePackCoverage.revisionOf]). [archive] names the
+  /// archive the tiles came from ([LakePackAsset.revision]) when it is not
+  /// the current one: an outdated offline copy of the lake.
+  static String gridSourceId(LakeWater water, {String? archive}) =>
       '$gridSourcePrefix${water.sourceId}:${water.id}:'
-      '${LakePackCoverage.revisionOf(water)}';
+      '${archive == null ? LakePackCoverage.revisionOf(water) : '$archive-${water.waterLevelM}'}';
 
   /// Every grid source id the [manifest] can produce.
   static Set<String> gridSourceIds(LakePackManifest manifest) => {
@@ -73,6 +83,11 @@ class LakePackSource implements BathymetrySource {
 
   final Future<LakeLocator?> Function() _locator;
   final Future<LakeTileRepository?> Function() _tiles;
+
+  final DateTime Function() _clock;
+
+  /// When each archive now missing (by its URL) was first found missing.
+  final Map<Uri, DateTime> _missingSince = {};
 
   /// Cells across the span the zoom level is chosen for.
   final int targetCells;
@@ -153,14 +168,17 @@ class LakePackSource implements BathymetrySource {
         half / (_metresPerDegree * math.cos(center.latitude * math.pi / 180));
     final south = center.latitude - dLat, north = center.latitude + dLat;
     final west = center.longitude - dLon, east = center.longitude + dLon;
-    var zoom = zoomFor(spanMeters, center.latitude, water);
+    // The archive read may be an older offline copy, which lacks the zooms a
+    // newer release added: what it has decides.
+    final served = await repo.servedAs(water);
+    var zoom = zoomFor(spanMeters, center.latitude, served);
     int count(int z) {
       final n = 1 << z;
       return (_tileX(east, n) - _tileX(west, n) + 1) *
           (_tileY(south, n) - _tileY(north, n) + 1);
     }
 
-    while (zoom > water.minZoom && count(zoom) > maxTiles) {
+    while (zoom > served.minZoom && count(zoom) > maxTiles) {
       zoom--;
     }
     if (count(zoom) > maxTiles) {
@@ -173,23 +191,54 @@ class LakePackSource implements BathymetrySource {
     // Taken before the reads: a tile dropped from here on is read afresh.
     final started = _fetches++;
     final tiles = <int, Uint8List>{};
+    // The revision that answered for each tile, those it does not have
+    // included: an outdated offline copy of the lake serves older ones.
+    final revisions = <String>{};
     try {
       await Future.wait([
         for (var y = y0; y <= y1; y++)
           for (var x = x0; x <= x1; x++)
-            repo.tile(water, zoom, x, y).then((bytes) {
+            repo.tileWithRevision(water, zoom, x, y).then((read) {
+              revisions.add(read.revision);
+              final bytes = read.bytes;
               if (bytes != null) {
                 tiles[(y - y0) * (x1 - x0 + 1) + (x - x0)] = bytes;
               }
             }),
       ]);
+      _missingSince.remove(water.asset.url);
     } on RangeReadException catch (e) {
+      // An archive that is gone (a moved release) stays so: falling through
+      // without a failure lets the source behind it be cached, instead of
+      // every lookup in the pack's lakes retrying for good. A refusal (403)
+      // may be lifted, and one only just missing may be a file being
+      // replaced, so these stay a failure and cache nothing: a fallback
+      // cached for them would stay after the archive is back.
+      if (!e.transient &&
+          e.unreadable &&
+          (e.status != 404 || _staysMissing(water.asset.url))) {
+        _log.warning('Lake archive unreachable', error: e);
+        throw BathymetryNoDataException('lake archive unreachable: $e');
+      }
       throw BathymetryFetchException('lake tiles: $e');
     } on PmTilesException catch (e) {
       _log.warning('Lake archive unreadable', error: e);
       throw BathymetryNoDataException('lake archive unreadable: $e');
     }
+    final current = water.asset.revision;
+    final archive = revisions.firstWhere(
+      (r) => r != current,
+      orElse: () => current,
+    );
     if (tiles.isEmpty) {
+      if (archive != current) {
+        // Only the current archive says for good that a place has no data: as
+        // that, a coarser source would be cached here and outlast the update
+        // of the copy.
+        throw const BathymetryFetchException(
+          'no tiles in the span in an outdated offline copy',
+        );
+      }
       throw const BathymetryNoDataException('no lake tiles in the span');
     }
 
@@ -253,6 +302,14 @@ class LakePackSource implements BathymetrySource {
         'in the archive; left out',
       );
     }
+    // Labelled with the archive that supplied the tiles (review on #5739):
+    // a grid that read an outdated offline copy, even in part, carries that
+    // copy's revision, so the stale sweep drops it once the current archive
+    // is read instead, rather than keeping it as current for good. The
+    // survey it credits is that copy's too.
+    final credited = archive == served.asset.revision
+        ? water.copyWith(sourceId: served.sourceId)
+        : water;
     return BathymetryGrid(
       originLat: grid.originLat,
       originLon: grid.originLon,
@@ -261,10 +318,21 @@ class LakePackSource implements BathymetrySource {
       rows: grid.rows,
       cols: grid.cols,
       depthsMeters: grid.depths,
-      sourceId: gridSourceId(water),
+      sourceId: gridSourceId(
+        credited,
+        archive: archive == current ? null : archive,
+      ),
       resolutionMeters: grid.cellLat * _metresPerDegree,
       fetchedAt: DateTime.now(),
     );
+  }
+
+  /// Notes that the archive at [url] is missing now, and tells whether it
+  /// already was [goneAfter] ago, with no read of it since.
+  bool _staysMissing(Uri url) {
+    final now = _clock();
+    final since = _missingSince.putIfAbsent(url, () => now);
+    return now.difference(since) >= goneAfter;
   }
 
   /// Decodes on a background isolate. Static, so the closure sent there

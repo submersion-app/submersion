@@ -29,6 +29,19 @@ LodSelection pick(
 );
 
 void main() {
+  test('the water surface lives within the archive zoom range', () {
+    TerrainLodSelector at(int rootZoom, int maxZoom) => TerrainLodSelector(
+      frame: LocalFrame(8.3, 47.0),
+      roots: [TileId(rootZoom, 0, 0)],
+      maxZoom: maxZoom,
+    );
+    expect(at(10, 17).waterZoom, 14);
+    expect(at(10, 12).waterZoom, 12);
+    // A small lake whose archive starts finer than zoom 14: its root tiles
+    // carry the surface, or it would have none.
+    expect(at(15, 18).waterZoom, 15);
+  });
+
   test('only the root is wanted before anything is loaded', () {
     final s = selector();
     final sel = pick(s, const Vec3(0, 3000, 0), {});
@@ -96,6 +109,31 @@ void main() {
     final sel = pick(s, const Vec3(0, 20, 0), known);
     expect(sel.render, isEmpty);
     expect(sel.load, {s.roots.first});
+  });
+
+  test('a thin tile at the finest level does not hold back the tiles '
+      'beside it', () {
+    // A single data pixel at the shore: no mesh, and no finer level that
+    // could ever bring one.
+    final s = selector(maxLive: 100000);
+    const eye = Vec3(0, 5, 0);
+    final known = <TileId, TileState>{};
+    LodSelection sel = pick(s, eye, known);
+    for (var round = 0; round < 12; round++) {
+      for (final id in sel.load) {
+        known.putIfAbsent(id, () => TileState.loaded);
+      }
+      sel = pick(s, eye, known);
+    }
+    final finest = sel.render.firstWhere((t) => t.z == s.detailZoom);
+    final parent = TileId(finest.z - 1, finest.x >> 1, finest.y >> 1);
+    known[finest] = TileState.thin;
+    final after = pick(s, eye, known).render;
+    expect(after, isNot(contains(parent)));
+    expect(
+      after,
+      containsAll(parent.children.where((child) => child != finest)),
+    );
   });
 
   test('the error scale rises over budget and relaxes again', () {
@@ -214,5 +252,67 @@ void main() {
     expect(s.ancestorShown(child, {r}), isTrue);
     expect(s.ancestorShown(child, {child}), isFalse);
     expect(s.ancestorShown(r, {r}), isFalse);
+  });
+
+  test('under water, detail follows the lake bed, not the surface', () {
+    // 150 m deep, just above the bed, with the budget forcing a coarser
+    // error: measured to the surface, the bed below looked 150 m away.
+    const eye = Vec3(0, -150, 0);
+    int finest(TerrainLodSelector s, [TileHeights? bed]) => s
+        .select(
+          eye: eye,
+          viewportHeight: 1000,
+          fovY: 1.0,
+          stateOf: (_) => TileState.absent,
+          heightsOf: (_) => bed,
+        )
+        .load
+        .map((t) => t.z)
+        .reduce((a, b) => a > b ? a : b);
+
+    final s = selector(maxLive: 100000, pixelError: 20);
+    expect(finest(s, (min: -155.0, max: -140.0)), s.detailZoom);
+    expect(
+      finest(selector(maxLive: 100000, pixelError: 20)),
+      lessThan(s.detailZoom),
+    );
+  });
+
+  group('a tile with data too thin to draw', () {
+    const eye = Vec3(0, 2000, 0);
+
+    test('keeps its drawable children on screen while one is missing', () {
+      final s = selector(maxLive: 100000);
+      final root = s.roots.first;
+      final kids = root.children;
+      final sel = pick(s, eye, {
+        root: TileState.thin,
+        for (final k in kids.take(3)) k: TileState.loaded,
+      });
+      expect(sel.load.containsAll(kids), isTrue);
+      expect(sel.render, unorderedEquals(kids.take(3)));
+    });
+
+    test('is never drawn itself', () {
+      final s = selector();
+      final root = s.roots.first;
+      expect(pick(s, eye, {root: TileState.thin}).render, isEmpty);
+      // Too far to subdivide: nothing to show, and nothing more to load.
+      final far = pick(s, const Vec3(0, 5000000, 0), {root: TileState.thin});
+      expect(far.render, isEmpty);
+      expect(far.load, {root});
+    });
+
+    test('does not hold back its siblings when nothing finer is wanted', () {
+      final s = selector(maxLive: 5); // the budget allows one split
+      final root = s.roots.first;
+      final kids = root.children;
+      final sel = pick(s, eye, {
+        root: TileState.loaded,
+        kids.first: TileState.thin,
+        for (final k in kids.skip(1)) k: TileState.loaded,
+      });
+      expect(sel.render, unorderedEquals(kids.skip(1)));
+    });
   });
 }

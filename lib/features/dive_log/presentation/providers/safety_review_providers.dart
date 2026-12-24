@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_log/domain/services/safety_review_servi
 import 'package:submersion/features/dive_log/presentation/providers/analysis_settings_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_data_retention.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_readers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -52,6 +53,7 @@ final safetyReviewProvider = FutureProvider.autoDispose.family<SafetyReview?, St
   diveId,
 ) async {
   retainDiveData(ref);
+  trackDiveReads(ref, diveId);
   // getReview is a one-shot SELECT, not a Drift stream, so this provider only
   // re-runs when invalidated or after it was released for idling (see
   // retainDiveData). A sync imports safety review/finding rows (and a

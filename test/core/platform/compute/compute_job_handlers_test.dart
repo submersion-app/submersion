@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/platform/compute/compute_job_handlers.dart';
 import 'package:submersion/core/platform/compute/compute_protocol.dart';
 import 'package:submersion/core/platform/compute/memory_opfs_files.dart';
+import 'package:submersion/core/platform/compute/opfs_files.dart';
 import 'package:submersion/core/platform/zlib/platform_zlib.dart';
 import 'package:submersion/core/services/sync/changeset_log/base_chunker.dart';
 
@@ -188,6 +189,37 @@ void main() {
         );
       },
     );
+  });
+
+  group('download jobs', () {
+    test('write in order to the downloads, never to the sync files', () async {
+      final downloads = MemoryOpfsFiles();
+      final both = ComputeJobHandler(files: files, downloads: downloads);
+      final handle = await both.handle(ComputeJob.downloadCreate, {
+        'name': 'clip',
+      });
+      for (final piece in [
+        [1, 2],
+        [3],
+      ]) {
+        await both.handle(ComputeJob.downloadAppend, {
+          'handle': handle,
+          'bytes': Uint8List.fromList(piece),
+        });
+      }
+      await both.handle(ComputeJob.downloadClose, {'handle': handle});
+      expect(downloads.names, ['clip']);
+      expect(await downloads.read(OpfsFiles.pathOf('clip'), 0, 10), [1, 2, 3]);
+      expect(files.names, isEmpty);
+    });
+
+    test('storage the browser refuses is an error, not a fallback', () {
+      // No `downloads` given: nothing may quietly keep a video in memory.
+      expect(
+        handler.handle(ComputeJob.downloadCreate, {'name': 'clip'}),
+        throwsUnsupportedError,
+      );
+    });
   });
 
   group('opfs jobs', () {

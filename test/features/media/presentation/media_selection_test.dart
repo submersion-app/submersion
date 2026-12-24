@@ -31,6 +31,7 @@ import 'package:submersion/features/media/presentation/providers/cover_photo_pro
 import 'package:submersion/features/media/presentation/providers/media_library_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
+import 'package:submersion/features/media/presentation/providers/media_bytes_providers.dart';
 import 'package:submersion/features/media/presentation/providers/resolved_asset_providers.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart'
     show ResolutionStatus;
@@ -687,7 +688,7 @@ void main() {
         ),
         // The grid's thumbnails stay unresolvable; only the share's
         // full-resolution read has to succeed.
-        resolvedFullResolutionProvider.overrideWith(
+        exportBytesProvider.overrideWith(
           (ref, MediaItem arg) async => ResolvedAssetResult(
             bytes: Uint8List.fromList([1, 2, 3, 4]),
             status: ResolutionStatus.resolved,
@@ -769,7 +770,7 @@ void main() {
                 MediaSourceType.localFile: _UnavailableResolver(),
               }),
             ),
-            resolvedFullResolutionProvider.overrideWith(
+            exportBytesProvider.overrideWith(
               (ref, MediaItem arg) async => const ResolvedAssetResult(
                 status: ResolutionStatus.unavailable,
               ),

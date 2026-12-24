@@ -55,7 +55,7 @@ extension DataSourceMigrations on AppDatabase {
   /// before it drops, so a dive that had primary legacy rows has a primary
   /// series row and is still healed.
   ///
-  /// Runs on every open; a cheap no-op once healed (the NOT EXISTS guard leaves
+  /// Runs on a full pass; a cheap no-op once healed (the NOT EXISTS guard leaves
   /// nothing to insert). Local-only by design: the id is deterministic
   /// (`legacy-src-<diveId>`), so every device heals to the identical row
   /// without syncing, and a device on an older build simply heals itself after
@@ -63,7 +63,7 @@ extension DataSourceMigrations on AppDatabase {
   /// fleet re-sync of the healed dives. imported_at/created_at are Drift
   /// dateTime() columns stored as unix SECONDS (unlike the dives table's plain
   /// millisecond int columns), hence strftime('%s') without the *1000.
-  Future<void> _backfillMissingDataSources() async {
+  Future<int> _backfillMissingDataSources() async {
     // Self-guard for partial/legacy schemas (migration tests and databases
     // caught mid-upgrade): skip unless all three tables exist. beforeOpen runs
     // for every open, including old-version fixtures where these tables may not
@@ -78,7 +78,7 @@ extension DataSourceMigrations on AppDatabase {
       'dive_profile_series',
       'dive_data_sources',
     })) {
-      return;
+      return 0;
     }
     // Column guard as well as table guard. A minimal fixture (and a database
     // caught mid-upgrade) can carry a dive_data_sources that predates these
@@ -98,7 +98,7 @@ extension DataSourceMigrations on AppDatabase {
       'imported_at',
       'created_at',
     })) {
-      return;
+      return 0;
     }
     // The same column guard on the OTHER side of the statement. A
     // dive_profile_series a parallel branch shaped differently, or a fixture
@@ -114,9 +114,9 @@ extension DataSourceMigrations on AppDatabase {
         .map((c) => c.read<String>('name'))
         .toSet();
     if (!seriesColNames.containsAll(const {'dive_id', 'is_primary'})) {
-      return;
+      return 0;
     }
-    await customStatement('''
+    return customUpdate('''
       INSERT OR IGNORE INTO dive_data_sources
         (id, dive_id, is_primary, imported_at, created_at)
       SELECT '$kLegacyDataSourceIdPrefix' || d.id, d.id, 1, n.now_s, n.now_s
@@ -144,7 +144,7 @@ extension DataSourceMigrations on AppDatabase {
   /// parent column (issue #1064), and to the consolidation service's
   /// same-computer guard.
   ///
-  /// Runs on every open; a cheap no-op once healed (the `IN` set is empty when
+  /// Runs on a full pass; a cheap no-op once healed (the `IN` set is empty when
   /// no dive is missing attribution). Local-only by design: the value is
   /// derived from already-synced `dive_data_sources` rows, so every device
   /// heals to the identical id independently. It never touches the dive's HLC,
@@ -159,7 +159,7 @@ extension DataSourceMigrations on AppDatabase {
   /// a fresh or restored database. Order relative to
   /// [_backfillMissingDataSources] is immaterial: the rows that helper
   /// synthesizes carry no computer_id, so they never satisfy the `IN` set here.
-  Future<void> _backfillDiveComputerIds() async {
+  Future<int> _backfillDiveComputerIds() async {
     // PRAGMA-guarded like every other self-heal helper. beforeOpen runs for
     // every open, including minimal old-schema test fixtures and databases
     // caught mid-upgrade. Unlike _backfillMissingDataSources, which only names
@@ -169,7 +169,7 @@ extension DataSourceMigrations on AppDatabase {
     // the columns covers both cases.
     final diveCols = await customSelect("PRAGMA table_info('dives')").get();
     if (!diveCols.map((c) => c.read<String>('name')).contains('computer_id')) {
-      return;
+      return 0;
     }
     final sourceCols = await customSelect(
       "PRAGMA table_info('dive_data_sources')",
@@ -180,10 +180,10 @@ extension DataSourceMigrations on AppDatabase {
     if (!sourceColNames.contains('computer_id') ||
         !sourceColNames.contains('dive_id') ||
         !sourceColNames.contains('is_primary')) {
-      return;
+      return 0;
     }
 
-    await customStatement('''
+    return customUpdate('''
       UPDATE dives SET computer_id = (
         SELECT s.computer_id FROM dive_data_sources s
         WHERE s.dive_id = dives.id AND s.computer_id IS NOT NULL
@@ -202,8 +202,10 @@ extension DataSourceMigrations on AppDatabase {
 
   /// Register the dive computers that file-imported dives name (issue
   /// #1288). Body lives in `imported_computer_backfill.dart`.
-  Future<void> _backfillImportedDiveComputers() =>
-      backfillImportedDiveComputers(this);
+  Future<DataRepairCounts> _backfillImportedDiveComputers() async {
+    final (:registered, :dives) = await backfillImportedDiveComputers(this);
+    return DataRepairCounts(dives: dives, computers: registered);
+  }
 
   /// Test-only hook exercising the #1288 registration self-heal directly.
   Future<void> backfillImportedDiveComputersForTest() =>
@@ -216,10 +218,11 @@ extension DataSourceMigrations on AppDatabase {
   /// regains its computer takes its serial in the same open. Bodies live in
   /// `shearwater_serial_heal.dart`, `source_computer_relink.dart` and
   /// `snapshot_serial_heal.dart`.
-  Future<void> _healDownloadedComputerSerials() async {
-    await healShearwaterDownloadSerials(this);
-    await relinkDiveAttributedSources(this);
-    await healDownloadedSnapshotSerials(this);
+  Future<DataRepairCounts> _healDownloadedComputerSerials() async {
+    final serials = await healShearwaterDownloadSerials(this);
+    final relinked = await relinkDiveAttributedSources(this);
+    final copies = await healDownloadedSnapshotSerials(this);
+    return DataRepairCounts(dives: relinked + copies, computers: serials);
   }
 
   /// Test-only hook exercising the every-open #3106 and #4368 heals.
@@ -238,7 +241,7 @@ extension DataSourceMigrations on AppDatabase {
 
   /// Seed connections for computers registered before they existed (issue
   /// #3106). Body lives in `dive_computer_connection_seed.dart`.
-  Future<void> _seedDiveComputerConnections() =>
+  Future<int> _seedDiveComputerConnections() =>
       seedDiveComputerConnections(this);
 
   /// Test-only hook exercising the #3106 connection seed directly.
