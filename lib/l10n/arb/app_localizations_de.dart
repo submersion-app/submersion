@@ -1549,6 +1549,47 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String get equipment_firstStage_gone =>
+      'Die erste Stufe, zu der diese Angaben verschoben werden, gibt es nicht mehr. Brich ab und versuche es erneut.';
+
+  @override
+  String equipment_firstStage_from(String name) {
+    return 'Von der ersten Stufe: $name';
+  }
+
+  @override
+  String get equipment_firstStage_empty => 'Noch keine Angaben eingetragen';
+
+  @override
+  String equipment_firstStage_ownDetails(String details) {
+    return 'Dieser Atemregler hat noch eigene Angaben zur ersten Stufe: $details';
+  }
+
+  @override
+  String get equipment_firstStage_move => 'Zur ersten Stufe verschieben';
+
+  @override
+  String get equipment_firstStage_moveTitle =>
+      'Angaben zur ersten Stufe verschieben';
+
+  @override
+  String get equipment_firstStage_whichStages =>
+      'Welche ersten Stufen erhalten diese Angaben?';
+
+  @override
+  String equipment_firstStage_onSet(String value) {
+    return 'Beim Atemregler: $value';
+  }
+
+  @override
+  String equipment_firstStage_onStage(String value) {
+    return 'Bei der ersten Stufe: $value';
+  }
+
+  @override
+  String get equipment_firstStage_moveAction => 'Verschieben';
+
+  @override
   String get equipment_components_totalsSection => 'Summe';
 
   @override
@@ -2450,7 +2491,7 @@ class AppLocalizationsDe extends AppLocalizations {
       count,
       locale: localeName,
       other:
-          'Nur Tauchgänge mit genau $count Flaschen erhalten diese Rollen, in Flaschenreihenfolge.',
+          'Nur Tauchgänge mit genau $count Flaschen erhalten diese Rollen, in der Reihenfolge, in der sie eingetragen wurden.',
       one: 'Nur Tauchgänge mit genau $count Flasche erhalten diese Rolle.',
     );
     return '$_temp0';
@@ -35737,6 +35778,348 @@ class AppLocalizationsDe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get insights_map_group_routesAndTrips => 'Tracks und Reisen';
+
+  @override
+  String get insights_map_group_lifeAndPhotos => 'Meeresleben und Fotos';
+
+  @override
+  String get insights_map_layer_entryExit => 'Ein- und Ausstiegspunkte';
+
+  @override
+  String get insights_map_layer_records => 'Rekorde und Extreme';
+
+  @override
+  String get insights_map_layer_planned => 'Geplante Tauchgänge';
+
+  @override
+  String get insights_map_layer_gpsTracks => 'GPS-Tracks';
+
+  @override
+  String get insights_map_layer_routes => 'Unterwasser-Tracks';
+
+  @override
+  String get insights_map_layer_coverage => 'Unterwasser-Abdeckung';
+
+  @override
+  String get insights_map_layer_trips => 'Reisen';
+
+  @override
+  String get insights_map_layer_sightings => 'Artensichtungen';
+
+  @override
+  String get insights_map_layer_photos => 'Fotos';
+
+  @override
+  String get insights_map_layer_photoDensity => 'Fotodichte';
+
+  @override
+  String get insights_map_legend_none => 'Nichts in dieser Ansicht';
+
+  @override
+  String get insights_map_legend_loadFailed =>
+      'Diese Ebene konnte nicht geladen werden';
+
+  @override
+  String insights_map_legend_capped(int shown, int total) {
+    return 'Die neuesten $shown von $total';
+  }
+
+  @override
+  String insights_map_legend_tracksNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Tracks haben keine aufgezeichneten Positionen',
+      one: '$count Track hat keine aufgezeichneten Positionen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_semantics_mark(String layer, String detail) {
+    return '$layer, $detail';
+  }
+
+  @override
+  String insights_map_semantics_area(int count) {
+    return '$count in diesem Bereich';
+  }
+
+  @override
+  String get insights_map_legend_entry => 'Einstieg';
+
+  @override
+  String get insights_map_legend_exit => 'Ausstieg';
+
+  @override
+  String get insights_map_legend_drift => 'Drift vom Einstieg zum Ausstieg';
+
+  @override
+  String insights_map_legend_fixCount(int fixed, int total) {
+    return 'Tauchgänge mit GPS-Position: $fixed von $total';
+  }
+
+  @override
+  String insights_map_card_drift(String distance, int bearing) {
+    return 'Drift: $distance in Richtung $bearing°';
+  }
+
+  @override
+  String get insights_map_card_openDive => 'Tauchgang öffnen';
+
+  @override
+  String get insights_map_record_northernmost => 'Nördlichster Tauchgang';
+
+  @override
+  String get insights_map_record_southernmost => 'Südlichster Tauchgang';
+
+  @override
+  String get insights_map_record_highestAltitude => 'Größte Höhe';
+
+  @override
+  String get insights_map_record_short_deepest => 'Tiefster';
+
+  @override
+  String get insights_map_record_short_longest => 'Längster';
+
+  @override
+  String get insights_map_record_short_coldest => 'Kältester';
+
+  @override
+  String get insights_map_record_short_warmest => 'Wärmster';
+
+  @override
+  String get insights_map_record_short_shallowest => 'Flachster';
+
+  @override
+  String get insights_map_record_short_first => 'Erster Tauchgang';
+
+  @override
+  String get insights_map_record_short_last => 'Letzter Tauchgang';
+
+  @override
+  String get insights_map_record_short_northernmost => 'Nördlichster';
+
+  @override
+  String get insights_map_record_short_southernmost => 'Südlichster';
+
+  @override
+  String get insights_map_record_short_highestAltitude => 'Höchster';
+
+  @override
+  String insights_map_record_flag(String record, String value) {
+    return '$record $value';
+  }
+
+  @override
+  String insights_map_record_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String insights_map_cluster_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Rekorde',
+      one: '$count Rekord',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_recordsOffMap(String names) {
+    return 'Nicht auf der Karte: $names';
+  }
+
+  @override
+  String insights_map_card_planned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count geplante Tauchgänge',
+      one: '$count geplanter Tauchgang',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_nextPlanned(String date) {
+    return 'Nächster: $date';
+  }
+
+  @override
+  String insights_map_legend_plannedOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count geplante Tauchgänge sind nicht auf der Karte',
+      one: '$count geplanter Tauchgang ist nicht auf der Karte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_trackStart => 'Beginn eines Tracks';
+
+  @override
+  String get insights_map_card_openTrack => 'Track öffnen';
+
+  @override
+  String insights_map_legend_unplacedTracks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Unterwasser-Tracks sind nicht auf der Karte platziert',
+      one: '$count Unterwasser-Track ist nicht auf der Karte platziert',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_routesNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Unterwasser-Tracks haben keine aufgezeichneten Positionen',
+      one: '$count Unterwasser-Track hat keine aufgezeichneten Positionen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_distance(String distance) {
+    return 'Strecke: $distance';
+  }
+
+  @override
+  String insights_map_card_deepest(String depth) {
+    return 'Größte Tiefe: $depth';
+  }
+
+  @override
+  String get insights_map_legend_coverageOnce => 'Einmal passiert';
+
+  @override
+  String get insights_map_legend_coverageMore => 'Mehrmals passiert';
+
+  @override
+  String insights_map_legend_coverageWidth(String width) {
+    return 'Bis $width neben jedem Track';
+  }
+
+  @override
+  String get insights_map_legend_coverageZoom =>
+      'Zum Ansehen an einen Tauchplatz heranzoomen';
+
+  @override
+  String get insights_map_legend_tripName => 'Reise';
+
+  @override
+  String get insights_map_legend_tripRoute => 'Route des Safariboots';
+
+  @override
+  String insights_map_legend_tripsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Reisen sind nicht auf der Karte',
+      one: '$count Reise ist nicht auf der Karte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_trips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Reisen',
+      one: '$count Reise',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_card_openTrip => 'Reise öffnen';
+
+  @override
+  String get insights_map_sightings_species => 'Arten';
+
+  @override
+  String get insights_map_sightings_all => 'Alle Arten';
+
+  @override
+  String insights_map_card_sightings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Sichtungen',
+      one: '$count Sichtung',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_seenOnDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Bei $count Tauchgängen gesehen',
+      one: 'Bei $count Tauchgang gesehen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_moreSpecies(int count) {
+    return 'und $count weitere';
+  }
+
+  @override
+  String insights_map_legend_sightingsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Sichtungen sind nicht auf der Karte',
+      one: '$count Sichtung ist nicht auf der Karte',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_photos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fotos',
+      one: '$count Foto',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoSpot => 'Hier aufgenommene Fotos';
+
+  @override
+  String insights_map_legend_photosOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Fotos haben keine Position',
+      one: '$count Foto hat keine Position',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoDensityLow => 'Weniger Fotos';
+
+  @override
+  String get insights_map_legend_photoDensityHigh => 'Mehr Fotos';
 
   @override
   String get insights_category_marineLife_subtitle => 'Artensichtungen';
