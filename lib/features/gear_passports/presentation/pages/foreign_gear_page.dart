@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_passport_repository.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
@@ -165,12 +166,14 @@ class _ForeignGearPageState extends ConsumerState<ForeignGearPage> {
                   ],
                   const SizedBox(height: 16),
                   Text(l10n.gearPassport_foreign_notInGear),
-                  const SizedBox(height: 8),
-                  FilledButton.icon(
-                    onPressed: _busy ? null : () => _addToGear(tag),
-                    icon: const Icon(Icons.add),
-                    label: Text(l10n.passport_foreign_addToGear),
-                  ),
+                  if (offersLogbookChanges) ...[
+                    const SizedBox(height: 8),
+                    FilledButton.icon(
+                      onPressed: _busy ? null : () => _addToGear(tag),
+                      icon: const Icon(Icons.add),
+                      label: Text(l10n.passport_foreign_addToGear),
+                    ),
+                  ],
                 ],
               ),
             ),

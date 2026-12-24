@@ -298,7 +298,7 @@ class SectionAppearancePage extends ConsumerWidget {
             context,
             context.l10n.settings_appearance_header_tripDetails,
           ),
-          const AutoTripCoverTile(),
+          const ViewOnlyLock(child: AutoTripCoverTile()),
         ],
 
         const SizedBox(height: 32),

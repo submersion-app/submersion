@@ -7,6 +7,7 @@ import 'package:submersion/core/buoyancy/body_composition.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/environment_enum_display.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pickers/equipment_picker_sheet.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pickers/equipment_set_picker_sheet.dart';
@@ -314,7 +315,7 @@ class RigComposer extends ConsumerWidget {
                     onChanged: (_) => onChanged(),
                   ),
                 ),
-                if (showSaveBodyWeight)
+                if (showSaveBodyWeight && offersLogbookChanges)
                   IconButton(
                     icon: const Icon(Icons.save_outlined),
                     tooltip: context.l10n.tools_weight_saveToProfile,

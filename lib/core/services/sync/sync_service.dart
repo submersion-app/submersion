@@ -891,18 +891,22 @@ class SyncService {
   /// can publish, retire a device and rewrite or refill the store.
   Future<SyncResult> performSync() async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
-    if (ViewOnlyMode.instance.isActive) return viewOnlyUpdate();
+    if (ViewOnlyMode.instance.isActive) {
+      return _unlessRetired(await viewOnlyUpdate());
+    }
     try {
-      final result = await _performSyncRun();
-      if (_retired && !result.isSuccess && !result.superseded) {
-        return _superseded('after it failed (${result.status.name})');
-      }
-      return result;
+      return _unlessRetired(await _performSyncRun());
     } finally {
       await _settleArrivals();
       await _flushAfterRun('sync');
     }
   }
+
+  /// [result], or superseded in place of a failure on a replaced service.
+  SyncResult _unlessRetired(SyncResult result) =>
+      _retired && !result.isSuccess && !result.superseded
+      ? _superseded('after it failed (${result.status.name})')
+      : result;
 
   Future<SyncResult> _performSyncRun() async {
     _runPull = null;

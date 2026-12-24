@@ -10,10 +10,12 @@ import 'package:submersion/core/services/sync/changeset_log/changeset_log_layout
 import 'package:submersion/core/services/sync/changeset_log/sync_manifest.dart';
 import 'package:submersion/core/services/sync/crypto/sync_envelope.dart';
 import 'package:submersion/core/services/sync/library_epoch.dart';
+import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
 import 'package:submersion/core/view_only/trusted_writes.dart';
 
 import '../../../helpers/changeset_test_helpers.dart';
+import '../../../helpers/fake_cloud_storage_provider.dart';
 import '../../../helpers/view_only_fleet.dart';
 
 /// Issue #4165: how a view-only browser brings the logbook up to date.
@@ -423,5 +425,27 @@ void main() {
     expect(await browser.run(() => SyncRepository().getConflictCount()), 0);
     expect(await browser.dives(), contains('a'));
     expect(await browser.notesOf('a'), 'Kept');
+  });
+
+  test('an update that fails on a replaced service is superseded, not its '
+      'failure', () async {
+    final cloud = FakeCloudStorageProvider();
+    final result = await browser.run(() {
+      final stale = SyncService(
+        syncRepository: SyncRepository(),
+        serializer: SyncDataSerializer(),
+        cloudProvider: cloud,
+      );
+      stale.setProgressCallback((progress) {
+        if (progress.phase != SyncPhase.preparing) return;
+        // Credentials settled: another service holds the current sign-in.
+        stale.retire();
+        cloud.authenticated = false;
+      });
+      return stale.performSync();
+    });
+
+    expect(result.superseded, isTrue);
+    expect(result.status, SyncResultStatus.error);
   });
 }

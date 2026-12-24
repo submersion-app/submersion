@@ -486,36 +486,38 @@ class _SessionTile extends ConsumerWidget {
             ),
         ],
       ),
-      trailing: PopupMenuButton<String>(
-        onSelected: (value) {
-          switch (value) {
-            case 'link':
-              _link(context, ref);
-            case 'unlink':
-              ref
-                  .read(preDiveSessionRepositoryProvider)
-                  .unlinkFromDive(session.id);
-            case 'delete':
-              _confirmDelete(context, ref);
-          }
-        },
-        itemBuilder: (context) => [
-          if (hasLinkedDive)
-            PopupMenuItem(
-              value: 'unlink',
-              child: Text(l10n.preDive_link_unlinkDive),
+      trailing: offersLogbookChanges
+          ? PopupMenuButton<String>(
+              onSelected: (value) {
+                switch (value) {
+                  case 'link':
+                    _link(context, ref);
+                  case 'unlink':
+                    ref
+                        .read(preDiveSessionRepositoryProvider)
+                        .unlinkFromDive(session.id);
+                  case 'delete':
+                    _confirmDelete(context, ref);
+                }
+              },
+              itemBuilder: (context) => [
+                if (hasLinkedDive)
+                  PopupMenuItem(
+                    value: 'unlink',
+                    child: Text(l10n.preDive_link_unlinkDive),
+                  )
+                else
+                  PopupMenuItem(
+                    value: 'link',
+                    child: Text(l10n.preDive_link_linkToDive),
+                  ),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Text(l10n.preDive_sessions_delete),
+                ),
+              ],
             )
-          else
-            PopupMenuItem(
-              value: 'link',
-              child: Text(l10n.preDive_link_linkToDive),
-            ),
-          PopupMenuItem(
-            value: 'delete',
-            child: Text(l10n.preDive_sessions_delete),
-          ),
-        ],
-      ),
+          : null,
       onTap: () => context.push('/pre-dive-sessions/${session.id}'),
       textColor: session.status == PreDiveSessionStatus.aborted
           ? theme.colorScheme.onSurfaceVariant

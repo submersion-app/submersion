@@ -122,11 +122,12 @@ class _SavedPlansSheetState extends ConsumerState<SavedPlansSheet> {
                       _selected.clear();
                     }),
                   ),
-                TextButton.icon(
-                  icon: const Icon(Icons.file_open, size: 18),
-                  label: Text(context.l10n.plannerCanvas_share_import),
-                  onPressed: () => _importPlan(context, ref),
-                ),
+                if (offersLogbookChanges)
+                  TextButton.icon(
+                    icon: const Icon(Icons.file_open, size: 18),
+                    label: Text(context.l10n.plannerCanvas_share_import),
+                    onPressed: () => _importPlan(context, ref),
+                  ),
               ],
             ),
             const SizedBox(height: 12),
