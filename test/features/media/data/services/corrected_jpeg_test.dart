@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 
+import 'package:submersion/core/platform/compute/compute_jobs.dart';
 import 'package:submersion/core/platform/compute/compute_jobs_shared.dart';
 import 'package:submersion/core/platform/compute/compute_protocol.dart';
 import 'package:submersion/features/media/data/services/corrected_jpeg.dart';
@@ -84,6 +85,28 @@ void main() {
           height: 2,
           matrix: _swap,
           exif: exif,
+        ),
+      );
+    }
+  });
+
+  test('the job facade makes the same file, on an isolate or not', () async {
+    for (final minBytes in [0, 1 << 20]) {
+      expect(
+        await ComputeJobs.correctedJpeg(
+          rgba: _red(),
+          width: 2,
+          height: 2,
+          matrix: _swap,
+          exif: _exif(),
+          minBytes: minBytes,
+        ),
+        correctedJpeg(
+          rgba: _red(),
+          width: 2,
+          height: 2,
+          matrix: _swap,
+          exif: _exif(),
         ),
       );
     }

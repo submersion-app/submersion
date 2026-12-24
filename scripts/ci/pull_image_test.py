@@ -5,7 +5,11 @@ import contextlib
 import importlib.util
 import io
 import os
+import subprocess
+import sys
+import tempfile
 import unittest
+from unittest import mock
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 
@@ -71,6 +75,30 @@ class PullImageTest(unittest.TestCase):
         self.assertEqual((code, out), (2, ""))
         self.assertEqual(self.pulled, [])
         self.assertIn("digest", err)
+
+    def test_docker_prints_beside_the_reference_not_into_it(self):
+        # The workflow takes all of stdout for the image to run.
+        with tempfile.TemporaryDirectory() as folder:
+            docker = os.path.join(folder, "docker")
+            with open(docker, "w", encoding="utf-8") as fh:
+                fh.write('#!/bin/sh\necho "docker says $*"\n')
+            os.chmod(docker, 0o755)
+            path = os.pathsep.join([folder, os.environ["PATH"]])
+            ran = subprocess.run(
+                [sys.executable, os.path.join(_HERE, "pull_image.py"), IMAGE],
+                env={**os.environ, "PATH": path},
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+        self.assertEqual((ran.returncode, ran.stdout), (0, f"{MIRROR}\n"))
+        self.assertIn(f"docker says pull --quiet {MIRROR}", ran.stderr)
+
+    def test_a_pull_worked_only_if_docker_says_so(self):
+        for code, worked in ((0, True), (125, False)):
+            with mock.patch.object(puller.subprocess, "run") as run:
+                run.return_value.returncode = code
+                self.assertEqual(puller.docker_pull(MIRROR), worked)
 
 
 if __name__ == "__main__":

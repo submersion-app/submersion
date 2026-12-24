@@ -214,6 +214,8 @@ void main() {
     List<MediaItem> items, {
     required MediaObjectStore? store,
     Map<String, Uint8List> shown = const {},
+    Map<String, Uint8List> originals = const {},
+    Object? storeError,
     bool browser = true,
   }) async {
     router = GoRouter(
@@ -251,7 +253,9 @@ void main() {
           browserDownloadsProvider.overrideWithValue(downloads),
           diverAutoColorCorrectionProvider.overrideWithValue(false),
           mediaStoreRuntimeProvider.overrideWith(
-            (ref) async => store == null
+            (ref) async => storeError != null
+                ? throw storeError
+                : store == null
                 ? null
                 : MediaStoreRuntime(
                     storeId: 's',
@@ -268,8 +272,12 @@ void main() {
             ),
           ),
           mediaOriginalOnlyBytesProvider.overrideWith(
-            (ref, item) async =>
-                const ResolvedAssetResult(status: ResolutionStatus.unavailable),
+            (ref, item) async => ResolvedAssetResult(
+              bytes: originals[item.id],
+              status: originals.containsKey(item.id)
+                  ? ResolutionStatus.resolved
+                  : ResolutionStatus.unavailable,
+            ),
           ),
         ],
         // The app's own router: a browser's Back swaps its pages.
@@ -359,6 +367,77 @@ void main() {
     // Named for the JPEG it is, not the HEIC the server keeps.
     expect(downloads.saved.single.name, 'IMG_1.jpg');
     expect(downloads.saved.single.bytes, _reef);
+  });
+
+  testWidgets("a photo service's original is saved over the page's copy", (
+    tester,
+  ) async {
+    final photo = _item(
+      'p1',
+      'IMG_1.jpg',
+      source: MediaSourceType.serviceConnector,
+    );
+    final original = Uint8List.fromList([..._reef, 0]);
+    await share(
+      tester,
+      [photo],
+      store: null,
+      shown: {'p1': _reef},
+      originals: {'p1': original},
+    );
+    await tester.pumpAndSettle();
+    expect(downloads.saved.single.bytes, original);
+  });
+
+  testWidgets("a photo service's photo is corrected from its original", (
+    tester,
+  ) async {
+    final photo = _item(
+      'p1',
+      'IMG_1.jpg',
+      source: MediaSourceType.serviceConnector,
+      adjustment: _warmer,
+    );
+    final larger = Uint8List.fromList(
+      img.encodeJpg(
+        img.Image(width: 16, height: 16)..clear(img.ColorRgb8(20, 100, 160)),
+      ),
+    );
+    await share(
+      tester,
+      [photo],
+      store: null,
+      shown: {'p1': _reef},
+      originals: {'p1': larger},
+    );
+    for (var i = 0; i < 100 && results.isEmpty; i++) {
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 50)),
+      );
+      await tester.pump();
+    }
+    final saved = img.decodeJpg(
+      Uint8List.fromList(downloads.saved.single.bytes),
+    )!;
+    expect(saved.width, 16);
+    expect(saved.getPixel(8, 8).r, greaterThan(22));
+  });
+
+  testWidgets('a store that will not open says so and closes the dialog', (
+    tester,
+  ) async {
+    await share(
+      tester,
+      [_item('p1', 'a.jpg')],
+      store: null,
+      storeError: StateError('locked'),
+    );
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Failed to share'), findsOneWidget);
+    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.text('SHARE'), findsOneWidget);
+    expect(downloads.saved, isEmpty);
+    expect(results, [false]);
   });
 
   testWidgets('an S3 video follows its named link, with no video dialog', (
