@@ -154,4 +154,76 @@ void main() {
       expect(out.data.media.map((r) => r['id']), ['m1']);
     });
   });
+
+  group('withDropped', () {
+    Map<String, dynamic> part(String id) => {
+      'id': id,
+      'parentEquipmentId': 'g1',
+      'componentEquipmentId': id,
+      'hlc': hlc(5, 'aaa'),
+    };
+    SyncPayload parts(List<String> ids, {List<String> gone = const []}) {
+      final data = SyncData.fromJson({
+        'equipmentComponents': [for (final id in ids) part(id)],
+      });
+      return SyncPayload(
+        version: syncFormatVersion,
+        exportedAt: 0,
+        deviceId: 'me',
+        checksum: SyncDataSerializer.checksumOf(data),
+        data: data,
+        deletions: {
+          'equipmentComponents': [
+            for (final id in gone)
+              SyncDeletion(id: id, deletedAt: 1, hlc: hlc(5, 'aaa')),
+          ],
+        },
+      );
+    }
+
+    test('adds the rows and deletions to what else goes out, each '
+        'once', () async {
+      final delta = parts(['w1'], gone: ['x']);
+      final out = await NearbyExportPlanner.withDropped(
+        SyncPayload(
+          version: delta.version,
+          exportedAt: delta.exportedAt,
+          deviceId: delta.deviceId,
+          checksum: delta.checksum,
+          data: SyncData.fromJson({
+            ...delta.data.toJson(),
+            'tags': [
+              {'id': 'new', 'hlc': hlc(15, 'aaa')},
+            ],
+          }),
+          deletions: delta.deletions,
+        ),
+        parts(['w1', 'w3'], gone: ['x', 'w2']),
+      );
+
+      expect(out.data.tags.map((r) => r['id']), ['new']);
+      expect(out.data.equipmentComponents.map((r) => r['id']), ['w1', 'w3']);
+      expect(out.deletions['equipmentComponents']!.map((d) => d.id), [
+        'x',
+        'w2',
+      ]);
+      expect(SyncDataSerializer.checksumIsValid(out), isTrue);
+    });
+
+    test('keeps the rows of the same table that go out anyway', () async {
+      final out = await NearbyExportPlanner.withDropped(
+        parts(['new']),
+        parts(['w1'], gone: ['w2']),
+      );
+      expect(out.data.equipmentComponents.map((r) => r['id']), ['new', 'w1']);
+    });
+
+    test('goes out alone when there is nothing else', () async {
+      final dropped = parts(['w1'], gone: ['w2']);
+      expect(
+        await NearbyExportPlanner.withDropped(null, dropped),
+        same(dropped),
+      );
+    });
+  });
 }

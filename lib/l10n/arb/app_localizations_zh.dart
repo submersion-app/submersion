@@ -1477,6 +1477,44 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get equipment_firstStage_gone => '这些详情要移至的一级头已不存在。请取消后重试。';
+
+  @override
+  String equipment_firstStage_from(String name) {
+    return '来自一级头：$name';
+  }
+
+  @override
+  String get equipment_firstStage_empty => '尚未填写详情';
+
+  @override
+  String equipment_firstStage_ownDetails(String details) {
+    return '此调节器仍保存着自己的一级头详情：$details';
+  }
+
+  @override
+  String get equipment_firstStage_move => '移至一级头';
+
+  @override
+  String get equipment_firstStage_moveTitle => '将详情移至一级头';
+
+  @override
+  String get equipment_firstStage_whichStages => '哪些一级头接收这些详情？';
+
+  @override
+  String equipment_firstStage_onSet(String value) {
+    return '调节器上：$value';
+  }
+
+  @override
+  String equipment_firstStage_onStage(String value) {
+    return '一级头上：$value';
+  }
+
+  @override
+  String get equipment_firstStage_moveAction => '移动';
+
+  @override
   String get equipment_components_totalsSection => '合计';
 
   @override
@@ -2345,7 +2383,7 @@ class AppLocalizationsZh extends AppLocalizations {
     String _temp0 = intl.Intl.pluralLogic(
       count,
       locale: localeName,
-      other: '仅恰好有 $count 个气瓶的潜水会按气瓶顺序获得这些用途。',
+      other: '仅恰好有 $count 个气瓶的潜水会按记录顺序获得这些用途。',
     );
     return '$_temp0';
   }
@@ -8416,11 +8454,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveLog_detail_soloDive => '单人潜水或未记录潜伴';
 
   @override
-  String diveLog_detail_speciesCount(Object count) {
-    return '$count 种物种';
-  }
-
-  @override
   String get diveLog_detail_stat_bottomTime => '底部时间';
 
   @override
@@ -9020,17 +9053,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveLog_edit_summary_notes => '笔记';
-
-  @override
-  String diveLog_edit_summary_species(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个物种',
-      one: '1 个物种',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveLog_edit_tankCard_done => '完成';
@@ -20365,6 +20387,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_lookup_createWithout => '不查找直接创建';
 
   @override
+  String get marineLife_lookup_createGroup => '创建为类群';
+
+  @override
   String get marineLife_lookup_attribution => '物种数据和照片来自 iNaturalist';
 
   @override
@@ -20538,6 +20563,34 @@ class AppLocalizationsZh extends AppLocalizations {
       one: '1 个物种',
     );
     return '$_temp0';
+  }
+
+  @override
+  String marineLife_groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个类群',
+      one: '$count 个类群',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_groupBadge => '类群';
+
+  @override
+  String get marineLife_speciesPage_groupsTitle => '类群';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => '不计入物种数';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel => '这是类群，不是物种';
+
+  @override
+  String marineLife_speciesAndGroups(String species, String groups) {
+    return '$species、$groups';
   }
 
   @override
@@ -20812,16 +20865,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesMap_card_openSite => '打开潜点';
 
   @override
-  String speciesMap_card_speciesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个物种',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String speciesMap_card_sightingRow(String date, String number, int count) {
     return '$date，第 $number 次潜水，×$count';
   }
@@ -20858,13 +20901,8 @@ class AppLocalizationsZh extends AppLocalizations {
   String get speciesMap_attribution => '记录：GBIF.org';
 
   @override
-  String speciesMap_semantics_sitePin(String site, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个物种',
-    );
-    return '$site，$_temp0';
+  String speciesMap_semantics_sitePin(String site, String tally) {
+    return '$site，$tally';
   }
 
   @override
@@ -28279,6 +28317,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_conflict_field_isBuiltIn => '内置';
 
   @override
+  String get settings_conflict_field_isGroup => '是类群';
+
+  @override
   String get settings_conflict_field_isCustom => '自定义';
 
   @override
@@ -33703,6 +33744,333 @@ class AppLocalizationsZh extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get insights_map_group_routesAndTrips => '轨迹与行程';
+
+  @override
+  String get insights_map_group_lifeAndPhotos => '生物与照片';
+
+  @override
+  String get insights_map_layer_entryExit => '入水点和出水点';
+
+  @override
+  String get insights_map_layer_records => '记录与极值';
+
+  @override
+  String get insights_map_layer_planned => '计划的潜水';
+
+  @override
+  String get insights_map_layer_gpsTracks => 'GPS 轨迹';
+
+  @override
+  String get insights_map_layer_routes => '水下轨迹';
+
+  @override
+  String get insights_map_layer_coverage => '水下覆盖范围';
+
+  @override
+  String get insights_map_layer_trips => '行程';
+
+  @override
+  String get insights_map_layer_sightings => '物种观察记录';
+
+  @override
+  String get insights_map_layer_photos => '照片';
+
+  @override
+  String get insights_map_layer_photoDensity => '照片密度';
+
+  @override
+  String get insights_map_legend_none => '此视图中没有';
+
+  @override
+  String get insights_map_legend_loadFailed => '无法加载此图层';
+
+  @override
+  String insights_map_legend_capped(int shown, int total) {
+    return '显示 $total 条中最新的 $shown 条';
+  }
+
+  @override
+  String insights_map_legend_tracksNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条轨迹没有记录的位置',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_semantics_mark(String layer, String detail) {
+    return '$layer，$detail';
+  }
+
+  @override
+  String insights_map_semantics_area(int count) {
+    return '此区域有 $count 个';
+  }
+
+  @override
+  String get insights_map_legend_entry => '入水';
+
+  @override
+  String get insights_map_legend_exit => '出水';
+
+  @override
+  String get insights_map_legend_drift => '从入水到出水的漂移';
+
+  @override
+  String insights_map_legend_fixCount(int fixed, int total) {
+    return '$total 次潜水中有 $fixed 次带 GPS 位置';
+  }
+
+  @override
+  String insights_map_card_drift(String distance, int bearing) {
+    return '漂移：$distance，方位 $bearing°';
+  }
+
+  @override
+  String get insights_map_card_openDive => '打开潜水';
+
+  @override
+  String get insights_map_record_northernmost => '最北的潜水';
+
+  @override
+  String get insights_map_record_southernmost => '最南的潜水';
+
+  @override
+  String get insights_map_record_highestAltitude => '最高海拔';
+
+  @override
+  String get insights_map_record_short_deepest => '最深';
+
+  @override
+  String get insights_map_record_short_longest => '最长';
+
+  @override
+  String get insights_map_record_short_coldest => '最冷';
+
+  @override
+  String get insights_map_record_short_warmest => '最暖';
+
+  @override
+  String get insights_map_record_short_shallowest => '最浅';
+
+  @override
+  String get insights_map_record_short_first => '首次潜水';
+
+  @override
+  String get insights_map_record_short_last => '最近一次潜水';
+
+  @override
+  String get insights_map_record_short_northernmost => '最北';
+
+  @override
+  String get insights_map_record_short_southernmost => '最南';
+
+  @override
+  String get insights_map_record_short_highestAltitude => '最高';
+
+  @override
+  String insights_map_record_flag(String record, String value) {
+    return '$record $value';
+  }
+
+  @override
+  String insights_map_record_more(int count) {
+    return '+$count';
+  }
+
+  @override
+  String insights_map_cluster_records(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 项记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_recordsOffMap(String names) {
+    return '不在地图上：$names';
+  }
+
+  @override
+  String insights_map_card_planned(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次计划的潜水',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_nextPlanned(String date) {
+    return '下一次：$date';
+  }
+
+  @override
+  String insights_map_legend_plannedOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 次计划的潜水不在地图上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_trackStart => '轨迹起点';
+
+  @override
+  String get insights_map_card_openTrack => '打开轨迹';
+
+  @override
+  String insights_map_legend_unplacedTracks(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条水下轨迹未放置在地图上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_legend_routesNoLine(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条水下轨迹没有记录的位置',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_distance(String distance) {
+    return '距离：$distance';
+  }
+
+  @override
+  String insights_map_card_deepest(String depth) {
+    return '最大深度：$depth';
+  }
+
+  @override
+  String get insights_map_legend_coverageOnce => '经过一次';
+
+  @override
+  String get insights_map_legend_coverageMore => '经过多次';
+
+  @override
+  String insights_map_legend_coverageWidth(String width) {
+    return '每条轨迹两侧 $width 以内';
+  }
+
+  @override
+  String get insights_map_legend_coverageZoom => '放大到潜水点即可查看';
+
+  @override
+  String get insights_map_legend_tripName => '行程';
+
+  @override
+  String get insights_map_legend_tripRoute => '船宿航线';
+
+  @override
+  String insights_map_legend_tripsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个行程不在地图上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_cluster_trips(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个行程',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_card_openTrip => '打开行程';
+
+  @override
+  String get insights_map_sightings_species => '物种';
+
+  @override
+  String get insights_map_sightings_all => '所有物种';
+
+  @override
+  String insights_map_card_sightings(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条观察记录',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_seenOnDives(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '在 $count 次潜水中见到',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_moreSpecies(int count) {
+    return '另有 $count 项';
+  }
+
+  @override
+  String insights_map_legend_sightingsOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 条观察记录不在地图上',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String insights_map_card_photos(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张照片',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoSpot => '在此拍摄的照片';
+
+  @override
+  String insights_map_legend_photosOffMap(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 张照片没有位置',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get insights_map_legend_photoDensityLow => '照片较少';
+
+  @override
+  String get insights_map_legend_photoDensityHigh => '照片较多';
 
   @override
   String get insights_category_marineLife_subtitle => '物种目击';
@@ -45374,6 +45742,52 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String get surfaceStatus_noFly => '禁飞';
+
+  @override
+  String get surfaceStatus_surfaceIntervalShort => '间隔';
+
+  @override
+  String surfaceStatus_since(String time) {
+    return '自 $time';
+  }
+
+  @override
+  String surfaceStatus_guideline_single(int hours) {
+    return '$hours 小时指导值，单次潜水';
+  }
+
+  @override
+  String surfaceStatus_guideline_repetitive(int hours) {
+    return '$hours 小时指导值，重复潜水';
+  }
+
+  @override
+  String surfaceStatus_guideline_deco(int hours) {
+    return '$hours 小时指导值，减压潜水';
+  }
+
+  @override
+  String get surfaceStatus_noRecentDives => '近期无潜水';
+
+  @override
+  String get surfaceStatus_inWater => '潜水进行中';
+
+  @override
+  String get surfaceStatus_didYouSurface => '您出水了吗？请打开 Submersion';
+
+  @override
+  String get surfaceStatus_switch_title => '潜水后的实时活动';
+
+  @override
+  String get surfaceStatus_switch_subtitle =>
+      '在锁屏、灵动岛和 Apple Watch 上显示水面间隔和禁飞时间';
+
+  @override
+  String get surfaceStatus_switch_offInSettings =>
+      'iOS 设置中已关闭 Submersion 的实时活动';
+
+  @override
   String get safetyHub_noFly_disclaimer =>
       '自最后一次潜水起的 DAN/UHMS 指导值。不能替代潜水电脑的禁飞时间。';
 
@@ -54200,6 +54614,250 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get species_bowmouth_guitarfish_desc =>
       '外形似鲨的鳐类，头部宽圆，眼上方和背部有带刺的棱脊，灰色体表布满白色斑点，常伏在印度-西太平洋珊瑚礁附近的沙地上。';
+
+  @override
+  String get species_group_angelfish_name => '海水神仙鱼';
+
+  @override
+  String get species_group_angelfish_desc => '体高、常有鲜艳花纹的珊瑚礁鱼类，嘴小，两颊各有一根棘。';
+
+  @override
+  String get species_group_barracuda_name => '梭鱼';
+
+  @override
+  String get species_group_barracuda_desc => '体形细长、银色的掠食鱼类，下颌突出，牙齿粗大，单独或成群出现。';
+
+  @override
+  String get species_group_butterflyfish_name => '蝴蝶鱼';
+
+  @override
+  String get species_group_butterflyfish_desc => '体小而薄、呈盘形的珊瑚礁鱼类，吻部尖，常成对游动。';
+
+  @override
+  String get species_group_clownfish_name => '小丑鱼';
+
+  @override
+  String get species_group_clownfish_desc => '体小色艳、带浅色条纹的珊瑚礁鱼类，生活在海葵触手之间。';
+
+  @override
+  String get species_group_frogfish_name => '躄鱼';
+
+  @override
+  String get species_group_frogfish_desc => '体形臃肿、善于伪装的鱼类，用鳍行走，并以头上的小钓竿引诱猎物。';
+
+  @override
+  String get species_group_goby_name => '虾虎鱼';
+
+  @override
+  String get species_group_goby_desc => '体小的底栖鱼类，停在沙地、珊瑚或海绵上，受惊时迅速躲藏。';
+
+  @override
+  String get species_group_grouper_name => '石斑鱼';
+
+  @override
+  String get species_group_grouper_desc => '体格粗壮、口大的鱼类，常守在礁檐和洞穴附近，可长得很大。';
+
+  @override
+  String get species_group_lionfish_name => '狮子鱼';
+
+  @override
+  String get species_group_lionfish_desc => '带条纹的鱼类，鳍长如扇，棘有毒，常悬停在礁檐附近。';
+
+  @override
+  String get species_group_moray_eel_name => '海鳝';
+
+  @override
+  String get species_group_moray_eel_desc => '肌肉发达、没有胸鳍的鳗类，常从洞中探出头，嘴一张一合。';
+
+  @override
+  String get species_group_parrotfish_name => '鹦嘴鱼';
+
+  @override
+  String get species_group_parrotfish_desc =>
+      '色彩鲜艳的珊瑚礁鱼类，用喙状牙齿刮食珊瑚和岩石上的藻类，常能听见声响。';
+
+  @override
+  String get species_group_pufferfish_name => '河鲀';
+
+  @override
+  String get species_group_pufferfish_desc => '体圆、游动缓慢的鱼类，嘴呈喙状，受威胁时能鼓气膨胀。';
+
+  @override
+  String get species_group_scorpionfish_name => '鲉鱼';
+
+  @override
+  String get species_group_scorpionfish_desc => '斑驳的底栖鱼类，背棘有毒，静伏不动，容易被忽略。';
+
+  @override
+  String get species_group_seahorse_name => '海马';
+
+  @override
+  String get species_group_seahorse_desc => '直立游动、头似马的鱼类，用尾巴缠住海草、珊瑚或绳索。';
+
+  @override
+  String get species_group_triggerfish_name => '炮弹鱼';
+
+  @override
+  String get species_group_triggerfish_desc => '体高、嘴小而有力的鱼类，背棘可竖起锁定，有些会护巢。';
+
+  @override
+  String get species_group_wrasse_name => '隆头鱼';
+
+  @override
+  String get species_group_wrasse_desc => '活跃、常色彩鲜艳的珊瑚礁鱼类，主要靠胸鳍游动，有些会为其他鱼清洁。';
+
+  @override
+  String get species_group_shark_name => '鲨鱼';
+
+  @override
+  String get species_group_shark_desc => '体形流线、骨骼为软骨的鱼类，两侧各有五个或更多鳃裂，尾部有力。';
+
+  @override
+  String get species_group_ray_name => '鳐鱼';
+
+  @override
+  String get species_group_ray_desc => '鲨鱼的近亲，体扁，鳍宽如翼，或伏于海底，或在其上滑翔。';
+
+  @override
+  String get species_group_stingray_name => '魟鱼';
+
+  @override
+  String get species_group_stingray_desc => '体扁呈盘形的鳐类，尾如鞭、带毒刺，常半埋在沙中。';
+
+  @override
+  String get species_group_manta_ray_name => '蝠鲼';
+
+  @override
+  String get species_group_manta_ray_desc => '体型极大的鳐类，翼尖，头部有一对头鳍，在开阔水域滤食浮游生物。';
+
+  @override
+  String get species_group_turtle_name => '海龟';
+
+  @override
+  String get species_group_turtle_desc => '用肺呼吸的海洋爬行动物，有背甲和桨状鳍肢，常在珊瑚礁觅食或休息。';
+
+  @override
+  String get species_group_dolphin_name => '海豚';
+
+  @override
+  String get species_group_dolphin_desc => '游速快、喜群居的海洋哺乳动物，有吻突或圆头，需浮出水面呼吸。';
+
+  @override
+  String get species_group_whale_name => '鲸鱼';
+
+  @override
+  String get species_group_whale_desc =>
+      '体型巨大的海洋哺乳动物，浮出水面呼吸时喷出可见水雾，有时在水下可听到其声音。';
+
+  @override
+  String get species_group_seal_or_sea_lion_name => '海豹或海狮';
+
+  @override
+  String get species_group_seal_or_sea_lion_desc =>
+      '活泼的海洋哺乳动物，有鳍肢和胡须，在水下捕食，在岸上休息。';
+
+  @override
+  String get species_group_anemone_name => '海葵';
+
+  @override
+  String get species_group_anemone_desc => '固着在海底的软体动物，有一圈带刺细胞的触手，常有小鱼或小虾栖居。';
+
+  @override
+  String get species_group_crab_name => '螃蟹';
+
+  @override
+  String get species_group_crab_desc => '有硬壳和十条腿的动物，前一对通常为螯，常横着行走。';
+
+  @override
+  String get species_group_cuttlefish_name => '乌贼';
+
+  @override
+  String get species_group_cuttlefish_desc => '鱿鱼的近亲，体宽，周缘有鳍，能瞬间改变颜色和花纹。';
+
+  @override
+  String get species_group_jellyfish_name => '水母';
+
+  @override
+  String get species_group_jellyfish_desc => '随波漂浮的钟形动物，拖着可能蜇人的触手。';
+
+  @override
+  String get species_group_lobster_name => '龙虾';
+
+  @override
+  String get species_group_lobster_desc => '体长、有硬壳的动物，触角很长，白天藏在缝隙中。';
+
+  @override
+  String get species_group_nudibranch_name => '海蛞蝓';
+
+  @override
+  String get species_group_nudibranch_desc => '体小、常色彩鲜艳的无壳海螺类，背上有羽状鳃或指状突起。';
+
+  @override
+  String get species_group_octopus_name => '章鱼';
+
+  @override
+  String get species_group_octopus_desc => '体软、有八条带吸盘腕足的动物，栖于洞穴，能变色隐藏。';
+
+  @override
+  String get species_group_sea_cucumber_name => '海参';
+
+  @override
+  String get species_group_sea_cucumber_desc => '柔软、形似香肠的动物，在海底缓慢爬行，从沙中滤食。';
+
+  @override
+  String get species_group_sea_star_name => '海星';
+
+  @override
+  String get species_group_sea_star_desc => '星形动物，通常有五条腕，靠许多微小的管足移动。';
+
+  @override
+  String get species_group_sea_urchin_name => '海胆';
+
+  @override
+  String get species_group_sea_urchin_desc => '圆形、布满可动棘刺的动物，啃食藻类，藏身于缝隙中。';
+
+  @override
+  String get species_group_shrimp_name => '虾';
+
+  @override
+  String get species_group_shrimp_desc => '体小而长、有十条腿和长触角的动物，常见于海葵中或为鱼清洁。';
+
+  @override
+  String get species_group_squid_name => '鱿鱼';
+
+  @override
+  String get species_group_squid_desc => '体如鱼雷，有十条腕和大眼睛，常成小群悬停在礁石上方。';
+
+  @override
+  String get species_group_hard_coral_name => '硬珊瑚';
+
+  @override
+  String get species_group_hard_coral_desc =>
+      '具有坚硬石灰质骨骼的珊瑚，呈枝状、板状、块状或脑状，能构筑礁石。';
+
+  @override
+  String get species_group_soft_coral_name => '软珊瑚';
+
+  @override
+  String get species_group_soft_coral_desc => '没有坚硬骨骼的柔韧珊瑚，随水流摇曳，常呈树状或皮革状。';
+
+  @override
+  String get species_group_kelp_name => '海带';
+
+  @override
+  String get species_group_kelp_desc => '大型褐藻，在冷凉水域形成高大的水下森林。';
+
+  @override
+  String get species_group_seagrass_name => '海草';
+
+  @override
+  String get species_group_seagrass_desc => '叶如草的开花植物，在沙质海底形成草床，为幼小动物提供庇护。';
+
+  @override
+  String get species_group_sea_snake_name => '海蛇';
+
+  @override
+  String get species_group_sea_snake_desc => '用肺呼吸的蛇类，尾扁如桨，多数有毒，但很少咬潜水员。';
 
   @override
   String get common_action_done => '完成';
@@ -68596,6 +69254,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return '将更正：$fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return '将添加：$fields';
   }
@@ -68710,6 +69373,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · $date 的目录';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest => '没有完全匹配。最接近的型号：';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {

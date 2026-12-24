@@ -39,7 +39,7 @@ class _StubDiveRepository extends Fake implements DiveRepository {
   _StubDiveRepository(this.inputs, {this.changes = const Stream.empty()});
 
   @override
-  Stream<void> watchDivesChanges() => changes;
+  Stream<void> watchNoFlyInputChanges() => changes;
 
   @override
   Stream<void> watchDiveListChanges() => const Stream.empty();

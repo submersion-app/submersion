@@ -1373,6 +1373,15 @@ class UddfImportParsers {
       );
     }
 
+    // Left unset when the file does not say (issue #5692): files from
+    // before groups, and from other apps, then match by name as they did.
+    switch (getElementText(specElement, 'isgroup')?.trim().toLowerCase()) {
+      case 'true':
+        spec['isGroup'] = true;
+      case 'false':
+        spec['isGroup'] = false;
+    }
+
     spec['taxonomyClass'] = getElementText(specElement, 'taxonomyclass');
     spec['description'] = getElementText(specElement, 'description');
 

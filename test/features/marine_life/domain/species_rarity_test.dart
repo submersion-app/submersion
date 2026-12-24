@@ -51,4 +51,12 @@ void main() {
     final e = seenEntry('a', dives: 4, first: DateTime.utc(2025, 1, 1));
     expect(rarityFor(e, now: now), isNull);
   });
+
+  test('a group has no rarity (issue #5692)', () {
+    final now = DateTime.utc(2024, 2, 1);
+    expect(
+      rarityFor(seenEntry('t', first: now, isGroup: true), now: now),
+      isNull,
+    );
+  });
 }

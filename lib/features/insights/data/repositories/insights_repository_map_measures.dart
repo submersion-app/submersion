@@ -32,7 +32,8 @@ extension InsightsRepositoryMapMeasures on InsightsRepository {
             'SELECT DISTINCT s.id AS site_id, x.species_id AS species_id '
             'FROM sightings x JOIN dives d ON d.id = x.dive_id '
             'JOIN dive_sites s ON s.id = d.site_id '
-            'WHERE ${_siteOnMapSql('s')} $diverFilter ${df.clause}',
+            'WHERE ${_siteOnMapSql('s')} AND ${notGroupSql('x.species_id')} '
+            '$diverFilter ${df.clause}',
             variables: [
               for (final p in [?diverId, ...df.params]) Variable(p),
             ],

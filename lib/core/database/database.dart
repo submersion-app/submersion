@@ -243,7 +243,7 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     RuleRunChanges,
     // Training courses (v1.5)
     Courses,
-    // Everyone who taught a course (v540, issue #5728)
+    // Everyone who taught a course (v580, issue #5728)
     CourseInstructors,
     // Course requirement tracker (v121)
     CourseRequirements,
@@ -395,7 +395,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 540;
+  static const int currentSchemaVersion = 580;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -636,7 +636,17 @@ class AppDatabase extends _$AppDatabase {
   /// 442 are held until they update. Their own payloads still arrive here:
   /// they always carry both dates. The same rung adds the synced
   /// trip_checklist_items.due_offset_days, which older payloads omit.
-  static const int minimumCompatibleSchemaVersion = 442;
+  ///
+  /// Raised 442 -> 540 by animal groups (#5692): v540 adds the synced column
+  /// species.is_group, where false is one species. A peer below 540 drops
+  /// the flag. Once that peer upgrades, the column is false there, and its
+  /// next edit of the entry publishes an explicit false, which the merge
+  /// applies as a real value (only an omitted key is refilled from the local
+  /// row), turning the group into a species on every device. Peers below 540
+  /// are held until they update. Their own payloads still arrive here and
+  /// decode cleanly: a missing flag keeps this device's, or is false for an
+  /// entry new here.
+  static const int minimumCompatibleSchemaVersion = 540;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2265,13 +2275,16 @@ class AppDatabase extends _$AppDatabase {
     // (#6070, #6014); numbered 533: main holds 520, and 521 to 532 are
     // left for the ten open PRs that main has passed.
     533,
-    // v540: course_instructors, everyone who taught a course (issue #5728).
-    // A new synced table, seeded from each course's single instructor; the
-    // floor does not move. Renumbered from 476 and then 478 as main passed
-    // them (#6070, #6077): a database past a rung never runs it. Numbered
-    // 540: main holds 533, and open PRs that main has passed will take the
-    // next few.
+    // v540: species.is_group, whether an entry is a group (issue #5692). A
+    // synced column, and the floor moves to it. Numbered 540: main is at 533,
+    // and open PRs it has passed will take the numbers before it.
     540,
+    // v580: course_instructors, everyone who taught a course (issue #5728).
+    // A new synced table, seeded from each course's single instructor; the
+    // floor does not move. Renumbered from 476, 478 and then 540 as main
+    // passed them (#6070, #6077, #6111): a database past a rung never runs
+    // it. Numbered 580: main holds 540, and open PRs claim up to 570.
+    580,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

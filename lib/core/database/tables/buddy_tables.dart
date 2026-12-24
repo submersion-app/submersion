@@ -307,8 +307,8 @@ class Courses extends Table {
   Set<Column> get primaryKey => {id};
 }
 
-/// v540: everyone who taught a course (issue #5728), in order. Each entry is
-/// a buddy and/or a typed name, an instructor number and a role. Since v540
+/// v580: everyone who taught a course (issue #5728), in order. Each entry is
+/// a buddy and/or a typed name, an instructor number and a role. Since v580
 /// this is the truth; courses.instructor_* only copy the first Instructor
 /// entry for older versions. The id is random, except for the entry made
 /// from a course's single-instructor columns, which is deterministic

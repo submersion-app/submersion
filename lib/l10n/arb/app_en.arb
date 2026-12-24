@@ -796,6 +796,44 @@
       "total": {"type": "int"}
     }
   },
+  "equipment_firstStage_gone": "The first stage these details move to no longer exists. Cancel and try again.",
+  "equipment_firstStage_from": "From first stage: {name}",
+  "@equipment_firstStage_from": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_firstStage_empty": "No details entered yet",
+  "equipment_firstStage_ownDetails": "This set still holds its own first-stage details: {details}",
+  "@equipment_firstStage_ownDetails": {
+    "placeholders": {
+      "details": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_firstStage_move": "Move to first stage",
+  "equipment_firstStage_moveTitle": "Move details to first stage",
+  "equipment_firstStage_whichStages": "Which first stages get these details?",
+  "equipment_firstStage_onSet": "On the set: {value}",
+  "@equipment_firstStage_onSet": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_firstStage_onStage": "On the first stage: {value}",
+  "@equipment_firstStage_onStage": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "equipment_firstStage_moveAction": "Move",
   "equipment_components_totalsSection": "Total",
   "@diveLog_o2tox_label_timeAboveLimit": {
     "placeholders": {
@@ -1447,7 +1485,7 @@
   "diveLog_bulkEdit_tankRoleByPosition": "Role by cylinder position",
   "diveLog_bulkEdit_tankRoleAddPosition": "Add position",
   "diveLog_bulkEdit_tankRoleRemovePosition": "Remove position",
-  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, one{Only dives with exactly {count} cylinder get this role.} other{Only dives with exactly {count} cylinders get these roles, in cylinder order.}}",
+  "diveLog_bulkEdit_tankRolesByPositionHint": "{count, plural, one{Only dives with exactly {count} cylinder get this role.} other{Only dives with exactly {count} cylinders get these roles, in the order they were logged.}}",
   "@diveLog_bulkEdit_tankRolesByPositionHint": {
     "placeholders": {
       "count": {
@@ -5291,7 +5329,6 @@
   "diveLog_detail_weight_fromEquipment": "From equipment",
   "diveLog_detail_signatureDescription": "Tap to add instructor verification for this training dive",
   "diveLog_detail_soloDive": "Solo dive or no buddies recorded",
-  "diveLog_detail_speciesCount": "{count} species",
   "diveLog_detail_stat_bottomTime": "Bottom Time",
   "diveLog_detail_stat_maxDepth": "Max Depth",
   "diveLog_detail_stat_runtime": "Runtime",
@@ -5690,15 +5727,6 @@
   "diveLog_edit_summary_notes": "notes",
   "@diveLog_edit_summary_notes": {
     "description": "Collapsed summary fragment indicating notes exist"
-  },
-  "diveLog_edit_summary_species": "{count, plural, one{1 species} other{{count} species}}",
-  "@diveLog_edit_summary_species": {
-    "description": "Collapsed summary fragment: sighting species count",
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
   },
   "diveLog_edit_tankCard_done": "Done",
   "@diveLog_edit_tankCard_done": {
@@ -7278,13 +7306,6 @@
     }
   },
   "@diveLog_detail_profilePoints": {
-    "placeholders": {
-      "count": {
-        "type": "Object"
-      }
-    }
-  },
-  "@diveLog_detail_speciesCount": {
     "placeholders": {
       "count": {
         "type": "Object"
@@ -12937,6 +12958,10 @@
   "marineLife_lookup_searchHint": "Common or scientific name",
   "marineLife_lookup_search": "Look up",
   "marineLife_lookup_createWithout": "Create without lookup",
+  "marineLife_lookup_createGroup": "Create as a group",
+  "@marineLife_lookup_createGroup": {
+    "description": "Button that adds the typed name as a group of animals, not a species (issue #5692)."
+  },
   "marineLife_lookup_attribution": "Species data and photos from iNaturalist",
   "marineLife_lookup_idle": "Type a name and tap Look up.",
   "marineLife_lookup_empty": "No species found for \"{query}\"",
@@ -13067,6 +13092,43 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "marineLife_groupsCount": "{count, plural, =1{{count} group} other{{count} groups}}",
+  "@marineLife_groupsCount": {
+    "description": "How many groups of animals a list holds (issue #5692). A group is an entry such as Turtle that names no single species.",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "marineLife_groupBadge": "Group",
+  "@marineLife_groupBadge": {
+    "description": "Badge on an entry that is a group of animals, such as Turtle, not a species (issue #5692)."
+  },
+  "marineLife_speciesPage_groupsTitle": "Groups",
+  "@marineLife_speciesPage_groupsTitle": {
+    "description": "Heading of the groups of animals under the species on the Species page (issue #5692)."
+  },
+  "marineLife_speciesPage_groupsNote": "Not counted as species",
+  "@marineLife_speciesPage_groupsNote": {
+    "description": "Under the Groups heading on the Species page: the groups are left out of the species count (issue #5692)."
+  },
+  "marineLife_speciesEdit_isGroupLabel": "This is a group, not a species",
+  "@marineLife_speciesEdit_isGroupLabel": {
+    "description": "Switch on a diver's own species entry: it stands for a group of animals, such as Turtle (issue #5692)."
+  },
+  "marineLife_speciesAndGroups": "{species}, {groups}",
+  "@marineLife_speciesAndGroups": {
+    "description": "One line summing up a list of species and groups of animals, for example: 3 species, 1 group. Both parts are already worded with their number (issue #5692).",
+    "placeholders": {
+      "species": {
+        "type": "String"
+      },
+      "groups": {
+        "type": "String"
       }
     }
   },
@@ -13231,14 +13293,6 @@
   "speciesMap_card_nothingLogged": "Nothing logged here yet",
   "speciesMap_card_close": "Close",
   "speciesMap_card_openSite": "Open site",
-  "speciesMap_card_speciesCount": "{count, plural, one{{count} species} other{{count} species}}",
-  "@speciesMap_card_speciesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "speciesMap_card_sightingRow": "{date}, dive {number}, ×{count}",
   "@speciesMap_card_sightingRow": {
     "placeholders": {
@@ -13277,14 +13331,14 @@
   "speciesMap_error_loading": "Could not load the species map.",
   "speciesMap_suggestPublic": "You have not logged this species at a mapped site. Turn on public records to see where others have.",
   "speciesMap_attribution": "Records: GBIF.org",
-  "speciesMap_semantics_sitePin": "{site}, {count, plural, one{{count} species} other{{count} species}}",
+  "speciesMap_semantics_sitePin": "{site}, {tally}",
   "@speciesMap_semantics_sitePin": {
     "placeholders": {
       "site": {
         "type": "String"
       },
-      "count": {
-        "type": "int"
+      "tally": {
+        "type": "String"
       }
     }
   },
@@ -18360,6 +18414,7 @@
   "settings_conflict_field_intervalHours": "Interval in hours",
   "settings_conflict_field_isArchived": "Archived",
   "settings_conflict_field_isBuiltIn": "Built in",
+  "settings_conflict_field_isGroup": "Is a group",
   "settings_conflict_field_isCustom": "Custom",
   "settings_conflict_field_isDefault": "Default",
   "settings_conflict_field_isDone": "Done",
@@ -20973,6 +21028,102 @@
   "@insights_map_change_manyFewer": {"placeholders": {"count": {"type": "int"}}},
   "insights_map_change_manyMore": "{count, plural, one{At least {count} more dive} other{At least {count} more dives}}",
   "@insights_map_change_manyMore": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_group_routesAndTrips": "Tracks and trips",
+  "insights_map_group_lifeAndPhotos": "Life and photos",
+  "insights_map_layer_entryExit": "Entry and exit points",
+  "insights_map_layer_records": "Records and extremes",
+  "insights_map_layer_planned": "Planned dives",
+  "insights_map_layer_gpsTracks": "GPS tracks",
+  "insights_map_layer_routes": "Underwater tracks",
+  "insights_map_layer_coverage": "Underwater coverage",
+  "insights_map_layer_trips": "Trips",
+  "insights_map_layer_sightings": "Species sightings",
+  "insights_map_layer_photos": "Photos",
+  "insights_map_layer_photoDensity": "Photo density",
+  "insights_map_legend_none": "None in this view",
+  "insights_map_legend_loadFailed": "Couldn't load this layer",
+  "insights_map_legend_capped": "Showing the newest {shown} of {total}",
+  "@insights_map_legend_capped": {"placeholders": {"shown": {"type": "int"}, "total": {"type": "int"}}},
+  "insights_map_legend_tracksNoLine": "{count, plural, one{{count} track has no recorded positions} other{{count} tracks have no recorded positions}}",
+  "@insights_map_legend_tracksNoLine": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_semantics_mark": "{layer}, {detail}",
+  "@insights_map_semantics_mark": {"placeholders": {"layer": {"type": "String"}, "detail": {"type": "String"}}},
+  "insights_map_semantics_area": "{count} in this area",
+  "@insights_map_semantics_area": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_legend_entry": "Entry",
+  "insights_map_legend_exit": "Exit",
+  "insights_map_legend_drift": "Drift from entry to exit",
+  "insights_map_legend_fixCount": "Dives with a GPS fix: {fixed} of {total}",
+  "@insights_map_legend_fixCount": {"placeholders": {"fixed": {"type": "int"}, "total": {"type": "int"}}},
+  "insights_map_card_drift": "Drift: {distance} at {bearing}°",
+  "@insights_map_card_drift": {"placeholders": {"distance": {"type": "String"}, "bearing": {"type": "int"}}},
+  "insights_map_card_openDive": "Open dive",
+  "insights_map_record_northernmost": "Northernmost dive",
+  "insights_map_record_southernmost": "Southernmost dive",
+  "insights_map_record_highestAltitude": "Highest altitude",
+  "insights_map_record_short_deepest": "Deepest",
+  "insights_map_record_short_longest": "Longest",
+  "insights_map_record_short_coldest": "Coldest",
+  "insights_map_record_short_warmest": "Warmest",
+  "insights_map_record_short_shallowest": "Shallowest",
+  "insights_map_record_short_first": "First dive",
+  "insights_map_record_short_last": "Latest dive",
+  "insights_map_record_short_northernmost": "Northernmost",
+  "insights_map_record_short_southernmost": "Southernmost",
+  "insights_map_record_short_highestAltitude": "Highest",
+  "insights_map_record_flag": "{record} {value}",
+  "@insights_map_record_flag": {"placeholders": {"record": {"type": "String"}, "value": {"type": "String"}}},
+  "insights_map_record_more": "+{count}",
+  "@insights_map_record_more": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_cluster_records": "{count, plural, one{{count} record} other{{count} records}}",
+  "@insights_map_cluster_records": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_legend_recordsOffMap": "Not on the map: {names}",
+  "@insights_map_legend_recordsOffMap": {"placeholders": {"names": {"type": "String"}}},
+  "insights_map_card_planned": "{count, plural, one{{count} planned dive} other{{count} planned dives}}",
+  "@insights_map_card_planned": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_card_nextPlanned": "Next: {date}",
+  "@insights_map_card_nextPlanned": {"placeholders": {"date": {"type": "String"}}},
+  "insights_map_legend_plannedOffMap": "{count, plural, one{{count} planned dive isn't on the map} other{{count} planned dives aren't on the map}}",
+  "@insights_map_legend_plannedOffMap": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_legend_trackStart": "Start of a track",
+  "insights_map_card_openTrack": "Open track",
+  "insights_map_legend_unplacedTracks": "{count, plural, one{{count} underwater track isn't placed on the map} other{{count} underwater tracks aren't placed on the map}}",
+  "@insights_map_legend_unplacedTracks": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_legend_routesNoLine": "{count, plural, one{{count} underwater track has no recorded positions} other{{count} underwater tracks have no recorded positions}}",
+  "@insights_map_legend_routesNoLine": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_card_distance": "Distance: {distance}",
+  "@insights_map_card_distance": {"placeholders": {"distance": {"type": "String"}}},
+  "insights_map_card_deepest": "Deepest: {depth}",
+  "@insights_map_card_deepest": {"placeholders": {"depth": {"type": "String"}}},
+  "insights_map_legend_coverageOnce": "Passed once",
+  "insights_map_legend_coverageMore": "Passed more than once",
+  "insights_map_legend_coverageWidth": "Within {width} of each track",
+  "@insights_map_legend_coverageWidth": {"placeholders": {"width": {"type": "String"}}},
+  "insights_map_legend_coverageZoom": "Zoom in to a site to see it",
+  "insights_map_legend_tripName": "Trip",
+  "insights_map_legend_tripRoute": "Liveaboard route",
+  "insights_map_legend_tripsOffMap": "{count, plural, one{{count} trip isn't on the map} other{{count} trips aren't on the map}}",
+  "@insights_map_legend_tripsOffMap": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_cluster_trips": "{count, plural, one{{count} trip} other{{count} trips}}",
+  "@insights_map_cluster_trips": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_card_openTrip": "Open trip",
+  "insights_map_sightings_species": "Species",
+  "insights_map_sightings_all": "All species",
+  "insights_map_card_sightings": "{count, plural, one{{count} sighting} other{{count} sightings}}",
+  "@insights_map_card_sightings": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_card_seenOnDives": "{count, plural, one{Seen on {count} dive} other{Seen on {count} dives}}",
+  "@insights_map_card_seenOnDives": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_card_moreSpecies": "and {count} more",
+  "@insights_map_card_moreSpecies": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_legend_sightingsOffMap": "{count, plural, one{{count} sighting isn't on the map} other{{count} sightings aren't on the map}}",
+  "@insights_map_legend_sightingsOffMap": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_card_photos": "{count, plural, one{{count} photo} other{{count} photos}}",
+  "@insights_map_card_photos": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_legend_photoSpot": "Photos taken here",
+  "insights_map_legend_photosOffMap": "{count, plural, one{{count} photo has no position} other{{count} photos have no position}}",
+  "@insights_map_legend_photosOffMap": {"placeholders": {"count": {"type": "int"}}},
+  "insights_map_legend_photoDensityLow": "Fewer photos",
+  "insights_map_legend_photoDensityHigh": "More photos",
   "insights_category_marineLife_subtitle": "Species sightings",
   "insights_category_marineLife_title": "Species",
   "insights_category_overview_title": "Overview",
@@ -29318,6 +29469,49 @@
       }
     }
   },
+  "surfaceStatus_noFly": "No-fly",
+  "surfaceStatus_surfaceIntervalShort": "SI",
+  "@surfaceStatus_surfaceIntervalShort": {
+    "description": "Abbreviation of \"surface interval\", on the smallest Lock Screen widget"
+  },
+  "surfaceStatus_since": "Since {time}",
+  "@surfaceStatus_since": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "surfaceStatus_guideline_single": "{hours} h guideline, single dive",
+  "@surfaceStatus_guideline_single": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "surfaceStatus_guideline_repetitive": "{hours} h guideline, repetitive dives",
+  "@surfaceStatus_guideline_repetitive": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "surfaceStatus_guideline_deco": "{hours} h guideline, decompression dive",
+  "@surfaceStatus_guideline_deco": {
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "surfaceStatus_noRecentDives": "No recent dives",
+  "surfaceStatus_inWater": "Dive in progress",
+  "surfaceStatus_didYouSurface": "Did you surface? Open Submersion",
+  "surfaceStatus_switch_title": "Live Activity after a dive",
+  "surfaceStatus_switch_subtitle": "Surface interval and no-fly time on the Lock Screen, in the Dynamic Island and on Apple Watch",
+  "surfaceStatus_switch_offInSettings": "Live Activities are off for Submersion in iOS Settings",
   "safetyHub_noFly_disclaimer": "DAN/UHMS guideline intervals from your last dive. Not a substitute for your dive computer's no-fly time.",
   "diveLog_detail_altitudeMismatch_title": "Site is at altitude",
   "diveLog_detail_altitudeMismatch_subtitle": "This site records an altitude but the dive has none set, so decompression analysis assumed sea level. Set the dive's altitude to correct it.",
@@ -33769,6 +33963,86 @@
   "species_two_banded_seabream_desc": "Silvery seabream with two broad black bands, one at the nape and one before the tail, schooling over Mediterranean and eastern Atlantic rocky reefs.",
   "species_bowmouth_guitarfish_name": "Bowmouth Guitarfish",
   "species_bowmouth_guitarfish_desc": "Shark-like ray with a broad rounded head, thorny ridges over the eyes and along the back, and white spots on grey, resting on sand near Indo-West Pacific reefs.",
+  "species_group_angelfish_name": "Angelfish",
+  "species_group_angelfish_desc": "Deep-bodied, often brightly patterned reef fish with a small mouth and a spine on each cheek.",
+  "species_group_barracuda_name": "Barracuda",
+  "species_group_barracuda_desc": "Long, silvery hunting fish with a jutting lower jaw and large teeth, seen alone or in schools.",
+  "species_group_butterflyfish_name": "Butterflyfish",
+  "species_group_butterflyfish_desc": "Small, thin, disc-shaped reef fish with a pointed snout, often swimming in pairs.",
+  "species_group_clownfish_name": "Clownfish",
+  "species_group_clownfish_desc": "Small, bright reef fish with pale bars that lives among the tentacles of an anemone.",
+  "species_group_frogfish_name": "Frogfish",
+  "species_group_frogfish_desc": "Lumpy, well-camouflaged fish that walks on its fins and lures prey with a tiny rod on its head.",
+  "species_group_goby_name": "Goby",
+  "species_group_goby_desc": "Small bottom-dwelling fish that rests on sand, coral or sponge and darts into cover when approached.",
+  "species_group_grouper_name": "Grouper",
+  "species_group_grouper_desc": "Stout, large-mouthed fish that waits near ledges and caves and can grow very large.",
+  "species_group_lionfish_name": "Lionfish",
+  "species_group_lionfish_desc": "Striped fish with long, fan-like fins and venomous spines, often hovering near ledges.",
+  "species_group_moray_eel_name": "Moray Eel",
+  "species_group_moray_eel_desc": "Muscular eel without side fins, usually seen with its head out of a hole, opening and closing its mouth.",
+  "species_group_parrotfish_name": "Parrotfish",
+  "species_group_parrotfish_desc": "Colorful reef fish with a beak that scrapes algae from coral and rock, often audibly.",
+  "species_group_pufferfish_name": "Pufferfish",
+  "species_group_pufferfish_desc": "Round, slow-swimming fish with a beak-like mouth that can inflate itself when threatened.",
+  "species_group_scorpionfish_name": "Scorpionfish",
+  "species_group_scorpionfish_desc": "Mottled bottom-dwelling fish with venomous back spines that lies still and is easily overlooked.",
+  "species_group_seahorse_name": "Seahorse",
+  "species_group_seahorse_desc": "Upright-swimming fish with a horse-like head that grips grass, coral or rope with its tail.",
+  "species_group_triggerfish_name": "Triggerfish",
+  "species_group_triggerfish_desc": "Deep-bodied fish with a small, strong mouth and a back spine it can lock upright; some guard their nests.",
+  "species_group_wrasse_name": "Wrasse",
+  "species_group_wrasse_desc": "Active, often colorful reef fish that swims mainly with its side fins; some clean other fish.",
+  "species_group_shark_name": "Shark",
+  "species_group_shark_desc": "Streamlined fish with a cartilage skeleton, five or more gill slits on each side and a strong tail.",
+  "species_group_ray_name": "Ray",
+  "species_group_ray_desc": "Flat-bodied relative of the sharks with wide, wing-like fins, resting on the bottom or gliding above it.",
+  "species_group_stingray_name": "Stingray",
+  "species_group_stingray_desc": "Flat, disc-shaped ray with a whip-like tail that carries a venomous spine, often half buried in sand.",
+  "species_group_manta_ray_name": "Manta Ray",
+  "species_group_manta_ray_desc": "Very large ray with pointed wings and two head fins that filters plankton in open water.",
+  "species_group_turtle_name": "Turtle",
+  "species_group_turtle_desc": "Air-breathing marine reptile with a shell and paddle-like flippers, often feeding or resting on reefs.",
+  "species_group_dolphin_name": "Dolphin",
+  "species_group_dolphin_desc": "Fast, social marine mammal with a beak or rounded head that surfaces to breathe.",
+  "species_group_whale_name": "Whale",
+  "species_group_whale_desc": "Very large marine mammal that surfaces to breathe with a visible blow, sometimes heard underwater.",
+  "species_group_seal_or_sea_lion_name": "Seal or Sea Lion",
+  "species_group_seal_or_sea_lion_desc": "Playful marine mammal with flippers and whiskers that hunts underwater and rests on shore.",
+  "species_group_anemone_name": "Anemone",
+  "species_group_anemone_desc": "Soft animal fixed to the bottom with a ring of stinging tentacles, often home to small fish or shrimp.",
+  "species_group_crab_name": "Crab",
+  "species_group_crab_desc": "Hard-shelled animal with ten legs, the front pair usually claws, that often walks sideways.",
+  "species_group_cuttlefish_name": "Cuttlefish",
+  "species_group_cuttlefish_desc": "Broad-bodied relative of the squid with a fin around its edge that changes color and pattern in an instant.",
+  "species_group_jellyfish_name": "Jellyfish",
+  "species_group_jellyfish_desc": "Drifting, bell-shaped animal with trailing tentacles that can sting.",
+  "species_group_lobster_name": "Lobster",
+  "species_group_lobster_desc": "Long-bodied, hard-shelled animal with long antennae that hides in crevices by day.",
+  "species_group_nudibranch_name": "Nudibranch",
+  "species_group_nudibranch_desc": "Small, often vividly colored sea slug without a shell, with feathery gills or finger-like growths on its back.",
+  "species_group_octopus_name": "Octopus",
+  "species_group_octopus_desc": "Soft-bodied animal with eight arms lined with suckers that lives in dens and changes color to hide.",
+  "species_group_sea_cucumber_name": "Sea Cucumber",
+  "species_group_sea_cucumber_desc": "Soft, sausage-shaped animal that creeps over the bottom and feeds on what it sifts from the sand.",
+  "species_group_sea_star_name": "Sea Star",
+  "species_group_sea_star_desc": "Star-shaped animal, usually with five arms, that moves on many tiny tube feet.",
+  "species_group_sea_urchin_name": "Sea Urchin",
+  "species_group_sea_urchin_desc": "Round animal covered in movable spines that grazes on algae and shelters in crevices.",
+  "species_group_shrimp_name": "Shrimp",
+  "species_group_shrimp_desc": "Small, long-bodied animal with ten legs and long antennae, often found in anemones or cleaning fish.",
+  "species_group_squid_name": "Squid",
+  "species_group_squid_desc": "Torpedo-shaped swimmer with ten arms and large eyes, often hovering in small groups over the reef.",
+  "species_group_hard_coral_name": "Hard Coral",
+  "species_group_hard_coral_desc": "Coral with a rigid limestone skeleton, in branching, plate, boulder or brain shapes, that builds reefs.",
+  "species_group_soft_coral_name": "Soft Coral",
+  "species_group_soft_coral_desc": "Flexible coral without a hard skeleton that sways in the current, often tree-shaped or leathery.",
+  "species_group_kelp_name": "Kelp",
+  "species_group_kelp_desc": "Large brown seaweed that forms tall underwater forests in cool water.",
+  "species_group_seagrass_name": "Seagrass",
+  "species_group_seagrass_desc": "Flowering plant with grass-like leaves that forms meadows on sandy bottoms and shelters young animals.",
+  "species_group_sea_snake_name": "Sea Snake",
+  "species_group_sea_snake_desc": "Air-breathing snake with a flattened, paddle-like tail; most are venomous but rarely bite divers.",
   "common_action_done": "Done",
   "common_action_more": "More",
   "common_label_displayName": "Display name",
@@ -42583,6 +42857,8 @@
   "@equipment_catalogueReview_changed": {"placeholders": {"fields": {"type": "String"}}},
   "equipment_catalogueReview_changedField": "{field} {value} (yours {yours})",
   "@equipment_catalogueReview_changedField": {"placeholders": {"field": {"type": "String"}, "value": {"type": "String"}, "yours": {"type": "String"}}},
+  "equipment_catalogueReview_corrects": "Corrects: {fields}",
+  "@equipment_catalogueReview_corrects": {"placeholders": {"fields": {"type": "String"}}},
   "equipment_catalogueReview_adds": "Adds: {fields}",
   "@equipment_catalogueReview_adds": {"placeholders": {"fields": {"type": "String"}}},
   "equipment_catalogueReview_addsLinks": "manufacturer links",
@@ -42618,6 +42894,7 @@
   "@equipment_catalogueBrowser_modelCount": {"placeholders": {"count": {"type": "int"}}},
   "equipment_catalogueBrowser_header": "{models} · catalogue of {date}",
   "@equipment_catalogueBrowser_header": {"placeholders": {"models": {"type": "String"}, "date": {"type": "String"}}},
+  "equipment_catalogueBrowser_closest": "No exact match. Closest models:",
   "equipment_catalogueBrowser_noMatch": "No models match in {type}.",
   "@equipment_catalogueBrowser_noMatch": {"placeholders": {"type": {"type": "String"}}},
   "equipment_catalogueBrowser_suggestModel": "Suggest a model",

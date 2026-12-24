@@ -145,18 +145,25 @@ extension RungsFromV454 on AppDatabase {
     if (from < 533) await _assertTransmitterRentalCylindersColumn();
     if (from < 533) await reportProgress();
 
-    // v540 (issue #5728): course_instructors, everyone who taught a course.
+    // v540 (issue #5692): species.is_group, whether an entry stands for a
+    // kind of animal rather than one species. Not null, default false, no
+    // backfill, re-asserted in beforeOpen. The floor moves to 540: an older
+    // reader would drop the flag and later publish it as false. Numbered
+    // 540: main is at 533, and open PRs it has passed took lower numbers.
+    if (from < 540) await _assertSpeciesGroupColumn();
+    if (from < 540) await reportProgress();
+
+    // v580 (issue #5728): course_instructors, everyone who taught a course.
     // A new synced table, seeded with each course's single instructor under
     // a deterministic id (courseInstructorLegacyId), so every device makes
     // the same row. The schema is re-asserted in beforeOpen; the seed runs
-    // here only. The floor does not move. Renumbered from 476 and then
-    // 478 as main passed them: a database past a rung never runs it.
-    // Numbered 540: main holds 533, and open PRs that main has passed will
-    // take the next few.
-    if (from < 540) {
+    // here only. The floor does not move. Renumbered from 476, 478 and then
+    // 540 as main passed them: a database past a rung never runs it.
+    // Numbered 580: main holds 540, and open PRs claim up to 570.
+    if (from < 580) {
       await _assertCourseInstructorSchema();
       await _seedCourseInstructorsFromLegacy();
     }
-    if (from < 540) await reportProgress();
+    if (from < 580) await reportProgress();
   }
 }

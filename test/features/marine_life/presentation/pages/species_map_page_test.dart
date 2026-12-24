@@ -108,6 +108,7 @@ Future<void> _pump(
   bool sitePinsFail = false,
   String? leftOpenSiteId,
   bool unplacedFails = false,
+  List<SiteSpeciesPin> sitePins = _sitePins,
 }) async {
   tester.view.devicePixelRatio = 1.0;
   tester.view.physicalSize = size;
@@ -150,7 +151,7 @@ Future<void> _pump(
         }),
         seenSpeciesProvider.overrideWith((ref) async => _seen),
         speciesMapSitePinsProvider.overrideWith(
-          (ref) async => sitePinsFail ? throw StateError('db') : _sitePins,
+          (ref) async => sitePinsFail ? throw StateError('db') : sitePins,
         ),
         speciesMapSpeciesPinsProvider(
           'no-such-species',
@@ -210,6 +211,16 @@ void main() {
 
     expect(_pin('Blue Corner, 3 species'), findsOneWidget);
     expect(_pin('Manta Point, 6 sightings'), findsNothing);
+  });
+
+  testWidgets('a groups-only site keeps its pin and names the group '
+      '(issue #5692)', (tester) async {
+    await _pump(
+      tester,
+      sitePins: [_sitePins.first.copyWith(speciesCount: 0, groupCount: 1)],
+    );
+    expect(_pin('Blue Corner, 1 group'), findsOneWidget);
+    expect(find.text('0'), findsNothing);
   });
 
   testWidgets('a screen reader opens a site card from its pin', (tester) async {

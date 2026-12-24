@@ -68,6 +68,9 @@ import 'package:submersion/features/voice_actions/data/last_done_dive.dart';
 import 'package:submersion/features/voice_actions/presentation/services/last_dive_link_dispatcher.dart';
 import 'package:submersion/features/voice_actions/presentation/services/open_last_dive.dart';
 import 'package:submersion/features/query/presentation/providers/query_caches_keeper.dart';
+import 'package:submersion/features/safety/presentation/providers/surface_status_providers.dart';
+import 'package:submersion/features/safety/presentation/services/no_fly_link_dispatcher.dart';
+import 'package:submersion/features/safety/presentation/surface_status_coordinator.dart';
 import 'package:submersion/features/media/presentation/providers/subscription_polling.dart';
 import 'package:submersion/features/media_store/presentation/providers/offline_copies_providers.dart';
 import 'package:submersion/features/media_store/presentation/providers/media_origin_republish_provider.dart';
@@ -172,6 +175,13 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   late final BuddyCardLinkDispatcher _buddyCardLinks;
   late final LastDiveLinkDispatcher _lastDiveLinks;
 
+  /// Taps on the iOS widget and Live Activity (issue #5255).
+  late final NoFlyLinkDispatcher _noFlyLinks;
+
+  /// Shows surface interval and no-fly time outside the app (issue #5255).
+  /// Null off iOS.
+  SurfaceStatusCoordinator? _surfaceStatus;
+
   /// Download cables plugged in (issue #5689), Android only.
   late final DiveCableAttachDispatcher _diveCables;
   late final GoRouter _linkRouter;
@@ -237,9 +247,9 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       onFilesReceived: (paths) => shareGate.run(SharedFileBatch(paths)),
       onError: _reportShareError,
     );
-    // Passport, buddy card and last dive links share one platform
-    // subscription, made once all three dispatchers listen, so none misses
-    // the launch link.
+    // Passport, buddy card, last dive and no-fly links share one platform
+    // subscription, made once every dispatcher listens, so none misses the
+    // launch link.
     _incomingLinks = SharedIncomingLinks(ref.read(incomingLinkSourceProvider));
     _buddyCardLinks = BuddyCardLinkDispatcher(
       source: _incomingLinks,
@@ -257,6 +267,10 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       alreadyHandled: (text) =>
           ref.read(recentPassportTagsProvider).takeJustHandled(text),
     );
+    _noFlyLinks = NoFlyLinkDispatcher(
+      source: _incomingLinks,
+      open: _openNoFlyPage,
+    );
     _diveCables = DiveCableAttachDispatcher(
       source: ref.read(diveCableAttachSourceProvider),
       open: (cable) => openDiveCableImport(
@@ -269,6 +283,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     // over, and one arriving with the app closed waits for the navigator.
     _linkRouter = ref.read(appRouterProvider);
     _linkRouter.routeInformationProvider.addListener(_updateNavigationReady);
+    _linkRouter.routerDelegate.addListener(_updateNavigationReady);
     // The SQL count, not the profile list: this listener lives all session,
     // and keeping the list alive would re-hydrate every profile on each
     // divers-table write.
@@ -326,6 +341,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       _passportLinks.start();
       _buddyCardLinks.start();
       _lastDiveLinks.start();
+      _noFlyLinks.start();
       _diveCables.start();
       _incomingLinks.connect();
       // Fill the per-dive sensor summary cache for dives that predate it or
@@ -338,7 +354,29 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
       unawaited(_staleDrafts.check(ref, rootNavigatorKey.currentContext));
       unawaited(_runHealthImport());
       _startHealthExports();
+      _startSurfaceStatus();
     });
+  }
+
+  void _startSurfaceStatus() {
+    if (!ref.read(surfaceStatusPlatformProvider)) return;
+    _surfaceStatus = SurfaceStatusCoordinator(
+      container: ref.container,
+      locale: _shownLocale,
+      isResumed: () =>
+          WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed,
+    )..start();
+  }
+
+  /// The language on screen, by the rule [MaterialApp] follows below.
+  Locale _shownLocale() {
+    final chosen = _resolveLocale(ref.read(localeProvider));
+    return resolveAppLocale(
+      chosen == null
+          ? WidgetsBinding.instance.platformDispatcher.locales
+          : [chosen],
+      AppLocalizations.supportedLocales,
+    );
   }
 
   void _startHealthExports() {
@@ -369,10 +407,13 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     _healthExports?.unfollow();
     ChangeLogSettleScheduler.instance.stop();
     _linkRouter.routeInformationProvider.removeListener(_updateNavigationReady);
+    _linkRouter.routerDelegate.removeListener(_updateNavigationReady);
     _shares.release();
     unawaited(_passportLinks.dispose());
     unawaited(_buddyCardLinks.dispose());
     unawaited(_lastDiveLinks.dispose());
+    unawaited(_noFlyLinks.dispose());
+    _surfaceStatus?.dispose();
     unawaited(_diveCables.dispose());
     unawaited(_incomingLinks.dispose());
     _fileShareHandler.dispose();
@@ -409,6 +450,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   @override
   void didChangeLocales(List<Locale>? locales) {
     ref.invalidate(deviceRegionProvider);
+    unawaited(_surfaceStatus?.check());
   }
 
   /// The diver left the app (both windows, with a pop-out open).
@@ -426,6 +468,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     unawaited(_staleDrafts.check(ref, rootNavigatorKey.currentContext));
     unawaited(_runHealthImport());
     unawaited(_healthExports?.poke());
+    unawaited(_surfaceStatus?.check());
     // NFC may have been turned on in the system settings meanwhile, as
     // the passport screens tell the diver to do.
     ref.invalidate(nfcSupportProvider);
@@ -872,12 +915,16 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     if (!mounted) return;
     final settled =
         _hasDivers &&
-        _linkRouter.routeInformationProvider.value.uri.path != '/welcome';
+        _linkRouter.routeInformationProvider.value.uri.path != '/welcome' &&
+        // The delegate leaves setup a moment later, and a page pushed before
+        // it has would lie on top of setup.
+        _linkRouter.routerDelegate.currentConfiguration.uri.path != '/welcome';
     final navigatorBuilt = rootNavigatorKey.currentContext != null;
     final ready = settled && navigatorBuilt;
     _passportLinks.setReady(ready);
     _buddyCardLinks.setReady(ready);
     _lastDiveLinks.setReady(ready);
+    _noFlyLinks.setReady(ready);
     _diveCables.setReady(ready);
     _shares.setReady(ready);
     // One pending retry at most, however many updates arrive meanwhile.
@@ -888,6 +935,15 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
         _updateNavigationReady();
       });
     }
+  }
+
+  /// Opens the no-fly page on top of what is on screen, so a dive being
+  /// edited is not lost. Already there, there is nothing to open.
+  void _openNoFlyPage() {
+    // The route information leaves out pages that were pushed, as this one is.
+    final top = _linkRouter.routerDelegate.currentConfiguration.lastOrNull;
+    if (const {'noFly', 'noFlyLink'}.contains(top?.route.name)) return;
+    unawaited(_linkRouter.pushNamed('noFlyLink'));
   }
 
   /// Opens a buddy card that arrived as a link (issue #3728).

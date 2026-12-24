@@ -1,3 +1,4 @@
+import 'package:submersion/core/database/trip_site_wish_identity.dart';
 import 'package:submersion/core/services/sync/child_column_clears.dart';
 import 'package:submersion/core/services/sync/held_references.dart';
 
@@ -71,6 +72,8 @@ const Set<String> deviceLocalSettingsKeys = {
   // (issue #4954): they describe this device's copy of the library.
   heldLinksSettingsKey,
   heldOrphansSettingsKey,
+  // The wish ids this device dropped when it settled two copies of a wish.
+  replacedWishIdsSettingsKey,
 };
 
 /// Whether the synced record [recordId] of [entityType] is a device-local
