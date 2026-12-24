@@ -72929,6 +72929,10 @@ class AppLocalizationsJa extends AppLocalizations {
       '報告を削除できませんでした。オンラインのときにもう一度お試しください。';
 
   @override
+  String get problemReport_deletionNotSaved =>
+      'このデバイスに変更を保存できなかったため、削除できませんでした。ストレージの空き容量を増やしてから、もう一度お試しください。';
+
+  @override
   String get problemReport_earlierTitle => '以前の版はすでに公開されています';
 
   @override

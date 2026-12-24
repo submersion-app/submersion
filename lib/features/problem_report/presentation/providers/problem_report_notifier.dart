@@ -20,6 +20,18 @@ enum SendPhase {
   published,
 }
 
+/// What became of removing a sent report.
+enum RemoveResult {
+  removed,
+
+  /// The relay could not be asked, so nothing was removed.
+  relayFailed,
+
+  /// The relay has forgotten the report, but this device could not save that
+  /// and still lists it. Asking the relay again does no harm.
+  notSaved,
+}
+
 class ProblemReportState {
   const ProblemReportState({
     required this.data,
@@ -107,14 +119,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     if (!ref.mounted) return false;
     final data = state.value?.data;
     if (data == null || identical(data, _stored)) return true;
-    var failed = false;
-    try {
-      await _store.save(data);
-      _stored = data;
-    } on Object catch (e) {
-      failed = true;
-      _logger.warning('Problem report could not be saved', error: e);
-    }
+    final failed = !await _save(data);
     if (!ref.mounted) return !failed;
     final current = state.requireValue;
     if (current.saveFailed != failed) {
@@ -123,16 +128,55 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     return !failed;
   }
 
-  /// Deletes the draft. One on its way can no longer be taken back.
-  Future<void> discard() async {
-    if (state.requireValue.phase == SendPhase.sending) return;
+  Future<bool> _save(ProblemReportData data) async {
+    try {
+      await _store.save(data);
+    } on Object catch (e) {
+      _logger.warning('Problem report could not be saved', error: e);
+      return false;
+    }
+    _stored = data;
+    return true;
+  }
+
+  /// Saves what [remove] leaves before showing it. The other way round, a save
+  /// that fails would hide something that is back after a restart. False when
+  /// it failed; nothing has changed then.
+  Future<bool> _saveRemoval(
+    ProblemReportData Function(ProblemReportData data) remove,
+  ) async {
+    final before = state.requireValue.data;
+    final after = remove(before);
+    if (!await _save(after)) return false;
+    if (!ref.mounted) return true;
+    final current = state.requireValue;
     state = AsyncData(
-      ProblemReportState(
-        data: state.requireValue.data.withDraft(null),
-        saveFailed: state.requireValue.saveFailed,
+      current.copyWith(
+        // Something else may have changed during the save.
+        data: identical(current.data, before) ? after : remove(current.data),
+        saveFailed: false,
       ),
     );
     await flush();
+    return true;
+  }
+
+  /// Deletes the draft. One on its way can no longer be taken back. False when
+  /// it is still there, because this device could not save the change.
+  Future<bool> discard() async {
+    if (state.requireValue.phase == SendPhase.sending) return false;
+    final isSaved = await _saveRemoval((data) => data.withDraft(null));
+    // A draft that was never stored cannot come back either.
+    if (!isSaved && _stored.draft != null) return false;
+    if (!ref.mounted) return true;
+    final current = state.requireValue;
+    state = AsyncData(
+      ProblemReportState(
+        data: isSaved ? current.data : current.data.withDraft(null),
+        saveFailed: current.saveFailed,
+      ),
+    );
+    return true;
   }
 
   /// Starts a new visit to the preview. What an earlier one left behind, such
@@ -265,21 +309,25 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
 
   /// Forgets a sent report, at the relay first: without its token the diver
   /// could never ask for that again.
-  Future<bool> remove(String reportId) async {
+  Future<RemoveResult> remove(String reportId) async {
     final report = state.requireValue.data.sent
         .where((r) => r.reportId == reportId)
         .firstOrNull;
-    if (report == null) return true;
+    if (report == null) return RemoveResult.removed;
     try {
       await ref.read(reportRelayClientProvider).delete(report.token);
     } on RelayException {
-      return false;
+      return RemoveResult.relayFailed;
     }
-    await _replaceSent([
-      for (final other in state.requireValue.data.sent)
-        if (other.reportId != reportId) other,
-    ]);
-    return true;
+    final isSaved = await _saveRemoval(
+      (data) => data.copyWith(
+        sent: [
+          for (final other in data.sent)
+            if (other.reportId != reportId) other,
+        ],
+      ),
+    );
+    return isSaved ? RemoveResult.removed : RemoveResult.notSaved;
   }
 
   /// Records what became public. That is the text of one of [sends], or one

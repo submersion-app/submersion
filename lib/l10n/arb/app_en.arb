@@ -43897,6 +43897,7 @@
   "problemReport_removeBody": "It disappears from your list and you can no longer check its status here. The public text stays on GitHub; to have it removed, write to {email}. To stop abuse, the link between the issue and this installation is kept for up to 30 more days.",
   "@problemReport_removeBody": {"placeholders": {"email": {"type": "String"}}},
   "problemReport_removeFailed": "The report could not be removed. Try again when you are online.",
+  "problemReport_deletionNotSaved": "This could not be deleted, because the change could not be saved on this device. Free up some storage space, then retry.",
   "problemReport_earlierTitle": "Earlier version already public",
   "problemReport_earlierNote": "Your first send did arrive and is public on GitHub as issue #{number}. The changes you made since were not sent. They are kept as a new draft.",
   "@problemReport_earlierNote": {"placeholders": {"number": {"type": "int"}}},

@@ -71340,6 +71340,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get problemReport_removeFailed => '无法移除报告。请在联网后重试。';
 
   @override
+  String get problemReport_deletionNotSaved =>
+      '无法删除，因为无法将更改保存到此设备。请释放一些存储空间，然后重试。';
+
+  @override
   String get problemReport_earlierTitle => '较早的版本已公开';
 
   @override

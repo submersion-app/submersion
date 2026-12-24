@@ -76117,6 +76117,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível remover o relatório. Tente novamente quando estiver online.';
 
   @override
+  String get problemReport_deletionNotSaved =>
+      'Não foi possível excluir, porque não foi possível salvar a alteração neste dispositivo. Libere espaço de armazenamento e tente novamente.';
+
+  @override
   String get problemReport_earlierTitle => 'A versão anterior já foi publicada';
 
   @override

@@ -475,6 +475,29 @@ void main() {
     expect(find.text('Home'), findsOneWidget);
   });
 
+  testWidgets('stays open when the discard could not be saved', (tester) async {
+    final harness = ProblemReportHarness(
+      store: MemoryReportStore(draft: draft)..isDiskFull = true,
+    );
+    await harness.pump(tester);
+    await tester.tap(find.byType(PopupMenuButton<VoidCallback>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard draft'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Discard draft'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chart is empty'), findsOneWidget);
+    expect(find.textContaining('Free up some storage'), findsOneWidget);
+
+    harness.store.isDiskFull = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(harness.store.data.draft, isNull);
+    expect(find.text('Home'), findsOneWidget);
+  });
+
   testWidgets('leaving the page saves at once', (tester) async {
     final harness = ProblemReportHarness();
     await harness.pump(tester);

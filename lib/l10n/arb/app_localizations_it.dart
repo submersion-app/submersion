@@ -76156,6 +76156,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile rimuovere la segnalazione. Riprova quando sei online.';
 
   @override
+  String get problemReport_deletionNotSaved =>
+      'Impossibile eliminare, perché non è stato possibile salvare la modifica su questo dispositivo. Libera un po\' di spazio di archiviazione e riprova.';
+
+  @override
   String get problemReport_earlierTitle => 'Versione precedente già pubblica';
 
   @override

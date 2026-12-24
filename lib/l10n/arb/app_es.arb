@@ -21743,6 +21743,7 @@
   "problemReport_removeTitle": "¿Quitar este informe?",
   "problemReport_removeBody": "Desaparece de tu lista y ya no podrás ver su estado aquí. El texto público permanece en GitHub; para que se elimine, escribe a {email}. Para evitar abusos, la relación entre la incidencia y esta instalación se conserva hasta 30 días más.",
   "problemReport_removeFailed": "No se ha podido quitar el informe. Inténtalo de nuevo cuando tengas conexión.",
+  "problemReport_deletionNotSaved": "No se ha podido eliminar porque no se ha podido guardar el cambio en este dispositivo. Libera espacio de almacenamiento e inténtalo de nuevo.",
   "problemReport_earlierTitle": "Ya se publicó la versión anterior",
   "problemReport_earlierNote": "Tu primer envío sí llegó y es público en GitHub con el número {number}. Los cambios que hiciste después no se han enviado. Se conservan como borrador nuevo.",
   "problemReport_discardUnconfirmed": "Tu último envío no tuvo respuesta, así que este informe puede ser ya público. Si lo descartas, no podrás seguirlo ni quitarlo desde aquí."

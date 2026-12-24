@@ -72,13 +72,33 @@ class ProblemReportData {
 
   /// There is one draft, so the last edit wins. Being done with it ends only
   /// the draft that was meant, not one begun elsewhere since.
+  ///
+  /// A send changes the draft without editing it: it notes what is on its way
+  /// and ends the draft once that is public. Neither may cost the text another
+  /// tab wrote meanwhile, and that text may not cost the note.
   ProblemReportDraft? _rebasedDraft(
     ProblemReportDraft? stored,
     ProblemReportDraft? from,
   ) {
+    final draft = this.draft;
     if (identical(draft, from)) return stored;
-    if (draft == null && stored?.reportId != from?.reportId) return stored;
-    return draft;
+    if (stored == null || from == null || stored.reportId != from.reportId) {
+      return draft ?? stored;
+    }
+    if (sent.any((report) => report.reportId == from.reportId)) {
+      return stored.hasSameText(from) ? draft : stored.asNewReport();
+    }
+    if (draft == null || draft.reportId != from.reportId) return draft;
+    return (draft.hasSameText(from) ? stored : draft).withUnconfirmed([
+      for (final send in stored.unconfirmed)
+        if (!from.unconfirmed.contains(send) ||
+            draft.unconfirmed.contains(send))
+          send,
+      for (final send in draft.unconfirmed)
+        if (!from.unconfirmed.contains(send) &&
+            !stored.unconfirmed.contains(send))
+          send,
+    ]);
   }
 
   Map<String, dynamic> toJson() => {

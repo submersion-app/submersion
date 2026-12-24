@@ -264,6 +264,15 @@ void main() {
       sentAt: sent.sentAt,
     );
 
+    final publishedDraft = SentReport(
+      reportId: draft.reportId,
+      token: draft.token,
+      title: draft.title,
+      issueNumber: 6073,
+      issueUrl: sent.issueUrl,
+      sentAt: sent.sentAt,
+    );
+
     setUp(() async {
       final first = open();
       final empty = await first.load();
@@ -318,6 +327,97 @@ void main() {
       await here.save(start.withDraft(null));
 
       expect((await open().load()).draft?.title, 'Next');
+    });
+
+    group('while a send is under way here', () {
+      const pending = (title: 'Draft', fingerprint: 'abc', textHash: 'def');
+      const theirPending = (title: 'x', fingerprint: 'x', textHash: 'x');
+      late ProblemReportData sending;
+      setUp(() async {
+        sending = start.withDraft(draft.withUnconfirmed([pending]));
+      });
+
+      test('its record leaves an edit made there alone', () async {
+        await there.save(
+          theirs.withDraft(draft.copyWith(title: 'Edited there')),
+        );
+
+        await here.save(sending);
+
+        final back = (await open().load()).draft;
+        expect(back?.title, 'Edited there');
+        expect(back?.unconfirmed, [pending]);
+      });
+
+      test('an edit made there keeps its record', () async {
+        await here.save(sending);
+
+        await there.save(
+          theirs.withDraft(draft.copyWith(title: 'Edited there')),
+        );
+
+        final back = (await open().load()).draft;
+        expect(back?.title, 'Edited there');
+        expect(back?.reportId, draft.reportId);
+        expect(back?.unconfirmed, [pending]);
+      });
+
+      test('a failure takes back its own record only', () async {
+        await here.save(sending);
+        await there.save(
+          theirs.withDraft(
+            draft.copyWith(title: 'Edited there').withUnconfirmed([
+              theirPending,
+            ]),
+          ),
+        );
+
+        await here.save(start.withDraft(draft));
+
+        final back = (await open().load()).draft;
+        expect(back?.title, 'Edited there');
+        expect(back?.unconfirmed, [theirPending]);
+      });
+
+      for (final (name, left) in [
+        ('', null),
+        (' beside text left over here', draft.asNewReport()),
+      ]) {
+        test(
+          'publication$name leaves an edit made there as a new report',
+          () async {
+            await here.save(sending);
+            await there.save(
+              theirs.withDraft(draft.copyWith(title: 'Edited there')),
+            );
+
+            await here.save(
+              sending
+                  .withDraft(left)
+                  .copyWith(sent: [publishedDraft, ...sending.sent]),
+            );
+
+            final back = await open().load();
+            expect(back.sent.first.reportId, draft.reportId);
+            expect(back.draft?.title, 'Edited there');
+            expect(back.draft?.reportId, isNot(draft.reportId));
+            expect(back.draft?.token, isNot(draft.token));
+            expect(back.draft?.unconfirmed, isEmpty);
+          },
+        );
+      }
+
+      test('publication ends the draft nobody changed', () async {
+        await here.save(sending);
+
+        await here.save(
+          sending
+              .withDraft(null)
+              .copyWith(sent: [publishedDraft, ...sending.sent]),
+        );
+
+        expect((await open().load()).draft, isNull);
+      });
     });
 
     test('a newer state is not set back', () async {

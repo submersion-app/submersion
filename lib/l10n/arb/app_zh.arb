@@ -21743,6 +21743,7 @@
   "problemReport_removeTitle": "要移除此报告吗？",
   "problemReport_removeBody": "它将从您的列表中消失，您也无法再在此查看其状态。公开文字仍保留在 GitHub 上；如需删除，请写信至 {email}。为防止滥用，该问题与此安装之间的关联最多再保留 30 天。",
   "problemReport_removeFailed": "无法移除报告。请在联网后重试。",
+  "problemReport_deletionNotSaved": "无法删除，因为无法将更改保存到此设备。请释放一些存储空间，然后重试。",
   "problemReport_earlierTitle": "较早的版本已公开",
   "problemReport_earlierNote": "您的首次发送已送达，并已在 GitHub 上公开，编号为 #{number}。此后的更改未发送，已保留为新草稿。",
   "problemReport_discardUnconfirmed": "上次发送没有收到回复，因此该报告可能已经公开。如果放弃，您将无法再在此跟踪或移除它。"

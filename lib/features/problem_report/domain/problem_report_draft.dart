@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:uuid/uuid.dart';
 
 /// What the diver is sending; decides the issue's type and the form's fields.
@@ -130,6 +132,15 @@ class ProblemReportDraft {
     final fresh = ProblemReportDraft.create();
     return _with(reportId: fresh.reportId, token: fresh.token);
   }
+
+  /// Whether [other] holds the same words in the same fields.
+  bool hasSameText(ProblemReportDraft other) =>
+      kind == other.kind &&
+      title == other.title &&
+      description == other.description &&
+      listEquals(steps, other.steps) &&
+      expected == other.expected &&
+      githubUsername == other.githubUsername;
 
   ProblemReportDraft _with({
     required String reportId,

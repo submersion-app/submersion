@@ -178,6 +178,81 @@ void main() {
     expect((await stored()).draft, isNull);
   });
 
+  group('with a full disk', () {
+    late MemoryReportStore full;
+    late ProviderContainer container;
+    late ProblemReportNotifier notifier;
+
+    Future<void> openWith({ProblemReportDraft? draft}) async {
+      full = MemoryReportStore(draft: draft, sent: [sentReport(3)]);
+      container = ProviderContainer(
+        overrides: [
+          problemReportStoreProvider.overrideWithValue(full),
+          reportRelayClientProvider.overrideWithValue(relay),
+        ],
+      );
+      addTearDown(container.dispose);
+      await container.read(problemReportNotifierProvider.future);
+      notifier = container.read(problemReportNotifierProvider.notifier);
+      full.isDiskFull = true;
+    }
+
+    ProblemReportState state() =>
+        container.read(problemReportNotifierProvider).requireValue;
+
+    test('a stored draft stays until its removal is saved', () async {
+      await openWith(draft: draft);
+
+      expect(await notifier.discard(), isFalse);
+      expect(state().data.draft?.title, draft.title);
+
+      full.isDiskFull = false;
+      expect(await notifier.discard(), isTrue);
+      expect(state().data.draft, isNull);
+      expect(full.data.draft, isNull);
+    });
+
+    // Nothing is stored that could come back.
+    test('a draft that was never stored can be discarded', () async {
+      await openWith();
+      notifier.edit(draft);
+      await notifier.flush();
+
+      expect(await notifier.discard(), isTrue);
+
+      expect(state().data.draft, isNull);
+    });
+
+    test('a sent report stays until its removal is saved', () async {
+      await openWith();
+
+      expect(await notifier.remove('report-3'), RemoveResult.notSaved);
+      expect(state().data.sent, hasLength(1));
+
+      full.isDiskFull = false;
+      expect(await notifier.remove('report-3'), RemoveResult.removed);
+      expect(state().data.sent, isEmpty);
+      expect(full.data.sent, isEmpty);
+    });
+  });
+
+  test('text typed while a removal is saved is kept', () async {
+    notifier().edit(draft);
+    await notifier().send(const TargetUndecided());
+    final next = ProblemReportDraft.create().copyWith(title: 'Next');
+
+    final removal = notifier().remove(draft.reportId);
+    await Future<void>.delayed(Duration.zero);
+    notifier().edit(next);
+    await removal;
+    await notifier().flush();
+
+    expect(state().data.draft?.title, 'Next');
+    final back = await stored();
+    expect(back.draft?.title, 'Next');
+    expect(back.sent, isEmpty);
+  });
+
   test('a published report replaces the draft and comes first', () async {
     notifier().edit(draft);
     await notifier().send(const TargetUndecided());
@@ -490,11 +565,14 @@ void main() {
 
     test('go only after the relay has forgotten them', () async {
       relay.offline = true;
-      expect(await notifier().remove(report.reportId), isFalse);
+      expect(
+        await notifier().remove(report.reportId),
+        RemoveResult.relayFailed,
+      );
       expect(state().data.sent, hasLength(1));
 
       relay.offline = false;
-      expect(await notifier().remove(report.reportId), isTrue);
+      expect(await notifier().remove(report.reportId), RemoveResult.removed);
       expect(relay.deleted, [report.token]);
       expect((await stored()).sent, isEmpty);
     });

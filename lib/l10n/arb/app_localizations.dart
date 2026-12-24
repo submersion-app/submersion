@@ -118097,6 +118097,12 @@ abstract class AppLocalizations {
   /// **'The report could not be removed. Try again when you are online.'**
   String get problemReport_removeFailed;
 
+  /// No description provided for @problemReport_deletionNotSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'This could not be deleted, because the change could not be saved on this device. Free up some storage space, then retry.'**
+  String get problemReport_deletionNotSaved;
+
   /// No description provided for @problemReport_earlierTitle.
   ///
   /// In en, this message translates to:

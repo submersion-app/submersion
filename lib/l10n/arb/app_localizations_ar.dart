@@ -77405,6 +77405,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذرت إزالة البلاغ. حاول مجددًا عند الاتصال بالإنترنت.';
 
   @override
+  String get problemReport_deletionNotSaved =>
+      'تعذر الحذف لأنه تعذر حفظ التغيير على هذا الجهاز. أفرغ بعض مساحة التخزين ثم أعد المحاولة.';
+
+  @override
   String get problemReport_earlierTitle => 'النسخة السابقة منشورة بالفعل';
 
   @override

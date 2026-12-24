@@ -75004,6 +75004,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The report could not be removed. Try again when you are online.';
 
   @override
+  String get problemReport_deletionNotSaved =>
+      'This could not be deleted, because the change could not be saved on this device. Free up some storage space, then retry.';
+
+  @override
   String get problemReport_earlierTitle => 'Earlier version already public';
 
   @override

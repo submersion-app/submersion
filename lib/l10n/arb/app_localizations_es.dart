@@ -76181,6 +76181,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'No se ha podido quitar el informe. Inténtalo de nuevo cuando tengas conexión.';
 
   @override
+  String get problemReport_deletionNotSaved =>
+      'No se ha podido eliminar porque no se ha podido guardar el cambio en este dispositivo. Libera espacio de almacenamiento e inténtalo de nuevo.';
+
+  @override
   String get problemReport_earlierTitle => 'Ya se publicó la versión anterior';
 
   @override

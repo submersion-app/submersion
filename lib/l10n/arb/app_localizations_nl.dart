@@ -75689,6 +75689,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De melding kon niet worden verwijderd. Probeer het opnieuw als je online bent.';
 
   @override
+  String get problemReport_deletionNotSaved =>
+      'Verwijderen is niet gelukt, omdat de wijziging niet op dit apparaat kon worden opgeslagen. Maak wat opslagruimte vrij en probeer het opnieuw.';
+
+  @override
   String get problemReport_earlierTitle => 'Eerdere versie al openbaar';
 
   @override

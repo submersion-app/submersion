@@ -74593,6 +74593,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא ניתן היה להסיר את הדיווח. יש לנסות שוב כשיש חיבור לאינטרנט.';
 
   @override
+  String get problemReport_deletionNotSaved =>
+      'המחיקה נכשלה כי לא ניתן היה לשמור את השינוי במכשיר הזה. יש לפנות מעט שטח אחסון ולנסות שוב.';
+
+  @override
   String get problemReport_earlierTitle => 'הגרסה הקודמת כבר פורסמה';
 
   @override

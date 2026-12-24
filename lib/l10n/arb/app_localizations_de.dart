@@ -75993,6 +75993,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Der Bericht konnte nicht entfernt werden. Versuche es erneut, wenn du online bist.';
 
   @override
+  String get problemReport_deletionNotSaved =>
+      'Das Löschen ist fehlgeschlagen, weil die Änderung auf diesem Gerät nicht gespeichert werden konnte. Gib etwas Speicherplatz frei und versuche es erneut.';
+
+  @override
   String get problemReport_earlierTitle => 'Frühere Fassung schon öffentlich';
 
   @override

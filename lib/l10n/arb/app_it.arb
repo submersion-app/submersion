@@ -21743,6 +21743,7 @@
   "problemReport_removeTitle": "Rimuovere questa segnalazione?",
   "problemReport_removeBody": "Scompare dal tuo elenco e non potrai più vederne lo stato qui. Il testo pubblico resta su GitHub; per farlo rimuovere, scrivi a {email}. Per evitare abusi, il legame tra la segnalazione e questa installazione viene conservato fino ad altri 30 giorni.",
   "problemReport_removeFailed": "Impossibile rimuovere la segnalazione. Riprova quando sei online.",
+  "problemReport_deletionNotSaved": "Impossibile eliminare, perché non è stato possibile salvare la modifica su questo dispositivo. Libera un po' di spazio di archiviazione e riprova.",
   "problemReport_earlierTitle": "Versione precedente già pubblica",
   "problemReport_earlierNote": "Il primo invio è arrivato ed è pubblico su GitHub con il numero {number}. Le modifiche fatte in seguito non sono state inviate. Restano salvate come nuova bozza.",
   "problemReport_discardUnconfirmed": "L'ultimo invio non ha avuto risposta, quindi questa segnalazione potrebbe essere già pubblica. Se la elimini, non potrai più seguirla o rimuoverla da qui."

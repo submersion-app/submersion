@@ -75657,6 +75657,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A bejelentést nem sikerült eltávolítani. Próbálja újra, ha van internetkapcsolata.';
 
   @override
+  String get problemReport_deletionNotSaved =>
+      'A törlés nem sikerült, mert a módosítást nem lehetett menteni ezen az eszközön. Szabadítson fel tárhelyet, majd próbálja újra.';
+
+  @override
   String get problemReport_earlierTitle => 'A korábbi változat már nyilvános';
 
   @override

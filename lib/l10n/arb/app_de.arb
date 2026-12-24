@@ -21868,6 +21868,7 @@
   "problemReport_removeTitle": "Diesen Bericht entfernen?",
   "problemReport_removeBody": "Er verschwindet aus deiner Liste und du siehst seinen Stand hier nicht mehr. Der öffentliche Text bleibt auf GitHub; um ihn entfernen zu lassen, schreib an {email}. Zum Schutz vor Missbrauch bleibt die Verbindung zwischen dem Eintrag und dieser Installation noch bis zu 30 Tage gespeichert.",
   "problemReport_removeFailed": "Der Bericht konnte nicht entfernt werden. Versuche es erneut, wenn du online bist.",
+  "problemReport_deletionNotSaved": "Das Löschen ist fehlgeschlagen, weil die Änderung auf diesem Gerät nicht gespeichert werden konnte. Gib etwas Speicherplatz frei und versuche es erneut.",
   "problemReport_earlierTitle": "Frühere Fassung schon öffentlich",
   "problemReport_earlierNote": "Dein erster Versand ist doch angekommen und auf GitHub öffentlich als Nr. {number}. Deine Änderungen seitdem wurden nicht gesendet und bleiben als neuer Entwurf erhalten.",
   "problemReport_discardUnconfirmed": "Auf deinen letzten Versand kam keine Antwort, der Bericht ist also vielleicht schon öffentlich. Wenn du ihn verwirfst, kannst du ihn hier nicht mehr verfolgen oder entfernen."

@@ -7,6 +7,7 @@ import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/problem_report/domain/sent_report.dart';
 import 'package:submersion/features/problem_report/presentation/problem_report_links.dart';
+import 'package:submersion/features/problem_report/presentation/providers/problem_report_notifier.dart';
 import 'package:submersion/features/problem_report/presentation/providers/problem_report_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/utils/browser_launch.dart';
@@ -44,7 +45,6 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
 
   Future<void> _remove(SentReport report) async {
     final l10n = context.l10n;
-    final messenger = ScaffoldMessenger.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -64,12 +64,31 @@ class _MyReportsPageState extends ConsumerState<MyReportsPage> {
       ),
     );
     if (confirmed != true || !mounted) return;
-    final removed = await ref
+    await _delete(report);
+  }
+
+  Future<void> _delete(SentReport report) async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final result = await ref
         .read(problemReportNotifierProvider.notifier)
         .remove(report.reportId);
-    if (removed || !mounted) return;
+    if (result == RemoveResult.removed || !mounted) return;
     messenger.showSnackBar(
-      SnackBar(content: Text(l10n.problemReport_removeFailed)),
+      SnackBar(
+        content: Text(
+          result == RemoveResult.notSaved
+              ? l10n.problemReport_deletionNotSaved
+              : l10n.problemReport_removeFailed,
+        ),
+        persist: false,
+        action: SnackBarAction(
+          label: l10n.common_action_retry,
+          onPressed: () {
+            if (mounted) unawaited(_delete(report));
+          },
+        ),
+      ),
     );
   }
 

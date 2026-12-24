@@ -76300,6 +76300,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le rapport n\'a pas pu être retiré. Réessayez lorsque vous serez en ligne.';
 
   @override
+  String get problemReport_deletionNotSaved =>
+      'La suppression a échoué, car la modification n\'a pas pu être enregistrée sur cet appareil. Libérez de l\'espace de stockage, puis réessayez.';
+
+  @override
   String get problemReport_earlierTitle => 'Version précédente déjà publique';
 
   @override

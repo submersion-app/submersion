@@ -21743,6 +21743,7 @@
   "problemReport_removeTitle": "Deze melding verwijderen?",
   "problemReport_removeBody": "Hij verdwijnt uit je lijst en je kunt de status hier niet meer bekijken. De openbare tekst blijft op GitHub; schrijf naar {email} om die te laten verwijderen. Om misbruik tegen te gaan, blijft de koppeling tussen de melding en deze installatie nog maximaal 30 dagen bewaard.",
   "problemReport_removeFailed": "De melding kon niet worden verwijderd. Probeer het opnieuw als je online bent.",
+  "problemReport_deletionNotSaved": "Verwijderen is niet gelukt, omdat de wijziging niet op dit apparaat kon worden opgeslagen. Maak wat opslagruimte vrij en probeer het opnieuw.",
   "problemReport_earlierTitle": "Eerdere versie al openbaar",
   "problemReport_earlierNote": "Je eerste verzending is toch aangekomen en staat openbaar op GitHub als nummer {number}. Je wijzigingen daarna zijn niet verzonden. Ze blijven bewaard als nieuw concept.",
   "problemReport_discardUnconfirmed": "Op je laatste verzending kwam geen antwoord, dus deze melding is misschien al openbaar. Als je hem weggooit, kun je hem hier niet meer volgen of verwijderen."

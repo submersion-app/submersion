@@ -90,6 +90,30 @@ void main() {
     expect(find.textContaining('have not sent a report'), findsOneWidget);
   });
 
+  testWidgets('keeps a report whose removal could not be saved', (
+    tester,
+  ) async {
+    final harness = ProblemReportHarness(
+      store: MemoryReportStore(sent: [sentReport(3)]),
+    );
+    await open(tester, harness);
+    harness.store.isDiskFull = true;
+    await tester.tap(find.byTooltip('Remove'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(TextButton, 'Remove'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Report 3'), findsOneWidget);
+    expect(find.textContaining('Free up some storage'), findsOneWidget);
+
+    harness.store.isDiskFull = false;
+    await tester.tap(find.text('Retry'));
+    await tester.pumpAndSettle();
+
+    expect(harness.store.data.sent, isEmpty);
+    expect(find.text('Report 3'), findsNothing);
+  });
+
   testWidgets('removes nothing when the diver cancels', (tester) async {
     final harness = ProblemReportHarness(
       store: MemoryReportStore(sent: [sentReport(3)]),

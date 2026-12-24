@@ -21743,6 +21743,7 @@
   "problemReport_removeTitle": "Eltávolítja ezt a bejelentést?",
   "problemReport_removeBody": "Eltűnik a listájáról, és itt többé nem követheti az állapotát. A nyilvános szöveg a GitHubon marad; eltávolításához írjon ide: {email}. A visszaélések megelőzésére a bejegyzés és a telepítés kapcsolatát legfeljebb további 30 napig megőrizzük.",
   "problemReport_removeFailed": "A bejelentést nem sikerült eltávolítani. Próbálja újra, ha van internetkapcsolata.",
+  "problemReport_deletionNotSaved": "A törlés nem sikerült, mert a módosítást nem lehetett menteni ezen az eszközön. Szabadítson fel tárhelyet, majd próbálja újra.",
   "problemReport_earlierTitle": "A korábbi változat már nyilvános",
   "problemReport_earlierNote": "Az első küldés mégis megérkezett, és a GitHubon nyilvános, száma: {number}. Az azóta végzett módosításokat nem küldtük el. Új piszkozatként megmaradnak.",
   "problemReport_discardUnconfirmed": "Az utolsó küldésre nem érkezett válasz, ezért a bejelentés már nyilvános lehet. Ha elveti, itt többé nem követheti és nem távolíthatja el."

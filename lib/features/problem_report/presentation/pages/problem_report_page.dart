@@ -203,9 +203,32 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
         ],
       ),
     );
-    if (discard != true) return;
-    await _notifier.discard();
-    if (mounted && context.canPop()) context.pop();
+    if (discard != true || !mounted) return;
+    await _deleteDraft();
+  }
+
+  /// Closes the form only once the draft is gone for good.
+  Future<void> _deleteDraft() async {
+    final l10n = context.l10n;
+    final messenger = ScaffoldMessenger.of(context);
+    final isDeleted = await _notifier.discard();
+    if (!mounted) return;
+    if (isDeleted) {
+      if (context.canPop()) context.pop();
+      return;
+    }
+    messenger.showSnackBar(
+      SnackBar(
+        content: Text(l10n.problemReport_deletionNotSaved),
+        persist: false,
+        action: SnackBarAction(
+          label: l10n.common_action_retry,
+          onPressed: () {
+            if (mounted) unawaited(_deleteDraft());
+          },
+        ),
+      ),
+    );
   }
 
   @override
