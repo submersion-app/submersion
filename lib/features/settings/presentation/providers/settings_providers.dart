@@ -3916,6 +3916,14 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   Future<void> setDefaultShowAscentRateLine(bool value) =>
       _update((s) => s.copyWith(defaultShowAscentRateLine: value));
 
+  /// Changes the Default chart preset (issue #5504): the default-visibility
+  /// switches and the default right axis metric, any number of them in one
+  /// write. [change] returning its argument means nothing changed, and
+  /// nothing is saved.
+  Future<void> updateChartDefaults(
+    AppSettings Function(AppSettings current) change,
+  ) => _update(change);
+
   // Notification settings setters
 
   Future<void> setNotificationsEnabled(bool value) =>
@@ -4632,18 +4640,8 @@ final showDiveCenterCountryFlagsProvider = Provider<bool>((ref) {
   );
 });
 
-final showMaxDepthMarkerProvider = Provider<bool>((ref) {
-  return ref.watch(settingsProvider.select((s) => s.showMaxDepthMarker));
-});
-
 final pinProfileOnScrollProvider = Provider<bool>((ref) {
   return ref.watch(settingsProvider.select((s) => s.pinProfileOnScroll));
-});
-
-final showPressureThresholdMarkersProvider = Provider<bool>((ref) {
-  return ref.watch(
-    settingsProvider.select((s) => s.showPressureThresholdMarkers),
-  );
 });
 
 /// Time/Date format convenience providers

@@ -7,7 +7,7 @@ import 'package:submersion/features/dive_log/presentation/providers/dive_data_re
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/gas_switch_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
-import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 
 /// The tank pressure curves the profile chart surfaces draw.
 ///
@@ -108,8 +108,10 @@ final estimatedTankPressuresProvider = FutureProvider.autoDispose
       final active = ref.watch(activeSourceProfileProvider(diveId));
       // Read synchronously, before the first await, so the dependency is
       // registered while the provider is certainly still alive.
+      // The chart's own switch, which the chart preset in effect sets
+      // (issue #5504); it seeds from the diver's default.
       final showEstimates = ref.watch(
-        settingsProvider.select((s) => s.defaultShowEstimatedTankPressure),
+        profileLegendProvider.select((s) => s.showEstimatedTankPressure),
       );
       final real = await realFuture;
       final dive = await diveFuture;

@@ -12,10 +12,18 @@ import 'package:submersion/features/dive_log/presentation/providers/active_sourc
 import 'package:submersion/features/dive_log/presentation/providers/chart_tank_pressures_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/gas_switch_providers.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
+
+/// A chart state whose preset in effect has estimated pressure off.
+class _EstimatesOffLegend extends ProfileLegend {
+  @override
+  ProfileLegendState build() =>
+      super.build().copyWith(showEstimatedTankPressure: false);
+}
 
 void main() {
   test('augments real map with an estimated line for a manual tank', () async {
@@ -196,6 +204,55 @@ void main() {
 
       expect(result.estimatedTankIds, isEmpty);
       expect(result.pressures, isEmpty);
+    },
+  );
+
+  test(
+    'follows the chart state, not the default, once a preset turned it off',
+    () async {
+      // Issue #5504: estimated pressure is one of a chart preset's switches,
+      // so the preset in effect decides, whatever the Default preset says.
+      final dive = Dive(
+        id: 'd1',
+        dateTime: DateTime(2026, 1, 1),
+        tanks: const [
+          DiveTank(
+            id: 't1',
+            gasMix: GasMix(o2: 21),
+            startPressure: 200,
+            endPressure: 60,
+          ),
+        ],
+        profile: const [
+          DiveProfilePoint(timestamp: 0, depth: 0),
+          DiveProfilePoint(timestamp: 1800, depth: 0),
+        ],
+      );
+
+      final container = ProviderContainer(
+        overrides: [
+          settingsProvider.overrideWith(
+            (ref) => MockSettingsNotifier(
+              const AppSettings(defaultShowEstimatedTankPressure: true),
+            ),
+          ),
+          profileLegendProvider.overrideWith(_EstimatesOffLegend.new),
+          tankPressuresProvider(
+            'd1',
+          ).overrideWith((ref) async => <String, List<TankPressurePoint>>{}),
+          diveProvider('d1').overrideWith((ref) async => dive),
+          gasSwitchesProvider(
+            'd1',
+          ).overrideWith((ref) async => <GasSwitchWithTank>[]),
+        ],
+      );
+      addTearDown(container.dispose);
+
+      final result = await container.read(
+        estimatedTankPressuresProvider('d1').future,
+      );
+
+      expect(result.estimatedTankIds, isEmpty);
     },
   );
 

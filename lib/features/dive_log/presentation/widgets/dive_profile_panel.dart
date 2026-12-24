@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:submersion/core/theme/chart_tooltip_colors.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/dive_log/presentation/formatters/dive_title.dart';
+import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_log/presentation/utils/chart_drag_crossing.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -336,9 +337,13 @@ class _DiveProfilePanelContentState
     );
 
     // Profile markers (same as dive detail page)
-    final showMaxDepthMarker = ref.watch(showMaxDepthMarkerProvider);
+    // The chart's own switches, which the chart preset in effect sets
+    // (issue #5504); both seed from the diver's defaults.
+    final showMaxDepthMarker = ref.watch(
+      profileLegendProvider.select((s) => s.showMaxDepthMarker),
+    );
     final showPressureThresholdMarkers = ref.watch(
-      showPressureThresholdMarkersProvider,
+      profileLegendProvider.select((s) => s.showPressureMarkers),
     );
     final markers = <ProfileMarker>[];
     if (chartProfile.isNotEmpty) {

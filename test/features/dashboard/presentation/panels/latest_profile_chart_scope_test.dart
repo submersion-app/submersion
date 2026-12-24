@@ -54,8 +54,7 @@ void main() {
     expect(legend.showMaxDepthMarker, isFalse);
     expect(legend.showBuoyancy, isFalse);
     expect(legend.showDecoZone, isFalse);
-    expect(c.read(showMaxDepthMarkerProvider), isFalse);
-    expect(c.read(showPressureThresholdMarkersProvider), isFalse);
+    expect(legend.showPressureMarkers, isFalse);
   });
 
   // A diver who turned NDL off for the dive page still sees it on Home, and
@@ -72,6 +71,6 @@ void main() {
     expect(legend.showNdl, isFalse);
     expect(legend.showTemperature, isTrue);
     expect(legend.showPressure, isTrue);
-    expect(page.read(showMaxDepthMarkerProvider), isTrue);
+    expect(legend.showMaxDepthMarker, isTrue);
   });
 }

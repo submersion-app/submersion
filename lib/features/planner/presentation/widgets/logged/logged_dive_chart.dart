@@ -6,7 +6,6 @@ import 'package:submersion/features/dive_log/presentation/info/dive_profile_info
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_profile_chart_host.dart';
-import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 
@@ -15,8 +14,6 @@ import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 /// and nothing else until the diver turns it on. Scoped to the view, so the dive log keeps its own choices.
 final loggedDiveChartOverrides = [
   profileLegendProvider.overrideWith(_LoggedDiveLegend.new),
-  showMaxDepthMarkerProvider.overrideWithValue(false),
-  showPressureThresholdMarkersProvider.overrideWithValue(false),
 ];
 
 class _LoggedDiveLegend extends ProfileLegend {

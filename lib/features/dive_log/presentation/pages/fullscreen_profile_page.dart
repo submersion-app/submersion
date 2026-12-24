@@ -291,9 +291,13 @@ class _FullscreenProfilePageState extends ConsumerState<FullscreenProfilePage> {
     final tooltipFollowsCursor = ref.watch(
       profileLegendProvider.select((s) => s.tooltipFollowsCursor),
     );
-    final showMaxDepthMarker = ref.watch(showMaxDepthMarkerProvider);
+    // The chart's own switches, which the chart preset in effect sets
+    // (issue #5504); both seed from the diver's defaults.
+    final showMaxDepthMarker = ref.watch(
+      profileLegendProvider.select((s) => s.showMaxDepthMarker),
+    );
     final showPressureThresholdMarkers = ref.watch(
-      showPressureThresholdMarkersProvider,
+      profileLegendProvider.select((s) => s.showPressureMarkers),
     );
     final photoMedia =
         ref.watch(mediaForDiveProvider(widget.diveId)).value ?? const [];

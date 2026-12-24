@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/features/dive_log/presentation/providers/profile_legend_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/species_profile_providers.dart';
 import 'package:submersion/features/pop_out/presentation/widgets/pop_out_cursor_bridge.dart';
 import 'package:submersion/features/dive_log/presentation/utils/chart_drag_crossing.dart';
@@ -212,9 +213,13 @@ class DiveProfileChartHost extends ConsumerWidget {
       )).select((a) => a.value),
     );
 
-    final showMaxDepthMarker = ref.watch(showMaxDepthMarkerProvider);
+    // The chart's own switches, which the chart preset in effect sets
+    // (issue #5504); both seed from the diver's defaults.
+    final showMaxDepthMarker = ref.watch(
+      profileLegendProvider.select((s) => s.showMaxDepthMarker),
+    );
     final showPressureThresholdMarkers = ref.watch(
-      showPressureThresholdMarkersProvider,
+      profileLegendProvider.select((s) => s.showPressureMarkers),
     );
 
     final storedSwitches = ref.watch(
