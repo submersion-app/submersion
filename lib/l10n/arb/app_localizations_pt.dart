@@ -69710,6 +69710,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Guarda os dados de acesso e a frase-passe neste navegador. Desligado, são esquecidos quando o separador fecha. Este navegador não guarda mergulhos depois de o separador fechar, esteja ligado ou desligado.';
 
   @override
+  String get web_rememberOnThisDevice_failed =>
+      'Este navegador não conseguiu guardar os seus dados de acesso, por isso só duram até o separador fechar.';
+
+  @override
   String get web_unavailable_offer_icloud =>
       'Só a app Submersion num dispositivo Apple consegue aceder ao iCloud.';
 
@@ -69722,7 +69726,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get web_googleClientId_body =>
-      'Uma página web inicia sessão no Google com um ID de cliente do seu próprio projeto Google Cloud: do tipo Aplicação Web, com o endereço deste site como origem JavaScript autorizada. Cole-o aqui. Fica guardado com os seus outros dados de acesso.';
+      'Uma página web inicia sessão no Google com um ID de cliente do seu próprio projeto Google Cloud: do tipo Aplicação Web, com o endereço deste site como origem JavaScript autorizada. Cole-o aqui. Fica neste navegador até esquecer este dispositivo.';
 
   @override
   String get web_googleClientId_ownProjectNote =>
@@ -69738,6 +69742,32 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get web_googleClientId_help => 'Como criar um';
+
+  @override
+  String get web_googleClientId_change => 'Alterar ID de cliente';
+
+  @override
+  String get web_googleClientId_otherProject =>
+      'Este ID é de outro projeto Google Cloud, por isso abre outra biblioteca do Google Drive. Tudo o que foi sincronizado com o ID atual fica no projeto antigo.';
+
+  @override
+  String get web_googleClientId_reloadTitle =>
+      'Recarregar para usar o novo ID de cliente?';
+
+  @override
+  String get web_googleClientId_reloadBody =>
+      'O início de sessão no Google já começou nesta página com o ID antigo.';
+
+  @override
+  String get web_googleClientId_reloadForgets =>
+      'Recarregar também esquece os seus outros dados de acesso e a frase-passe.';
+
+  @override
+  String get web_googleClientId_reloadLosesDives =>
+      'Este navegador não consegue guardar mergulhos, por isso os desta página perdem-se.';
+
+  @override
+  String get web_googleClientId_reloadLater => 'Mais tarde';
 
   @override
   String get web_cors_title_blockedByCors =>
