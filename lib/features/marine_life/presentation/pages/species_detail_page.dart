@@ -217,7 +217,9 @@ class _SpeciesDetailPageState extends ConsumerState<SpeciesDetailPage>
         rootTable: 'species',
         rootId: species.id,
       ),
-      openInConnectionsMenuItem(context),
+      // A group is not a species, so Connections has no node for it (issue
+      // #5692).
+      if (!species.isGroup) openInConnectionsMenuItem(context),
       // Only a custom species can be suggested: built-ins
       // already are the catalog.
       if (!species.isBuiltIn)

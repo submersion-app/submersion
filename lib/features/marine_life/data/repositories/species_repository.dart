@@ -128,15 +128,18 @@ class SpeciesRepository {
     return row != null ? _mapRowToSpecies(row) : null;
   }
 
-  /// Create or get species (creates if doesn't exist with that name)
+  /// The species called [commonName], ignoring case, or a new one of the
+  /// diver's own. Never a group of that name (issue #5692): a caller that
+  /// may link to one resolves the name with ImportedSpeciesResolver.
   Future<domain.Species> getOrCreateSpecies({
     required String commonName,
     String? scientificName,
     required SpeciesCategory category,
   }) async {
     // Try to find existing species with same name
-    final existing = await findSpeciesByCommonName(commonName);
-    if (existing.isNotEmpty) return existing.first;
+    for (final namesake in await findSpeciesByCommonName(commonName)) {
+      if (!namesake.isGroup) return namesake;
+    }
 
     // Create new species
     final id = _uuid.v4();
@@ -166,9 +169,24 @@ class SpeciesRepository {
     );
   }
 
+  /// The group called [commonName], ignoring case, or a new one of the
+  /// diver's own (issue #5692). A species of that name is a different entry
+  /// and is never turned into the group.
+  Future<domain.Species> getOrCreateGroup({
+    required String commonName,
+    required SpeciesCategory category,
+  }) async {
+    final name = commonName.trim();
+    for (final namesake in await findSpeciesByCommonName(name)) {
+      if (namesake.isGroup) return namesake;
+    }
+    return createSpecies(commonName: name, category: category, isGroup: true);
+  }
+
   /// The species whose scientific name equals [scientificName], ignoring
-  /// case, or null. Lets a lookup select an existing row (built-in or
-  /// custom) instead of creating a twin.
+  /// case, or null. Never a group (issue #5692), which has no scientific
+  /// name. Lets a lookup select an existing row (built-in or custom) instead
+  /// of creating a twin.
   Future<domain.Species?> findSpeciesByScientificName(
     String scientificName,
   ) async {
@@ -177,6 +195,7 @@ class SpeciesRepository {
     final row = await _db
         .customSelect(
           'SELECT id FROM species WHERE unicode_lower(scientific_name) = ? '
+          'AND is_group = 0 '
           'ORDER BY is_built_in DESC, rowid LIMIT 1',
           variables: [Variable.withString(needle)],
         )
@@ -185,8 +204,11 @@ class SpeciesRepository {
     return getSpeciesById(row.data['id'] as String);
   }
 
-  /// Every species whose common name equals [commonName], ignoring case,
-  /// built-in rows first and then in the order they were added.
+  /// Every entry whose common name equals [commonName], ignoring case:
+  /// built-in species, then the diver's own entries, then built-in groups,
+  /// each in the order they were added. A caller taking the first match so
+  /// never puts a built-in group before an entry the diver made for the name
+  /// (issue #5692).
   ///
   /// unicode_lower, not LOWER: the built-in folds ASCII only, so "Étoile"
   /// and "étoile" never compared equal in SQL and each import minted a
@@ -201,7 +223,11 @@ class SpeciesRepository {
           '''
       SELECT * FROM species
       WHERE unicode_lower(common_name) = ?
-      ORDER BY is_built_in DESC, rowid
+      ORDER BY CASE
+        WHEN is_built_in = 1 AND is_group = 0 THEN 0
+        WHEN is_built_in = 0 THEN 1
+        ELSE 2
+      END, rowid
     ''',
           variables: [Variable.withString(needle.toLowerCase())],
         )
@@ -259,6 +285,7 @@ class SpeciesRepository {
       speciesId: speciesId,
       speciesName: species?.commonName ?? 'Unknown',
       speciesCategory: species?.category,
+      isGroup: species?.isGroup ?? false,
       abundance: abundance,
       count: stored,
       notes: notes,
@@ -286,7 +313,7 @@ class SpeciesRepository {
     final results = await _db
         .customSelect(
           '''
-      SELECT s.*, sp.common_name, sp.category
+      SELECT s.*, sp.common_name, sp.category, sp.is_group
       FROM sightings s
       JOIN species sp ON s.species_id = sp.id
       WHERE s.dive_id = ?
@@ -307,7 +334,7 @@ class SpeciesRepository {
   Future<domain.Sighting?> getSightingById(String id) async {
     final row = await _db
         .customSelect(
-          'SELECT s.*, sp.common_name, sp.category '
+          'SELECT s.*, sp.common_name, sp.category, sp.is_group '
           'FROM sightings s '
           'JOIN species sp ON s.species_id = sp.id '
           'WHERE s.id = ?',
@@ -326,6 +353,7 @@ class SpeciesRepository {
       (c) => c.name == row.data['category'],
       orElse: () => SpeciesCategory.other,
     ),
+    isGroup: row.data['is_group'] == 1,
     abundance: SightingAbundance.fromStorage(row.data['abundance'] as String?),
     count: row.data['count'] as int,
     notes: (row.data['notes'] as String?) ?? '',
@@ -354,7 +382,7 @@ class SpeciesRepository {
       final results = await _db
           .customSelect(
             '''
-      SELECT s.*, sp.common_name, sp.category
+      SELECT s.*, sp.common_name, sp.category, sp.is_group
       FROM sightings s
       JOIN species sp ON s.species_id = sp.id
       WHERE s.dive_id IN ($placeholders)
@@ -369,22 +397,7 @@ class SpeciesRepository {
         (r) => r.data['common_name'] as String,
         groupOf: (r) => r.data['category'],
       )) {
-        final sighting = domain.Sighting(
-          id: row.data['id'] as String,
-          diveId: row.data['dive_id'] as String,
-          speciesId: row.data['species_id'] as String,
-          speciesName: row.data['common_name'] as String,
-          speciesCategory: SpeciesCategory.values.firstWhere(
-            (c) => c.name == row.data['category'],
-            orElse: () => SpeciesCategory.other,
-          ),
-          abundance: SightingAbundance.fromStorage(
-            row.data['abundance'] as String?,
-          ),
-          count: row.data['count'] as int,
-          notes: (row.data['notes'] as String?) ?? '',
-          seenAtSeconds: row.data['seen_at_seconds'] as int?,
-        );
+        final sighting = _sightingFromRow(row);
         byDive.putIfAbsent(sighting.diveId, () => []).add(sighting);
       }
     }
@@ -679,6 +692,7 @@ class SpeciesRepository {
         taxonomyClass: Value(species.taxonomyClass),
         description: Value(species.description),
         isBuiltIn: const Value(true),
+        isGroup: Value(species.isGroup),
       );
       if (upgrade) {
         batch.insert(
@@ -802,6 +816,7 @@ class SpeciesRepository {
               taxonomyClass: Value(species.taxonomyClass),
               description: Value(species.description),
               isBuiltIn: const Value(true),
+              isGroup: Value(species.isGroup),
               // Restored to the bundle means untouched again, so the next
               // catalog version may update it. A row the diver had edited is
               // re-stamped below so the restore reaches other devices.
@@ -835,7 +850,8 @@ class SpeciesRepository {
 
   /// Creates a custom (non-built-in) species, under [id] when one is given
   /// (a new species' page makes its id before Save; issue #4527, phase 3,
-  /// plan 11), else under a new one.
+  /// plan 11), else under a new one. A group ([isGroup], issue #5692) is no
+  /// one species, so it stores neither a scientific name nor a class.
   Future<domain.Species> createSpecies({
     String? id,
     required String commonName,
@@ -843,20 +859,31 @@ class SpeciesRepository {
     required SpeciesCategory category,
     String? taxonomyClass,
     String? description,
+    bool isGroup = false,
   }) async {
     final givenId = id;
     final speciesId = givenId == null || givenId.isEmpty ? _uuid.v4() : givenId;
+    final species = domain.Species(
+      id: speciesId,
+      commonName: commonName,
+      scientificName: isGroup ? null : scientificName,
+      category: category,
+      taxonomyClass: isGroup ? null : taxonomyClass,
+      description: description,
+      isGroup: isGroup,
+    );
     await _db
         .into(_db.species)
         .insert(
           SpeciesCompanion(
             id: Value(speciesId),
-            commonName: Value(commonName),
-            scientificName: Value(scientificName),
-            category: Value(category.name),
-            taxonomyClass: Value(taxonomyClass),
-            description: Value(description),
+            commonName: Value(species.commonName),
+            scientificName: Value(species.scientificName),
+            category: Value(species.category.name),
+            taxonomyClass: Value(species.taxonomyClass),
+            description: Value(species.description),
             isBuiltIn: const Value(false),
+            isGroup: Value(species.isGroup),
           ),
         );
 
@@ -868,27 +895,22 @@ class SpeciesRepository {
     );
     SyncEventBus.notifyLocalChange();
 
-    return domain.Species(
-      id: speciesId,
-      commonName: commonName,
-      scientificName: scientificName,
-      category: category,
-      taxonomyClass: taxonomyClass,
-      description: description,
-    );
+    return species;
   }
 
-  /// Update an existing species (works for both custom and built-in)
+  /// Update an existing species (works for both custom and built-in). One
+  /// turned into a group loses its scientific name and class.
   Future<void> updateSpecies(domain.Species species) async {
     await (_db.update(
       _db.species,
     )..where((t) => t.id.equals(species.id))).write(
       SpeciesCompanion(
         commonName: Value(species.commonName),
-        scientificName: Value(species.scientificName),
+        scientificName: Value(species.isGroup ? null : species.scientificName),
         category: Value(species.category.name),
-        taxonomyClass: Value(species.taxonomyClass),
+        taxonomyClass: Value(species.isGroup ? null : species.taxonomyClass),
         description: Value(species.description),
+        isGroup: Value(species.isGroup),
       ),
     );
 
@@ -1043,6 +1065,7 @@ class SpeciesRepository {
         sp.id as species_id,
         sp.common_name,
         sp.category,
+        sp.is_group,
         COUNT(*) as sighting_count,
         COALESCE(SUM(CASE s.abundance
           WHEN 'few' THEN 2
@@ -1077,6 +1100,7 @@ class SpeciesRepository {
         sightingCount: row.data['sighting_count'] as int,
         animalCount: row.data['animal_count'] as int,
         diveCount: row.data['dive_count'] as int,
+        isGroup: row.data['is_group'] == 1,
       );
     }).toList();
   }
@@ -1088,7 +1112,7 @@ class SpeciesRepository {
     final results = await _db
         .customSelect(
           '''
-      SELECT ss.*, sp.common_name, sp.category
+      SELECT ss.*, sp.common_name, sp.category, sp.is_group
       FROM site_species ss
       JOIN species sp ON ss.species_id = sp.id
       WHERE ss.site_id = ?
@@ -1116,6 +1140,7 @@ class SpeciesRepository {
         createdAt: DateTime.fromMillisecondsSinceEpoch(
           row.data['created_at'] as int,
         ),
+        isGroup: row.data['is_group'] == 1,
       );
     }).toList();
   }
@@ -1172,6 +1197,7 @@ class SpeciesRepository {
       category: species?.category ?? SpeciesCategory.other,
       notes: notes,
       createdAt: DateTime.fromMillisecondsSinceEpoch(now),
+      isGroup: species?.isGroup ?? false,
     );
   }
 
@@ -1267,6 +1293,7 @@ class SpeciesRepository {
       description: row.data['description'] as String?,
       photoPath: row.data['photo_path'] as String?,
       isBuiltIn: (row.data['is_built_in'] as int) == 1,
+      isGroup: (row.data['is_group'] as int) == 1,
     );
   }
 
@@ -1284,6 +1311,7 @@ class SpeciesRepository {
       description: row.description,
       photoPath: row.photoPath,
       isBuiltIn: row.isBuiltIn,
+      isGroup: row.isGroup,
     );
   }
 }

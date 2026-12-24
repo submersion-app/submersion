@@ -226,7 +226,8 @@ extension InsightsRepositoryHome on InsightsRepository {
           SELECT s.species_id, MIN(d.dive_date_time) AS first_seen
           FROM sightings s
           JOIN dives d ON d.id = s.dive_id
-          WHERE 1 = 1 $diverFilter${DiveStatsScope.and(alias: 'd')}
+          WHERE ${notGroupSql('s.species_id')}
+            $diverFilter${DiveStatsScope.and(alias: 'd')}
           GROUP BY s.species_id
         )
         WHERE first_seen >= ?
@@ -273,6 +274,7 @@ extension InsightsRepositoryHome on InsightsRepository {
           ORDER BY dive_date_time DESC
           LIMIT ?
         )
+          AND sp.is_group = 0
         GROUP BY sp.id
         ORDER BY dives DESC, sp.common_name
         LIMIT ?

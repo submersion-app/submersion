@@ -8891,11 +8891,6 @@ class AppLocalizationsPt extends AppLocalizations {
       'Mergulho solo ou sem duplas registradas';
 
   @override
-  String diveLog_detail_speciesCount(Object count) {
-    return '$count espécies';
-  }
-
-  @override
   String get diveLog_detail_stat_bottomTime => 'Tempo de Fundo';
 
   @override
@@ -9521,17 +9516,6 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveLog_edit_summary_notes => 'notas';
-
-  @override
-  String diveLog_edit_summary_species(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count espécies',
-      one: '$count espécie',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveLog_edit_tankCard_done => 'Concluído';
@@ -21447,6 +21431,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get marineLife_lookup_createWithout => 'Criar sem pesquisar';
 
   @override
+  String get marineLife_lookup_createGroup => 'Criar como grupo';
+
+  @override
   String get marineLife_lookup_attribution =>
       'Dados e fotos de espécies do iNaturalist';
 
@@ -21633,6 +21620,35 @@ class AppLocalizationsPt extends AppLocalizations {
       one: '$count espécie',
     );
     return '$_temp0';
+  }
+
+  @override
+  String marineLife_groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count grupos',
+      one: '$count grupo',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_groupBadge => 'Grupo';
+
+  @override
+  String get marineLife_speciesPage_groupsTitle => 'Grupos';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => 'Não contam como espécies';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel =>
+      'Isto é um grupo, não uma espécie';
+
+  @override
+  String marineLife_speciesAndGroups(String species, String groups) {
+    return '$species, $groups';
   }
 
   @override
@@ -21923,17 +21939,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get speciesMap_card_openSite => 'Abrir local';
 
   @override
-  String speciesMap_card_speciesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count espécies',
-      one: '$count espécie',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String speciesMap_card_sightingRow(String date, String number, int count) {
     return '$date, mergulho $number, ×$count';
   }
@@ -21974,14 +21979,8 @@ class AppLocalizationsPt extends AppLocalizations {
   String get speciesMap_attribution => 'Registos: GBIF.org';
 
   @override
-  String speciesMap_semantics_sitePin(String site, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count espécies',
-      one: '$count espécie',
-    );
-    return '$site, $_temp0';
+  String speciesMap_semantics_sitePin(String site, String tally) {
+    return '$site, $tally';
   }
 
   @override
@@ -29993,6 +29992,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_conflict_field_isBuiltIn => 'Integrado';
+
+  @override
+  String get settings_conflict_field_isGroup => 'É um grupo';
 
   @override
   String get settings_conflict_field_isCustom => 'Personalizado';
@@ -58133,6 +58135,286 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get species_bowmouth_guitarfish_desc =>
       'Raia com aspeto de tubarão, cabeça larga e arredondada, cristas espinhosas sobre os olhos e ao longo do dorso e pintas brancas sobre fundo cinzento, que repousa na areia junto aos recifes do Indo-Pacífico ocidental.';
+
+  @override
+  String get species_group_angelfish_name => 'Peixe-anjo';
+
+  @override
+  String get species_group_angelfish_desc =>
+      'Peixe de recife de corpo alto, muitas vezes com padrões vivos, boca pequena e um espinho em cada face.';
+
+  @override
+  String get species_group_barracuda_name => 'Barracuda';
+
+  @override
+  String get species_group_barracuda_desc =>
+      'Peixe caçador longo e prateado, de mandíbula saliente e dentes grandes, solitário ou em cardume.';
+
+  @override
+  String get species_group_butterflyfish_name => 'Peixe-borboleta';
+
+  @override
+  String get species_group_butterflyfish_desc =>
+      'Pequeno peixe de recife, fino e em forma de disco, de focinho pontiagudo, que nada muitas vezes aos pares.';
+
+  @override
+  String get species_group_clownfish_name => 'Peixe-palhaço';
+
+  @override
+  String get species_group_clownfish_desc =>
+      'Pequeno peixe de recife vistoso, com faixas claras, que vive entre os tentáculos de uma anémona.';
+
+  @override
+  String get species_group_frogfish_name => 'Peixe-sapo';
+
+  @override
+  String get species_group_frogfish_desc =>
+      'Peixe atarracado e bem camuflado que anda sobre as barbatanas e atrai presas com uma pequena cana na cabeça.';
+
+  @override
+  String get species_group_goby_name => 'Góbio';
+
+  @override
+  String get species_group_goby_desc =>
+      'Pequeno peixe de fundo que repousa na areia, em corais ou esponjas e foge para o abrigo quando nos aproximamos.';
+
+  @override
+  String get species_group_grouper_name => 'Garoupa';
+
+  @override
+  String get species_group_grouper_desc =>
+      'Peixe robusto de boca grande que espera junto a saliências e grutas e pode crescer muito.';
+
+  @override
+  String get species_group_lionfish_name => 'Peixe-leão';
+
+  @override
+  String get species_group_lionfish_desc =>
+      'Peixe listrado de barbatanas longas em leque e espinhos venenosos, muitas vezes a pairar junto a saliências.';
+
+  @override
+  String get species_group_moray_eel_name => 'Moreia';
+
+  @override
+  String get species_group_moray_eel_desc =>
+      'Enguia musculosa sem barbatanas laterais, geralmente com a cabeça fora de um buraco, a abrir e fechar a boca.';
+
+  @override
+  String get species_group_parrotfish_name => 'Peixe-papagaio';
+
+  @override
+  String get species_group_parrotfish_desc =>
+      'Peixe de recife colorido com um bico que raspa algas do coral e da rocha, muitas vezes de forma audível.';
+
+  @override
+  String get species_group_pufferfish_name => 'Peixe-balão';
+
+  @override
+  String get species_group_pufferfish_desc =>
+      'Peixe redondo de natação lenta, com boca em forma de bico, que pode inchar quando ameaçado.';
+
+  @override
+  String get species_group_scorpionfish_name => 'Peixe-escorpião';
+
+  @override
+  String get species_group_scorpionfish_desc =>
+      'Peixe de fundo mosqueado com espinhos dorsais venenosos, que fica imóvel e passa facilmente despercebido.';
+
+  @override
+  String get species_group_seahorse_name => 'Cavalo-marinho';
+
+  @override
+  String get species_group_seahorse_desc =>
+      'Peixe que nada na vertical, com cabeça semelhante à de um cavalo, e se agarra com a cauda a ervas, corais ou cabos.';
+
+  @override
+  String get species_group_triggerfish_name => 'Peixe-porco';
+
+  @override
+  String get species_group_triggerfish_desc =>
+      'Peixe de corpo alto com boca pequena e forte e um espinho dorsal que pode travar erguido; alguns defendem o ninho.';
+
+  @override
+  String get species_group_wrasse_name => 'Bodião';
+
+  @override
+  String get species_group_wrasse_desc =>
+      'Peixe de recife ativo, muitas vezes colorido, que nada sobretudo com as barbatanas laterais; alguns limpam outros peixes.';
+
+  @override
+  String get species_group_shark_name => 'Tubarão';
+
+  @override
+  String get species_group_shark_desc =>
+      'Peixe hidrodinâmico de esqueleto cartilagíneo, com cinco ou mais fendas branquiais de cada lado e cauda forte.';
+
+  @override
+  String get species_group_ray_name => 'Raia';
+
+  @override
+  String get species_group_ray_desc =>
+      'Parente achatado dos tubarões, com barbatanas largas em forma de asas, que repousa no fundo ou plana sobre ele.';
+
+  @override
+  String get species_group_stingray_name => 'Uge';
+
+  @override
+  String get species_group_stingray_desc =>
+      'Raia achatada em forma de disco, com cauda em chicote e ferrão venenoso, muitas vezes meio enterrada na areia.';
+
+  @override
+  String get species_group_manta_ray_name => 'Raia-manta';
+
+  @override
+  String get species_group_manta_ray_desc =>
+      'Raia muito grande de asas pontiagudas e duas barbatanas na cabeça, que filtra plâncton em águas abertas.';
+
+  @override
+  String get species_group_turtle_name => 'Tartaruga-marinha';
+
+  @override
+  String get species_group_turtle_desc =>
+      'Réptil marinho que respira ar, com carapaça e barbatanas em forma de remo, que come ou repousa muitas vezes nos recifes.';
+
+  @override
+  String get species_group_dolphin_name => 'Golfinho';
+
+  @override
+  String get species_group_dolphin_desc =>
+      'Mamífero marinho rápido e sociável, com bico ou cabeça arredondada, que vem à superfície para respirar.';
+
+  @override
+  String get species_group_whale_name => 'Baleia';
+
+  @override
+  String get species_group_whale_desc =>
+      'Mamífero marinho muito grande que vem respirar com um sopro visível e por vezes se ouve debaixo de água.';
+
+  @override
+  String get species_group_seal_or_sea_lion_name => 'Foca ou leão-marinho';
+
+  @override
+  String get species_group_seal_or_sea_lion_desc =>
+      'Mamífero marinho brincalhão, com barbatanas e bigodes, que caça debaixo de água e descansa em terra.';
+
+  @override
+  String get species_group_anemone_name => 'Anémona-do-mar';
+
+  @override
+  String get species_group_anemone_desc =>
+      'Animal mole fixo ao fundo, com uma coroa de tentáculos urticantes, muitas vezes abrigo de pequenos peixes ou camarões.';
+
+  @override
+  String get species_group_crab_name => 'Caranguejo';
+
+  @override
+  String get species_group_crab_desc =>
+      'Animal de carapaça dura e dez patas, as da frente geralmente pinças, que anda muitas vezes de lado.';
+
+  @override
+  String get species_group_cuttlefish_name => 'Choco';
+
+  @override
+  String get species_group_cuttlefish_desc =>
+      'Parente da lula de corpo largo, com uma barbatana em todo o bordo, que muda de cor e padrão num instante.';
+
+  @override
+  String get species_group_jellyfish_name => 'Alforreca';
+
+  @override
+  String get species_group_jellyfish_desc =>
+      'Animal à deriva em forma de sino, com tentáculos pendentes que podem picar.';
+
+  @override
+  String get species_group_lobster_name => 'Lagosta';
+
+  @override
+  String get species_group_lobster_desc =>
+      'Animal alongado de carapaça dura e antenas longas que se esconde em fendas durante o dia.';
+
+  @override
+  String get species_group_nudibranch_name => 'Nudibrânquio';
+
+  @override
+  String get species_group_nudibranch_desc =>
+      'Pequena lesma-do-mar sem concha, muitas vezes de cores vivas, com brânquias plumosas ou prolongamentos como dedos no dorso.';
+
+  @override
+  String get species_group_octopus_name => 'Polvo';
+
+  @override
+  String get species_group_octopus_desc =>
+      'Animal de corpo mole com oito braços com ventosas, que vive em tocas e muda de cor para se esconder.';
+
+  @override
+  String get species_group_sea_cucumber_name => 'Pepino-do-mar';
+
+  @override
+  String get species_group_sea_cucumber_desc =>
+      'Animal mole em forma de salsicha que rasteja pelo fundo e se alimenta do que filtra da areia.';
+
+  @override
+  String get species_group_sea_star_name => 'Estrela-do-mar';
+
+  @override
+  String get species_group_sea_star_desc =>
+      'Animal em forma de estrela, geralmente com cinco braços, que se move sobre muitos pés minúsculos.';
+
+  @override
+  String get species_group_sea_urchin_name => 'Ouriço-do-mar';
+
+  @override
+  String get species_group_sea_urchin_desc =>
+      'Animal redondo coberto de espinhos móveis que come algas e se abriga em fendas.';
+
+  @override
+  String get species_group_shrimp_name => 'Camarão';
+
+  @override
+  String get species_group_shrimp_desc =>
+      'Pequeno animal alongado com dez patas e antenas longas, muitas vezes em anémonas ou a limpar peixes.';
+
+  @override
+  String get species_group_squid_name => 'Lula';
+
+  @override
+  String get species_group_squid_desc =>
+      'Nadador em forma de torpedo, com dez braços e olhos grandes, muitas vezes a pairar em pequenos grupos sobre o recife.';
+
+  @override
+  String get species_group_hard_coral_name => 'Coral duro';
+
+  @override
+  String get species_group_hard_coral_desc =>
+      'Coral de esqueleto calcário rígido, em forma de ramos, placas, blocos ou cérebro, que constrói recifes.';
+
+  @override
+  String get species_group_soft_coral_name => 'Coral mole';
+
+  @override
+  String get species_group_soft_coral_desc =>
+      'Coral flexível sem esqueleto duro que balança na corrente, muitas vezes em forma de árvore ou de aspeto coriáceo.';
+
+  @override
+  String get species_group_kelp_name => 'Kelp';
+
+  @override
+  String get species_group_kelp_desc =>
+      'Grande alga castanha que forma altas florestas submarinas em águas frias.';
+
+  @override
+  String get species_group_seagrass_name => 'Erva-marinha';
+
+  @override
+  String get species_group_seagrass_desc =>
+      'Planta com flor e folhas como erva que forma pradarias em fundos arenosos e abriga animais jovens.';
+
+  @override
+  String get species_group_sea_snake_name => 'Serpente-marinha';
+
+  @override
+  String get species_group_sea_snake_desc =>
+      'Serpente que respira ar, com cauda achatada em forma de remo; a maioria é venenosa, mas raramente morde mergulhadores.';
 
   @override
   String get common_action_done => 'Concluído';

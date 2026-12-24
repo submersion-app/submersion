@@ -6,6 +6,7 @@ import 'package:submersion/core/icons/mdi_icons.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/marine_life/presentation/species_display.dart';
 import 'package:submersion/features/marine_life/presentation/utils/species_category_icon.dart';
+import 'package:submersion/features/marine_life/presentation/widgets/species_group_badge.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
@@ -383,7 +384,9 @@ class _SpeciesPickerDialogState extends ConsumerState<SpeciesPickerDialog> {
         });
       },
       title: Text(species.localizedCommonName(context.l10n)),
-      subtitle: species.scientificName != null
+      subtitle: species.isGroup
+          ? const SpeciesGroupBadge()
+          : species.scientificName != null
           ? Text(
               species.scientificName!,
               style: Theme.of(context).textTheme.bodySmall?.copyWith(

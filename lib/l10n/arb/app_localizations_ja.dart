@@ -8553,11 +8553,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get diveLog_detail_soloDive => 'ソロダイブ、またはバディの記録なし';
 
   @override
-  String diveLog_detail_speciesCount(Object count) {
-    return '$count種';
-  }
-
-  @override
   String get diveLog_detail_stat_bottomTime => 'ボトムタイム';
 
   @override
@@ -9163,17 +9158,6 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get diveLog_edit_summary_notes => 'メモ';
-
-  @override
-  String diveLog_edit_summary_species(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count種',
-      one: '1種',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveLog_edit_tankCard_done => '完了';
@@ -20655,6 +20639,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_lookup_createWithout => '検索せずに作成';
 
   @override
+  String get marineLife_lookup_createGroup => 'グループとして作成';
+
+  @override
   String get marineLife_lookup_attribution => '種のデータと写真はiNaturalistより';
 
   @override
@@ -20831,6 +20818,34 @@ class AppLocalizationsJa extends AppLocalizations {
       one: '1種',
     );
     return '$_temp0';
+  }
+
+  @override
+  String marineLife_groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$countグループ',
+      one: '$countグループ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_groupBadge => 'グループ';
+
+  @override
+  String get marineLife_speciesPage_groupsTitle => 'グループ';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => '種数には含まれません';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel => 'これは種ではなくグループです';
+
+  @override
+  String marineLife_speciesAndGroups(String species, String groups) {
+    return '$species、$groups';
   }
 
   @override
@@ -21107,17 +21122,6 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesMap_card_openSite => 'サイトを開く';
 
   @override
-  String speciesMap_card_speciesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count種',
-      one: '$count種',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String speciesMap_card_sightingRow(String date, String number, int count) {
     return '$date、ダイブ$number、×$count';
   }
@@ -21156,14 +21160,8 @@ class AppLocalizationsJa extends AppLocalizations {
   String get speciesMap_attribution => '記録：GBIF.org';
 
   @override
-  String speciesMap_semantics_sitePin(String site, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count種',
-      one: '$count種',
-    );
-    return '$site、$_temp0';
+  String speciesMap_semantics_sitePin(String site, String tally) {
+    return '$site、$tally';
   }
 
   @override
@@ -28722,6 +28720,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get settings_conflict_field_isBuiltIn => '組み込み';
 
   @override
+  String get settings_conflict_field_isGroup => 'グループ';
+
+  @override
   String get settings_conflict_field_isCustom => 'カスタム';
 
   @override
@@ -34526,7 +34527,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String insights_map_card_moreSpecies(int count) {
-    return 'ほか$count種';
+    return 'ほか$count件';
   }
 
   @override
@@ -55751,6 +55752,282 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get species_bowmouth_guitarfish_desc =>
       'サメのような体つきのエイの仲間で、幅広く丸い頭、目の上と背中に沿ったとげのある隆起、灰色の地に白い斑点を持ち、インド西太平洋のサンゴ礁近くの砂地で休んでいます。';
+
+  @override
+  String get species_group_angelfish_name => 'ヤッコ';
+
+  @override
+  String get species_group_angelfish_desc =>
+      '体高があり、鮮やかな模様の多いサンゴ礁の魚で、口は小さく、両ほおにとげがあります。';
+
+  @override
+  String get species_group_barracuda_name => 'バラクーダ';
+
+  @override
+  String get species_group_barracuda_desc =>
+      '細長い銀色の肉食魚で、下あごが突き出て大きな歯を持ち、単独または群れで見られます。';
+
+  @override
+  String get species_group_butterflyfish_name => 'チョウチョウウオ';
+
+  @override
+  String get species_group_butterflyfish_desc =>
+      '小さく薄い円盤形のサンゴ礁の魚で、口先がとがり、よくつがいで泳ぎます。';
+
+  @override
+  String get species_group_clownfish_name => 'クマノミの仲間';
+
+  @override
+  String get species_group_clownfish_desc =>
+      '淡い帯のある小さく鮮やかなサンゴ礁の魚で、イソギンチャクの触手の間で暮らします。';
+
+  @override
+  String get species_group_frogfish_name => 'カエルアンコウの仲間';
+
+  @override
+  String get species_group_frogfish_desc =>
+      'ずんぐりして擬態のうまい魚で、ひれで歩き、頭の小さな釣りざおで獲物をおびき寄せます。';
+
+  @override
+  String get species_group_goby_name => 'ハゼ';
+
+  @override
+  String get species_group_goby_desc => '砂やサンゴ、カイメンの上で休む小さな底生魚で、近づくとすばやく隠れます。';
+
+  @override
+  String get species_group_grouper_name => 'ハタ';
+
+  @override
+  String get species_group_grouper_desc =>
+      'がっしりして口の大きな魚で、岩棚や洞窟の近くにひそみ、とても大きくなるものもいます。';
+
+  @override
+  String get species_group_lionfish_name => 'ミノカサゴ';
+
+  @override
+  String get species_group_lionfish_desc =>
+      'しま模様で扇のような長いひれと毒のとげを持ち、岩棚の近くでよく漂っています。';
+
+  @override
+  String get species_group_moray_eel_name => 'ウツボ';
+
+  @override
+  String get species_group_moray_eel_desc =>
+      '胸びれのない筋肉質のウナギの仲間で、穴から頭を出し口を開け閉めする姿がよく見られます。';
+
+  @override
+  String get species_group_parrotfish_name => 'ブダイ';
+
+  @override
+  String get species_group_parrotfish_desc =>
+      '色鮮やかなサンゴ礁の魚で、くちばしのような歯でサンゴや岩の藻を削り、その音がよく聞こえます。';
+
+  @override
+  String get species_group_pufferfish_name => 'フグ';
+
+  @override
+  String get species_group_pufferfish_desc =>
+      '丸みがあり泳ぎの遅い魚で、くちばしのような口を持ち、危険を感じると体を膨らませます。';
+
+  @override
+  String get species_group_scorpionfish_name => 'カサゴ';
+
+  @override
+  String get species_group_scorpionfish_desc =>
+      'まだら模様の底生魚で、背びれに毒のとげがあり、じっとしていて見落としやすいです。';
+
+  @override
+  String get species_group_seahorse_name => 'タツノオトシゴ';
+
+  @override
+  String get species_group_seahorse_desc =>
+      '馬のような頭で直立して泳ぐ魚で、尾を海草やサンゴ、ロープに巻きつけます。';
+
+  @override
+  String get species_group_triggerfish_name => 'モンガラ';
+
+  @override
+  String get species_group_triggerfish_desc =>
+      '体高があり、小さく力強い口と、立てて固定できる背びれのとげを持つ魚で、巣を守るものもいます。';
+
+  @override
+  String get species_group_wrasse_name => 'ベラ';
+
+  @override
+  String get species_group_wrasse_desc =>
+      '活発で色鮮やかなものが多いサンゴ礁の魚で、主に胸びれで泳ぎ、他の魚を掃除するものもいます。';
+
+  @override
+  String get species_group_shark_name => 'サメ';
+
+  @override
+  String get species_group_shark_desc =>
+      '流線形で軟骨の骨格を持つ魚で、体の両側に5つ以上のえら穴があり、尾が力強いです。';
+
+  @override
+  String get species_group_ray_name => 'エイ';
+
+  @override
+  String get species_group_ray_desc =>
+      'サメに近い平たい魚で、翼のような広いひれを持ち、海底で休んだりその上を滑空したりします。';
+
+  @override
+  String get species_group_stingray_name => 'アカエイの仲間';
+
+  @override
+  String get species_group_stingray_desc =>
+      '平たい円盤形のエイで、むちのような尾に毒のとげがあり、よく砂に半分もぐっています。';
+
+  @override
+  String get species_group_manta_ray_name => 'マンタ';
+
+  @override
+  String get species_group_manta_ray_desc =>
+      'とても大きなエイで、とがった翼と頭に2枚のひれを持ち、中層でプランクトンをこし取って食べます。';
+
+  @override
+  String get species_group_turtle_name => 'ウミガメ';
+
+  @override
+  String get species_group_turtle_desc =>
+      '甲羅とかいのようなひれを持ち、肺で呼吸する海の爬虫類で、サンゴ礁でよく食事や休息をします。';
+
+  @override
+  String get species_group_dolphin_name => 'イルカ';
+
+  @override
+  String get species_group_dolphin_desc =>
+      '速く泳ぐ社会性のある海の哺乳類で、くちばしか丸い頭を持ち、水面に上がって呼吸します。';
+
+  @override
+  String get species_group_whale_name => 'クジラ';
+
+  @override
+  String get species_group_whale_desc =>
+      'とても大きな海の哺乳類で、水面で潮を吹いて呼吸し、水中で声が聞こえることもあります。';
+
+  @override
+  String get species_group_seal_or_sea_lion_name => 'アザラシ・アシカ';
+
+  @override
+  String get species_group_seal_or_sea_lion_desc =>
+      'ひれ足とひげを持つ遊び好きな海の哺乳類で、水中で狩りをし、陸で休みます。';
+
+  @override
+  String get species_group_anemone_name => 'イソギンチャク';
+
+  @override
+  String get species_group_anemone_desc =>
+      '海底に付着する柔らかい動物で、刺胞のある触手が輪に並び、小魚やエビがすむこともあります。';
+
+  @override
+  String get species_group_crab_name => 'カニ';
+
+  @override
+  String get species_group_crab_desc =>
+      '硬い殻と10本の脚を持つ動物で、前の一対はたいていはさみになり、よく横歩きします。';
+
+  @override
+  String get species_group_cuttlefish_name => 'コウイカ';
+
+  @override
+  String get species_group_cuttlefish_desc =>
+      'イカの仲間で胴が広く、縁をひれが囲み、色や模様を一瞬で変えます。';
+
+  @override
+  String get species_group_jellyfish_name => 'クラゲ';
+
+  @override
+  String get species_group_jellyfish_desc => '漂うつり鐘形の動物で、垂れ下がる触手に刺されることがあります。';
+
+  @override
+  String get species_group_lobster_name => 'ロブスター';
+
+  @override
+  String get species_group_lobster_desc =>
+      '細長い体に硬い殻と長い触角を持つ動物で、昼間は岩の割れ目に隠れています。';
+
+  @override
+  String get species_group_nudibranch_name => 'ウミウシ';
+
+  @override
+  String get species_group_nudibranch_desc =>
+      '殻のない小さなウミウシ類で、鮮やかな色のものが多く、背に羽状のえらや指のような突起があります。';
+
+  @override
+  String get species_group_octopus_name => 'タコ';
+
+  @override
+  String get species_group_octopus_desc =>
+      '吸盤の並ぶ8本の腕を持つ柔らかい体の動物で、巣穴にすみ、色を変えて身を隠します。';
+
+  @override
+  String get species_group_sea_cucumber_name => 'ナマコ';
+
+  @override
+  String get species_group_sea_cucumber_desc =>
+      'ソーセージ形の柔らかい動物で、海底をはいながら砂の中の栄養をこし取って食べます。';
+
+  @override
+  String get species_group_sea_star_name => 'ヒトデ';
+
+  @override
+  String get species_group_sea_star_desc => 'ふつう5本の腕を持つ星形の動物で、たくさんの小さな管足で動きます。';
+
+  @override
+  String get species_group_sea_urchin_name => 'ウニ';
+
+  @override
+  String get species_group_sea_urchin_desc =>
+      '動くとげに覆われた丸い動物で、藻を食べ、岩の割れ目に身を寄せます。';
+
+  @override
+  String get species_group_shrimp_name => 'エビ';
+
+  @override
+  String get species_group_shrimp_desc =>
+      '10本の脚と長い触角を持つ小さく細長い動物で、イソギンチャクの中や魚を掃除する姿が見られます。';
+
+  @override
+  String get species_group_squid_name => 'イカ';
+
+  @override
+  String get species_group_squid_desc =>
+      '魚雷形の体に10本の腕と大きな目を持ち、リーフの上で小さな群れになってよく漂います。';
+
+  @override
+  String get species_group_hard_coral_name => 'ハードコーラル';
+
+  @override
+  String get species_group_hard_coral_desc =>
+      '硬い石灰質の骨格を持つサンゴで、枝状、板状、塊状、脳状などの形をし、サンゴ礁をつくります。';
+
+  @override
+  String get species_group_soft_coral_name => 'ソフトコーラル';
+
+  @override
+  String get species_group_soft_coral_desc =>
+      '硬い骨格のないしなやかなサンゴで、流れに揺れ、木のような形や革のような質感のものが多いです。';
+
+  @override
+  String get species_group_kelp_name => 'ケルプ';
+
+  @override
+  String get species_group_kelp_desc => '冷たい海で背の高い海中林をつくる大型の褐藻です。';
+
+  @override
+  String get species_group_seagrass_name => '海草';
+
+  @override
+  String get species_group_seagrass_desc =>
+      '草のような葉を持つ花の咲く植物で、砂地に草原をつくり、幼い生き物の隠れ家になります。';
+
+  @override
+  String get species_group_sea_snake_name => 'ウミヘビ';
+
+  @override
+  String get species_group_sea_snake_desc =>
+      '肺で呼吸し、尾が平たいかい状のヘビで、多くは有毒ですが、ダイバーをかむことはまれです。';
 
   @override
   String get common_action_done => '完了';

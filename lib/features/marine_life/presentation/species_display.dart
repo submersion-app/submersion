@@ -85,7 +85,8 @@ String localizedSpeciesName(
     : storedName;
 
 /// [species] in the order a list shows them: by the name on screen within
-/// each run of one category.
+/// each run of one category, its groups of animals first (issue #5692) so a
+/// diver unsure of the species finds them at once.
 ///
 /// The repository orders built-ins by their stored English name, so once the
 /// names render translated a German list read as no order at all ("Walhai"
@@ -95,10 +96,14 @@ String localizedSpeciesName(
 List<Species> speciesInDisplayOrder(
   Iterable<Species> species,
   AppLocalizations l10n,
-) => sortedByText(
-  species,
-  (s) => s.localizedCommonName(l10n),
-  groupOf: (s) => s.category,
+) => groupsFirst(
+  sortedByText(
+    species,
+    (s) => s.localizedCommonName(l10n),
+    groupOf: (s) => s.category,
+  ),
+  isGroup: (s) => s.isGroup,
+  runOf: (s) => s.category,
 );
 
 /// [items] that name a species by id and stored name (sightings, expected
@@ -119,20 +124,56 @@ List<T> inSpeciesNameOrder<T>(
   groupOf: groupOf,
 );
 
+/// [groupsLast] the other way round, for a list to pick from.
+List<T> groupsFirst<T>(
+  Iterable<T> items, {
+  required bool Function(T item) isGroup,
+  Object? Function(T item)? runOf,
+}) => groupsLast(items, isGroup: (item) => !isGroup(item), runOf: runOf);
+
+/// [items] with the groups of animals after the species (issue #5692), each
+/// side in the order it came. With [runOf], within each run of consecutive
+/// items of an equal key, so a list by dive or category stays one.
+List<T> groupsLast<T>(
+  Iterable<T> items, {
+  required bool Function(T item) isGroup,
+  Object? Function(T item)? runOf,
+}) {
+  final result = <T>[];
+  var groups = <T>[];
+  Object? run;
+  for (final item in items) {
+    final itemRun = runOf?.call(item);
+    if (itemRun != run) {
+      result.addAll(groups);
+      groups = [];
+      run = itemRun;
+    }
+    (isGroup(item) ? groups : result).add(item);
+  }
+  return result..addAll(groups);
+}
+
 /// [sightings] re-sorted by the localized species name within each run of
-/// one dive and one category, the runs the repository reads them in.
+/// one dive and one category, the runs the repository reads them in, with a
+/// dive's groups after all of its species (issue #5692).
 List<Sighting> sightingsInDisplayOrder(
   Iterable<Sighting> sightings,
   AppLocalizations l10n,
-) => inSpeciesNameOrder(
-  sightings,
-  l10n,
-  idOf: (s) => s.speciesId,
-  nameOf: (s) => s.speciesName,
-  groupOf: (s) => (s.diveId, s.speciesCategory),
+) => groupsLast(
+  inSpeciesNameOrder(
+    sightings,
+    l10n,
+    idOf: (s) => s.speciesId,
+    nameOf: (s) => s.speciesName,
+    groupOf: (s) => (s.diveId, s.speciesCategory),
+  ),
+  isGroup: (s) => s.isGroup,
+  runOf: (s) => s.diveId,
 );
 
-/// A site's expected species by category, then by the localized name.
+/// A site's expected species by category, then by the localized name, each
+/// category's groups after its species (issue #5692).
 ///
 /// Categories order by their stored name, as the repository's
 /// `ORDER BY category` does, so a list it read keeps its order. An editor
@@ -144,12 +185,16 @@ List<SiteSpeciesEntry> expectedSpeciesInDisplayOrder(
 ) {
   // A stable sort, so each category keeps the order it came in.
   final byCategory = sortedByText(entries, (e) => e.category.name);
-  return inSpeciesNameOrder(
-    byCategory,
-    l10n,
-    idOf: (e) => e.speciesId,
-    nameOf: (e) => e.speciesName,
-    groupOf: (e) => e.category,
+  return groupsLast(
+    inSpeciesNameOrder(
+      byCategory,
+      l10n,
+      idOf: (e) => e.speciesId,
+      nameOf: (e) => e.speciesName,
+      groupOf: (e) => e.category,
+    ),
+    isGroup: (e) => e.isGroup,
+    runOf: (e) => e.category,
   );
 }
 
@@ -172,16 +217,20 @@ final Map<String, List<String>> _catalogIdsByEnglishName = () {
 /// name, so the entry counts as the catalog row only when its scientific name
 /// matches that row's too (compared ignoring case and surrounding space, as
 /// the document bridge matches them). Only then is it translated (issue
-/// #4339). Anything else, including an entry with no scientific name, is the
+/// #4339). A group has no scientific name, so an entry the document marks as
+/// one ([isGroup]) counts as the built-in group of its name (issue #5692).
+/// Anything else, including any other entry with no scientific name, is the
 /// author's own text and is returned as given, as is a name whose matching
 /// rows would translate differently.
 String localizedCatalogSpeciesName(
   AppLocalizations l10n,
   String storedName, {
   required String? scientificName,
+  bool isGroup = false,
 }) {
-  final wanted = scientificName?.trim().toLowerCase();
-  if (wanted == null || wanted.isEmpty) return storedName;
+  // Null for a group, as the catalog's scientific names are for its groups.
+  final wanted = isGroup ? null : scientificName?.trim().toLowerCase();
+  if (!isGroup && (wanted == null || wanted.isEmpty)) return storedName;
   final ids = [
     for (final id in _catalogIdsByEnglishName[storedName] ?? const <String>[])
       if (kBuiltInSpeciesScientificNames[id]?.toLowerCase() == wanted) id,
@@ -201,7 +250,7 @@ String localizedCatalogSpeciesName(
 /// species. Folding the localized matches in keeps search consistent with
 /// what is on screen.
 ///
-/// Ordered by category then localized name so the grouped sections keep the
+/// Ordered by category, groups first, then localized name so the grouped sections keep the
 /// shape `searchSpecies` produced (`ORDER BY category, common_name`).
 List<Species> withLocalizedSpeciesMatches({
   required List<Species> results,
@@ -224,6 +273,7 @@ List<Species> withLocalizedSpeciesMatches({
   merged.sort((a, b) {
     final byCategory = a.category.index.compareTo(b.category.index);
     if (byCategory != 0) return byCategory;
+    if (a.isGroup != b.isGroup) return a.isGroup ? -1 : 1;
     return compareTextForSort(
       a.localizedCommonName(l10n),
       b.localizedCommonName(l10n),
