@@ -58227,6 +58227,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String speciesBatch_diversOnly(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '其中 $count 个只检查潜水员。',
+      one: '其中 1 个只检查潜水员。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get speciesBatch_downloadThem => '下载并检查';
 
   @override

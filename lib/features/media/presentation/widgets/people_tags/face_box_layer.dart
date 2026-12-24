@@ -36,6 +36,10 @@ class FaceBoxLayer extends ConsumerWidget {
   /// The tag being edited, drawn by the editor instead.
   final String? hiddenTagId;
 
+  /// Tags drawn elsewhere: on a video, those naming a diver the app
+  /// follows, whose name moves with the diver instead (issue #5887).
+  final Set<String> hiddenTagIds;
+
   /// The photo's sitting, whose held tags are drawn (issue #4527).
   final EditSession<PhotoRecord>? sitting;
 
@@ -46,6 +50,7 @@ class FaceBoxLayer extends ConsumerWidget {
     required this.visible,
     this.showAt,
     this.hiddenTagId,
+    this.hiddenTagIds = const {},
     this.sitting,
   });
 
@@ -60,6 +65,7 @@ class FaceBoxLayer extends ConsumerWidget {
       for (final chip in chips)
         if (chip.tag.box != null &&
             chip.tag.id != hiddenTagId &&
+            !hiddenTagIds.contains(chip.tag.id) &&
             isTagAtMoment(chip.tag, showAt))
           chip,
     ];

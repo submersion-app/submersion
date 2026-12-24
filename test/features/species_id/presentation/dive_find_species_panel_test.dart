@@ -86,6 +86,7 @@ void main() {
     InstalledPack? installed,
     Map<String, DiveSpeciesRunState> runs = const {},
     bool checked = false,
+    bool diversNeeded = false,
     bool unlocked = false,
     DiveSpeciesRun? run,
     List<MediaItem>? media,
@@ -119,6 +120,9 @@ void main() {
             libraryOriginalHere ?? (_) async => true,
           ),
           diveSpeciesCheckedProvider('d1').overrideWith((ref) async => checked),
+          diveDiversNeededProvider(
+            'd1',
+          ).overrideWith((ref) async => diversNeeded),
           diveSpeciesRunProvider.overrideWith((ref) => run ?? _FixedRun(runs)),
           speciesDownloadPromptProvider.overrideWithValue(promptWanted),
         ],
@@ -252,6 +256,14 @@ void main() {
       autoApply: true,
     );
     expect(find.text('Find species in photos'), findsOneWidget);
+  });
+
+  testWidgets('offers Find when only divers are missing (issue #5887)', (
+    tester,
+  ) async {
+    await pumpCard(tester, installed: pack, checked: true, diversNeeded: true);
+    expect(find.text('Find species in photos'), findsOneWidget);
+    expect(find.text('Check again'), findsNothing);
   });
 
   testWidgets('all checked with something to review, but auto-apply off: '

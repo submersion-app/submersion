@@ -474,6 +474,10 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
             item: widget.item,
             people: widget.people,
             showOverlay: widget.showOverlay,
+            diverLayerBuilt:
+                marineLifeLabelsShown &&
+                widget.isCurrent &&
+                !widget.hideIdentifications,
           ),
 
           // Name pills and dots on the fish (issue #4675). Out of tag mode
@@ -489,6 +493,38 @@ class _VideoItemState extends ConsumerState<_VideoItem> {
                 sitting: widget.people.sitting,
                 editable: widget.identificationsEditable,
                 bottomInset: controlsInset,
+              ),
+            ),
+
+          // Dots and names on the divers the scan follows (issue #5887),
+          // playing and paused, under the same conditions as the fish's.
+          if (marineLifeLabelsShown &&
+              widget.isCurrent &&
+              !widget.people.active &&
+              !widget.hideIdentifications)
+            Positioned.fill(
+              child: VideoDiverLayer(
+                playback: controller,
+                item: widget.item,
+                sitting: widget.people.sitting,
+                editable: widget.identificationsEditable,
+                bottomInset: controlsInset,
+                // Paused by a dot as by a tap on the video: the controls
+                // come back.
+                pause: () async {
+                  await controller.pause();
+                  if (mounted) widget.onSetOverlay(true);
+                },
+                onTapDot: (track, box, at) => widget.people.onNameDiver?.call(
+                  widget.item,
+                  FaceBox(
+                    x: box.x,
+                    y: box.y,
+                    width: box.width,
+                    height: box.height,
+                  ),
+                  at,
+                ),
               ),
             ),
 
