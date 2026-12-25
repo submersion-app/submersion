@@ -23,6 +23,7 @@ class SpeciesCoverAdopter {
     required ExistingMediaMatcher Function() matcher,
     required LinkedGalleryAssets linkedGalleryAssets,
     required Future<MediaItem> Function(String path) linkFile,
+    required Future<void> Function(String mediaId, String path) keepReadable,
     required SpeciesTaggingService tagging,
     required SpeciesCoverRepository covers,
     required void Function(String mediaId) enqueueUpload,
@@ -32,6 +33,7 @@ class SpeciesCoverAdopter {
        _matcher = matcher,
        _linked = linkedGalleryAssets,
        _linkFile = linkFile,
+       _keepReadable = keepReadable,
        _tagging = tagging,
        _covers = covers,
        _enqueueUpload = enqueueUpload,
@@ -48,6 +50,10 @@ class SpeciesCoverAdopter {
   /// Links a file in place with no owner, so that it can be reopened after a
   /// restart (`LocalFileLinkService.linkFileUnplaced`).
   final Future<MediaItem> Function(String path) _linkFile;
+
+  /// Makes a file already linked one that this device can reopen after a
+  /// restart too (`LocalFileLinkService.keepReadable`).
+  final Future<void> Function(String mediaId, String path) _keepReadable;
   final SpeciesTaggingService _tagging;
   final SpeciesCoverRepository _covers;
   final void Function(String mediaId) _enqueueUpload;
@@ -93,13 +99,18 @@ class SpeciesCoverAdopter {
     required String diverId,
     required String speciesId,
     required String path,
-  }) => _adopt(
-    diverId: diverId,
-    speciesId: speciesId,
-    localPath: path,
-    importKept: () async => (await _linkFile(path)).id,
-    queueUpload: true,
-  );
+  }) async {
+    final mediaId = await _adopt(
+      diverId: diverId,
+      speciesId: speciesId,
+      localPath: path,
+      importKept: () async => (await _linkFile(path)).id,
+      queueUpload: true,
+    );
+    // A row it reused may have been linked on another device.
+    await _keepReadable(mediaId, path);
+    return mediaId;
+  }
 
   /// Reuses the picture of this identity when the diver already has it, else
   /// keeps a new one through [importKept], then tags it and makes it the

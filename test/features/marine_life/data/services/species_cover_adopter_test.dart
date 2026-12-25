@@ -67,14 +67,25 @@ class _FailingCreate extends MediaRepository {
 
 /// Mints a bookmark for any path, as macOS does for a picked one.
 class _Platform extends Fake implements LocalMediaPlatform {
+  bool fail = false;
+
   @override
-  Future<Uint8List> createBookmark(String filePath) async =>
-      Uint8List.fromList([1]);
+  Future<Uint8List> createBookmark(String filePath) async {
+    if (fail) throw StateError('no access');
+    return Uint8List.fromList([1]);
+  }
 }
 
+/// This device's keychain, which no sync fills.
 class _Bookmarks extends Fake implements LocalBookmarkStorage {
+  final blobs = <String, Uint8List>{};
+
   @override
-  Future<void> write(String bookmarkRef, Uint8List blob) async {}
+  Future<void> write(String bookmarkRef, Uint8List blob) async =>
+      blobs[bookmarkRef] = blob;
+
+  @override
+  Future<Uint8List?> read(String bookmarkRef) async => blobs[bookmarkRef];
 }
 
 /// Picking a picture from outside the app to stand for a species (issue
@@ -87,41 +98,47 @@ void main() {
   late List<String> enqueued;
   late SpeciesCoverAdopter adopter;
   late int matchersBuilt;
+  late _Platform platform;
+  late _Bookmarks bookmarks;
 
   SpeciesCoverAdopter build({
     LinkedGalleryAssets linked = const LinkedGalleryAssets(),
     MediaRepository? mediaRepository,
     String? storeId,
-  }) => SpeciesCoverAdopter(
-    imports: MediaImportService(
-      mediaRepository: mediaRepository ?? media,
-      enrichmentService: const EnrichmentService(),
-      onMediaCreated: enqueued.add,
-      linkedGalleryAssets: linked,
-      linkExisting: (item) => ExistingMediaLinker(db).linkExisting(item),
-    ),
-    media: mediaRepository ?? media,
-    matcher: () {
-      matchersBuilt++;
-      return ExistingMediaMatcher(db);
-    },
-    linkedGalleryAssets: linked,
-    linkFile: LocalFileLinkService(
+  }) {
+    final files = LocalFileLinkService(
       mediaRepository: mediaRepository ?? media,
       handles: LocalFileHandleFactory(
-        platform: _Platform(),
-        bookmarkStorage: _Bookmarks(),
+        platform: platform,
+        bookmarkStorage: bookmarks,
         usesSecurityScopedBookmarks: true,
         keepsPathBesideBookmark: true,
       ),
       readMetadata: (_) async => null,
       onMediaCreated: enqueued.add,
-    ).linkFileUnplaced,
-    tagging: tagging,
-    covers: covers,
-    enqueueUpload: enqueued.add,
-    storeScope: () async => (storeId: storeId, takesOver: true),
-  );
+    );
+    return SpeciesCoverAdopter(
+      imports: MediaImportService(
+        mediaRepository: mediaRepository ?? media,
+        enrichmentService: const EnrichmentService(),
+        onMediaCreated: enqueued.add,
+        linkedGalleryAssets: linked,
+        linkExisting: (item) => ExistingMediaLinker(db).linkExisting(item),
+      ),
+      media: mediaRepository ?? media,
+      matcher: () {
+        matchersBuilt++;
+        return ExistingMediaMatcher(db);
+      },
+      linkedGalleryAssets: linked,
+      linkFile: files.linkFileUnplaced,
+      keepReadable: files.keepReadable,
+      tagging: tagging,
+      covers: covers,
+      enqueueUpload: enqueued.add,
+      storeScope: () async => (storeId: storeId, takesOver: true),
+    );
+  }
 
   setUp(() async {
     db = await setUpTestDatabase();
@@ -130,6 +147,8 @@ void main() {
     tagging = _Tagging();
     enqueued = [];
     matchersBuilt = 0;
+    platform = _Platform();
+    bookmarks = _Bookmarks();
     await insertTestDiver('d1');
     await insertTestSpecies(id: 's1', name: 'Manta');
     adopter = build();
@@ -402,6 +421,39 @@ void main() {
       final first = await adopt(path);
       expect(await adopt(path), first);
       expect(await mediaCount(), 1);
+    });
+
+    // A row synced from another Mac, or restored from a backup, names a
+    // bookmark that only the other keychain holds.
+    test('a reused file can be opened here after a restart', () async {
+      final path = photo('manta.jpg');
+      final id = await adopt(path);
+      final ref = (await media.getMediaById(id))!.bookmarkRef!;
+      bookmarks.blobs.clear();
+
+      expect(await adopt(path), id);
+      expect(bookmarks.blobs.keys, [ref]);
+      expect((await media.getMediaById(id))!.bookmarkRef, ref);
+    });
+
+    test('a bookmark this device holds is left alone', () async {
+      final path = photo('manta.jpg');
+      final id = await adopt(path);
+      final ref = (await media.getMediaById(id))!.bookmarkRef!;
+      final held = bookmarks.blobs[ref] = Uint8List.fromList([7]);
+
+      await adopt(path);
+      expect(bookmarks.blobs, {ref: held});
+    });
+
+    test('a reused file with no new bookmark is still the cover', () async {
+      final path = photo('manta.jpg');
+      final id = await adopt(path);
+      bookmarks.blobs.clear();
+      platform.fail = true;
+
+      expect(await adopt(path), id);
+      expect((await covers.coversFor('d1'))['s1']!.mediaId, id);
     });
 
     test("a file on the diver's dive is reused, and sighted there", () async {

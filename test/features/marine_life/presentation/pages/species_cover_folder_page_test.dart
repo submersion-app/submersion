@@ -162,6 +162,26 @@ void main() {
     expect(labelled('eel', 'New picture'), findsOneWidget);
   });
 
+  // Images are cached by path, which an edited file keeps.
+  testWidgets('pictures are read anew each time the folder is', (tester) async {
+    Future<Object> cacheKey() async {
+      final image = tester.widget<Image>(
+        find.descendant(of: row('eel'), matching: find.byType(Image)),
+      );
+      return image.image.obtainKey(ImageConfiguration.empty);
+    }
+
+    await pump(tester);
+    final first = await cacheKey();
+    await tester.tap(find.text('Ribbon Eel'));
+    await tester.pump();
+    expect(await cacheKey(), first, reason: 'ticking reads nothing again');
+
+    await tester.pumpWidget(const SizedBox());
+    await pump(tester);
+    expect(await cacheKey(), isNot(first));
+  });
+
   testWidgets('ticking changes how many covers are set', (tester) async {
     await pump(tester);
     await tester.tap(find.text('Manta'));

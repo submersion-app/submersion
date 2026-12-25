@@ -87,10 +87,7 @@ class _SpeciesCoverFolderPageState
           l10n.marineLife_coverFolder_noPhotos,
           detail: partial ? _partialNote : null,
         ),
-      FolderCoverReview(:final plan, :final partial) => _review(
-        plan,
-        partial: partial,
-      ),
+      FolderCoverReview() => _review(state),
       FolderCoverSetting(:final done, :final total) => _progress(done, total),
       FolderCoverDone() => _result(state),
     };
@@ -131,8 +128,9 @@ class _SpeciesCoverFolderPageState
     ),
   ];
 
-  Widget _review(FolderCoverPlan plan, {required bool partial}) {
+  Widget _review(FolderCoverReview review) {
     final l10n = context.l10n;
+    final FolderCoverReview(:plan, :scan, :partial) = review;
     final nothingMatched = plan.rows.isEmpty;
     final showsUnmatched = _showsUnmatched || nothingMatched;
     return LayoutBuilder(
@@ -162,12 +160,14 @@ class _SpeciesCoverFolderPageState
             ..._section(
               l10n.marineLife_coverFolder_ready(plan.ready.length),
               plan.ready,
+              scan: scan,
               covered: false,
               wide: wide,
             ),
             ..._section(
               l10n.marineLife_coverFolder_covered(plan.covered.length),
               plan.covered,
+              scan: scan,
               covered: true,
               wide: wide,
             ),
@@ -221,6 +221,7 @@ class _SpeciesCoverFolderPageState
   List<Widget> _section(
     String title,
     List<FolderCoverRow> rows, {
+    required Object scan,
     required bool covered,
     required bool wide,
   }) {
@@ -246,6 +247,7 @@ class _SpeciesCoverFolderPageState
           return SpeciesCoverFolderRow(
             key: ValueKey('cover_row_${row.species.id}'),
             row: row,
+            scan: scan,
             wide: wide,
             onToggle: () => _notifier.toggle(row.species.id),
             onChoose: (path) => _notifier.choose(row.species.id, path),

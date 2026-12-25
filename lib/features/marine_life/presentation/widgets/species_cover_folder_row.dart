@@ -18,12 +18,17 @@ class SpeciesCoverFolderRow extends StatelessWidget {
   const SpeciesCoverFolderRow({
     super.key,
     required this.row,
+    required this.scan,
     required this.wide,
     required this.onToggle,
     required this.onChoose,
   });
 
   final FolderCoverRow row;
+
+  /// The reading of the folder the pictures are from: another one draws
+  /// them from their files again.
+  final Object scan;
 
   /// Whether the file name has room beside the species, not under it.
   final bool wide;
@@ -108,7 +113,11 @@ class SpeciesCoverFolderRow extends StatelessWidget {
                 Semantics(
                   label: l10n.marineLife_coverFolder_replacement,
                   image: true,
-                  child: _FilePicture(path: row.chosen, side: _side),
+                  child: _FilePicture(
+                    path: row.chosen,
+                    scan: scan,
+                    side: _side,
+                  ),
                 ),
               ],
             ),
@@ -152,7 +161,7 @@ class SpeciesCoverFolderRow extends StatelessWidget {
       label: p.basename(path),
       child: Stack(
         children: [
-          _FilePicture(path: path, side: _side),
+          _FilePicture(path: path, scan: scan, side: _side),
           if (chosen) ...[
             Positioned.fill(
               child: DecoratedBox(
@@ -198,22 +207,29 @@ class SpeciesCoverFolderRow extends StatelessWidget {
 /// A file's picture in a square, or an icon where this platform cannot draw
 /// its format (HEIC on Windows and Linux), which can still be set.
 class _FilePicture extends StatelessWidget {
-  const _FilePicture({required this.path, required this.side});
+  const _FilePicture({
+    required this.path,
+    required this.scan,
+    required this.side,
+  });
 
   final String path;
+  final Object scan;
   final double side;
 
   @override
   Widget build(BuildContext context) => ClipRRect(
     borderRadius: BorderRadius.circular(Radii.r8),
-    child: Image.file(
-      File(path),
+    child: Image(
+      // Decoded at about the size drawn, never whole (issue #4699). Width
+      // only, at twice the square, so a landscape photo still covers it.
+      image: ResizeImage(
+        _ScannedImage(File(path), scan),
+        width: (side * MediaQuery.devicePixelRatioOf(context) * 2).round(),
+      ),
       width: side,
       height: side,
       fit: BoxFit.cover,
-      // Decoded at about the size drawn, never whole (issue #4699). Width
-      // only, at twice the square, so a landscape photo still covers it.
-      cacheWidth: (side * MediaQuery.devicePixelRatioOf(context) * 2).round(),
       // coverage:ignore-start
       // Decoding fails off the test's fake clock, as in FileReviewCard.
       errorBuilder: (context, _, _) => SizedBox.square(
@@ -229,4 +245,19 @@ class _FilePicture extends StatelessWidget {
       // coverage:ignore-end
     ),
   );
+}
+
+/// A file as one reading of the folder found it. Images are cached by path
+/// alone, so a file edited since would otherwise keep its old picture.
+class _ScannedImage extends FileImage {
+  const _ScannedImage(super.file, this.scan);
+
+  final Object scan;
+
+  @override
+  bool operator ==(Object other) =>
+      super == other && other is _ScannedImage && identical(other.scan, scan);
+
+  @override
+  int get hashCode => Object.hash(super.hashCode, identityHashCode(scan));
 }

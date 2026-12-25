@@ -329,4 +329,22 @@ class LocalFileLinkService {
       ),
     );
   }
+
+  /// Lets this device reopen the file at [path], which row [mediaId] already
+  /// links, after a restart. A bookmark is kept per device, so a row synced
+  /// from another one, or restored from a backup, names one missing here.
+  ///
+  /// Best effort: the file opens now either way.
+  Future<void> keepReadable(String mediaId, String path) async {
+    try {
+      final ref = (await _mediaRepository.getMediaById(mediaId))?.bookmarkRef;
+      if (ref != null) await _handles.ensureBookmark(ref, path);
+    } catch (e, stackTrace) {
+      _log.warning(
+        'Could not keep access to the file of media $mediaId',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+  }
 }
