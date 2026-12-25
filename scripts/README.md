@@ -58,6 +58,8 @@ came from in its docstring.
   links its issue.
 - `scripts/checks/check_proguard_serial_keep.py`: R8 kept the reflected
   usb-serial-for-android driver methods.
+- `scripts/checks/check_release_environment.py`: every job that uses a
+  release secret names the `release` environment.
 - `scripts/checks/check_ruby_versions.py`: every `ruby/setup-ruby` step pins
   the same Ruby.
 - `scripts/checks/check_scripts_index.py`: every script is listed in this

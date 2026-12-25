@@ -82,11 +82,11 @@ Cloud project, the domain's DNS and the repositories' settings.
 
    If the organization approves fine-grained tokens, approve it under the
    organization's Settings, Personal access tokens, Pending requests. Then
-   store it as this repository's secret (the command asks for the value, so
-   it stays out of the shell history):
+   store it in this repository's `release` environment (the command asks for
+   the value, so it stays out of the shell history):
 
    ```bash
-   gh secret set WEB_DEPLOY_TOKEN --repo submersion-app/submersion
+   gh secret set WEB_DEPLOY_TOKEN --env release --repo submersion-app/submersion
    ```
 
    When the token expires, deploys fail at "Read the version the site

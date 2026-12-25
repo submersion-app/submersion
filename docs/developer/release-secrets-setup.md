@@ -5,7 +5,44 @@ multi-platform release workflow.
 
 ## GitHub Secrets Configuration
 
-Go to: Repository Settings > Secrets and variables > Actions > New repository secret
+The release secrets belong to the `release` environment, not to the
+repository. Go to: Repository Settings > Environments > release > Add
+environment secret, or run (the command asks for the value):
+
+```bash
+gh secret set SECRET_NAME --env release --repo submersion-app/submersion
+```
+
+Only workflows running from `main` or a `v*` tag may use the environment. A
+job reads its secrets by naming it:
+
+```yaml
+environment:
+  name: release
+  deployment: false
+```
+
+`deployment: false` keeps each build out of the repository's deployment list.
+A job that uses a release secret without naming the environment gets an empty
+value and no error from GitHub, so
+`scripts/checks/check_release_environment.py` fails CI for it, and for a
+release secret in a workflow-level `env:`, which reaches every job. A job that
+calls a reusable workflow cannot name an environment; it passes the secrets
+on (`secrets: inherit`, or by name) and the called workflow's jobs name it.
+
+These stay repository secrets (New repository secret), because pull request
+builds use them:
+
+- `CODECOV_TOKEN`
+- `GOOGLE_DRIVE_CLIENT_SECRET`
+- `APPLE_DEVELOPMENT_CERTIFICATE_BASE64` and
+  `APPLE_DEVELOPMENT_CERTIFICATE_PASSWORD`
+
+To run `build-all.yml` or `beta.yml` by hand from another branch, first add
+that branch under the environment's "Deployment branches and tags", and
+remove it afterwards. This includes a build-only Beta trial (`skip-publish`):
+its first job uses the environment too, so it is refused before the build
+starts.
 
 The web app's own site, <https://web.submersion.app>, needs the secret
 `WEB_DEPLOY_TOKEN` and the variable `GOOGLE_WEB_CLIENT_ID`; its setup is in
@@ -16,9 +53,9 @@ The web app's own site, <https://web.submersion.app>, needs the secret
 These are shared by both iOS and macOS Fastlane builds for automatic signing
 and App Store/TestFlight uploads:
 
-- `APP_STORE_CONNECT_API_KEY_ID` - Key ID from App Store Connect
-- `APP_STORE_CONNECT_API_ISSUER_ID` - Issuer ID from App Store Connect
-- `APP_STORE_CONNECT_API_KEY_BASE64` - Base64-encoded .p8 private key file
+- `APP_STORE_CONNECT_API_KEY_KEY_ID` - Key ID from App Store Connect
+- `APP_STORE_CONNECT_API_KEY_ISSUER_ID` - Issuer ID from App Store Connect
+- `APP_STORE_CONNECT_API_KEY_KEY` - Base64-encoded .p8 private key file
 
 The API key is used with Xcode's `-allowProvisioningUpdates` flag to
 automatically download and manage provisioning profiles from Apple's Developer
@@ -98,7 +135,7 @@ publish per-merge beta releases into `submersion-app/beta-builds`:
 2. Resource owner: `submersion-app`
 3. Repository access: Only select repositories > `submersion-app/beta-builds`
 4. Permissions: Contents - Read and write (nothing else)
-5. Set with: `gh secret set BETA_BUILDS_TOKEN --repo submersion-app/submersion`
+5. Set with: `gh secret set BETA_BUILDS_TOKEN --env release --repo submersion-app/submersion`
 
 Rotation: regenerate the token and re-run the same command. The workflow
 fails loudly on the next merge to main if the token has expired.
@@ -117,7 +154,7 @@ never trigger workflows, so CI would not run on the bump branch:
    Workflows - Read and write (required to push the stable tag: it points at
    commits whose history touches `.github/workflows`, and GitHub rejects the
    push without this permission)
-5. Set with: `gh secret set RELEASE_BOT_TOKEN --repo submersion-app/submersion`
+5. Set with: `gh secret set RELEASE_BOT_TOKEN --env release --repo submersion-app/submersion`
 
 Also requires repository auto-merge to be enabled (Settings > General >
 "Allow auto-merge"). Rotation: same as BETA_BUILDS_TOKEN; an expired token

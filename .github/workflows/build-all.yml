@@ -115,6 +115,9 @@ jobs:
   build-macos:
     name: Build macOS
     runs-on: macos-15
+    environment:
+      name: release
+      deployment: false
     # Beta builds of this job took 20 to 40 minutes in the week to
     # 2026-11-19, and one ran out the old 45 minute limit with Xcode still
     # compiling on a slow runner (issue #4722). Matches build-ios.
@@ -339,6 +342,9 @@ jobs:
   build-macos-app-store:
     name: Build macOS App Store
     runs-on: macos-15
+    environment:
+      name: release
+      deployment: false
     # Same margin as build-macos, which compiles the same app (#4722).
     timeout-minutes: 60
 
@@ -480,6 +486,9 @@ jobs:
   build-windows:
     name: Build Windows
     runs-on: windows-latest
+    environment:
+      name: release
+      deployment: false
     timeout-minutes: 30
     outputs:
       windows-eddsa-signature: ${{ steps.sparkle-sign-windows.outputs.windows-eddsa-signature }}
@@ -972,6 +981,9 @@ jobs:
   build-android:
     name: Build Android
     runs-on: ubuntu-latest
+    environment:
+      name: release
+      deployment: false
     # Two full release builds (APK and AAB) now take 30-37 minutes on a normal
     # runner. A 30-minute cap killed Beta run 34482861977 mid-AAB, and the
     # 45-minute cap that replaced it killed Beta run 46147050739 mid-AAB too,
@@ -1156,6 +1168,9 @@ jobs:
   build-ios:
     name: Build iOS
     runs-on: xcode-27
+    environment:
+      name: release
+      deployment: false
     timeout-minutes: 60
 
     steps:

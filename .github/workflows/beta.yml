@@ -37,6 +37,9 @@ jobs:
   precheck:
     name: Compute version and gate
     runs-on: ubuntu-latest
+    environment:
+      name: release
+      deployment: false
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     outputs:
       proceed: ${{ steps.gate.outputs.proceed }}
@@ -189,6 +192,9 @@ jobs:
       group: beta-publish-release
       cancel-in-progress: false
     runs-on: ubuntu-latest
+    environment:
+      name: release
+      deployment: false
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
@@ -296,6 +302,9 @@ jobs:
   upload-testflight-ios:
     name: Upload iOS beta to TestFlight
     runs-on: macos-15
+    environment:
+      name: release
+      deployment: false
     needs: [precheck, build]
     if: needs.precheck.outputs.proceed == 'true' && inputs.skip-publish != true
     concurrency:
@@ -380,6 +389,9 @@ jobs:
   upload-testflight-macos:
     name: Upload macOS beta to TestFlight
     runs-on: macos-15
+    environment:
+      name: release
+      deployment: false
     needs: [precheck, build]
     if: needs.precheck.outputs.proceed == 'true' && inputs.skip-publish != true
     concurrency:
@@ -464,6 +476,9 @@ jobs:
   upload-play:
     name: Upload Android beta to Play
     runs-on: ubuntu-latest
+    environment:
+      name: release
+      deployment: false
     needs: [precheck, build]
     if: needs.precheck.outputs.proceed == 'true' && inputs.skip-publish != true
     concurrency:
