@@ -10,6 +10,7 @@ import 'package:submersion/features/planner/presentation/chart/plan_stop_tags.da
 import 'package:submersion/features/planner/presentation/chart/stop_tag_layouter.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_rmv_bands.dart';
+import 'package:submersion/features/planner/presentation/widgets/setpoint_label.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 /// The data layer of the plan chart: ghost contingency profile, gradient
@@ -60,6 +61,10 @@ class PlanChartSeriesPainter extends CustomPainter {
   /// The gas switches the flags mark: the previewed dive's when one is shown, or
   /// the live plan's otherwise, as with the stop tags and the ceiling.
   List<CanvasMarker> get flaggedGasSwitches => (ghost ?? series).gasSwitches;
+
+  /// The setpoint changes flagged beside them (#6017), from the same dive.
+  List<CanvasMarker> get flaggedSetpointChanges =>
+      (ghost ?? series).setpointChanges;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -173,11 +178,14 @@ class PlanChartSeriesPainter extends CustomPainter {
       }
     }
 
-    // Gas-switch flags: dashed stem from the surface to the switch, pill on
-    // top with the gas name, dropped a row where it would print over an
-    // earlier one.
+    // Gas-switch and setpoint-change flags: dashed stem from the surface to
+    // the change, pill on top naming the gas or the setpoint, dropped a row
+    // where it would print over an earlier one. Laid out together in time
+    // order, so neither kind prints over the other.
+    final markers = [...flaggedGasSwitches, ...flaggedSetpointChanges]
+      ..sort((a, b) => a.timeSeconds.compareTo(b.timeSeconds));
     final flags = [
-      for (final marker in flaggedGasSwitches)
+      for (final marker in markers)
         (
           marker: marker,
           x: geometry.xFor(marker.timeSeconds),
@@ -363,9 +371,13 @@ class PlanChartSeriesPainter extends CustomPainter {
       oldDelegate.l10n != l10n;
 
   String _flagText(CanvasMarker marker) {
-    final gas = marker.gas;
     final l10n = this.l10n;
-    return gas == null || l10n == null ? marker.label : gas.localizedName(l10n);
+    if (l10n == null) return marker.label;
+    if (marker.setpointBar case final setpoint?) {
+      return setpointFlagLabel(l10n, setpoint);
+    }
+    final gas = marker.gas;
+    return gas == null ? marker.label : gas.localizedName(l10n);
   }
 }
 

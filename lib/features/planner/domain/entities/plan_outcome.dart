@@ -601,6 +601,18 @@ class PlanScheduleRow extends Equatable {
   ];
 }
 
+/// A moment a CCR plan's loop changes setpoint (#6017): at [seconds] of run
+/// time and [depthMeters], from then on [setpointBar]. [leg] is the index of
+/// the authored leg it is on, inserted stops counted, and null on the
+/// computed ascent: a leg of zero minutes shares its moment with the next
+/// one, so the time alone cannot tell them apart.
+typedef PlanSetpointChange = ({
+  double seconds,
+  double depthMeters,
+  double setpointBar,
+  int? leg,
+});
+
 /// Everything the PlanEngine computes from a DivePlan.
 class PlanOutcome {
   /// Total runtime: user segments + travel + stops.
@@ -661,6 +673,11 @@ class PlanOutcome {
   /// When the final ascent starts; null when that is not known.
   final int? ascentStartSeconds;
 
+  /// Every change of the CCR setpoint, in dive order (#6017): at the switch
+  /// depth, going down and coming up, and where a leg sets its own. Empty
+  /// off the loop and with the switch off.
+  final List<PlanSetpointChange> setpointChanges;
+
   const PlanOutcome({
     required this.runtimeSeconds,
     required this.maxDepth,
@@ -682,6 +699,7 @@ class PlanOutcome {
     this.ascentStartSeconds,
     this.authoredDecoSeconds = 0,
     this.overhead,
+    this.setpointChanges = const [],
   });
 
   /// The overhead calculation of an overhead plan (issue #5534); null for
@@ -730,6 +748,7 @@ class PlanOutcome {
     ascentStartSeconds: ascentStartSeconds,
     authoredDecoSeconds: authoredDecoSeconds,
     overhead: overhead ?? this.overhead,
+    setpointChanges: setpointChanges,
   );
 
   /// Time spent on stops the diver authored as segments (a stop leg in the
