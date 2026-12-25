@@ -155,6 +155,27 @@ void main() {
     expect(reported, hasLength(before));
   });
 
+  testWidgets('on a phone the count goes under the card, with its name', (
+    tester,
+  ) async {
+    final linked = ean32.copyWith(fillCardId: 'c1', fillCardFills: 2);
+    final cards = choices({fillCard(): 2});
+    Future<(Rect, Rect)> place(double width) async {
+      await pump(tester, tank: linked, cards: cards, width: width);
+      expect(find.text('Fills'), findsOneWidget);
+      return (
+        tester.getRect(picker),
+        tester.getRect(find.byTooltip('One more fill')),
+      );
+    }
+
+    final (phoneCard, phoneCount) = await place(400);
+    expect(phoneCount.top, greaterThanOrEqualTo(phoneCard.bottom));
+    final (deskCard, deskCount) = await place(900);
+    expect(deskCount.left, greaterThan(deskCard.right));
+    expect(deskCount.top, lessThan(deskCard.bottom));
+  });
+
   testWidgets('a twin set takes two', (tester) async {
     final reported = await pump(
       tester,

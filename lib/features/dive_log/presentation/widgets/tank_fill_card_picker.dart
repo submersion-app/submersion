@@ -24,6 +24,9 @@ String fillCardTankLine(AppLocalizations l10n, String card, int? fills) => [
   if (fills != null && fills > 1) l10n.diveLog_fillCard_fillCount(fills),
 ].join(' · ');
 
+/// The width from which the fill count sits beside the card, not under it.
+const double _sideBySide = 480;
+
 /// The prepaid fill card a cylinder was filled from (issue #6093) and how
 /// many fills it took. Draws nothing while there is no card the cylinder
 /// could name, so a diver without one never sees it.
@@ -55,52 +58,75 @@ class TankFillCardPicker extends StatelessWidget {
     final linked = cards.any((c) => c.id == tank.fillCardId)
         ? tank.fillCardId
         : null;
+    // Keyed by the card, so a suggestion taken shows here too.
+    final picker = KeyedSubtree(
+      key: ValueKey(linked),
+      child: DropdownButtonFormField<String?>(
+        key: const Key('tank-fill-card-picker'),
+        initialValue: linked,
+        isExpanded: true,
+        decoration: InputDecoration(
+          labelText: l10n.enum_equipmentType_fillCard,
+          isDense: true,
+        ),
+        items: [
+          DropdownMenuItem<String?>(
+            value: null,
+            child: Text(l10n.diveLog_tank_fillCardNone),
+          ),
+          for (final card in cards)
+            DropdownMenuItem<String?>(
+              value: card.id,
+              child: Text(_label(l10n, card), overflow: TextOverflow.ellipsis),
+            ),
+        ],
+        onChanged: (id) {
+          if (id == linked) return;
+          onChanged(id, id == null ? null : defaultFillsFor(tank.role));
+        },
+      ),
+    );
+    if (linked == null) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: Spacing.s12),
+        child: picker,
+      );
+    }
+    final count = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(l10n.equipment_fillCard_sectionTitle),
+        const SizedBox(width: Spacing.s8),
+        FillCountStepper(
+          value: tank.fillCardFills ?? 1,
+          min: 1,
+          onChanged: (fills) => onChanged(linked, fills),
+        ),
+      ],
+    );
     return Padding(
       padding: const EdgeInsets.only(bottom: Spacing.s12),
-      child: Row(
-        children: [
-          Expanded(
-            // Keyed by the card, so a suggestion taken shows here too.
-            child: KeyedSubtree(
-              key: ValueKey(linked),
-              child: DropdownButtonFormField<String?>(
-                key: const Key('tank-fill-card-picker'),
-                initialValue: linked,
-                isExpanded: true,
-                decoration: InputDecoration(
-                  labelText: l10n.enum_equipmentType_fillCard,
-                  isDense: true,
-                ),
-                items: [
-                  DropdownMenuItem<String?>(
-                    value: null,
-                    child: Text(l10n.diveLog_tank_fillCardNone),
+      child: LayoutBuilder(
+        // Beside the card the count would cut its name and what is left of
+        // it on a phone.
+        builder: (context, constraints) => constraints.maxWidth < _sideBySide
+            ? Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  picker,
+                  Align(
+                    alignment: AlignmentDirectional.centerEnd,
+                    child: count,
                   ),
-                  for (final card in cards)
-                    DropdownMenuItem<String?>(
-                      value: card.id,
-                      child: Text(
-                        _label(l10n, card),
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
                 ],
-                onChanged: (id) {
-                  if (id == linked) return;
-                  onChanged(id, id == null ? null : defaultFillsFor(tank.role));
-                },
+              )
+            : Row(
+                children: [
+                  Expanded(child: picker),
+                  const SizedBox(width: Spacing.s16),
+                  count,
+                ],
               ),
-            ),
-          ),
-          if (linked != null) ...[
-            const SizedBox(width: Spacing.s8),
-            FillCountStepper(
-              value: tank.fillCardFills ?? 1,
-              min: 1,
-              onChanged: (fills) => onChanged(linked, fills),
-            ),
-          ],
-        ],
       ),
     );
   }

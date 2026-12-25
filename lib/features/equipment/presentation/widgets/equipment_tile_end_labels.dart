@@ -147,14 +147,28 @@ EquipmentEndLabels equipmentEndLabels(
   return (type: typeLabel, badge: secondLine, isOverdue: isOverdue);
 }
 
+/// The share of its second line an item's badge may take: a fill card's
+/// count or expiry (issue #6093) is what that line is for, and a third of a
+/// phone cuts "Expires in 12 days" short.
+double equipmentBadgeFraction(EquipmentItem item) =>
+    item.isFillCard ? 2 / 3 : kListTileTrailingMaxWidthFraction;
+
 /// One line of an equipment card: [lead] takes the room, and [end], when
 /// there is one, sits at the line's end, capped at a share of it (issue
 /// #1981).
 class EquipmentEndAlignedLine extends StatelessWidget {
-  const EquipmentEndAlignedLine({super.key, required this.lead, this.end});
+  const EquipmentEndAlignedLine({
+    super.key,
+    required this.lead,
+    this.end,
+    this.endFraction = kListTileTrailingMaxWidthFraction,
+  });
 
   final Widget lead;
   final Widget? end;
+
+  /// The share of the line [end] may take.
+  final double endFraction;
 
   @override
   Widget build(BuildContext context) {
@@ -169,10 +183,7 @@ class EquipmentEndAlignedLine extends StatelessWidget {
           const SizedBox(width: Spacing.s8),
           ConstrainedBox(
             constraints: BoxConstraints(maxWidth: constraints.maxWidth),
-            child: MaxWidthFraction(
-              fraction: kListTileTrailingMaxWidthFraction,
-              child: end,
-            ),
+            child: MaxWidthFraction(fraction: endFraction, child: end),
           ),
         ],
       ),

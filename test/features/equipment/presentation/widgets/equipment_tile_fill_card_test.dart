@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -64,6 +65,16 @@ void main() {
       expect(find.text('Fill card'), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     }
+  });
+
+  testWidgets('its line is not cut short on a phone', (tester) async {
+    // The test font is about twice as wide as Roboto, so 500 stands in for
+    // a 360 phone; a third of the line, a badge's usual share, still cuts it.
+    await pumpTile(tester, fillCard(expires: inDays(12)), width: 500);
+    final text = tester.renderObject<RenderParagraph>(
+      find.text('Expires in 12 days'),
+    );
+    expect(text.didExceedMaxLines, isFalse);
   });
 
   testWidgets('an expired card says when', (tester) async {
