@@ -18632,7 +18632,6 @@
   "settings_mediaCache_disk_emptied": "Miniaturen-Cache geleert",
   "settings_mediaCache_disk_emptyFailed": "Der Miniaturen-Cache konnte nicht geleert werden",
   "settings_mediaCache_disk_partlyEmptied": "Einige Miniaturen sind noch in Gebrauch und konnten nicht entfernt werden. Versuche es später erneut.",
-  "settings_mediaCache_inUseLeftover": "Belegt: {size}, dazu Miniaturen, die nicht entfernt werden konnten",
   "settings_mediaCache_inUse": "Belegt: {size}",
   "settings_mediaCache_disk_emptiedFreed": "Miniaturen-Cache geleert, {size} freigegeben",
   "settings_mediaCache_storageUsage_title": "Gesamte Speichernutzung anzeigen",

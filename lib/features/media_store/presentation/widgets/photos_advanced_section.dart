@@ -17,7 +17,7 @@ import 'package:submersion/features/settings/domain/data_health/media_health.dar
 import 'package:submersion/features/settings/presentation/providers/media_badge_settings_provider.dart';
 import 'package:submersion/features/settings/presentation/widgets/data_health/health_marked_title.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
-import 'package:submersion/features/settings/presentation/providers/media_cache_usage_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/storage_usage_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/media_cache_settings_card.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_pane_navigator.dart';
 import 'package:submersion/features/settings/presentation/widgets/settings_section_helpers.dart';
@@ -154,9 +154,11 @@ class _PhotosAdvancedSectionState extends ConsumerState<PhotosAdvancedSection> {
           subtitle: Text(l10n.settings_mediaCache_storageUsage_subtitle),
           trailing: const Icon(Icons.chevron_right),
           onTap: () {
-            // Both pages show one shared figure; measure it afresh on the
-            // way, so neither shows a size from before (#6008).
-            refreshThumbnailCacheUsage(ref);
+            // Storage usage keeps its figures for the session. Measure them
+            // all afresh on the way: the rows this link is for (originals,
+            // compressed copies, network images) are not the card's own
+            // (#6008).
+            ref.invalidate(storageCategorySizeProvider);
             context.pushSettingsPage('/settings/storage-usage');
           },
         ),

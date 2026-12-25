@@ -38001,8 +38001,6 @@
   "settings_mediaCache_disk_emptied": "Thumbnail cache emptied",
   "settings_mediaCache_disk_emptyFailed": "Could not empty the thumbnail cache",
   "settings_mediaCache_disk_partlyEmptied": "Some thumbnails are still in use and could not be removed. Try again later.",
-  "settings_mediaCache_inUseLeftover": "In use: {size}, plus thumbnails that could not be removed",
-  "@settings_mediaCache_inUseLeftover": {"placeholders": {"size": {"type": "String"}}},
   "settings_mediaCache_inUse": "In use: {size}",
   "@settings_mediaCache_inUse": {"placeholders": {"size": {"type": "String"}}},
   "settings_mediaCache_disk_emptiedFreed": "Thumbnail cache emptied, {size} freed",

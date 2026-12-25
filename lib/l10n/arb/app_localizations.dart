@@ -99534,12 +99534,6 @@ abstract class AppLocalizations {
   /// **'Some thumbnails are still in use and could not be removed. Try again later.'**
   String get settings_mediaCache_disk_partlyEmptied;
 
-  /// No description provided for @settings_mediaCache_inUseLeftover.
-  ///
-  /// In en, this message translates to:
-  /// **'In use: {size}, plus thumbnails that could not be removed'**
-  String settings_mediaCache_inUseLeftover(String size);
-
   /// No description provided for @settings_mediaCache_inUse.
   ///
   /// In en, this message translates to:

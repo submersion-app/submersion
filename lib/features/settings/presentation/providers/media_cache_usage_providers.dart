@@ -20,8 +20,8 @@ final imageCacheUsageProvider = Provider.autoDispose<int>(
 /// The Storage usage page's own Thumbnails figure, shared rather than
 /// measured again, so the two pages cannot show different sizes for the
 /// same cache. The cache card asks for a fresh one on every visit and after
-/// it changes the pool ([refreshThumbnailCacheUsage]), and so does the row
-/// that opens Storage usage.
+/// it changes the pool ([refreshThumbnailCacheUsage]), and the row that opens
+/// Storage usage has every figure there measured again.
 final thumbnailCacheUsageProvider = FutureProvider.autoDispose<int?>((
   ref,
 ) async {
@@ -35,21 +35,14 @@ final thumbnailCacheUsageProvider = FutureProvider.autoDispose<int?>((
   }
 });
 
-/// True after an Empty cache that left files behind (issue #6008): a file
-/// held open elsewhere survived, its index row is gone, and the "In use"
-/// figure no longer counts it. Cleared by the next complete empty.
-///
-/// Kept for the session only. The next empty retries the delete, which is
-/// where those files go.
-final thumbnailFilesLeftOverNotifierProvider = StateProvider<bool>(
-  (ref) => false,
-);
-
 /// Measures the thumbnail pool again, for the cache card and the Storage
 /// usage page alike.
-void refreshThumbnailCacheUsage(WidgetRef ref) {
-  ref.invalidate(
+///
+/// Takes the container rather than a widget's ref: the card asks after work
+/// that can outlast its page, when its ref is no longer usable.
+void refreshThumbnailCacheUsage(ProviderContainer container) {
+  container.invalidate(
     storageCategorySizeProvider(StorageCategoryId.mediaCacheThumbs),
   );
-  ref.invalidate(thumbnailCacheUsageProvider);
+  container.invalidate(thumbnailCacheUsageProvider);
 }

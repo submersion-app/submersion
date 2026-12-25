@@ -18449,7 +18449,6 @@
   "settings_mediaCache_disk_emptied": "Miniaturencache geleegd",
   "settings_mediaCache_disk_emptyFailed": "De miniaturencache kon niet worden geleegd",
   "settings_mediaCache_disk_partlyEmptied": "Sommige miniaturen zijn nog in gebruik en konden niet worden verwijderd. Probeer het later opnieuw.",
-  "settings_mediaCache_inUseLeftover": "In gebruik: {size}, plus miniaturen die niet konden worden verwijderd",
   "settings_mediaCache_inUse": "In gebruik: {size}",
   "settings_mediaCache_disk_emptiedFreed": "Miniaturencache geleegd, {size} vrijgemaakt",
   "settings_mediaCache_storageUsage_title": "Volledig opslaggebruik tonen",

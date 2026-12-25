@@ -18449,7 +18449,6 @@
   "settings_mediaCache_disk_emptied": "מטמון התמונות הממוזערות רוקן",
   "settings_mediaCache_disk_emptyFailed": "לא ניתן היה לרוקן את מטמון התמונות הממוזערות",
   "settings_mediaCache_disk_partlyEmptied": "חלק מהתמונות הממוזערות עדיין בשימוש ולא ניתן היה להסיר אותן. נסו שוב מאוחר יותר.",
-  "settings_mediaCache_inUseLeftover": "בשימוש: {size}, ועוד תמונות ממוזערות שלא ניתן היה להסיר",
   "settings_mediaCache_inUse": "בשימוש: {size}",
   "settings_mediaCache_disk_emptiedFreed": "מטמון התמונות הממוזערות רוקן, {size} שוחררו",
   "settings_mediaCache_storageUsage_title": "הצגת כל השימוש באחסון",

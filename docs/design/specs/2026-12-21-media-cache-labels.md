@@ -45,7 +45,10 @@ a custom cache manager would orphan the existing cache directory).
   cache (maintainer review). That figure is kept for the session, so the
   card asks for a fresh one on every visit (after its first frame), after it
   empties or trims the pool, and the row that opens Storage usage does the
-  same on the way. Rejected: a second, per-visit measurement on the card,
+  same on the way for every row there: the rows it leads to (originals,
+  compressed copies, network images) are not the card's own. Clearing the
+  network image cache refreshes its row too. A refresh does not depend on the
+  page still being open, since a clear can outlast it. Rejected: a second, per-visit measurement on the card,
   the first version, which let the two pages drift apart.
 - **Memory figure is a snapshot, not live.** It changes with every scroll
   through a gallery; a live readout would flicker without telling the diver
@@ -66,15 +69,16 @@ a custom cache manager would orphan the existing cache directory).
   review). Decoded images in memory are not added: they are rebuilt from
   disk or the source, and the slider beside the button is the disk pool's.
 - **A partial empty is reported as such.** A file held open elsewhere (a
-  locked file on Windows) survives the delete while its index row is gone.
-  The clear then says it was incomplete, subtracts the surviving bytes from
-  what it reports as freed, and the card shows "Some thumbnails are still in
-  use and could not be removed" instead of success. The "In use" line adds
-  that thumbnails which could not be removed are not counted, until the next
-  complete empty. The note is kept for the session only: the next empty
-  retries the delete, which is where those files go. Rejected: counting the
-  survivors by walking the pool directory on every visit, a second
-  measurement the Storage usage page does not make.
+  locked file on Windows) survives the delete. The recursive delete stops at
+  the first such file, so the clear then removes the rest one by one. Each
+  survivor gets its index row back: the "In use" line counts it, its bytes
+  are not reported as freed, and eviction passes over it while it is locked
+  and takes it later. The card shows "Some thumbnails are still in use and
+  could not be removed" instead of success. A folder that cannot be read
+  counts as a survivor, since its contents are unknown; a thumbnail written
+  during the clear does not. Rejected: dropping the survivors' rows and adding
+  a note to the "In use" line, the first version, which left the files on disk
+  with nothing able to count or evict them.
 - **A new disk size measures again.** Lowering the size trims the pool at
   once, so the "In use" line is refreshed after the change is stored.
 - **Link target.** The existing Storage usage page, opened with

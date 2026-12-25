@@ -18449,7 +18449,6 @@
   "settings_mediaCache_disk_emptied": "تم إفراغ التخزين المؤقت للصور المصغرة",
   "settings_mediaCache_disk_emptyFailed": "تعذر إفراغ التخزين المؤقت للصور المصغرة",
   "settings_mediaCache_disk_partlyEmptied": "بعض الصور المصغرة لا تزال قيد الاستخدام وتعذّر حذفها. حاول مرة أخرى لاحقًا.",
-  "settings_mediaCache_inUseLeftover": "المستخدم: {size}، إضافة إلى صور مصغرة تعذّر حذفها",
   "settings_mediaCache_inUse": "المستخدم: {size}",
   "settings_mediaCache_disk_emptiedFreed": "تم إفراغ التخزين المؤقت للصور المصغرة وتحرير {size}",
   "settings_mediaCache_storageUsage_title": "عرض استخدام التخزين بالكامل",

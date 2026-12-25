@@ -61276,11 +61276,6 @@ class AppLocalizationsJa extends AppLocalizations {
       '一部のサムネイルは使用中のため削除できませんでした。後でもう一度お試しください。';
 
   @override
-  String settings_mediaCache_inUseLeftover(String size) {
-    return '使用中: $size、ほかに削除できなかったサムネイルがあります';
-  }
-
-  @override
   String settings_mediaCache_inUse(String size) {
     return '使用中: $size';
   }

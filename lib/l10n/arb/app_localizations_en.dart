@@ -62988,11 +62988,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Some thumbnails are still in use and could not be removed. Try again later.';
 
   @override
-  String settings_mediaCache_inUseLeftover(String size) {
-    return 'In use: $size, plus thumbnails that could not be removed';
-  }
-
-  @override
   String settings_mediaCache_inUse(String size) {
     return 'In use: $size';
   }

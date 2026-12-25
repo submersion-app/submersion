@@ -55,6 +55,10 @@ class _MediaCacheSettingsCardState
   Future<void> _empty(MediaCacheSettingsNotifier notifier) async {
     final l10n = context.l10n;
     final messenger = ScaffoldMessenger.of(context);
+    // Emptying a large pool can outlast the page. The figures are shared
+    // with Storage usage and the message shows on whatever page is open, so
+    // neither may depend on this card still being there (#6008).
+    final container = ProviderScope.containerOf(context, listen: false);
     setState(() => _emptying = true);
     final EmptyDiskCacheResult result;
     try {
@@ -62,14 +66,12 @@ class _MediaCacheSettingsCardState
     } finally {
       if (mounted) setState(() => _emptying = false);
     }
-    if (!mounted) return;
     if (result.status != EmptyDiskCacheStatus.failed) {
-      ref.read(thumbnailFilesLeftOverNotifierProvider.notifier).state =
-          result.status == EmptyDiskCacheStatus.partlyEmptied;
       // Emptying clears the decoded images in memory as well.
-      refreshThumbnailCacheUsage(ref);
-      ref.invalidate(imageCacheUsageProvider);
+      refreshThumbnailCacheUsage(container);
+      container.invalidate(imageCacheUsageProvider);
     }
+    if (!messenger.mounted) return;
     messenger
       ..hideCurrentSnackBar()
       ..showSnackBar(
@@ -101,7 +103,6 @@ class _MediaCacheSettingsCardState
     // What each cache holds now, beside the size it may grow to (#6008).
     final memoryUsed = ref.watch(imageCacheUsageProvider);
     final diskUsed = ref.watch(thumbnailCacheUsageProvider).value;
-    final leftOver = ref.watch(thumbnailFilesLeftOverNotifierProvider);
 
     // The same style as Test Connection on the network settings page.
     Widget emptyButton({Key? key, VoidCallback? onPressed}) =>
@@ -148,22 +149,22 @@ class _MediaCacheSettingsCardState
             icon: Icons.sd_storage_outlined,
             title: l10n.settings_mediaCache_disk_title,
             subtitle: l10n.settings_mediaCache_disk_subtitle,
-            // Left out until measured, and where it cannot be. Files a
-            // partial empty left behind are on disk but no longer indexed,
-            // so the figure says it does not count them (#6008).
+            // Left out until measured, and where it cannot be.
             usage: switch (diskUsed) {
               null => null,
-              final bytes when leftOver =>
-                l10n.settings_mediaCache_inUseLeftover(formatBytes(bytes)),
               final bytes => l10n.settings_mediaCache_inUse(formatBytes(bytes)),
             },
             usageKey: const ValueKey('media_disk_cache_usage'),
             steps: kDiskCacheStepsMb,
             valueMb: settings.diskCacheMb,
             onChanged: (mb) async {
+              final container = ProviderScope.containerOf(
+                context,
+                listen: false,
+              );
               await notifier.setDiskCacheMb(mb);
-              // A smaller size trims the pool at once.
-              if (mounted) refreshThumbnailCacheUsage(ref);
+              // A smaller size trims the pool at once, page or no page.
+              refreshThumbnailCacheUsage(container);
             },
             trailing: emptyButton(
               key: const ValueKey('media_disk_cache_empty_button'),

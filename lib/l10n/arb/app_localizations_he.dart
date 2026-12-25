@@ -62626,11 +62626,6 @@ class AppLocalizationsHe extends AppLocalizations {
       'חלק מהתמונות הממוזערות עדיין בשימוש ולא ניתן היה להסיר אותן. נסו שוב מאוחר יותר.';
 
   @override
-  String settings_mediaCache_inUseLeftover(String size) {
-    return 'בשימוש: $size, ועוד תמונות ממוזערות שלא ניתן היה להסיר';
-  }
-
-  @override
   String settings_mediaCache_inUse(String size) {
     return 'בשימוש: $size';
   }

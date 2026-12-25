@@ -235,6 +235,7 @@ void main() {
   testWidgets('the cache settings lead to the full storage usage, measured '
       'afresh on the way (issue #6008)', (tester) async {
     var measured = 0;
+    var networkMeasured = 0;
     final router = GoRouter(
       routes: [
         GoRoute(
@@ -273,6 +274,12 @@ void main() {
               group: StorageGroup.mediaCache,
               measure: () async => ++measured,
             ),
+            // One the card itself never touches.
+            StorageCategory(
+              id: StorageCategoryId.networkImages,
+              group: StorageGroup.caches,
+              measure: () async => ++networkMeasured,
+            ),
           ]),
           accountProviderRegistryProvider.overrideWithValue(
             AccountProviderRegistry(const []),
@@ -297,11 +304,18 @@ void main() {
       find.descendant(of: tile, matching: find.text('Show full storage usage')),
       findsOneWidget,
     );
+    final container = ProviderScope.containerOf(tester.element(tile));
+    final networkImages = storageCategorySizeProvider(
+      StorageCategoryId.networkImages,
+    );
+    // Storage usage was open earlier and keeps its figures.
+    expect(await container.read(networkImages.future), 1);
     final before = measured;
     await tester.tap(tile);
     await tester.pumpAndSettle();
     expect(find.text('storage usage page'), findsOneWidget);
     expect(measured, before + 1);
+    expect(await container.read(networkImages.future), 2);
   });
 
   testWidgets('connected accounts page lists an account with status', (
@@ -564,11 +578,11 @@ void main() {
     });
 
     testWidgets('a locked file that survived is reported, and the usage '
-        'says it is not counted', (tester) async {
+        'still counts it', (tester) async {
       diskInUse = 180 * mb;
       emptyDiskCache = () async {
         emptied++;
-        diskInUse = 0;
+        diskInUse = 10 * mb;
         return const PoolClearResult(freedBytes: 170 * mb, complete: false);
       };
       await pumpHub(tester);
@@ -585,34 +599,8 @@ void main() {
         findsOneWidget,
       );
       expect(find.textContaining('freed'), findsNothing);
-      // The index is empty, so the pool is measured again all the same.
       expect(diskMeasured, 2);
-      expect(
-        tester.widget<Text>(diskUsage).data,
-        'In use: 0 B, plus thumbnails that could not be removed',
-      );
-    });
-
-    testWidgets('a complete empty after a partial one drops the note', (
-      tester,
-    ) async {
-      diskInUse = 180 * mb;
-      var complete = false;
-      emptyDiskCache = () async {
-        diskInUse = 0;
-        return PoolClearResult(freedBytes: 0, complete: complete);
-      };
-      await pumpHub(tester);
-
-      await tester.tap(button);
-      await tester.pump();
-      await tester.pump();
-      complete = true;
-      await tester.tap(button);
-      await tester.pump();
-      await tester.pump();
-
-      expect(tester.widget<Text>(diskUsage).data, 'In use: 0 B');
+      expect(tester.widget<Text>(diskUsage).data, 'In use: 10 MB');
     });
 
     testWidgets('the button waits for a running empty, so two cannot race', (

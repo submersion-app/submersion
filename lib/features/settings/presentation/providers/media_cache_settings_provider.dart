@@ -12,8 +12,8 @@ enum EmptyDiskCacheStatus {
   /// Every file and index row is gone.
   emptied,
 
-  /// The index is empty, but a file held open elsewhere (a locked file on
-  /// Windows) survived, so the space freed is less than the pool held.
+  /// A file held open elsewhere (a locked file on Windows) survived. It is
+  /// still in the index, and the space freed is less than the pool held.
   partlyEmptied,
 
   /// Nothing could be emptied, or there is no cache to empty.

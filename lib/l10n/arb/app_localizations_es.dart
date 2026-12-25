@@ -64007,11 +64007,6 @@ class AppLocalizationsEs extends AppLocalizations {
       'Algunas miniaturas siguen en uso y no se pudieron eliminar. Inténtalo de nuevo más tarde.';
 
   @override
-  String settings_mediaCache_inUseLeftover(String size) {
-    return 'En uso: $size, más miniaturas que no se pudieron eliminar';
-  }
-
-  @override
   String settings_mediaCache_inUse(String size) {
     return 'En uso: $size';
   }

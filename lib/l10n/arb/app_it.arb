@@ -18449,7 +18449,6 @@
   "settings_mediaCache_disk_emptied": "Cache delle miniature svuotata",
   "settings_mediaCache_disk_emptyFailed": "Impossibile svuotare la cache delle miniature",
   "settings_mediaCache_disk_partlyEmptied": "Alcune miniature sono ancora in uso e non è stato possibile rimuoverle. Riprova più tardi.",
-  "settings_mediaCache_inUseLeftover": "In uso: {size}, più miniature che non è stato possibile rimuovere",
   "settings_mediaCache_inUse": "In uso: {size}",
   "settings_mediaCache_disk_emptiedFreed": "Cache delle miniature svuotata, {size} liberati",
   "settings_mediaCache_storageUsage_title": "Mostra tutto l’utilizzo dello spazio",

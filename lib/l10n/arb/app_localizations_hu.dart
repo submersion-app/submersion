@@ -63597,11 +63597,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Néhány bélyegkép még használatban van, ezért nem sikerült eltávolítani. Próbáld újra később.';
 
   @override
-  String settings_mediaCache_inUseLeftover(String size) {
-    return 'Foglalt: $size, plusz a nem eltávolítható bélyegképek';
-  }
-
-  @override
   String settings_mediaCache_inUse(String size) {
     return 'Foglalt: $size';
   }

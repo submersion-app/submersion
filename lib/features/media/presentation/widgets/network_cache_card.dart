@@ -6,8 +6,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/services/storage/storage_category.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/media/presentation/providers/network_sources_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/storage_usage_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// Settings -> Network Sources -> Cache management card.
@@ -88,20 +90,25 @@ class NetworkCacheCard extends ConsumerWidget {
     if (confirm != true) return;
     if (!context.mounted) return;
     final messenger = ScaffoldMessenger.of(context);
+    final l10n = context.l10n;
+    // The clear can outlast the page, and Storage usage keeps its own figure
+    // for this cache (#6008).
+    final container = ProviderScope.containerOf(context, listen: false);
     final diag = ref.read(cachedNetworkImageDiagnosticsProvider);
+    String message;
     try {
       await diag.clearCache();
-      if (!context.mounted) return;
-      ref.invalidate(cacheSizeProvider);
-      messenger.showSnackBar(
-        SnackBar(content: Text(context.l10n.media_cache_cleared)),
-      );
+      message = l10n.media_cache_cleared;
     } catch (e) {
-      if (!context.mounted) return;
-      messenger.showSnackBar(
-        SnackBar(content: Text(context.l10n.media_cache_clearError('$e'))),
-      );
+      message = l10n.media_cache_clearError('$e');
     }
+    // After a failure too: part of the cache may have gone.
+    container.invalidate(cacheSizeProvider);
+    container.invalidate(
+      storageCategorySizeProvider(StorageCategoryId.networkImages),
+    );
+    if (!messenger.mounted) return;
+    messenger.showSnackBar(SnackBar(content: Text(message)));
   }
 }
 

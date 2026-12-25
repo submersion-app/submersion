@@ -18449,7 +18449,6 @@
   "settings_mediaCache_disk_emptied": "缩略图缓存已清空",
   "settings_mediaCache_disk_emptyFailed": "无法清空缩略图缓存",
   "settings_mediaCache_disk_partlyEmptied": "部分缩略图仍在使用中，无法删除。请稍后重试。",
-  "settings_mediaCache_inUseLeftover": "已使用：{size}，另有无法删除的缩略图",
   "settings_mediaCache_inUse": "已使用：{size}",
   "settings_mediaCache_disk_emptiedFreed": "缩略图缓存已清空，释放了 {size}",
   "settings_mediaCache_storageUsage_title": "查看完整存储使用情况",

@@ -18449,7 +18449,6 @@
   "settings_mediaCache_disk_emptied": "Cache de miniaturas esvaziado",
   "settings_mediaCache_disk_emptyFailed": "Não foi possível esvaziar o cache de miniaturas",
   "settings_mediaCache_disk_partlyEmptied": "Algumas miniaturas ainda estão em uso e não puderam ser removidas. Tente novamente mais tarde.",
-  "settings_mediaCache_inUseLeftover": "Em uso: {size}, mais miniaturas que não puderam ser removidas",
   "settings_mediaCache_inUse": "Em uso: {size}",
   "settings_mediaCache_disk_emptiedFreed": "Cache de miniaturas esvaziado, {size} liberados",
   "settings_mediaCache_storageUsage_title": "Ver todo o uso de armazenamento",

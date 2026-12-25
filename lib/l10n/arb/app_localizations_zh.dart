@@ -59952,11 +59952,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_mediaCache_disk_partlyEmptied => '部分缩略图仍在使用中，无法删除。请稍后重试。';
 
   @override
-  String settings_mediaCache_inUseLeftover(String size) {
-    return '已使用：$size，另有无法删除的缩略图';
-  }
-
-  @override
   String settings_mediaCache_inUse(String size) {
     return '已使用：$size';
   }

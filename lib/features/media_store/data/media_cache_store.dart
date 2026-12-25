@@ -17,8 +17,26 @@ class PoolClearResult {
   /// less than the pool held when a file survived.
   final int freedBytes;
 
-  /// False when a file held open elsewhere survived the delete.
+  /// False when a file could not be removed, or a folder could not be read
+  /// to find out.
   final bool complete;
+}
+
+/// What a clear could not remove: files whose delete failed, and folders that
+/// could not be read, by normalized absolute path.
+class _LeftOver {
+  const _LeftOver({required this.files, required this.folders});
+
+  final Set<String> files;
+  final List<String> folders;
+
+  bool get isEmpty => files.isEmpty && folders.isEmpty;
+
+  bool holds(String path) {
+    final normalized = p.normalize(path);
+    return files.contains(normalized) ||
+        folders.any((folder) => p.isWithin(folder, normalized));
+  }
 }
 
 /// Content-addressed local cache for store-fetched media (spec section 10).
@@ -517,54 +535,81 @@ class MediaCacheStore {
   /// rows. The other pools are left alone.
   ///
   /// Says how much the clear freed and whether every file went (issue
-  /// #6008). The amount is the pool's indexed size, read in the same
-  /// transaction that drops the rows, so a second clear racing the first
-  /// finds nothing left to claim. A file held open elsewhere (a locked file
-  /// on Windows) survives the delete: the clear is then incomplete and its
-  /// bytes are not counted as freed.
+  /// #6008). The rows are read in the same transaction that drops them, so a
+  /// second clear racing the first finds nothing left to claim. A file that
+  /// cannot be removed (one held open on Windows) gets its row back: it goes
+  /// on counting against the cap, and eviction can take it later.
   Future<PoolClearResult> clear(MediaCacheKind kind) async {
     if (kind == MediaCacheKind.thumb) _touches.clear();
-    final indexed = await _db.transaction(() async {
-      final bytes = await _indexedBytes(kind);
+    final dropped = await _db.transaction(() async {
+      final rows = await (_db.select(
+        _db.mediaCacheEntries,
+      )..where((t) => t.kind.equals(_kindName(kind)))).get();
       await (_db.delete(
         _db.mediaCacheEntries,
       )..where((t) => t.kind.equals(_kindName(kind)))).go();
-      return bytes;
+      return rows;
     });
+    int sizeOf(Iterable<MediaCacheEntry> rows) =>
+        rows.fold(0, (sum, row) => sum + row.sizeBytes);
     // The directory rather than the indexed paths: a file can be on disk
     // with no row (written, then the app closed before it was indexed).
     final pool = Directory(p.join(_root.path, _poolDirName(kind)));
     try {
       if (await pool.exists()) await pool.delete(recursive: true);
-      return PoolClearResult(freedBytes: indexed, complete: true);
+      return PoolClearResult(freedBytes: sizeOf(dropped), complete: true);
     } on FileSystemException {
-      // A file held open elsewhere survives; the rest is gone and the index
-      // no longer points at it.
-      // A delete also fails when a file vanished under it (another clear
-      // removing the same pool): only a file still there is a survivor.
-      final left = await pool.exists() ? await _bytesLeftIn(pool) : 0;
-      if (left == 0) {
-        return PoolClearResult(freedBytes: indexed, complete: true);
-      }
+      // The recursive delete stops at the first thing it cannot remove, and
+      // also when a file lands or vanishes under it.
+      final left = await _deleteEachFileIn(pool);
+      final kept = [
+        for (final row in dropped)
+          if (left.holds(p.join(_root.path, row.relativePath))) row,
+      ];
+      // A put during the clear may have filed a newer row for the same key.
+      await _db.batch(
+        (batch) => batch.insertAll(
+          _db.mediaCacheEntries,
+          kept,
+          mode: InsertMode.insertOrIgnore,
+        ),
+      );
       return PoolClearResult(
-        freedBytes: indexed > left ? indexed - left : 0,
-        complete: false,
+        freedBytes: sizeOf(dropped) - sizeOf(kept),
+        complete: left.isEmpty,
       );
     }
   }
 
-  /// The bytes of the files still under [dir], zero where it cannot be
-  /// read: the figure only trims what a partial clear reports as freed.
-  Future<int> _bytesLeftIn(Directory dir) async {
-    var total = 0;
-    try {
-      await for (final entity in dir.list(recursive: true)) {
-        if (entity is File) total += await entity.length();
+  /// Deletes the files under [pool] one at a time, passing over those that
+  /// cannot be removed, and says what stayed.
+  ///
+  /// Only a delete that fails counts: a file that is already gone is not
+  /// left over, and neither is one written since the listing.
+  Future<_LeftOver> _deleteEachFileIn(Directory pool) async {
+    final files = <String>{};
+    final folders = <String>[];
+    final entities = await pool
+        .list(recursive: true, followLinks: false)
+        .handleError((Object e) {
+          if (e is PathNotFoundException) return;
+          // What is in there is unknown, so none of it may be called gone.
+          folders.add(
+            p.normalize((e as FileSystemException).path ?? pool.path),
+          );
+        }, test: (e) => e is FileSystemException)
+        .toList();
+    for (final entity in entities) {
+      if (entity is Directory) continue;
+      try {
+        await entity.delete();
+      } on PathNotFoundException {
+        // Gone already, by another clear or an eviction.
+      } on FileSystemException {
+        files.add(p.normalize(entity.path));
       }
-    } on FileSystemException {
-      // What could not be read is not subtracted.
     }
-    return total;
+    return _LeftOver(files: files, folders: folders);
   }
 
   Future<void> evictIfNeeded() async {
@@ -588,7 +633,15 @@ class MediaCacheStore {
     for (final row in rows) {
       if (total <= capBytes) break;
       final file = File(p.join(_root.path, row.relativePath));
-      if (await file.exists()) await file.delete();
+      try {
+        if (await file.exists()) await file.delete();
+      } on PathNotFoundException {
+        // Gone since the look: the row goes too.
+      } on FileSystemException {
+        // Held open elsewhere. It keeps its row for the next pass, and must
+        // not fail the put that brought us here.
+        continue;
+      }
       await _deleteEntry(row.contentHash, kind);
       total -= row.sizeBytes;
     }
