@@ -73,7 +73,8 @@ a custom cache manager would orphan the existing cache directory).
   the first such file, so the clear then removes the rest one by one. Each
   survivor gets its index row back: the "In use" line counts it, its bytes
   are not reported as freed, and eviction passes over it while it is locked
-  and takes it later. The card shows "Some thumbnails are still in use and
+  and takes it later. That pass never takes the file just stored, which the
+  locked one would otherwise crowd out on every fetch. The card shows "Some thumbnails are still in use and
   could not be removed" instead of success. A folder that cannot be read
   counts as a survivor, since its contents are unknown; a thumbnail written
   during the clear does not. Rejected: dropping the survivors' rows and adding

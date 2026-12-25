@@ -43,6 +43,45 @@ class _FileLandsDuringDelete implements Directory {
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
 
+/// A pool directory that cannot be deleted whole and whose [_blocked] folder
+/// cannot be listed, the error naming [_errorPath].
+class _FolderCannotBeListed implements Directory {
+  _FolderCannotBeListed(this._real, this._blocked, this._errorPath);
+
+  final Directory _real;
+  final Directory _blocked;
+  final String _errorPath;
+
+  @override
+  String get path => _real.path;
+
+  @override
+  Future<bool> exists() => _real.exists();
+
+  @override
+  Stream<FileSystemEntity> list({
+    bool recursive = false,
+    bool followLinks = true,
+  }) => Stream.multi((controller) async {
+    final entities = await _real
+        .list(recursive: recursive, followLinks: followLinks)
+        .where((entity) => !p.isWithin(_blocked.path, entity.path))
+        .toList();
+    entities.forEach(controller.add);
+    controller.addError(
+      FileSystemException('Directory listing failed', _errorPath),
+    );
+    await controller.close();
+  });
+
+  @override
+  Future<FileSystemEntity> delete({bool recursive = false}) async =>
+      throw FileSystemException('Deletion failed', path);
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
 /// Emptying a thumbnail pool that does not go quietly (issue #6008). File
 /// permissions stand in for a file held open on Windows: both make a delete
 /// fail while the file stays.
@@ -161,7 +200,66 @@ void main() {
       expect(await next.exists(), isFalse);
       expect(await cache.totalBytes(MediaCacheKind.thumb), 20);
     });
+
+    test('eviction past it never takes the file just stored', () async {
+      await putThumb(1, size: 15);
+      restrict('555', shardOf(1));
+      final tight = MediaCacheStore(
+        database: db,
+        root: root,
+        thumbsCapBytes: 20,
+      );
+      final staged = await tight.stagingFile();
+      await staged.writeAsBytes(List.filled(10, 7));
+
+      final added = await tight.put(
+        key(2),
+        MediaCacheKind.thumb,
+        staged,
+        extension: 'jpg',
+      );
+
+      expect(await added.exists(), isTrue);
+      expect(await tight.get(key(2), MediaCacheKind.thumb), isNotNull);
+    });
   }, skip: Platform.isWindows ? 'needs POSIX permissions' : false);
+
+  /// Empties five ten-byte thumbnails with shard 2's folder unlistable, the
+  /// listing error naming [errorPath].
+  Future<PoolClearResult> clearWithUnlistedFolder(String errorPath) async {
+    for (var i = 0; i < 5; i++) {
+      await putThumb(i);
+    }
+    final poolPath = p.join(root.path, 'thumbs');
+    final blocked = shardOf(2);
+    return IOOverrides.runZoned(
+      () => cache.clear(MediaCacheKind.thumb),
+      createDirectory: (path) {
+        final real = Zone.root.run(() => Directory(path));
+        return path == poolPath
+            ? _FolderCannotBeListed(real, blocked, errorPath)
+            : real;
+      },
+    );
+  }
+
+  test('a folder named by its search pattern, as on Windows, keeps its '
+      'files counted', () async {
+    final result = await clearWithUnlistedFolder(p.join(shardOf(2).path, '*'));
+
+    expect(result.complete, isFalse);
+    expect(result.freedBytes, 40);
+    expect(await cache.totalBytes(MediaCacheKind.thumb), 10);
+  });
+
+  test('a listing error that names no folder of the pool still keeps the '
+      'files not seen counted', () async {
+    final result = await clearWithUnlistedFolder('Invalid path');
+
+    expect(result.complete, isFalse);
+    expect(result.freedBytes, 40);
+    expect(await cache.totalBytes(MediaCacheKind.thumb), 10);
+  });
 
   test('a folder that cannot be read is not taken for an empty one', () async {
     for (var i = 0; i < 5; i++) {

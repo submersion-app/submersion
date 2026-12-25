@@ -22,20 +22,27 @@ class PoolClearResult {
   final bool complete;
 }
 
-/// What a clear could not remove: files whose delete failed, and folders that
-/// could not be read, by normalized absolute path.
+/// What a clear could not remove: files whose delete failed, and whatever is
+/// in a folder that could not be read, bar the files it did delete there.
+/// All by normalized absolute path.
 class _LeftOver {
-  const _LeftOver({required this.files, required this.folders});
+  const _LeftOver({
+    required this.files,
+    required this.folders,
+    required this.deleted,
+  });
 
   final Set<String> files;
   final List<String> folders;
+  final Set<String> deleted;
 
   bool get isEmpty => files.isEmpty && folders.isEmpty;
 
   bool holds(String path) {
     final normalized = p.normalize(path);
     return files.contains(normalized) ||
-        folders.any((folder) => p.isWithin(folder, normalized));
+        (!deleted.contains(normalized) &&
+            folders.any((folder) => p.isWithin(folder, normalized)));
   }
 }
 
@@ -347,7 +354,7 @@ class MediaCacheStore {
     if (superseded != null && superseded != relative) {
       await _bestEffortDelete(File(p.join(_root.path, superseded)));
     }
-    await evictIfNeeded();
+    await _evict(stored: (kind, contentHash));
     return dest;
   }
 
@@ -589,40 +596,68 @@ class MediaCacheStore {
   Future<_LeftOver> _deleteEachFileIn(Directory pool) async {
     final files = <String>{};
     final folders = <String>[];
+    final deleted = <String>{};
     final entities = await pool
         .list(recursive: true, followLinks: false)
         .handleError((Object e) {
           if (e is PathNotFoundException) return;
           // What is in there is unknown, so none of it may be called gone.
-          folders.add(
-            p.normalize((e as FileSystemException).path ?? pool.path),
-          );
+          folders.add(_unreadFolder(pool, e as FileSystemException));
         }, test: (e) => e is FileSystemException)
         .toList();
     for (final entity in entities) {
       if (entity is Directory) continue;
       try {
         await entity.delete();
+        deleted.add(p.normalize(entity.path));
       } on PathNotFoundException {
         // Gone already, by another clear or an eviction.
+        deleted.add(p.normalize(entity.path));
       } on FileSystemException {
         files.add(p.normalize(entity.path));
       }
     }
-    return _LeftOver(files: files, folders: folders);
+    return _LeftOver(files: files, folders: folders, deleted: deleted);
   }
 
-  Future<void> evictIfNeeded() async {
+  /// The folder under [pool] that listing error [e] is about, or [pool]
+  /// itself when the error does not say.
+  ///
+  /// On Windows the path is the search pattern the listing used,
+  /// `<folder>\*`, which no file is inside of.
+  String _unreadFolder(Directory pool, FileSystemException e) {
+    final whole = p.normalize(pool.path);
+    final named = p.normalize(e.path ?? whole);
+    final folder = p.basename(named) == '*' ? p.dirname(named) : named;
+    return p.isWithin(whole, folder) ? folder : whole;
+  }
+
+  Future<void> evictIfNeeded() => _evict();
+
+  /// Brings every pool inside its cap, sparing [stored], the entry a [put]
+  /// is about to return: with a file that cannot be removed taking up the
+  /// room, the pass would otherwise reach it, and each fetch would be thrown
+  /// away before it was shown (issue #6008). A later pass can take it.
+  Future<void> _evict({(MediaCacheKind, String)? stored}) async {
     await flushTouches();
-    await _evictPool(MediaCacheKind.original, originalsCapBytes);
-    await _evictPool(
-      MediaCacheKind.thumb,
-      thumbsCapSource?.call() ?? thumbsCapBytes,
-    );
-    await _evictPool(MediaCacheKind.rendition, renditionsCapBytes);
+    for (final (kind, capBytes) in [
+      (MediaCacheKind.original, originalsCapBytes),
+      (MediaCacheKind.thumb, thumbsCapSource?.call() ?? thumbsCapBytes),
+      (MediaCacheKind.rendition, renditionsCapBytes),
+    ]) {
+      await _evictPool(
+        kind,
+        capBytes,
+        spared: stored?.$1 == kind ? stored?.$2 : null,
+      );
+    }
   }
 
-  Future<void> _evictPool(MediaCacheKind kind, int capBytes) async {
+  Future<void> _evictPool(
+    MediaCacheKind kind,
+    int capBytes, {
+    String? spared,
+  }) async {
     var total = await totalBytes(kind);
     if (total <= capBytes) return;
     final rows =
@@ -632,6 +667,7 @@ class MediaCacheStore {
             .get();
     for (final row in rows) {
       if (total <= capBytes) break;
+      if (row.contentHash == spared) continue;
       final file = File(p.join(_root.path, row.relativePath));
       try {
         if (await file.exists()) await file.delete();
