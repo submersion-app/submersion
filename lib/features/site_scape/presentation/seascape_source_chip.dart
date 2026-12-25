@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_lod.dart';
-import 'package:submersion/features/bathymetry/presentation/bathymetry_labels.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The terrain pane's caption naming the seafloor source, its resolution
@@ -44,25 +44,30 @@ class SeascapeSourceChip extends StatelessWidget {
     );
     return Align(
       alignment: Alignment.topLeft,
-      child: Container(
-        constraints: const BoxConstraints(maxWidth: 360),
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-        decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.8),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(Icons.info_outline, size: 14),
-            const SizedBox(width: 4),
-            Flexible(
-              child: Text(
-                '${context.l10n.dive3d_seascape_seafloorSource(bathymetrySourceDisplayName(sourceId), resolutionMeters.round().toString())} · $stageLabelText',
-                style: Theme.of(context).textTheme.labelSmall,
+      // A lake pack source opens its source sheet (issue #6003).
+      child: LakeSourceCaptionTap(
+        gridId: sourceId,
+        borderRadius: BorderRadius.circular(6),
+        builder: (context, sourceName) => Container(
+          constraints: const BoxConstraints(maxWidth: 360),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surface.withValues(alpha: 0.8),
+            borderRadius: BorderRadius.circular(6),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.info_outline, size: 14),
+              const SizedBox(width: 4),
+              Flexible(
+                child: Text(
+                  '${context.l10n.dive3d_seascape_seafloorSource(sourceName, resolutionMeters.round().toString())} · $stageLabelText',
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

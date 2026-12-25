@@ -203,12 +203,13 @@ PlanBlock? parentProblem(
   EquipmentType type,
   EquipmentItem? parent,
   String? id, {
-  bool wanted = false,
+  bool outsideKit = false,
 }) {
-  if (wanted) {
+  if (outsideKit) {
     return const PlanBlock(
       BlockReason.invalidValue,
-      'parent_equipment_id: an item not bought yet is fitted to nothing.',
+      'parent_equipment_id: a wanted item, or one not owned and not kept '
+      'with the diver\'s gear, is fitted to nothing.',
     );
   }
   final allowed = parentTypesFor(type);
@@ -235,10 +236,25 @@ PlanBlock? parentProblem(
   return null;
 }
 
+/// Why gear stored as [stored] cannot be set to [next], or null. Retiring
+/// gear the diver does not own turns its Keep with my gear switch off and
+/// leaves the status (#3326), so a plan naming Retired would show the diver a
+/// status that is not stored.
+PlanBlock? statusProblem({required String? stored, required String? next}) =>
+    stored == EquipmentStatus.rental.name &&
+        next == EquipmentStatus.retired.name
+    ? const PlanBlock(
+        BlockReason.invalidValue,
+        'status: gear the diver does not own is not retired. The diver takes '
+        'it out of their gear with its Keep with my gear switch.',
+      )
+    : null;
+
 /// [current] with [values] applied as the edit page saves an item: status
 /// decides whether it is in the kit, taking it out of wanted fills an empty
-/// purchase date as Mark purchased does, and a type change drops the
-/// built-in attributes and the fitting the new type has no place for.
+/// purchase date as Mark purchased does, as does gear not owned becoming the
+/// diver's (#3326), and a type change drops the built-in attributes and the
+/// fitting the new type has no place for.
 ///
 /// [parent] is the item the result is fitted to, read by the caller; a part
 /// keeps it only while its type can hold the part and it is in the kit, as
@@ -259,9 +275,13 @@ EquipmentItem nextItem(
   // Renting a wishlist item is no purchase (issue #5838).
   final purchased =
       current.id.isNotEmpty &&
-      current.status == EquipmentStatus.wanted &&
-      status != EquipmentStatus.wanted &&
-      status != EquipmentStatus.rental &&
+      (current.status == EquipmentStatus.wanted &&
+              status != EquipmentStatus.wanted &&
+              status != EquipmentStatus.rental ||
+          current.isRental &&
+              status != EquipmentStatus.rental &&
+              status != EquipmentStatus.wanted &&
+              !endsOwnership(status)) &&
       current.purchaseDate == null &&
       !values.containsKey('purchase_date');
   final ofType = {
@@ -306,14 +326,7 @@ EquipmentItem nextItem(
     brand: kept('brand', current.brand),
     model: kept('model', current.model),
     serialNumber: kept('serial_number', current.serialNumber),
-    // A rental that is retired keeps Rental underneath (issue #5838), as a
-    // row retired by is_active alone keeps its status: it reads Retired,
-    // and reactivating it brings back a rental, not owned gear.
-    status:
-        status == EquipmentStatus.retired &&
-            current.status == EquipmentStatus.rental
-        ? EquipmentStatus.rental
-        : status,
+    status: status,
     purchaseDate: purchased
         ? today()
         : values.containsKey('purchase_date')
@@ -328,7 +341,12 @@ EquipmentItem nextItem(
     isActive:
         status != EquipmentStatus.retired &&
         status != EquipmentStatus.sold &&
-        status != EquipmentStatus.wanted,
+        status != EquipmentStatus.wanted &&
+        // Gear not owned keeps the switch it is stored with (#3326), and
+        // gear that becomes it starts in the kit, as in the editor.
+        (status != EquipmentStatus.rental ||
+            !current.isRental ||
+            current.isActive),
     attributes: attributes,
     customReminderEnabled: enabled,
     customReminderDays: enabled == true
@@ -347,7 +365,10 @@ EquipmentItem nextItem(
         parent != null &&
             parent.id ==
                 kept('parent_equipment_id', current.parentEquipmentId) &&
-            parent.isActive &&
+            // Turning a rental's switch off unfits nothing (#3326), so a part
+            // already on it stays; a new one needs a host in the kit.
+            (parent.isActive ||
+                parent.isRental && parent.id == current.parentEquipmentId) &&
             parentTypesFor(type).contains(parent.type)
         ? parent.id
         : null,
@@ -471,18 +492,21 @@ bool _sameDays(List<int>? a, List<int>? b) =>
     a == null || b == null ? a == b : a.join(',') == b.join(',');
 
 /// Whether item [id] is in the kit once the changes earlier in the set
-/// apply: a status an earlier update writes decides, else [stored].
-bool inKitSoFar(SetSoFar soFar, String id, {required bool stored}) =>
-    switch (soFar.values[('equipment', id)]?['status']) {
-      final String status => !const {
-        'retired',
-        'sold',
-        'wanted',
-      }.contains(status),
-      _ => stored,
-    };
+/// apply: a status an earlier update writes decides, else [stored]. A rental
+/// written over one leaves it as [stored] too, by its switch (#3326).
+bool inKitSoFar(
+  SetSoFar soFar,
+  String id, {
+  required bool stored,
+  required String storedStatus,
+}) => switch (soFar.values[('equipment', id)]?['status']) {
+  'rental' when storedStatus == 'rental' => stored,
+  final String status => !const {'retired', 'sold', 'wanted'}.contains(status),
+  _ => stored,
+};
 
 /// [item]'s status as the edit page shows it: a legacy row out of the kit
 /// with an in-kit status reads as retired, so a save does not quietly put it
-/// back (#636). Sold, lost and wanted keep their own, as on the item page.
+/// back (#636). Sold, lost, wanted and not owned keep their own, as on the
+/// item page.
 EquipmentStatus seededStatus(EquipmentItem item) => item.effectiveStatus;

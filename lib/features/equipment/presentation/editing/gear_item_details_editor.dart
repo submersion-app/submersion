@@ -22,6 +22,7 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_c
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_owned_for.dart';
+import 'package:submersion/features/equipment/presentation/widgets/borrowed_from_field.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_attribute_form_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/first_stage_move_sheet.dart';
 import 'package:submersion/features/equipment/presentation/widgets/first_stage_specs_section.dart';
@@ -33,6 +34,7 @@ import 'package:submersion/features/equipment/presentation/widgets/equipment_sel
 import 'package:submersion/features/equipment/presentation/widgets/equipment_custom_fields_section.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_dive_time_row.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_sharing_row.dart';
+import 'package:submersion/features/equipment/presentation/widgets/keep_with_gear_switch.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/widgets/currency_picker.dart';
@@ -49,9 +51,11 @@ import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart
 /// it, which a Save must not take as no price.
 const String _priceUnreadableKey = 'equipment.priceUnreadable';
 
-/// Whether the Details card can be saved: its price is readable.
+/// Whether the Details card can be saved: its price is readable. Gear not
+/// owned (issue #3326) shows no price, so none can hold up its Save.
 bool gearDetailsValid(EditSession<EquipmentItem> session) =>
-    session.recall<bool>(_priceUnreadableKey) != true;
+    session.recall<bool>(_priceUnreadableKey) != true ||
+    session.valueOf(gearStatusField) == EquipmentStatus.rental;
 
 /// The Details card's editor: status, what the item is fitted to, brand,
 /// model, serial, its specification and appearance, its purchase, its
@@ -70,8 +74,9 @@ class GearItemDetailsEditor extends ConsumerStatefulWidget {
 class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
   EditSession<EquipmentItem> get _session => widget.session;
 
-  // Built in initState, never lazily: a wanted item hides its serial, and
-  // a binding first made in dispose would listen to a session already gone.
+  // Built in initState, never lazily: a wanted or not owned item hides its
+  // serial, and a binding first made in dispose would listen to a session
+  // already gone.
   late final FieldTextBinding<EquipmentItem, String?> _brand;
   late final FieldTextBinding<EquipmentItem, String?> _model;
   late final FieldTextBinding<EquipmentItem, String?> _serial;
@@ -203,6 +208,8 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
         final working = _session.working;
         final type = working.type;
         final wanted = working.isWanted;
+        // Hides all that belongs to owning it (issue #3326).
+        final notOwned = working.isRental;
         final attributes = _attributes(type);
         final purchaseDate = _session.valueOf(gearPurchaseDateField);
         final estimateOffers = <String, GearValueEstimate>{};
@@ -214,7 +221,7 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
               final record? => gearEstimateModelName(record),
               null => from,
             };
-          } else if (catalogue != null) {
+          } else if (catalogue != null && !notOwned) {
             if (estimateGearValue(working, catalogue, key) case final offer?) {
               estimateOffers[key] = offer;
             }
@@ -262,18 +269,19 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
                 labelText: l10n.equipment_edit_statusLabel,
                 prefixIcon: const Icon(Icons.flag),
                 // What a rental is, said where it is chosen (issue #5838).
-                // Not for a retired one, which reads Retired here.
-                helperText: gearShownStatus(working) == EquipmentStatus.rental
+                helperText: notOwned
                     ? l10n.equipment_edit_statusRentalHelper
                     : null,
                 helperMaxLines: 4,
               ),
               items: [
                 for (final status in EquipmentStatus.values)
-                  DropdownMenuItem(
-                    value: status,
-                    child: Text(status.localizedName(l10n)),
-                  ),
+                  // Gear not owned is retired by the switch below (#3326).
+                  if (!notOwned || status != EquipmentStatus.retired)
+                    DropdownMenuItem(
+                      value: status,
+                      child: Text(status.localizedName(l10n)),
+                    ),
               ],
               // With it when the item left the diver's hands (issue #5588).
               onChanged: (value) {
@@ -281,10 +289,30 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
               },
             ),
             GearOwnershipEndField(session: _session, units: units),
+            if (notOwned) ...[
+              const SizedBox(height: Spacing.s8),
+              KeepWithGearSwitch(
+                key: const ValueKey('gear-edit-keep-with-gear'),
+                value: _session.valueOf(gearKeptField),
+                onChanged: (kept) => _session.set(gearKeptField, kept),
+              ),
+              const SizedBox(height: Spacing.s8),
+              BorrowedFromField(
+                value: working.borrowedFrom ?? '',
+                onChanged: (from) => _attributeChanged(
+                  EquipmentAttribute.curated(
+                    equipmentId: working.id,
+                    key: EquipmentAttrKeys.borrowedFrom,
+                    valueText: from.trim(),
+                  ),
+                ),
+              ),
+            ],
             const SizedBox(height: 16),
             // What the item is fitted to, for the child types only (v202).
-            // Wishlist gear (#2025) cannot be fitted into anything yet.
-            if (!wanted && parentTypesFor(type).isNotEmpty) ...[
+            // Gear outside the diver's kit (#2025, #3326) is fitted into
+            // nothing of theirs.
+            if (!working.isOutsideKit && parentTypesFor(type).isNotEmpty) ...[
               _ParentPicker(session: _session, type: type),
               const SizedBox(height: 16),
             ],
@@ -339,8 +367,8 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
             ),
             // The item's colour and its place on the figure (#2326, #4493).
             attributeSection(AttributeGroup.appearance),
-            // A serial once the gear is in hand (#2025).
-            if (!wanted)
+            // A serial once the gear is the diver's (#2025, #3326).
+            if (working.isOwnGear)
               TextField(
                 key: const ValueKey('gear-edit-serial'),
                 controller: _serial.controller,
@@ -354,9 +382,9 @@ class _GearItemDetailsEditorState extends ConsumerState<GearItemDetailsEditor> {
               const SizedBox(height: 16),
               attributeSection(AttributeGroup.firmware),
             ],
-            // A rental (issue #5838) was never bought, so it has no
-            // purchase to record; values stored before stay as they are.
-            if (!working.isRental) ...[
+            // Gear the diver does not own (issues #3326, #5838) has no purchase
+            // to record; values stored before stay as they are.
+            if (!notOwned) ...[
               const SizedBox(height: 24),
               Text(
                 l10n.equipment_edit_purchaseInfoTitle,

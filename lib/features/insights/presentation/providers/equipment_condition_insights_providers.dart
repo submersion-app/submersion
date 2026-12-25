@@ -1,5 +1,6 @@
 import 'dart:ui' show Locale;
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
@@ -153,17 +154,28 @@ final findingsByRuleProvider = FutureProvider.family<List<RankingItem>, Locale>(
   },
 );
 
-/// Issue check-in tags by how often the diver reported them.
+/// Issue check-in tags by how often the diver reported them. Reports on gear
+/// they do not own (#3326) say nothing about their kit, so they are left out.
 final issueTagRankingProvider =
     FutureProvider.family<List<RankingItem>, Locale>((ref, locale) async {
       final observations = ref.watch(equipmentObservationRepositoryProvider);
       ref.invalidateSelfWhen(observations.watchChanges());
+      final repository = ref.watch(equipmentRepositoryProvider);
+      ref.invalidateSelfWhen(repository.watchEquipmentChanges());
       final diverId = await ref.watch(validatedCurrentDiverIdProvider.future);
+      final notOwned = {
+        for (final e in await repository.getEquipmentByStatus(
+          EquipmentStatus.rental,
+          diverId: diverId,
+        ))
+          e.id,
+      };
       final l10n = lookupAppLocalizations(locale);
       final keep = await ref.watch(insightsFilteredDiveIdsProvider.future);
       final counts = <ObservationTag, int>{};
       for (final o in await observations.getAll(diverId: diverId)) {
         if (o.status != ObservationStatus.issue) continue;
+        if (notOwned.contains(o.equipmentId)) continue;
         // Under the page filter only check-ins on the dives it keeps
         // count; a bench check-in belongs to no dive, so none keeps it.
         if (keep != null && !keep.contains(o.diveId)) continue;

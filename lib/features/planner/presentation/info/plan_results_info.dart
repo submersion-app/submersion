@@ -3,8 +3,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/widgets/info_sheet/dive_terms.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_content.dart';
 
-/// The planner's results tile grid. [inDeco] swaps NDL for TTS, as the tile
-/// does.
+/// The planner's results summary. [inDeco] swaps NDL for TTS, as the strip does.
 InfoContent planResultsTilesInfo(
   AppLocalizations l10n,
   UnitFormatter units, {
