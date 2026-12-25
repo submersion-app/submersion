@@ -72092,6 +72092,23 @@ class AppLocalizationsZh extends AppLocalizations {
   String get lakeMap_action_sites => '前往潜水点';
 
   @override
+  String get lakeMap_sources_title => '数据来源';
+
+  @override
+  String get lakeMap_sources_show => '显示数据来源';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return '许可：$licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => '数据集';
+
+  @override
+  String get lakeMap_sources_linkFailed => '无法打开链接。';
+
+  @override
   String get buddies_list_groupBy_none => '无';
 
   @override

@@ -75798,6 +75798,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lakeMap_action_sites => 'Go to a dive site';
 
   @override
+  String get lakeMap_sources_title => 'Data sources';
+
+  @override
+  String get lakeMap_sources_show => 'Shows the data sources';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'Licence: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'Dataset';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'The link could not be opened.';
+
+  @override
   String get buddies_list_groupBy_none => 'None';
 
   @override

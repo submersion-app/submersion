@@ -76960,6 +76960,23 @@ class AppLocalizationsIt extends AppLocalizations {
   String get lakeMap_action_sites => 'Vai a un sito di immersione';
 
   @override
+  String get lakeMap_sources_title => 'Fonti dei dati';
+
+  @override
+  String get lakeMap_sources_show => 'Mostra le fonti dei dati';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'Licenza: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'Set di dati';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'Impossibile aprire il link.';
+
+  @override
   String get buddies_list_groupBy_none => 'Nessuno';
 
   @override

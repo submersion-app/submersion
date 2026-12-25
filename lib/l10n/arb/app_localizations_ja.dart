@@ -73706,6 +73706,23 @@ class AppLocalizationsJa extends AppLocalizations {
   String get lakeMap_action_sites => 'ダイビングサイトへ移動';
 
   @override
+  String get lakeMap_sources_title => 'データソース';
+
+  @override
+  String get lakeMap_sources_show => 'データソースを表示します';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'ライセンス: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'データセット';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'リンクを開けませんでした。';
+
+  @override
   String get buddies_list_groupBy_none => 'なし';
 
   @override

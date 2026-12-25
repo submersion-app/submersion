@@ -76492,6 +76492,23 @@ class AppLocalizationsNl extends AppLocalizations {
   String get lakeMap_action_sites => 'Naar een duikstek gaan';
 
   @override
+  String get lakeMap_sources_title => 'Gegevensbronnen';
+
+  @override
+  String get lakeMap_sources_show => 'Toont de gegevensbronnen';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'Licentie: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'Dataset';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'De link kon niet worden geopend.';
+
+  @override
   String get buddies_list_groupBy_none => 'Geen';
 
   @override

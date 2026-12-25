@@ -76454,6 +76454,23 @@ class AppLocalizationsHu extends AppLocalizations {
   String get lakeMap_action_sites => 'Ugrás egy merülőhelyre';
 
   @override
+  String get lakeMap_sources_title => 'Adatforrások';
+
+  @override
+  String get lakeMap_sources_show => 'Megjeleníti az adatforrásokat';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'Licenc: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'Adatkészlet';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'A hivatkozás nem nyitható meg.';
+
+  @override
   String get buddies_list_groupBy_none => 'Nincs';
 
   @override
