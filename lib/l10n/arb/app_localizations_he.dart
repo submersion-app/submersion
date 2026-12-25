@@ -9267,6 +9267,17 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פריטים שאינם שלך לא ייכללו.',
+      one: 'פריט אחד שאינו שלך לא ייכלל.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'שם הסט';
 
   @override
@@ -15527,7 +15538,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'רזרבי';
 
   @override
-  String get enum_equipmentStatus_rental => 'מושכר';
+  String get enum_equipmentStatus_rental => 'לא שלי';
 
   @override
   String get enum_equipmentStatus_wanted => 'רצוי';
@@ -16812,6 +16823,11 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String gearPassport_scan_notOwned(String name) {
+    return 'הסטטוס של $name: לא שלי';
+  }
+
+  @override
   String gearPassport_scan_retired(String name) {
     return 'הסטטוס של $name: הוצא משימוש';
   }
@@ -17524,6 +17540,27 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipment_detail_markPurchased => 'סמן כנרכש';
 
   @override
+  String get equipment_detail_ownItNow => 'עכשיו זה שלי';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return 'מאת $name';
+  }
+
+  @override
+  String get equipment_notOwned_addTitle => 'הוספת ציוד שאינו שלך';
+
+  @override
+  String get equipment_notOwned_addToDive => 'הוספה לצלילה';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'לא ניתן להוסיף את הציוד. נסה שוב.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'נא לבחור סוג';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'מספר סידורי';
 
   @override
@@ -18134,7 +18171,14 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'ציוד שצוללים איתו אך אינו בבעלותך. אין לו שעוני טיפולים, מיקום או פרטי רכישה.';
+      'אין לו שעוני טיפולים, מיקום או פרטי רכישה.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'לשמור עם הציוד שלי';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'ברשימת הציוד, בסטים ובטיולים. כשהאפשרות כבויה, הוא מוצע רק בעת רישום צלילה.';
 
   @override
   String get equipment_edit_tagsLabel => 'תגיות';
@@ -46770,6 +46814,9 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => 'תאריך סיום הבעלות';
+
+  @override
+  String get attrLabel_borrowed_from => 'מאת';
 
   @override
   String get attrLabel_rechargeable => 'נטענת';

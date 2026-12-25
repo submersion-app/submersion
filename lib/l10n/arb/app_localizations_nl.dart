@@ -9414,6 +9414,17 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items die niet van jou zijn, worden weggelaten.',
+      one: '1 item dat niet van jou is, wordt weggelaten.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'Setnaam';
 
   @override
@@ -15771,7 +15782,7 @@ class AppLocalizationsNl extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Reserve';
 
   @override
-  String get enum_equipmentStatus_rental => 'Gehuurd';
+  String get enum_equipmentStatus_rental => 'Niet van mij';
 
   @override
   String get enum_equipmentStatus_wanted => 'Gewenst';
@@ -17074,6 +17085,11 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String gearPassport_scan_notOwned(String name) {
+    return '$name heeft de status Niet van mij';
+  }
+
+  @override
   String gearPassport_scan_retired(String name) {
     return '$name heeft de status Uit gebruik';
   }
@@ -17786,6 +17802,28 @@ class AppLocalizationsNl extends AppLocalizations {
   String get equipment_detail_markPurchased => 'Markeren als gekocht';
 
   @override
+  String get equipment_detail_ownItNow => 'Het is nu van mij';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return 'Van $name';
+  }
+
+  @override
+  String get equipment_notOwned_addTitle =>
+      'Uitrusting toevoegen die niet van jou is';
+
+  @override
+  String get equipment_notOwned_addToDive => 'Toevoegen aan duik';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'De uitrusting kon niet worden toegevoegd. Probeer het opnieuw.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'Kies een type';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'Serienummer';
 
   @override
@@ -18405,7 +18443,14 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'Uitrusting waarmee je duikt maar die niet van jou is. Geen serviceintervallen, locatie of aankoopgegevens.';
+      'Geen serviceintervallen, locatie of aankoopgegevens.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'Bij mijn uitrusting houden';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'In je uitrustingslijst, sets en reizen. Als dit uit staat, wordt het alleen aangeboden wanneer je een duik logt.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';
@@ -47613,6 +47658,9 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => 'Bezit beëindigd op';
+
+  @override
+  String get attrLabel_borrowed_from => 'Van';
 
   @override
   String get attrLabel_rechargeable => 'Oplaadbaar';

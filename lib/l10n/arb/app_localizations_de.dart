@@ -9456,6 +9456,17 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Gegenstände, die dir nicht gehören, werden ausgelassen.',
+      one: '1 Gegenstand, der dir nicht gehört, wird ausgelassen.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'Set-Name';
 
   @override
@@ -15856,7 +15867,7 @@ class AppLocalizationsDe extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Ersatz';
 
   @override
-  String get enum_equipmentStatus_rental => 'Leihausrüstung';
+  String get enum_equipmentStatus_rental => 'Nicht im Besitz';
 
   @override
   String get enum_equipmentStatus_wanted => 'Gewünscht';
@@ -17161,6 +17172,11 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String gearPassport_scan_notOwned(String name) {
+    return '$name hat den Status Nicht im Besitz';
+  }
+
+  @override
   String gearPassport_scan_retired(String name) {
     return '$name hat den Status Ausgemustert';
   }
@@ -17873,6 +17889,27 @@ class AppLocalizationsDe extends AppLocalizations {
   String get equipment_detail_markPurchased => 'Als gekauft markieren';
 
   @override
+  String get equipment_detail_ownItNow => 'Gehört jetzt mir';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return 'Von $name';
+  }
+
+  @override
+  String get equipment_notOwned_addTitle => 'Fremde Ausrüstung hinzufügen';
+
+  @override
+  String get equipment_notOwned_addToDive => 'Zum Tauchgang hinzufügen';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'Die Ausrüstung konnte nicht hinzugefügt werden. Versuche es erneut.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'Bitte wähle einen Typ';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'Seriennummer';
 
   @override
@@ -18493,7 +18530,14 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'Ausrüstung, mit der du tauchst, die dir aber nicht gehört. Ohne Wartungsintervalle, Standort und Kaufdaten.';
+      'Ohne Wartungsintervalle, Standort und Kaufdaten.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'Bei meiner Ausrüstung führen';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'In deiner Ausrüstungsliste, in Sets und Reisen. Wenn aus, wird sie nur beim Loggen eines Tauchgangs angeboten.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';
@@ -47817,6 +47861,9 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => 'Besitz beendet am';
+
+  @override
+  String get attrLabel_borrowed_from => 'Von';
 
   @override
   String get attrLabel_rechargeable => 'Wiederaufladbar';

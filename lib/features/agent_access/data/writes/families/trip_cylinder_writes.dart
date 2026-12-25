@@ -106,7 +106,12 @@ class TripCylinderWrites extends WritableEntry {
     final item = await _r.equipment.getEquipmentById(itemId);
     if (item != null &&
         (item.type != EquipmentType.tank ||
-            !inKitSoFar(check.soFar, itemId, stored: item.isActive))) {
+            !inKitSoFar(
+              check.soFar,
+              itemId,
+              stored: item.isActive,
+              storedStatus: item.status.name,
+            ))) {
       return const PlanBlock(
         BlockReason.invalidValue,
         'equipment_id: an own slot is a tank in the kit.',

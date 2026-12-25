@@ -9641,6 +9641,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سيُستبعد $count عنصر لا تملكها.',
+      many: 'سيُستبعد $count عنصرًا لا تملكها.',
+      few: 'ستُستبعد $count عناصر لا تملكها.',
+      two: 'سيُستبعد عنصران لا تملكهما.',
+      one: 'سيُستبعد عنصر واحد لا تملكه.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'اسم الطقم';
 
   @override
@@ -16142,7 +16156,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'احتياطي';
 
   @override
-  String get enum_equipmentStatus_rental => 'مستأجر';
+  String get enum_equipmentStatus_rental => 'ليست ملكي';
 
   @override
   String get enum_equipmentStatus_wanted => 'مرغوب';
@@ -17453,6 +17467,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String gearPassport_scan_notOwned(String name) {
+    return 'حالة $name: ليست ملكي';
+  }
+
+  @override
   String gearPassport_scan_retired(String name) {
     return 'حالة $name: متقاعد';
   }
@@ -18184,6 +18203,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_detail_markPurchased => 'تحديد كمُشترى';
 
   @override
+  String get equipment_detail_ownItNow => 'أصبحت ملكي';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String get equipment_notOwned_addTitle => 'إضافة معدات لا تملكها';
+
+  @override
+  String get equipment_notOwned_addToDive => 'إضافة إلى الغوصة';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'تعذّرت إضافة المعدات. حاول مرة أخرى.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'يرجى اختيار نوع';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'الرقم التسلسلي';
 
   @override
@@ -18824,7 +18864,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'معدات تغوص بها لكنها ليست ملكك. ليس لها عدادات صيانة ولا موقع ولا بيانات شراء.';
+      'ليس لها عدادات صيانة ولا موقع ولا بيانات شراء.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'الاحتفاظ بها مع معداتي';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'تظهر في قائمة معداتك ومجموعاتك ورحلاتك. عند الإيقاف، تُعرض فقط عند تسجيل غوصة.';
 
   @override
   String get equipment_edit_tagsLabel => 'الوسوم';
@@ -48676,6 +48723,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => 'تاريخ انتهاء الملكية';
+
+  @override
+  String get attrLabel_borrowed_from => 'من';
 
   @override
   String get attrLabel_rechargeable => 'قابلة لإعادة الشحن';
