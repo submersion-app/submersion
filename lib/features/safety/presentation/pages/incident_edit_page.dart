@@ -527,7 +527,7 @@ class _IncidentEditPageState extends ConsumerState<IncidentEditPage>
         : await ref.read(diveProvider(diveId).future);
     final onDive = await _gearOnDive(dive);
     final active = await ref.read(activeEquipmentProvider.future);
-    final notOwned = await ref.read(notOwnedGearProvider.future);
+    final notOwned = await ref.read(notOwnedGearProvider(null).future);
     if (!mounted) return;
     final onDiveIds = {for (final item in onDive) item.id};
     final rest = [

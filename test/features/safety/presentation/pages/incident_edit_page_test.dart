@@ -433,7 +433,7 @@ void main() {
             diveProvider('d1').overrideWith((ref) async => dive),
             activeEquipmentProvider.overrideWith((ref) async => [reg, fins]),
             notOwnedGearProvider.overrideWith(
-              (ref) async => [(item: rental, dives: 0, lastDive: null)],
+              (ref, _) async => [(item: rental, dives: 0, lastDive: null)],
             ),
             equipmentObservationRepositoryProvider.overrideWith(
               (ref) => _NoCheckIns(),

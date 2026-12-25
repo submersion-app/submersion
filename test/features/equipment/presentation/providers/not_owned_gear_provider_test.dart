@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_usage_repository.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
@@ -57,6 +58,7 @@ void main() {
     DateTime day,
     String itemId, {
     bool planned = false,
+    String? diverId,
   }) async {
     final diveId = 'dive-$itemId-${day.month}';
     await db
@@ -68,6 +70,7 @@ void main() {
             createdAt: 1,
             updatedAt: 1,
             isPlanned: Value(planned),
+            diverId: Value(diverId),
           ),
         );
     await db
@@ -112,7 +115,9 @@ void main() {
     // Only planned: not used yet.
     await usedOn(DateTime.utc(2027, 1, 1), 'b', planned: true);
 
-    final list = await (await container()).read(notOwnedGearProvider.future);
+    final list = await (await container()).read(
+      notOwnedGearProvider(null).future,
+    );
 
     expect(
       [for (final g in list) (g.item.id, g.dives, g.lastDive)],
@@ -128,9 +133,55 @@ void main() {
   test('a use count that cannot be read still lists the gear', () async {
     final c = await container(usage: _BrokenUsage());
 
-    final list = await c.read(notOwnedGearProvider.future);
+    final list = await c.read(notOwnedGearProvider(null).future);
 
     expect([for (final g in list) g.item.id], ['a', 'b', 'dec', 'nov']);
     expect(list.every((g) => g.dives == 0 && g.lastDive == null), isTrue);
+  });
+
+  test('on another diver\'s dive it is theirs, with their dives', () async {
+    for (final id in ['me', 'reed']) {
+      await db
+          .into(db.divers)
+          .insert(
+            DiversCompanion.insert(
+              id: id,
+              name: id,
+              createdAt: 1,
+              updatedAt: 1,
+            ),
+          );
+      for (final (item, active) in [('tried', false), ('kept', true)]) {
+        await db
+            .into(db.equipment)
+            .insert(
+              EquipmentCompanion.insert(
+                id: '$id-$item',
+                name: '$id $item',
+                type: 'bcd',
+                status: const Value('rental'),
+                isActive: Value(active),
+                diverId: Value(id),
+                createdAt: 1,
+                updatedAt: 1,
+              ),
+            );
+      }
+    }
+    await usedOn(DateTime.utc(2026, 12, 3), 'reed-tried', diverId: 'reed');
+    final c = ProviderContainer(
+      overrides: [
+        ...await getBaseOverrides(),
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => 'me'),
+      ].cast(),
+    );
+    addTearDown(c.dispose);
+
+    final theirs = await c.read(notOwnedGearProvider('reed').future);
+    expect([for (final g in theirs) (g.item.id, g.dives)], [('reed-tried', 1)]);
+    for (final active in [null, 'me']) {
+      final mine = await c.read(notOwnedGearProvider(active).future);
+      expect([for (final g in mine) (g.item.id, g.dives)], [('me-tried', 0)]);
+    }
   });
 }

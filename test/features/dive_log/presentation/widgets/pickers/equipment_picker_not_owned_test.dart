@@ -122,9 +122,13 @@ void main() {
           activeEquipmentProvider.overrideWith(
             (ref) async => ownedFail ? throw StateError('disk full') : owned,
           ),
+          // The dive is Reed's, so their gear is asked for.
           notOwnedGearProvider.overrideWith(
-            (ref) async =>
-                rentalsFail ? throw StateError('disk full') : rentals,
+            (ref, diverId) async => rentalsFail
+                ? throw StateError('disk full')
+                : diverId == 'reed'
+                ? rentals
+                : const [],
           ),
           equipmentPickerFilterProvider.overrideWith((ref) => filter),
           equipmentRepositoryProvider.overrideWithValue(repository),

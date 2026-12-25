@@ -19,7 +19,9 @@ mixin _PickerNotOwned on ConsumerState<EquipmentPickerSheet> {
       ? const []
       : [
           for (final gear
-              in ref.watch(notOwnedGearProvider).value ??
+              in ref
+                      .watch(notOwnedGearProvider(widget.notOwnedDiverId))
+                      .value ??
                   const <NotOwnedGear>[])
             if (!widget.selectedEquipmentIds.contains(gear.item.id) &&
                 (widget.typeFilter == null ||

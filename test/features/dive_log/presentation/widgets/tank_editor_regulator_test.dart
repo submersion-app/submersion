@@ -90,7 +90,7 @@ Future<void> _pump(
         }),
         allEquipmentProvider.overrideWith((ref) async => equipment),
         notOwnedGearProvider.overrideWith(
-          (ref) async => [
+          (ref, _) async => [
             for (final e in equipment)
               if (e.isRental && !e.isActive)
                 (item: e, dives: 0, lastDive: null),

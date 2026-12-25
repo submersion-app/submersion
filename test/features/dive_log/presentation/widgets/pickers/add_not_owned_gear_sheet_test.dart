@@ -267,6 +267,57 @@ void main() {
     expect(results.single?.id, 'new-1');
   });
 
+  testWidgets('a save that ends while the sheet closes pops nothing else', (
+    tester,
+  ) async {
+    final repository = _FakeRepository()..gate = Completer<void>();
+    final results = await open(
+      tester,
+      repository,
+      initialType: EquipmentType.fins,
+    );
+    await tester.enterText(name, 'Avanti');
+    await tester.pumpAndSettle();
+    await tester.tap(add);
+    await tester.pump();
+
+    await tester.binding.handlePopRoute();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    // Still sliding away.
+    expect(add, findsOneWidget);
+    repository.gate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(add, findsNothing);
+    expect(find.text('open'), findsOneWidget);
+    expect(results.single?.id, 'new-1');
+  });
+
+  testWidgets('a save that ends under the type list closes both', (
+    tester,
+  ) async {
+    final repository = _FakeRepository()..gate = Completer<void>();
+    final results = await open(
+      tester,
+      repository,
+      initialType: EquipmentType.fins,
+    );
+    await tester.enterText(name, 'Avanti');
+    await tester.pumpAndSettle();
+    await tester.tap(add);
+    await tester.pump();
+
+    await tester.tap(type);
+    await tester.pumpAndSettle();
+    repository.gate!.complete();
+    await tester.pumpAndSettle();
+
+    expect(add, findsNothing);
+    expect(find.text('open').hitTestable(), findsOneWidget);
+    expect(results.single?.id, 'new-1');
+  });
+
   testWidgets('closed while it saves, a save that fails still says so', (
     tester,
   ) async {

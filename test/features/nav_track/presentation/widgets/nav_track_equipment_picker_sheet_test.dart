@@ -38,7 +38,7 @@ void main() {
         overrides: [
           activeEquipmentProvider.overrideWith((ref) async => const [_mine]),
           notOwnedGearProvider.overrideWith(
-            (ref) async => rentalsFail
+            (ref, _) async => rentalsFail
                 ? throw StateError('disk full')
                 : [
                     _rental('dpv', 'Rented scooter', EquipmentType.dpv),

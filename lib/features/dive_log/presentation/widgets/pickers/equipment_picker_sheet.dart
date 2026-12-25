@@ -81,7 +81,8 @@ class EquipmentPickerSheet extends ConsumerStatefulWidget {
   /// own gear. Needs [onEquipmentConfirmed].
   final bool offerNotOwned;
 
-  /// Whose gear a new one becomes: the dive's diver. Null is the active one.
+  /// Whose gear not owned is offered, and whose a new one becomes: the dive's
+  /// diver. Null is the active one.
   final String? notOwnedDiverId;
 
   /// Called with the row that was tapped. The caller closes the sheet.

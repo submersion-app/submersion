@@ -157,6 +157,24 @@ void main() {
     expect((await doc('cell'))['parent_equipment_id'], isNull);
   });
 
+  test('so does selling a rental the part is fitted to (#3326)', () async {
+    await gear('torch', 'light', status: 'rental');
+    await gear('cell', 'battery', parent: 'torch');
+
+    final plan = await h.preview([
+      updateOp('equipment', 'torch', {'status': 'sold'}),
+      updateOp('equipment', 'cell', {'notes': 'Spare'}),
+    ]);
+    final parent = plan.items.last.fields['parent_equipment_id'];
+    expect(
+      [parent?.oldValue, parent?.newValue, parent?.indirect],
+      ['torch', null, true],
+    );
+    await h.apply(plan);
+
+    expect((await doc('cell'))['parent_equipment_id'], isNull);
+  });
+
   // Only a field change saves the item; a share change alone does not.
   test('a share alone lists no device renames', () async {
     await gear('perdix', 'computer');

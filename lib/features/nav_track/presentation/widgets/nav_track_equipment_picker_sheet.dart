@@ -104,7 +104,7 @@ class NavTrackEquipmentPickerSheet extends ConsumerWidget {
     final l10n = context.l10n;
     final equipmentAsync = ref.watch(activeEquipmentProvider);
     // A rented scooter records a route too (#3326).
-    final notOwned = ref.watch(notOwnedGearProvider).value ?? const [];
+    final notOwned = ref.watch(notOwnedGearProvider(null)).value ?? const [];
 
     return Column(
       children: [

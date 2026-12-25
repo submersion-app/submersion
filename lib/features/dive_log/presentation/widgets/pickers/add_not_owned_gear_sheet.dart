@@ -105,9 +105,16 @@ class _AddNotOwnedGearSheetState extends ConsumerState<_AddNotOwnedGearSheet> {
     widget.onSaving(save);
     final item = await save;
     if (!mounted) return;
+    // Dismissed meanwhile and still sliding away: a pop would close what is
+    // under it. Whoever opened the sheet gets the item from the save itself.
+    final sheet = ModalRoute.of(context);
+    if (sheet?.isActive == false) return;
     widget.onSaving(null);
     if (item != null) {
-      Navigator.of(context).pop(item);
+      // The type list can be open over it.
+      Navigator.of(context)
+        ..popUntil((route) => sheet == null || route == sheet)
+        ..pop(item);
       return;
     }
     setState(() {

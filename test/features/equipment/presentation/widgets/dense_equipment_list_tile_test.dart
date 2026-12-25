@@ -421,6 +421,7 @@ void main() {
               },
             ),
           ],
+          locale: const Locale('en'),
           child: DenseEquipmentListTile(item: item, onTap: () {}),
         ),
       );

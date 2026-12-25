@@ -213,8 +213,11 @@ class EquipmentWrites extends WritableEntry {
   Future<EquipmentItem?> _parentAsSoFar(String id, SetSoFar soFar) async {
     final stored = await _r.equipment.getEquipmentById(id);
     if (stored == null) return null;
-    final type = soFar.values[('equipment', id)]?['type'];
+    final written = soFar.values[('equipment', id)];
+    final type = written?['type'];
+    final status = written?['status'];
     return stored.copyWith(
+      status: status is String ? EquipmentStatus.values.byName(status) : null,
       isActive: inKitSoFar(
         soFar,
         id,

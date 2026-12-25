@@ -76,7 +76,8 @@ class _TankRegulatorPickersState extends ConsumerState<TankRegulatorPickers> {
     // (#3326). They are added through the dive's gear picker, not here.
     final rentals = [
       for (final gear
-          in ref.watch(notOwnedGearProvider).value ?? const <NotOwnedGear>[])
+          in ref.watch(notOwnedGearProvider(null)).value ??
+              const <NotOwnedGear>[])
         if (gear.item.type == EquipmentType.regulator) gear.item,
     ];
     // Retired and sold regulators only on request (#3210), except one this
