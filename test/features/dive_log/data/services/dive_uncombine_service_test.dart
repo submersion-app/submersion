@@ -856,6 +856,72 @@ void main() {
         expect(await cardsOn(mergedId), [('c1', 2)]);
         expect(await cardsOn(restoredId), isEmpty);
       });
+
+      /// Three dives combined with a refill before each, the middle one's
+      /// cylinder holding a card. The last dive breathed that cylinder too:
+      /// by gas switch, or with [byPressure] by a pressure series.
+      Future<(String, List<String>)> separateThree({
+        required bool byPressure,
+      }) async {
+        for (final (id, hour) in [('a', 9), ('b', 10), ('c', 11)]) {
+          await seedDive(
+            id,
+            entry: DateTime.utc(2026, 7, 1, hour),
+            startPressure: 200,
+            endPressure: 60,
+          );
+        }
+        final mergedId = (await merge.apply(['a', 'b', 'c'])).mergedDive.id;
+        final switches =
+            await (db.select(db.gasSwitches)
+                  ..where((t) => t.diveId.equals(mergedId))
+                  ..orderBy([(t) => OrderingTerm.asc(t.timestamp)]))
+                .get();
+        final [_, middle, last] = switches;
+        expect(middle.tankId, isNot(last.tankId));
+        await (db.update(
+          db.diveTanks,
+        )..where((t) => t.id.equals(middle.tankId))).write(
+          const DiveTanksCompanion(
+            fillCardId: Value('c1'),
+            fillCardFills: Value(1),
+          ),
+        );
+        // Only a pressure series says the middle dive breathed it.
+        await (db.delete(
+          db.gasSwitches,
+        )..where((t) => t.id.equals(middle.id))).go();
+        await (db.delete(
+          db.diveProfileEvents,
+        )..where((t) => t.tankId.equals(middle.tankId))).go();
+        if (byPressure) {
+          await (db.update(db.tankPressureSeries)
+                ..where((t) => t.tankId.equals(last.tankId)))
+              .write(TankPressureSeriesCompanion(tankId: Value(middle.tankId)));
+        } else {
+          await (db.update(db.gasSwitches)..where((t) => t.id.equals(last.id)))
+              .write(GasSwitchesCompanion(tankId: Value(middle.tankId)));
+        }
+        return (mergedId, await service.separate(diveId: mergedId));
+      }
+
+      test('a later switch does not take the card a pressure series '
+          'already placed', () async {
+        final (kept, restored) = await separateThree(byPressure: false);
+
+        expect(await cardsOn(kept), isEmpty);
+        expect(await cardsOn(restored.first), [('c1', 1)]);
+        expect(await cardsOn(restored.last), isEmpty);
+      });
+
+      test('a cylinder two later dives breathed keeps its card on the first '
+          'of them', () async {
+        final (kept, restored) = await separateThree(byPressure: true);
+
+        expect(await cardsOn(kept), isEmpty);
+        expect(await cardsOn(restored.first), [('c1', 1)]);
+        expect(await cardsOn(restored.last), isEmpty);
+      });
     });
 
     test('an unattributed series takes the only source of its segment '

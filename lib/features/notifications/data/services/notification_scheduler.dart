@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/notification_service.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
@@ -119,8 +120,10 @@ class NotificationScheduler {
     for (final item in items) {
       // Gear that became a rental (issue #5838) has no clocks, so nothing
       // below would touch what was armed while it was the diver's. The
-      // change can arrive by sync, so the pass clears it.
-      if (item.isRental) {
+      // change can arrive by sync, so the pass clears it. So does gear
+      // retyped as a fill card (issue #6093); its expiry reminders are not
+      // in the ledger this clears.
+      if (item.isRental || item.type == EquipmentType.fillCard) {
         await _cancelPending(item.id, settings.serviceReminderDays);
         continue;
       }
@@ -425,7 +428,8 @@ class NotificationScheduler {
   }
 
   /// [_cancelForEquipment] when the ledger holds a reminder for the item,
-  /// and nothing otherwise: called for every rental on every pass.
+  /// and nothing otherwise: called for every rental and fill card on every
+  /// pass.
   Future<void> _cancelPending(String equipmentId, List<int> daysBefore) async {
     final recorded = await _scheduledNotificationRepository.getForEquipment(
       equipmentId,

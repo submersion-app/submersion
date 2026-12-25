@@ -574,7 +574,11 @@ class DiveUncombineService {
       // cylinder only this segment used hands its card over.
       final takesCard =
           tank.fillCardId != null &&
-          !sharedTankIds.contains(tank.id) &&
+          !allPressures.any(
+            (s) =>
+                s.tankId == tank.id &&
+                s.samples.any((p) => p.timestamp < segment.startSeconds),
+          ) &&
           !allEvents.any(
             (e) => e.tankId == tank.id && e.timestamp < segment.startSeconds,
           ) &&

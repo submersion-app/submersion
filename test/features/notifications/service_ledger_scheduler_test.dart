@@ -150,6 +150,23 @@ void main() {
     },
   );
 
+  test('scheduleAll cancels the service reminders of gear retyped as a fill '
+      'card (#6093)', () async {
+    final gear = await tankWithPendingReminders();
+    final fake = _FakeNotificationService();
+    final scheduler = NotificationScheduler(notificationService: fake);
+    await scheduler.scheduleAll(settings: const AppSettings());
+    expect(await db.select(db.scheduledNotifications).get(), hasLength(4));
+
+    await equipmentRepo.updateEquipment(
+      gear.copyWith(type: EquipmentType.fillCard),
+    );
+    await scheduler.scheduleAll(settings: const AppSettings());
+
+    expect(await db.select(db.scheduledNotifications).get(), isEmpty);
+    expect(fake.cancelled, hasLength(4));
+  });
+
   test(
     'updateForEquipment cancels a new rental\'s reminders and arms none',
     () async {
