@@ -45,13 +45,19 @@ class PlanResultsPane extends ConsumerWidget {
     return LayoutBuilder(
       builder: (context, constraints) => Column(
         children: [
-          // Large text stacks the summary's figures in rows. It scrolls past
-          // half the pane, so the results under it always keep some room.
+          // Large text stacks the summary's figures in rows, and a plan made
+          // from a logged dive adds a row for each of its cylinders. Together
+          // they scroll past half the pane, so the results keep the rest.
           ConstrainedBox(
             constraints: BoxConstraints(maxHeight: constraints.maxHeight / 2),
-            child: SingleChildScrollView(primary: false, child: summary),
+            child: SingleChildScrollView(
+              primary: false,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [summary, const PlanSourceDiveCompareStrip()],
+              ),
+            ),
           ),
-          const PlanSourceDiveCompareStrip(),
           Expanded(child: PlanResultsSheet(controller: controller)),
         ],
       ),
