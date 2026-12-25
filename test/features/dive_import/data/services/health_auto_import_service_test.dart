@@ -168,6 +168,26 @@ void main() {
     },
   );
 
+  test(
+    'a body-composition import failure does not block watch import',
+    () async {
+      health.workouts = [workout('w1', ten)];
+      final importer = _FailingBodyMeasurementImportService(
+        health,
+        DiverHealthMeasurementRepository(db),
+      );
+
+      final result = await service(
+        bodyMeasurementImporter: importer,
+        bodyCompositionDiverId: () => 'a',
+      ).run(now: now);
+
+      expect(result.newDiveIds, [
+        healthDiveId(diverId: 'a', workoutUuid: 'w1'),
+      ]);
+    },
+  );
+
   test('a bound diver who was deleted gets nothing read or written', () async {
     bound = 'deleted-diver';
     health.workouts = [workout('w1', ten)];
@@ -462,4 +482,19 @@ void main() {
     expect(health.fetches, 0);
     expect(result.newDiveIds, isEmpty);
   });
+}
+
+class _FailingBodyMeasurementImportService
+    extends HealthBodyMeasurementImportService {
+  _FailingBodyMeasurementImportService(
+    HealthImportService health,
+    DiverHealthMeasurementRepository measurements,
+  ) : super(health: health, measurements: measurements);
+
+  @override
+  Future<HealthBodyMeasurementImportResult> run({
+    required String diverId,
+    required DateTime start,
+    required DateTime end,
+  }) async => throw StateError('body measurement import failed');
 }

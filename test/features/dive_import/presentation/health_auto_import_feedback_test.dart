@@ -8,6 +8,7 @@ import 'package:submersion/features/dive_import/presentation/health_auto_import_
 import 'package:submersion/features/dive_import/presentation/providers/dive_health_metrics_providers.dart';
 import 'package:submersion/features/dive_import/presentation/providers/dive_import_providers.dart';
 import 'package:submersion/features/dive_import/domain/services/health_import_service.dart';
+import 'package:submersion/features/dive_import/presentation/providers/health_settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -104,6 +105,26 @@ void main() {
     addTearDown(container.dispose);
 
     expect(container.read(healthAutoImportServiceProvider), isNotNull);
+  });
+
+  testWidgets('wired service evaluates the selected body-composition diver', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
+    final container = ProviderContainer(
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        healthImportServiceProvider.overrideWithValue(_HealthStore()),
+        healthSettingsProvider.overrideWith(
+          (ref) =>
+              HealthSettingsNotifier(prefs, diverExists: (_) async => true),
+        ),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    await container.read(healthAutoImportServiceProvider)!.run();
   });
 
   group('after the import', () {

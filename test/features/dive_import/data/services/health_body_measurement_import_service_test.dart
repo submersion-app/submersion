@@ -67,6 +67,27 @@ void main() {
 
   tearDown(tearDownTestDatabase);
 
+  test('denied permission skips the Health read and reconciliation', () async {
+    health.status = HealthPermissionStatus.denied;
+
+    final result = await importer.run(
+      diverId: diverId,
+      start: measuredAt.subtract(const Duration(days: 1)),
+      end: measuredAt.add(const Duration(days: 1)),
+    );
+
+    expect(result.measurementCount, 0);
+    expect(result.authoritative, isFalse);
+    expect(result.permissionAmbiguous, isFalse);
+    expect(await repository.getForDiver(diverId), isEmpty);
+  });
+
+  test('an empty repository upsert is a no-op', () async {
+    await repository.upsertFromHealth(diverId: diverId, measurements: const []);
+
+    expect(await repository.getForDiver(diverId), isEmpty);
+  });
+
   test('upserts stable source ids without duplicating a retry', () async {
     health.measurements = [measurement('bodyMass:sample-1')];
 

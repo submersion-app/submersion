@@ -104,5 +104,18 @@ void main() {
     expect(health.hashCode, sameHealth.hashCode);
     expect(weight, sameWeight);
     expect(weight.hashCode, sameWeight.hashCode);
+
+    final cleared = weight.copyWith(
+      leanBodyMassKg: null,
+      sourceKind: null,
+      sourceId: null,
+      sourceName: null,
+      sourceDeviceId: null,
+      sourceUnit: null,
+      sourceMeasuredAt: null,
+    );
+    expect(cleared.leanBodyMassKg, isNull);
+    expect(cleared.sourceKind, isNull);
+    expect(cleared.sourceMeasuredAt, isNull);
   });
 }

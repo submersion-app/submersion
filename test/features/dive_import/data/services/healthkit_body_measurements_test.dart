@@ -121,4 +121,31 @@ void main() {
     );
     expect(requested, hasLength(4));
   });
+
+  test('body-composition permission failures are reported as false', () async {
+    when(health.configure()).thenThrow(StateError('HealthKit unavailable'));
+    expect(await service.requestBodyCompositionPermissions(), isFalse);
+
+    when(health.configure()).thenAnswer((_) async {});
+    when(
+      health.requestAuthorization(any, permissions: anyNamed('permissions')),
+    ).thenThrow(StateError('authorization failed'));
+    expect(await service.requestBodyCompositionPermissions(), isFalse);
+  });
+
+  test('unsupported platforms skip body-composition reads', () async {
+    final unsupported = HealthKitService(
+      health: health,
+      isPlatformSupported: false,
+    );
+
+    expect(
+      await unsupported.fetchBodyMeasurements(
+        start: DateTime.utc(2026),
+        end: DateTime.utc(2026, 1, 2),
+      ),
+      isEmpty,
+    );
+    expect(await unsupported.requestBodyCompositionPermissions(), isFalse);
+  });
 }
