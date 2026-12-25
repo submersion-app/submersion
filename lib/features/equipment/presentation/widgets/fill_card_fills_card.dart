@@ -124,12 +124,12 @@ class FillCardFillsCard extends ConsumerWidget {
       });
     }
 
-    final stepper = FillCountStepper(
+    return FillCountStepper(
       value: count,
       min: 0,
       onChanged: reason == null ? change : null,
+      disabledReason: reason,
     );
-    return reason == null ? stepper : Tooltip(message: reason, child: stepper);
   }
 }
 

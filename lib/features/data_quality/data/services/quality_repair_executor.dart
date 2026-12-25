@@ -20,6 +20,7 @@ import 'package:submersion/features/data_quality/domain/repairs/quality_repair_a
     show SwitchToAdd;
 import 'package:submersion/features/data_quality/domain/repairs/repair_predicates.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
+import 'package:submersion/features/dive_log/data/repositories/fill_card_links.dart';
 import 'package:submersion/features/dive_log/data/services/cylinder_hand_set_fields.dart';
 import 'package:submersion/features/dive_log/data/services/starter_cylinder_store.dart';
 import 'package:submersion/features/dive_log/data/services/hand_set_fields.dart';
@@ -870,6 +871,12 @@ class QualityRepairExecutor {
     await _finish(findingId, [keepDiveId, deleteDiveId]);
     return RepairResult.applied(() async {
       await _diveRepo.createDive(snapshot);
+      await restoreFillCardLinks(
+        _db,
+        SyncRepository(database: _db),
+        snapshot.tanks,
+        now: DateTime.now().millisecondsSinceEpoch,
+      );
       await _restoreDocuments(documents);
       _rescan([keepDiveId, deleteDiveId]);
     });

@@ -4,11 +4,13 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/data/visibility/visibility_filter.dart';
 import 'package:submersion/core/database/database.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart'
+    as domain;
 import 'package:submersion/features/dive_log/domain/services/fill_card_rules.dart';
 
-/// Decides which fill card links (issue #6093) a dive save may store. Checked before the tank
-/// rows are written, so a link to a card that is gone is dropped instead of
-/// failing the save on the foreign key.
+/// Decides which fill card links (issue #6093) a dive save may store.
+/// Checked before the tank rows are written, so a link to a card that is
+/// gone is dropped instead of failing the save on the foreign key.
 class FillCardLinkCheck {
   const FillCardLinkCheck({required this.existing, required this.visible});
 
@@ -55,6 +57,49 @@ Future<FillCardLinkCheck> loadFillCardLinkCheck(
     existing: existing,
     visible: existing.isEmpty ? existing : await cards(visibleOnly: true),
   );
+}
+
+/// Writes back the cards [tanks] named, after createDive stored them anew.
+///
+/// createDive takes every tank for a new one, whose card the diver must be
+/// able to see. A dive rebuilt from stored ones (combined, or brought back
+/// by an undo) had its fills already, so a card unshared since only has to
+/// exist, as for an edit ([FillCardLinkCheck.resolve]).
+Future<void> restoreFillCardLinks(
+  AppDatabase db,
+  SyncRepository sync,
+  Iterable<domain.DiveTank> tanks, {
+  required int now,
+}) async {
+  final linked = [
+    for (final tank in tanks)
+      if (tank.fillCardId != null && tank.role.isCylinder) tank,
+  ];
+  if (linked.isEmpty) return;
+  final check = await loadFillCardLinkCheck(db, diverId: null);
+  for (final tank in linked) {
+    final link = check.resolve(
+      cardId: tank.fillCardId,
+      fills: tank.fillCardFills,
+      stored: tank.fillCardId,
+    );
+    if (link.cardId == null) continue;
+    await (db.update(
+      db.diveTanks,
+    )..where((t) => t.id.equals(tank.id) & t.fillCardId.isNull())).write(
+      DiveTanksCompanion(
+        fillCardId: Value(link.cardId),
+        fillCardFills: Value(link.fills),
+        // Its own clock, beside the mark below (#2644).
+        hlc: Value(await sync.issueRowClock()),
+      ),
+    );
+    await sync.markRecordPending(
+      entityType: 'diveTanks',
+      recordId: tank.id,
+      localUpdatedAt: now,
+    );
+  }
 }
 
 /// The [FillCardLink] a tank row stores.

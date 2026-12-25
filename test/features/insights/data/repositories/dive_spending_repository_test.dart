@@ -186,6 +186,7 @@ void main() {
       await item('sold', price: 20, status: 'sold');
       await item('wanted', price: 40, status: 'wanted');
       await item('unpriced', price: null);
+      await item('free', price: 0);
       await item('theirs', price: 80, owner: 'd2');
       await item('reg', price: 500, type: 'regulator');
       // Shared with the diver: its owner paid for it.

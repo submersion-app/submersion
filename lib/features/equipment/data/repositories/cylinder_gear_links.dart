@@ -17,12 +17,13 @@ const _chunkSize = 240;
 /// cylinder's own item (`equipment_id`, written by the transmitter registry),
 /// the regulators it was breathed from (`regulator_equipment_id` and
 /// `extra_regulator_ids`) and the fill card it was filled from
-/// (`fill_card_id`, issue #6093), and stages each cleared tank for sync. A deleted
-/// first regulator hands its place to the next extra (issue #3375).
+/// (`fill_card_id`, issue #6093), and stages each cleared tank for sync. A
+/// deleted first regulator hands its place to the next extra (issue #3375).
 ///
 /// Call it inside the deleting transaction, before the items go. The schema
-/// sets the id links null on delete (v202, v210, v660), but that write reaches
-/// no peer and leaves a card's fill count behind, and the extras are a JSON list with no foreign key at all.
+/// sets the id links null on delete (v202, v210, v660), but that write
+/// reaches no peer and leaves a card's fill count behind, and the extras are
+/// a JSON list with no foreign key at all.
 /// `dive_tanks` has no `updated_at`; staging a tank stamps its `hlc`, and a
 /// pending tank is exported on its own
 /// (SyncDataSerializer.parentGatedChildEntities). The parent dive is

@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/features/dive_log/data/repositories/fill_card_links.dart';
 import 'package:submersion/features/marine_life/domain/entities/sighting_abundance.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
@@ -242,6 +243,7 @@ class DiveMergeService {
       // 1. Merged dive + entity-carried children (tanks, weights, custom
       //    fields, profile=[], equipment, tags, dive types).
       await _diveRepo.createDive(mergedDive);
+      await restoreFillCardLinks(_db, _sync, mergedDive.tanks, now: now);
 
       // 1b. Columns the domain Dive entity has no field for (computerId,
       //     importVersion, cnsStart/cnsEnd/otu) never travel through

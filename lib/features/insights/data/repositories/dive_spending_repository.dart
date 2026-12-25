@@ -109,7 +109,7 @@ class DiveSpendingRepository {
           'COALESCE(e.purchase_date, e.created_at) AS day, '
           'e.seller_dive_center_id AS dive_center_id, NULL AS trip_id '
           'FROM equipment e WHERE e.diver_id = ?1 AND e.type = ?2 '
-          "AND e.status <> 'wanted' AND e.purchase_price IS NOT NULL",
+          "AND e.status <> 'wanted' AND e.purchase_price > 0",
           variables: [id, Variable.withString(EquipmentType.fillCard.name)],
           readsFrom: {_db.equipment},
         )

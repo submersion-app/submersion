@@ -64,8 +64,8 @@ bool sameCylinderGas(GasMix a, GasMix b) {
 /// Whether [tank] is the form's starter cylinder exactly as [starter]
 /// builds it, never touched since: no value the diver set by hand, no
 /// computer reading (a source index, a transmitter, another computer that
-/// logged it), no name, gear, regulator, trip slot, fill card or passport, and every
-/// value the form's default.
+/// logged it), no name, gear, regulator, trip slot, fill card or passport,
+/// and every value the form's default.
 ///
 /// Its source does not count: a merge attributes a cylinder the diver added
 /// by hand to the dive's only source without the diver doing anything. A

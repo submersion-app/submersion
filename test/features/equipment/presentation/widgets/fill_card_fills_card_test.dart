@@ -202,6 +202,7 @@ void main() {
       );
       await pump(tester, fillCard(), unlocked: false);
       expect(plus().onPressed, isNull);
+      expect(plus().tooltip, 'Unlock to use this');
       await pump(tester, fillCard(), unlocked: true);
       expect(plus().onPressed, isNotNull);
     });

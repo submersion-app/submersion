@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/drift.dart' show Value;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -28,6 +30,12 @@ class _FakeNotificationService implements NotificationService {
   final passedStages = <String, Set<DocumentReminderStage>>{};
   Set<String> pending = {};
 
+  /// Schedules and cancels, in order.
+  final log = <String>[];
+
+  /// Holds the first cancel, after its pass has read the card.
+  Completer<void>? hold;
+
   @override
   Future<int> scheduleFillCardReminder({
     required String cardId,
@@ -36,6 +44,7 @@ class _FakeNotificationService implements NotificationService {
     required DocumentReminderStage stage,
     required DateTime scheduledDate,
   }) async {
+    log.add('schedule');
     scheduled.add((cardId: cardId, title: title, body: body, stage: stage));
     return 1;
   }
@@ -45,6 +54,10 @@ class _FakeNotificationService implements NotificationService {
     String cardId, {
     Map<DocumentReminderStage, DateTime> passed = const {},
   }) async {
+    final held = hold;
+    hold = null;
+    await held?.future;
+    log.add('cancel');
     cancelled.add(cardId);
     passedStages[cardId] = passed.keys.toSet();
   }
@@ -176,6 +189,43 @@ void main() {
       expect(service.scheduled, hasLength(2));
     },
   );
+
+  test('a pass overtaken by the last fill does not arm the card', () async {
+    await gear.createEquipment(fillCard(diverId: 'd1', expires: inDays(60)));
+    Future<void> pass(NotificationScheduler by) => by.updateFillCardReminders(
+      settings: const AppSettings(),
+      diverId: 'd1',
+    );
+    final hold = service.hold = Completer<void>();
+    final first = pass(scheduler);
+    await pumpEventQueue();
+    await useFills(8);
+    // The launch schedule and the listener hold schedulers of their own.
+    final second = pass(NotificationScheduler(notificationService: service));
+    await pumpEventQueue();
+    hold.complete();
+    await Future.wait([first, second]);
+
+    expect(service.log.last, 'cancel');
+  });
+
+  test('a pass that fails does not stop the next', () async {
+    await gear.createEquipment(fillCard(diverId: 'd1', expires: inDays(60)));
+    final hold = service.hold = Completer<void>();
+    final first = scheduler.updateFillCardReminders(
+      settings: const AppSettings(),
+      diverId: 'd1',
+    );
+    final failed = expectLater(first, throwsStateError);
+    await pumpEventQueue();
+    hold.completeError(StateError('no plugin'));
+    await failed;
+    await scheduler.updateFillCardReminders(
+      settings: const AppSettings(),
+      diverId: 'd1',
+    );
+    expect(service.scheduled, hasLength(2));
+  });
 
   test('a card deleted or retired elsewhere stops reminding', () async {
     await gear.createEquipment(

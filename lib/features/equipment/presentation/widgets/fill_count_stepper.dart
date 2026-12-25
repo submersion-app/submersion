@@ -11,6 +11,7 @@ class FillCountStepper extends StatelessWidget {
     required this.value,
     required this.min,
     required this.onChanged,
+    this.disabledReason,
   });
 
   final int value;
@@ -21,6 +22,10 @@ class FillCountStepper extends StatelessWidget {
   /// Null while the count cannot be changed.
   final ValueChanged<int>? onChanged;
 
+  /// Why the count cannot be changed, said by both buttons in place of what
+  /// they do.
+  final String? disabledReason;
+
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
@@ -30,7 +35,7 @@ class FillCountStepper extends StatelessWidget {
       children: [
         IconButton(
           icon: const Icon(Icons.remove_circle_outline),
-          tooltip: l10n.equipment_fillCard_removeFill,
+          tooltip: disabledReason ?? l10n.equipment_fillCard_removeFill,
           onPressed: onChanged != null && value > min
               ? () => onChanged(value - 1)
               : null,
@@ -45,7 +50,7 @@ class FillCountStepper extends StatelessWidget {
         ),
         IconButton(
           icon: const Icon(Icons.add_circle_outline),
-          tooltip: l10n.equipment_fillCard_addFill,
+          tooltip: disabledReason ?? l10n.equipment_fillCard_addFill,
           onPressed: onChanged == null ? null : () => onChanged(value + 1),
         ),
       ],
