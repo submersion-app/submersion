@@ -70,6 +70,9 @@ class PlanNumberField extends StatefulWidget {
   /// [onChanged]: the owner holds what the box shows and must not act on it
   /// while it is out of range. Text that is no number stays in the box too;
   /// see [PlanNumberFieldState.isUnreadable].
+  ///
+  /// Unless [allowEmpty], emptying the box reports the value from before the
+  /// edit rather than null, and leaving it puts that value back.
   final String? outOfRangeText;
 
   // Same box size as the planner altitude field. The unit sits outside
@@ -102,6 +105,11 @@ class PlanNumberFieldState extends State<PlanNumberField> {
   /// [commit], so a submit button has to check this before using the value.
   bool get isUnreadable => _unreadable;
 
+  /// The last value inside the band when an edit began. A refusing field
+  /// reports every digit, so by the time backspace has emptied the box its
+  /// owner holds a leftover "1" of 18; this is what an emptied box restores.
+  double? _beforeEdit;
+
   bool get _refusesOutOfRange => widget.outOfRangeText != null;
 
   String _seed(double value) => widget.isInteger
@@ -115,6 +123,7 @@ class PlanNumberFieldState extends State<PlanNumberField> {
       text: widget.value != null ? _seed(widget.value!) : '',
     );
     if (_refusesOutOfRange) _outOfRange = _holdsOutOfRange(_controller.text);
+    _rememberBeforeEdit();
     _focusNode = FocusNode()..addListener(_handleFocusChange);
   }
 
@@ -123,7 +132,7 @@ class PlanNumberFieldState extends State<PlanNumberField> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.value != widget.value) {
       final newText = widget.value != null ? _seed(widget.value!) : '';
-      if (_controller.text != newText) {
+      if (_controller.text != newText && !_alreadyReads(newText)) {
         _controller.text = newText;
         // The red border belonged to the text just replaced; a value from the
         // parent is one the plan holds. build() follows, so no setState.
@@ -161,6 +170,17 @@ class PlanNumberFieldState extends State<PlanNumberField> {
       (widget.min == null || value >= widget.min!) &&
       (widget.max == null || value <= widget.max!);
 
+  /// Whether a refusing field's text is the value [seeded] in another
+  /// spelling. It reports every number typed, so its owner answers "00" (100
+  /// on the way to 200) with 0: reseeding would take the caret mid-edit.
+  bool _alreadyReads(String seeded) {
+    if (!_refusesOutOfRange) return false;
+    // An empty box stands for the value and is refilled on commit.
+    if (_controller.text.trim().isEmpty) return true;
+    final typed = _parse(_controller.text);
+    return typed != null && _seed(typed) == seeded;
+  }
+
   /// Whether [text], or the held value an empty box stands for, is outside
   /// the band.
   bool _holdsOutOfRange(String text) {
@@ -178,9 +198,12 @@ class PlanNumberFieldState extends State<PlanNumberField> {
 
   void _onChanged(String text) {
     if (text.trim().isEmpty) {
-      _setOutOfRange(_refusesOutOfRange && _holdsOutOfRange(text));
+      final restored = _refusesOutOfRange && !widget.allowEmpty
+          ? _beforeEdit ?? widget.value
+          : null;
+      _setOutOfRange(restored != null && !_inRange(restored));
       _setUnreadable(false);
-      widget.onChanged(null);
+      widget.onChanged(restored);
       return;
     }
     final parsed = _parse(text);
@@ -199,7 +222,16 @@ class PlanNumberFieldState extends State<PlanNumberField> {
   }
 
   void _handleFocusChange() {
-    if (!_focusNode.hasFocus) commit();
+    if (_focusNode.hasFocus) {
+      _rememberBeforeEdit();
+    } else {
+      commit();
+    }
+  }
+
+  void _rememberBeforeEdit() {
+    final value = widget.value;
+    if (value != null && _inRange(value)) _beforeEdit = value;
   }
 
   /// Commits the box: out-of-range text settles on the nearest legal value,

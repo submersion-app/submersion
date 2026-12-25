@@ -176,6 +176,58 @@ void main() {
     expect(_createEnabled(tester), isTrue);
   });
 
+  // Deleting the 1 of 100 on the way to 200 leaves "00", which reads as 0.
+  testWidgets('a leading zero is left alone while the depth is being edited', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+    await tester.enterText(_field('Depth:'), '100');
+    await tester.pumpAndSettle();
+
+    tester.testTextInput.updateEditingValue(
+      const TextEditingValue(
+        text: '00',
+        selection: TextSelection.collapsed(offset: 0),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    final controller = tester.widget<TextField>(_field('Depth:')).controller!;
+    expect(controller.text, '00');
+    expect(controller.selection.baseOffset, 0);
+    expect(_hasError(tester, 'Depth:'), isTrue);
+  });
+
+  // Backspacing passes through "1" and "4", which are not what the diver
+  // wanted either: an emptied box stands for the value from before the edit.
+  testWidgets('a box emptied by backspace goes back to its earlier value', (
+    tester,
+  ) async {
+    await tester.pumpWidget(_harness());
+    await tester.pumpAndSettle();
+    final container = _container(tester);
+
+    for (final text in ['1', '']) {
+      await tester.enterText(_field('Depth:'), text);
+      await tester.pumpAndSettle();
+    }
+    expect(_hasError(tester, 'Depth:'), isFalse);
+    expect(find.text('Descent to 18.0m'), findsOneWidget);
+    for (final text in ['4', '']) {
+      await tester.enterText(_field('Time:'), text);
+      await tester.pumpAndSettle();
+    }
+    // Moving to the time box refilled the depth.
+    expect(_text(tester, 'Depth:'), '18');
+
+    await tester.tap(find.text('Create'));
+    await tester.pumpAndSettle();
+    final segments = container.read(divePlanNotifierProvider).segments;
+    expect(segments.single.targetDepth, 18);
+    expect(segments.single.durationSeconds, 45 * 60);
+  });
+
   testWidgets('a bottom time outside the band is refused, never clamped', (
     tester,
   ) async {
