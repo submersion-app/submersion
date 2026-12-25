@@ -21189,7 +21189,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gasCalculators_rmv_notCounted =>
-      'No se cuenta: falta el tamaño o una presión, o la presión no bajó.';
+      'No se cuenta: falta el tamaño o una presión, o la presión no ha bajado.';
 
   @override
   String get gasCalculators_rmv_rebreather =>
@@ -21197,7 +21197,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gasCalculators_rmv_hydrotank =>
-      'En esta inmersión se usó un Avelo Hydrotank. Su presión no muestra el gas usado, así que no hay RMV.';
+      'En esta inmersión se ha usado un Avelo Hydrotank. Su presión no muestra el gas usado, así que no hay RMV.';
 
   @override
   String get gasCalculators_rmv_incomplete =>

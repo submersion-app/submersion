@@ -21072,7 +21072,7 @@
   "info_calculators_bestMix_howToUse": "目標水深とモードを設定します。CCRでは、混合ガスをディリュエントとして使うかベイルアウトガスとして使うかを選びます。",
   "info_calculators_rmv_summary": "RMVは1分間に呼吸するガスの量です。水面の圧力に換算するので、水深の違うダイブを比べられます。",
   "info_calculators_rmv_howToUse": "記録したダイブを選ぶか、タンク、圧力、潜水時間、平均水深を入力します。落ち着いた普段どおりのダイブが計画に最も適した値になります。",
-  "info_unitConverter_rates_summary": "すでに分かっている呼吸量の単位を換算します。4つともすべて水面での値です。水深で読み取った圧力低下は、先に環境圧で割ってください。",
+  "info_unitConverter_rates_summary": "すでに分かっている呼吸量の単位を換算します。4つともすべて水面での値なので、水深で読み取った圧力低下は先に環境圧で割ってください。",
   "info_calculators_consumption_summary": "予定するダイブで、指定した水深、時間、呼吸量で使うガスの量です。",
   "info_calculators_consumption_howToUse": "水深、時間、呼吸量、タンクを入力します。",
   "info_calculators_rockBottom_summary": "2人のダイバーが最深点から1つの供給源で一緒に浮上するための、最小限のガスリザーブです。",

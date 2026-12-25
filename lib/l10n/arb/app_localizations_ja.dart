@@ -70326,7 +70326,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get info_unitConverter_rates_summary =>
-      'すでに分かっている呼吸量の単位を換算します。4つともすべて水面での値です。水深で読み取った圧力低下は、先に環境圧で割ってください。';
+      'すでに分かっている呼吸量の単位を換算します。4つともすべて水面での値なので、水深で読み取った圧力低下は先に環境圧で割ってください。';
 
   @override
   String get info_calculators_consumption_summary =>
