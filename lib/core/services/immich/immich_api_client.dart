@@ -238,11 +238,6 @@ class ImmichApiClient {
   Future<({Stream<List<int>> bytes, int? length, String? type})>
   playbackDownload(String id) => _stream(playbackUri(id));
 
-  /// The file at [originalUri], as [playbackDownload] gives the smaller
-  /// copy. Needs `asset.download`.
-  Future<({Stream<List<int>> bytes, int? length, String? type})>
-  originalDownload(String id) => _stream(originalUri(id));
-
   Future<({Stream<List<int>> bytes, int? length, String? type})> _stream(
     Uri uri,
   ) async {

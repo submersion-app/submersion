@@ -1,9 +1,12 @@
 import 'dart:async';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/media/data/services/cancellable_transfer.dart';
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 
 final _log = LoggerService.forClass(ScanVideoDownloads);
@@ -40,11 +43,18 @@ const _extensionOfType = {
 /// tidy) is cleared before the first download. How far a download has got
 /// is told through [progressOf] and [changes].
 ///
+/// The original of a video (issue #6158) is kept apart from its smaller
+/// copy, so neither ever answers for the other. One stays at a time, as it
+/// can be several GB, with any that [inUse] says still wait for their scan.
+///
 /// The folder is [root]'s answer, asked when the first download starts, so
 /// nothing is looked up for a scan that downloads nothing.
 class ScanVideoDownloads {
-  ScanVideoDownloads({required Future<String> Function() root, this.kept = 2})
-    : _rootOf = root;
+  ScanVideoDownloads({
+    required Future<String> Function() root,
+    this.kept = 2,
+    this.inUse,
+  }) : _rootOf = root;
 
   final Future<String> Function() _rootOf;
 
@@ -52,8 +62,19 @@ class ScanVideoDownloads {
   /// download asks again.
   String? _root;
 
-  /// How many downloaded videos stay at a time.
+  /// How many smaller copies stay at a time.
   final int kept;
+
+  /// Whether the original of a media id is still to be scanned, so it is
+  /// not removed to make room.
+  bool Function(String mediaId)? inUse;
+
+  /// How many originals stay besides those [inUse].
+  static const _keptOriginals = 1;
+
+  static const _originalPrefix = 'original:';
+
+  static String _originalKey(String mediaId) => '$_originalPrefix$mediaId';
 
   /// The videos here, least recently used first.
   final _files = <({String key, String path})>[];
@@ -61,8 +82,8 @@ class ScanVideoDownloads {
   /// Downloads under way, by key, so chunks asking at once share one.
   final _pending = <String, Future<String?>>{};
 
-  /// How far each download under way has got, 0 to 1, by key.
-  final _progress = <String, double>{};
+  /// The downloads under way, by key.
+  final _transfers = <String, CancellableTransfer>{};
 
   /// Keys whose last download failed.
   final _failed = <String>{};
@@ -77,7 +98,11 @@ class ScanVideoDownloads {
 
   /// How far the download of [key] has got, 0 to 1. Null when none is under
   /// way, or the server did not say how big the video is.
-  double? progressOf(String key) => _progress[key];
+  double? progressOf(String key) => _transfers[key]?.progress;
+
+  /// As [progressOf], for the original of [mediaId].
+  double? originalProgressOf(String mediaId) =>
+      progressOf(_originalKey(mediaId));
 
   /// Whether the last download of [key] failed, so a scan of it read no
   /// file. Cleared by the next download that succeeds.
@@ -98,22 +123,58 @@ class ScanVideoDownloads {
     return read(path);
   };
 
+  /// The original of [mediaId], fetched from [open] unless it is here;
+  /// null when it could not be fetched, or was cancelled.
+  Future<String?> fetchOriginal(
+    String mediaId,
+    Future<ScanVideoSource> Function() open, {
+    String extension = '.mp4',
+  }) => _fileFor(_originalKey(mediaId), open, extension);
+
+  /// Where the original of [mediaId] is, when it is here; fetches nothing.
+  String? originalPathOf(String mediaId) => _here(_originalKey(mediaId));
+
+  /// Ends the download of [mediaId]'s [version] at once: whoever waits on
+  /// it gets null, and its partial file goes. Returns whether there was
+  /// one.
+  bool cancel(String mediaId, {required VideoVersion version}) {
+    final transfer =
+        _transfers[version == VideoVersion.original
+            ? _originalKey(mediaId)
+            : mediaId];
+    if (transfer == null || transfer.cancelled) return false;
+    transfer.cancel();
+    return true;
+  }
+
+  /// Removes what no longer has a reason to stay, such as an original that
+  /// has been scanned since a newer one arrived.
+  Future<void> trim() => _evict();
+
+  /// The file of [key] when it is here, now the last to go.
+  String? _here(String key) {
+    final at = _files.indexWhere((f) => f.key == key);
+    if (at < 0) return null;
+    final file = _files.removeAt(at);
+    if (!File(file.path).existsSync()) return null;
+    _files.add(file);
+    return file.path;
+  }
+
   Future<String?> _fileFor(
     String key,
     Future<ScanVideoSource> Function() open,
     String extension,
   ) async {
-    final at = _files.indexWhere((f) => f.key == key);
-    if (at >= 0) {
-      final file = _files.removeAt(at);
-      if (File(file.path).existsSync()) {
-        // Used now: the last to go.
-        _files.add(file);
-        return file.path;
-      }
-    }
+    if (_here(key) case final here?) return here;
     final pending = _pending[key];
-    if (pending != null) return pending;
+    if (pending != null) {
+      if (!(_transfers[key]?.cancelled ?? false)) return pending;
+      // Cancelled and still tidying up: its partial file has to be gone
+      // before a new download writes one under the same name.
+      await pending;
+      return _fileFor(key, open, extension);
+    }
     final download = _download(key, open, extension);
     _pending[key] = download;
     try {
@@ -130,6 +191,7 @@ class ScanVideoDownloads {
   ) async {
     final name = key.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
     File? part;
+    final transfer = _transfers[key] = CancellableTransfer(onProgress: _tell);
     // This attempt answers for itself: an earlier failure no longer counts.
     _failed.remove(key);
     try {
@@ -137,33 +199,21 @@ class ScanVideoDownloads {
       part = File(p.join(root, '$name.part'));
       await (_swept ??= _sweep(root));
       await Directory(root).create(recursive: true);
-      final source = await open();
-      final length = source.length;
+      final source = await transfer.race(
+        open().then((source) {
+          // Answered after a cancel: nobody reads it, so the connection is
+          // let go here.
+          if (transfer.cancelled) {
+            unawaited(source.bytes.listen(null).cancel());
+          }
+          return source;
+        }),
+      );
       final sink = part.openWrite();
       try {
-        if (length == null || length <= 0) {
-          await sink.addStream(source.bytes);
-        } else {
-          var received = 0;
-          var told = -1;
-          void tell() {
-            final fraction = (received / length).clamp(0.0, 1.0);
-            final percent = (fraction * 100).floor();
-            if (percent == told) return;
-            told = percent;
-            _progress[key] = fraction;
-            _tell();
-          }
-
-          tell();
-          await sink.addStream(
-            source.bytes.map((piece) {
-              received += piece.length;
-              tell();
-              return piece;
-            }),
-          );
-        }
+        await sink.addStream(
+          transfer.follow(source.bytes, length: source.length),
+        );
       } finally {
         await sink.close();
       }
@@ -177,10 +227,14 @@ class ScanVideoDownloads {
       await _evict();
       return path;
     } on Object catch (e) {
-      // Names neither the server nor the key: the error says only what
-      // went wrong.
-      _log.warning('Could not download a video to scan: $e');
-      _failed.add(key);
+      if (e is TransferCancelled) {
+        _log.debug('A download of a video to scan was cancelled');
+      } else {
+        // Names neither the server nor the key: the error says only what
+        // went wrong.
+        _log.warning('Could not download a video to scan: $e');
+        _failed.add(key);
+      }
       try {
         if (part != null && await part.exists()) await part.delete();
       } on Object {
@@ -188,7 +242,8 @@ class ScanVideoDownloads {
       }
       return null;
     } finally {
-      if (_progress.remove(key) != null) _tell();
+      _transfers.remove(key);
+      if (transfer.progress != null) _tell();
     }
   }
 
@@ -199,12 +254,26 @@ class ScanVideoDownloads {
     return _extensionOfType[bare] ?? named;
   }
 
-  /// Removes the least recently used videos past [kept].
+  /// Removes the least recently used smaller copies past [kept], and the
+  /// originals past [_keptOriginals] that no scan waits for.
   Future<void> _evict() async {
-    while (_files.length > kept) {
-      final oldest = _files.removeAt(0);
+    bool isOriginal(({String key, String path}) file) =>
+        file.key.startsWith(_originalPrefix);
+    bool waited(({String key, String path}) file) =>
+        inUse?.call(file.key.substring(_originalPrefix.length)) ?? false;
+    final copies = _files.where((f) => !isOriginal(f)).toList();
+    final originals = _files.where(isOriginal).toList();
+    final gone = [
+      ...copies.take(math.max(0, copies.length - kept)),
+      // The newest stays whether or not its scan has been asked for yet.
+      ...originals
+          .take(math.max(0, originals.length - _keptOriginals))
+          .where((f) => !waited(f)),
+    ];
+    for (final file in gone) {
+      _files.remove(file);
       try {
-        await File(oldest.path).delete();
+        await File(file.path).delete();
       } on FileSystemException {
         // Already gone.
       }
@@ -230,7 +299,9 @@ class ScanVideoDownloads {
   /// Removes every video downloaded here.
   Future<void> dispose() async {
     _files.clear();
-    _progress.clear();
+    for (final transfer in _transfers.values) {
+      transfer.cancel();
+    }
     _failed.clear();
     await _changes.close();
     // A folder never looked up holds nothing of this run's.

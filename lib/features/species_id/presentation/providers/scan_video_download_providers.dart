@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:http/http.dart' as http;
 import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/platform/device_capabilities.dart';
@@ -8,6 +9,7 @@ import 'package:submersion/core/services/storage/cache_location.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
 import 'package:submersion/features/species_id/data/services/scan_video_downloads.dart';
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 
@@ -39,6 +41,39 @@ bool immichVideoScannable(WidgetRef ref, MediaItem item) =>
             ?.contains(item.connectorAccountId) ??
         false);
 
+/// The extension a scan's download of [item] is named with, unless the
+/// server says what it sent.
+String scanVideoExtension(MediaItem item) {
+  final named = p.extension(item.originalFilename ?? '').toLowerCase();
+  return named.isEmpty ? '.mp4' : named;
+}
+
+/// How long a download may go without sending before it counts as failed.
+const _stallTimeout = Duration(seconds: 60);
+
+/// The original of [video] to download for a scan (issue #6158), from
+/// either kind of server. Throws when the server refuses it, or answers
+/// with an error page in place of a video.
+Future<ScanVideoSource> originalSourceOf(ServerVideo video) async {
+  final request = http.Request('GET', video.original)
+    ..headers.addAll(await video.headersFor(video.original));
+  final response = await video.client.send(request).timeout(_stallTimeout);
+  final type = response.headers['content-type'];
+  if (response.statusCode < 200 ||
+      response.statusCode >= 300 ||
+      (type != null && (type.contains('json') || type.contains('html')))) {
+    // Unread, the answer would hold its connection.
+    unawaited(response.stream.listen(null).cancel());
+    // Without the address, which on a share carries what opens it.
+    throw http.ClientException('No video: HTTP ${response.statusCode}, $type');
+  }
+  return (
+    bytes: response.stream.timeout(_stallTimeout),
+    length: response.contentLength,
+    type: type,
+  );
+}
+
 /// The reader a scan of [item] reads when it is an Immich video: Immich's
 /// playback copy (its encoded video when it made one, else the original),
 /// downloaded on the first read and kept for every chunk. Null for any
@@ -47,30 +82,16 @@ Future<VideoFileReader?> immichScanVideoReaderOf(
   Ref ref,
   MediaItem item,
 ) async {
-  final assetId = item.remoteAssetId;
-  if (!item.isVideo ||
-      item.sourceType != MediaSourceType.serviceConnector ||
-      assetId == null ||
-      ref.read(deviceCapabilitiesProvider).isBrowser) {
-    return null;
-  }
-  final account = immichAccountOf(
-    await ref.read(immichAccountsProvider.future),
-    item,
-  );
-  if (account == null) return null;
-  final client = await ref
-      .read(immichAccountAdapterProvider)
-      .clientFor(account);
-  if (client == null) return null;
-  final named = p.extension(item.originalFilename ?? '').toLowerCase();
+  final video = await immichVideoOf(ref, item);
+  if (video == null) return null;
+  final (:client, :assetId) = video;
   // Keyed by the media row, which the labels read the progress by.
   return ref
       .read(scanVideoDownloadsProvider)
       .readerFor(
         item.id,
         () => client.playbackDownload(assetId),
-        extension: named.isEmpty ? '.mp4' : named,
+        extension: scanVideoExtension(item),
       );
 }
 

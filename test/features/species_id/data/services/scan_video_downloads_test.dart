@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/species_id/data/services/scan_video_downloads.dart';
 
 /// A video kept on a server (an Immich one) is scanned from a file here,
@@ -322,6 +323,126 @@ void main() {
       await found.dispose();
 
       expect(lookups, 0);
+    });
+  });
+
+  group('an original (issue #6158)', () {
+    late Set<String> inUse;
+
+    setUp(() {
+      inUse = {};
+      downloads = ScanVideoDownloads(
+        root: () async => p.join(root.path, 'videos'),
+        inUse: inUse.contains,
+      );
+    });
+
+    Future<String?> original(String id, [List<int> bytes = const [7, 8, 9]]) =>
+        downloads.fetchOriginal(id, server('original $id', bytes));
+
+    Future<String?> smaller(String id) =>
+        downloads.readerFor(id, server(id, [1, 2, 3]))((path) async => path);
+
+    List<String> parts() => [
+      for (final e in Directory(p.join(root.path, 'videos')).listSync())
+        if (e.path.endsWith('.part')) e.path,
+    ];
+
+    test('is never answered with the smaller copy, nor the reverse', () async {
+      final copy = await smaller('a1');
+      final whole = await original('a1');
+      expect(File(copy!).readAsBytesSync(), [1, 2, 3]);
+      expect(File(whole!).readAsBytesSync(), [7, 8, 9]);
+      expect(await smaller('a1'), copy);
+      expect(downloads.originalPathOf('a1'), whole);
+      expect(opened, ['a1', 'original a1']);
+    });
+
+    test('stays beside two smaller copies, one at a time', () async {
+      final a = await smaller('a1');
+      final b = await smaller('b2');
+      final first = await original('a1');
+      expect(File(a!).existsSync(), isTrue);
+      expect(File(b!).existsSync(), isTrue);
+
+      final second = await original('b2');
+      expect(File(first!).existsSync(), isFalse);
+      expect(downloads.originalPathOf('a1'), isNull);
+      expect(downloads.originalPathOf('b2'), second);
+      expect(File(a).existsSync(), isTrue);
+    });
+
+    test('waiting for its scan is not removed to make room', () async {
+      inUse.add('a1');
+      final first = await original('a1');
+      await original('b2');
+      expect(File(first!).existsSync(), isTrue);
+
+      inUse.clear();
+      await downloads.trim();
+      expect(File(first).existsSync(), isFalse);
+      expect(downloads.originalPathOf('b2'), isNotNull);
+    });
+
+    test('tells how far it has got, apart from the smaller copy', () async {
+      final body = StreamController<List<int>>();
+      final fetched = downloads.fetchOriginal(
+        'a1',
+        () async => (bytes: body.stream, length: 4, type: null),
+      );
+      final half = downloads.changes.firstWhere(
+        (_) => downloads.originalProgressOf('a1') == 0.5,
+      );
+      body.add([1, 2]);
+      await half;
+      expect(downloads.progressOf('a1'), isNull);
+      body.add([3, 4]);
+      unawaited(body.close());
+      expect(await fetched, isNotNull);
+      expect(downloads.originalProgressOf('a1'), isNull);
+    });
+
+    for (final version in VideoVersion.values) {
+      test('cancelled part way, the ${version.name} one leaves nothing '
+          'behind, and can be asked for again', () async {
+        final body = StreamController<List<int>>();
+        addTearDown(() => unawaited(body.close()));
+        Future<ScanVideoSource> stuck() async {
+          opened.add('stuck');
+          return (bytes: body.stream, length: 4, type: null);
+        }
+
+        final fetched = version == VideoVersion.original
+            ? downloads.fetchOriginal('a1', stuck)
+            : downloads.readerFor('a1', stuck)((path) async => path);
+        while (!body.hasListener) {
+          await Future<void>.delayed(const Duration(milliseconds: 1));
+        }
+        body.add([1, 2]);
+        await pumpEventQueue();
+        expect(downloads.cancel('a1', version: version), isTrue);
+        // Asked again before the cancelled one has tidied up.
+        final again = version == VideoVersion.original
+            ? original('a1')
+            : smaller('a1');
+        expect(await fetched, isNull);
+        expect(await again, isNotNull);
+        expect(parts(), isEmpty);
+        // The diver stopped it: that is no failure to tell of.
+        expect(downloads.failedLast('a1'), isFalse);
+        expect(downloads.cancel('a1', version: version), isFalse);
+      });
+    }
+
+    test('that cannot be written gives null and keeps what is here', () async {
+      final kept = await original('a1');
+      // Nothing can be written under a name a folder already has.
+      Directory(
+        p.join(root.path, 'videos', 'original_b2.part'),
+      ).createSync(recursive: true);
+      expect(await original('b2'), isNull);
+      expect(File(kept!).existsSync(), isTrue);
+      expect(downloads.originalPathOf('b2'), isNull);
     });
   });
 
