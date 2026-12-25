@@ -21527,6 +21527,97 @@ class AppLocalizationsNl extends AppLocalizations {
   String get marineLife_speciesPage_manageCatalogTooltip => 'Catalogus beheren';
 
   @override
+  String get marineLife_coverFolder_title => 'Omslagen uit een map';
+
+  @override
+  String marineLife_coverFolder_ready(int count) {
+    return 'Klaar om in te stellen ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_covered(int count) {
+    return 'Hebben al een foto ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_unmatched(int count) {
+    return 'Geen soort gevonden ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_set(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count omslagen instellen',
+      one: '$count omslag instellen',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_setting(int done, int total) {
+    return '$done van $total ingesteld';
+  }
+
+  @override
+  String marineLife_coverFolder_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count omslagen ingesteld',
+      one: '$count omslag ingesteld',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count bestanden konden niet worden gebruikt',
+      one: '$count bestand kon niet worden gebruikt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_coverFolder_missing =>
+      'Het bestand kon niet worden geopend';
+
+  @override
+  String get marineLife_coverFolder_refused =>
+      'De omslag kon niet worden ingesteld';
+
+  @override
+  String get marineLife_coverFolder_noPhotos => 'Geen foto\'s in deze map';
+
+  @override
+  String get marineLife_coverFolder_unreadable =>
+      'Deze map kon niet worden gelezen';
+
+  @override
+  String get marineLife_coverFolder_noMatch =>
+      'Geen bestandsnaam bevat de wetenschappelijke naam van een soort';
+
+  @override
+  String get marineLife_coverFolder_rule =>
+      'Zet de wetenschappelijke naam in de bestandsnaam, bijvoorbeeld Octopus vulgaris.jpg';
+
+  @override
+  String get marineLife_coverFolder_choose => 'Een map kiezen';
+
+  @override
+  String get marineLife_coverFolder_another => 'Een andere map kiezen';
+
+  @override
+  String get marineLife_coverFolder_current => 'Huidige foto';
+
+  @override
+  String get marineLife_coverFolder_replacement => 'Nieuwe foto';
+
+  @override
   String get marineLife_speciesPage_sortTooltip => 'Sorteren';
 
   @override

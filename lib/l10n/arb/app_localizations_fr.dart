@@ -21697,6 +21697,97 @@ class AppLocalizationsFr extends AppLocalizations {
       'Gérer le catalogue';
 
   @override
+  String get marineLife_coverFolder_title => 'Couvertures depuis un dossier';
+
+  @override
+  String marineLife_coverFolder_ready(int count) {
+    return 'Prêtes à définir ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_covered(int count) {
+    return 'Ont déjà une image ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_unmatched(int count) {
+    return 'Aucune espèce correspondante ($count)';
+  }
+
+  @override
+  String marineLife_coverFolder_set(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Définir $count couvertures',
+      one: 'Définir $count couverture',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_setting(int done, int total) {
+    return 'Définition de $done sur $total';
+  }
+
+  @override
+  String marineLife_coverFolder_done(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count couvertures définies',
+      one: '$count couverture définie',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String marineLife_coverFolder_failed(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fichiers n\'ont pas pu être utilisés',
+      one: '$count fichier n\'a pas pu être utilisé',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_coverFolder_missing =>
+      'Le fichier n\'a pas pu être ouvert';
+
+  @override
+  String get marineLife_coverFolder_refused =>
+      'La couverture n\'a pas pu être définie';
+
+  @override
+  String get marineLife_coverFolder_noPhotos => 'Aucune photo dans ce dossier';
+
+  @override
+  String get marineLife_coverFolder_unreadable =>
+      'Ce dossier n\'a pas pu être lu';
+
+  @override
+  String get marineLife_coverFolder_noMatch =>
+      'Aucun nom de fichier ne contient le nom scientifique d\'une espèce';
+
+  @override
+  String get marineLife_coverFolder_rule =>
+      'Mettez le nom scientifique dans le nom du fichier, par exemple Octopus vulgaris.jpg';
+
+  @override
+  String get marineLife_coverFolder_choose => 'Choisir un dossier';
+
+  @override
+  String get marineLife_coverFolder_another => 'Choisir un autre dossier';
+
+  @override
+  String get marineLife_coverFolder_current => 'Image actuelle';
+
+  @override
+  String get marineLife_coverFolder_replacement => 'Nouvelle image';
+
+  @override
   String get marineLife_speciesPage_sortTooltip => 'Trier';
 
   @override

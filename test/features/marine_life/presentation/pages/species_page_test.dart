@@ -5,6 +5,9 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:go_router/go_router.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
+import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
+import 'package:submersion/features/marine_life/presentation/helpers/species_cover_folder_picker.dart';
 import 'package:submersion/features/query/presentation/providers/entity_search_providers.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/marine_life/domain/entities/seen_species.dart';
@@ -97,6 +100,11 @@ GoRouter _router() => GoRouter(
           path: 'practice',
           builder: (context, state) =>
               const Scaffold(body: Text('PRACTICE PAGE')),
+        ),
+        GoRoute(
+          path: 'covers-from-folder',
+          builder: (context, state) =>
+              Scaffold(body: Text('COVERS ${state.extra}')),
         ),
         GoRoute(
           path: ':speciesId',
@@ -543,6 +551,84 @@ void main() {
     await tester.tap(find.byKey(const ValueKey('species_practice')));
     await tester.pumpAndSettle();
     expect(find.text('PRACTICE PAGE'), findsOneWidget);
+  });
+
+  // Covers from a folder (issue #5694).
+  group('covers from a folder', () {
+    const key = ValueKey('species_covers_from_folder');
+    const desktops = TargetPlatformVariant({
+      TargetPlatform.macOS,
+      TargetPlatform.windows,
+      TargetPlatform.linux,
+    });
+
+    Future<void> open(
+      WidgetTester tester, {
+      required Future<String?> Function() pick,
+    }) async {
+      await _pumpPage(
+        tester,
+        [_whaleShark],
+        extra: [speciesCoverFolderPickerProvider.overrideWithValue(pick)],
+      );
+      await openMenu(tester);
+    }
+
+    testWidgets('opens the review of the chosen folder', (tester) async {
+      await open(tester, pick: () async => 'my pictures');
+      expect(find.text('Covers from a folder'), findsOneWidget);
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+      expect(find.text('COVERS my pictures'), findsOneWidget);
+    }, variant: desktops);
+
+    testWidgets('cancelling the folder dialog stays here', (tester) async {
+      await open(tester, pick: () async => null);
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('COVERS'), findsNothing);
+      expect(find.text('Whale Shark'), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+    testWidgets(
+      'is not offered on a phone',
+      (tester) async {
+        await open(tester, pick: () async => 'x');
+        expect(find.byKey(key), findsNothing);
+        expect(find.byKey(const ValueKey('manage_catalog')), findsOneWidget);
+      },
+      variant: const TargetPlatformVariant({
+        TargetPlatform.android,
+        TargetPlatform.iOS,
+      }),
+    );
+
+    testWidgets('is not offered in a view-only browser', (tester) async {
+      ViewOnlyMode.instance.debugActive = true;
+      addTearDown(() => ViewOnlyMode.instance.debugActive = false);
+      await open(tester, pick: () async => 'x');
+      expect(find.byKey(key), findsNothing);
+      expect(find.byKey(const ValueKey('species_map')), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
+
+    testWidgets('demo mode explains itself and opens no dialog', (
+      tester,
+    ) async {
+      DemoModeGate.instance.markActive(true);
+      addTearDown(() => DemoModeGate.instance.markActive(false));
+      var asked = false;
+      await open(
+        tester,
+        pick: () async {
+          asked = true;
+          return 'x';
+        },
+      );
+      await tester.tap(find.byKey(key));
+      await tester.pumpAndSettle();
+      expect(asked, isFalse);
+      expect(find.byType(SnackBar), findsOneWidget);
+    }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
   });
 
   testWidgets('the review banner is one slim line', (tester) async {
