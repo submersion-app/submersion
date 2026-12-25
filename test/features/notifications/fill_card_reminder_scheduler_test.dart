@@ -9,6 +9,7 @@ import 'package:submersion/core/database/database.dart'
 import 'package:submersion/core/services/notification_service.dart';
 import 'package:submersion/features/documents/domain/document_reminder_plan.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/notifications/data/services/notification_scheduler.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
@@ -257,6 +258,65 @@ void main() {
     );
     expect(service.scheduled, isEmpty);
     expect(service.cancelled, isEmpty);
+  });
+
+  group('another profile\'s card with nothing left to remind of', () {
+    /// A pass for d1 over d2's [card], shared with d1 and armed on this
+    /// device, after d1 took [fills] from it.
+    Future<void> passOver(
+      EquipmentItem card, {
+      int fills = 0,
+      AppSettings settings = const AppSettings(),
+    }) async {
+      await gear.createEquipment(card);
+      await db.customStatement(
+        'INSERT INTO equipment_shares (id, equipment_id, diver_id, '
+        "created_at) VALUES ('s', 'c1', 'd1', 0)",
+      );
+      if (fills > 0) await useFills(fills);
+      service.pending = {'c1'};
+      await scheduler.updateFillCardReminders(
+        settings: settings,
+        diverId: 'd1',
+      );
+      expect(service.scheduled, isEmpty);
+    }
+
+    for (final (what, card, fills) in [
+      ('used up', fillCard(diverId: 'd2', expires: inDays(60)), 8),
+      (
+        'retired',
+        fillCard(
+          diverId: 'd2',
+          expires: inDays(60),
+          status: EquipmentStatus.retired,
+        ),
+        0,
+      ),
+      ('without an expiry', fillCard(diverId: 'd2'), 0),
+      (
+        'no longer a fill card',
+        fillCard(
+          diverId: 'd2',
+          expires: inDays(60),
+        ).copyWith(type: EquipmentType.other),
+        0,
+      ),
+    ]) {
+      test('$what is cancelled', () async {
+        await passOver(card, fills: fills);
+        expect(service.cancelled, ['c1']);
+      });
+    }
+
+    test('one still in use is left to its owner\'s settings', () async {
+      await passOver(
+        fillCard(diverId: 'd2', expires: inDays(60)),
+        fills: 3,
+        settings: const AppSettings(notificationsEnabled: false),
+      );
+      expect(service.cancelled, isEmpty);
+    });
   });
 
   test('with reminders off, what was armed is cancelled', () async {

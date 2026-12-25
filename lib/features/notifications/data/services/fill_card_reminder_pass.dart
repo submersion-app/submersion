@@ -31,8 +31,10 @@ class FillCardReminderPass {
   static Future<void>? _underWay;
 
   /// Arms the reminders of the cards [diverId] owns, and cancels those of
-  /// cards gone, retired or used up since, here or on another device. A card
-  /// shared with the diver reminds its owner, on the owner's device.
+  /// cards gone, retired or used up since, here or on another device,
+  /// whoever owns them: a diver can take the last fill of a card shared with
+  /// them. While it has fills left, such a card reminds its owner, by the
+  /// owner's settings.
   Future<void> run({
     required AppSettings settings,
     required String? diverId,
@@ -83,11 +85,19 @@ class FillCardReminderPass {
     final now = DateTime.now();
     final l10n = l10nForLocaleTag(settings.locale);
     for (final card in cards.values) {
-      final owner = card.diverId;
-      if (owner != null && diverId != null && owner != diverId) continue;
       final usage = FillCardUsage.of(card, usedOnDives: used[card.id] ?? 0);
-      final reminders = settings.notificationsEnabled && card.isFillCard
+      final calledFor = card.isFillCard
           ? fillCardReminders(card, usage, settings.reminderTime)
+          : const <DocumentReminder>[];
+      final owner = card.diverId;
+      if (owner != null && diverId != null && owner != diverId) {
+        if (calledFor.isEmpty) {
+          await _notifications.cancelFillCardReminders(card.id);
+        }
+        continue;
+      }
+      final reminders = settings.notificationsEnabled
+          ? calledFor
           : const <DocumentReminder>[];
       await _notifications.cancelFillCardReminders(
         card.id,
