@@ -48,9 +48,18 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'photo_front': 'Front of cert card (BLOB)',
     'photo_front_path': 'Front of cert card (deprecated, kept for migration)',
   },
+  'chart_presets': {
+    'sort_order': 'The preset\'s place in the diver\'s list, which is also the order rules are tried in',
+  },
   'checklist_template_items': {
     'due_offset_days': 'Days before trip start the item is due (14 = "two weeks out")',
     'section_id': 'The section this item is grouped under, if any',
+  },
+  'course_instructors': {
+    'buddy_id': 'The buddy picked',
+    'name': 'The name written down, the snapshot that survives a buddy delete',
+    'number': 'The instructor\'s certification number',
+    'role': 'A CourseInstructorRole name: instructor, assistantInstructor or diveMaster',
   },
   'course_requirements': {
     'completed_at': 'Unix ms, checklist',
@@ -108,10 +117,12 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'unit': 'What amount is charged per, by `PriceUnit` name: perDive, perDay, perFill or each',
   },
   'dive_centers': {
+    'affiliation_numbers': 'the number each agency gives the center, a JSON object from a name in affiliations to its number',
     'affiliations': 'PADI, SSI, etc. comma-separated',
     'fill_opens_at': 'fill hours for the trip fill forecast, minutes after local midnight',
     'is_permanently_closed': 'the center is out of business',
     'logo': 'logo, a 512x512 square JPEG produced by `lib/core/services/images/profile_photo_codec.dart`',
+    'opening_hours': 'when the center is open, as versioned JSON (OpeningHours, issue #4667)',
     'prices_as_of': 'when the diver last checked the centre\'s price list, epoch ms',
     'stamp_svg': 'the center\'s stamp, a one-colour SVG document written by the stamp vectorizer, at most 64 KB',
     'state_province': 'State, province, or region',
@@ -846,6 +857,7 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
   },
   'species': {
     'category': 'fish, coral, mammal, etc.',
+    'is_group': 'the entry stands for a kind of animal ("Turtle") rather than one species',
     'taxonomy_class': 'e.g. Actinopterygii',
   },
   'tags': {

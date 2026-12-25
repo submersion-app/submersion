@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_enum_labels_settings.dart';
+import 'package:submersion/features/settings/presentation/conflicts/catalogue/conflict_field_catalogue.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_field.dart';
 import 'package:submersion/features/settings/presentation/conflicts/conflict_field_format.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -411,6 +412,34 @@ void main() {
         fmt(units, FieldKind.openingHours, 'not json'),
         l10n.settings_conflict_changed,
       );
+    });
+  });
+
+  // Issue #5661: read as the center's page shows them, never as JSON.
+  group('affiliation numbers', () {
+    const units = UnitFormatter(AppSettings());
+    final field = conflictFieldFor('diveCenters', 'affiliationNumbers');
+    String shown(Object? value) => formatConflictValue(
+      l10n: l10n,
+      units: units,
+      field: field,
+      value: value,
+    );
+
+    test('read as each agency with its number', () {
+      expect(
+        shown('{"SSI":"810100","SNSI":"2141"}'),
+        'SSI #810100, SNSI #2141',
+      );
+    });
+
+    test('a value that cannot be read says it changed', () {
+      expect(shown('not json'), l10n.settings_conflict_changed);
+      expect(shown(7), l10n.settings_conflict_changed);
+    });
+
+    test('none read as not set', () {
+      expect(shown(null), l10n.settings_conflict_notSet);
     });
   });
 }

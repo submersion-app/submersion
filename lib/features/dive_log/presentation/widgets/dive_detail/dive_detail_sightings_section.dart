@@ -11,6 +11,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/di
 import 'package:submersion/features/dive_log/presentation/widgets/sighting_depth_label.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
+import 'package:submersion/features/marine_life/presentation/species_tally_label.dart';
 import 'package:submersion/features/media/domain/entities/species_media_count.dart';
 import 'package:submersion/features/media/presentation/helpers/elapsed_time_format.dart';
 import 'package:submersion/features/media/presentation/pages/dive_species_photo_viewer_page.dart';
@@ -94,8 +95,14 @@ class DiveSightingsSection extends ConsumerWidget {
                       trailing: sightings.isEmpty
                           ? null
                           : Text(
-                              context.l10n.diveLog_detail_speciesCount(
-                                sightings.length,
+                              speciesTallyLabel(
+                                context.l10n,
+                                species: sightings
+                                    .where((s) => !s.isGroup)
+                                    .length,
+                                groups: sightings
+                                    .where((s) => s.isGroup)
+                                    .length,
                               ),
                               style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(

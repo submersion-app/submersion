@@ -896,7 +896,7 @@ class _CertificationListContentState
           ),
           // Hidden beside an open form: it reads as the form's submit button
           // but only reopens the create form (issue #3192).
-          if (!MasterDetailFormScope.isFormOpenOf(context)) ...[
+          if (!MasterDetailFormScope.hidesCreateOf(context)) ...[
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: () {

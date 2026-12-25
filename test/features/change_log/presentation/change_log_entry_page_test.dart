@@ -7,6 +7,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/change_log/record_edit_label.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/change_log/data/repositories/change_log_repository.dart';
 import 'package:submersion/features/change_log/domain/entities/change_log_filter.dart';
 import 'package:submersion/features/change_log/presentation/pages/change_log_entry_page.dart';
@@ -15,6 +16,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../core/database/change_log/change_log_support.dart';
+import '../../../helpers/global_test_defaults.dart';
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_database.dart';
 
@@ -93,6 +95,24 @@ void main() {
     await settle(tester);
     return pushed;
   }
+
+  testWidgets('a view-only browser shows the changes and takes none back '
+      '(issue #4165)', (tester) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    final id = await tester.runAsync(() async {
+      await db.customStatement(
+        "UPDATE dives SET notes = 'Current', max_depth = 30 WHERE id = 'dive'",
+      );
+      return onlyOperation();
+    });
+
+    await pump(tester, id!);
+
+    expect(find.text('Current'), findsOneWidget);
+    expect(find.byType(FilledButton), findsNothing);
+    expect(find.text('Revert'), findsNothing);
+  });
 
   testWidgets('detail lists every changed field', (tester) async {
     final id = await tester.runAsync(() async {

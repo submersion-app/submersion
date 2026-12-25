@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/features/dive_centers/data/repositories/dive_center_repository.dart';
 import 'package:submersion/features/dive_centers/domain/constants/dive_center_field.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
@@ -66,6 +67,29 @@ void main() {
     expect(after.logo, [4, 5, 6]);
   });
 
+  // Issue #5661.
+  test('editing a cell keeps the affiliation numbers', () async {
+    await seed('c1');
+    await repo.updateDiveCenter(
+      (await repo.getDiveCenterById('c1'))!.copyWith(
+        affiliations: const ['SSI'],
+        affiliationNumbers: const {'SSI': '810100'},
+      ),
+    );
+    final e = CenterTableEditorEntity(repo: repo);
+
+    await e.save(
+      {
+        'c1': [draft('c1', DiveCenterField.phone, '123', '456')],
+      },
+      {'c1': await row('c1')},
+    );
+
+    final after = (await repo.getDiveCenterById('c1'))!;
+    expect(after.phone, '456');
+    expect(after.affiliationNumbers, {'SSI': '810100'});
+  });
+
   test('editing a cell keeps the center stamp', () async {
     await seed('c1');
     final withStamp = (await repo.getDiveCenterById(
@@ -84,6 +108,25 @@ void main() {
     final after = (await repo.getDiveCenterById('c1'))!;
     expect(after.phone, '456');
     expect(after.stampSvg, '<svg/>');
+  });
+
+  test('editing a cell keeps the opening hours', () async {
+    await seed('c1');
+    final hours = OpeningHours(alwaysOpen: true, note: 'Ring the bell');
+    await repo.updateDiveCenter(
+      (await repo.getDiveCenterById('c1'))!.copyWith(openingHours: hours),
+    );
+
+    await CenterTableEditorEntity(repo: repo).save(
+      {
+        'c1': [draft('c1', DiveCenterField.phone, '123', '456')],
+      },
+      {'c1': await row('c1')},
+    );
+
+    final after = (await repo.getDiveCenterById('c1'))!;
+    expect(after.phone, '456');
+    expect(after.openingHours, hours);
   });
 
   test('save clears a coordinate when the draft is null', () async {

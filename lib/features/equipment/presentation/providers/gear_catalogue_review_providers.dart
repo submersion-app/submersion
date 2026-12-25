@@ -196,7 +196,8 @@ class GearCatalogueReviewState {
 /// when one of its fields starts ticked (issue #5218); a Check these row is
 /// not. After that the tick is the diver's: finding the pairs again never
 /// re-ticks a row they un-ticked, and drops what belonged to pairs that
-/// have gone.
+/// have gone. A row that now corrects a spelling the diver has not seen it
+/// correct is un-ticked (issue #5770): a tick never agrees to that unseen.
 class GearCatalogueReviewNotifier
     extends StateNotifier<GearCatalogueReviewState> {
   GearCatalogueReviewNotifier(Ref ref)
@@ -227,15 +228,36 @@ class GearCatalogueReviewNotifier
     return '${pair.item.id}|${pair.record.id}|$updates';
   }
 
+  /// The spellings each listed item's row corrects, by item id, when it
+  /// corrects any.
+  Map<String, String> _corrections = const {};
+
+  static Map<String, String> _correctionsOf(List<GearCataloguePair> pairs) => {
+    for (final pair in pairs)
+      if ([
+            for (final row in pair.offer.rows)
+              if (row.isCorrection) '${row.fieldName}=${row.itemValue}',
+          ]
+          case final fields when fields.isNotEmpty)
+        pair.item.id: fields.join('|'),
+  };
+
   void _take(AsyncValue<List<GearCataloguePair>> next) {
     final pairs = next.value;
     if (pairs == null || !mounted) return;
     final seededBefore = _seeded;
     _seeded = {for (final pair in pairs) _seedKey(pair)};
-    // A tick is about the record the diver saw the item paired with.
+    final correctedBefore = _corrections;
+    _corrections = _correctionsOf(pairs);
+    bool correctsAnew(String id) =>
+        _corrections[id] != null && _corrections[id] != correctedBefore[id];
+    // A tick is about the record the diver saw the item paired with, and
+    // the spelling they saw it correct.
     final present = {
       for (final pair in pairs)
-        if (seededBefore.contains(_seedKey(pair))) pair.item.id,
+        if (seededBefore.contains(_seedKey(pair)) &&
+            !correctsAnew(pair.item.id))
+          pair.item.id,
     };
     state = state.copyWith(
       pairs: pairs,

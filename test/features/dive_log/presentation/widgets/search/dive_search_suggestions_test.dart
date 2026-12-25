@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/query/domain/query_node.dart';
 import 'package:submersion/core/query/units/unit_prefs.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/search/dive_search_suggestions.dart';
@@ -15,6 +16,7 @@ import 'package:submersion/features/query/domain/saved_query_load.dart';
 import 'package:submersion/features/query/presentation/providers/query_unit_prefs_provider.dart';
 import 'package:submersion/features/query/presentation/providers/saved_query_providers.dart';
 
+import '../../../../../helpers/global_test_defaults.dart';
 import '../../../../../helpers/test_app.dart';
 
 /// What the empty dive search field offers (#2773, spec 4.1 state 2).
@@ -192,5 +194,16 @@ void main() {
     await tester.tap(find.byKey(kDiveSearchManageSavedKey));
     await tester.pumpAndSettle();
     expect(find.text('saved queries page'), findsOneWidget);
+  });
+
+  testWidgets('a view-only browser manages no saved searches (issue #4165)', (
+    tester,
+  ) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pumpSuggestions(tester);
+
+    expect(find.byKey(kDiveSearchSuggestionsKey), findsOneWidget);
+    expect(find.byKey(kDiveSearchManageSavedKey), findsNothing);
   });
 }

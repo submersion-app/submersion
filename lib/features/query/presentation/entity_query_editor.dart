@@ -6,6 +6,7 @@ import 'package:submersion/core/query/presentation/query_builder_strings.dart';
 import 'package:submersion/core/query/presentation/query_editor.dart';
 import 'package:submersion/core/query/presentation/query_editor_context.dart';
 import 'package:submersion/core/query/registry/query_entity.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/query/app_query_registry.dart';
 import 'package:submersion/core/query/names/name_index.dart';
 import 'package:submersion/features/query/presentation/app_query_labels.dart';
@@ -87,7 +88,8 @@ class EntityQueryEditor extends ConsumerWidget {
       value: value,
       onChanged: onChanged,
       strings: queryEditorStringsOf(context.l10n),
-      onSave: onSave,
+      // A view-only browser keeps no new searches.
+      onSave: offersLogbookChanges ? onSave : null,
       canSave: canSave,
       describeError: (e) => describeQueryError(context.l10n, e),
       initialTab: initialTab,

@@ -135,7 +135,9 @@ class _EntitySearchFieldState extends ConsumerState<EntitySearchField> {
     final types = ref.watch(diveTypesProvider).value ?? const [];
     final wires = <String>[
       for (final s in species)
-        if (s.isBuiltIn && hit(s.localizedCommonName(l10n), s.commonName))
+        if (s.isBuiltIn &&
+            !s.isGroup &&
+            hit(s.localizedCommonName(l10n), s.commonName))
           NodeRef(ConnectionKind.species, s.id).wire,
       for (final d in types)
         if (d.isBuiltIn && hit(d.localizedName(l10n), d.name))

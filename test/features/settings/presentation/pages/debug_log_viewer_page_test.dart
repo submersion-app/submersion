@@ -27,6 +27,7 @@ import 'package:submersion/l10n/arb/app_localizations.dart';
 import '../../../../helpers/fake_path_provider.dart';
 import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_file_picker_platform.dart';
+import '../../../../helpers/pump_until.dart';
 
 /// shareLogFile writes its export copy to the temporary directory.
 class _FakePathProvider extends PathProviderPlatform
@@ -577,12 +578,9 @@ void main() {
         );
         await tester.pumpAndSettle();
         await tester.tap(find.text('Share'));
-        for (var i = 0; i < 100 && !done(); i++) {
-          await tester.runAsync(
-            () => Future<void>.delayed(const Duration(milliseconds: 10)),
-          );
-          await tester.pump();
-        }
+        // Saving is real IO, which a loaded CI runner can hold up for
+        // seconds.
+        await pumpUntilRealAsync(tester, done, maxRounds: 1000);
         await tester.pumpAndSettle();
       }
 
