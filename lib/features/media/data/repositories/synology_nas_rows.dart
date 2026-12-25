@@ -35,7 +35,8 @@ class SynologyNasRows {
   /// until a sync finished after the row was last written: the subscription
   /// would have come with it. After that it was deleted and its tombstone
   /// has been cleared, which sync does after a month, so the owner is
-  /// [CrossAlbumOwner.gone].
+  /// [CrossAlbumOwner.gone]. So it is on a device that does not sync, where
+  /// nothing can still arrive: restoring a backup clears the tombstones.
   Future<List<CrossAlbumRow>> otherAlbumsOf(
     SynologyShareLink link, {
     required String excludeSubscriptionId,
@@ -68,13 +69,13 @@ class SynologyNasRows {
       )..where((t) => t.entityType.equals('mediaSubscriptions'))).get())
         d.recordId,
     };
-    final syncedAt = await _lastSyncAt(db);
+    final (:syncs, :syncedAt) = await _syncState(db);
     CrossAlbumOwner ownerOf(MediaItem m) {
       final id = m.subscriptionId;
       if (id == null) return CrossAlbumOwner.gone;
       final known = owners[id];
       if (known != null) return known;
-      if (deleted.contains(id)) return CrossAlbumOwner.gone;
+      if (deleted.contains(id) || !syncs) return CrossAlbumOwner.gone;
       return syncedAt != null && syncedAt.isAfter(m.updatedAt.add(_syncSlack))
           ? CrossAlbumOwner.gone
           : CrossAlbumOwner.unknown;
@@ -180,12 +181,20 @@ class SynologyNasRows {
             unreadableAfter.inMilliseconds;
   }
 
-  static Future<DateTime?> _lastSyncAt(AppDatabase db) async {
+  /// Whether this device syncs, or did since the last restore, and when it
+  /// last finished one.
+  static Future<({bool syncs, DateTime? syncedAt})> _syncState(
+    AppDatabase db,
+  ) async {
     final newest = db.syncMetadata.lastSyncTimestamp.max();
+    final provider = db.syncMetadata.syncProvider.max();
     final row = await (db.selectOnly(
       db.syncMetadata,
-    )..addColumns([newest])).getSingle();
+    )..addColumns([newest, provider])).getSingle();
     final at = row.read(newest);
-    return at == null ? null : DateTime.fromMillisecondsSinceEpoch(at);
+    return (
+      syncs: at != null || row.read(provider) != null,
+      syncedAt: at == null ? null : DateTime.fromMillisecondsSinceEpoch(at),
+    );
   }
 }

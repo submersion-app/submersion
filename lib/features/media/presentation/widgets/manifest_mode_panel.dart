@@ -496,7 +496,10 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(_tab);
-    final isFetching = state is ManifestTabFetching;
+    // Neither is interrupted: an import that ends while the next link is
+    // read would close the page on it, and one that fails would not say so.
+    final isBusy =
+        state is ManifestTabFetching || state is ManifestTabCommitting;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -504,7 +507,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
           controller: _urlController,
           keyboardType: TextInputType.url,
           textInputAction: TextInputAction.done,
-          onSubmitted: (_) => isFetching ? null : _fetch(),
+          onSubmitted: (_) => isBusy ? null : _fetch(),
           decoration: InputDecoration(
             // TODO(media): l10n
             labelText: widget.urlLabel ?? 'Manifest URL',
@@ -520,7 +523,7 @@ class _ManifestModePanelState extends ConsumerState<ManifestModePanel> {
             icon: const Icon(Icons.cloud_download),
             // TODO(media): l10n
             label: Text(widget.fetchLabel ?? 'Fetch'),
-            onPressed: isFetching ? null : _fetch,
+            onPressed: isBusy ? null : _fetch,
           ),
         ),
         const SizedBox(height: 16),

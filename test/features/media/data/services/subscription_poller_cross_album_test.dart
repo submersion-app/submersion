@@ -114,17 +114,26 @@ class _FakeDiveRepo implements DiveRepository {
 /// A Synology entry of the album at [album] the way the album source builds
 /// one: keyed on capture time and size, its URL carrying the album's share
 /// code and the item id, which is the same in every album of the NAS.
-ManifestEntry _synology(String album, int id, DateTime takenAt) {
+/// [name] and [size] are for a file that was renamed, or that another item
+/// id names now.
+ManifestEntry _synology(
+  String album,
+  int id,
+  DateTime takenAt, {
+  String? name,
+  int? size,
+}) {
   final link = SynologyShareLink.tryParseShareUrl(album)!;
   final seconds = takenAt.millisecondsSinceEpoch ~/ 1000;
   return ManifestEntry(
-    entryKey: 't$seconds-s${5000 + id}',
+    entryKey: 't$seconds-s${size ?? 5000 + id}',
     url: link.originalUri(id: id, cacheKey: '${id}_$seconds').toString(),
     takenAt: takenAt,
     width: 800,
     height: 600,
     mediaType: 'photo',
     metadataComplete: true,
+    filename: name ?? 'IMG_$id.jpg',
   );
 }
 
@@ -339,6 +348,9 @@ void main() {
 
   test('a row of an album this device has not received yet is left alone '
       'and not imported twice', () async {
+    final sync = SyncRepository();
+    await sync.getOrCreateMetadata();
+    await sync.setCloudProvider(CloudProviderType.s3);
     final b = await subscribe(_albumB);
     // A row synced from another device whose subscription has not arrived:
     // no subscription row, no tombstone.
@@ -635,6 +647,43 @@ void main() {
     expect(await allManifestRows(), hasLength(1));
   });
 
+  test('a restored logbook that does not sync gives a deleted album\'s photos '
+      'to an album that lists them', () async {
+    final a = await subscribe(_albumA);
+    fetcher.entries[_albumA] = [_synology(_albumA, 1, shot(1))];
+    await poller.pollNow(a, now);
+    await subscriptions.deleteById(a);
+    // Clears the tombstones and the time of the last sync.
+    await SyncRepository().rebaselineAfterRestore();
+
+    final b = await subscribe(_albumB);
+    fetcher.entries[_albumB] = [_synology(_albumB, 1, shot(1))];
+    await poller.pollNow(b, now);
+
+    expect(showing(await rowsOf(b)), {1});
+    expect(await allManifestRows(), hasLength(1));
+  });
+
+  test('a photo renamed on the NAS is still the one another album '
+      'holds', () async {
+    final a = await subscribe(_albumA);
+    final b = await subscribe(_albumB);
+    fetcher.entries[_albumA] = [_synology(_albumA, 1, shot(1))];
+    await poller.pollNow(a, now);
+
+    fetcher.entries[_albumA] = [
+      _synology(_albumA, 1, shot(1), name: 'frogfish.jpg'),
+    ];
+    fetcher.entries[_albumB] = [
+      _synology(_albumB, 1, shot(1), name: 'frogfish.jpg'),
+    ];
+    await poller.pollNow(a, now);
+    await poller.pollNow(b, now);
+
+    expect(await rowsOf(b), isEmpty);
+    expect(await allManifestRows(), hasLength(1));
+  });
+
   test('a link copied with /photo reaches the same NAS', () async {
     const prefixed = 'https://nas.example.com/photo/mo/sharing/codeB';
     final a = await subscribe(_albumA);
@@ -752,6 +801,86 @@ void main() {
     expect(row.subscriptionId, a, reason: 'it stays its album\'s');
     expect(row.entryKey, before.entryKey);
     expect(row.diveId, 'd1');
+  });
+
+  test('a photo shown through another album goes missing when its number '
+      'is given to another photo', () async {
+    final (a: _, :b, :rowId) = await lendPhotoOne();
+
+    // The Synology database was rebuilt: number 1 is a wreck now.
+    fetcher.entries[_albumB] = [
+      _synology(_albumB, 1, shot(30), name: 'wreck.jpg', size: 9000),
+      _synology(_albumB, 8, shot(8)),
+    ];
+    await poller.pollNow(b, now);
+
+    final row = (await mediaRepo.getMediaById(rowId))!;
+    expect(row.isOrphaned, isTrue);
+    expect(row.takenAt, shot(1));
+  });
+
+  for (final reused in [false, true]) {
+    test(
+      'a photo shown through another album follows its file to a new '
+      'number${reused ? ', the old one given to another photo' : ''}',
+      () async {
+        final (a: _, :b, :rowId) = await lendPhotoOne();
+
+        final moved = _synology(
+          _albumB,
+          99,
+          shot(1),
+          name: 'IMG_1.jpg',
+          size: 5001,
+        );
+        fetcher.entries[_albumB] = [
+          moved,
+          if (reused)
+            _synology(_albumB, 1, shot(30), name: 'wreck.jpg', size: 9000),
+          _synology(_albumB, 8, shot(8)),
+        ];
+        await poller.pollNow(b, now);
+
+        final row = (await mediaRepo.getMediaById(rowId))!;
+        expect(row.isOrphaned, isFalse);
+        expect(row.url, moved.url);
+        expect(row.diveId, 'd1');
+      },
+    );
+  }
+
+  test('a photo shown through another album is not followed to another '
+      'photo of the same time and size', () async {
+    final (a: _, :b, :rowId) = await lendPhotoOne();
+
+    // An uncompressed burst: every file has the same size.
+    fetcher.entries[_albumB] = [
+      _synology(_albumB, 2, shot(1), size: 5001),
+      _synology(_albumB, 8, shot(8)),
+    ];
+    await poller.pollNow(b, now);
+
+    expect((await mediaRepo.getMediaById(rowId))!.isOrphaned, isTrue);
+  });
+
+  test('a photo shown through another album stays when it is renamed after '
+      'its capture time was corrected', () async {
+    final (a: _, :b, :rowId) = await lendPhotoOne();
+    fetcher.entries[_albumB] = [
+      _synology(_albumB, 1, shot(20)),
+      _synology(_albumB, 8, shot(8)),
+    ];
+    await poller.pollNow(b, now);
+
+    fetcher.entries[_albumB] = [
+      _synology(_albumB, 1, shot(20), name: 'frogfish.jpg'),
+      _synology(_albumB, 8, shot(8)),
+    ];
+    await poller.pollNow(b, now);
+
+    final row = (await mediaRepo.getMediaById(rowId))!;
+    expect(row.isOrphaned, isFalse);
+    expect(row.takenAt, shot(20));
   });
 
   test('a photo shown through another album keeps its row when its own album '

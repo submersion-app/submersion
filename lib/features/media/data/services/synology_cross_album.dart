@@ -3,6 +3,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:submersion/features/media/data/parsers/manifest_entry.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/services/manifest_entry_rekey.dart';
+import 'package:submersion/features/media/data/synology/synology_album_source.dart';
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/value_objects/media_owners.dart';
@@ -70,9 +71,8 @@ class CrossAlbumPlan {
 /// preview (its album allows no downloads) and the entry the original.
 /// Otherwise the row is taken over: an active one first, then the oldest,
 /// so every device picks the same. Entries with no Synology identity, and
-/// those no row knows, are fresh; a row whose file name or pixel size
-/// disagree with the entry's is another photo (a rebuilt Synology database
-/// gives its ids out again).
+/// those no row knows, are fresh; a row that shows another file
+/// ([synologyEntryDisagrees]) is another photo.
 ///
 /// [takesOver] false is for a one-off import, which moves no rows: what a
 /// live or paused album shows is held, and anything else is imported.
@@ -137,12 +137,24 @@ Set<String> synologyItemsOf(Iterable<ManifestEntry> entries) => {
 };
 
 /// Whether [entry] cannot be the file [row] shows although both name one
-/// item.
+/// item: a rebuilt Synology database gives its ids out again. The same
+/// capture time and size are the same file whatever it is called: a row
+/// keeps the name it was imported with when the file is renamed.
 bool synologyEntryDisagrees(MediaItem row, ManifestEntry entry) =>
+    !_sameFileKey(row.entryKey, entry.entryKey) &&
+    synologyFactsDisagree(row, entry);
+
+/// Whether the file name or pixel size of [row] and [entry] differ.
+bool synologyFactsDisagree(MediaItem row, ManifestEntry entry) =>
     manifestFilesDisagree(
       (name: row.originalFilename, width: row.width, height: row.height),
       (name: entry.filename, width: entry.width, height: entry.height),
     );
+
+bool _sameFileKey(String? a, String? b) {
+  final file = synologyFileKeyOf(a);
+  return file != null && file == synologyFileKeyOf(b);
+}
 
 bool _offersOriginal(String? url) {
   final uri = url == null ? null : Uri.tryParse(url);
@@ -407,7 +419,10 @@ int _oldestFirst(MediaItem a, MediaItem b) {
   return byAge != 0 ? byAge : a.id.compareTo(b.id);
 }
 
-bool _filesDisagree(MediaItem a, MediaItem b) => manifestFilesDisagree(
-  (name: a.originalFilename, width: a.width, height: a.height),
-  (name: b.originalFilename, width: b.width, height: b.height),
-);
+/// [synologyEntryDisagrees] for two rows of one item.
+bool _filesDisagree(MediaItem a, MediaItem b) =>
+    !_sameFileKey(a.entryKey, b.entryKey) &&
+    manifestFilesDisagree(
+      (name: a.originalFilename, width: a.width, height: a.height),
+      (name: b.originalFilename, width: b.width, height: b.height),
+    );

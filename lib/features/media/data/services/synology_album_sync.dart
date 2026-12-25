@@ -4,6 +4,7 @@ import 'package:submersion/features/media/data/repositories/manifest_subscriptio
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/synology_nas_rows.dart';
 import 'package:submersion/features/media/data/services/synology_cross_album.dart';
+import 'package:submersion/features/media/data/synology/synology_album_source.dart';
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 
@@ -36,19 +37,17 @@ class SynologyAlbumSync {
   /// [share] (see [restoreLostRows]); the album that owns such a row does
   /// not list the photo, so nobody else would.
   ///
-  /// A row whose item [entries] list no more is marked missing; `dropped`
-  /// says whether there were any. The others come back in `shown`, each with
-  /// what the album says about its photo now under the row's own key, for
-  /// the poll to write over the row as over its own.
+  /// A row whose photo [entries] list no more ([_listedPhotos]) is marked
+  /// missing; `dropped` says whether there were any. The others come back in
+  /// `shown`, each with what the album says about its photo now under the
+  /// row's own key, for the poll to write over the row as over its own.
   Future<({bool dropped, List<({MediaItem row, ManifestEntry entry})> shown})>
   reviewLentRows(
     String subscriptionId,
     SynologyShareLink share,
     List<ManifestEntry> entries,
   ) async {
-    final listed = {
-      for (final e in entries) ?synologyNasItemIdentity(e.url): e,
-    };
+    final listed = _listedPhotos(entries);
     final shown = <({MediaItem row, ManifestEntry entry})>[];
     var dropped = false;
     for (final (:row, :owner) in await nasRows.otherAlbumsOf(
@@ -57,17 +56,49 @@ class SynologyAlbumSync {
     )) {
       if (row.isOrphaned || owner == CrossAlbumOwner.unknown) continue;
       if (synologyShareCodeOf(row) != share.code) continue;
-      final entry = listed[synologyItemOf(row)];
+      final entry = listed(row);
       if (entry == null) {
         await mediaRepo.markOrphaned(row.id, true);
         dropped = true;
         continue;
       }
       final key = row.entryKey;
-      if (key == null || synologyEntryDisagrees(row, entry)) continue;
+      if (key == null) continue;
       shown.add((row: row, entry: entry.withKey(key)));
     }
     return (dropped: dropped, shown: shown);
+  }
+
+  /// Finds the entry of [entries] that shows a lent row's photo.
+  ///
+  /// By item first. An unchanged URL is the photo it was at the last poll:
+  /// such a row keeps its old key when its capture time is corrected, so
+  /// after a rename neither key nor name would tell. Where the item is
+  /// gone, or its id names another photo now, the NAS may have indexed the
+  /// file again under a new id, as an album's own rows are matched: same
+  /// capture time and size, and here the name must agree too, since the
+  /// shots of an uncompressed burst share both.
+  static ManifestEntry? Function(MediaItem row) _listedPhotos(
+    List<ManifestEntry> entries,
+  ) {
+    final byItem = {
+      for (final e in entries) ?synologyNasItemIdentity(e.url): e,
+    };
+    final byFile = <String, List<ManifestEntry>>{};
+    for (final e in entries) {
+      final file = synologyFileKeyOf(e.entryKey);
+      if (file != null) (byFile[file] ??= []).add(e);
+    }
+    return (row) {
+      final entry = byItem[synologyItemOf(row)];
+      if (entry != null &&
+          (entry.url == row.url || !synologyEntryDisagrees(row, entry))) {
+        return entry;
+      }
+      return byFile[synologyFileKeyOf(row.entryKey)]
+          ?.where((e) => !synologyFactsDisagree(row, e))
+          .firstOrNull;
+    };
   }
 
   /// Splits [entries], what the album does not hold yet: the rows it took

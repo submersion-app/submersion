@@ -31,6 +31,7 @@ MediaItem _row(
   DateTime? created,
   bool preview = false,
   String? filename,
+  String? key,
 }) => MediaItem(
   id: id,
   diveId: dive,
@@ -39,7 +40,7 @@ MediaItem _row(
   url: preview ? _previewUrl(code, item) : _url(code, item),
   originalFilename: filename,
   subscriptionId: sub,
-  entryKey: 'k$item',
+  entryKey: key ?? 'k$item',
   isOrphaned: missing,
   takenAt: DateTime.utc(2024),
   createdAt: created ?? DateTime.utc(2024),
@@ -51,8 +52,9 @@ ManifestEntry _entry(
   int item, {
   String? filename,
   bool preview = false,
+  String? key,
 }) => ManifestEntry(
-  entryKey: 'k$item',
+  entryKey: key ?? 'k$item',
   url: preview ? _previewUrl(code, item) : _url(code, item),
   mediaType: 'photo',
   filename: filename,
@@ -180,6 +182,24 @@ void main() {
         );
         expect(p.fresh, hasLength(1), reason: '$owner');
       }
+    });
+
+    test('a renamed photo is the same photo while its capture time and size '
+        'are, with or without the id a shared key carries', () {
+      for (final key in ['t100-s5', 't100-s5-i1']) {
+        final p = plan(
+          _row('r', sub: 'a', code: 'A', filename: 'IMG_1.jpg', key: key),
+          CrossAlbumOwner.live,
+          entry: _entry('B', 1, filename: 'frogfish.jpg', key: 't100-s5'),
+        );
+        expect(p.heldElsewhere, hasLength(1), reason: key);
+      }
+      final other = plan(
+        _row('r', sub: 'a', code: 'A', filename: 'IMG_1.jpg', key: 't100-s5'),
+        CrossAlbumOwner.live,
+        entry: _entry('B', 1, filename: 'frogfish.jpg', key: 't100-s6'),
+      );
+      expect(other.fresh, hasLength(1));
     });
 
     test('the original replaces a preview, never the other way round', () {
@@ -322,6 +342,30 @@ void main() {
         _row('copy', sub: 'b', code: 'B', created: DateTime.utc(2025)),
       ]);
       expect(pairs.single.keeperMoves, isTrue);
+    });
+
+    test('pairs copies imported before and after a rename', () {
+      final before = _row(
+        'r1',
+        sub: 'a',
+        code: 'A',
+        filename: 'IMG_1.jpg',
+        key: 't100-s5',
+      );
+      final after = _row(
+        'r2',
+        sub: 'b',
+        code: 'B',
+        filename: 'frogfish.jpg',
+        key: 't100-s5',
+        created: DateTime.utc(2025),
+      );
+      expect(findSynologyCrossAlbumCopies([before, after]), hasLength(1));
+      expect(stillSynologyCrossAlbumCopy(after, before), isTrue);
+
+      final other = after.copyWith(entryKey: 't100-s6');
+      expect(findSynologyCrossAlbumCopies([before, other]), isEmpty);
+      expect(stillSynologyCrossAlbumCopy(other, before), isFalse);
     });
 
     test('leaves copies on different dives apart', () {

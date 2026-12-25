@@ -25,7 +25,10 @@ entry or row URL to `origin|itemId`, without the share code.
 left out: the web client adds it depending on where the link was copied from,
 and both forms reach the same albums. An id alone is not enough when the file
 name or the pixel size disagree (`manifestFilesDisagree`): a rebuilt Synology
-database gives its ids out again, and such a row is another photo.
+database gives its ids out again, and such a row is another photo. The same id
+with the same capture time and file size (the entry key, `synologyFileKeyOf`)
+is one file whatever its name: a row keeps the name it was imported with, so
+after a rename on the NAS the names differ although the photo is the same.
 
 The rows of one album are matched with its entries by the same identity
 (`manifestItemIdentity`), also without the share code: a row can show its
@@ -60,7 +63,9 @@ device picks the same.
 
 A deleted subscription is known by its tombstone, which sync clears after a
 month. Once a sync has finished after the row was last written, a missing
-subscription would have arrived with it, so it counts as deleted.
+subscription would have arrived with it, so it counts as deleted. So it does
+on a device without a sync provider that never synced: nothing can still
+arrive there, and restoring a backup clears the tombstones.
 
 A one-off import (Subscribe off) moves no rows: a photo a live or paused
 album shows is reported as already in the library, anything else is imported.
@@ -87,7 +92,9 @@ none for the photo, else the row keeps its album and gets S's URL
 row: the owning album's poll leaves it alone, and S marks it missing when it
 drops the photo. While S lists the photo, S's poll also writes a changed URL
 or capture time over the row, as over its own, and keeps the row's album and
-key (`reviewLentRows`).
+key (`reviewLentRows`). Where the NAS indexed the file again under a new id,
+the row follows it by capture time, size and name; an id that names another
+photo now counts as dropped.
 
 Such a row opens with S's password, not with its own album's. "Check now" on
 the photo therefore asks for the album whose share code is in the row's URL
@@ -151,7 +158,7 @@ per-subscription check of #5404 is unchanged.
 
 | Question | Decision | Rejected | Why |
 |---|---|---|---|
-| How to tell the same photo across albums | NAS origin + Synology item id, files not disagreeing | capture time + size (the entry key) | the id is the same in every album of a NAS; time and size can collide and change on a time correction |
+| How to tell the same photo across albums | NAS origin + Synology item id, with the same entry key or files not disagreeing | capture time + size (the entry key) | the id is the same in every album of a NAS; time and size can collide and change on a time correction |
 | Who holds a shared photo | one row, owned by one album; others take it over when it goes missing | membership table (photo in several albums) | no new synced table; older versions keep working |
 | When to hand over | poll the sibling albums of the same NAS right after rows went missing | wait for their next due poll | the photo would show as missing for up to a day |
 | Keeper of existing copies | oldest active row (createdAt, id) | row of the oldest subscription | needs only the rows; deterministic across devices |
