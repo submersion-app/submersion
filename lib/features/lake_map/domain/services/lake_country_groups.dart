@@ -20,7 +20,9 @@ class LakeCountryGroup {
 }
 
 /// [waters] grouped by their country, the groups sorted by the name
-/// [nameOf] gives each country code and the waters in each by name.
+/// [nameOf] gives each country code and the waters in each by name. A border
+/// lake is in the group of every country it lies in, so a diver finds it
+/// under their own.
 ///
 /// Built from the manifest alone, so a country or lake a later pack release
 /// adds lands in its group with no change to the app. Two countries that
@@ -31,7 +33,9 @@ List<LakeCountryGroup> groupLakesByCountry(
 ) {
   final byCode = <String, List<LakeWater>>{};
   for (final water in waters) {
-    (byCode[water.country] ??= []).add(water);
+    for (final code in water.countries) {
+      (byCode[code] ??= []).add(water);
+    }
   }
   final groups = [
     for (final MapEntry(key: code, value: members) in byCode.entries)

@@ -228,6 +228,7 @@ void main() {
     Future<SharedPreferences> pumpList(
       WidgetTester tester, {
       Map<String, Object> stored = const {},
+      List<LakeWater>? waters,
     }) async {
       SharedPreferences.setMockInitialValues(stored);
       final prefs = await SharedPreferences.getInstance();
@@ -238,11 +239,17 @@ void main() {
             sharedPreferencesProvider.overrideWithValue(prefs),
             lakeScreenManifestProvider.overrideWith(
               (ref) async => lakeManifest(
-                waters: [
-                  lakeWater(shoreSourceId: 'shore'),
-                  lakeWater(id: 'at-zeller', name: 'Zeller See', country: 'AT'),
-                  lakeWater(id: 'ch-alpha', name: 'Alphasee'),
-                ],
+                waters:
+                    waters ??
+                    [
+                      lakeWater(shoreSourceId: 'shore'),
+                      lakeWater(
+                        id: 'at-zeller',
+                        name: 'Zeller See',
+                        country: 'AT',
+                      ),
+                      lakeWater(id: 'ch-alpha', name: 'Alphasee'),
+                    ],
               ),
             ),
           ],
@@ -295,6 +302,32 @@ void main() {
         },
       );
       expect(shownLakes(tester), ['Zeller See']);
+    });
+
+    testWidgets('a border lake shows under each of its open countries', (
+      tester,
+    ) async {
+      await pumpList(
+        tester,
+        stored: {
+          LakeListOpenCountriesNotifier.storageKey: ['AT', 'CH'],
+        },
+        waters: [
+          lakeWater(
+            id: 'ch-bodensee',
+            name: 'Bodensee',
+            otherCountries: ['AT'],
+          ),
+        ],
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('1 lake'), findsNWidgets(2));
+      expect(shownLakes(tester), ['Bodensee', 'Bodensee']);
+      final keys = tester
+          .widgetList<ListTile>(find.byType(ListTile))
+          .map((tile) => tile.key)
+          .toSet();
+      expect(keys, hasLength(2), reason: 'each row has a key of its own');
     });
 
     testWidgets('stays where it is while a new release is read', (

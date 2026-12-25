@@ -64,8 +64,12 @@ class _CountryRow extends _Row {
 }
 
 class _LakeRow extends _Row {
-  const _LakeRow(this.water);
+  const _LakeRow(this.water, {required this.country});
   final LakeWater water;
+
+  /// The code of the group the row is in: a border lake has a row in each
+  /// of its countries.
+  final String country;
 }
 
 class _LakeCountryList extends ConsumerWidget {
@@ -84,7 +88,8 @@ class _LakeCountryList extends ConsumerWidget {
       for (final group in groups) ...[
         _CountryRow(group, isOpen: open.contains(group.code)),
         if (open.contains(group.code))
-          for (final water in group.waters) _LakeRow(water),
+          for (final water in group.waters)
+            _LakeRow(water, country: group.code),
       ],
     ];
     return ListView.builder(
@@ -96,8 +101,8 @@ class _LakeCountryList extends ConsumerWidget {
           group,
           isOpen,
         ),
-        _LakeRow(:final water) => ListTile(
-          key: ValueKey('lake_${water.id}'),
+        _LakeRow(:final water, :final country) => ListTile(
+          key: ValueKey('lake_${country}_${water.id}'),
           contentPadding: const EdgeInsetsDirectional.only(
             start: _lakeIndent,
             end: Spacing.s16,

@@ -98,6 +98,52 @@ void main() {
       expect(_parse(_manifest()).outlines, isNull);
     });
 
+    group('countries', () {
+      LakeWater read(Object? countries) => _parse(
+        _manifest(
+          waters: [
+            {..._water(), 'countries': countries},
+          ],
+        ),
+      ).waters.single;
+
+      test('are the one country when the release lists no more', () {
+        final w = _parse(_manifest()).waters.single;
+        expect(w.country, 'CH');
+        expect(w.otherCountries, isEmpty);
+        expect(w.countries, ['CH']);
+      });
+
+      test('are every country a border lake lies in, its own first', () {
+        final w = read(['AT', 'CH', 'DE']);
+        expect(w.country, 'CH');
+        expect(w.countries, ['CH', 'AT', 'DE']);
+      });
+
+      test('always hold its own country, and each only once', () {
+        expect(read(['DE', 'DE']).countries, ['CH', 'DE']);
+        expect(read(<String>[]).countries, ['CH']);
+        expect(read(null).countries, ['CH']);
+      });
+
+      test('that are no list of country codes are malformed', () {
+        for (final countries in <Object>[
+          'DE',
+          ['de'],
+          ['DEU'],
+          [''],
+          [null],
+          [49],
+        ]) {
+          expect(
+            () => read(countries),
+            _fails(LakePackManifestFailure.malformed),
+            reason: '$countries',
+          );
+        }
+      });
+    });
+
     test('names in UTF-8 survive', () {
       final json = _manifest(
         waters: [

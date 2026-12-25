@@ -52,6 +52,27 @@ void main() {
     expect([for (final g in groups) g.code], ['YY', 'ZZ']);
   });
 
+  test('a border lake is in the group of each of its countries', () {
+    final groups = groupLakesByCountry([
+      lakeWater(
+        id: 'ch-bodensee',
+        name: 'Bodensee',
+        otherCountries: ['DE', 'AT'],
+      ),
+      lakeWater(id: 'de-ammersee', name: 'Ammersee', country: 'DE'),
+    ], nameOf);
+    expect(
+      {
+        for (final g in groups) g.code: [for (final w in g.waters) w.name],
+      },
+      {
+        'DE': ['Ammersee', 'Bodensee'],
+        'AT': ['Bodensee'],
+        'CH': ['Bodensee'],
+      },
+    );
+  });
+
   test('no waters, no groups', () {
     expect(groupLakesByCountry(const [], nameOf), isEmpty);
   });

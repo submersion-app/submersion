@@ -12,10 +12,16 @@ folded; the countries the diver opens stay open across restarts.
 ## Design
 
 - **Grouping** (`domain/services/lake_country_groups.dart`): a pure function
-  groups `LakeWater`s by their manifest `country` code and sorts the groups
+  groups `LakeWater`s by the country codes they carry and sorts the groups
   by their shown name, then the waters in each by name, both with
   `compareTextForSort`. The country name comes in through a function, so the
   grouping needs no localisation and is tested on its own.
+- **Border lakes** (`LakeWater.countries`): a lake is in the group of every
+  country it lies in. A water in the manifest may list them in an optional
+  `countries`, such as `"country": "CH", "countries": ["CH", "DE", "AT"]`.
+  Its own `country` always counts, whether the list repeats it or not; a
+  list holding anything but two-letter upper-case codes makes the manifest
+  malformed, like a bad `country` does.
 - **Country names** (`presentation/lake_country_name.dart`): the CLDR name in
   the app's UI language (`cldrCountryDisplayNames`), else the English name
   from `isoCountryNames`, else the English CLDR name
@@ -53,6 +59,14 @@ folded; the countries the diver opens stay open across restarts.
    not asked for, left out.
 7. **Stale codes.** A stored code whose country left the pack stays stored
    and does nothing; the set is a few short strings, no cap or cleanup.
+8. **Border lakes.** Listed under each of their countries, and counted in
+   each, so a German diver finds Bodensee under Germany. Rejected: a list of
+   border lakes in the app, which every pack release would have to match.
+   The field is optional, so the schema version stays. Until a pack release
+   fills it in, a lake shows under its one `country`. A lake downloaded for
+   offline use keeps the countries its release listed; its copy is not
+   rewritten when only the countries change, which shows only while the
+   device knows no published release.
 
 ## Stress test
 
