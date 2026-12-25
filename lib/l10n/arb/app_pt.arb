@@ -22065,6 +22065,8 @@
   "voiceActions_unreadable": "O Submersion não consegue ler seu diário agora. Abra o app e tente novamente.",
   "voiceActions_folderUnreachable": "A Siri não consegue ler um diário guardado em uma pasta que você escolheu. Abra o app para ver seus mergulhos.",
   "voiceActions_upgradePending": "Abra o Submersion uma vez para concluir a atualização e pergunte de novo.",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Troca de setpoint para {setpoint} bar",
   "ccrAscentStages_title": "Trocas de setpoint na subida",
   "ccrAscentStages_setpoint": "Setpoint",
   "ccrAscentStages_depth": "Profundidade",

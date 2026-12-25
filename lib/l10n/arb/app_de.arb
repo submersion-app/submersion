@@ -22190,6 +22190,8 @@
   "voiceActions_unreadable": "Submersion kann dein Logbuch gerade nicht lesen. Öffne die App und versuche es erneut.",
   "voiceActions_folderUnreachable": "Siri kann kein Logbuch lesen, das in einem von dir gewählten Ordner liegt. Öffne die App, um deine Tauchgänge zu sehen.",
   "voiceActions_upgradePending": "Öffne Submersion einmal, um die Aktualisierung abzuschließen, und frag dann noch einmal.",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Setpointwechsel zu {setpoint} bar",
   "ccrAscentStages_title": "Setpoint-Wechsel beim Aufstieg",
   "ccrAscentStages_setpoint": "Setpoint",
   "ccrAscentStages_depth": "Tiefe",

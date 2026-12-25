@@ -51,6 +51,7 @@ import 'package:submersion/features/planner/domain/services/overhead/overhead_ex
 import 'package:submersion/features/planner/domain/services/overhead/overhead_outcome_service.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
+import 'package:submersion/features/planner/domain/services/plan_setpoint_changes.dart';
 import 'package:submersion/features/planner/domain/services/scr_flow_check.dart';
 import 'package:submersion/core/deco/scr_calculator.dart';
 
@@ -733,6 +734,43 @@ double setpointAt(
       : config.setpointLowFor(plan);
 }
 
+/// The depth to read the setpoint of [leg] at for a table line that ends at
+/// [endDepth], the leg's end or where the line cuts it off.
+///
+/// The switch depth itself is on the low setpoint, and an ascent stage's own
+/// depth is on that stage (#5923), so a line ending exactly there is read just
+/// before it: the leg is on the setpoint it had all the way, as the tissues
+/// load it, and the change is the next leg's (#6021 review).
+double legEndSetpointDepth(
+  domain.DivePlan plan,
+  ResolvedLeg leg,
+  double endDepth, {
+  required PlanEngineConfig config,
+}) {
+  final changesHere = setpointChangeDepthsFor(
+    plan,
+    config,
+  ).any((depth) => (depth - endDepth).abs() <= SetpointStage.depthSlackMeters);
+  if (!changesHere) return endDepth;
+  final back = leg.startDepth - endDepth;
+  return endDepth +
+      back.sign * math.min(back.abs(), 2 * SetpointStage.depthSlackMeters);
+}
+
+/// The depths where [plan]'s setpoint can change on its own: the switch
+/// depth, unless the plan turns the switch off, and each ascent setpoint
+/// stage's (#5923).
+List<double> setpointChangeDepthsFor(
+  domain.DivePlan plan,
+  PlanEngineConfig config,
+) {
+  final switchDepth = config.setpointSwitchDepthFor(plan);
+  return [
+    if (switchDepth.isFinite) switchDepth,
+    for (final stage in config.ascentSetpointStagesFor(plan)) stage.depthMeters,
+  ];
+}
+
 /// Mode-aware breathing for [gas] at [depth]: the loop at the in-force
 /// setpoint for CCR (gas = diluent), CMF loop for SCR, open circuit
 /// otherwise. A per-segment [segment] override wins over the plan mode --
@@ -1347,6 +1385,19 @@ class PlanEngine {
     // with the table.
     final tts = totalRuntime - runtime;
 
+    // Where the loop changes setpoint (#6017): on the authored legs and on
+    // the computed ascent after them.
+    final setpointChanges = setpointChangesAlong([
+      ...legSetpointPieces(plan, legs, config),
+      ...ascentSetpointPieces(
+        ascentPlan,
+        stops,
+        fromDepth: lastDepth,
+        startSeconds: runtime,
+        endSeconds: totalRuntime,
+      ),
+    ], cutDepths: setpointChangeDepthsFor(plan, config));
+
     return PlanOutcome(
       runtimeSeconds: totalRuntime,
       maxDepth: maxDepth,
@@ -1372,6 +1423,7 @@ class PlanEngine {
       ceilingTrace: trace,
       decoZoneTrace: decoZone,
       ascentStartSeconds: planAscentStartSeconds(legs),
+      setpointChanges: setpointChanges,
     );
   }
 
@@ -3457,7 +3509,7 @@ class PlanEngine {
             ? _breathingFor(
                 plan,
                 leg.gasMix,
-                leg.endDepth,
+                legEndSetpointDepth(plan, leg, leg.endDepth, config: config),
                 segment: segment,
                 onFinalAscent: leg.onFinalAscent,
               ).inspiredAt(environment.pressureAtDepth(leg.endDepth)).pO2
@@ -3465,7 +3517,7 @@ class PlanEngine {
         setpoint: _modeFor(plan, segment) == domain.PlanMode.ccr
             ? setpointAt(
                 plan,
-                leg.endDepth,
+                legEndSetpointDepth(plan, leg, leg.endDepth, config: config),
                 config: config,
                 segment: segment,
                 onFinalAscent: leg.onFinalAscent,
@@ -3494,10 +3546,11 @@ class PlanEngine {
       if (ascentPlan is LoopAscentGas) {
         // The loop's displayed gas never changes mid-ascent (it stays on
         // the last segment's diluent or supply gas down to the surface),
-        // but a CCR setpoint does: split at the switch depth and at every
-        // ascent setpoint stage crossed, as the tissue walk does, so a
-        // change with no stop line after it still shows (#5923). A
-        // semi-closed loop has no switch depths, so it stays one line.
+        // but a CCR setpoint does. With ascent setpoint stages it can change
+        // several times on one stretch, more than one line can name, so the
+        // stretch is split at the switch depth and at every stage crossed, as
+        // the tissue walk does (#5923). Without stages it changes once at
+        // most, and the table names that on the one line (#6017).
         //
         // Every line prints at least a minute, so on the way to a stop a
         // shorter stretch would take that minute from the stop. It shares
@@ -3505,12 +3558,14 @@ class PlanEngine {
         // change.
         var legArrival = arrival - duration;
         for (final span in _foldShortSpans(
-          splitAscentLeg(
-            ascentPlan,
-            fromDepth: from,
-            toDepth: to,
-            seconds: duration,
-          ),
+          ascentPlan is CcrLoopAscentGas && ascentPlan.ascentStages.isNotEmpty
+              ? splitAscentLeg(
+                  ascentPlan,
+                  fromDepth: from,
+                  toDepth: to,
+                  seconds: duration,
+                )
+              : [(fromDepth: from, toDepth: to, seconds: duration)],
           minSeconds: to > 0 ? 60 : 1,
         )) {
           legArrival += span.seconds;

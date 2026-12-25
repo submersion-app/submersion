@@ -72560,6 +72560,16 @@ class AppLocalizationsZh extends AppLocalizations {
   String get voiceActions_upgradePending => '请先打开一次 Submersion 完成更新，然后再问一次。';
 
   @override
+  String plannerCanvas_setpointFlag(String setpoint) {
+    return 'SP $setpoint';
+  }
+
+  @override
+  String divePlanner_segmentList_setpointChange(String setpoint) {
+    return '设定点切换至 $setpoint bar';
+  }
+
+  @override
   String get ccrAscentStages_title => '上升时的设定点切换';
 
   @override

@@ -61,14 +61,18 @@ high one is lifted to the low (`setpointHighFor`), and a per-segment
   working one. Everywhere else on the final ascent both limits apply: below
   the first stage, on a leg with its own `setpointBar`, on a plan without
   stages and on a semi-closed loop.
-- **Display.** The runtime table highlights the ppO2 of a line whose setpoint
-  differs from the line before (`PlanScheduleRow.setpointChange`), which also
-  marks the existing switch. The travel to the first stop gets a line per
-  setpoint only where each lasts a minute: a line prints at least one, and a
-  shorter stretch would take it from the stop, whose own line shows the change
-  instead. The chart has no setpoint line yet (#3716).
-  The agent plan result reports the same mark as `setpoint_change` on each
-  schedule row.
+- **Display.** Each stage depth is one more depth where the setpoint can
+  change (`setpointChangeDepthsFor`), so the chart flags, the runtime table and
+  the segment list show a stage as they show the switch (#6017, see
+  `2026-12-21-setpoint-change-flags-design.md`). On a plan with stages a
+  computed ascent gets a line per setpoint, since one line can name only one
+  change. The travel to a stop is split only where each part lasts a minute: a
+  line prints at least one, and a shorter stretch would take it from the stop,
+  so the travel line names the change instead. Without stages the ascent stays
+  one line. The chart has no setpoint line yet (#3716).
+  The bailout table and the agent plan result (`setpoint_change`) mark the
+  first line whose setpoint differs from the line before
+  (`PlanScheduleRow.setpointChange`).
 - **Log.** A planned CCR dive written to the log keeps the shallowest stage's
   setpoint as its deco setpoint (`Dive.setpointDeco`); none without stages.
 - **Bailout.** The bailout ascent is open circuit and ignores the stages. Its

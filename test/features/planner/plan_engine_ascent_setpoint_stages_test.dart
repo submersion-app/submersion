@@ -7,6 +7,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
+import 'package:submersion/features/planner/domain/services/plan_setpoint_changes.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 
 /// A CCR plan raises its setpoint in steps on the ascent (#5923): 1.2 bar at
@@ -210,6 +211,75 @@ void main() {
       expect(travel.last.durationSeconds, greaterThanOrEqualTo(60));
       expect(travel.last.setpointChange, isTrue);
       expect(travel.last.ppO2, closeTo(1.4, 1e-9));
+    });
+
+    test('each stage the ascent passes is a recorded setpoint change', () {
+      // The chart flags and the table marks read these (#6017).
+      final outcome = const PlanEngine().compute(_plan(stages: _stages));
+      expect(
+        outcome.setpointChanges.map((c) => (c.depthMeters, c.setpointBar)),
+        [(21.0, 1.4), (6.0, 1.5)],
+      );
+      final marked = setpointChangesByRow(
+        outcome.schedule,
+        outcome.setpointChanges,
+      );
+      expect(marked.values, [1.4, 1.5]);
+      final last = outcome.schedule[marked.keys.last];
+      expect((last.kind, last.depthMeters), (PlanScheduleRowKind.stop, 6.0));
+    });
+
+    test('a split ascent is marked on the line that starts at the change', () {
+      // Whatever whole second the split rounds to: at 3 to 18 m/min the 6 m
+      // crossing falls before, on and after it.
+      for (var rate = 3.0; rate <= 18; rate += 0.7) {
+        final outcome = PlanEngine(config: PlanEngineConfig(ascentRate: rate))
+            .compute(
+              _plan(
+                depth: 15,
+                minutes: 10,
+                stages: const [SetpointStage(depthMeters: 6, setpointBar: 1.5)],
+              ),
+            );
+        final marked = setpointChangesByRow(
+          outcome.schedule,
+          outcome.setpointChanges,
+        );
+        expect(marked.values, [1.5], reason: '$rate m/min');
+        final row = outcome.schedule[marked.keys.single];
+        expect(row.depthMeters, 0, reason: '$rate m/min');
+        expect(row.ppO2, closeTo(1.5, 1e-9), reason: '$rate m/min');
+      }
+    });
+
+    test('an authored leg ending on a stage reads the setpoint it was on', () {
+      PlanSegment up(String id, double from, double to, int order) =>
+          PlanSegment.travel(
+            id: id,
+            fromDepth: from,
+            targetDepth: to,
+            tankId: 'dil',
+            gasMix: _diluent,
+            order: order,
+            ratePerMinute: 9,
+          );
+      final outcome = const PlanEngine().compute(
+        _plan(
+          stages: _stages,
+          extraSegments: [up('to21', 50, 21, 2), up('to6', 21, 6, 3)],
+        ),
+      );
+      final rows = outcome.schedule.skip(2).take(2).toList();
+      expect(rows.first.ppO2, closeTo(1.2, 1e-9));
+      expect(rows.first.setpointChange, isFalse);
+      expect(rows.last.ppO2, closeTo(1.4, 1e-9));
+      expect(rows.last.setpointChange, isTrue);
+      final marked = setpointChangesByRow(
+        outcome.schedule,
+        outcome.setpointChanges,
+      );
+      expect(marked[2], isNull);
+      expect(marked[3], 1.4);
     });
 
     test('one setpoint for the whole dive keeps a no-stop ascent one line', () {

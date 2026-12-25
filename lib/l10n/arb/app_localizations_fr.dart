@@ -77606,6 +77606,16 @@ class AppLocalizationsFr extends AppLocalizations {
       'Ouvrez Submersion une fois pour terminer la mise à jour, puis reposez la question.';
 
   @override
+  String plannerCanvas_setpointFlag(String setpoint) {
+    return 'SP $setpoint';
+  }
+
+  @override
+  String divePlanner_segmentList_setpointChange(String setpoint) {
+    return 'Changement de setpoint vers $setpoint bar';
+  }
+
+  @override
   String get ccrAscentStages_title => 'Bascules de setpoint à la remontée';
 
   @override

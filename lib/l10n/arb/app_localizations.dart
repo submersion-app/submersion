@@ -120094,6 +120094,18 @@ abstract class AppLocalizations {
   /// **'Open Submersion once to finish updating, then ask again.'**
   String get voiceActions_upgradePending;
 
+  /// Label of a chart flag and table mark where a CCR loop changes setpoint
+  ///
+  /// In en, this message translates to:
+  /// **'SP {setpoint}'**
+  String plannerCanvas_setpointFlag(String setpoint);
+
+  /// No description provided for @divePlanner_segmentList_setpointChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Setpoint change to {setpoint} bar'**
+  String divePlanner_segmentList_setpointChange(String setpoint);
+
   /// No description provided for @ccrAscentStages_title.
   ///
   /// In en, this message translates to:

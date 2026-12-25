@@ -824,7 +824,7 @@ class BailoutSolver {
           : breathingFor(
               plan,
               leg.segment.gasMix,
-              depth,
+              legEndSetpointDepth(plan, leg, depth, config: config),
               config: config,
               segment: leg.segment,
               onFinalAscent: leg.onFinalAscent,
@@ -833,7 +833,7 @@ class BailoutSolver {
       final setpoint = modeFor(plan, leg.segment) == domain.PlanMode.ccr
           ? setpointAt(
               plan,
-              depth,
+              legEndSetpointDepth(plan, leg, depth, config: config),
               config: config,
               segment: leg.segment,
               onFinalAscent: leg.onFinalAscent,

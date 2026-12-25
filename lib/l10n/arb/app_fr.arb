@@ -22065,6 +22065,8 @@
   "voiceActions_unreadable": "Submersion ne peut pas lire votre carnet pour le moment. Ouvrez l'app et réessayez.",
   "voiceActions_folderUnreachable": "Siri ne peut pas lire un carnet conservé dans un dossier que vous avez choisi. Ouvrez l'app pour voir vos plongées.",
   "voiceActions_upgradePending": "Ouvrez Submersion une fois pour terminer la mise à jour, puis reposez la question.",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Changement de setpoint vers {setpoint} bar",
   "ccrAscentStages_title": "Bascules de setpoint à la remontée",
   "ccrAscentStages_setpoint": "Setpoint",
   "ccrAscentStages_depth": "Profondeur",

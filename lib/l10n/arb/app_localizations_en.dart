@@ -76294,6 +76294,16 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open Submersion once to finish updating, then ask again.';
 
   @override
+  String plannerCanvas_setpointFlag(String setpoint) {
+    return 'SP $setpoint';
+  }
+
+  @override
+  String divePlanner_segmentList_setpointChange(String setpoint) {
+    return 'Setpoint change to $setpoint bar';
+  }
+
+  @override
   String get ccrAscentStages_title => 'Ascent setpoint switches';
 
   @override
