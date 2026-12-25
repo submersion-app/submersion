@@ -40,12 +40,6 @@ class RangeSelectionState extends Equatable {
       endTimestamp != null &&
       startTimestamp! < endTimestamp!;
 
-  /// Duration of the selected range in seconds
-  int get selectionDuration {
-    if (!hasSelection) return 0;
-    return endTimestamp! - startTimestamp!;
-  }
-
   /// Start progress as a value from 0.0 to 1.0
   double get startProgress {
     if (startTimestamp == null || _span <= 0) return 0.0;
@@ -57,9 +51,6 @@ class RangeSelectionState extends Equatable {
     if (endTimestamp == null || _span <= 0) return 1.0;
     return (endTimestamp! - minTimestamp) / _span;
   }
-
-  /// Selection duration formatted as MM:SS
-  String get formattedDuration => formatPaddedMinutesSeconds(selectionDuration);
 
   /// Format a timestamp as MM:SS, signed before 0
   static String formatTimestamp(int seconds) =>
@@ -197,9 +188,6 @@ class RangeSelectionNotifier extends StateNotifier<RangeSelectionState> {
   int _atProgress(double progress) =>
       state.minTimestamp +
       (progress * (state.maxTimestamp - state.minTimestamp)).round();
-
-  /// Set end from a progress value (0.0 to 1.0)
-  void setEndProgress(double progress) => setEnd(_atProgress(progress));
 
   /// Clear the current selection but stay in range mode
   void clearSelection() {

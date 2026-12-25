@@ -2,7 +2,6 @@ import 'dart:ui' show Locale;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
-import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_offer.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue_record.dart';
 import 'package:submersion/features/equipment/presentation/widgets/gear_catalogue_review_sheet.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -109,24 +108,5 @@ void main() {
       isNull,
     );
     expect(catalogueSourceLine(l10n, date, _record(const [])), isNull);
-  });
-
-  test('an offer row names its attribute key, and only an attribute row', () {
-    const attribute = CatalogueOfferRow(
-      kind: CatalogueOfferFieldKind.attribute,
-      fieldName: 'mount',
-      itemValue: null,
-      recordValue: 'wrist',
-      startTicked: true,
-    );
-    const brand = CatalogueOfferRow(
-      kind: CatalogueOfferFieldKind.brand,
-      fieldName: 'brand',
-      itemValue: 'maker',
-      recordValue: 'Maker',
-      startTicked: false,
-    );
-    expect(attribute.attributeKey, 'mount');
-    expect(brand.attributeKey, isNull);
   });
 }

@@ -52,17 +52,6 @@ class FieldMapping extends Equatable {
     required this.columns,
   });
 
-  /// Look up the target field for a given source column name.
-  ColumnMapping? mappingForColumn(String sourceColumn) {
-    final lower = sourceColumn.toLowerCase().trim();
-    for (final col in columns) {
-      if (col.sourceColumn.toLowerCase().trim() == lower) {
-        return col;
-      }
-    }
-    return null;
-  }
-
   @override
   List<Object?> get props => [name, sourceApp, columns];
 }

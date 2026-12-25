@@ -34,10 +34,6 @@ class MapListSelectionNotifier extends StateNotifier<MapListSelectionState> {
   void toggleCollapse() {
     state = state.copyWith(isCollapsed: !state.isCollapsed);
   }
-
-  void setCollapsed(bool collapsed) {
-    state = state.copyWith(isCollapsed: collapsed);
-  }
 }
 
 /// Provider for map-list selection state, keyed by section

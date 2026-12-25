@@ -353,25 +353,9 @@ class UniversalImportState {
     return payload?.entitiesOf(type).length ?? 0;
   }
 
-  /// Total selected items across all entity types.
-  int get totalSelected =>
-      selections.values.fold(0, (sum, s) => sum + s.length);
-
   /// Entity types that have data in the payload.
   List<ImportEntityType> get availableTypes => payload?.availableTypes ?? [];
 
   /// Whether the format requires a field mapping step.
   bool get needsFieldMapping => detectionResult?.format.mapsColumns ?? false;
-
-  /// Summary of import results.
-  String get importSummary {
-    final parts = <String>[];
-    for (final type in ImportEntityType.values) {
-      final count = importCounts[type] ?? 0;
-      if (count > 0) {
-        parts.add('$count ${type.displayName.toLowerCase()}');
-      }
-    }
-    return parts.isEmpty ? 'No data imported' : 'Imported ${parts.join(', ')}';
-  }
 }

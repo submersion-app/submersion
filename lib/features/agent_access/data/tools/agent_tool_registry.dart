@@ -19,7 +19,6 @@ import 'package:submersion/features/agent_access/data/tools/sql_query_tool.dart'
 import 'package:submersion/features/agent_access/data/writes/agent_write_services.dart';
 import 'package:submersion/features/agent_access/data/writes/write_planner.dart';
 import 'package:submersion/features/agent_access/domain/agent_tool.dart';
-import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/planner/data/services/stored_series_results.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
@@ -38,17 +37,6 @@ class AgentToolRegistry {
 
   List<AgentTool> get tools => _tools;
   List<AgentResource> get resources => _resources;
-
-  AgentTool toolNamed(String name) {
-    for (final tool in _tools) {
-      if (tool.name == name) return tool;
-    }
-    throw AgentToolException(
-      AgentToolErrorCode.notFound,
-      'No tool named "$name".',
-      details: {'tool': name},
-    );
-  }
 
   /// Profiles, query, every record, the SQL window for whatever those miss,
   /// the planner, and the write tools. [followOf] reads a logged dive as a

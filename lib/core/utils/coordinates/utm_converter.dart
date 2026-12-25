@@ -48,11 +48,6 @@ class UtmCoordinate {
     required this.easting,
     required this.northing,
   });
-
-  /// Bands N and later are north of the equator. The letter, not the sign of
-  /// the northing, decides: southern northings carry a false offset that
-  /// makes them positive too.
-  bool get isNorthern => band.codeUnitAt(0) >= 'N'.codeUnitAt(0);
 }
 
 /// The latitude band letter, or null outside the UTM band.
