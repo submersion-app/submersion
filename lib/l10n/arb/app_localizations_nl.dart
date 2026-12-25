@@ -62476,6 +62476,35 @@ class AppLocalizationsNl extends AppLocalizations {
       'De video kon niet worden gedownload om te analyseren';
 
   @override
+  String get media_labels_analyseOriginal => 'Origineel analyseren';
+
+  @override
+  String get media_labels_analyseSmaller => 'Kleinere kopie analyseren';
+
+  @override
+  String get media_labels_stopOriginal => 'Downloaden van origineel stoppen';
+
+  @override
+  String get media_labels_statusOriginalWaiting =>
+      'Wacht op downloaden van origineel';
+
+  @override
+  String get media_labels_originalFailed =>
+      'Het origineel kon niet worden gedownload';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'Origineel downloaden?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'Je bent niet verbonden met wifi. Het origineel is $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'Je bent niet verbonden met wifi en de grootte van het origineel is niet bekend.';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

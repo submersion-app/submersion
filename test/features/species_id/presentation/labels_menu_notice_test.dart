@@ -5,11 +5,14 @@ import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
+import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/data/services/scan_video_downloads.dart';
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/scan_video_download_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/labels_menu.dart';
@@ -18,6 +21,7 @@ import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
 import '../../media/presentation/support/media_widget_harness.dart';
 import '../data/identification_fixtures.dart';
+import 'original_scan_fakes.dart';
 import 'species_id_fakes.dart';
 
 /// What the store holds for the item: [before] as the Analyse starts,
@@ -103,6 +107,7 @@ void main() {
     LabelMode mode = LabelMode.names,
     MediaAnalysisState state = MediaAnalysisState.partial,
     List<Object> extra = const [],
+    String pick = 'analyse',
   }) async {
     final shown = item ?? testMediaItem(id: 'm1');
     final overrides = await getBaseOverrides();
@@ -156,7 +161,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('labels'));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('labels_menu_analyse')));
+    await tester.tap(find.byKey(ValueKey('labels_menu_$pick')));
     await tester.pumpAndSettle();
   }
 
@@ -311,6 +316,28 @@ void main() {
           scanVideoDownloadsProvider.overrideWithValue(
             _Downloads(failed: {'v1'}),
           ),
+        ],
+      );
+      expect(failed(), findsNothing);
+    });
+
+    // Issue #6158: that failure was the smaller copy's, an earlier day.
+    testWidgets('an original stopped or failed is not taken for an earlier '
+        'failed download of the smaller copy', (tester) async {
+      stored.run = null;
+      await analyse(
+        tester,
+        item: immichVideo,
+        pick: 'analyse_other',
+        extra: [
+          scanVideoDownloadsProvider.overrideWithValue(
+            _Downloads(failed: {'v1'}),
+          ),
+          originalScanLaneProvider.overrideWith((ref) => RecordingScanLane()),
+          originalHereProvider(immichVideo).overrideWith((ref) async => false),
+          videoVersionSizesProvider(
+            immichVideo,
+          ).overrideWith((ref) async => const VideoVersionSizes()),
         ],
       );
       expect(failed(), findsNothing);

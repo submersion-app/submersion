@@ -62847,6 +62847,35 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível baixar o vídeo para analisá-lo';
 
   @override
+  String get media_labels_analyseOriginal => 'Analisar o original';
+
+  @override
+  String get media_labels_analyseSmaller => 'Analisar a cópia menor';
+
+  @override
+  String get media_labels_stopOriginal => 'Parar de baixar o original';
+
+  @override
+  String get media_labels_statusOriginalWaiting =>
+      'Aguardando para baixar o original';
+
+  @override
+  String get media_labels_originalFailed =>
+      'Não foi possível baixar o original';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'Baixar o original?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'Você não está no Wi-Fi. O original tem $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'Você não está no Wi-Fi e o tamanho do original não é conhecido.';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -63860,6 +63860,33 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_labels_downloadFailed => 'تعذّر تنزيل الفيديو لتحليله';
 
   @override
+  String get media_labels_analyseOriginal => 'تحليل الأصل';
+
+  @override
+  String get media_labels_analyseSmaller => 'تحليل النسخة الأصغر';
+
+  @override
+  String get media_labels_stopOriginal => 'إيقاف تنزيل الأصل';
+
+  @override
+  String get media_labels_statusOriginalWaiting => 'في انتظار تنزيل الأصل';
+
+  @override
+  String get media_labels_originalFailed => 'تعذّر تنزيل الأصل';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'هل تريد تنزيل الأصل؟';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'لست متصلاً بشبكة Wi-Fi. حجم الأصل $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'لست متصلاً بشبكة Wi-Fi، وحجم الأصل غير معروف.';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

@@ -45,6 +45,19 @@ Future<String?> originalHereOf(Ref ref, MediaItem item) async {
       : null;
 }
 
+/// Whether the original of a video is on this device already, so having it
+/// scanned downloads nothing.
+final originalHereProvider = FutureProvider.autoDispose.family<bool, MediaItem>(
+  (ref, item) async => await originalHereOf(ref, item) != null,
+  retry: (_, _) => null,
+);
+
+/// [smallerCopyReaderOf], for what outlives the widget that asks.
+final smallerCopyReaderProvider = Provider<VideoResolver>(
+  (ref) =>
+      (item) => smallerCopyReaderOf(ref, item),
+);
+
 /// Reads the original of [item] from [originalHereOf]; null when it is not
 /// here.
 Future<VideoFileReader?> originalReaderOf(Ref ref, MediaItem item) async {

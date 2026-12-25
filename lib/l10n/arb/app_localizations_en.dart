@@ -61910,6 +61910,35 @@ class AppLocalizationsEn extends AppLocalizations {
       'The video could not be downloaded to analyse it';
 
   @override
+  String get media_labels_analyseOriginal => 'Analyse original';
+
+  @override
+  String get media_labels_analyseSmaller => 'Analyse smaller copy';
+
+  @override
+  String get media_labels_stopOriginal => 'Stop downloading original';
+
+  @override
+  String get media_labels_statusOriginalWaiting =>
+      'Waiting to download original';
+
+  @override
+  String get media_labels_originalFailed =>
+      'The original could not be downloaded';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'Download the original?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'You are not on Wi-Fi. The original is $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'You are not on Wi-Fi, and the size of the original is not known.';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

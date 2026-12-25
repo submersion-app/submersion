@@ -1,0 +1,385 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/constants/feature_flags.dart';
+import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/services/media_store/network_status_service.dart';
+import 'package:submersion/features/media/data/synology/synology_share_link.dart';
+import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
+import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
+import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
+import 'package:submersion/features/species_id/domain/entities/original_scan_state.dart';
+import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/scan_video_download_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/identification_trigger.dart';
+import 'package:submersion/features/species_id/presentation/widgets/labels_menu.dart';
+
+import '../../../helpers/mock_providers.dart';
+import '../../../helpers/test_app.dart';
+import '../../media/presentation/support/media_widget_harness.dart';
+import 'original_scan_fakes.dart';
+import 'species_id_fakes.dart';
+
+final _link = SynologyShareLink.tryParseShareLink(
+  Uri.parse('https://nas.example.com:5001/mo/sharing/code1'),
+)!;
+
+/// Choosing which version of a server video to analyse (issue #6158).
+void main() {
+  late RecordingIdentificationService service;
+  late RecordingScanLane lane;
+
+  /// The item the viewer shows, or null when it is closed.
+  late ValueNotifier<MediaItem?> shown;
+
+  final video = testMediaItem(id: 'v1', mediaType: MediaType.video).copyWith(
+    sourceType: MediaSourceType.manifestEntry,
+    url: _link.streamUri(id: 7, cacheKey: '7_1').toString(),
+  );
+  const sizes = VideoVersionSizes(smaller: 80000000, original: 3200000000);
+
+  setUp(() {
+    marineLifeIdEnabled = true;
+    addTearDown(resetMarineLifeIdEnabled);
+    service = RecordingIdentificationService();
+    lane = RecordingScanLane();
+    shown = ValueNotifier(video);
+    addTearDown(shown.dispose);
+  });
+
+  /// Shows the video with its toolbar action, as the viewer does.
+  Future<void> show(
+    WidgetTester tester, {
+    MediaAnalysisState state = MediaAnalysisState.analysed,
+    bool busy = false,
+    bool originalByDefault = false,
+    bool originalHere = false,
+    VideoVersionSizes? versions = sizes,
+    NetworkKind network = NetworkKind.cellular,
+    Locale locale = const Locale('en'),
+  }) async {
+    final overrides = await getBaseOverrides();
+    await tester.pumpWidget(
+      testApp(
+        locale: locale,
+        overrides: [
+          ...overrides,
+          mediaIdentificationServiceProvider.overrideWithValue(service),
+          originalScanLaneProvider.overrideWith((ref) => lane),
+          originalHereProvider(video).overrideWith((ref) async => originalHere),
+          videoVersionSizesProvider(
+            video,
+          ).overrideWith((ref) async => versions),
+          scanAtOriginalProvider.overrideWith(
+            (ref) => ScanAtOriginalNotifier.unstored(originalByDefault),
+          ),
+          networkKindProvider.overrideWithValue(() async => network),
+          smallerCopyReaderProvider.overrideWithValue((_) async => null),
+          mediaAnalysisStatusProvider(
+            AnalysisTarget(video, null),
+          ).overrideWith((ref) async => (state: state, found: 3)),
+          mediaIdentificationBusyProvider(
+            'v1',
+          ).overrideWith((ref) => Stream.value(busy)),
+          mediaIdentificationProgressProvider(
+            'v1',
+          ).overrideWith((ref) => Stream.value(busy ? 0.25 : null)),
+          scanVideoDownloadProgressProvider(
+            'v1',
+          ).overrideWith((ref) => Stream.value(null)),
+          mediaTagChipsProvider.overrideWith((ref, id) async => const []),
+        ],
+        child: ValueListenableBuilder(
+          valueListenable: shown,
+          builder: (context, item, _) => item == null
+              ? const SizedBox.shrink()
+              : Consumer(
+                  builder: (context, ref, _) {
+                    final action = marineLifeLabelsAction(ref, item, null);
+                    return Column(
+                      children: [
+                        IdentificationTrigger(item: item),
+                        Text('ring ${action.ring?.value}'),
+                        Text('status ${action.status?.name}'),
+                        Builder(
+                          builder: (anchor) => TextButton(
+                            onPressed: () => action.onPressed!(anchor),
+                            child: const Text('labels'),
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    // The scan of its own on opening is not what these are about.
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+    service.requested.clear();
+    service.byHand.clear();
+    service.fresh.clear();
+    service.resolvers.clear();
+  }
+
+  Future<void> openMenu(WidgetTester tester) async {
+    await tester.tap(find.text('labels'));
+    await tester.pumpAndSettle();
+  }
+
+  Finder entry(String key) => find.byKey(ValueKey('labels_menu_$key'));
+  bool enabled(WidgetTester tester, String key) =>
+      tester.widget<PopupMenuItem<Object?>>(entry(key)).enabled;
+
+  Future<void> pick(WidgetTester tester, String key) async {
+    await tester.tap(entry(key));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('offers the original under Analyse, with its size', (
+    tester,
+  ) async {
+    await show(tester);
+    await openMenu(tester);
+    expect(
+      find.descendant(
+        of: entry('analyse'),
+        matching: find.text('Analyse again'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: entry('analyse_other'),
+        matching: find.text('Analyse original'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.descendant(
+        of: entry('analyse_other'),
+        matching: find.textContaining('GB'),
+      ),
+      findsOneWidget,
+    );
+    expect(entry('stop_original'), findsNothing);
+  });
+
+  testWidgets('offers one item for a video with no choice', (tester) async {
+    await show(tester, versions: null, originalByDefault: true);
+    await openMenu(tester);
+    expect(entry('analyse_other'), findsNothing);
+    await pick(tester, 'analyse');
+    expect(service.requested, ['v1']);
+    expect(lane.asked, isEmpty);
+  });
+
+  testWidgets('Analyse original picked by name never asks, on mobile data '
+      'too', (tester) async {
+    await show(tester);
+    await openMenu(tester);
+    await pick(tester, 'analyse_other');
+    expect(lane.asked, [('v1', true)]);
+    expect(find.byType(AlertDialog), findsNothing);
+    expect(service.requested, isEmpty);
+  });
+
+  testWidgets('Analyse at the default reads what it always did', (
+    tester,
+  ) async {
+    await show(tester);
+    await openMenu(tester);
+    await pick(tester, 'analyse');
+    expect(service.requested, ['v1']);
+    expect(service.resolvers, [null]);
+    expect(lane.asked, isEmpty);
+  });
+
+  group('with the original as default', () {
+    testWidgets('Analyse downloads it at once on Wi-Fi', (tester) async {
+      await show(
+        tester,
+        originalByDefault: true,
+        network: NetworkKind.unmetered,
+      );
+      await openMenu(tester);
+      expect(
+        find.descendant(
+          of: entry('analyse'),
+          matching: find.textContaining('GB'),
+        ),
+        findsOneWidget,
+      );
+      await pick(tester, 'analyse');
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(lane.asked, [('v1', true)]);
+    });
+
+    Future<void> askedOnMobileData(WidgetTester tester) async {
+      await show(tester, originalByDefault: true);
+      await openMenu(tester);
+      await pick(tester, 'analyse');
+      expect(find.text('Download the original?'), findsOneWidget);
+      expect(find.textContaining('The original is'), findsOneWidget);
+      expect(lane.asked, isEmpty);
+    }
+
+    testWidgets('asks first on mobile data, and downloads it on a yes', (
+      tester,
+    ) async {
+      await askedOnMobileData(tester);
+      await tester.tap(find.text('Analyse original'));
+      await tester.pumpAndSettle();
+      expect(lane.asked, [('v1', true)]);
+      expect(service.requested, isEmpty);
+    });
+
+    testWidgets('or reads the smaller copy', (tester) async {
+      await askedOnMobileData(tester);
+      await tester.tap(find.text('Analyse smaller copy'));
+      await tester.pumpAndSettle();
+      expect(lane.asked, isEmpty);
+      expect(service.requested, ['v1']);
+      expect(service.resolvers.single, isNotNull);
+      expect(service.fresh, [true]);
+    });
+
+    testWidgets('or does nothing', (tester) async {
+      await askedOnMobileData(tester);
+      await tester.tap(find.text('Cancel'));
+      await tester.pumpAndSettle();
+      expect(lane.asked, isEmpty);
+      expect(service.requested, isEmpty);
+    });
+
+    testWidgets('an original already here is not asked about', (tester) async {
+      await show(tester, originalByDefault: true, originalHere: true);
+      await openMenu(tester);
+      expect(find.textContaining('GB'), findsNothing);
+      await pick(tester, 'analyse');
+      expect(find.byType(AlertDialog), findsNothing);
+      expect(lane.asked, [('v1', true)]);
+    });
+
+    testWidgets('the smaller copy is the second item', (tester) async {
+      await show(
+        tester,
+        originalByDefault: true,
+        state: MediaAnalysisState.partial,
+      );
+      await openMenu(tester);
+      await pick(tester, 'analyse_other');
+      expect(service.requested, ['v1']);
+      expect(service.byHand, [true]);
+      expect(service.fresh, [false]);
+      expect(service.resolvers.single, isNotNull);
+    });
+  });
+
+  testWidgets('a scan of the smaller copy under way leaves the original to '
+      'pick', (tester) async {
+    await show(tester, busy: true, state: MediaAnalysisState.partial);
+    await openMenu(tester);
+    expect(enabled(tester, 'analyse'), isFalse);
+    expect(enabled(tester, 'analyse_other'), isTrue);
+    await pick(tester, 'analyse_other');
+    expect(lane.asked, [('v1', false)]);
+  });
+
+  group('an original on its way', () {
+    testWidgets('waiting: the ring and the menu say so, and it can be '
+        'stopped', (tester) async {
+      lane.show('v1', const OriginalScanQueued());
+      await show(tester);
+      expect(find.text('ring null'), findsOneWidget);
+      expect(find.text('status analysing'), findsOneWidget);
+      await tester.tap(find.text('labels'));
+      await tester.pumpAndSettle();
+      expect(find.text('Waiting to download original'), findsOneWidget);
+      expect(enabled(tester, 'analyse'), isFalse);
+      await pick(tester, 'stop_original');
+      expect(lane.stopped, ['v1']);
+    });
+
+    testWidgets('downloading: how far it has got', (tester) async {
+      lane.show('v1', const OriginalScanDownloading(0.4));
+      await show(tester);
+      expect(find.text('ring 0.4'), findsOneWidget);
+      await openMenu(tester);
+      expect(find.text('Downloading original, 40%'), findsOneWidget);
+    });
+
+    testWidgets('downloading, of a size not known', (tester) async {
+      lane.show('v1', const OriginalScanDownloading());
+      await show(tester);
+      await openMenu(tester);
+      expect(find.text('Downloading original'), findsOneWidget);
+    });
+  });
+
+  group('an original that failed', () {
+    testWidgets('is said while its video is on screen, and the smaller copy '
+        'offered', (tester) async {
+      lane.show('v1', const OriginalScanDownloading(0.4));
+      await show(tester);
+      lane.show('v1', const OriginalScanFailed());
+      await tester.pumpAndSettle();
+      expect(find.text('The original could not be downloaded'), findsOneWidget);
+      await tester.tap(find.text('Analyse smaller copy'));
+      await tester.pumpAndSettle();
+      expect(service.requested, ['v1']);
+      expect(service.resolvers.single, isNotNull);
+      // Asked for something else: no longer the status.
+      expect(lane.state, isEmpty);
+    });
+
+    testWidgets('is not said over another page, and still in the menu when '
+        'the diver is back', (tester) async {
+      lane.show('v1', const OriginalScanDownloading(0.4));
+      await show(tester);
+      shown.value = null;
+      await tester.pumpAndSettle();
+      lane.show('v1', const OriginalScanFailed());
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+      shown.value = video;
+      await tester.pumpAndSettle();
+      expect(find.byType(SnackBar), findsNothing);
+      await openMenu(tester);
+      expect(find.text('The original could not be downloaded'), findsOneWidget);
+      expect(enabled(tester, 'analyse_other'), isTrue);
+    });
+  });
+
+  testWidgets('the lane is told while the video is on screen', (tester) async {
+    await show(tester);
+    expect(lane.onScreen, {'v1'});
+    shown.value = null;
+    await tester.pumpAndSettle();
+    expect(lane.onScreen, isEmpty);
+  });
+
+  testWidgets('fits a narrow phone in German, at a large text size', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(320, 568)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    await show(tester, originalByDefault: true, locale: const Locale('de'));
+    await openMenu(tester);
+    expect(tester.takeException(), isNull);
+    await tester.ensureVisible(entry('analyse'));
+    await pick(tester, 'analyse');
+    expect(find.text('Original laden?'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+}

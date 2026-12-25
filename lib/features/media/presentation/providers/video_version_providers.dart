@@ -5,6 +5,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/media/data/services/video_size_probe.dart';
 import 'package:submersion/features/media/data/synology/synology_share_link.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
+import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/services/video_version_rules.dart';
 import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
@@ -20,6 +21,15 @@ typedef ServerVideo = ({
   Future<Map<String, String>> Function(Uri url) headersFor,
   http.Client client,
 });
+
+/// Whether [item] may have two versions on a server, told without asking
+/// one: [serverVideoOf] knows. A Lightroom video counts here too, though it
+/// has none.
+bool mayHaveVersions(MediaItem item) =>
+    item.isVideo &&
+    (item.sourceType == MediaSourceType.serviceConnector
+        ? item.remoteAssetId != null
+        : hasPlayableOriginal(item));
 
 /// Both versions of [item] (issue #6158), or null when it has no choice of
 /// version: not a video on an Immich server or in a Synology shared album,

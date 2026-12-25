@@ -61561,6 +61561,33 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא ניתן היה להוריד את הסרטון כדי לנתח אותו';
 
   @override
+  String get media_labels_analyseOriginal => 'ניתוח המקור';
+
+  @override
+  String get media_labels_analyseSmaller => 'ניתוח העותק הקטן יותר';
+
+  @override
+  String get media_labels_stopOriginal => 'עצירת הורדת המקור';
+
+  @override
+  String get media_labels_statusOriginalWaiting => 'ממתין להורדת המקור';
+
+  @override
+  String get media_labels_originalFailed => 'לא ניתן היה להוריד את המקור';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'להוריד את המקור?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'אין חיבור ל-Wi-Fi. גודל המקור הוא $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'אין חיבור ל-Wi-Fi, וגודל המקור אינו ידוע.';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

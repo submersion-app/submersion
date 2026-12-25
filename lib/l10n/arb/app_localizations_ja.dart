@@ -60222,6 +60222,33 @@ class AppLocalizationsJa extends AppLocalizations {
   String get media_labels_downloadFailed => '解析のために動画をダウンロードできませんでした';
 
   @override
+  String get media_labels_analyseOriginal => 'オリジナルを解析';
+
+  @override
+  String get media_labels_analyseSmaller => '軽量コピーを解析';
+
+  @override
+  String get media_labels_stopOriginal => 'オリジナルのダウンロードを中止';
+
+  @override
+  String get media_labels_statusOriginalWaiting => 'オリジナルのダウンロード待ち';
+
+  @override
+  String get media_labels_originalFailed => 'オリジナルをダウンロードできませんでした';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'オリジナルをダウンロードしますか？';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'Wi-Fiに接続していません。オリジナルのサイズは$sizeです。';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'Wi-Fiに接続していません。オリジナルのサイズは不明です。';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

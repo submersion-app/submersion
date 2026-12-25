@@ -5,19 +5,26 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/byte_format.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
+import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_viewer_toolbar.dart';
 import 'package:submersion/features/media/presentation/widgets/toolbar_progress_ring.dart';
 import 'package:submersion/features/species_id/data/repositories/media_identification_repository.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/entities/original_scan_state.dart';
 import 'package:submersion/features/species_id/domain/services/naming_levels.dart';
 import 'package:submersion/features/species_id/domain/services/labels_menu_model.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/analyse_original_flow.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/species_id/presentation/providers/scan_video_download_providers.dart';
@@ -74,7 +81,25 @@ marineLifeLabelsAction(
   final downloading = _downloadsForScan(item)
       ? ref.watch(scanVideoDownloadProgressProvider(item.id)).value
       : null;
-  final status = labelsButtonStatus(state: state, busy: busy ?? false);
+  // The original asked for, on its way before its scan begins (issue
+  // #6158). The sizes are asked for as the video comes on screen, and only
+  // the menu reads them.
+  final versions = mayHaveVersions(item);
+  if (versions) {
+    ref.watch(videoVersionSizesProvider(item).select((_) => null));
+  }
+  final original = versions
+      ? ref.watch(originalScanLaneProvider.select((lane) => lane[item.id]))
+      : null;
+  final originalRing = switch (original) {
+    OriginalScanQueued() => const ToolbarRing(null),
+    OriginalScanDownloading(:final progress) => ToolbarRing(progress),
+    OriginalScanFailed() || null => null,
+  };
+  final status = labelsButtonStatus(
+    state: state,
+    busy: (busy ?? false) || originalRing != null,
+  );
   return (
     onPressed: (anchor) => unawaited(
       showMarineLifeLabelsMenu(
@@ -88,7 +113,9 @@ marineLifeLabelsAction(
     on: on,
     // A video fills its ring as it is scanned (as it downloads, first, for
     // one on a photo service); a photo's spins.
-    ring: busy ?? false ? ToolbarRing(downloading ?? progress) : null,
+    ring:
+        originalRing ??
+        (busy ?? false ? ToolbarRing(downloading ?? progress) : null),
     tone: switch (status) {
       LabelsButtonStatus.notAnalysed => null,
       LabelsButtonStatus.analysing => ToolbarTone.active,
@@ -112,7 +139,7 @@ String labelsButtonLabel(AppLocalizations l10n, LabelsButtonStatus status) =>
       LabelsButtonStatus.analysed => l10n.media_labels_buttonAnalysed,
     };
 
-enum _Pick { names, allLife, off, analyse }
+enum _Pick { names, allLife, off, analyse, analyseOther, stopOriginal }
 
 /// The labels menu for [item], anchored to [anchor] (issue #4825): what
 /// the app has found on it, the labels mode, and Analyse or Analyse again.
@@ -158,10 +185,19 @@ Future<void> showMarineLifeLabelsMenu(
   if (!anchor.mounted) return;
   final MediaAnalysisStatus known =
       status ?? (state: MediaAnalysisState.notAnalysed, found: 0);
+  final busy =
+      ref.read(mediaIdentificationBusyProvider(item.id)).value ?? false;
+  final scans = VersionScans.of(anchor, item, location);
+  final choices = await scans.choices(
+    canAnalyse: hasModel(known.state),
+    busy: busy,
+  );
+  if (!anchor.mounted) return;
   final model = labelsMenuModel(
     state: known.state,
     found: known.found,
-    busy: ref.read(mediaIdentificationBusyProvider(item.id)).value ?? false,
+    busy: busy,
+    original: scans.original,
     progress: ref.read(mediaIdentificationProgressProvider(item.id)).value,
     downloading: _downloadsForScan(item)
         ? ref.read(scanVideoDownloadProgressProvider(item.id)).value
@@ -180,6 +216,7 @@ Future<void> showMarineLifeLabelsMenu(
   final downloads = _downloadsForScan(item)
       ? ref.read(scanVideoDownloadsProvider)
       : null;
+  final navigator = Navigator.of(anchor);
   final tell = _AnalysedTeller(
     messenger: ScaffoldMessenger.maybeOf(anchor),
     l10n: l10n,
@@ -192,6 +229,7 @@ Future<void> showMarineLifeLabelsMenu(
         ? null
         : (item) => downloads.failedLast(item.id),
   );
+  final again = model.action == AnalyseAction.analyseAgain;
   CheckedPopupMenuItem<_Pick> modeItem(
     String key,
     _Pick pick,
@@ -227,27 +265,61 @@ Future<void> showMarineLifeLabelsMenu(
         PopupMenuItem<_Pick>(
           key: const ValueKey('labels_menu_analyse'),
           value: _Pick.analyse,
-          enabled: model.actionEnabled,
-          child: Row(
-            children: [
-              const Icon(Icons.refresh),
-              const SizedBox(width: 12),
-              // Wraps once the menu is at its widest: a long translation or
-              // a large text size would overflow it (issue #5023).
-              Flexible(
-                child: Text(
-                  model.action == AnalyseAction.analyseAgain
-                      ? l10n.media_labels_analyseAgain
-                      : l10n.media_labels_analyse,
-                ),
-              ),
-            ],
+          enabled: choices.first.enabled,
+          child: _ActionRow(
+            icon: Icons.refresh,
+            text: again
+                ? l10n.media_labels_analyseAgain
+                : l10n.media_labels_analyse,
+            bytes: choices.first.bytes,
           ),
         ),
+        // The version Analyse does not read (issue #6158).
+        if (choices.second case final other?)
+          PopupMenuItem<_Pick>(
+            key: const ValueKey('labels_menu_analyse_other'),
+            value: _Pick.analyseOther,
+            enabled: other.enabled,
+            child: _ActionRow(
+              icon: Icons.refresh,
+              text: switch (other.version) {
+                VideoVersion.original => l10n.media_labels_analyseOriginal,
+                VideoVersion.smaller => l10n.media_labels_analyseSmaller,
+              },
+              bytes: other.bytes,
+            ),
+          ),
+        if (choices.stop)
+          PopupMenuItem<_Pick>(
+            key: const ValueKey('labels_menu_stop_original'),
+            value: _Pick.stopOriginal,
+            child: _ActionRow(
+              icon: Icons.close,
+              text: l10n.media_labels_stopOriginal,
+            ),
+          ),
       ],
     ],
   );
   if (picked == null) return;
+  // Asks for [scan], and says what it found once it is over.
+  void analyse(Future<void> Function() scan, {bool original = false}) {
+    // Read as the request starts: an analysis stores long after.
+    final before = tell.runOf(item);
+    unawaited(
+      scan().then(
+        (_) async => tell(item, before: await before, original: original),
+      ),
+    );
+  }
+
+  void analyseVersion(VideoVersion version) => analyse(
+    () => switch (version) {
+      VideoVersion.original => scans.scanOriginal(again: again),
+      VideoVersion.smaller => scans.scanSmaller(again: again),
+    },
+    original: version == VideoVersion.original,
+  );
   switch (picked) {
     case _Pick.names:
       await modes.setMode(LabelMode.names);
@@ -255,19 +327,73 @@ Future<void> showMarineLifeLabelsMenu(
       await modes.setMode(LabelMode.allLife);
     case _Pick.off:
       await modes.setMode(LabelMode.off);
-    case _Pick.analyse:
-      // Read as the request starts: an analysis stores long after.
-      final before = tell.runOf(item);
-      unawaited(
-        service
-            .request(
-              item,
-              location: location,
-              byHand: true,
-              fresh: model.action == AnalyseAction.analyseAgain,
-            )
-            .then((_) async => tell(item, before: await before)),
+    case _Pick.analyse when choices.first.version == VideoVersion.original:
+      // Only the default asks: picked by name, its size was on the item.
+      if (!await scans.asksFirst(originalHere: await scans.originalHere)) {
+        analyseVersion(VideoVersion.original);
+        return;
+      }
+      if (!navigator.mounted) return;
+      final version = await confirmOriginalScan(
+        navigator.context,
+        bytes: choices.first.bytes,
       );
+      if (version != null) analyseVersion(version);
+    case _Pick.analyse:
+      // The file the player holds, or the server's smaller copy.
+      scans.forgetOriginal();
+      analyse(
+        () => service.request(
+          item,
+          location: location,
+          byHand: true,
+          fresh: again,
+        ),
+      );
+    case _Pick.analyseOther:
+      analyseVersion(choices.second!.version);
+    case _Pick.stopOriginal:
+      scans.forgetOriginal();
+  }
+}
+
+/// An action of the menu: its icon and [text], over the size of what it
+/// downloads, if any.
+class _ActionRow extends StatelessWidget {
+  const _ActionRow({required this.icon, required this.text, this.bytes});
+
+  final IconData icon;
+  final String text;
+  final int? bytes;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final bytes = this.bytes;
+    return Row(
+      children: [
+        Icon(icon),
+        const SizedBox(width: Spacing.s12),
+        // Wraps once the menu is at its widest: a long translation or a
+        // large text size would overflow it (issue #5023).
+        Flexible(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(text),
+              if (bytes != null)
+                Text(
+                  formatBytes(bytes),
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+            ],
+          ),
+        ),
+      ],
+    );
   }
 }
 
@@ -310,10 +436,12 @@ class _AnalysedTeller {
   /// Never throws: a notice that cannot be worked out is left unsaid.
   /// Said only when the Analyse changed what is stored since [before]:
   /// one that failed or was skipped leaves an earlier analysis, which is
-  /// not this tap's to report.
+  /// not this tap's to report. [original] is whether it read the original
+  /// of a video, whose failed download is told apart (issue #6158).
   Future<void> call(
     MediaItem item, {
     required MediaIdentificationRun? before,
+    bool original = false,
   }) async {
     final messenger = this.messenger;
     if (messenger == null || !showing()) return;
@@ -323,7 +451,8 @@ class _AnalysedTeller {
       // diver is told, or the Analyse would seem to do nothing. A scan from
       // the start stores its run before it reads the video, so a stored
       // run that scanned nothing is as good as none.
-      if ((run == null || run == before || run.scanned.stretches.isEmpty) &&
+      if (!original &&
+          (run == null || run == before || run.scanned.stretches.isEmpty) &&
           (downloadFailed?.call(item) ?? false)) {
         // Brief as the notice below is: never over the next page.
         if (!showing()) return;
@@ -389,6 +518,14 @@ String _statusText(
     l10n.media_labels_statusDownloadingPercent(
       scanPercentText(context, model.progress ?? 0),
     ),
+  LabelsStatusLine.originalWaiting => l10n.media_labels_statusOriginalWaiting,
+  LabelsStatusLine.originalDownloading => switch (model.progress) {
+    null => l10n.media_quality_downloading,
+    final progress => l10n.media_quality_downloadingPercent(
+      scanPercentText(context, progress),
+    ),
+  },
+  LabelsStatusLine.originalFailed => l10n.media_labels_originalFailed,
   LabelsStatusLine.found => l10n.media_labels_statusFound(model.found),
   LabelsStatusLine.partlyFound => l10n.media_labels_statusPartlyFound(
     model.found,
@@ -398,6 +535,8 @@ String _statusText(
 /// Whether a scan of [item] reads a video downloaded for it: one on a
 /// photo service (a connector photo is read from the image the viewer
 /// shows, and such a video reaches the labels only where it can be
-/// downloaded).
+/// downloaded), or a shared album's whose smaller copy was picked by name.
 bool _downloadsForScan(MediaItem item) =>
-    item.isVideo && item.sourceType == MediaSourceType.serviceConnector;
+    item.isVideo &&
+    (item.sourceType == MediaSourceType.serviceConnector ||
+        mayHaveVersions(item));

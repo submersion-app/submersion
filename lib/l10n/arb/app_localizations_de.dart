@@ -62719,6 +62719,35 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Video konnte nicht zum Analysieren geladen werden';
 
   @override
+  String get media_labels_analyseOriginal => 'Original analysieren';
+
+  @override
+  String get media_labels_analyseSmaller => 'Kleinere Kopie analysieren';
+
+  @override
+  String get media_labels_stopOriginal => 'Laden des Originals abbrechen';
+
+  @override
+  String get media_labels_statusOriginalWaiting =>
+      'Original wartet auf das Laden';
+
+  @override
+  String get media_labels_originalFailed =>
+      'Das Original konnte nicht geladen werden';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'Original laden?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'Du bist nicht im WLAN. Das Original ist $size groß.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'Du bist nicht im WLAN, und die Größe des Originals ist nicht bekannt.';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

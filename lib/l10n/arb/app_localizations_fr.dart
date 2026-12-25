@@ -62985,6 +62985,36 @@ class AppLocalizationsFr extends AppLocalizations {
       'Impossible de télécharger la vidéo pour l\'analyser';
 
   @override
+  String get media_labels_analyseOriginal => 'Analyser l\'original';
+
+  @override
+  String get media_labels_analyseSmaller => 'Analyser la copie plus légère';
+
+  @override
+  String get media_labels_stopOriginal =>
+      'Arrêter le téléchargement de l\'original';
+
+  @override
+  String get media_labels_statusOriginalWaiting =>
+      'En attente du téléchargement de l\'original';
+
+  @override
+  String get media_labels_originalFailed =>
+      'Impossible de télécharger l\'original';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'Télécharger l\'original ?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'Vous n\'êtes pas en Wi-Fi. L\'original fait $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'Vous n\'êtes pas en Wi-Fi et la taille de l\'original est inconnue.';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

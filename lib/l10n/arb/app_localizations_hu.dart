@@ -62514,6 +62514,35 @@ class AppLocalizationsHu extends AppLocalizations {
       'A videót nem sikerült letölteni az elemzéshez';
 
   @override
+  String get media_labels_analyseOriginal => 'Eredeti elemzése';
+
+  @override
+  String get media_labels_analyseSmaller => 'Kisebb másolat elemzése';
+
+  @override
+  String get media_labels_stopOriginal => 'Eredeti letöltésének leállítása';
+
+  @override
+  String get media_labels_statusOriginalWaiting =>
+      'Várakozás az eredeti letöltésére';
+
+  @override
+  String get media_labels_originalFailed =>
+      'Az eredetit nem sikerült letölteni';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'Letöltöd az eredetit?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'Nem Wi-Fi-hálózatot használsz. Az eredeti mérete $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'Nem Wi-Fi-hálózatot használsz, és az eredeti mérete nem ismert.';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

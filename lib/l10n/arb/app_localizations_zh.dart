@@ -58906,6 +58906,33 @@ class AppLocalizationsZh extends AppLocalizations {
   String get media_labels_downloadFailed => '无法下载视频进行分析';
 
   @override
+  String get media_labels_analyseOriginal => '分析原始视频';
+
+  @override
+  String get media_labels_analyseSmaller => '分析较小副本';
+
+  @override
+  String get media_labels_stopOriginal => '停止下载原始视频';
+
+  @override
+  String get media_labels_statusOriginalWaiting => '等待下载原始视频';
+
+  @override
+  String get media_labels_originalFailed => '无法下载原始视频';
+
+  @override
+  String get media_labels_originalConfirmTitle => '要下载原始视频吗？';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return '当前未连接 Wi-Fi。原始视频大小为 $size。';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      '当前未连接 Wi-Fi，且原始视频的大小未知。';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,

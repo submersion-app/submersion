@@ -36312,13 +36312,13 @@ abstract class AppLocalizations {
   /// **'The original could not be played'**
   String get media_quality_originalFailed;
 
-  /// Shown in the media viewer while the original of a shared album video downloads before it plays, when its size is not known
+  /// Shown in the media viewer while the original of a shared album video downloads before it plays, when its size is not known, and as the status line of the marine life labels menu while an original downloads to be scanned
   ///
   /// In en, this message translates to:
   /// **'Downloading original'**
   String get media_quality_downloading;
 
-  /// Shown in the media viewer while the original of a shared album video downloads before it plays; percent is how far it has got, already formatted
+  /// Shown in the media viewer while the original of a shared album video downloads before it plays, and as the status line of the marine life labels menu while an original downloads to be scanned; percent is how far it has got, already formatted
   ///
   /// In en, this message translates to:
   /// **'Downloading original, {percent}'**
@@ -97956,6 +97956,54 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The video could not be downloaded to analyse it'**
   String get media_labels_downloadFailed;
+
+  /// Marine life labels menu in the media viewer (issue #6158), and the dialog before a download on mobile data: scan the video as it was uploaded to the server, for finds in more detail
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse original'**
+  String get media_labels_analyseOriginal;
+
+  /// Marine life labels menu in the media viewer (issue #6158), and the dialog and notice about an original: scan the smaller copy the server made of the video
+  ///
+  /// In en, this message translates to:
+  /// **'Analyse smaller copy'**
+  String get media_labels_analyseSmaller;
+
+  /// Marine life labels menu in the media viewer: end the download of the original that was asked for with media_labels_analyseOriginal
+  ///
+  /// In en, this message translates to:
+  /// **'Stop downloading original'**
+  String get media_labels_stopOriginal;
+
+  /// Status line of the marine life labels menu: the original of this video downloads once those asked for before it are done
+  ///
+  /// In en, this message translates to:
+  /// **'Waiting to download original'**
+  String get media_labels_statusOriginalWaiting;
+
+  /// Notice, and status line of the marine life labels menu: the original of a video could not be downloaded, so nothing was scanned
+  ///
+  /// In en, this message translates to:
+  /// **'The original could not be downloaded'**
+  String get media_labels_originalFailed;
+
+  /// Title of the dialog before the original of a video is downloaded to scan it when the device is not on Wi-Fi
+  ///
+  /// In en, this message translates to:
+  /// **'Download the original?'**
+  String get media_labels_originalConfirmTitle;
+
+  /// Body of the media_labels_originalConfirmTitle dialog; size is how big the download is, already formatted
+  ///
+  /// In en, this message translates to:
+  /// **'You are not on Wi-Fi. The original is {size}.'**
+  String media_labels_originalConfirmBody(String size);
+
+  /// Body of the media_labels_originalConfirmTitle dialog when the server did not say how big the original is
+  ///
+  /// In en, this message translates to:
+  /// **'You are not on Wi-Fi, and the size of the original is not known.'**
+  String get media_labels_originalConfirmBodyNoSize;
 
   /// No description provided for @media_labels_statusFound.
   ///

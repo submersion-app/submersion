@@ -5,6 +5,7 @@ library;
 
 import 'package:submersion/features/species_id/domain/entities/label_mode.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
+import 'package:submersion/features/species_id/domain/entities/original_scan_state.dart';
 import 'package:submersion/features/species_id/domain/services/track_labels.dart';
 
 /// How far the app has looked at a photo or video.
@@ -56,6 +57,16 @@ enum LabelsStatusLine {
   /// A video on a photo service still downloading for its scan: how far
   /// the download has got, before the scan's own percentage.
   downloadingPercent,
+
+  /// The original of a video was asked for (issue #6158), and waits for
+  /// others to download or be scanned.
+  originalWaiting,
+
+  /// The original downloads; its percentage shows when it is known.
+  originalDownloading,
+
+  /// The original could not be downloaded, so nothing was scanned.
+  originalFailed,
   found,
 
   /// Looked at only in part (issue #4958): what was found so far, and that
@@ -73,20 +84,39 @@ typedef LabelsMenuModel = ({
   bool actionEnabled,
 });
 
+/// Whether a species model is here to analyse an item in [state] with.
+bool hasModel(MediaAnalysisState state) =>
+    state != MediaAnalysisState.noModel &&
+    state != MediaAnalysisState.foundNoModel &&
+    state != MediaAnalysisState.partFoundNoModel;
+
 /// The menu for an item in [state] with [found] animals stored, [busy]
 /// while queued or being analysed, [progress] being how far a video's
 /// scan has got, and [downloading] how far the download it is scanned from
-/// has (a video on a photo service, fetched for the scan).
+/// has (a video on a photo service, fetched for the scan). [original] is
+/// how far an original asked for has got (issue #6158).
 LabelsMenuModel labelsMenuModel({
   required MediaAnalysisState state,
   required int found,
   required bool busy,
   required double? progress,
   double? downloading,
+  OriginalScanState? original,
 }) {
   final action = state == MediaAnalysisState.analysed
       ? AnalyseAction.analyseAgain
       : AnalyseAction.analyse;
+  if (original case OriginalScanQueued() || OriginalScanDownloading()) {
+    return (
+      line: original is OriginalScanQueued
+          ? LabelsStatusLine.originalWaiting
+          : LabelsStatusLine.originalDownloading,
+      found: found,
+      progress: original is OriginalScanDownloading ? original.progress : null,
+      action: action,
+      actionEnabled: false,
+    );
+  }
   if (busy && downloading != null) {
     return (
       line: LabelsStatusLine.downloadingPercent,
@@ -108,6 +138,7 @@ LabelsMenuModel labelsMenuModel({
     );
   }
   final line = switch (state) {
+    _ when original is OriginalScanFailed => LabelsStatusLine.originalFailed,
     MediaAnalysisState.noModel => LabelsStatusLine.noModel,
     MediaAnalysisState.notAnalysed => LabelsStatusLine.notAnalysed,
     // Looked at only in part: what was found so far, and that it is not
@@ -124,10 +155,7 @@ LabelsMenuModel labelsMenuModel({
     found: found,
     progress: null,
     action: action,
-    actionEnabled:
-        state != MediaAnalysisState.noModel &&
-        state != MediaAnalysisState.foundNoModel &&
-        state != MediaAnalysisState.partFoundNoModel,
+    actionEnabled: hasModel(state),
   );
 }
 

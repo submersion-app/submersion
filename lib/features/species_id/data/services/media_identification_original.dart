@@ -77,6 +77,16 @@ extension OriginalScans on MediaIdentificationService {
     return job.done.future;
   }
 
+  /// Whether a scan of the original of [mediaId] runs or waits.
+  bool scansOriginal(String mediaId) {
+    final running = _running;
+    return (running != null &&
+            running.item.id == mediaId &&
+            running.original) ||
+        (_waiting[mediaId]?.original ?? false) ||
+        (_carryOnWaiting[mediaId]?.original ?? false);
+  }
+
   /// Completes once no scan of [mediaId] runs or waits, in the viewer, the
   /// background or a run: nothing reads its original any more.
   Future<void> originalScanOver(String mediaId) async {

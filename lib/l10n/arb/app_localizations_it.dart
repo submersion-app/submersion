@@ -62868,6 +62868,36 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile scaricare il video per analizzarlo';
 
   @override
+  String get media_labels_analyseOriginal => 'Analizza l\'originale';
+
+  @override
+  String get media_labels_analyseSmaller => 'Analizza la copia più piccola';
+
+  @override
+  String get media_labels_stopOriginal =>
+      'Interrompi il download dell\'originale';
+
+  @override
+  String get media_labels_statusOriginalWaiting =>
+      'In attesa di scaricare l\'originale';
+
+  @override
+  String get media_labels_originalFailed =>
+      'Impossibile scaricare l\'originale';
+
+  @override
+  String get media_labels_originalConfirmTitle => 'Scaricare l\'originale?';
+
+  @override
+  String media_labels_originalConfirmBody(String size) {
+    return 'Non sei connesso a una rete Wi-Fi. L\'originale è di $size.';
+  }
+
+  @override
+  String get media_labels_originalConfirmBodyNoSize =>
+      'Non sei connesso a una rete Wi-Fi e la dimensione dell\'originale non è nota.';
+
+  @override
   String media_labels_statusFound(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
