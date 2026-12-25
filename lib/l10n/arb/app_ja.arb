@@ -22087,5 +22087,7 @@
   "voiceActions_demoMode": "Submersionはサンプルのログブックを表示しています。アプリを開いてダイブを確認してください。",
   "voiceActions_unreadable": "現在Submersionはログブックを読み取れません。アプリを開いてもう一度お試しください。",
   "voiceActions_folderUnreachable": "選択したフォルダに保存されたログブックはSiriでは読み取れません。アプリを開いてダイブを確認してください。",
-  "voiceActions_upgradePending": "Submersionを一度開いて更新を完了してから、もう一度聞いてください。"
+  "voiceActions_upgradePending": "Submersionを一度開いて更新を完了してから、もう一度聞いてください。",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "セットポイントを{setpoint} barに変更"
 }

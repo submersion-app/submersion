@@ -77036,4 +77036,14 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get voiceActions_upgradePending =>
       'Nyisd meg egyszer a Submersiont a frissítés befejezéséhez, majd kérdezz újra.';
+
+  @override
+  String plannerCanvas_setpointFlag(String setpoint) {
+    return 'SP $setpoint';
+  }
+
+  @override
+  String divePlanner_segmentList_setpointChange(String setpoint) {
+    return 'Setpoint-váltás erre: $setpoint bar';
+  }
 }
