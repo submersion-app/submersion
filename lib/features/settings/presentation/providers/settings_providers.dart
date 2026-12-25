@@ -159,6 +159,14 @@ class SettingsKeys {
   /// place of the model's own (issue #5179). Unset reads as the model's.
   static const String speciesIdBoxLimit = 'species_id_box_limit';
 
+  /// Device-local: when a video from Immich or a Synology shared album opens
+  /// at its original, by `PlayOriginals` name (issue #6158). Unset is never.
+  static const String playOriginals = 'play_originals';
+
+  /// Device-local: whether Analyse reads such a video's original (issue
+  /// #6158). Unset reads the smaller copy.
+  static const String scanVideosAtOriginal = 'scan_videos_at_original';
+
   /// What the viewer draws over photos and videos for the animals found
   /// (issue #4825): names, allLife or off. Unset reads as names.
   static const String marineLifeLabelMode = 'species_id_label_mode';

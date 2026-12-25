@@ -10,6 +10,8 @@ import 'package:submersion/core/network/proxy/system/system_proxy_resolver.dart'
 import 'package:submersion/core/network/proxy/system_proxy_result.dart';
 import 'package:submersion/core/providers/root_overrides.dart';
 import 'package:submersion/core/services/log_file_service.dart';
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
+import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/auto_connect_settings_provider.dart';
 import 'package:submersion/features/dive_computer/presentation/providers/clock_sync_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
@@ -202,6 +204,35 @@ void main() {
     expect(container.read(boxLimitNotifierProvider), 16);
     await container.read(boxLimitNotifierProvider.notifier).setLimit(24);
     expect(prefs.getInt(SettingsKeys.speciesIdBoxLimit), 24);
+  });
+
+  test('backs the original quality defaults with SharedPreferences '
+      '(issue #6158)', () async {
+    SharedPreferences.setMockInitialValues({
+      SettingsKeys.playOriginals: 'always',
+      SettingsKeys.scanVideosAtOriginal: true,
+    });
+    final prefs = await SharedPreferences.getInstance();
+    final logFileService = LogFileService(
+      logDirectory: p.join(Directory.systemTemp.path, 'submersion-test'),
+    );
+
+    final container = ProviderContainer(
+      overrides: rootProviderOverrides(
+        prefs: prefs,
+        logFileService: logFileService,
+      ).cast(),
+    );
+    addTearDown(container.dispose);
+
+    expect(container.read(playOriginalsProvider), PlayOriginals.always);
+    expect(container.read(scanAtOriginalProvider), isTrue);
+    await container
+        .read(playOriginalsProvider.notifier)
+        .set(PlayOriginals.never);
+    await container.read(scanAtOriginalProvider.notifier).set(false);
+    expect(prefs.getString(SettingsKeys.playOriginals), 'never');
+    expect(prefs.getBool(SettingsKeys.scanVideosAtOriginal), isFalse);
   });
 
   test('backs the viewer fullscreen mode with SharedPreferences', () async {
