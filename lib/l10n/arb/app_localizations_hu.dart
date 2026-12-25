@@ -13574,6 +13574,51 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveSites_edit_gps_pickFromMap => 'Kiválasztás térképről';
 
   @override
+  String get diveSites_edit_gps_fromSsi => 'Az SSI-ből';
+
+  @override
+  String get diveSites_ssiFill_title => 'Kitöltés az SSI-ből';
+
+  @override
+  String get diveSites_ssiFill_field => 'Link vagy merülőhely-azonosító';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      'Illeszd be a merülőhely oldalának linkjét a scubago.com-ról, az SSI merülőhely-keresőjéből, vagy a link végén álló számot.';
+
+  @override
+  String get diveSites_ssiFill_submit => 'Kitöltés';
+
+  @override
+  String get diveSites_ssiFill_reading => 'Oldal beolvasása az SSI-ből';
+
+  @override
+  String get diveSites_ssiFill_notALink =>
+      'Ez nem SSI-merülőhely linkje vagy száma';
+
+  @override
+  String get diveSites_ssiFill_notFound =>
+      'Az SSI-nél nincs ilyen számú merülőhely';
+
+  @override
+  String get diveSites_ssiFill_failed =>
+      'Nem sikerült beolvasni az oldalt az SSI-ből';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count adat kitöltve',
+      one: '1 adat kitöltve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => 'Nincs új kitöltendő adat';
+
+  @override
   String get diveSites_edit_gps_lookupFromCoordinates =>
       'Lekérdezés a koordinátákból';
 

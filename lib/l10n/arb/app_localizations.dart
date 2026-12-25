@@ -21446,6 +21446,72 @@ abstract class AppLocalizations {
   /// **'Pick from Map'**
   String get diveSites_edit_gps_pickFromMap;
 
+  /// Text button on a dive site's Location card, beside Use My Location and Pick from Map, that opens the sheet filling the site from its page on SSI's dive site locator. SSI is the training agency's name and is not translated
+  ///
+  /// In en, this message translates to:
+  /// **'From SSI'**
+  String get diveSites_edit_gps_fromSsi;
+
+  /// Title of the sheet that fills a dive site from its page on SSI's dive site locator
+  ///
+  /// In en, this message translates to:
+  /// **'Fill from SSI'**
+  String get diveSites_ssiFill_title;
+
+  /// Label of the sheet's one text field, which takes a link to an SSI dive site page or the site's number
+  ///
+  /// In en, this message translates to:
+  /// **'Link or dive site ID'**
+  String get diveSites_ssiFill_field;
+
+  /// Help under the field of the Fill from SSI sheet. scubago.com is the website's address and is not translated
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a link to the site\'s page on scubago.com, SSI\'s dive site locator, or the number at the end of it.'**
+  String get diveSites_ssiFill_hint;
+
+  /// Button of the Fill from SSI sheet that reads the page and fills the dive site's empty details
+  ///
+  /// In en, this message translates to:
+  /// **'Fill'**
+  String get diveSites_ssiFill_submit;
+
+  /// Progress line of the Fill from SSI sheet while the dive site's page is being read
+  ///
+  /// In en, this message translates to:
+  /// **'Reading the page from SSI'**
+  String get diveSites_ssiFill_reading;
+
+  /// Message in the Fill from SSI sheet when the text entered is neither a number nor a link to an SSI dive site page
+  ///
+  /// In en, this message translates to:
+  /// **'That isn\'t an SSI dive site link or number'**
+  String get diveSites_ssiFill_notALink;
+
+  /// Message in the Fill from SSI sheet when SSI's locator has no dive site with the number entered
+  ///
+  /// In en, this message translates to:
+  /// **'SSI has no dive site with that number'**
+  String get diveSites_ssiFill_notFound;
+
+  /// Message in the Fill from SSI sheet when the page could not be reached or read; shown with a Try again button
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t read the page from SSI'**
+  String get diveSites_ssiFill_failed;
+
+  /// Message after a dive site read from SSI filled details of the site being edited
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 detail filled in} other{{count} details filled in}}'**
+  String diveSites_ssiFill_filled(int count);
+
+  /// Message after a dive site read from SSI had nothing to add to the site being edited
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new to fill in'**
+  String get diveSites_ssiFill_nothingToFill;
+
   /// No description provided for @diveSites_edit_gps_lookupFromCoordinates.
   ///
   /// In en, this message translates to:

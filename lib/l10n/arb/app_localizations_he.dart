@@ -13311,6 +13311,49 @@ class AppLocalizationsHe extends AppLocalizations {
   String get diveSites_edit_gps_pickFromMap => 'בחר מהמפה';
 
   @override
+  String get diveSites_edit_gps_fromSsi => 'מ-SSI';
+
+  @override
+  String get diveSites_ssiFill_title => 'מילוי מ-SSI';
+
+  @override
+  String get diveSites_ssiFill_field => 'קישור או מזהה אתר צלילה';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      'הדביקו קישור לדף האתר ב-scubago.com, מאתר אתרי הצלילה של SSI, או את המספר שבסופו.';
+
+  @override
+  String get diveSites_ssiFill_submit => 'מילוי';
+
+  @override
+  String get diveSites_ssiFill_reading => 'קורא את הדף מ-SSI';
+
+  @override
+  String get diveSites_ssiFill_notALink =>
+      'זה אינו קישור או מספר של אתר צלילה ב-SSI';
+
+  @override
+  String get diveSites_ssiFill_notFound => 'ל-SSI אין אתר צלילה עם המספר הזה';
+
+  @override
+  String get diveSites_ssiFill_failed => 'לא ניתן לקרוא את הדף מ-SSI';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count פרטים מולאו',
+      one: 'פרט אחד מולא',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => 'אין פרטים חדשים למילוי';
+
+  @override
   String get diveSites_edit_gps_lookupFromCoordinates =>
       'חיפוש לפי קואורדינטות';
 

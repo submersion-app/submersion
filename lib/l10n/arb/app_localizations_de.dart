@@ -13589,6 +13589,51 @@ class AppLocalizationsDe extends AppLocalizations {
   String get diveSites_edit_gps_pickFromMap => 'Auf Karte auswählen';
 
   @override
+  String get diveSites_edit_gps_fromSsi => 'Von SSI';
+
+  @override
+  String get diveSites_ssiFill_title => 'Von SSI ausfüllen';
+
+  @override
+  String get diveSites_ssiFill_field => 'Link oder Tauchplatz-ID';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      'Füge einen Link zur Seite des Tauchplatzes auf scubago.com, dem Tauchplatzfinder von SSI, oder die Nummer an dessen Ende ein.';
+
+  @override
+  String get diveSites_ssiFill_submit => 'Ausfüllen';
+
+  @override
+  String get diveSites_ssiFill_reading => 'Seite wird von SSI gelesen';
+
+  @override
+  String get diveSites_ssiFill_notALink =>
+      'Das ist weder ein Link noch eine Nummer eines SSI-Tauchplatzes';
+
+  @override
+  String get diveSites_ssiFill_notFound =>
+      'SSI hat keinen Tauchplatz mit dieser Nummer';
+
+  @override
+  String get diveSites_ssiFill_failed =>
+      'Die Seite von SSI konnte nicht gelesen werden';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count Angaben ausgefüllt',
+      one: '1 Angabe ausgefüllt',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => 'Nichts Neues zum Ausfüllen';
+
+  @override
   String get diveSites_edit_gps_lookupFromCoordinates =>
       'Aus Koordinaten ermitteln';
 

@@ -13523,6 +13523,51 @@ class AppLocalizationsNl extends AppLocalizations {
   String get diveSites_edit_gps_pickFromMap => 'Kies op de kaart';
 
   @override
+  String get diveSites_edit_gps_fromSsi => 'Van SSI';
+
+  @override
+  String get diveSites_ssiFill_title => 'Invullen vanuit SSI';
+
+  @override
+  String get diveSites_ssiFill_field => 'Link of duikstek-ID';
+
+  @override
+  String get diveSites_ssiFill_hint =>
+      'Plak een link naar de pagina van de duikstek op scubago.com, de duikstekzoeker van SSI, of het nummer aan het einde ervan.';
+
+  @override
+  String get diveSites_ssiFill_submit => 'Invullen';
+
+  @override
+  String get diveSites_ssiFill_reading => 'Pagina van SSI wordt gelezen';
+
+  @override
+  String get diveSites_ssiFill_notALink =>
+      'Dat is geen link naar of nummer van een SSI-duikstek';
+
+  @override
+  String get diveSites_ssiFill_notFound =>
+      'SSI heeft geen duikstek met dat nummer';
+
+  @override
+  String get diveSites_ssiFill_failed =>
+      'De pagina van SSI kon niet worden gelezen';
+
+  @override
+  String diveSites_ssiFill_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count gegevens ingevuld',
+      one: '1 gegeven ingevuld',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveSites_ssiFill_nothingToFill => 'Niets nieuws om in te vullen';
+
+  @override
   String get diveSites_edit_gps_lookupFromCoordinates =>
       'Opzoeken op coördinaten';
 
