@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart' hide Dive;
 import 'package:submersion/features/dive_energy/data/repositories/dive_energy_repository.dart';
 import 'package:submersion/features/dive_energy/data/services/dive_energy_service.dart';
+import 'package:submersion/features/dive_energy/domain/services/dive_energy_estimator.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/divers/data/repositories/diver_weight_entry_repository.dart';
 import 'package:submersion/features/divers/domain/entities/diver_weight_entry.dart';
@@ -81,9 +82,62 @@ void main() {
         await service.recalculateAll([
           dive(),
           dive(id: 'missing-diver', diverId: null),
+          Dive(
+            id: 'no-runtime',
+            diverId: 'diver-1',
+            dateTime: DateTime(2026, 1, 1, 9),
+          ),
         ]),
         1,
       );
     },
   );
+
+  test('recalculate skips when no historical weight can estimate it', () async {
+    final service = DiveEnergyService(energy: energy, weights: weights);
+
+    expect(
+      await service.recalculate(
+        Dive(
+          id: 'no-weight',
+          diverId: 'unknown-diver',
+          dateTime: DateTime(2026, 1, 1, 9),
+          entryTime: DateTime(2026, 1, 1, 9),
+          exitTime: DateTime(2026, 1, 10),
+        ),
+      ),
+      isNull,
+    );
+  });
+
+  test('custom estimators receive the default MET parameter', () async {
+    final estimator = _FixedEstimator();
+    await DiveEnergyService(
+      energy: energy,
+      weights: weights,
+      estimator: estimator,
+    ).recalculate(dive());
+
+    expect(estimator.seenMet, MetEnergyEstimator.defaultMet);
+  });
+}
+
+class _FixedEstimator implements DiveEnergyEstimator {
+  double? seenMet;
+
+  @override
+  String get method => 'fixed';
+
+  @override
+  String get algorithmVersion => 'fixed-v1';
+
+  @override
+  EnergyEstimationResult estimate(EnergyEstimationInput input) {
+    seenMet = input.met;
+    return const EnergyEstimationResult.success(
+      activeKilocalories: 1,
+      inputs: {},
+      parameters: {},
+    );
+  }
 }
