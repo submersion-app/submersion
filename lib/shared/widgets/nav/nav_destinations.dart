@@ -58,7 +58,7 @@ class NavDestination {
   final List<String> extraMatchPaths;
 
   /// A desktop master-detail selection that shows this destination's page,
-  /// such as `/planning?tool=deco-calculator`.
+  /// such as `/planning?tool=weight-calculator`.
   final NavSelectionMatch? selection;
 
   /// Whether a device with [DeviceCapabilities] offers this destination at
@@ -77,9 +77,9 @@ class NavDestination {
 /// A location shape that selects one item inside a master-detail page: the
 /// page's [path] with [queryKey] set to [queryValue].
 ///
-/// `/planning?tool=deco-calculator` is the Deco calculator in the Planning
-/// detail pane, so a Deco shortcut owns that location even though its path
-/// is Planning's.
+/// `/planning?tool=weight-calculator` is the Weight Calculator in the
+/// Planning detail pane, so a Weight Calculator shortcut owns that location
+/// even though its path is Planning's.
 class NavSelectionMatch {
   const NavSelectionMatch({
     required this.path,

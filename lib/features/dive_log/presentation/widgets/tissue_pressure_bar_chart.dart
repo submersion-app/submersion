@@ -17,8 +17,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// whether a bar still holds load left over from diving. The red line is the
 /// surface M-value (100%).
 ///
-/// Used by the tissue loading card and the deco calculator's panel, so both
-/// draw, label and explain the same chart.
+/// Used by the tissue loading card and `DecoInfoPanel`, so both draw, label
+/// and explain the same chart.
 class TissuePressureBarChart extends StatefulWidget {
   final DecoStatus status;
 
@@ -31,7 +31,7 @@ class TissuePressureBarChart extends StatefulWidget {
   final int? leadingIndex;
 
   /// Called with a compartment's index when it is hovered or tapped; null
-  /// when the host has nothing to follow the hover (deco calculator).
+  /// when the host has nothing to follow the hover (`DecoInfoPanel`).
   final ValueChanged<int>? onCompartmentHover;
 
   /// Called when the pointer leaves the chart.

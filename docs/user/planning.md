@@ -23,7 +23,6 @@ device with no account or connection.
 | Tool | What it answers |
 |------|-----------------|
 | **Dive Planner** | What does this whole dive look like: depths, gases, deco, gas use, and what if it goes wrong? |
-| **Deco Calculator** | At this depth on this gas, how long is my no-stop time, and what do I owe if I stay? |
 | **Gas Calculators** | What is my MOD, best mix, gas use, reserve, narcotic depth or gas density, and how do I blend trimix? |
 | **Weight Calculator** | How much lead should I carry, and where? |
 | **Surface Interval** | How long must I wait before my next dive? |
@@ -156,8 +155,10 @@ For a quick start, choose **Quick Plan** from the menu: give a depth (5 to
 replaces the segments with a simple square dive. The bottom time counts from
 leaving the surface to the start of the ascent, the descent included, the way
 the logbook and the dive tables count it, so it is at least the descent plus a
-minute at depth. **Plan as DPV mission** instead builds
-the profile from a scooter route.
+minute at depth. Quick Plan takes the place of the former Deco Calculator:
+for one depth on one gas, the planner then shows the no-stop time or the stops
+the dive needs. **Plan as DPV mission** instead builds the profile from a
+scooter route.
 
 ### Cave and overhead dives
 
@@ -437,33 +438,6 @@ Your current plan stays as you left it while you move around the app.
 
 ---
 
-## Deco Calculator
-
-The deco calculator is a quick, single-screen alternative to the planner for a
-square dive. Set the **Depth** (0 to 60 m, default 18), the **Bottom Time** (up to
-120 minutes, default 30), and the **Gas Mix**: Air, EAN32, EAN36, EAN50,
-Tx 21/35 or Tx 18/45, or a custom trimix with 18 to 100% oxygen and up to 65%
-helium. You can also set the altitude and water type. The bottom time counts
-from leaving the surface, as in the planner's Quick Plan: the descent, at the
-planner's descent rate from Settings, is part of it, so the shortest time is
-the descent plus a minute at depth. **Add to Planner** hands the planner that
-same dive, at the descent rate from Settings.
-
-The results update as you move the sliders: NDL, ceiling, TTS, GF99, surfacing
-GF, any deco stops, and the loading of all 16 tissue compartments. A gas panel
-shows the mix's MOD (at a ppO₂ of 1.4) and END, and warns when the depth is past
-the MOD, the ppO₂ is too high, the END is too deep, or the mix is hypoxic.
-
-The calculator uses the gradient factors from your settings (see
-[Settings](settings.md)). **Add to Planner** carries the depth, time and gas to
-the dive planner.
-
-> [!WARNING]
-> **Add to Planner** replaces the current plan's segments and its first cylinder's
-> gas. Save the plan first if you want to keep it.
-
----
-
 ## Gas Calculators
 
 Seven calculators for the gas arithmetic divers do by hand or on a slate.
@@ -550,8 +524,8 @@ load".
 
 ---
 
-Your entries in the deco calculator, the gas calculators and the
-surface-interval tool are kept while the app is open and reset when you restart
+Your entries in the gas calculators and the surface-interval tool are kept
+while the app is open and reset when you restart
 it, with two exceptions: the MOD calculator remembers its inputs, and the
 Trimix blender keeps its fill gases, conditions and billing defaults (also in
 **Settings > Manage > Trimix Mixer**). There, the order of the **Fill gases**

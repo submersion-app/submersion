@@ -980,6 +980,10 @@ request.
 
 ## 11.2 Deco Calculator
 
+**Retired in v1.8.9 (issue #6135).** The Dive Planner covers everything the
+calculator computed, and its Quick Plan is the single-level start. Old links
+and saved shortcuts open the planner. The entries below are kept as history.
+
 | Feature | Status | Phase | Notes |
 |---------|--------|-------|-------|
 | Real-time simulation | Implemented | v1.5 | Interactive depth/time sliders |
