@@ -22031,5 +22031,7 @@
   "voiceActions_demoMode": "Submersion está mostrando el diario de ejemplo. Abre la app para ver tus inmersiones.",
   "voiceActions_unreadable": "Submersion no puede leer tu diario en este momento. Abre la app e inténtalo de nuevo.",
   "voiceActions_folderUnreachable": "Siri no puede leer un diario guardado en una carpeta que elegiste. Abre la app para ver tus inmersiones.",
-  "voiceActions_upgradePending": "Abre Submersion una vez para terminar la actualización y vuelve a preguntar."
+  "voiceActions_upgradePending": "Abre Submersion una vez para terminar la actualización y vuelve a preguntar.",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "Cambio de setpoint a {setpoint} bar"
 }
