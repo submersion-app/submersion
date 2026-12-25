@@ -107,6 +107,8 @@ one of those is busy, as they are for each other. It is not built on the web.
   handle, the keyboard up on the box.
 - Fill, or Enter, reads the box. Fill is off while the box is blank or a read
   is running. Typing alone never asks SSI anything.
+- Fill sits beside the box, and under it when the box would be left less
+  than 200 wide: a small phone, a large text size, a long word for Fill.
 - While it reads, the box and Fill are off and a progress line shows.
 - What the box may hold: digits alone, or a link, with an `http` or `https`
   scheme or with none, whose host is `scubago.com` or `www.scubago.com` and

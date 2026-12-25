@@ -122,7 +122,11 @@ class SsiSiteFetchService {
 
   /// [streamed] read whole, unless it is larger than a site page can be.
   static Future<http.Response> _bounded(http.StreamedResponse streamed) async {
-    if ((streamed.contentLength ?? 0) > _maxPageBytes) throw const _TooLarge();
+    if ((streamed.contentLength ?? 0) > _maxPageBytes) {
+      // Let go of the answer: unread, it would hold its connection open.
+      await streamed.stream.listen(null).cancel();
+      throw const _TooLarge();
+    }
     final bytes = BytesBuilder(copy: false);
     await for (final chunk in streamed.stream) {
       bytes.add(chunk);
@@ -149,9 +153,13 @@ class SsiSiteFetchService {
     return target;
   }
 
+  /// Whether [url] is the locator's "not found" page, `/en/404`, and not
+  /// the page of the site numbered 404.
   static bool _isNotFoundPage(Uri url) {
     final segments = url.pathSegments.where((segment) => segment.isNotEmpty);
-    return segments.isNotEmpty && segments.last == '404';
+    return segments.isNotEmpty &&
+        segments.last == '404' &&
+        !segments.contains('divesite');
   }
 
   /// Why a read failed, for the log. The exception itself is not logged: it

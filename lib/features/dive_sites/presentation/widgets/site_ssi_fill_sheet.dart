@@ -63,6 +63,11 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
   /// afterwards; closing the sheet to stop waiting would lose the site.
   static const _placeLookupLimit = Duration(seconds: 8);
 
+  /// The least width the box keeps beside the button: enough to see the
+  /// end of a link being typed. Narrower than this (a small phone, a large
+  /// text size, a long word for Fill) and the button goes under the box.
+  static const double _minBoxWidth = 200;
+
   final _text = TextEditingController();
   final _focus = FocusNode();
 
@@ -74,6 +79,9 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
 
   bool _reading = false;
   _Trouble? _trouble;
+
+  /// What the box said when it was last looked at.
+  String _lastText = '';
 
   @override
   void initState() {
@@ -90,7 +98,13 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
 
   /// What was said about the old text goes with it. That the page could not
   /// be read is not about the text, and stays with its Try again.
+  ///
+  /// The controller also tells of a caret that moved and of a selection: a
+  /// desktop box selects its text as it takes the focus, and neither is an
+  /// edit.
   void _edited() {
+    if (_text.text == _lastText) return;
+    _lastText = _text.text;
     setState(() {
       if (_trouble != _Trouble.failed) _trouble = null;
     });
@@ -101,6 +115,8 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
     final id = ssiSiteIdOf(_text.text);
     if (id == null) {
       setState(() => _trouble = _Trouble.notALink);
+      // Enter gave the focus up, and the text is the diver's to correct.
+      _refocus();
       return;
     }
     unawaited(_read(id));
@@ -144,9 +160,31 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
       _trouble = trouble;
     });
     // The box lost the focus when it was switched off.
+    _refocus();
+  }
+
+  void _refocus() {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _focus.requestFocus();
     });
+  }
+
+  /// Whether the button fits beside the box in [width] with the box still
+  /// [_minBoxWidth] wide, at the diver's text size and in their language.
+  bool _fitsBeside(BuildContext context, double width, String label) {
+    final painter = TextPainter(
+      text: TextSpan(
+        text: label,
+        style: Theme.of(context).textTheme.labelLarge,
+      ),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+      maxLines: 1,
+    )..layout();
+    // A filled button's own padding, either side of its label.
+    final button = painter.width + Spacing.s24 * 2;
+    painter.dispose();
+    return width - button - Spacing.s8 >= _minBoxWidth;
   }
 
   /// The place names at [site]'s position, as every other way of placing a
@@ -193,31 +231,49 @@ class _SiteSsiFillSheetState extends ConsumerState<SiteSsiFillSheet> {
         children: [
           Text(l10n.diveSites_ssiFill_title, style: theme.textTheme.titleLarge),
           const SizedBox(height: Spacing.s12),
-          Row(
-            spacing: Spacing.s8,
-            children: [
-              Expanded(
-                child: TextField(
-                  key: const ValueKey('site-ssi-fill-field'),
-                  controller: _text,
-                  focusNode: _focus,
-                  enabled: !_reading,
-                  autofocus: true,
-                  autocorrect: false,
-                  keyboardType: TextInputType.url,
-                  textInputAction: TextInputAction.go,
-                  onSubmitted: (_) => _submit(),
-                  decoration: InputDecoration(
-                    labelText: l10n.diveSites_ssiFill_field,
+          LayoutBuilder(
+            builder: (context, constraints) {
+              final beside = _fitsBeside(
+                context,
+                constraints.maxWidth,
+                l10n.diveSites_ssiFill_submit,
+              );
+              // One shape either way, so the box keeps its state and its
+              // focus when the window is resized across the two.
+              return Flex(
+                direction: beside ? Axis.horizontal : Axis.vertical,
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: beside
+                    ? CrossAxisAlignment.center
+                    : CrossAxisAlignment.end,
+                spacing: Spacing.s8,
+                children: [
+                  Flexible(
+                    flex: beside ? 1 : 0,
+                    fit: FlexFit.tight,
+                    child: TextField(
+                      key: const ValueKey('site-ssi-fill-field'),
+                      controller: _text,
+                      focusNode: _focus,
+                      enabled: !_reading,
+                      autofocus: true,
+                      autocorrect: false,
+                      keyboardType: TextInputType.url,
+                      textInputAction: TextInputAction.go,
+                      onSubmitted: (_) => _submit(),
+                      decoration: InputDecoration(
+                        labelText: l10n.diveSites_ssiFill_field,
+                      ),
+                    ),
                   ),
-                ),
-              ),
-              FilledButton(
-                key: const ValueKey('site-ssi-fill-submit'),
-                onPressed: canSubmit ? _submit : null,
-                child: Text(l10n.diveSites_ssiFill_submit),
-              ),
-            ],
+                  FilledButton(
+                    key: const ValueKey('site-ssi-fill-submit'),
+                    onPressed: canSubmit ? _submit : null,
+                    child: Text(l10n.diveSites_ssiFill_submit),
+                  ),
+                ],
+              );
+            },
           ),
           const SizedBox(height: Spacing.s8),
           Text(

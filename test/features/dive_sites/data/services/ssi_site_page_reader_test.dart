@@ -65,6 +65,22 @@ void main() {
       expect(site?.name, 'Laje Dois Irmãos');
     });
 
+    test('ahead of a place that names no address, listed before it', () {
+      const center = {
+        '@type': 'Place',
+        'name': 'Aguas Claras Dive Center',
+        'geo': {'latitude': 1, 'longitude': 2},
+      };
+      final site = readSsiSitePage(
+        _pageOf({
+          '@graph': [center, _place()],
+        }),
+        id: _id,
+      )!;
+      expect(site.name, 'Laje Dois Irmãos');
+      expect(site.location, const GeoPoint(-3.8481, -32.4408));
+    });
+
     test('among several types', () {
       final site = readSsiSitePage(
         _pageOf(

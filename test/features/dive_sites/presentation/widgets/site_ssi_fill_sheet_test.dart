@@ -57,6 +57,7 @@ void main() {
     bool lookUpPlace = true,
     Size size = const Size(700, 1000),
     double textScale = 1,
+    Locale locale = const Locale('en'),
   }) async {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -66,7 +67,7 @@ void main() {
     final overrides = await getBaseOverrides();
     await tester.pumpWidget(
       testApp(
-        locale: const Locale('en'),
+        locale: locale,
         overrides: [
           ...overrides,
           ssiSiteFetchServiceProvider.overrideWithValue(ssi),
@@ -137,6 +138,19 @@ void main() {
     expect(find.text(l.diveSites_ssiFill_notALink), findsNothing);
   });
 
+  testWidgets('Enter on what names no site keeps the box ready to correct', (
+    tester,
+  ) async {
+    await open(tester);
+    await tester.enterText(field, 'hello');
+    await tester.testTextInput.receiveAction(TextInputAction.go);
+    await tester.pumpAndSettle();
+
+    expect(find.text(l.diveSites_ssiFill_notALink), findsOneWidget);
+    expect(box(tester).focusNode!.hasFocus, isTrue);
+    expect(ssi.asked, isEmpty);
+  });
+
   testWidgets('asks SSI for the site a link names, and waits', (tester) async {
     await open(tester);
     await ask(tester, _link);
@@ -166,6 +180,34 @@ void main() {
     expect(retry, findsNothing);
     expect(closed, 0);
     expect(box(tester).enabled, isTrue);
+  });
+
+  // A desktop text field selects its text as it takes the focus back, which
+  // changes the box without changing what it says.
+  testWidgets('keeps saying so on a desktop, where the box selects its text', (
+    tester,
+  ) async {
+    await open(tester);
+    await ask(tester, '999');
+    await answer(tester, const SsiSiteNotFound());
+
+    expect(find.text(l.diveSites_ssiFill_notFound), findsOneWidget);
+    expect(box(tester).focusNode!.hasFocus, isTrue);
+  }, variant: TargetPlatformVariant.desktop());
+
+  testWidgets('moving the caret does not take the message away', (
+    tester,
+  ) async {
+    await open(tester);
+    await ask(tester, 'hello');
+    expect(find.text(l.diveSites_ssiFill_notALink), findsOneWidget);
+
+    box(tester).controller!.selection = const TextSelection.collapsed(
+      offset: 2,
+    );
+    await tester.pump();
+
+    expect(find.text(l.diveSites_ssiFill_notALink), findsOneWidget);
   });
 
   testWidgets('says when the page could not be read, with Try again', (
@@ -281,6 +323,41 @@ void main() {
     expect(places.asked, isEmpty);
     expect(find.text('open'), findsOneWidget);
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('Fill sits beside the box where both fit', (tester) async {
+    await open(tester, size: const Size(390, 800));
+
+    expect(
+      tester.getCenter(submit).dy,
+      moreOrLessEquals(tester.getCenter(field).dy, epsilon: 1),
+    );
+    expect(
+      tester.getTopLeft(submit).dx,
+      greaterThan(tester.getTopRight(field).dx),
+    );
+  });
+
+  testWidgets('leaves room for the link at the largest text, in German', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      size: const Size(320, 640),
+      textScale: 3,
+      locale: const Locale('de'),
+    );
+    await tester.enterText(field, _link);
+    await tester.pump();
+
+    expect(tester.takeException(), isNull);
+    // Fill has gone under the box, which keeps the sheet's width.
+    expect(
+      tester.getTopLeft(submit).dy,
+      greaterThan(tester.getBottomLeft(field).dy),
+    );
+    expect(tester.getSize(field).width, greaterThan(200));
+    expect(tester.getSize(submit).width, lessThanOrEqualTo(288));
   });
 
   testWidgets('a long link fits a narrow phone at a large text size', (

@@ -38,6 +38,9 @@ const _namedEntities = {
 /// read as site [id]: no block, a block about another site, or a place with
 /// neither a name nor a position.
 SsiDiveSite? readSsiSitePage(String html, {required String id}) {
+  // A place that names no address is the page's own only when no place
+  // names the site: a dive center or a nearby place may be listed first.
+  SsiDiveSite? unaddressed;
   for (final match in _block.allMatches(html)) {
     final Object? json;
     try {
@@ -46,11 +49,13 @@ SsiDiveSite? readSsiSitePage(String html, {required String id}) {
       continue;
     }
     for (final candidate in _candidatesOf(json)) {
-      final site = _siteOf(candidate, id);
-      if (site != null) return site;
+      final read = _siteOf(candidate, id);
+      if (read == null) continue;
+      if (read.addressed) return read.site;
+      unaddressed ??= read.site;
     }
   }
-  return null;
+  return unaddressed;
 }
 
 /// The objects a block may hold its place as: itself, the items of a list,
@@ -67,22 +72,29 @@ Iterable<Map<String, Object?>> _candidatesOf(Object? json) sync* {
   }
 }
 
-SsiDiveSite? _siteOf(Map<String, Object?> place, String id) {
+/// [place] read as site [id], and whether it names that site by its address
+/// on the locator.
+({SsiDiveSite site, bool addressed})? _siteOf(
+  Map<String, Object?> place,
+  String id,
+) {
   if (!_isPlace(place['@type'])) return null;
   final url = _ssiAddress(place['url']);
   final about = url ?? _ssiAddress(place['@id']);
   // A page that answers for another site, or for a destination, is not the
-  // site that was asked for. A place naming no address on the locator is
-  // taken as the page's own.
+  // site that was asked for.
   if (about != null && ssiSiteIdOf(about.toString()) != id) return null;
   final name = _nameOf(place['name']);
   final location = _locationOf(place['geo']);
   if (name == null && location == null) return null;
-  return SsiDiveSite(
-    id: id,
-    name: name,
-    location: location,
-    pageUrl: url ?? ssiSitePageUrl(id),
+  return (
+    site: SsiDiveSite(
+      id: id,
+      name: name,
+      location: location,
+      pageUrl: url ?? ssiSitePageUrl(id),
+    ),
+    addressed: about != null,
   );
 }
 

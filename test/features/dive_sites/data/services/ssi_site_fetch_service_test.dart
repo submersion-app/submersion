@@ -110,6 +110,22 @@ void main() {
       expect(result, isA<SsiSiteFetchFailed>());
     });
 
+    test('lets go of an answer it refuses by its declared length', () async {
+      var cancelled = false;
+      final body = StreamController<List<int>>(
+        onCancel: () => cancelled = true,
+      );
+      final service = SsiSiteFetchService(
+        client: MockClient.streaming(
+          (request, _) async =>
+              http.StreamedResponse(body.stream, 200, contentLength: tooLarge),
+        ),
+      );
+
+      expect(await service.fetch(_id), isA<SsiSiteFetchFailed>());
+      expect(cancelled, isTrue);
+    });
+
     test('fails once that much has arrived, with no length declared', () async {
       var sent = 0;
       Stream<List<int>> body() async* {
@@ -139,6 +155,19 @@ void main() {
 
       expect(result, isA<SsiSiteNotFound>());
       expect(requests, hasLength(1));
+    });
+
+    test('is not said of site 404, sent on to its own address', () async {
+      const page =
+          '<script type="application/ld+json">{"@type":"Place","name":"Four Oh Four","url":"https://www.scubago.com/en/explore/divesite/four-oh-four-404"}</script>';
+      final result = await serviceOf(
+        (url) => url.path.endsWith('/404')
+            ? _redirect('/en/explore/divesite/404/')
+            : _page(page),
+      ).fetch('404');
+
+      expect((result as SsiSiteFound).site.name, 'Four Oh Four');
+      expect(requests, hasLength(2));
     });
 
     for (final status in [404, 410]) {
