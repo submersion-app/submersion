@@ -370,3 +370,30 @@ git commit -m "docs(planning): describe the dive planner as the one place to wor
 - [ ] **Step 2:** Run every test file this plan created or changed, by path, in one command. Expected: all pass.
 - [ ] **Step 3:** Capture the after screenshots: `flutter test test/_pr_shots/planning_hub_shots_test.dart --update-goldens --dart-define=STAGE=after`, copy `goldens/*-after.png` to the scratchpad `shots/` folder, look at them.
 - [ ] **Step 4:** Delete `test/_pr_shots/` and confirm `git status --porcelain` is clean.
+
+---
+
+## Execution notes
+
+What was built differs from the tasks above in these places:
+
+- **Task 1:** `kNavShortcutIdPrefix` moved from `nav_shortcuts.dart` to
+  `nav_id_aliases.dart` to avoid an import cycle. `nav_shortcut_route_test.dart`
+  wraps its app in a `ProviderScope`, because the replacement shortcut is a
+  planning page and the route gates it, and gained a test that the query is
+  kept.
+- **Task 2:** the router assertions are their own test in the planning group of
+  `app_router_test.dart`, not beside the `gps-logger` line.
+- **Task 3:** the desktop hub tests use Surface Interval, not the Weight
+  Calculator: the weight pane's spinner never settles under `pumpAndSettle`.
+  The "hub is covered" assertions check that Surface Interval is absent, since
+  a check for the Deco Calculator would now pass for the wrong reason. The
+  shortcut catalog count pin went from 43 to 42.
+- **Task 4:** the removal set was 31 keys: `decoCalculator_ppO2Danger` had only
+  its `kept_english_values.dart` entry as a user. Only the tests tied to changed
+  files were run locally, not every `test/l10n` guard.
+- **After Task 6:** `DecoInfoPanel`, its test and two text keys were removed
+  (see the spec's correction). The tissue chart's bar area height became a
+  constant, since the panel was the only caller that set it.
+- **Review:** the user guide's opening paragraph still listed the calculator
+  under another name ("a quick decompression calculator"); removed.

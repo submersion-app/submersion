@@ -194,8 +194,9 @@ void main() {
     expect(segments.single.durationSeconds, 9 * 60);
   });
 
-  testWidgets('the shortest bottom time is the descent rule alone, as in '
-      'the deco calculator', (tester) async {
+  testWidgets('the shortest bottom time is the descent rule alone', (
+    tester,
+  ) async {
     await tester.pumpWidget(_harness());
     await tester.pumpAndSettle();
     final container = ProviderScope.containerOf(

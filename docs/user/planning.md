@@ -1,10 +1,10 @@
 # Planning & Calculators
 
 Submersion's Planning area gathers the tools you use before a dive: a full dive
-planner with saved plans, a quick decompression calculator, seven gas
-calculators, a weight calculator, a surface-interval tool, and two live clocks
-for flying after diving and your current oxygen load. Everything runs on your
-device with no account or connection.
+planner with saved plans, seven gas calculators, a weight calculator, a
+surface-interval tool, and two live clocks for flying after diving and your
+current oxygen load. Everything runs on your device with no account or
+connection.
 
 > [!NOTE]
 > **Where to find it:** **Planning** in the navigation. The list starts with the

@@ -36,9 +36,6 @@ class TissuePressureBarChart extends StatefulWidget {
   /// Called when the pointer leaves the chart.
   final VoidCallback? onHoverExit;
 
-  /// Height of the bars' area.
-  final double chartHeight;
-
   const TissuePressureBarChart({
     super.key,
     required this.status,
@@ -46,10 +43,12 @@ class TissuePressureBarChart extends StatefulWidget {
     this.leadingIndex,
     this.onCompartmentHover,
     this.onHoverExit,
-    this.chartHeight = 50.0,
   });
 
   static const double maxLoadingPercent = 120.0;
+
+  /// Height of the bars' area.
+  static const double barAreaHeight = 50.0;
 
   /// Height of the surface level marker drawn across each bar.
   static const double markerHeight = 2.0;
@@ -124,7 +123,7 @@ class _TissuePressureBarChartState extends State<TissuePressureBarChart> {
   @override
   Widget build(BuildContext context) {
     final status = widget.status;
-    final chartHeight = widget.chartHeight;
+    const chartHeight = TissuePressureBarChart.barAreaHeight;
     final colorScheme = Theme.of(context).colorScheme;
     final textTheme = Theme.of(context).textTheme;
     final l10n = context.l10n;
