@@ -67148,7 +67148,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get rules_pickerGroup_waterConditions => 'Água e condições';
 
   @override
-  String get rules_pickerGroup_weather => 'Tempo';
+  String get rules_pickerGroup_weather => 'Clima';
 
   @override
   String get rules_pickerGroup_decoComputer =>

@@ -67192,7 +67192,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get rules_pickerGroup_rebreather =>
-      'Modalità d\'immersione e rebreather';
+      'Modalità di immersione e rebreather';
 
   @override
   String get rules_pickerGroup_equipment => 'Attrezzatura';
@@ -67204,7 +67204,7 @@ class AppLocalizationsIt extends AppLocalizations {
   String get rules_pickerGroup_location => 'Luogo';
 
   @override
-  String get rules_pickerGroup_site => 'Sito d\'immersione';
+  String get rules_pickerGroup_site => 'Sito di immersione';
 
   @override
   String get rules_pickerGroup_accessSafety => 'Accesso e sicurezza';

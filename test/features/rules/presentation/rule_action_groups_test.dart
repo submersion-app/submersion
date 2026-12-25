@@ -200,6 +200,63 @@ void main() {
     }
   });
 
+  group('a heading is found by the name the app gives its topic', () {
+    void expectFound(
+      RuleActionGroup group,
+      RuleSubject subject,
+      Locale locale,
+      String Function(AppLocalizations l) term,
+    ) {
+      final l = lookupAppLocalizations(locale);
+      final whole = ruleActionSections(
+        subject,
+      ).firstWhere((s) => s.group == group);
+      final found = filterRuleActionSections(
+        ruleActionSections(subject),
+        term(l),
+        l,
+      ).where((s) => s.group == group);
+
+      expect(
+        found.expand((s) => s.templates).map((t) => t.key),
+        whole.templates.map((t) => t.key),
+        reason: '$locale: "${term(l)}" in "${group.localizedName(l)}"',
+      );
+    }
+
+    for (final locale in AppLocalizations.supportedLocales) {
+      test('$locale', () {
+        expectFound(
+          RuleActionGroup.weather,
+          RuleSubject.dives,
+          locale,
+          (l) => l.diveLog_detail_subsection_weather,
+        );
+        expectFound(
+          RuleActionGroup.rebreather,
+          RuleSubject.dives,
+          locale,
+          (l) => l.query_dives_diveMode,
+        );
+        expectFound(
+          RuleActionGroup.site,
+          RuleSubject.sites,
+          locale,
+          (l) => l.navTrack_review_diveSite,
+        );
+      });
+    }
+
+    test('the Hebrew rebreather', () {
+      expectFound(
+        RuleActionGroup.rebreather,
+        RuleSubject.dives,
+        const Locale('he'),
+        (l) => l.diveField_category_rebreather,
+      );
+    });
+  });
+
   group('search', () {
     List<String> shown(RuleSubject subject, String query) => [
       for (final s in filterRuleActionSections(

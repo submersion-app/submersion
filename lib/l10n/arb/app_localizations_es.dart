@@ -67217,13 +67217,13 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rules_pickerGroup_waterConditions => 'Agua y condiciones';
 
   @override
-  String get rules_pickerGroup_weather => 'Tiempo';
+  String get rules_pickerGroup_weather => 'Clima';
 
   @override
   String get rules_pickerGroup_decoComputer => 'Deco y ordenador de buceo';
 
   @override
-  String get rules_pickerGroup_rebreather => 'Modo de inmersión y rebreather';
+  String get rules_pickerGroup_rebreather => 'Modo de buceo y rebreather';
 
   @override
   String get rules_pickerGroup_equipment => 'Equipo';
@@ -67235,7 +67235,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get rules_pickerGroup_location => 'Ubicación';
 
   @override
-  String get rules_pickerGroup_site => 'Punto de inmersión';
+  String get rules_pickerGroup_site => 'Punto de buceo';
 
   @override
   String get rules_pickerGroup_accessSafety => 'Acceso y seguridad';

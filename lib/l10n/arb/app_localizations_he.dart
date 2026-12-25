@@ -65784,7 +65784,7 @@ class AppLocalizationsHe extends AppLocalizations {
   String get rules_pickerGroup_decoComputer => 'דקו ומחשב צלילה';
 
   @override
-  String get rules_pickerGroup_rebreather => 'מצב צלילה ומחזר';
+  String get rules_pickerGroup_rebreather => 'מצב צלילה וריברידר';
 
   @override
   String get rules_pickerGroup_equipment => 'ציוד';
