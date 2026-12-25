@@ -396,6 +396,23 @@ void main() {
       expect(creditable.map((s) => s.diveId), ['logged']);
     });
 
+    test(
+      'an undated course suggests only dives already assigned to it',
+      () async {
+        await _seedDiverAndCourse(startDate: null);
+        await _seedDive(
+          'assigned',
+          dateTime: _diveTime(51),
+          courseId: 'course-1',
+        );
+        await _seedDive('unassigned', dateTime: _diveTime(52));
+
+        final suggested = await repository.getSuggestedDives('course-1');
+
+        expect(suggested.map((s) => s.diveId), ['assigned']);
+      },
+    );
+
     test('suggests course-assigned and post-start dives, excludes linked '
         'and other-diver dives, newest first, capped at 10', () async {
       await _seedDiverAndCourse(startDate: _courseDate(50));

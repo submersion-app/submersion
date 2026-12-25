@@ -86,6 +86,22 @@ void main() {
     });
   });
 
+  testWidgets('an undated course reads Dates not set', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        overrides: await getBaseOverrides(),
+        locale: const Locale('en'),
+        child: CourseCard(
+          course: _course.copyWith(startDate: null),
+          onTap: () {},
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.bySemanticsLabel(RegExp('Dates not set')), findsWidgets);
+  });
+
   // Courses used a bespoke padded card, so its rows were taller, wider inset
   // and further apart than every other section's (issue #3382). It now uses
   // the same Card + ListTile shape as CertificationListTile and

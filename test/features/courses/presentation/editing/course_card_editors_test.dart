@@ -283,6 +283,26 @@ void main() {
       );
     });
 
+    testWidgets('its completion picker allows dates back to 1950', (
+      tester,
+    ) async {
+      final session = EditSession(undated(completion: DateTime(2026, 2, 26)));
+      addTearDown(session.dispose);
+      await pumpEditor(
+        tester,
+        CourseDetailsCardEditor(session: session),
+        today: DateTime(2026, 2, 26),
+      );
+
+      await tester.tap(find.text('Completion Date'));
+      await tester.pumpAndSettle();
+
+      final picker = tester.widget<DatePickerDialog>(
+        find.byType(DatePickerDialog),
+      );
+      expect(picker.firstDate, DateTime(1950));
+    });
+
     testWidgets('the Completed switch does not call it in progress', (
       tester,
     ) async {

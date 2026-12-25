@@ -139,6 +139,53 @@ void main() {
     expect(sorted.map((c) => c.id), ['new', 'noStart', 'old']);
   });
 
+  test('status sorting compares nullable starts for in-progress courses', () {
+    Course inProgress(String id, DateTime? start) => Course(
+      id: id,
+      diverId: 'd',
+      name: id,
+      agency: 'padi',
+      startDate: start,
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+    );
+
+    final courses = [
+      inProgress('undated-a', null),
+      inProgress('dated-old', DateTime(2020)),
+      inProgress('undated-b', null),
+      inProgress('dated-new', DateTime(2024)),
+    ];
+
+    final ascending = applyCourseSorting(
+      courses,
+      const SortState(
+        field: CourseSortField.status,
+        direction: SortDirection.ascending,
+      ),
+    );
+    final descending = applyCourseSorting(
+      courses,
+      const SortState(
+        field: CourseSortField.status,
+        direction: SortDirection.descending,
+      ),
+    );
+
+    expect(ascending.map((course) => course.id), [
+      'undated-a',
+      'undated-b',
+      'dated-old',
+      'dated-new',
+    ]);
+    expect(descending.map((course) => course.id), [
+      'dated-new',
+      'dated-old',
+      'undated-a',
+      'undated-b',
+    ]);
+  });
+
   ProviderContainer makeContainer() {
     return ProviderContainer(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
