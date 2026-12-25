@@ -95,6 +95,44 @@ void main() {
       expect(lines.map((l) => l.runtimeMinutes), [20, 21, 22, 23]);
     });
 
+    test('never prints an authored stop before the minute it ends nearest', () {
+      // A 9 m hold to 29:50, 20 s up, the 6 m stop to 31:00. Lowering the
+      // hold to 29 would send the diver off it 50 s early, so the leg shares
+      // its minute instead.
+      final lines = scheduleLines([
+        _row(PlanScheduleRowKind.ascent, 9, 24 * 60 + 50, 24 * 60 + 50),
+        _row(PlanScheduleRowKind.stop, 9, 29 * 60 + 50, 300),
+        _row(PlanScheduleRowKind.ascent, 6, 30 * 60 + 10, 20),
+        _row(PlanScheduleRowKind.stop, 6, 31 * 60, 50),
+      ]);
+      expect(lines.map((l) => l.runtimeMinutes), [25, 30, 30, 31]);
+      expect(lines.map((l) => l.durationMinutes), [25, 5, 0, 1]);
+    });
+
+    test('a leg within one minute shares it when there is no other', () {
+      // The leg starts at 29:00 and ends at 29:20: the 6 m stop to 30:00 is
+      // the only line with a minute of its own.
+      final lines = scheduleLines([
+        _row(PlanScheduleRowKind.stop, 9, 29 * 60, 29 * 60),
+        _row(PlanScheduleRowKind.ascent, 6, 29 * 60 + 20, 20),
+        _row(PlanScheduleRowKind.stop, 6, 30 * 60, 40),
+        _row(PlanScheduleRowKind.stop, 3, 31 * 60, 40),
+      ]);
+      expect(lines.map((l) => l.runtimeMinutes), [29, 29, 30, 31]);
+    });
+
+    test('two stops left in the same minute print one late, not two', () {
+      // 17:35 prints 18 and the next stop ends at 18:00. Neither line may
+      // take the other's minute, so the second is a minute late, which only
+      // ever holds the diver longer.
+      final lines = scheduleLines([
+        _row(PlanScheduleRowKind.stop, 12, 17 * 60 + 35, 17 * 60 + 35),
+        _row(PlanScheduleRowKind.ascent, 9, 17 * 60 + 55, 20),
+        _row(PlanScheduleRowKind.stop, 9, 18 * 60, 5),
+      ]);
+      expect(lines.map((l) => l.runtimeMinutes), [18, 18, 19]);
+    });
+
     test('leaves a leg no short stop follows rounded to the nearest', () {
       final lines = scheduleLines([
         _row(PlanScheduleRowKind.level, 30, 23 * 60 + 40, 23 * 60 + 40),

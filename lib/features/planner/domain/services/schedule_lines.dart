@@ -23,7 +23,8 @@ class ScheduleLine {
   final int runtimeMinutes;
 
   /// The printed duration: this line's [runtimeMinutes] less the previous
-  /// line's. At least one minute for any line that takes time at all.
+  /// line's. At least one minute for any line that takes time at all, but for
+  /// a short leg up to a stop that needs the minute, which prints none.
   final int durationMinutes;
 
   /// Half-up rounding of a runtime in seconds to whole minutes.
@@ -48,7 +49,8 @@ class ScheduleLine {
 /// was tried and read as minutes at a glance; a slate has one unit.
 ///
 /// A stop prints the minute it is left at: where the lines before it have
-/// used that minute up, they give way instead ([_makeRoomForStop]).
+/// used that minute up, they give way instead ([_makeRoomForStop]), down to
+/// a leg that prints no minute of its own.
 List<ScheduleLine> scheduleLines(List<PlanScheduleRow> rows) {
   final printed = <int>[];
   for (final (index, row) in rows.indexed) {
@@ -80,25 +82,54 @@ List<ScheduleLine> scheduleLines(List<PlanScheduleRow> rows) {
 /// (#5929), so the leg to it can round up to the very minute the stop ends
 /// at. Left alone, the stop and every stop after it would print a minute
 /// late. The leg gives way instead, and the bottom before it when the leg is
-/// under a minute, but no line goes below the minute its own end falls in:
-/// where that leaves too little room, the lines stay as they were.
+/// under a minute. Where one minute a line is still too many, as on a short
+/// leg up from a level the diver planned, the leg shares the minute of the
+/// line before it. Two stops that end in one minute cannot share it: the
+/// second prints a minute late, which only ever holds the diver longer.
 void _makeRoomForStop(
   List<PlanScheduleRow> rows,
   List<int> printed,
   int stopIndex,
 ) {
-  final lowered = <int, int>{};
-  var latest = ScheduleLine.minutesOf(rows[stopIndex].runtimeSeconds);
-  for (var i = stopIndex; i >= 0 && printed[i] > latest; i--) {
-    if (latest < rows[i].runtimeSeconds ~/ 60) return;
-    lowered[i] = latest;
-    if (rows[i].durationSeconds > 0) latest--;
-  }
-  // A timed first line still prints at least one minute.
-  if (latest < 0) return;
+  final minute = ScheduleLine.minutesOf(rows[stopIndex].runtimeSeconds);
+  final lowered =
+      _loweredTo(minute, rows, printed, stopIndex, legsShare: false) ??
+      _loweredTo(minute, rows, printed, stopIndex, legsShare: true) ??
+      _loweredTo(minute + 1, rows, printed, stopIndex, legsShare: true);
+  if (lowered == null) return;
   for (final MapEntry(key: index, value: minutes) in lowered.entries) {
     printed[index] = minutes;
   }
+}
+
+/// The lines to lower, by index, for the stop at [stopIndex] to print
+/// [minute], or null when they cannot make that much room.
+///
+/// No line goes below the minute its own end falls in, and no stop below the
+/// minute its end is nearest to: printed any lower, a level the diver planned
+/// to hold would be left early. With [legsShare], an ascent leg may print the
+/// same minute as the line before it.
+Map<int, int>? _loweredTo(
+  int minute,
+  List<PlanScheduleRow> rows,
+  List<int> printed,
+  int stopIndex, {
+  required bool legsShare,
+}) {
+  final lowered = <int, int>{};
+  var latest = minute;
+  for (var i = stopIndex; i >= 0 && printed[i] > latest; i--) {
+    final row = rows[i];
+    final lowest = row.kind == PlanScheduleRowKind.stop
+        ? ScheduleLine.minutesOf(row.runtimeSeconds)
+        : row.runtimeSeconds ~/ 60;
+    if (latest < lowest) return null;
+    lowered[i] = latest;
+    final shares = legsShare && row.kind == PlanScheduleRowKind.ascent;
+    if (row.durationSeconds > 0 && !shares) latest--;
+  }
+  // A timed first line still prints at least one minute.
+  return latest < 0 ? null : lowered;
 }
 
 /// The runtime a line ending at [runtimeSeconds] prints after a line printed
