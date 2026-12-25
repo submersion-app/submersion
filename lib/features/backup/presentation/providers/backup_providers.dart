@@ -20,6 +20,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/restore_source_missing_exception.dart';
 import 'package:submersion/core/services/sync/library_epoch_store.dart';
 import 'package:submersion/core/services/sync/post_restore_sync_store.dart';
+import 'package:submersion/core/services/sync/synced_google_project.dart';
 import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
 import 'package:submersion/features/backup/data/services/backup_encryption_key_store.dart';
 import 'package:submersion/features/backup/data/services/backup_copy_destination.dart';
@@ -45,6 +46,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/synced_google_project_provider.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/marine_life/data/services/builtin_species_seed_version_store.dart';
@@ -60,12 +62,35 @@ final backupPreferencesProvider = Provider<BackupPreferences>((ref) {
   return BackupPreferences(ref.watch(sharedPreferencesProvider));
 });
 
-/// Backup service with all dependencies injected
-final backupServiceProvider = Provider<BackupService>((ref) {
+/// What a restore runs just before it replaces the database.
+final beforeRestoreProvider = Provider<Future<void> Function(DateTime at)>((
+  ref,
+) {
   // Captured now, not read through ref inside the hook: a restore can run
   // for minutes, and a rebuild of this provider meanwhile would leave the
   // hook holding an unmounted Ref that throws, failing the restore.
   final prefs = ref.watch(sharedPreferencesProvider);
+  final project = ref.watch(syncedGoogleProjectProvider);
+  return (at) async {
+    await StorageGcStore.markRestored(prefs, at);
+    // Before the restore records its Replace or Merge for the next sync,
+    // which is dropped with another Google project's sync records (issue
+    // #4167). Not the waiting check: a browser's restore holds every tab's
+    // sync lock already. Without it the sync only asks once more.
+    try {
+      await project.settle();
+    } catch (e, st) {
+      LoggerService.forClass(SyncedGoogleProject).warning(
+        'Could not check the Google project before a restore',
+        error: e,
+        stackTrace: st,
+      );
+    }
+  };
+});
+
+/// Backup service with all dependencies injected
+final backupServiceProvider = Provider<BackupService>((ref) {
   return BackupService(
     dbAdapter: DefaultBackupDatabaseAdapter(DatabaseService.instance),
     preferences: ref.watch(backupPreferencesProvider),
@@ -78,7 +103,7 @@ final backupServiceProvider = Provider<BackupService>((ref) {
     postRestoreSyncStore: PostRestoreSyncStore(
       ref.watch(sharedPreferencesProvider),
     ),
-    onRestoring: (at) => StorageGcStore.markRestored(prefs, at),
+    onRestoring: ref.watch(beforeRestoreProvider),
     encryptionKeyStore: ref.watch(encryptionKeyStoreProvider),
     syncPreferences: ref.watch(syncPreferencesProvider),
     backupEncryptionKeyStore: ref.watch(backupEncryptionKeyStoreProvider),

@@ -1,5 +1,6 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/domain/catalogue_seen.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/catalogue_seen_catch_up_gate.dart';
@@ -9,7 +10,11 @@ import 'package:submersion/features/equipment/data/catalogue/gear_catalogue_appl
 import 'package:submersion/features/equipment/data/catalogue/gear_catalogue_seen_catch_up.dart';
 import 'package:submersion/features/equipment/domain/catalogue/equipment_catalogue.dart';
 import 'package:submersion/features/equipment/domain/catalogue/gear_catalogue_pairing.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_component.dart';
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/services/first_stage_specs.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_catalogue_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_identity_provider.dart';
@@ -20,20 +25,66 @@ import 'package:submersion/features/settings/presentation/providers/sync_success
 final gearCatalogueApplyServiceProvider = Provider<GearCatalogueApplyService>(
   (ref) => GearCatalogueApplyService(
     repository: ref.watch(equipmentRepositoryProvider),
+    components: ref.watch(equipmentComponentRepositoryProvider),
   ),
 );
 
 /// The diver's gear items the equipment catalogue can add to, each with
 /// its record. The notice on the gear list and the review list both read
 /// this one list; it is found again whenever the gear or the catalogue
-/// changes.
+/// changes. Gear the diver does not own (#3326) is left out: its specs are
+/// not theirs to keep up to date.
 final gearCataloguePairsProvider = FutureProvider<List<GearCataloguePair>>((
   ref,
 ) async {
   final items = await ref.watch(allEquipmentProvider.future);
   final catalogue = await ref.watch(equipmentCatalogueProvider.future);
-  return findGearCataloguePairs(items, catalogue);
+  final own = [
+    for (final item in items)
+      if (!item.isRental) item,
+  ];
+  return findGearCataloguePairs(
+    own,
+    catalogue,
+    firstStages: await _firstStagesBySet(ref, own),
+  );
 });
+
+/// The first stages of each regulator set among [items], by the set's id
+/// (issue #5807). Parts are read only for a diver with a regulator. One that
+/// is not among [items], such as another profile's, is read on its own.
+Future<Map<String, List<EquipmentItem>>> _firstStagesBySet(
+  Ref ref,
+  List<EquipmentItem> items,
+) async {
+  final regulators = [
+    for (final item in items)
+      if (item.type == EquipmentType.regulator) item,
+  ];
+  if (regulators.isEmpty) return const {};
+  final repository = ref.watch(equipmentRepositoryProvider);
+  final index = await ref.watch(equipmentComponentsIndexProvider.future);
+  final known = {for (final item in items) item.id: item};
+  final others = {
+    for (final set in regulators)
+      for (final part in index.byParent[set.id] ?? const <EquipmentComponent>[])
+        if (!known.containsKey(part.componentEquipmentId))
+          part.componentEquipmentId,
+  };
+  if (others.isNotEmpty) {
+    for (final item in await repository.getEquipmentByIds(others.toList())) {
+      known[item.id] = item;
+    }
+  }
+  return {
+    for (final set in regulators)
+      set.id: firstStagesOf(set, [
+        for (final part
+            in index.byParent[set.id] ?? const <EquipmentComponent>[])
+          part.copyWith(component: known[part.componentEquipmentId]),
+      ]),
+  };
+}
 
 /// The one-time catch-up of what the diver saw of their gear's records
 /// (issue #5218), started once after launch: it seeds each link from the
@@ -150,7 +201,8 @@ class GearCatalogueReviewState {
 /// when one of its fields starts ticked (issue #5218); a Check these row is
 /// not. After that the tick is the diver's: finding the pairs again never
 /// re-ticks a row they un-ticked, and drops what belonged to pairs that
-/// have gone.
+/// have gone. A row that now corrects a spelling the diver has not seen it
+/// correct is un-ticked (issue #5770): a tick never agrees to that unseen.
 class GearCatalogueReviewNotifier
     extends StateNotifier<GearCatalogueReviewState> {
   GearCatalogueReviewNotifier(Ref ref)
@@ -181,15 +233,36 @@ class GearCatalogueReviewNotifier
     return '${pair.item.id}|${pair.record.id}|$updates';
   }
 
+  /// The spellings each listed item's row corrects, by item id, when it
+  /// corrects any.
+  Map<String, String> _corrections = const {};
+
+  static Map<String, String> _correctionsOf(List<GearCataloguePair> pairs) => {
+    for (final pair in pairs)
+      if ([
+            for (final row in pair.offer.rows)
+              if (row.isCorrection) '${row.fieldName}=${row.itemValue}',
+          ]
+          case final fields when fields.isNotEmpty)
+        pair.item.id: fields.join('|'),
+  };
+
   void _take(AsyncValue<List<GearCataloguePair>> next) {
     final pairs = next.value;
     if (pairs == null || !mounted) return;
     final seededBefore = _seeded;
     _seeded = {for (final pair in pairs) _seedKey(pair)};
-    // A tick is about the record the diver saw the item paired with.
+    final correctedBefore = _corrections;
+    _corrections = _correctionsOf(pairs);
+    bool correctsAnew(String id) =>
+        _corrections[id] != null && _corrections[id] != correctedBefore[id];
+    // A tick is about the record the diver saw the item paired with, and
+    // the spelling they saw it correct.
     final present = {
       for (final pair in pairs)
-        if (seededBefore.contains(_seedKey(pair))) pair.item.id,
+        if (seededBefore.contains(_seedKey(pair)) &&
+            !correctsAnew(pair.item.id))
+          pair.item.id,
     };
     state = state.copyWith(
       pairs: pairs,

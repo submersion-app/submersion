@@ -6,6 +6,8 @@ part of 'agent_write_coverage_test.dart';
 /// checks each call is still made, so a writer that stops calling it, or
 /// calls another, fails here.
 final reachedThrough = <String, String>{
+  // A course's delete takes its links on trips (issue #5913).
+  '$trips/trip_course_repository.dart:deleteByCourseId': 'deleteCourse',
   // An agent changes a sighting's species through the sightings writer's
   // own update of the same row (issue #5884).
   'lib/features/marine_life/data/repositories/species_repository.dart:setSightingSpecies':
@@ -166,6 +168,9 @@ final reachedThrough = <String, String>{
       'mergeBuddies',
   // The memberships and tags a buddy merge moves (issue #5814).
   'lib/features/buddies/data/repositories/buddy_affiliation_merge.dart:repointBuddyAffiliationsForMerge':
+      'mergeBuddies',
+  // The course instructor links a buddy merge moves (issue #5728).
+  'lib/features/buddies/data/repositories/buddy_merge_course_instructors.dart:repointCourseInstructorsForMerge':
       'mergeBuddies',
   'lib/features/media/data/repositories/media_people_buddy_merge.dart:repointSmartAlbumBuddies':
       'mergeBuddies',
@@ -469,6 +474,10 @@ final covered = <String, String>{
   for (final method in const ['saveAll', 'updateDay', 'setPlannedDives'])
     '$trips/itinerary_day_repository.dart:$method': 'itinerary_days',
   '$trips/trip_site_wish_repository.dart:applyChanges': 'trip_site_wishes',
+  '$trips/trip_course_repository.dart:applyChanges': 'trip_courses',
+  // A trip's or a course's delete takes its links (issue #5913).
+  '$trips/trip_course_repository.dart:deleteByTripId': 'trips',
+  '$trips/trip_course_repository.dart:deleteByCourseId': 'courses',
   '$trips/trip_cost_repository.dart:create': 'trip_costs',
   '$trips/trip_cost_repository.dart:update': 'trip_costs',
   '$trips/trip_cost_repository.dart:delete': 'trip_costs',
@@ -558,6 +567,13 @@ final covered = <String, String>{
     'setCourseCertifications',
   ])
     '$courses/course_repository.dart:$method': 'courses',
+  // A course's instructors, one at a time (issue #5728).
+  for (final method in const [
+    'addInstructor',
+    'updateInstructor',
+    'removeInstructor',
+  ])
+    '$courses/course_instructor_edits.dart:$method': 'course_instructors',
   '$courses/course_requirement_repository.dart:applyTemplate': 'courses',
   for (final method in const [
     'createRequirement',
@@ -760,6 +776,10 @@ final covered = <String, String>{
     'lib/features/media/data/repositories/smart_album_tag_repoint.dart:'
             '$method':
         'tags',
+  // The photo that stands for a record (issue #5778).
+  '$media/cover_photo_repository.dart:setCover': 'sites',
+  'lib/features/equipment/data/repositories/gear_photo_repository.dart:setCover':
+      'equipment',
   for (final (file, method) in const [
     ('media_repository.dart', 'setManualElapsedSeconds'),
     ('media_repository.dart', 'reassignMediaToDive'),
@@ -802,6 +822,9 @@ final covered = <String, String>{
     '$media/media_people_buddy_merge.dart:$method': 'buddies',
   'lib/features/buddies/data/repositories/buddy_affiliation_merge.dart:'
           'repointBuddyAffiliationsForMerge':
+      'buddies',
+  'lib/features/buddies/data/repositories/buddy_merge_course_instructors.dart:'
+          'repointCourseInstructorsForMerge':
       'buddies',
   // Buddy groups (issue #5814).
   for (final method in const [

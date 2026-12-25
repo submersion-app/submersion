@@ -219,6 +219,8 @@ Future<void> applyNewGearItemPrefill(
       ..set(gearNameField, copy.name)
       ..set(gearTypeField, copy.type)
       ..set(gearStatusField, gearShownStatus(copy))
+      // After the status, whose write starts a rental with the switch on.
+      ..set(gearKeptField, gearKeptField.read(copy))
       ..set(gearParentField, copy.parentEquipmentId)
       ..set(gearBrandField, copy.brand)
       ..set(gearModelField, copy.model)

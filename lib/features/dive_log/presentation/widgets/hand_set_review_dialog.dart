@@ -1,3 +1,4 @@
+import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/gas_mix_display.dart';
@@ -56,6 +57,12 @@ class _HandSetReviewDialogState extends State<HandSetReviewDialog> {
   /// By identity: each change is one row.
   Set<HandSetReviewChange> _replace = Set.identity();
 
+  /// The dive's own values, then each cylinder's by its number. The sort is
+  /// stable, so the values of one cylinder keep their order.
+  late final List<HandSetReviewChange> _rows = widget.changes.sortedBy<num>(
+    (change) => change is CylinderHandSetChange ? change.cylinderNumber : 0,
+  );
+
   void _choose(HandSetReviewChange change, {required bool replace}) =>
       setState(() {
         _replace = Set.identity()
@@ -86,7 +93,7 @@ class _HandSetReviewDialogState extends State<HandSetReviewDialog> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(l10n.handSetReview_message),
-            for (final change in widget.changes) ...[
+            for (final change in _rows) ...[
               const SizedBox(height: 16),
               Text(
                 handSetReviewLabel(change, l10n),

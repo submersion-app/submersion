@@ -139,6 +139,25 @@ void main() {
     expect((await row('g1'))!.depth, 28.0);
   });
 
+  test('an unnamed cylinder is titled by its number on the dive page '
+      '(issue #5806)', () async {
+    // Stored first, listed after the air.
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('t-back'))).write(
+      const DiveTanksCompanion(tankOrder: Value(1)),
+    );
+    await (db.update(db.diveTanks)..where((t) => t.id.equals('t-deco'))).write(
+      const DiveTanksCompanion(
+        tankName: Value(null),
+        tankOrder: Value(0),
+        o2Percent: Value(50),
+      ),
+    );
+
+    final plan = await h.preview([deleteOp('gas_switches', 'g1')]);
+
+    expect(plan.items.single.title, 'Cylinder 2');
+  });
+
   test('another computer\'s switch is blocked', () async {
     final plan = await h.preview([deleteOp('gas_switches', 'g2')]);
 

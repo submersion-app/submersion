@@ -5,6 +5,7 @@ import 'package:submersion/core/database/tables/app_tables.dart';
 import 'package:submersion/core/database/tables/buddy_tables.dart';
 import 'package:submersion/core/database/tables/certification_currency_tables.dart';
 import 'package:submersion/core/database/tables/change_log_tables.dart';
+import 'package:submersion/core/database/tables/chart_preset_tables.dart';
 import 'package:submersion/core/database/tables/cylinder_tables.dart';
 import 'package:submersion/core/database/tables/dive_computer_connection_tables.dart';
 import 'package:submersion/core/database/tables/dive_lab_tables.dart';
@@ -46,6 +47,7 @@ import 'package:submersion/core/database/tables/site_tables.dart';
 import 'package:submersion/core/database/tables/sync_tables.dart';
 import 'package:submersion/core/database/tables/tag_tables.dart';
 import 'package:submersion/core/database/tables/track_tables.dart';
+import 'package:submersion/core/database/tables/trip_course_tables.dart';
 import 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
 import 'package:submersion/core/database/tables/site_type_dive_type_tables.dart';
 import 'package:submersion/core/database/tables/dive_center_price_tables.dart';
@@ -58,6 +60,7 @@ import 'package:submersion/core/database/migrations/app_database_migrations.dart
 export 'package:submersion/core/database/tables/app_tables.dart';
 export 'package:submersion/core/database/tables/buddy_tables.dart';
 export 'package:submersion/core/database/tables/certification_currency_tables.dart';
+export 'package:submersion/core/database/tables/chart_preset_tables.dart';
 export 'package:submersion/core/database/tables/cylinder_tables.dart';
 export 'package:submersion/core/database/tables/dive_health_tables.dart';
 export 'package:submersion/core/database/tables/dive_lab_tables.dart';
@@ -98,6 +101,7 @@ export 'package:submersion/core/database/tables/site_tables.dart';
 export 'package:submersion/core/database/tables/sync_tables.dart';
 export 'package:submersion/core/database/tables/tag_tables.dart';
 export 'package:submersion/core/database/tables/track_tables.dart';
+export 'package:submersion/core/database/tables/trip_course_tables.dart';
 export 'package:submersion/core/database/tables/trip_site_wish_tables.dart';
 export 'package:submersion/core/database/tables/site_type_dive_type_tables.dart';
 export 'package:submersion/core/database/tables/dive_center_price_tables.dart';
@@ -241,6 +245,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     RuleRunChanges,
     // Training courses (v1.5)
     Courses,
+    // Everyone who taught a course (v610, issue #5728)
+    CourseInstructors,
     // Course requirement tracker (v121)
     CourseRequirements,
     CourseRequirementDives,
@@ -268,6 +274,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TripDayWeather,
     // A trip's site wish list (v409)
     TripSiteWishes,
+    // The courses taken on a trip (v520, issue #5913)
+    TripCourses,
     // The diver's site type to dive type mapping (v422, issue #2026)
     SiteTypeDiveTypes,
     // Trip cost lines (v414, issue #5286)
@@ -338,6 +346,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TripCylinderEvents,
     // Saved Connections maps (v235, issue #2322)
     ConnectionMaps,
+    // Named dive profile chart presets (v620, issue #5504)
+    ChartPresets,
     // Gear packed for a trip (v248, issue #2338)
     TripEquipment,
     // Download connections per dive computer (v279, issue #3106)
@@ -389,7 +399,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 513;
+  static const int currentSchemaVersion = 620;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -630,7 +640,27 @@ class AppDatabase extends _$AppDatabase {
   /// 442 are held until they update. Their own payloads still arrive here:
   /// they always carry both dates. The same rung adds the synced
   /// trip_checklist_items.due_offset_days, which older payloads omit.
-  static const int minimumCompatibleSchemaVersion = 442;
+  ///
+  /// Raised 442 -> 540 by animal groups (#5692): v540 adds the synced column
+  /// species.is_group, where false is one species. A peer below 540 drops
+  /// the flag. Once that peer upgrades, the column is false there, and its
+  /// next edit of the entry publishes an explicit false, which the merge
+  /// applies as a real value (only an omitted key is refilled from the local
+  /// row), turning the group into a species on every device. Peers below 540
+  /// are held until they update. Their own payloads still arrive here and
+  /// decode cleanly: a missing flag keeps this device's, or is false for an
+  /// entry new here.
+  ///
+  /// Raised 540 -> 590 by the numbers agencies give a dive center (#5661):
+  /// v590 adds the synced column dive_centers.affiliation_numbers, where
+  /// null is no numbers. A peer below 590 drops them. Once that peer
+  /// upgrades, the column is null there, and its next edit of the center
+  /// publishes an explicit null, which the merge applies as a real value
+  /// (only an omitted key is refilled from the local row), erasing the
+  /// numbers on every device. Peers below 590 are held until they update.
+  /// Their own payloads still arrive here and decode cleanly: a missing key
+  /// keeps this device's numbers, or is none for a center new here.
+  static const int minimumCompatibleSchemaVersion = 590;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2248,6 +2278,42 @@ class AppDatabase extends _$AppDatabase {
     // true; the floor does not move. Numbered 513: main holds 500, and open
     // PRs that main has passed will take the next few.
     513,
+    // v520: trip_courses, the courses a diver takes on a trip and the days
+    // they run (issue #5913). A new synced table; the floor does not move.
+    // Renumbered from 493 as main passed it (#6014); numbered 520: PRs
+    // that main has passed will take the numbers before it.
+    520,
+    // v533: transmitters.on_rental_cylinders, a transmitter moved between
+    // rented cylinders (issue #5838). Additive with a default, so the floor
+    // does not move. Renumbered from 475 and then 492 as main passed them
+    // (#6070, #6014); numbered 533: main holds 520, and 521 to 532 are
+    // left for the ten open PRs that main has passed.
+    533,
+    // v540: species.is_group, whether an entry is a group (issue #5692). A
+    // synced column, and the floor moves to it. Numbered 540: main is at 533,
+    // and open PRs it has passed will take the numbers before it.
+    540,
+    // v570: dive_centers.opening_hours (issue #4667). A nullable column an
+    // older peer omits, no backfill; the floor does not move. Renumbered
+    // from 474 as main passed it, last by #6110; numbered 570: main holds
+    // 540, and open PRs have taken the numbers up to 560.
+    570,
+    // v590: dive_centers.affiliation_numbers (issue #5661). A synced column,
+    // and the floor moves to it. Renumbered from 550 when #6087 passed it;
+    // numbered 590: main is at 570, and open PRs claim up to 580.
+    590,
+    // v610: course_instructors, everyone who taught a course (issue #5728).
+    // A new synced table, seeded from each course's single instructor; the
+    // floor does not move. Renumbered from 476, 478, 540 and then 580 as
+    // main passed them (#6070, #6077, #6111, #6102): a database past a rung
+    // never runs it. Numbered 610: main holds 590, and an open PR claims 600.
+    610,
+    // v620: chart_presets, a diver's named dive profile chart presets
+    // (issue #5504). A new synced table; the floor does not move.
+    // Renumbered from 477, 494, 560 and then 600 as main passed them
+    // (#5959, #5913, #6087, #6118); numbered 620: main holds 610, and no
+    // open work claims a number above it.
+    620,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

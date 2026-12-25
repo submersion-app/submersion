@@ -118,7 +118,8 @@ class _MoreThumbnail extends StatelessWidget {
   }
 }
 
-/// The species seen on a day, one chip each, merged across the day's dives.
+/// The species seen on a day, one chip each, merged across the day's dives,
+/// then the groups of animals seen (issue #5692).
 class TripDaySightingChips extends StatelessWidget {
   const TripDaySightingChips({super.key, required this.day});
 
@@ -131,7 +132,8 @@ class TripDaySightingChips extends StatelessWidget {
     // Amounts combine as a dive merge does (issue #4337): exact counts add
     // up, Seen gives way, otherwise the larger REEF group wins.
     final l10n = context.l10n;
-    final merged = <String, ({String name, SightingAmount amount})>{};
+    final merged =
+        <String, ({String name, SightingAmount amount, bool isGroup})>{};
     // Each dive's run read by the names shown (issue #656); the day keeps
     // its dives' order.
     for (final sighting in sightingsInDisplayOrder(day.sightings, l10n)) {
@@ -145,13 +147,17 @@ class TripDaySightingChips extends StatelessWidget {
         amount: existing == null
             ? sighting.amount
             : SightingAbundance.combine(existing.amount, sighting.amount),
+        isGroup: sighting.isGroup,
       );
     }
     return Wrap(
       spacing: 6,
       runSpacing: 4,
       children: [
-        for (final entry in merged.values)
+        for (final entry in groupsLast(
+          merged.values,
+          isGroup: (e) => e.isGroup,
+        ))
           Chip(
             label: Text(switch (sightingAmountLabel(l10n, entry.amount)) {
               null => entry.name,

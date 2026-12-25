@@ -6,6 +6,8 @@ import 'package:submersion/core/database/database.dart'
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/agent_access/data/documents/document_dates.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
+import 'package:submersion/features/agent_access/data/writes/families/cover_writes.dart';
+import 'package:submersion/features/agent_access/data/writes/families/dive_buddy_ops.dart';
 import 'package:submersion/features/agent_access/data/writes/families/dive_entry_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/dive_link_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/dive_notes_rules.dart';
@@ -17,7 +19,6 @@ import 'package:submersion/features/agent_access/data/writes/families/service_le
 import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
-import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_log/data/repositories/annotation_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart'
     show DiveGearPreview;
@@ -31,7 +32,6 @@ import 'package:submersion/features/media/domain/services/dive_media_clock.dart'
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     as domain;
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_link_repository.dart';
-import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_roles/domain/services/dive_role_set.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart'
     show DocumentOwner, DocumentOwnerKind;
@@ -130,6 +130,7 @@ class DiveWrites extends WritableEntry {
     ),
     for (final key in measuredVisibilityKeys)
       key: const FieldCodec.number(min: 0, max: 200, nullable: true),
+    coverKey: coverCodec,
   };
 
   @override
@@ -146,7 +147,8 @@ class DiveWrites extends WritableEntry {
   };
 
   @override
-  String get note => diveWritesNote;
+  String get note =>
+      '$diveWritesNote $coverKey takes ${AgentCover.dive.rule}, in an update';
 
   @override
   Set<String> get requiredOnCreate => const {'date_time'};
@@ -210,6 +212,8 @@ class DiveWrites extends WritableEntry {
         diveTimesProblem(check.values, check.document) ??
         shapesProblem(check.values, check.document);
     if (entered != null) return entered;
+    final cover = await coverProblem(_r, AgentCover.dive, check);
+    if (cover != null) return cover;
     final notes = await annotationLinksProblem(_annotations, check);
     if (notes != null) return notes;
     if (check.values.containsKey('buddy_roles')) {
@@ -541,6 +545,7 @@ class DiveWrites extends WritableEntry {
     if (await _tripsStretched(id, update) > 0) {
       await _r.trips.stretchToCoverDives([id]);
     }
+    await writeCover(_r, AgentCover.dive, id, update.values);
   }
 
   /// How many trips this change makes stretch: a dive put on a trip, or
@@ -729,7 +734,7 @@ class DiveWrites extends WritableEntry {
         case 'site':
           ops.add(SiteOp(siteId: delta.add.isEmpty ? null : delta.add.first));
         case 'buddies':
-          ops.addAll(await _buddyOps(delta));
+          ops.addAll(await buddyOps(_r, delta));
       }
     }
     return ops;
@@ -747,42 +752,6 @@ class DiveWrites extends WritableEntry {
           if (!delta.remove.contains(role)) role,
         ...delta.add,
       ]);
-
-  Future<List<BuddiesOp>> _buddyOps(RelationDelta delta) async {
-    final role = await _buddyRole();
-    Future<List<BuddyWithRole>> withRole(Set<String> ids) async => [
-      for (final id in ids)
-        BuddyWithRole(buddy: await _buddy(id), roles: [role]),
-    ];
-    return [
-      if (delta.add.isNotEmpty)
-        BuddiesOp(
-          mode: BulkCollectionMode.add,
-          buddies: await withRole(delta.add),
-          overwriteRole: false,
-        ),
-      if (delta.remove.isNotEmpty)
-        BuddiesOp(
-          mode: BulkCollectionMode.remove,
-          buddies: await withRole(delta.remove),
-        ),
-    ];
-  }
-
-  Future<Buddy> _buddy(String id) async {
-    final buddy = await _r.buddies.getBuddyById(id);
-    if (buddy != null) return buddy;
-    throw AgentToolException(
-      AgentToolErrorCode.writeRefused,
-      'Buddy $id no longer exists.',
-      details: {'id': id},
-    );
-  }
-
-  Future<DiveRole> _buddyRole() async {
-    final roles = await _r.diveRoles.getAllDiveRoles();
-    return roles.firstWhere((role) => role.id == DiveRole.buddyId);
-  }
 }
 
 /// A year: a gap longer than that is no surface interval anyone plans from.

@@ -93,6 +93,40 @@ void main() {
     expect(find.text('Spare Regulator'), findsWidgets);
   });
 
+  testWidgets('a default view that hides only rentals says so (#5838)', (
+    tester,
+  ) async {
+    // A diver who customised the default view before Rental existed.
+    await _pump(
+      tester,
+      const [
+        EquipmentItem(
+          id: 'suit',
+          name: 'Rental 7mm wetsuit',
+          type: EquipmentType.wetsuit,
+          status: EquipmentStatus.rental,
+        ),
+      ],
+      defaults: {EquipmentStatus.active, EquipmentStatus.spare},
+    );
+    expect(find.text('No equipment in your default view'), findsOneWidget);
+    expect(find.text('Add Your First Equipment'), findsNothing);
+  });
+
+  testWidgets('the factory default view lists a rental (#5838)', (
+    tester,
+  ) async {
+    await _pump(tester, const [
+      EquipmentItem(
+        id: 'suit',
+        name: 'Rental 7mm wetsuit',
+        type: EquipmentType.wetsuit,
+        status: EquipmentStatus.rental,
+      ),
+    ]);
+    expect(find.text('Rental 7mm wetsuit'), findsWidgets);
+  });
+
   testWidgets('a default view that includes the status lists the item', (
     tester,
   ) async {

@@ -1499,6 +1499,35 @@ void main() {
       );
     });
 
+    testWidgets('a widget tap opens no-fly outside the tabs, behind the '
+        'planning disclaimer (#5255)', (tester) async {
+      final route = router.configuration.routes
+          .whereType<GoRoute>()
+          .singleWhere((route) => route.name == 'noFlyLink');
+      late BuildContext context;
+      await tester.pumpWidget(
+        Builder(
+          builder: (built) {
+            context = built;
+            return const SizedBox();
+          },
+        ),
+      );
+      final state = GoRouterState(
+        router.configuration,
+        uri: Uri.parse('/no-fly'),
+        matchedLocation: '/no-fly',
+        fullPath: '/no-fly',
+        pathParameters: const {},
+        pageKey: const ValueKey('/no-fly'),
+      );
+
+      final page = route.builder!(context, state);
+
+      expect(page, isA<PlanningDisclaimerGate>());
+      expect((page as PlanningDisclaimerGate).child, isA<NoFlyPage>());
+    });
+
     test('no-fly is a direct child of /planning (matches the hub tile)', () {
       // Regression: the "Flying after diving" hub tile navigates to
       // '/planning/no-fly'. The route used to live under 'dive-planner'

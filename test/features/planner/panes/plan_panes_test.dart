@@ -2,13 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/map_style.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/plan_tank_list.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/segment_list.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_editor_pane.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_results_pane.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_setup_accordion.dart';
+import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
+import 'package:submersion/features/planner/presentation/providers/source_dive_deco_provider.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_kit.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_results_sheet.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_results_summary.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_source_dive_compare_strip.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 
@@ -87,7 +93,7 @@ void main() {
     expect(segmentsY, lessThan(setupY));
   });
 
-  testWidgets('results pane shows stat tiles reflecting the outcome', (
+  testWidgets('results pane shows a compact summary reflecting the outcome', (
     tester,
   ) async {
     final controller = ScrollController();
@@ -109,10 +115,10 @@ void main() {
         .read(divePlanNotifierProvider.notifier)
         .addSimplePlan(maxDepth: 45, bottomTimeMinutes: 25);
     await tester.pumpAndSettle();
-    expect(find.byType(PlanStatTile), findsNWidgets(4));
+    expect(find.byType(PlanResultsSummary), findsOneWidget);
     expect(find.text('RUNTIME'), findsOneWidget);
   });
-  testWidgets('the results tiles carry one info icon', (tester) async {
+  testWidgets('the results summary carries one info icon', (tester) async {
     final controller = ScrollController();
     addTearDown(controller.dispose);
     await tester.pumpWidget(
@@ -132,8 +138,113 @@ void main() {
         .read(divePlanNotifierProvider.notifier)
         .addSimplePlan(maxDepth: 45, bottomTimeMinutes: 25);
     await tester.pumpAndSettle();
-    expect(find.byType(InfoCorner), findsOneWidget);
-    expect(find.byType(InfoButton), findsWidgets);
+    expect(
+      find.descendant(
+        of: find.byType(PlanResultsSummary),
+        matching: find.byType(InfoButton),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('large text leaves the results half of the side pane', (
+    tester,
+  ) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('fr'),
+        overrides: overrides,
+        child: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(3.1)),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 320,
+              height: 500,
+              child: PlanResultsPane(controller: controller),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final sheet = find.byType(PlanResultsSheet);
+    expect(tester.getSize(sheet).height, greaterThanOrEqualTo(250));
+
+    // The figures that do not fit scroll into view above the results.
+    final summary = find.byType(PlanResultsSummary);
+    expect(tester.getSize(summary).height, greaterThan(250));
+    await tester.dragFrom(
+      tester.getTopLeft(summary) + const Offset(40, 40),
+      const Offset(0, -2000),
+    );
+    await tester.pump();
+    expect(
+      tester.getBottomLeft(summary).dy,
+      lessThanOrEqualTo(tester.getTopLeft(sheet).dy),
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('the comparison with the logged dive leaves the results half of '
+      'the side pane', (tester) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    final dive = Dive(
+      id: 'source',
+      dateTime: DateTime(2026, 1, 1),
+      maxDepth: 40,
+      tanks: [
+        for (var i = 0; i < 5; i++)
+          DiveTank(
+            id: 'tank$i',
+            name: 'Tank $i',
+            volume: 12,
+            startPressure: 200,
+            endPressure: 60,
+          ),
+      ],
+    );
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: [
+          ...overrides,
+          sourceDiveForPlanProvider.overrideWith((ref) async => dive),
+          sourceDiveTtsSecondsProvider.overrideWith((ref) async => 300),
+          sourceDiveDecoSecondsProvider.overrideWith((ref) async => 180),
+          sourceDiveCnsEndProvider.overrideWith((ref) async => 12.0),
+        ],
+        child: Align(
+          alignment: Alignment.topLeft,
+          child: SizedBox(
+            width: 320,
+            height: 500,
+            child: PlanResultsPane(controller: controller),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('sourceDiveOverlayToggle')), findsOneWidget);
+
+    final sheet = find.byType(PlanResultsSheet);
+    expect(tester.getSize(sheet).height, greaterThanOrEqualTo(250));
+
+    // The rest of the comparison scrolls into view above the results.
+    await tester.dragFrom(
+      tester.getTopLeft(find.byType(PlanResultsSummary)) + const Offset(40, 20),
+      const Offset(0, -2000),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      tester.getBottomLeft(find.byType(PlanSourceDiveCompareStrip)).dy,
+      lessThanOrEqualTo(tester.getTopLeft(sheet).dy),
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('every info icon on the results opens its sheet', (tester) async {
@@ -154,7 +265,7 @@ void main() {
         .addSimplePlan(maxDepth: 45, bottomTimeMinutes: 25);
     await tester.pumpAndSettle();
 
-    // The tile grid, the deco schedule and the gas section at least.
+    // The summary, the deco schedule and the gas section at least.
     expect(await openEveryInfoSheet(tester), greaterThanOrEqualTo(3));
   });
 }

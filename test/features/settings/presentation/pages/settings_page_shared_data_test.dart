@@ -382,6 +382,10 @@ class _MockSettingsNotifier extends StateNotifier<AppSettings>
   Future<void> setDefaultShowAscentRateLine(bool value) async =>
       state = state.copyWith(defaultShowAscentRateLine: value);
   @override
+  Future<void> updateChartDefaults(
+    AppSettings Function(AppSettings current) change,
+  ) async => state = change(state);
+  @override
   Future<void> setDefaultShowPhotoMarkers(bool value) async =>
       state = state.copyWith(defaultShowPhotoMarkers: value);
   @override
@@ -1353,6 +1357,15 @@ void main() {
             diverId: 'diver-2',
             name: 'Their mask',
             type: EquipmentType.mask,
+          ),
+          // Not shared by Share all, so not in its number (#3326).
+          EquipmentItem(
+            id: 'e4',
+            diverId: 'diver-1',
+            name: 'Rental wing',
+            type: EquipmentType.bcd,
+            status: EquipmentStatus.rental,
+            isActive: false,
           ),
         ];
         fakeAppSettings = _FakeAppSettingsRepository();

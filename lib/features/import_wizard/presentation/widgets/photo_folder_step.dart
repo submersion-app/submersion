@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart'
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/features/import_wizard/data/adapters/universal_adapter.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/presentation/providers/universal_import_providers.dart';
@@ -41,9 +42,11 @@ class PhotoFolderStep extends ConsumerWidget {
   final Future<String?> Function()? pickDestinationOverride;
 
   /// A recursive folder scan needs real filesystem paths, which Android's SAF
-  /// does not reliably provide and iOS does not expose at all.
-  static bool get canPickFolder =>
-      isDesktopTargetPlatform(defaultTargetPlatform);
+  /// does not reliably provide and iOS does not expose at all. A browser has
+  /// none either, though on a computer it reports a desktop platform; it links
+  /// no media at all ([DeviceCapabilities.mediaAttach]).
+  static bool canPickFolder(DeviceCapabilities caps) =>
+      caps.mediaAttach && isDesktopTargetPlatform(defaultTargetPlatform);
 
   Future<void> _pick(WidgetRef ref) async {
     final path =
@@ -84,6 +87,8 @@ class PhotoFolderStep extends ConsumerWidget {
     );
     final downloadCount = state.remotePhotoCount;
     final theme = Theme.of(context);
+    final caps = ref.watch(deviceCapabilitiesProvider);
+    final folderPickable = canPickFolder(caps);
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(24),
@@ -96,7 +101,7 @@ class PhotoFolderStep extends ConsumerWidget {
               text: l10n.importWizard_photos_foundCount(referencedCount),
             ),
             const SizedBox(height: 24),
-            if (state.isLoading && canPickFolder)
+            if (state.isLoading && folderPickable)
               Row(
                 children: [
                   const SizedBox(
@@ -108,7 +113,7 @@ class PhotoFolderStep extends ConsumerWidget {
                   Text(l10n.importWizard_photos_scanning),
                 ],
               )
-            else if (canPickFolder) ...[
+            else if (folderPickable) ...[
               FilledButton.icon(
                 onPressed: () => _pick(ref),
                 icon: const Icon(Icons.folder_open),
@@ -143,7 +148,7 @@ class PhotoFolderStep extends ConsumerWidget {
                 text: l10n.importWizard_photos_downloadCount(downloadCount),
               ),
             const SizedBox(height: 24),
-            if (canPickFolder) ...[
+            if (folderPickable) ...[
               FilledButton.icon(
                 onPressed: () => _pickDestination(context, ref),
                 icon: const Icon(Icons.drive_folder_upload_outlined),
@@ -167,8 +172,12 @@ class PhotoFolderStep extends ConsumerWidget {
           // One explanation, covering whichever sections are listed above:
           // neither kind of photo can be located without a folder, and
           // repeating that under each heading only adds noise.
-          if (!canPickFolder) ...[
-            Text(l10n.importWizard_photos_mobileUnsupported),
+          if (!folderPickable) ...[
+            Text(
+              caps.mediaAttach
+                  ? l10n.importWizard_photos_mobileUnsupported
+                  : l10n.importWizard_photos_browserUnsupported,
+            ),
             const SizedBox(height: 24),
           ],
           TextButton(

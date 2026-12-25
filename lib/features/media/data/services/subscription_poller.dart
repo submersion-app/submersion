@@ -19,6 +19,7 @@ import 'package:drift/drift.dart' show Value;
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/media/data/parsers/manifest_entry.dart';
 import 'package:submersion/features/media/data/parsers/manifest_parse_result.dart';
@@ -178,9 +179,11 @@ class SubscriptionPoller {
   /// scheduling the next cycle (Task 12).
   ///
   /// Demo mode polls nothing: the cycle runs on a timer, and demo mode
-  /// seals every way data comes in (issue #3708).
+  /// seals every way data comes in (issue #3708). Neither does a view-only
+  /// browser, which adds nothing to the logbook (issue #4165).
   Future<int> pollAllDue(DateTime now) async {
     if (DemoModeGate.instance.isActive) return 0;
+    if (ViewOnlyMode.instance.isActive) return 0;
     final due = await subscriptions.listActiveDue(now);
     for (final sub in due) {
       await _pollShared(sub, now);

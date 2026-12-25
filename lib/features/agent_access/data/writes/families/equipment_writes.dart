@@ -5,6 +5,8 @@ import 'package:submersion/core/constants/enums.dart'
     show EquipmentStatus, EquipmentType;
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/features/agent_access/data/records/record_repositories.dart';
+import 'package:submersion/features/agent_access/data/writes/families/cover_writes.dart';
+import 'package:submersion/features/agent_access/data/writes/families/equipment_first_stage_rule.dart';
 import 'package:submersion/features/agent_access/data/writes/families/equipment_item_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/equipment_passport_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/equipment_replace_rules.dart';
@@ -64,6 +66,7 @@ class EquipmentWrites extends WritableEntry {
     'attributes': attributeListCodec,
     replacesKey: const FieldCodec.reference('equipment'),
     passportKey: const FieldCodec.text(maxLength: 36, trim: true),
+    coverKey: coverCodec,
   };
 
   /// A new item names [newItemKeys] unless it replaces a part, which
@@ -105,13 +108,20 @@ class EquipmentWrites extends WritableEntry {
       'replace a fitted part (the new one copies it, the old one retires); '
       'custom_reminder_enabled true uses custom_reminder_days (some of 7, '
       '14 and 30; all three when none are named), null the app\'s default '
-      'reminders; is_active follows status; last_service_date and '
+      'reminders; is_active follows status, except on '
+      'rental gear, where it is the diver\'s Keep with my gear switch, not '
+      'writable here, and retired is refused; last_service_date and '
       'service_interval_days are legacy and not writable; attributes are '
       'the whole list, built-in keys of the item\'s type plus custom ones '
       '(is_custom true), the app\'s own system keys left out; a built-in '
       'number may carry value_unit, the unit the item reads it in (psi, '
       'pounds, cubicFeet, dual on a gauge range, ...), while value_num stays '
-      'metric';
+      'metric; a regulator with a first stage part keeps its connection, '
+      'ports, cold-water and sealed ratings on that part, so write them '
+      'there; $coverKey takes ${AgentCover.gear.rule}, in an update';
+
+  @override
+  Set<String> get viewerReferences => const {coverKey};
 
   /// The attributes as the plan compares them: the app's system keys left
   /// out, built-in ones by key, custom ones in the diver's order.
@@ -131,6 +141,8 @@ class EquipmentWrites extends WritableEntry {
   @override
   Future<PlanBlock?> refuse(WriteCheck check) async {
     if (check.kind == ChangeKind.delete) return null;
+    final cover = await coverProblem(_r, AgentCover.gear, check);
+    if (cover != null) return cover;
     final replacement = await replacementProblem(
       check,
       _r.equipment.getEquipmentById,
@@ -142,26 +154,40 @@ class EquipmentWrites extends WritableEntry {
     final links =
         await _tagBlock(check) ?? _shareBlock(check) ?? reminderProblem(check);
     if (links != null) return links;
+    final status = statusProblem(
+      stored: check.document?['status'] as String?,
+      next: check.values['status'] as String?,
+    );
+    if (status != null) return status;
     final type = EquipmentType.values.byName(
       check.values['type'] as String? ?? check.document!['type']! as String,
     );
     if (check.values['attributes'] case final String attributes) {
       final problem = attributeProblem(attributes, type);
       if (problem != null) return PlanBlock(BlockReason.invalidValue, problem);
+      if (await firstStageSpecProblem(check, _r, type) case final block?) {
+        return block;
+      }
     }
     final parentId = check.values.containsKey('parent_equipment_id')
         ? check.values['parent_equipment_id'] as String?
         : null;
     if (parentId == null) return null;
     final parent = await _parentAsSoFar(parentId, check.soFar);
-    final status =
+    final nextStatus =
         check.values['status'] as String? ??
         check.document?['status'] as String?;
     return parentProblem(
       type,
       parent,
       check.id,
-      wanted: status == EquipmentStatus.wanted.name,
+      // A rental is fitted to gear only while it is kept with the diver's
+      // own (#3326), as one that becomes a rental starts out.
+      outsideKit:
+          nextStatus == EquipmentStatus.wanted.name ||
+          nextStatus == EquipmentStatus.rental.name &&
+              check.document?['status'] == nextStatus &&
+              check.document?['is_active'] == false,
     );
   }
 
@@ -187,9 +213,17 @@ class EquipmentWrites extends WritableEntry {
   Future<EquipmentItem?> _parentAsSoFar(String id, SetSoFar soFar) async {
     final stored = await _r.equipment.getEquipmentById(id);
     if (stored == null) return null;
-    final type = soFar.values[('equipment', id)]?['type'];
+    final written = soFar.values[('equipment', id)];
+    final type = written?['type'];
+    final status = written?['status'];
     return stored.copyWith(
-      isActive: inKitSoFar(soFar, id, stored: stored.isActive),
+      status: status is String ? EquipmentStatus.values.byName(status) : null,
+      isActive: inKitSoFar(
+        soFar,
+        id,
+        stored: stored.isActive,
+        storedStatus: stored.status.name,
+      ),
       type: type is String ? EquipmentType.values.byName(type) : null,
     );
   }
@@ -355,6 +389,7 @@ class EquipmentWrites extends WritableEntry {
         actingDiverId: ownerId!,
       );
     }
+    await writeCover(_r, AgentCover.gear, id, update.values);
   }
 
   /// A block for a tag the edit page would not offer: one not used for
@@ -508,10 +543,10 @@ class EquipmentWrites extends WritableEntry {
     );
   }
 
-  /// [values] without the passport id, which the tag dialog writes on its
-  /// own, outside the item save.
+  /// [values] without the passport id and the cover, which the app writes on
+  /// their own, outside the item save.
   static Map<String, Object?> _itemValues(Map<String, Object?> values) => {
     for (final MapEntry(:key, :value) in values.entries)
-      if (key != passportKey) key: value,
+      if (key != passportKey && key != coverKey) key: value,
   };
 }

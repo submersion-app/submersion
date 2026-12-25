@@ -5,6 +5,7 @@ import 'package:submersion/core/services/export/uddf/uddf_gas_mix_writers.dart';
 import 'package:submersion/core/services/export/uddf/uddf_partial_pressure.dart';
 import 'package:submersion/core/services/export/uddf/uddf_service_clock_writers.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/equipment/domain/constants/equipment_attribute_catalog.dart';
 
 /// Normalizes a raw UDDF `<tankvolume>` value to liters (#158).
 ///
@@ -935,6 +936,20 @@ class UddfImportParsers {
       courseElement,
       'instructornumber',
     );
+    // Everyone who taught it (issue #5728); a file without the list carries
+    // only the single instructor above.
+    final instructors = courseElement.findElements('instructors').firstOrNull;
+    if (instructors != null) {
+      course['instructors'] = [
+        for (final e in instructors.findElements('instructor'))
+          {
+            'role': e.getAttribute('role'),
+            'name': getElementText(e, 'name'),
+            'number': getElementText(e, 'number'),
+            'buddyRef': e.findElements('link').firstOrNull?.getAttribute('ref'),
+          },
+      ];
+    }
     course['location'] = getElementText(courseElement, 'location');
     final cost = getElementText(courseElement, 'cost');
     if (cost != null) {
@@ -1210,6 +1225,13 @@ class UddfImportParsers {
     // The item's tag identity (issue #2651); adopted by the entity
     // importer only into an empty slot.
     item['passportId'] = getElementText(itemElement, 'passportid');
+    // Who gear the diver does not own came from (issue #3326).
+    final borrowedFrom = getElementText(itemElement, 'borrowedfrom');
+    if (borrowedFrom != null && borrowedFrom.isNotEmpty) {
+      item['attributes'] = [
+        {'key': EquipmentAttrKeys.borrowedFrom, 'valueText': borrowedFrom},
+      ];
+    }
     // The item's service clocks (issue #2651), restored after the item.
     // Absent in a file from before them, so the item keeps its defaults.
     if (UddfServiceClockWriters.parseSchedules(itemElement)
@@ -1331,12 +1353,46 @@ class UddfImportParsers {
           .toList();
     }
 
+    // The number each agency gives the center (issue #5661).
+    final numbers = centerElement
+        .findElements('affiliationnumbers')
+        .firstOrNull;
+    if (numbers != null) {
+      center['affiliationNumbers'] = <String, String>{
+        for (final number in numbers.findElements('number'))
+          if (number.getAttribute('agency') case final agency?)
+            agency.trim(): number.innerText.trim(),
+      };
+    }
+
     final rating = getElementText(centerElement, 'rating');
     if (rating != null) {
       center['rating'] = double.tryParse(rating);
     }
 
     center['notes'] = getElementText(centerElement, 'notes') ?? '';
+    center['openingHours'] = getElementText(centerElement, 'openinghours');
+    // A pair the Contact card would refuse to save is left out whole.
+    final opens = int.tryParse(
+      getElementText(centerElement, 'fillopensat') ?? '',
+    );
+    final closes = int.tryParse(
+      getElementText(centerElement, 'fillclosesat') ?? '',
+    );
+    if (opens != null &&
+        closes != null &&
+        opens >= 0 &&
+        opens < closes &&
+        closes < Duration.minutesPerDay) {
+      center['fillOpensAt'] = opens;
+      center['fillClosesAt'] = closes;
+    }
+    // Set only when marked: files imported together fill what an earlier one
+    // left out, and a false here would hide a later file's mark.
+    if (getElementText(centerElement, 'permanentlyclosed')?.toLowerCase() ==
+        'true') {
+      center['isPermanentlyClosed'] = true;
+    }
 
     return center;
   }
@@ -1357,6 +1413,15 @@ class UddfImportParsers {
         categoryStr,
         enums.SpeciesCategory.values,
       );
+    }
+
+    // Left unset when the file does not say (issue #5692): files from
+    // before groups, and from other apps, then match by name as they did.
+    switch (getElementText(specElement, 'isgroup')?.trim().toLowerCase()) {
+      case 'true':
+        spec['isGroup'] = true;
+      case 'false':
+        spec['isGroup'] = false;
     }
 
     spec['taxonomyClass'] = getElementText(specElement, 'taxonomyclass');

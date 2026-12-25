@@ -41,23 +41,20 @@ void main() {
     return payload.entitiesOf(ImportEntityType.equipment);
   }
 
-  test('writes price and currency as the last two columns', () {
+  test('writes price and currency after the location', () {
     final table = rows(csvOf(const [priced]));
     final header = table.first;
 
-    expect(header.sublist(header.length - 2), [
-      'Purchase Price',
-      'Purchase Currency',
-    ]);
-    expect(header[header.length - 3], 'Location');
-    expect(table[1].sublist(header.length - 2), ['1290.5', 'EUR']);
+    final at = header.indexOf('Location') + 1;
+    expect(header.sublist(at, at + 2), ['Purchase Price', 'Purchase Currency']);
+    expect(table[1].sublist(at, at + 2), ['1290.5', 'EUR']);
   });
 
   test('a blank price writes empty cells', () {
     final table = rows(csvOf(const [unpriced]));
-    final width = table.first.length;
+    final at = table.first.indexOf('Purchase Price');
 
-    expect(table[1].sublist(width - 2), ['', '']);
+    expect(table[1].sublist(at, at + 2), ['', '']);
   });
 
   test('price and currency survive an export and import', () async {

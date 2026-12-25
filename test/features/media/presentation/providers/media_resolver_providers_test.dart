@@ -4,7 +4,11 @@ import 'dart:ui' show Size;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
+import 'package:submersion/features/media/data/repositories/media_repository.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/data/services/local_files_diagnostics_service.dart';
 import 'package:submersion/features/media/data/services/photo_picker_service.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
@@ -18,6 +22,9 @@ import 'package:submersion/features/media/presentation/providers/resolved_asset_
 import 'package:path/path.dart' as p;
 import 'package:submersion/features/media/data/media_cache_settings.dart';
 import 'package:submersion/features/settings/presentation/providers/media_cache_settings_provider.dart';
+
+import '../../../../helpers/global_test_defaults.dart';
+import '../../../../helpers/test_database.dart';
 
 /// Stub diagnostics service used to drive the FutureProvider tests in this
 /// file. We override `localFilesDiagnosticsServiceProvider` so the providers
@@ -314,6 +321,55 @@ void main() {
     await resolver.originChecks;
   });
 
+  // The check behind a disk copy can find the photo gone. A view-only browser
+  // cannot write that down, and trying would only be refused (issue #4165).
+  for (final viewOnly in [false, true]) {
+    test('a missing photo found behind its copy is written down, view only: '
+        '$viewOnly', () async {
+      await setUpTestDatabase();
+      addTearDown(tearDownTestDatabase);
+      final here = await SyncRepository().getDeviceId();
+      ViewOnlyMode.instance.debugActive = viewOnly;
+      addTearDown(applyGlobalTestDefaults);
+      final dir = Directory.systemTemp.createTempSync('origin_check');
+      addTearDown(() => dir.deleteSync(recursive: true));
+      final copy = File(p.join(dir.path, 'copy.jpg'))..writeAsBytesSync([1]);
+      final repository = _VerdictRepository();
+      final container = ProviderContainer(
+        overrides: [
+          deviceCapabilitiesProvider.overrideWithValue(
+            DeviceCapabilities.web.copyWith(devicePhotoLibrary: true),
+          ),
+          photoPickerServiceProvider.overrideWithValue(
+            _StubPicker(supportsGalleryBrowsing: true),
+          ),
+          galleryDiskThumbnailsProvider.overrideWithValue(_OneCopy(copy)),
+          assetResolutionServiceProvider.overrideWithValue(_GoneResolution()),
+          mediaRepositoryProvider.overrideWithValue(repository),
+        ],
+      );
+      addTearDown(container.dispose);
+      final resolver = container.read(platformGalleryResolverProvider);
+
+      await resolver.resolveTileThumbnail(
+        MediaItem(
+          id: 'g1',
+          mediaType: MediaType.photo,
+          sourceType: MediaSourceType.platformGallery,
+          platformAssetId: 'A',
+          originDeviceId: here,
+          takenAt: DateTime(2026),
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        ),
+        target: const Size(400, 400),
+      );
+      await resolver.originChecks;
+
+      expect(repository.verdicts, viewOnly ? isEmpty : [true]);
+    });
+  }
+
   group('platformGalleryResolverProvider photo library wiring', () {
     for (final (deviceLibrary, browses) in [
       (true, true),
@@ -376,4 +432,26 @@ class _DeniedResolution extends Fake implements AssetResolutionService {
   @override
   Future<ResolutionResult> resolveAssetId(MediaItem item) async =>
       const ResolutionResult(status: ResolutionStatus.accessDenied);
+}
+
+/// Asset resolution that finds no photo for any row.
+class _GoneResolution extends Fake implements AssetResolutionService {
+  @override
+  Future<ResolutionResult> resolveAssetId(MediaItem item) async =>
+      const ResolutionResult(status: ResolutionStatus.unavailable);
+}
+
+/// Keeps each missing flag it is asked to write.
+class _VerdictRepository extends Fake implements MediaRepository {
+  final verdicts = <bool>[];
+
+  @override
+  Future<void> markVerifiedWhileLinkedTo(
+    String id, {
+    required String platformAssetId,
+    required bool isOrphaned,
+    required DateTime verifiedAt,
+  }) async {
+    verdicts.add(isOrphaned);
+  }
 }

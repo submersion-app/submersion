@@ -59,4 +59,19 @@ void main() {
     expect(back.sources.map((s) => s.id), ['swissbathy3d', 'swissalti3d']);
     expect(back.sourceById('swissalti3d')!.attribution, '© swissalti3d');
   });
+
+  test('keeps the licence link a source names', () {
+    final licenceUrl = Uri.parse('https://example.org/licence');
+    final named = manifest.copyWith(
+      sources: [
+        _source('swissbathy3d').copyWith(licenseUrl: licenceUrl),
+        _source('swissalti3d'),
+      ],
+    );
+    final back = LakePackManifest.parse(
+      encodeLakeOfflineMetadata(named, water),
+    );
+    expect(back.sourceById('swissbathy3d')!.licenseUrl, licenceUrl);
+    expect(back.sourceById('swissalti3d')!.licenseUrl, isNull);
+  });
 }

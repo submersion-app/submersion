@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:submersion/core/services/accounts/account_group.dart';
 import 'package:submersion/core/services/sync/library_epoch.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/settings/presentation/pages/replace_join_page.dart';
 import 'package:submersion/features/settings/presentation/providers/account_group_providers.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/features/settings/presentation/providers/sync_provide
 import 'package:submersion/features/settings/presentation/widgets/adopt_replaced_library_dialog.dart';
 import 'package:submersion/features/settings/presentation/widgets/encryption_settings_section.dart';
 import 'package:submersion/features/settings/presentation/widgets/sync/sync_account_switch.dart';
+import 'package:submersion/features/settings/presentation/widgets/sync/sync_advanced_section.dart';
 
 /// How pointing sync at the chosen account ended.
 enum SetUpConnect {
@@ -30,12 +32,17 @@ enum SetUpFirstSync {
   /// In step: the library is uploaded or downloaded.
   synced,
 
-  /// Stopped for something the step reads again: the library is locked, or
-  /// it was replaced and awaits adoption.
+  /// Stopped for something the step reads again: the library is locked, it
+  /// was replaced and awaits adoption, or it turned out to be another one
+  /// than the diver agreed to join.
   blocked,
 
   /// Failed; the sync state says why.
   failed,
+
+  /// A view-only browser downloaded what is there and it holds no diver, so
+  /// there is no logbook to show (issue #4165).
+  noLogbook,
 }
 
 /// What step 2 of Set up this device does (issue #3482, spec 6.4), each
@@ -97,10 +104,20 @@ class SetUpSyncActions {
   }) async {
     await ref.read(syncStateProvider.notifier).performSync();
     final state = ref.read(syncStateProvider);
-    if (state.needsPassphrase || state.replaceAwaitingAdoption) {
+    if (state.needsPassphrase ||
+        state.replaceAwaitingAdoption ||
+        state.firstSyncAwaitingConfirmation) {
       return SetUpFirstSync.blocked;
     }
     if (state.status == SyncStatus.error) return SetUpFirstSync.failed;
+    // With a diver here there is a logbook to show, even if one device's
+    // part of it is still to come: the bar above every page says so.
+    if (ViewOnlyMode.instance.isActive &&
+        await ref.read(diverRepositoryProvider).getDiverCount() == 0) {
+      return state.behind == null
+          ? SetUpFirstSync.noLogbook
+          : SetUpFirstSync.failed;
+    }
     if (keepInStep) await _keepInStep(ref);
     if (realignDiver) {
       await realignActiveDiverAfterDataReplace(
@@ -110,6 +127,10 @@ class SetUpSyncActions {
     }
     return SetUpFirstSync.synced;
   }
+
+  /// Leaves the account a view-only browser found nothing in: sync names no
+  /// account again, and the account stays signed in here (issue #4165).
+  Future<void> disconnect(WidgetRef ref) => stopSyncingOnThisDevice(ref);
 
   /// Automatic sync with its launch and resume companions, as Sync's Keep
   /// devices in step turns them on.

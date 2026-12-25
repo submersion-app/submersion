@@ -4,6 +4,7 @@ import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_log/domain/entities/profile_event.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/dive_3d/domain/metric_palette.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 
 /// Everything the 3D scene needs, extracted from domain objects into
 /// parallel plain-Dart series. Pure data: no Drift, no Riverpod, no
@@ -20,6 +21,10 @@ class Dive3dSceneData {
   final List<double?> ceilings;
   final List<int?> ttss;
   final Map<String, List<TankPressurePoint>> tankPressures;
+
+  /// Each of the dive's cylinders' number as the dive page shows it, from 1,
+  /// by tank id (issue #5806).
+  final Map<String, int> tankNumbers;
   final List<GasSwitchWithTank> gasSwitches;
   final List<ProfileEvent> bookmarkEvents;
   final List<MediaItem> photos;
@@ -38,6 +43,7 @@ class Dive3dSceneData {
     required this.ceilings,
     required this.ttss,
     required this.tankPressures,
+    this.tankNumbers = const {},
     required this.gasSwitches,
     required this.bookmarkEvents,
     required this.photos,
@@ -49,6 +55,7 @@ class Dive3dSceneData {
     required String diveId,
     required List<DiveProfilePoint> points,
     required Map<String, List<TankPressurePoint>> tankPressures,
+    List<DiveTank> tanks = const [],
     required List<GasSwitchWithTank> gasSwitches,
     required List<ProfileEvent> events,
     required List<MediaItem> photos,
@@ -70,6 +77,7 @@ class Dive3dSceneData {
       ceilings: [for (final p in sorted) p.ceiling],
       ttss: [for (final p in sorted) p.tts],
       tankPressures: tankPressures,
+      tankNumbers: tanks.numbersInGasOrder,
       gasSwitches: gasSwitches,
       bookmarkEvents: [
         for (final e in events)

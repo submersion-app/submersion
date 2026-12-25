@@ -64,6 +64,7 @@ void main() {
         'retailer',
         'product_url',
         'ownership_end_date',
+        'borrowed_from',
       ]),
     );
     // The drysuit layers (#1537) are rated by warmth, not by millimetres:
@@ -233,6 +234,7 @@ void main() {
         'retailer',
         'product_url',
         'ownership_end_date',
+        'borrowed_from',
         'color',
         'figure_position',
         'firmware_version',
@@ -357,6 +359,7 @@ void main() {
         'retailer',
         'product_url',
         'ownership_end_date',
+        'borrowed_from',
         'color',
         'figure_position',
       ]);
@@ -389,6 +392,7 @@ void main() {
         'retailer',
         'product_url',
         'ownership_end_date',
+        'borrowed_from',
         'color',
         'figure_position',
       ]);
@@ -412,6 +416,7 @@ void main() {
         'retailer',
         'product_url',
         'ownership_end_date',
+        'borrowed_from',
         'color',
         'figure_position',
       ]);
@@ -436,6 +441,7 @@ void main() {
         'retailer',
         'product_url',
         'ownership_end_date',
+        'borrowed_from',
         'color',
         'figure_position',
       ]);
@@ -474,6 +480,7 @@ void main() {
         'retailer',
         'product_url',
         'ownership_end_date',
+        'borrowed_from',
         'color',
         'figure_position',
       ]);
@@ -564,6 +571,7 @@ void main() {
         'retailer',
         'product_url',
         'ownership_end_date',
+        'borrowed_from',
         'color',
         'figure_position',
         'firmware_version',
@@ -720,5 +728,20 @@ void main() {
       }
       expect(attributeChoiceLabel(l10n, 'mount', 'naked'), 'Naked');
     });
+  });
+
+  test('From is text on every type, kept with the ownership (#3326)', () {
+    for (final type in EquipmentType.values) {
+      final def = EquipmentAttributeCatalog.attributesFor(
+        type,
+      ).singleWhere((d) => d.key == EquipmentAttrKeys.borrowedFrom);
+      expect(def.kind, AttributeKind.text, reason: type.name);
+      // No generic section draws this group.
+      expect(def.group, AttributeGroup.ownership, reason: type.name);
+    }
+    expect(
+      EquipmentAttributeCatalog.defFor('borrowed_from')?.kind,
+      AttributeKind.text,
+    );
   });
 }

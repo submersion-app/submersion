@@ -1,11 +1,10 @@
-import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/text/text_sort.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 
 /// The items in [items] that the buddy [buddyId] or the dive centre
 /// [centerId] sold the diver (issue #5140): newest purchase first, undated
-/// ones last by name. A wishlist item is left out, since nothing has been
-/// bought yet. Empty when neither is named.
+/// ones last by name. Gear that is not the diver's (wanted, or not owned) is
+/// left out, since it was not bought. Empty when neither is named.
 List<EquipmentItem> gearBoughtFrom(
   List<EquipmentItem> items, {
   String? buddyId,
@@ -14,7 +13,7 @@ List<EquipmentItem> gearBoughtFrom(
   if (buddyId == null && centerId == null) return const [];
   final bought = [
     for (final item in items)
-      if (item.status != EquipmentStatus.wanted &&
+      if (item.isOwnGear &&
           ((buddyId != null && item.sellerBuddyId == buddyId) ||
               (centerId != null && item.sellerDiveCenterId == centerId)))
         item,

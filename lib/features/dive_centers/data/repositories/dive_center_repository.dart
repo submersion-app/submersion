@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:uuid/uuid.dart';
 
+import 'package:submersion/core/opening_hours/opening_hours_codec.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/dive_stats_scope.dart';
@@ -10,6 +11,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/fuzzy_match.dart' show foldForSearch;
 import 'package:submersion/core/text/text_sort.dart';
+import 'package:submersion/features/dive_centers/domain/affiliation_numbers.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart'
     as domain;
 import 'package:submersion/features/dive_log/data/repositories/dive_parent_links.dart';
@@ -212,10 +214,12 @@ class DiveCenterRepository {
               email: Value(center.email),
               website: Value(center.website),
               affiliations: Value(center.affiliations.join(',')),
+              affiliationNumbers: Value(_storedNumbers(center)),
               rating: Value(center.rating),
               notes: Value(center.notes),
               fillOpensAt: Value(center.fillOpensAt),
               fillClosesAt: Value(center.fillClosesAt),
+              openingHours: Value(encodeOpeningHours(center.openingHours)),
               isPermanentlyClosed: Value(center.isPermanentlyClosed),
               logo: Value(center.logo),
               stampSvg: Value(center.stampSvg),
@@ -338,10 +342,12 @@ class DiveCenterRepository {
           email: Value(center.email),
           website: Value(center.website),
           affiliations: Value(center.affiliations.join(',')),
+          affiliationNumbers: Value(_storedNumbers(center)),
           rating: Value(center.rating),
           notes: Value(center.notes),
           fillOpensAt: Value(center.fillOpensAt),
           fillClosesAt: Value(center.fillClosesAt),
+          openingHours: Value(encodeOpeningHours(center.openingHours)),
           isPermanentlyClosed: Value(center.isPermanentlyClosed),
           logo: Value(center.logo),
           stampSvg: Value(center.stampSvg),
@@ -607,10 +613,12 @@ class DiveCenterRepository {
       email: row.email,
       website: row.website,
       affiliations: _parseAffiliations(row.affiliations),
+      affiliationNumbers: parseAffiliationNumbers(row.affiliationNumbers),
       rating: row.rating,
       notes: row.notes,
       fillOpensAt: row.fillOpensAt,
       fillClosesAt: row.fillClosesAt,
+      openingHours: decodeOpeningHours(row.openingHours),
       isPermanentlyClosed: row.isPermanentlyClosed,
       logo: row.logo,
       stampSvg: row.stampSvg,
@@ -638,10 +646,14 @@ class DiveCenterRepository {
       email: row.data['email'] as String?,
       website: row.data['website'] as String?,
       affiliations: _parseAffiliations(row.data['affiliations'] as String?),
+      affiliationNumbers: parseAffiliationNumbers(
+        row.data['affiliation_numbers'] as String?,
+      ),
       rating: (row.data['rating'] as num?)?.toDouble(),
       notes: (row.data['notes'] as String?) ?? '',
       fillOpensAt: row.data['fill_opens_at'] as int?,
       fillClosesAt: row.data['fill_closes_at'] as int?,
+      openingHours: decodeOpeningHours(row.data['opening_hours'] as String?),
       isPermanentlyClosed:
           (row.data['is_permanently_closed'] as int? ?? 0) == 1,
       logo: row.data['logo'] as Uint8List?,
@@ -655,6 +667,13 @@ class DiveCenterRepository {
       ),
     );
   }
+
+  /// [center]'s affiliation numbers as every save stores them: cleaned, and
+  /// without one whose affiliation is gone (issue #5661).
+  static String? _storedNumbers(domain.DiveCenter center) =>
+      encodeAffiliationNumbers(
+        cleanAffiliationNumbers(center.affiliationNumbers, center.affiliations),
+      );
 
   List<String> _parseAffiliations(String? affiliationsStr) {
     if (affiliationsStr == null || affiliationsStr.isEmpty) {
