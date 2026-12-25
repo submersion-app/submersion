@@ -12065,6 +12065,7 @@
   "equipmentDetailSection_location_description": "Hol tárolod az eszközt, és a legutóbbi áthelyezések",
   "equipmentDetailSection_passport_description": "A palack töltései és ellenőrzései, vagy a felszerelés címkéje",
   "equipmentDetailSection_twinSet_description": "A palack, amellyel ez párban van",
+  "equipmentDetailSection_fills_description": "Mi maradt a töltőkártyán",
   "equipmentDetailSection_serviceClocks_description": "Mikor esedékes a következő szerviz",
   "equipmentDetailSection_exposure_description": "Mit élt át az eszköz a merüléseiden",
   "equipmentDetailSection_condition_description": "Állapotmegállapítások és trendek",

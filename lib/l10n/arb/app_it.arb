@@ -12103,6 +12103,7 @@
   "equipmentDetailSection_location_description": "Dove è conservato l'articolo e i suoi ultimi spostamenti",
   "equipmentDetailSection_passport_description": "Ricariche e ispezioni della bombola, o il tag dell'attrezzatura",
   "equipmentDetailSection_twinSet_description": "La bombola a cui è accoppiata",
+  "equipmentDetailSection_fills_description": "Ciò che resta su una tessera ricariche",
   "equipmentDetailSection_serviceClocks_description": "Quando è prevista la prossima manutenzione",
   "equipmentDetailSection_exposure_description": "Ciò che l'articolo ha subito nelle tue immersioni",
   "equipmentDetailSection_condition_description": "Rilievi sulla condizione e andamenti",

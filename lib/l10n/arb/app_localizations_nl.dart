@@ -26979,6 +26979,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De fles waarmee deze gekoppeld is';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'Wat er nog op een vulkaart staat';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'Wanneer de volgende onderhoudsbeurt nodig is';
 

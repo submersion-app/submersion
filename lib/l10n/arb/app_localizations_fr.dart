@@ -27197,6 +27197,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'Le bloc auquel celui-ci est couplé';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'Ce qu\'il reste sur une carte de gonflage';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'Quand la prochaine révision est due';
 

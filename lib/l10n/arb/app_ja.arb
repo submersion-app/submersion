@@ -7786,6 +7786,7 @@
   "equipmentDetailSection_location_description": "器材の保管場所と最近の移動",
   "equipmentDetailSection_passport_description": "シリンダーの充填と検査、または器材のタグ",
   "equipmentDetailSection_twinSet_description": "このシリンダーとペアのシリンダー",
+  "equipmentDetailSection_fills_description": "充填カードの残り",
   "equipmentDetailSection_serviceClocks_description": "次回のメンテナンス時期",
   "equipmentDetailSection_exposure_description": "ダイブで器材が受けた負荷",
   "equipmentDetailSection_condition_description": "状態の所見と推移",

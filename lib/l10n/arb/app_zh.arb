@@ -2637,6 +2637,7 @@
   "equipmentDetailSection_location_description": "装备的存放位置及最近的移动",
   "equipmentDetailSection_passport_description": "气瓶的充气和检验，或装备标签",
   "equipmentDetailSection_twinSet_description": "与此气瓶配对的气瓶",
+  "equipmentDetailSection_fills_description": "充气卡上的剩余次数",
   "equipmentDetailSection_serviceClocks_description": "下次保养的到期时间",
   "equipmentDetailSection_exposure_description": "装备在你的潜水中经历了什么",
   "equipmentDetailSection_condition_description": "状况发现与趋势",

@@ -27137,6 +27137,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'O cilindro ao qual este está emparelhado';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'O que resta em um cartão de cargas';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'Quando a próxima manutenção vence';
 

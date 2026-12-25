@@ -26753,6 +26753,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The cylinder this one is paired with';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'What is left on a fill card';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'When the next service is due';
 

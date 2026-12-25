@@ -2599,6 +2599,7 @@
   "equipmentDetailSection_location_description": "Wo das Teil aufbewahrt wird, und letzte Ortswechsel",
   "equipmentDetailSection_passport_description": "Füllungen und Prüfungen der Flasche oder Ausrüstungs-Tag",
   "equipmentDetailSection_twinSet_description": "Die Flasche, mit der diese gekoppelt ist",
+  "equipmentDetailSection_fills_description": "Was auf einer Füllkarte noch übrig ist",
   "equipmentDetailSection_serviceClocks_description": "Wann der nächste Service fällig ist",
   "equipmentDetailSection_exposure_description": "Was das Teil bei deinen Tauchgängen erlebt hat",
   "equipmentDetailSection_condition_description": "Zustandsbefunde und Verläufe",

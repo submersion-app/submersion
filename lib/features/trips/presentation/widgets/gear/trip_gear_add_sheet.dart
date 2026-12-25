@@ -204,6 +204,7 @@ Future<List<EquipmentItem>?> _pickItems(
       },
       hideSpare: true,
       hideAssemblyParts: true,
+      offerFillCards: true,
       onEquipmentConfirmed: (items) => Navigator.of(sheetContext).pop(items),
     ),
   ),

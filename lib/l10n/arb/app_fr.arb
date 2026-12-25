@@ -12065,6 +12065,7 @@
   "equipmentDetailSection_location_description": "Où l'article est rangé, et ses derniers déplacements",
   "equipmentDetailSection_passport_description": "Gonflages et inspections du bloc, ou étiquette de l'équipement",
   "equipmentDetailSection_twinSet_description": "Le bloc auquel celui-ci est couplé",
+  "equipmentDetailSection_fills_description": "Ce qu'il reste sur une carte de gonflage",
   "equipmentDetailSection_serviceClocks_description": "Quand la prochaine révision est due",
   "equipmentDetailSection_exposure_description": "Ce que l'article a subi lors de vos plongées",
   "equipmentDetailSection_condition_description": "Constats d'état et tendances",

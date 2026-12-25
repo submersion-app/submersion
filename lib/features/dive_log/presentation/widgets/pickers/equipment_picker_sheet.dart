@@ -70,6 +70,10 @@ class EquipmentPickerSheet extends ConsumerStatefulWidget {
   /// single tanks.
   final bool hideAssemblyParts;
 
+  /// Lists fill cards (issue #6093) too: only where gear is packed or lent,
+  /// since a card is never worn on a dive.
+  final bool offerFillCards;
+
   /// Called with the row that was tapped. The caller closes the sheet.
   final void Function(EquipmentItem)? onEquipmentSelected;
 
@@ -97,6 +101,7 @@ class EquipmentPickerSheet extends ConsumerStatefulWidget {
     this.typeFilter,
     this.hideSpare = false,
     this.hideRental = false,
+    this.offerFillCards = false,
     this.offerLeftKit = false,
     this.hideAssemblyParts = false,
     this.onEquipmentSelected,
@@ -110,12 +115,14 @@ class EquipmentPickerSheet extends ConsumerStatefulWidget {
        );
 
   /// The caller's own constraints on what may be offered, before the
-  /// diver's filter: the [typeFilter], [hideSpare] and [hideRental].
+  /// diver's filter: the [typeFilter], [hideSpare], [hideRental] and
+  /// [offerFillCards].
   Iterable<EquipmentItem> _callerAllowed(Iterable<EquipmentItem> equipment) =>
       equipment
           .where((e) => typeFilter == null || e.type == typeFilter)
           .where((e) => !hideSpare || e.status != EquipmentStatus.spare)
-          .where((e) => !hideRental || !e.isRental);
+          .where((e) => !hideRental || !e.isRental)
+          .where((e) => offerFillCards || !e.isFillCard);
 
   @override
   ConsumerState<EquipmentPickerSheet> createState() =>

@@ -17,18 +17,23 @@ class FillCountStepper extends StatelessWidget {
 
   /// The lowest count; the minus button is disabled at it.
   final int min;
-  final ValueChanged<int> onChanged;
+
+  /// Null while the count cannot be changed.
+  final ValueChanged<int>? onChanged;
 
   @override
   Widget build(BuildContext context) {
     final l10n = context.l10n;
+    final onChanged = this.onChanged;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         IconButton(
           icon: const Icon(Icons.remove_circle_outline),
           tooltip: l10n.equipment_fillCard_removeFill,
-          onPressed: value > min ? () => onChanged(value - 1) : null,
+          onPressed: onChanged != null && value > min
+              ? () => onChanged(value - 1)
+              : null,
         ),
         ConstrainedBox(
           constraints: const BoxConstraints(minWidth: Spacing.s24),
@@ -41,7 +46,7 @@ class FillCountStepper extends StatelessWidget {
         IconButton(
           icon: const Icon(Icons.add_circle_outline),
           tooltip: l10n.equipment_fillCard_addFill,
-          onPressed: () => onChanged(value + 1),
+          onPressed: onChanged == null ? null : () => onChanged(value + 1),
         ),
       ],
     );

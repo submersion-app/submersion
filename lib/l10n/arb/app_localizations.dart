@@ -42426,6 +42426,12 @@ abstract class AppLocalizations {
   /// **'The cylinder this one is paired with'**
   String get equipmentDetailSection_twinSet_description;
 
+  /// No description provided for @equipmentDetailSection_fills_description.
+  ///
+  /// In en, this message translates to:
+  /// **'What is left on a fill card'**
+  String get equipmentDetailSection_fills_description;
+
   /// No description provided for @equipmentDetailSection_serviceClocks_description.
   ///
   /// In en, this message translates to:

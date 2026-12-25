@@ -27030,6 +27030,10 @@ class AppLocalizationsHu extends AppLocalizations {
       'A palack, amellyel ez párban van';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'Mi maradt a töltőkártyán';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'Mikor esedékes a következő szerviz';
 

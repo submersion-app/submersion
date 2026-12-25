@@ -7334,6 +7334,7 @@
   "equipmentDetailSection_location_description": "היכן הפריט מאוחסן, והעברות אחרונות",
   "equipmentDetailSection_passport_description": "מילויים ובדיקות של המכל, או תג הציוד",
   "equipmentDetailSection_twinSet_description": "המכל שמוצמד לזה",
+  "equipmentDetailSection_fills_description": "מה נשאר בכרטיסיית המילויים",
   "equipmentDetailSection_serviceClocks_description": "מתי הטיפול הבא",
   "equipmentDetailSection_exposure_description": "מה הפריט עבר בצלילות שלך",
   "equipmentDetailSection_condition_description": "ממצאי מצב ומגמות",

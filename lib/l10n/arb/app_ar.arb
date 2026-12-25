@@ -2481,6 +2481,7 @@
   "equipmentDetailSection_location_description": "مكان حفظ القطعة وآخر تنقلاتها",
   "equipmentDetailSection_passport_description": "تعبئات الأسطوانة وفحوصها، أو بطاقة المعدات",
   "equipmentDetailSection_twinSet_description": "الأسطوانة المقترنة بهذه",
+  "equipmentDetailSection_fills_description": "ما تبقى على بطاقة التعبئة",
   "equipmentDetailSection_serviceClocks_description": "موعد الصيانة التالية",
   "equipmentDetailSection_exposure_description": "ما تعرضت له القطعة في غطساتك",
   "equipmentDetailSection_condition_description": "ملاحظات الحالة واتجاهاتها",

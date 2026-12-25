@@ -27611,6 +27611,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'الأسطوانة المقترنة بهذه';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'ما تبقى على بطاقة التعبئة';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'موعد الصيانة التالية';
 

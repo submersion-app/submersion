@@ -8,6 +8,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_summary_widget.dart';
 
+import '../../../../helpers/fill_cards.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 
@@ -171,5 +172,16 @@ void main() {
 
     expect(find.textContaining('XL'), findsOneWidget);
     expect(find.textContaining('XS'), findsNothing);
+  });
+
+  testWidgets("a fill card's price stays out of the owned total (#6093)", (
+    tester,
+  ) async {
+    await pumpSummary(tester, [
+      _item('a', 500),
+      fillCard(price: 75, currency: 'USD'),
+    ]);
+    expect(find.textContaining('500'), findsWidgets);
+    expect(find.textContaining('575'), findsNothing);
   });
 }

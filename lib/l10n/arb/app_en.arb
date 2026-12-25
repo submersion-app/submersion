@@ -17351,6 +17351,7 @@
   "equipmentDetailSection_location_description": "Where the item is kept, and its recent moves",
   "equipmentDetailSection_passport_description": "Cylinder fills and inspections, or the gear tag",
   "equipmentDetailSection_twinSet_description": "The cylinder this one is paired with",
+  "equipmentDetailSection_fills_description": "What is left on a fill card",
   "equipmentDetailSection_serviceClocks_description": "When the next service is due",
   "equipmentDetailSection_exposure_description": "What the item has been through on your dives",
   "equipmentDetailSection_condition_description": "Condition findings and trends",

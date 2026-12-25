@@ -1,3 +1,4 @@
+import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/services/fill_card_usage.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
@@ -16,6 +17,26 @@ String fillCardLeftText(AppLocalizations l10n, FillCardUsage usage) {
   if (usage.over > 0) return l10n.equipment_fillCard_usedUpOver(usage.over);
   if (usage.usedUp) return l10n.equipment_fillCard_usedUp;
   return l10n.equipment_fillCard_left(left, capacity);
+}
+
+/// The one thing a card's line in the gear list says: that it is used up,
+/// else that it has expired or soon will, else what is left.
+String fillCardStateText(
+  AppLocalizations l10n,
+  EquipmentItem card,
+  FillCardUsage usage, {
+  required DateTime today,
+  required String Function(DateTime) formatDate,
+}) {
+  final expiry = usage.usedUp
+      ? null
+      : fillCardExpiryText(
+          l10n,
+          card.fillCardExpiresOn,
+          today: today,
+          formatDate: formatDate,
+        );
+  return expiry ?? fillCardLeftText(l10n, usage);
 }
 
 /// When a card expires, once that is near or past: "Expires in 12 days",

@@ -25715,6 +25715,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipmentDetailSection_twinSet_description => '与此气瓶配对的气瓶';
 
   @override
+  String get equipmentDetailSection_fills_description => '充气卡上的剩余次数';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description => '下次保养的到期时间';
 
   @override

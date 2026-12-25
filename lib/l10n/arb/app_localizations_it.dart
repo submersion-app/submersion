@@ -27148,6 +27148,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'La bombola a cui è accoppiata';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'Ciò che resta su una tessera ricariche';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'Quando è prevista la prossima manutenzione';
 

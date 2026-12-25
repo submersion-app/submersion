@@ -27131,6 +27131,10 @@ class AppLocalizationsEs extends AppLocalizations {
       'La botella con la que está emparejada';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'Lo que queda en una tarjeta de cargas';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'Cuándo toca el próximo mantenimiento';
 

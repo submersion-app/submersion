@@ -11,6 +11,8 @@ import 'package:submersion/features/equipment/domain/entities/service_clock_stat
 import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
 import 'package:submersion/features/equipment/presentation/providers/condition_badge_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/fill_card_providers.dart';
+import 'package:submersion/features/equipment/presentation/utils/fill_card_text.dart';
 import 'package:submersion/features/equipment/presentation/utils/condition_finding_text.dart';
 import 'package:submersion/shared/widgets/max_width_fraction.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
@@ -86,6 +88,11 @@ EquipmentEndLabels equipmentEndLabels(
   // when no badge needs it (issue #3625): a badge asks for action, and the
   // place is on the detail page.
   final place = location;
+  // A fill card's count or expiry (issue #6093) is what its line is for, so
+  // it goes before the place it is kept.
+  final fillUsage = item.isFillCard
+      ? (ref.watch(fillCardUsagesProvider).value ?? const {})[item.id]
+      : null;
   final Widget? secondLine;
   if (finding != null) {
     final significant = finding.severity == ConditionSeverity.significant;
@@ -110,6 +117,22 @@ EquipmentEndLabels equipmentEndLabels(
       item.status.localizedName(context.l10n),
       style: theme.textTheme.labelSmall?.copyWith(
         color: theme.colorScheme.onSecondaryContainer,
+        fontWeight: FontWeight.w500,
+      ),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+  } else if (fillUsage != null) {
+    secondLine = Text(
+      fillCardStateText(
+        context.l10n,
+        item,
+        fillUsage,
+        today: DateTime.now(),
+        formatDate: ref.watch(unitFormatterProvider).formatDate,
+      ),
+      style: theme.textTheme.labelSmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
         fontWeight: FontWeight.w500,
       ),
       maxLines: 1,

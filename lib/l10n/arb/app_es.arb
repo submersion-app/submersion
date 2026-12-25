@@ -2573,6 +2573,7 @@
   "equipmentDetailSection_location_description": "Dónde se guarda el artículo y sus últimos traslados",
   "equipmentDetailSection_passport_description": "Cargas e inspecciones de la botella, o la etiqueta del equipo",
   "equipmentDetailSection_twinSet_description": "La botella con la que está emparejada",
+  "equipmentDetailSection_fills_description": "Lo que queda en una tarjeta de cargas",
   "equipmentDetailSection_serviceClocks_description": "Cuándo toca el próximo mantenimiento",
   "equipmentDetailSection_exposure_description": "Lo que ha soportado el artículo en tus inmersiones",
   "equipmentDetailSection_condition_description": "Hallazgos de estado y tendencias",

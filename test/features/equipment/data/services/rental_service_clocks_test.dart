@@ -58,6 +58,15 @@ void main() {
     expect(await schedules.getSchedulesForEquipment(rental.id), isEmpty);
   });
 
+  test('an item retyped as a fill card has no clocks (issue #6093)', () async {
+    final item = await equipment.createEquipment(
+      const EquipmentItem(id: '', name: 'Air card', type: EquipmentType.tank),
+    );
+    expect((await clocksOf([item]))[item.id], isNotEmpty);
+    final card = item.copyWith(type: EquipmentType.fillCard);
+    expect((await clocksOf([card]))[item.id] ?? const [], isEmpty);
+  });
+
   test('an owned tank that becomes a rental keeps its schedules, shows no '
       'clocks, and gets them back when it is the diver\'s again', () async {
     final tank = await equipment.createEquipment(

@@ -2573,6 +2573,7 @@
   "equipmentDetailSection_location_description": "Waar het item ligt, en de laatste verplaatsingen",
   "equipmentDetailSection_passport_description": "Vullingen en keuringen van de fles, of het uitrustingslabel",
   "equipmentDetailSection_twinSet_description": "De fles waarmee deze gekoppeld is",
+  "equipmentDetailSection_fills_description": "Wat er nog op een vulkaart staat",
   "equipmentDetailSection_serviceClocks_description": "Wanneer de volgende onderhoudsbeurt nodig is",
   "equipmentDetailSection_exposure_description": "Wat het item tijdens je duiken heeft doorstaan",
   "equipmentDetailSection_condition_description": "Bevindingen over de staat en trends",

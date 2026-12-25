@@ -26085,6 +26085,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipmentDetailSection_twinSet_description => 'このシリンダーとペアのシリンダー';
 
   @override
+  String get equipmentDetailSection_fills_description => '充填カードの残り';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description => '次回のメンテナンス時期';
 
   @override

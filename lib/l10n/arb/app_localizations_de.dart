@@ -27104,6 +27104,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Die Flasche, mit der diese gekoppelt ist';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'Was auf einer Füllkarte noch übrig ist';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'Wann der nächste Service fällig ist';
 

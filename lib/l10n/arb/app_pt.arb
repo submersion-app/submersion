@@ -2573,6 +2573,7 @@
   "equipmentDetailSection_location_description": "Onde o item é guardado e suas últimas mudanças",
   "equipmentDetailSection_passport_description": "Recargas e inspeções do cilindro, ou a etiqueta do equipamento",
   "equipmentDetailSection_twinSet_description": "O cilindro ao qual este está emparelhado",
+  "equipmentDetailSection_fills_description": "O que resta em um cartão de cargas",
   "equipmentDetailSection_serviceClocks_description": "Quando a próxima manutenção vence",
   "equipmentDetailSection_exposure_description": "O que o item enfrentou nos seus mergulhos",
   "equipmentDetailSection_condition_description": "Constatações de condição e tendências",

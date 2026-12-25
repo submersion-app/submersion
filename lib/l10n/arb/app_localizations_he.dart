@@ -26558,6 +26558,10 @@ class AppLocalizationsHe extends AppLocalizations {
   String get equipmentDetailSection_twinSet_description => 'המכל שמוצמד לזה';
 
   @override
+  String get equipmentDetailSection_fills_description =>
+      'מה נשאר בכרטיסיית המילויים';
+
+  @override
   String get equipmentDetailSection_serviceClocks_description =>
       'מתי הטיפול הבא';
 
