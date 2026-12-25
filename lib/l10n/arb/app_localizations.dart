@@ -118032,7 +118032,7 @@ abstract class AppLocalizations {
   /// No description provided for @plannerOverhead_current_ok.
   ///
   /// In en, this message translates to:
-  /// **'Correct'**
+  /// **'Confirm'**
   String get plannerOverhead_current_ok;
 
   /// No description provided for @plannerOverhead_start_ignored.

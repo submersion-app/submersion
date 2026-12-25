@@ -99,7 +99,7 @@ build that saves the plan drops `route`; its markers are migrated again.
 | 3 | Which way back | Least gas | Shortest time (D17); the same way in | Gas is what runs out. At one depth both are the same. |
 | 4 | Sign rule for older plans | Which passages led out is still decided by time | Decide it by gas | The stored sign was read that way; deciding anew would turn currents round in old plans. |
 | 5 | Last "Back to" of an older plan | Dropped | A row for it | There is nothing after it to start, and the total swim is the same. The way in now ends at the end of the side passage, which is where the team turns. |
-| 6 | "Correct" on a suggested current | Writes the suggestion as the segment's own value | A separate "checked" flag | One value to store, and moving the segment keeps what the diver confirmed. |
+| 6 | "Confirm" on a suggested current | Writes the suggestion as the segment's own value | A separate "checked" flag | One value to store, and moving the segment keeps what the diver confirmed. |
 | 7 | A segment that starts at a T not reached, as a file can hold | It carries on from the last point, and its row says so | Drop the start | The T can be named again later. |
 | 8 | A change of current alone | No line in the schedule | A "bend" line | The team does not turn there. |
 | 9 | Profile notes | Unchanged | Move them into the list | They belong to a time, not to the route. |

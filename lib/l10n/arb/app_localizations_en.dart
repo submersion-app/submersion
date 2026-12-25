@@ -74958,7 +74958,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get plannerOverhead_current_check => 'Check the current';
 
   @override
-  String get plannerOverhead_current_ok => 'Correct';
+  String get plannerOverhead_current_ok => 'Confirm';
 
   @override
   String plannerOverhead_start_ignored(String label) {

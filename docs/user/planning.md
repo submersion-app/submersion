@@ -197,7 +197,7 @@ You enter the route in the segment list, in the order you dive it:
 
 After a T the current can be different. The planner suggests the one you first
 reached that T with and asks you to **Check the current**: confirm it with
-**Correct**, or edit the segment. The result says how many are still to check.
+**Confirm**, or edit the segment. The result says how many are still to check.
 
 Drag a segment or a T to move it; each moves alone. A segment cannot go before
 the T it starts at. Deleting a segment keeps the T after it, and deleting a T

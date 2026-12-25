@@ -207,7 +207,9 @@ class _OverheadSegmentFieldsState extends State<OverheadSegmentFields> {
             choice(_CurrentChoice.withMe, l10n.plannerOverhead_current_with),
           ],
         ),
-        if (shown == _CurrentChoice.againstMe || shown == _CurrentChoice.withMe)
+        if (shown == _CurrentChoice.againstMe ||
+            shown == _CurrentChoice.withMe) ...[
+          const SizedBox(height: Spacing.s12),
           NumberField(
             key: const Key('overheadCurrentSpeed'),
             controller: _speed,
@@ -219,6 +221,7 @@ class _OverheadSegmentFieldsState extends State<OverheadSegmentFields> {
             ),
             onChanged: (_) => _setCurrent(_choice),
           ),
+        ],
         if (takenOver.needsCurrentCheck &&
             shown == _CurrentChoice.asBefore) ...[
           const SizedBox(height: Spacing.s4),
