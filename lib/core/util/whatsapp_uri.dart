@@ -19,8 +19,9 @@ Uri? _whatsAppLink(String text) {
 }
 
 Uri? _chatWith(String text) {
-  if (_secondNumber.hasMatch(text)) return null;
-  final path = phoneUri(text).path;
+  final number = text.replaceFirst(_note, '');
+  if (_secondNumber.hasMatch(number)) return null;
+  final path = phoneUri(number).path;
   final digits = path.startsWith('+')
       ? path.substring(1)
       : path.startsWith('00')
@@ -33,9 +34,19 @@ const _hosts = ['wa.me', 'whatsapp.com'];
 
 final RegExp _scheme = RegExp(r'^https?://', caseSensitive: false);
 
-/// A number after another: a slash is left out, since some countries write
-/// one inside a number.
-final RegExp _secondNumber = RegExp(r'\d[^\d]*[+,;\n][^\d]*\d');
+/// What follows a number from its first letter on, in any script: "(WA)" is
+/// a note here, not the keypad digits a vanity number's capitals dial.
+final RegExp _note = RegExp(
+  r'(?<=\d\P{L}*)\p{L}.*',
+  unicode: true,
+  dotAll: true,
+);
+
+/// A number after another. A slash counts only after a whole number, since
+/// some countries write one after the area code (`+49 171/1234567`).
+final RegExp _secondNumber = RegExp(
+  r'\d\D*[+,;&\n]\D*\d|(?:\d[^\d/]*){8,}/\D*\d',
+);
 
 /// A country code and number, 15 digits at most (E.164). No country code
 /// starts with 0.

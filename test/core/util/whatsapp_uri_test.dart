@@ -8,6 +8,9 @@ void main() {
   final noBreakSpace = String.fromCharCode(0xa0);
   final endOfMark = String.fromCharCode(0x202c);
 
+  // "Office" in Russian: letters outside a to z end a number too.
+  final office = String.fromCharCodes([0x43e, 0x444, 0x438, 0x441]);
+
   group('opens', () {
     for (final (text, link) in [
       ('+62 812-3456-7890', chat),
@@ -15,6 +18,14 @@ void main() {
       ('(+62) 812 3456 7890', chat),
       ('+62 812 3456 7890 (bookings)', chat),
       ('+49 (0) 171 1234567', 'https://wa.me/491711234567'),
+      // What follows the number is a note, not more digits.
+      ('+62 812 3456 7890 (WA)', chat),
+      ('+62 812 3456 7890 WA', chat),
+      ('WA: +62 812 3456 7890', chat),
+      ('+62 812 3456 7890 $office 12', chat),
+      // A slash after an area code belongs to the number.
+      ('+49 171/1234567', 'https://wa.me/491711234567'),
+      ('+49 33203/123456', 'https://wa.me/4933203123456'),
       // As copied from a contact card or a web page.
       ('$leftToRight+62 812${noBreakSpace}3456 7890$endOfMark', chat),
       (chat, chat),
@@ -39,6 +50,9 @@ void main() {
       ('too short', '+62 81'),
       ('two numbers', '+62 812 3456 7890 / +62 813 3456 7890'),
       ('two short numbers', '+65 612345, 612346'),
+      ('two numbers sharing a start', '+65 6123 4567 / 4568'),
+      ('two numbers with an ampersand', '+1 305 555 0188 & 0190'),
+      ('a number and its hours', '+1 305 555 0188 (24/7)'),
       ('blank', '  '),
       ('words', 'ask at the desk'),
       ('a look-alike host', 'https://wa.me.example.com/6281234567890'),

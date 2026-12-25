@@ -163,6 +163,19 @@ void main() {
       expect(place.whatsapp, '+62 812 3456 7890');
       expect(tagged({'whatsapp': '+62 814'}).whatsapp, '+62 814');
       expect(tagged({'phone': '1', 'contact:mobile': '2'}).whatsapp, isNull);
+      expect(
+        tagged({'whatsapp': 'https://wa.me/message/ABCDEF'}).whatsapp,
+        'https://wa.me/message/ABCDEF',
+      );
+    });
+
+    // Mappers also use the tag to say only that a place is on WhatsApp.
+    test('give no WhatsApp number from a yes', () {
+      expect(tagged({'whatsapp': 'yes'}).whatsapp, isNull);
+      expect(
+        tagged({'contact:whatsapp': 'yes', 'whatsapp': '+62 814'}).whatsapp,
+        '+62 814',
+      );
     });
 
     test('with several values keep the first', () {

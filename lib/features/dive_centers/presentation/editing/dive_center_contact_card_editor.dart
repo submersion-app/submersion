@@ -23,8 +23,8 @@ String? diveCenterFillHoursError(
 };
 
 /// The dive centre Contact card's editor (issue #4527, phase 3): phone,
-/// WhatsApp, email, website and fill hours, whose problem shows at once rather than
-/// only after a blocked save.
+/// WhatsApp, email, website and fill hours, whose problem shows at once
+/// rather than only after a blocked save.
 class DiveCenterContactCardEditor extends ConsumerStatefulWidget {
   const DiveCenterContactCardEditor({super.key, required this.session});
 
