@@ -142,12 +142,6 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
     inDetailPane: false,
   ),
   _planningTool(
-    'deco-calculator',
-    Icons.calculate,
-    (l10n) => l10n.planning_card_decoCalculator_title,
-    navLabel: (l10n) => l10n.navShortcut_short_deco,
-  ),
-  _planningTool(
     'gas-calculators',
     Icons.science,
     (l10n) => l10n.planning_card_gasCalculators_title,
