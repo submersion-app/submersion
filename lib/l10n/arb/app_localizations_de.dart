@@ -40755,6 +40755,17 @@ class AppLocalizationsDe extends AppLocalizations {
   String get trips_list_inProgress => 'Läuft gerade';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Aktuelle Reisen',
+      one: 'Aktuelle Reise',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => 'Vergangene Reisen';
 
   @override

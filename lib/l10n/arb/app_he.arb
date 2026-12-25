@@ -11914,6 +11914,7 @@
   "trips_list_fab_addTrip": "הוסף טיול",
   "trips_list_filters_clearAll": "נקה הכל",
   "trips_list_inProgress": "בעיצומו",
+  "trips_list_currentSection": "{count, plural, =1{הטיול הנוכחי} other{הטיולים הנוכחיים}}",
   "trips_list_pastSection": "טיולים קודמים",
   "trips_list_undatedSection": "עדיין ללא תאריכים",
   "trips_list_datesNotSet": "לא נקבעו תאריכים",

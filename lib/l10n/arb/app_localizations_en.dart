@@ -40185,6 +40185,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get trips_list_inProgress => 'In progress';
 
   @override
+  String trips_list_currentSection(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Current Trips',
+      one: 'Current Trip',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get trips_list_pastSection => 'Past Trips';
 
   @override

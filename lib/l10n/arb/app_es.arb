@@ -11914,6 +11914,7 @@
   "trips_list_fab_addTrip": "Agregar viaje",
   "trips_list_filters_clearAll": "Borrar todos",
   "trips_list_inProgress": "En curso",
+  "trips_list_currentSection": "{count, plural, =1{Viaje actual} other{Viajes actuales}}",
   "trips_list_pastSection": "Viajes pasados",
   "trips_list_undatedSection": "Aún sin fechas",
   "trips_list_datesNotSet": "Fechas sin definir",

@@ -11628,6 +11628,7 @@
   "trips_list_fab_addTrip": "Ajouter un voyage",
   "trips_list_filters_clearAll": "Tout effacer",
   "trips_list_inProgress": "En cours",
+  "trips_list_currentSection": "{count, plural, =1{Voyage en cours} other{Voyages en cours}}",
   "trips_list_pastSection": "Voyages passés",
   "trips_list_undatedSection": "Pas encore datés",
   "trips_list_datesNotSet": "Dates non définies",
