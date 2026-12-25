@@ -424,6 +424,105 @@ void main() {
         expect(back.sent.first.reportId, draft.reportId);
       });
 
+      group('and a new draft begun there takes its place', () {
+        final next = ProblemReportDraft.create().copyWith(title: 'Next');
+
+        Future<void> expectRecordKept() async {
+          final back = await open().load();
+          expect(back.draft?.title, 'Next');
+          expect(back.draft?.unconfirmed, isEmpty);
+          final report = back.unsettled.single;
+          expect(report.reportId, draft.reportId);
+          expect(report.token, draft.token);
+          expect(report.sends, [pending]);
+        }
+
+        test('before the send, its record is kept', () async {
+          await there.save(theirs.withDraft(next));
+          await here.save(sending);
+
+          await expectRecordKept();
+        });
+
+        test('after the send, its record is kept', () async {
+          await here.save(sending);
+          await there.save(theirs.withDraft(next));
+
+          await expectRecordKept();
+        });
+
+        test('a refusal ends the record', () async {
+          await there.save(theirs.withDraft(next));
+          await here.save(sending);
+
+          await here.save(sending.withDraft(draft));
+
+          final back = await open().load();
+          expect(back.unsettled, isEmpty);
+          expect(back.draft?.title, 'Next');
+        });
+
+        test('publication ends the record', () async {
+          await there.save(theirs.withDraft(next));
+          await here.save(sending);
+
+          await here.save(
+            sending
+                .withDraft(null)
+                .copyWith(sent: [publishedDraft, ...sending.sent]),
+          );
+
+          final back = await open().load();
+          expect(back.unsettled, isEmpty);
+          expect(back.sent.first.reportId, draft.reportId);
+          expect(back.draft?.title, 'Next');
+        });
+
+        test('an edit here takes the record back with the draft', () async {
+          await there.save(theirs.withDraft(next));
+          await here.save(sending);
+
+          await here.save(sending.withDraft(edited.withUnconfirmed([pending])));
+
+          final back = await open().load();
+          expect(back.draft?.title, 'Edited here');
+          expect(back.draft?.unconfirmed, [pending]);
+          expect(back.unsettled, isEmpty);
+        });
+      });
+
+      test('discarding the draft there keeps a send it never saw', () async {
+        await here.save(sending);
+
+        await there.save(theirs.withDraft(null));
+
+        final back = await open().load();
+        expect(back.draft, isNull);
+        expect(back.unsettled.single.sends, [pending]);
+      });
+
+      test('a draft discarded there comes back here with its record', () async {
+        await here.save(sending);
+        final seen = await there.load();
+        await there.save(seen.withDraft(null));
+
+        await here.save(sending.withDraft(draft.withUnconfirmed([pending])));
+
+        final back = await open().load();
+        expect(back.draft?.unconfirmed, [pending]);
+        expect(back.unsettled, isEmpty);
+      });
+
+      test('discarding a draft known to be unsettled forgets it', () async {
+        await here.save(sending);
+
+        await here.save(sending.withDraft(null));
+
+        final back = await open().load();
+        expect(back.draft, isNull);
+        expect(back.unsettled, isEmpty);
+      });
+
       test('an edit here still replaces a new draft begun there', () async {
         await there.save(
           theirs.withDraft(ProblemReportDraft.create().copyWith(title: 'Next')),

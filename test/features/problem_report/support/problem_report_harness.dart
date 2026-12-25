@@ -25,10 +25,12 @@ class MemoryReportStore implements ProblemReportStore {
   MemoryReportStore({
     ProblemReportDraft? draft,
     List<SentReport> sent = const [],
+    List<UnsettledReport> unsettled = const [],
   }) : data = ProblemReportData(
          installationId: 'install',
          draft: draft,
          sent: sent,
+         unsettled: unsettled,
        );
 
   ProblemReportData data;

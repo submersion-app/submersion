@@ -19,6 +19,7 @@ class ProblemReportData {
     required this.installationId,
     this.draft,
     this.sent = const [],
+    this.unsettled = const [],
   });
 
   /// A random ID for the relay's limits, unrelated to the device.
@@ -30,16 +31,26 @@ class ProblemReportData {
   /// Newest first.
   final List<SentReport> sent;
 
+  /// Reports that may be public, although their drafts are gone.
+  final List<UnsettledReport> unsettled;
+
   ProblemReportData withDraft(ProblemReportDraft? draft) => ProblemReportData(
     installationId: installationId,
     draft: draft,
     sent: sent,
+    unsettled: unsettled,
   );
 
-  ProblemReportData copyWith({List<SentReport>? sent}) => ProblemReportData(
+  ProblemReportData copyWith({
+    List<SentReport>? sent,
+    List<UnsettledReport>? unsettled,
+  }) => ProblemReportData(
     installationId: installationId,
     draft: draft,
     sent: sent == null ? this.sent : List.unmodifiable(sent),
+    unsettled: unsettled == null
+        ? this.unsettled
+        : List.unmodifiable(unsettled),
   );
 
   /// What changed between [from] and this, applied to [stored]. Another
@@ -55,19 +66,83 @@ class ProblemReportData {
       ...before.keys,
       for (final report in stored.sent) report.reportId,
     };
+    final draft = _rebasedDraft(stored.draft, from.draft);
+    final pending = _rebasedPending(stored, from);
+    final merged = List<SentReport>.unmodifiable([
+      for (final report in sent)
+        if (!known.contains(report.reportId)) report,
+      for (final report in stored.sent)
+        if (!before.containsKey(report.reportId))
+          report
+        else if (now[report.reportId] case final mine?)
+          identical(mine, before[report.reportId]) ? report : mine,
+    ]);
+    final settled = {for (final report in merged) report.reportId};
     return ProblemReportData(
       installationId: stored.installationId,
-      draft: _rebasedDraft(stored.draft, from.draft),
-      sent: List.unmodifiable([
-        for (final report in sent)
-          if (!known.contains(report.reportId)) report,
-        for (final report in stored.sent)
-          if (!before.containsKey(report.reportId))
-            report
-          else if (now[report.reportId] case final mine?)
-            identical(mine, before[report.reportId]) ? report : mine,
+      draft: draft?.withUnconfirmed(pending[draft.reportId]?.sends ?? const []),
+      sent: merged,
+      unsettled: List.unmodifiable([
+        for (final report in pending.values)
+          if (report.reportId != draft?.reportId &&
+              !settled.contains(report.reportId))
+            report,
       ]),
     );
+  }
+
+  /// The unconfirmed sends by report ID, whether or not the draft is still
+  /// there.
+  Map<String, UnsettledReport> get _pending => {
+    for (final report in unsettled) report.reportId: report,
+    if (draft case final draft? when draft.unconfirmed.isNotEmpty)
+      draft.reportId: UnsettledReport(
+        reportId: draft.reportId,
+        token: draft.token,
+        sends: draft.unconfirmed,
+      ),
+  };
+
+  /// [_pending] with what was noted and settled on both sides. It is merged
+  /// apart from the draft: there is room for one draft only, and the one that
+  /// has to go may be public by now.
+  Map<String, UnsettledReport> _rebasedPending(
+    ProblemReportData stored,
+    ProblemReportData from,
+  ) {
+    final theirs = stored._pending;
+    final before = from._pending;
+    final mine = _pending;
+    final merged = <String, UnsettledReport>{};
+    for (final MapEntry(key: id, value: report) in {
+      ...theirs,
+      ...mine,
+    }.entries) {
+      final old = before[id]?.sends ?? const [];
+      final now = mine[id]?.sends ?? const [];
+      final kept = theirs[id]?.sends ?? const [];
+      // Another tab discarded the draft, and this one brings it back.
+      final isRestored =
+          !theirs.containsKey(id) &&
+          stored.draft?.reportId != id &&
+          draft?.reportId == id &&
+          !identical(draft, from.draft);
+      final sends = isRestored
+          ? now
+          : [
+              for (final send in kept)
+                if (!old.contains(send) || now.contains(send)) send,
+              for (final send in now)
+                if (!old.contains(send) && !kept.contains(send)) send,
+            ];
+      if (sends.isEmpty) continue;
+      merged[id] = UnsettledReport(
+        reportId: id,
+        token: report.token,
+        sends: List.unmodifiable(sends),
+      );
+    }
+    return merged;
   }
 
   /// There is one draft, so the last edit wins. Being done with it ends only
@@ -75,7 +150,7 @@ class ProblemReportData {
   ///
   /// A send changes the draft without editing it: it notes what is on its way
   /// and ends the draft once that is public. Neither may cost the text another
-  /// tab wrote meanwhile, and that text may not cost the note.
+  /// tab wrote meanwhile. [_rebasedPending] sees to the notes.
   ProblemReportDraft? _rebasedDraft(
     ProblemReportDraft? stored,
     ProblemReportDraft? from,
@@ -90,22 +165,14 @@ class ProblemReportData {
       return stored.hasSameText(from) ? draft : stored.asNewReport();
     }
     if (draft == null || draft.reportId != from.reportId) return draft;
-    return (draft.hasSameText(from) ? stored : draft).withUnconfirmed([
-      for (final send in stored.unconfirmed)
-        if (!from.unconfirmed.contains(send) ||
-            draft.unconfirmed.contains(send))
-          send,
-      for (final send in draft.unconfirmed)
-        if (!from.unconfirmed.contains(send) &&
-            !stored.unconfirmed.contains(send))
-          send,
-    ]);
+    return draft.hasSameText(from) ? stored : draft;
   }
 
   Map<String, dynamic> toJson() => {
     'installationId': installationId,
     'draft': draft?.toJson(),
     'sent': [for (final report in sent) report.toJson()],
+    'unsettled': [for (final report in unsettled) report.toJson()],
   };
 }
 
@@ -199,6 +266,15 @@ class ProblemReportStore {
         if (json != null)
           for (final report in read(() => json['sent'] as List) ?? const [])
             ?read(() => SentReport.fromJson(report as Map<String, dynamic>)),
+      ]),
+      unsettled: List.unmodifiable([
+        // Not in files written before there was such a list.
+        if (json != null && json['unsettled'] != null)
+          for (final report
+              in read(() => json['unsettled'] as List) ?? const [])
+            ?read(
+              () => UnsettledReport.fromJson(report as Map<String, dynamic>),
+            ),
       ]),
     );
     return (data: data, isComplete: isComplete);

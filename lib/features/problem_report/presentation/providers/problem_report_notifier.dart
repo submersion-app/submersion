@@ -286,6 +286,7 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
   /// asked; the last known states then stay. The relay forgets a report 30 days
   /// after its issue is closed, so one it no longer knows counts as closed.
   Future<bool> refreshStatuses() async {
+    if (!await _settleReports()) return false;
     final sent = state.requireValue.data.sent;
     if (sent.isEmpty) return true;
     final tokens = [for (final report in sent) report.token];
@@ -306,6 +307,59 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
     ]);
     return true;
   }
+
+  /// Lists the reports without a draft that turn out to be public. One the
+  /// relay does not know stays on record, because it may still be publishing
+  /// it. False when the relay could not be asked.
+  Future<bool> _settleReports() async {
+    for (final report in state.requireValue.data.unsettled) {
+      final SendPublished? found;
+      try {
+        found = await ref.read(reportRelayClientProvider).find(report.token);
+      } on RelayException {
+        return false;
+      }
+      if (!ref.mounted) return false;
+      if (found == null) continue;
+      final current = state.requireValue;
+      final data = current.data;
+      state = AsyncData(
+        current.copyWith(
+          data: data.copyWith(
+            sent: [
+              if (!data.sent.any((r) => r.reportId == report.reportId))
+                _sentReport(report, found),
+              ...data.sent,
+            ],
+            unsettled: [
+              for (final other in data.unsettled)
+                if (other.reportId != report.reportId) other,
+            ],
+          ),
+        ),
+      );
+      await flush();
+      if (!ref.mounted) return false;
+    }
+    return true;
+  }
+
+  /// The entry for [report], titled as the text that became public.
+  SentReport _sentReport(UnsettledReport report, SendPublished result) =>
+      SentReport(
+        reportId: report.reportId,
+        token: report.token,
+        title: report.sends
+            .firstWhere(
+              (send) => send.textHash == result.textHash,
+              orElse: () => report.sends.first,
+            )
+            .title,
+        issueNumber: result.issueNumber,
+        issueUrl: result.issueUrl,
+        sentAt: DateTime.now().toUtc(),
+        isComment: result.isComment,
+      );
 
   /// Forgets a sent report, at the relay first: without its token the diver
   /// could never ask for that again.
@@ -352,14 +406,13 @@ class ProblemReportNotifier extends AsyncNotifier<ProblemReportState> {
         .firstOrNull;
     final report =
         listed ??
-        SentReport(
-          reportId: draft.reportId,
-          token: draft.token,
-          title: (sent ?? sends.first).title,
-          issueNumber: result.issueNumber,
-          issueUrl: result.issueUrl,
-          sentAt: DateTime.now().toUtc(),
-          isComment: result.isComment,
+        _sentReport(
+          UnsettledReport(
+            reportId: draft.reportId,
+            token: draft.token,
+            sends: sends,
+          ),
+          result,
         );
     state = AsyncData(
       ProblemReportState(

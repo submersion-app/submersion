@@ -147,6 +147,26 @@ void main() {
     expect(find.byType(MyReportsPage), findsOneWidget);
   });
 
+  // Opening the page is what finds out whether it is public.
+  testWidgets('My reports appears for a send that is still unsettled', (
+    tester,
+  ) async {
+    await pump(
+      tester,
+      store: MemoryReportStore(
+        unsettled: const [
+          UnsettledReport(
+            reportId: 'report',
+            token: 'token',
+            sends: [(title: 'Lost', fingerprint: 'a', textHash: 'b')],
+          ),
+        ],
+      ),
+    );
+
+    expect(find.text('My reports'), findsOneWidget);
+  });
+
   testWidgets('the report addresses lead to Settings without a relay', (
     tester,
   ) async {

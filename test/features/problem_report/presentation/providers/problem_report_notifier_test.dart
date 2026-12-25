@@ -169,6 +169,83 @@ void main() {
     expect(back.draft?.title, 'Edited in the second tab');
   });
 
+  // The second tab's draft takes the only place there is while the first tab
+  // sends, no answer arrives, and both tabs close.
+  group('a send that lost its answer and its draft', () {
+    late ProviderContainer reopened;
+
+    ProviderContainer openTab() {
+      final tab = ProviderContainer(
+        overrides: [
+          problemReportStoreProvider.overrideWithValue(
+            ProblemReportStore(directory: root.path),
+          ),
+          reportRelayClientProvider.overrideWithValue(relay),
+          reportEnvironmentProvider.overrideWith(
+            (ref) async => fakeEnvironment,
+          ),
+        ],
+      );
+      addTearDown(tab.dispose);
+      return tab;
+    }
+
+    setUp(() async {
+      final second = openTab();
+      await second.read(problemReportNotifierProvider.future);
+      notifier().edit(draft);
+      await notifier().flush();
+      final other = second.read(problemReportNotifierProvider.notifier)
+        ..edit(ProblemReportDraft.create().copyWith(title: 'Other draft'));
+      await other.flush();
+      await failSend(
+        const RelayException(RelayError.offline, resultUnknown: true),
+      );
+      reopened = openTab();
+      await reopened.read(problemReportNotifierProvider.future);
+    });
+
+    ProblemReportData data() =>
+        reopened.read(problemReportNotifierProvider).requireValue.data;
+    Future<bool> refresh() =>
+        reopened.read(problemReportNotifierProvider.notifier).refreshStatuses();
+
+    test('is listed once the relay says it is public', () async {
+      relay
+        ..found = fakePublished(6071, text: draft)
+        ..states = {draft.token: SentReportState.open};
+
+      expect(await refresh(), isTrue);
+
+      final report = data().sent.single;
+      expect(report.reportId, draft.reportId);
+      expect(report.token, draft.token);
+      expect(report.title, draft.title);
+      expect(report.issueNumber, 6071);
+      expect(report.state, SentReportState.open);
+      final back = await stored();
+      expect(back.sent.single.token, draft.token);
+      expect(back.unsettled, isEmpty);
+      expect(back.draft?.title, 'Other draft');
+    });
+
+    // The relay may still be publishing it.
+    test('stays on record while the relay does not know it', () async {
+      expect(await refresh(), isTrue);
+
+      expect(data().sent, isEmpty);
+      expect((await stored()).unsettled.single.token, draft.token);
+    });
+
+    test('stays on record while the relay cannot be asked', () async {
+      relay.offline = true;
+
+      expect(await refresh(), isFalse);
+
+      expect((await stored()).unsettled.single.token, draft.token);
+    });
+  });
+
   // Another tab sent the draft, and this one stored its copy again and was
   // then reloaded.
   test('a report that is already listed is not listed twice', () async {

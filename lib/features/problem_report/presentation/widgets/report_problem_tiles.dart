@@ -35,7 +35,9 @@ class ReportProblemTiles extends ConsumerWidget {
           subtitle: hasDraft ? Text(l10n.problemReport_draftExists) : null,
           onTap: () => openProblemReport(context, ref, launch: launch),
         ),
-        if (data != null && data.sent.isNotEmpty) ...[
+        // The page looks up what became of the unsettled ones.
+        if (data != null &&
+            (data.sent.isNotEmpty || data.unsettled.isNotEmpty)) ...[
           const Divider(height: 1),
           ListTile(
             leading: const Icon(Icons.forum_outlined),

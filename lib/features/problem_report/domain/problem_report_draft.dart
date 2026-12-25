@@ -27,6 +27,53 @@ abstract final class ReportLimits {
 /// have changed the draft since. [textHash] is what the relay knows it by.
 typedef UnconfirmedSend = ({String title, String fingerprint, String textHash});
 
+List<UnconfirmedSend> _sendsFromJson(List? json) => List.unmodifiable([
+  for (final send in json ?? const [])
+    (
+      title: send['title'] as String,
+      fingerprint: send['fingerprint'] as String,
+      textHash: send['textHash'] as String,
+    ),
+]);
+
+List<Map<String, dynamic>> _sendsToJson(List<UnconfirmedSend> sends) => [
+  for (final send in sends)
+    {
+      'title': send.title,
+      'fingerprint': send.fingerprint,
+      'textHash': send.textHash,
+    },
+];
+
+/// What is left of a draft that gave way to another one while a send of it was
+/// unconfirmed. If that send did arrive, only this can find the report.
+class UnsettledReport {
+  const UnsettledReport({
+    required this.reportId,
+    required this.token,
+    required this.sends,
+  });
+
+  factory UnsettledReport.fromJson(Map<String, dynamic> json) =>
+      UnsettledReport(
+        reportId: json['reportId'] as String,
+        token: json['token'] as String,
+        sends: _sendsFromJson(json['sends'] as List),
+      );
+
+  final String reportId;
+  final String token;
+
+  /// Never empty; oldest first.
+  final List<UnconfirmedSend> sends;
+
+  Map<String, dynamic> toJson() => {
+    'reportId': reportId,
+    'token': token,
+    'sends': _sendsToJson(sends),
+  };
+}
+
 /// A problem report being written.
 ///
 /// [reportId] and [token] are made with the draft, not at send time: a send
@@ -66,14 +113,7 @@ class ProblemReportDraft {
         steps: List.unmodifiable((json['steps'] as List).cast<String>()),
         expected: json['expected'] as String,
         githubUsername: json['githubUsername'] as String,
-        unconfirmed: List.unmodifiable([
-          for (final send in json['unconfirmed'] as List? ?? const [])
-            (
-              title: send['title'] as String,
-              fingerprint: send['fingerprint'] as String,
-              textHash: send['textHash'] as String,
-            ),
-        ]),
+        unconfirmed: _sendsFromJson(json['unconfirmed'] as List?),
       );
 
   final String reportId;
@@ -167,14 +207,7 @@ class ProblemReportDraft {
     'steps': steps,
     'expected': expected,
     'githubUsername': githubUsername,
-    'unconfirmed': [
-      for (final send in unconfirmed)
-        {
-          'title': send.title,
-          'fingerprint': send.fingerprint,
-          'textHash': send.textHash,
-        },
-    ],
+    'unconfirmed': _sendsToJson(unconfirmed),
   };
 }
 
