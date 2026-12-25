@@ -77,6 +77,18 @@ void main() {
       ('Kai', ['Kaito'], true),
       // A linked name the parser splits.
       ('Berg, Kai', ['Berg, Kai'], false),
+      ('Kai Berg', ['Berg, Kai'], false),
+      ('Anna and Tom', ['Anna and Tom'], false),
+      // Sharing one part of it is not being that person.
+      ('Kai Lund', ['Berg, Kai'], true),
+      ('Tom Lund', ['Anna and Tom'], true),
+      // One linked person accounts for one name in the text.
+      ('Kai Berg, Kai Lund', ['Kai'], true),
+      ('Kai, Kai Lund', ['Kai'], true),
+      ('Kai Berg, Kai Lund', ['Kai', 'Kai'], false),
+      // The order of the names does not matter.
+      ('Kai, Kai Berg Jr', ['Kai Berg', 'Kai Lund'], false),
+      ('Kai Berg Jr, Kai', ['Kai Lund', 'Kai Berg'], false),
     ];
 
     for (final (text, linked, expected) in cases) {

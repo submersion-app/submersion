@@ -87,26 +87,48 @@ abstract final class LegacyNameParser {
   /// Whether [text] names anyone who is not one of the dive's [linked]
   /// people. An import writes the text beside the links it makes, so a name
   /// in it may only repeat a linked person; a shorter or fuller form of a
-  /// linked name (`Kai`, `Kai Berg`) is that person too.
+  /// linked name (`Kai`, `Kai Berg`) is that person too. Each linked person
+  /// accounts for one name, so one `Kai` is not both `Kai Berg` and
+  /// `Kai Lund`.
   static bool namesSomeoneBeside(String? text, Iterable<String> linked) {
-    final linkedKeys = {
-      for (final name in linked) ...[
-        legacyNameKey(name),
-        // The text was split, so a linked name with a separator in it is
-        // compared by its parts as well.
-        for (final part in parse(name)) legacyNameKey(part),
-      ],
-    }.where((key) => key.isNotEmpty).toList();
-    return parse(text).any((name) {
+    // The text was split, so a linked name with a separator in it also goes
+    // by its parts and, for `Berg, Kai`, by `Kai Berg`. Only exactly: a part
+    // is no whole name, and `Kai Lund` is not `Berg, Kai`.
+    final splitKeys = <String>{};
+    for (final name in linked) {
+      final parts = parse(name);
+      splitKeys
+        ..addAll(parts.map(legacyNameKey))
+        ..add(legacyNameKey(parts.reversed.join(' ')));
+    }
+
+    // Exact matches first, so a shorter or fuller form never takes a person
+    // whose own name is in the text.
+    final unclaimed = [for (final name in linked) legacyNameKey(name)];
+    final unmatched = <String>[];
+    for (final name in parse(text)) {
       final key = legacyNameKey(name);
-      return !linkedKeys.any((other) => _samePerson(key, other));
-    });
+      if (!unclaimed.remove(key) && !splitKeys.contains(key)) {
+        unmatched.add(key);
+      }
+    }
+
+    // The longest name chooses first, and takes the longest name it can, so
+    // a short one is left the most people to be.
+    unmatched.sort((a, b) => b.length.compareTo(a.length));
+    unclaimed.sort((a, b) => b.length.compareTo(a.length));
+    for (final key in unmatched) {
+      final at = unclaimed.indexWhere((other) => _isLongerForm(key, other));
+      if (at < 0) return true;
+      unclaimed.removeAt(at);
+    }
+    return false;
   }
 
-  /// Whether two name keys are equal or one begins with the whole of the
+  /// Whether one of two different name keys begins with the whole of the
   /// other.
-  static bool _samePerson(String a, String b) =>
-      a == b || a.startsWith('$b ') || b.startsWith('$a ');
+  static bool _isLongerForm(String a, String b) =>
+      b.isNotEmpty && (a.startsWith('$b ') || b.startsWith('$a '));
 
   /// Splits [text] on [_separators] and on `n/a`, both only at bracket
   /// depth zero. Walks UTF-16 code units so the `n/a` match offsets line up;
