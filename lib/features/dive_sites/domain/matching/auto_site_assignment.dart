@@ -16,7 +16,8 @@ enum AutoSitePointSource { diveComputer, phone }
 class PhoneFix {
   final GeoPoint point;
 
-  /// The radius of the phone's 68% confidence circle, in meters.
+  /// The radius of the phone's 68% confidence circle, in meters. Not a
+  /// distance when the phone did not say: see [hasKnownAccuracy].
   final double accuracyMeters;
 
   /// When the fix was taken, in the wall-clock-UTC form dive times are
@@ -29,6 +30,10 @@ class PhoneFix {
     required this.accuracyMeters,
     required this.takenAtWallClock,
   });
+
+  /// Whether the phone said how accurate this fix is. A device that gives
+  /// no accuracy reports 0.0, which would otherwise pass for a perfect fix.
+  bool get hasKnownAccuracy => accuracyMeters.isFinite && accuracyMeters > 0;
 }
 
 /// [point] when it is a real position: not null, not 0/0 (what a computer
@@ -52,8 +57,7 @@ bool phoneFixApplies(
   required DateTime diveEndWallClock,
   required double maxAccuracyMeters,
 }) {
-  final accuracy = fix.accuracyMeters;
-  if (!accuracy.isFinite || accuracy < 0 || accuracy > maxAccuracyMeters) {
+  if (!fix.hasKnownAccuracy || fix.accuracyMeters > maxAccuracyMeters) {
     return false;
   }
   if (validGpsFix(fix.point) == null) return false;

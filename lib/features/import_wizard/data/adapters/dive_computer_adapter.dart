@@ -863,6 +863,17 @@ class DiveComputerAdapter
     );
   }
 
+  /// The dive of [dives] that ended last, or null when there is none.
+  static DownloadedDive? _newestOf(List<DownloadedDive> dives) {
+    DateTime endOf(DownloadedDive dive) =>
+        dive.startTime.add(Duration(seconds: dive.durationSeconds));
+    DownloadedDive? newest;
+    for (final dive in dives) {
+      if (newest == null || endOf(dive).isAfter(endOf(newest))) newest = dive;
+    }
+    return newest;
+  }
+
   @override
   Future<UnifiedImportResult> performImport(
     ImportBundle bundle,
@@ -970,6 +981,15 @@ class DiveComputerAdapter
     // source-replaced); skipped duplicates never count toward a notice.
     final writtenDives = <DownloadedDive>[];
     final importedDiveIds = <String>[];
+    // Over everything downloaded, not only what gets written: the phone's
+    // position stands for this dive alone (issue #5967).
+    final newestDownload = _newestOf(_downloadedDives);
+    String? newestDownloadedDiveId;
+    void noteWrittenAsNew(DownloadedDive dive, String diveId) {
+      importedDiveIds.add(diveId);
+      if (identical(dive, newestDownload)) newestDownloadedDiveId = diveId;
+    }
+
     // Dives already in the log that a download was merged into.
     final updatedExistingDiveIds = <String>[];
     // The subset whose dives now hold this import's data (merged into or
@@ -1016,7 +1036,7 @@ class DiveComputerAdapter
               diverId: targetDiverId.isEmpty ? null : targetDiverId,
             );
             if (outcome.nameDerivedRoleTanks > 0) filledNameRoleDives++;
-            importedDiveIds.add(plannedId);
+            noteWrittenAsNew(dive, plannedId);
             writtenDives.add(dive);
           } catch (e, st) {
             _log.error(
@@ -1057,7 +1077,7 @@ class DiveComputerAdapter
               imported++;
               writtenDives.add(dive);
               final keptId = result.diveId;
-              if (keptId != null) importedDiveIds.add(keptId);
+              if (keptId != null) noteWrittenAsNew(dive, keptId);
             case _ConsolidateOutcome.skippedSameComputer:
             case _ConsolidateOutcome.failed:
               skipped++;
@@ -1108,7 +1128,7 @@ class DiveComputerAdapter
           retainSourceDiveNumber: retainSourceDiveNumbers,
         );
         imported++;
-        importedDiveIds.add(diveId);
+        noteWrittenAsNew(dive, diveId);
         writtenDives.add(dive);
       }
 
@@ -1176,6 +1196,7 @@ class DiveComputerAdapter
       // download sent to another profile reports its dives only through
       // diverOutcomes, as a multi-profile file import does (issue #2050).
       importedDiveIds: diverOutcomes.isEmpty ? importedDiveIds : const [],
+      newestDownloadedDiveId: newestDownloadedDiveId,
       updatedExistingDiveIds: updatedExistingDiveIds,
       mergedOrReplacedDiveIds: mergedOrReplacedDiveIds,
       diverOutcomes: diverOutcomes,

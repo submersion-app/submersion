@@ -37,6 +37,12 @@ class UnifiedImportResult {
   /// IDs of the dives that were imported, for post-import filtering.
   final List<String> importedDiveIds;
 
+  /// The newest dive of a dive computer download, by when it ended, when
+  /// this import wrote it as new. Null when that dive was merged into a
+  /// logged one or left out, and for every other source. The phone's
+  /// position during the download stands for this dive only (issue #5967).
+  final String? newestDownloadedDiveId;
+
   /// Dives already in the log that this import wrote into: a download
   /// consolidated onto them, replaced their source, or corrected their times.
   /// Only the GPS track sweep reads these (issue #3704); "View Dives", rules
@@ -85,6 +91,7 @@ class UnifiedImportResult {
     this.fillOutcomes = const [],
     required this.skippedCount,
     this.importedDiveIds = const [],
+    this.newestDownloadedDiveId,
     this.updatedExistingDiveIds = const [],
     this.mergedOrReplacedDiveIds = const [],
     this.importedSiteIds = const [],

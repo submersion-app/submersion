@@ -22,6 +22,17 @@ class _FakeGeolocator extends GeolocatorPlatform
   final LocationPermission requestResult;
   int requests = 0;
 
+  /// What [requestPermission] waits for, when set: an answer that is late,
+  /// or never comes.
+  Completer<LocationPermission>? answer;
+
+  /// The running stream, when set; otherwise one fix, then done.
+  Stream<Position>? positions;
+
+  /// What a one-time request gives, when set; otherwise it fails.
+  Position? current;
+  int currentRequests = 0;
+
   @override
   Future<bool> isLocationServiceEnabled() async => serviceEnabled;
 
@@ -31,38 +42,55 @@ class _FakeGeolocator extends GeolocatorPlatform
   @override
   Future<LocationPermission> requestPermission() async {
     requests++;
+    final late = answer;
+    if (late != null) return late.future;
     permission = requestResult;
     return requestResult;
   }
 
   @override
   Stream<Position> getPositionStream({LocationSettings? locationSettings}) =>
-      Stream.value(
-        Position(
-          latitude: 46.5,
-          longitude: 7.5,
-          timestamp: DateTime.utc(2026, 7, 1, 13),
-          accuracy: 12,
-          altitude: 0,
-          altitudeAccuracy: 0,
-          heading: 0,
-          headingAccuracy: 0,
-          speed: 0,
-          speedAccuracy: 0,
-        ),
-      );
+      positions ?? Stream.value(_position(12));
+
+  @override
+  Future<Position> getCurrentPosition({
+    LocationSettings? locationSettings,
+  }) async {
+    currentRequests++;
+    final position = current;
+    if (position == null) throw TimeoutException('no fix');
+    return position;
+  }
 }
 
-PhoneFix _fix(double accuracy, {double lat = 46.5}) => PhoneFix(
-  point: GeoPoint(lat, 7.5),
-  accuracyMeters: accuracy,
-  takenAtWallClock: DateTime.utc(2026, 7, 1, 15),
+Position _position(double accuracy) => Position(
+  latitude: 46.5,
+  longitude: 7.5,
+  timestamp: DateTime.utc(2026, 7, 1, 13),
+  accuracy: accuracy,
+  altitude: 0,
+  altitudeAccuracy: 0,
+  heading: 0,
+  headingAccuracy: 0,
+  speed: 0,
+  speedAccuracy: 0,
 );
+
+/// The phone's clock while the capture runs.
+final _now = DateTime.utc(2026, 7, 1, 15);
+
+PhoneFix _fix(double accuracy, {double lat = 46.5, DateTime? takenAt}) =>
+    PhoneFix(
+      point: GeoPoint(lat, 7.5),
+      accuracyMeters: accuracy,
+      takenAtWallClock: takenAt ?? _now,
+    );
 
 void main() {
   test('keeps the most accurate fix while the receiver settles', () async {
     final controller = StreamController<PhoneFix>();
     final capture = DownloadPhoneFixCapture(
+      wallClockNow: () => _now,
       openStream: () async => controller.stream,
     );
 
@@ -81,6 +109,7 @@ void main() {
   test('stops listening once a fix is good enough', () async {
     final controller = StreamController<PhoneFix>();
     final capture = DownloadPhoneFixCapture(
+      wallClockNow: () => _now,
       openStream: () async => controller.stream,
       goodEnoughMeters: 10,
     );
@@ -97,6 +126,7 @@ void main() {
   test('ignores a fix with no usable accuracy', () async {
     final controller = StreamController<PhoneFix>();
     final capture = DownloadPhoneFixCapture(
+      wallClockNow: () => _now,
       openStream: () async => controller.stream,
     );
 
@@ -109,6 +139,54 @@ void main() {
     await controller.close();
   });
 
+  test('does not take an unknown accuracy (0.0) for a perfect fix', () async {
+    final controller = StreamController<PhoneFix>();
+    final capture = DownloadPhoneFixCapture(
+      wallClockNow: () => _now,
+      openStream: () async => controller.stream,
+    );
+
+    await capture.start();
+    controller.add(_fix(0, lat: 1));
+    controller.add(_fix(15, lat: 2));
+    controller.add(_fix(0, lat: 3));
+    await Future<void>.delayed(Duration.zero);
+
+    expect(capture.bestFix?.point.latitude, 2);
+    expect(controller.hasListener, isTrue);
+    await capture.stop();
+    await controller.close();
+  });
+
+  test('passes over the cached position a stream starts with', () async {
+    final controller = StreamController<PhoneFix>();
+    final capture = DownloadPhoneFixCapture(
+      wallClockNow: () => _now,
+      openStream: () async => controller.stream,
+    );
+
+    await capture.start();
+    // Accurate enough to end the capture, were it not from the car park.
+    controller.add(
+      _fix(5, lat: 1, takenAt: _now.subtract(const Duration(minutes: 70))),
+    );
+    controller.add(
+      _fix(5, lat: 2, takenAt: _now.subtract(const Duration(seconds: 31))),
+    );
+    await Future<void>.delayed(Duration.zero);
+    expect(capture.bestFix, isNull);
+    expect(controller.hasListener, isTrue);
+
+    controller.add(
+      _fix(20, lat: 3, takenAt: _now.subtract(const Duration(seconds: 2))),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    expect(capture.bestFix?.point.latitude, 3);
+    await capture.stop();
+    await controller.close();
+  });
+
   test('gives no fix when location is off or refused', () async {
     final capture = DownloadPhoneFixCapture(openStream: () async => null);
     await capture.start();
@@ -117,6 +195,7 @@ void main() {
 
   test('survives a stream that cannot be opened or fails', () async {
     final failing = DownloadPhoneFixCapture(
+      wallClockNow: () => _now,
       openStream: () async => throw StateError('no plugin'),
     );
     await failing.start();
@@ -124,6 +203,7 @@ void main() {
 
     final controller = StreamController<PhoneFix>();
     final capture = DownloadPhoneFixCapture(
+      wallClockNow: () => _now,
       openStream: () async => controller.stream,
     );
     await capture.start();
@@ -156,6 +236,7 @@ void main() {
     fakeAsync((async) {
       final controller = StreamController<PhoneFix>();
       final capture = DownloadPhoneFixCapture(
+        wallClockNow: () => _now,
         openStream: () async => controller.stream,
         maxDuration: const Duration(minutes: 10),
       );
@@ -190,6 +271,79 @@ void main() {
       final fix = await stream!.first;
       expect(fix.accuracyMeters, 12);
       expect(fix.point.latitude, 46.5);
+    });
+
+    test('counts as asked only once an answer arrived', () async {
+      final fake = _FakeGeolocator()..answer = Completer<LocationPermission>();
+      GeolocatorPlatform.instance = fake;
+      var asked = 0;
+
+      final opening = geolocatorPhoneFixes(
+        mayAsk: true,
+        onAsked: () => asked++,
+      );
+      await Future<void>.delayed(Duration.zero);
+      // Android drops a request made while another prompt is up, without an
+      // answer: the next download has to ask again.
+      expect(fake.requests, 1);
+      expect(asked, 0);
+
+      fake.answer!.complete(LocationPermission.denied);
+      expect(await opening, isNull);
+      expect(asked, 1);
+    });
+
+    test('asks for the position itself while a track is recording', () async {
+      // The one stream of the app is the recorder's: it reports only when
+      // the phone moves, and never repeats its last position.
+      final recorder = StreamController<Position>.broadcast();
+      final fake = _FakeGeolocator(permission: LocationPermission.whileInUse)
+        ..positions = recorder.stream
+        ..current = _position(9);
+      GeolocatorPlatform.instance = fake;
+
+      final stream = await geolocatorPhoneFixes(isRecording: () => true);
+      final seen = <double>[];
+      final subscription = stream!.listen((f) => seen.add(f.accuracyMeters));
+      await Future<void>.delayed(Duration.zero);
+      expect(seen, [9]);
+
+      recorder.add(_position(7));
+      await Future<void>.delayed(Duration.zero);
+      expect(seen, [9, 7]);
+
+      await subscription.cancel();
+      expect(recorder.hasListener, isFalse);
+      await recorder.close();
+    });
+
+    test('goes on with the stream when the position request fails', () async {
+      final recorder = StreamController<Position>.broadcast();
+      GeolocatorPlatform.instance = _FakeGeolocator(
+        permission: LocationPermission.whileInUse,
+      )..positions = recorder.stream;
+
+      final stream = await geolocatorPhoneFixes(isRecording: () => true);
+      final seen = <double>[];
+      final subscription = stream!.listen((f) => seen.add(f.accuracyMeters));
+      await Future<void>.delayed(Duration.zero);
+      recorder.add(_position(7));
+      await Future<void>.delayed(Duration.zero);
+
+      expect(seen, [7]);
+      await subscription.cancel();
+      await recorder.close();
+    });
+
+    test('asks for no position of its own with no recording', () async {
+      final fake = _FakeGeolocator(permission: LocationPermission.whileInUse)
+        ..current = _position(9);
+      GeolocatorPlatform.instance = fake;
+
+      final stream = await geolocatorPhoneFixes(isRecording: () => false);
+
+      expect((await stream!.toList()).map((f) => f.accuracyMeters), [12]);
+      expect(fake.currentRequests, 0);
     });
 
     test('never asks again once it has asked', () async {

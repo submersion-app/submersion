@@ -98,6 +98,7 @@ void main() {
   DownloadSiteLinker linker({Future<void> Function()? failUnlink}) =>
       DownloadSiteLinker(
         settings: () => (enabled: true, usePhone: true, radiusMeters: 100),
+        settingsLoaded: () async {},
         assignerFor: (radius, fix) => DownloadSiteAssigner(
           loadDive: (id) async => dives[id],
           loadSites: (_) async => [reef],
@@ -118,12 +119,15 @@ void main() {
         },
         changeLog: <T>(_, _, body) => body(),
         // No change log in a unit test: the linker unlinks on its own.
-        undoOperation: (_) async => false,
+        undoOperation: (_, _) async {},
       );
 
-  test('starts the phone capture as the wizard opens', () {
+  test('does not start the phone capture as the wizard opens', () async {
+    // The scan step asks for Bluetooth then, and Android answers one
+    // permission request at a time.
     ImportWizardNotifier(adapter, siteLinker: linker());
-    expect(capturesStarted, 1);
+    await Future<void>.delayed(Duration.zero);
+    expect(capturesStarted, 0);
   });
 
   test('links the new dives and reports them to the summary', () async {

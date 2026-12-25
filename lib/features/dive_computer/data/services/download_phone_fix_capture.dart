@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:clock/clock.dart';
 import 'package:geolocator/geolocator.dart';
 
 import 'package:submersion/core/services/logger_service.dart';
@@ -13,20 +14,34 @@ const _log = LoggerService('DownloadPhoneFixCapture');
 /// to read (location off, permission refused).
 typedef PhoneFixStreamOpener = Future<Stream<PhoneFix>?> Function();
 
+/// How old a position may be when it arrives and still count as live. iOS
+/// starts a stream with the last position it knew, which can be from
+/// another place hours ago. Not zero, so a phone clock running a little
+/// ahead of the receiver's time does not turn every fix away.
+const Duration kPhoneFixMaxAge = Duration(seconds: 30);
+
+/// How long a one-time position is waited for (see [geolocatorPhoneFixes]).
+const Duration _currentPositionTimeout = Duration(seconds: 30);
+
 /// Keeps the most accurate phone position seen while a dive computer
-/// download runs (issue #5967). Started when the download wizard opens, so
-/// the receiver has the whole connection and download to find a fix.
+/// download runs (issue #5967). Started with the download, so the receiver
+/// has the whole connection and transfer to find a fix.
 ///
-/// Reads a live stream only: a cached last known position carries no age a
-/// caller could trust, so it is never used.
+/// Counts live positions only: one older than [kPhoneFixMaxAge] as it
+/// arrives is passed over, however accurate it is.
 class DownloadPhoneFixCapture {
   DownloadPhoneFixCapture({
     PhoneFixStreamOpener? openStream,
     this.goodEnoughMeters = 10,
     this.maxDuration = const Duration(minutes: 10),
-  }) : _openStream = openStream ?? (() => geolocatorPhoneFixes());
+    DateTime Function()? wallClockNow,
+  }) : _openStream = openStream ?? (() => geolocatorPhoneFixes()),
+       _wallClockNow = wallClockNow ?? (() => asWallClockUtc(clock.now()));
 
   final PhoneFixStreamOpener _openStream;
+
+  /// Now, in the wall-clock-UTC form of [PhoneFix.takenAtWallClock].
+  final DateTime Function() _wallClockNow;
 
   /// A fix this accurate ends the capture: a better one changes nothing.
   final double goodEnoughMeters;
@@ -77,8 +92,11 @@ class DownloadPhoneFixCapture {
   }
 
   void _offer(PhoneFix fix) {
+    if (!fix.hasKnownAccuracy) return;
+    if (_wallClockNow().difference(fix.takenAtWallClock) > kPhoneFixMaxAge) {
+      return;
+    }
     final accuracy = fix.accuracyMeters;
-    if (!accuracy.isFinite || accuracy < 0) return;
     final best = _best;
     if (best == null || accuracy <= best.accuracyMeters) _best = fix;
     if (accuracy <= goodEnoughMeters) stop();
@@ -106,26 +124,71 @@ PhoneFix phoneFixFromPosition(Position position) => PhoneFix(
 /// The device's live positions. Null when location is off or the
 /// permission not granted.
 ///
-/// Asks for the permission only when [mayAsk] says so, and then calls
-/// [onAsked]: the wizard asks once per device, so a diver who declined is
-/// not met by the prompt at every download (Android keeps reporting a
-/// declined permission as askable).
+/// Asks for the permission only when [mayAsk] says so, and calls [onAsked]
+/// once an answer arrived: the wizard asks once per device, so a diver who
+/// declined is not met by the prompt at every download (Android keeps
+/// reporting a declined permission as askable). A request that got no
+/// answer does not count: Android drops one made while another prompt is up.
+///
+/// The app has one position stream, and the first caller's settings hold
+/// for everyone. While a surface track [isRecording] that stream reports
+/// only once the phone moves, and never repeats its last position, so the
+/// phone's position is asked for once beside it.
 Future<Stream<PhoneFix>?> geolocatorPhoneFixes({
   bool mayAsk = false,
   void Function()? onAsked,
+  bool Function()? isRecording,
 }) async {
   if (!await Geolocator.isLocationServiceEnabled()) return null;
   var permission = await Geolocator.checkPermission();
   if (permission == LocationPermission.denied && mayAsk) {
-    onAsked?.call();
     permission = await Geolocator.requestPermission();
+    onAsked?.call();
   }
   if (permission == LocationPermission.denied ||
       permission == LocationPermission.deniedForever ||
       permission == LocationPermission.unableToDetermine) {
     return null;
   }
-  return Geolocator.getPositionStream(
+  final live = Geolocator.getPositionStream(
     locationSettings: const LocationSettings(accuracy: LocationAccuracy.high),
   ).map(phoneFixFromPosition);
+  return isRecording?.call() ?? false ? _withCurrentPosition(live) : live;
+}
+
+/// [live], and beside it the position the phone gives when asked once.
+/// Failing to give one leaves [live] running.
+Stream<PhoneFix> _withCurrentPosition(Stream<PhoneFix> live) {
+  final controller = StreamController<PhoneFix>();
+  StreamSubscription<PhoneFix>? subscription;
+  var cancelled = false;
+
+  Future<void> askOnce() async {
+    try {
+      final position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: _currentPositionTimeout,
+        ),
+      );
+      if (!cancelled) controller.add(phoneFixFromPosition(position));
+    } catch (e, stackTrace) {
+      _log.warning(
+        'No position beside the running recording',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
+  }
+
+  controller
+    ..onListen = () {
+      subscription = live.listen(controller.add, onError: controller.addError);
+      unawaited(askOnce());
+    }
+    ..onCancel = () {
+      cancelled = true;
+      return subscription?.cancel();
+    };
+  return controller.stream;
 }

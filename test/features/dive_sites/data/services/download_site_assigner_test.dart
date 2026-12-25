@@ -97,7 +97,10 @@ void main() {
   test('links the nearest own site from the dive computer position', () async {
     log.dives['d1'] = dive('d1', exit: origin);
 
-    final result = await log.assigner().assign(profileA(['d1']));
+    final result = await log.assigner().assign(
+      profileA(['d1']),
+      newestDiveId: 'd1',
+    );
 
     expect(result.linked, hasLength(1));
     final linked = result.linked.single;
@@ -113,7 +116,7 @@ void main() {
 
     final result = await log
         .assigner(phoneFix: phoneAt(north(80)))
-        .assign(profileA(['d1']));
+        .assign(profileA(['d1']), newestDiveId: 'd1');
 
     expect(result.linked.single.siteId, 'jetty');
     expect(result.linked.single.source, AutoSitePointSource.phone);
@@ -126,12 +129,26 @@ void main() {
 
     final result = await log
         .assigner(phoneFix: phoneAt(north(80)))
-        .assign(profileA(['second', 'first']));
+        .assign(profileA(['second', 'first']), newestDiveId: 'second');
 
     expect(result.linked.map((l) => l.diveId), ['second']);
     expect(result.linked.single.point, north(80));
     expect(log.dives['first']!.site, isNull);
     expect(result.phonePoints, isEmpty);
+  });
+
+  test('keeps the phone from an older dive when the newest was not '
+      'written as new', () async {
+    // The download's newest dive was merged into one already in the log,
+    // so only the earlier dive, made at another site, is new.
+    log.dives['first'] = dive('first');
+
+    final result = await log
+        .assigner(phoneFix: phoneAt(north(80)))
+        .assign(profileA(['first']));
+
+    expect(result.isEmpty, isTrue);
+    expect(log.writes, isEmpty);
   });
 
   test('keeps a phone position for a site without coordinates', () async {
@@ -142,7 +159,7 @@ void main() {
 
     final result = await log
         .assigner(phoneFix: phoneAt(north(10)))
-        .assign(profileA(['d1']));
+        .assign(profileA(['d1']), newestDiveId: 'd1');
 
     expect(result.linked, isEmpty);
     expect(result.phonePoints, {'d1': north(10)});
@@ -156,7 +173,7 @@ void main() {
 
       final result = await log
           .assigner(phoneFix: phoneAt(origin))
-          .assign(profileA(['old']));
+          .assign(profileA(['old']), newestDiveId: 'old');
 
       expect(result.isEmpty, isTrue);
       expect(log.writes, isEmpty);
@@ -168,7 +185,7 @@ void main() {
 
     final result = await log
         .assigner(phoneFix: phoneAt(origin, accuracy: 250))
-        .assign(profileA(['d1']));
+        .assign(profileA(['d1']), newestDiveId: 'd1');
 
     expect(result.isEmpty, isTrue);
   });
@@ -179,7 +196,7 @@ void main() {
 
     final result = await log
         .assigner(phoneFix: phoneAt(far))
-        .assign(profileA(['d1']));
+        .assign(profileA(['d1']), newestDiveId: 'd1');
 
     expect(result.linked, isEmpty);
     expect(result.phonePoints, {'d1': far});
@@ -189,7 +206,10 @@ void main() {
   test('does not keep a dive computer position for the review', () async {
     log.dives['d1'] = dive('d1', exit: north(5000));
 
-    final result = await log.assigner().assign(profileA(['d1']));
+    final result = await log.assigner().assign(
+      profileA(['d1']),
+      newestDiveId: 'd1',
+    );
 
     expect(result.isEmpty, isTrue);
   });
@@ -201,7 +221,10 @@ void main() {
       site: const DiveSite(id: 'planned', name: 'Planned'),
     );
 
-    final result = await log.assigner().assign(profileA(['d1']));
+    final result = await log.assigner().assign(
+      profileA(['d1']),
+      newestDiveId: 'd1',
+    );
 
     expect(result.isEmpty, isTrue);
     expect(log.writes, isEmpty);
@@ -238,7 +261,10 @@ void main() {
     log.dives['d1'] = dive('d1', exit: origin);
     log.failSitesWith = StateError('no sites');
 
-    final result = await log.assigner().assign(profileA(['d1']));
+    final result = await log.assigner().assign(
+      profileA(['d1']),
+      newestDiveId: 'd1',
+    );
 
     expect(result.isEmpty, isTrue);
   });
@@ -252,12 +278,29 @@ void main() {
     test('unlinks the dives it linked', () async {
       log.dives['d1'] = dive('d1', exit: origin);
       final assigner = log.assigner();
-      final result = await assigner.assign(profileA(['d1']));
+      final result = await assigner.assign(
+        profileA(['d1']),
+        newestDiveId: 'd1',
+      );
 
       final unlinked = await assigner.undo(result.linked);
 
       expect(unlinked.map((e) => e.diveId), ['d1']);
       expect(log.dives['d1']!.site, isNull);
+    });
+
+    test('names the dives still on the site it chose', () async {
+      for (final id in ['kept', 'moved', 'gone']) {
+        log.dives[id] = dive(id, exit: origin);
+      }
+      final assigner = log.assigner();
+      final result = await assigner.assign(profileA(['kept', 'moved', 'gone']));
+      await log.setSite('moved', 'jetty');
+      log.dives.remove('gone');
+
+      final still = await assigner.stillLinked(result.linked);
+
+      expect(still.map((e) => e.diveId), ['kept']);
     });
 
     test('leaves a dive the diver relinked or deleted since', () async {

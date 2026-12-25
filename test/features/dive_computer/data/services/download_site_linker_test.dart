@@ -28,8 +28,9 @@ void main() {
   late int capturesMade;
   late DownloadSiteLinkSettings settings;
   late List<PhoneFix?> fixesGiven;
-  late List<String> operationsUndone;
-  late bool operationUndoWhole;
+  late List<(String, Set<String>)> operationsUndone;
+  late bool operationReverts;
+  late Completer<void> settingsLoaded;
 
   setUp(() {
     dives = {};
@@ -41,7 +42,8 @@ void main() {
     settings = (enabled: true, usePhone: true, radiusMeters: 100);
     fixesGiven = [];
     operationsUndone = [];
-    operationUndoWhole = true;
+    operationReverts = true;
+    settingsLoaded = Completer<void>()..complete();
   });
 
   tearDown(() => positions.close());
@@ -56,6 +58,7 @@ void main() {
 
   DownloadSiteLinker linker({bool phoneAvailable = true}) => DownloadSiteLinker(
     settings: () => settings,
+    settingsLoaded: () => settingsLoaded.future,
     assignerFor: (radius, fix) {
       fixesGiven.add(fix);
       return DownloadSiteAssigner(
@@ -77,52 +80,88 @@ void main() {
     phoneAvailable: phoneAvailable,
     captureFactory: () {
       capturesMade++;
-      return DownloadPhoneFixCapture(openStream: () async => positions.stream);
+      return DownloadPhoneFixCapture(
+        wallClockNow: () => now,
+        openStream: () async => positions.stream,
+      );
     },
     changeLog: <T>(label, operationId, body) {
       changeLogLabels.add(label);
       return body();
     },
-    undoOperation: (operationId) async {
-      operationsUndone.add(operationId);
-      if (operationUndoWhole) {
-        // As the change log would: every dive back without its site.
-        for (final id in dives.keys.toList()) {
-          dives[id] = dives[id]!.copyWith(clearSite: true);
-        }
+    undoOperation: (operationId, diveIds) async {
+      operationsUndone.add((operationId, diveIds));
+      if (!operationReverts) return;
+      // As the change log would: those dives back without their site.
+      for (final id in diveIds) {
+        dives[id] = dives[id]!.copyWith(clearSite: true);
       }
-      return operationUndoWhole;
     },
   );
 
   UnifiedImportResult resultOf(
     List<String> ids, {
     List<DiverImportOutcome> outcomes = const [],
+    String? newest = 'd1',
   }) => UnifiedImportResult(
     importedCounts: const {},
     consolidatedCount: 0,
     skippedCount: 0,
     importedDiveIds: ids,
+    newestDownloadedDiveId: newest,
     diverOutcomes: outcomes,
   );
 
-  test('starts the phone capture when the wizard opens', () {
-    linker().start();
+  test('starts the phone capture once', () async {
+    final l = linker();
+    await Future.wait([l.start(), l.start()]);
+    await l.start();
     expect(capturesMade, 1);
   });
 
-  test('does not start the capture when it has nothing to do', () {
-    linker(phoneAvailable: false).start();
+  test('does not start the capture when it has nothing to do', () async {
+    await linker(phoneAvailable: false).start();
     settings = (enabled: false, usePhone: true, radiusMeters: 100);
-    linker().start();
+    await linker().start();
     settings = (enabled: true, usePhone: false, radiusMeters: 100);
-    linker().start();
+    await linker().start();
+    expect(capturesMade, 0);
+  });
+
+  test('waits for the saved settings before it asks the phone', () async {
+    // Until the load lands, the defaults stand in, with both switches on.
+    settingsLoaded = Completer<void>();
+    final starting = linker().start();
+    await Future<void>.delayed(Duration.zero);
+    expect(capturesMade, 0);
+
+    settings = (enabled: true, usePhone: false, radiusMeters: 100);
+    settingsLoaded.complete();
+    await starting;
+
+    expect(capturesMade, 0);
+  });
+
+  test('leaves the phone alone when the settings cannot be read', () async {
+    settingsLoaded = Completer<void>()..completeError(StateError('locked'));
+    await linker().start();
+    expect(capturesMade, 0);
+  });
+
+  test('does not start the capture once the wizard is gone', () async {
+    settingsLoaded = Completer<void>();
+    final l = linker();
+    final starting = l.start();
+    await l.dispose();
+    settingsLoaded.complete();
+    await starting;
     expect(capturesMade, 0);
   });
 
   test('links with the best phone fix seen during the download', () async {
     dives['d1'] = recentDive('d1');
-    final l = linker()..start();
+    final l = linker();
+    await l.start();
     await Future<void>.delayed(Duration.zero);
     positions.add(
       PhoneFix(point: origin, accuracyMeters: 40, takenAtWallClock: now),
@@ -189,9 +228,25 @@ void main() {
     expect(dives['a']!.site?.id, 'reef');
   });
 
+  test('gives the phone to no dive when the newest was not new', () async {
+    dives['d1'] = recentDive('d1');
+    final l = linker();
+    await l.start();
+    positions.add(
+      PhoneFix(point: north(5), accuracyMeters: 12, takenAtWallClock: now),
+    );
+    await Future<void>.delayed(Duration.zero);
+
+    final result = await l.link(resultOf(['d1'], newest: null));
+
+    expect(result.isEmpty, isTrue);
+    expect(dives['d1']!.site, isNull);
+  });
+
   test('records the phone points with no own site near', () async {
     dives['d1'] = recentDive('d1');
-    final l = linker()..start();
+    final l = linker();
+    await l.start();
     await Future<void>.delayed(Duration.zero);
     final far = north(3000);
     positions.add(
@@ -213,21 +268,22 @@ void main() {
     expect(fixesGiven, isEmpty);
   });
 
-  test('undo reverts the link operation as a whole', () async {
+  test('undo reverts the link operation for its dives', () async {
     dives['d1'] = recentDive('d1', exit: origin);
     final l = linker();
     final result = await l.link(resultOf(['d1']));
 
     await l.undo(result.linked);
 
-    expect(operationsUndone, hasLength(1));
+    expect(operationsUndone.single.$2, {'d1'});
     expect(dives['d1']!.site, isNull);
     // The revert did it all; no unlink of its own was needed.
     expect(changeLogLabels, ['auto_site_link']);
   });
 
-  test('undo unlinks itself where the revert fell short', () async {
-    operationUndoWhole = false;
+  test('undo unlinks itself what the revert left linked', () async {
+    // A log with nothing filed under the link reverts nothing.
+    operationReverts = false;
     dives['d1'] = recentDive('d1', exit: origin);
     final l = linker();
     final result = await l.link(resultOf(['d1']));
@@ -238,9 +294,37 @@ void main() {
     expect(changeLogLabels, ['auto_site_link', 'undo_auto_site_link']);
   });
 
+  test('undo leaves a dive the diver gave another site', () async {
+    const jetty = DiveSite(id: 'jetty', name: 'Jetty');
+    dives['d1'] = recentDive('d1', exit: origin);
+    dives['d2'] = recentDive('d2', exit: origin);
+    final l = linker();
+    final result = await l.link(resultOf(['d1', 'd2']));
+    dives['d1'] = dives['d1']!.copyWith(site: jetty);
+
+    await l.undo(result.linked);
+
+    expect(operationsUndone.single.$2, {'d2'});
+    expect(dives['d1']!.site?.id, 'jetty');
+    expect(dives['d2']!.site, isNull);
+  });
+
+  test('undo writes nothing when every dive was changed since', () async {
+    dives['d1'] = recentDive('d1', exit: origin);
+    final l = linker();
+    final result = await l.link(resultOf(['d1']));
+    dives.remove('d1');
+
+    await l.undo(result.linked);
+
+    expect(operationsUndone, isEmpty);
+    expect(changeLogLabels, ['auto_site_link']);
+  });
+
   test('undo hands a phone-placed dive back to the site review', () async {
     dives['d1'] = recentDive('d1');
-    final l = linker()..start();
+    final l = linker();
+    await l.start();
     await Future<void>.delayed(Duration.zero);
     positions.add(
       PhoneFix(point: north(20), accuracyMeters: 9, takenAtWallClock: now),
@@ -265,6 +349,7 @@ void main() {
   test('never throws when the sites cannot be reached', () async {
     final failing = DownloadSiteLinker(
       settings: () => settings,
+      settingsLoaded: () async {},
       assignerFor: (_, _) => throw StateError('disposed'),
       recordPhonePoints: recorded.add,
     );

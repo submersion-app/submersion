@@ -109,6 +109,22 @@ void main() {
         isFalse,
       );
     });
+
+    test('does not apply when the fix reports an unknown accuracy as 0.0', () {
+      final unknown = PhoneFix(
+        point: origin,
+        accuracyMeters: 0,
+        takenAtWallClock: takenAt,
+      );
+      expect(
+        phoneFixApplies(
+          unknown,
+          diveEndWallClock: takenAt,
+          maxAccuracyMeters: 100,
+        ),
+        isFalse,
+      );
+    });
   });
 
   group('autoSitePosition', () {

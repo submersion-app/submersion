@@ -99,11 +99,19 @@ class DownloadSiteAssigner {
   final PhoneFix? phoneFix;
 
   /// Links the dives in [profiles], each against its own profile's sites.
+  ///
+  /// [newestDiveId] is the only dive the phone's position may stand for:
+  /// the newest dive of everything downloaded, or null when that one was
+  /// not written as new (merged into a logged dive, left out, or failed).
+  /// The newest of the dives given here is no stand-in for it: an earlier
+  /// dive may have been at another site.
+  ///
   /// Best-effort per dive: a failure leaves that dive for the review page
   /// and goes on with the rest. Never throws.
   Future<AutoSiteAssignment> assign(
-    List<DownloadedDivesOfProfile> profiles,
-  ) async {
+    List<DownloadedDivesOfProfile> profiles, {
+    String? newestDiveId,
+  }) async {
     final dives = <({String? diverId, Dive dive})>[];
     for (final profile in profiles) {
       for (final diveId in profile.diveIds) {
@@ -121,11 +129,6 @@ class DownloadSiteAssigner {
     }
     if (dives.isEmpty) return AutoSiteAssignment.empty;
 
-    // The only dive the phone's position may stand for.
-    final newest = dives.reduce(
-      (a, b) => _endOf(b.dive).isAfter(_endOf(a.dive)) ? b : a,
-    );
-
     final linked = <AutoAssignedDive>[];
     final phonePoints = <String, GeoPoint>{};
     final sitesByDiver = <String?, List<DiveSite>?>{};
@@ -136,7 +139,7 @@ class DownloadSiteAssigner {
           entry: dive.entryLocation,
           exit: dive.exitLocation,
           diveEndWallClock: _endOf(dive),
-          phoneFix: identical(entry, newest) ? phoneFix : null,
+          phoneFix: dive.id == newestDiveId ? phoneFix : null,
           maxAccuracyMeters: radiusMeters,
         );
         if (position == null) continue;
@@ -209,16 +212,22 @@ class DownloadSiteAssigner {
     return cache[diverId] = sites;
   }
 
+  /// The entries of [linked] whose dive still points at the site the
+  /// assignment chose: not one the diver relinked or deleted since.
+  Future<List<AutoAssignedDive>> stillLinked(
+    List<AutoAssignedDive> linked,
+  ) async => [
+    for (final entry in linked)
+      if ((await _loadDive(entry.diveId))?.site?.id == entry.siteId) entry,
+  ];
+
   /// Unlinks the dives in [linked] that still point at the site the
-  /// assignment chose; a dive the diver relinked or deleted since is left
-  /// alone. Returns the entries it unlinked. Throws when a write fails.
+  /// assignment chose ([stillLinked]); any other is left alone. Returns the
+  /// entries it unlinked. Throws when a write fails.
   Future<List<AutoAssignedDive>> undo(List<AutoAssignedDive> linked) async {
-    final unlinked = <AutoAssignedDive>[];
-    for (final entry in linked) {
-      final dive = await _loadDive(entry.diveId);
-      if (dive == null || dive.site?.id != entry.siteId) continue;
+    final unlinked = await stillLinked(linked);
+    for (final entry in unlinked) {
       await _setSite(entry.diveId, null);
-      unlinked.add(entry);
     }
     return unlinked;
   }

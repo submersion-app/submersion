@@ -119,6 +119,59 @@ void main() {
   });
 
   // -------------------------------------------------------------------------
+  // newestDownloadedDiveId
+  // -------------------------------------------------------------------------
+
+  /// The phone's position during a download stands for its newest dive only
+  /// (issue #5967), whatever became of that dive.
+  group('newestDownloadedDiveId', () {
+    final morning = makeDownloadedDive(startTime: DateTime(2026, 7, 1, 9));
+    final afternoon = makeDownloadedDive(startTime: DateTime(2026, 7, 1, 14));
+
+    Future<String?> newestAfter(
+      Set<int> selected, [
+      Map<int, DuplicateAction> actions = const {},
+    ]) async {
+      when(
+        mockImportService.importSingleDiveAsNew(
+          any,
+          computerId: anyNamed('computerId'),
+          diverId: anyNamed('diverId'),
+          descriptorVendor: anyNamed('descriptorVendor'),
+          descriptorProduct: anyNamed('descriptorProduct'),
+          descriptorModel: anyNamed('descriptorModel'),
+          libdivecomputerVersion: anyNamed('libdivecomputerVersion'),
+          retainSourceDiveNumber: anyNamed('retainSourceDiveNumber'),
+        ),
+      ).thenAnswer(
+        (call) async => identical(call.positionalArguments.first, morning)
+            ? 'morning'
+            : 'afternoon',
+      );
+      // Newest first, as many computers send them.
+      adapter.setDownloadedDives([afternoon, morning]);
+      final result = await adapter.performImport(
+        await adapter.buildBundle(),
+        {ImportEntityType.dives: selected},
+        {ImportEntityType.dives: actions},
+      );
+      return result.newestDownloadedDiveId;
+    }
+
+    test('names the newest dive when it was written as new', () async {
+      expect(await newestAfter({0, 1}), 'afternoon');
+    });
+
+    test('is null when the newest dive was left unticked', () async {
+      expect(await newestAfter({1}), isNull);
+    });
+
+    test('is null when the newest dive was skipped as a duplicate', () async {
+      expect(await newestAfter({1}, {0: DuplicateAction.skip}), isNull);
+    });
+  });
+
+  // -------------------------------------------------------------------------
   // buildBundle
   // -------------------------------------------------------------------------
 

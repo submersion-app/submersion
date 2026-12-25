@@ -315,11 +315,7 @@ class ImportWizardNotifier extends StateNotifier<ImportWizardState> {
        _job = job,
        _continuesWithoutWizard = continuesWithoutWizard,
        _siteLinker = siteLinker,
-       super(const ImportWizardState()) {
-    // Now, as the wizard opens: the phone has the whole connection and
-    // download to find its position.
-    siteLinker?.start();
-  }
+       super(const ImportWizardState());
 
   static final _log = LoggerService.forClass(ImportWizardNotifier);
 

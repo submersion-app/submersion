@@ -12,7 +12,7 @@ import 'package:submersion/features/import_wizard/domain/models/unified_import_r
 
 const _log = LoggerService('DownloadSiteLinker');
 
-/// The download's switches, read when the wizard opens and again when the
+/// The download's switches, read when the download starts and again when the
 /// dives are written.
 typedef DownloadSiteLinkSettings = ({
   bool enabled,
@@ -39,33 +39,55 @@ Future<T> _defaultChangeLog<T>(
   body: body,
 );
 
+/// Reverts what the change-log operation [operationId] did to [diveIds]. A
+/// value the diver changed since stays, and so does anything the log does
+/// not hold.
+Future<void> _defaultUndoOperation(
+  String operationId,
+  Set<String> diveIds,
+) async {
+  await undoChangeLogOperation(
+    operationId,
+    onlyRoots: {for (final id in diveIds) (table: 'dives', id: id)},
+    includeChangedSince: false,
+  );
+}
+
 /// One download wizard's automatic site link (issue #5967): starts the
-/// phone's position capture when the wizard opens, links the written dives
-/// once the import is done, and undoes it from the summary.
+/// phone's position capture with the download, links the written dives once
+/// the import is done, and undoes it from the summary.
 class DownloadSiteLinker {
   DownloadSiteLinker({
     required DownloadSiteLinkSettings Function() settings,
+    required Future<void> Function() settingsLoaded,
     required DownloadSiteAssigner Function(double radiusMeters, PhoneFix? fix)
     assignerFor,
     required void Function(Map<String, GeoPoint> points) recordPhonePoints,
     this.phoneAvailable = false,
     DownloadPhoneFixCapture Function()? captureFactory,
     ChangeLogRunner? changeLog,
-    Future<bool> Function(String operationId)? undoOperation,
+    Future<void> Function(String operationId, Set<String> diveIds)?
+    undoOperation,
   }) : _settings = settings,
+       _settingsLoaded = settingsLoaded,
        _assignerFor = assignerFor,
        _recordPhonePoints = recordPhonePoints,
        _captureFactory = captureFactory ?? DownloadPhoneFixCapture.new,
        _changeLog = changeLog ?? _defaultChangeLog,
-       _undoOperation = undoOperation ?? undoChangeLogOperation;
+       _undoOperation = undoOperation ?? _defaultUndoOperation;
 
   final DownloadSiteLinkSettings Function() _settings;
+
+  /// Completes once [_settings] gives the diver's own choices. Until then it
+  /// gives the defaults, with both switches on, or the previous profile's.
+  final Future<void> Function() _settingsLoaded;
   final DownloadSiteAssigner Function(double radiusMeters, PhoneFix? fix)
   _assignerFor;
   final void Function(Map<String, GeoPoint> points) _recordPhonePoints;
   final DownloadPhoneFixCapture Function() _captureFactory;
   final ChangeLogRunner _changeLog;
-  final Future<bool> Function(String operationId) _undoOperation;
+  final Future<void> Function(String operationId, Set<String> diveIds)
+  _undoOperation;
 
   /// Whether this device can give a phone position at all: Android and iOS.
   final bool phoneAvailable;
@@ -73,16 +95,37 @@ class DownloadSiteLinker {
   DownloadPhoneFixCapture? _capture;
   DownloadSiteAssigner? _assigner;
   String? _operationId;
+  bool _started = false;
+
+  /// Set once a position could no longer be used: the link ran, or the
+  /// wizard went away.
+  bool _ended = false;
 
   /// Starts the phone's position capture when both switches are on and the
-  /// device has a receiver. Never throws.
-  void start() {
-    if (_capture != null || !phoneAvailable) return;
-    final settings = _settings();
-    if (!settings.enabled || !settings.usePhone) return;
-    final capture = _captureFactory();
-    _capture = capture;
-    capture.start();
+  /// device has a receiver. Only the first call does anything. Never throws.
+  ///
+  /// It may ask for the location permission, so call it once every other
+  /// permission the download needs is settled: Android answers one request
+  /// at a time, and drops a second without an answer.
+  Future<void> start() async {
+    if (_started || _ended || !phoneAvailable) return;
+    _started = true;
+    try {
+      await _settingsLoaded();
+      if (_ended) return;
+      final settings = _settings();
+      if (!settings.enabled || !settings.usePhone) return;
+      final capture = _captureFactory();
+      _capture = capture;
+      await capture.start();
+    } catch (e, stackTrace) {
+      // Without the diver's own choice the phone is left alone.
+      _log.warning(
+        'Could not start the phone position capture',
+        error: e,
+        stackTrace: stackTrace,
+      );
+    }
   }
 
   /// Links the dives [result] wrote as new, each profile against its own
@@ -92,9 +135,11 @@ class DownloadSiteLinker {
     UnifiedImportResult result, {
     String? activeDiverId,
   }) async {
+    _ended = true;
     try {
       final capture = _capture;
       await capture?.stop();
+      await _settingsLoaded();
       final settings = _settings();
       if (!settings.enabled) return AutoSiteAssignment.empty;
       final profiles = _profilesOf(result, activeDiverId);
@@ -112,7 +157,10 @@ class DownloadSiteLinker {
       final assignment = await _changeLog(
         ChangeLogLabels.autoSiteLink,
         operationId,
-        () => assigner.assign(profiles),
+        () => assigner.assign(
+          profiles,
+          newestDiveId: result.newestDownloadedDiveId,
+        ),
       );
       if (assignment.phonePoints.isNotEmpty) {
         _recordPhonePoints(assignment.phonePoints);
@@ -129,25 +177,33 @@ class DownloadSiteLinker {
     }
   }
 
-  /// Undoes what [link] linked: reverts its change-log operation, and where
-  /// that could not bring everything back (no log to read, a dive changed
-  /// since), unlinks the dives still pointing at the chosen site. A dive
-  /// placed by the phone keeps that position for the site review. Throws
-  /// when a write fails.
+  /// Undoes what [link] linked, for the dives still on the site it chose:
+  /// one the diver gave another site since, or deleted, is left as it is.
+  ///
+  /// Reverts the link's change-log operation first, which also takes back
+  /// what the site brought along. Logging never blocks a write, so the log
+  /// may hold less than was written, or nothing: whatever is still linked
+  /// afterwards is unlinked here. A dive placed by the phone keeps that
+  /// position for the site review. Throws when a write fails.
   Future<void> undo(List<AutoAssignedDive> linked) async {
     final assigner = _assigner;
     final operationId = _operationId;
-    if (assigner == null || operationId == null || linked.isEmpty) return;
-    final whole = await _undoOperation(operationId);
-    if (!whole) {
+    if (assigner == null || operationId == null) return;
+    final undoing = await assigner.stillLinked(linked);
+    if (undoing.isEmpty) return;
+    await _undoOperation(operationId, {
+      for (final entry in undoing) entry.diveId,
+    });
+    final left = await assigner.stillLinked(undoing);
+    if (left.isNotEmpty) {
       await _changeLog(
         ChangeLogLabels.undoAutoSiteLink,
         const Uuid().v4(),
-        () => assigner.undo(linked),
+        () => assigner.undo(left),
       );
     }
     final phonePoints = {
-      for (final entry in linked)
+      for (final entry in undoing)
         if (entry.source == AutoSitePointSource.phone)
           entry.diveId: entry.point,
     };
@@ -155,7 +211,10 @@ class DownloadSiteLinker {
   }
 
   /// Stops the phone capture when the wizard goes away.
-  Future<void> dispose() async => _capture?.stop();
+  Future<void> dispose() async {
+    _ended = true;
+    await _capture?.stop();
+  }
 
   /// The new dives of [result] by profile: the active profile's
   /// [UnifiedImportResult.importedDiveIds], and each profile's own when a
