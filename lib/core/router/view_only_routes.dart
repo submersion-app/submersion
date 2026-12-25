@@ -139,8 +139,6 @@ const viewOnlyOpenRoutes = <String>{
   '/unavailable-in-browser',
   '/dashboard',
   '/shortcut/:id',
-  // The same page as /planning/no-fly, opened from the iOS widget.
-  '/no-fly',
   '/search',
   '/records',
   '/media',
@@ -168,6 +166,8 @@ const viewOnlyOpenRoutes = <String>{
   '/planning/trim-calculator',
   '/planning/surface-interval',
   '/planning/no-fly',
+  // The same page, as a tap on the iOS widget opens it (issue #5255).
+  '/no-fly',
   '/planning/cns-otu',
   '/planning/unit-converter',
   '/planning/gps-logger',
