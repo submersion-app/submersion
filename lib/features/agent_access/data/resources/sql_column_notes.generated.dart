@@ -48,9 +48,18 @@ const Map<String, Map<String, String>> kSqlColumnNotes = {
     'photo_front': 'Front of cert card (BLOB)',
     'photo_front_path': 'Front of cert card (deprecated, kept for migration)',
   },
+  'chart_presets': {
+    'sort_order': 'The preset\'s place in the diver\'s list, which is also the order rules are tried in',
+  },
   'checklist_template_items': {
     'due_offset_days': 'Days before trip start the item is due (14 = "two weeks out")',
     'section_id': 'The section this item is grouped under, if any',
+  },
+  'course_instructors': {
+    'buddy_id': 'The buddy picked',
+    'name': 'The name written down, the snapshot that survives a buddy delete',
+    'number': 'The instructor\'s certification number',
+    'role': 'A CourseInstructorRole name: instructor, assistantInstructor or diveMaster',
   },
   'course_requirements': {
     'completed_at': 'Unix ms, checklist',

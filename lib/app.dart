@@ -18,6 +18,7 @@ import 'package:submersion/features/dive_import/presentation/health_auto_export.
 import 'package:submersion/features/dive_import/presentation/providers/health_export_scheduler_provider.dart';
 import 'package:submersion/features/dive_import/presentation/health_auto_import_feedback.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/stale_open_draft_prompt.dart';
 import 'package:submersion/features/documents/presentation/providers/equipment_file_conversion_provider.dart';
@@ -299,6 +300,9 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     // through a relation. The keeper runs each cache writer while a filter
     // names its field, and leaves the engines idle otherwise (#2365, #4461).
     ref.listenManual(queryCachesKeeperProvider, (_, _) {});
+    // The diver's chart presets (issue #5504), read at launch so the first
+    // dive page opened can tell at once which preset its dive calls for.
+    ref.listenManual(chartPresetsProvider, (_, _) {});
     // Offline copies of the diver's photos and videos (issue #5443): the
     // keeper runs while the app does, and the watch reconciles when the
     // store becomes available while a switch is on.

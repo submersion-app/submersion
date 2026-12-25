@@ -5,6 +5,7 @@ import 'package:submersion/core/database/tables/app_tables.dart';
 import 'package:submersion/core/database/tables/buddy_tables.dart';
 import 'package:submersion/core/database/tables/certification_currency_tables.dart';
 import 'package:submersion/core/database/tables/change_log_tables.dart';
+import 'package:submersion/core/database/tables/chart_preset_tables.dart';
 import 'package:submersion/core/database/tables/cylinder_tables.dart';
 import 'package:submersion/core/database/tables/dive_computer_connection_tables.dart';
 import 'package:submersion/core/database/tables/dive_lab_tables.dart';
@@ -59,6 +60,7 @@ import 'package:submersion/core/database/migrations/app_database_migrations.dart
 export 'package:submersion/core/database/tables/app_tables.dart';
 export 'package:submersion/core/database/tables/buddy_tables.dart';
 export 'package:submersion/core/database/tables/certification_currency_tables.dart';
+export 'package:submersion/core/database/tables/chart_preset_tables.dart';
 export 'package:submersion/core/database/tables/cylinder_tables.dart';
 export 'package:submersion/core/database/tables/dive_health_tables.dart';
 export 'package:submersion/core/database/tables/dive_lab_tables.dart';
@@ -243,6 +245,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     RuleRunChanges,
     // Training courses (v1.5)
     Courses,
+    // Everyone who taught a course (v610, issue #5728)
+    CourseInstructors,
     // Course requirement tracker (v121)
     CourseRequirements,
     CourseRequirementDives,
@@ -342,6 +346,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TripCylinderEvents,
     // Saved Connections maps (v235, issue #2322)
     ConnectionMaps,
+    // Named dive profile chart presets (v620, issue #5504)
+    ChartPresets,
     // Gear packed for a trip (v248, issue #2338)
     TripEquipment,
     // Download connections per dive computer (v279, issue #3106)
@@ -393,7 +399,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 590;
+  static const int currentSchemaVersion = 620;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -2296,6 +2302,18 @@ class AppDatabase extends _$AppDatabase {
     // and the floor moves to it. Renumbered from 550 when #6087 passed it;
     // numbered 590: main is at 570, and open PRs claim up to 580.
     590,
+    // v610: course_instructors, everyone who taught a course (issue #5728).
+    // A new synced table, seeded from each course's single instructor; the
+    // floor does not move. Renumbered from 476, 478, 540 and then 580 as
+    // main passed them (#6070, #6077, #6111, #6102): a database past a rung
+    // never runs it. Numbered 610: main holds 590, and an open PR claims 600.
+    610,
+    // v620: chart_presets, a diver's named dive profile chart presets
+    // (issue #5504). A new synced table; the floor does not move.
+    // Renumbered from 477, 494, 560 and then 600 as main passed them
+    // (#5959, #5913, #6087, #6118); numbered 620: main holds 610, and no
+    // open work claims a number above it.
+    620,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

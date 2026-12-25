@@ -6276,6 +6276,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String courses_card_instructorMore(Object name, int count) {
+    return '教练: $name +$count';
+  }
+
+  @override
   String courses_card_started(Object date) {
     return '开始于 $date';
   }
@@ -6339,6 +6344,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get courses_field_instructorNumber => '教练编号';
+
+  @override
+  String get courses_section_instructors => '教练';
+
+  @override
+  String get courses_action_addInstructor => '添加教练';
+
+  @override
+  String get courses_action_removeInstructor => '移除教练';
+
+  @override
+  String get courses_field_instructorRole => '角色';
+
+  @override
+  String get courses_instructorRole_instructor => '教练';
+
+  @override
+  String get courses_instructorRole_assistantInstructor => '助理教练';
+
+  @override
+  String get courses_instructorRole_diveMaster => '潜水长';
 
   @override
   String get courses_field_linkCertificationsHint => '关联此课程获得的证书';
@@ -25801,11 +25827,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_metric_photoMarkers => '照片标记';
 
   @override
-  String settings_appearance_metricsEnabledCount(int count, int total) {
-    return '已启用 $count/$total';
-  }
-
-  @override
   String get settings_appearance_pressureThresholdMarkers => '压力阈值标记';
 
   @override
@@ -25844,7 +25865,152 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_subsection_decompressionMetrics => '减压指标';
 
   @override
-  String get settings_appearance_subsection_defaultVisibleMetrics => '默认可见指标';
+  String get settings_chartPresets_title => '图表预设';
+
+  @override
+  String get settings_chartPresets_countNone => '仅默认';
+
+  @override
+  String settings_chartPresets_countSubtitle(int count) {
+    return '默认及另外 $count 个';
+  }
+
+  @override
+  String get settings_chartPresets_help => '潜水会使用下方第一个规则与之匹配的预设打开。拖动可调整顺序。';
+
+  @override
+  String get settings_chartPresets_helpViewOnly => '潜水会使用下方第一个规则与之匹配的预设打开。';
+
+  @override
+  String get settings_chartPresets_defaultName => '默认';
+
+  @override
+  String get settings_chartPresets_defaultSubtitle => '没有规则匹配时使用';
+
+  @override
+  String get settings_chartPresets_add => '添加预设';
+
+  @override
+  String get settings_chartPresets_addDialog_title => '新预设';
+
+  @override
+  String get settings_chartPresets_nameLabel => '名称';
+
+  @override
+  String get settings_chartPresets_nameRequired => '请输入名称';
+
+  @override
+  String get settings_chartPresets_editTooltip => '编辑预设';
+
+  @override
+  String get settings_chartPresets_deleteTooltip => '删除预设';
+
+  @override
+  String settings_chartPresets_dragHandle(String name) {
+    return '重新排序 $name';
+  }
+
+  @override
+  String settings_chartPresets_deleted(String name) {
+    return '已删除 $name';
+  }
+
+  @override
+  String settings_chartPresets_shownCount(int count) {
+    return '显示：$count';
+  }
+
+  @override
+  String get settings_chartPresets_listSeparator => '、';
+
+  @override
+  String get settings_chartPresets_rule_byHand => '手动选择';
+
+  @override
+  String get settings_chartPresets_rule_unreadable => '来自较新版本的规则';
+
+  @override
+  String get settings_chartPresets_mode_oc => 'OC';
+
+  @override
+  String get settings_chartPresets_mode_ccr => 'CCR';
+
+  @override
+  String get settings_chartPresets_mode_scr => 'SCR';
+
+  @override
+  String get settings_chartPresets_mode_gauge => '计深表';
+
+  @override
+  String get settings_chartPresets_condition_any => '不限';
+
+  @override
+  String get settings_chartPresets_helium_with => '含氦';
+
+  @override
+  String get settings_chartPresets_helium_without => '不含氦';
+
+  @override
+  String get settings_chartPresets_deco_deco => '减压潜水';
+
+  @override
+  String get settings_chartPresets_deco_noDeco => '免减压潜水';
+
+  @override
+  String get settings_chartPresets_editor_useAutomatically => '自动使用';
+
+  @override
+  String get settings_chartPresets_editor_helium => '氦气';
+
+  @override
+  String get settings_chartPresets_editor_deco => '减压';
+
+  @override
+  String get settings_chartPresets_editor_ruleNone => '仅在图表上选择时使用。';
+
+  @override
+  String settings_chartPresets_editor_ruleSentence(String conditions) {
+    return '在符合条件的潜水中打开：$conditions。';
+  }
+
+  @override
+  String get settings_chartPresets_editor_ruleUnreadableNotice =>
+      '此规则是在较新版本的 Submersion 中设置的，无法在此显示。在此设置规则将替换它。';
+
+  @override
+  String get settings_chartPresets_editor_duplicate => '复制';
+
+  @override
+  String settings_chartPresets_editor_copyName(String name) {
+    return '$name 副本';
+  }
+
+  @override
+  String get settings_chartPresets_editor_group_markers => '标记与坐标轴';
+
+  @override
+  String get settings_chartPresets_editor_notFound => '此预设已不存在。';
+
+  @override
+  String get settings_chartPresets_chart_edited => '已修改';
+
+  @override
+  String get settings_chartPresets_chart_rowTooltip => '图表预设';
+
+  @override
+  String get settings_chartPresets_chart_choosing => '正在选择预设';
+
+  @override
+  String get settings_chartPresets_chart_saveCurrentView => '保存当前视图';
+
+  @override
+  String get settings_chartPresets_chart_manage => '管理预设';
+
+  @override
+  String get settings_chartPresets_chart_saveAsNew => '另存为新预设';
+
+  @override
+  String get settings_chartPresets_chart_saveReplace => '替换预设';
 
   @override
   String get settings_appearance_metricColors => '指标颜色';

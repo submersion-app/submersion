@@ -6646,6 +6646,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String courses_card_instructorMore(Object name, int count) {
+    return 'Instructor: $name +$count';
+  }
+
+  @override
   String courses_card_started(Object date) {
     return 'Iniciado $date';
   }
@@ -6711,6 +6716,28 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get courses_field_instructorNumber => 'Número de Instructor';
+
+  @override
+  String get courses_section_instructors => 'Instructores';
+
+  @override
+  String get courses_action_addInstructor => 'Añadir instructor';
+
+  @override
+  String get courses_action_removeInstructor => 'Quitar instructor';
+
+  @override
+  String get courses_field_instructorRole => 'Función';
+
+  @override
+  String get courses_instructorRole_instructor => 'Instructor';
+
+  @override
+  String get courses_instructorRole_assistantInstructor =>
+      'Instructor asistente';
+
+  @override
+  String get courses_instructorRole_diveMaster => 'Divemaster';
 
   @override
   String get courses_field_linkCertificationsHint =>
@@ -27236,11 +27263,6 @@ class AppLocalizationsEs extends AppLocalizations {
   String get settings_appearance_metric_photoMarkers => 'Marcadores de fotos';
 
   @override
-  String settings_appearance_metricsEnabledCount(int count, int total) {
-    return '$count de $total habilitados';
-  }
-
-  @override
   String get settings_appearance_pressureThresholdMarkers =>
       'Marcadores de umbral de presión';
 
@@ -27286,8 +27308,161 @@ class AppLocalizationsEs extends AppLocalizations {
       'Métricas de descompresión';
 
   @override
-  String get settings_appearance_subsection_defaultVisibleMetrics =>
-      'Métricas visibles predeterminadas';
+  String get settings_chartPresets_title =>
+      'Ajustes preestablecidos del gráfico';
+
+  @override
+  String get settings_chartPresets_countNone => 'Solo el predeterminado';
+
+  @override
+  String settings_chartPresets_countSubtitle(int count) {
+    return 'Predeterminado y $count más';
+  }
+
+  @override
+  String get settings_chartPresets_help =>
+      'Una inmersión se abre con el primer ajuste de abajo cuya regla coincide con ella. Arrastra para cambiar el orden.';
+
+  @override
+  String get settings_chartPresets_helpViewOnly =>
+      'Una inmersión se abre con el primer ajuste de abajo cuya regla coincide con ella.';
+
+  @override
+  String get settings_chartPresets_defaultName => 'Predeterminado';
+
+  @override
+  String get settings_chartPresets_defaultSubtitle =>
+      'Se usa cuando ninguna regla coincide';
+
+  @override
+  String get settings_chartPresets_add => 'Añadir ajuste';
+
+  @override
+  String get settings_chartPresets_addDialog_title => 'Nuevo ajuste';
+
+  @override
+  String get settings_chartPresets_nameLabel => 'Nombre';
+
+  @override
+  String get settings_chartPresets_nameRequired => 'Introduce un nombre';
+
+  @override
+  String get settings_chartPresets_editTooltip => 'Editar ajuste';
+
+  @override
+  String get settings_chartPresets_deleteTooltip => 'Eliminar ajuste';
+
+  @override
+  String settings_chartPresets_dragHandle(String name) {
+    return 'Reordenar $name';
+  }
+
+  @override
+  String settings_chartPresets_deleted(String name) {
+    return '$name eliminado';
+  }
+
+  @override
+  String settings_chartPresets_shownCount(int count) {
+    return 'Visibles: $count';
+  }
+
+  @override
+  String get settings_chartPresets_listSeparator => ', ';
+
+  @override
+  String get settings_chartPresets_rule_byHand => 'Elegido a mano';
+
+  @override
+  String get settings_chartPresets_rule_unreadable =>
+      'Regla de una versión más reciente';
+
+  @override
+  String get settings_chartPresets_mode_oc => 'OC';
+
+  @override
+  String get settings_chartPresets_mode_ccr => 'CCR';
+
+  @override
+  String get settings_chartPresets_mode_scr => 'SCR';
+
+  @override
+  String get settings_chartPresets_mode_gauge => 'Gauge';
+
+  @override
+  String get settings_chartPresets_condition_any => 'Cualquiera';
+
+  @override
+  String get settings_chartPresets_helium_with => 'Con helio';
+
+  @override
+  String get settings_chartPresets_helium_without => 'Sin helio';
+
+  @override
+  String get settings_chartPresets_deco_deco => 'Inmersiones con deco';
+
+  @override
+  String get settings_chartPresets_deco_noDeco => 'Inmersiones sin deco';
+
+  @override
+  String get settings_chartPresets_editor_useAutomatically =>
+      'Usar automáticamente';
+
+  @override
+  String get settings_chartPresets_editor_helium => 'Helio';
+
+  @override
+  String get settings_chartPresets_editor_deco => 'Descompresión';
+
+  @override
+  String get settings_chartPresets_editor_ruleNone =>
+      'Solo se usa cuando lo eliges en un gráfico.';
+
+  @override
+  String settings_chartPresets_editor_ruleSentence(String conditions) {
+    return 'Se abre con las inmersiones que coinciden: $conditions.';
+  }
+
+  @override
+  String get settings_chartPresets_editor_ruleUnreadableNotice =>
+      'Esta regla se definió en una versión más reciente de Submersion y no se puede mostrar aquí. Si defines una regla aquí, la sustituye.';
+
+  @override
+  String get settings_chartPresets_editor_duplicate => 'Duplicar';
+
+  @override
+  String settings_chartPresets_editor_copyName(String name) {
+    return '$name copia';
+  }
+
+  @override
+  String get settings_chartPresets_editor_group_markers => 'Marcadores y eje';
+
+  @override
+  String get settings_chartPresets_editor_notFound =>
+      'Este ajuste ya no existe.';
+
+  @override
+  String get settings_chartPresets_chart_edited => 'editado';
+
+  @override
+  String get settings_chartPresets_chart_rowTooltip => 'Ajuste del gráfico';
+
+  @override
+  String get settings_chartPresets_chart_choosing => 'Eligiendo ajuste';
+
+  @override
+  String get settings_chartPresets_chart_saveCurrentView =>
+      'Guardar vista actual';
+
+  @override
+  String get settings_chartPresets_chart_manage => 'Gestionar ajustes';
+
+  @override
+  String get settings_chartPresets_chart_saveAsNew => 'Como ajuste nuevo';
+
+  @override
+  String get settings_chartPresets_chart_saveReplace => 'Reemplazar un ajuste';
 
   @override
   String get settings_appearance_metricColors => 'Colores de las métricas';

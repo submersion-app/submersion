@@ -6628,6 +6628,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String courses_card_instructorMore(Object name, int count) {
+    return 'Oktató: $name +$count';
+  }
+
+  @override
   String courses_card_started(Object date) {
     return 'Kezdés: $date';
   }
@@ -6695,6 +6700,27 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get courses_field_instructorNumber => 'Oktató száma';
+
+  @override
+  String get courses_section_instructors => 'Oktatók';
+
+  @override
+  String get courses_action_addInstructor => 'Oktató hozzáadása';
+
+  @override
+  String get courses_action_removeInstructor => 'Oktató eltávolítása';
+
+  @override
+  String get courses_field_instructorRole => 'Szerep';
+
+  @override
+  String get courses_instructorRole_instructor => 'Oktató';
+
+  @override
+  String get courses_instructorRole_assistantInstructor => 'Oktatóasszisztens';
+
+  @override
+  String get courses_instructorRole_diveMaster => 'Divemaster';
 
   @override
   String get courses_field_linkCertificationsHint =>
@@ -27136,11 +27162,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_appearance_metric_photoMarkers => 'Fotójelölők';
 
   @override
-  String settings_appearance_metricsEnabledCount(int count, int total) {
-    return '$count / $total engedélyezve';
-  }
-
-  @override
   String get settings_appearance_pressureThresholdMarkers =>
       'Nyomás küszöbérték jelölők';
 
@@ -27184,8 +27205,162 @@ class AppLocalizationsHu extends AppLocalizations {
       'Dekompressziós metrikák';
 
   @override
-  String get settings_appearance_subsection_defaultVisibleMetrics =>
-      'Alapértelmezett látható metrikák';
+  String get settings_chartPresets_title => 'Diagram-előbeállítások';
+
+  @override
+  String get settings_chartPresets_countNone => 'Csak az alapértelmezett';
+
+  @override
+  String settings_chartPresets_countSubtitle(int count) {
+    return 'Alapértelmezett és még $count';
+  }
+
+  @override
+  String get settings_chartPresets_help =>
+      'A merülés az alábbiak közül az első olyan előbeállítással nyílik meg, amelynek szabálya illik rá. A sorrend húzással módosítható.';
+
+  @override
+  String get settings_chartPresets_helpViewOnly =>
+      'A merülés az alábbiak közül az első olyan előbeállítással nyílik meg, amelynek szabálya illik rá.';
+
+  @override
+  String get settings_chartPresets_defaultName => 'Alapértelmezett';
+
+  @override
+  String get settings_chartPresets_defaultSubtitle =>
+      'Akkor használatos, ha egyik szabály sem illik';
+
+  @override
+  String get settings_chartPresets_add => 'Előbeállítás hozzáadása';
+
+  @override
+  String get settings_chartPresets_addDialog_title => 'Új előbeállítás';
+
+  @override
+  String get settings_chartPresets_nameLabel => 'Név';
+
+  @override
+  String get settings_chartPresets_nameRequired => 'Adj meg egy nevet';
+
+  @override
+  String get settings_chartPresets_editTooltip => 'Előbeállítás szerkesztése';
+
+  @override
+  String get settings_chartPresets_deleteTooltip => 'Előbeállítás törlése';
+
+  @override
+  String settings_chartPresets_dragHandle(String name) {
+    return '$name áthelyezése';
+  }
+
+  @override
+  String settings_chartPresets_deleted(String name) {
+    return '$name törölve';
+  }
+
+  @override
+  String settings_chartPresets_shownCount(int count) {
+    return 'Megjelenítve: $count';
+  }
+
+  @override
+  String get settings_chartPresets_listSeparator => ', ';
+
+  @override
+  String get settings_chartPresets_rule_byHand => 'Kézzel választva';
+
+  @override
+  String get settings_chartPresets_rule_unreadable =>
+      'Újabb verzióból származó szabály';
+
+  @override
+  String get settings_chartPresets_mode_oc => 'OC';
+
+  @override
+  String get settings_chartPresets_mode_ccr => 'CCR';
+
+  @override
+  String get settings_chartPresets_mode_scr => 'SCR';
+
+  @override
+  String get settings_chartPresets_mode_gauge => 'Gauge';
+
+  @override
+  String get settings_chartPresets_condition_any => 'Bármelyik';
+
+  @override
+  String get settings_chartPresets_helium_with => 'Héliummal';
+
+  @override
+  String get settings_chartPresets_helium_without => 'Hélium nélkül';
+
+  @override
+  String get settings_chartPresets_deco_deco => 'Dekós merülések';
+
+  @override
+  String get settings_chartPresets_deco_noDeco => 'Dekó nélküli merülések';
+
+  @override
+  String get settings_chartPresets_editor_useAutomatically =>
+      'Automatikus használat';
+
+  @override
+  String get settings_chartPresets_editor_helium => 'Hélium';
+
+  @override
+  String get settings_chartPresets_editor_deco => 'Dekompresszió';
+
+  @override
+  String get settings_chartPresets_editor_ruleNone =>
+      'Csak akkor használatos, ha egy diagramon kiválasztod.';
+
+  @override
+  String settings_chartPresets_editor_ruleSentence(String conditions) {
+    return 'A feltételeknek megfelelő merülésekkel nyílik meg: $conditions.';
+  }
+
+  @override
+  String get settings_chartPresets_editor_ruleUnreadableNotice =>
+      'Ezt a szabályt a Submersion újabb verziójában állították be, és itt nem jeleníthető meg. Ha itt szabályt állítasz be, az felülírja.';
+
+  @override
+  String get settings_chartPresets_editor_duplicate => 'Másolat készítése';
+
+  @override
+  String settings_chartPresets_editor_copyName(String name) {
+    return '$name másolata';
+  }
+
+  @override
+  String get settings_chartPresets_editor_group_markers => 'Jelölők és tengely';
+
+  @override
+  String get settings_chartPresets_editor_notFound =>
+      'Ez az előbeállítás már nem létezik.';
+
+  @override
+  String get settings_chartPresets_chart_edited => 'módosítva';
+
+  @override
+  String get settings_chartPresets_chart_rowTooltip => 'Diagram-előbeállítás';
+
+  @override
+  String get settings_chartPresets_chart_choosing =>
+      'Előbeállítás kiválasztása';
+
+  @override
+  String get settings_chartPresets_chart_saveCurrentView =>
+      'Jelenlegi nézet mentése';
+
+  @override
+  String get settings_chartPresets_chart_manage => 'Előbeállítások kezelése';
+
+  @override
+  String get settings_chartPresets_chart_saveAsNew => 'Új előbeállításként';
+
+  @override
+  String get settings_chartPresets_chart_saveReplace =>
+      'Előbeállítás felülírása';
 
   @override
   String get settings_appearance_metricColors => 'Metrikák színei';
@@ -53500,7 +53675,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Rombusz alakú rája, gyakori Kalifornia moszaterdeiben és homokos öbleiben.';
 
   @override
-  String get species_undulate_ray_name => 'Hullámos rája';
+  String get species_undulate_ray_name => 'Cifra rája';
 
   @override
   String get species_undulate_ray_desc =>
@@ -56024,7 +56199,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'A valaha élt legnagyobb állat, amellyel búvárok olykor a mély kék vízben találkoznak.';
 
   @override
-  String get species_sperm_whale_name => 'Ámbráscet';
+  String get species_sperm_whale_name => 'Nagy ámbráscet';
 
   @override
   String get species_sperm_whale_desc =>
@@ -56150,7 +56325,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nagy tengeri teknős, gyakran látható tengerifüvet legelni a trópusi vizekben.';
 
   @override
-  String get species_hawksbill_sea_turtle_name => 'Cserepesteknős';
+  String get species_hawksbill_sea_turtle_name => 'Közönséges cserepesteknős';
 
   @override
   String get species_hawksbill_sea_turtle_desc =>
@@ -57207,7 +57382,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Páncélos, tapadószájú harcsa magas hátúszóval és leopárdfoltokkal, fáról és szikláról kaparja le az algát.';
 
   @override
-  String get species_cardinal_tetra_name => 'Kardinálishal';
+  String get species_cardinal_tetra_name => 'Vörös neonhal';
 
   @override
   String get species_cardinal_tetra_desc =>

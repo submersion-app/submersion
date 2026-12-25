@@ -21,6 +21,7 @@ import 'package:submersion/features/transmitters/data/services/transmitter_auto_
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_fill_repository.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_passport_repository.dart';
 import 'package:submersion/features/cylinder_passports/data/services/csv_fill_importer.dart';
+import 'package:submersion/features/dive_import/data/services/uddf_course_instructors.dart';
 import 'package:submersion/features/dive_import/data/repositories/imported_file_repository.dart';
 import 'package:submersion/features/dive_import/data/services/imported_image.dart';
 import 'package:submersion/features/dive_import/data/services/imported_dive_start_repair.dart';
@@ -2682,6 +2683,13 @@ class UddfEntityImporter {
         instructorId: instructorId,
         instructorName: courseData['instructorName'] as String?,
         instructorNumber: courseData['instructorNumber'] as String?,
+        instructors: uddfCourseInstructors(
+          courseData,
+          courseId: newId,
+          buddyIdMapping: buddyIdMapping,
+          singleBuddyId: instructorId,
+          now: now,
+        ),
         location: courseData['location'] as String?,
         cost: asDoubleOrNull(courseData['cost']),
         costCurrency: courseData['costCurrency'] as String?,

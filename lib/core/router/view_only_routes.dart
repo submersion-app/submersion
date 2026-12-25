@@ -166,6 +166,8 @@ const viewOnlyOpenRoutes = <String>{
   '/planning/trim-calculator',
   '/planning/surface-interval',
   '/planning/no-fly',
+  // The same page, as a tap on the iOS widget opens it (issue #5255).
+  '/no-fly',
   '/planning/cns-otu',
   '/planning/unit-converter',
   '/planning/gps-logger',
@@ -273,6 +275,9 @@ const viewOnlyOpenRoutes = <String>{
   '/settings/visibility-scales',
   '/settings/equipment-default-view',
   '/settings/default-metrics',
+  // Chart presets (issue #5504): shown, with every row locked.
+  '/settings/chart-presets',
+  '/settings/chart-presets/:presetId',
   '/settings/metric-colors',
   '/settings/themes',
   '/settings/language',

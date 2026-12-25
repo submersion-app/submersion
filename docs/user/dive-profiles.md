@@ -61,9 +61,9 @@ grouped into sections:
 | **Events** | Event markers (see [Event markers](#event-markers)); **Computed events** adds the ones Submersion detected itself. |
 | **Heart Rate** | Beats per minute, when your computer recorded a heart-rate belt. |
 | **Consumption** | Your gas consumption normalised to the surface (SAC), derived from cylinder-pressure change. Always shown as pressure per minute (bar/min or psi/min). See [Glossary](glossary.md). |
-| **Buoyancy** | Your net buoyancy through the dive, from the same model as the Buoyancy card, drawn green while you are buoyant and magenta while you are heavy, with a dashed line at neutral. On a dive logged by two computers it is modelled on the computer the chart is showing. Offered when the dive has a cylinder or an exposure suit. Off by default; Settings > Appearance > Default Visible Metrics turns it on for every dive. |
-| **Avelo buoyancy**, **Gas remaining**, **RMV (computer)** | What a Shearwater computer in Avelo mode logged for the Avelo Dive System: its buoyancy figure (negative is heavy), the gas left in the Hydrotank as a percentage, and its own RMV, each in your units. Not calculated by the app; the buoyancy is the computer's, not the modelled Buoyancy line. Offered on a dive whose samples carry them. Off by default; Settings > Appearance > Default Visible Metrics turns each on for every dive. |
-| **Trim** | The angle a computer such as the Halcyon Symbios logged for its own tilt, in degrees: positive is head up, negative head down, 0 is flat (a dashed line while Trim is the right axis). On a wrist-worn computer it follows your forearm as well as your body. Not calculated by the app. Offered on a dive whose samples carry it; re-parse a Symbios dive downloaded before this to fill it in. Off by default; Settings > Appearance > Default Visible Metrics turns it on for every dive. |
+| **Buoyancy** | Your net buoyancy through the dive, from the same model as the Buoyancy card, drawn green while you are buoyant and magenta while you are heavy, with a dashed line at neutral. On a dive logged by two computers it is modelled on the computer the chart is showing. Offered when the dive has a cylinder or an exposure suit. Off by default; Settings > Appearance > Chart presets > Default turns it on for every dive. |
+| **Avelo buoyancy**, **Gas remaining**, **RMV (computer)** | What a Shearwater computer in Avelo mode logged for the Avelo Dive System: its buoyancy figure (negative is heavy), the gas left in the Hydrotank as a percentage, and its own RMV, each in your units. Not calculated by the app; the buoyancy is the computer's, not the modelled Buoyancy line. Offered on a dive whose samples carry them. Off by default; Settings > Appearance > Chart presets > Default turns each on for every dive. |
+| **Trim** | The angle a computer such as the Halcyon Symbios logged for its own tilt, in degrees: positive is head up, negative head down, 0 is flat (a dashed line while Trim is the right axis). On a wrist-worn computer it follows your forearm as well as your body. Not calculated by the app. Offered on a dive whose samples carry it; re-parse a Symbios dive downloaded before this to fill it in. Off by default; Settings > Appearance > Chart presets > Default turns it on for every dive. |
 | **Ascent Rate** | Colours the depth line by how fast you were ascending: green within limits, orange at the warning threshold, red past the critical threshold. See [Ascent-rate thresholds](#ascent-rate-thresholds) below. **Ascent Rate Line** draws the rate as its own curve instead. |
 | **Gases** | A thin **gas timeline** strip drawn between the plot and the time axis, coloured by the gas in use (air, nitrox, oxygen, trimix) across the dive. |
 
@@ -75,7 +75,7 @@ grouped into sections:
 | **Pressure Thresholds** | Markers where cylinder pressure crossed configured thresholds (for example, turn or reserve pressure). |
 | **Gas Switches** | Markers at each point where you switched to a different cylinder or gas. |
 | **Late gas switches** | Shades deco gas switches that came late or were missed. |
-| **Counterdiffusion** | Offered when helium is breathed or still held in the tissues, from an earlier dive too. **ICD** shades in orange where a tissue compartment already holds more inert gas than is breathed and still takes gas up noticeably: isobaric counterdiffusion. **All** also shades, faintly, every phase in which nitrogen and helium move in opposite directions, which is normal on a trimix deco. Dashed lines mark gas switches that break the rule of fifths (red) or come close to it (orange) while **Warn on ICD risk** (Settings > Decompression) is on. Off by default; Settings > Appearance > Default Visible Metrics turns it on for every dive. |
+| **Counterdiffusion** | Offered when helium is breathed or still held in the tissues, from an earlier dive too. **ICD** shades in orange where a tissue compartment already holds more inert gas than is breathed and still takes gas up noticeably: isobaric counterdiffusion. **All** also shades, faintly, every phase in which nitrogen and helium move in opposite directions, which is normal on a trimix deco. Dashed lines mark gas switches that break the rule of fifths (red) or come close to it (orange) while **Warn on ICD risk** (Settings > Decompression) is on. Off by default; Settings > Appearance > Chart presets > Default turns it on for every dive. |
 | **Photos** | Markers where photos and videos from the dive were taken. |
 
 ### Decompression section
@@ -119,6 +119,33 @@ defined in the [Glossary](glossary.md).
 > [!TIP]
 > You can set which overlays are visible by default for every dive under
 > [Settings](settings.md).
+
+### Chart presets
+
+A **chart preset** is a named set of every switch above, plus the metric on the
+right axis. The row at the top of the chart options names the preset in effect.
+Tap it to pick another, which loads at once.
+
+- **Default** is the set a dive opens with when no other preset applies. It
+  holds what the Default Visible Metrics page used to.
+- **Save current view**, in the same menu, saves what the chart shows now as a
+  new preset or over an existing one.
+- A preset can carry a rule, set under **Settings > Appearance > Chart
+  presets**: the dive mode (OC, CCR, SCR, Gauge), with or without helium, and
+  deco or no-deco dives. A dive opens with the first preset in the list whose
+  rule matches it, and with Default when none does. Drag the list to set the
+  order.
+
+A preset loads only when a dive calls for a different one than the dive before
+it. Between dives that call for the same preset, the lines you switched on or
+off stay as you left them, and so does a preset you picked by hand. **edited**
+beside the name means the chart no longer matches what the preset stores.
+
+A rule on deco needs the dive's deco verdict, the same one Insights uses. While
+it is worked out the chart draws the depth line alone, then loads the preset.
+
+Presets sync between your devices. The data sources (computer or calculated),
+the zoom mode and the metric colours are not part of a preset.
 
 ### Computer figures vs. calculated figures
 

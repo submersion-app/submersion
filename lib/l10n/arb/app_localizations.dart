@@ -10302,6 +10302,12 @@ abstract class AppLocalizations {
   /// **'Instructor: {name}'**
   String courses_card_instructor(Object name);
 
+  /// A course list row's first instructor and how many others taught the course
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor: {name} +{count}'**
+  String courses_card_instructorMore(Object name, int count);
+
   /// No description provided for @courses_card_started.
   ///
   /// In en, this message translates to:
@@ -10415,6 +10421,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Instructor Number'**
   String get courses_field_instructorNumber;
+
+  /// No description provided for @courses_section_instructors.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructors'**
+  String get courses_section_instructors;
+
+  /// No description provided for @courses_action_addInstructor.
+  ///
+  /// In en, this message translates to:
+  /// **'Add instructor'**
+  String get courses_action_addInstructor;
+
+  /// No description provided for @courses_action_removeInstructor.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove instructor'**
+  String get courses_action_removeInstructor;
+
+  /// No description provided for @courses_field_instructorRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get courses_field_instructorRole;
+
+  /// No description provided for @courses_instructorRole_instructor.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor'**
+  String get courses_instructorRole_instructor;
+
+  /// No description provided for @courses_instructorRole_assistantInstructor.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant instructor'**
+  String get courses_instructorRole_assistantInstructor;
+
+  /// No description provided for @courses_instructorRole_diveMaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Divemaster'**
+  String get courses_instructorRole_diveMaster;
 
   /// Hint under the Earned Certifications header in the course editor
   ///
@@ -42630,12 +42678,6 @@ abstract class AppLocalizations {
   /// **'Photo Markers'**
   String get settings_appearance_metric_photoMarkers;
 
-  /// No description provided for @settings_appearance_metricsEnabledCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} of {total} enabled'**
-  String settings_appearance_metricsEnabledCount(int count, int total);
-
   /// No description provided for @settings_appearance_pressureThresholdMarkers.
   ///
   /// In en, this message translates to:
@@ -42708,11 +42750,275 @@ abstract class AppLocalizations {
   /// **'Decompression Metrics'**
   String get settings_appearance_subsection_decompressionMetrics;
 
-  /// No description provided for @settings_appearance_subsection_defaultVisibleMetrics.
+  /// No description provided for @settings_chartPresets_title.
   ///
   /// In en, this message translates to:
-  /// **'Default Visible Metrics'**
-  String get settings_appearance_subsection_defaultVisibleMetrics;
+  /// **'Chart presets'**
+  String get settings_chartPresets_title;
+
+  /// No description provided for @settings_chartPresets_countNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Default only'**
+  String get settings_chartPresets_countNone;
+
+  /// No description provided for @settings_chartPresets_countSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default and {count} more'**
+  String settings_chartPresets_countSubtitle(int count);
+
+  /// No description provided for @settings_chartPresets_help.
+  ///
+  /// In en, this message translates to:
+  /// **'A dive opens with the first preset below whose rule matches it. Drag to change the order.'**
+  String get settings_chartPresets_help;
+
+  /// No description provided for @settings_chartPresets_helpViewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'A dive opens with the first preset below whose rule matches it.'**
+  String get settings_chartPresets_helpViewOnly;
+
+  /// No description provided for @settings_chartPresets_defaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get settings_chartPresets_defaultName;
+
+  /// No description provided for @settings_chartPresets_defaultSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Used when no rule matches'**
+  String get settings_chartPresets_defaultSubtitle;
+
+  /// No description provided for @settings_chartPresets_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add preset'**
+  String get settings_chartPresets_add;
+
+  /// No description provided for @settings_chartPresets_addDialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New preset'**
+  String get settings_chartPresets_addDialog_title;
+
+  /// No description provided for @settings_chartPresets_nameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get settings_chartPresets_nameLabel;
+
+  /// No description provided for @settings_chartPresets_nameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get settings_chartPresets_nameRequired;
+
+  /// No description provided for @settings_chartPresets_editTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit preset'**
+  String get settings_chartPresets_editTooltip;
+
+  /// No description provided for @settings_chartPresets_deleteTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete preset'**
+  String get settings_chartPresets_deleteTooltip;
+
+  /// No description provided for @settings_chartPresets_dragHandle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder {name}'**
+  String settings_chartPresets_dragHandle(String name);
+
+  /// No description provided for @settings_chartPresets_deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted'**
+  String settings_chartPresets_deleted(String name);
+
+  /// No description provided for @settings_chartPresets_shownCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown: {count}'**
+  String settings_chartPresets_shownCount(int count);
+
+  /// No description provided for @settings_chartPresets_listSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get settings_chartPresets_listSeparator;
+
+  /// No description provided for @settings_chartPresets_rule_byHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked by hand'**
+  String get settings_chartPresets_rule_byHand;
+
+  /// No description provided for @settings_chartPresets_rule_unreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule from a newer version'**
+  String get settings_chartPresets_rule_unreadable;
+
+  /// No description provided for @settings_chartPresets_mode_oc.
+  ///
+  /// In en, this message translates to:
+  /// **'OC'**
+  String get settings_chartPresets_mode_oc;
+
+  /// No description provided for @settings_chartPresets_mode_ccr.
+  ///
+  /// In en, this message translates to:
+  /// **'CCR'**
+  String get settings_chartPresets_mode_ccr;
+
+  /// No description provided for @settings_chartPresets_mode_scr.
+  ///
+  /// In en, this message translates to:
+  /// **'SCR'**
+  String get settings_chartPresets_mode_scr;
+
+  /// No description provided for @settings_chartPresets_mode_gauge.
+  ///
+  /// In en, this message translates to:
+  /// **'Gauge'**
+  String get settings_chartPresets_mode_gauge;
+
+  /// No description provided for @settings_chartPresets_condition_any.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get settings_chartPresets_condition_any;
+
+  /// No description provided for @settings_chartPresets_helium_with.
+  ///
+  /// In en, this message translates to:
+  /// **'With helium'**
+  String get settings_chartPresets_helium_with;
+
+  /// No description provided for @settings_chartPresets_helium_without.
+  ///
+  /// In en, this message translates to:
+  /// **'Without helium'**
+  String get settings_chartPresets_helium_without;
+
+  /// No description provided for @settings_chartPresets_deco_deco.
+  ///
+  /// In en, this message translates to:
+  /// **'Deco dives'**
+  String get settings_chartPresets_deco_deco;
+
+  /// No description provided for @settings_chartPresets_deco_noDeco.
+  ///
+  /// In en, this message translates to:
+  /// **'No-deco dives'**
+  String get settings_chartPresets_deco_noDeco;
+
+  /// No description provided for @settings_chartPresets_editor_useAutomatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Use automatically'**
+  String get settings_chartPresets_editor_useAutomatically;
+
+  /// No description provided for @settings_chartPresets_editor_helium.
+  ///
+  /// In en, this message translates to:
+  /// **'Helium'**
+  String get settings_chartPresets_editor_helium;
+
+  /// No description provided for @settings_chartPresets_editor_deco.
+  ///
+  /// In en, this message translates to:
+  /// **'Decompression'**
+  String get settings_chartPresets_editor_deco;
+
+  /// No description provided for @settings_chartPresets_editor_ruleNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Only used when you pick it on a chart.'**
+  String get settings_chartPresets_editor_ruleNone;
+
+  /// No description provided for @settings_chartPresets_editor_ruleSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens with dives that match: {conditions}.'**
+  String settings_chartPresets_editor_ruleSentence(String conditions);
+
+  /// No description provided for @settings_chartPresets_editor_ruleUnreadableNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This rule was set in a newer version of Submersion and cannot be shown here. Setting a rule here replaces it.'**
+  String get settings_chartPresets_editor_ruleUnreadableNotice;
+
+  /// No description provided for @settings_chartPresets_editor_duplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get settings_chartPresets_editor_duplicate;
+
+  /// No description provided for @settings_chartPresets_editor_copyName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} copy'**
+  String settings_chartPresets_editor_copyName(String name);
+
+  /// No description provided for @settings_chartPresets_editor_group_markers.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers and axis'**
+  String get settings_chartPresets_editor_group_markers;
+
+  /// No description provided for @settings_chartPresets_editor_notFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This preset no longer exists.'**
+  String get settings_chartPresets_editor_notFound;
+
+  /// No description provided for @settings_chartPresets_chart_edited.
+  ///
+  /// In en, this message translates to:
+  /// **'edited'**
+  String get settings_chartPresets_chart_edited;
+
+  /// No description provided for @settings_chartPresets_chart_rowTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart preset'**
+  String get settings_chartPresets_chart_rowTooltip;
+
+  /// No description provided for @settings_chartPresets_chart_choosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing preset'**
+  String get settings_chartPresets_chart_choosing;
+
+  /// No description provided for @settings_chartPresets_chart_saveCurrentView.
+  ///
+  /// In en, this message translates to:
+  /// **'Save current view'**
+  String get settings_chartPresets_chart_saveCurrentView;
+
+  /// No description provided for @settings_chartPresets_chart_manage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage presets'**
+  String get settings_chartPresets_chart_manage;
+
+  /// No description provided for @settings_chartPresets_chart_saveAsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'As a new preset'**
+  String get settings_chartPresets_chart_saveAsNew;
+
+  /// No description provided for @settings_chartPresets_chart_saveReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace a preset'**
+  String get settings_chartPresets_chart_saveReplace;
 
   /// No description provided for @settings_appearance_metricColors.
   ///

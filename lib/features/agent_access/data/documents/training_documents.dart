@@ -8,6 +8,7 @@ import 'package:submersion/features/certifications/domain/entities/currency_even
 import 'package:submersion/features/certifications/domain/entities/currency_pref.dart';
 import 'package:submersion/features/certifications/domain/entities/currency_rule.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/courses/domain/entities/course_requirement.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
 
@@ -146,14 +147,28 @@ Map<String, Object?> courseDocument(Course c) => {
   'agency': c.agency,
   'start_date': calendarDate(c.startDate),
   'completion_date': calendarDate(c.completionDate),
+  // The single-instructor copy of the first Instructor (issue #5728).
   'instructor_id': c.instructorId,
   'instructor_name': c.instructorName,
   'instructor_number': c.instructorNumber,
+  // Everyone who taught it, in order (issue #5728).
+  'instructors': [for (final e in c.instructors) courseInstructorDocument(e)],
   'certification_id': c.certificationId,
   'location': c.location,
   'cost': c.cost,
   'cost_currency': c.costCurrency,
   'notes': c.notes,
+};
+
+/// One person who taught a course (issue #5728).
+Map<String, Object?> courseInstructorDocument(CourseInstructor e) => {
+  'id': e.id,
+  'course_id': e.courseId,
+  'buddy_id': e.buddyId,
+  'name': e.name,
+  'number': e.number,
+  'role': e.role.name,
+  'sort_order': e.sortOrder,
 };
 
 Map<String, Object?> courseRequirementDocument(CourseRequirement r) => {

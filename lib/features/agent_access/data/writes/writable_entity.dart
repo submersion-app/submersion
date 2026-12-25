@@ -455,6 +455,13 @@ abstract class WritableEntry {
   /// names it in [ChildOf.field] when it is created, and stays on it.
   ChildOf? get parent => null;
 
+  /// The parent of each of [ids] that is a record of this entity though it
+  /// has no row in [table] yet, by id: the instructor a course written by an
+  /// older version names in its own columns. Its first change stores it
+  /// under that id. An id with no such record is left out.
+  Future<Map<String, String>> unstoredParents(Set<String> ids) async =>
+      const {};
+
   /// What an agent needs to know about writing this entity beyond its
   /// fields, for the tool description. Null when nothing.
   String? get note => null;

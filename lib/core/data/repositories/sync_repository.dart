@@ -141,6 +141,7 @@ class SyncRepository {
     'transmitters': (table: 'transmitters', pk: 'id'),
     'cylinderFills': (table: 'cylinder_fills', pk: 'id'),
     'connectionMaps': (table: 'connection_maps', pk: 'id'),
+    'chartPresets': (table: 'chart_presets', pk: 'id'),
     'savedQueries': (table: 'saved_queries', pk: 'id'),
     'rules': (table: 'rules', pk: 'id'),
     'ruleRuns': (table: 'rule_runs', pk: 'id'),
@@ -153,6 +154,7 @@ class SyncRepository {
     'speciesPractice': (table: 'species_practice', pk: 'id'),
     'tags': (table: 'tags', pk: 'id'),
     'courses': (table: 'courses', pk: 'id'),
+    'courseInstructors': (table: 'course_instructors', pk: 'id'),
     // HLC merge-root only: the courseRequirementDives junction is clockless
     // and rides the parent requirement's hlc (equipment_set_items pattern).
     'courseRequirements': (table: 'course_requirements', pk: 'id'),

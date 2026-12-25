@@ -4,6 +4,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/providers/root_overrides.dart';
 import 'package:submersion/core/services/log_file_service.dart';
 import 'package:submersion/core/services/window_fullscreen.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_data_retention.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
@@ -31,6 +32,10 @@ List<dynamic> popOutProviderOverrides({
     ...rootProviderOverrides(prefs: prefs, logFileService: logFileService),
     popOutLaunchProvider.overrideWithValue(launch),
     popOutChannelProvider.overrideWithValue(channel),
+    // The pop-out picks the chart preset its dive calls for and lists the
+    // presets, but writes nothing: no "Save current view", no "Manage
+    // presets" (issue #5504).
+    chartPresetSurfaceProvider.overrideWithValue(ChartPresetSurface.listOnly),
     // A pop-out opens no pop-outs of its own.
     popOutAvailableProvider.overrideWithValue(false),
     currentDiverIdProvider.overrideWith(

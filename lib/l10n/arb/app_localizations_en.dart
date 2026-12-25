@@ -6546,6 +6546,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String courses_card_instructorMore(Object name, int count) {
+    return 'Instructor: $name +$count';
+  }
+
+  @override
   String courses_card_started(Object date) {
     return 'Started $date';
   }
@@ -6610,6 +6615,28 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get courses_field_instructorNumber => 'Instructor Number';
+
+  @override
+  String get courses_section_instructors => 'Instructors';
+
+  @override
+  String get courses_action_addInstructor => 'Add instructor';
+
+  @override
+  String get courses_action_removeInstructor => 'Remove instructor';
+
+  @override
+  String get courses_field_instructorRole => 'Role';
+
+  @override
+  String get courses_instructorRole_instructor => 'Instructor';
+
+  @override
+  String get courses_instructorRole_assistantInstructor =>
+      'Assistant instructor';
+
+  @override
+  String get courses_instructorRole_diveMaster => 'Divemaster';
 
   @override
   String get courses_field_linkCertificationsHint =>
@@ -26857,11 +26884,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settings_appearance_metric_photoMarkers => 'Photo Markers';
 
   @override
-  String settings_appearance_metricsEnabledCount(int count, int total) {
-    return '$count of $total enabled';
-  }
-
-  @override
   String get settings_appearance_pressureThresholdMarkers =>
       'Pressure threshold markers';
 
@@ -26905,8 +26927,159 @@ class AppLocalizationsEn extends AppLocalizations {
       'Decompression Metrics';
 
   @override
-  String get settings_appearance_subsection_defaultVisibleMetrics =>
-      'Default Visible Metrics';
+  String get settings_chartPresets_title => 'Chart presets';
+
+  @override
+  String get settings_chartPresets_countNone => 'Default only';
+
+  @override
+  String settings_chartPresets_countSubtitle(int count) {
+    return 'Default and $count more';
+  }
+
+  @override
+  String get settings_chartPresets_help =>
+      'A dive opens with the first preset below whose rule matches it. Drag to change the order.';
+
+  @override
+  String get settings_chartPresets_helpViewOnly =>
+      'A dive opens with the first preset below whose rule matches it.';
+
+  @override
+  String get settings_chartPresets_defaultName => 'Default';
+
+  @override
+  String get settings_chartPresets_defaultSubtitle =>
+      'Used when no rule matches';
+
+  @override
+  String get settings_chartPresets_add => 'Add preset';
+
+  @override
+  String get settings_chartPresets_addDialog_title => 'New preset';
+
+  @override
+  String get settings_chartPresets_nameLabel => 'Name';
+
+  @override
+  String get settings_chartPresets_nameRequired => 'Enter a name';
+
+  @override
+  String get settings_chartPresets_editTooltip => 'Edit preset';
+
+  @override
+  String get settings_chartPresets_deleteTooltip => 'Delete preset';
+
+  @override
+  String settings_chartPresets_dragHandle(String name) {
+    return 'Reorder $name';
+  }
+
+  @override
+  String settings_chartPresets_deleted(String name) {
+    return '$name deleted';
+  }
+
+  @override
+  String settings_chartPresets_shownCount(int count) {
+    return 'Shown: $count';
+  }
+
+  @override
+  String get settings_chartPresets_listSeparator => ', ';
+
+  @override
+  String get settings_chartPresets_rule_byHand => 'Picked by hand';
+
+  @override
+  String get settings_chartPresets_rule_unreadable =>
+      'Rule from a newer version';
+
+  @override
+  String get settings_chartPresets_mode_oc => 'OC';
+
+  @override
+  String get settings_chartPresets_mode_ccr => 'CCR';
+
+  @override
+  String get settings_chartPresets_mode_scr => 'SCR';
+
+  @override
+  String get settings_chartPresets_mode_gauge => 'Gauge';
+
+  @override
+  String get settings_chartPresets_condition_any => 'Any';
+
+  @override
+  String get settings_chartPresets_helium_with => 'With helium';
+
+  @override
+  String get settings_chartPresets_helium_without => 'Without helium';
+
+  @override
+  String get settings_chartPresets_deco_deco => 'Deco dives';
+
+  @override
+  String get settings_chartPresets_deco_noDeco => 'No-deco dives';
+
+  @override
+  String get settings_chartPresets_editor_useAutomatically =>
+      'Use automatically';
+
+  @override
+  String get settings_chartPresets_editor_helium => 'Helium';
+
+  @override
+  String get settings_chartPresets_editor_deco => 'Decompression';
+
+  @override
+  String get settings_chartPresets_editor_ruleNone =>
+      'Only used when you pick it on a chart.';
+
+  @override
+  String settings_chartPresets_editor_ruleSentence(String conditions) {
+    return 'Opens with dives that match: $conditions.';
+  }
+
+  @override
+  String get settings_chartPresets_editor_ruleUnreadableNotice =>
+      'This rule was set in a newer version of Submersion and cannot be shown here. Setting a rule here replaces it.';
+
+  @override
+  String get settings_chartPresets_editor_duplicate => 'Duplicate';
+
+  @override
+  String settings_chartPresets_editor_copyName(String name) {
+    return '$name copy';
+  }
+
+  @override
+  String get settings_chartPresets_editor_group_markers => 'Markers and axis';
+
+  @override
+  String get settings_chartPresets_editor_notFound =>
+      'This preset no longer exists.';
+
+  @override
+  String get settings_chartPresets_chart_edited => 'edited';
+
+  @override
+  String get settings_chartPresets_chart_rowTooltip => 'Chart preset';
+
+  @override
+  String get settings_chartPresets_chart_choosing => 'Choosing preset';
+
+  @override
+  String get settings_chartPresets_chart_saveCurrentView => 'Save current view';
+
+  @override
+  String get settings_chartPresets_chart_manage => 'Manage presets';
+
+  @override
+  String get settings_chartPresets_chart_saveAsNew => 'As a new preset';
+
+  @override
+  String get settings_chartPresets_chart_saveReplace => 'Replace a preset';
 
   @override
   String get settings_appearance_metricColors => 'Metric Colors';
