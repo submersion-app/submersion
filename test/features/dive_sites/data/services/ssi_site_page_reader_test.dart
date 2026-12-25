@@ -1,0 +1,189 @@
+import 'dart:convert';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/features/dive_sites/data/services/ssi_site_page_reader.dart';
+import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/services/ssi_site_reference.dart';
+
+const _id = '107845';
+const _pageUrl =
+    'https://www.scubago.com/en/explore/divesite/laje-dois-irmos-107845';
+
+/// The block SSI served for the site on 2026-12-25, its description cut.
+const _real =
+    '{"@type":"Place","@id":"https://www.scubago.com/explore/divesite/laje-dois-irmos-107845","name":"Laje Dois Irmãos","url":"https://www.scubago.com/en/explore/divesite/laje-dois-irmos-107845","geo":{"@type":"GeoCoordinates","latitude":-3.8481,"longitude":-32.4408},"description":"A point much visited by accredited divers.","image":"https://cdn.divessi.com/cached/divesites/10/78/45/images/x.png/800.jpg","containedInPlace":{"@type":"Place","name":"Fernando de Noronha","url":"https://www.scubago.com/en/explore/destination/fernando-de-noronha-9749789"},"@context":"https://schema.org"}';
+
+String _script(String body) =>
+    '<script type="application/ld+json">$body</script>';
+
+String _page(String jsonLd) =>
+    '<html><head>${_script(jsonLd)}</head><body></body></html>';
+
+/// The real place with [changes] laid over it; a null value drops the key.
+Map<String, Object?> _place([Map<String, Object?> changes = const {}]) {
+  final place = jsonDecode(_real) as Map<String, Object?>;
+  for (final MapEntry(:key, :value) in changes.entries) {
+    if (value == null) {
+      place.remove(key);
+    } else {
+      place[key] = value;
+    }
+  }
+  return place;
+}
+
+String _pageOf(Object? json) => _page(jsonEncode(json));
+
+/// Reading a dive site from its page on SSI's locator (issue #5659).
+void main() {
+  test('reads the name, the position and the address of a real page', () {
+    final site = readSsiSitePage(_page(_real), id: _id)!;
+
+    expect(site.id, _id);
+    expect(site.name, 'Laje Dois Irmãos');
+    expect(site.location, const GeoPoint(-3.8481, -32.4408));
+    expect(site.pageUrl, Uri.parse(_pageUrl));
+  });
+
+  group('finds the place', () {
+    const breadcrumbs = {'@type': 'BreadcrumbList', 'name': 'Brazil'};
+
+    test('in a list', () {
+      final site = readSsiSitePage(_pageOf([breadcrumbs, _place()]), id: _id);
+      expect(site?.name, 'Laje Dois Irmãos');
+    });
+
+    test('in a graph', () {
+      final site = readSsiSitePage(
+        _pageOf({
+          '@context': 'https://schema.org',
+          '@graph': [breadcrumbs, _place()],
+        }),
+        id: _id,
+      );
+      expect(site?.name, 'Laje Dois Irmãos');
+    });
+
+    test('among several types', () {
+      final site = readSsiSitePage(
+        _pageOf(
+          _place({
+            '@type': ['Place', 'TouristAttraction'],
+          }),
+        ),
+        id: _id,
+      );
+      expect(site?.name, 'Laje Dois Irmãos');
+    });
+
+    test('after a block that is not JSON', () {
+      final html = '<html>${_script('window.x = 1;')}${_script(_real)}</html>';
+      expect(readSsiSitePage(html, id: _id)?.name, 'Laje Dois Irmãos');
+    });
+
+    test('whatever the case and quotes of the script tag', () {
+      final html = "<SCRIPT defer TYPE='application/ld+json'>$_real</SCRIPT>";
+      expect(readSsiSitePage(html, id: _id)?.name, 'Laje Dois Irmãos');
+    });
+  });
+
+  group('the position', () {
+    GeoPoint? locationOf(Object? geo) =>
+        readSsiSitePage(_pageOf(_place({'geo': geo})), id: _id)!.location;
+
+    test('is read from text', () {
+      expect(
+        locationOf({'latitude': '-3.8481', 'longitude': '-32.4408'}),
+        const GeoPoint(-3.8481, -32.4408),
+      );
+    });
+
+    test('is none, with the name kept, when the page gives none', () {
+      final site = readSsiSitePage(_pageOf(_place({'geo': null})), id: _id)!;
+      expect(site.location, isNull);
+      expect(site.name, 'Laje Dois Irmãos');
+    });
+
+    test('is none when out of range', () {
+      expect(locationOf({'latitude': 91, 'longitude': 10}), isNull);
+      expect(locationOf({'latitude': 10, 'longitude': -181}), isNull);
+    });
+
+    test('is none with only half of it', () {
+      expect(locationOf({'latitude': 10}), isNull);
+      expect(locationOf({'longitude': 10}), isNull);
+    });
+
+    test('is none at 0, 0, which stands for unknown', () {
+      expect(locationOf({'latitude': 0, 'longitude': 0}), isNull);
+      expect(locationOf({'latitude': '0.0', 'longitude': '0'}), isNull);
+    });
+
+    test('is none when it is not a number', () {
+      expect(locationOf({'latitude': 'north', 'longitude': 10}), isNull);
+      expect(locationOf('somewhere'), isNull);
+    });
+  });
+
+  group('the name', () {
+    String? nameOf(Object? name) =>
+        readSsiSitePage(_pageOf(_place({'name': name})), id: _id)!.name;
+
+    test('reads as the diver would read it', () {
+      expect(nameOf(' Tom &amp; Jerry&#39;s  Reef '), "Tom & Jerry's Reef");
+      expect(nameOf('Caf&#xE9; &quot;Wall&quot; &lt;2&gt;'), 'Café "Wall" <2>');
+    });
+
+    test('is none when blank or not text', () {
+      expect(nameOf('   '), isNull);
+      expect(nameOf(42), isNull);
+    });
+  });
+
+  group('the address', () {
+    Uri pageUrlOf(Object? url) => readSsiSitePage(
+      _pageOf(_place({'url': url, '@id': null})),
+      id: _id,
+    )!.pageUrl;
+
+    test('is the one the app asks when the page names none', () {
+      expect(pageUrlOf(null), ssiSitePageUrl(_id));
+    });
+
+    test('is the one the app asks when the page names another host', () {
+      expect(pageUrlOf('https://example.org/x-107845'), ssiSitePageUrl(_id));
+    });
+  });
+
+  group('is unreadable', () {
+    test('with neither a name nor a position', () {
+      final html = _pageOf(_place({'name': null, 'geo': null}));
+      expect(readSsiSitePage(html, id: _id), isNull);
+    });
+
+    test('when the page is about another site', () {
+      const other =
+          'https://www.scubago.com/en/explore/divesite/twins-koh-tao-64407';
+      final html = _pageOf(_place({'url': other, '@id': other}));
+      expect(readSsiSitePage(html, id: _id), isNull);
+    });
+
+    test('when the place is a destination', () {
+      const destination =
+          'https://www.scubago.com/en/explore/destination/fernando-de-noronha-9749789';
+      final html = _pageOf(_place({'url': destination, '@id': null}));
+      expect(readSsiSitePage(html, id: _id), isNull);
+    });
+
+    test('when the place is not a Place', () {
+      final html = _pageOf(_place({'@type': 'WebPage'}));
+      expect(readSsiSitePage(html, id: _id), isNull);
+    });
+
+    test('with no block, or no page', () {
+      expect(readSsiSitePage('<html><body>404</body></html>', id: _id), isNull);
+      expect(readSsiSitePage('', id: _id), isNull);
+    });
+  });
+}
