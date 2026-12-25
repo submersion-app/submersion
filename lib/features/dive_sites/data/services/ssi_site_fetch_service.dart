@@ -1,0 +1,147 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+import 'package:submersion/core/services/location_service.dart';
+import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/features/dive_sites/data/services/ssi_site_page_reader.dart';
+import 'package:submersion/features/dive_sites/domain/entities/ssi_dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/services/ssi_site_reference.dart';
+
+/// What asking SSI's locator for a site came back with. The three are kept
+/// apart so a read that failed is never told to the diver as a site that
+/// does not exist.
+sealed class SsiSiteFetch {
+  const SsiSiteFetch();
+}
+
+/// The locator answered with the site's page, and it could be read.
+class SsiSiteFound extends SsiSiteFetch {
+  const SsiSiteFound(this.site);
+
+  final SsiDiveSite site;
+}
+
+/// The locator has no site with that number.
+class SsiSiteNotFound extends SsiSiteFetch {
+  const SsiSiteNotFound();
+}
+
+/// The locator refused, took too long, could not be reached, sent the
+/// request somewhere else, or answered with a page that could not be read.
+class SsiSiteFetchFailed extends SsiSiteFetch {
+  const SsiSiteFetchFailed();
+}
+
+/// Fetches one dive site's public page from SSI's dive site locator,
+/// scubago.com (issue #5659), which has no API.
+///
+/// It asks only the address [ssiSitePageUrl] builds, once per call, naming
+/// the app as every other lookup does. Redirects are followed by hand, so
+/// that none leads off the locator.
+class SsiSiteFetchService {
+  SsiSiteFetchService({
+    required http.Client client,
+    Duration timeout = const Duration(seconds: 10),
+  }) : _client = client,
+       _timeout = timeout;
+
+  static final _log = LoggerService.forClass(SsiSiteFetchService);
+
+  /// The locator sends a bare host to `www` and may one day send a number
+  /// to its full address; more than that is a loop.
+  static const _maxRedirects = 3;
+  static const _redirectStatuses = {301, 302, 303, 307, 308};
+
+  final http.Client _client;
+
+  /// How long one request may take, its answer read.
+  final Duration _timeout;
+
+  /// The site numbered [id] on the locator.
+  Future<SsiSiteFetch> fetch(String id) async {
+    try {
+      var url = ssiSitePageUrl(id);
+      for (var hops = 0; ; hops++) {
+        final response = await _get(url);
+        final status = response.statusCode;
+        if (status == 404 || status == 410) return const SsiSiteNotFound();
+        if (_redirectStatuses.contains(status)) {
+          final target = _targetOf(response, from: url);
+          // The locator's own word for a number it does not know.
+          if (_isNotFoundPage(target)) return const SsiSiteNotFound();
+          if (hops == _maxRedirects) throw const _Misdirected();
+          url = target;
+          continue;
+        }
+        if (status != 200) throw _Refused(status);
+        final site = readSsiSitePage(
+          utf8.decode(response.bodyBytes, allowMalformed: true),
+          id: id,
+        );
+        if (site == null) throw const FormatException('No place on the page');
+        return SsiSiteFound(site);
+      }
+    } on Exception catch (e, stackTrace) {
+      _log.warning(
+        'SSI dive site read failed: ${_reasonOf(e)}',
+        stackTrace: stackTrace,
+      );
+      return const SsiSiteFetchFailed();
+    }
+  }
+
+  Future<http.Response> _get(Uri url) {
+    final request = http.Request('GET', url)
+      ..followRedirects = false
+      ..headers['User-Agent'] = LocationService.userAgent;
+    return _client
+        .send(request)
+        .then(http.Response.fromStream)
+        .timeout(_timeout);
+  }
+
+  /// Where [response] sends the request, which must still be the locator.
+  static Uri _targetOf(http.Response response, {required Uri from}) {
+    final location = response.headers['location']?.trim() ?? '';
+    if (location.isEmpty) throw const _Misdirected();
+    final Uri target;
+    try {
+      target = from.resolve(location);
+    } on FormatException {
+      throw const _Misdirected();
+    }
+    if (!isSsiHost(target)) throw const _Misdirected();
+    return target;
+  }
+
+  static bool _isNotFoundPage(Uri url) {
+    final segments = url.pathSegments.where((segment) => segment.isNotEmpty);
+    return segments.isNotEmpty && segments.last == '404';
+  }
+
+  /// Why a read failed, for the log. The exception itself is not logged: it
+  /// can quote the request's address or the answer, and with them the site
+  /// the diver asked for, in a file attached to public bug reports.
+  static String _reasonOf(Exception e) => switch (e) {
+    _Refused(:final status) => 'status $status',
+    _Misdirected() => 'redirect not followed',
+    TimeoutException() => 'no answer in time',
+    FormatException() => 'unreadable page',
+    http.ClientException() => 'no connection',
+    _ => '${e.runtimeType}',
+  };
+}
+
+/// An answer other than 200, a redirect, or "no such site".
+class _Refused implements Exception {
+  const _Refused(this.status);
+
+  final int status;
+}
+
+/// A redirect with no address, off the locator, or one too many.
+class _Misdirected implements Exception {
+  const _Misdirected();
+}
