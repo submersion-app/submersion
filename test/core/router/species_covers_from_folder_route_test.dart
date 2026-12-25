@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,9 +29,10 @@ void main() {
         },
       ),
     );
-    final route =
-        router.configuration.findMatch(Uri.parse(location)).last.route
-            as GoRoute;
+    final route = router.configuration
+        .findMatch(Uri.parse(location))
+        .last
+        .route;
     final state = GoRouterState(
       router.configuration,
       uri: Uri.parse(location),
