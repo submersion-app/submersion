@@ -9462,6 +9462,17 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'Se omiten $count elementos que no son tuyos.',
+      one: 'Se omite 1 elemento que no es tuyo.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'Nombre del conjunto';
 
   @override
@@ -15882,7 +15893,7 @@ class AppLocalizationsEs extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'De repuesto';
 
   @override
-  String get enum_equipmentStatus_rental => 'De alquiler';
+  String get enum_equipmentStatus_rental => 'No es mío';
 
   @override
   String get enum_equipmentStatus_wanted => 'Deseado';
@@ -17255,6 +17266,11 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String gearPassport_scan_notOwned(String name) {
+    return '$name tiene el estado No es mío';
+  }
+
+  @override
   String gearPassport_scan_retired(String name) {
     return '$name tiene el estado Retirado';
   }
@@ -17966,6 +17982,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get equipment_detail_markPurchased => 'Marcar como comprado';
 
   @override
+  String get equipment_detail_ownItNow => 'Ahora es mío';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return 'De $name';
+  }
+
+  @override
+  String get equipment_notOwned_addTitle => 'Añadir equipo que no es tuyo';
+
+  @override
+  String get equipment_notOwned_addToDive => 'Añadir a la inmersión';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'No se pudo añadir el equipo. Inténtalo de nuevo.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'Por favor elige un tipo';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'Número de serie';
 
   @override
@@ -18589,7 +18626,14 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'Equipo con el que buceas pero que no es tuyo. No tiene intervalos de mantenimiento, ubicación ni datos de compra.';
+      'No tiene intervalos de mantenimiento, ubicación ni datos de compra.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'Mantener con mi equipo';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'En tu lista de equipo, conjuntos y viajes. Si está desactivado, solo se ofrece al registrar una inmersión.';
 
   @override
   String get equipment_edit_tagsLabel => 'Etiquetas';
@@ -48043,6 +48087,9 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => 'Fin de la propiedad';
+
+  @override
+  String get attrLabel_borrowed_from => 'De';
 
   @override
   String get attrLabel_rechargeable => 'Recargable';

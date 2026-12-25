@@ -8979,6 +8979,17 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 件不属于您的装备不会包含在内。',
+      one: '1 件不属于您的装备不会包含在内。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => '套装名称';
 
   @override
@@ -15099,7 +15110,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get enum_equipmentStatus_spare => '备用';
 
   @override
-  String get enum_equipmentStatus_rental => '租用';
+  String get enum_equipmentStatus_rental => '非自有';
 
   @override
   String get enum_equipmentStatus_wanted => '想要';
@@ -16418,6 +16429,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String gearPassport_scan_notOwned(String name) {
+    return '$name 的状态为非自有';
+  }
+
+  @override
   String gearPassport_scan_retired(String name) {
     return '$name 的状态为已退役';
   }
@@ -17122,6 +17138,26 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_detail_markPurchased => '标记为已购买';
 
   @override
+  String get equipment_detail_ownItNow => '现在归我了';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return '来自 $name';
+  }
+
+  @override
+  String get equipment_notOwned_addTitle => '添加不属于您的装备';
+
+  @override
+  String get equipment_notOwned_addToDive => '添加到潜水';
+
+  @override
+  String get equipment_notOwned_addFailed => '无法添加装备。请重试。';
+
+  @override
+  String get equipment_notOwned_typeValidation => '请选择类型';
+
+  @override
   String get equipment_detail_serialNumberLabel => '序列编号';
 
   @override
@@ -17710,8 +17746,14 @@ class AppLocalizationsZh extends AppLocalizations {
   String get equipment_edit_statusLabel => '状态';
 
   @override
-  String get equipment_edit_statusRentalHelper =>
-      '你潜水时使用但不属于你的装备。它没有维护倒计时、位置和购买信息。';
+  String get equipment_edit_statusRentalHelper => '它没有维护倒计时、位置和购买信息。';
+
+  @override
+  String get equipment_edit_keepWithMyGear => '与我的装备放在一起';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      '显示在你的装备列表、套装和旅行中。关闭后，仅在记录潜水时提供。';
 
   @override
   String get equipment_edit_tagsLabel => '标签';
@@ -45090,6 +45132,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => '不再拥有日期';
+
+  @override
+  String get attrLabel_borrowed_from => '来自';
 
   @override
   String get attrLabel_rechargeable => '可充电';

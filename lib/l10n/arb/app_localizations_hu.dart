@@ -9437,6 +9437,17 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count nem saját tárgy kimarad.',
+      one: '1 nem saját tárgy kimarad.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'Készlet neve';
 
   @override
@@ -15849,7 +15860,7 @@ class AppLocalizationsHu extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Tartalék';
 
   @override
-  String get enum_equipmentStatus_rental => 'Bérelt';
+  String get enum_equipmentStatus_rental => 'Nem saját';
 
   @override
   String get enum_equipmentStatus_wanted => 'Kívánt';
@@ -17209,6 +17220,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String gearPassport_scan_notOwned(String name) {
+    return '$name állapota: Nem saját';
+  }
+
+  @override
   String gearPassport_scan_retired(String name) {
     return '$name állapota: Kivonva';
   }
@@ -17921,6 +17937,27 @@ class AppLocalizationsHu extends AppLocalizations {
   String get equipment_detail_markPurchased => 'Megjelölés megvásároltként';
 
   @override
+  String get equipment_detail_ownItNow => 'Már az enyém';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return 'Innen: $name';
+  }
+
+  @override
+  String get equipment_notOwned_addTitle => 'Nem saját felszerelés hozzáadása';
+
+  @override
+  String get equipment_notOwned_addToDive => 'Hozzáadás a merüléshez';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'A felszerelést nem sikerült hozzáadni. Próbálja újra.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'Kérem válasszon típust';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'Sorozatszám';
 
   @override
@@ -18533,7 +18570,14 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'Felszerelés, amellyel merülsz, de nem a tiéd. Nincs szervizintervalluma, helye és vásárlási adata.';
+      'Nincs szervizintervalluma, helye és vásárlási adata.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'Tartás a felszerelésemmel';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'A felszereléslistádban, a csoportokban és az utaknál. Kikapcsolva csak merülés naplózásakor jelenik meg.';
 
   @override
   String get equipment_edit_tagsLabel => 'Címkék';
@@ -47735,6 +47779,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => 'Birtoklás vége';
+
+  @override
+  String get attrLabel_borrowed_from => 'Honnan';
 
   @override
   String get attrLabel_rechargeable => 'Újratölthető';

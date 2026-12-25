@@ -279,12 +279,17 @@ enum EquipmentStatus {
   /// like active gear; only the dive gear pickers leave it out.
   spare('Spare'),
 
-  /// Gear the diver dives but does not own: rented or borrowed (#5838). It
-  /// stays in the kit, so the dive gear pickers and gear sets offer it, but
-  /// it is out of every surface that maintains gear or accounts for owning
-  /// it: service clocks and reminders, location, purchase and value, the
-  /// ownership reports and condition findings.
-  rental('Rental'),
+  /// Gear the diver dives but does not own: rented, borrowed or tried
+  /// (#5838, #3326). Its isActive says whether they keep it with their own
+  /// gear: on, the gear list, pickers, sets and trips offer it; off, only the
+  /// dive's own pickers do. Either way it counts on the dives it was on, and
+  /// is out of every surface that maintains gear or accounts for owning it:
+  /// service clocks and reminders, location, purchase and value, the
+  /// ownership reports and condition findings. "I own it now" turns it into
+  /// active gear.
+  ///
+  /// The name is what is stored and synced, so it stays `rental`.
+  rental('Not Owned'),
   needsService('Needs Service'),
   inService('In Service'),
   retired('Retired'),

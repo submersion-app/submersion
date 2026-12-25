@@ -67,6 +67,7 @@ String attributeLabel(AppLocalizations l10n, String key) => switch (key) {
   'cell_slot' => l10n.attrLabel_cell_slot,
   'installed_date' => l10n.attrLabel_installed_date,
   'ownership_end_date' => l10n.attrLabel_ownership_end_date,
+  'borrowed_from' => l10n.attrLabel_borrowed_from,
   'rechargeable' => l10n.attrLabel_rechargeable,
   'fill_capacity' => l10n.attrLabel_fill_capacity,
   'fill_gas_kind' => l10n.attrLabel_fill_gas_kind,

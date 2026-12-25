@@ -9326,6 +9326,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count items you don\'t own are left out.',
+      one: '1 item you don\'t own is left out.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'Set Name';
 
   @override
@@ -15661,7 +15672,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Spare';
 
   @override
-  String get enum_equipmentStatus_rental => 'Rental';
+  String get enum_equipmentStatus_rental => 'Not owned';
 
   @override
   String get enum_equipmentStatus_wanted => 'Wanted';
@@ -17012,6 +17023,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String gearPassport_scan_notOwned(String name) {
+    return '$name is marked Not owned';
+  }
+
+  @override
   String gearPassport_scan_retired(String name) {
     return '$name is marked Retired';
   }
@@ -17723,6 +17739,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get equipment_detail_markPurchased => 'Mark as purchased';
 
   @override
+  String get equipment_detail_ownItNow => 'I own it now';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return 'From $name';
+  }
+
+  @override
+  String get equipment_notOwned_addTitle => 'Add gear you don\'t own';
+
+  @override
+  String get equipment_notOwned_addToDive => 'Add to dive';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'Could not add the gear. Try again.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'Please choose a type';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'Serial Number';
 
   @override
@@ -18341,7 +18378,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'Gear you dive but don\'t own. It has no service clocks, location or purchase details.';
+      'It has no service clocks, location or purchase details.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'Keep with my gear';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'In your gear list, sets and trips. When off, it is only offered when you log a dive.';
 
   @override
   String get equipment_edit_tagsLabel => 'Tags';
@@ -47236,6 +47280,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => 'Ownership ended';
+
+  @override
+  String get attrLabel_borrowed_from => 'From';
 
   @override
   String get attrLabel_rechargeable => 'Rechargeable';

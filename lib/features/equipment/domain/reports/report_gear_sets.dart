@@ -26,14 +26,11 @@ bool _isHeld(EquipmentItem item) =>
 /// a fill card needs none.
 bool isServiceable(EquipmentItem item) => _isHeld(item) && !item.isFillCard;
 
-/// Cost of ownership: sold and retired gear still cost that money, and
-/// wishlist gear never did. Nor did a rental, which was never bought. A fill
+/// Cost of ownership: sold and retired gear still cost that money, and gear
+/// that is not the diver's (wanted, rented, or only used) never did. A fill
 /// card is gas: its price counts in dive spending instead.
 bool isEverOwned(EquipmentItem item, String? diverId) =>
-    isOwnedByDiver(item, diverId) &&
-    !item.isWanted &&
-    !item.isRental &&
-    !item.isFillCard;
+    isOwnedByDiver(item, diverId) && item.isOwnGear && !item.isFillCard;
 
 /// Idle gear: a spare is meant to sit on the shelf, and a fill card is never
 /// dived.
@@ -168,7 +165,8 @@ Set<String> withInstalledParts(
 /// The gear a service report covers for [rootIds]: each root whatever its
 /// status, so a past trip keeps what has been retired since, plus the parts
 /// still in service. A retired part has been replaced, and its clock would
-/// print as overdue on gear it is no longer part of. Wishlist gear never counts.
+/// print as overdue on gear it is no longer part of. Gear that is not the
+/// diver's never counts.
 List<EquipmentItem> gearWithParts(
   Set<String> rootIds,
   List<EquipmentItem> all,
@@ -179,7 +177,7 @@ List<EquipmentItem> gearWithParts(
   };
   return [
     for (final item in all)
-      if (!item.isWanted &&
+      if (item.isOwnGear &&
           (rootIds.contains(item.id) ||
               (fitted.contains(item.id) && isServiceable(item))))
         item,

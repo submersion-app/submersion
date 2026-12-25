@@ -14685,6 +14685,12 @@ abstract class AppLocalizations {
   /// **'Error creating set: {error}'**
   String diveLog_edit_saveAsSetDialog_error(Object error);
 
+  /// No description provided for @diveLog_edit_saveAsSetDialog_leftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 item you don\'t own is left out.} other{{count} items you don\'t own are left out.}}'**
+  String diveLog_edit_saveAsSetDialog_leftOut(int count);
+
   /// No description provided for @diveLog_edit_saveAsSetDialog_setName.
   ///
   /// In en, this message translates to:
@@ -24921,10 +24927,10 @@ abstract class AppLocalizations {
   /// **'Spare'**
   String get enum_equipmentStatus_spare;
 
-  /// No description provided for @enum_equipmentStatus_rental.
+  /// Status of gear the diver used but does not own: rented, borrowed or tried. Also the title of its section in the dive gear picker.
   ///
   /// In en, this message translates to:
-  /// **'Rental'**
+  /// **'Not owned'**
   String get enum_equipmentStatus_rental;
 
   /// No description provided for @enum_equipmentStatus_wanted.
@@ -27285,6 +27291,12 @@ abstract class AppLocalizations {
   /// **'{name} is marked Wanted'**
   String gearPassport_scan_wishlist(String name);
 
+  /// Said when a scanned item has the Not owned status, so it is not in the diver's kit.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} is marked Not owned'**
+  String gearPassport_scan_notOwned(String name);
+
   /// Said when a scanned item is retired (or switched inactive, which the app shows as Retired), so it is not added to a dive or trip.
   ///
   /// In en, this message translates to:
@@ -28449,6 +28461,42 @@ abstract class AppLocalizations {
   /// **'Mark as purchased'**
   String get equipment_detail_markPurchased;
 
+  /// Button on an item marked Not owned: the diver now owns it, so it joins their gear as Active.
+  ///
+  /// In en, this message translates to:
+  /// **'I own it now'**
+  String get equipment_detail_ownItNow;
+
+  /// Line under gear the diver does not own, naming where it was rented, borrowed or tried from.
+  ///
+  /// In en, this message translates to:
+  /// **'From {name}'**
+  String equipment_notOwned_from(String name);
+
+  /// Row at the top of a dive's gear picker, and the title of the sheet it opens: record gear the diver rented, borrowed or tried on this dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Add gear you don\'t own'**
+  String get equipment_notOwned_addTitle;
+
+  /// Button of the sheet for gear the diver does not own: saves it and puts it on the dive.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to dive'**
+  String get equipment_notOwned_addToDive;
+
+  /// Shown in the sheet when saving gear the diver does not own failed. The sheet keeps what was typed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not add the gear. Try again.'**
+  String get equipment_notOwned_addFailed;
+
+  /// Error under the type field of the sheet for gear the diver does not own, when no type was picked.
+  ///
+  /// In en, this message translates to:
+  /// **'Please choose a type'**
+  String get equipment_notOwned_typeValidation;
+
   /// No description provided for @equipment_detail_serialNumberLabel.
   ///
   /// In en, this message translates to:
@@ -29340,11 +29388,23 @@ abstract class AppLocalizations {
   /// **'Status'**
   String get equipment_edit_statusLabel;
 
-  /// Gear editor: helper text under the Status field while Rental is selected
+  /// Gear editor: helper text under the Status field while Not owned is selected
   ///
   /// In en, this message translates to:
-  /// **'Gear you dive but don\'t own. It has no service clocks, location or purchase details.'**
+  /// **'It has no service clocks, location or purchase details.'**
   String get equipment_edit_statusRentalHelper;
+
+  /// Gear editor: switch on an item the diver does not own. On, the item is listed with their own gear.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep with my gear'**
+  String get equipment_edit_keepWithMyGear;
+
+  /// Gear editor: caption of the Keep with my gear switch
+  ///
+  /// In en, this message translates to:
+  /// **'In your gear list, sets and trips. When off, it is only offered when you log a dive.'**
+  String get equipment_edit_keepWithMyGear_caption;
 
   /// No description provided for @equipment_edit_tagsLabel.
   ///
@@ -74508,6 +74568,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Ownership ended'**
   String get attrLabel_ownership_end_date;
+
+  /// Label of the field and row saying where gear the diver does not own came from: the dive center, friend or test event it was rented, borrowed or tried from.
+  ///
+  /// In en, this message translates to:
+  /// **'From'**
+  String get attrLabel_borrowed_from;
 
   /// No description provided for @attrLabel_rechargeable.
   ///

@@ -48,20 +48,27 @@ EquipmentEndLabels equipmentEndLabels(
       : null;
   // The rollup (issue #1487): a due part lights its assembly, and the
   // badge names the part. An ok rollup is no badge, as before.
-  final rollup = ref
-      .watch(
-        rollupInstalledParts
-            ? equipmentAssemblyRollupClockProvider
-            : equipmentRollupClockProvider,
-      )
-      .value?[item.id];
+  // Gear the diver does not own (#3326) is not theirs to look after, so
+  // nothing outranks its status in the slot, not even a finding left from
+  // when the item was thought owned.
+  final rollup = item.isRental
+      ? null
+      : ref
+            .watch(
+              rollupInstalledParts
+                  ? equipmentAssemblyRollupClockProvider
+                  : equipmentRollupClockProvider,
+            )
+            .value?[item.id];
   final dueClock =
       rollup == null || rollup.status.severity == ServiceClockSeverity.ok
       ? null
       : rollup;
   // A condition finding competes with the clock for the one badge slot
   // (condition phase 4b); a significant finding lights the avatar too.
-  final shownFinding = ref.watch(conditionBadgeProvider).value?[item.id];
+  final shownFinding = item.isRental
+      ? null
+      : ref.watch(conditionBadgeProvider).value?[item.id];
   final source = pickBadgeSource(
     clockSeverity: dueClock?.status.severity,
     finding: shownFinding,
@@ -71,7 +78,7 @@ EquipmentEndLabels equipmentEndLabels(
       : dueClock?.status.severity == ServiceClockSeverity.overdue;
   final worstClock = source == BadgeSource.finding ? null : dueClock;
   final finding = source == BadgeSource.finding ? shownFinding : null;
-  final firmwareUpdate = hasFirmwareUpdate(ref, item.id);
+  final firmwareUpdate = !item.isRental && hasFirmwareUpdate(ref, item.id);
 
   // Every label here is one line: each is width-capped at the end of its
   // line, so a wrapped label would push the card taller than its text.

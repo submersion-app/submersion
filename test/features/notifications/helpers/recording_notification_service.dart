@@ -1,8 +1,13 @@
 import 'package:submersion/core/services/notification_service.dart';
 
-/// Records the kind of every service reminder; every other member no-ops.
+/// Records the kind of every service reminder and the ids cancelled; every
+/// other member no-ops.
 class RecordingNotificationService implements NotificationService {
   final reminderKinds = <String>[];
+  final cancelled = <int>[];
+
+  @override
+  Future<void> cancelNotification(int id) async => cancelled.add(id);
 
   @override
   Future<int> scheduleServiceReminder({

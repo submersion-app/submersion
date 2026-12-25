@@ -23,6 +23,7 @@ class EquipmentTypeField extends StatefulWidget {
     required this.onChanged,
     this.icon,
     this.helperText,
+    this.errorText,
     this.noneLabel,
     this.onSuggest,
   });
@@ -32,6 +33,9 @@ class EquipmentTypeField extends StatefulWidget {
   final ValueChanged<EquipmentType?>? onChanged;
   final IconData? icon;
   final String? helperText;
+
+  /// Shown in place of [helperText], for a required type not picked yet.
+  final String? errorText;
   final String? noneLabel;
 
   /// Offered by the picker when a search finds nothing; called with the
@@ -77,6 +81,8 @@ class _EquipmentTypeFieldState extends State<EquipmentTypeField> {
             prefixIcon: icon == null ? null : Icon(icon),
             helperText: widget.helperText,
             helperMaxLines: 2,
+            errorText: widget.errorText,
+            errorMaxLines: 2,
             suffixIcon: const Icon(Icons.arrow_drop_down),
             enabled: enabled,
           ),

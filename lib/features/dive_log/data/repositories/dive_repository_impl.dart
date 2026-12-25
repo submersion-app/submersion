@@ -141,6 +141,7 @@ import 'package:submersion/features/buddies/domain/entities/buddy.dart'
 import 'package:submersion/features/buddies/data/repositories/buddy_repository.dart';
 import 'package:submersion/features/dive_roles/data/repositories/dive_role_link_repository.dart';
 import 'package:submersion/features/dive_roles/domain/services/dive_role_set.dart';
+import 'package:submersion/features/equipment/data/kit_status_sql.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_observation_repository.dart';
 import 'package:submersion/features/dive_log/data/repositories/gear_template_dive_queries.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_visibility_queries.dart';
@@ -9349,8 +9350,9 @@ class DiveRepository {
     ]);
   }
 
-  /// Which of [ids] are active gear (not retired, sold, lost or wanted, still
-  /// flagged active): the expander skips the rest, as `isGearActive` does.
+  /// Which of [ids] are active gear (not retired, sold, lost, wanted or not
+  /// owned, still flagged active): the expander skips the rest, as
+  /// `isGearActive` does.
   Future<Set<String>> _activeIdsAmong(Set<String> ids) async {
     if (ids.isEmpty) return const {};
     final rows =

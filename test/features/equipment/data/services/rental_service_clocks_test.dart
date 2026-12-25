@@ -41,10 +41,8 @@ void main() {
     );
   }
 
-  test('a tank created as a rental is given no service clocks', () async {
-    final owned = await equipment.createEquipment(
-      const EquipmentItem(id: '', name: 'My AL80', type: EquipmentType.tank),
-    );
+  test('a tank created as a rental stores its default clocks and shows none, '
+      'so it has them once it is bought (#3326)', () async {
     final rental = await equipment.createEquipment(
       const EquipmentItem(
         id: '',
@@ -54,8 +52,13 @@ void main() {
       ),
     );
 
-    expect(await schedules.getSchedulesForEquipment(owned.id), isNotEmpty);
-    expect(await schedules.getSchedulesForEquipment(rental.id), isEmpty);
+    final attached = await schedules.getSchedulesForEquipment(rental.id);
+    expect(attached, isNotEmpty);
+    expect((await clocksOf([rental]))[rental.id] ?? const [], isEmpty);
+
+    final bought = rental.copyWith(status: EquipmentStatus.active);
+    await equipment.updateEquipment(bought);
+    expect((await clocksOf([bought]))[bought.id], hasLength(attached.length));
   });
 
   test('an item retyped as a fill card has no clocks (issue #6093)', () async {

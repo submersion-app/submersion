@@ -9108,6 +9108,17 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '自分の所有でない$count点は含まれません。',
+      one: '自分の所有でない1点は含まれません。',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'セット名';
 
   @override
@@ -15301,7 +15312,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get enum_equipmentStatus_spare => '予備';
 
   @override
-  String get enum_equipmentStatus_rental => 'レンタル';
+  String get enum_equipmentStatus_rental => '所有していない';
 
   @override
   String get enum_equipmentStatus_wanted => '欲しいもの';
@@ -16629,6 +16640,11 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String gearPassport_scan_notOwned(String name) {
+    return '$nameは「所有していない」に設定されています';
+  }
+
+  @override
   String gearPassport_scan_retired(String name) {
     return '$nameは「引退」に設定されています';
   }
@@ -17336,6 +17352,26 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_detail_markPurchased => '購入済みにする';
 
   @override
+  String get equipment_detail_ownItNow => '自分のものになった';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return '借用元: $name';
+  }
+
+  @override
+  String get equipment_notOwned_addTitle => '自分のものではない器材を追加';
+
+  @override
+  String get equipment_notOwned_addToDive => 'ダイビングに追加';
+
+  @override
+  String get equipment_notOwned_addFailed => '器材を追加できませんでした。もう一度お試しください。';
+
+  @override
+  String get equipment_notOwned_typeValidation => '種類を選択してください';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'シリアル番号';
 
   @override
@@ -17937,8 +17973,14 @@ class AppLocalizationsJa extends AppLocalizations {
   String get equipment_edit_statusLabel => 'ステータス';
 
   @override
-  String get equipment_edit_statusRentalHelper =>
-      '潜るのに使うが自分のものではない器材。メンテナンス周期、場所、購入情報はありません。';
+  String get equipment_edit_statusRentalHelper => 'メンテナンス周期、場所、購入情報はありません。';
+
+  @override
+  String get equipment_edit_keepWithMyGear => '自分の器材と一緒に管理';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      '器材リスト、セット、トリップに表示されます。オフにすると、ダイブを記録するときにだけ選べます。';
 
   @override
   String get equipment_edit_tagsLabel => 'タグ';
@@ -45888,6 +45930,9 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get attrLabel_ownership_end_date => '所有終了日';
+
+  @override
+  String get attrLabel_borrowed_from => '借用元';
 
   @override
   String get attrLabel_rechargeable => '充電式';

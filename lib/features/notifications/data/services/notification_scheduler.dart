@@ -87,6 +87,10 @@ class NotificationScheduler {
        _scheduledNotificationRepository =
            scheduledNotificationRepository ?? ScheduledNotificationRepository();
 
+  /// Every day a legacy reminder could have been armed for, to cancel an
+  /// item's whatever the settings say now.
+  static const _anyReminderDay = [7, 14, 30];
+
   /// Schedule all notifications based on current settings
   Future<void> scheduleAll({
     required AppSettings settings,
@@ -111,6 +115,7 @@ class NotificationScheduler {
 
     // Clean up expired records first
     await _scheduledNotificationRepository.deleteExpired();
+    await _cancelGearOutOfUse();
 
     final evaluated = await _evaluateClocks(
       items: items,
@@ -152,6 +157,18 @@ class NotificationScheduler {
     await updateDraftReminders(settings: settings, diverId: diverId);
 
     _log.info('Notification scheduling complete');
+  }
+
+  /// Cancels what was armed for gear that has since left the kit or never
+  /// was the diver's (retired, sold, wanted, not owned): [scheduleAll] walks
+  /// only active gear, so it never meets these items again (issue #3326).
+  /// Whoever's gear it is, since its own status decides.
+  Future<void> _cancelGearOutOfUse() async {
+    final recorded = await _scheduledNotificationRepository.getAll();
+    final ids = {for (final row in recorded) row.equipmentId};
+    for (final item in await _equipmentRepository.getEquipmentByIds([...ids])) {
+      if (!item.isFitted) await _cancelForEquipment(item.id, _anyReminderDay);
+    }
   }
 
   /// [items]' clocks keyed by equipment id, an item without one absent.
@@ -454,14 +471,17 @@ class NotificationScheduler {
     await scheduleAll(settings: settings, diverId: diverId);
   }
 
-  /// Update notifications for a specific equipment item
+  /// Update notifications for a specific equipment item: gear that is not in
+  /// use only has its own cancelled.
   Future<void> updateForEquipment({
     required EquipmentItem item,
     required AppSettings globalSettings,
   }) async {
     if (DemoModeGate.instance.isActive) return;
     // Cancel existing notifications for this item
-    await _cancelForEquipment(item.id, [7, 14, 30]); // Cancel all possible days
+    await _cancelForEquipment(item.id, _anyReminderDay);
+    // Gear out of use, or not the diver's (issue #3326), gets none back.
+    if (!item.isFitted) return;
 
     // Reschedule based on current settings
     final kinds = await _serviceKindRepository.getAllKinds();

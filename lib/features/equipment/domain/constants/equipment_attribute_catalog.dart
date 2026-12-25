@@ -57,9 +57,10 @@ enum AttributeGroup {
   firmware,
 
   /// When the item left the diver's hands (issue #5588): the date it was
-  /// retired, sold or lost. Drawn by the Details editor under the status,
-  /// labelled by it, and on the detail page under the status row; no
-  /// generic attribute section renders it.
+  /// retired, sold or lost, labelled by the status. And where gear they do
+  /// not own came from (issue #3326). Drawn by the Details editor under the
+  /// status, and on the detail page under the status row; no generic
+  /// attribute section renders them.
   ownership,
 
   /// Written by the app, never by a form: identifiers a feature owns, such
@@ -191,6 +192,9 @@ abstract final class EquipmentAttrKeys {
   // Ownership (issue #5588): when a retired, sold or lost item left.
   static const ownershipEndDate = 'ownership_end_date';
 
+  // Where gear the diver does not own came from (issue #3326).
+  static const borrowedFrom = 'borrowed_from';
+
   // Child items (o2Cell, battery).
   static const cellSlot = 'cell_slot';
   static const installedDate = 'installed_date';
@@ -317,12 +321,19 @@ abstract final class EquipmentAttributeCatalog {
     ),
   ];
 
-  /// When the item left the diver's hands (issue #5588), present for every
-  /// equipment type. Read only while its status says it is gone.
+  /// Whose the item is, present for every equipment type: when it left the
+  /// diver's hands (issue #5588), read only while its status says it is
+  /// gone, and where gear they do not own came from (issue #3326), read
+  /// only while its status is Not owned.
   static const List<EquipmentAttributeDef> ownership = [
     EquipmentAttributeDef(
       key: EquipmentAttrKeys.ownershipEndDate,
       kind: AttributeKind.date,
+      group: AttributeGroup.ownership,
+    ),
+    EquipmentAttributeDef(
+      key: EquipmentAttrKeys.borrowedFrom,
+      kind: AttributeKind.text,
       group: AttributeGroup.ownership,
     ),
   ];
