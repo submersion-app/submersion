@@ -24,6 +24,7 @@ final speciesCoverAdopterProvider = Provider<SpeciesCoverAdopter>(
     // Built per pick, so a swapped database is the one matched against.
     matcher: () => ExistingMediaMatcher(DatabaseService.instance.database),
     linkedGalleryAssets: ref.watch(linkedGalleryAssetsProvider),
+    linkFile: ref.watch(localFileLinkServiceProvider).linkFileUnplaced,
     tagging: ref.watch(speciesTaggingServiceProvider),
     covers: ref.watch(speciesCoverRepositoryProvider),
     enqueueUpload: ref.watch(mediaStoreEnqueueProvider),

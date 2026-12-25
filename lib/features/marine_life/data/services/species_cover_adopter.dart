@@ -22,6 +22,7 @@ class SpeciesCoverAdopter {
     required MediaRepository media,
     required ExistingMediaMatcher Function() matcher,
     required LinkedGalleryAssets linkedGalleryAssets,
+    required Future<MediaItem> Function(String path) linkFile,
     required SpeciesTaggingService tagging,
     required SpeciesCoverRepository covers,
     required void Function(String mediaId) enqueueUpload,
@@ -30,6 +31,7 @@ class SpeciesCoverAdopter {
        _media = media,
        _matcher = matcher,
        _linked = linkedGalleryAssets,
+       _linkFile = linkFile,
        _tagging = tagging,
        _covers = covers,
        _enqueueUpload = enqueueUpload,
@@ -42,6 +44,10 @@ class SpeciesCoverAdopter {
   /// library adopt can swap while the adopter lives.
   final ExistingMediaMatcher Function() _matcher;
   final LinkedGalleryAssets _linked;
+
+  /// Links a file in place with no owner, so that it can be reopened after a
+  /// restart (`LocalFileLinkService.linkFileUnplaced`).
+  final Future<MediaItem> Function(String path) _linkFile;
   final SpeciesTaggingService _tagging;
   final SpeciesCoverRepository _covers;
   final void Function(String mediaId) _enqueueUpload;
@@ -65,24 +71,60 @@ class SpeciesCoverAdopter {
     required String speciesId,
     required AssetInfo asset,
     bool queueUpload = true,
+  }) {
+    // The identity the import would give the row: a desktop pick is a
+    // file, anything else a photo library asset.
+    final path = asset.filePath;
+    final isFile = path != null && path.isNotEmpty;
+    return _adopt(
+      diverId: diverId,
+      speciesId: speciesId,
+      platformAssetId: isFile ? null : asset.id,
+      localPath: isFile ? path : null,
+      importKept: () => _importKept(asset),
+      queueUpload: queueUpload,
+    );
+  }
+
+  /// Makes the photo at [path] the cover of [speciesId] for [diverId] and
+  /// returns its media id: one of a folder of pictures (issue #5694). The
+  /// same as [adopt] otherwise, a failure leaving the old cover included.
+  Future<String> adoptFile({
+    required String diverId,
+    required String speciesId,
+    required String path,
+  }) => _adopt(
+    diverId: diverId,
+    speciesId: speciesId,
+    localPath: path,
+    importKept: () async => (await _linkFile(path)).id,
+    queueUpload: true,
+  );
+
+  /// Reuses the picture of this identity when the diver already has it, else
+  /// keeps a new one through [importKept], then tags it and makes it the
+  /// cover.
+  Future<String> _adopt({
+    required String diverId,
+    required String speciesId,
+    String? platformAssetId,
+    String? localPath,
+    required Future<String> Function() importKept,
+    required bool queueUpload,
   }) async {
     try {
-      // The identity the import would give the row: a desktop pick is a
-      // file, anything else a photo library asset.
-      final path = asset.filePath;
-      final isFile = path != null && path.isNotEmpty;
       final owned = await _matcher().match(
-        platformAssetId: isFile ? null : asset.id,
-        localPath: isFile ? path : null,
+        platformAssetId: platformAssetId,
+        localPath: localPath,
         diverId: diverId,
       );
       final kept = owned != null
           ? null
           : await _media.findUnplacedMatch(
-              platformAssetId: isFile ? null : asset.id,
-              localPath: isFile ? path : null,
+              platformAssetId: platformAssetId,
+              localPath: localPath,
             );
-      final mediaId = owned ?? kept ?? await _importKept(asset);
+      final mediaId = owned ?? kept ?? await importKept();
       await _tagging.tagPhoto(mediaId: mediaId, speciesId: speciesId);
       await _covers.setCover(
         diverId: diverId,

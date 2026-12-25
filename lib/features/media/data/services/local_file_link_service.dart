@@ -283,4 +283,50 @@ class LocalFileLinkService {
     onMediaCreated?.call(saved.id);
     return saved;
   }
+
+  /// Links the photo at [path] in place with no owner, kept in the library:
+  /// the picture a species cover is made from (issue #5694). Finding one the
+  /// diver already has is the caller's to do first.
+  ///
+  /// Never calls [onMediaCreated]. A photo kept with no place is uploaded
+  /// only once it is a cover, which the caller makes it next.
+  ///
+  /// Throws a [FileSystemException] when nothing exists at [path].
+  Future<MediaItem> linkFileUnplaced(String path) async {
+    DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.mediaImport);
+    final file = File(path);
+    if (!await file.exists()) {
+      throw FileSystemException('File not found', path);
+    }
+
+    MediaSourceMetadata? metadata;
+    try {
+      metadata = await _readMetadata(file);
+    } catch (e) {
+      _log.warning('Could not read metadata for $path: $e');
+    }
+
+    final handle = await _handles.create(path);
+    final now = DateTime.now();
+    return _mediaRepository.createMedia(
+      MediaItem(
+        // Empty id triggers UUID generation in MediaRepository.createMedia.
+        id: '',
+        mediaType: _mediaTypeFor(path, metadata),
+        sourceType: MediaSourceType.localFile,
+        originalFilename: p.basename(path),
+        localPath: handle.localPath,
+        bookmarkRef: handle.bookmarkRef,
+        retainInLibrary: true,
+        takenAt: _capturedAt(metadata) ?? metadata?.takenAt ?? now,
+        latitude: metadata?.latitude,
+        longitude: metadata?.longitude,
+        width: metadata?.width,
+        height: metadata?.height,
+        durationSeconds: metadata?.durationSeconds,
+        createdAt: now,
+        updatedAt: now,
+      ),
+    );
+  }
 }
