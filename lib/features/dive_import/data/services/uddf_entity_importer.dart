@@ -1440,6 +1440,25 @@ class UddfEntityImporter {
 
       await repository.createBuddy(buddy);
 
+      // Cards another app lists for the buddy, each a full one (issue #6150).
+      final cards = [
+        if (buddyData['certifications'] case final List<dynamic> listed)
+          for (final card in listed.whereType<Map<String, dynamic>>())
+            if (card['name'] case final String cardName
+                when cardName.isNotEmpty)
+              await _certificationFrom(
+                card,
+                id: '',
+                name: cardName,
+                buddyId: newId,
+                now: now,
+                certResolver: certResolver,
+              ),
+      ];
+      for (final card in cards) {
+        await certRepository.createCertification(card);
+      }
+
       // issue #553: buddy certs live in the certifications table now (setting
       // them on the Buddy entity would be ignored). Create a buddy-owned cert
       // row from the parsed certification, if any.
@@ -1453,7 +1472,14 @@ class UddfEntityImporter {
           : await certResolver.agencyId(agencyText);
       final agencyId = givenAgencyId ?? CertificationAgency.other.name;
       final levelId = await certResolver.levelId(agencyId, levelText);
-      if (levelId != null || givenAgencyId != null) {
+      // Two files merged on the buddy's name can both hold this card; the
+      // listed one says more.
+      final alreadyListed = cards.any(
+        (card) =>
+            card.agency == agencyId &&
+            (levelId == null || card.level == levelId),
+      );
+      if (!alreadyListed && (levelId != null || givenAgencyId != null)) {
         await certRepository.createCertification(
           Certification(
             id: '',
@@ -1470,24 +1496,6 @@ class UddfEntityImporter {
             updatedAt: now,
           ),
         );
-      }
-      // Cards another app lists for the buddy, each a full one (issue #6150).
-      final cards = buddyData['certifications'];
-      if (cards is List) {
-        for (final card in cards.whereType<Map<String, dynamic>>()) {
-          final cardName = card['name'];
-          if (cardName is! String || cardName.isEmpty) continue;
-          await certRepository.createCertification(
-            await _certificationFrom(
-              card,
-              id: '',
-              name: cardName,
-              buddyId: newId,
-              now: now,
-              certResolver: certResolver,
-            ),
-          );
-        }
       }
       if (uddfId != null) idMapping[uddfId] = newId;
       count++;
