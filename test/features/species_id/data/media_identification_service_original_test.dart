@@ -414,6 +414,32 @@ void main() {
     });
   });
 
+  group('a run that reaches only the original of a video part scanned from '
+      'the smaller copy', () {
+    Future<RunItemOutcome> run() => service.requestFromRun(
+      v1,
+      resolveImage: (_) async => null,
+      resolveVideo: theOriginal,
+    );
+
+    test('has not checked it', () async {
+      await leavePartWay(() => service.request(v1));
+      expect(await run(), RunItemOutcome.skipped);
+    });
+
+    test('hands back the scan it took over', () async {
+      await leavePartWay(() => service.request(v1));
+      final held = holds.hold();
+      service.carryOn([(item: v1, location: null)]);
+      reads.clear();
+      expect(await run(), RunItemOutcome.skipped);
+      expect((await stored()).complete, isFalse);
+      held();
+      await waitUntil(() async => (await stored()).complete);
+      expect(reads.toSet(), {'stored'});
+    });
+  });
+
   test('a run stopped for an original has not checked the video', () async {
     late RunItemOutcome outcome;
     await partWay(

@@ -201,7 +201,8 @@ class _Job {
   /// A scan of the original takes its place: it stops for good.
   var superseded = false;
 
-  /// A run's request that found the video scanned from the original.
+  /// It left the video as it was: scanned from the original, which a run
+  /// leaves alone, or part scanned from the version it cannot read.
   var leftAlone = false;
 
   /// Still to start over from the beginning: until its fresh start is

@@ -146,7 +146,16 @@ final originalScanLaneProvider =
       final lane = OriginalScanLane(
         target: _ScanService(ref),
         downloads: ref.watch(scanVideoDownloadsProvider),
-        isHere: (item) async => await originalHereOf(ref, item) != null,
+        isHere: (item) async {
+          // The player may be downloading this very file: it is waited for
+          // rather than fetched twice.
+          if (hasPlayableOriginal(item)) {
+            await ref
+                .read(networkVideoCacheProvider)
+                .finished(networkVideoUrl(item, original: true)!);
+          }
+          return await originalHereOf(ref, item) != null;
+        },
         open: (item) async {
           final video = await serverVideoOf(ref, item);
           if (video == null) throw StateError('No server has this video');

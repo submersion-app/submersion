@@ -60,7 +60,14 @@ extension _VideoScanning on MediaIdentificationService {
         if (readsOriginal(reader) != ofOriginal) {
           // One scan never mixes the versions (issue #6158): it waits for
           // its own, unless the diver asked for this one.
-          if (!job.asked) return false;
+          if (!job.asked) {
+            // Not looked at, so a run does not count it, and gives back a
+            // scan it took over.
+            job
+              ..outcome = RunItemOutcome.skipped
+              ..leftAlone = true;
+            return false;
+          }
           job.fresh = true;
           return _startOver(
             job,

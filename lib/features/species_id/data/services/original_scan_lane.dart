@@ -71,7 +71,8 @@ class OriginalScanLane extends StateNotifier<Map<String, OriginalScanState>> {
   final OriginalScanTarget _target;
   final ScanVideoDownloads _downloads;
 
-  /// Whether the original is on this device already.
+  /// Whether the original is on this device already. One the player is
+  /// downloading is waited for, so this can take long.
   final Future<bool> Function(MediaItem) _isHere;
   final Future<ScanVideoSource> Function(MediaItem) _open;
   final String Function(MediaItem) _extensionOf;
@@ -178,7 +179,11 @@ class OriginalScanLane extends StateNotifier<Map<String, OriginalScanState>> {
     bool stopped() => !mounted || !identical(_asks[item.id], ask);
     var here = false;
     try {
-      here = await _isHere(item);
+      // Stopped, it is not waited for: the next one has its turn.
+      here = await Future.any([
+        _isHere(item),
+        ask.done.future.then((_) => false),
+      ]);
       if (stopped()) return;
       if (!here) {
         _show(item.id, const OriginalScanDownloading());

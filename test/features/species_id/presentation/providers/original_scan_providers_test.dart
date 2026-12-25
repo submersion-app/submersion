@@ -254,6 +254,16 @@ void main() {
     expect(readsOriginal(reader!), isFalse);
   });
 
+  test('whether the original is here is answered with nobody else '
+      'watching', () async {
+    Future<bool> here() => container
+        .read(originalHereProvider(item).future)
+        .timeout(const Duration(seconds: 5));
+    expect(await here(), isFalse);
+    await cache.fileFor(_original);
+    expect(await here(), isTrue);
+  });
+
   group('the smaller copy picked by name', () {
     test('is read while the player holds the original', () async {
       await play(VideoVersion.original);
@@ -323,6 +333,46 @@ void main() {
       await waitUntil(() async => (await run())?.scanComplete ?? false);
       expect(asked, isEmpty);
       expect(record.contains((await run())?.runId), isTrue);
+    });
+
+    test('waits for the one the player is downloading, and fetches no '
+        'second', () async {
+      final answer = Completer<void>();
+      hold = answer.future;
+      final playing = cache.fileFor(_original);
+      await waitUntil(() async => asked.isNotEmpty);
+      final scanned = container
+          .read(originalScanLaneProvider.notifier)
+          .ask(item, again: false);
+      await pumpEventQueue();
+      expect(asked, [_original]);
+
+      answer.complete();
+      await playing;
+      await scanned;
+      expect(asked, [_original]);
+      final run = await container
+          .read(mediaIdentificationRepositoryProvider)
+          .runFor('m1');
+      expect(record.contains(run?.runId), isTrue);
+    });
+
+    test('can be stopped while it waits for the player\'s', () async {
+      final answer = Completer<void>();
+      hold = answer.future;
+      final playing = cache.fileFor(_original);
+      await waitUntil(() async => asked.isNotEmpty);
+      final lane = container.read(originalScanLaneProvider.notifier);
+      final scanned = lane.ask(item, again: false);
+      await pumpEventQueue();
+      lane.stop('m1');
+      await scanned;
+      expect(container.read(originalScanLaneProvider), isEmpty);
+      // The player's own download goes on.
+      expect(cache.isDownloading(_original), isTrue);
+      answer.complete();
+      expect(await playing, isNotNull);
+      expect(service.isBusy('m1'), isFalse);
     });
 
     test('keeps the one the player downloaded until it is '

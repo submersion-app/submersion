@@ -84,6 +84,10 @@ class NetworkVideoCache {
   /// Whether the video at [url] is being downloaded now.
   bool isDownloading(Uri url) => _transfers.containsKey(_keyOf(url));
 
+  /// Completes once no download of the video at [url] is under way, however
+  /// it ended. Starts none, unlike [fileFor].
+  Future<void> finished(Uri url) async => await _downloads[_keyOf(url)];
+
   /// Ends the download of the video at [url] at once, if one is under way:
   /// everyone waiting on it gets null, and its partial file goes.
   void cancel(Uri url) => _transfers[_keyOf(url)]?.cancel();
@@ -360,10 +364,10 @@ class NetworkVideoCache {
   Future<void> _evicting = Future<void>.value();
 
   /// Deletes the least recently used files until the directory fits
-  /// [maxBytes], never [keep] (the file about to play) nor one held. One cleanup at a
-  /// time: two downloads finishing together would otherwise each count
-  /// from the same listing, and the second, finding files already gone,
-  /// would delete far more than needed.
+  /// [maxBytes], never [keep] (the file about to play) nor one held. One
+  /// cleanup at a time: two downloads finishing together would otherwise
+  /// each count from the same listing, and the second, finding files already
+  /// gone, would delete far more than needed.
   Future<void> _evict(Directory dir, {required String keep}) =>
       _evicting = _evicting.then((_) => _evictNow(dir, keep: keep));
 
