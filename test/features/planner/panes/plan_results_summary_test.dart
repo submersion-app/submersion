@@ -23,6 +23,11 @@ import '../../../helpers/test_app.dart';
 /// draws and no other test file's text changes.
 const _family = 'PlanResultsSummaryRoboto';
 
+/// Registered in the middle of a test, to stand in for a font that arrives
+/// after the first frame. The engine cannot unload it, so one test alone
+/// draws with it.
+const _lateFamily = 'PlanResultsSummaryLateRoboto';
+
 /// Grows small text by [factor] and leaves large text alone, as Android 14
 /// and later do.
 class _NonLinearTextScaler extends TextScaler {
@@ -131,6 +136,7 @@ Future<void> _pump(
   bool boldText = false,
   double? letterSpacing,
   double? wordSpacing,
+  String fontFamily = _family,
   Locale locale = const Locale('en'),
   bool deco = true,
   bool warnings = true,
@@ -149,7 +155,7 @@ Future<void> _pump(
           wordSpacingOverride: wordSpacing,
         ),
         child: Theme(
-          data: ThemeData(fontFamily: _family),
+          data: ThemeData(fontFamily: fontFamily),
           child: Align(
             alignment: Alignment.topLeft,
             child: SizedBox(
@@ -191,7 +197,9 @@ List<String> _brokenWords(WidgetTester tester) {
 }
 
 void main() {
+  late ByteData lateFont;
   setUpAll(() async {
+    lateFont = await materialFont('Roboto-Regular');
     await (FontLoader(_family)
           ..addFont(materialFont('Roboto-Regular'))
           ..addFont(materialFont('Roboto-Medium'))
@@ -315,6 +323,30 @@ void main() {
       }
     });
   }
+
+  // A theme's own font, or a web fallback for a language's glyphs, can finish
+  // loading while the planner is on screen.
+  testWidgets('a font that arrives late is measured again', (tester) async {
+    final summary = find.byType(PlanResultsSummary);
+    await _pump(
+      tester,
+      width: 296,
+      fontFamily: _lateFamily,
+      locale: const Locale('nl'),
+    );
+    await tester.pumpAndSettle();
+    // The test font's wide letters need two rows.
+    expect(tester.getSize(summary).height, greaterThan(100));
+
+    await tester.runAsync(
+      () => (FontLoader(_lateFamily)..addFont(Future.value(lateFont))).load(),
+    );
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    expect(tester.getSize(summary).height, lessThanOrEqualTo(80));
+    expect(_brokenWords(tester), isEmpty);
+  });
 
   testWidgets('no-deco plans show NDL and an unaccented zero warning count', (
     tester,

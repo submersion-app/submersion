@@ -15,6 +15,7 @@ import 'package:submersion/features/planner/presentation/widgets/plan_warnings_s
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
+import 'package:submersion/shared/widgets/remeasured_on_font_change.dart';
 
 /// Headline results whose height follows content rather than a card aspect ratio.
 class PlanResultsSummary extends StatelessWidget {
@@ -87,54 +88,58 @@ class PlanResultsSummary extends StatelessWidget {
         side: BorderSide(color: scheme.outlineVariant),
       ),
       clipBehavior: Clip.antiAlias,
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          // Keep larger text readable rather than shrinking it to fit four
-          // columns. The help button retains its own 48 px touch target.
-          final widths = _columnWidths([
-            for (final metric in metrics) metric.minWidth(context),
-          ], constraints.maxWidth - Spacing.s48);
-          final columns = widths.length;
-          return Row(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    for (
-                      var start = 0;
-                      start < metrics.length;
-                      start += columns
-                    )
-                      IntrinsicHeight(
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (var i = 0; i < columns - 1; i++)
-                              SizedBox(
-                                width: widths[i],
-                                child: metrics[start + i],
-                              ),
-                            // The last takes what is left, so rounding never
-                            // overflows the row.
-                            Expanded(child: metrics[start + columns - 1]),
-                          ],
+      // The columns are sized from the words' widths, which change when a font
+      // arrives late: a theme's own, or a web fallback for a language's glyphs.
+      child: RemeasuredOnFontChange(
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Keep larger text readable rather than shrinking it to fit four
+            // columns. The help button retains its own 48 px touch target.
+            final widths = _columnWidths([
+              for (final metric in metrics) metric.minWidth(context),
+            ], constraints.maxWidth - Spacing.s48);
+            final columns = widths.length;
+            return Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      for (
+                        var start = 0;
+                        start < metrics.length;
+                        start += columns
+                      )
+                        IntrinsicHeight(
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              for (var i = 0; i < columns - 1; i++)
+                                SizedBox(
+                                  width: widths[i],
+                                  child: metrics[start + i],
+                                ),
+                              // The last takes what is left, so rounding never
+                              // overflows the row.
+                              Expanded(child: metrics[start + columns - 1]),
+                            ],
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              InfoButton(
-                title: context.l10n.divePlanner_tab_results,
-                content: (context) => planResultsTilesInfo(
-                  context.l10n,
-                  infoUnits(context),
-                  inDeco: inDeco,
+                InfoButton(
+                  title: context.l10n.divePlanner_tab_results,
+                  content: (context) => planResultsTilesInfo(
+                    context.l10n,
+                    infoUnits(context),
+                    inDeco: inDeco,
+                  ),
                 ),
-              ),
-            ],
-          );
-        },
+              ],
+            );
+          },
+        ),
       ),
     );
   }
