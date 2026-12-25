@@ -83,7 +83,7 @@ void main() {
     });
 
     test('whatever the case and quotes of the script tag', () {
-      final html = "<SCRIPT defer TYPE='application/ld+json'>$_real</SCRIPT>";
+      const html = "<SCRIPT defer TYPE='application/ld+json'>$_real</SCRIPT>";
       expect(readSsiSitePage(html, id: _id)?.name, 'Laje Dois Irmãos');
     });
   });

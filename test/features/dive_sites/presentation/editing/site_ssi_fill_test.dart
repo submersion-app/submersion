@@ -5,6 +5,7 @@ import 'package:submersion/core/services/geocoding/place_lookup.dart';
 import 'package:submersion/core/utils/coordinates/coordinate_format.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/dive_sites/domain/entities/ssi_dive_site.dart';
+import 'package:submersion/features/dive_sites/domain/services/site_contact_rules.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_coordinate_rows.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_plain_fields.dart';
 import 'package:submersion/features/dive_sites/presentation/editing/site_ssi_fill.dart';
@@ -77,6 +78,8 @@ void main() {
     expect(fill.count, 7);
     expect(fill.filledPosition, isTrue);
     expect(fill.filledWebsite, isTrue);
+    // A website the Contact card would refuse would block Save.
+    expect(isValidSiteWebsite(session.valueOf(siteWebsiteField)), isTrue);
   });
 
   test('keeps a name the site has', () {
