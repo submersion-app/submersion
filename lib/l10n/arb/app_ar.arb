@@ -6431,6 +6431,7 @@
   "marineLife_coverFolder_failed": "{count, plural, zero{لا ملفات متعذرة} one{تعذر استخدام ملف واحد} two{تعذر استخدام ملفين} few{تعذر استخدام {count} ملفات} many{تعذر استخدام {count} ملفًا} other{تعذر استخدام {count} ملف}}",
   "marineLife_coverFolder_missing": "تعذر فتح الملف",
   "marineLife_coverFolder_refused": "تعذر تعيين الغلاف",
+  "marineLife_coverFolder_changed": "تغيّر غلاف هذا النوع منذ إنشاء هذه القائمة. اختر المجلد مرة أخرى لمراجعته.",
   "marineLife_coverFolder_noPhotos": "لا توجد صور في هذا المجلد",
   "marineLife_coverFolder_unreadable": "تعذرت قراءة هذا المجلد",
   "marineLife_coverFolder_partial": "تمت قراءة أول {count} من الصور ومقاطع الفيديو فقط. اختر مجلدًا أصغر للباقي.",

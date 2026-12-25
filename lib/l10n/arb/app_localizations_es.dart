@@ -21707,6 +21707,10 @@ class AppLocalizationsEs extends AppLocalizations {
   String get marineLife_coverFolder_refused => 'No se pudo asignar la portada';
 
   @override
+  String get marineLife_coverFolder_changed =>
+      'La portada de la especie ha cambiado desde que se creó esta lista. Elige la carpeta de nuevo para revisarla.';
+
+  @override
   String get marineLife_coverFolder_noPhotos => 'No hay fotos en esta carpeta';
 
   @override

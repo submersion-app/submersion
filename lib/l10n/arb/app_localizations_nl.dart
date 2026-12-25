@@ -21591,6 +21591,10 @@ class AppLocalizationsNl extends AppLocalizations {
       'De omslag kon niet worden ingesteld';
 
   @override
+  String get marineLife_coverFolder_changed =>
+      'De omslag van de soort is gewijzigd sinds deze lijst is gemaakt. Kies de map opnieuw om deze te bekijken.';
+
+  @override
   String get marineLife_coverFolder_noPhotos => 'Geen foto\'s in deze map';
 
   @override

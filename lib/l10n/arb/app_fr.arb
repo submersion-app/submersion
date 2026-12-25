@@ -6145,6 +6145,7 @@
   "marineLife_coverFolder_failed": "{count, plural, one{{count} fichier n'a pas pu être utilisé} other{{count} fichiers n'ont pas pu être utilisés}}",
   "marineLife_coverFolder_missing": "Le fichier n'a pas pu être ouvert",
   "marineLife_coverFolder_refused": "La couverture n'a pas pu être définie",
+  "marineLife_coverFolder_changed": "La couverture de l'espèce a changé depuis la création de cette liste. Choisissez à nouveau le dossier pour la vérifier.",
   "marineLife_coverFolder_noPhotos": "Aucune photo dans ce dossier",
   "marineLife_coverFolder_unreadable": "Ce dossier n'a pas pu être lu",
   "marineLife_coverFolder_partial": "Seuls les {count} premiers fichiers (photos et vidéos) ont été lus. Choisissez un dossier plus petit pour le reste.",

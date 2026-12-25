@@ -20630,6 +20630,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get marineLife_coverFolder_refused => '无法设置封面';
 
   @override
+  String get marineLife_coverFolder_changed => '此列表生成后，该物种的封面已更改。请重新选择文件夹以查看。';
+
+  @override
   String get marineLife_coverFolder_noPhotos => '此文件夹中没有照片';
 
   @override

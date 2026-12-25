@@ -6145,6 +6145,7 @@
   "marineLife_coverFolder_failed": "{count, plural, one{Impossibile usare {count} file} other{Impossibile usare {count} file}}",
   "marineLife_coverFolder_missing": "Impossibile aprire il file",
   "marineLife_coverFolder_refused": "Impossibile impostare la copertina",
+  "marineLife_coverFolder_changed": "La copertina della specie è cambiata dopo la creazione di questo elenco. Scegli di nuovo la cartella per controllarla.",
   "marineLife_coverFolder_noPhotos": "Nessuna foto in questa cartella",
   "marineLife_coverFolder_unreadable": "Impossibile leggere questa cartella",
   "marineLife_coverFolder_partial": "Sono stati letti solo i primi {count} file tra foto e video. Scegli una cartella più piccola per il resto.",

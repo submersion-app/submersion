@@ -21254,6 +21254,10 @@ class AppLocalizationsHe extends AppLocalizations {
       'לא ניתן היה להגדיר את תמונת השער';
 
   @override
+  String get marineLife_coverFolder_changed =>
+      'תמונת השער של המין השתנתה מאז שהרשימה נוצרה. יש לבחור שוב את התיקייה כדי לבדוק אותה.';
+
+  @override
   String get marineLife_coverFolder_noPhotos => 'אין תמונות בתיקייה זו';
 
   @override

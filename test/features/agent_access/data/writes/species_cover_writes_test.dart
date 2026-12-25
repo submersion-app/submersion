@@ -5,6 +5,7 @@ import 'package:submersion/core/services/sync/sync_coordinator.dart';
 import 'package:submersion/features/agent_access/data/writes/families/species_cover_writes.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/agent_access/data/writes/write_catalog.dart';
+import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
 import 'package:submersion/features/marine_life/domain/species_revamp_ids.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
@@ -281,6 +282,33 @@ void main() {
       await blockOf(updateOp(entity, other, {'media_id': mine})),
       isNotNull,
     );
+  });
+
+  // The dialog can stay open for minutes, and a create has no version that
+  // would tell the apply something changed.
+  test('a cover the diver chose since the preview is kept', () async {
+    final media = await photo(dive: 'd1');
+    final own = await photo(dive: 'd1');
+    final plan = await h.preview([choose(media)]);
+    await SpeciesCoverRepository().setCover(
+      diverId: kDiverA,
+      speciesId: 'octopus',
+      mediaId: own,
+      identificationId: 'crop-1',
+    );
+
+    await expectLater(
+      h.apply(plan),
+      throwsA(
+        isA<AgentToolException>()
+            .having((e) => e.code, 'code', AgentToolErrorCode.writeRefused)
+            .having((e) => e.message, 'message', contains(octopusCover)),
+      ),
+    );
+
+    final saved = (await row(octopusCover))!;
+    expect((saved.mediaId, saved.identificationId), (own, 'crop-1'));
+    expect(queued, isEmpty);
   });
 
   test('a cover is written only while its photo keeps the tag', () async {

@@ -20911,6 +20911,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get marineLife_coverFolder_refused => '表紙を設定できませんでした';
 
   @override
+  String get marineLife_coverFolder_changed =>
+      'このリストの作成後に、この種の表紙が変更されました。確認するにはフォルダーをもう一度選択してください。';
+
+  @override
   String get marineLife_coverFolder_noPhotos => 'このフォルダーに写真はありません';
 
   @override

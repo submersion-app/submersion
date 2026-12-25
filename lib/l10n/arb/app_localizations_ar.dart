@@ -22089,6 +22089,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get marineLife_coverFolder_refused => 'تعذر تعيين الغلاف';
 
   @override
+  String get marineLife_coverFolder_changed =>
+      'تغيّر غلاف هذا النوع منذ إنشاء هذه القائمة. اختر المجلد مرة أخرى لمراجعته.';
+
+  @override
   String get marineLife_coverFolder_noPhotos => 'لا توجد صور في هذا المجلد';
 
   @override

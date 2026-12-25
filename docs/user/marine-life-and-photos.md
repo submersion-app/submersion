@@ -109,7 +109,7 @@ After you choose the folder, a page lists what was found in it and its subfolder
 - **Already have a picture**: the picture you have beside the new one, not ticked. Tick the ones to replace.
 - **Matched no species**: files whose names hold no scientific name in your catalog.
 
-When several files name one species, tap the one you want. The files stay where they are and Submersion links to them, so keep the folder in place. With [Media Sync](media-sync.md) on, covers are copied to your cloud storage and show on your phone too.
+When several files name one species, tap the one you want. If a species gets another cover while the list is open, such as from a sync, that cover is kept and the page says so. The files stay where they are and Submersion links to them, so keep the folder in place. With [Media Sync](media-sync.md) on, covers are copied to your cloud storage and show on your phone too.
 
 ### A species' page
 

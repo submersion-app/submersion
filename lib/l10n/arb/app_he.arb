@@ -6145,6 +6145,7 @@
   "marineLife_coverFolder_failed": "{count, plural, one{לא ניתן היה להשתמש בקובץ אחד} two{לא ניתן היה להשתמש ב-{count} קבצים} other{לא ניתן היה להשתמש ב-{count} קבצים}}",
   "marineLife_coverFolder_missing": "לא ניתן היה לפתוח את הקובץ",
   "marineLife_coverFolder_refused": "לא ניתן היה להגדיר את תמונת השער",
+  "marineLife_coverFolder_changed": "תמונת השער של המין השתנתה מאז שהרשימה נוצרה. יש לבחור שוב את התיקייה כדי לבדוק אותה.",
   "marineLife_coverFolder_noPhotos": "אין תמונות בתיקייה זו",
   "marineLife_coverFolder_unreadable": "לא ניתן היה לקרוא את התיקייה",
   "marineLife_coverFolder_partial": "נקראו רק {count} התמונות והסרטונים הראשונים. יש לבחור תיקייה קטנה יותר עבור השאר.",

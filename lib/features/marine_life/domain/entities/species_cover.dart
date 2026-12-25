@@ -27,6 +27,17 @@ class SpeciesCover extends Equatable {
   List<Object?> get props => [speciesId, mediaId, identificationId];
 }
 
+/// A species got another cover after the diver chose what to replace, such as
+/// from a sync. That cover is kept.
+class SpeciesCoverChangedException implements Exception {
+  const SpeciesCoverChangedException(this.speciesId);
+
+  final String speciesId;
+
+  @override
+  String toString() => 'SpeciesCoverChangedException: $speciesId';
+}
+
 /// One stored cover as a record of its own (issue #5694): whose it is, the
 /// species' name, and no [mediaId] once the diver cleared it.
 class SpeciesCoverRecord extends Equatable {

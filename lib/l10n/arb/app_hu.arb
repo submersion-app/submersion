@@ -6145,6 +6145,7 @@
   "marineLife_coverFolder_failed": "{count, plural, one{{count} fájl nem használható} other{{count} fájl nem használható}}",
   "marineLife_coverFolder_missing": "A fájl nem nyitható meg",
   "marineLife_coverFolder_refused": "A borító nem állítható be",
+  "marineLife_coverFolder_changed": "A faj borítója megváltozott a lista készítése óta. Az ellenőrzéshez válaszd ki újra a mappát.",
   "marineLife_coverFolder_noPhotos": "Nincs fotó ebben a mappában",
   "marineLife_coverFolder_unreadable": "Ez a mappa nem olvasható",
   "marineLife_coverFolder_partial": "Csak az első {count} fotó és videó lett beolvasva. A többihez válassz kisebb mappát.",

@@ -89,7 +89,8 @@ Matched no species (1)                             v
 4. **Set N covers** writes them one after another, with progress. The page then
    says how many were set and names any file that failed, with its reason. One
    failure does not stop the rest. Leaving the page stops after the current one;
-   covers already set stay.
+   covers already set stay. A species whose cover changed after the list was
+   made, such as from a sync, keeps that cover and is named the same way.
 
 ### Matching
 

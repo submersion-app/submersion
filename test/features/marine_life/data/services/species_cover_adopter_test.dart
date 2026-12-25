@@ -8,6 +8,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_cover_repository.dart';
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/marine_life/data/services/species_cover_adopter.dart';
+import 'package:submersion/features/marine_life/domain/entities/species_cover.dart';
 import 'package:submersion/features/media/data/repositories/media_repository.dart';
 import 'package:submersion/features/media/data/repositories/media_species_repository.dart';
 import 'package:submersion/features/media/data/services/asset_resolution_service.dart';
@@ -391,8 +392,19 @@ void main() {
       return file.path;
     }
 
-    Future<String> adopt(String path) =>
-        adopter.adoptFile(diverId: 'd1', speciesId: 's1', path: path);
+    /// Sets it over the cover there now, or over [replacing] when the diver
+    /// saw another one.
+    Future<String> adopt(
+      String path, {
+      SpeciesCover? Function()? replacing,
+    }) async => adopter.adoptFile(
+      diverId: 'd1',
+      speciesId: 's1',
+      path: path,
+      replacing: replacing != null
+          ? replacing()
+          : (await covers.coversFor('d1'))['s1'],
+    );
 
     /// A cover to be left alone when the new one fails.
     Future<String> priorCover() async {
@@ -481,6 +493,43 @@ void main() {
         throwsA(isA<FileSystemException>()),
       );
       expect((await covers.coversFor('d1'))['s1']!.mediaId, prior);
+      expect(enqueued, isEmpty);
+    });
+
+    test('a linked file that is gone leaves the old cover too', () async {
+      final path = photo('manta.jpg');
+      await media.createMedia(row(localPath: path, retain: true));
+      final prior = await priorCover();
+      File(path).deleteSync();
+
+      await expectLater(adopt(path), throwsA(isA<FileSystemException>()));
+      expect((await covers.coversFor('d1'))['s1']!.mediaId, prior);
+      expect(await db.select(db.mediaSpecies).get(), isEmpty);
+    });
+
+    // A cover picked from one file before a folder could be used is linked by
+    // its path alone, which a sandboxed Mac forgets.
+    test('a file linked by its path alone gets a bookmark', () async {
+      final path = photo('manta.jpg');
+      final bare = await media.createMedia(row(localPath: path, retain: true));
+      expect(bare.bookmarkRef, isNull);
+
+      expect(await adopt(path), bare.id);
+      final saved = (await media.getMediaById(bare.id))!;
+      expect(saved.bookmarkRef, isNotNull);
+      expect(bookmarks.blobs.keys, [saved.bookmarkRef]);
+      expect(saved.localPath, path);
+      expect(saved.retainInLibrary, isTrue);
+    });
+
+    test('a cover chosen since is kept, and nothing is linked', () async {
+      final prior = await priorCover();
+      await expectLater(
+        adopt(photo('manta.jpg'), replacing: () => null),
+        throwsA(isA<SpeciesCoverChangedException>()),
+      );
+      expect((await covers.coversFor('d1'))['s1']!.mediaId, prior);
+      expect(await mediaCount(), 1);
       expect(enqueued, isEmpty);
     });
 

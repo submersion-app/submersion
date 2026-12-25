@@ -96,6 +96,46 @@ class SpeciesCoverRepository {
     String? identificationId,
   }) => _write(diverId, speciesId, mediaId, identificationId);
 
+  /// [setCover] for a choice made from a list, where the diver saw
+  /// [replacing] as the cover, or none. Throws a
+  /// [SpeciesCoverChangedException] and writes nothing when the species has
+  /// got another one since.
+  Future<void> replaceCover({
+    required String diverId,
+    required String speciesId,
+    required String mediaId,
+    required SpeciesCover? replacing,
+  }) => _write(
+    diverId,
+    speciesId,
+    mediaId,
+    null,
+    check: () => ensureNotReplaced(
+      diverId: diverId,
+      speciesId: speciesId,
+      seen: replacing,
+    ),
+  );
+
+  /// Throws a [SpeciesCoverChangedException] when the species has another
+  /// cover than [seen]. One cleared since leaves nothing to lose.
+  Future<void> ensureNotReplaced({
+    required String diverId,
+    required String speciesId,
+    required SpeciesCover? seen,
+  }) async {
+    final id = speciesCoverId(diverId, speciesId);
+    final now = (await recordsByIds([id]))[id];
+    final mediaId = now?.mediaId;
+    if (mediaId == null) return;
+    final cover = SpeciesCover(
+      speciesId: speciesId,
+      mediaId: mediaId,
+      identificationId: now?.identificationId,
+    );
+    if (cover != seen) throw SpeciesCoverChangedException(speciesId);
+  }
+
   /// Removes the cover; the species falls back to its best crop.
   Future<void> clearCover({
     required String diverId,
@@ -110,10 +150,19 @@ class SpeciesCoverRepository {
     String diverId,
     String speciesId,
     String? mediaId,
-    String? identificationId,
-  ) {
+    String? identificationId, {
+    Future<void> Function()? check,
+  }) {
+    // The check and the write are one transaction, so nothing lands between
+    // them. It starts here, not around the wait: holding the database while
+    // an earlier write needs it would stop both.
     final next = _lastWrite.then(
-      (_) => _writeNow(diverId, speciesId, mediaId, identificationId),
+      (_) => check == null
+          ? _writeNow(diverId, speciesId, mediaId, identificationId)
+          : _db.transaction(() async {
+              await check();
+              await _writeNow(diverId, speciesId, mediaId, identificationId);
+            }),
     );
     _lastWrite = next.then<void>((_) {}, onError: (Object _) {});
     return next;

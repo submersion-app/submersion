@@ -21404,6 +21404,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get marineLife_coverFolder_refused => 'The cover could not be set';
 
   @override
+  String get marineLife_coverFolder_changed =>
+      'The species\' cover changed since this list was made. Choose the folder again to review it.';
+
+  @override
   String get marineLife_coverFolder_noPhotos => 'No photos in this folder';
 
   @override

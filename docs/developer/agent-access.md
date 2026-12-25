@@ -343,11 +343,12 @@ A species is shared by every profile, so its cover is a record of its own:
 `media_id` takes a photo already tagged with the species, on no dive or on one
 of the diver's own, by `SpeciesCoverRepository.mayStandFor`, which shares its
 scope SQL with the read behind the Species pages. A create over an existing row
-is refused and names the row to update. A delete is refused too: the app never
-deletes a cover, since a later choice reuses the id and would race the
-deletion on other devices, so setting `media_id` to null clears it. Choosing a
-photo drops the crop, `identification_id`, which only the app sets. After the
-apply, a photo kept with no place is queued for upload, as the app does.
+is refused and names the row to update, at the apply as well as the preview. A
+delete is refused too: the app never deletes a cover, since a later choice
+reuses the id and would race the deletion on other devices, so setting
+`media_id` to null clears it. Choosing a photo drops the crop,
+`identification_id`, which only the app sets. After the apply, a photo kept
+with no place is queued for upload, as the app does.
 
 A reference is judged by what the record's owner sees. On a record another
 profile shares with the active one, a field in `viewerReferences` (a cover, or

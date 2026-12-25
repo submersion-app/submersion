@@ -10,6 +10,7 @@ import 'package:submersion/features/marine_life/data/repositories/species_cover_
 import 'package:submersion/features/marine_life/data/repositories/species_repository.dart';
 import 'package:submersion/features/marine_life/data/services/species_cover_adopter.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/marine_life/domain/entities/species_cover.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_crop.dart';
 import 'package:submersion/features/marine_life/domain/species_cover_folder_plan.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_cover_folder_providers.dart';
@@ -36,6 +37,9 @@ Species _species(String id, String scientificName) => Species(
 /// Records the covers it was asked to set.
 class _Adopter extends Fake implements SpeciesCoverAdopter {
   final calls = <(String, String, String)>[];
+
+  /// The cover each species was said to have.
+  final replaced = <String, SpeciesCover?>{};
   final failing = <String>{};
 
   /// Holds the next cover open until completed.
@@ -46,8 +50,10 @@ class _Adopter extends Fake implements SpeciesCoverAdopter {
     required String diverId,
     required String speciesId,
     required String path,
+    required SpeciesCover? replacing,
   }) async {
     calls.add((diverId, speciesId, path));
+    replaced[speciesId] = replacing;
     await gate?.future;
     if (failing.contains(path)) throw FileSystemException('gone', path);
     return 'media-$speciesId';
@@ -59,6 +65,7 @@ void main() {
   late _Adopter adopter;
   late MockCurrentDiverIdNotifier diver;
   late Future<List<String>> Function(String) scan;
+  late Map<String, SpeciesCover> covers;
   final octopus = p.join('pics', 'Octopus vulgaris.jpg');
   final octopus2 = p.join('pics', 'Octopus vulgaris b.jpg');
   final eel = p.join('pics', 'Rhinomuraena quaesita.jpg');
@@ -68,6 +75,7 @@ void main() {
     diver = MockCurrentDiverIdNotifier();
     await diver.setCurrentDiver('d1');
     scan = (_) async => [octopus, octopus2, eel];
+    covers = const {};
   });
 
   ProviderContainer container() {
@@ -86,6 +94,7 @@ void main() {
           (ref) async => const <String, SpeciesPicture>{},
         ),
         speciesPicturesCompleteProvider.overrideWith((ref) async => true),
+        speciesCoversProvider.overrideWith((ref) async => covers),
       ],
     );
     addTearDown(result.dispose);
@@ -134,6 +143,20 @@ void main() {
     final done = c.read(provider).requireValue as FolderCoverDone;
     expect(done.count, 1);
     expect(done.failures, isEmpty);
+  });
+
+  // So that one a sync brings while the list is open is not lost.
+  test('each cover replaces only the one there was at the reading', () async {
+    const old = SpeciesCover(speciesId: 'eel', mediaId: 'old');
+    covers = {'eel': old};
+    final c = container();
+    final (notifier, _) = await open(c);
+    covers = {
+      'octopus': const SpeciesCover(speciesId: 'octopus', mediaId: 'x'),
+    };
+    c.invalidate(speciesCoversProvider);
+    await notifier.apply();
+    expect(adopter.replaced, {'octopus': null, 'eel': old});
   });
 
   test('a whole section is ticked and unticked', () async {

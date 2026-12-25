@@ -21761,6 +21761,10 @@ class AppLocalizationsFr extends AppLocalizations {
       'La couverture n\'a pas pu être définie';
 
   @override
+  String get marineLife_coverFolder_changed =>
+      'La couverture de l\'espèce a changé depuis la création de cette liste. Choisissez à nouveau le dossier pour la vérifier.';
+
+  @override
   String get marineLife_coverFolder_noPhotos => 'Aucune photo dans ce dossier';
 
   @override

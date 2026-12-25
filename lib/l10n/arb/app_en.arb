@@ -13100,6 +13100,8 @@
   "@marineLife_coverFolder_missing": {"description": "Why a file failed: it is gone or may not be read"},
   "marineLife_coverFolder_refused": "The cover could not be set",
   "@marineLife_coverFolder_refused": {"description": "Why a file failed, for any other reason"},
+  "marineLife_coverFolder_changed": "The species' cover changed since this list was made. Choose the folder again to review it.",
+  "@marineLife_coverFolder_changed": {"description": "Why a file was not used: the species got another cover while the list was open, which is kept"},
   "marineLife_coverFolder_noPhotos": "No photos in this folder",
   "@marineLife_coverFolder_noPhotos": {"description": "The chosen folder holds no photos"},
   "marineLife_coverFolder_unreadable": "This folder could not be read",

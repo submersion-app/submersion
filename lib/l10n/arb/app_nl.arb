@@ -6431,6 +6431,7 @@
   "marineLife_coverFolder_failed": "{count, plural, one{{count} bestand kon niet worden gebruikt} other{{count} bestanden konden niet worden gebruikt}}",
   "marineLife_coverFolder_missing": "Het bestand kon niet worden geopend",
   "marineLife_coverFolder_refused": "De omslag kon niet worden ingesteld",
+  "marineLife_coverFolder_changed": "De omslag van de soort is gewijzigd sinds deze lijst is gemaakt. Kies de map opnieuw om deze te bekijken.",
   "marineLife_coverFolder_noPhotos": "Geen foto's in deze map",
   "marineLife_coverFolder_unreadable": "Deze map kon niet worden gelezen",
   "marineLife_coverFolder_partial": "Alleen de eerste {count} foto's en video's zijn gelezen. Kies voor de rest een kleinere map.",

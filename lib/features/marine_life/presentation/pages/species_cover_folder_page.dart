@@ -5,6 +5,7 @@ import 'package:path/path.dart' as p;
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/features/marine_life/domain/entities/species_cover.dart';
 import 'package:submersion/features/marine_life/domain/species_cover_folder_plan.dart';
 import 'package:submersion/features/marine_life/presentation/helpers/species_cover_folder_picker.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_cover_folder_providers.dart';
@@ -321,6 +322,8 @@ class _SpeciesCoverFolderPageState
               title: MiddleEllipsisText(p.basename(failures[index].key)),
               subtitle: Text(switch (failures[index].value) {
                 FileSystemException() => l10n.marineLife_coverFolder_missing,
+                SpeciesCoverChangedException() =>
+                  l10n.marineLife_coverFolder_changed,
                 _ => l10n.marineLife_coverFolder_refused,
               }),
             ),

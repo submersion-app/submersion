@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/marine_life/domain/entities/species_cover.dart';
 import 'package:submersion/features/marine_life/domain/species_cover_folder_plan.dart';
 import 'package:submersion/features/marine_life/domain/species_file_matcher.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_cover_providers.dart';
@@ -90,6 +91,10 @@ class SpeciesCoverFolderNotifier extends AsyncNotifier<FolderCoverState> {
   /// while the page is open.
   late String _diverId;
 
+  /// The covers the species had when the list was made. One a sync or an
+  /// agent sets while the page is open is not on it, so is not replaced.
+  late Map<String, SpeciesCover> _covers;
+
   /// Everything is read once: a review that rebuilt itself after a cover was
   /// set, or a sync landed, would drop the diver's choices.
   @override
@@ -112,6 +117,8 @@ class SpeciesCoverFolderNotifier extends AsyncNotifier<FolderCoverState> {
     // The Species page behind this one holds these paused, so they answer
     // from before the covers the last folder set unless they catch up.
     final container = ref.container;
+    // Before the pictures: a cover set between the two is then kept.
+    _covers = await container.awaitCaughtUpFuture(speciesCoversProvider.future);
     final (species, pictures, complete) = await (
       container.awaitCaughtUpFuture(allSpeciesProvider.future),
       container.awaitCaughtUpFuture(speciesPicturesProvider.future),
@@ -175,6 +182,7 @@ class SpeciesCoverFolderNotifier extends AsyncNotifier<FolderCoverState> {
           diverId: _diverId,
           speciesId: row.species.id,
           path: row.chosen,
+          replacing: _covers[row.species.id],
         );
       } catch (e) {
         // The adopter has logged it, and left the species' old cover.

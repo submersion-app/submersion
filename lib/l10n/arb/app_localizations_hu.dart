@@ -21643,6 +21643,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get marineLife_coverFolder_refused => 'A borító nem állítható be';
 
   @override
+  String get marineLife_coverFolder_changed =>
+      'A faj borítója megváltozott a lista készítése óta. Az ellenőrzéshez válaszd ki újra a mappát.';
+
+  @override
   String get marineLife_coverFolder_noPhotos => 'Nincs fotó ebben a mappában';
 
   @override

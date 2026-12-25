@@ -21689,6 +21689,10 @@ class AppLocalizationsDe extends AppLocalizations {
       'Das Titelbild konnte nicht festgelegt werden';
 
   @override
+  String get marineLife_coverFolder_changed =>
+      'Das Titelbild der Art hat sich geändert, seit diese Liste erstellt wurde. Wähle den Ordner erneut aus, um es zu prüfen.';
+
+  @override
   String get marineLife_coverFolder_noPhotos => 'Keine Fotos in diesem Ordner';
 
   @override

@@ -124,8 +124,20 @@ class SpeciesCoverWrites extends WritableEntry {
   @override
   Future<String> create(String diverId, Map<String, Object?> values) async {
     final speciesId = values[_species]! as String;
+    final id = speciesCoverId(diverId, speciesId);
+    // Asked again here, inside the apply's transaction: a create has no
+    // version for the apply to compare, and the diver may have chosen a cover
+    // since the preview.
+    if ((await _r.speciesCovers.recordsByIds([id])).isNotEmpty) {
+      throw AgentToolException(
+        AgentToolErrorCode.writeRefused,
+        'This species got a cover record, $id, after the preview. Update '
+        'that one.',
+        details: {_species: speciesId},
+      );
+    }
     await _write(diverId, speciesId, values[_media]! as String);
-    return speciesCoverId(diverId, speciesId);
+    return id;
   }
 
   @override

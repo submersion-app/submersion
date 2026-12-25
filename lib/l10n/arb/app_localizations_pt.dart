@@ -21720,6 +21720,10 @@ class AppLocalizationsPt extends AppLocalizations {
       'Não foi possível definir a capa';
 
   @override
+  String get marineLife_coverFolder_changed =>
+      'A capa da espécie mudou desde que esta lista foi criada. Escolha a pasta novamente para revisá-la.';
+
+  @override
   String get marineLife_coverFolder_noPhotos => 'Nenhuma foto nesta pasta';
 
   @override

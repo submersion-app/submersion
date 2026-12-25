@@ -9,6 +9,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/marine_life/data/services/species_cover_adopter.dart';
 import 'package:submersion/features/marine_life/domain/entities/species.dart';
+import 'package:submersion/features/marine_life/domain/entities/species_cover.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_crop.dart';
 import 'package:submersion/features/marine_life/presentation/helpers/species_cover_folder_picker.dart';
 import 'package:submersion/features/marine_life/presentation/pages/species_cover_folder_page.dart';
@@ -41,6 +42,7 @@ class _Adopter extends Fake implements SpeciesCoverAdopter {
     required String diverId,
     required String speciesId,
     required String path,
+    required SpeciesCover? replacing,
   }) async {
     calls.add((speciesId, p.basename(path)));
     await gate?.future;
@@ -109,6 +111,7 @@ void main() {
           allSpeciesProvider.overrideWith((ref) async => catalogue),
           speciesPicturesProvider.overrideWith((ref) async => pictures),
           speciesPicturesCompleteProvider.overrideWith((ref) async => true),
+          speciesCoversProvider.overrideWith((ref) async => const {}),
         ],
         child: MediaQuery(
           data: MediaQueryData(
@@ -327,6 +330,24 @@ void main() {
     expect(find.text('The file could not be opened'), findsOneWidget);
     expect(find.text('Mobula birostris.jpg'), findsOneWidget);
     expect(find.text('The cover could not be set'), findsOneWidget);
+  });
+
+  testWidgets('a cover that changed meanwhile is named as kept', (
+    tester,
+  ) async {
+    adopter.failing['Octopus vulgaris 1.jpg'] =
+        const SpeciesCoverChangedException('octopus');
+    await pump(tester);
+    await tester.tap(find.byKey(const ValueKey('cover_folder_set')));
+    await tester.pumpAndSettle();
+    expect(find.text('1 cover set'), findsOneWidget);
+    expect(
+      find.text(
+        "The species' cover changed since this list was made. "
+        'Choose the folder again to review it.',
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('the files that matched nothing open on a tap', (tester) async {

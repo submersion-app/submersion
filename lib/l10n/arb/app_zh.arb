@@ -6566,6 +6566,7 @@
   "marineLife_coverFolder_failed": "{count, plural, other{{count} 个文件无法使用}}",
   "marineLife_coverFolder_missing": "无法打开该文件",
   "marineLife_coverFolder_refused": "无法设置封面",
+  "marineLife_coverFolder_changed": "此列表生成后，该物种的封面已更改。请重新选择文件夹以查看。",
   "marineLife_coverFolder_noPhotos": "此文件夹中没有照片",
   "marineLife_coverFolder_unreadable": "无法读取此文件夹",
   "marineLife_coverFolder_partial": "仅读取了前 {count} 个照片和视频。其余文件请选择较小的文件夹。",

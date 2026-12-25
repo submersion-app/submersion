@@ -6583,6 +6583,7 @@
   "marineLife_coverFolder_failed": "{count, plural, one{{count} Datei konnte nicht verwendet werden} other{{count} Dateien konnten nicht verwendet werden}}",
   "marineLife_coverFolder_missing": "Die Datei konnte nicht geöffnet werden",
   "marineLife_coverFolder_refused": "Das Titelbild konnte nicht festgelegt werden",
+  "marineLife_coverFolder_changed": "Das Titelbild der Art hat sich geändert, seit diese Liste erstellt wurde. Wähle den Ordner erneut aus, um es zu prüfen.",
   "marineLife_coverFolder_noPhotos": "Keine Fotos in diesem Ordner",
   "marineLife_coverFolder_unreadable": "Dieser Ordner konnte nicht gelesen werden",
   "marineLife_coverFolder_partial": "Nur die ersten {count} Fotos und Videos wurden gelesen. Wähle für den Rest einen kleineren Ordner.",

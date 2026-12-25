@@ -6431,6 +6431,7 @@
   "marineLife_coverFolder_failed": "{count, plural, one{No se pudo usar {count} archivo} other{No se pudieron usar {count} archivos}}",
   "marineLife_coverFolder_missing": "No se pudo abrir el archivo",
   "marineLife_coverFolder_refused": "No se pudo asignar la portada",
+  "marineLife_coverFolder_changed": "La portada de la especie ha cambiado desde que se creó esta lista. Elige la carpeta de nuevo para revisarla.",
   "marineLife_coverFolder_noPhotos": "No hay fotos en esta carpeta",
   "marineLife_coverFolder_unreadable": "No se pudo leer esta carpeta",
   "marineLife_coverFolder_partial": "Solo se leyeron las primeras {count} fotos y vídeos. Elige una carpeta más pequeña para el resto.",

@@ -34147,6 +34147,12 @@ abstract class AppLocalizations {
   /// **'The cover could not be set'**
   String get marineLife_coverFolder_refused;
 
+  /// Why a file was not used: the species got another cover while the list was open, which is kept
+  ///
+  /// In en, this message translates to:
+  /// **'The species\' cover changed since this list was made. Choose the folder again to review it.'**
+  String get marineLife_coverFolder_changed;
+
   /// The chosen folder holds no photos
   ///
   /// In en, this message translates to:

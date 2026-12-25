@@ -21725,6 +21725,10 @@ class AppLocalizationsIt extends AppLocalizations {
       'Impossibile impostare la copertina';
 
   @override
+  String get marineLife_coverFolder_changed =>
+      'La copertina della specie è cambiata dopo la creazione di questo elenco. Scegli di nuovo la cartella per controllarla.';
+
+  @override
   String get marineLife_coverFolder_noPhotos =>
       'Nessuna foto in questa cartella';
 
