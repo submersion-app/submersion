@@ -16460,7 +16460,7 @@
   "planning_card_decoCalculator_title": "Deco Calculator",
   "planning_card_divePlanner_subtitle": "Create multi-level dive plans",
   "planning_card_divePlanner_title": "Dive Planner",
-  "planning_card_gasCalculators_subtitle": "Depth limits, mixes, gas use and blending",
+  "planning_card_gasCalculators_subtitle": "Depth limits, mixes and gas use",
   "planning_card_gasCalculators_title": "Gas Calculators",
   "planning_card_savedPlans_subtitle": "All saved plans, grouped by mode",
   "planning_plannedDives_sortTooltip": "Sort",
@@ -42733,6 +42733,103 @@
   "info_settings_notifications_summary": "Reminders are scheduled when the app opens and refreshed in the background. Each equipment item can set its own reminders in its edit screen.",
   "info_settings_ascentRate_summary": "The speeds at which the profile colors the ascent and logs ascent rate events.",
   "@info_settings_ascentRate_summary": {"description": "Summary on the info sheet for the Ascent rate section of the decompression settings."},
+  "planning_card_gasBlender_title": "Gas blender",
+  "@planning_card_gasBlender_title": {
+    "description": "Name of the hub for filling and mixing cylinders, on the Planning page."
+  },
+  "planning_card_gasBlender_subtitle": "Mixing, topping up and transfilling cylinders",
+  "navShortcut_short_nitrox": "Nitrox",
+  "gasBlender_nitrox_title": "Nitrox blender",
+  "gasBlender_nitrox_desc": "Oxygen and top-up gas for a target nitrox",
+  "gasBlender_topUp_title": "Top-up",
+  "gasBlender_topUp_desc": "The mix after topping up a cylinder",
+  "gasBlender_transfill_title": "Transfill",
+  "gasBlender_transfill_desc": "Pressures and mix after filling from a storage cylinder",
+  "gasBlender_topUpGas": "Top-up gas",
+  "gasBlender_result": "Result",
+  "gasBlender_finishedMix": "Finished mix",
+  "gasBlender_mod": "MOD at ppO₂ {ppO2}: {depth}",
+  "@gasBlender_mod": {
+    "description": "Result line of the nitrox blender: the maximum operating depth of the target mix at one ppO2 limit.",
+    "placeholders": {
+      "ppO2": {
+        "type": "String"
+      },
+      "depth": {
+        "type": "String"
+      }
+    }
+  },
+  "gasBlender_fillTo": "Fill to, at {temperature}",
+  "@gasBlender_fillTo": {
+    "description": "Row label; the pressure follows in its own column. The gauge reading to stop at while the cylinder is at the fill temperature.",
+    "placeholders": {
+      "temperature": {
+        "type": "String"
+      }
+    }
+  },
+  "gasBlender_storage": "Storage cylinder",
+  "@gasBlender_storage": {
+    "description": "The cylinder gas flows out of when transfilling."
+  },
+  "gasBlender_receiver": "Receiving cylinder",
+  "@gasBlender_receiver": {
+    "description": "The cylinder being filled when transfilling."
+  },
+  "gasBlender_equalize": "Equalize",
+  "@gasBlender_equalize": {
+    "description": "One of two modes, on a button: let both cylinders reach the same pressure."
+  },
+  "gasBlender_increase": "Raise pressure by",
+  "@gasBlender_increase": {
+    "description": "The other mode, on a button, and the label of its pressure field."
+  },
+  "gasBlender_increaseNotReached": "The storage pressure is too low for that increase. This is the highest pressure you can reach.",
+  "gasBlender_carryOver": "Carry over storage pressure",
+  "@gasBlender_carryOver": {
+    "description": "Button: use the storage cylinder's end pressure as its new start pressure, to fill the next cylinder."
+  },
+  "gasBlender_error_increaseRequired": "Enter how far to raise the pressure.",
+  "gasBlender_error_storageNotHigher": "The storage cylinder's pressure must be higher than the receiving cylinder's.",
+  "gasBlender_notice_overPressure": "{pressure} is above the working pressure of {name} ({workingPressure}).",
+  "@gasBlender_notice_overPressure": {
+    "placeholders": {
+      "pressure": {
+        "type": "String"
+      },
+      "name": {
+        "type": "String"
+      },
+      "workingPressure": {
+        "type": "String"
+      }
+    }
+  },
+  "gasBlender_notice_hypoxic": "This mix is not breathable at the surface: its ppO₂ there is below {limit}.",
+  "@gasBlender_notice_hypoxic": {
+    "placeholders": {
+      "limit": {
+        "type": "String"
+      }
+    }
+  },
+  "gasBlender_notice_oxygenClean": "Gas with {o2} O₂ goes into this cylinder. The cylinder and its valve must be oxygen clean, whatever the finished mix is.",
+  "@gasBlender_notice_oxygenClean": {
+    "placeholders": {
+      "o2": {
+        "type": "String"
+      }
+    }
+  },
+  "gasBlender_info_nitrox_summary": "Nitrox by partial pressure: how much oxygen to add first, and where to stop with the top-up gas.",
+  "gasBlender_info_nitrox_background": "The gas model and the temperatures are the Trimix blender's own, set in the Trimix Mixer settings.",
+  "gasBlender_info_nitrox_howToUse": "Enter what is already in the cylinder, the nitrox you want and the gas you top up with, air or a ready-made nitrox. The last step of every blend is analyzing the finished mix.",
+  "gasBlender_info_topUp_summary": "Which mix is in the cylinder after topping it up with one gas, such as air on leftover trimix.",
+  "gasBlender_info_topUp_howToUse": "Enter what is in the cylinder, the gas you top up with and the pressure you fill to. Analyze the finished mix.",
+  "gasBlender_info_transfill_summary": "What both cylinders read, and which mix is in the receiving one, after gas has flowed over from a storage cylinder.",
+  "gasBlender_info_transfill_background": "Gas flows only from the higher pressure to the lower one, so the storage cylinder keeps its mix. The pressures are those after both cylinders have settled; right after filling, the receiving cylinder is warm and reads higher.",
+  "gasBlender_info_transfill_howToUse": "Enter the water capacity, pressure and mix of both cylinders. Let them equalize, or raise the pressure by a fixed amount. To fill the next cylinder, carry over the storage pressure.",
   "gasCalculators_blender_analyseNote": "Always analyze the finished mix before diving it.",
   "@gasCalculators_blender_analyseNote": {"description": "Standing safety note under the gas blender's fill procedure."},
   "info_calculators_mod_background": "The MOD is always rounded down, never up. Rec uses 1 bar per {depth}, like the dive log. OC Tec and CCR Tec work out the pressure at depth from the water type, so the same mix can show a slightly shallower MOD there.",

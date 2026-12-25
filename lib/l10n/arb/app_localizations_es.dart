@@ -25486,7 +25486,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'Límites de profundidad, mezclas, consumo de gas y llenado';
+      'Límites de profundidad, mezclas y consumo de gas';
 
   @override
   String get planning_card_gasCalculators_title => 'Calculadoras de gas';
@@ -73492,6 +73492,133 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get info_settings_ascentRate_summary =>
       'Las velocidades a partir de las cuales el perfil colorea el ascenso y registra eventos de velocidad de ascenso.';
+
+  @override
+  String get planning_card_gasBlender_title => 'Mezcla de gases';
+
+  @override
+  String get planning_card_gasBlender_subtitle =>
+      'Mezclar, recargar y trasvasar botellas';
+
+  @override
+  String get navShortcut_short_nitrox => 'Nitrox';
+
+  @override
+  String get gasBlender_nitrox_title => 'Mezclador de nitrox';
+
+  @override
+  String get gasBlender_nitrox_desc =>
+      'Oxígeno y gas de recarga para un nitrox objetivo';
+
+  @override
+  String get gasBlender_topUp_title => 'Recarga';
+
+  @override
+  String get gasBlender_topUp_desc => 'La mezcla tras recargar una botella';
+
+  @override
+  String get gasBlender_transfill_title => 'Trasvase';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'Presiones y mezcla tras llenar desde una botella de almacenamiento';
+
+  @override
+  String get gasBlender_topUpGas => 'Gas de recarga';
+
+  @override
+  String get gasBlender_result => 'Resultado';
+
+  @override
+  String get gasBlender_finishedMix => 'Mezcla final';
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD a ppO₂ $ppO2: $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'Llenar hasta, a $temperature';
+  }
+
+  @override
+  String get gasBlender_storage => 'Botella de almacenamiento';
+
+  @override
+  String get gasBlender_receiver => 'Botella receptora';
+
+  @override
+  String get gasBlender_equalize => 'Igualar';
+
+  @override
+  String get gasBlender_increase => 'Aumentar la presión en';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'La presión de almacenamiento es insuficiente para ese aumento. Esta es la presión más alta que puedes alcanzar.';
+
+  @override
+  String get gasBlender_carryOver => 'Usar la presión restante';
+
+  @override
+  String get gasBlender_error_increaseRequired =>
+      'Introduce cuánto debe aumentar la presión.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'La presión de la botella de almacenamiento debe ser mayor que la de la botella receptora.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure supera la presión de trabajo de $name ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'Esta mezcla no es respirable en la superficie: allí su ppO₂ es inferior a $limit.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'En esta botella entra gas con $o2 de O₂. La botella y su grifería deben estar limpias para oxígeno, sea cual sea la mezcla final.';
+  }
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'Nitrox por presiones parciales: cuánto oxígeno añadir primero y hasta qué presión completar con el gas de recarga.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'El modelo de gas y las temperaturas son los del mezclador de trimix y se definen en sus ajustes.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'Introduce lo que ya hay en la botella, el nitrox deseado y el gas de recarga, aire o un nitrox ya preparado. La última etapa de toda mezcla es analizar la mezcla terminada.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'Qué mezcla queda en la botella tras recargarla con un solo gas, por ejemplo aire sobre un resto de trimix.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'Introduce lo que hay en la botella, el gas de recarga y la presión final. Analiza la mezcla terminada.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'Qué presión marcan ambas botellas y qué mezcla queda en la receptora tras pasar gas desde una botella de almacenamiento.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'El gas solo fluye de la presión más alta a la más baja, así que la botella de almacenamiento conserva su mezcla. Las presiones son las de ambas botellas ya estabilizadas; justo después del llenado, la receptora está caliente y marca más.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'Introduce el volumen de agua, la presión y la mezcla de ambas botellas. Iguálalas o aumenta la presión en un valor fijo. Para llenar la siguiente botella, usa la presión restante.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

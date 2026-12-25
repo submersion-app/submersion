@@ -3,26 +3,38 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/accessibility/semantic_helpers.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/gas_calculators/presentation/gas_calculator_tools.dart';
+import 'package:submersion/features/gas_calculators/presentation/providers/fill_calculators_providers.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/gas_calculators_providers.dart';
+import 'package:submersion/features/planning/presentation/planning_tools.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_list_content.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_tool_pane.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 
-/// The Gas Calculators list: the calculators, then the safety disclaimer.
+/// A calculator hub's list: its calculators, then the safety disclaimer.
+/// Gas Calculators and Gas blender are both one.
 ///
-/// Rendered on its own on narrow windows, and as the master pane of the Gas
-/// Calculators split view on desktop. [onToolSelected] is supplied only in the
+/// Rendered on its own on narrow windows, and as the master pane of the hub's
+/// split view on desktop. [onToolSelected] is supplied only in the
 /// second case; when it is null every row navigates as a full page. This is
 /// the same contract [PlanningListContent] follows, and the rows are the same
 /// [PlanningTile], so the two lists cannot drift apart visually.
-class GasCalculatorsListContent extends ConsumerWidget {
-  const GasCalculatorsListContent({
+class CalculatorHubListContent extends ConsumerWidget {
+  const CalculatorHubListContent({
     super.key,
+    required this.title,
+    required this.tools,
+    required this.onReset,
     this.onToolSelected,
     this.selectedId,
     this.showAppBar = true,
   });
+
+  final String title;
+  final List<PlanningTool> tools;
+
+  /// Returns all of the hub's calculators to their defaults.
+  final void Function(WidgetRef ref) onReset;
 
   /// Called with a calculator id when a row is tapped in split view.
   final void Function(String?)? onToolSelected;
@@ -37,14 +49,12 @@ class GasCalculatorsListContent extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tools = gasCalculatorToolsOf(context);
-
     // Reset belongs to the list rather than to any one calculator: it returns
     // all of them to their defaults at once.
     final actions = [
       IconButton(
         icon: const Icon(Icons.refresh),
-        onPressed: () => resetGasCalculators(ref),
+        onPressed: () => onReset(ref),
         tooltip: context.l10n.gasCalculators_resetAll,
       ),
     ];
@@ -96,20 +106,65 @@ class GasCalculatorsListContent extends ConsumerWidget {
         // button reads as broken; AppBar makes the same test for its own
         // leading slot.
         leading: Navigator.of(context).canPop() ? const BackButton() : null,
-        title: context.l10n.gasCalculators_title,
+        title: title,
         actions: actions,
         child: list,
       );
     }
 
     return Scaffold(
-      appBar: AppBar(
-        title: Text(context.l10n.gasCalculators_title),
-        actions: actions,
-      ),
+      appBar: AppBar(title: Text(title), actions: actions),
       body: list,
     );
   }
+}
+
+/// The Gas Calculators list.
+class GasCalculatorsListContent extends StatelessWidget {
+  const GasCalculatorsListContent({
+    super.key,
+    this.onToolSelected,
+    this.selectedId,
+    this.showAppBar = true,
+  });
+
+  final void Function(String?)? onToolSelected;
+  final String? selectedId;
+  final bool showAppBar;
+
+  @override
+  Widget build(BuildContext context) => CalculatorHubListContent(
+    title: context.l10n.gasCalculators_title,
+    tools: gasCalculatorToolsOf(context),
+    onReset: resetGasCalculators,
+    onToolSelected: onToolSelected,
+    selectedId: selectedId,
+    showAppBar: showAppBar,
+  );
+}
+
+/// The Gas blender list.
+class GasBlenderListContent extends StatelessWidget {
+  const GasBlenderListContent({
+    super.key,
+    this.onToolSelected,
+    this.selectedId,
+    this.showAppBar = true,
+  });
+
+  final void Function(String?)? onToolSelected;
+  final String? selectedId;
+  final bool showAppBar;
+
+  @override
+  Widget build(BuildContext context) => CalculatorHubListContent(
+    title: context.l10n.planning_card_gasBlender_title,
+    tools: gasBlenderToolsOf(context),
+    onReset: resetGasBlenderTools,
+    onToolSelected: onToolSelected,
+    selectedId: selectedId,
+    showAppBar: showAppBar,
+  );
 }
 
 /// The same planning disclaimer the hub carries. These calculators feed dive

@@ -24949,7 +24949,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'מגבלות עומק, תערובות, צריכת גז ומילוי';
+      'מגבלות עומק, תערובות וצריכת גז';
 
   @override
   String get planning_card_gasCalculators_title => 'מחשבוני גז';
@@ -71958,6 +71958,130 @@ class AppLocalizationsHe extends AppLocalizations {
   @override
   String get info_settings_ascentRate_summary =>
       'המהירויות שבהן הפרופיל צובע את העלייה ורושם אירועי קצב עלייה.';
+
+  @override
+  String get planning_card_gasBlender_title => 'ערבוב גזים';
+
+  @override
+  String get planning_card_gasBlender_subtitle => 'ערבוב ומילוי של בלוני צלילה';
+
+  @override
+  String get navShortcut_short_nitrox => 'ניטרוקס';
+
+  @override
+  String get gasBlender_nitrox_title => 'מערבל ניטרוקס';
+
+  @override
+  String get gasBlender_nitrox_desc => 'חמצן וגז השלמה לניטרוקס היעד';
+
+  @override
+  String get gasBlender_topUp_title => 'השלמה';
+
+  @override
+  String get gasBlender_topUp_desc => 'התערובת לאחר השלמת מילוי של בלון';
+
+  @override
+  String get gasBlender_transfill_title => 'העברת גז';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'לחצים ותערובת לאחר מילוי מבלון אחסון';
+
+  @override
+  String get gasBlender_topUpGas => 'גז השלמה';
+
+  @override
+  String get gasBlender_result => 'תוצאה';
+
+  @override
+  String get gasBlender_finishedMix => 'תערובת סופית';
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD ב-ppO₂ $ppO2: $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'מלאו עד, ב-$temperature';
+  }
+
+  @override
+  String get gasBlender_storage => 'בלון אחסון';
+
+  @override
+  String get gasBlender_receiver => 'הבלון המתמלא';
+
+  @override
+  String get gasBlender_equalize => 'השוואת לחצים';
+
+  @override
+  String get gasBlender_increase => 'העלאת הלחץ ב-';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'לחץ האחסון נמוך מדי לעלייה הזו. זה הלחץ הגבוה ביותר שאפשר להגיע אליו.';
+
+  @override
+  String get gasBlender_carryOver => 'שימוש בלחץ האחסון שנותר';
+
+  @override
+  String get gasBlender_error_increaseRequired => 'הזינו בכמה להעלות את הלחץ.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'לחץ בלון האחסון חייב להיות גבוה מלחץ הבלון המתמלא.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure גבוה מלחץ העבודה של $name ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'אי אפשר לנשום את התערובת הזו על פני המים: ה-ppO₂ שלה שם נמוך מ-$limit.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'לבלון הזה נכנס גז עם $o2 O₂. הבלון והברז חייבים להיות נקיים לחמצן, בלי קשר לתערובת הסופית.';
+  }
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'ניטרוקס בלחצים חלקיים: כמה חמצן להוסיף תחילה, ועד איזה לחץ למלא בגז ההשלמה.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'מודל הגז והטמפרטורות זהים לאלה של מערבל הטרימיקס, ונקבעים בהגדרות שלו.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'הזינו מה כבר נמצא בבלון, את הניטרוקס הרצוי ואת גז ההשלמה, אוויר או ניטרוקס מוכן. השלב האחרון בכל ערבול הוא ניתוח התערובת המוגמרת.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'איזו תערובת נמצאת בבלון לאחר השלמה בגז אחד, למשל אוויר על שארית טרימיקס.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'הזינו מה נמצא בבלון, את גז ההשלמה ואת הלחץ הסופי. נתחו את התערובת המוגמרת.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'מה הלחץ בשני הבלונים ואיזו תערובת נמצאת בבלון שמולא, לאחר שגז עבר מבלון אחסון.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'גז זורם רק מהלחץ הגבוה אל הנמוך, ולכן התערובת בבלון האחסון אינה משתנה. הלחצים הם לאחר ששני הבלונים התייצבו; מיד אחרי המילוי הבלון שמולא חם ומראה לחץ גבוה יותר.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'הזינו את נפח המים, הלחץ והתערובת של שני הבלונים. אפשרו להם להשתוות, או העלו את הלחץ בערך קבוע. למילוי הבלון הבא, השתמשו בלחץ האחסון שנותר.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

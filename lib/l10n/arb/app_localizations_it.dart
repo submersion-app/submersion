@@ -25510,7 +25510,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'Limiti di profondità, miscele, consumo di gas e ricarica';
+      'Limiti di profondità, miscele e consumo di gas';
 
   @override
   String get planning_card_gasCalculators_title => 'Calcolatori gas';
@@ -73464,6 +73464,134 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get info_settings_ascentRate_summary =>
       'Le velocità oltre le quali il profilo colora la risalita e registra eventi di velocità di risalita.';
+
+  @override
+  String get planning_card_gasBlender_title => 'Miscelazione gas';
+
+  @override
+  String get planning_card_gasBlender_subtitle =>
+      'Miscelare, rabboccare e travasare bombole';
+
+  @override
+  String get navShortcut_short_nitrox => 'Nitrox';
+
+  @override
+  String get gasBlender_nitrox_title => 'Miscelatore nitrox';
+
+  @override
+  String get gasBlender_nitrox_desc =>
+      'Ossigeno e gas di rabbocco per un nitrox obiettivo';
+
+  @override
+  String get gasBlender_topUp_title => 'Rabbocco';
+
+  @override
+  String get gasBlender_topUp_desc =>
+      'La miscela dopo il rabbocco di una bombola';
+
+  @override
+  String get gasBlender_transfill_title => 'Travaso';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'Pressioni e miscela dopo la ricarica da una bombola di stoccaggio';
+
+  @override
+  String get gasBlender_topUpGas => 'Gas di rabbocco';
+
+  @override
+  String get gasBlender_result => 'Risultato';
+
+  @override
+  String get gasBlender_finishedMix => 'Miscela finale';
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD a ppO₂ $ppO2: $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'Riempi fino a, a $temperature';
+  }
+
+  @override
+  String get gasBlender_storage => 'Bombola di stoccaggio';
+
+  @override
+  String get gasBlender_receiver => 'Bombola da riempire';
+
+  @override
+  String get gasBlender_equalize => 'Equilibra';
+
+  @override
+  String get gasBlender_increase => 'Aumenta la pressione di';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'La pressione di stoccaggio è troppo bassa per questo aumento. Questa è la pressione più alta raggiungibile.';
+
+  @override
+  String get gasBlender_carryOver => 'Riprendi la pressione residua';
+
+  @override
+  String get gasBlender_error_increaseRequired =>
+      'Inserisci di quanto aumentare la pressione.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'La pressione della bombola di stoccaggio deve essere maggiore di quella della bombola da riempire.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure supera la pressione di esercizio di $name ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'Questa miscela non è respirabile in superficie: lì la sua ppO₂ è inferiore a $limit.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'In questa bombola entra gas con $o2 di O₂. La bombola e la rubinetteria devono essere pulite per ossigeno, qualunque sia la miscela finale.';
+  }
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'Nitrox a pressioni parziali: quanto ossigeno aggiungere prima e fino a che pressione completare con il gas di rabbocco.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'Il modello di gas e le temperature sono quelli del miscelatore trimix e si definiscono nelle sue impostazioni.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'Inserisci ciò che è già nella bombola, il nitrox desiderato e il gas di rabbocco, aria o un nitrox già pronto. L\'ultimo passo di ogni miscelazione è analizzare la miscela finita.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'Quale miscela resta nella bombola dopo il rabbocco con un solo gas, per esempio aria su un residuo di trimix.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'Inserisci il contenuto della bombola, il gas di rabbocco e la pressione finale. Analizza la miscela finita.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'Quale pressione segnano le due bombole e quale miscela contiene quella riempita dopo il travaso da una bombola di stoccaggio.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'Il gas scorre solo dalla pressione più alta alla più bassa, quindi la bombola di stoccaggio mantiene la sua miscela. Le pressioni sono quelle delle due bombole stabilizzate; subito dopo la ricarica la bombola riempita è calda e segna di più.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'Inserisci volume d\'acqua, pressione e miscela di entrambe le bombole. Lasciale equilibrare o aumenta la pressione di un valore fisso. Per la bombola successiva, riprendi la pressione residua.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

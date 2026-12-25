@@ -24517,8 +24517,7 @@ class AppLocalizationsJa extends AppLocalizations {
   String get planning_card_divePlanner_title => 'ダイブプランナー';
 
   @override
-  String get planning_card_gasCalculators_subtitle =>
-      '水深の限界、混合ガス、ガス使用量、ブレンディング';
+  String get planning_card_gasCalculators_subtitle => '水深の限界、混合ガス、ガス使用量';
 
   @override
   String get planning_card_gasCalculators_title => 'ガス計算';
@@ -70395,6 +70394,129 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get info_settings_ascentRate_summary =>
       'プロファイルで浮上を色分けし、浮上速度のイベントを記録する速度です。';
+
+  @override
+  String get planning_card_gasBlender_title => 'ガスブレンダー';
+
+  @override
+  String get planning_card_gasBlender_subtitle => 'タンクのブレンドと充填';
+
+  @override
+  String get navShortcut_short_nitrox => 'ナイトロックス';
+
+  @override
+  String get gasBlender_nitrox_title => 'ナイトロックスブレンダー';
+
+  @override
+  String get gasBlender_nitrox_desc => '目標のナイトロックスに必要な酸素と補充ガス';
+
+  @override
+  String get gasBlender_topUp_title => 'トップアップ';
+
+  @override
+  String get gasBlender_topUp_desc => 'タンクに補充した後の混合ガス';
+
+  @override
+  String get gasBlender_transfill_title => '移充填';
+
+  @override
+  String get gasBlender_transfill_desc => '貯蔵タンクから充填した後の圧力と混合ガス';
+
+  @override
+  String get gasBlender_topUpGas => '補充ガス';
+
+  @override
+  String get gasBlender_result => '結果';
+
+  @override
+  String get gasBlender_finishedMix => '完成した混合ガス';
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'ppO₂ $ppO2でのMOD：$depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return '$temperatureでの充填終了圧力';
+  }
+
+  @override
+  String get gasBlender_storage => '貯蔵タンク';
+
+  @override
+  String get gasBlender_receiver => '充填するタンク';
+
+  @override
+  String get gasBlender_equalize => '均圧';
+
+  @override
+  String get gasBlender_increase => '圧力の上昇量';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      '貯蔵圧力が低く、そこまで上げられません。これが到達できる最高圧力です。';
+
+  @override
+  String get gasBlender_carryOver => '貯蔵圧力を引き継ぐ';
+
+  @override
+  String get gasBlender_error_increaseRequired => '圧力の上昇量を入力してください。';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      '貯蔵タンクの圧力は、充填するタンクの圧力より高くしてください。';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressureは$nameの常用圧力（$workingPressure）を超えています。';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'この混合ガスは水面では呼吸できません。水面でのppO₂が$limitを下回ります。';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'このタンクにはO₂ $o2のガスが入ります。完成した混合ガスにかかわらず、タンクとバルブは酸素クリーンでなければなりません。';
+  }
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      '分圧法によるナイトロックスで、最初に加える酸素の量と、補充ガスをどの圧力まで入れるかを示します。';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'ガスモデルと温度はトライミックスブレンダーと共通で、その設定で変更します。';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'タンクにすでに入っているガス、目標のナイトロックス、補充ガス（空気または調合済みのナイトロックス）を入力します。すべてのブレンドの最後の手順は、できあがった混合ガスの分析です。';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'トライミックスの残りに空気を足す場合など、1種類のガスで補充した後のタンク内の混合ガスを示します。';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'タンク内のガス、補充ガス、終了圧力を入力します。完成した混合ガスを分析してください。';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      '貯蔵タンクからガスを移した後の両タンクの圧力と、充填したタンクの混合ガスを示します。';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'ガスは圧力の高い方から低い方へだけ流れるため、貯蔵タンクの混合ガスは変わりません。圧力は両タンクの温度が落ち着いた後の値です。充填直後のタンクは温かく、より高い値を示します。';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      '両タンクの内容積、圧力、混合ガスを入力します。均圧にするか、決まった量だけ圧力を上げます。次のタンクを充填するときは、貯蔵圧力を引き継ぎます。';
 
   @override
   String get gasCalculators_blender_analyseNote => '完成した混合ガスは、潜る前に必ず分析してください。';

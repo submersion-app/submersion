@@ -25553,7 +25553,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'Limites de profondeur, mélanges, consommation de gaz et gonflage';
+      'Limites de profondeur, mélanges et consommation de gaz';
 
   @override
   String get planning_card_gasCalculators_title => 'Calculateurs de gaz';
@@ -73596,6 +73596,133 @@ class AppLocalizationsFr extends AppLocalizations {
   @override
   String get info_settings_ascentRate_summary =>
       'Les vitesses à partir desquelles le profil colore la remontée et enregistre des événements de vitesse de remontée.';
+
+  @override
+  String get planning_card_gasBlender_title => 'Mélange de gaz';
+
+  @override
+  String get planning_card_gasBlender_subtitle =>
+      'Mélanger, compléter et transvaser des blocs';
+
+  @override
+  String get navShortcut_short_nitrox => 'Nitrox';
+
+  @override
+  String get gasBlender_nitrox_title => 'Mélangeur nitrox';
+
+  @override
+  String get gasBlender_nitrox_desc =>
+      'Oxygène et gaz d\'appoint pour un nitrox cible';
+
+  @override
+  String get gasBlender_topUp_title => 'Appoint';
+
+  @override
+  String get gasBlender_topUp_desc => 'Le mélange après avoir complété un bloc';
+
+  @override
+  String get gasBlender_transfill_title => 'Transvasement';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'Pressions et mélange après remplissage depuis un bloc tampon';
+
+  @override
+  String get gasBlender_topUpGas => 'Gaz d\'appoint';
+
+  @override
+  String get gasBlender_result => 'Résultat';
+
+  @override
+  String get gasBlender_finishedMix => 'Mélange final';
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD à ppO₂ $ppO2 : $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'Gonfler jusqu\'à, à $temperature';
+  }
+
+  @override
+  String get gasBlender_storage => 'Bloc tampon';
+
+  @override
+  String get gasBlender_receiver => 'Bloc à remplir';
+
+  @override
+  String get gasBlender_equalize => 'Équilibrer';
+
+  @override
+  String get gasBlender_increase => 'Augmenter la pression de';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'La pression du bloc tampon est trop faible pour cette augmentation. Voici la pression la plus élevée possible.';
+
+  @override
+  String get gasBlender_carryOver => 'Reprendre la pression du tampon';
+
+  @override
+  String get gasBlender_error_increaseRequired =>
+      'Saisissez de combien augmenter la pression.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'La pression du bloc tampon doit être supérieure à celle du bloc à remplir.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure dépasse la pression de service de $name ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'Ce mélange n\'est pas respirable en surface : sa ppO₂ y est inférieure à $limit.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'Un gaz à $o2 d\'O₂ entre dans ce bloc. Le bloc et sa robinetterie doivent être propres pour l\'oxygène, quel que soit le mélange final.';
+  }
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'Nitrox par pressions partielles : la quantité d\'oxygène à ajouter d\'abord, puis la pression à atteindre avec le gaz d\'appoint.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'Le modèle de gaz et les températures sont ceux du mélangeur trimix et se définissent dans ses réglages.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'Saisissez ce qui est déjà dans le bloc, le nitrox souhaité et le gaz d\'appoint, air ou nitrox prêt à l\'emploi. La dernière étape de tout mélange est l\'analyse du mélange obtenu.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'Le mélange présent dans le bloc après l\'avoir complété avec un seul gaz, par exemple de l\'air sur un reste de trimix.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'Saisissez ce que contient le bloc, le gaz d\'appoint et la pression finale. Analysez le mélange obtenu.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'La pression des deux blocs et le mélange du bloc rempli, après transvasement depuis un bloc tampon.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'Le gaz ne s\'écoule que de la pression la plus élevée vers la plus basse : le bloc tampon garde donc son mélange. Les pressions sont celles des deux blocs une fois stabilisés ; juste après le remplissage, le bloc rempli est chaud et affiche davantage.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'Saisissez le volume d\'eau, la pression et le mélange des deux blocs. Laissez-les s\'équilibrer ou augmentez la pression d\'une valeur fixe. Pour remplir le bloc suivant, reprenez la pression du tampon.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

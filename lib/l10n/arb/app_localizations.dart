@@ -39873,7 +39873,7 @@ abstract class AppLocalizations {
   /// No description provided for @planning_card_gasCalculators_subtitle.
   ///
   /// In en, this message translates to:
-  /// **'Depth limits, mixes, gas use and blending'**
+  /// **'Depth limits, mixes and gas use'**
   String get planning_card_gasCalculators_subtitle;
 
   /// No description provided for @planning_card_gasCalculators_title.
@@ -114215,6 +114215,208 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'The speeds at which the profile colors the ascent and logs ascent rate events.'**
   String get info_settings_ascentRate_summary;
+
+  /// Name of the hub for filling and mixing cylinders, on the Planning page.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas blender'**
+  String get planning_card_gasBlender_title;
+
+  /// No description provided for @planning_card_gasBlender_subtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Mixing, topping up and transfilling cylinders'**
+  String get planning_card_gasBlender_subtitle;
+
+  /// No description provided for @navShortcut_short_nitrox.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrox'**
+  String get navShortcut_short_nitrox;
+
+  /// No description provided for @gasBlender_nitrox_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrox blender'**
+  String get gasBlender_nitrox_title;
+
+  /// No description provided for @gasBlender_nitrox_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Oxygen and top-up gas for a target nitrox'**
+  String get gasBlender_nitrox_desc;
+
+  /// No description provided for @gasBlender_topUp_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-up'**
+  String get gasBlender_topUp_title;
+
+  /// No description provided for @gasBlender_topUp_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'The mix after topping up a cylinder'**
+  String get gasBlender_topUp_desc;
+
+  /// No description provided for @gasBlender_transfill_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Transfill'**
+  String get gasBlender_transfill_title;
+
+  /// No description provided for @gasBlender_transfill_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Pressures and mix after filling from a storage cylinder'**
+  String get gasBlender_transfill_desc;
+
+  /// No description provided for @gasBlender_topUpGas.
+  ///
+  /// In en, this message translates to:
+  /// **'Top-up gas'**
+  String get gasBlender_topUpGas;
+
+  /// No description provided for @gasBlender_result.
+  ///
+  /// In en, this message translates to:
+  /// **'Result'**
+  String get gasBlender_result;
+
+  /// No description provided for @gasBlender_finishedMix.
+  ///
+  /// In en, this message translates to:
+  /// **'Finished mix'**
+  String get gasBlender_finishedMix;
+
+  /// Result line of the nitrox blender: the maximum operating depth of the target mix at one ppO2 limit.
+  ///
+  /// In en, this message translates to:
+  /// **'MOD at ppO₂ {ppO2}: {depth}'**
+  String gasBlender_mod(String ppO2, String depth);
+
+  /// Row label; the pressure follows in its own column. The gauge reading to stop at while the cylinder is at the fill temperature.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill to, at {temperature}'**
+  String gasBlender_fillTo(String temperature);
+
+  /// The cylinder gas flows out of when transfilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Storage cylinder'**
+  String get gasBlender_storage;
+
+  /// The cylinder being filled when transfilling.
+  ///
+  /// In en, this message translates to:
+  /// **'Receiving cylinder'**
+  String get gasBlender_receiver;
+
+  /// One of two modes, on a button: let both cylinders reach the same pressure.
+  ///
+  /// In en, this message translates to:
+  /// **'Equalize'**
+  String get gasBlender_equalize;
+
+  /// The other mode, on a button, and the label of its pressure field.
+  ///
+  /// In en, this message translates to:
+  /// **'Raise pressure by'**
+  String get gasBlender_increase;
+
+  /// No description provided for @gasBlender_increaseNotReached.
+  ///
+  /// In en, this message translates to:
+  /// **'The storage pressure is too low for that increase. This is the highest pressure you can reach.'**
+  String get gasBlender_increaseNotReached;
+
+  /// Button: use the storage cylinder's end pressure as its new start pressure, to fill the next cylinder.
+  ///
+  /// In en, this message translates to:
+  /// **'Carry over storage pressure'**
+  String get gasBlender_carryOver;
+
+  /// No description provided for @gasBlender_error_increaseRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how far to raise the pressure.'**
+  String get gasBlender_error_increaseRequired;
+
+  /// No description provided for @gasBlender_error_storageNotHigher.
+  ///
+  /// In en, this message translates to:
+  /// **'The storage cylinder\'s pressure must be higher than the receiving cylinder\'s.'**
+  String get gasBlender_error_storageNotHigher;
+
+  /// No description provided for @gasBlender_notice_overPressure.
+  ///
+  /// In en, this message translates to:
+  /// **'{pressure} is above the working pressure of {name} ({workingPressure}).'**
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  );
+
+  /// No description provided for @gasBlender_notice_hypoxic.
+  ///
+  /// In en, this message translates to:
+  /// **'This mix is not breathable at the surface: its ppO₂ there is below {limit}.'**
+  String gasBlender_notice_hypoxic(String limit);
+
+  /// No description provided for @gasBlender_notice_oxygenClean.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas with {o2} O₂ goes into this cylinder. The cylinder and its valve must be oxygen clean, whatever the finished mix is.'**
+  String gasBlender_notice_oxygenClean(String o2);
+
+  /// No description provided for @gasBlender_info_nitrox_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Nitrox by partial pressure: how much oxygen to add first, and where to stop with the top-up gas.'**
+  String get gasBlender_info_nitrox_summary;
+
+  /// No description provided for @gasBlender_info_nitrox_background.
+  ///
+  /// In en, this message translates to:
+  /// **'The gas model and the temperatures are the Trimix blender\'s own, set in the Trimix Mixer settings.'**
+  String get gasBlender_info_nitrox_background;
+
+  /// No description provided for @gasBlender_info_nitrox_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter what is already in the cylinder, the nitrox you want and the gas you top up with, air or a ready-made nitrox. The last step of every blend is analyzing the finished mix.'**
+  String get gasBlender_info_nitrox_howToUse;
+
+  /// No description provided for @gasBlender_info_topUp_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'Which mix is in the cylinder after topping it up with one gas, such as air on leftover trimix.'**
+  String get gasBlender_info_topUp_summary;
+
+  /// No description provided for @gasBlender_info_topUp_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter what is in the cylinder, the gas you top up with and the pressure you fill to. Analyze the finished mix.'**
+  String get gasBlender_info_topUp_howToUse;
+
+  /// No description provided for @gasBlender_info_transfill_summary.
+  ///
+  /// In en, this message translates to:
+  /// **'What both cylinders read, and which mix is in the receiving one, after gas has flowed over from a storage cylinder.'**
+  String get gasBlender_info_transfill_summary;
+
+  /// No description provided for @gasBlender_info_transfill_background.
+  ///
+  /// In en, this message translates to:
+  /// **'Gas flows only from the higher pressure to the lower one, so the storage cylinder keeps its mix. The pressures are those after both cylinders have settled; right after filling, the receiving cylinder is warm and reads higher.'**
+  String get gasBlender_info_transfill_background;
+
+  /// No description provided for @gasBlender_info_transfill_howToUse.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the water capacity, pressure and mix of both cylinders. Let them equalize, or raise the pressure by a fixed amount. To fill the next cylinder, carry over the storage pressure.'**
+  String get gasBlender_info_transfill_howToUse;
 
   /// Standing safety note under the gas blender's fill procedure.
   ///

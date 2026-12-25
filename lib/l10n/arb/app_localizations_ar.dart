@@ -25951,7 +25951,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'حدود العمق، الخلائط، استهلاك الغاز والتعبئة';
+      'حدود العمق والخلائط واستهلاك الغاز';
 
   @override
   String get planning_card_gasCalculators_title => 'حاسبات الغاز';
@@ -74671,6 +74671,132 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get info_settings_ascentRate_summary =>
       'السرعات التي يلوّن عندها الملف الصعود ويسجّل أحداث سرعة الصعود.';
+
+  @override
+  String get planning_card_gasBlender_title => 'مزج الغازات';
+
+  @override
+  String get planning_card_gasBlender_subtitle =>
+      'مزج الأسطوانات وإكمال تعبئتها والتعبئة من أسطوانة أخرى';
+
+  @override
+  String get navShortcut_short_nitrox => 'نيتروكس';
+
+  @override
+  String get gasBlender_nitrox_title => 'خلاط نيتروكس';
+
+  @override
+  String get gasBlender_nitrox_desc =>
+      'الأكسجين وغاز التعبئة الإضافية للنيتروكس المستهدف';
+
+  @override
+  String get gasBlender_topUp_title => 'تعبئة إضافية';
+
+  @override
+  String get gasBlender_topUp_desc => 'الخليط بعد إكمال تعبئة أسطوانة';
+
+  @override
+  String get gasBlender_transfill_title => 'نقل الغاز';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'الضغوط والخليط بعد التعبئة من أسطوانة تخزين';
+
+  @override
+  String get gasBlender_topUpGas => 'غاز التعبئة الإضافية';
+
+  @override
+  String get gasBlender_result => 'النتيجة';
+
+  @override
+  String get gasBlender_finishedMix => 'الخليط النهائي';
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD عند ppO₂ $ppO2: $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'التعبئة حتى، عند $temperature';
+  }
+
+  @override
+  String get gasBlender_storage => 'أسطوانة التخزين';
+
+  @override
+  String get gasBlender_receiver => 'الأسطوانة المراد تعبئتها';
+
+  @override
+  String get gasBlender_equalize => 'معادلة الضغط';
+
+  @override
+  String get gasBlender_increase => 'رفع الضغط بمقدار';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'ضغط التخزين أقل من أن يحقق هذه الزيادة. هذا أعلى ضغط يمكن بلوغه.';
+
+  @override
+  String get gasBlender_carryOver => 'اعتماد ضغط التخزين المتبقي';
+
+  @override
+  String get gasBlender_error_increaseRequired => 'أدخل مقدار رفع الضغط.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'يجب أن يكون ضغط أسطوانة التخزين أعلى من ضغط الأسطوانة المراد تعبئتها.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure أعلى من ضغط التشغيل للأسطوانة $name ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'هذا الخليط غير صالح للتنفس على السطح: ppO₂ هناك أقل من $limit.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'يدخل هذه الأسطوانة غاز يحتوي على $o2 من O₂. يجب أن تكون الأسطوانة وصمامها نظيفين للأكسجين مهما كان الخليط النهائي.';
+  }
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'نيتروكس بالضغط الجزئي: كمية الأكسجين التي تُضاف أولًا، والضغط الذي تتوقف عنده بغاز التعبئة الإضافية.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'نموذج الغاز ودرجات الحرارة هي نفسها في خلاط الترايمكس، وتُضبط في إعداداته.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'أدخل ما في الأسطوانة حاليًا والنيتروكس المطلوب وغاز التعبئة الإضافية، هواء أو نيتروكس جاهز. الخطوة الأخيرة في كل مزج هي تحليل الخليط النهائي.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'الخليط الموجود في الأسطوانة بعد إكمال تعبئتها بغاز واحد، مثل الهواء فوق بقايا ترايمكس.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'أدخل ما في الأسطوانة وغاز التعبئة الإضافية والضغط النهائي. حلّل الخليط النهائي.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'ضغط الأسطوانتين والخليط في الأسطوانة المعبأة بعد انتقال الغاز من أسطوانة تخزين.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'يتدفق الغاز فقط من الضغط الأعلى إلى الأدنى، لذلك يبقى خليط أسطوانة التخزين كما هو. الضغوط هي بعد استقرار حرارة الأسطوانتين؛ بعد التعبئة مباشرة تكون الأسطوانة المعبأة دافئة وتُظهر قراءة أعلى.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'أدخل السعة المائية والضغط والخليط للأسطوانتين. دعهما تتعادلان أو ارفع الضغط بمقدار ثابت. لتعبئة الأسطوانة التالية، اعتمد ضغط التخزين المتبقي.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

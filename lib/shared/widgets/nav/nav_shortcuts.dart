@@ -109,6 +109,32 @@ NavShortcut _gasCalculator(
   ),
 );
 
+/// A calculator of the Gas blender hub.
+///
+/// [id] is given in full because the Trimix blender's, `gas-blender`, dates
+/// from before the hub and is stored in divers' navigation orders.
+NavShortcut _gasBlenderTool(
+  String id,
+  String calc,
+  IconData icon,
+  String Function(AppLocalizations) label, {
+  String Function(AppLocalizations)? navLabel,
+}) => NavShortcut(
+  id: id,
+  group: NavShortcutGroup.planning,
+  icon: icon,
+  label: label,
+  navLabel: navLabel,
+  parentLabel: (l10n) => l10n.planning_card_gasBlender_title,
+  canonicalPath: '/planning/gas-blender/$calc',
+  accent: 'planning',
+  selection: NavSelectionMatch(
+    path: '/planning/gas-blender',
+    queryKey: 'calc',
+    queryValue: calc,
+  ),
+);
+
 NavShortcut _insightsPage(
   String page,
   IconData icon,
@@ -218,11 +244,40 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
     Icons.compress,
     (l10n) => l10n.gasCalculators_tab_density,
   ),
-  _gasCalculator(
-    'blender',
+  NavShortcut(
+    id: 'gas-blender-hub',
+    group: NavShortcutGroup.planning,
+    icon: Icons.gas_meter,
+    label: (l10n) => l10n.planning_card_gasBlender_title,
+    parentLabel: (l10n) => l10n.nav_planning,
+    canonicalPath: '/planning/gas-blender',
+    accent: 'planning',
+  ),
+  _gasBlenderTool(
+    'gas-blender',
+    'trimix',
     Icons.gas_meter,
     (l10n) => l10n.gasCalculators_tab_blender,
     navLabel: (l10n) => l10n.navShortcut_short_blender,
+  ),
+  _gasBlenderTool(
+    'gas-blender-nitrox',
+    'nitrox',
+    Icons.bubble_chart,
+    (l10n) => l10n.gasBlender_nitrox_title,
+    navLabel: (l10n) => l10n.navShortcut_short_nitrox,
+  ),
+  _gasBlenderTool(
+    'gas-blender-top-up',
+    'top-up',
+    Icons.vertical_align_top,
+    (l10n) => l10n.gasBlender_topUp_title,
+  ),
+  _gasBlenderTool(
+    'gas-blender-transfill',
+    'transfill',
+    Icons.sync_alt,
+    (l10n) => l10n.gasBlender_transfill_title,
   ),
 
   // Insights.

@@ -2,7 +2,7 @@
 ///
 /// A shortcut is a nav destination for a page that normally sits below a
 /// top-level section, such as the Trimix blender under Planning > Gas
-/// calculators. Its alias route has no parent route, so go_router builds the
+/// blender. Its alias route has no parent route, so go_router builds the
 /// page as a one-page stack and it behaves as a top-level destination.
 library;
 

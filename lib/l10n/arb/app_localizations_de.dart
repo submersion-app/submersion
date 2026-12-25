@@ -25468,7 +25468,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'Tiefengrenzen, Gemische, Gasverbrauch und Füllen';
+      'Tiefengrenzen, Gemische und Gasverbrauch';
 
   @override
   String get planning_card_gasCalculators_title => 'Gasrechner';
@@ -73301,6 +73301,134 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get info_settings_ascentRate_summary =>
       'Die Geschwindigkeiten, ab denen das Profil den Aufstieg einfärbt und Ereignisse zur Aufstiegsgeschwindigkeit erfasst.';
+
+  @override
+  String get planning_card_gasBlender_title => 'Gasblender';
+
+  @override
+  String get planning_card_gasBlender_subtitle =>
+      'Flaschen mischen, auffüllen und überströmen';
+
+  @override
+  String get navShortcut_short_nitrox => 'Nitrox';
+
+  @override
+  String get gasBlender_nitrox_title => 'Nitrox-Mischer';
+
+  @override
+  String get gasBlender_nitrox_desc =>
+      'Sauerstoff und Topup-Gas für ein Nitrox-Zielgemisch';
+
+  @override
+  String get gasBlender_topUp_title => 'Auffüllen';
+
+  @override
+  String get gasBlender_topUp_desc =>
+      'Das Gemisch nach dem Auffüllen einer Flasche';
+
+  @override
+  String get gasBlender_transfill_title => 'Überströmen';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'Drücke und Gemisch nach dem Füllen aus einer Speicherflasche';
+
+  @override
+  String get gasBlender_topUpGas => 'Topup-Gas';
+
+  @override
+  String get gasBlender_result => 'Ergebnis';
+
+  @override
+  String get gasBlender_finishedMix => 'Fertiges Gemisch';
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD bei ppO₂ $ppO2: $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'Füllen bis, bei $temperature';
+  }
+
+  @override
+  String get gasBlender_storage => 'Speicherflasche';
+
+  @override
+  String get gasBlender_receiver => 'Füllflasche';
+
+  @override
+  String get gasBlender_equalize => 'Ausgleichen';
+
+  @override
+  String get gasBlender_increase => 'Druck erhöhen um';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'Der Speicherdruck reicht für diese Erhöhung nicht aus. Das ist der höchste erreichbare Druck.';
+
+  @override
+  String get gasBlender_carryOver => 'Speicherdruck übernehmen';
+
+  @override
+  String get gasBlender_error_increaseRequired =>
+      'Gib ein, um wie viel der Druck steigen soll.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'Der Druck der Speicherflasche muss höher sein als der Druck der Füllflasche.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure liegt über dem Betriebsdruck von $name ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'Dieses Gemisch ist an der Oberfläche nicht atembar: Sein ppO₂ liegt dort unter $limit.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'In diese Flasche kommt Gas mit $o2 O₂. Flasche und Ventil müssen sauerstoffrein sein, unabhängig vom fertigen Gemisch.';
+  }
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'Nitrox nach der Partialdruckmethode: wie viel Sauerstoff zuerst hinzukommt und bis zu welchem Druck das Topup-Gas folgt.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'Gasmodell und Temperaturen sind dieselben wie beim Trimix-Mischer und werden in den Einstellungen des Trimix-Mischers festgelegt.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'Eingeben, was bereits in der Flasche ist, das gewünschte Nitrox und das Topup-Gas, Luft oder ein fertiges Nitrox. Der letzte Schritt jeder Mischung ist die Analyse des fertigen Gemischs.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'Welches Gemisch nach dem Auffüllen mit einem Gas in der Flasche ist, zum Beispiel Luft auf einen Rest Trimix.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'Eingeben, was in der Flasche ist, das Topup-Gas und den Druck, bis zu dem gefüllt wird. Das fertige Gemisch analysieren.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'Welchen Druck beide Flaschen haben und welches Gemisch in der Füllflasche ist, nachdem Gas aus einer Speicherflasche übergeströmt ist.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'Gas strömt nur vom höheren zum tieferen Druck, das Gemisch der Speicherflasche bleibt deshalb gleich. Die Drücke gelten, nachdem sich beide Flaschen abgekühlt haben; direkt nach dem Füllen ist die Füllflasche warm und zeigt mehr an.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'Wasservolumen, Druck und Gemisch beider Flaschen eingeben. Die Flaschen ausgleichen lassen oder den Druck um einen festen Wert erhöhen. Für die nächste Flasche den Speicherdruck übernehmen.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

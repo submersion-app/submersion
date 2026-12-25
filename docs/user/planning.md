@@ -2,15 +2,15 @@
 
 Submersion's Planning area gathers the tools you use before a dive: a full dive
 planner with saved plans, a quick decompression calculator, seven gas
-calculators, a weight calculator, a surface-interval tool, and two live clocks
+calculators, a gas blender with four fill calculators, a weight calculator, a surface-interval tool, and two live clocks
 for flying after diving and your current oxygen load. Everything runs on your
 device with no account or connection.
 
 > [!NOTE]
 > **Where to find it:** **Planning** in the navigation. The list starts with the
 > **Dive Planner** and your three most recent saved plans, then the **Tools**.
-> On a tablet or computer, tools open beside the list; the Dive Planner and Gas
-> Calculators take the whole window.
+> On a tablet or computer, tools open beside the list; the Dive Planner, Gas
+> Calculators and Gas blender take the whole window.
 
 > [!WARNING]
 > These tools are for planning purposes only. Always verify their numbers
@@ -24,7 +24,8 @@ device with no account or connection.
 |------|-----------------|
 | **Dive Planner** | What does this whole dive look like: depths, gases, deco, gas use, and what if it goes wrong? |
 | **Deco Calculator** | At this depth on this gas, how long is my no-stop time, and what do I owe if I stay? |
-| **Gas Calculators** | What is my MOD, best mix, gas use, reserve, narcotic depth or gas density, and how do I blend trimix? |
+| **Gas Calculators** | What is my MOD, best mix, gas use, reserve, narcotic depth or gas density? |
+| **Gas blender** | How do I blend trimix or nitrox, what is in my cylinder after a top-up, and what does transfilling give me? |
 | **Weight Calculator** | How much lead should I carry, and where? |
 | **Surface Interval** | How long must I wait before my next dive? |
 | **Flying after diving** | When can I fly? |
@@ -477,11 +478,41 @@ Seven calculators for the gas arithmetic divers do by hand or on a slate.
 | **Consumption** | The gas a dive at an average depth and time uses at your RMV, and what that leaves in your cylinder |
 | **Rock Bottom** | The minimum gas to get you and a buddy to the surface from depth, using stressed breathing rates, a problem-solving time, and an optional safety stop. Turn the dive before you reach it. |
 | **MND/END** | The maximum narcotic depth of a mix for your END limit, and its equivalent narcotic depth at any depth |
+| **ICD** | Whether a gas switch on ascent risks isobaric counterdiffusion, from how nitrogen and helium change between the two mixes |
 | **Gas Density** | The density of a mix at depth, open circuit or CCR, against the recommended limits |
-| **Trimix blender** | The fill procedure for a trimix blend, with billing and a record of past fills |
 
 The END limit and whether oxygen counts as narcotic come from your settings.
 Adding helium pushes the MND deeper, which is why trimix is used for deep diving.
+
+---
+
+## Gas blender
+
+Four calculators for filling cylinders.
+
+> [!WARNING]
+> Always analyze the finished mix before you dive it, and handle oxygen only
+> with the training and the oxygen-clean equipment it requires.
+
+| Calculator | What it does |
+|------------|--------------|
+| **Trimix blender** | The fill procedure for a trimix blend, with billing and a record of past fills |
+| **Nitrox blender** | How much oxygen to add first and where to stop with the top-up gas (air or a ready-made nitrox) to reach a nitrox, with the MOD of the result. When the cylinder already holds too much, it says how far to drain it. |
+| **Top-up** | Which mix you get when you top up a part-filled cylinder with one gas, such as air on leftover trimix |
+| **Transfill** | What both cylinders read, and which mix is in the receiving one, after gas flows over from a storage cylinder. Nitrox and trimix work in both. **Equalize** lets the pressures meet; **Raise pressure by** stops after a fixed increase. **Carry over storage pressure** sets up the next cylinder. |
+
+In the last three, **Choose cylinder** takes the details from one of your own
+cylinders (by list or by scanning its label) or from a tank preset. A cylinder
+with a recorded fill also brings its last mix.
+
+The calculators point out a pressure above the cylinder's working pressure, a
+mix that is not breathable at the surface, and gas rich enough in oxygen that
+the cylinder must be oxygen clean. These notes never stop you from calculating.
+
+All four use the gas model and the temperatures from **Settings > Manage >
+Trimix Mixer**, which the gear at the top opens. Transfill results are for
+cylinders that have settled at the settled temperature: right after filling, the
+receiving cylinder is warm and reads higher.
 
 ---
 
@@ -550,7 +581,7 @@ load".
 
 ---
 
-Your entries in the deco calculator, the gas calculators and the
+Your entries in the deco calculator, the gas calculators, the gas blender and the
 surface-interval tool are kept while the app is open and reset when you restart
 it, with two exceptions: the MOD calculator remembers its inputs, and the
 Trimix blender keeps its fill gases, conditions and billing defaults (also in

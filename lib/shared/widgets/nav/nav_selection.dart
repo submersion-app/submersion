@@ -4,7 +4,7 @@ import 'package:submersion/shared/widgets/nav/nav_shortcuts.dart';
 /// How specifically [location] belongs to [destination]; 0 means not at all.
 ///
 /// A path prefix scores its segment count, so a deeper page outscores the
-/// section it sits in: `/planning/gas-calculators/blender` belongs to a
+/// section it sits in: `/planning/gas-blender/trimix` belongs to a
 /// Blender shortcut (3) more than to Planning (1). Prefixes match whole
 /// segments only, so `/dives` never claims `/dives-x`. A desktop selection
 /// form scores one more than its path, so `/planning?tool=deco-calculator`

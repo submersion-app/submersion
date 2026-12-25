@@ -25131,7 +25131,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'Depth limits, mixes, gas use and blending';
+      'Depth limits, mixes and gas use';
 
   @override
   String get planning_card_gasCalculators_title => 'Gas Calculators';
@@ -72347,6 +72347,133 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get info_settings_ascentRate_summary =>
       'The speeds at which the profile colors the ascent and logs ascent rate events.';
+
+  @override
+  String get planning_card_gasBlender_title => 'Gas blender';
+
+  @override
+  String get planning_card_gasBlender_subtitle =>
+      'Mixing, topping up and transfilling cylinders';
+
+  @override
+  String get navShortcut_short_nitrox => 'Nitrox';
+
+  @override
+  String get gasBlender_nitrox_title => 'Nitrox blender';
+
+  @override
+  String get gasBlender_nitrox_desc =>
+      'Oxygen and top-up gas for a target nitrox';
+
+  @override
+  String get gasBlender_topUp_title => 'Top-up';
+
+  @override
+  String get gasBlender_topUp_desc => 'The mix after topping up a cylinder';
+
+  @override
+  String get gasBlender_transfill_title => 'Transfill';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'Pressures and mix after filling from a storage cylinder';
+
+  @override
+  String get gasBlender_topUpGas => 'Top-up gas';
+
+  @override
+  String get gasBlender_result => 'Result';
+
+  @override
+  String get gasBlender_finishedMix => 'Finished mix';
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD at ppO₂ $ppO2: $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'Fill to, at $temperature';
+  }
+
+  @override
+  String get gasBlender_storage => 'Storage cylinder';
+
+  @override
+  String get gasBlender_receiver => 'Receiving cylinder';
+
+  @override
+  String get gasBlender_equalize => 'Equalize';
+
+  @override
+  String get gasBlender_increase => 'Raise pressure by';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'The storage pressure is too low for that increase. This is the highest pressure you can reach.';
+
+  @override
+  String get gasBlender_carryOver => 'Carry over storage pressure';
+
+  @override
+  String get gasBlender_error_increaseRequired =>
+      'Enter how far to raise the pressure.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'The storage cylinder\'s pressure must be higher than the receiving cylinder\'s.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure is above the working pressure of $name ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'This mix is not breathable at the surface: its ppO₂ there is below $limit.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'Gas with $o2 O₂ goes into this cylinder. The cylinder and its valve must be oxygen clean, whatever the finished mix is.';
+  }
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'Nitrox by partial pressure: how much oxygen to add first, and where to stop with the top-up gas.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'The gas model and the temperatures are the Trimix blender\'s own, set in the Trimix Mixer settings.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'Enter what is already in the cylinder, the nitrox you want and the gas you top up with, air or a ready-made nitrox. The last step of every blend is analyzing the finished mix.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'Which mix is in the cylinder after topping it up with one gas, such as air on leftover trimix.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'Enter what is in the cylinder, the gas you top up with and the pressure you fill to. Analyze the finished mix.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'What both cylinders read, and which mix is in the receiving one, after gas has flowed over from a storage cylinder.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'Gas flows only from the higher pressure to the lower one, so the storage cylinder keeps its mix. The pressures are those after both cylinders have settled; right after filling, the receiving cylinder is warm and reads higher.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'Enter the water capacity, pressure and mix of both cylinders. Let them equalize, or raise the pressure by a fixed amount. To fill the next cylinder, carry over the storage pressure.';
 
   @override
   String get gasCalculators_blender_analyseNote =>

@@ -73,7 +73,7 @@ class BlenderCylinderCard extends ConsumerWidget {
                     content: (context) => calculatorInfo(
                       context.l10n,
                       infoUnits(context),
-                      'blender',
+                      'trimix',
                     ),
                   ),
                 ],

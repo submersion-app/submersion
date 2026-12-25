@@ -25347,7 +25347,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get planning_card_gasCalculators_subtitle =>
-      'Dieptelimieten, mengsels, gasverbruik en vullen';
+      'Dieptelimieten, mengsels en gasverbruik';
 
   @override
   String get planning_card_gasCalculators_title => 'Gascalculators';
@@ -73011,6 +73011,134 @@ class AppLocalizationsNl extends AppLocalizations {
   @override
   String get info_settings_ascentRate_summary =>
       'De snelheden waarbij het profiel de opstijging kleurt en gebeurtenissen voor opstijgsnelheid vastlegt.';
+
+  @override
+  String get planning_card_gasBlender_title => 'Gasmenger';
+
+  @override
+  String get planning_card_gasBlender_subtitle =>
+      'Flessen mengen, aanvullen en overhevelen';
+
+  @override
+  String get navShortcut_short_nitrox => 'Nitrox';
+
+  @override
+  String get gasBlender_nitrox_title => 'Nitrox-menger';
+
+  @override
+  String get gasBlender_nitrox_desc =>
+      'Zuurstof en aanvulgas voor een doelnitrox';
+
+  @override
+  String get gasBlender_topUp_title => 'Aanvullen';
+
+  @override
+  String get gasBlender_topUp_desc =>
+      'Het mengsel na het aanvullen van een fles';
+
+  @override
+  String get gasBlender_transfill_title => 'Overhevelen';
+
+  @override
+  String get gasBlender_transfill_desc =>
+      'Drukken en mengsel na het vullen uit een opslagfles';
+
+  @override
+  String get gasBlender_topUpGas => 'Aanvulgas';
+
+  @override
+  String get gasBlender_result => 'Resultaat';
+
+  @override
+  String get gasBlender_finishedMix => 'Eindmengsel';
+
+  @override
+  String gasBlender_mod(String ppO2, String depth) {
+    return 'MOD bij ppO₂ $ppO2: $depth';
+  }
+
+  @override
+  String gasBlender_fillTo(String temperature) {
+    return 'Vullen tot, bij $temperature';
+  }
+
+  @override
+  String get gasBlender_storage => 'Opslagfles';
+
+  @override
+  String get gasBlender_receiver => 'Te vullen fles';
+
+  @override
+  String get gasBlender_equalize => 'Gelijkmaken';
+
+  @override
+  String get gasBlender_increase => 'Druk verhogen met';
+
+  @override
+  String get gasBlender_increaseNotReached =>
+      'De opslagdruk is te laag voor die verhoging. Dit is de hoogste druk die je kunt bereiken.';
+
+  @override
+  String get gasBlender_carryOver => 'Opslagdruk overnemen';
+
+  @override
+  String get gasBlender_error_increaseRequired =>
+      'Vul in hoeveel de druk moet stijgen.';
+
+  @override
+  String get gasBlender_error_storageNotHigher =>
+      'De druk van de opslagfles moet hoger zijn dan die van de te vullen fles.';
+
+  @override
+  String gasBlender_notice_overPressure(
+    String pressure,
+    String name,
+    String workingPressure,
+  ) {
+    return '$pressure ligt boven de werkdruk van $name ($workingPressure).';
+  }
+
+  @override
+  String gasBlender_notice_hypoxic(String limit) {
+    return 'Dit mengsel is aan de oppervlakte niet ademhaalbaar: de ppO₂ is daar lager dan $limit.';
+  }
+
+  @override
+  String gasBlender_notice_oxygenClean(String o2) {
+    return 'Er gaat gas met $o2 O₂ in deze fles. De fles en de kraan moeten zuurstofschoon zijn, ongeacht het eindmengsel.';
+  }
+
+  @override
+  String get gasBlender_info_nitrox_summary =>
+      'Nitrox via partiële drukken: hoeveel zuurstof er eerst in gaat en tot welke druk je met het aanvulgas vult.';
+
+  @override
+  String get gasBlender_info_nitrox_background =>
+      'Het gasmodel en de temperaturen zijn die van de trimix-menger en stel je in bij de instellingen daarvan.';
+
+  @override
+  String get gasBlender_info_nitrox_howToUse =>
+      'Vul in wat al in de fles zit, de gewenste nitrox en het aanvulgas, lucht of kant-en-klare nitrox. De laatste stap van elke menging is het analyseren van het eindmengsel.';
+
+  @override
+  String get gasBlender_info_topUp_summary =>
+      'Welk mengsel er in de fles zit na aanvullen met één gas, bijvoorbeeld lucht op een rest trimix.';
+
+  @override
+  String get gasBlender_info_topUp_howToUse =>
+      'Vul in wat er in de fles zit, het aanvulgas en de einddruk. Analyseer het eindmengsel.';
+
+  @override
+  String get gasBlender_info_transfill_summary =>
+      'Welke druk beide flessen aangeven en welk mengsel in de gevulde fles zit nadat gas uit een opslagfles is overgeheveld.';
+
+  @override
+  String get gasBlender_info_transfill_background =>
+      'Gas stroomt alleen van de hogere naar de lagere druk, dus de opslagfles houdt haar mengsel. De drukken gelden nadat beide flessen zijn gestabiliseerd; direct na het vullen is de gevulde fles warm en geeft ze meer aan.';
+
+  @override
+  String get gasBlender_info_transfill_howToUse =>
+      'Vul waterinhoud, druk en mengsel van beide flessen in. Laat ze gelijk worden of verhoog de druk met een vaste waarde. Neem voor de volgende fles de opslagdruk over.';
 
   @override
   String get gasCalculators_blender_analyseNote =>
