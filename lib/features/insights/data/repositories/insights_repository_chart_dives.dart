@@ -299,6 +299,7 @@ mixin InsightsChartDives {
         final key = _focusBuddyKey(
           hasLinked: row.read<bool>('has_linked'),
           text: row.read<String?>('buddy_text'),
+          linkedNames: row.read<String?>('linked_names'),
           isSolo: row.read<bool>('is_solo'),
         );
         final list = switch (key) {

@@ -26,6 +26,10 @@ import '../../../../helpers/test_database.dart';
 /// - i: Sam as Other Diver; no own role.
 /// - j: Kai as Solo; own role Instructor.
 /// - k: nobody linked; free-text buddy naming someone; no own role.
+/// - l: Sam as Other Diver; free-text buddy "Lou", who is not linked; no own
+///   role.
+/// - m: Kai as Solo; free-text buddy "Kai, Lou"; no own role.
+/// - n: Sam as Other Diver; free-text buddy "Sam"; own role Solo.
 void main() {
   late AppDatabase db;
   late InsightsRepository repository;
@@ -44,8 +48,12 @@ void main() {
             updatedAt: Value(now),
           ),
         );
-    const ownRoles = {'b': DiveRole.soloId, 'j': DiveRole.instructorId};
-    for (final (i, id) in 'abcdefghijk'.split('').indexed) {
+    const ownRoles = {
+      'b': DiveRole.soloId,
+      'j': DiveRole.instructorId,
+      'n': DiveRole.soloId,
+    };
+    for (final (i, id) in 'abcdefghijklmn'.split('').indexed) {
       await db
           .into(db.dives)
           .insert(
@@ -55,7 +63,9 @@ void main() {
               diverRole: Value(ownRoles[id]),
               buddy: Value(switch (id) {
                 'f' => 'Kai',
-                'k' => 'Lou',
+                'k' || 'l' => 'Lou',
+                'm' => 'Kai, Lou',
+                'n' => 'Sam',
                 _ => null,
               }),
               diveDateTime: Value(now + i * 86400000),
@@ -89,14 +99,16 @@ void main() {
             createdAt: Value(now),
           ),
         );
-    for (final dive in ['a', 'b', 'c', 'd', 'f', 'g', 'j']) {
+    for (final dive in ['a', 'b', 'c', 'd', 'f', 'g', 'j', 'm']) {
       await link(dive, 'kai', DiveRole.soloId);
     }
     await link('c', 'mo', DiveRole.soloId);
     await link('d', 'ana', DiveRole.buddyId);
     await link('g', 'sam', DiveRole.otherDiverId);
     await link('h', 'ana', DiveRole.buddyId);
-    await link('i', 'sam', DiveRole.otherDiverId);
+    for (final dive in ['i', 'l', 'n']) {
+      await link(dive, 'sam', DiveRole.otherDiverId);
+    }
   });
 
   tearDown(() async {
@@ -107,14 +119,14 @@ void main() {
     'Solo vs buddy counts a dive whose companions are all Solo as solo',
     () async {
       final counts = await repository.getSoloVsBuddyCount(diverId: 'A');
-      expect(counts, (solo: 5, buddy: 3, notRecorded: 3));
+      expect(counts, (solo: 6, buddy: 5, notRecorded: 3));
     },
   );
 
   test('Solo vs buddy drill-in opens the same dives it counts', () async {
     final ids = await repository.getSoloVsBuddyDiveIds(diverId: 'A');
-    expect(ids.solo.toSet(), {'a', 'b', 'c', 'f', 'g'});
-    expect(ids.buddy.toSet(), {'d', 'h', 'k'});
+    expect(ids.solo.toSet(), {'a', 'b', 'c', 'f', 'g', 'n'});
+    expect(ids.buddy.toSet(), {'d', 'h', 'k', 'l', 'm'});
     expect(ids.notRecorded.toSet(), {'e', 'i', 'j'});
   });
 
@@ -139,6 +151,9 @@ void main() {
         'i': null,
         'j': null,
         'k': 'buddy',
+        'l': 'buddy',
+        'm': 'buddy',
+        'n': 'solo',
       },
     );
   });
@@ -147,7 +162,7 @@ void main() {
     final top = await repository.getTopBuddies(diverId: 'A');
     expect(
       {for (final r in top) r.name: r.count},
-      {'Kai': 7, 'Ana': 2, 'Mo': 1},
+      {'Kai': 8, 'Ana': 2, 'Mo': 1},
     );
   });
 

@@ -84,6 +84,30 @@ abstract final class LegacyNameParser {
     return List.unmodifiable(names);
   }
 
+  /// Whether [text] names anyone who is not one of the dive's [linked]
+  /// people. An import writes the text beside the links it makes, so a name
+  /// in it may only repeat a linked person; a shorter or fuller form of a
+  /// linked name (`Kai`, `Kai Berg`) is that person too.
+  static bool namesSomeoneBeside(String? text, Iterable<String> linked) {
+    final linkedKeys = {
+      for (final name in linked) ...[
+        legacyNameKey(name),
+        // The text was split, so a linked name with a separator in it is
+        // compared by its parts as well.
+        for (final part in parse(name)) legacyNameKey(part),
+      ],
+    }.where((key) => key.isNotEmpty).toList();
+    return parse(text).any((name) {
+      final key = legacyNameKey(name);
+      return !linkedKeys.any((other) => _samePerson(key, other));
+    });
+  }
+
+  /// Whether two name keys are equal or one begins with the whole of the
+  /// other.
+  static bool _samePerson(String a, String b) =>
+      a == b || a.startsWith('$b ') || b.startsWith('$a ');
+
   /// Splits [text] on [_separators] and on `n/a`, both only at bracket
   /// depth zero. Walks UTF-16 code units so the `n/a` match offsets line up;
   /// every separator and bracket is a single code unit.

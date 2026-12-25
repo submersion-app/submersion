@@ -1866,9 +1866,10 @@ class InsightsRepository with InsightsChartDives {
   ///
   /// Whether a free-text buddy names someone is decided in Dart by
   /// [LegacyNameParser], the rule the dive detail page uses, so a legacy
-  /// placeholder such as "None" or "solo", or a blank, is no buddy. SQL
-  /// groups the dives with no linked buddy by their text, so only the
-  /// distinct texts cross into Dart, not one row per dive.
+  /// placeholder such as "None" or "solo", or a blank, is no buddy. Neither
+  /// is a name that only repeats a linked Solo companion or Other Diver. SQL
+  /// groups the dives with no linked buddy by their text and linked names,
+  /// so only the distinct pairs cross into Dart, not one row per dive.
   ///
   /// A dive without a buddy is solo only when someone on it is recorded as
   /// Solo: the diver's own role, or a companion whose role is Solo, which
@@ -1885,12 +1886,13 @@ class InsightsRepository with InsightsChartDives {
       final df = _diveFilter(filter, alias: 'd');
       final params = [?diverId, ...df.params];
 
-      // A dive with a linked buddy groups with a NULL text, since its text
-      // cannot change the answer.
+      // A dive with a linked buddy groups with a NULL text and names, since
+      // they cannot change the answer.
       final results = await _db.customSelect('''
         SELECT
           has_linked,
           CASE WHEN has_linked THEN NULL ELSE buddy_text END AS buddy_text,
+          CASE WHEN has_linked THEN NULL ELSE linked_names END AS linked_names,
           is_solo,
           COUNT(*) AS count
         FROM (
@@ -1899,7 +1901,7 @@ class InsightsRepository with InsightsChartDives {
           FROM dives d
           WHERE 1=1 $diverFilter ${df.clause}
         )
-        GROUP BY 1, 2, 3
+        GROUP BY 1, 2, 3, 4
         ''', variables: params.map((p) => Variable(p)).toList()).get();
 
       var solo = 0;
@@ -1910,6 +1912,7 @@ class InsightsRepository with InsightsChartDives {
         switch (_focusBuddyKey(
           hasLinked: row.read<bool>('has_linked'),
           text: row.read<String?>('buddy_text'),
+          linkedNames: row.read<String?>('linked_names'),
           isSolo: row.read<bool>('is_solo'),
         )) {
           case 'buddy':

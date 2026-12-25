@@ -118,6 +118,7 @@ extension InsightsRepositoryFocus on InsightsRepository {
             buddyKey: _focusBuddyKey(
               hasLinked: row.read<bool>('has_linked'),
               text: row.read<String?>('buddy_text'),
+              linkedNames: row.read<String?>('linked_names'),
               isSolo: row.read<bool>('is_solo'),
             ),
           ),
@@ -144,8 +145,12 @@ String? _focusSuitKey(String? raw) {
 String? _focusBuddyKey({
   required bool hasLinked,
   required String? text,
+  required String? linkedNames,
   required bool isSolo,
 }) {
-  if (hasLinked || LegacyNameParser.parse(text).isNotEmpty) return 'buddy';
+  final linked = linkedNames?.split(linkedNamesSeparator) ?? const <String>[];
+  if (hasLinked || LegacyNameParser.namesSomeoneBeside(text, linked)) {
+    return 'buddy';
+  }
   return isSolo ? 'solo' : null;
 }

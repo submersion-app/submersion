@@ -21,6 +21,10 @@ String buddyLinkCountsSql(String alias) =>
 String buddyLinkIsSoloSql(String alias) =>
     "COALESCE($alias.role = '${DiveRole.soloId}', 0)";
 
+/// Joins the names in the `linked_names` column of [soloVsBuddyColumnsSql]:
+/// the unit separator, which no name contains.
+const linkedNamesSeparator = '\x1f';
+
 /// The columns the Solo vs Buddy card reads from the dive [dive] (a table
 /// alias):
 ///
@@ -28,10 +32,12 @@ String buddyLinkIsSoloSql(String alias) =>
 ///   Other Diver (#5361) nor a Solo companion (#5978) is one here, though
 ///   the buddy rankings, which read [buddyLinkCountsSql], still count a Solo
 ///   companion.
-/// - `buddy_text`: the legacy free-text buddy, only on a dive with nobody
-///   linked, as the dive page shows it. An import writes the text beside the
-///   link it makes, so the name of a Solo companion would otherwise make the
-///   dive a buddy dive again.
+/// - `buddy_text`: the legacy free-text buddy, or null when it is blank.
+/// - `linked_names`: the names of everyone linked, whatever their role,
+///   joined by [linkedNamesSeparator]; null on a dive without a text or
+///   without links. An import writes the text beside the link it makes, so
+///   the name of a Solo companion in it is no buddy, while a name nobody
+///   linked has is one (`LegacyNameParser.namesSomeoneBeside`).
 /// - `is_solo`: the diver's own role is Solo, or the diver holds no role
 ///   and a companion's role is Solo. An own role other than Solo is the
 ///   diver's answer, so a Solo companion does not override it.
@@ -43,9 +49,12 @@ String soloVsBuddyColumnsSql(String dive) =>
     WHERE sb.dive_id = $dive.id AND ${buddyLinkCountsSql('sb')}
       AND NOT ${buddyLinkIsSoloSql('sb')})
     AS has_linked,
-  CASE WHEN EXISTS (SELECT 1 FROM dive_buddies st
-      WHERE st.dive_id = $dive.id) THEN NULL
-    ELSE NULLIF(TRIM($dive.buddy), '') END AS buddy_text,
+  NULLIF(TRIM($dive.buddy), '') AS buddy_text,
+  CASE WHEN NULLIF(TRIM($dive.buddy), '') IS NOT NULL THEN
+    (SELECT GROUP_CONCAT(sn.name, char(31)) FROM dive_buddies st
+      JOIN buddies sn ON sn.id = st.buddy_id
+      WHERE st.dive_id = $dive.id)
+    END AS linked_names,
   (COALESCE($dive.diver_role = '${DiveRole.soloId}', 0)
     OR (${diverRoleUnsetSql('$dive.diver_role')}
       AND EXISTS (SELECT 1 FROM dive_buddies ss

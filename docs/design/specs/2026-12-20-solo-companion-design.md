@@ -22,7 +22,8 @@ of their own, a companion whose role is Solo.
 | Several companions, all with the Solo role | Solo (was Buddy) |
 | A Solo companion and an Other Diver | Solo (was Buddy) |
 | A Solo companion, own role other than Solo (Instructor, ...) | Not recorded (was Buddy) |
-| A Solo companion and a free-text buddy (an import writes both) | Solo (was Buddy) |
+| A Solo companion and a free-text buddy naming only them (an import writes both) | Solo (was Buddy) |
+| A Solo companion or an Other Diver, and a free-text buddy naming someone else | Buddy (unchanged) |
 | At least one companion with another role | Buddy (unchanged) |
 | A free-text buddy naming someone, nobody linked | Buddy (unchanged) |
 | No companion, no own role | Not recorded (unchanged, #1998) |
@@ -30,11 +31,23 @@ of their own, a companion whose role is Solo.
 ## Implementation
 
 `soloVsBuddyColumnsSql` in `lib/features/dive_roles/data/buddy_link_counts_sql.dart`
-is the one spelling of the three columns the rule reads (`has_linked`,
-`buddy_text`, `is_solo`). The card's count (`getSoloVsBuddyCount`), its
+is the one spelling of the four columns the rule reads (`has_linked`,
+`buddy_text`, `linked_names`, `is_solo`). The card's count (`getSoloVsBuddyCount`), its
 drill-in (`getSoloVsBuddyDiveIds`) and the Dive Focus factor
 (`getFocusFactorRows`) all select it, so number, list and factor cannot
-drift apart. `_focusBuddyKey` is unchanged; only its inputs moved.
+drift apart. `_focusBuddyKey` turns the columns into the answer; it asks
+`LegacyNameParser.namesSomeoneBeside` whether the text names anyone who is
+not linked.
+
+`DiveMirrorService` gives a companion's profile its own copy of a dive and
+swaps the two people's roles. Both copies must give the same answer, so:
+
+- A target who was Solo on the source was not the owner's buddy. Like the
+  copy of an Other Diver (#5361), theirs lists the owner and everyone else
+  as Other Divers. They keep Solo as their own role.
+- The owner's own Solo is never their role on the copy of a real buddy: a
+  recorded buddy wins over Solo on the source, so the owner is a plain Buddy
+  there.
 
 ## Decisions
 
@@ -61,13 +74,19 @@ drift apart. `_focusBuddyKey` is unchanged; only its inputs moved.
 5. **No companion and no own role.** Chosen: still Not recorded. Rejected:
    reading it as Solo. That was the old behaviour #1998 removed, because a
    log without buddy data showed most dives as solo.
-6. **Free-text buddy beside linked people.** Chosen: the legacy text counts
-   only on a dive with nobody linked, the rule the dive page already uses
-   (`dive_detail_buddies_section.dart` shows the text only when no buddy is
-   linked). Rejected: reading the text whenever no linked buddy counts.
-   Importers write the text beside the link they make, so the name of the
-   Solo companion itself would turn the dive back into a buddy dive. This
-   also applies beside an Other Diver, which now follows the dive page too.
+6. **Free-text buddy beside linked people.** Chosen: the text counts when it
+   names someone who is not linked. Importers write the text beside the link
+   they make, so the Solo companion's own name must not turn the dive back
+   into a buddy dive; a name that belongs to nobody linked is still a
+   recorded buddy. Adding a person on the Buddies card hides the text but
+   leaves it stored, so the dive would otherwise lose its buddy the moment an
+   Other Diver was added. Names match as the free-text conversion matches
+   them (`legacyNameKey`), and a name that begins with the whole of the other
+   ("Kai", "Kai Berg") is the same person. Rejected: ignoring the text on any
+   dive with a linked person, as the dive page does when it decides what to
+   show. Known limit: a companion renamed to something unrelated after the
+   import no longer matches the text, so the dive reads as a buddy dive, as
+   it did before.
 7. **Parameter binding.** Chosen: the Solo id is written into the SQL as a
    constant, like `buddyLinkCountsSql` writes Other Diver. Rejected: keeping
    it as a bound parameter, which made every caller put it first in its
@@ -82,11 +101,10 @@ drift apart. `_focusBuddyKey` is unchanged; only its inputs moved.
   `COALESCE` keeps a null role from turning the `NOT` into null.
 - *Two links for one person, Solo and Buddy (legacy duplicates).* The Buddy
   link makes it a buddy dive, the safe reading.
-- *Large logs.* Three correlated `EXISTS` per dive (`has_linked`,
-  `buddy_text` and `is_solo`), two more than before, each an index seek on
-  `idx_dive_buddies_dive_id` that stops at the first matching row: three
-  short index probes per dive on a card that already scanned every dive
-  once.
+- *Large logs.* Two correlated `EXISTS` per dive (`has_linked` and
+  `is_solo`), each an index seek on `idx_dive_buddies_dive_id` that stops at
+  the first matching row. The linked names are read only on a dive with
+  free text, by the same index.
 
 ## Out of scope
 
