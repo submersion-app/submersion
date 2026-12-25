@@ -100,10 +100,11 @@ class PlanNumberFieldState extends State<PlanNumberField> {
   void didUpdateWidget(covariant PlanNumberField oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.value != widget.value) {
-      final newText = widget.value != null ? _seed(widget.value!) : '';
-      if (!readsAsSeeded(_controller.text, newText)) {
-        _controller.text = newText;
-      }
+      final newText = reseededText(
+        _controller.text,
+        widget.value != null ? _seed(widget.value!) : '',
+      );
+      if (_controller.text != newText) _controller.text = newText;
       // A red border belonged to the text before this value; what the box
       // shows now is the value the plan holds. build() follows, so no
       // setState.
@@ -197,7 +198,7 @@ class PlanNumberFieldState extends State<PlanNumberField> {
       // Text left half-typed ("1.") settles on the usual spelling. Text with
       // more decimals than the box shows is a different number, and stays.
       final settled = _seed(parsed);
-      if (text != settled && readsAsSeeded(text, settled)) {
+      if (text != settled && _parse(settled) == parsed) {
         _controller.text = settled;
       }
       return;

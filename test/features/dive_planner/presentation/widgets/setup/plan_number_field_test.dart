@@ -453,6 +453,39 @@ void main() {
       expect(text(tester), '1,');
     });
 
+    testWidgets('a point typed in a comma-decimal locale becomes a comma, so a '
+        'third decimal is not read as thousands', (tester) async {
+      final previous = Intl.defaultLocale;
+      addTearDown(() => Intl.defaultLocale = previous);
+      Intl.defaultLocale = 'de';
+      double? held = 0.5;
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          child: StatefulBuilder(
+            builder: (context, setState) => PlanNumberField(
+              label: 'Bottom RMV',
+              value: held,
+              hintValue: 0.5,
+              suffixText: 'cuft/min',
+              decimals: 2,
+              onChanged: (v) => setState(() => held = v),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await type(tester, '');
+      for (final key in '0.75'.split('')) {
+        await type(tester, text(tester) + key);
+      }
+      expect(text(tester), '0,75');
+
+      await type(tester, '${text(tester)}5');
+      expect(held, 0.755);
+    });
+
     testWidgets('keeps it for a depth in feet the plan stores in metres', (
       tester,
     ) async {
