@@ -3,7 +3,7 @@
 Issue: #5694. Release: v1.8.9. Builds on #5771 (PR #5774), which lets a diver
 make one outside picture the cover of one species.
 
-Status: draft, waiting for approval.
+Status: approved 2026-12-25.
 
 ## Why
 
