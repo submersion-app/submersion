@@ -113,6 +113,7 @@ import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart'
 import 'package:submersion/features/demo_mode/presentation/widgets/demo_mode_ribbon.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/haptics/scroll_edge_haptics.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 
 const Locale _defaultFallbackLocale = Locale('en');
 const Set<String> _invalidSystemLocaleLanguageCodes = {'c', 'posix'};
@@ -1165,12 +1166,19 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
         // would give the key MaterialApp's plain messenger instead of this one.
         // The haptics scope sits above it, so snack bars and dialogs reach the
         // setting, and the edge bump hears every list in the app (#5715).
+        // The hold-to-edit scope sits beside it, so every list row and record
+        // card hears whether the diver turned the hold on (#5732).
         return Consumer(
           builder: (context, ref, child) => HapticsScope(
             enabled: ref.watch(
               settingsProvider.select((s) => s.hapticFeedbackEnabled),
             ),
-            child: child!,
+            child: HoldToEditScope(
+              enabled: ref.watch(
+                settingsProvider.select((s) => s.holdToEditEnabled),
+              ),
+              child: child!,
+            ),
           ),
           child: ScrollEdgeHaptics(
             child: AppScaffoldMessenger(key: _scaffoldMessengerKey, child: app),

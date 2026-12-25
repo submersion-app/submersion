@@ -28,6 +28,8 @@ import 'package:submersion/shared/selection/selection_state.dart';
 import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/shared/widgets/entity_table/entity_table_view.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
 import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
@@ -869,6 +871,16 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
       current,
       key,
     );
+  }
+
+  /// Marks [id] as the record last opened, as a tap on its row does, so a
+  /// hold that opened it for editing leaves its row marked on return. A
+  /// detail pane beside the list already marks its own record: marking the
+  /// held one as well would leave two rows marked.
+  void _markOpenedForEdit(String id) {
+    if (widget.selectedId != null) return;
+    ref.read(highlightedSiteIdProvider.notifier).state = id;
+    forgetClosedPane(ref, RecordListSection.sites);
   }
 
   @override
@@ -1779,7 +1791,23 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
         onTap: () => _handleRowTap(site.id, orderedSites),
       ),
     };
-    return KeyboardListItem(navigationKey: site.id, child: tile);
+    return KeyboardListItem(
+      navigationKey: site.id,
+      child: HoldToEdit(
+        onEdit:
+            _isSelectionMode ||
+                // The pane, not the map, holds a sitting for it.
+                (!widget.isMapMode && site.id == widget.selectedId)
+            ? null
+            : () => openForEdit(
+                context,
+                ref,
+                '/sites/${site.id}',
+                onLeave: () => _markOpenedForEdit(site.id),
+              ),
+        child: tile,
+      ),
+    );
   }
 
   Widget _buildEmptyState(BuildContext context, bool hasActiveFilters) {

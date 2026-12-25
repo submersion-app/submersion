@@ -32,6 +32,7 @@ import 'package:submersion/features/query/presentation/providers/entity_search_p
 import 'package:submersion/features/query/presentation/providers/query_name_index_provider.dart';
 import 'package:submersion/features/query/presentation/providers/query_unit_prefs_provider.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_header.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
 import 'package:submersion/shared/selection/selection_controller.dart';
@@ -1309,44 +1310,51 @@ void main() {
       expect(added, const ItemSharing(profileIds: {'son'}));
     });
 
-    testWidgets('long-press on a site does not enter selection mode', (
-      tester,
-    ) async {
-      _setMobileTestSurfaceSize(tester);
-      await siteRepository.createSite(
-        const DiveSite(id: 's1', name: 'Held Site'),
-      );
-      final opened = <String?>[];
-      await tester.pumpWidget(
-        ProviderScope(
-          overrides: [
-            sharedPreferencesProvider.overrideWithValue(prefs),
-            siteRepositoryProvider.overrideWithValue(siteRepository),
-            validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
-          ],
-          child: MaterialApp(
-            localizationsDelegates: AppLocalizations.localizationsDelegates,
-            supportedLocales: AppLocalizations.supportedLocales,
-            // Routed through the callback rather than context.push: with no
-            // long-press handler the hold resolves as an ordinary tap on
-            // release, which would otherwise try to navigate.
-            home: Scaffold(
-              body: SiteListContent(
-                showAppBar: false,
-                onItemSelected: opened.add,
+    for (final holdToEdit in const [false, true]) {
+      final setting = holdToEdit ? 'on' : 'off';
+      testWidgets('long-press on a site does not enter selection mode '
+          '(hold to edit $setting)', (tester) async {
+        _setMobileTestSurfaceSize(tester);
+        await siteRepository.createSite(
+          const DiveSite(id: 's1', name: 'Held Site'),
+        );
+        final opened = <String?>[];
+        await tester.pumpWidget(
+          ProviderScope(
+            overrides: [
+              sharedPreferencesProvider.overrideWithValue(prefs),
+              siteRepositoryProvider.overrideWithValue(siteRepository),
+              validatedCurrentDiverIdProvider.overrideWith((ref) async => null),
+            ],
+            child: MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              // Routed through the callback rather than context.push, so a
+              // row that opened would show here.
+              home: HoldToEditScope(
+                enabled: holdToEdit,
+                child: Scaffold(
+                  body: SiteListContent(
+                    showAppBar: false,
+                    onItemSelected: opened.add,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      await tester.longPress(find.text('Held Site'));
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
+        await tester.longPress(find.text('Held Site'));
+        await tester.pumpAndSettle();
 
-      expect(find.text('1 selected'), findsNothing);
-      expect(find.byKey(const ValueKey('selection_exit')), findsNothing);
-      expect(opened, ['s1']);
-    });
+        expect(find.text('1 selected'), findsNothing);
+        expect(find.byKey(const ValueKey('selection_exit')), findsNothing);
+        // With hold to edit on (#5732) a hold charges it: released before the
+        // ring is full it neither selects, nor opens the site as a tap would.
+        // Off, the hold resolves as an ordinary tap on release.
+        expect(opened, holdToEdit ? isEmpty : ['s1']);
+      });
+    }
 
     testWidgets('unchecking the last site keeps the deliberate mode open', (
       tester,

@@ -12,6 +12,8 @@ import 'package:submersion/features/buddies/data/services/contact_photo_loader.d
 import 'package:submersion/core/services/images/profile_photo_codec.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
@@ -597,6 +599,16 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
     child: child,
   );
 
+  /// Marks [id] as the record last opened, as a tap on its row does, so a
+  /// hold that opened it for editing leaves its row marked on return. A
+  /// detail pane beside the list already marks its own record: marking the
+  /// held one as well would leave two rows marked.
+  void _markOpenedForEdit(String id) {
+    if (widget.selectedId != null) return;
+    ref.read(highlightedBuddyIdProvider.notifier).state = id;
+    forgetClosedPane(ref, RecordListSection.buddies);
+  }
+
   @override
   Widget build(BuildContext context) {
     ref.watch(certificationCatalogSyncProvider);
@@ -1144,7 +1156,7 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
     final isHighlighted = highlightedId == buddy.id;
     final isSelected = widget.selectedId == buddy.id || isHighlighted;
     final isChecked = _selectedIds.contains(buddy.id);
-    return switch (ref.watch(buddyListViewModeProvider)) {
+    final tile = switch (ref.watch(buddyListViewModeProvider)) {
       ListViewMode.detailed => BuddyListTile(
         entry: buddyWithCount,
         isSelected: isSelected,
@@ -1168,6 +1180,17 @@ class _BuddyListContentState extends ConsumerState<BuddyListContent> {
         onTap: tap,
       ),
     };
+    return HoldToEdit(
+      onEdit: _isSelectionMode || buddy.id == widget.selectedId
+          ? null
+          : () => openForEdit(
+              context,
+              ref,
+              '/buddies/${buddy.id}',
+              onLeave: () => _markOpenedForEdit(buddy.id),
+            ),
+      child: tile,
+    );
   }
 
   Widget _buildEmptyState(BuildContext context) {

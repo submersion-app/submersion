@@ -244,6 +244,9 @@ class SettingsKeys {
   static const String counterdiffusionShowAll = 'counterdiffusion_show_all';
   // Whether the app gives haptic feedback (device-local, issue #5715).
   static const String hapticFeedbackEnabled = 'haptic_feedback_enabled';
+  // Whether holding a list row or record card opens it for editing, past
+  // the lock (device-local, off until the diver turns it on, issue #5732).
+  static const String holdToEditEnabled = 'hold_to_edit_enabled';
 
   // Perdix-style media overlay preferences (device-local, stored directly in
   // SharedPreferences rather than per-diver in the DB).
@@ -1087,6 +1090,12 @@ class AppSettings implements UnitFormatterSettings {
   /// it is about the phone in hand, not the diver (issue #5715).
   final bool hapticFeedbackEnabled;
 
+  /// Whether holding a list row or record card opens the record for
+  /// editing without unlocking it first. It skips the lock that keeps
+  /// records from being changed by accident, so it stays off until the
+  /// diver turns it on. Device-local, like haptics (issue #5732).
+  final bool holdToEditEnabled;
+
   /// Perdix-style media overlay: shown over photos/videos when enabled.
   /// Device-local, not per-diver.
   final bool perdixOverlayEnabled;
@@ -1345,6 +1354,7 @@ class AppSettings implements UnitFormatterSettings {
     this.o2CellUnit = O2CellUnit.ppO2,
     this.counterdiffusionShowAll = false,
     this.hapticFeedbackEnabled = true,
+    this.holdToEditEnabled = false,
     this.perdixOverlayEnabled = false,
     this.perdixOverlayX,
     this.perdixOverlayY,
@@ -1630,6 +1640,7 @@ class AppSettings implements UnitFormatterSettings {
     O2CellUnit? o2CellUnit,
     bool? counterdiffusionShowAll,
     bool? hapticFeedbackEnabled,
+    bool? holdToEditEnabled,
     bool? perdixOverlayEnabled,
     double? perdixOverlayX,
     double? perdixOverlayY,
@@ -1976,6 +1987,7 @@ class AppSettings implements UnitFormatterSettings {
           counterdiffusionShowAll ?? this.counterdiffusionShowAll,
       hapticFeedbackEnabled:
           hapticFeedbackEnabled ?? this.hapticFeedbackEnabled,
+      holdToEditEnabled: holdToEditEnabled ?? this.holdToEditEnabled,
       perdixOverlayEnabled: perdixOverlayEnabled ?? this.perdixOverlayEnabled,
       perdixOverlayX: perdixOverlayX ?? this.perdixOverlayX,
       perdixOverlayY: perdixOverlayY ?? this.perdixOverlayY,
@@ -2296,6 +2308,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
     o2CellUnit: state.o2CellUnit,
     counterdiffusionShowAll: state.counterdiffusionShowAll,
     hapticFeedbackEnabled: state.hapticFeedbackEnabled,
+    holdToEditEnabled: state.holdToEditEnabled,
     perdixOverlayEnabled: state.perdixOverlayEnabled,
     perdixOverlayX: state.perdixOverlayX,
     perdixOverlayY: state.perdixOverlayY,
@@ -2388,6 +2401,8 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         prefs.getBool(SettingsKeys.counterdiffusionShowAll) ?? false;
     final hapticFeedbackEnabled =
         prefs.getBool(SettingsKeys.hapticFeedbackEnabled) ?? true;
+    final holdToEditEnabled =
+        prefs.getBool(SettingsKeys.holdToEditEnabled) ?? false;
     final perdixOverlayEnabled =
         prefs.getBool(SettingsKeys.perdixOverlayEnabled) ?? false;
     final perdixOverlayX = prefs.getDouble(SettingsKeys.perdixOverlayX);
@@ -2417,6 +2432,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         o2CellUnit: o2CellUnit,
         counterdiffusionShowAll: counterdiffusionShowAll,
         hapticFeedbackEnabled: hapticFeedbackEnabled,
+        holdToEditEnabled: holdToEditEnabled,
         perdixOverlayEnabled: perdixOverlayEnabled,
         perdixOverlayX: perdixOverlayX,
         perdixOverlayY: perdixOverlayY,
@@ -2444,6 +2460,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         o2CellUnit: o2CellUnit,
         counterdiffusionShowAll: counterdiffusionShowAll,
         hapticFeedbackEnabled: hapticFeedbackEnabled,
+        holdToEditEnabled: holdToEditEnabled,
         perdixOverlayEnabled: perdixOverlayEnabled,
         perdixOverlayX: perdixOverlayX,
         perdixOverlayY: perdixOverlayY,
@@ -2547,6 +2564,7 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
       o2CellUnit: o2CellUnit,
       counterdiffusionShowAll: counterdiffusionShowAll,
       hapticFeedbackEnabled: hapticFeedbackEnabled,
+      holdToEditEnabled: holdToEditEnabled,
       perdixOverlayEnabled: perdixOverlayEnabled,
       perdixOverlayX: perdixOverlayX,
       perdixOverlayY: perdixOverlayY,
@@ -2642,6 +2660,10 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
         await prefs.setBool(
           SettingsKeys.hapticFeedbackEnabled,
           state.hapticFeedbackEnabled,
+        );
+        await prefs.setBool(
+          SettingsKeys.holdToEditEnabled,
+          state.holdToEditEnabled,
         );
         final hiddenTiles = state.hiddenHomeKeyNumbers;
         if (hiddenTiles != null) {
@@ -4155,6 +4177,11 @@ class SettingsNotifier extends StateNotifier<AppSettings> {
   /// Turns the app's haptic feedback on or off on this device.
   Future<void> setHapticFeedbackEnabled(bool value) =>
       _update((s) => s.copyWith(hapticFeedbackEnabled: value));
+
+  /// Lets holding a list row or record card open it for editing on this
+  /// device, or stops it.
+  Future<void> setHoldToEditEnabled(bool value) =>
+      _update((s) => s.copyWith(holdToEditEnabled: value));
 
   Future<void> setPerdixOverlayEnabled(bool value) =>
       _update((s) => s.copyWith(perdixOverlayEnabled: value));

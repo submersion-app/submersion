@@ -182,7 +182,14 @@ class _DocumentDetailPageState extends ConsumerState<DocumentDetailPage>
             ),
           );
         }
-        openUnlockedOnce(record);
+        // Only where the page offers editing now: an edit link or a held
+        // row (issue #5732) opens a library reader's document locked, and an
+        // editor's once the role has loaded (issue #4713).
+        if (_offersEditingFor(record.document, watch: true)) {
+          openUnlockedOnce(record);
+        } else if (_libraryRoleSettled(record.document)) {
+          declineOpenUnlocked();
+        }
         final shown = shownRecord(record);
         final doc = shown.document;
         // The entry with the sitting's document, so the details and the
@@ -260,14 +267,42 @@ class _DocumentDetailPageState extends ConsumerState<DocumentDetailPage>
   }
 
   /// Whether the active profile may change [doc]'s library (issue #4713);
-  /// true for a document on no library site.
-  bool _libraryEditable(Document doc) {
+  /// true for a document on no library site, false while the role loads.
+  /// [watch] in `build`, a read anywhere else.
+  bool _libraryEditable(Document doc, {bool watch = true}) {
     final siteId = doc.owner.id;
     if (doc.owner.kind != DocumentOwnerKind.site || siteId == null) {
       return true;
     }
-    final view = ref.watch(siteLibraryViewProvider(siteId)).value;
+    final provider = siteLibraryViewProvider(siteId);
+    final view = (watch ? ref.watch(provider) : ref.read(provider)).value;
     return view?.canEdit ?? false;
+  }
+
+  /// Whether the page offers editing [doc]: not to a shared library
+  /// document's reader, whose page has no lock (issue #4713).
+  bool _offersEditingFor(Document doc, {bool watch = false}) =>
+      !doc.isShared || _libraryEditable(doc, watch: watch);
+
+  /// Whether [doc]'s library role has been read, so a page that offers no
+  /// editing is a reader's and not one still loading. Watched: `build`
+  /// only.
+  bool _libraryRoleSettled(Document doc) {
+    final siteId = doc.owner.id;
+    if (doc.owner.kind != DocumentOwnerKind.site || siteId == null) {
+      return true;
+    }
+    return !ref.watch(siteLibraryViewProvider(siteId)).isLoading;
+  }
+
+  /// Neither the unlock key nor an edit link unlocks a reader's page. An
+  /// open sitting keeps the editing keys (Save, Cancel) whatever the role
+  /// does meanwhile.
+  @override
+  bool get offersEditing {
+    if (isSittingOpen) return true;
+    final doc = storedForUnlock?.document;
+    return doc == null || _offersEditingFor(doc);
   }
 
   /// The library card of [doc], above its details.

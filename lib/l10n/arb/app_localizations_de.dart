@@ -50500,6 +50500,13 @@ class AppLocalizationsDe extends AppLocalizations {
       'Passwort oder Biometrie zum Öffnen der App erforderlich';
 
   @override
+  String get settings_security_holdToEdit => 'Zum Bearbeiten halten';
+
+  @override
+  String get settings_security_holdToEdit_subtitle =>
+      'Halten einer Zeile oder Karte öffnet den Eintrag zum Bearbeiten, ohne ihn vorher zu entsperren';
+
+  @override
   String get settings_security_biometrics => 'Mit Biometrie entsperren';
 
   @override

@@ -51398,6 +51398,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'طلب كلمة المرور أو القياسات الحيوية لفتح التطبيق';
 
   @override
+  String get settings_security_holdToEdit => 'اضغط مطولًا للتعديل';
+
+  @override
+  String get settings_security_holdToEdit_subtitle =>
+      'الضغط المطول على صف أو بطاقة يفتح السجل للتعديل دون فتح قفله أولًا';
+
+  @override
   String get settings_security_biometrics => 'فتح القفل بالقياسات الحيوية';
 
   @override

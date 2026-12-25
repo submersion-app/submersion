@@ -65,6 +65,12 @@ void main() {
       .route
       .anchor;
 
+  testWidgets('opened with mode=edit, the page is unlocked', (tester) async {
+    await pumpNavTrackPage(tester, openUnlocked: true);
+
+    expect(find.byType(RecordEditBar), findsOneWidget);
+  });
+
   testWidgets('locked, no tap writes and no card offers an action', (
     tester,
   ) async {

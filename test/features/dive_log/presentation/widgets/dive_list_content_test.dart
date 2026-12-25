@@ -22,6 +22,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
 import 'package:submersion/shared/selection/selection_controller.dart';
 import 'package:submersion/shared/widgets/feature_accent.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_form_scope.dart';
 
 import '../../../../helpers/list_create_router.dart';
@@ -1632,10 +1633,14 @@ void main() {
       addTearDown(router.dispose);
 
       await tester.pumpWidget(
-        testAppRouter(
-          router: router,
-          overrides: overrides,
-          locale: const Locale('en'),
+        // The diver has turned "Hold to edit" on, so the hold tests reach it.
+        HoldToEditScope(
+          enabled: true,
+          child: testAppRouter(
+            router: router,
+            overrides: overrides,
+            locale: const Locale('en'),
+          ),
         ),
       );
       await tester.pumpAndSettle();
@@ -1668,6 +1673,55 @@ void main() {
 
       expect(find.text('detail:d1'), findsOneWidget);
       expect(router.routerDelegate.canPop(), isTrue);
+    });
+
+    testWidgets('holding a tile until the ring fills opens it for editing', (
+      tester,
+    ) async {
+      final router = await pumpList(
+        tester,
+        overrides: await detailedOverrides(),
+        showAppBar: false,
+      );
+
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byType(DiveListTile).first),
+      );
+      await tester.pump(HoldToEdit.holdDelay);
+      await tester.pump(HoldToEdit.fillTime);
+      await tester.pump();
+      await finger.up();
+      await tester.pumpAndSettle();
+
+      expect(find.text('detail:d1'), findsOneWidget);
+      // Read on the pushed page: a push leaves the base configuration.
+      final state = GoRouterState.of(tester.element(find.text('detail:d1')));
+      expect(state.uri.toString(), '/dives/d1?mode=edit');
+      expect(router.routerDelegate.canPop(), isTrue);
+    });
+
+    testWidgets('a hold marks the dive it opens, as a tap does', (
+      tester,
+    ) async {
+      await pumpList(
+        tester,
+        overrides: await detailedOverrides(),
+        showAppBar: false,
+      );
+
+      final finger = await tester.startGesture(
+        tester.getCenter(find.byType(DiveListTile).first),
+      );
+      await tester.pump(HoldToEdit.holdDelay);
+      await tester.pump(HoldToEdit.fillTime);
+      await tester.pump();
+      await finger.up();
+      await tester.pumpAndSettle();
+
+      final container = ProviderScope.containerOf(
+        tester.element(find.text('detail:d1')),
+      );
+      expect(container.read(highlightedDiveIdProvider), 'd1');
     });
 
     for (final showAppBar in const [true, false]) {

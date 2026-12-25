@@ -15075,6 +15075,8 @@
   "settings_section_trimixMixer_subtitle": "Vulgassen, mengcondities & standaard facturatie-instellingen",
   "settings_security_appLock": "App-vergrendeling",
   "settings_security_appLock_subtitle": "Vereis je wachtwoord of biometrie om de app te openen",
+  "settings_security_holdToEdit": "Vasthouden om te bewerken",
+  "settings_security_holdToEdit_subtitle": "Een rij of kaart vasthouden opent het item om te bewerken zonder het eerst te ontgrendelen",
   "settings_security_biometrics": "Ontgrendelen met biometrie",
   "settings_security_autoLock": "Automatisch vergrendelen",
   "settings_security_autoLock_immediately": "Onmiddellijk",

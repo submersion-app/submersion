@@ -30737,6 +30737,8 @@
   "settings_section_trimixMixer_subtitle": "Fill gases, conditions & billing defaults",
   "settings_security_appLock": "App Lock",
   "settings_security_appLock_subtitle": "Require your password or biometrics to open the app",
+  "settings_security_holdToEdit": "Hold to edit",
+  "settings_security_holdToEdit_subtitle": "Holding a row or card opens the record for editing without unlocking it first",
   "settings_security_biometrics": "Unlock with biometrics",
   "settings_security_autoLock": "Auto-lock",
   "settings_security_autoLock_immediately": "Immediately",

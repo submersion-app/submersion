@@ -32,6 +32,8 @@ import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
@@ -382,6 +384,16 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
     if (filter.serviceDue != null) {
       ref.invalidate(activeEquipmentClocksProvider);
     }
+  }
+
+  /// Marks [id] as the record last opened, as a tap on its row does, so a
+  /// hold that opened it for editing leaves its row marked on return. A
+  /// detail pane beside the list already marks its own record: marking the
+  /// held one as well would leave two rows marked.
+  void _markOpenedForEdit(String id) {
+    if (widget.selectedId != null) return;
+    ref.read(highlightedEquipmentIdProvider.notifier).state = id;
+    forgetClosedPane(ref, RecordListSection.equipment);
   }
 
   @override
@@ -1594,6 +1606,9 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
             // Only the dense view frames rows: the card views hold parts
             // inside their assembly's card instead.
             final framedRow = framed && entries == null;
+            // The hold covers the tile, not the frame's fold chevron, so a
+            // long press on the chevron still only folds.
+            final holdable = _holdToEdit(row.item, tile(row));
             return KeyboardListItem(
               navigationKey: row.navKey,
               child: framedRow
@@ -1604,15 +1619,29 @@ class _EquipmentListContentState extends ConsumerState<EquipmentListContent>
                       onToggle: row.foldKey == null
                           ? null
                           : () => _toggleFold(row.foldKey!, collapsed),
-                      child: tile(row),
+                      child: holdable,
                     )
-                  : tile(row),
+                  : holdable,
             );
           },
         ),
       ),
     );
   }
+
+  /// Opens [item] for editing when [child] is held (#5732), except in
+  /// selection mode and for the item already open in the detail pane.
+  Widget _holdToEdit(EquipmentItem item, Widget child) => HoldToEdit(
+    onEdit: _isSelectionMode || item.id == widget.selectedId
+        ? null
+        : () => openForEdit(
+            context,
+            ref,
+            '/equipment/${item.id}',
+            onLeave: () => _markOpenedForEdit(item.id),
+          ),
+    child: child,
+  );
 
   Widget _buildEmptyState(
     BuildContext context,
