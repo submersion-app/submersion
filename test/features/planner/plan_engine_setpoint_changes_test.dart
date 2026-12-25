@@ -53,6 +53,37 @@ domain.DivePlan _plan({
   ],
 );
 
+const _travelDiluent = GasMix(o2: 21, he: 35);
+
+/// A flat 40 m leg of [minutes] on [tankId]'s diluent and [setpointBar].
+PlanSegment _hold(
+  String id, {
+  required int order,
+  required int minutes,
+  String tankId = 'dil',
+  double? setpointBar,
+}) => PlanSegment.hold(
+  id: id,
+  depth: 40,
+  durationMinutes: minutes,
+  tankId: tankId,
+  gasMix: tankId == 'dil' ? _diluent : _travelDiluent,
+  order: order,
+).copyWith(setpointBar: setpointBar);
+
+/// [_plan]'s descent, then [holds].
+domain.DivePlan _planWith(
+  List<PlanSegment> holds, {
+  int gasSwitchStopSeconds = 0,
+}) {
+  final plan = _plan();
+  return plan.copyWith(
+    gasSwitchStopSeconds: gasSwitchStopSeconds,
+    tanks: [...plan.tanks, _tank('dil2', _travelDiluent, TankRole.diluent)],
+    segments: [plan.segments.first, ...holds],
+  );
+}
+
 void main() {
   const engine = PlanEngine();
 
@@ -89,6 +120,62 @@ void main() {
       (40.0, 1.3),
       (10.0, 0.7),
     ]);
+  });
+
+  test('a diluent switch stop between two legs on one setpoint adds none', () {
+    final outcome = engine.compute(
+      _planWith(gasSwitchStopSeconds: 300, [
+        _hold('first', order: 1, minutes: 10, setpointBar: 1.1),
+        _hold(
+          'second',
+          order: 2,
+          minutes: 10,
+          tankId: 'dil2',
+          setpointBar: 1.1,
+        ),
+      ]),
+    );
+    expect(outcome.setpointChanges.map((c) => (c.depthMeters, c.setpointBar)), [
+      (10.0, 1.3),
+      (40.0, 1.1),
+      (40.0, 1.3),
+      (10.0, 0.7),
+    ]);
+    // The stop's own line reads the setpoint it is on.
+    final stop = outcome.schedule[2];
+    expect(stop.durationSeconds, 300);
+    expect(stop.ppO2, closeTo(1.1, 1e-6));
+  });
+
+  test('a zero-minute leg marks its own line, not the one after it', () {
+    final outcome = engine.compute(
+      _planWith([
+        _hold('first', order: 1, minutes: 10),
+        _hold('instant', order: 2, minutes: 0, setpointBar: 1.1),
+        _hold('last', order: 3, minutes: 10),
+      ]),
+    );
+    final marked = setpointChangesByRow(
+      outcome.schedule,
+      outcome.setpointChanges,
+    );
+    expect(outcome.schedule[2].durationSeconds, 0);
+    expect(marked[2], 1.1);
+    expect(marked[3], 1.3);
+  });
+
+  test('a zero-minute last leg marks its own line', () {
+    final outcome = engine.compute(
+      _planWith([
+        _hold('first', order: 1, minutes: 10),
+        _hold('instant', order: 2, minutes: 0, setpointBar: 1.1),
+      ]),
+    );
+    final marked = setpointChangesByRow(
+      outcome.schedule,
+      outcome.setpointChanges,
+    );
+    expect(marked[2], 1.1);
   });
 
   test('with the switch off the setpoint never changes', () {

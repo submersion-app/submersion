@@ -602,11 +602,15 @@ class PlanScheduleRow extends Equatable {
 }
 
 /// A moment a CCR plan's loop changes setpoint (#6017): at [seconds] of run
-/// time and [depthMeters], from then on [setpointBar].
+/// time and [depthMeters], from then on [setpointBar]. [leg] is the index of
+/// the authored leg it is on, inserted stops counted, and null on the
+/// computed ascent: a leg of zero minutes shares its moment with the next
+/// one, so the time alone cannot tell them apart.
 typedef PlanSetpointChange = ({
   double seconds,
   double depthMeters,
   double setpointBar,
+  int? leg,
 });
 
 /// Everything the PlanEngine computes from a DivePlan.

@@ -449,6 +449,83 @@ void main() {
       );
     });
 
+    /// A CCR plan on 0.7 / 1.3 bar, switching at 10 m, with a descent to 30 m
+    /// and then a leg of [minutes] at 30 m on each of [setpoints].
+    void addSetpointLegs(
+      ProviderContainer container,
+      List<(int minutes, double? setpointBar, DiveTank? tank)> setpoints,
+    ) {
+      final notifier = container.read(divePlanNotifierProvider.notifier)
+        ..updateMode(PlanMode.ccr)
+        ..updateSetpoints(low: 0.7, high: 1.3, switchDepth: 10);
+      final loopTank = container
+          .read(divePlanNotifierProvider)
+          .tanks
+          .firstWhere((t) => t.role == TankRole.diluent);
+      addSegment(container, id: 'down', depth: 30, minutes: 2, tank: loopTank);
+      for (final (i, (minutes, setpointBar, tank)) in setpoints.indexed) {
+        final breathed = tank ?? loopTank;
+        notifier.addSegment(
+          PlanSegment(
+            id: 'leg$i',
+            targetDepth: 30,
+            durationSeconds: minutes * 60,
+            tankId: breathed.id,
+            gasMix: breathed.gasMix,
+            setpointBar: setpointBar,
+          ),
+        );
+      }
+    }
+
+    testWidgets('a setpoint change on a diluent switch stop is named on the '
+        'segment the stop leads into', (tester) async {
+      // #6021 review: the stop is a leg of its own with no row here, so its
+      // change was dropped.
+      await tester.pumpWidget(harness());
+      final container = containerOf(tester);
+      const second = DiveTank(
+        id: 'dil2',
+        name: 'Diluent 2',
+        gasMix: GasMix(o2: 18, he: 45),
+        role: TankRole.diluent,
+      );
+      container.read(divePlanNotifierProvider.notifier)
+        ..updateMode(PlanMode.ccr)
+        ..addTank(second)
+        ..updateGasOptions(gasSwitchStopSeconds: 300);
+      addSetpointLegs(container, [(20, null, null), (10, 1.1, second)]);
+      await tester.pumpAndSettle();
+
+      expect(subtitleAt(tester, 1), isNot(contains('Setpoint change')));
+      expect(subtitleAt(tester, 2), contains('Setpoint change to 1.1 bar'));
+    });
+
+    testWidgets('a zero-minute leg names its own setpoint change', (
+      tester,
+    ) async {
+      // #6021 review: it was named on the leg after it.
+      await tester.pumpWidget(harness());
+      final container = containerOf(tester);
+      addSetpointLegs(container, [(0, 1.1, null), (10, null, null)]);
+      await tester.pumpAndSettle();
+
+      expect(subtitleAt(tester, 1), contains('Setpoint change to 1.1 bar'));
+      expect(subtitleAt(tester, 2), contains('Setpoint change to 1.3 bar'));
+      expect(subtitleAt(tester, 2), isNot(contains('1.1 bar')));
+    });
+
+    testWidgets('a zero-minute last leg names its setpoint change', (
+      tester,
+    ) async {
+      await tester.pumpWidget(harness());
+      final container = containerOf(tester);
+      addSetpointLegs(container, [(20, null, null), (0, 1.1, null)]);
+      await tester.pumpAndSettle();
+
+      expect(subtitleAt(tester, 2), contains('Setpoint change to 1.1 bar'));
+    });
+
     testWidgets('open circuit names no setpoint', (tester) async {
       await tester.pumpWidget(harness());
       final container = containerOf(tester);

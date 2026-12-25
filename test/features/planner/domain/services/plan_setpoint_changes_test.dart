@@ -11,12 +11,14 @@ SetpointPiece _piece(
   double startDepth,
   double endDepth, [
   double? Function(double depth) setpointAt = _switchAt10,
+  int? leg,
 ]) => (
   startSeconds: startSeconds,
   endSeconds: endSeconds,
   startDepth: startDepth,
   endDepth: endDepth,
   setpointAt: setpointAt,
+  leg: leg,
 );
 
 PlanScheduleRow _row(
@@ -50,8 +52,8 @@ void main() {
         cutDepths: [10],
       );
       expect(changes, [
-        (seconds: 25.0, depthMeters: 10.0, setpointBar: 1.3),
-        (seconds: 1375.0, depthMeters: 10.0, setpointBar: 0.7),
+        (seconds: 25.0, depthMeters: 10.0, setpointBar: 1.3, leg: null),
+        (seconds: 1375.0, depthMeters: 10.0, setpointBar: 0.7, leg: null),
       ]);
     });
 
@@ -62,8 +64,8 @@ void main() {
         _piece(200, 300, 20, 20),
       ]);
       expect(changes, [
-        (seconds: 100.0, depthMeters: 20.0, setpointBar: 1.0),
-        (seconds: 200.0, depthMeters: 20.0, setpointBar: 1.3),
+        (seconds: 100.0, depthMeters: 20.0, setpointBar: 1.0, leg: null),
+        (seconds: 200.0, depthMeters: 20.0, setpointBar: 1.3, leg: null),
       ]);
     });
 
@@ -76,7 +78,9 @@ void main() {
         ],
         cutDepths: [10],
       );
-      expect(changes, [(seconds: 200.0, depthMeters: 6.0, setpointBar: 0.7)]);
+      expect(changes, [
+        (seconds: 200.0, depthMeters: 6.0, setpointBar: 0.7, leg: null),
+      ]);
     });
 
     test('several cuts on one leg follow the direction of travel', () {
@@ -90,8 +94,20 @@ void main() {
         cutDepths: [6, 21],
       );
       expect(changes, [
-        (seconds: 90.0, depthMeters: 21.0, setpointBar: 1.4),
-        (seconds: 240.0, depthMeters: 6.0, setpointBar: 1.5),
+        (seconds: 90.0, depthMeters: 21.0, setpointBar: 1.4, leg: null),
+        (seconds: 240.0, depthMeters: 6.0, setpointBar: 1.5, leg: null),
+      ]);
+    });
+
+    test('a change names the leg it is on, zero minutes long or not', () {
+      final changes = setpointChangesAlong([
+        _piece(0, 100, 20, 20, _switchAt10, 0),
+        _piece(100, 100, 20, 20, (_) => 1.0, 1),
+        _piece(100, 200, 20, 20, _switchAt10, 2),
+      ]);
+      expect(changes, [
+        (seconds: 100.0, depthMeters: 20.0, setpointBar: 1.0, leg: 1),
+        (seconds: 100.0, depthMeters: 20.0, setpointBar: 1.3, leg: 2),
       ]);
     });
 
@@ -111,8 +127,8 @@ void main() {
       final rows = [_row(100, 100), _row(200, 100), _row(300, 100)];
       expect(
         setpointChangesByRow(rows, [
-          (seconds: 50, depthMeters: 10, setpointBar: 1.3),
-          (seconds: 200, depthMeters: 10, setpointBar: 0.7),
+          (seconds: 50, depthMeters: 10, setpointBar: 1.3, leg: null),
+          (seconds: 200, depthMeters: 10, setpointBar: 0.7, leg: null),
         ]),
         {0: 1.3, 2: 0.7},
       );
@@ -128,10 +144,21 @@ void main() {
       ];
       expect(
         setpointChangesByRow(rows, [
-          (seconds: 50, depthMeters: 12, setpointBar: 0.7),
-          (seconds: 250, depthMeters: 10, setpointBar: 0.5),
+          (seconds: 50, depthMeters: 12, setpointBar: 0.7, leg: null),
+          (seconds: 250, depthMeters: 10, setpointBar: 0.5, leg: null),
         ]),
         {0: 0.7, 2: 0.5},
+      );
+    });
+
+    test('a change on a leg goes to its line, one on the ascent by time', () {
+      final rows = [_row(100, 100), _row(100, 0), _row(200, 100)];
+      expect(
+        setpointChangesByRow(rows, [
+          (seconds: 100, depthMeters: 20, setpointBar: 1.0, leg: 1),
+          (seconds: 150, depthMeters: 10, setpointBar: 0.7, leg: null),
+        ]),
+        {1: 1.0, 2: 0.7},
       );
     });
 
@@ -139,8 +166,8 @@ void main() {
       final rows = [_row(100, 100)];
       expect(
         setpointChangesByRow(rows, [
-          (seconds: 20, depthMeters: 21, setpointBar: 1.4),
-          (seconds: 80, depthMeters: 6, setpointBar: 1.5),
+          (seconds: 20, depthMeters: 21, setpointBar: 1.4, leg: null),
+          (seconds: 80, depthMeters: 6, setpointBar: 1.5, leg: null),
         ]),
         {0: 1.5},
       );

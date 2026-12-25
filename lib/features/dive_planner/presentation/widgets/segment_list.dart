@@ -181,22 +181,17 @@ class SegmentList extends ConsumerWidget {
     // The setpoints each segment changes the loop to, in order (#6017):
     // where it crosses the switch depth, or sets its own. One leg can hold
     // two, as a descent leaving an override for the low setpoint and then
-    // crossing the switch (#6021 review).
+    // crossing the switch (#6021 review). A change on a diluent switch stop,
+    // which has no row here, is named on the segment the stop leads into.
     final setpointChanges = <String, List<double>>{};
     for (final change in setpointChangesAlong(
       legSetpointPieces(resolvedPlan, adjustedLegs, config),
       cutDepths: setpointCutDepths(resolvedPlan, config),
     )) {
-      for (final leg in adjustedLegs) {
-        if (change.seconds >= leg.startRuntimeSeconds &&
-            change.seconds < leg.runtimeSeconds) {
-          setpointChanges[leg.segment.id] = [
-            ...?setpointChanges[leg.segment.id],
-            change.setpointBar,
-          ];
-          break;
-        }
-      }
+      final leg = change.leg;
+      if (leg == null) continue;
+      final id = diluentSwitchSegmentId(adjustedLegs[leg].segment.id);
+      setpointChanges[id] = [...?setpointChanges[id], change.setpointBar];
     }
     // Each segment's stretch of run time, for the shared hover (#5540).
     final spans = <String, (int, int)>{

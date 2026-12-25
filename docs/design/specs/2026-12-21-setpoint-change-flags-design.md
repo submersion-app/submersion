@@ -43,6 +43,12 @@ changes out from the ppO2 column.
   (deeper than the switch depth is high) decides. The setpoint the dive
   starts on is not a change. A stretch off the loop has no setpoint and does
   not end the one in force, so coming back on another setpoint is a change.
+  A change on an authored leg names that leg. The table and the segment list
+  go by it rather than by run time, since a leg of zero minutes shares its
+  moment with the next one.
+- **Diluent switch stop.** The stop inserted for the gas switch time holds
+  the setpoint of the segment it leads into, so two legs on one setpoint of
+  their own keep it through the stop. That setpoint also loads the tissues.
 - **Chart.** A flag like a gas flag: a dashed stem from the surface to the
   change and a pill reading "SP 1.3". Gas and setpoint flags are laid out
   together in time order (`gasFlagPills`), so neither prints over the other,
@@ -61,7 +67,9 @@ changes out from the ppO2 column.
 - **Segment list.** A leg on which the setpoint changes adds "Setpoint change
   to 1.3 bar" to its subtitle, as a gas switch adds "Gas switch to EAN50".
   A leg with two changes, such as a descent leaving an override for the low
-  setpoint and then crossing the switch, names both in order.
+  setpoint and then crossing the switch, names both in order. A change on a
+  diluent switch stop, which has no row of its own, is named on the segment
+  the stop leads into.
 - **Format.** A setpoint prints to the tenth, or to the hundredth when it is
   set that finely. It is in bar and needs no unit conversion.
 

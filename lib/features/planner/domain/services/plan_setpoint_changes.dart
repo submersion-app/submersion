@@ -12,13 +12,15 @@ import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 /// One stretch of a dive for [setpointChangesAlong]: from [startSeconds] at
 /// [startDepth] to [endSeconds] at [endDepth], depth linear in time.
 /// [setpointAt] gives the loop's setpoint at a depth on it, null off the
-/// loop.
+/// loop. [leg] is the index of the authored leg it is, null on the computed
+/// ascent.
 typedef SetpointPiece = ({
   double startSeconds,
   double endSeconds,
   double startDepth,
   double endDepth,
   double? Function(double depth) setpointAt,
+  int? leg,
 });
 
 /// Every change of setpoint along [pieces], in dive order.
@@ -59,6 +61,7 @@ List<PlanSetpointChange> setpointChangesAlong(
         seconds: _timeAt(piece, from),
         depthMeters: from,
         setpointBar: setpoint,
+        leg: piece.leg,
       ));
     }
   }
@@ -81,7 +84,7 @@ List<SetpointPiece> legSetpointPieces(
   Iterable<ResolvedLeg> legs,
   PlanEngineConfig config,
 ) => [
-  for (final leg in legs)
+  for (final (i, leg) in legs.indexed)
     (
       startSeconds: leg.startRuntimeSeconds.toDouble(),
       endSeconds: leg.runtimeSeconds.toDouble(),
@@ -91,6 +94,7 @@ List<SetpointPiece> legSetpointPieces(
           ? (depth) =>
                 setpointAt(plan, depth, config: config, segment: leg.segment)
           : (_) => null,
+      leg: i,
     ),
 ];
 
@@ -119,6 +123,7 @@ List<SetpointPiece> ascentSetpointPieces(
       startDepth: depth,
       endDepth: nextDepth,
       setpointAt: at,
+      leg: null,
     ));
     seconds = nextSeconds;
     depth = nextDepth;
@@ -142,9 +147,11 @@ List<double> setpointCutDepths(domain.DivePlan plan, PlanEngineConfig config) {
   return switchDepth.isFinite ? [switchDepth] : const [];
 }
 
-/// The setpoint each line of [rows] changes to, by line index: the line
-/// whose stretch of run time a change of [changes] falls in, the last one
-/// when several do.
+/// The setpoint each line of [rows] changes to, by line index, the last one
+/// when several changes of [changes] fall on one line. [rows] open with a
+/// line per authored leg, so a change on a leg goes to that leg's line; one
+/// on the computed ascent goes to the line whose stretch of run time it
+/// falls in.
 ///
 /// A computed ascent line reads its ppO2 at its deeper end, before a change
 /// on the way up, so the table names the new setpoint on such a line rather
@@ -157,6 +164,10 @@ Map<int, double> setpointChangesByRow(
   final byRow = <int, double>{};
   var row = 0;
   for (final change in changes) {
+    if (change.leg case final leg?) {
+      if (leg < rows.length) byRow[leg] = change.setpointBar;
+      continue;
+    }
     while (row < rows.length && change.seconds >= rows[row].runtimeSeconds) {
       row++;
     }
