@@ -128,6 +128,18 @@ void main() {
     expect(session.valueOf(gearCatalogueIdField), 'shearwater-perdix-2');
   });
 
+  test('a name of their own the diver keeps is not declined', () {
+    session = EditSession(_item());
+    holdGearCatalogueReview(
+      session,
+      offerFor(session.working, _perdix, namesTicked: true),
+      const GearCatalogueApply({'connectivity'}),
+    );
+    final answers = session.valueOf(gearCatalogueAnswersField);
+    expect(answers.declined['shearwater-perdix-2'], {'mount'});
+    expect(session.valueOf(gearModelField), 'perdix2');
+  });
+
   test('Not this model records the answer and no link', () {
     session = EditSession(_item());
     holdGearCatalogueReview(

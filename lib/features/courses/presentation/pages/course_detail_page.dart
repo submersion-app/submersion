@@ -14,12 +14,15 @@ import 'package:submersion/core/services/export/export_service.dart';
 import 'package:submersion/core/services/pdf_templates/pdf_date_formatter.dart';
 import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/detail_scroll_retainer.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_providers.dart';
 import 'package:submersion/features/certifications/domain/entities/certification.dart';
 import 'package:submersion/features/certifications/presentation/certification_title_l10n.dart';
 import 'package:submersion/features/courses/data/services/course_edit_save_service.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
+import 'package:submersion/features/courses/presentation/course_instructor_role_display.dart';
 import 'package:submersion/features/courses/presentation/course_status_colors.dart';
 import 'package:submersion/features/courses/presentation/course_status_text.dart';
 import 'package:submersion/features/courses/presentation/editing/course_card_ids.dart';
@@ -381,7 +384,7 @@ class _CourseDetailContent extends ConsumerWidget {
           _exportTrainingLog(context, ref);
         }
       },
-      itemBuilder: (context) => [
+      itemBuilder: (context) => logbookMenuEntries([
         changeLogHistoryMenuItem(
           context,
           rootTable: 'courses',
@@ -418,7 +421,7 @@ class _CourseDetailContent extends ConsumerWidget {
             ],
           ),
         ),
-      ],
+      ]),
     );
   }
 

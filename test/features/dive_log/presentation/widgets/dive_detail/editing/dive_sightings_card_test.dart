@@ -122,6 +122,34 @@ void main() {
     expect(find.text('Green turtle'), findsOneWidget);
   });
 
+  testWidgets('the heading names species and groups, as the sitting has them '
+      '(issue #5692)', (tester) async {
+    await db.customStatement(
+      'INSERT INTO species (id, common_name, category, is_group) '
+      "VALUES ('jack', 'Jack', 'other', 1)",
+    );
+    await SpeciesRepository().addSighting(diveId: 'd1', speciesId: 'jack');
+    final c = await pump(tester, dive, open: false);
+    expect(find.text('1 species, 1 group'), findsOneWidget);
+
+    c.openCard('sightings');
+    await tester.pumpAndSettle();
+    // As the sheet's "Change species" leaves the sighting.
+    editor(tester).onChanged([
+      for (final s in editor(tester).sightings)
+        s.isGroup
+            ? s.copyWith(
+                speciesId: 'manta',
+                speciesName: 'Manta',
+                isGroup: false,
+              )
+            : s,
+    ]);
+    c.closeCard('sightings');
+    await tester.pumpAndSettle();
+    expect(find.text('2 species'), findsOneWidget);
+  });
+
   testWidgets('suggestions follow a site picked on the header in the same '
       'sitting', (tester) async {
     final c = await pump(tester, dive);

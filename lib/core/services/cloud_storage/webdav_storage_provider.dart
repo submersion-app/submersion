@@ -6,12 +6,14 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show visibleForTesting;
 
 import 'package:submersion/core/services/cloud_storage/cloud_storage_provider.dart';
+import 'package:submersion/core/services/cloud_storage/store_write_seal.dart';
 import 'package:submersion/core/services/cloud_storage/webdav/chunked_upload.dart';
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_client.dart';
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_config.dart';
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_credentials_store.dart';
 import 'package:submersion/core/services/cloud_storage/webdav/webdav_errors.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 
@@ -115,7 +117,8 @@ class WebDavStorageProvider
   bool lastProbeFailedOnWrite = false;
 
   /// The DAV root exists and is a collection; the folder can be created;
-  /// a small file round-trips and is removed.
+  /// a small file round-trips and is removed. A view-only browser checks
+  /// the root alone, since the rest writes (issue #4165).
   ///
   /// [onStep] is told before each step whether it writes, so a caller can
   /// say which kind of step a failure came from.
@@ -132,6 +135,7 @@ class WebDavStorageProvider
         code: WebDavErrorCode.notFound,
       );
     }
+    if (ViewOnlyMode.instance.isActive) return;
     onStep?.call(true);
     await client.ensureCollection(folder);
     // A name of its own, so a probe never overwrites or deletes a file the
@@ -184,6 +188,7 @@ class WebDavStorageProvider
     String? folderId,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     final session = await _requireSession();
     final path = _pathIn(folderId, session.config, filename);
@@ -204,6 +209,7 @@ class WebDavStorageProvider
     String? folderId,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     final session = await _requireSession();
     final path = _pathIn(folderId, session.config, filename);
@@ -256,6 +262,7 @@ class WebDavStorageProvider
   @override
   Future<void> deleteFile(String fileId) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     final session = await _requireSession();
     await session.client.delete(fileId);
@@ -271,6 +278,7 @@ class WebDavStorageProvider
     String? parentFolderId,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     final session = await _requireSession();
     final path = '${parentFolderId ?? session.config.folder}/$folderName';
@@ -292,7 +300,10 @@ class WebDavStorageProvider
   @override
   Future<String> getOrCreateSyncFolder() async {
     final session = await _requireSession();
-    await session.client.ensureCollection(session.config.folder);
+    // A view-only browser only looks (issue #4165).
+    if (!ViewOnlyMode.instance.isActive) {
+      await session.client.ensureCollection(session.config.folder);
+    }
     return session.config.folder;
   }
 

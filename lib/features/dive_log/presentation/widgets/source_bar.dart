@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
 
 /// Color palette for multi-source profiles. The primary source is assigned
@@ -219,7 +220,7 @@ class _SourceChip extends StatelessWidget {
                   ),
                 if (showMenu)
                   PopupMenuButton<void>(
-                    itemBuilder: (context) => [
+                    itemBuilder: (context) => logbookMenuEntries([
                       if (operationReason case final reason?)
                         recordOperationCaption<void>(context, reason),
                       PopupMenuItem(
@@ -231,7 +232,7 @@ class _SourceChip extends StatelessWidget {
                           contentPadding: EdgeInsets.zero,
                         ),
                       ),
-                    ],
+                    ]),
                     // A plain child (not `icon:`) avoids PopupMenuButton's
                     // internal IconButton and its minimum tap-target size.
                     child: const SizedBox(

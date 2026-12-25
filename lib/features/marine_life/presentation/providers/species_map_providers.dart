@@ -56,6 +56,11 @@ final speciesMapSitePinsProvider =
       final repository = ref.watch(speciesMapRepositoryProvider);
       final diverId = ref.watch(currentDiverIdProvider);
       _invalidateOnPlacedSightingChanges(ref);
+      // An entry can become a group, which a pin does not count as a
+      // species (issue #5692).
+      ref.invalidateSelfWhen(
+        ref.watch(speciesRepositoryProvider).watchSpeciesChanges(),
+      );
       return repository.getSitePins(diverId: diverId);
     });
 

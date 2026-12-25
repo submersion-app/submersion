@@ -32,14 +32,20 @@ const double _logoBox = 40;
 const double _badgeFontSize = 12;
 
 /// Picks one agency (issue #1648): the id of a built-in or custom agency,
-/// [kAddCustomAgencyResult], or null when dismissed.
+/// [kAddCustomAgencyResult], or null when dismissed. With [offerOther] off
+/// it leaves out Other, for a list of agencies by name (issue #5661).
 Future<String?> showAgencyPicker(
   BuildContext context, {
   required String selectedId,
+  bool offerOther = true,
 }) => _showPicker<String>(
   context,
-  (scroll) =>
-      _AgencyPickerBody(selected: {selectedId}, multi: false, scroll: scroll),
+  (scroll) => _AgencyPickerBody(
+    selected: {selectedId},
+    multi: false,
+    offerOther: offerOther,
+    scroll: scroll,
+  ),
 );
 
 /// Picks several built-in agencies, for a currency rule; null when
@@ -101,10 +107,12 @@ class _AgencyPickerBody extends ConsumerStatefulWidget {
     required this.selected,
     required this.multi,
     required this.scroll,
+    this.offerOther = true,
   });
 
   final Set<String> selected;
   final bool multi;
+  final bool offerOther;
   final ScrollController? scroll;
 
   @override
@@ -129,7 +137,7 @@ class _AgencyPickerBodyState extends ConsumerState<_AgencyPickerBody> {
     final multi = widget.multi;
     final yours = multi ? const <AgencyEntry>[] : s.yours;
     // A currency rule may name Other, so the multi picker keeps it.
-    final other = s.other;
+    final other = widget.offerOther ? s.other : null;
     final nothing = yours.isEmpty && s.builtIn.isEmpty && other == null;
 
     final items = <Widget>[

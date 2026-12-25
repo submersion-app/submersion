@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/safety/presentation/providers/incident_providers.dart';
 import 'package:submersion/features/safety/presentation/widgets/dive_incident_card.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -73,7 +74,7 @@ class DiveIncidentsSection extends ConsumerWidget {
                 title: l10n.diveDetailSection_incidents_name,
                 // Offered whether or not the dive has reports, so a second
                 // one is logged from here like the first.
-                trailing: failed
+                trailing: failed || !offersLogbookChanges
                     ? null
                     : IconButton(
                         key: const ValueKey('diveIncidents_add'),

@@ -158,4 +158,23 @@ void main() {
     expect(find.text('All 1'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('a category with only groups keeps a chip without a number '
+      '(issue #5692)', (tester) async {
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        child: SpeciesCategoryChips(
+          selected: null,
+          onSelected: (_) {},
+          counts: const {SpeciesCategory.fish: 2},
+          uncounted: const {SpeciesCategory.turtle},
+          allCount: 2,
+        ),
+      ),
+    );
+    expect(find.text('Fish 2'), findsOneWidget);
+    expect(find.text('Turtle'), findsOneWidget);
+    expect(find.byType(FilterChip), findsNWidgets(3));
+  });
 }

@@ -6628,6 +6628,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String courses_card_instructorMore(Object name, int count) {
+    return 'Oktató: $name +$count';
+  }
+
+  @override
   String courses_card_started(Object date) {
     return 'Kezdés: $date';
   }
@@ -6695,6 +6700,27 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get courses_field_instructorNumber => 'Oktató száma';
+
+  @override
+  String get courses_section_instructors => 'Oktatók';
+
+  @override
+  String get courses_action_addInstructor => 'Oktató hozzáadása';
+
+  @override
+  String get courses_action_removeInstructor => 'Oktató eltávolítása';
+
+  @override
+  String get courses_field_instructorRole => 'Szerep';
+
+  @override
+  String get courses_instructorRole_instructor => 'Oktató';
+
+  @override
+  String get courses_instructorRole_assistantInstructor => 'Oktatóasszisztens';
+
+  @override
+  String get courses_instructorRole_diveMaster => 'Divemaster';
 
   @override
   String get courses_field_linkCertificationsHint =>
@@ -7422,6 +7448,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveCenters_action_addCenter => 'Központ hozzáadása';
 
   @override
+  String get diveCenters_action_moreAgencies => 'További szervezetek';
+
+  @override
   String get diveCenters_action_clearRating => 'Törlés';
 
   @override
@@ -7570,6 +7599,11 @@ class AppLocalizationsHu extends AppLocalizations {
   String get diveCenters_field_longitude => 'Földrajzi hosszúság';
 
   @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return 'Központ száma ($agency)';
+  }
+
+  @override
   String get diveCenters_field_nameRequired => 'Név *';
 
   @override
@@ -7673,6 +7707,51 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveCenters_import_searchTitle => 'Búvárközpontok keresése';
+
+  @override
+  String get diveCenters_search_title => 'Adatok keresése';
+
+  @override
+  String get diveCenters_search_field => 'Név és város';
+
+  @override
+  String get diveCenters_search_submit => 'Keresés';
+
+  @override
+  String get diveCenters_search_searching => 'Keresés az OpenStreetMapen';
+
+  @override
+  String get diveCenters_search_diveBusinesses => 'Búvárvállalkozások';
+
+  @override
+  String get diveCenters_search_otherPlaces => 'Egyéb helyek';
+
+  @override
+  String get diveCenters_search_noMatches => 'Nincs találat';
+
+  @override
+  String get diveCenters_search_noMatchesHint =>
+      'Adj meg egy várost, vagy próbálkozz rövidebb névvel.';
+
+  @override
+  String get diveCenters_search_failed => 'Az OpenStreetMap nem érhető el';
+
+  @override
+  String diveCenters_search_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count adat kitöltve',
+      one: '1 adat kitöltve',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_search_nothingToFill => 'Nincs új kitöltendő adat';
+
+  @override
+  String get diveCenters_search_undo => 'Visszavonás';
 
   @override
   String get diveCenters_label_alreadyImported => 'Már importálva';
@@ -7831,6 +7910,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveCenters_section_contact => 'Kapcsolat';
+
+  @override
+  String get diveCenters_section_openingHours => 'Nyitvatartás';
 
   @override
   String get diveCenters_section_fillHours => 'Töltési idő';
@@ -8868,11 +8950,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Szóló merülés vagy nincs rögzített búvártárs';
 
   @override
-  String diveLog_detail_speciesCount(Object count) {
-    return '$count faj';
-  }
-
-  @override
   String get diveLog_detail_stat_bottomTime => 'Fenékidő';
 
   @override
@@ -9496,17 +9573,6 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get diveLog_edit_summary_notes => 'jegyzetek';
-
-  @override
-  String diveLog_edit_summary_species(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count faj',
-      one: '1 faj',
-    );
-    return '$_temp0';
-  }
 
   @override
   String get diveLog_edit_tankCard_done => 'Kész';
@@ -21373,6 +21439,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get marineLife_lookup_createWithout => 'Létrehozás keresés nélkül';
 
   @override
+  String get marineLife_lookup_createGroup => 'Létrehozás csoportként';
+
+  @override
   String get marineLife_lookup_attribution =>
       'Fajadatok és fotók az iNaturalisttól';
 
@@ -21560,6 +21629,34 @@ class AppLocalizationsHu extends AppLocalizations {
       one: '1 faj',
     );
     return '$_temp0';
+  }
+
+  @override
+  String marineLife_groupsCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count csoport',
+      one: '$count csoport',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get marineLife_groupBadge => 'Csoport';
+
+  @override
+  String get marineLife_speciesPage_groupsTitle => 'Csoportok';
+
+  @override
+  String get marineLife_speciesPage_groupsNote => 'Nem számítanak fajnak';
+
+  @override
+  String get marineLife_speciesEdit_isGroupLabel => 'Ez egy csoport, nem faj';
+
+  @override
+  String marineLife_speciesAndGroups(String species, String groups) {
+    return '$species, $groups';
   }
 
   @override
@@ -21843,17 +21940,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get speciesMap_card_openSite => 'Merülőhely megnyitása';
 
   @override
-  String speciesMap_card_speciesCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count faj',
-      one: '$count faj',
-    );
-    return '$_temp0';
-  }
-
-  @override
   String speciesMap_card_sightingRow(String date, String number, int count) {
     return '$date, $number. merülés, ×$count';
   }
@@ -21895,14 +21981,8 @@ class AppLocalizationsHu extends AppLocalizations {
   String get speciesMap_attribution => 'Adatok: GBIF.org';
 
   @override
-  String speciesMap_semantics_sitePin(String site, int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count faj',
-      one: '$count faj',
-    );
-    return '$site, $_temp0';
+  String speciesMap_semantics_sitePin(String site, String tally) {
+    return '$site, $tally';
   }
 
   @override
@@ -27083,11 +27163,6 @@ class AppLocalizationsHu extends AppLocalizations {
   String get settings_appearance_metric_photoMarkers => 'Fotójelölők';
 
   @override
-  String settings_appearance_metricsEnabledCount(int count, int total) {
-    return '$count / $total engedélyezve';
-  }
-
-  @override
   String get settings_appearance_pressureThresholdMarkers =>
       'Nyomás küszöbérték jelölők';
 
@@ -27131,8 +27206,162 @@ class AppLocalizationsHu extends AppLocalizations {
       'Dekompressziós metrikák';
 
   @override
-  String get settings_appearance_subsection_defaultVisibleMetrics =>
-      'Alapértelmezett látható metrikák';
+  String get settings_chartPresets_title => 'Diagram-előbeállítások';
+
+  @override
+  String get settings_chartPresets_countNone => 'Csak az alapértelmezett';
+
+  @override
+  String settings_chartPresets_countSubtitle(int count) {
+    return 'Alapértelmezett és még $count';
+  }
+
+  @override
+  String get settings_chartPresets_help =>
+      'A merülés az alábbiak közül az első olyan előbeállítással nyílik meg, amelynek szabálya illik rá. A sorrend húzással módosítható.';
+
+  @override
+  String get settings_chartPresets_helpViewOnly =>
+      'A merülés az alábbiak közül az első olyan előbeállítással nyílik meg, amelynek szabálya illik rá.';
+
+  @override
+  String get settings_chartPresets_defaultName => 'Alapértelmezett';
+
+  @override
+  String get settings_chartPresets_defaultSubtitle =>
+      'Akkor használatos, ha egyik szabály sem illik';
+
+  @override
+  String get settings_chartPresets_add => 'Előbeállítás hozzáadása';
+
+  @override
+  String get settings_chartPresets_addDialog_title => 'Új előbeállítás';
+
+  @override
+  String get settings_chartPresets_nameLabel => 'Név';
+
+  @override
+  String get settings_chartPresets_nameRequired => 'Adj meg egy nevet';
+
+  @override
+  String get settings_chartPresets_editTooltip => 'Előbeállítás szerkesztése';
+
+  @override
+  String get settings_chartPresets_deleteTooltip => 'Előbeállítás törlése';
+
+  @override
+  String settings_chartPresets_dragHandle(String name) {
+    return '$name áthelyezése';
+  }
+
+  @override
+  String settings_chartPresets_deleted(String name) {
+    return '$name törölve';
+  }
+
+  @override
+  String settings_chartPresets_shownCount(int count) {
+    return 'Megjelenítve: $count';
+  }
+
+  @override
+  String get settings_chartPresets_listSeparator => ', ';
+
+  @override
+  String get settings_chartPresets_rule_byHand => 'Kézzel választva';
+
+  @override
+  String get settings_chartPresets_rule_unreadable =>
+      'Újabb verzióból származó szabály';
+
+  @override
+  String get settings_chartPresets_mode_oc => 'OC';
+
+  @override
+  String get settings_chartPresets_mode_ccr => 'CCR';
+
+  @override
+  String get settings_chartPresets_mode_scr => 'SCR';
+
+  @override
+  String get settings_chartPresets_mode_gauge => 'Gauge';
+
+  @override
+  String get settings_chartPresets_condition_any => 'Bármelyik';
+
+  @override
+  String get settings_chartPresets_helium_with => 'Héliummal';
+
+  @override
+  String get settings_chartPresets_helium_without => 'Hélium nélkül';
+
+  @override
+  String get settings_chartPresets_deco_deco => 'Dekós merülések';
+
+  @override
+  String get settings_chartPresets_deco_noDeco => 'Dekó nélküli merülések';
+
+  @override
+  String get settings_chartPresets_editor_useAutomatically =>
+      'Automatikus használat';
+
+  @override
+  String get settings_chartPresets_editor_helium => 'Hélium';
+
+  @override
+  String get settings_chartPresets_editor_deco => 'Dekompresszió';
+
+  @override
+  String get settings_chartPresets_editor_ruleNone =>
+      'Csak akkor használatos, ha egy diagramon kiválasztod.';
+
+  @override
+  String settings_chartPresets_editor_ruleSentence(String conditions) {
+    return 'A feltételeknek megfelelő merülésekkel nyílik meg: $conditions.';
+  }
+
+  @override
+  String get settings_chartPresets_editor_ruleUnreadableNotice =>
+      'Ezt a szabályt a Submersion újabb verziójában állították be, és itt nem jeleníthető meg. Ha itt szabályt állítasz be, az felülírja.';
+
+  @override
+  String get settings_chartPresets_editor_duplicate => 'Másolat készítése';
+
+  @override
+  String settings_chartPresets_editor_copyName(String name) {
+    return '$name másolata';
+  }
+
+  @override
+  String get settings_chartPresets_editor_group_markers => 'Jelölők és tengely';
+
+  @override
+  String get settings_chartPresets_editor_notFound =>
+      'Ez az előbeállítás már nem létezik.';
+
+  @override
+  String get settings_chartPresets_chart_edited => 'módosítva';
+
+  @override
+  String get settings_chartPresets_chart_rowTooltip => 'Diagram-előbeállítás';
+
+  @override
+  String get settings_chartPresets_chart_choosing =>
+      'Előbeállítás kiválasztása';
+
+  @override
+  String get settings_chartPresets_chart_saveCurrentView =>
+      'Jelenlegi nézet mentése';
+
+  @override
+  String get settings_chartPresets_chart_manage => 'Előbeállítások kezelése';
+
+  @override
+  String get settings_chartPresets_chart_saveAsNew => 'Új előbeállításként';
+
+  @override
+  String get settings_chartPresets_chart_saveReplace =>
+      'Előbeállítás felülírása';
 
   @override
   String get settings_appearance_metricColors => 'Metrikák színei';
@@ -29873,6 +30102,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get settings_conflict_field_isBuiltIn => 'Beépített';
+
+  @override
+  String get settings_conflict_field_isGroup => 'Csoport';
 
   @override
   String get settings_conflict_field_isCustom => 'Egyéni';
@@ -38807,6 +39039,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String get importWizard_photos_skip => 'Fényképek kihagyása';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'A böngésző nem tud fényképmappát olvasni a lemezedről. A fényképek felvételéhez futtasd ezt az importálást a Submersion alkalmazásban egy számítógépen. A merülések és a merülőhelyek normálisan importálódnak.';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       'A fényképek importálásához az eszköz lemezén lévő mappa szükséges. Futtasd ezt az importálást számítógépen, hogy a fényképek is bekerüljenek. A merülések és a merülőhelyek normálisan importálódnak.';
 
@@ -39751,10 +39987,6 @@ class AppLocalizationsHu extends AppLocalizations {
       'Az \"Adatok importálása\" automatikusan felismeri a fájlformátumot és a forrásalkalmazást. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT, valamint a MacDive, a Diving Log, a DiveMate és a Shearwater Cloud naplóadatbázisai.';
 
   @override
-  String get transfer_import_aboutContentWeb =>
-      'Az \"Adatok importálása\" automatikusan felismeri a fájlformátumot és a forrásalkalmazást. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT.';
-
-  @override
   String get transfer_import_aboutTitle => 'Az importálásról';
 
   @override
@@ -39764,10 +39996,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get transfer_import_fileImportSubtitle =>
       'CSV, UDDF, Subsurface XML, Garmin FIT, valamint MacDive, Diving Log, DiveMate és Shearwater Cloud naplók';
-
-  @override
-  String get transfer_import_fileImportSubtitleWeb =>
-      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'Adatok importálása';
@@ -39865,9 +40093,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get transfer_section_importSubtitle =>
       'CSV, UDDF és más alkalmazások naplói';
-
-  @override
-  String get transfer_section_importSubtitleWeb => 'CSV, UDDF fájlok';
 
   @override
   String get transfer_section_importTitle => 'Fájlimportálás';
@@ -41706,7 +41931,15 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody =>
-      'Ez az eszköz nem tudta dekódolni a fájlban lévő búvárkomputer-adatokat, ezért ezek a merülések mélységprofil nélkül lettek importálva.';
+      'Ez az eszköz nem tudta dekódolni a fájlban lévő búvárkomputer-adatokat, ezért ezek a merülések mélységprofil nélkül lettek importálva. Az adatok megmaradtak: a profilok hozzáadásához nyisd meg a Submersionben egy telefonon vagy számítógépen a következőt: Beállítások > Adatok > Adateszközök > Merülések újraelemzése.';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'További búvárkomputer-adatok megőrizve';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'Ezek a merülések a MacDive saját mélységprofiljaival lettek importálva. A fájl a búvárkomputer adatait is tartalmazza, amelyeket ez az eszköz nem tudott dekódolni, és amelyekben több is lehet, például gázváltások. Az adatok megmaradtak: ha a MacDive profiljait a búvárkomputer profiljaira szeretnéd cserélni, nyisd meg a Submersionben egy telefonon vagy számítógépen a következőt: Beállítások > Adatok > Adateszközök > Merülések újraelemzése.';
 
   @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
@@ -41997,10 +42230,6 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get universalImport_description_supportedFormats =>
       'Válassz egy merülési napló fájlt az importáláshoz. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT, valamint a MacDive, a Diving Log, a DiveMate és a Shearwater Cloud naplóadatbázisai.';
-
-  @override
-  String get universalImport_description_supportedFormatsWeb =>
-      'Válassz egy merülési napló fájlt az importáláshoz. Támogatott többek között a CSV, az UDDF, a Subsurface XML és a Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -53444,7 +53673,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Rombusz alakú rája, gyakori Kalifornia moszaterdeiben és homokos öbleiben.';
 
   @override
-  String get species_undulate_ray_name => 'Hullámos rája';
+  String get species_undulate_ray_name => 'Cifra rája';
 
   @override
   String get species_undulate_ray_desc =>
@@ -55968,7 +56197,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'A valaha élt legnagyobb állat, amellyel búvárok olykor a mély kék vízben találkoznak.';
 
   @override
-  String get species_sperm_whale_name => 'Ámbráscet';
+  String get species_sperm_whale_name => 'Nagy ámbráscet';
 
   @override
   String get species_sperm_whale_desc =>
@@ -56094,7 +56323,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Nagy tengeri teknős, gyakran látható tengerifüvet legelni a trópusi vizekben.';
 
   @override
-  String get species_hawksbill_sea_turtle_name => 'Cserepesteknős';
+  String get species_hawksbill_sea_turtle_name => 'Közönséges cserepesteknős';
 
   @override
   String get species_hawksbill_sea_turtle_desc =>
@@ -57151,7 +57380,7 @@ class AppLocalizationsHu extends AppLocalizations {
       'Páncélos, tapadószájú harcsa magas hátúszóval és leopárdfoltokkal, fáról és szikláról kaparja le az algát.';
 
   @override
-  String get species_cardinal_tetra_name => 'Kardinálishal';
+  String get species_cardinal_tetra_name => 'Vörös neonhal';
 
   @override
   String get species_cardinal_tetra_desc =>
@@ -57830,6 +58059,286 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get species_bowmouth_guitarfish_desc =>
       'Cápaszerű rája széles, lekerekített fejjel, tüskés tarajokkal a szeme fölött és a hátán, szürke alapon fehér pettyekkel, amely a nyugati Indo-csendes-óceáni térség zátonyai közelében pihen a homokon.';
+
+  @override
+  String get species_group_angelfish_name => 'Angyalhal';
+
+  @override
+  String get species_group_angelfish_desc =>
+      'Magas testű, gyakran élénk mintázatú zátonyhal kis szájjal és egy-egy tüskével a pofáján.';
+
+  @override
+  String get species_group_barracuda_name => 'Barrakuda';
+
+  @override
+  String get species_group_barracuda_desc =>
+      'Hosszú, ezüstös ragadozó hal előreálló alsó állkapoccsal és nagy fogakkal, magányosan vagy rajban.';
+
+  @override
+  String get species_group_butterflyfish_name => 'Pillangóhal';
+
+  @override
+  String get species_group_butterflyfish_desc =>
+      'Kicsi, lapos, korong alakú zátonyhal hegyes orral, gyakran párban úszik.';
+
+  @override
+  String get species_group_clownfish_name => 'Bohóchal';
+
+  @override
+  String get species_group_clownfish_desc =>
+      'Kicsi, élénk színű zátonyhal világos sávokkal, amely tengeri rózsa tapogatói között él.';
+
+  @override
+  String get species_group_frogfish_name => 'Békahal';
+
+  @override
+  String get species_group_frogfish_desc =>
+      'Zömök, jól álcázott hal, amely az úszóin jár, és a fején lévő apró horgászbottal csalogatja zsákmányát.';
+
+  @override
+  String get species_group_goby_name => 'Géb';
+
+  @override
+  String get species_group_goby_desc =>
+      'Kis fenéklakó hal, amely homokon, korallon vagy szivacson pihen, és közeledéskor búvóhelyre iramodik.';
+
+  @override
+  String get species_group_grouper_name => 'Tengeri sügér';
+
+  @override
+  String get species_group_grouper_desc =>
+      'Zömök, nagy szájú hal, amely párkányok és üregek közelében várakozik, és nagyra megnőhet.';
+
+  @override
+  String get species_group_lionfish_name => 'Oroszlánhal';
+
+  @override
+  String get species_group_lionfish_desc =>
+      'Csíkos hal hosszú, legyezőszerű úszókkal és mérges tüskékkel, gyakran párkányok közelében lebeg.';
+
+  @override
+  String get species_group_moray_eel_name => 'Muréna';
+
+  @override
+  String get species_group_moray_eel_desc =>
+      'Izmos angolna oldalúszók nélkül, többnyire egy lyukból kidugott fejjel, száját nyitogatva látható.';
+
+  @override
+  String get species_group_parrotfish_name => 'Papagájhal';
+
+  @override
+  String get species_group_parrotfish_desc =>
+      'Színes zátonyhal csőrrel, amellyel gyakran hallhatóan kaparja le az algát a korallról és a szikláról.';
+
+  @override
+  String get species_group_pufferfish_name => 'Gömbhal';
+
+  @override
+  String get species_group_pufferfish_desc =>
+      'Kerekded, lassan úszó hal csőrszerű szájjal, amely veszély esetén fel tudja fújni magát.';
+
+  @override
+  String get species_group_scorpionfish_name => 'Skorpióhal';
+
+  @override
+  String get species_group_scorpionfish_desc =>
+      'Márványos fenéklakó hal mérges háttüskékkel, amely mozdulatlanul fekszik, és könnyű elsiklani fölötte.';
+
+  @override
+  String get species_group_seahorse_name => 'Csikóhal';
+
+  @override
+  String get species_group_seahorse_desc =>
+      'Függőlegesen úszó hal lóra emlékeztető fejjel, amely farkával fűbe, korallba vagy kötélbe kapaszkodik.';
+
+  @override
+  String get species_group_triggerfish_name => 'Ravaszhal';
+
+  @override
+  String get species_group_triggerfish_desc =>
+      'Magas testű hal kis, erős szájjal és rögzíthető hátúszótüskével; egyes fajok védik a fészküket.';
+
+  @override
+  String get species_group_wrasse_name => 'Ajakoshal';
+
+  @override
+  String get species_group_wrasse_desc =>
+      'Eleven, gyakran színes zátonyhal, amely főleg oldalúszóival úszik; egyes fajok más halakat tisztogatnak.';
+
+  @override
+  String get species_group_shark_name => 'Cápa';
+
+  @override
+  String get species_group_shark_desc =>
+      'Áramvonalas, porcos vázú hal, oldalanként öt vagy több kopoltyúréssel és erős farokkal.';
+
+  @override
+  String get species_group_ray_name => 'Rája';
+
+  @override
+  String get species_group_ray_desc =>
+      'A cápák lapos testű rokona széles, szárnyszerű úszókkal, amely a fenéken pihen vagy fölötte siklik.';
+
+  @override
+  String get species_group_stingray_name => 'Tüskésrája';
+
+  @override
+  String get species_group_stingray_desc =>
+      'Lapos, korong alakú rája ostorszerű farokkal és mérges tüskével, gyakran félig a homokba ásva.';
+
+  @override
+  String get species_group_manta_ray_name => 'Manta';
+
+  @override
+  String get species_group_manta_ray_desc =>
+      'Nagyon nagy rája hegyes szárnyakkal és két fejúszóval, amely nyílt vízben planktont szűr.';
+
+  @override
+  String get species_group_turtle_name => 'Tengeri teknős';
+
+  @override
+  String get species_group_turtle_desc =>
+      'Levegővel lélegző tengeri hüllő páncéllal és evezőszerű uszonyokkal, gyakran zátonyokon eszik vagy pihen.';
+
+  @override
+  String get species_group_dolphin_name => 'Delfin';
+
+  @override
+  String get species_group_dolphin_desc =>
+      'Gyors, társas tengeri emlős csőrrel vagy lekerekített fejjel, amely a felszínre jön levegőért.';
+
+  @override
+  String get species_group_whale_name => 'Bálna';
+
+  @override
+  String get species_group_whale_desc =>
+      'Nagyon nagy tengeri emlős, amely látható párafelhővel lélegzik a felszínen, és néha a víz alatt is hallani.';
+
+  @override
+  String get species_group_seal_or_sea_lion_name => 'Fóka';
+
+  @override
+  String get species_group_seal_or_sea_lion_desc =>
+      'Játékos tengeri emlős uszonyokkal és bajusszal, amely a víz alatt vadászik és a parton pihen.';
+
+  @override
+  String get species_group_anemone_name => 'Tengeri rózsa';
+
+  @override
+  String get species_group_anemone_desc =>
+      'Puha, aljzathoz rögzült állat csalánozó tapogatókoszorúval, gyakran kis halak vagy garnélák otthona.';
+
+  @override
+  String get species_group_crab_name => 'Tarisznyarák';
+
+  @override
+  String get species_group_crab_desc =>
+      'Kemény páncélú, tízlábú állat, első lábpárja többnyire olló, és gyakran oldalazva jár.';
+
+  @override
+  String get species_group_cuttlefish_name => 'Szépia';
+
+  @override
+  String get species_group_cuttlefish_desc =>
+      'A kalmár széles testű rokona körbefutó úszószegéllyel, amely egy pillanat alatt színt és mintát vált.';
+
+  @override
+  String get species_group_jellyfish_name => 'Medúza';
+
+  @override
+  String get species_group_jellyfish_desc =>
+      'Sodródó, harang alakú állat lelógó tapogatókkal, amelyek csíphetnek.';
+
+  @override
+  String get species_group_lobster_name => 'Homár vagy languszta';
+
+  @override
+  String get species_group_lobster_desc =>
+      'Hosszú testű, kemény páncélú állat hosszú csápokkal, amely nappal hasadékokban rejtőzik.';
+
+  @override
+  String get species_group_nudibranch_name => 'Csupaszkopoltyús';
+
+  @override
+  String get species_group_nudibranch_desc =>
+      'Kicsi, gyakran élénk színű, ház nélküli tengeri csiga tollas kopoltyúval vagy ujjszerű nyúlványokkal a hátán.';
+
+  @override
+  String get species_group_octopus_name => 'Polip';
+
+  @override
+  String get species_group_octopus_desc =>
+      'Puha testű, nyolckarú, tapadókorongos állat, amely üregekben él, és rejtőzködéskor színt vált.';
+
+  @override
+  String get species_group_sea_cucumber_name => 'Tengeri uborka';
+
+  @override
+  String get species_group_sea_cucumber_desc =>
+      'Puha, kolbász alakú állat, amely az aljzaton csúszik, és a homokból kiszűrt táplálékot eszi.';
+
+  @override
+  String get species_group_sea_star_name => 'Tengericsillag';
+
+  @override
+  String get species_group_sea_star_desc =>
+      'Csillag alakú, többnyire ötkarú állat, amely sok apró lábacskán mozog.';
+
+  @override
+  String get species_group_sea_urchin_name => 'Tengeri sün';
+
+  @override
+  String get species_group_sea_urchin_desc =>
+      'Kerek, mozgatható tüskékkel borított állat, amely algát legel, és hasadékokban húzódik meg.';
+
+  @override
+  String get species_group_shrimp_name => 'Garnéla';
+
+  @override
+  String get species_group_shrimp_desc =>
+      'Kicsi, hosszúkás, tízlábú állat hosszú csápokkal, gyakran tengeri rózsában vagy halakat tisztogatva látható.';
+
+  @override
+  String get species_group_squid_name => 'Kalmár';
+
+  @override
+  String get species_group_squid_desc =>
+      'Torpedó alakú úszó állat tíz karral és nagy szemekkel, gyakran kis csoportokban lebeg a zátony fölött.';
+
+  @override
+  String get species_group_hard_coral_name => 'Kőkorall';
+
+  @override
+  String get species_group_hard_coral_desc =>
+      'Merev mészvázú korall ágas, lemezes, tömbszerű vagy agy alakú formában, amely zátonyokat épít.';
+
+  @override
+  String get species_group_soft_coral_name => 'Lágykorall';
+
+  @override
+  String get species_group_soft_coral_desc =>
+      'Hajlékony, kemény váz nélküli korall, amely a sodrásban ringatózik, gyakran fa alakú vagy bőrszerű.';
+
+  @override
+  String get species_group_kelp_name => 'Kelpmoszat';
+
+  @override
+  String get species_group_kelp_desc =>
+      'Nagy barnamoszat, amely hűvös vízben magas víz alatti erdőket alkot.';
+
+  @override
+  String get species_group_seagrass_name => 'Tengerifű';
+
+  @override
+  String get species_group_seagrass_desc =>
+      'Fűszerű levelű virágos növény, amely homokos aljzaton réteket alkot, és menedéket ad a fiatal állatoknak.';
+
+  @override
+  String get species_group_sea_snake_name => 'Tengeri kígyó';
+
+  @override
+  String get species_group_sea_snake_desc =>
+      'Levegővel lélegző kígyó lapított, evezőszerű farokkal; a legtöbb mérges, de ritkán harap búvárba.';
 
   @override
   String get common_action_done => 'Kész';
@@ -69726,6 +70235,76 @@ class AppLocalizationsHu extends AppLocalizations {
       'A demó mód elkülöníti a mintanaplót az adataidtól, ezért semmit sem lehet importálni, exportálni, menteni vagy szinkronizálni.';
 
   @override
+  String get viewOnly_title => 'Csak megtekintés';
+
+  @override
+  String get viewOnly_page_body =>
+      'Ez a böngésző megmutatja a merülési naplódat, de nem tudja módosítani. Ha itt szerkesztenél, felejtsd el ezt az eszközt a Beállításokban, majd csatlakoztasd újra.';
+
+  @override
+  String get viewOnly_refused =>
+      'Ez a böngésző csak megtekintésre szolgál. Semmi sem változott.';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return 'Utoljára frissítve: $time';
+  }
+
+  @override
+  String get viewOnly_bar_never => 'Még nincs frissítve';
+
+  @override
+  String get viewOnly_bar_updating => 'Frissítés';
+
+  @override
+  String get viewOnly_bar_behind => 'Nem teljesen naprakész';
+
+  @override
+  String get viewOnly_bar_refresh => 'Frissítés most';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      'A többi eszközöd néhány módosítását nem sikerült beolvasni, ezért ezek hiányozhatnak a naplódból. A következő frissítés újra megpróbálja.';
+
+  @override
+  String get viewOnly_behind_newer =>
+      'A naplódat a Submersion újabb verziója mentette. Töltsd be újra ezt az oldalt a legújabb verzióért.';
+
+  @override
+  String get viewOnly_choice_question => 'Mit tehet ez a böngésző?';
+
+  @override
+  String get viewOnly_choice_edit => 'Megtekintés és szerkesztés';
+
+  @override
+  String get viewOnly_choice_editDetail =>
+      'Merülések hozzáadása és módosítása. Szinkronizálódnak a többi eszközöddel.';
+
+  @override
+  String get viewOnly_choice_viewDetail =>
+      'Beolvassa a naplódat. Soha nem módosítja.';
+
+  @override
+  String get viewOnly_useViewOnly => 'Csak megtekintés használata';
+
+  @override
+  String get viewOnly_cannotWrite =>
+      'Ez a kapcsolat olvasni tudja a fájljaidat, módosítani nem. A megtekintéshez ennyi elég.';
+
+  @override
+  String get viewOnly_noLogbook =>
+      'Itt még nincs napló, így nincs mit megtekinteni. Semmi sem lett csatlakoztatva.';
+
+  @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return 'A(z) $deviceName áthelyezte ezt a könyvtárat ide: $destination, ezért az új merülések talán már nem érkeznek meg ide. Az áthelyezés követéséhez felejtsd el ezt az eszközt a Beállításokban, majd csatlakoztasd ehhez: $destination.';
+  }
+
+  @override
+  String get viewOnly_settings_note =>
+      'A mértékegységek, a nyelv és a téma csak erre a böngészőre vonatkoznak. Minden más beállítás a naplódat követi.';
+
+  @override
   String get web_unavailable_title => 'Böngészőben nem érhető el';
 
   @override
@@ -73165,6 +73744,11 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return 'Javítja: $fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return 'Hozzáadja: $fields';
   }
@@ -73285,6 +73869,10 @@ class AppLocalizationsHu extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · katalógus: $date';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest =>
+      'Nincs pontos egyezés. Leghasonlóbb modellek:';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {
@@ -73894,6 +74482,9 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Bármely típus';
+
+  @override
+  String get settings_conflict_field_affiliationNumbers => 'Tagsági számok';
 
   @override
   String get settings_conflict_field_pricesAsOf => 'Árak dátuma';
@@ -76363,6 +76954,16 @@ class AppLocalizationsHu extends AppLocalizations {
   @override
   String get voiceActions_upgradePending =>
       'Nyisd meg egyszer a Submersiont a frissítés befejezéséhez, majd kérdezz újra.';
+
+  @override
+  String plannerCanvas_setpointFlag(String setpoint) {
+    return 'SP $setpoint';
+  }
+
+  @override
+  String divePlanner_segmentList_setpointChange(String setpoint) {
+    return 'Setpoint-váltás erre: $setpoint bar';
+  }
 
   @override
   String get problemReport_title => 'Probléma bejelentése';

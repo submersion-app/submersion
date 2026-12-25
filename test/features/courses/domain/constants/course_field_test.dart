@@ -6,6 +6,7 @@ import 'package:submersion/core/utils/currency.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/courses/domain/constants/course_field.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
+import 'package:submersion/features/courses/domain/entities/course_instructor.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/certification_agencies/domain/certification_catalog.dart';
 import 'package:submersion/features/certification_agencies/domain/entities/custom_certification_agency.dart';
@@ -49,6 +50,17 @@ void main() {
     completionDate: DateTime(2024, 3, 5),
     instructorName: 'Jane Smith',
     instructorNumber: 'INST-789',
+    // As a repository read carries it (issue #5728).
+    instructors: [
+      CourseInstructor(
+        id: 'i1',
+        courseId: 'course-1',
+        name: 'Jane Smith',
+        number: 'INST-789',
+        createdAt: DateTime(2024, 3, 1),
+        updatedAt: DateTime(2024, 3, 1),
+      ),
+    ],
     location: 'Gozo, Malta',
     notes: 'Completed all dives',
     createdAt: DateTime(2024, 3, 1),
@@ -170,6 +182,29 @@ void main() {
       expect(
         adapter.extractValue(CourseField.instructorName, testCourse),
         equals('Jane Smith'),
+      );
+    });
+
+    test('joins every instructor name and number (#5728)', () {
+      CourseInstructor e(String id, String name, [String? number]) =>
+          CourseInstructor(
+            id: id,
+            courseId: 'course-1',
+            name: name,
+            number: number,
+            createdAt: DateTime(2024),
+            updatedAt: DateTime(2024),
+          );
+      final several = testCourse.copyWith(
+        instructors: [e('a', 'Anna', '1'), e('m', 'Marco'), e('s', 'Sam', '3')],
+      );
+      expect(
+        adapter.extractValue(CourseField.instructorName, several),
+        'Anna, Marco, Sam',
+      );
+      expect(
+        adapter.extractValue(CourseField.instructorNumber, several),
+        '1, 3',
       );
     });
 

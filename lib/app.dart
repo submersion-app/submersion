@@ -8,6 +8,7 @@ import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:submersion/core/services/storage/gc/storage_gc_coordinator.dart';
 import 'package:submersion/core/utils/system_sheet_lifecycle.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/pop_out/domain/window_focus_arbiter.dart';
 import 'package:submersion/features/pop_out/presentation/providers/pop_out_host.dart';
 import 'package:submersion/features/pop_out/presentation/providers/pop_out_providers.dart';
@@ -17,6 +18,7 @@ import 'package:submersion/features/dive_import/presentation/health_auto_export.
 import 'package:submersion/features/dive_import/presentation/providers/health_export_scheduler_provider.dart';
 import 'package:submersion/features/dive_import/presentation/health_auto_import_feedback.dart';
 import 'package:submersion/features/dive_log/data/services/derived_metrics_scheduler.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/stale_open_draft_prompt.dart';
 import 'package:submersion/features/documents/presentation/providers/equipment_file_conversion_provider.dart';
@@ -95,6 +97,7 @@ import 'package:submersion/shared/services/incoming_file_handler.dart';
 import 'package:submersion/shared/services/incoming_share.dart';
 import 'package:submersion/shared/services/navigation_ready_gate.dart';
 import 'package:submersion/shared/widgets/app_scaffold_messenger.dart';
+import 'package:submersion/shared/widgets/view_only_refusal_notice.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/window_fullscreen.dart';
 import 'package:submersion/core/services/local_cache_database_service.dart';
@@ -167,6 +170,7 @@ class SubmersionApp extends ConsumerStatefulWidget {
 class _SubmersionAppState extends ConsumerState<SubmersionApp>
     with WidgetsBindingObserver {
   final _scaffoldMessengerKey = GlobalKey<ScaffoldMessengerState>();
+  late final _viewOnlyRefusals = ViewOnlyRefusalNotice(_scaffoldMessengerKey);
   bool _adoptDialogShownThisSession = false;
   final _lifecycle = SystemSheetLifecycle();
   late final FileShareHandler _fileShareHandler;
@@ -296,6 +300,9 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     // through a relation. The keeper runs each cache writer while a filter
     // names its field, and leaves the engines idle otherwise (#2365, #4461).
     ref.listenManual(queryCachesKeeperProvider, (_, _) {});
+    // The diver's chart presets (issue #5504), read at launch so the first
+    // dive page opened can tell at once which preset its dive calls for.
+    ref.listenManual(chartPresetsProvider, (_, _) {});
     // Offline copies of the diver's photos and videos (issue #5443): the
     // keeper runs while the app does, and the watch reconciles when the
     // store becomes available while a switch is on.
@@ -318,6 +325,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     // Firmware update notifications (issue #5104): one per item and new
     // release, re-run as the catalogue, the gear or the switches change.
     ref.listenManual(firmwareNotificationSyncProvider, (_, _) {});
+    _viewOnlyRefusals;
     _diveMarks = startDiveMarkActionBridge(ref);
     _firmwareTimer = Timer.periodic(
       const Duration(hours: 6),
@@ -326,17 +334,21 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final launchSync = _maybeSyncOnLaunch();
       _runStorageCleanupAfter(launchSync, StorageGcTrigger.launch);
-      _repairGasMixesAfter(launchSync);
       _setNearbyForeground(true);
-      _resumeMediaTransfers();
-      _republishOwnedMedia();
-      _convertGearFiles();
       _importSiteCatalogue();
       _refreshEquipmentCatalogue();
       _startCatalogueSeenCatchUps();
       _refreshFirmwareCatalogue();
-      unawaited(runIdentificationLaunchSteps(ref.container));
-      unawaited(_speciesBatchNotices.resume());
+      // These repair or publish the logbook, which a view-only browser
+      // leaves to the diver's other devices (issue #4165).
+      if (!ViewOnlyMode.instance.isActive) {
+        _repairGasMixesAfter(launchSync);
+        _resumeMediaTransfers();
+        _republishOwnedMedia();
+        _convertGearFiles();
+        unawaited(runIdentificationLaunchSteps(ref.container));
+        unawaited(_speciesBatchNotices.resume());
+      }
       _fileShareHandler.initialize();
       _passportLinks.start();
       _buddyCardLinks.start();
@@ -401,6 +413,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   @override
   void dispose() {
     _focusArbiter.dispose();
+    _viewOnlyRefusals.dispose();
     unawaited(_diveMarks.cancel());
     _firmwareTimer?.cancel();
     unawaited(_healthExportDatabase?.cancel());
@@ -462,7 +475,7 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   void _onAppResumed() {
     ref.read(appLockNotifierProvider.notifier).noteResumed();
     _runStorageCleanupAfter(_maybeSyncOnResume(), StorageGcTrigger.resume);
-    _resumeMediaTransfers();
+    if (!ViewOnlyMode.instance.isActive) _resumeMediaTransfers();
     _refreshEquipmentCatalogue();
     _refreshFirmwareCatalogue();
     unawaited(_staleDrafts.check(ref, rootNavigatorKey.currentContext));
@@ -572,7 +585,10 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   /// database timing argument as [_resumeMediaTransfers]; the syncs and the
   /// coordinator contain their own failures, so it is safe to leave
   /// unawaited.
+  ///
+  /// Not in a view-only browser: the cloud part deletes from the store.
   void _runStorageCleanupAfter(Future<void> syncs, StorageGcTrigger trigger) {
+    if (ViewOnlyMode.instance.isActive) return;
     unawaited(
       syncs.whenComplete(() {
         if (!mounted) return;
@@ -682,12 +698,14 @@ class _SubmersionAppState extends ConsumerState<SubmersionApp>
   }
 
   /// The library sync and every shared library's, at once; completes when
-  /// both have ended, however they ended.
+  /// both have ended, however they ended. A view-only browser leaves out the
+  /// shared libraries, whose sync uploads (issue #4165).
   Future<void> _syncAll() async {
     await Future.wait(
       [
         ref.read(syncStateProvider.notifier).performSync(auto: true),
-        ref.read(sharedLibrarySyncProvider.notifier).syncAll(auto: true),
+        if (!ViewOnlyMode.instance.isActive)
+          ref.read(sharedLibrarySyncProvider.notifier).syncAll(auto: true),
       ].map((sync) => sync.catchError((Object _) {})),
     );
   }

@@ -4,9 +4,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/platform/page_reload.dart';
 import 'package:submersion/core/platform/web/remember_credentials_provider.dart';
 import 'package:submersion/core/platform/web_database_status.dart';
 import 'package:submersion/core/services/accounts/account_group.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/demo_mode/domain/demo_manifest.dart';
 import 'package:submersion/features/demo_mode/presentation/providers/demo_mode_providers.dart';
 import 'package:submersion/core/services/accounts/account_kind.dart';
@@ -19,6 +21,8 @@ import 'package:submersion/features/settings/presentation/providers/sync_provide
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/set_up_account_step.dart';
 import 'package:submersion/features/settings/presentation/widgets/set_up_device/set_up_step_navigation.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../../helpers/global_test_defaults.dart';
 
 final _t = DateTime.utc(2026);
 
@@ -63,6 +67,9 @@ void main() {
   late ProviderContainer container;
   late List<String> calls;
 
+  /// What the preference held each time the other tabs were asked to reload.
+  late List<bool> toldOtherTabs;
+
   Future<void> pump(
     WidgetTester tester, {
     List<AccountGroup> groups = const [],
@@ -75,12 +82,17 @@ void main() {
     SharedPreferences.setMockInitialValues({});
     prefs = await SharedPreferences.getInstance();
     calls = [];
+    toldOtherTabs = [];
+    addTearDown(applyGlobalTestDefaults);
     await tester.binding.setSurfaceSize(const Size(500, 1400));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
           sharedPreferencesProvider.overrideWithValue(prefs),
+          otherTabsReloaderProvider.overrideWithValue(
+            () => toldOtherTabs.add(prefs.getBool(viewOnlyPrefsKey) ?? false),
+          ),
           if (browser) ...[
             deviceCapabilitiesProvider.overrideWithValue(
               DeviceCapabilities.web,
@@ -338,6 +350,107 @@ void main() {
       expect(find.text('I have a backup file instead'), findsNothing);
       await tester.tap(find.text('Restore a backup file'));
       expect(calls, ['restore']);
+    });
+  });
+
+  group('what this browser can do (#4165)', () {
+    final package = DemoPackage(
+      schemaVersion: 327,
+      url: Uri.parse('https://dive.example/demo/submersion_demo.db.gz'),
+      sha256: 'a' * 64,
+      size: 8075714,
+      generatedAt: DateTime.utc(2026, 10, 30),
+    );
+
+    Future<void> pumpFirstRun(WidgetTester tester) => pump(
+      tester,
+      browser: true,
+      host: SetUpHost.firstRun,
+      groups: [_drive],
+      onNoLibrary: () => calls.add('noLibrary'),
+      demoPackage: package,
+    );
+
+    testWidgets('a browser with no logbook asks, with editing chosen', (
+      tester,
+    ) async {
+      await pumpFirstRun(tester);
+
+      expect(find.text('What can this browser do?'), findsOneWidget);
+      final group = tester.widget<RadioGroup<bool>>(
+        find.byType(RadioGroup<bool>),
+      );
+      expect(group.groupValue, isFalse);
+      expect(ViewOnlyMode.instance.isActive, isFalse);
+      expect(
+        tester.getTopLeft(find.text('What can this browser do?')).dy,
+        lessThan(tester.getTopLeft(find.text('Google Drive').first).dy),
+        reason: 'checking a server already touches the store',
+      );
+    });
+
+    testWidgets('an installed app is not asked', (tester) async {
+      await pump(tester, host: SetUpHost.firstRun);
+      expect(find.text('What can this browser do?'), findsNothing);
+    });
+
+    testWidgets('nor is a browser that has a logbook', (tester) async {
+      await pump(tester, browser: true, host: SetUpHost.assistant);
+      expect(find.text('What can this browser do?'), findsNothing);
+    });
+
+    testWidgets('View only is kept at once, before any account is chosen', (
+      tester,
+    ) async {
+      await pumpFirstRun(tester);
+      await tester.tap(find.text('View only'));
+      await tester.pumpAndSettle();
+
+      expect(ViewOnlyMode.instance.isActive, isTrue);
+      expect(prefs.getBool(viewOnlyPrefsKey), isTrue);
+      expect(calls, isEmpty);
+
+      await tester.tap(find.text('View and edit'));
+      await tester.pumpAndSettle();
+      expect(ViewOnlyMode.instance.isActive, isFalse);
+      expect(prefs.containsKey(viewOnlyPrefsKey), isFalse);
+    });
+
+    testWidgets('the choice reaches the tabs already open, once it is kept', (
+      tester,
+    ) async {
+      await pumpFirstRun(tester);
+      expect(toldOtherTabs, isEmpty);
+
+      await tester.tap(find.text('View only'));
+      await tester.pumpAndSettle();
+      expect(toldOtherTabs, [true]);
+
+      await tester.tap(find.text('View and edit'));
+      await tester.pumpAndSettle();
+      expect(toldOtherTabs, [true, false]);
+    });
+
+    testWidgets('View only leaves connecting as the only way on', (
+      tester,
+    ) async {
+      await pumpFirstRun(tester);
+      expect(find.text('Continue without a sync store'), findsOneWidget);
+      expect(find.text('Restore a backup file'), findsOneWidget);
+      expect(find.text('Explore with sample data'), findsOneWidget);
+
+      await tester.tap(find.text('View only'));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Continue without a sync store'), findsNothing);
+      expect(find.text('Not now'), findsNothing);
+      expect(find.text('Restore a backup file'), findsNothing);
+      expect(find.text('Explore with sample data'), findsNothing);
+      expect(find.text('Remember sign-in on this device'), findsOneWidget);
+
+      await tester.tap(find.text('Google Drive').first);
+      await tester.pumpAndSettle();
+      expect(calls, ['next']);
     });
   });
 }

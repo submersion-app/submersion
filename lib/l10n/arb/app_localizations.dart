@@ -10302,6 +10302,12 @@ abstract class AppLocalizations {
   /// **'Instructor: {name}'**
   String courses_card_instructor(Object name);
 
+  /// A course list row's first instructor and how many others taught the course
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor: {name} +{count}'**
+  String courses_card_instructorMore(Object name, int count);
+
   /// No description provided for @courses_card_started.
   ///
   /// In en, this message translates to:
@@ -10415,6 +10421,48 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Instructor Number'**
   String get courses_field_instructorNumber;
+
+  /// No description provided for @courses_section_instructors.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructors'**
+  String get courses_section_instructors;
+
+  /// No description provided for @courses_action_addInstructor.
+  ///
+  /// In en, this message translates to:
+  /// **'Add instructor'**
+  String get courses_action_addInstructor;
+
+  /// No description provided for @courses_action_removeInstructor.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove instructor'**
+  String get courses_action_removeInstructor;
+
+  /// No description provided for @courses_field_instructorRole.
+  ///
+  /// In en, this message translates to:
+  /// **'Role'**
+  String get courses_field_instructorRole;
+
+  /// No description provided for @courses_instructorRole_instructor.
+  ///
+  /// In en, this message translates to:
+  /// **'Instructor'**
+  String get courses_instructorRole_instructor;
+
+  /// No description provided for @courses_instructorRole_assistantInstructor.
+  ///
+  /// In en, this message translates to:
+  /// **'Assistant instructor'**
+  String get courses_instructorRole_assistantInstructor;
+
+  /// No description provided for @courses_instructorRole_diveMaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Divemaster'**
+  String get courses_instructorRole_diveMaster;
 
   /// Hint under the Earned Certifications header in the course editor
   ///
@@ -11513,6 +11561,12 @@ abstract class AppLocalizations {
   /// **'Add Center'**
   String get diveCenters_action_addCenter;
 
+  /// Chip after the affiliation chips of a dive center: opens the list of every agency
+  ///
+  /// In en, this message translates to:
+  /// **'More agencies'**
+  String get diveCenters_action_moreAgencies;
+
   /// No description provided for @diveCenters_action_clearRating.
   ///
   /// In en, this message translates to:
@@ -11729,6 +11783,12 @@ abstract class AppLocalizations {
   /// **'Longitude'**
   String get diveCenters_field_longitude;
 
+  /// Label of an optional text field: the number a training agency gives this dive center, such as SSI center number
+  ///
+  /// In en, this message translates to:
+  /// **'{agency} center number'**
+  String diveCenters_field_affiliationNumber(String agency);
+
   /// No description provided for @diveCenters_field_nameRequired.
   ///
   /// In en, this message translates to:
@@ -11905,6 +11965,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Search Dive Centers'**
   String get diveCenters_import_searchTitle;
+
+  /// No description provided for @diveCenters_search_title.
+  ///
+  /// In en, this message translates to:
+  /// **'Search for details'**
+  String get diveCenters_search_title;
+
+  /// No description provided for @diveCenters_search_field.
+  ///
+  /// In en, this message translates to:
+  /// **'Name and town'**
+  String get diveCenters_search_field;
+
+  /// No description provided for @diveCenters_search_submit.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get diveCenters_search_submit;
+
+  /// No description provided for @diveCenters_search_searching.
+  ///
+  /// In en, this message translates to:
+  /// **'Searching OpenStreetMap'**
+  String get diveCenters_search_searching;
+
+  /// No description provided for @diveCenters_search_diveBusinesses.
+  ///
+  /// In en, this message translates to:
+  /// **'Dive businesses'**
+  String get diveCenters_search_diveBusinesses;
+
+  /// No description provided for @diveCenters_search_otherPlaces.
+  ///
+  /// In en, this message translates to:
+  /// **'Other places'**
+  String get diveCenters_search_otherPlaces;
+
+  /// No description provided for @diveCenters_search_noMatches.
+  ///
+  /// In en, this message translates to:
+  /// **'No matches'**
+  String get diveCenters_search_noMatches;
+
+  /// No description provided for @diveCenters_search_noMatchesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a town, or try a shorter name.'**
+  String get diveCenters_search_noMatchesHint;
+
+  /// No description provided for @diveCenters_search_failed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t reach OpenStreetMap'**
+  String get diveCenters_search_failed;
+
+  /// Message after a match from OpenStreetMap filled fields of the dive center form
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 detail filled in} other{{count} details filled in}}'**
+  String diveCenters_search_filled(int count);
+
+  /// No description provided for @diveCenters_search_nothingToFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing new to fill in'**
+  String get diveCenters_search_nothingToFill;
+
+  /// No description provided for @diveCenters_search_undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get diveCenters_search_undo;
 
   /// No description provided for @diveCenters_label_alreadyImported.
   ///
@@ -12181,6 +12313,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Contact'**
   String get diveCenters_section_contact;
+
+  /// No description provided for @diveCenters_section_openingHours.
+  ///
+  /// In en, this message translates to:
+  /// **'Opening hours'**
+  String get diveCenters_section_openingHours;
 
   /// No description provided for @diveCenters_section_fillHours.
   ///
@@ -13785,12 +13923,6 @@ abstract class AppLocalizations {
   /// **'Solo dive or no buddies recorded'**
   String get diveLog_detail_soloDive;
 
-  /// No description provided for @diveLog_detail_speciesCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} species'**
-  String diveLog_detail_speciesCount(Object count);
-
   /// No description provided for @diveLog_detail_stat_bottomTime.
   ///
   /// In en, this message translates to:
@@ -14792,12 +14924,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'notes'**
   String get diveLog_edit_summary_notes;
-
-  /// Collapsed summary fragment: sighting species count
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{1 species} other{{count} species}}'**
-  String diveLog_edit_summary_species(int count);
 
   /// Collapse the tank editor back to the card
   ///
@@ -33781,6 +33907,12 @@ abstract class AppLocalizations {
   /// **'Create without lookup'**
   String get marineLife_lookup_createWithout;
 
+  /// Button that adds the typed name as a group of animals, not a species (issue #5692).
+  ///
+  /// In en, this message translates to:
+  /// **'Create as a group'**
+  String get marineLife_lookup_createGroup;
+
   /// No description provided for @marineLife_lookup_attribution.
   ///
   /// In en, this message translates to:
@@ -34038,6 +34170,42 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 species} other{{count} species}}'**
   String marineLife_speciesPage_speciesCount(int count);
+
+  /// How many groups of animals a list holds (issue #5692). A group is an entry such as Turtle that names no single species.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{{count} group} other{{count} groups}}'**
+  String marineLife_groupsCount(int count);
+
+  /// Badge on an entry that is a group of animals, such as Turtle, not a species (issue #5692).
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get marineLife_groupBadge;
+
+  /// Heading of the groups of animals under the species on the Species page (issue #5692).
+  ///
+  /// In en, this message translates to:
+  /// **'Groups'**
+  String get marineLife_speciesPage_groupsTitle;
+
+  /// Under the Groups heading on the Species page: the groups are left out of the species count (issue #5692).
+  ///
+  /// In en, this message translates to:
+  /// **'Not counted as species'**
+  String get marineLife_speciesPage_groupsNote;
+
+  /// Switch on a diver's own species entry: it stands for a group of animals, such as Turtle (issue #5692).
+  ///
+  /// In en, this message translates to:
+  /// **'This is a group, not a species'**
+  String get marineLife_speciesEdit_isGroupLabel;
+
+  /// One line summing up a list of species and groups of animals, for example: 3 species, 1 group. Both parts are already worded with their number (issue #5692).
+  ///
+  /// In en, this message translates to:
+  /// **'{species}, {groups}'**
+  String marineLife_speciesAndGroups(String species, String groups);
 
   /// No description provided for @marineLife_speciesPage_sightingsCount.
   ///
@@ -34469,12 +34637,6 @@ abstract class AppLocalizations {
   /// **'Open site'**
   String get speciesMap_card_openSite;
 
-  /// No description provided for @speciesMap_card_speciesCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count, plural, one{{count} species} other{{count} species}}'**
-  String speciesMap_card_speciesCount(int count);
-
   /// No description provided for @speciesMap_card_sightingRow.
   ///
   /// In en, this message translates to:
@@ -34526,8 +34688,8 @@ abstract class AppLocalizations {
   /// No description provided for @speciesMap_semantics_sitePin.
   ///
   /// In en, this message translates to:
-  /// **'{site}, {count, plural, one{{count} species} other{{count} species}}'**
-  String speciesMap_semantics_sitePin(String site, int count);
+  /// **'{site}, {tally}'**
+  String speciesMap_semantics_sitePin(String site, String tally);
 
   /// No description provided for @speciesMap_semantics_loggedPin.
   ///
@@ -42528,12 +42690,6 @@ abstract class AppLocalizations {
   /// **'Photo Markers'**
   String get settings_appearance_metric_photoMarkers;
 
-  /// No description provided for @settings_appearance_metricsEnabledCount.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} of {total} enabled'**
-  String settings_appearance_metricsEnabledCount(int count, int total);
-
   /// No description provided for @settings_appearance_pressureThresholdMarkers.
   ///
   /// In en, this message translates to:
@@ -42606,11 +42762,275 @@ abstract class AppLocalizations {
   /// **'Decompression Metrics'**
   String get settings_appearance_subsection_decompressionMetrics;
 
-  /// No description provided for @settings_appearance_subsection_defaultVisibleMetrics.
+  /// No description provided for @settings_chartPresets_title.
   ///
   /// In en, this message translates to:
-  /// **'Default Visible Metrics'**
-  String get settings_appearance_subsection_defaultVisibleMetrics;
+  /// **'Chart presets'**
+  String get settings_chartPresets_title;
+
+  /// No description provided for @settings_chartPresets_countNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Default only'**
+  String get settings_chartPresets_countNone;
+
+  /// No description provided for @settings_chartPresets_countSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Default and {count} more'**
+  String settings_chartPresets_countSubtitle(int count);
+
+  /// No description provided for @settings_chartPresets_help.
+  ///
+  /// In en, this message translates to:
+  /// **'A dive opens with the first preset below whose rule matches it. Drag to change the order.'**
+  String get settings_chartPresets_help;
+
+  /// No description provided for @settings_chartPresets_helpViewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'A dive opens with the first preset below whose rule matches it.'**
+  String get settings_chartPresets_helpViewOnly;
+
+  /// No description provided for @settings_chartPresets_defaultName.
+  ///
+  /// In en, this message translates to:
+  /// **'Default'**
+  String get settings_chartPresets_defaultName;
+
+  /// No description provided for @settings_chartPresets_defaultSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Used when no rule matches'**
+  String get settings_chartPresets_defaultSubtitle;
+
+  /// No description provided for @settings_chartPresets_add.
+  ///
+  /// In en, this message translates to:
+  /// **'Add preset'**
+  String get settings_chartPresets_add;
+
+  /// No description provided for @settings_chartPresets_addDialog_title.
+  ///
+  /// In en, this message translates to:
+  /// **'New preset'**
+  String get settings_chartPresets_addDialog_title;
+
+  /// No description provided for @settings_chartPresets_nameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get settings_chartPresets_nameLabel;
+
+  /// No description provided for @settings_chartPresets_nameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name'**
+  String get settings_chartPresets_nameRequired;
+
+  /// No description provided for @settings_chartPresets_editTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit preset'**
+  String get settings_chartPresets_editTooltip;
+
+  /// No description provided for @settings_chartPresets_deleteTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete preset'**
+  String get settings_chartPresets_deleteTooltip;
+
+  /// No description provided for @settings_chartPresets_dragHandle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reorder {name}'**
+  String settings_chartPresets_dragHandle(String name);
+
+  /// No description provided for @settings_chartPresets_deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} deleted'**
+  String settings_chartPresets_deleted(String name);
+
+  /// No description provided for @settings_chartPresets_shownCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Shown: {count}'**
+  String settings_chartPresets_shownCount(int count);
+
+  /// No description provided for @settings_chartPresets_listSeparator.
+  ///
+  /// In en, this message translates to:
+  /// **', '**
+  String get settings_chartPresets_listSeparator;
+
+  /// No description provided for @settings_chartPresets_rule_byHand.
+  ///
+  /// In en, this message translates to:
+  /// **'Picked by hand'**
+  String get settings_chartPresets_rule_byHand;
+
+  /// No description provided for @settings_chartPresets_rule_unreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'Rule from a newer version'**
+  String get settings_chartPresets_rule_unreadable;
+
+  /// No description provided for @settings_chartPresets_mode_oc.
+  ///
+  /// In en, this message translates to:
+  /// **'OC'**
+  String get settings_chartPresets_mode_oc;
+
+  /// No description provided for @settings_chartPresets_mode_ccr.
+  ///
+  /// In en, this message translates to:
+  /// **'CCR'**
+  String get settings_chartPresets_mode_ccr;
+
+  /// No description provided for @settings_chartPresets_mode_scr.
+  ///
+  /// In en, this message translates to:
+  /// **'SCR'**
+  String get settings_chartPresets_mode_scr;
+
+  /// No description provided for @settings_chartPresets_mode_gauge.
+  ///
+  /// In en, this message translates to:
+  /// **'Gauge'**
+  String get settings_chartPresets_mode_gauge;
+
+  /// No description provided for @settings_chartPresets_condition_any.
+  ///
+  /// In en, this message translates to:
+  /// **'Any'**
+  String get settings_chartPresets_condition_any;
+
+  /// No description provided for @settings_chartPresets_helium_with.
+  ///
+  /// In en, this message translates to:
+  /// **'With helium'**
+  String get settings_chartPresets_helium_with;
+
+  /// No description provided for @settings_chartPresets_helium_without.
+  ///
+  /// In en, this message translates to:
+  /// **'Without helium'**
+  String get settings_chartPresets_helium_without;
+
+  /// No description provided for @settings_chartPresets_deco_deco.
+  ///
+  /// In en, this message translates to:
+  /// **'Deco dives'**
+  String get settings_chartPresets_deco_deco;
+
+  /// No description provided for @settings_chartPresets_deco_noDeco.
+  ///
+  /// In en, this message translates to:
+  /// **'No-deco dives'**
+  String get settings_chartPresets_deco_noDeco;
+
+  /// No description provided for @settings_chartPresets_editor_useAutomatically.
+  ///
+  /// In en, this message translates to:
+  /// **'Use automatically'**
+  String get settings_chartPresets_editor_useAutomatically;
+
+  /// No description provided for @settings_chartPresets_editor_helium.
+  ///
+  /// In en, this message translates to:
+  /// **'Helium'**
+  String get settings_chartPresets_editor_helium;
+
+  /// No description provided for @settings_chartPresets_editor_deco.
+  ///
+  /// In en, this message translates to:
+  /// **'Decompression'**
+  String get settings_chartPresets_editor_deco;
+
+  /// No description provided for @settings_chartPresets_editor_ruleNone.
+  ///
+  /// In en, this message translates to:
+  /// **'Only used when you pick it on a chart.'**
+  String get settings_chartPresets_editor_ruleNone;
+
+  /// No description provided for @settings_chartPresets_editor_ruleSentence.
+  ///
+  /// In en, this message translates to:
+  /// **'Opens with dives that match: {conditions}.'**
+  String settings_chartPresets_editor_ruleSentence(String conditions);
+
+  /// No description provided for @settings_chartPresets_editor_ruleUnreadableNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'This rule was set in a newer version of Submersion and cannot be shown here. Setting a rule here replaces it.'**
+  String get settings_chartPresets_editor_ruleUnreadableNotice;
+
+  /// No description provided for @settings_chartPresets_editor_duplicate.
+  ///
+  /// In en, this message translates to:
+  /// **'Duplicate'**
+  String get settings_chartPresets_editor_duplicate;
+
+  /// No description provided for @settings_chartPresets_editor_copyName.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} copy'**
+  String settings_chartPresets_editor_copyName(String name);
+
+  /// No description provided for @settings_chartPresets_editor_group_markers.
+  ///
+  /// In en, this message translates to:
+  /// **'Markers and axis'**
+  String get settings_chartPresets_editor_group_markers;
+
+  /// No description provided for @settings_chartPresets_editor_notFound.
+  ///
+  /// In en, this message translates to:
+  /// **'This preset no longer exists.'**
+  String get settings_chartPresets_editor_notFound;
+
+  /// No description provided for @settings_chartPresets_chart_edited.
+  ///
+  /// In en, this message translates to:
+  /// **'edited'**
+  String get settings_chartPresets_chart_edited;
+
+  /// No description provided for @settings_chartPresets_chart_rowTooltip.
+  ///
+  /// In en, this message translates to:
+  /// **'Chart preset'**
+  String get settings_chartPresets_chart_rowTooltip;
+
+  /// No description provided for @settings_chartPresets_chart_choosing.
+  ///
+  /// In en, this message translates to:
+  /// **'Choosing preset'**
+  String get settings_chartPresets_chart_choosing;
+
+  /// No description provided for @settings_chartPresets_chart_saveCurrentView.
+  ///
+  /// In en, this message translates to:
+  /// **'Save current view'**
+  String get settings_chartPresets_chart_saveCurrentView;
+
+  /// No description provided for @settings_chartPresets_chart_manage.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage presets'**
+  String get settings_chartPresets_chart_manage;
+
+  /// No description provided for @settings_chartPresets_chart_saveAsNew.
+  ///
+  /// In en, this message translates to:
+  /// **'As a new preset'**
+  String get settings_chartPresets_chart_saveAsNew;
+
+  /// No description provided for @settings_chartPresets_chart_saveReplace.
+  ///
+  /// In en, this message translates to:
+  /// **'Replace a preset'**
+  String get settings_chartPresets_chart_saveReplace;
 
   /// No description provided for @settings_appearance_metricColors.
   ///
@@ -46952,6 +47372,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Built in'**
   String get settings_conflict_field_isBuiltIn;
+
+  /// No description provided for @settings_conflict_field_isGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Is a group'**
+  String get settings_conflict_field_isGroup;
 
   /// No description provided for @settings_conflict_field_isCustom.
   ///
@@ -61110,6 +61536,12 @@ abstract class AppLocalizations {
   /// **'Skip photos'**
   String get importWizard_photos_skip;
 
+  /// Shown in the web app, where a photo folder cannot be picked
+  ///
+  /// In en, this message translates to:
+  /// **'A browser cannot read a photo folder on your disk. To include the photos, run this import in the Submersion app on a computer. Dives and sites import normally.'**
+  String get importWizard_photos_browserUnsupported;
+
   /// Shown on mobile, where a photo folder cannot be picked
   ///
   /// In en, this message translates to:
@@ -62446,12 +62878,6 @@ abstract class AppLocalizations {
   /// **'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.'**
   String get transfer_import_aboutContent;
 
-  /// About File Import text on the Transfer page in the web app, which reads no logbook databases
-  ///
-  /// In en, this message translates to:
-  /// **'File Import auto-detects your file format and source app. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.'**
-  String get transfer_import_aboutContentWeb;
-
   /// No description provided for @transfer_import_aboutTitle.
   ///
   /// In en, this message translates to:
@@ -62469,12 +62895,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'CSV, UDDF, Subsurface XML, Garmin FIT, and logbooks from MacDive, Diving Log, DiveMate and Shearwater Cloud'**
   String get transfer_import_fileImportSubtitle;
-
-  /// Subtitle of the File Import row on the Transfer page in the web app, which reads no logbook databases
-  ///
-  /// In en, this message translates to:
-  /// **'CSV, UDDF, Subsurface XML, Garmin FIT'**
-  String get transfer_import_fileImportSubtitleWeb;
 
   /// No description provided for @transfer_import_fileImportTitle.
   ///
@@ -62643,12 +63063,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'CSV, UDDF, and logbooks from other apps'**
   String get transfer_section_importSubtitle;
-
-  /// Subtitle of the Import row in the Transfer list in the web app, which reads no logbook databases
-  ///
-  /// In en, this message translates to:
-  /// **'CSV, UDDF files'**
-  String get transfer_section_importSubtitleWeb;
 
   /// No description provided for @transfer_section_importTitle.
   ///
@@ -65204,8 +65618,20 @@ abstract class AppLocalizations {
   /// No description provided for @universalImport_summary_noticeProfileUndecodableOnPlatformBody.
   ///
   /// In en, this message translates to:
-  /// **'This device could not decode the dive computer data in the file, so these dives were imported without depth profiles.'**
+  /// **'This device could not decode the dive computer data in the file, so these dives were imported without depth profiles. The data was kept: to add the profiles, open Settings > Data > Data tools > Re-parse dives in Submersion on a phone or computer.'**
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody;
+
+  /// No description provided for @universalImport_summary_noticeMacdiveLogKeptTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'More dive computer data kept'**
+  String get universalImport_summary_noticeMacdiveLogKeptTitle;
+
+  /// No description provided for @universalImport_summary_noticeMacdiveLogKeptBody.
+  ///
+  /// In en, this message translates to:
+  /// **'These dives were imported with MacDive\'s own depth profiles. The file also has their dive computer data, which this device could not decode and which can hold more, such as gas switches. The data was kept: to replace MacDive\'s profiles with the dive computer\'s, open Settings > Data > Data tools > Re-parse dives in Submersion on a phone or computer.'**
+  String get universalImport_summary_noticeMacdiveLogKeptBody;
 
   /// No description provided for @universalImport_summary_noticeColumnsNotImportedTitle.
   ///
@@ -65497,12 +65923,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT, and the logbook databases of MacDive, Diving Log, DiveMate and Shearwater Cloud.'**
   String get universalImport_description_supportedFormats;
-
-  /// Supported formats on the file selection step in the web app, which reads no logbook databases
-  ///
-  /// In en, this message translates to:
-  /// **'Select a dive log file to import. Supported formats include CSV, UDDF, Subsurface XML and Garmin FIT.'**
-  String get universalImport_description_supportedFormatsWeb;
 
   /// Error message shown when the detected file format is not supported
   ///
@@ -91205,6 +91625,486 @@ abstract class AppLocalizations {
   /// **'Shark-like ray with a broad rounded head, thorny ridges over the eyes and along the back, and white spots on grey, resting on sand near Indo-West Pacific reefs.'**
   String get species_bowmouth_guitarfish_desc;
 
+  /// No description provided for @species_group_angelfish_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Angelfish'**
+  String get species_group_angelfish_name;
+
+  /// No description provided for @species_group_angelfish_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep-bodied, often brightly patterned reef fish with a small mouth and a spine on each cheek.'**
+  String get species_group_angelfish_desc;
+
+  /// No description provided for @species_group_barracuda_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Barracuda'**
+  String get species_group_barracuda_name;
+
+  /// No description provided for @species_group_barracuda_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Long, silvery hunting fish with a jutting lower jaw and large teeth, seen alone or in schools.'**
+  String get species_group_barracuda_desc;
+
+  /// No description provided for @species_group_butterflyfish_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Butterflyfish'**
+  String get species_group_butterflyfish_name;
+
+  /// No description provided for @species_group_butterflyfish_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Small, thin, disc-shaped reef fish with a pointed snout, often swimming in pairs.'**
+  String get species_group_butterflyfish_desc;
+
+  /// No description provided for @species_group_clownfish_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Clownfish'**
+  String get species_group_clownfish_name;
+
+  /// No description provided for @species_group_clownfish_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Small, bright reef fish with pale bars that lives among the tentacles of an anemone.'**
+  String get species_group_clownfish_desc;
+
+  /// No description provided for @species_group_frogfish_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Frogfish'**
+  String get species_group_frogfish_name;
+
+  /// No description provided for @species_group_frogfish_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Lumpy, well-camouflaged fish that walks on its fins and lures prey with a tiny rod on its head.'**
+  String get species_group_frogfish_desc;
+
+  /// No description provided for @species_group_goby_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Goby'**
+  String get species_group_goby_name;
+
+  /// No description provided for @species_group_goby_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Small bottom-dwelling fish that rests on sand, coral or sponge and darts into cover when approached.'**
+  String get species_group_goby_desc;
+
+  /// No description provided for @species_group_grouper_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Grouper'**
+  String get species_group_grouper_name;
+
+  /// No description provided for @species_group_grouper_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Stout, large-mouthed fish that waits near ledges and caves and can grow very large.'**
+  String get species_group_grouper_desc;
+
+  /// No description provided for @species_group_lionfish_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Lionfish'**
+  String get species_group_lionfish_name;
+
+  /// No description provided for @species_group_lionfish_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Striped fish with long, fan-like fins and venomous spines, often hovering near ledges.'**
+  String get species_group_lionfish_desc;
+
+  /// No description provided for @species_group_moray_eel_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Moray Eel'**
+  String get species_group_moray_eel_name;
+
+  /// No description provided for @species_group_moray_eel_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Muscular eel without side fins, usually seen with its head out of a hole, opening and closing its mouth.'**
+  String get species_group_moray_eel_desc;
+
+  /// No description provided for @species_group_parrotfish_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Parrotfish'**
+  String get species_group_parrotfish_name;
+
+  /// No description provided for @species_group_parrotfish_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Colorful reef fish with a beak that scrapes algae from coral and rock, often audibly.'**
+  String get species_group_parrotfish_desc;
+
+  /// No description provided for @species_group_pufferfish_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Pufferfish'**
+  String get species_group_pufferfish_name;
+
+  /// No description provided for @species_group_pufferfish_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Round, slow-swimming fish with a beak-like mouth that can inflate itself when threatened.'**
+  String get species_group_pufferfish_desc;
+
+  /// No description provided for @species_group_scorpionfish_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Scorpionfish'**
+  String get species_group_scorpionfish_name;
+
+  /// No description provided for @species_group_scorpionfish_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Mottled bottom-dwelling fish with venomous back spines that lies still and is easily overlooked.'**
+  String get species_group_scorpionfish_desc;
+
+  /// No description provided for @species_group_seahorse_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Seahorse'**
+  String get species_group_seahorse_name;
+
+  /// No description provided for @species_group_seahorse_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Upright-swimming fish with a horse-like head that grips grass, coral or rope with its tail.'**
+  String get species_group_seahorse_desc;
+
+  /// No description provided for @species_group_triggerfish_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Triggerfish'**
+  String get species_group_triggerfish_name;
+
+  /// No description provided for @species_group_triggerfish_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Deep-bodied fish with a small, strong mouth and a back spine it can lock upright; some guard their nests.'**
+  String get species_group_triggerfish_desc;
+
+  /// No description provided for @species_group_wrasse_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrasse'**
+  String get species_group_wrasse_name;
+
+  /// No description provided for @species_group_wrasse_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Active, often colorful reef fish that swims mainly with its side fins; some clean other fish.'**
+  String get species_group_wrasse_desc;
+
+  /// No description provided for @species_group_shark_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Shark'**
+  String get species_group_shark_name;
+
+  /// No description provided for @species_group_shark_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Streamlined fish with a cartilage skeleton, five or more gill slits on each side and a strong tail.'**
+  String get species_group_shark_desc;
+
+  /// No description provided for @species_group_ray_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Ray'**
+  String get species_group_ray_name;
+
+  /// No description provided for @species_group_ray_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat-bodied relative of the sharks with wide, wing-like fins, resting on the bottom or gliding above it.'**
+  String get species_group_ray_desc;
+
+  /// No description provided for @species_group_stingray_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Stingray'**
+  String get species_group_stingray_name;
+
+  /// No description provided for @species_group_stingray_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Flat, disc-shaped ray with a whip-like tail that carries a venomous spine, often half buried in sand.'**
+  String get species_group_stingray_desc;
+
+  /// No description provided for @species_group_manta_ray_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Manta Ray'**
+  String get species_group_manta_ray_name;
+
+  /// No description provided for @species_group_manta_ray_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Very large ray with pointed wings and two head fins that filters plankton in open water.'**
+  String get species_group_manta_ray_desc;
+
+  /// No description provided for @species_group_turtle_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Turtle'**
+  String get species_group_turtle_name;
+
+  /// No description provided for @species_group_turtle_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Air-breathing marine reptile with a shell and paddle-like flippers, often feeding or resting on reefs.'**
+  String get species_group_turtle_desc;
+
+  /// No description provided for @species_group_dolphin_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Dolphin'**
+  String get species_group_dolphin_name;
+
+  /// No description provided for @species_group_dolphin_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Fast, social marine mammal with a beak or rounded head that surfaces to breathe.'**
+  String get species_group_dolphin_desc;
+
+  /// No description provided for @species_group_whale_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Whale'**
+  String get species_group_whale_name;
+
+  /// No description provided for @species_group_whale_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Very large marine mammal that surfaces to breathe with a visible blow, sometimes heard underwater.'**
+  String get species_group_whale_desc;
+
+  /// No description provided for @species_group_seal_or_sea_lion_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Seal or Sea Lion'**
+  String get species_group_seal_or_sea_lion_name;
+
+  /// No description provided for @species_group_seal_or_sea_lion_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Playful marine mammal with flippers and whiskers that hunts underwater and rests on shore.'**
+  String get species_group_seal_or_sea_lion_desc;
+
+  /// No description provided for @species_group_anemone_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Anemone'**
+  String get species_group_anemone_name;
+
+  /// No description provided for @species_group_anemone_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft animal fixed to the bottom with a ring of stinging tentacles, often home to small fish or shrimp.'**
+  String get species_group_anemone_desc;
+
+  /// No description provided for @species_group_crab_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Crab'**
+  String get species_group_crab_name;
+
+  /// No description provided for @species_group_crab_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard-shelled animal with ten legs, the front pair usually claws, that often walks sideways.'**
+  String get species_group_crab_desc;
+
+  /// No description provided for @species_group_cuttlefish_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Cuttlefish'**
+  String get species_group_cuttlefish_name;
+
+  /// No description provided for @species_group_cuttlefish_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Broad-bodied relative of the squid with a fin around its edge that changes color and pattern in an instant.'**
+  String get species_group_cuttlefish_desc;
+
+  /// No description provided for @species_group_jellyfish_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Jellyfish'**
+  String get species_group_jellyfish_name;
+
+  /// No description provided for @species_group_jellyfish_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Drifting, bell-shaped animal with trailing tentacles that can sting.'**
+  String get species_group_jellyfish_desc;
+
+  /// No description provided for @species_group_lobster_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Lobster'**
+  String get species_group_lobster_name;
+
+  /// No description provided for @species_group_lobster_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Long-bodied, hard-shelled animal with long antennae that hides in crevices by day.'**
+  String get species_group_lobster_desc;
+
+  /// No description provided for @species_group_nudibranch_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Nudibranch'**
+  String get species_group_nudibranch_name;
+
+  /// No description provided for @species_group_nudibranch_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Small, often vividly colored sea slug without a shell, with feathery gills or finger-like growths on its back.'**
+  String get species_group_nudibranch_desc;
+
+  /// No description provided for @species_group_octopus_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Octopus'**
+  String get species_group_octopus_name;
+
+  /// No description provided for @species_group_octopus_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft-bodied animal with eight arms lined with suckers that lives in dens and changes color to hide.'**
+  String get species_group_octopus_desc;
+
+  /// No description provided for @species_group_sea_cucumber_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sea Cucumber'**
+  String get species_group_sea_cucumber_name;
+
+  /// No description provided for @species_group_sea_cucumber_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft, sausage-shaped animal that creeps over the bottom and feeds on what it sifts from the sand.'**
+  String get species_group_sea_cucumber_desc;
+
+  /// No description provided for @species_group_sea_star_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sea Star'**
+  String get species_group_sea_star_name;
+
+  /// No description provided for @species_group_sea_star_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Star-shaped animal, usually with five arms, that moves on many tiny tube feet.'**
+  String get species_group_sea_star_desc;
+
+  /// No description provided for @species_group_sea_urchin_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sea Urchin'**
+  String get species_group_sea_urchin_name;
+
+  /// No description provided for @species_group_sea_urchin_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Round animal covered in movable spines that grazes on algae and shelters in crevices.'**
+  String get species_group_sea_urchin_desc;
+
+  /// No description provided for @species_group_shrimp_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Shrimp'**
+  String get species_group_shrimp_name;
+
+  /// No description provided for @species_group_shrimp_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Small, long-bodied animal with ten legs and long antennae, often found in anemones or cleaning fish.'**
+  String get species_group_shrimp_desc;
+
+  /// No description provided for @species_group_squid_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Squid'**
+  String get species_group_squid_name;
+
+  /// No description provided for @species_group_squid_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Torpedo-shaped swimmer with ten arms and large eyes, often hovering in small groups over the reef.'**
+  String get species_group_squid_desc;
+
+  /// No description provided for @species_group_hard_coral_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Hard Coral'**
+  String get species_group_hard_coral_name;
+
+  /// No description provided for @species_group_hard_coral_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Coral with a rigid limestone skeleton, in branching, plate, boulder or brain shapes, that builds reefs.'**
+  String get species_group_hard_coral_desc;
+
+  /// No description provided for @species_group_soft_coral_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Soft Coral'**
+  String get species_group_soft_coral_name;
+
+  /// No description provided for @species_group_soft_coral_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Flexible coral without a hard skeleton that sways in the current, often tree-shaped or leathery.'**
+  String get species_group_soft_coral_desc;
+
+  /// No description provided for @species_group_kelp_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Kelp'**
+  String get species_group_kelp_name;
+
+  /// No description provided for @species_group_kelp_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Large brown seaweed that forms tall underwater forests in cool water.'**
+  String get species_group_kelp_desc;
+
+  /// No description provided for @species_group_seagrass_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Seagrass'**
+  String get species_group_seagrass_name;
+
+  /// No description provided for @species_group_seagrass_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Flowering plant with grass-like leaves that forms meadows on sandy bottoms and shelters young animals.'**
+  String get species_group_seagrass_desc;
+
+  /// No description provided for @species_group_sea_snake_name.
+  ///
+  /// In en, this message translates to:
+  /// **'Sea Snake'**
+  String get species_group_sea_snake_name;
+
+  /// No description provided for @species_group_sea_snake_desc.
+  ///
+  /// In en, this message translates to:
+  /// **'Air-breathing snake with a flattened, paddle-like tail; most are venomous but rarely bite divers.'**
+  String get species_group_sea_snake_desc;
+
   /// Dismiss a finished operation
   ///
   /// In en, this message translates to:
@@ -108886,6 +109786,120 @@ abstract class AppLocalizations {
   /// **'Demo mode keeps the sample logbook separate from your data, so nothing can be imported, exported, backed up or synced.'**
   String get demo_unavailable_body;
 
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'View only'**
+  String get viewOnly_title;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'This browser shows your logbook and cannot change it. To edit here, forget this device in Settings and connect it again.'**
+  String get viewOnly_page_body;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'This browser is view only. Nothing was changed.'**
+  String get viewOnly_refused;
+
+  /// View-only browser (issue #4165): when the logbook was last updated, a relative time
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated: {time}'**
+  String viewOnly_bar_lastUpdated(String time);
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Not updated yet'**
+  String get viewOnly_bar_never;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Updating'**
+  String get viewOnly_bar_updating;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Not fully up to date'**
+  String get viewOnly_bar_behind;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Update now'**
+  String get viewOnly_bar_refresh;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Some changes from your other devices could not be read, so your logbook may be missing them. The next update tries again.'**
+  String get viewOnly_behind_incomplete;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Your logbook was saved by a newer version of Submersion. Reload this page to get the latest version.'**
+  String get viewOnly_behind_newer;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'What can this browser do?'**
+  String get viewOnly_choice_question;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'View and edit'**
+  String get viewOnly_choice_edit;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Add and change dives. They sync to your other devices.'**
+  String get viewOnly_choice_editDetail;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Reads your logbook. Never changes it.'**
+  String get viewOnly_choice_viewDetail;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Use view only'**
+  String get viewOnly_useViewOnly;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'This connection can read your files but not change them. View only needs nothing more.'**
+  String get viewOnly_cannotWrite;
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'There is no logbook here yet, so there is nothing to view. Nothing was connected.'**
+  String get viewOnly_noLogbook;
+
+  /// View-only browser (issue #4165): another device moved the library to another account; destination is the account's service
+  ///
+  /// In en, this message translates to:
+  /// **'{deviceName} moved this library to {destination}, so new dives may no longer arrive here. To follow the move, forget this device in Settings and connect to {destination}.'**
+  String viewOnly_moved(String deviceName, String destination);
+
+  /// View-only browser (issue #4165)
+  ///
+  /// In en, this message translates to:
+  /// **'Units, language and theme apply to this browser only. Every other setting follows your logbook.'**
+  String get viewOnly_settings_note;
+
   /// Web app (issue #4121)
   ///
   /// In en, this message translates to:
@@ -114256,6 +115270,12 @@ abstract class AppLocalizations {
     String yours,
   );
 
+  /// No description provided for @equipment_catalogueReview_corrects.
+  ///
+  /// In en, this message translates to:
+  /// **'Corrects: {fields}'**
+  String equipment_catalogueReview_corrects(String fields);
+
   /// No description provided for @equipment_catalogueReview_adds.
   ///
   /// In en, this message translates to:
@@ -114417,6 +115437,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{models} · catalogue of {date}'**
   String equipment_catalogueBrowser_header(String models, String date);
+
+  /// No description provided for @equipment_catalogueBrowser_closest.
+  ///
+  /// In en, this message translates to:
+  /// **'No exact match. Closest models:'**
+  String get equipment_catalogueBrowser_closest;
 
   /// No description provided for @equipment_catalogueBrowser_noMatch.
   ///
@@ -115383,6 +116409,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Any type'**
   String get equipment_typePicker_anyType;
+
+  /// Sync conflict field: the numbers agencies give a dive center, one for each of its affiliations
+  ///
+  /// In en, this message translates to:
+  /// **'Affiliation numbers'**
+  String get settings_conflict_field_affiliationNumbers;
 
   /// Sync conflict field: the date a dive center's price list was last checked
   ///
@@ -119061,6 +120093,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Open Submersion once to finish updating, then ask again.'**
   String get voiceActions_upgradePending;
+
+  /// Label of a chart flag and table mark where a CCR loop changes setpoint
+  ///
+  /// In en, this message translates to:
+  /// **'SP {setpoint}'**
+  String plannerCanvas_setpointFlag(String setpoint);
+
+  /// No description provided for @divePlanner_segmentList_setpointChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Setpoint change to {setpoint} bar'**
+  String divePlanner_segmentList_setpointChange(String setpoint);
 
   /// No description provided for @problemReport_title.
   ///
