@@ -28,6 +28,7 @@ class PlanNumberField extends StatefulWidget {
     this.isInteger = false,
     this.min,
     this.max,
+    this.snap,
     this.allowEmpty = true,
     this.semanticsLabel,
   });
@@ -49,6 +50,10 @@ class PlanNumberField extends StatefulWidget {
   /// rate the planner allows, not a red box and no change.
   final double? min;
   final double? max;
+
+  /// Puts a typed value on the grid the setting is kept on, for a field that
+  /// has one. The box then shows what [onChanged] got, not what was typed.
+  final double Function(double value)? snap;
 
   /// Whether an empty box is a value in its own right. Gas options use it to
   /// clear a per-plan override; a setting the plan always has (a rate, a
@@ -162,7 +167,11 @@ class PlanNumberFieldState extends State<PlanNumberField> {
       return;
     }
     _setOutOfRange(false);
-    widget.onChanged(parsed);
+    final value = widget.snap?.call(parsed) ?? parsed;
+    // Written here, not left to didUpdateWidget: a value that snaps to the
+    // one the plan holds changes nothing there.
+    if (value != parsed) _controller.text = _seed(value);
+    widget.onChanged(value);
   }
 
   void _handleFocusChange() {

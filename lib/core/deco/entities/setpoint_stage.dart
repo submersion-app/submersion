@@ -24,14 +24,19 @@ class SetpointStage extends Equatable {
     final byDepth = <double, SetpointStage>{};
     for (final stage in stages) {
       if (!stage._applies) continue;
-      byDepth.remove(stage.depthMeters);
-      byDepth[stage.depthMeters] = stage;
+      byDepth.remove(stage.depthMillimeters);
+      byDepth[stage.depthMillimeters] = stage;
     }
     return List.unmodifiable(
       byDepth.values.toList()
         ..sort((a, b) => b.depthMeters.compareTo(a.depthMeters)),
     );
   }
+
+  /// [depthMeters] on the millimeter grid the Settings store: two stages
+  /// with the same one are at the same depth, though a depth typed in feet
+  /// and the same one read back from Settings differ by a fraction of it.
+  double get depthMillimeters => (depthMeters * 1000).roundToDouble();
 
   /// Whether a loop could run this stage at all.
   bool get _applies => _positive(depthMeters) && _positive(setpointBar);

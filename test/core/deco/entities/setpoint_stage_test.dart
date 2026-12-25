@@ -23,6 +23,34 @@ void main() {
       expect(stages, const [SetpointStage(depthMeters: 6, setpointBar: 1.6)]);
     });
 
+    test('takes a typed and a stored depth in feet as one', () {
+      // Settings store a depth to the millimeter; the editor's own
+      // conversion from feet lands a hair off it, on either side.
+      for (final feet in [10, 20, 33, 70]) {
+        final typed = feet / 3.28084;
+        final stored = (typed * 1000).round() / 1000;
+        for (final (first, second) in [(stored, typed), (typed, stored)]) {
+          expect(
+            SetpointStage.normalize([
+              SetpointStage(depthMeters: first, setpointBar: 1.4),
+              SetpointStage(depthMeters: second, setpointBar: 1.6),
+            ]),
+            [SetpointStage(depthMeters: second, setpointBar: 1.6)],
+            reason: '$feet ft',
+          );
+        }
+      }
+    });
+
+    test('takes a depth no water has without failing', () {
+      expect(
+        SetpointStage.normalize(const [
+          SetpointStage(depthMeters: 1e306, setpointBar: 1.4),
+        ]),
+        hasLength(1),
+      );
+    });
+
     test('drops a stage that could never apply', () {
       final stages = SetpointStage.normalize(const [
         SetpointStage(depthMeters: 0, setpointBar: 1.4),

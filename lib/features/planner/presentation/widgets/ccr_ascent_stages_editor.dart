@@ -181,7 +181,9 @@ class CcrAscentStagesEditorState extends State<CcrAscentStagesEditor> {
   ) {
     final indexed = [...rows.indexed]
       ..sort((a, b) {
-        final byDepth = b.$2.$2.depthMeters.compareTo(a.$2.$2.depthMeters);
+        final byDepth = b.$2.$2.depthMillimeters.compareTo(
+          a.$2.$2.depthMillimeters,
+        );
         return byDepth != 0 ? byDepth : a.$1.compareTo(b.$1);
       });
     return [for (final (_, row) in indexed) row];
@@ -190,8 +192,8 @@ class CcrAscentStagesEditorState extends State<CcrAscentStagesEditor> {
   /// Whether a later row has row [index]'s depth, so the engine uses that
   /// one instead.
   bool _shadowed(int index) {
-    final depth = _rows[index].$2.depthMeters;
-    return _rows.skip(index + 1).any((row) => row.$2.depthMeters == depth);
+    final depth = _rows[index].$2.depthMillimeters;
+    return _rows.skip(index + 1).any((row) => row.$2.depthMillimeters == depth);
   }
 
   void _report() => widget.onChanged(_stages);
@@ -306,6 +308,8 @@ class _StageRow extends StatelessWidget {
       min: ccrAscentStageSetpointMin,
       max: ccrAscentStageSetpointMax,
       allowEmpty: false,
+      // The plan never runs a setpoint finer than the box shows.
+      snap: CcrAscentStagesEditor._onGrid,
       onChanged: (v) {
         if (v != null) onChanged(stage.copyWith(setpointBar: v));
       },

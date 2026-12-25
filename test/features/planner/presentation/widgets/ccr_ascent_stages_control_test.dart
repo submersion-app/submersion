@@ -242,6 +242,60 @@ void main() {
       );
     });
 
+    testWidgets('a typed depth matches a stored one in feet', (tester) async {
+      // 20 ft as Settings store it, to the millimeter; typing it lands a
+      // fraction of a millimeter away.
+      final host = await _pump(
+        tester,
+        initial: const [
+          SetpointStage(depthMeters: 6.096, setpointBar: 1.4),
+          SetpointStage(depthMeters: 3.048, setpointBar: 1.6),
+        ],
+        units: _imperial,
+      );
+      const note = 'Not used: another switch has the same depth';
+      expect(find.text(note), findsNothing);
+      await tester.enterText(
+        find
+            .descendant(of: _field('Depth'), matching: find.byType(TextField))
+            .last,
+        '20',
+      );
+      await tester.pump();
+      expect(find.text(note), findsOneWidget);
+      await tester.tap(find.byKey(const Key('elsewhere')));
+      await tester.pumpAndSettle();
+      expect(find.text(note), findsOneWidget);
+      // The row typed last is still the one the engine uses.
+      expect(SetpointStage.normalize(host.stages!).single.setpointBar, 1.6);
+    });
+
+    testWidgets('a typed setpoint is the one the plan gets', (tester) async {
+      final host = await _pump(
+        tester,
+        initial: const [SetpointStage(depthMeters: 6, setpointBar: 1.5)],
+      );
+      final box = find.descendant(
+        of: _field('Setpoint'),
+        matching: find.byType(TextField),
+      );
+      // 1.24 rounds to what the plan already holds by then, 1.2 bar.
+      for (final (typed, held) in [
+        ('1.25', 1.3),
+        ('1.2', 1.2),
+        ('1.24', 1.2),
+      ]) {
+        await tester.enterText(box, typed);
+        await tester.pump();
+        expect(
+          tester.widget<TextField>(box).controller!.text,
+          '$held',
+          reason: typed,
+        );
+        expect(host.stages!.single.setpointBar, held, reason: typed);
+      }
+    });
+
     testWidgets('a depth is entered in the diver\'s depth unit', (
       tester,
     ) async {
