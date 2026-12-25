@@ -65,6 +65,7 @@ ImportNoticeKind? _kindFor(ImportWarningCode? code) => switch (code) {
     ImportNoticeKind.macdiveProfileUndecodable,
   ImportWarningCode.profileUndecodableOnPlatform =>
     ImportNoticeKind.profileUndecodableOnPlatform,
+  ImportWarningCode.macdiveLogKept => ImportNoticeKind.macdiveLogKept,
   ImportWarningCode.columnsNotImported => ImportNoticeKind.columnsNotImported,
   ImportWarningCode.valuesNotConverted => ImportNoticeKind.valuesNotConverted,
   ImportWarningCode.gasMixesCapped => ImportNoticeKind.gasMixesCapped,

@@ -18,6 +18,8 @@ void main() {
       // (5.5 - 1) * 3.5 * 70 / 200 * 60
       expect(result.activeKilocalories, closeTo(330.75, 0.0001));
       expect(result.parameters['restingMet'], 1.0);
+      expect(estimator.method, 'met');
+      expect(estimator.algorithmVersion, 'met-v1');
     });
 
     test('accepts a configurable MET value', () {

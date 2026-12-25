@@ -255,7 +255,7 @@ The results pane leads with **Runtime**, **NDL** (or **TTS** once the dive needs
 decompression), **CNS** and the number of **Warnings**, and the same figures sit
 as chips under the chart. The chart draws the ceiling, gas switches and stops,
 and the deco zone when **Deco zone** is switched on under **Settings >
-Appearance > Default Visible Metrics**, or in the chart
+Appearance > Chart presets > Default**, or in the chart
 options on a dive's own page in the dive log.
 
 With a mouse, the views of a plan point at the same moment: hovering a segment

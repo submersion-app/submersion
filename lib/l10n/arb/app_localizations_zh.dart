@@ -6276,6 +6276,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String courses_card_instructorMore(Object name, int count) {
+    return '教练: $name +$count';
+  }
+
+  @override
   String courses_card_started(Object date) {
     return '开始于 $date';
   }
@@ -6339,6 +6344,27 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get courses_field_instructorNumber => '教练编号';
+
+  @override
+  String get courses_section_instructors => '教练';
+
+  @override
+  String get courses_action_addInstructor => '添加教练';
+
+  @override
+  String get courses_action_removeInstructor => '移除教练';
+
+  @override
+  String get courses_field_instructorRole => '角色';
+
+  @override
+  String get courses_instructorRole_instructor => '教练';
+
+  @override
+  String get courses_instructorRole_assistantInstructor => '助理教练';
+
+  @override
+  String get courses_instructorRole_diveMaster => '潜水长';
 
   @override
   String get courses_field_linkCertificationsHint => '关联此课程获得的证书';
@@ -7040,6 +7066,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_action_addCenter => '添加潜水中心';
 
   @override
+  String get diveCenters_action_moreAgencies => '更多机构';
+
+  @override
   String get diveCenters_action_clearRating => '清除';
 
   @override
@@ -7178,6 +7207,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get diveCenters_field_longitude => '经度';
 
   @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return '$agency 中心编号';
+  }
+
+  @override
   String get diveCenters_field_nameRequired => '名称 *';
 
   @override
@@ -7276,6 +7310,50 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveCenters_import_searchTitle => '搜索潜水中心';
+
+  @override
+  String get diveCenters_search_title => '搜索详细信息';
+
+  @override
+  String get diveCenters_search_field => '名称和城镇';
+
+  @override
+  String get diveCenters_search_submit => '搜索';
+
+  @override
+  String get diveCenters_search_searching => '正在搜索 OpenStreetMap';
+
+  @override
+  String get diveCenters_search_diveBusinesses => '潜水商家';
+
+  @override
+  String get diveCenters_search_otherPlaces => '其他地点';
+
+  @override
+  String get diveCenters_search_noMatches => '没有匹配项';
+
+  @override
+  String get diveCenters_search_noMatchesHint => '请添加城镇名，或尝试更短的名称。';
+
+  @override
+  String get diveCenters_search_failed => '无法连接 OpenStreetMap';
+
+  @override
+  String diveCenters_search_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '已填写 $count 项信息',
+      one: '已填写 1 项信息',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_search_nothingToFill => '没有新的信息可填写';
+
+  @override
+  String get diveCenters_search_undo => '撤消';
 
   @override
   String get diveCenters_label_alreadyImported => '已导入';
@@ -7428,6 +7506,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get diveCenters_section_contact => '联系人';
+
+  @override
+  String get diveCenters_section_openingHours => '营业时间';
 
   @override
   String get diveCenters_section_fillHours => '充气时间';
@@ -25748,11 +25829,6 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_metric_photoMarkers => '照片标记';
 
   @override
-  String settings_appearance_metricsEnabledCount(int count, int total) {
-    return '已启用 $count/$total';
-  }
-
-  @override
   String get settings_appearance_pressureThresholdMarkers => '压力阈值标记';
 
   @override
@@ -25791,7 +25867,152 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_appearance_subsection_decompressionMetrics => '减压指标';
 
   @override
-  String get settings_appearance_subsection_defaultVisibleMetrics => '默认可见指标';
+  String get settings_chartPresets_title => '图表预设';
+
+  @override
+  String get settings_chartPresets_countNone => '仅默认';
+
+  @override
+  String settings_chartPresets_countSubtitle(int count) {
+    return '默认及另外 $count 个';
+  }
+
+  @override
+  String get settings_chartPresets_help => '潜水会使用下方第一个规则与之匹配的预设打开。拖动可调整顺序。';
+
+  @override
+  String get settings_chartPresets_helpViewOnly => '潜水会使用下方第一个规则与之匹配的预设打开。';
+
+  @override
+  String get settings_chartPresets_defaultName => '默认';
+
+  @override
+  String get settings_chartPresets_defaultSubtitle => '没有规则匹配时使用';
+
+  @override
+  String get settings_chartPresets_add => '添加预设';
+
+  @override
+  String get settings_chartPresets_addDialog_title => '新预设';
+
+  @override
+  String get settings_chartPresets_nameLabel => '名称';
+
+  @override
+  String get settings_chartPresets_nameRequired => '请输入名称';
+
+  @override
+  String get settings_chartPresets_editTooltip => '编辑预设';
+
+  @override
+  String get settings_chartPresets_deleteTooltip => '删除预设';
+
+  @override
+  String settings_chartPresets_dragHandle(String name) {
+    return '重新排序 $name';
+  }
+
+  @override
+  String settings_chartPresets_deleted(String name) {
+    return '已删除 $name';
+  }
+
+  @override
+  String settings_chartPresets_shownCount(int count) {
+    return '显示：$count';
+  }
+
+  @override
+  String get settings_chartPresets_listSeparator => '、';
+
+  @override
+  String get settings_chartPresets_rule_byHand => '手动选择';
+
+  @override
+  String get settings_chartPresets_rule_unreadable => '来自较新版本的规则';
+
+  @override
+  String get settings_chartPresets_mode_oc => 'OC';
+
+  @override
+  String get settings_chartPresets_mode_ccr => 'CCR';
+
+  @override
+  String get settings_chartPresets_mode_scr => 'SCR';
+
+  @override
+  String get settings_chartPresets_mode_gauge => '计深表';
+
+  @override
+  String get settings_chartPresets_condition_any => '不限';
+
+  @override
+  String get settings_chartPresets_helium_with => '含氦';
+
+  @override
+  String get settings_chartPresets_helium_without => '不含氦';
+
+  @override
+  String get settings_chartPresets_deco_deco => '减压潜水';
+
+  @override
+  String get settings_chartPresets_deco_noDeco => '免减压潜水';
+
+  @override
+  String get settings_chartPresets_editor_useAutomatically => '自动使用';
+
+  @override
+  String get settings_chartPresets_editor_helium => '氦气';
+
+  @override
+  String get settings_chartPresets_editor_deco => '减压';
+
+  @override
+  String get settings_chartPresets_editor_ruleNone => '仅在图表上选择时使用。';
+
+  @override
+  String settings_chartPresets_editor_ruleSentence(String conditions) {
+    return '在符合条件的潜水中打开：$conditions。';
+  }
+
+  @override
+  String get settings_chartPresets_editor_ruleUnreadableNotice =>
+      '此规则是在较新版本的 Submersion 中设置的，无法在此显示。在此设置规则将替换它。';
+
+  @override
+  String get settings_chartPresets_editor_duplicate => '复制';
+
+  @override
+  String settings_chartPresets_editor_copyName(String name) {
+    return '$name 副本';
+  }
+
+  @override
+  String get settings_chartPresets_editor_group_markers => '标记与坐标轴';
+
+  @override
+  String get settings_chartPresets_editor_notFound => '此预设已不存在。';
+
+  @override
+  String get settings_chartPresets_chart_edited => '已修改';
+
+  @override
+  String get settings_chartPresets_chart_rowTooltip => '图表预设';
+
+  @override
+  String get settings_chartPresets_chart_choosing => '正在选择预设';
+
+  @override
+  String get settings_chartPresets_chart_saveCurrentView => '保存当前视图';
+
+  @override
+  String get settings_chartPresets_chart_manage => '管理预设';
+
+  @override
+  String get settings_chartPresets_chart_saveAsNew => '另存为新预设';
+
+  @override
+  String get settings_chartPresets_chart_saveReplace => '替换预设';
 
   @override
   String get settings_appearance_metricColors => '指标颜色';
@@ -36665,6 +36886,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get importWizard_photos_skip => '跳过照片';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      '浏览器无法读取你磁盘上的照片文件夹。要包含照片，请在电脑上的 Submersion 应用中运行此导入。潜水记录和潜点会正常导入。';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       '导入照片需要此设备磁盘上的文件夹。请在电脑上运行此导入以包含照片。潜水记录和潜点会正常导入。';
 
@@ -37560,10 +37785,6 @@ class AppLocalizationsZh extends AppLocalizations {
       '文件导入会自动检测文件格式和来源应用。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT，以及 MacDive、Diving Log、DiveMate 和 Shearwater Cloud 的日志数据库。';
 
   @override
-  String get transfer_import_aboutContentWeb =>
-      '文件导入会自动检测文件格式和来源应用。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT。';
-
-  @override
   String get transfer_import_aboutTitle => '关于导入';
 
   @override
@@ -37572,10 +37793,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get transfer_import_fileImportSubtitle =>
       'CSV、UDDF、Subsurface XML、Garmin FIT，以及 MacDive、Diving Log、DiveMate 和 Shearwater Cloud 的日志';
-
-  @override
-  String get transfer_import_fileImportSubtitleWeb =>
-      'CSV、UDDF、Subsurface XML、Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => '文件导入';
@@ -37663,9 +37880,6 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get transfer_section_importSubtitle => 'CSV、UDDF 及其他应用的日志';
-
-  @override
-  String get transfer_section_importSubtitleWeb => 'CSV、UDDF 文件';
 
   @override
   String get transfer_section_importTitle => '文件导入';
@@ -39398,7 +39612,14 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody =>
-      '此设备无法解码文件中的潜水电脑数据，因此这些潜水在没有深度剖面的情况下导入。';
+      '此设备无法解码文件中的潜水电脑数据，因此这些潜水在没有深度剖面的情况下导入。数据已保留：要添加剖面，请在手机或电脑上的 Submersion 中打开“设置 > 数据 > 数据工具 > 重新解析潜水”。';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle => '已保留更多潜水电脑数据';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      '这些潜水是使用 MacDive 自己的深度剖面导入的。文件中还有它们的潜水电脑数据，此设备无法解码，其中可能包含更多信息，例如换气。数据已保留：要用潜水电脑的剖面替换 MacDive 的剖面，请在手机或电脑上的 Submersion 中打开“设置 > 数据 > 数据工具 > 重新解析潜水”。';
 
   @override
   String get universalImport_summary_noticeColumnsNotImportedTitle => '部分列未导入';
@@ -39650,10 +39871,6 @@ class AppLocalizationsZh extends AppLocalizations {
   @override
   String get universalImport_description_supportedFormats =>
       '选择一个潜水日志文件进行导入。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT，以及 MacDive、Diving Log、DiveMate 和 Shearwater Cloud 的日志数据库。';
-
-  @override
-  String get universalImport_description_supportedFormatsWeb =>
-      '选择一个潜水日志文件进行导入。支持的格式包括 CSV、UDDF、Subsurface XML 和 Garmin FIT。';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -66067,6 +66284,70 @@ class AppLocalizationsZh extends AppLocalizations {
       '演示模式会将示例日志与你的数据分开保存，因此无法导入、导出、备份或同步任何内容。';
 
   @override
+  String get viewOnly_title => '仅查看';
+
+  @override
+  String get viewOnly_page_body =>
+      '此浏览器只显示您的潜水日志，无法更改。如需在此编辑，请在设置中忘记此设备，然后重新连接。';
+
+  @override
+  String get viewOnly_refused => '此浏览器仅供查看。未做任何更改。';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return '上次更新：$time';
+  }
+
+  @override
+  String get viewOnly_bar_never => '尚未更新';
+
+  @override
+  String get viewOnly_bar_updating => '正在更新';
+
+  @override
+  String get viewOnly_bar_behind => '未完全更新';
+
+  @override
+  String get viewOnly_bar_refresh => '立即更新';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      '无法读取您其他设备的部分更改，日志中可能缺少这些内容。下次更新时会重试。';
+
+  @override
+  String get viewOnly_behind_newer =>
+      '您的日志由更新版本的 Submersion 保存。请重新加载此页面以获取最新版本。';
+
+  @override
+  String get viewOnly_choice_question => '此浏览器可以做什么？';
+
+  @override
+  String get viewOnly_choice_edit => '查看和编辑';
+
+  @override
+  String get viewOnly_choice_editDetail => '添加和更改潜水记录，并同步到您的其他设备。';
+
+  @override
+  String get viewOnly_choice_viewDetail => '读取您的日志，绝不更改。';
+
+  @override
+  String get viewOnly_useViewOnly => '使用仅查看';
+
+  @override
+  String get viewOnly_cannotWrite => '此连接可以读取您的文件，但无法更改。仅查看不需要更多权限。';
+
+  @override
+  String get viewOnly_noLogbook => '这里还没有日志，因此没有可查看的内容。未连接任何内容。';
+
+  @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceName 已将此资料库移至 $destination，因此新的潜水可能不会再出现在这里。如需跟随此次移动，请在设置中忘记此设备，然后连接到 $destination。';
+  }
+
+  @override
+  String get viewOnly_settings_note => '单位、语言和主题仅适用于此浏览器。其他所有设置均以您的日志为准。';
+
+  @override
   String get web_unavailable_title => '浏览器中不可用';
 
   @override
@@ -69228,6 +69509,11 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return '将更正：$fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return '将添加：$fields';
   }
@@ -69342,6 +69628,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · $date 的目录';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest => '没有完全匹配。最接近的型号：';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {
@@ -69916,6 +70205,9 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => '任意类型';
+
+  @override
+  String get settings_conflict_field_affiliationNumbers => '机构编号';
 
   @override
   String get settings_conflict_field_pricesAsOf => '价格截至';

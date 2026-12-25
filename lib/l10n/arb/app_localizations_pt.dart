@@ -6648,6 +6648,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String courses_card_instructorMore(Object name, int count) {
+    return 'Instrutor: $name +$count';
+  }
+
+  @override
   String courses_card_started(Object date) {
     return 'Iniciado em $date';
   }
@@ -6715,6 +6720,28 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get courses_field_instructorNumber => 'Número do Instrutor';
+
+  @override
+  String get courses_section_instructors => 'Instrutores';
+
+  @override
+  String get courses_action_addInstructor => 'Adicionar instrutor';
+
+  @override
+  String get courses_action_removeInstructor => 'Remover instrutor';
+
+  @override
+  String get courses_field_instructorRole => 'Função';
+
+  @override
+  String get courses_instructorRole_instructor => 'Instrutor';
+
+  @override
+  String get courses_instructorRole_assistantInstructor =>
+      'Instrutor assistente';
+
+  @override
+  String get courses_instructorRole_diveMaster => 'Divemaster';
 
   @override
   String get courses_field_linkCertificationsHint =>
@@ -7443,6 +7470,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveCenters_action_addCenter => 'Adicionar Centro';
 
   @override
+  String get diveCenters_action_moreAgencies => 'Mais agências';
+
+  @override
   String get diveCenters_action_clearRating => 'Limpar';
 
   @override
@@ -7593,6 +7623,11 @@ class AppLocalizationsPt extends AppLocalizations {
   String get diveCenters_field_longitude => 'Longitude';
 
   @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return 'Número do centro $agency';
+  }
+
+  @override
   String get diveCenters_field_nameRequired => 'Nome *';
 
   @override
@@ -7696,6 +7731,52 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveCenters_import_searchTitle => 'Buscar Centros de Mergulho';
+
+  @override
+  String get diveCenters_search_title => 'Buscar detalhes';
+
+  @override
+  String get diveCenters_search_field => 'Nome e cidade';
+
+  @override
+  String get diveCenters_search_submit => 'Buscar';
+
+  @override
+  String get diveCenters_search_searching => 'Buscando no OpenStreetMap';
+
+  @override
+  String get diveCenters_search_diveBusinesses => 'Empresas de mergulho';
+
+  @override
+  String get diveCenters_search_otherPlaces => 'Outros lugares';
+
+  @override
+  String get diveCenters_search_noMatches => 'Nenhuma correspondência';
+
+  @override
+  String get diveCenters_search_noMatchesHint =>
+      'Adicione uma cidade ou tente um nome mais curto.';
+
+  @override
+  String get diveCenters_search_failed =>
+      'Não foi possível acessar o OpenStreetMap';
+
+  @override
+  String diveCenters_search_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count detalhes preenchidos',
+      one: '$count detalhe preenchido',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_search_nothingToFill => 'Nada novo para preencher';
+
+  @override
+  String get diveCenters_search_undo => 'Desfazer';
 
   @override
   String get diveCenters_label_alreadyImported => 'Já Importado';
@@ -7853,6 +7934,9 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get diveCenters_section_contact => 'Contato';
+
+  @override
+  String get diveCenters_section_openingHours => 'Horário';
 
   @override
   String get diveCenters_section_fillHours => 'Horário de enchimento';
@@ -27186,11 +27270,6 @@ class AppLocalizationsPt extends AppLocalizations {
   String get settings_appearance_metric_photoMarkers => 'Marcadores de fotos';
 
   @override
-  String settings_appearance_metricsEnabledCount(int count, int total) {
-    return '$count de $total ativados';
-  }
-
-  @override
   String get settings_appearance_pressureThresholdMarkers =>
       'Marcadores de limite de pressão';
 
@@ -27235,8 +27314,162 @@ class AppLocalizationsPt extends AppLocalizations {
       'Métricas de Descompressão';
 
   @override
-  String get settings_appearance_subsection_defaultVisibleMetrics =>
-      'Métricas Visíveis Padrão';
+  String get settings_chartPresets_title => 'Predefinições do gráfico';
+
+  @override
+  String get settings_chartPresets_countNone => 'Apenas o padrão';
+
+  @override
+  String settings_chartPresets_countSubtitle(int count) {
+    return 'Padrão e mais $count';
+  }
+
+  @override
+  String get settings_chartPresets_help =>
+      'Um mergulho abre com a primeira predefinição abaixo cuja regra corresponde a ele. Arraste para alterar a ordem.';
+
+  @override
+  String get settings_chartPresets_helpViewOnly =>
+      'Um mergulho abre com a primeira predefinição abaixo cuja regra corresponde a ele.';
+
+  @override
+  String get settings_chartPresets_defaultName => 'Padrão';
+
+  @override
+  String get settings_chartPresets_defaultSubtitle =>
+      'Usado quando nenhuma regra corresponde';
+
+  @override
+  String get settings_chartPresets_add => 'Adicionar predefinição';
+
+  @override
+  String get settings_chartPresets_addDialog_title => 'Nova predefinição';
+
+  @override
+  String get settings_chartPresets_nameLabel => 'Nome';
+
+  @override
+  String get settings_chartPresets_nameRequired => 'Introduza um nome';
+
+  @override
+  String get settings_chartPresets_editTooltip => 'Editar predefinição';
+
+  @override
+  String get settings_chartPresets_deleteTooltip => 'Eliminar predefinição';
+
+  @override
+  String settings_chartPresets_dragHandle(String name) {
+    return 'Reordenar $name';
+  }
+
+  @override
+  String settings_chartPresets_deleted(String name) {
+    return '$name eliminada';
+  }
+
+  @override
+  String settings_chartPresets_shownCount(int count) {
+    return 'Visíveis: $count';
+  }
+
+  @override
+  String get settings_chartPresets_listSeparator => ', ';
+
+  @override
+  String get settings_chartPresets_rule_byHand => 'Escolhida à mão';
+
+  @override
+  String get settings_chartPresets_rule_unreadable =>
+      'Regra de uma versão mais recente';
+
+  @override
+  String get settings_chartPresets_mode_oc => 'OC';
+
+  @override
+  String get settings_chartPresets_mode_ccr => 'CCR';
+
+  @override
+  String get settings_chartPresets_mode_scr => 'SCR';
+
+  @override
+  String get settings_chartPresets_mode_gauge => 'Gauge';
+
+  @override
+  String get settings_chartPresets_condition_any => 'Qualquer';
+
+  @override
+  String get settings_chartPresets_helium_with => 'Com hélio';
+
+  @override
+  String get settings_chartPresets_helium_without => 'Sem hélio';
+
+  @override
+  String get settings_chartPresets_deco_deco => 'Mergulhos com deco';
+
+  @override
+  String get settings_chartPresets_deco_noDeco => 'Mergulhos sem deco';
+
+  @override
+  String get settings_chartPresets_editor_useAutomatically =>
+      'Usar automaticamente';
+
+  @override
+  String get settings_chartPresets_editor_helium => 'Hélio';
+
+  @override
+  String get settings_chartPresets_editor_deco => 'Descompressão';
+
+  @override
+  String get settings_chartPresets_editor_ruleNone =>
+      'Usada apenas quando a escolhe num gráfico.';
+
+  @override
+  String settings_chartPresets_editor_ruleSentence(String conditions) {
+    return 'Abre com os mergulhos correspondentes: $conditions.';
+  }
+
+  @override
+  String get settings_chartPresets_editor_ruleUnreadableNotice =>
+      'Esta regra foi definida numa versão mais recente do Submersion e não pode ser mostrada aqui. Definir uma regra aqui substitui-a.';
+
+  @override
+  String get settings_chartPresets_editor_duplicate => 'Duplicar';
+
+  @override
+  String settings_chartPresets_editor_copyName(String name) {
+    return '$name cópia';
+  }
+
+  @override
+  String get settings_chartPresets_editor_group_markers => 'Marcadores e eixo';
+
+  @override
+  String get settings_chartPresets_editor_notFound =>
+      'Esta predefinição já não existe.';
+
+  @override
+  String get settings_chartPresets_chart_edited => 'editada';
+
+  @override
+  String get settings_chartPresets_chart_rowTooltip =>
+      'Predefinição do gráfico';
+
+  @override
+  String get settings_chartPresets_chart_choosing => 'A escolher predefinição';
+
+  @override
+  String get settings_chartPresets_chart_saveCurrentView =>
+      'Guardar vista atual';
+
+  @override
+  String get settings_chartPresets_chart_manage => 'Gerir predefinições';
+
+  @override
+  String get settings_chartPresets_chart_saveAsNew => 'Como nova predefinição';
+
+  @override
+  String get settings_chartPresets_chart_saveReplace =>
+      'Substituir uma predefinição';
 
   @override
   String get settings_appearance_metricColors => 'Cores das métricas';
@@ -38994,6 +39227,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get importWizard_photos_skip => 'Ignorar fotos';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'Um navegador não consegue ler uma pasta de fotos no seu disco. Para incluir as fotos, execute esta importação no aplicativo Submersion em um computador. Os mergulhos e locais são importados normalmente.';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       'Importar fotos requer uma pasta no disco deste dispositivo. Execute esta importação num computador para as incluir. Os mergulhos e locais são importados normalmente.';
 
@@ -39944,10 +40181,6 @@ class AppLocalizationsPt extends AppLocalizations {
       '\"Importar Dados\" detecta automaticamente o formato do arquivo e o aplicativo de origem. Os formatos suportados incluem CSV, UDDF, Subsurface XML e Garmin FIT, além dos bancos de dados de registro do MacDive, Diving Log, DiveMate e Shearwater Cloud.';
 
   @override
-  String get transfer_import_aboutContentWeb =>
-      '\"Importar Dados\" detecta automaticamente o formato do arquivo e o aplicativo de origem. Os formatos suportados incluem CSV, UDDF, Subsurface XML e Garmin FIT.';
-
-  @override
   String get transfer_import_aboutTitle => 'Sobre Importação';
 
   @override
@@ -39957,10 +40190,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get transfer_import_fileImportSubtitle =>
       'CSV, UDDF, Subsurface XML, Garmin FIT e registros do MacDive, Diving Log, DiveMate e Shearwater Cloud';
-
-  @override
-  String get transfer_import_fileImportSubtitleWeb =>
-      'CSV, UDDF, Subsurface XML, Garmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'Importar Dados';
@@ -40058,9 +40287,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get transfer_section_importSubtitle =>
       'CSV, UDDF e registros de outros apps';
-
-  @override
-  String get transfer_section_importSubtitleWeb => 'Arquivos CSV, UDDF';
 
   @override
   String get transfer_section_importTitle => 'Importar arquivo';
@@ -41916,7 +42142,15 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody =>
-      'Este dispositivo não conseguiu decodificar os dados do computador de mergulho no arquivo, então esses mergulhos foram importados sem perfil de profundidade.';
+      'Este dispositivo não conseguiu decodificar os dados do computador de mergulho no arquivo, então esses mergulhos foram importados sem perfil de profundidade. Os dados foram mantidos: para adicionar os perfis, abra Configurações > Dados > Ferramentas de dados > Reanalisar mergulhos no Submersion em um celular ou computador.';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'Mais dados do computador de mergulho mantidos';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'Esses mergulhos foram importados com os perfis de profundidade do próprio MacDive. O arquivo também contém os dados do computador de mergulho, que este dispositivo não conseguiu decodificar e que podem trazer mais informações, como as trocas de gás. Os dados foram mantidos: para substituir os perfis do MacDive pelos do computador de mergulho, abra Configurações > Dados > Ferramentas de dados > Reanalisar mergulhos no Submersion em um celular ou computador.';
 
   @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
@@ -42205,10 +42439,6 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get universalImport_description_supportedFormats =>
       'Selecione um arquivo de registro de mergulho para importar. Os formatos suportados incluem CSV, UDDF, Subsurface XML e Garmin FIT, além dos bancos de dados de registro do MacDive, Diving Log, DiveMate e Shearwater Cloud.';
-
-  @override
-  String get universalImport_description_supportedFormatsWeb =>
-      'Selecione um arquivo de registro de mergulho para importar. Os formatos suportados incluem CSV, UDDF, Subsurface XML e Garmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -70382,6 +70612,75 @@ class AppLocalizationsPt extends AppLocalizations {
       'O modo de demonstração mantém o diário de exemplo separado dos seus dados, por isso nada pode ser importado, exportado, copiado ou sincronizado.';
 
   @override
+  String get viewOnly_title => 'Só ver';
+
+  @override
+  String get viewOnly_page_body =>
+      'Este navegador mostra o seu registo de mergulhos e não o pode alterar. Para editar aqui, esqueça este dispositivo nas Configurações e volte a ligá-lo.';
+
+  @override
+  String get viewOnly_refused =>
+      'Este navegador é só para ver. Nada foi alterado.';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return 'Última atualização: $time';
+  }
+
+  @override
+  String get viewOnly_bar_never => 'Ainda não atualizado';
+
+  @override
+  String get viewOnly_bar_updating => 'A atualizar';
+
+  @override
+  String get viewOnly_bar_behind => 'Não está totalmente atualizado';
+
+  @override
+  String get viewOnly_bar_refresh => 'Atualizar agora';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      'Algumas alterações dos seus outros dispositivos não puderam ser lidas e podem faltar no seu registo. A próxima atualização tenta de novo.';
+
+  @override
+  String get viewOnly_behind_newer =>
+      'O seu registo foi guardado por uma versão mais recente do Submersion. Recarregue esta página para obter a versão mais recente.';
+
+  @override
+  String get viewOnly_choice_question => 'O que pode este navegador fazer?';
+
+  @override
+  String get viewOnly_choice_edit => 'Ver e editar';
+
+  @override
+  String get viewOnly_choice_editDetail =>
+      'Adicione e altere mergulhos. São sincronizados com os seus outros dispositivos.';
+
+  @override
+  String get viewOnly_choice_viewDetail => 'Lê o seu registo. Nunca o altera.';
+
+  @override
+  String get viewOnly_useViewOnly => 'Usar só ver';
+
+  @override
+  String get viewOnly_cannotWrite =>
+      'Esta ligação pode ler os seus ficheiros, mas não alterá-los. Para só ver não é preciso mais nada.';
+
+  @override
+  String get viewOnly_noLogbook =>
+      'Ainda não há nenhum registo aqui, por isso não há nada para ver. Nada foi ligado.';
+
+  @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return '$deviceName moveu esta biblioteca para $destination, por isso os novos mergulhos podem já não chegar aqui. Para acompanhar a mudança, esqueça este dispositivo nas Configurações e ligue-o a $destination.';
+  }
+
+  @override
+  String get viewOnly_settings_note =>
+      'As unidades, o idioma e o tema aplicam-se só a este navegador. Todas as outras configurações seguem o seu registo.';
+
+  @override
   String get web_unavailable_title => 'Indisponível num navegador';
 
   @override
@@ -73846,6 +74145,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return 'Corrige: $fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return 'Adiciona: $fields';
   }
@@ -73967,6 +74271,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · catálogo de $date';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest =>
+      'Nenhuma correspondência exata. Modelos mais próximos:';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {
@@ -74575,6 +74883,10 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'Qualquer tipo';
+
+  @override
+  String get settings_conflict_field_affiliationNumbers =>
+      'Números de afiliação';
 
   @override
   String get settings_conflict_field_pricesAsOf => 'Preços em';

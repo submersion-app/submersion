@@ -64,15 +64,20 @@
 //
 // The floor moved 442 -> 540 with animal groups (#5692): v540 adds the
 // synced column species.is_group. The direction the floor cannot reach, an
-// older peer's edit of a group arriving here without the key, is the last
-// group below: the flag this device holds must survive it.
+// older peer's edit of a group arriving here without the key, is the second
+// to last group below: the flag this device holds must survive it.
+//
+// The floor moved 540 -> 590 with the numbers agencies give a dive center
+// (#5661): v590 adds the synced column dive_centers.affiliation_numbers. The
+// direction the floor cannot reach, an older peer's edit of a center
+// arriving here without the key, is the last group below.
 import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
-import 'package:submersion/core/database/database.dart' hide Trip;
+import 'package:submersion/core/database/database.dart' hide DiveCenter, Trip;
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/changeset_log/changeset_log_layout.dart';
 import 'package:submersion/core/services/sync/changeset_log/sync_manifest.dart';
@@ -81,6 +86,8 @@ import 'package:submersion/core/services/sync/hlc.dart';
 import 'package:submersion/core/services/sync/sync_clock.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
 import 'package:submersion/core/services/sync/sync_service.dart';
+import 'package:submersion/features/dive_centers/data/repositories/dive_center_repository.dart';
+import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/data/repositories/profile_series_repository.dart';
 import 'package:submersion/features/dive_log/domain/codecs/profile_sample.dart';
@@ -1515,6 +1522,70 @@ void main() {
       final after = await SyncDataSerializer().fetchRecord('species', group.id);
       expect(after!['commonName'], 'Lobsters');
       expect(after['isGroup'], isTrue);
+    });
+  });
+
+  group('v540 peer round-trip of a numbered dive center (#5661)', () {
+    late FakeCloudStorageProvider cloud;
+
+    setUp(() async {
+      await setUpTestDatabase();
+      cloud = FakeCloudStorageProvider();
+    });
+
+    tearDown(() {
+      DatabaseService.instance.resetForTesting();
+      SyncClock.instance.reset();
+    });
+
+    test('an old peer that edits a center leaves its numbers', () async {
+      final center = await DiveCenterRepository().createDiveCenter(
+        DiveCenter(
+          id: '',
+          name: 'Reef Divers',
+          affiliations: const ['SSI'],
+          affiliationNumbers: const {'SSI': '810100'},
+          createdAt: DateTime(2026),
+          updatedAt: DateTime(2026),
+        ),
+      );
+      final row = await SyncDataSerializer().fetchRecord(
+        'diveCenters',
+        center.id,
+      );
+      expect(row!['affiliationNumbers'], isNotNull, reason: 'precondition');
+      await SyncRepository().resetSyncState();
+
+      final peerRow = Map<String, dynamic>.from(row)
+        ..remove('affiliationNumbers')
+        ..['phone'] = '+599 717 2500'
+        ..['hlc'] = Hlc(
+          Hlc.parse(row['hlc'] as String).physicalTime + 60000,
+          0,
+          'peer-540',
+        ).toString();
+      final data = SyncData(diveCenters: [peerRow]);
+      final payload = SyncPayload(
+        version: syncFormatVersion,
+        exportedAt: 9000,
+        deviceId: 'peer-540',
+        checksum: sha256
+            .convert(utf8.encode(jsonEncode(data.toJson())))
+            .toString(),
+        data: data,
+        deletions: const {},
+      );
+      await seedPeerBaseFromPayload(cloud, 'peer-540', payload);
+      final result = await SyncService(
+        syncRepository: SyncRepository(),
+        serializer: SyncDataSerializer(),
+        cloudProvider: cloud,
+      ).performSync();
+      expect(result.status, isNot(SyncResultStatus.error));
+
+      final after = await DiveCenterRepository().getDiveCenterById(center.id);
+      expect(after!.phone, '+599 717 2500');
+      expect(after.affiliationNumbers, {'SSI': '810100'});
     });
   });
 }

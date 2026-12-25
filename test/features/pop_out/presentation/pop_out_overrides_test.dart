@@ -5,6 +5,7 @@ import 'package:submersion/core/services/log_file_service.dart';
 import 'package:submersion/core/services/window_fullscreen.dart';
 import 'package:submersion/features/dive_log/data/repositories/safety_findings_repository.dart';
 import 'package:submersion/features/dive_log/domain/entities/safety_finding.dart';
+import 'package:submersion/features/dive_log/presentation/chart_presets/chart_preset_providers.dart';
 import 'package:submersion/features/dive_log/presentation/providers/profile_analysis_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/safety_review_providers.dart';
 import 'package:submersion/features/pop_out/presentation/pop_out_overrides.dart';
@@ -88,6 +89,30 @@ void main() {
       expect(review, stored);
       expect(repo.saves, 0);
       expect(analysisReads, 0);
+    },
+  );
+
+  test(
+    'the pop-out lists chart presets but offers nothing that writes',
+    () async {
+      // Issue #5504: no "Save current view" and no "Manage presets" in a
+      // window that writes nothing.
+      SharedPreferences.setMockInitialValues({});
+      final prefs = await SharedPreferences.getInstance();
+      final container = ProviderContainer(
+        overrides: popOutProviderOverrides(
+          prefs: prefs,
+          logFileService: LogFileService(logDirectory: 'unused'),
+          channel: FakePopOutChannel(),
+          launch: launchOn('d1'),
+        ).cast(),
+      );
+      addTearDown(container.dispose);
+
+      expect(
+        container.read(chartPresetSurfaceProvider),
+        ChartPresetSurface.listOnly,
+      );
     },
   );
 

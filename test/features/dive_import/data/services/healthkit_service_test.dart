@@ -902,6 +902,40 @@ void main() {
         },
       );
 
+      test('converts joules and accepts large calories', () async {
+        stubStatus(true);
+        stubReads(
+          workouts: [
+            _workoutPoint(
+              uuid: 'dive-energy-joules',
+              startTime: DateTime(2024, 1, 15, 9),
+              endTime: DateTime(2024, 1, 15, 10),
+              activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+              totalEnergyBurned: 4184,
+              totalEnergyBurnedUnit: HealthDataUnit.JOULE,
+            ),
+            _workoutPoint(
+              uuid: 'dive-energy-large-calorie',
+              startTime: DateTime(2024, 1, 16, 9),
+              endTime: DateTime(2024, 1, 16, 10),
+              activityType: HealthWorkoutActivityType.UNDERWATER_DIVING,
+              totalEnergyBurned: 275,
+              totalEnergyBurnedUnit: HealthDataUnit.LARGE_CALORIE,
+            ),
+          ],
+        );
+
+        final result = await service.fetchDives(
+          startDate: DateTime(2024, 1, 1),
+          endDate: DateTime(2024, 1, 31),
+        );
+
+        expect(
+          result.map((dive) => dive.activeEnergyKcal),
+          containsAll(<double?>[1, 275]),
+        );
+      });
+
       test('merges temperature and heart rate onto depth samples', () async {
         final start = DateTime(2024, 1, 15, 9, 0);
         stubStatus(true);
@@ -1119,6 +1153,7 @@ HealthDataPoint _workoutPoint({
   required DateTime endTime,
   required HealthWorkoutActivityType activityType,
   int totalEnergyBurned = 0,
+  HealthDataUnit totalEnergyBurnedUnit = HealthDataUnit.KILOCALORIE,
   String sourceId = 'com.apple.health',
 }) {
   return HealthDataPoint(
@@ -1126,7 +1161,7 @@ HealthDataPoint _workoutPoint({
     value: WorkoutHealthValue(
       workoutActivityType: activityType,
       totalEnergyBurned: totalEnergyBurned,
-      totalEnergyBurnedUnit: HealthDataUnit.KILOCALORIE,
+      totalEnergyBurnedUnit: totalEnergyBurnedUnit,
       totalDistance: 0,
       totalDistanceUnit: HealthDataUnit.METER,
     ),

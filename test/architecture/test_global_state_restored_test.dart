@@ -27,6 +27,7 @@ import 'global_state_scanner.dart';
 /// * `QualityScanScheduler.enabled`, `SensorSummaryScheduler.enabled`,
 ///   `DerivedMetricsScheduler.enabled`, `debugCanShareFiles`, `GoogleFonts.config.allowRuntimeFetching` or
 ///   `DemoModeGate.instance.debugActive`,
+///   `ViewOnlyMode.instance.debugActive`,
 ///   `OnnxVisionEngine.debugLibraryLoadsOverride` or
 ///   `debugLinuxFfmpegProbeOverride`: call
 ///   `applyGlobalTestDefaults()` from
@@ -45,6 +46,8 @@ void main() {
   const allowed = <String, String>{
     // Where the defaults are written down. Every other file restores to them.
     'test/helpers/global_test_defaults.dart': 'defines the harness defaults',
+    'test/web/web_test_defaults.dart':
+        'defines the harness defaults of the browser suite',
     // The harness pins the forwarder once, for the life of the isolate. There
     // is no earlier value to put back: staying in place is what it is for.
     'test/helpers/late_bound_share_platform.dart':

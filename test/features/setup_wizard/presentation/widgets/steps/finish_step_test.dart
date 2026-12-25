@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/divers/data/repositories/diver_repository.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
@@ -11,6 +12,7 @@ import 'package:submersion/features/setup_wizard/domain/setup_wizard_models.dart
 import 'package:submersion/features/setup_wizard/presentation/providers/setup_wizard_providers.dart';
 import 'package:submersion/features/setup_wizard/presentation/widgets/steps/finish_step.dart';
 
+import '../../../../../helpers/global_test_defaults.dart';
 import '../../../../../helpers/test_app.dart';
 import '../../../../../helpers/test_database.dart';
 
@@ -256,5 +258,24 @@ void main() {
       find.widgetWithText(FilledButton, 'Get started'),
     );
     expect(button.onPressed, isNotNull);
+  });
+
+  // Issue #4165: importing changes the logbook.
+  testWidgets('a view-only browser is not offered an import', (tester) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          deviceCapabilitiesProvider.overrideWithValue(DeviceCapabilities.web),
+        ],
+        child: const FinishStep(mode: SetupWizardMode.firstRun),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byIcon(Icons.file_upload), findsNothing);
+    expect(find.byIcon(Icons.insights), findsOneWidget);
   });
 }

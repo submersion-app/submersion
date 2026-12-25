@@ -5,6 +5,7 @@ import 'package:submersion/core/database/tables/app_tables.dart';
 import 'package:submersion/core/database/tables/buddy_tables.dart';
 import 'package:submersion/core/database/tables/certification_currency_tables.dart';
 import 'package:submersion/core/database/tables/change_log_tables.dart';
+import 'package:submersion/core/database/tables/chart_preset_tables.dart';
 import 'package:submersion/core/database/tables/cylinder_tables.dart';
 import 'package:submersion/core/database/tables/dive_computer_connection_tables.dart';
 import 'package:submersion/core/database/tables/dive_lab_tables.dart';
@@ -60,6 +61,7 @@ import 'package:submersion/core/database/migrations/app_database_migrations.dart
 export 'package:submersion/core/database/tables/app_tables.dart';
 export 'package:submersion/core/database/tables/buddy_tables.dart';
 export 'package:submersion/core/database/tables/certification_currency_tables.dart';
+export 'package:submersion/core/database/tables/chart_preset_tables.dart';
 export 'package:submersion/core/database/tables/cylinder_tables.dart';
 export 'package:submersion/core/database/tables/dive_health_tables.dart';
 export 'package:submersion/core/database/tables/dive_energy_tables.dart';
@@ -248,6 +250,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     RuleRunChanges,
     // Training courses (v1.5)
     Courses,
+    // Everyone who taught a course (v610, issue #5728)
+    CourseInstructors,
     // Course requirement tracker (v121)
     CourseRequirements,
     CourseRequirementDives,
@@ -347,6 +351,8 @@ String legacyDataSourceId(String diveId) => '$kLegacyDataSourceIdPrefix$diveId';
     TripCylinderEvents,
     // Saved Connections maps (v235, issue #2322)
     ConnectionMaps,
+    // Named dive profile chart presets (v620, issue #5504)
+    ChartPresets,
     // Gear packed for a trip (v248, issue #2338)
     TripEquipment,
     // Download connections per dive computer (v279, issue #3106)
@@ -398,7 +404,7 @@ class AppDatabase extends _$AppDatabase {
 
   /// The current schema version as a static constant so that pre-open checks
   /// (e.g. version-mismatch guard) can reference it without an instance.
-  static const int currentSchemaVersion = 543;
+  static const int currentSchemaVersion = 642;
 
   /// The oldest schema whose reader can apply this build's sync payloads
   /// without loss or misinterpretation (the compatibility floor).
@@ -649,7 +655,17 @@ class AppDatabase extends _$AppDatabase {
   /// are held until they update. Their own payloads still arrive here and
   /// decode cleanly: a missing flag keeps this device's, or is false for an
   /// entry new here.
-  static const int minimumCompatibleSchemaVersion = 540;
+  ///
+  /// Raised 540 -> 590 by the numbers agencies give a dive center (#5661):
+  /// v590 adds the synced column dive_centers.affiliation_numbers, where
+  /// null is no numbers. A peer below 590 drops them. Once that peer
+  /// upgrades, the column is null there, and its next edit of the center
+  /// publishes an explicit null, which the merge applies as a real value
+  /// (only an omitted key is refilled from the local row), erasing the
+  /// numbers on every device. Peers below 590 are held until they update.
+  /// Their own payloads still arrive here and decode cleanly: a missing key
+  /// keeps this device's numbers, or is none for a center new here.
+  static const int minimumCompatibleSchemaVersion = 590;
 
   /// Every schema version that has a migration block in onUpgrade.
   /// Used to calculate progress step counts. When adding a new migration,
@@ -2282,11 +2298,32 @@ class AppDatabase extends _$AppDatabase {
     // synced column, and the floor moves to it. Numbered 540: main is at 533,
     // and open PRs it has passed will take the numbers before it.
     540,
-    // v543: local active-energy candidates and HealthKit export receipts.
-    // v541 and v542 are the first two slots for the related course and
-    // HealthKit PRs. This PR is the third in that coordinated order. These
-    // tables are local-only, so the compatibility floor remains 540.
-    543,
+    // v570: dive_centers.opening_hours (issue #4667). A nullable column an
+    // older peer omits, no backfill; the floor does not move. Renumbered
+    // from 474 as main passed it, last by #6110; numbered 570: main holds
+    // 540, and open PRs have taken the numbers up to 560.
+    570,
+    // v590: dive_centers.affiliation_numbers (issue #5661). A synced column,
+    // and the floor moves to it. Renumbered from 550 when #6087 passed it;
+    // numbered 590: main is at 570, and open PRs claim up to 580.
+    590,
+    // v610: course_instructors, everyone who taught a course (issue #5728).
+    // A new synced table, seeded from each course's single instructor; the
+    // floor does not move. Renumbered from 476, 478, 540 and then 580 as
+    // main passed them (#6070, #6077, #6111, #6102): a database past a rung
+    // never runs it. Numbered 610: main holds 590, and an open PR claims 600.
+    610,
+    // v620: chart_presets, a diver's named dive profile chart presets
+    // (issue #5504). A new synced table; the floor does not move.
+    // Renumbered from 477, 494, 560 and then 600 as main passed them
+    // (#5959, #5913, #6087, #6118); numbered 620: main holds 610, and no
+    // open work claims a number above it.
+    620,
+    // v642: local active-energy candidates and HealthKit export receipts.
+    // Eric's course PR and #6045's HealthKit PR use v640 and v641. This PR
+    // takes the third free slot. These tables are local-only, so the
+    // compatibility floor remains 590.
+    642,
   ];
 
   /// Returns the number of migration steps that will execute when upgrading

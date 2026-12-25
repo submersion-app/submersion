@@ -6767,6 +6767,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String courses_card_instructorMore(Object name, int count) {
+    return 'المدرب: $name +$count';
+  }
+
+  @override
   String courses_card_started(Object date) {
     return 'بدأت في $date';
   }
@@ -6831,6 +6836,27 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get courses_field_instructorNumber => 'رقم المدرب';
+
+  @override
+  String get courses_section_instructors => 'المدربون';
+
+  @override
+  String get courses_action_addInstructor => 'إضافة مدرب';
+
+  @override
+  String get courses_action_removeInstructor => 'إزالة المدرب';
+
+  @override
+  String get courses_field_instructorRole => 'الدور';
+
+  @override
+  String get courses_instructorRole_instructor => 'المدرب';
+
+  @override
+  String get courses_instructorRole_assistantInstructor => 'مساعد مدرب';
+
+  @override
+  String get courses_instructorRole_diveMaster => 'دايف ماستر';
 
   @override
   String get courses_field_linkCertificationsHint =>
@@ -7581,6 +7607,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveCenters_action_addCenter => 'إضافة مركز';
 
   @override
+  String get diveCenters_action_moreAgencies => 'وكالات أخرى';
+
+  @override
   String get diveCenters_action_clearRating => 'مسح';
 
   @override
@@ -7734,6 +7763,11 @@ class AppLocalizationsAr extends AppLocalizations {
   String get diveCenters_field_longitude => 'خط الطول';
 
   @override
+  String diveCenters_field_affiliationNumber(String agency) {
+    return 'رقم المركز لدى $agency';
+  }
+
+  @override
   String get diveCenters_field_nameRequired => 'الاسم *';
 
   @override
@@ -7837,6 +7871,54 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveCenters_import_searchTitle => 'البحث عن مراكز الغوص';
+
+  @override
+  String get diveCenters_search_title => 'البحث عن التفاصيل';
+
+  @override
+  String get diveCenters_search_field => 'الاسم والمدينة';
+
+  @override
+  String get diveCenters_search_submit => 'بحث';
+
+  @override
+  String get diveCenters_search_searching => 'جارٍ البحث في OpenStreetMap';
+
+  @override
+  String get diveCenters_search_diveBusinesses => 'مراكز ومتاجر الغوص';
+
+  @override
+  String get diveCenters_search_otherPlaces => 'أماكن أخرى';
+
+  @override
+  String get diveCenters_search_noMatches => 'لا توجد نتائج مطابقة';
+
+  @override
+  String get diveCenters_search_noMatchesHint =>
+      'أضف مدينة أو جرّب اسمًا أقصر.';
+
+  @override
+  String get diveCenters_search_failed => 'تعذر الوصول إلى OpenStreetMap';
+
+  @override
+  String diveCenters_search_filled(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'تم ملء $count تفصيل',
+      many: 'تم ملء $count تفصيلًا',
+      few: 'تم ملء $count تفاصيل',
+      two: 'تم ملء تفصيلين',
+      one: 'تم ملء تفصيل واحد',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diveCenters_search_nothingToFill => 'لا يوجد جديد لملئه';
+
+  @override
+  String get diveCenters_search_undo => 'تراجع';
 
   @override
   String get diveCenters_label_alreadyImported => 'مستورد بالفعل';
@@ -7996,6 +8078,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get diveCenters_section_contact => 'الاتصال';
+
+  @override
+  String get diveCenters_section_openingHours => 'ساعات العمل';
 
   @override
   String get diveCenters_section_fillHours => 'ساعات التعبئة';
@@ -27650,11 +27735,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settings_appearance_metric_photoMarkers => 'علامات الصور';
 
   @override
-  String settings_appearance_metricsEnabledCount(int count, int total) {
-    return '$count من $total مفعّل';
-  }
-
-  @override
   String get settings_appearance_pressureThresholdMarkers =>
       'علامات عتبة الضغط';
 
@@ -27698,8 +27778,160 @@ class AppLocalizationsAr extends AppLocalizations {
       'مقاييس تخفيف الضغط';
 
   @override
-  String get settings_appearance_subsection_defaultVisibleMetrics =>
-      'المقاييس المرئية الافتراضية';
+  String get settings_chartPresets_title => 'إعدادات الرسم البياني المسبقة';
+
+  @override
+  String get settings_chartPresets_countNone => 'الافتراضي فقط';
+
+  @override
+  String settings_chartPresets_countSubtitle(int count) {
+    return 'الافتراضي و$count أخرى';
+  }
+
+  @override
+  String get settings_chartPresets_help =>
+      'يُفتح الغوص بأول إعداد مسبق أدناه تنطبق قاعدته عليه. اسحب لتغيير الترتيب.';
+
+  @override
+  String get settings_chartPresets_helpViewOnly =>
+      'يُفتح الغوص بأول إعداد مسبق أدناه تنطبق قاعدته عليه.';
+
+  @override
+  String get settings_chartPresets_defaultName => 'الافتراضي';
+
+  @override
+  String get settings_chartPresets_defaultSubtitle =>
+      'يُستخدم عندما لا تنطبق أي قاعدة';
+
+  @override
+  String get settings_chartPresets_add => 'إضافة إعداد مسبق';
+
+  @override
+  String get settings_chartPresets_addDialog_title => 'إعداد مسبق جديد';
+
+  @override
+  String get settings_chartPresets_nameLabel => 'الاسم';
+
+  @override
+  String get settings_chartPresets_nameRequired => 'أدخل اسمًا';
+
+  @override
+  String get settings_chartPresets_editTooltip => 'تعديل الإعداد المسبق';
+
+  @override
+  String get settings_chartPresets_deleteTooltip => 'حذف الإعداد المسبق';
+
+  @override
+  String settings_chartPresets_dragHandle(String name) {
+    return 'إعادة ترتيب $name';
+  }
+
+  @override
+  String settings_chartPresets_deleted(String name) {
+    return 'تم حذف $name';
+  }
+
+  @override
+  String settings_chartPresets_shownCount(int count) {
+    return 'المعروض: $count';
+  }
+
+  @override
+  String get settings_chartPresets_listSeparator => '، ';
+
+  @override
+  String get settings_chartPresets_rule_byHand => 'يُختار يدويًا';
+
+  @override
+  String get settings_chartPresets_rule_unreadable => 'قاعدة من إصدار أحدث';
+
+  @override
+  String get settings_chartPresets_mode_oc => 'OC';
+
+  @override
+  String get settings_chartPresets_mode_ccr => 'CCR';
+
+  @override
+  String get settings_chartPresets_mode_scr => 'SCR';
+
+  @override
+  String get settings_chartPresets_mode_gauge => 'مقياس';
+
+  @override
+  String get settings_chartPresets_condition_any => 'أي';
+
+  @override
+  String get settings_chartPresets_helium_with => 'مع هيليوم';
+
+  @override
+  String get settings_chartPresets_helium_without => 'بدون هيليوم';
+
+  @override
+  String get settings_chartPresets_deco_deco => 'غوصات تخفيف الضغط';
+
+  @override
+  String get settings_chartPresets_deco_noDeco => 'غوصات بدون تخفيف ضغط';
+
+  @override
+  String get settings_chartPresets_editor_useAutomatically =>
+      'الاستخدام تلقائيًا';
+
+  @override
+  String get settings_chartPresets_editor_helium => 'الهيليوم';
+
+  @override
+  String get settings_chartPresets_editor_deco => 'تخفيف الضغط';
+
+  @override
+  String get settings_chartPresets_editor_ruleNone =>
+      'يُستخدم فقط عندما تختاره في رسم بياني.';
+
+  @override
+  String settings_chartPresets_editor_ruleSentence(String conditions) {
+    return 'يُفتح مع الغوصات المطابقة: $conditions.';
+  }
+
+  @override
+  String get settings_chartPresets_editor_ruleUnreadableNotice =>
+      'تم ضبط هذه القاعدة في إصدار أحدث من Submersion ولا يمكن عرضها هنا. ضبط قاعدة هنا يستبدلها.';
+
+  @override
+  String get settings_chartPresets_editor_duplicate => 'تكرار';
+
+  @override
+  String settings_chartPresets_editor_copyName(String name) {
+    return 'نسخة من $name';
+  }
+
+  @override
+  String get settings_chartPresets_editor_group_markers => 'العلامات والمحور';
+
+  @override
+  String get settings_chartPresets_editor_notFound =>
+      'هذا الإعداد المسبق لم يعد موجودًا.';
+
+  @override
+  String get settings_chartPresets_chart_edited => 'معدَّل';
+
+  @override
+  String get settings_chartPresets_chart_rowTooltip =>
+      'إعداد الرسم البياني المسبق';
+
+  @override
+  String get settings_chartPresets_chart_choosing =>
+      'جارٍ اختيار الإعداد المسبق';
+
+  @override
+  String get settings_chartPresets_chart_saveCurrentView => 'حفظ العرض الحالي';
+
+  @override
+  String get settings_chartPresets_chart_manage => 'إدارة الإعدادات المسبقة';
+
+  @override
+  String get settings_chartPresets_chart_saveAsNew => 'كإعداد مسبق جديد';
+
+  @override
+  String get settings_chartPresets_chart_saveReplace => 'استبدال إعداد مسبق';
 
   @override
   String get settings_appearance_metricColors => 'ألوان المقاييس';
@@ -39520,6 +39752,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get importWizard_photos_skip => 'تخطي الصور';
 
   @override
+  String get importWizard_photos_browserUnsupported =>
+      'لا يستطيع المتصفح قراءة مجلد صور على قرصك. لتضمين الصور، شغّل هذا الاستيراد في تطبيق Submersion على جهاز كمبيوتر. تُستورد الغطسات والمواقع بشكل طبيعي.';
+
+  @override
   String get importWizard_photos_mobileUnsupported =>
       'يتطلب استيراد الصور مجلدًا على قرص هذا الجهاز. شغّل هذا الاستيراد على جهاز كمبيوتر لتضمينها. تُستورد الغطسات والمواقع بشكل طبيعي.';
 
@@ -40528,10 +40764,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'يكتشف \"استيراد البيانات\" تلقائيًا صيغة الملف والتطبيق المصدر. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT، إضافة إلى قواعد بيانات السجلات من MacDive وDiving Log وDiveMate وShearwater Cloud.';
 
   @override
-  String get transfer_import_aboutContentWeb =>
-      'يكتشف \"استيراد البيانات\" تلقائيًا صيغة الملف والتطبيق المصدر. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT.';
-
-  @override
   String get transfer_import_aboutTitle => 'حول الاستيراد';
 
   @override
@@ -40541,10 +40773,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get transfer_import_fileImportSubtitle =>
       'CSV وUDDF وSubsurface XML وGarmin FIT وسجلات MacDive وDiving Log وDiveMate وShearwater Cloud';
-
-  @override
-  String get transfer_import_fileImportSubtitleWeb =>
-      'CSV وUDDF وSubsurface XML وGarmin FIT';
 
   @override
   String get transfer_import_fileImportTitle => 'استيراد البيانات';
@@ -40640,9 +40868,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get transfer_section_importSubtitle =>
       'CSV وUDDF وسجلات من تطبيقات أخرى';
-
-  @override
-  String get transfer_section_importSubtitleWeb => 'ملفات CSV، UDDF';
 
   @override
   String get transfer_section_importTitle => 'استيراد ملف';
@@ -42626,7 +42851,15 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get universalImport_summary_noticeProfileUndecodableOnPlatformBody =>
-      'تعذّر على هذا الجهاز فك ترميز بيانات حاسوب الغوص في الملف، لذا تم استيراد هذه الغطسات بدون ملفات العمق.';
+      'تعذّر على هذا الجهاز فك ترميز بيانات حاسوب الغوص في الملف، لذا تم استيراد هذه الغطسات بدون ملفات العمق. تم الاحتفاظ بالبيانات: لإضافة ملفات العمق، افتح الإعدادات > البيانات > أدوات البيانات > إعادة تحليل الغطسات في Submersion على هاتف أو حاسوب.';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptTitle =>
+      'تم الاحتفاظ ببيانات إضافية من حاسوب الغوص';
+
+  @override
+  String get universalImport_summary_noticeMacdiveLogKeptBody =>
+      'تم استيراد هذه الغطسات بملفات العمق الخاصة بـ MacDive. يحتوي الملف أيضًا على بيانات حاسوب الغوص الخاصة بها، والتي تعذّر على هذا الجهاز فك ترميزها وقد تتضمن معلومات أكثر، مثل تبديلات الغاز. تم الاحتفاظ بالبيانات: لاستبدال ملفات العمق الخاصة بـ MacDive بملفات حاسوب الغوص، افتح الإعدادات > البيانات > أدوات البيانات > إعادة تحليل الغطسات في Submersion على هاتف أو حاسوب.';
 
   @override
   String get universalImport_summary_noticeColumnsNotImportedTitle =>
@@ -42953,10 +43186,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get universalImport_description_supportedFormats =>
       'اختر ملف سجل غوص للاستيراد. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT، إضافة إلى قواعد بيانات السجلات من MacDive وDiving Log وDiveMate وShearwater Cloud.';
-
-  @override
-  String get universalImport_description_supportedFormatsWeb =>
-      'اختر ملف سجل غوص للاستيراد. تشمل الصيغ المدعومة CSV وUDDF وSubsurface XML وGarmin FIT.';
 
   @override
   String get universalImport_error_unsupportedFormat =>
@@ -71620,6 +71849,74 @@ class AppLocalizationsAr extends AppLocalizations {
       'يُبقي الوضع التجريبي السجل التجريبي منفصلًا عن بياناتك، لذا لا يمكن استيراد أي شيء أو تصديره أو نسخه احتياطيًا أو مزامنته.';
 
   @override
+  String get viewOnly_title => 'للعرض فقط';
+
+  @override
+  String get viewOnly_page_body =>
+      'يعرض هذا المتصفح سجل غوصك ولا يمكنه تغييره. للتعديل هنا، انسَ هذا الجهاز من الإعدادات ثم أعد ربطه.';
+
+  @override
+  String get viewOnly_refused => 'هذا المتصفح للعرض فقط. لم يتغير شيء.';
+
+  @override
+  String viewOnly_bar_lastUpdated(String time) {
+    return 'آخر تحديث: $time';
+  }
+
+  @override
+  String get viewOnly_bar_never => 'لم يُحدَّث بعد';
+
+  @override
+  String get viewOnly_bar_updating => 'جارٍ التحديث';
+
+  @override
+  String get viewOnly_bar_behind => 'ليس محدَّثًا بالكامل';
+
+  @override
+  String get viewOnly_bar_refresh => 'التحديث الآن';
+
+  @override
+  String get viewOnly_behind_incomplete =>
+      'تعذّرت قراءة بعض التغييرات من أجهزتك الأخرى، وقد تكون ناقصة في سجلك. سيحاول التحديث التالي مرة أخرى.';
+
+  @override
+  String get viewOnly_behind_newer =>
+      'حُفظ سجلك بإصدار أحدث من Submersion. أعد تحميل هذه الصفحة للحصول على أحدث إصدار.';
+
+  @override
+  String get viewOnly_choice_question => 'ماذا يمكن لهذا المتصفح أن يفعل؟';
+
+  @override
+  String get viewOnly_choice_edit => 'العرض والتعديل';
+
+  @override
+  String get viewOnly_choice_editDetail =>
+      'أضف الغوصات وغيّرها. تتم مزامنتها مع أجهزتك الأخرى.';
+
+  @override
+  String get viewOnly_choice_viewDetail => 'يقرأ سجلك. لا يغيّره أبدًا.';
+
+  @override
+  String get viewOnly_useViewOnly => 'استخدام العرض فقط';
+
+  @override
+  String get viewOnly_cannotWrite =>
+      'يمكن لهذا الاتصال قراءة ملفاتك دون تغييرها. لا يحتاج العرض إلى أكثر من ذلك.';
+
+  @override
+  String get viewOnly_noLogbook =>
+      'لا يوجد سجل هنا بعد، فلا شيء لعرضه. لم يُربط أي شيء.';
+
+  @override
+  String viewOnly_moved(String deviceName, String destination) {
+    return 'قام $deviceName بنقل هذه المكتبة إلى $destination، لذا قد لا تصل الغوصات الجديدة إلى هنا بعد الآن. لمتابعة النقل، انسَ هذا الجهاز من الإعدادات ثم اربطه بـ $destination.';
+  }
+
+  @override
+  String get viewOnly_settings_note =>
+      'تنطبق الوحدات واللغة والمظهر على هذا المتصفح فقط. تتبع كل الإعدادات الأخرى سجلك.';
+
+  @override
   String get web_unavailable_title => 'غير متاح في المتصفح';
 
   @override
@@ -75120,6 +75417,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String equipment_catalogueReview_corrects(String fields) {
+    return 'يصحح: $fields';
+  }
+
+  @override
   String equipment_catalogueReview_adds(String fields) {
     return 'يضيف: $fields';
   }
@@ -75249,6 +75551,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String equipment_catalogueBrowser_header(String models, String date) {
     return '$models · كتالوج $date';
   }
+
+  @override
+  String get equipment_catalogueBrowser_closest =>
+      'لا يوجد تطابق تام. أقرب الطرازات:';
 
   @override
   String equipment_catalogueBrowser_noMatch(String type) {
@@ -75850,6 +76156,9 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipment_typePicker_anyType => 'أي نوع';
+
+  @override
+  String get settings_conflict_field_affiliationNumbers => 'أرقام الانتماءات';
 
   @override
   String get settings_conflict_field_pricesAsOf => 'الأسعار بتاريخ';

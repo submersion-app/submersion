@@ -48,6 +48,43 @@ The connect flow, the credential stores, the CORS diagnoser and the rest
 of the browser-only code live under `lib/core/platform/web/` and the
 `web/` subfolders of the settings feature.
 
+## View only
+
+A browser connected as **View only** shows the logbook and never changes it
+(issue #4165). `ViewOnlyMode` (`lib/core/view_only/`) is one flag, kept per
+browser, that three locks read, each on its own:
+
+- **The screens.** `lib/core/router/view_only_routes.dart` lists the routes
+  that only change the logbook; they open a page that says so. A control
+  that changes it asks `offersLogbookChanges` where it is built, and a
+  settings row that belongs to the library goes inside `ViewOnlyLock`.
+- **The database.** `ViewOnlyWriteGuard` refuses every write to a library
+  table, except inside `trustedWrites`: a sync applying what it read, a
+  computed result, the rows a sign-in needs. A refusal that a reader caused
+  shows a short message.
+- **The store.** The cloud store classes refuse to upload, delete or create.
+
+Units, language and theme are the browser's own: `ViewOnlySettingsOverlay`
+lays them over the library's settings in memory and never writes the row.
+
+A new page or control needs nothing to be safe, since the database refuses
+it, but it should not be offered: add the route, or ask
+`offersLogbookChanges`. `test/shared/view_only/` opens every page behind the
+real lock and fails on a page that tries to write, and on a settings page
+whose controls answer when they should not.
+
+## Google's sign-in script
+
+Only a Google Drive user's browser contacts Google. `google_sign_in_web`
+loads Google's script in its constructor, which Flutter's plugin
+registration runs before `main()`, so `packages/submersion_google_sign_in_web`
+registers in its place and creates the real plugin on first use: when a
+library lists a Google Drive account and the app checks its sign-in, when
+someone chooses Google Drive, or when the client id dialog opens. The
+registration depends on the app naming that package in `pubspec.yaml`
+itself; the browser smoke fails if a page without Drive contacts
+`accounts.google.com`.
+
 ## The two workers
 
 Two scripts under `web/` run beside the app, compiled apart from Flutter
@@ -160,6 +197,17 @@ host names only, and `test/architecture/hosted_web_site_literals_test.dart`
 keeps full `https://` addresses out of `lib/` so the staging script's
 origin check stays meaningful.
 
+## The container image
+
+Each stable release is also published as
+`ghcr.io/submersion-app/submersion-web` (issue #4164):
+`publish-web-image.yml`, called beside the deploy by `promote.yml` and
+`release.yml`, builds it from the release's `Web.zip`, never from a rebuild.
+`scripts/web/web_image_tags.py` chooses the tags and
+`scripts/web/build_web_image.sh` starts and checks the image before it
+pushes. Setup and publishing by hand:
+[Submersion's Own Web Site](web-site-setup.md#the-container-image).
+
 ## Storage
 
 The database is drift's `WasmDatabase` over `sqlite3.wasm`. Drift probes
@@ -250,8 +298,8 @@ loading every file loses its connection after about nine suites,
 serially too, while each directory passes on its own. Without
 `--allow-skips` it fails on any skipped test.
 
-The tests under `test/web/sync/` that talk to a store skip, saying so,
-without the `MINIO_*` defines. To run them locally against MinIO:
+The tests under `test/web/sync/` and `test/web/view_only/` that talk to a
+store skip, saying so, without the `MINIO_*` defines. To run them locally against MinIO:
 
 ```bash
 docker run -d --name minio -p 9000:9000 \
@@ -265,6 +313,9 @@ docker run -d --name minio-nocors -p 9001:9000 \
 AWS_ACCESS_KEY_ID=minioadmin AWS_SECRET_ACCESS_KEY=minioadmin \
   AWS_DEFAULT_REGION=us-east-1 \
   aws --endpoint-url http://localhost:9000 s3 mb s3://submersion-test
+MINIO_ROOT_USER=minioadmin MINIO_ROOT_PASSWORD=minioadmin \
+  scripts/web/create_read_only_key.sh minio submersion-test \
+  submersion-reader submersion-reader
 ```
 
 Seed the library the round trip pulls (two divers, a site, a buddy, five
@@ -282,18 +333,21 @@ scripts/web/test_web.sh \
   --dart-define=MINIO_NOCORS_ENDPOINT=http://localhost:9001 \
   --dart-define=MINIO_BUCKET=submersion-test \
   --dart-define=MINIO_ACCESS_KEY=minioadmin \
-  --dart-define=MINIO_SECRET_KEY=minioadmin
+  --dart-define=MINIO_SECRET_KEY=minioadmin \
+  --dart-define=MINIO_READ_ACCESS_KEY=submersion-reader \
+  --dart-define=MINIO_READ_SECRET_KEY=submersion-reader
 ```
 
 The seeder is a Flutter test run as a tool, like `tool/demo_data/`,
 because the sync stack needs the Flutter binding.
 
 The browser smoke (`scripts/web/smoke_test.py`) drives Firefox and WebKit
-with Playwright through two first runs against a served
+with Playwright through three first runs against a served
 bundle: one with no store (the connect step's offer, a name, the remaining
 steps, and the first write landing on the dashboard, which is the commit
-drift 2.34.3 hung on the locked OPFS mode), and one that connects to the
-same store, downloads the seeded library, edits a dive and publishes:
+drift 2.34.3 hung on the locked OPFS mode), one that connects to the
+same store, downloads the seeded library, edits a dive and publishes, and
+one that connects view only with a key that can only read:
 
 ```bash
 python3 -m pip install -r scripts/web/requirements-smoke.txt
@@ -301,12 +355,15 @@ python3 -m playwright install --with-deps chromium firefox webkit
 python3 scripts/web/serve_bundle.py --dir build/web --port 8080 &
 MINIO_ENDPOINT=http://localhost:9000 MINIO_BUCKET=submersion-test \
 MINIO_ACCESS_KEY=minioadmin MINIO_SECRET_KEY=minioadmin \
+MINIO_READ_ACCESS_KEY=submersion-reader \
+MINIO_READ_SECRET_KEY=submersion-reader \
 python3 -m pytest scripts/web/smoke_test.py -v
 ```
 
 It opens the page with `?a11y=1`, which the web bootstrap reads to keep
 Flutter's semantics tree on from the first frame; Playwright finds every
-tile, field and button through that tree.
+tile, field and button through that tree. Every page it opens also fails
+if it contacted Google's sign-in.
 
 Chromium is left out unless `SMOKE_BROWSERS` names it
 (`SMOKE_BROWSERS=chromium,firefox,webkit`). CI's runners give it only
@@ -317,9 +374,10 @@ changing how the web app uses its database.
 
 ## CI
 
-- `web-build` runs `scripts/web/build_web.sh`, builds the bundle's Dockerfile
-  once so it cannot rot (never pushed) and uploads `build/web` as the
-  `web-bundle` artifact.
+- `web-build` runs `scripts/web/build_web.sh`, builds the container image
+  from it with `scripts/web/build_web_image.sh` (both machine types, started
+  and checked, never pushed) and uploads `build/web` as the `web-bundle`
+  artifact.
 - `web-tests` starts two MinIO containers (one admitting every origin, one
   admitting only another site, which proves the CORS diagnoser's failure
   shape in a real browser), seeds the library and runs the browser suite,

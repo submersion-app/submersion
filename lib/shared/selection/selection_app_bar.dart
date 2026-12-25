@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/log_failure.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/selection/selection_controller.dart';
@@ -84,6 +85,8 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
   final bool hasUnloadedRows;
 
   /// Surface-specific extras: merge, export, bulk edit, and so on.
+  ///
+  /// See [_offered] for the ones the bar shows.
   final List<BulkAction> actions;
 
   final SelectionBarShell shell;
@@ -131,8 +134,17 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.hasUnloadedRows = false,
   });
 
+  /// The extras to show: a view-only browser offers only the ones that change
+  /// nothing (issue #4165).
+  List<BulkAction> get _offered => offersLogbookChanges
+      ? actions
+      : [
+          for (final action in actions)
+            if (!action.changesData) action,
+        ];
+
   /// Whether this surface offers a delete at all.
-  bool get _hasDelete => onDelete != null;
+  bool get _hasDelete => onDelete != null && offersLogbookChanges;
 
   @override
   Size get preferredSize => const Size.fromHeight(kToolbarHeight);
@@ -215,7 +227,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
   /// a soft claim: when even zero extras leave it less room, it is the title
   /// that shrinks (ellipsized on one line), never a control.
   int _inlineCountFor(BuildContext context, double width, int count) {
-    final requested = math.min(maxInlineActions, actions.length);
+    final requested = math.min(maxInlineActions, _offered.length);
     if (!width.isFinite || requested <= 0) return math.max(requested, 0);
 
     final chrome = switch (shell) {
@@ -245,7 +257,7 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
         _baselineControlCount * _controlWidth;
     final slots = math.max(0, (room / _controlWidth).floor());
 
-    final menuShownAnyway = _hasDelete || actions.length > requested;
+    final menuShownAnyway = _hasDelete || _offered.length > requested;
     if (requested + (menuShownAnyway ? 1 : 0) <= slots) return requested;
     // Something overflows, so the menu button takes one of the slots.
     return (slots - 1).clamp(0, requested);
@@ -367,8 +379,8 @@ class SelectionAppBar extends StatelessWidget implements PreferredSizeWidget {
         selectableIds.isNotEmpty;
     bool enabledFor(BulkAction action) =>
         settled && action.isEnabledForSelection(count, checkedIds);
-    final inline = actions.take(inlineCount).toList();
-    final overflow = actions.skip(inlineCount).toList();
+    final inline = _offered.take(inlineCount).toList();
+    final overflow = _offered.skip(inlineCount).toList();
 
     return [
       IconButton(

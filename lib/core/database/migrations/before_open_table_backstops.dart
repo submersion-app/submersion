@@ -153,6 +153,10 @@ extension TableBackstopsFromV217 on AppDatabase {
     // idempotent, issue #5887).
     await _assertMediaDiverDismissalVideoPosition();
 
+    // v620 backstop: named dive profile chart presets (synced, idempotent,
+    // issue #5504).
+    await _assertChartPresetSchema();
+
     // v336 backstop: trip_checklists and the checklist_id backfill+drop of
     // trip_id on trip_checklist_sections/trip_checklist_items (idempotent;
     // issue #3356).
@@ -164,7 +168,7 @@ extension TableBackstopsFromV217 on AppDatabase {
     // v354 backstop: the dive_health_records table (issue #637; idempotent).
     await _assertDiveHealthRecordsTable();
 
-    // v543 backstop: active-energy candidates and HealthKit export receipts.
+    // v642 backstop: active-energy candidates and HealthKit export receipts.
     await _assertDiveEnergyTables();
 
     // v345 backstop: twin set pairings and their two columns (issue #4242;
