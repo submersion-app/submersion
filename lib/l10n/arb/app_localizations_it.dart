@@ -77495,4 +77495,14 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get voiceActions_upgradePending =>
       'Apri Submersion una volta per completare l\'aggiornamento, poi chiedi di nuovo.';
+
+  @override
+  String plannerCanvas_setpointFlag(String setpoint) {
+    return 'SP $setpoint';
+  }
+
+  @override
+  String divePlanner_segmentList_setpointChange(String setpoint) {
+    return 'Cambio setpoint a $setpoint bar';
+  }
 }

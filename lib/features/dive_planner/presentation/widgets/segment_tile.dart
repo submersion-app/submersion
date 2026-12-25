@@ -6,6 +6,7 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_segment.da
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
+import 'package:submersion/features/planner/presentation/widgets/setpoint_label.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -32,6 +33,10 @@ class SegmentTile extends StatelessWidget {
   /// its time, read as the bottom with the descent included (#5183).
   final bool bottomWithDescent;
   final bool switchedGas;
+
+  /// The setpoints the loop changes to on this leg, in order (#6017), null
+  /// when it keeps the one before.
+  final List<double>? setpointChange;
   final UnitFormatter units;
   final int index;
   final bool selected;
@@ -56,6 +61,7 @@ class SegmentTile extends StatelessWidget {
     required this.flownSeconds,
     this.bottomWithDescent = false,
     required this.switchedGas,
+    this.setpointChange,
     required this.units,
     required this.index,
     required this.selected,
@@ -165,7 +171,11 @@ class SegmentTile extends StatelessWidget {
     final duration = segment
         .copyWith(durationSeconds: flownSeconds)
         .durationFormatted;
-    return '$duration • $rt • $gas';
+    final setpoint = [
+      for (final bar in setpointChange ?? const <double>[])
+        ' • ${l10n.divePlanner_segmentList_setpointChange(formatSetpoint(bar))}',
+    ].join();
+    return '$duration • $rt • $gas$setpoint';
   }
 
   /// Format the leg description with proper unit settings.

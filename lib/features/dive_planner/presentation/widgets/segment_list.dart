@@ -19,6 +19,7 @@ import 'package:submersion/features/planner/domain/services/dive_plan_state_mapp
 import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart'
     show OverheadRouteTimes, overheadReturnMarkerId;
+import 'package:submersion/features/planner/domain/services/plan_setpoint_changes.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
@@ -172,6 +173,21 @@ class SegmentList extends ConsumerWidget {
       printedMinutes[leg.segment.id] = previousMinutes;
     }
     int runtimeMinutesFor(String segmentId) => printedMinutes[segmentId]!;
+    // The setpoints each segment changes the loop to, in order (#6017):
+    // where it crosses the switch depth, or sets its own. One leg can hold
+    // two, as a descent leaving an override for the low setpoint and then
+    // crossing the switch (#6021 review). A change on a diluent switch stop,
+    // which has no row here, is named on the segment the stop leads into.
+    final setpointChanges = <String, List<double>>{};
+    for (final change in setpointChangesAlong(
+      legSetpointPieces(resolvedPlan, adjustedLegs, config),
+      cutDepths: setpointCutDepths(resolvedPlan, config),
+    )) {
+      final leg = change.leg;
+      if (leg == null) continue;
+      final id = diluentSwitchSegmentId(adjustedLegs[leg].segment.id);
+      setpointChanges[id] = [...?setpointChanges[id], change.setpointBar];
+    }
     // Each segment's stretch of run time, for the shared hover (#5540).
     final spans = <String, (int, int)>{
       for (final leg in adjustedLegs)
@@ -280,6 +296,7 @@ class SegmentList extends ConsumerWidget {
                       bottomWithDescent: holdsAtDepth(leg),
                       switchedGas:
                           index > 0 && legs[index - 1].tankId != leg.tankId,
+                      setpointChange: setpointChanges[leg.segment.id],
                       units: units,
                       index: index,
                       selected: false,
@@ -336,6 +353,7 @@ class SegmentList extends ConsumerWidget {
                             legIndex[segmentId]! > 0 &&
                             legs[legIndex[segmentId]! - 1].tankId !=
                                 legs[legIndex[segmentId]!].tankId,
+                        setpointChange: setpointChanges[segmentId],
                         index: index,
                         units: units,
                         runtimeMinutes: runtimeMinutesFor(segmentId),
@@ -419,6 +437,7 @@ class SegmentList extends ConsumerWidget {
     WidgetRef ref, {
     required ResolvedLeg leg,
     required bool switchedGas,
+    required List<double>? setpointChange,
     required int index,
     required UnitFormatter units,
     required int runtimeMinutes,
@@ -438,6 +457,7 @@ class SegmentList extends ConsumerWidget {
         flownSeconds: flownSeconds,
         bottomWithDescent: bottomWithDescent,
         switchedGas: switchedGas,
+        setpointChange: setpointChange,
         units: units,
         index: index,
         details: details,
