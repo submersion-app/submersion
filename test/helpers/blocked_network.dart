@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_hosts.dart';
+import 'private_system_temp.dart';
 import 'redirect_following.dart';
 
 /// Whether [host] is this machine: `localhost` or a name under `.localhost`,
@@ -307,13 +308,23 @@ class _RoutingHttpClient implements HttpClient {
   void close({bool force = false}) => _inner.close(force: force);
 }
 
-/// Sockets that can only reach this machine.
+/// Sockets that can only reach this machine, and a temp directory no other
+/// test process uses.
 ///
 /// Covers `Socket.connect` and `Socket.startConnect`. A secure socket connects
 /// below this hook, so an HTTPS request is refused by
 /// [BlockedNetworkHttpOverrides] instead, and a TLS socket opened directly with
 /// `SecureSocket.connect` is not refused at all; nothing in lib/ opens one.
 final class BlockedNetworkIOOverrides extends IOOverrides {
+  /// What `Directory.systemTemp` answers. `test/flutter_test_config.dart`
+  /// deletes it once every test has run.
+  late final privateTemp = PrivateSystemTemp(
+    () => super.getSystemTempDirectory(),
+  );
+
+  @override
+  Directory getSystemTempDirectory() => privateTemp.directory;
+
   @override
   Future<Socket> socketConnect(
     host,

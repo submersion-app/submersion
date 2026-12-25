@@ -35,6 +35,7 @@ import 'package:submersion/core/database/database.dart'
 import 'package:submersion/core/services/sync/library_epoch.dart';
 import 'package:submersion/core/services/sync/library_moved.dart';
 import 'package:submersion/core/services/sync/sync_data_serializer.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
@@ -67,6 +68,7 @@ import 'package:submersion/features/settings/presentation/providers/data_health_
 import 'package:submersion/features/settings/presentation/widgets/data_health/health_symbol.dart';
 
 import '../../../../helpers/fake_cloud_storage_provider.dart';
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/glyph_contrast.dart';
 
@@ -1493,6 +1495,35 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(handles.sync.acknowledgeMovedCalls, 1);
+    });
+
+    testWidgets('in a view-only browser, which has no Change, the banner '
+        'says how to follow the move there (#4165)', (tester) async {
+      ViewOnlyMode.instance.debugActive = true;
+      addTearDown(applyGlobalTestDefaults);
+      await pumpPage(
+        tester,
+        selectedProvider: CloudProviderType.s3,
+        syncState: const SyncState(
+          movedMarker: LibraryMovedMarker(
+            movedAt: 1,
+            toProviderId: 'icloud',
+            toProviderName: 'iCloud',
+            deviceId: 'd1',
+            deviceName: 'Eric Mac',
+          ),
+        ),
+      );
+
+      expect(
+        find.text(
+          'Eric Mac moved this library to iCloud, so new dives may no longer '
+          'arrive here. To follow the move, forget this device in Settings '
+          'and connect to iCloud.',
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Choose Change'), findsNothing);
     });
 
     // Review of #3527: back on the kind that was left (S3 to Dropbox to

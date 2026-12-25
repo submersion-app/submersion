@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.dart';
 import 'package:submersion/features/pre_dive/domain/models/pre_dive_session_filter.dart';
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
@@ -133,11 +134,13 @@ class PreDiveSessionsPage extends ConsumerWidget {
           ),
         ],
       ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => showStartSessionSheet(context),
-        icon: const Icon(Icons.play_arrow),
-        label: Text(l10n.preDive_sessions_start),
-      ),
+      floatingActionButton: !offersLogbookChanges
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => showStartSessionSheet(context),
+              icon: const Icon(Icons.play_arrow),
+              label: Text(l10n.preDive_sessions_start),
+            ),
       body: sessions == null
           ? Center(
               child: sessionsAsync.hasError
@@ -483,36 +486,38 @@ class _SessionTile extends ConsumerWidget {
             ),
         ],
       ),
-      trailing: PopupMenuButton<String>(
-        onSelected: (value) {
-          switch (value) {
-            case 'link':
-              _link(context, ref);
-            case 'unlink':
-              ref
-                  .read(preDiveSessionRepositoryProvider)
-                  .unlinkFromDive(session.id);
-            case 'delete':
-              _confirmDelete(context, ref);
-          }
-        },
-        itemBuilder: (context) => [
-          if (hasLinkedDive)
-            PopupMenuItem(
-              value: 'unlink',
-              child: Text(l10n.preDive_link_unlinkDive),
+      trailing: offersLogbookChanges
+          ? PopupMenuButton<String>(
+              onSelected: (value) {
+                switch (value) {
+                  case 'link':
+                    _link(context, ref);
+                  case 'unlink':
+                    ref
+                        .read(preDiveSessionRepositoryProvider)
+                        .unlinkFromDive(session.id);
+                  case 'delete':
+                    _confirmDelete(context, ref);
+                }
+              },
+              itemBuilder: (context) => [
+                if (hasLinkedDive)
+                  PopupMenuItem(
+                    value: 'unlink',
+                    child: Text(l10n.preDive_link_unlinkDive),
+                  )
+                else
+                  PopupMenuItem(
+                    value: 'link',
+                    child: Text(l10n.preDive_link_linkToDive),
+                  ),
+                PopupMenuItem(
+                  value: 'delete',
+                  child: Text(l10n.preDive_sessions_delete),
+                ),
+              ],
             )
-          else
-            PopupMenuItem(
-              value: 'link',
-              child: Text(l10n.preDive_link_linkToDive),
-            ),
-          PopupMenuItem(
-            value: 'delete',
-            child: Text(l10n.preDive_sessions_delete),
-          ),
-        ],
-      ),
+          : null,
       onTap: () => context.push('/pre-dive-sessions/${session.id}'),
       textColor: session.status == PreDiveSessionStatus.aborted
           ? theme.colorScheme.onSurfaceVariant

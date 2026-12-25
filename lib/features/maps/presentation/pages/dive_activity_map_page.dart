@@ -4,6 +4,7 @@ import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/router/pushed_route.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -142,11 +143,13 @@ class _DiveActivityMapPageState extends ConsumerState<DiveActivityMapPage>
       infoCard: selectedDive != null
           ? _buildMapInfoCard(context, selectedDive)
           : null,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => context.push('/dives/new'),
-        icon: const Icon(Icons.add),
-        label: Text(context.l10n.diveLog_listPage_fab_logDive),
-      ),
+      floatingActionButton: !offersLogbookChanges
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => context.push('/dives/new'),
+              icon: const Icon(Icons.add),
+              label: Text(context.l10n.diveLog_listPage_fab_logDive),
+            ),
       actions: [
         const HeatMapToggleButton(),
         IconButton(

@@ -359,6 +359,10 @@ final Map<String, ConflictField> diveLogFields = {
     (l) => DiveField.isFavorite.localizedDisplayName(l),
     FieldKind.boolean,
   ),
+  'isGroup': ConflictField(
+    (l) => l.settings_conflict_field_isGroup,
+    FieldKind.boolean,
+  ),
   'isPlanned': ConflictField(
     (l) => l.settings_conflict_field_isPlanned,
     FieldKind.boolean,

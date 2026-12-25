@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
 /// Parsed result from a Shearwater Cloud log_data filename.
 class ShearwaterFilenameInfo {
   final String? model;
@@ -13,6 +15,8 @@ class ShearwaterFilenameInfo {
 class ShearwaterFilenameParser {
   static final _pattern = RegExp(r'^(.+?)\[([A-Fa-f0-9]+)\]#(\d+)\s');
 
+  /// Shearwater Cloud's name to libdivecomputer's vendor and product, which
+  /// its lookup compares letter by letter.
   static const _knownModels = {
     'Teric': ('Shearwater', 'Teric'),
     'Perdix': ('Shearwater', 'Perdix'),
@@ -24,9 +28,14 @@ class ShearwaterFilenameParser {
     'Petrel 2': ('Shearwater', 'Petrel 2'),
     'Petrel 3': ('Shearwater', 'Petrel 3'),
     'Tern': ('Shearwater', 'Tern'),
-    'NERD': ('Shearwater', 'NERD'),
-    'NERD 2': ('Shearwater', 'NERD 2'),
+    'NERD': ('Shearwater', 'Nerd'),
+    'NERD 2': ('Shearwater', 'Nerd 2'),
   };
+
+  /// The computer names [vendorProduct] recognises, as Shearwater Cloud
+  /// writes them.
+  @visibleForTesting
+  static Iterable<String> get knownModels => _knownModels.keys;
 
   static ShearwaterFilenameInfo parse(String filename) {
     final match = _pattern.firstMatch(filename);

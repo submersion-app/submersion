@@ -33,9 +33,11 @@ const Map<String, ChangeLogClass> changeLogTables = {
   'checklist_template_items': ChangeLogClass.tracked,
   'checklist_template_sections': ChangeLogClass.tracked,
   'checklist_templates': ChangeLogClass.tracked,
+  'chart_presets': ChangeLogClass.tracked,
   'connection_maps': ChangeLogClass.tracked,
   'course_requirement_dives': ChangeLogClass.tracked,
   'course_requirements': ChangeLogClass.tracked,
+  'course_instructors': ChangeLogClass.tracked,
   'courses': ChangeLogClass.tracked,
   'csv_presets': ChangeLogClass.tracked,
   'custom_certification_agencies': ChangeLogClass.tracked,
@@ -271,6 +273,10 @@ const Map<String, ChangeLogParent> changeLogParents = {
     column: 'cylinder_a_id',
   ),
   'dive_buddies': ChangeLogParent(rootTable: 'dives', column: 'dive_id'),
+  'course_instructors': ChangeLogParent(
+    rootTable: 'courses',
+    column: 'course_id',
+  ),
   'dive_buddy_roles': ChangeLogParent(rootTable: 'dives', column: 'dive_id'),
   'dive_center_gear_notes': ChangeLogParent(
     rootTable: 'dive_centers',

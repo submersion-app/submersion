@@ -4,6 +4,7 @@ import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/maps/presentation/widgets/submersion_map_layers.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/features/dive_centers/presentation/pages/dive_center_edit_routes.dart';
@@ -117,11 +118,13 @@ class _DiveCenterMapPageState extends ConsumerState<DiveCenterMapPage>
       infoCard: selectedCenter != null
           ? _buildMapInfoCard(context, selectedCenter)
           : null,
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: () => openNewDiveCenter(context),
-        icon: const Icon(Icons.add),
-        label: Text(context.l10n.diveCenters_action_addCenter),
-      ),
+      floatingActionButton: !offersLogbookChanges
+          ? null
+          : FloatingActionButton.extended(
+              onPressed: () => openNewDiveCenter(context),
+              icon: const Icon(Icons.add),
+              label: Text(context.l10n.diveCenters_action_addCenter),
+            ),
       actions: [
         IconButton(
           icon: const Icon(Icons.list),
