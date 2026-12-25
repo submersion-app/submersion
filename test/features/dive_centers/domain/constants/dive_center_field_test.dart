@@ -19,6 +19,7 @@ void main() {
     street: '123 Harbor Rd',
     postalCode: 'VLT 1234',
     phone: '+356 1234 5678',
+    whatsapp: '+356 9999 0000',
     email: 'info@bluewater.mt',
     website: 'https://bluewater.mt',
     affiliations: const ['PADI', 'SSI'],
@@ -79,6 +80,7 @@ void main() {
         byCategory['contact'],
         containsAll([
           DiveCenterField.phone,
+          DiveCenterField.whatsapp,
           DiveCenterField.email,
           DiveCenterField.website,
         ]),
@@ -134,6 +136,17 @@ void main() {
         adapter.extractValue(DiveCenterField.country, testEntity),
         equals('Malta'),
       );
+    });
+
+    // Issue #5660.
+    test('returns the WhatsApp number, and dashes without one', () {
+      final value = adapter.extractValue(DiveCenterField.whatsapp, testEntity);
+      expect(value, '+356 9999 0000');
+      String shown(Object? v) =>
+          adapter.formatValue(DiveCenterField.whatsapp, v, units);
+      expect(shown(value), '+356 9999 0000');
+      expect(shown(null), '--');
+      expect(adapter.fieldFromName('whatsapp'), DiveCenterField.whatsapp);
     });
 
     test('returns stateProvince', () {

@@ -80,6 +80,7 @@ OsmPlace? _readPlace(Object? entry) {
       'contact:phone',
       'contact:mobile',
     ]),
+    whatsapp: _firstOfList(tags, const ['contact:whatsapp', 'whatsapp']),
     email: _firstOfList(tags, const ['email', 'contact:email']),
     website: _firstOfList(tags, const [
       'website',
