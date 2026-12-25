@@ -5838,6 +5838,7 @@
   "gasCalculators_rmv_rebreather": "זו צלילת ריברידר. הנשימה היא מהמעגל, ולכן לחצי הבלונים אינם מראים את ה-RMV.",
   "gasCalculators_rmv_hydrotank": "בצלילה זו נעשה שימוש ב-Avelo Hydrotank. הלחץ שלו אינו מראה את הגז שנוצל, ולכן אין RMV.",
   "gasCalculators_rmv_incomplete": "הזינו את גודל הבלון, שני הלחצים, זמן הצלילה והעומק הממוצע כדי לראות את ה-RMV.",
+  "gasCalculators_rmv_missing": "עדיין חסר: {fields}",
   "gasCalculators_rmv_pressureNotFalling": "לחץ הסיום חייב להיות נמוך מלחץ ההתחלה.",
   "gasCalculators_rmv_sac": "SAC: {rate}",
   "gasCalculators_rmv_gasUsed": "גז שנוצל",

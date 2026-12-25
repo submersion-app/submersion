@@ -5838,6 +5838,7 @@
   "gasCalculators_rmv_rebreather": "C'est une plongée en recycleur. Vous respirez dans la boucle, donc les pressions des blocs n'indiquent pas votre RMV.",
   "gasCalculators_rmv_hydrotank": "Cette plongée a utilisé un Avelo Hydrotank. Sa pression n'indique pas le gaz utilisé, il n'y a donc pas de RMV.",
   "gasCalculators_rmv_incomplete": "Saisissez la taille du bloc, les deux pressions, le temps de plongée et la profondeur moyenne pour voir votre RMV.",
+  "gasCalculators_rmv_missing": "Il manque encore : {fields}",
   "gasCalculators_rmv_pressureNotFalling": "La pression finale doit être inférieure à la pression initiale.",
   "gasCalculators_rmv_sac": "SAC : {rate}",
   "gasCalculators_rmv_gasUsed": "Gaz utilisé",

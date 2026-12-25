@@ -21213,6 +21213,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'Introduza o tamanho do cilindro, as duas pressões, o tempo de mergulho e a profundidade média para ver o seu RMV.';
 
   @override
+  String gasCalculators_rmv_missing(String fields) {
+    return 'Ainda falta: $fields';
+  }
+
+  @override
   String get gasCalculators_rmv_pressureNotFalling =>
       'A pressão final tem de ser inferior à inicial.';
 

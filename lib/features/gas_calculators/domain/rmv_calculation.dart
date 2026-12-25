@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:equatable/equatable.dart';
 
 import 'package:submersion/core/constants/gas_model.dart';
@@ -17,16 +19,27 @@ class RmvCylinder extends Equatable {
   final double? startBar;
   final double? endBar;
 
+  /// The rated capacity in cubic feet, when the diver typed it: the size
+  /// then follows the working pressure. Null when the water volume is what is
+  /// known, as it is for a logged cylinder.
+  final double? ratedCuft;
+
   /// The gas in the cylinder: under the real gas model it decides how much a
   /// bar is worth.
   final GasMix gasMix;
+
+  /// Whether the logbook has it as a cylinder that gave no gas, so its gaps
+  /// are not missing figures. Any edit makes it one that has to be complete.
+  final bool idle;
 
   const RmvCylinder({
     this.volumeLiters,
     this.workingPressureBar,
     this.startBar,
     this.endBar,
+    this.ratedCuft,
     this.gasMix = const GasMix(),
+    this.idle = false,
   });
 
   /// The gas used from it in liters at 1 bar, by the rule a logged dive's
@@ -39,32 +52,33 @@ class RmvCylinder extends Equatable {
     model: model,
   );
 
+  /// Whether a figure is still missing. Counting such a cylinder as unused
+  /// would give an RMV that is too low.
+  bool get isIncomplete =>
+      !idle && (volumeLiters == null || startBar == null || endBar == null);
+
   RmvCylinder withSize({
     required double? volumeLiters,
     required double? workingPressureBar,
+    double? ratedCuft,
   }) => RmvCylinder(
     volumeLiters: volumeLiters,
     workingPressureBar: workingPressureBar,
     startBar: startBar,
     endBar: endBar,
+    ratedCuft: ratedCuft,
     gasMix: gasMix,
   );
 
-  RmvCylinder withStart(double? bar) => RmvCylinder(
-    volumeLiters: volumeLiters,
-    workingPressureBar: workingPressureBar,
-    startBar: bar,
-    endBar: endBar,
-    gasMix: gasMix,
-  );
-
-  RmvCylinder withEnd(double? bar) => RmvCylinder(
-    volumeLiters: volumeLiters,
-    workingPressureBar: workingPressureBar,
-    startBar: startBar,
-    endBar: bar,
-    gasMix: gasMix,
-  );
+  RmvCylinder withPressures({required double? start, required double? end}) =>
+      RmvCylinder(
+        volumeLiters: volumeLiters,
+        workingPressureBar: workingPressureBar,
+        startBar: start,
+        endBar: end,
+        ratedCuft: ratedCuft,
+        gasMix: gasMix,
+      );
 
   @override
   List<Object?> get props => [
@@ -72,7 +86,9 @@ class RmvCylinder extends Equatable {
     workingPressureBar,
     startBar,
     endBar,
+    ratedCuft,
     gasMix,
+    idle,
   ];
 }
 
@@ -98,6 +114,10 @@ class RmvInputs extends Equatable {
   /// The surface pressure and water the depth is turned into a pressure with.
   final DiveEnvironment environment;
 
+  /// Whether the time and depth came from a dive whose log holds time at the
+  /// surface, which they leave out.
+  final bool surfaceTimeLeftOut;
+
   /// Set when the chosen dive has no RMV.
   final RmvBlock? block;
 
@@ -107,6 +127,7 @@ class RmvInputs extends Equatable {
     this.minutes,
     this.avgDepthMeters,
     this.environment = const DiveEnvironment(),
+    this.surfaceTimeLeftOut = false,
     this.block,
   }) : assert(cylinders.isNotEmpty),
        cylinders = List.unmodifiable(cylinders);
@@ -121,35 +142,47 @@ class RmvInputs extends Equatable {
       return RmvInputs(block: RmvBlock.unmeasuredCylinder);
     }
     final basis = dive.rmvBasis;
-    final runtime = dive.measuredRuntime;
-    final depth = dive.avgDepth;
+    final runtimeSeconds = dive.measuredRuntime?.inSeconds ?? 0;
+    final underwater = dive.gasUse;
+    // A dive missing a figure the rate needs still fills in the others: from
+    // its profile, whose time leaves the surface out, else as logged.
+    final minutes =
+        basis?.minutes ??
+        (underwater != null && underwater.seconds > 0 && runtimeSeconds > 0
+            ? math.min(underwater.seconds, runtimeSeconds) / 60
+            : runtimeSeconds > 0
+            ? runtimeSeconds / 60
+            : null);
+    final depth = basis?.avgDepth ?? underwater?.avgDepth ?? dive.avgDepth;
     final reference = dive.sacReferenceTank;
     return RmvInputs(
       cylinders: breathing.isEmpty
           ? const [RmvCylinder()]
-          : [
-              for (final tank in breathing)
-                RmvCylinder(
-                  volumeLiters: consumptionVolume(tank, breathing),
-                  workingPressureBar: tank.workingPressure,
-                  startBar: tank.startPressure,
-                  endBar: tank.endPressure,
-                  gasMix: tank.gasMix,
-                ),
-            ],
+          : [for (final tank in breathing) _loggedCylinder(tank, breathing)],
       referenceIndex: reference == null
           ? 0
           : breathing.indexWhere((t) => identical(t, reference)).clamp(0, 1000),
-      // A dive missing one of the two still fills in the other.
-      minutes:
-          basis?.minutes ??
-          (runtime != null && runtime.inSeconds > 0
-              ? runtime.inSeconds / 60
-              : null),
-      avgDepthMeters:
-          basis?.avgDepth ?? (depth != null && depth > 0 ? depth : null),
+      minutes: minutes,
+      avgDepthMeters: depth != null && depth > 0 ? depth : null,
+      surfaceTimeLeftOut:
+          underwater != null && underwater.seconds < runtimeSeconds,
       environment: dive.environment,
     );
+  }
+
+  static RmvCylinder _loggedCylinder(DiveTank tank, List<DiveTank> breathing) {
+    RmvCylinder cylinder({required bool idle}) => RmvCylinder(
+      volumeLiters: consumptionVolume(tank, breathing),
+      workingPressureBar: tank.workingPressure,
+      startBar: tank.startPressure,
+      endBar: tank.endPressure,
+      gasMix: tank.gasMix,
+      idle: idle,
+    );
+    final logged = cylinder(idle: false);
+    // The detail page passes over a cylinder with gaps beside one that gave
+    // gas. A dive's only cylinder has nothing to be passed over for.
+    return cylinder(idle: breathing.length > 1 && logged.isIncomplete);
   }
 
   RmvInputs withCylinder(int index, RmvCylinder cylinder) => _with(
@@ -177,6 +210,7 @@ class RmvInputs extends Equatable {
     minutes: keepMinutes ? this.minutes : minutes,
     avgDepthMeters: keepDepth ? this.avgDepthMeters : avgDepthMeters,
     environment: environment,
+    surfaceTimeLeftOut: surfaceTimeLeftOut,
     block: block,
   );
 
@@ -187,6 +221,7 @@ class RmvInputs extends Equatable {
     minutes,
     avgDepthMeters,
     environment,
+    surfaceTimeLeftOut,
     block,
   ];
 }
@@ -241,6 +276,8 @@ final class RmvResult extends RmvOutcome {
 RmvOutcome computeRmv(RmvInputs inputs, GasModel model) {
   final block = inputs.block;
   if (block != null) return RmvBlocked(block);
+
+  if (inputs.cylinders.any((c) => c.isIncomplete)) return const RmvIncomplete();
 
   var liters = 0.0;
   for (final cylinder in inputs.cylinders) {

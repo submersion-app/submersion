@@ -59,20 +59,29 @@ class RmvCalculatorNotifier extends StateNotifier<RmvCalculatorState> {
 
   void setAvgDepth(double? meters) => _edit(state.inputs.withAvgDepth(meters));
 
-  void setStart(int cylinder, double? bar) =>
-      _editCylinder(cylinder, (c) => c.withStart(bar));
+  void setStart(int cylinder, double? bar) => _editCylinder(
+    cylinder,
+    (c) => c.withPressures(start: bar, end: c.endBar),
+  );
 
-  void setEnd(int cylinder, double? bar) =>
-      _editCylinder(cylinder, (c) => c.withEnd(bar));
+  void setEnd(int cylinder, double? bar) => _editCylinder(
+    cylinder,
+    (c) => c.withPressures(start: c.startBar, end: bar),
+  );
 
-  void setSize(int cylinder, {double? volumeLiters, double? workingBar}) =>
-      _editCylinder(
-        cylinder,
-        (c) => c.withSize(
-          volumeLiters: volumeLiters,
-          workingPressureBar: workingBar,
-        ),
-      );
+  void setSize(
+    int cylinder, {
+    double? volumeLiters,
+    double? workingBar,
+    double? ratedCuft,
+  }) => _editCylinder(
+    cylinder,
+    (c) => c.withSize(
+      volumeLiters: volumeLiters,
+      workingPressureBar: workingBar,
+      ratedCuft: ratedCuft,
+    ),
+  );
 
   /// A cylinder picked from the list rather than typed.
   void pickSize(

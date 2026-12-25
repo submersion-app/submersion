@@ -21185,6 +21185,11 @@ class AppLocalizationsDe extends AppLocalizations {
       'Gib Flaschengröße, beide Drücke, Tauchzeit und durchschnittliche Tiefe ein, um dein AMV zu sehen.';
 
   @override
+  String gasCalculators_rmv_missing(String fields) {
+    return 'Es fehlt noch: $fields';
+  }
+
+  @override
   String get gasCalculators_rmv_pressureNotFalling =>
       'Der Enddruck muss niedriger sein als der Anfangsdruck.';
 

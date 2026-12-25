@@ -6124,6 +6124,7 @@
   "gasCalculators_rmv_rebreather": "Dit is een rebreatherduik. Je ademt uit de loop, dus de flesdrukken tonen je RMV niet.",
   "gasCalculators_rmv_hydrotank": "Bij deze duik is een Avelo Hydrotank gebruikt. De druk ervan toont het gebruikte gas niet, dus er is geen RMV.",
   "gasCalculators_rmv_incomplete": "Vul de flesgrootte, beide drukken, de duiktijd en de gemiddelde diepte in om je RMV te zien.",
+  "gasCalculators_rmv_missing": "Ontbreekt nog: {fields}",
   "gasCalculators_rmv_pressureNotFalling": "De einddruk moet lager zijn dan de begindruk.",
   "gasCalculators_rmv_sac": "SAC: {rate}",
   "gasCalculators_rmv_gasUsed": "Gebruikt gas",

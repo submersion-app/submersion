@@ -6124,6 +6124,7 @@
   "gasCalculators_rmv_rebreather": "هذه غوصة بجهاز إعادة التنفس. أنت تتنفس من الدائرة، لذلك لا تُظهر ضغوط الأسطوانات قيمة RMV.",
   "gasCalculators_rmv_hydrotank": "استُخدم في هذه الغوصة Avelo Hydrotank. ضغطه لا يُظهر الغاز المستخدم، لذلك لا توجد قيمة RMV.",
   "gasCalculators_rmv_incomplete": "أدخل حجم الأسطوانة والضغطين ووقت الغوص والعمق المتوسط لعرض RMV.",
+  "gasCalculators_rmv_missing": "ما زال ناقصًا: {fields}",
   "gasCalculators_rmv_pressureNotFalling": "يجب أن يكون ضغط النهاية أقل من ضغط البداية.",
   "gasCalculators_rmv_sac": "SAC: {rate}",
   "gasCalculators_rmv_gasUsed": "الغاز المستخدم",

@@ -6108,6 +6108,7 @@
   "gasCalculators_rmv_rebreather": "リブリーザーのダイブです。ループから呼吸するため、タンクの圧力からRMVは分かりません。",
   "gasCalculators_rmv_hydrotank": "このダイブではAvelo Hydrotankを使用しています。圧力が使用ガス量を示さないため、RMVはありません。",
   "gasCalculators_rmv_incomplete": "タンクの容量、開始圧と終了圧、潜水時間、平均水深を入力するとRMVが表示されます。",
+  "gasCalculators_rmv_missing": "未入力：{fields}",
   "gasCalculators_rmv_pressureNotFalling": "終了圧は開始圧より低くしてください。",
   "gasCalculators_rmv_sac": "SAC：{rate}",
   "gasCalculators_rmv_gasUsed": "使用ガス量",

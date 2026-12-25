@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/gas_calculators/domain/rmv_calculation.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/rmv_calculator_providers.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
 /// The RMV and SAC with the steps behind them, or what is still missing.
@@ -28,7 +30,11 @@ class RmvResultCard extends ConsumerWidget {
       ),
       RmvIncomplete() => _Message(
         icon: Icons.edit_outlined,
-        text: l10n.gasCalculators_rmv_incomplete,
+        text: _missingText(
+          l10n,
+          ref.watch(rmvCalculatorProvider.select((s) => s.inputs)),
+          ref.watch(unitFormatterProvider).settings.volumeUnit,
+        ),
       ),
       RmvPressureNotFalling() => _Message(
         icon: Icons.warning_amber,
@@ -40,6 +46,35 @@ class RmvResultCard extends ConsumerWidget {
       ),
     };
   }
+}
+
+/// Names the figures still missing, or asks for them all while none is given.
+String _missingText(AppLocalizations l10n, RmvInputs inputs, VolumeUnit unit) {
+  final cylinders = inputs.cylinders;
+  final names = <String>[
+    for (final (i, c) in cylinders.indexed)
+      if (c.isIncomplete)
+        for (final name in [
+          if (c.volumeLiters == null && c.ratedCuft == null)
+            l10n.gasCalculators_tankSize,
+          if (unit == VolumeUnit.cubicFeet &&
+              c.volumeLiters == null &&
+              c.workingPressureBar == null)
+            l10n.unitConverter_cylinder_workingPressure,
+          if (c.startBar == null) l10n.diveLog_tank_label_startPressure,
+          if (c.endBar == null) l10n.diveLog_tank_label_endPressure,
+        ])
+          cylinders.length > 1
+              ? '${l10n.diveLog_tank_title(i + 1)}: $name'
+              : name,
+    if (inputs.minutes == null) l10n.gasCalculators_consumption_diveTime,
+    if (inputs.avgDepthMeters == null) l10n.gasCalculators_consumption_avgDepth,
+  ];
+  // Nothing is named when a dive's cylinders all lack figures of their own.
+  if (names.isEmpty || inputs == RmvInputs()) {
+    return l10n.gasCalculators_rmv_incomplete;
+  }
+  return l10n.gasCalculators_rmv_missing(names.join(', '));
 }
 
 class _Message extends StatelessWidget {
@@ -160,7 +195,11 @@ class _Result extends ConsumerWidget {
                     formatFixedForDisplay(units.convertDepth(depth ?? 0), 1),
                     units.depthSymbol,
                   ),
-                  value: units.formatPressure(result.ambientBar, decimals: 2),
+                  // Always in bar: the gas used is measured at 1 bar, so only
+                  // then do the steps lead to the RMV above.
+                  value:
+                      '${formatFixedForDisplay(result.ambientBar, 2)} '
+                      '${PressureUnit.bar.symbol}',
                 ),
                 const Divider(),
                 Text(

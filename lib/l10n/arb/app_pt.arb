@@ -6124,6 +6124,7 @@
   "gasCalculators_rmv_rebreather": "Este é um mergulho com rebreather. Respira do circuito, por isso as pressões dos cilindros não mostram o seu RMV.",
   "gasCalculators_rmv_hydrotank": "Este mergulho usou um Avelo Hydrotank. A sua pressão não mostra o gás usado, por isso não há RMV.",
   "gasCalculators_rmv_incomplete": "Introduza o tamanho do cilindro, as duas pressões, o tempo de mergulho e a profundidade média para ver o seu RMV.",
+  "gasCalculators_rmv_missing": "Ainda falta: {fields}",
   "gasCalculators_rmv_pressureNotFalling": "A pressão final tem de ser inferior à inicial.",
   "gasCalculators_rmv_sac": "SAC: {rate}",
   "gasCalculators_rmv_gasUsed": "Gás usado",

@@ -181,4 +181,41 @@ void main() {
     expect(noTank.cylinders, hasLength(1));
     expect(noTank.minutes, 45);
   });
+
+  test('a figure removed from one of two cylinders clears the rate', () {
+    final inputs = RmvInputs.fromDive(_dive([_tank('a'), _tank('b')]));
+    final second = inputs.cylinders[1];
+
+    expect(computeRmv(inputs, GasModel.ideal), isA<RmvResult>());
+    for (final gap in [
+      second.withPressures(start: 200, end: null),
+      second.withPressures(start: null, end: 50),
+      second.withSize(volumeLiters: null, workingPressureBar: null),
+    ]) {
+      expect(
+        computeRmv(inputs.withCylinder(1, gap), GasModel.ideal),
+        isA<RmvIncomplete>(),
+      );
+    }
+  });
+
+  test('without a logged average depth the profile gives time and depth', () {
+    final inputs = RmvInputs.fromDive(
+      _dive(
+        [_tank('a')],
+        avgDepth: null,
+        profile: const [
+          DiveProfilePoint(timestamp: 0, depth: 0),
+          DiveProfilePoint(timestamp: 60, depth: 15),
+          DiveProfilePoint(timestamp: 1740, depth: 15),
+          DiveProfilePoint(timestamp: 1800, depth: 0),
+          DiveProfilePoint(timestamp: 2700, depth: 0),
+        ],
+      ),
+    );
+
+    expect(inputs.minutes, lessThan(31));
+    expect(inputs.avgDepthMeters, greaterThan(13));
+    expect(inputs.surfaceTimeLeftOut, isTrue);
+  });
 }

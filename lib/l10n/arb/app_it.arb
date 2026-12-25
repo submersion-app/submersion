@@ -5838,6 +5838,7 @@
   "gasCalculators_rmv_rebreather": "È un'immersione con rebreather. Respiri dal circuito, quindi le pressioni delle bombole non mostrano il tuo RMV.",
   "gasCalculators_rmv_hydrotank": "In questa immersione è stato usato un Avelo Hydrotank. La sua pressione non mostra il gas usato, quindi non c'è RMV.",
   "gasCalculators_rmv_incomplete": "Inserisci il volume della bombola, entrambe le pressioni, il tempo di immersione e la profondità media per vedere il tuo RMV.",
+  "gasCalculators_rmv_missing": "Manca ancora: {fields}",
   "gasCalculators_rmv_pressureNotFalling": "La pressione finale deve essere inferiore a quella iniziale.",
   "gasCalculators_rmv_sac": "SAC: {rate}",
   "gasCalculators_rmv_gasUsed": "Gas usato",

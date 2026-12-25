@@ -21092,6 +21092,11 @@ class AppLocalizationsNl extends AppLocalizations {
       'Vul de flesgrootte, beide drukken, de duiktijd en de gemiddelde diepte in om je RMV te zien.';
 
   @override
+  String gasCalculators_rmv_missing(String fields) {
+    return 'Ontbreekt nog: $fields';
+  }
+
+  @override
   String get gasCalculators_rmv_pressureNotFalling =>
       'De einddruk moet lager zijn dan de begindruk.';
 

@@ -20161,6 +20161,11 @@ class AppLocalizationsZh extends AppLocalizations {
       '输入气瓶容积、开始和结束压力、潜水时间和平均深度，即可查看您的 RMV。';
 
   @override
+  String gasCalculators_rmv_missing(String fields) {
+    return '仍缺少：$fields';
+  }
+
+  @override
   String get gasCalculators_rmv_pressureNotFalling => '结束压力必须低于开始压力。';
 
   @override

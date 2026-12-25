@@ -12861,6 +12861,14 @@
   "gasCalculators_rmv_rebreather": "This is a rebreather dive. You breathe from the loop, so the cylinder pressures do not show your RMV.",
   "gasCalculators_rmv_hydrotank": "This dive used an Avelo Hydrotank. Its pressure does not show the gas used, so there is no RMV.",
   "gasCalculators_rmv_incomplete": "Enter the cylinder size, both pressures, the dive time and the average depth to see your RMV.",
+  "gasCalculators_rmv_missing": "Still missing: {fields}",
+  "@gasCalculators_rmv_missing": {
+    "placeholders": {
+      "fields": {
+        "type": "String"
+      }
+    }
+  },
   "gasCalculators_rmv_pressureNotFalling": "The end pressure must be lower than the start pressure.",
   "gasCalculators_rmv_sac": "SAC: {rate}",
   "@gasCalculators_rmv_sac": {

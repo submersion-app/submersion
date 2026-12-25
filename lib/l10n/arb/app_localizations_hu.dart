@@ -21141,6 +21141,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'Adja meg a palack méretét, mindkét nyomást, a merülési időt és az átlagos mélységet az RMV megjelenítéséhez.';
 
   @override
+  String gasCalculators_rmv_missing(String fields) {
+    return 'Még hiányzik: $fields';
+  }
+
+  @override
   String get gasCalculators_rmv_pressureNotFalling =>
       'A végnyomásnak kisebbnek kell lennie a kezdőnyomásnál.';
 

@@ -20436,6 +20436,11 @@ class AppLocalizationsJa extends AppLocalizations {
       'タンクの容量、開始圧と終了圧、潜水時間、平均水深を入力するとRMVが表示されます。';
 
   @override
+  String gasCalculators_rmv_missing(String fields) {
+    return '未入力：$fields';
+  }
+
+  @override
   String get gasCalculators_rmv_pressureNotFalling => '終了圧は開始圧より低くしてください。';
 
   @override

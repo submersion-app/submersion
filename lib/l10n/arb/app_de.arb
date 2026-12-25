@@ -6276,6 +6276,7 @@
   "gasCalculators_rmv_rebreather": "Das ist ein Rebreather-Tauchgang. Du atmest aus dem Kreislauf, daher zeigen die Flaschendrücke dein AMV nicht.",
   "gasCalculators_rmv_hydrotank": "Bei diesem Tauchgang war ein Avelo Hydrotank dabei. Sein Druck zeigt den Gasverbrauch nicht, daher gibt es kein AMV.",
   "gasCalculators_rmv_incomplete": "Gib Flaschengröße, beide Drücke, Tauchzeit und durchschnittliche Tiefe ein, um dein AMV zu sehen.",
+  "gasCalculators_rmv_missing": "Es fehlt noch: {fields}",
   "gasCalculators_rmv_pressureNotFalling": "Der Enddruck muss niedriger sein als der Anfangsdruck.",
   "gasCalculators_rmv_sac": "Druckverbrauch: {rate}",
   "gasCalculators_rmv_gasUsed": "Verbrauchtes Gas",

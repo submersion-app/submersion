@@ -239,6 +239,81 @@ void main() {
     expect(used, closeTo(1800 / 44 / 2.5, 1e-9));
   });
 
+  testWidgets('names what is missing, the working pressure included', (
+    tester,
+  ) async {
+    await _pump(tester, settings: _imperial);
+    await _enter(tester, {
+      'Cylinder Size': '80',
+      'Start Pressure': '3000',
+      'End Pressure': '1000',
+      'Dive Time': '40',
+      'Average Depth': '50',
+    });
+
+    expect(find.text('Still missing: Working pressure'), findsOneWidget);
+  });
+
+  testWidgets('a corrected working pressure keeps the logged water volume', (
+    tester,
+  ) async {
+    final container = await _pump(tester, settings: _imperial);
+    container
+        .read(rmvCalculatorProvider.notifier)
+        .useDive(
+          _dive().copyWith(
+            tanks: const [
+              DiveTank(
+                id: 'a',
+                volume: 12.9,
+                startPressure: 200,
+                endPressure: 50,
+              ),
+            ],
+          ),
+          label: '#7',
+        );
+    await tester.pumpAndSettle();
+    final before = _text(tester, 'Cylinder Size');
+    await _enter(tester, {'Working pressure': '3442'});
+
+    expect(
+      container
+          .read(rmvCalculatorProvider)
+          .inputs
+          .cylinders
+          .single
+          .volumeLiters,
+      12.9,
+    );
+    expect(_text(tester, 'Cylinder Size'), isNot(before));
+  });
+
+  testWidgets('the steps lead to the RMV for a diver using psi', (
+    tester,
+  ) async {
+    final container = await _pump(tester, settings: _imperial);
+    container
+        .read(rmvCalculatorProvider.notifier)
+        .useDive(_dive(), label: '#7');
+    await tester.pumpAndSettle();
+
+    // 63.6 cuft / (45 min x 2.50) = 0.57 cuft/min
+    expect(find.text('63.6 cuft'), findsOneWidget);
+    expect(find.text('2.50 bar'), findsOneWidget);
+    expect(find.text('0.57 cuft/min'), findsOneWidget);
+  });
+
+  testWidgets('another diver starts with empty fields', (tester) async {
+    final container = await _pump(tester);
+    await _enter(tester, _example);
+    container.invalidate(rmvCalculatorProvider);
+    await tester.pumpAndSettle();
+
+    expect(_text(tester, 'Start Pressure'), '');
+    expect(find.text('16.0 L/min'), findsNothing);
+  });
+
   for (final locale in ['de', 'fr', 'hu', 'ar']) {
     testWidgets('fits a 320 px phone in $locale', (tester) async {
       final container = await _pump(

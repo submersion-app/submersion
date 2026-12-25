@@ -21570,6 +21570,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'أدخل حجم الأسطوانة والضغطين ووقت الغوص والعمق المتوسط لعرض RMV.';
 
   @override
+  String gasCalculators_rmv_missing(String fields) {
+    return 'ما زال ناقصًا: $fields';
+  }
+
+  @override
   String get gasCalculators_rmv_pressureNotFalling =>
       'يجب أن يكون ضغط النهاية أقل من ضغط البداية.';
 

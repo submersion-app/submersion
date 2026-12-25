@@ -21220,6 +21220,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'Inserisci il volume della bombola, entrambe le pressioni, il tempo di immersione e la profondità media per vedere il tuo RMV.';
 
   @override
+  String gasCalculators_rmv_missing(String fields) {
+    return 'Manca ancora: $fields';
+  }
+
+  @override
   String get gasCalculators_rmv_pressureNotFalling =>
       'La pressione finale deve essere inferiore a quella iniziale.';
 

@@ -5838,6 +5838,7 @@
   "gasCalculators_rmv_rebreather": "Ez rebreatheres merülés. A körből lélegzik, ezért a palacknyomások nem mutatják az RMV-t.",
   "gasCalculators_rmv_hydrotank": "Ezen a merülésen Avelo Hydrotank volt. A nyomása nem mutatja a felhasznált gázt, ezért nincs RMV.",
   "gasCalculators_rmv_incomplete": "Adja meg a palack méretét, mindkét nyomást, a merülési időt és az átlagos mélységet az RMV megjelenítéséhez.",
+  "gasCalculators_rmv_missing": "Még hiányzik: {fields}",
   "gasCalculators_rmv_pressureNotFalling": "A végnyomásnak kisebbnek kell lennie a kezdőnyomásnál.",
   "gasCalculators_rmv_sac": "SAC: {rate}",
   "gasCalculators_rmv_gasUsed": "Felhasznált gáz",

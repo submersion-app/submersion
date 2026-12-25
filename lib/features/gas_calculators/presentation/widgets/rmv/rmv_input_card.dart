@@ -61,12 +61,14 @@ class _RmvInputCardState extends ConsumerState<RmvInputCard> {
     final textTheme = Theme.of(context).textTheme;
     final units = ref.watch(unitFormatterProvider);
     final state = ref.watch(rmvCalculatorProvider);
-    final notifier = ref.read(rmvCalculatorProvider.notifier);
+    // Another diver gets another notifier, whose revisions start over.
+    final notifier = ref.watch(rmvCalculatorProvider.notifier);
     final inputs = state.inputs;
     final depth = inputs.avgDepthMeters;
     // The fields hold their own text, so new figures or new units mean new
     // fields.
     final fieldsKey = (
+      notifier,
       state.revision,
       units.settings.volumeUnit,
       units.settings.pressureUnit,
@@ -128,7 +130,7 @@ class _RmvInputCardState extends ConsumerState<RmvInputCard> {
                         ),
                       ),
                     ),
-                    if (state.diveLabel != null)
+                    if (inputs.surfaceTimeLeftOut)
                       Text(
                         l10n.gasCalculators_rmv_timeNote,
                         style: textTheme.bodySmall?.copyWith(

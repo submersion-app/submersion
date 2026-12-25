@@ -32,36 +32,66 @@ class RmvCylinderFields extends ConsumerStatefulWidget {
 }
 
 class _RmvCylinderFieldsState extends ConsumerState<RmvCylinderFields> {
-  double? _cuft;
-  double? _workingBar;
-
-  RmvCylinder get _initial =>
-      ref.read(rmvCalculatorProvider).inputs.cylinders[widget.index];
-
-  @override
-  void initState() {
-    super.initState();
-    final volume = _initial.volumeLiters;
-    _workingBar = _initial.workingPressureBar;
-    if (volume != null) {
-      _workingBar ??= _assumedWorkingBar;
-      _cuft = ratedCuftFor(volume, _workingBar!);
-    }
-  }
+  /// Counts the times the capacity followed a new working pressure, so its
+  /// field starts over with the new figure.
+  int _capacityRevision = 0;
 
   RmvCalculatorNotifier get _notifier =>
       ref.read(rmvCalculatorProvider.notifier);
 
-  void _sizeFromCuft() {
-    final cuft = _cuft;
-    final bar = _workingBar;
+  RmvCylinder get _cylinder =>
+      ref.read(rmvCalculatorProvider).inputs.cylinders[widget.index];
+
+  /// The size in cubic feet: as typed, else from the known water volume.
+  static double? _cuftOf(RmvCylinder cylinder) {
+    final volume = cylinder.volumeLiters;
+    return cylinder.ratedCuft ??
+        (volume == null
+            ? null
+            : ratedCuftFor(
+                volume,
+                cylinder.workingPressureBar ?? _assumedWorkingBar,
+              ));
+  }
+
+  void _onCuft(double? cuft) {
+    final cylinder = _cylinder;
+    // The rating the shown capacity was worked out with, when none is known.
+    final bar =
+        cylinder.workingPressureBar ??
+        (cylinder.volumeLiters != null && cylinder.ratedCuft == null
+            ? _assumedWorkingBar
+            : null);
     _notifier.setSize(
       widget.index,
       volumeLiters: cuft == null || bar == null
           ? null
           : waterLitersFor(cuft, bar),
       workingBar: bar,
+      ratedCuft: cuft,
     );
+  }
+
+  void _onWorkingPressure(double? bar) {
+    final cylinder = _cylinder;
+    final cuft = cylinder.ratedCuft;
+    if (cuft != null) {
+      _notifier.setSize(
+        widget.index,
+        volumeLiters: bar == null ? null : waterLitersFor(cuft, bar),
+        workingBar: bar,
+        ratedCuft: cuft,
+      );
+      return;
+    }
+    // The water volume is what is known, so a corrected rating changes the
+    // capacity shown and not the gas used.
+    _notifier.setSize(
+      widget.index,
+      volumeLiters: cylinder.volumeLiters,
+      workingBar: bar,
+    );
+    if (cylinder.volumeLiters != null) setState(() => _capacityRevision++);
   }
 
   @override
@@ -108,24 +138,22 @@ class _RmvCylinderFieldsState extends ConsumerState<RmvCylinderFields> {
             first: RmvNumberField(
               label: l10n.gasCalculators_tankSize,
               unit: units.volumeSymbol,
-              value: _cuft,
+              key: ValueKey(_capacityRevision),
+              value: _cuftOf(cylinder),
               decimals: 1,
               allowZero: false,
-              onChanged: (v) {
-                _cuft = v;
-                _sizeFromCuft();
-              },
+              onChanged: _onCuft,
             ),
             second: RmvNumberField(
               label: l10n.unitConverter_cylinder_workingPressure,
               unit: units.pressureSymbol,
-              value: shown(_workingBar),
+              value: shown(
+                cylinder.workingPressureBar ??
+                    (cylinder.volumeLiters == null ? null : _assumedWorkingBar),
+              ),
               decimals: pressureDecimals,
               allowZero: false,
-              onChanged: (v) {
-                _workingBar = toBar(v);
-                _sizeFromCuft();
-              },
+              onChanged: (v) => _onWorkingPressure(toBar(v)),
             ),
           ),
         RmvFieldPair(

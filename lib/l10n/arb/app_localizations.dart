@@ -33408,6 +33408,12 @@ abstract class AppLocalizations {
   /// **'Enter the cylinder size, both pressures, the dive time and the average depth to see your RMV.'**
   String get gasCalculators_rmv_incomplete;
 
+  /// No description provided for @gasCalculators_rmv_missing.
+  ///
+  /// In en, this message translates to:
+  /// **'Still missing: {fields}'**
+  String gasCalculators_rmv_missing(String fields);
+
   /// No description provided for @gasCalculators_rmv_pressureNotFalling.
   ///
   /// In en, this message translates to:

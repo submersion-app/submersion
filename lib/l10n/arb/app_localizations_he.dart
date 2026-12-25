@@ -20766,6 +20766,11 @@ class AppLocalizationsHe extends AppLocalizations {
       'הזינו את גודל הבלון, שני הלחצים, זמן הצלילה והעומק הממוצע כדי לראות את ה-RMV.';
 
   @override
+  String gasCalculators_rmv_missing(String fields) {
+    return 'עדיין חסר: $fields';
+  }
+
+  @override
   String get gasCalculators_rmv_pressureNotFalling =>
       'לחץ הסיום חייב להיות נמוך מלחץ ההתחלה.';
 
