@@ -230,6 +230,7 @@ void main() {
     Future<EditSession<DiveCenter>> pump(
       WidgetTester tester, {
       LocationService? locations,
+      DiveCenterLocationPicker? pickLocation,
     }) async {
       tester.view.physicalSize = const Size(700, 1200);
       tester.view.devicePixelRatio = 1;
@@ -245,7 +246,12 @@ void main() {
               locationServiceProvider.overrideWithValue(locations),
           ],
           child: SingleChildScrollView(
-            child: DiveCenterMapCardEditor(session: session),
+            child: pickLocation == null
+                ? DiveCenterMapCardEditor(session: session)
+                : DiveCenterMapCardEditor(
+                    session: session,
+                    pickLocation: pickLocation,
+                  ),
           ),
         ),
       );
@@ -316,6 +322,50 @@ void main() {
       fillDiveCenterFrom(session, place);
 
       expect(session.valueOf(diveCenterCoordinatesField), matched);
+    });
+
+    testWidgets('leaves a looked-up place the diver confirmed on the map', (
+      tester,
+    ) async {
+      final locations = _SlowLocations()..answer.complete();
+      final session = await pump(
+        tester,
+        locations: locations,
+        pickLocation: (_, initial) async => PickedLocation(
+          latitude: initial!.latitude,
+          longitude: initial.longitude,
+          place: const PlaceLookup.empty(),
+        ),
+      );
+      await tester.tap(
+        find.text(AppLocalizationsEn().diveCenters_action_lookupFromAddress),
+      );
+      await tester.pumpAndSettle();
+      final lookedUp = session.valueOf(diveCenterCoordinatesField);
+      expect(lookedUp, isNotNull);
+      await tester.tap(find.byKey(const ValueKey('dive-center-edit-pick-map')));
+      await tester.pumpAndSettle();
+
+      fillDiveCenterFrom(session, place);
+
+      expect(session.valueOf(diveCenterCoordinatesField), lookedUp);
+    });
+
+    testWidgets('taken back keeps a longitude being retyped', (tester) async {
+      final session = await pump(tester);
+      final fill = fillDiveCenterFrom(session, place);
+      await tester.pumpAndSettle();
+      final longitude = find.byType(TextField).at(1);
+      await tester.enterText(longitude, '');
+      await tester.pump();
+
+      fill.undo();
+      await tester.pumpAndSettle();
+
+      expect(session.valueOf(diveCenterCoordinatesField), matched);
+      expect(tester.widget<TextField>(longitude).controller!.text, isEmpty);
+      final latitude = find.byType(TextField).at(0);
+      expect(tester.widget<TextField>(latitude).controller!.text, '28.500000');
     });
 
     testWidgets('fills them once that latitude is cleared', (tester) async {

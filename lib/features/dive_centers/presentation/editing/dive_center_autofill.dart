@@ -14,10 +14,11 @@ const _halfTypedKey = 'coordinatesHalfTyped';
 
 /// Notes that [coordinates] were looked up from the address in this
 /// sitting. That may be no more than the middle of a town, so a match
-/// replaces them for as long as the center still has them.
+/// replaces them for as long as the center still has them. Null once the
+/// diver picks a position, which may be that same one, confirmed.
 void rememberAddressCoordinates(
   EditSession<DiveCenter> session,
-  DiveCenterCoordinates coordinates,
+  DiveCenterCoordinates? coordinates,
 ) => session.remember(_addressCoordinatesKey, coordinates);
 
 /// Notes whether the Map card holds coordinates typed half way. The sitting
@@ -62,6 +63,9 @@ DiveCenterFill fillDiveCenterFrom(
     if (revision == revisionBefore) return;
     undos.add(() {
       if (session.fieldRevisionOf(field.id) != revision) return;
+      if (field.id == diveCenterCoordinatesField.id && _halfTyped(session)) {
+        return;
+      }
       session.set(field, before);
     });
   }
@@ -92,8 +96,11 @@ DiveCenterFill fillDiveCenterFrom(
   return DiveCenterFill._(undos);
 }
 
+bool _halfTyped(EditSession<DiveCenter> session) =>
+    session.recall<bool>(_halfTypedKey) ?? false;
+
 bool _takesCoordinates(EditSession<DiveCenter> session) {
-  if (session.recall<bool>(_halfTypedKey) ?? false) return false;
+  if (_halfTyped(session)) return false;
   final current = session.valueOf(diveCenterCoordinatesField);
   return current == null ||
       current == session.recall<DiveCenterCoordinates>(_addressCoordinatesKey);

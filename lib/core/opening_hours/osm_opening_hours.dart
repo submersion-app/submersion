@@ -5,7 +5,8 @@ import 'package:submersion/core/opening_hours/opening_hours.dart';
 ///
 /// Reads the plain weeks most places have: days, one or more ranges a day,
 /// `off`, and `24/7`. A holiday rule has no place in a week, so the text is
-/// kept in the note beside it. Anything else (seasons, sunrise, "by
+/// kept in the note beside it; beside `24/7` it is the note alone, since
+/// "always open" would deny it. Anything else (seasons, sunrise, "by
 /// appointment", hours past midnight, ranges that overlap) is not guessed
 /// at: the text is the note, and no week is given.
 OpeningHours? openingHoursFromOsm(String? text) {
@@ -149,6 +150,7 @@ class _WeekReader {
     // Open around the clock and a week of hours contradict each other, and
     // holiday rules alone say nothing of the week.
     if (_alwaysOpen == _week.isNotEmpty) return null;
+    if (_alwaysOpen && _namesHolidays) return null;
     return (
       week: _week,
       alwaysOpen: _alwaysOpen,

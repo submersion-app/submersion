@@ -184,6 +184,8 @@ holiday rule added.
   separated by commas add to them. A day not mentioned is closed.
 - Public and school holiday rules (`PH`, `SH`) have no place in the week. The
   week is still read, and the original text goes in the hours' note.
+  Beside `24/7` only the note is filled: "Open 24/7" would be wrong on a
+  holiday the text says is closed.
 - Anything else (seasons, sunrise, "by appointment", hours past midnight,
   overlapping times) is not guessed at: the original text goes in the note and
   no week is filled.

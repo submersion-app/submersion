@@ -8,6 +8,7 @@ import 'package:http/testing.dart';
 
 import 'package:submersion/core/services/geocoding/nominatim_throttle.dart';
 import 'package:submersion/core/services/location_service.dart';
+import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/features/dive_centers/data/services/osm_place_search_service.dart';
 
 class _CountingThrottle extends NominatimThrottle {
@@ -136,6 +137,40 @@ void main() {
         expect(result, isA<OsmPlaceSearchFailed>());
       });
     });
+  });
+
+  group('logs why it failed, never what was searched for:', () {
+    for (final (what, reason, answer)
+        in <(String, String, http.Response Function(Uri url))>[
+          (
+            'no connection',
+            'no connection',
+            (url) => throw http.ClientException('Failed host lookup', url),
+          ),
+          (
+            'an unreadable body',
+            'unreadable answer',
+            (_) => http.Response('<html>Pro Dive, Cairns</html>', 200),
+          ),
+          ('a refusal', 'status 429', (_) => http.Response('Pro Dive', 429)),
+        ]) {
+      test(what, () async {
+        final messages = <String>[];
+        final logs = LoggerService.logStream.listen(
+          (entry) => messages.add(entry.message),
+        );
+        addTearDown(logs.cancel);
+
+        await OsmPlaceSearchService(
+          client: MockClient((request) async => answer(request.url)),
+          throttle: throttle,
+        ).search('Pro Dive, Cairns', languageCode: 'en');
+        await pumpEventQueue();
+
+        expect(messages.single, contains(reason));
+        expect(messages.single, isNot(matches('Pro|Cairns|https:')));
+      });
+    }
   });
 
   group('the fallback', () {

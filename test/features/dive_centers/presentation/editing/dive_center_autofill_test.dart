@@ -195,6 +195,16 @@ void main() {
       expect(session.valueOf(diveCenterCoordinatesField), _ownPick);
     });
 
+    test('from a lookup are kept once the diver gave the same', () {
+      final session = sitting()..set(diveCenterCoordinatesField, _townCentre);
+      rememberAddressCoordinates(session, _townCentre);
+      rememberAddressCoordinates(session, null);
+
+      fillDiveCenterFrom(session, _place);
+
+      expect(session.valueOf(diveCenterCoordinatesField), _townCentre);
+    });
+
     test('half typed are kept, over a lookup too', () {
       final empty = sitting();
       rememberHalfTypedCoordinates(empty, true);
@@ -308,6 +318,18 @@ void main() {
       fill.undo();
 
       expect(session.working.city, 'Cairns');
+    });
+
+    test('keeps coordinates being retyped', () {
+      final session = sitting()..set(diveCenterCoordinatesField, _townCentre);
+      rememberAddressCoordinates(session, _townCentre);
+      final fill = fillDiveCenterFrom(session, _place);
+      rememberHalfTypedCoordinates(session, true);
+
+      fill.undo();
+
+      expect(session.valueOf(diveCenterCoordinatesField), _matched);
+      expect(session.working.city, isNull);
     });
 
     test('after the sitting ended does nothing', () {

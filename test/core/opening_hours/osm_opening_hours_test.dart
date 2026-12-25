@@ -108,13 +108,6 @@ void main() {
     });
   }
 
-  test('24/7 with a holiday rule is always open, with the text', () {
-    expect(
-      openingHoursFromOsm('24/7; PH off'),
-      OpeningHours(alwaysOpen: true, note: '24/7; PH off'),
-    );
-  });
-
   for (final text in [
     'Apr-Oct 09:00-18:00',
     'sunrise-sunset',
@@ -138,6 +131,9 @@ void main() {
     'SH Mo-Fr 09:00-12:00',
     'PH off',
     '24/7; Su off',
+    // "Open 24/7" would be wrong on a holiday.
+    '24/7; PH off',
+    '24/7; PH 10:00-14:00',
     'Mo-Fr 09:00-12:00 || "call"',
     'Mon-Fri 9am-5pm',
     ';',

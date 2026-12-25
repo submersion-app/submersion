@@ -136,12 +136,17 @@ class _DiveCenterMapCardEditorState
     setState(() {});
   }
 
-  void _setPlace(double latitude, double longitude) {
+  /// Sets the position, noting whether it is only the address's or one the
+  /// diver gave, which a match leaves alone.
+  void _setPlace(
+    double latitude,
+    double longitude, {
+    bool fromAddress = false,
+  }) {
     if (_session.isDisposed) return;
-    _session.set(diveCenterCoordinatesField, (
-      latitude: latitude,
-      longitude: longitude,
-    ));
+    final place = (latitude: latitude, longitude: longitude);
+    rememberAddressCoordinates(_session, fromAddress ? place : null);
+    _session.set(diveCenterCoordinatesField, place);
   }
 
   /// Runs [work] as part of the sitting, so a Save asked for meanwhile
@@ -243,11 +248,7 @@ class _DiveCenterMapCardEditorState
         );
         return;
       }
-      rememberAddressCoordinates(_session, (
-        latitude: result.latitude,
-        longitude: result.longitude,
-      ));
-      _setPlace(result.latitude, result.longitude);
+      _setPlace(result.latitude, result.longitude, fromAddress: true);
     } finally {
       if (mounted) setState(() => _busy = false);
     }

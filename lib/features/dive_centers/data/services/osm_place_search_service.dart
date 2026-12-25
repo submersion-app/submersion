@@ -73,8 +73,7 @@ class OsmPlaceSearchService {
       );
     } on Exception catch (e, stackTrace) {
       _log.warning(
-        'Dive center search failed',
-        error: e,
+        'Dive center search failed: ${_reasonOf(e)}',
         stackTrace: stackTrace,
       );
       return const OsmPlaceSearchFailed();
@@ -101,7 +100,7 @@ class OsmPlaceSearchService {
         )
         .timeout(_timeout);
     if (response.statusCode != 200) {
-      throw http.ClientException('Nominatim answered ${response.statusCode}');
+      throw _Refused(response.statusCode);
     }
     final json = jsonDecode(utf8.decode(response.bodyBytes));
     if (json is! List) {
@@ -109,4 +108,22 @@ class OsmPlaceSearchService {
     }
     return readOsmPlaces(json);
   }
+
+  /// Why a search failed, for the log. The exception itself is not logged:
+  /// it can quote the request's URL or the answer, and with them what the
+  /// diver searched for, in a file attached to public bug reports.
+  static String _reasonOf(Exception e) => switch (e) {
+    _Refused(:final status) => 'status $status',
+    TimeoutException() => 'no answer in time',
+    FormatException() => 'unreadable answer',
+    http.ClientException() => 'no connection',
+    _ => '${e.runtimeType}',
+  };
+}
+
+/// An answer other than 200.
+class _Refused implements Exception {
+  const _Refused(this.status);
+
+  final int status;
 }
