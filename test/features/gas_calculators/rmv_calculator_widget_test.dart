@@ -3,10 +3,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/constants/dive_search.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/constants/units.dart';
+import 'package:submersion/features/dive_log/data/repositories/dive_repository_impl.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_picker_row.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive_summary.dart';
+import 'package:submersion/features/dive_log/presentation/providers/dive_repository_provider.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/gas_calculators_providers.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/rmv_calculator_providers.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/rmv/rmv_number_field.dart';
@@ -42,6 +48,7 @@ Future<ProviderContainer> _pump(
   ValueChanged<double>? onUseInPlan,
   Size size = const Size(800, 1600),
   Locale locale = const Locale('en'),
+  List<Override> extraOverrides = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -65,7 +72,11 @@ Future<ProviderContainer> _pump(
   );
   addTearDown(router.dispose);
   await tester.pumpWidget(
-    testAppRouter(router: router, locale: locale, overrides: overrides.cast()),
+    testAppRouter(
+      router: router,
+      locale: locale,
+      overrides: [...overrides.cast<Override>(), ...extraOverrides],
+    ),
   );
   await tester.pumpAndSettle();
   return ProviderScope.containerOf(tester.element(find.byType(RmvCalculator)));
@@ -104,6 +115,26 @@ Dive _dive({DiveMode mode = DiveMode.oc, int cylinders = 1}) => Dive(
       ),
   ],
 );
+
+/// Records what the dive picker asks the logbook for.
+class _PickerRepository implements DiveRepository {
+  final loggedOnly = <bool>[];
+
+  @override
+  Future<List<DivePickerRow>> getDivePickerRows({
+    String? diverId,
+    String query = '',
+    DiveSummaryCursor? cursor,
+    int limit = kDivePickerPageSize,
+    bool loggedOnly = false,
+  }) async {
+    this.loggedOnly.add(loggedOnly);
+    return const [];
+  }
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
 
 void main() {
   testWidgets('asks for figures first, then shows RMV and SAC', (tester) async {
@@ -185,6 +216,21 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('#7 Example'), findsNothing);
     expect(_text(tester, 'Start Pressure'), '');
+  });
+
+  testWidgets('offers only dives that were logged', (tester) async {
+    final repository = _PickerRepository();
+    await _pump(
+      tester,
+      extraOverrides: [
+        diveRepositoryProvider.overrideWithValue(repository),
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => 'd1'),
+      ],
+    );
+    await tester.tap(find.text('Choose a dive'));
+    await tester.pumpAndSettle();
+
+    expect(repository.loggedOnly, [true]);
   });
 
   testWidgets('every cylinder of a dive is listed, an idle one marked', (

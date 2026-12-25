@@ -29,6 +29,7 @@ a rate the diver already knows.
 | A cylinder with gaps | Passed over when the logbook has it so, as on the detail page; any edit makes it count as missing | Always pass it over | A cleared field would halve the RMV |
 | Working pressure of a logged cylinder (cuft) | Its water volume stays, the capacity shown follows | Keep the capacity | The volume is what the logbook knows |
 | Ambient pressure in the steps | Always in bar | The diver's unit | The gas is measured at 1 bar, so psi would not add up |
+| Planned dives | Left out of the dive list | Offer them | A plan's pressures come from an assumed RMV, not a measured one |
 | Rebreather, Avelo Hydrotank | A message saying why there is no RMV | Let the diver calculate anyway | The cylinder pressures do not show what was breathed |
 | Handing over to Consumption | Rounded up to the slider's step; refused above its range | Rounding to nearest, clamping | Both would plan too little gas |
 | Handing over to Rock Bottom | Not offered | A second button | It asks for the stressed rate |

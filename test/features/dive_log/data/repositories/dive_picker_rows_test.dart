@@ -124,6 +124,14 @@ void main() {
 
       expect(await ids(), ['plan']);
     });
+
+    test('loggedOnly leaves planned dives out', () async {
+      await log('plan', planned: true, when: DateTime.utc(2026, 5, 1));
+      await log('dive');
+
+      final rows = await repository.getDivePickerRows(loggedOnly: true);
+      expect(rows.map((r) => r.id), ['dive']);
+    });
   });
 
   group('paging', () {

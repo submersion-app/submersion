@@ -31,6 +31,8 @@ class _RmvInputCardState extends ConsumerState<RmvInputCard> {
     final row = await showDivePickerRowSheet(
       context,
       title: l10n.gasCalculators_rmv_chooseDive,
+      // A plan's pressures come from an assumed RMV, not a measured one.
+      loggedOnly: true,
     );
     if (row == null || !mounted) return;
     final date = ref.read(unitFormatterProvider).formatDate(row.dateTime);

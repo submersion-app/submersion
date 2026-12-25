@@ -18,6 +18,7 @@ typedef _Request = ({
   String query,
   DiveSummaryCursor? cursor,
   int limit,
+  bool loggedOnly,
 });
 
 /// A logbook the sheet can only reach a page at a time: it has no
@@ -40,12 +41,14 @@ class _FakeDiveRepo implements DiveRepository {
     String query = '',
     DiveSummaryCursor? cursor,
     int limit = kDivePickerPageSize,
+    bool loggedOnly = false,
   }) async {
     final request = (
       diverId: diverId,
       query: query,
       cursor: cursor,
       limit: limit,
+      loggedOnly: loggedOnly,
     );
     requests.add(request);
     await held[query]?.future;
