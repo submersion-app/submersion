@@ -214,6 +214,22 @@ void main() {
     });
   });
 
+  test('originalDownload streams the uploaded file with its length, for a '
+      'scan of the original (issue #6158)', () async {
+    late http.Request sent;
+    final api = client((request) async {
+      sent = request;
+      return http.Response.bytes([1, 2, 3], 200);
+    });
+    final download = await api.originalDownload('v1');
+
+    expect(await download.bytes.expand((chunk) => chunk).toList(), [1, 2, 3]);
+    expect(download.length, 3);
+    expect(sent.url, api.originalUri('v1'));
+    expect(sent.url.toString(), '$baseUrl/api/assets/v1/original');
+    expect(sent.headers['x-api-key'], apiKey);
+  });
+
   group('playbackDownload', () {
     test('streams the playback copy with its length and type, for the '
         'scan\'s progress and file name', () async {

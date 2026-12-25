@@ -230,13 +230,18 @@ class ImmichApiClient {
   /// The original as a stream of bytes, for a file too big to hold in
   /// memory (a video being shared). Needs `asset.download`.
   Future<Stream<List<int>>> originalStream(String id) async =>
-      (await _stream(_uri('/assets/$id/original'))).bytes;
+      (await _stream(originalUri(id))).bytes;
 
   /// The video at [playbackUri] as a stream of bytes, with its length and
   /// media type when the server gives them, for a scan that reads its
   /// frames from a file here. Needs only `asset.view`.
   Future<({Stream<List<int>> bytes, int? length, String? type})>
   playbackDownload(String id) => _stream(playbackUri(id));
+
+  /// The file at [originalUri], as [playbackDownload] gives the smaller
+  /// copy. Needs `asset.download`.
+  Future<({Stream<List<int>> bytes, int? length, String? type})>
+  originalDownload(String id) => _stream(originalUri(id));
 
   Future<({Stream<List<int>> bytes, int? length, String? type})> _stream(
     Uri uri,
@@ -268,6 +273,14 @@ class ImmichApiClient {
   /// The video to play, for streaming with [headers]: Immich's encoded
   /// copy when it made one, else the original. Needs only `asset.view`.
   Uri playbackUri(String id) => _uri('/assets/$id/video/playback');
+
+  /// The file that was uploaded, for streaming with [headers]. Needs
+  /// `asset.download`.
+  Uri originalUri(String id) => _uri('/assets/$id/original');
+
+  /// The connection pool, for a request made outside this client with
+  /// [headers].
+  http.Client get httpClient => _client;
 
   /// The asset's page in Immich's web app. Needs no key: the browser signs
   /// in itself.

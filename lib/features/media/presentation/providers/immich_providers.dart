@@ -178,10 +178,10 @@ String? immichWebUrlOf(
   return ImmichApiClient.assetWebUrl(server, assetId);
 }
 
-/// An Immich video streamed from the server with the account's key; null
-/// for anything else, without the key here, or in a browser, whose player
-/// sends no request headers and so no key.
-Future<StreamPlayback?> immichStreamPlayback(
+/// The client and asset of the Immich video [item], or null for anything
+/// else, without the key here, or in a browser, whose player sends no
+/// request headers and so no key.
+Future<({ImmichApiClient client, String assetId})?> immichVideoOf(
   Ref ref,
   media.MediaItem item,
 ) async {
@@ -200,7 +200,18 @@ Future<StreamPlayback?> immichStreamPlayback(
   final client = await ref
       .read(immichAccountAdapterProvider)
       .clientFor(account);
-  if (client == null) return null;
+  return client == null ? null : (client: client, assetId: assetId);
+}
+
+/// An Immich video streamed from the server with the account's key; null
+/// for anything else ([immichVideoOf]).
+Future<StreamPlayback?> immichStreamPlayback(
+  Ref ref,
+  media.MediaItem item,
+) async {
+  final video = await immichVideoOf(ref, item);
+  if (video == null) return null;
+  final (:client, :assetId) = video;
   return StreamPlayback([
     StreamCandidate(
       tier: ServedTier.original,
