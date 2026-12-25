@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/media/data/media_cache_settings.dart';
+import 'package:submersion/features/media_store/data/media_cache_store.dart';
 import 'package:submersion/features/settings/presentation/providers/media_cache_settings_provider.dart';
 
 void main() {
@@ -126,11 +127,29 @@ void main() {
       final notifier = MediaCacheSettingsNotifier(
         await prefsWith({}),
         applyMemoryCap: (_) {},
-        onEmptyDiskCache: () async => clears++,
+        onEmptyDiskCache: () async {
+          clears++;
+          return const PoolClearResult(freedBytes: 42, complete: true);
+        },
       );
 
-      expect(await notifier.emptyDiskCache(), isTrue);
+      final result = await notifier.emptyDiskCache();
+      expect(result.status, EmptyDiskCacheStatus.emptied);
+      expect(result.freedBytes, 42);
       expect(clears, 1);
+    });
+
+    test('says so when a locked file survived (issue #6008)', () async {
+      final notifier = MediaCacheSettingsNotifier(
+        await prefsWith({}),
+        applyMemoryCap: (_) {},
+        onEmptyDiskCache: () async =>
+            const PoolClearResult(freedBytes: 7, complete: false),
+      );
+
+      final result = await notifier.emptyDiskCache();
+      expect(result.status, EmptyDiskCacheStatus.partlyEmptied);
+      expect(result.freedBytes, 7);
     });
 
     test('reports a failure instead of throwing', () async {
@@ -140,7 +159,10 @@ void main() {
         onEmptyDiskCache: () async => throw StateError('no cache database'),
       );
 
-      expect(await notifier.emptyDiskCache(), isFalse);
+      expect(
+        (await notifier.emptyDiskCache()).status,
+        EmptyDiskCacheStatus.failed,
+      );
     });
 
     test('with nothing behind it there is nothing to empty', () async {
@@ -148,7 +170,10 @@ void main() {
         applyMemoryCap: (_) {},
       );
 
-      expect(await notifier.emptyDiskCache(), isFalse);
+      expect(
+        (await notifier.emptyDiskCache()).status,
+        EmptyDiskCacheStatus.failed,
+      );
     });
   });
 

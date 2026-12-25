@@ -95,8 +95,8 @@ String defaultKeptItemId(List<MergeCandidate> candidates) {
 }
 
 /// Whether [item] can take part in a merge: a Dive Computer the active
-/// diver owns, and not Wanted unless a registration stands behind it (the
-/// rule the Dive Computers list uses). With no active diver, any owner.
+/// diver has, and not Wanted or Not owned unless a registration stands behind
+/// it (the rule the Dive Computers list uses). With no active diver, any owner.
 bool computerItemQualifies({
   required EquipmentItem item,
   required bool hasRegistration,
@@ -104,7 +104,7 @@ bool computerItemQualifies({
 }) {
   if (item.type != EquipmentType.computer) return false;
   if (activeDiverId != null && item.diverId != activeDiverId) return false;
-  return !item.isWanted || hasRegistration;
+  return !item.isOutsideKit || hasRegistration;
 }
 
 List<MergeCandidate> _distinct(List<MergeCandidate> candidates) {

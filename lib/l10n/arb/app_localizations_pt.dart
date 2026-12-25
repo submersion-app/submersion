@@ -9463,6 +9463,17 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count itens que não são seus ficam de fora.',
+      one: '$count item que não é seu fica de fora.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'Nome do Conjunto';
 
   @override
@@ -15861,7 +15872,7 @@ class AppLocalizationsPt extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'Reserva';
 
   @override
-  String get enum_equipmentStatus_rental => 'Alugado';
+  String get enum_equipmentStatus_rental => 'Não é meu';
 
   @override
   String get enum_equipmentStatus_wanted => 'Desejado';
@@ -17174,6 +17185,11 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String gearPassport_scan_notOwned(String name) {
+    return '$name tem o status Não é meu';
+  }
+
+  @override
   String gearPassport_scan_retired(String name) {
     return '$name tem o status Aposentado';
   }
@@ -17887,6 +17903,28 @@ class AppLocalizationsPt extends AppLocalizations {
   String get equipment_detail_markPurchased => 'Marcar como comprado';
 
   @override
+  String get equipment_detail_ownItNow => 'Agora é meu';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return 'De $name';
+  }
+
+  @override
+  String get equipment_notOwned_addTitle =>
+      'Adicionar equipamento que não é seu';
+
+  @override
+  String get equipment_notOwned_addToDive => 'Adicionar ao mergulho';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'Não foi possível adicionar o equipamento. Tente novamente.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'Por favor, escolha um tipo';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'Número de Série';
 
   @override
@@ -18510,7 +18548,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'Equipamento com que você mergulha, mas que não é seu. Não tem prazos de manutenção, localização nem dados de compra.';
+      'Não tem prazos de manutenção, localização nem dados de compra.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'Manter com meu equipamento';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'Na sua lista de equipamentos, conjuntos e viagens. Quando desativado, só é oferecido ao registrar um mergulho.';
 
   @override
   String get equipment_edit_tagsLabel => 'Etiquetas';
@@ -47900,6 +47945,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get attrLabel_ownership_end_date => 'Fim da posse';
 
   @override
+  String get attrLabel_borrowed_from => 'De';
+
+  @override
   String get attrLabel_rechargeable => 'Recarregável';
 
   @override
@@ -58778,6 +58826,10 @@ class AppLocalizationsPt extends AppLocalizations {
   String get media_cache_cardTitle => 'Gerenciamento de cache';
 
   @override
+  String get media_cache_cardDescription =>
+      'Imagens carregadas de URLs, feeds de manifesto e compartilhamentos do Synology. As entradas antigas são removidas sozinhas após algum tempo, por isso não há tamanho para definir aqui.';
+
+  @override
   String get media_cache_clearAction => 'Limpar cache';
 
   @override
@@ -63911,14 +63963,14 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'Imagens decodificadas mantidas na memória para as galerias e o visualizador em tela cheia. Aplica-se imediatamente, apenas neste dispositivo.';
+      'Imagens decodificadas mantidas na memória para as galerias e o visualizador em tela cheia. Aplica-se imediatamente, apenas neste dispositivo. É esvaziado quando o app é fechado.';
 
   @override
   String get settings_mediaCache_disk_title => 'Cache de miniaturas em disco';
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'Miniaturas mantidas neste dispositivo. Os originais e as cópias comprimidas não são contados.';
+      'Miniaturas mantidas neste dispositivo. Os originais, as cópias comprimidas e as imagens de fontes de rede como o Synology não são contados; as imagens de rede têm o seu próprio cache em Fontes de rede.';
 
   @override
   String get settings_mediaCache_disk_empty => 'Esvaziar cache';
@@ -63930,6 +63982,28 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get settings_mediaCache_disk_emptyFailed =>
       'Não foi possível esvaziar o cache de miniaturas';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'Algumas miniaturas ainda estão em uso e não puderam ser removidas. Tente novamente mais tarde.';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return 'Em uso: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'Cache de miniaturas esvaziado, $size liberados';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title =>
+      'Ver todo o uso de armazenamento';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'Originais, cópias comprimidas, imagens de rede e tudo o resto neste dispositivo';
 
   @override
   String get media_status_transferFailed => 'Falha no envio';
@@ -68750,6 +68824,49 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get rules_picker_appendDescription => 'Acrescentar à descrição';
+
+  @override
+  String get rules_pickerGroup_lists => 'Listas';
+
+  @override
+  String get rules_pickerGroup_diveStats => 'Mergulho e estatísticas';
+
+  @override
+  String get rules_pickerGroup_organization => 'Organização';
+
+  @override
+  String get rules_pickerGroup_waterConditions => 'Água e condições';
+
+  @override
+  String get rules_pickerGroup_weather => 'Clima';
+
+  @override
+  String get rules_pickerGroup_decoComputer =>
+      'Descompressão e computador de mergulho';
+
+  @override
+  String get rules_pickerGroup_rebreather => 'Modo de mergulho e rebreather';
+
+  @override
+  String get rules_pickerGroup_equipment => 'Equipamento';
+
+  @override
+  String get rules_pickerGroup_notes => 'Notas';
+
+  @override
+  String get rules_pickerGroup_location => 'Localização';
+
+  @override
+  String get rules_pickerGroup_site => 'Ponto de mergulho';
+
+  @override
+  String get rules_pickerGroup_accessSafety => 'Acesso e segurança';
+
+  @override
+  String get rules_pickerGroup_description => 'Descrição';
+
+  @override
+  String get rules_picker_noMatch => 'Nenhuma ação corresponde';
 
   @override
   String get rules_actionEditor_value => 'Valor';
@@ -76826,6 +76943,23 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => 'Ir para um local de mergulho';
+
+  @override
+  String get lakeMap_sources_title => 'Fontes de dados';
+
+  @override
+  String get lakeMap_sources_show => 'Mostra as fontes de dados';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'Licença: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'Conjunto de dados';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'Não foi possível abrir o link.';
 
   @override
   String get buddies_list_groupBy_none => 'Nenhum';

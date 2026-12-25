@@ -175,6 +175,16 @@ void main() {
       ),
     );
 
+    testWidgets('an item not owned (#3326)', (tester) async {
+      await seedOut(tester, 'rental', isActive: false);
+      final (item, l10n) = await scan(tester, link(outId));
+      expect(item, isNull);
+      expect(
+        find.text(l10n.gearPassport_scan_notOwned('Old reg')),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('a retired item', (tester) async {
       await seedOut(tester, 'retired');
       final (item, l10n) = await scan(tester, link(outId));
