@@ -21167,6 +21167,77 @@ class AppLocalizationsEs extends AppLocalizations {
       'Riesgo de contradifusión isobárica entre dos gases';
 
   @override
+  String get gasCalculators_tab_rmv => 'RMV';
+
+  @override
+  String get gasCalculators_desc_rmv =>
+      'Tu ritmo respiratorio, de una inmersión registrada o de tus datos';
+
+  @override
+  String get gasCalculators_rmv_chooseDive => 'Elegir una inmersión';
+
+  @override
+  String get gasCalculators_rmv_clearDive => 'Quitar la inmersión';
+
+  @override
+  String get gasCalculators_rmv_diveHint =>
+      'Rellena los datos desde una inmersión registrada o introdúcelos tú.';
+
+  @override
+  String get gasCalculators_rmv_timeNote =>
+      'El tiempo y la profundidad del registro no incluyen el tiempo en superficie.';
+
+  @override
+  String get gasCalculators_rmv_notCounted =>
+      'No se cuenta: falta el tamaño o una presión, o la presión no bajó.';
+
+  @override
+  String get gasCalculators_rmv_rebreather =>
+      'Es una inmersión con rebreather. Respiras del circuito, así que las presiones de las botellas no muestran tu RMV.';
+
+  @override
+  String get gasCalculators_rmv_hydrotank =>
+      'En esta inmersión se usó un Avelo Hydrotank. Su presión no muestra el gas usado, así que no hay RMV.';
+
+  @override
+  String get gasCalculators_rmv_incomplete =>
+      'Introduce el tamaño de la botella, ambas presiones, el tiempo de inmersión y la profundidad media para ver tu RMV.';
+
+  @override
+  String get gasCalculators_rmv_pressureNotFalling =>
+      'La presión final debe ser menor que la inicial.';
+
+  @override
+  String gasCalculators_rmv_sac(String rate) {
+    return 'SAC: $rate';
+  }
+
+  @override
+  String get gasCalculators_rmv_gasUsed => 'Gas usado';
+
+  @override
+  String get gasCalculators_rmv_formula =>
+      'RMV = gas usado ÷ (tiempo de inmersión × presión ambiente)';
+
+  @override
+  String get gasCalculators_rmv_useInPlan => 'Usar en el plan';
+
+  @override
+  String gasCalculators_rmv_useInConsumption(String rmv) {
+    return 'Planificar el consumo con $rmv';
+  }
+
+  @override
+  String get gasCalculators_rmv_aboveConsumptionRange =>
+      'Este RMV supera el rango de la calculadora de consumo.';
+
+  @override
+  String get gasCalculators_rmv_open => 'Calcular RMV';
+
+  @override
+  String get gasCalculators_rmv_openFromDive => 'Calcular RMV de una inmersión';
+
+  @override
   String get gasCalculators_tab_density => 'Densidad del gas';
 
   @override
@@ -49798,10 +49869,12 @@ class AppLocalizationsEs extends AppLocalizations {
   String get unitConverter_cylinder_custom => 'Personalizada';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'RMV (volumen por minuto)';
+  String get unitConverter_rates_rmvHeading =>
+      'RMV (volumen por minuto en superficie)';
 
   @override
-  String get unitConverter_rates_sacHeading => 'SAC (presión por minuto)';
+  String get unitConverter_rates_sacHeading =>
+      'SAC (presión por minuto en superficie)';
 
   @override
   String get unitConverter_rates_measuredOn => 'Medido en';
@@ -73336,6 +73409,18 @@ class AppLocalizationsEs extends AppLocalizations {
   @override
   String get info_calculators_bestMix_howToUse =>
       'Fija la profundidad objetivo y el modo. En CCR, elige si la mezcla es diluyente o gas de bailout.';
+
+  @override
+  String get info_calculators_rmv_summary =>
+      'Tu RMV: el gas que respiras por minuto, convertido a presión de superficie para poder comparar inmersiones a distintas profundidades.';
+
+  @override
+  String get info_calculators_rmv_howToUse =>
+      'Elige una inmersión registrada o introduce la botella, sus presiones, el tiempo y la profundidad media. Una inmersión tranquila y típica da el mejor valor para planificar.';
+
+  @override
+  String get info_unitConverter_rates_summary =>
+      'Convierte entre unidades un consumo que ya conoces. Los cuatro son valores en superficie: una caída de presión leída en profundidad debe dividirse antes por la presión ambiente.';
 
   @override
   String get info_calculators_consumption_summary =>

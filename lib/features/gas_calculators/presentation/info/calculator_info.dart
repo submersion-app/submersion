@@ -25,6 +25,13 @@ InfoContent calculatorInfo(
       return densityInfo(l10n, units, isCcr: false);
   }
   final (title, summary, background, howToUse, terms) = switch (id) {
+    'rmv' => (
+      l10n.gasCalculators_tab_rmv,
+      l10n.info_calculators_rmv_summary,
+      null,
+      l10n.info_calculators_rmv_howToUse,
+      const [DiveTerm.rmv, DiveTerm.sac],
+    ),
     'consumption' => (
       l10n.gasCalculators_tab_consumption,
       l10n.info_calculators_consumption_summary,

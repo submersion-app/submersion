@@ -20403,6 +20403,71 @@ class AppLocalizationsJa extends AppLocalizations {
   String get gasCalculators_desc_icd => '2種類のガス間の等圧逆拡散のリスク';
 
   @override
+  String get gasCalculators_tab_rmv => 'RMV';
+
+  @override
+  String get gasCalculators_desc_rmv => '記録したダイブまたは入力値から求める呼吸量';
+
+  @override
+  String get gasCalculators_rmv_chooseDive => 'ダイブを選択';
+
+  @override
+  String get gasCalculators_rmv_clearDive => 'ダイブを解除';
+
+  @override
+  String get gasCalculators_rmv_diveHint => '記録したダイブから値を取り込むか、自分で入力します。';
+
+  @override
+  String get gasCalculators_rmv_timeNote => 'ログブックの時間と水深には、水面にいた時間は含まれません。';
+
+  @override
+  String get gasCalculators_rmv_notCounted => '計算対象外：容量か圧力が未入力、または圧力が下がっていません。';
+
+  @override
+  String get gasCalculators_rmv_rebreather =>
+      'リブリーザーのダイブです。ループから呼吸するため、タンクの圧力からRMVは分かりません。';
+
+  @override
+  String get gasCalculators_rmv_hydrotank =>
+      'このダイブではAvelo Hydrotankを使用しています。圧力が使用ガス量を示さないため、RMVはありません。';
+
+  @override
+  String get gasCalculators_rmv_incomplete =>
+      'タンクの容量、開始圧と終了圧、潜水時間、平均水深を入力するとRMVが表示されます。';
+
+  @override
+  String get gasCalculators_rmv_pressureNotFalling => '終了圧は開始圧より低くしてください。';
+
+  @override
+  String gasCalculators_rmv_sac(String rate) {
+    return 'SAC：$rate';
+  }
+
+  @override
+  String get gasCalculators_rmv_gasUsed => '使用ガス量';
+
+  @override
+  String get gasCalculators_rmv_formula => 'RMV = 使用ガス量 ÷（潜水時間 × 環境圧）';
+
+  @override
+  String get gasCalculators_rmv_useInPlan => 'プランで使う';
+
+  @override
+  String gasCalculators_rmv_useInConsumption(String rmv) {
+    return '$rmvで消費量を計画';
+  }
+
+  @override
+  String get gasCalculators_rmv_aboveConsumptionRange =>
+      'このRMVは消費量計算の範囲を超えています。';
+
+  @override
+  String get gasCalculators_rmv_open => 'RMVを計算';
+
+  @override
+  String get gasCalculators_rmv_openFromDive => 'ダイブからRMVを計算';
+
+  @override
   String get gasCalculators_tab_density => 'ガス密度';
 
   @override
@@ -47593,10 +47658,10 @@ class AppLocalizationsJa extends AppLocalizations {
   String get unitConverter_cylinder_custom => 'カスタム';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'RMV（毎分の体積）';
+  String get unitConverter_rates_rmvHeading => 'RMV（水面での毎分の体積）';
 
   @override
-  String get unitConverter_rates_sacHeading => 'SAC（毎分の圧力）';
+  String get unitConverter_rates_sacHeading => 'SAC（水面での毎分の圧力）';
 
   @override
   String get unitConverter_rates_measuredOn => '計測したシリンダー';
@@ -70245,6 +70310,18 @@ class AppLocalizationsJa extends AppLocalizations {
   @override
   String get info_calculators_bestMix_howToUse =>
       '目標水深とモードを設定します。CCRでは、混合ガスをディリュエントとして使うかベイルアウトガスとして使うかを選びます。';
+
+  @override
+  String get info_calculators_rmv_summary =>
+      'RMVは1分間に呼吸するガスの量です。水面の圧力に換算するので、水深の違うダイブを比べられます。';
+
+  @override
+  String get info_calculators_rmv_howToUse =>
+      '記録したダイブを選ぶか、タンク、圧力、潜水時間、平均水深を入力します。落ち着いた普段どおりのダイブが計画に最も適した値になります。';
+
+  @override
+  String get info_unitConverter_rates_summary =>
+      'すでに分かっている呼吸量の単位を換算します。4つともすべて水面での値です。水深で読み取った圧力低下は、先に環境圧で割ってください。';
 
   @override
   String get info_calculators_consumption_summary =>

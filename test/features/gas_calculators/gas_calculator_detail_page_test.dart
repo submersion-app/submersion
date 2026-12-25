@@ -11,6 +11,7 @@ import 'package:submersion/features/gas_calculators/presentation/widgets/gas_con
 import 'package:submersion/features/gas_calculators/presentation/widgets/icd_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/mnd_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/mod_calculator.dart';
+import 'package:submersion/features/gas_calculators/presentation/widgets/rmv_calculator.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/rock_bottom_calculator.dart';
 import 'package:submersion/features/planning/presentation/widgets/planning_tool_pane.dart';
 
@@ -43,6 +44,7 @@ void main() {
   final widgetForId = <String, Type>{
     'mod': ModCalculator,
     'best-mix': BestMixCalculator,
+    'rmv': RmvCalculator,
     'consumption': GasConsumptionCalculator,
     'rock-bottom': RockBottomCalculator,
     'mnd': MndCalculator,

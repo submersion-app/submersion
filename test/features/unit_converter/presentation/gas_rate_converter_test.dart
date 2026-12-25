@@ -1,10 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/gas_rate_converter.dart';
 import 'package:submersion/features/unit_converter/presentation/widgets/converter_number_field.dart';
+
+import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
@@ -198,13 +201,17 @@ void main() {
 
       expect(
         find.bySemanticsLabel(
-          RegExp(r'^RMV \(volume per minute\), Liters per minute'),
+          RegExp(
+            r'^RMV \(volume per minute at the surface\), Liters per minute',
+          ),
         ),
         findsOneWidget,
       );
       expect(
         find.bySemanticsLabel(
-          RegExp(r'^SAC \(pressure per minute\), PSI per minute'),
+          RegExp(
+            r'^SAC \(pressure per minute at the surface\), PSI per minute',
+          ),
         ),
         findsOneWidget,
       );
@@ -520,5 +527,53 @@ void main() {
           .selected,
       isTrue,
     );
+  });
+
+  testWidgets('says the rates are surface rates and explains them', (
+    tester,
+  ) async {
+    await _pump(tester);
+    expect(find.text('RMV (volume per minute at the surface)'), findsOneWidget);
+    expect(
+      find.text('SAC (pressure per minute at the surface)'),
+      findsOneWidget,
+    );
+
+    await tester.tap(find.byType(InfoButton));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('surface rates'), findsOneWidget);
+    expect(find.textContaining('respiratory minute volume'), findsOneWidget);
+  });
+
+  testWidgets('leads to the RMV calculator', (tester) async {
+    final router = GoRouter(
+      routes: [
+        GoRoute(
+          path: '/',
+          builder: (_, _) => const Scaffold(
+            body: SingleChildScrollView(child: GasRateConverter()),
+          ),
+        ),
+        GoRoute(
+          path: '/planning/gas-calculators/rmv',
+          builder: (_, _) => const Text('rmv page'),
+        ),
+      ],
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      testAppRouter(
+        router: router,
+        locale: const Locale('en'),
+        overrides: (await getBaseOverrides()).cast(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    final link = find.text('Calculate RMV from a dive');
+    await tester.ensureVisible(link);
+    await tester.tap(link);
+    await tester.pumpAndSettle();
+
+    expect(find.text('rmv page'), findsOneWidget);
   });
 }

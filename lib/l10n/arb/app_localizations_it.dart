@@ -21183,6 +21183,77 @@ class AppLocalizationsIt extends AppLocalizations {
       'Rischio di controdiffusione isobarica tra due gas';
 
   @override
+  String get gasCalculators_tab_rmv => 'RMV';
+
+  @override
+  String get gasCalculators_desc_rmv =>
+      'Il tuo ritmo respiratorio, da un\'immersione o dai tuoi valori';
+
+  @override
+  String get gasCalculators_rmv_chooseDive => 'Scegli un\'immersione';
+
+  @override
+  String get gasCalculators_rmv_clearDive => 'Rimuovi l\'immersione';
+
+  @override
+  String get gasCalculators_rmv_diveHint =>
+      'Riprendi i valori da un\'immersione registrata o inseriscili tu.';
+
+  @override
+  String get gasCalculators_rmv_timeNote =>
+      'Tempo e profondità dal logbook escludono il tempo in superficie.';
+
+  @override
+  String get gasCalculators_rmv_notCounted =>
+      'Non conteggiata: mancano il volume o le pressioni, oppure la pressione non è scesa.';
+
+  @override
+  String get gasCalculators_rmv_rebreather =>
+      'È un\'immersione con rebreather. Respiri dal circuito, quindi le pressioni delle bombole non mostrano il tuo RMV.';
+
+  @override
+  String get gasCalculators_rmv_hydrotank =>
+      'In questa immersione è stato usato un Avelo Hydrotank. La sua pressione non mostra il gas usato, quindi non c\'è RMV.';
+
+  @override
+  String get gasCalculators_rmv_incomplete =>
+      'Inserisci il volume della bombola, entrambe le pressioni, il tempo di immersione e la profondità media per vedere il tuo RMV.';
+
+  @override
+  String get gasCalculators_rmv_pressureNotFalling =>
+      'La pressione finale deve essere inferiore a quella iniziale.';
+
+  @override
+  String gasCalculators_rmv_sac(String rate) {
+    return 'SAC: $rate';
+  }
+
+  @override
+  String get gasCalculators_rmv_gasUsed => 'Gas usato';
+
+  @override
+  String get gasCalculators_rmv_formula =>
+      'RMV = gas usato ÷ (tempo di immersione × pressione ambiente)';
+
+  @override
+  String get gasCalculators_rmv_useInPlan => 'Usa nel piano';
+
+  @override
+  String gasCalculators_rmv_useInConsumption(String rmv) {
+    return 'Pianifica il consumo con $rmv';
+  }
+
+  @override
+  String get gasCalculators_rmv_aboveConsumptionRange =>
+      'Questo RMV supera l\'intervallo del calcolatore di consumo.';
+
+  @override
+  String get gasCalculators_rmv_open => 'Calcola RMV';
+
+  @override
+  String get gasCalculators_rmv_openFromDive => 'Calcola RMV da un\'immersione';
+
+  @override
   String get gasCalculators_tab_density => 'Densità del gas';
 
   @override
@@ -49784,10 +49855,12 @@ class AppLocalizationsIt extends AppLocalizations {
   String get unitConverter_cylinder_custom => 'Personalizzata';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'RMV (volume al minuto)';
+  String get unitConverter_rates_rmvHeading =>
+      'RMV (volume al minuto in superficie)';
 
   @override
-  String get unitConverter_rates_sacHeading => 'SAC (pressione al minuto)';
+  String get unitConverter_rates_sacHeading =>
+      'SAC (pressione al minuto in superficie)';
 
   @override
   String get unitConverter_rates_measuredOn => 'Misurato su';
@@ -73308,6 +73381,18 @@ class AppLocalizationsIt extends AppLocalizations {
   @override
   String get info_calculators_bestMix_howToUse =>
       'Imposta la profondità obiettivo e la modalità. In CCR scegli se la miscela è diluente o gas di bailout.';
+
+  @override
+  String get info_calculators_rmv_summary =>
+      'Il tuo RMV: il gas che respiri al minuto, riportato alla pressione di superficie per confrontare immersioni a profondità diverse.';
+
+  @override
+  String get info_calculators_rmv_howToUse =>
+      'Scegli un\'immersione registrata o inserisci bombola, pressioni, tempo e profondità media. Un\'immersione tranquilla e tipica dà il valore migliore per pianificare.';
+
+  @override
+  String get info_unitConverter_rates_summary =>
+      'Converte tra unità un consumo che già conosci. Tutti e quattro sono valori in superficie: un calo di pressione letto in profondità va prima diviso per la pressione ambiente.';
 
   @override
   String get info_calculators_consumption_summary =>

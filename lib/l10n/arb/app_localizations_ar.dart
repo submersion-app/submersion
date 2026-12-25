@@ -21534,6 +21534,76 @@ class AppLocalizationsAr extends AppLocalizations {
       'خطر الانتشار المعاكس متساوي الضغط بين غازين';
 
   @override
+  String get gasCalculators_tab_rmv => 'RMV';
+
+  @override
+  String get gasCalculators_desc_rmv => 'معدل تنفسك من غوصة مسجلة أو من قيمك';
+
+  @override
+  String get gasCalculators_rmv_chooseDive => 'اختر غوصة';
+
+  @override
+  String get gasCalculators_rmv_clearDive => 'إزالة الغوصة';
+
+  @override
+  String get gasCalculators_rmv_diveHint =>
+      'املأ القيم من غوصة مسجلة أو أدخلها بنفسك.';
+
+  @override
+  String get gasCalculators_rmv_timeNote =>
+      'الوقت والعمق من السجل لا يشملان الوقت على السطح.';
+
+  @override
+  String get gasCalculators_rmv_notCounted =>
+      'غير محسوبة: الحجم أو الضغط ناقص، أو أن الضغط لم ينخفض.';
+
+  @override
+  String get gasCalculators_rmv_rebreather =>
+      'هذه غوصة بجهاز إعادة التنفس. أنت تتنفس من الدائرة، لذلك لا تُظهر ضغوط الأسطوانات قيمة RMV.';
+
+  @override
+  String get gasCalculators_rmv_hydrotank =>
+      'استُخدم في هذه الغوصة Avelo Hydrotank. ضغطه لا يُظهر الغاز المستخدم، لذلك لا توجد قيمة RMV.';
+
+  @override
+  String get gasCalculators_rmv_incomplete =>
+      'أدخل حجم الأسطوانة والضغطين ووقت الغوص والعمق المتوسط لعرض RMV.';
+
+  @override
+  String get gasCalculators_rmv_pressureNotFalling =>
+      'يجب أن يكون ضغط النهاية أقل من ضغط البداية.';
+
+  @override
+  String gasCalculators_rmv_sac(String rate) {
+    return 'SAC: $rate';
+  }
+
+  @override
+  String get gasCalculators_rmv_gasUsed => 'الغاز المستخدم';
+
+  @override
+  String get gasCalculators_rmv_formula =>
+      'RMV = الغاز المستخدم ÷ (وقت الغوص × الضغط المحيط)';
+
+  @override
+  String get gasCalculators_rmv_useInPlan => 'استخدام في الخطة';
+
+  @override
+  String gasCalculators_rmv_useInConsumption(String rmv) {
+    return 'تخطيط الاستهلاك بقيمة $rmv';
+  }
+
+  @override
+  String get gasCalculators_rmv_aboveConsumptionRange =>
+      'قيمة RMV هذه أعلى من نطاق حاسبة الاستهلاك.';
+
+  @override
+  String get gasCalculators_rmv_open => 'حساب RMV';
+
+  @override
+  String get gasCalculators_rmv_openFromDive => 'حساب RMV من غوصة';
+
+  @override
   String get gasCalculators_tab_density => 'كثافة الغاز';
 
   @override
@@ -50509,10 +50579,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get unitConverter_cylinder_custom => 'مخصص';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'RMV (الحجم في الدقيقة)';
+  String get unitConverter_rates_rmvHeading =>
+      'RMV (الحجم في الدقيقة على السطح)';
 
   @override
-  String get unitConverter_rates_sacHeading => 'SAC (الضغط في الدقيقة)';
+  String get unitConverter_rates_sacHeading =>
+      'SAC (الضغط في الدقيقة على السطح)';
 
   @override
   String get unitConverter_rates_measuredOn => 'مُقاس على';
@@ -74515,6 +74587,18 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get info_calculators_bestMix_howToUse =>
       'اضبط العمق المستهدف والوضع. في CCR اختر ما إذا كان الخليط غازًا مخففًا أو غاز طوارئ.';
+
+  @override
+  String get info_calculators_rmv_summary =>
+      'قيمة RMV: الغاز الذي تتنفسه في الدقيقة محولًا إلى ضغط السطح، لتتمكن من مقارنة الغوصات على أعماق مختلفة.';
+
+  @override
+  String get info_calculators_rmv_howToUse =>
+      'اختر غوصة مسجلة أو أدخل الأسطوانة وضغوطها ووقت الغوص والعمق المتوسط. الغوصة الهادئة المعتادة تعطي أفضل قيمة للتخطيط.';
+
+  @override
+  String get info_unitConverter_rates_summary =>
+      'يحوّل معدلًا تعرفه مسبقًا بين الوحدات. القيم الأربع كلها على السطح: يجب أولًا قسمة انخفاض الضغط المقروء في العمق على الضغط المحيط.';
 
   @override
   String get info_calculators_consumption_summary =>

@@ -21176,6 +21176,77 @@ class AppLocalizationsPt extends AppLocalizations {
       'Risco de contradifusão isobárica entre dois gases';
 
   @override
+  String get gasCalculators_tab_rmv => 'RMV';
+
+  @override
+  String get gasCalculators_desc_rmv =>
+      'O seu ritmo respiratório, de um mergulho ou dos seus valores';
+
+  @override
+  String get gasCalculators_rmv_chooseDive => 'Escolher um mergulho';
+
+  @override
+  String get gasCalculators_rmv_clearDive => 'Remover o mergulho';
+
+  @override
+  String get gasCalculators_rmv_diveHint =>
+      'Preencha os valores a partir de um mergulho registado ou introduza-os.';
+
+  @override
+  String get gasCalculators_rmv_timeNote =>
+      'O tempo e a profundidade do registo excluem o tempo à superfície.';
+
+  @override
+  String get gasCalculators_rmv_notCounted =>
+      'Não contado: falta o tamanho ou uma pressão, ou a pressão não desceu.';
+
+  @override
+  String get gasCalculators_rmv_rebreather =>
+      'Este é um mergulho com rebreather. Respira do circuito, por isso as pressões dos cilindros não mostram o seu RMV.';
+
+  @override
+  String get gasCalculators_rmv_hydrotank =>
+      'Este mergulho usou um Avelo Hydrotank. A sua pressão não mostra o gás usado, por isso não há RMV.';
+
+  @override
+  String get gasCalculators_rmv_incomplete =>
+      'Introduza o tamanho do cilindro, as duas pressões, o tempo de mergulho e a profundidade média para ver o seu RMV.';
+
+  @override
+  String get gasCalculators_rmv_pressureNotFalling =>
+      'A pressão final tem de ser inferior à inicial.';
+
+  @override
+  String gasCalculators_rmv_sac(String rate) {
+    return 'SAC: $rate';
+  }
+
+  @override
+  String get gasCalculators_rmv_gasUsed => 'Gás usado';
+
+  @override
+  String get gasCalculators_rmv_formula =>
+      'RMV = gás usado ÷ (tempo de mergulho × pressão ambiente)';
+
+  @override
+  String get gasCalculators_rmv_useInPlan => 'Usar no plano';
+
+  @override
+  String gasCalculators_rmv_useInConsumption(String rmv) {
+    return 'Planear o consumo com $rmv';
+  }
+
+  @override
+  String get gasCalculators_rmv_aboveConsumptionRange =>
+      'Este RMV está acima do intervalo da calculadora de consumo.';
+
+  @override
+  String get gasCalculators_rmv_open => 'Calcular RMV';
+
+  @override
+  String get gasCalculators_rmv_openFromDive => 'Calcular RMV de um mergulho';
+
+  @override
   String get gasCalculators_tab_density => 'Densidade do gás';
 
   @override
@@ -49739,10 +49810,12 @@ class AppLocalizationsPt extends AppLocalizations {
   String get unitConverter_cylinder_custom => 'Personalizado';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'RMV (volume por minuto)';
+  String get unitConverter_rates_rmvHeading =>
+      'RMV (volume por minuto à superfície)';
 
   @override
-  String get unitConverter_rates_sacHeading => 'SAC (pressão por minuto)';
+  String get unitConverter_rates_sacHeading =>
+      'SAC (pressão por minuto à superfície)';
 
   @override
   String get unitConverter_rates_measuredOn => 'Medido em';
@@ -73266,6 +73339,18 @@ class AppLocalizationsPt extends AppLocalizations {
   @override
   String get info_calculators_bestMix_howToUse =>
       'Defina a profundidade-alvo e o modo. Em CCR, escolha se a mistura é diluente ou gás de bailout.';
+
+  @override
+  String get info_calculators_rmv_summary =>
+      'O seu RMV: o gás que respira por minuto, convertido para a pressão à superfície, para comparar mergulhos a profundidades diferentes.';
+
+  @override
+  String get info_calculators_rmv_howToUse =>
+      'Escolha um mergulho registado ou introduza o cilindro, as pressões, o tempo e a profundidade média. Um mergulho calmo e típico dá o melhor valor para planear.';
+
+  @override
+  String get info_unitConverter_rates_summary =>
+      'Converte entre unidades um consumo que já conhece. Os quatro são valores à superfície: uma queda de pressão lida em profundidade tem de ser dividida primeiro pela pressão ambiente.';
 
   @override
   String get info_calculators_consumption_summary =>

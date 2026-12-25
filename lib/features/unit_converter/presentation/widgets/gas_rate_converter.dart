@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/tank_presets.dart';
 import 'package:submersion/core/constants/units.dart';
@@ -7,6 +8,7 @@ import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/gas_calculators/presentation/gas_calculator_tools.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/unit_converter/domain/cylinder_conversion.dart';
 import 'package:submersion/features/unit_converter/domain/gas_rates.dart';
@@ -15,6 +17,9 @@ import 'package:submersion/features/unit_converter/presentation/widgets/converte
 import 'package:submersion/features/unit_converter/presentation/widgets/cylinder_picker.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/forms/number_input_validation.dart';
+import 'package:submersion/shared/widgets/info_sheet/dive_terms.dart';
+import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
+import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 
 /// Decimals each rate field is written with: cuft/min and bar/min sit near 1,
 /// so they keep two.
@@ -338,7 +343,18 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        heading(l10n.unitConverter_rates_rmvHeading),
+        InfoTitleRow(
+          title: heading(l10n.unitConverter_rates_rmvHeading),
+          label: l10n.unitConverter_category_sacRmv,
+          info: (context) => InfoContent(
+            title: context.l10n.unitConverter_category_sacRmv,
+            summary: context.l10n.info_unitConverter_rates_summary,
+            terms: diveTermEntries(context.l10n, infoUnits(context), const [
+              DiveTerm.rmv,
+              DiveTerm.sac,
+            ]),
+          ),
+        ),
         pair(
           rate(
             GasRateField.rmvLiters,
@@ -417,6 +433,16 @@ class _GasRateConverterState extends ConsumerState<GasRateConverter> {
             UnitFormatter.perMinute(PressureUnit.psi.symbol),
             l10n.unitConverter_unit_psiPerMinute,
             !barYours,
+          ),
+        ),
+        const SizedBox(height: Spacing.s16),
+        // This converts a rate the diver knows; finding it out takes a dive.
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            icon: const Icon(Icons.calculate),
+            label: Text(l10n.gasCalculators_rmv_openFromDive),
+            onPressed: () => context.go('$kGasCalculatorsRoutePrefix/rmv'),
           ),
         ),
       ],

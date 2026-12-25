@@ -12851,6 +12851,39 @@
   "gasCalculators_desc_rockBottom": "Reserve to bring two divers up",
   "gasCalculators_desc_mnd": "Narcosis depth limit for a mix",
   "gasCalculators_desc_icd": "Isobaric counterdiffusion risk between two gases",
+  "gasCalculators_tab_rmv": "RMV",
+  "gasCalculators_desc_rmv": "Your breathing rate, from a logged dive or your own figures",
+  "gasCalculators_rmv_chooseDive": "Choose a dive",
+  "gasCalculators_rmv_clearDive": "Clear the dive",
+  "gasCalculators_rmv_diveHint": "Fill in the figures from a logged dive, or enter them yourself.",
+  "gasCalculators_rmv_timeNote": "Time and depth from the logbook leave out time at the surface.",
+  "gasCalculators_rmv_notCounted": "Not counted: size or pressures are missing, or the pressure did not fall.",
+  "gasCalculators_rmv_rebreather": "This is a rebreather dive. You breathe from the loop, so the cylinder pressures do not show your RMV.",
+  "gasCalculators_rmv_hydrotank": "This dive used an Avelo Hydrotank. Its pressure does not show the gas used, so there is no RMV.",
+  "gasCalculators_rmv_incomplete": "Enter the cylinder size, both pressures, the dive time and the average depth to see your RMV.",
+  "gasCalculators_rmv_pressureNotFalling": "The end pressure must be lower than the start pressure.",
+  "gasCalculators_rmv_sac": "SAC: {rate}",
+  "@gasCalculators_rmv_sac": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "gasCalculators_rmv_gasUsed": "Gas used",
+  "gasCalculators_rmv_formula": "RMV = gas used ÷ (dive time × ambient pressure)",
+  "gasCalculators_rmv_useInPlan": "Use in plan",
+  "gasCalculators_rmv_useInConsumption": "Plan gas use with {rmv}",
+  "@gasCalculators_rmv_useInConsumption": {
+    "placeholders": {
+      "rmv": {
+        "type": "String"
+      }
+    }
+  },
+  "gasCalculators_rmv_aboveConsumptionRange": "This RMV is above the range of the Consumption calculator.",
+  "gasCalculators_rmv_open": "Calculate RMV",
+  "gasCalculators_rmv_openFromDive": "Calculate RMV from a dive",
   "gasCalculators_tab_density": "Gas Density",
   "gasCalculators_desc_density": "Breathing gas density at depth, OC or CCR",
   "gasCalculators_density_inputParameters": "Gas Mix & Conditions",
@@ -30146,8 +30179,8 @@
     }
   },
   "unitConverter_cylinder_custom": "Custom",
-  "unitConverter_rates_rmvHeading": "RMV (volume per minute)",
-  "unitConverter_rates_sacHeading": "SAC (pressure per minute)",
+  "unitConverter_rates_rmvHeading": "RMV (volume per minute at the surface)",
+  "unitConverter_rates_sacHeading": "SAC (pressure per minute at the surface)",
   "unitConverter_rates_measuredOn": "Measured on",
   "unitConverter_unit_litersPerMinute": "Liters per minute",
   "unitConverter_unit_cuftPerMinute": "Cubic feet per minute",
@@ -42693,6 +42726,9 @@
   "info_calculators_mod_howToUse": "Pick a mode, then set the oxygen and the working ppO2. A target depth can be added to check a planned depth against the mix. The END limit and whether oxygen counts as narcotic come from the diver profile.",
   "info_calculators_bestMix_summary": "The richest mix for a target depth that keeps ppO2 within its limit and END within the narcosis limit.",
   "info_calculators_bestMix_howToUse": "Set the target depth and the mode. On CCR, choose whether the mix is a diluent or a bailout gas.",
+  "info_calculators_rmv_summary": "Your RMV: the gas you breathe per minute, converted to surface pressure so that dives at different depths compare.",
+  "info_calculators_rmv_howToUse": "Choose a logged dive or enter the cylinder, its pressures, the dive time and the average depth. A calm, typical dive gives the best planning figure.",
+  "info_unitConverter_rates_summary": "Converts a rate you already know between units. All four are surface rates: a pressure drop read at depth must first be divided by the ambient pressure.",
   "info_calculators_consumption_summary": "How much gas a planned dive uses at a given depth, time and breathing rate.",
   "info_calculators_consumption_howToUse": "Enter the depth, the time, the breathing rate and the cylinder.",
   "info_calculators_rockBottom_summary": "The minimum gas reserve for two divers to ascend together on one supply from the deepest point.",

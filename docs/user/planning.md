@@ -24,7 +24,7 @@ device with no account or connection.
 |------|-----------------|
 | **Dive Planner** | What does this whole dive look like: depths, gases, deco, gas use, and what if it goes wrong? |
 | **Deco Calculator** | At this depth on this gas, how long is my no-stop time, and what do I owe if I stay? |
-| **Gas Calculators** | What is my MOD, best mix, gas use, reserve, narcotic depth or gas density, and how do I blend trimix? |
+| **Gas Calculators** | What is my MOD, best mix, RMV, gas use, reserve, narcotic depth or gas density, and how do I blend trimix? |
 | **Weight Calculator** | How much lead should I carry, and where? |
 | **Surface Interval** | How long must I wait before my next dive? |
 | **Flying after diving** | When can I fly? |
@@ -466,7 +466,7 @@ the dive planner.
 
 ## Gas Calculators
 
-Seven calculators for the gas arithmetic divers do by hand or on a slate.
+Calculators for the gas arithmetic divers do by hand or on a slate.
 
 <!-- screenshot: images/planning/gas-calculators.png: gas calculators -->
 
@@ -474,6 +474,7 @@ Seven calculators for the gas arithmetic divers do by hand or on a slate.
 |------------|--------------|
 | **MOD** | The maximum operating depth of a mix for a ppO₂ limit, in three modes: recreational nitrox, open-circuit technical (including the minimum depth for a hypoxic mix), and CCR. Remembers your last inputs. |
 | **Best Mix** | The richest nitrox you can breathe at a target depth for a ppO₂ limit of 1.2, 1.4 or 1.6, with the MOD of common mixes for reference |
+| **RMV** | Your breathing rate at the surface, from a logged dive or your own figures. See [Working out your RMV](#working-out-your-rmv). |
 | **Consumption** | The gas a dive at an average depth and time uses at your RMV, and what that leaves in your cylinder |
 | **Rock Bottom** | The minimum gas to get you and a buddy to the surface from depth, using stressed breathing rates, a problem-solving time, and an optional safety stop. Turn the dive before you reach it. |
 | **MND/END** | The maximum narcotic depth of a mix for your END limit, and its equivalent narcotic depth at any depth |
@@ -482,6 +483,29 @@ Seven calculators for the gas arithmetic divers do by hand or on a slate.
 
 The END limit and whether oxygen counts as narcotic come from your settings.
 Adding helium pushes the MND deeper, which is why trimix is used for deep diving.
+
+### Working out your RMV
+
+RMV (respiratory minute volume) is the gas you breathe per minute, converted to
+surface pressure so that dives at different depths compare. Tap **Choose a dive**
+to fill in the figures from your logbook, or enter the cylinder size, the start and
+end pressure, the dive time and the average depth yourself:
+
+RMV = gas used ÷ (dive time × ambient pressure at the average depth)
+
+With a 12 L cylinder, 200 to 50 bar in 45 minutes at an average of 15 m, that is
+1800 L ÷ (45 min × 2.5 bar) = 16 L/min. This is ideal gas; with the real gas model
+in your settings the result is a few percent lower.
+
+- A chosen dive gives the same RMV as its detail page. Time at the surface is left
+  out of its time and average depth, and every cylinder you breathed counts.
+- You can change any figure after choosing a dive.
+- Rebreather dives have no RMV, because you breathe from the loop.
+
+**Plan gas use** takes the result to the Consumption calculator, rounded up to its
+next step. In the dive planner, **Calculate RMV** under the bottom RMV opens the
+same calculator, and **Use in plan** takes the result into the plan. Rock Bottom
+asks for a stressed rate, so enter a higher figure there.
 
 ---
 

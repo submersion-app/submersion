@@ -8,7 +8,6 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_model.dart';
 import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/domain/visibility/visibility_range.dart';
-import 'package:submersion/core/utils/gas_compressibility.dart';
 import 'package:submersion/core/utils/time_weighted_mean.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
@@ -661,54 +660,26 @@ class Dive extends Equatable {
     // Hydrotank, issue #4657) leaves the dive's total gas unknown: summing
     // only the others would understate the rate, as [sac] does not either.
     if (breathesUnmeasuredTank(breathing)) return null;
-    // Entered surface minutes of the cylinders whose gas this rate sums.
-    final basis = _consumptionBasis(
+    final basis = rmvBasis;
+    if (basis == null) return null;
+    final (:minutes, :avgDepth) = basis;
+
+    final liters = breathedGasLiters(breathing, model);
+    if (liters == null) return null;
+
+    // RMV in liters/min at surface
+    return liters / minutes / environment.pressureAtDepth(avgDepth);
+  }
+
+  /// The time and average depth [rmvFor] divides by: the time under water plus
+  /// the entered surface minutes of the cylinders whose gas it sums. The RMV
+  /// calculator starts from the same two figures, so it gives the same rate
+  /// (issue #6160). Null when the dive has no rate; see [_consumptionBasis].
+  ({double minutes, double avgDepth})? get rmvBasis {
+    final breathing = breathingTanks;
+    return _consumptionBasis(
       _surfaceSecondsWhere((t) => consumptionVolume(t, breathing) != null),
     );
-    if (basis == null) return null;
-    final (:minutes, :avgPressureBar) = basis;
-
-    // Sum gas consumed across the breathing cylinders (in liters at 1 bar);
-    // a suit inflation bottle is not breathed (issue #4243).
-    double totalGasLiters = 0;
-    int tanksWithData = 0;
-
-    for (final tank in breathing) {
-      final volume = consumptionVolume(tank, breathing);
-      if (tank.startPressure == null ||
-          tank.endPressure == null ||
-          volume == null) {
-        continue;
-      }
-
-      final pressureUsed = tank.startPressure! - tank.endPressure!;
-      if (pressureUsed <= 0) continue;
-
-      final startVolume = gasVolume(
-        tankSizeLiters: volume,
-        pressureBar: tank.startPressure!,
-        o2Percent: tank.gasMix.o2,
-        hePercent: tank.gasMix.he,
-        model: model,
-      );
-      final endVolume = gasVolume(
-        tankSizeLiters: volume,
-        pressureBar: tank.endPressure!,
-        o2Percent: tank.gasMix.o2,
-        hePercent: tank.gasMix.he,
-        model: model,
-      );
-      final gasLiters = startVolume - endVolume;
-      if (gasLiters <= 0) continue;
-
-      totalGasLiters += gasLiters;
-      tanksWithData++;
-    }
-
-    if (tanksWithData == 0 || totalGasLiters <= 0) return null;
-
-    // SAC in liters/min at surface
-    return totalGasLiters / minutes / avgPressureBar;
   }
 
   /// The underwater part of the recording, which [sac] and [rmvFor] divide by
@@ -742,7 +713,8 @@ class Dive extends Equatable {
   static final Expando<({SurfaceBreathing? breathing, GasUse? use})>
   _gasUseByProfile = Expando('gasUseByProfile');
 
-  /// The minutes and ambient pressure a whole-dive rate divides by: the
+  /// The minutes and average depth a whole-dive rate divides by, the depth
+  /// as its pressure in [environment]: the
   /// [measuredRuntime], cut to [gasUse] when that is shorter (a runtime
   /// already shortened by hand is not cut twice), at the depth of [gasUse],
   /// else the recorded [avgDepth]. Null when no rate can be given: a
@@ -750,9 +722,7 @@ class Dive extends Equatable {
   /// the depth, a recorded average depth of 0 is none recorded, as the SQL
   /// rates read it (`avg_depth > 0`, issue #5308). Each rate checks its own
   /// cylinders.
-  ({double minutes, double avgPressureBar})? _consumptionBasis(
-    int surfaceSeconds,
-  ) {
+  ({double minutes, double avgDepth})? _consumptionBasis(int surfaceSeconds) {
     final runtime = measuredRuntime;
     final recordedDepth = avgDepth;
     final use = gasUse;
@@ -773,12 +743,7 @@ class Dive extends Equatable {
     if (seconds <= 0) return null;
     final total = seconds + surfaceSeconds;
     final depth = use?.avgDepth ?? recordedDepth;
-    // Ambient pressure in bar, matching the 1 bar reference that gasVolume
-    // returns volumes against.
-    return (
-      minutes: total / 60,
-      avgPressureBar: environment.pressureAtDepth(depth * seconds / total),
-    );
+    return (minutes: total / 60, avgDepth: depth * seconds / total);
   }
 
   /// Seconds the diver entered for breathing at the surface after the
@@ -853,7 +818,7 @@ class Dive extends Equatable {
       ),
     );
     if (basis == null) return null;
-    final (:minutes, :avgPressureBar) = basis;
+    final (:minutes, :avgDepth) = basis;
 
     final pressureUsed = referencePressureDrop(
       reference: reference,
@@ -862,7 +827,7 @@ class Dive extends Equatable {
     if (pressureUsed == null) return null;
 
     // SAC in bar/min at surface
-    return pressureUsed / minutes / avgPressureBar;
+    return pressureUsed / minutes / environment.pressureAtDepth(avgDepth);
   }
 
   /// Calculate bottom time from dive profile data.

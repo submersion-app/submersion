@@ -193,6 +193,7 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
     Icons.science,
     (l10n) => l10n.gasCalculators_tab_bestMix,
   ),
+  _gasCalculator('rmv', Icons.air, (l10n) => l10n.gasCalculators_tab_rmv),
   _gasCalculator(
     'consumption',
     Icons.local_gas_station,

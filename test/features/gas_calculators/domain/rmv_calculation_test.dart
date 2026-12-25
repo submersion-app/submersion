@@ -1,0 +1,184 @@
+import 'package:flutter_test/flutter_test.dart';
+
+import 'package:submersion/core/constants/enums.dart';
+import 'package:submersion/core/constants/gas_model.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
+import 'package:submersion/features/gas_calculators/domain/rmv_calculation.dart';
+
+DiveTank _tank(
+  String id, {
+  TankRole role = TankRole.backGas,
+  double? volume = 12,
+  double? start = 200,
+  double? end = 50,
+  GasMix gasMix = const GasMix(),
+}) => DiveTank(
+  id: id,
+  role: role,
+  volume: volume,
+  startPressure: start,
+  endPressure: end,
+  gasMix: gasMix,
+);
+
+Dive _dive(
+  List<DiveTank> tanks, {
+  DiveMode diveMode = DiveMode.oc,
+  double? avgDepth = 15,
+  Duration? runtime = const Duration(minutes: 45),
+  double? surfacePressure,
+  WaterType? waterType,
+  List<DiveProfilePoint> profile = const [],
+}) => Dive(
+  id: 'd',
+  dateTime: DateTime(2024),
+  runtime: runtime,
+  avgDepth: avgDepth,
+  diveMode: diveMode,
+  tanks: tanks,
+  surfacePressure: surfacePressure,
+  waterType: waterType,
+  profile: profile,
+);
+
+RmvInputs _entered({
+  double? volume = 12,
+  double? start = 200,
+  double? end = 50,
+  double? minutes = 45,
+  double? depth = 15,
+}) => RmvInputs(
+  cylinders: [RmvCylinder(volumeLiters: volume, startBar: start, endBar: end)],
+  minutes: minutes,
+  avgDepthMeters: depth,
+);
+
+void main() {
+  test('12 L, 200 to 50 bar in 45 min at 15 m is 16 L/min', () {
+    final result = computeRmv(_entered(), GasModel.ideal) as RmvResult;
+
+    expect(result.litersUsed, 1800);
+    expect(result.ambientBar, closeTo(2.5, 1e-9));
+    expect(result.rmvLitersPerMin, closeTo(16, 1e-9));
+    expect(result.sacBarPerMin, closeTo(150 / 45 / 2.5, 1e-9));
+  });
+
+  test('real gas gives a lower RMV than ideal gas', () {
+    final ideal = computeRmv(_entered(), GasModel.ideal) as RmvResult;
+    final real = computeRmv(_entered(), GasModel.real) as RmvResult;
+
+    expect(real.rmvLitersPerMin, lessThan(ideal.rmvLitersPerMin));
+  });
+
+  test('a missing or unusable figure gives no rate', () {
+    for (final inputs in [
+      RmvInputs(),
+      _entered(volume: null),
+      _entered(volume: 0),
+      _entered(start: null),
+      _entered(end: null),
+      _entered(minutes: null),
+      _entered(minutes: 0),
+      _entered(depth: null),
+    ]) {
+      expect(computeRmv(inputs, GasModel.ideal), isA<RmvIncomplete>());
+    }
+  });
+
+  test('a pressure that does not fall is named as the problem', () {
+    for (final inputs in [
+      _entered(start: 50, end: 200),
+      _entered(start: 200, end: 200),
+    ]) {
+      expect(computeRmv(inputs, GasModel.ideal), isA<RmvPressureNotFalling>());
+    }
+  });
+
+  group('the untouched figures of a dive give its own rates', () {
+    final dives = <String, Dive>{
+      'one cylinder': _dive([_tank('a')]),
+      'nitrox': _dive([_tank('a', gasMix: const GasMix(o2: 32))]),
+      'trimix': _dive([_tank('a', gasMix: const GasMix(o2: 18, he: 45))]),
+      'back gas and stage': _dive([
+        _tank('a'),
+        _tank('b', role: TankRole.stage, volume: 7, end: 120),
+      ]),
+      'stage listed first': _dive([
+        _tank('b', role: TankRole.stage, volume: 7, end: 120),
+        _tank('a'),
+      ]),
+      'sidemount pair sized once': _dive([
+        _tank('l', role: TankRole.sidemountLeft, volume: 11.1),
+        _tank('r', role: TankRole.sidemountRight, volume: null, end: 90),
+      ]),
+      'idle bailout without pressures': _dive([
+        _tank('a'),
+        _tank('b', role: TankRole.bailout, start: null, end: null),
+      ]),
+      'suit inflation left out': _dive([
+        _tank('a'),
+        _tank('s', role: TankRole.suitInflation, volume: 1),
+      ]),
+      'altitude and fresh water': _dive(
+        [_tank('a')],
+        surfacePressure: 0.8,
+        waterType: WaterType.fresh,
+      ),
+      'surface time in the profile': _dive(
+        [_tank('a')],
+        profile: [
+          const DiveProfilePoint(timestamp: 0, depth: 0),
+          const DiveProfilePoint(timestamp: 60, depth: 15),
+          const DiveProfilePoint(timestamp: 1800, depth: 15),
+          const DiveProfilePoint(timestamp: 1860, depth: 0),
+          const DiveProfilePoint(timestamp: 2700, depth: 0),
+        ],
+      ),
+    };
+
+    for (final MapEntry(key: name, value: dive) in dives.entries) {
+      for (final model in GasModel.values) {
+        test('$name, ${model.name}', () {
+          final result =
+              computeRmv(RmvInputs.fromDive(dive), model) as RmvResult;
+
+          expect(dive.rmvFor(model), isNotNull);
+          expect(result.rmvLitersPerMin, closeTo(dive.rmvFor(model)!, 1e-9));
+          expect(result.sacBarPerMin, closeTo(dive.sac!, 1e-9));
+        });
+      }
+    }
+  });
+
+  test('a rebreather dive and an Avelo Hydrotank give no rate', () {
+    final rebreather = RmvInputs.fromDive(
+      _dive([_tank('a')], diveMode: DiveMode.ccr),
+    );
+    final hydrotank = RmvInputs.fromDive(
+      _dive([_tank('a', role: TankRole.hydrotank)]),
+    );
+
+    expect(
+      (computeRmv(rebreather, GasModel.ideal) as RmvBlocked).reason,
+      RmvBlock.rebreather,
+    );
+    expect(
+      (computeRmv(hydrotank, GasModel.ideal) as RmvBlocked).reason,
+      RmvBlock.unmeasuredCylinder,
+    );
+  });
+
+  test('a dive with gaps keeps what it has and can be completed', () {
+    final noDepth = RmvInputs.fromDive(_dive([_tank('a')], avgDepth: null));
+    expect(noDepth.minutes, 45);
+    expect(noDepth.avgDepthMeters, isNull);
+    expect(
+      computeRmv(noDepth.withAvgDepth(15), GasModel.ideal),
+      isA<RmvResult>(),
+    );
+
+    final noTank = RmvInputs.fromDive(_dive(const []));
+    expect(noTank.cylinders, hasLength(1));
+    expect(noTank.minutes, 45);
+  });
+}

@@ -10,7 +10,7 @@ void main() {
   test('catalog ids are unique and never collide with built-ins', () {
     final ids = kNavShortcuts.map((s) => s.id).toList();
     expect(ids.toSet().length, ids.length);
-    expect(kNavShortcuts.length, 43);
+    expect(kNavShortcuts.length, 44);
     for (final id in kNavShortcutOrderIds) {
       expect(movableNavIds, isNot(contains(id)));
     }

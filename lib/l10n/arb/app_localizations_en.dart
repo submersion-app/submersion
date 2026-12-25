@@ -20875,6 +20875,77 @@ class AppLocalizationsEn extends AppLocalizations {
       'Isobaric counterdiffusion risk between two gases';
 
   @override
+  String get gasCalculators_tab_rmv => 'RMV';
+
+  @override
+  String get gasCalculators_desc_rmv =>
+      'Your breathing rate, from a logged dive or your own figures';
+
+  @override
+  String get gasCalculators_rmv_chooseDive => 'Choose a dive';
+
+  @override
+  String get gasCalculators_rmv_clearDive => 'Clear the dive';
+
+  @override
+  String get gasCalculators_rmv_diveHint =>
+      'Fill in the figures from a logged dive, or enter them yourself.';
+
+  @override
+  String get gasCalculators_rmv_timeNote =>
+      'Time and depth from the logbook leave out time at the surface.';
+
+  @override
+  String get gasCalculators_rmv_notCounted =>
+      'Not counted: size or pressures are missing, or the pressure did not fall.';
+
+  @override
+  String get gasCalculators_rmv_rebreather =>
+      'This is a rebreather dive. You breathe from the loop, so the cylinder pressures do not show your RMV.';
+
+  @override
+  String get gasCalculators_rmv_hydrotank =>
+      'This dive used an Avelo Hydrotank. Its pressure does not show the gas used, so there is no RMV.';
+
+  @override
+  String get gasCalculators_rmv_incomplete =>
+      'Enter the cylinder size, both pressures, the dive time and the average depth to see your RMV.';
+
+  @override
+  String get gasCalculators_rmv_pressureNotFalling =>
+      'The end pressure must be lower than the start pressure.';
+
+  @override
+  String gasCalculators_rmv_sac(String rate) {
+    return 'SAC: $rate';
+  }
+
+  @override
+  String get gasCalculators_rmv_gasUsed => 'Gas used';
+
+  @override
+  String get gasCalculators_rmv_formula =>
+      'RMV = gas used ÷ (dive time × ambient pressure)';
+
+  @override
+  String get gasCalculators_rmv_useInPlan => 'Use in plan';
+
+  @override
+  String gasCalculators_rmv_useInConsumption(String rmv) {
+    return 'Plan gas use with $rmv';
+  }
+
+  @override
+  String get gasCalculators_rmv_aboveConsumptionRange =>
+      'This RMV is above the range of the Consumption calculator.';
+
+  @override
+  String get gasCalculators_rmv_open => 'Calculate RMV';
+
+  @override
+  String get gasCalculators_rmv_openFromDive => 'Calculate RMV from a dive';
+
+  @override
   String get gasCalculators_tab_density => 'Gas Density';
 
   @override
@@ -48970,10 +49041,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get unitConverter_cylinder_custom => 'Custom';
 
   @override
-  String get unitConverter_rates_rmvHeading => 'RMV (volume per minute)';
+  String get unitConverter_rates_rmvHeading =>
+      'RMV (volume per minute at the surface)';
 
   @override
-  String get unitConverter_rates_sacHeading => 'SAC (pressure per minute)';
+  String get unitConverter_rates_sacHeading =>
+      'SAC (pressure per minute at the surface)';
 
   @override
   String get unitConverter_rates_measuredOn => 'Measured on';
@@ -72191,6 +72264,18 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get info_calculators_bestMix_howToUse =>
       'Set the target depth and the mode. On CCR, choose whether the mix is a diluent or a bailout gas.';
+
+  @override
+  String get info_calculators_rmv_summary =>
+      'Your RMV: the gas you breathe per minute, converted to surface pressure so that dives at different depths compare.';
+
+  @override
+  String get info_calculators_rmv_howToUse =>
+      'Choose a logged dive or enter the cylinder, its pressures, the dive time and the average depth. A calm, typical dive gives the best planning figure.';
+
+  @override
+  String get info_unitConverter_rates_summary =>
+      'Converts a rate you already know between units. All four are surface rates: a pressure drop read at depth must first be divided by the ambient pressure.';
 
   @override
   String get info_calculators_consumption_summary =>

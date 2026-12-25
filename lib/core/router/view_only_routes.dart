@@ -154,6 +154,7 @@ const viewOnlyOpenRoutes = <String>{
   '/planning/gas-calculators',
   '/planning/gas-calculators/mod',
   '/planning/gas-calculators/best-mix',
+  '/planning/gas-calculators/rmv',
   '/planning/gas-calculators/consumption',
   '/planning/gas-calculators/rock-bottom',
   '/planning/gas-calculators/mnd',
