@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/courses/domain/course_order.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 import 'package:submersion/features/courses/presentation/course_status_text.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
@@ -219,16 +220,7 @@ class _CourseMultiPickerSheetState
                       ),
                     );
                   }
-                  final sorted = [...courses]
-                    ..sort((a, b) {
-                      if (a.isInProgress != b.isInProgress) {
-                        return a.isInProgress ? -1 : 1;
-                      }
-                      if (a.startDate == null && b.startDate == null) return 0;
-                      if (a.startDate == null) return 1;
-                      if (b.startDate == null) return -1;
-                      return b.startDate!.compareTo(a.startDate!);
-                    });
+                  final sorted = [...courses]..sort(compareCoursesOpenFirst);
                   return ListView(
                     shrinkWrap: true,
                     children: [for (final c in sorted) _row(context, c)],
@@ -271,6 +263,8 @@ class _CourseMultiPickerSheetState
     );
     final chip = text.isUpcoming
         ? l10n.courses_status_upcoming
+        : course.isUndated
+        ? l10n.trips_list_undatedSection
         : l10n.courses_picker_active;
     final label =
         '$agency ${course.name}, $started'

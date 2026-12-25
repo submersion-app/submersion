@@ -245,6 +245,71 @@ void main() {
     expect(find.byType(DatePickerDialog), findsOneWidget);
   });
 
+  group('a course not dated yet (#5677)', () {
+    Course undated({DateTime? completion}) => Course(
+      id: 'k1',
+      diverId: 'd',
+      name: 'Rescue',
+      agency: 'padi',
+      completionDate: completion,
+      createdAt: DateTime(2026),
+      updatedAt: DateTime(2026),
+    );
+
+    Future<DateTime?> openedOn(WidgetTester tester, Course course) async {
+      final session = EditSession(course);
+      addTearDown(session.dispose);
+      await pumpEditor(
+        tester,
+        CourseDetailsCardEditor(session: session),
+        today: DateTime(2026, 2, 26, 20),
+      );
+      await tester.tap(find.text('Start Date'));
+      await tester.pumpAndSettle();
+      return tester
+          .widget<DatePickerDialog>(find.byType(DatePickerDialog))
+          .initialDate;
+    }
+
+    testWidgets('its start picker opens on today', (tester) async {
+      expect(await openedOn(tester, undated()), DateTime(2026, 2, 26));
+    });
+
+    testWidgets('its start picker opens on the completion date when there is '
+        'one', (tester) async {
+      expect(
+        await openedOn(tester, undated(completion: DateTime(2023, 7, 4))),
+        DateTime(2023, 7, 4),
+      );
+    });
+
+    testWidgets('the Completed switch does not call it in progress', (
+      tester,
+    ) async {
+      final session = EditSession(undated());
+      addTearDown(session.dispose);
+      await pumpEditor(tester, CourseDetailsCardEditor(session: session));
+
+      expect(find.text('Not Dated Yet'), findsOneWidget);
+      expect(find.text('Course is in progress'), findsNothing);
+    });
+
+    testWidgets('the button that clears the start date says so', (
+      tester,
+    ) async {
+      final session = EditSession(course());
+      addTearDown(session.dispose);
+      await pumpEditor(tester, CourseDetailsCardEditor(session: session));
+
+      await tester.tap(find.byTooltip('Clear dates'));
+      await tester.pumpAndSettle();
+
+      expect(session.working.startDate, isNull);
+      expect(find.byTooltip('Clear dates'), findsNothing);
+      expect(find.text('Dates not set'), findsOneWidget);
+    });
+  });
+
   testWidgets('a start after the completion date pulls it along', (
     tester,
   ) async {

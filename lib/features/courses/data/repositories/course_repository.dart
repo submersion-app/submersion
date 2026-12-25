@@ -36,6 +36,12 @@ class CourseRepository {
   CourseInstructorStore get _instructors =>
       CourseInstructorStore(_db, _syncRepository);
 
+  /// Not dated yet: neither a start nor a completion. The lists put these
+  /// first, and sort a completed course with no start by its completion, as
+  /// compareCoursesByDate does (issue #5677).
+  static Expression<bool> _undated($CoursesTable t) =>
+      t.startDate.isNull() & t.completionDate.isNull();
+
   /// [courses] with their instructors, read in one query: the stored
   /// entries, or a course's single legacy instructor when it has none.
   Future<List<domain.Course>> _withInstructors(
@@ -64,8 +70,8 @@ class CourseRepository {
     try {
       final query = _db.select(_db.courses)
         ..orderBy([
-          (t) => OrderingTerm.desc(t.startDate.isNull()),
-          (t) => OrderingTerm.desc(t.startDate),
+          (t) => OrderingTerm.desc(_undated(t)),
+          (t) => OrderingTerm.desc(coalesce([t.startDate, t.completionDate])),
           (t) => OrderingTerm.asc(t.name),
         ]);
       if (ids != null) query.where((t) => t.id.isIn(ids));
@@ -132,8 +138,8 @@ class CourseRepository {
       final query = _db.select(_db.courses)
         ..where((t) => t.completionDate.isNull())
         ..orderBy([
-          (t) => OrderingTerm.desc(t.startDate.isNull()),
-          (t) => OrderingTerm.desc(t.startDate),
+          (t) => OrderingTerm.desc(_undated(t)),
+          (t) => OrderingTerm.desc(coalesce([t.startDate, t.completionDate])),
         ]);
 
       if (diverId != null) {
@@ -184,8 +190,8 @@ class CourseRepository {
       final query = _db.select(_db.courses)
         ..where((t) => t.agency.equals(agencyId))
         ..orderBy([
-          (t) => OrderingTerm.desc(t.startDate.isNull()),
-          (t) => OrderingTerm.desc(t.startDate),
+          (t) => OrderingTerm.desc(_undated(t)),
+          (t) => OrderingTerm.desc(coalesce([t.startDate, t.completionDate])),
         ]);
 
       if (diverId != null) {
@@ -225,7 +231,7 @@ class CourseRepository {
             )
         ) u
         ORDER BY (u.id IS (SELECT course_id FROM dives WHERE id = ?1)) DESC,
-          u.start_date IS NULL DESC, u.start_date DESC, u.name, u.id
+          u.start_date IS NULL, u.start_date, u.name, u.id
       ''',
             // The second arm is a representative-only link from an older app
             // version that the seed has not reached yet.
@@ -322,7 +328,8 @@ class CourseRepository {
       WHERE (search_fold(name) LIKE ?
          OR search_fold(location) LIKE ?)
       $diverFilter
-      ORDER BY start_date IS NULL DESC, start_date DESC, name ASC
+      ORDER BY (start_date IS NULL AND completion_date IS NULL) DESC,
+        COALESCE(start_date, completion_date) DESC, name ASC
     ''', variables: variables).get();
 
     return _withInstructors(results.map(_mapQueryRowToCourse).toList());

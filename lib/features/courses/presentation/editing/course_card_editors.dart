@@ -166,9 +166,15 @@ class _CourseDetailsCardEditorState
 
   Future<void> _pickDate({required bool isStart}) async {
     final course = _session.working;
+    // With no start yet, the start opens on the completion date or today,
+    // and the completion may be any day since 1950.
     final bounds = courseDatePickerBounds(
       isStart: isStart,
-      start: course.startDate ?? DateTime(1950),
+      start:
+          course.startDate ??
+          (isStart
+              ? course.completionDate ?? ref.read(courseTodayProvider)
+              : DateTime(1950)),
       completion: course.completionDate,
     );
     final picked = await showAppDatePicker(
@@ -223,7 +229,7 @@ class _CourseDetailsCardEditorState
                 children: [
                   if (_session.valueOf(courseStartDateField) != null)
                     IconButton(
-                      tooltip: l10n.trips_list_datesNotSet,
+                      tooltip: l10n.trips_edit_clearDates,
                       icon: const Icon(Icons.clear),
                       onPressed: () => _session.set(courseStartDateField, null),
                     ),
@@ -239,6 +245,8 @@ class _CourseDetailsCardEditorState
               subtitle: Text(
                 completion != null
                     ? formatter.formatDate(completion)
+                    : _session.working.isUndated
+                    ? l10n.trips_list_undatedSection
                     : _session.working.isUpcomingOn(
                         ref.watch(courseTodayProvider),
                       )

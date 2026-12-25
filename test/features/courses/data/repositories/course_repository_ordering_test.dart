@@ -1,7 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/database/database.dart'
-    show AppDatabase, DiversCompanion;
+    show AppDatabase, DiversCompanion, DivesCompanion;
 import 'package:submersion/features/courses/data/repositories/course_repository.dart';
 import 'package:submersion/features/courses/domain/entities/course.dart';
 
@@ -35,6 +35,7 @@ void main() {
     required String id,
     required String name,
     DateTime? startDate,
+    DateTime? completionDate,
     String agency = 'padi',
   }) => Course(
     id: id,
@@ -42,6 +43,7 @@ void main() {
     name: name,
     agency: agency,
     startDate: startDate,
+    completionDate: completionDate,
     createdAt: DateTime(2024),
     updatedAt: DateTime(2024),
   );
@@ -81,4 +83,49 @@ void main() {
 
     expect(courses.map((course) => course.id), ['planned', 'new', 'old']);
   });
+
+  test(
+    'a completed course with no start is placed by its completion',
+    () async {
+      await seedCourses();
+      await repository.createCourse(
+        course(id: 'done', name: 'Done', completionDate: DateTime(2023)),
+      );
+
+      const expected = ['planned', 'new', 'done', 'old'];
+      expect((await repository.getAllCourses()).map((c) => c.id), expected);
+      expect(
+        (await repository.getCoursesByAgency('padi')).map((c) => c.id),
+        expected,
+      );
+      expect((await repository.searchCourses('')).map((c) => c.id), expected);
+    },
+  );
+
+  test(
+    'a dive lists its courses oldest first, one with no date last',
+    () async {
+      await seedCourses();
+      await repository.createCourse(
+        course(id: 'mid', name: 'Mid', startDate: DateTime(2023)),
+      );
+      await db
+          .into(db.dives)
+          .insert(
+            DivesCompanion(
+              id: const Value('dive'),
+              diverId: const Value('d1'),
+              diveDateTime: Value(DateTime(2024).millisecondsSinceEpoch),
+              createdAt: const Value(0),
+              updatedAt: const Value(0),
+            ),
+          );
+      for (final id in ['planned', 'new', 'mid', 'old']) {
+        await repository.linkDiveToCourse('dive', id);
+      }
+
+      final courses = await repository.getCoursesForDive('dive');
+      expect(courses.map((c) => c.id), ['old', 'mid', 'new', 'planned']);
+    },
+  );
 }

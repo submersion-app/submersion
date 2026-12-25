@@ -113,6 +113,32 @@ void main() {
     }
   });
 
+  test('date sorting places a completed course with no start by its '
+      'completion', () {
+    Course completed(String id, int year, {bool hasStart = true}) => Course(
+      id: id,
+      diverId: 'd',
+      name: id,
+      agency: 'padi',
+      startDate: hasStart ? DateTime(year) : null,
+      completionDate: DateTime(year, 2),
+      createdAt: DateTime(2024),
+      updatedAt: DateTime(2024),
+    );
+    final sorted = applyCourseSorting(
+      [
+        completed('noStart', 2021, hasStart: false),
+        completed('new', 2024),
+        completed('old', 2019),
+      ],
+      const SortState(
+        field: CourseSortField.startDate,
+        direction: SortDirection.descending,
+      ),
+    );
+    expect(sorted.map((c) => c.id), ['new', 'noStart', 'old']);
+  });
+
   ProviderContainer makeContainer() {
     return ProviderContainer(
       overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
