@@ -16,8 +16,10 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/features/settings/presentation/providers/viewer_fullscreen_mode_provider.dart';
 import 'package:submersion/shared/services/incoming_share.dart';
 import 'package:submersion/shared/services/navigation_ready_gate.dart';
+import 'package:submersion/features/species_id/data/services/original_scan_record.dart';
 import 'package:submersion/features/species_id/presentation/providers/box_limit_provider.dart';
 import 'package:submersion/features/species_id/presentation/providers/label_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_quality_settings_providers.dart';
@@ -78,6 +80,11 @@ List<dynamic> rootProviderOverrides({
     boxLimitNotifierProvider.overrideWith((ref) => BoxLimitNotifier(prefs)),
     playOriginalsProvider.overrideWith((ref) => PlayOriginalsNotifier(prefs)),
     scanAtOriginalProvider.overrideWith((ref) => ScanAtOriginalNotifier(prefs)),
+    originalScanRecordProvider.overrideWith((ref) {
+      final record = OriginalScanRecord(prefs);
+      ref.onDispose(record.dispose);
+      return record;
+    }),
     labelModeNotifierProvider.overrideWith((ref) => LabelModeNotifier(prefs)),
     overlayExportChoicesProvider.overrideWith(
       (ref) => OverlayExportChoicesNotifier(prefs),

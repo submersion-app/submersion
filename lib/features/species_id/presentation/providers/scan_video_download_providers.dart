@@ -8,6 +8,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/services/storage/cache_location.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
 import 'package:submersion/features/species_id/data/services/scan_video_downloads.dart';
@@ -51,12 +52,19 @@ String scanVideoExtension(MediaItem item) {
 /// How long a download may go without sending before it counts as failed.
 const _stallTimeout = Duration(seconds: 60);
 
-/// The original of [video] to download for a scan (issue #6158), from
+/// The [version] of [video] to download for a scan (issue #6158), from
 /// either kind of server. Throws when the server refuses it, or answers
 /// with an error page in place of a video.
-Future<ScanVideoSource> originalSourceOf(ServerVideo video) async {
-  final request = http.Request('GET', video.original)
-    ..headers.addAll(await video.headersFor(video.original));
+Future<ScanVideoSource> serverVideoSourceOf(
+  ServerVideo video,
+  VideoVersion version,
+) async {
+  final url = switch (version) {
+    VideoVersion.smaller => video.smaller,
+    VideoVersion.original => video.original,
+  };
+  final request = http.Request('GET', url)
+    ..headers.addAll(await video.headersFor(url));
   final response = await video.client.send(request).timeout(_stallTimeout);
   final type = response.headers['content-type'];
   if (response.statusCode < 200 ||

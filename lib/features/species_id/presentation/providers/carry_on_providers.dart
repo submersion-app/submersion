@@ -31,6 +31,7 @@ import 'package:submersion/features/species_id/data/services/unfinished_scan_swe
 import 'package:submersion/features/species_id/data/services/video_identification_scan.dart';
 import 'package:submersion/features/species_id/presentation/providers/dive_species_run_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/linux_ffmpeg_providers.dart';
+import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_id_providers.dart';
 
 const _log = LoggerService('CarryOnScans');
@@ -114,7 +115,17 @@ Future<String?> onDeviceVideoPathOf(Ref ref, MediaItem item) async {
 /// iOS file from Files keeps no path, and a macOS path may have moved) is
 /// read through its bookmark, and one that no longer opens reads as
 /// nothing.
+///
+/// A video scanned from its original carries on only from that (issue
+/// #6158), so it is read only where the original is still here.
 Future<VideoFileReader?> storedVideoFileOf(Ref ref, MediaItem item) async {
+  final originals = ref.read(originalScanRecordProvider);
+  if (!originals.isEmpty) {
+    final run = await ref
+        .read(mediaIdentificationRepositoryProvider)
+        .runFor(item.id);
+    if (originals.contains(run?.runId)) return originalReaderOf(ref, item);
+  }
   // A scan carrying on is not the diver's request: it never mounts a share
   // a bookmark points at (issue #5546).
   final access = ref.read(backgroundVideoFileAccessProvider);

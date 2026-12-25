@@ -23,6 +23,7 @@ import 'package:submersion/features/settings/presentation/providers/network_prox
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/viewer_fullscreen_mode_provider.dart';
 import 'package:submersion/features/species_id/presentation/providers/box_limit_provider.dart';
+import 'package:submersion/features/species_id/presentation/providers/original_scan_providers.dart';
 import 'package:submersion/features/species_id/presentation/providers/species_download_prompt_providers.dart';
 import 'package:submersion/shared/services/incoming_share.dart';
 import 'package:submersion/shared/services/navigation_ready_gate.dart';
@@ -211,6 +212,7 @@ void main() {
     SharedPreferences.setMockInitialValues({
       SettingsKeys.playOriginals: 'always',
       SettingsKeys.scanVideosAtOriginal: true,
+      'species_id_original_runs': ['r1'],
     });
     final prefs = await SharedPreferences.getInstance();
     final logFileService = LogFileService(
@@ -227,6 +229,7 @@ void main() {
 
     expect(container.read(playOriginalsProvider), PlayOriginals.always);
     expect(container.read(scanAtOriginalProvider), isTrue);
+    expect(container.read(originalScanRecordProvider).contains('r1'), isTrue);
     await container
         .read(playOriginalsProvider.notifier)
         .set(PlayOriginals.never);

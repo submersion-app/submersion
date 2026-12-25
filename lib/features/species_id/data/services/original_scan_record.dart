@@ -20,13 +20,19 @@ bool readsOriginal(VideoFileReader reader) => _originals[reader] ?? false;
 /// #6158), by run id, kept after they finish. Another device that gets the
 /// results does not learn which version they came from.
 class OriginalScanRecord extends ChangeNotifier {
-  OriginalScanRecord(this._prefs)
-    : _runs = (_prefs.getStringList(_key) ?? const []).toSet();
+  OriginalScanRecord(SharedPreferences prefs)
+    : _prefs = prefs,
+      _runs = (prefs.getStringList(_key) ?? const []).toSet();
+
+  /// Empty, with nothing behind it.
+  OriginalScanRecord.unstored() : _prefs = null, _runs = const {};
 
   static const _key = 'species_id_original_runs';
 
-  final SharedPreferences _prefs;
+  final SharedPreferences? _prefs;
   Set<String> _runs;
+
+  bool get isEmpty => _runs.isEmpty;
 
   /// Whether the scan [runId] read an original.
   bool contains(String? runId) => runId != null && _runs.contains(runId);
@@ -45,6 +51,6 @@ class OriginalScanRecord extends ChangeNotifier {
   Future<void> _keep(Set<String> runs) async {
     _runs = runs;
     notifyListeners();
-    await _prefs.setStringList(_key, runs.toList());
+    await _prefs?.setStringList(_key, runs.toList());
   }
 }

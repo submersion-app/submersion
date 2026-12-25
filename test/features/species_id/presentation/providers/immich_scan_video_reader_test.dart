@@ -12,6 +12,7 @@ import 'package:submersion/core/services/accounts/adapters/immich_account_adapte
 import 'package:submersion/core/services/accounts/connected_account.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
+import 'package:submersion/features/media/domain/value_objects/video_version.dart';
 import 'package:submersion/features/media/presentation/providers/immich_providers.dart';
 import 'package:submersion/features/media/presentation/providers/video_version_providers.dart';
 import 'package:submersion/features/species_id/data/services/original_scan_record.dart';
@@ -117,7 +118,7 @@ void main() {
 
     test('asks for the original with its headers', () async {
       late http.Request sent;
-      final source = await originalSourceOf(
+      final source = await serverVideoSourceOf(
         server((request) {
           sent = request;
           return http.Response.bytes(
@@ -126,6 +127,7 @@ void main() {
             headers: {'content-type': 'video/quicktime'},
           );
         }),
+        VideoVersion.original,
       );
       expect(await source.bytes.expand((b) => b).toList(), [1, 2, 3]);
       expect(source.length, 3);
@@ -147,7 +149,7 @@ void main() {
     ]) {
       test('takes $why for no video', () async {
         await expectLater(
-          originalSourceOf(server((_) => response)),
+          serverVideoSourceOf(server((_) => response), VideoVersion.original),
           throwsA(isA<http.ClientException>()),
         );
       });
