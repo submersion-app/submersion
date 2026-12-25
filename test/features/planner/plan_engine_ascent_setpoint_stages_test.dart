@@ -7,6 +7,7 @@ import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
 import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
+import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 
 /// A CCR plan raises its setpoint in steps on the ascent (#5923): 1.2 bar at
 /// the bottom, 1.4 bar from 21 m, 1.5 bar from 6 m.
@@ -167,9 +168,62 @@ void main() {
         for (final row in staged.schedule)
           if (row.setpointChange) row.depthMeters,
       ];
-      // The first line on 1.4 bar is the travel from 21 m, which arrives
-      // at the 18 m stop.
+      // The 20 s from 21 m to 18 m share the travel's line, so the first
+      // line on 1.4 bar is the 18 m stop itself.
       expect(changes, [18.0, 6.0]);
+    });
+
+    test('a change just below the first stop takes no minute from it', () {
+      // The plain low/high switch, no stages: the loop drops to 0.7 bar at
+      // 10 m, 7 s short of the 9 m stop. A line prints at least a minute, so
+      // one for those 7 s would leave the 2 min stop 1 min.
+      final outcome = const PlanEngine().compute(
+        _plan(depth: 30, minutes: 40).copyWith(
+          setpointLow: 0.7,
+          setpointHigh: 1.3,
+          setpointSwitchOff: false,
+          gfLow: 40,
+          gfHigh: 80,
+        ),
+      );
+      final ascent = scheduleLines(outcome.schedule).skip(2).take(2).toList();
+      expect(
+        [for (final line in ascent) (line.row.kind, line.row.depthMeters)],
+        [(PlanScheduleRowKind.ascent, 9.0), (PlanScheduleRowKind.stop, 9.0)],
+      );
+      expect(ascent.first.row.ppO2, closeTo(1.3, 1e-9));
+      expect(ascent.last.row.setpointChange, isTrue);
+      expect(ascent.last.row.durationSeconds, 120);
+      expect(ascent.last.durationMinutes, 2);
+    });
+
+    test('the travel to the first stop splits where each part is a minute', () {
+      final outcome = const PlanEngine().compute(
+        _plan(stages: const [SetpointStage(depthMeters: 36, setpointBar: 1.4)]),
+      );
+      final travel = outcome.schedule
+          .where((row) => row.kind == PlanScheduleRowKind.ascent)
+          .take(2)
+          .toList();
+      expect([for (final row in travel) row.depthMeters], [36.0, 18.0]);
+      expect(travel.first.durationSeconds, greaterThanOrEqualTo(60));
+      expect(travel.last.durationSeconds, greaterThanOrEqualTo(60));
+      expect(travel.last.setpointChange, isTrue);
+      expect(travel.last.ppO2, closeTo(1.4, 1e-9));
+    });
+
+    test('one setpoint for the whole dive keeps a no-stop ascent one line', () {
+      final outcome = const PlanEngine().compute(
+        _plan(depth: 15, minutes: 10).copyWith(setpointSwitchOff: false),
+      );
+      expect(outcome.stops, isEmpty);
+      expect(
+        [
+          for (final row in outcome.schedule)
+            if (row.kind == PlanScheduleRowKind.ascent) row.depthMeters,
+        ],
+        [0.0],
+      );
     });
 
     test('a no-stop ascent shows the switch it passes', () {
@@ -452,6 +506,117 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('a shallower level without stages keeps the working limit', () {
+      // 30 m is still working depth, and 1.55 bar the leg's own setpoint.
+      final levels = _plan(
+        extraSegments: [
+          PlanSegment.travel(
+            id: 'up',
+            fromDepth: 50,
+            targetDepth: 30,
+            tankId: 'dil',
+            gasMix: _diluent,
+            order: 2,
+            ratePerMinute: 9,
+          ),
+          PlanSegment.hold(
+            id: 'level30',
+            depth: 30,
+            durationMinutes: 20,
+            tankId: 'dil',
+            gasMix: _diluent,
+            order: 3,
+            setpointBar: 1.55,
+          ),
+        ],
+      );
+      for (final stages in [null, _stages]) {
+        final outcome = const PlanEngine().compute(
+          levels.copyWith(ascentSetpointStages: stages),
+        );
+        final issue = outcome.issues.singleWhere(
+          (i) => i.type == PlanIssueType.ppO2High,
+        );
+        expect(issue.segmentId, 'level30');
+        expect(issue.atDepth, 30);
+        expect(issue.value, closeTo(1.55, 1e-9));
+      }
+    });
+
+    test('a leg is held to the working limit up to its first stage', () {
+      // The leg leaves 50 m on 1.5 bar, over the 1.4 bar working limit, and
+      // only takes a stage from 21 m: the breach is named where it is.
+      final outcome = const PlanEngine().compute(
+        _plan(
+          stages: const [SetpointStage(depthMeters: 21, setpointBar: 1.55)],
+          extraSegments: [
+            PlanSegment.travel(
+              id: 'up',
+              fromDepth: 50,
+              targetDepth: 18,
+              tankId: 'dil',
+              gasMix: _diluent,
+              order: 2,
+              ratePerMinute: 9,
+            ),
+          ],
+        ).copyWith(setpointLow: 1.5, setpointHigh: 1.5),
+      );
+      final issue = outcome.issues.singleWhere(
+        (i) => i.type == PlanIssueType.ppO2High && i.segmentId == 'up',
+      );
+      expect(issue.atDepth, 50);
+      expect(issue.value, closeTo(1.5, 1e-9));
+    });
+
+    test('a semi-closed loop keeps the working limit on its ascent', () {
+      const rich = GasMix(o2: 50);
+      PlanSegment hold(String id, double depth, int order) => PlanSegment.hold(
+        id: id,
+        depth: depth,
+        durationMinutes: 10,
+        tankId: 'dil',
+        gasMix: rich,
+        order: order,
+      );
+      final outcome = const PlanEngine().compute(
+        _plan(stages: _stages).copyWith(
+          mode: domain.PlanMode.pscr,
+          segments: [
+            PlanSegment.travel(
+              id: 'descent',
+              fromDepth: 0,
+              targetDepth: 30,
+              tankId: 'dil',
+              gasMix: rich,
+              order: 0,
+              ratePerMinute: 18,
+            ),
+            hold('bottom', 30, 1),
+            PlanSegment.travel(
+              id: 'up',
+              fromDepth: 30,
+              targetDepth: 24,
+              tankId: 'dil',
+              gasMix: rich,
+              order: 2,
+              ratePerMinute: 9,
+            ),
+            hold('level24', 24, 3),
+          ],
+        ),
+      );
+      final level = outcome.segmentOutcomes.firstWhere(
+        (s) => s.segmentId == 'level24',
+      );
+      // Over the 1.4 bar working limit, within the 1.6 bar deco one.
+      expect(level.maxPpO2, inExclusiveRange(1.4, 1.6));
+      expect([
+        for (final issue in outcome.issues)
+          if (issue.segmentId == 'level24') issue.type,
+      ], contains(PlanIssueType.ppO2High));
     });
 
     test('an authored leg reports the breach when the stage starts it', () {

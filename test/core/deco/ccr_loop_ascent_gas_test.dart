@@ -6,11 +6,12 @@ import 'package:submersion/core/deco/entities/dive_environment.dart';
 import 'package:submersion/core/deco/entities/setpoint_stage.dart';
 
 CcrLoopAscentGas _loop({
+  double setpointLow = 0.7,
   double switchDepth = 10.0,
   List<SetpointStage> ascentStages = const [],
 }) => CcrLoopAscentGas(
   environment: DiveEnvironment.standard,
-  setpointLow: 0.7,
+  setpointLow: setpointLow,
   setpointHigh: 1.3,
   switchDepth: switchDepth,
   diluentFO2: 0.18,
@@ -74,6 +75,13 @@ void main() {
     expect(loop.switchDepthsBetween(40.0, 12.0), isEmpty);
   });
 
+  test(
+    'switchDepthsBetween splits nothing at a switch that changes nothing',
+    () {
+      expect(_loop(setpointLow: 1.3).switchDepthsBetween(40.0, 0.0), isEmpty);
+    },
+  );
+
   group('ascent setpoint stages (#5923)', () {
     test('setpointAt takes each stage from its depth up', () {
       final loop = _loop(ascentStages: _staged);
@@ -104,6 +112,18 @@ void main() {
       // From 21 m up the stages decide, so the 10 m switch changes nothing.
       final loop = _loop(ascentStages: _staged);
       expect(loop.switchDepthsBetween(40.0, 0.0), [21.0, 6.0]);
+    });
+
+    test('a leg starting on a stage does not cross it', () {
+      // 33 ft exactly, against the same depth on the millimeter grid.
+      final loop = _loop(
+        ascentStages: const [
+          SetpointStage(depthMeters: 10.058, setpointBar: 1.5),
+        ],
+      );
+      expect(loop.setpointAt(33 * 0.3048), 1.5);
+      expect(loop.switchDepthsBetween(33 * 0.3048, 0.0), isEmpty);
+      expect(loop.switchDepthsBetween(40.0, 0.0), [10.058]);
     });
 
     test('inspiredPpO2At follows the stages', () {

@@ -212,6 +212,14 @@ void main() {
     ((file['plan'] as Map<String, dynamic>)['ascentSetpointStages'] as List)
         .add({'depthM': 'deep'});
     expect(subplanFromJson(jsonEncode(file)).ascentSetpointStages, stages);
+
+    // So is a depth past what a double holds, which would import as infinity
+    // and then fail every later save.
+    final imported = subplanFromJson(
+      jsonEncode(file).replaceFirst('"deep"', '1e999, "setpointBar": 1.4'),
+    );
+    expect(imported.ascentSetpointStages, stages);
+    expect(planToSubplanJson(imported), contains('ascentSetpointStages'));
   });
 
   // Issue #3552: an unset field means "follow Settings". Importing a file

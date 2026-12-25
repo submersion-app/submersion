@@ -23,9 +23,7 @@ class SetpointStage extends Equatable {
   static List<SetpointStage> normalize(Iterable<SetpointStage> stages) {
     final byDepth = <double, SetpointStage>{};
     for (final stage in stages) {
-      if (!_positive(stage.depthMeters) || !_positive(stage.setpointBar)) {
-        continue;
-      }
+      if (!stage._applies) continue;
       byDepth.remove(stage.depthMeters);
       byDepth[stage.depthMeters] = stage;
     }
@@ -35,6 +33,9 @@ class SetpointStage extends Equatable {
     );
   }
 
+  /// Whether a loop could run this stage at all.
+  bool get _applies => _positive(depthMeters) && _positive(setpointBar);
+
   static bool _positive(double v) => v.isFinite && v > 0;
 
   /// The setpoint [stages] (normalized, deepest first) put in force at
@@ -43,30 +44,36 @@ class SetpointStage extends Equatable {
   static double? inForceAt(List<SetpointStage> stages, double depthMeters) {
     double? setpoint;
     for (final stage in stages) {
-      if (stage.depthMeters + _depthSlack < depthMeters) break;
+      if (stage.depthMeters + depthSlackMeters < depthMeters) break;
       setpoint = stage.setpointBar;
     }
     return setpoint;
   }
 
-  /// Float slack for a depth interpolated onto a stage's own depth.
-  static const double _depthSlack = 1e-9;
+  /// How much deeper than a stage a depth still counts as its own. Settings
+  /// store a stage's depth to the millimeter while a plan holds its stops
+  /// exactly, so a 33 ft stage (10.058 m) sits just above a 33 ft stop
+  /// (10.0584 m). Also covers float noise in an interpolated depth.
+  static const double depthSlackMeters = 1e-3;
 
   Map<String, Object?> toJson() => {
     'depthM': depthMeters,
     'setpointBar': setpointBar,
   };
 
-  /// A stage from one decoded JSON entry, or null when it is not one.
+  /// A stage from one decoded JSON entry, or null when it is not one: both
+  /// values have to be positive numbers. JSON's 1e999 decodes as infinity,
+  /// which could not be written back.
   static SetpointStage? fromJsonValue(Object? value) {
     if (value is! Map) return null;
     final depth = value['depthM'];
     final setpoint = value['setpointBar'];
     if (depth is! num || setpoint is! num) return null;
-    return SetpointStage(
+    final stage = SetpointStage(
       depthMeters: depth.toDouble(),
       setpointBar: setpoint.toDouble(),
     );
+    return stage._applies ? stage : null;
   }
 
   /// Stages from a decoded JSON list, skipping entries that are not stages;

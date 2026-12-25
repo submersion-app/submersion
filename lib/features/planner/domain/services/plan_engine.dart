@@ -2377,32 +2377,24 @@ class PlanEngine {
               actualPpO2: outcome.maxPpO2,
               environment: environment,
             );
-      // A loop on its final ascent is held to the deco limit only: its
-      // ascent setpoint stages may run above the working one (#5923).
-      final workingLimitApplies = !(segmentIsLoop && leg.onFinalAscent);
-      final workingLimitExceeded =
-          workingLimitApplies &&
-          (segmentIsLoop
-              ? outcome.maxPpO2 > config.ppO2Working
-              : ppO2OverLimit(outcome.maxPpO2, config.ppO2Working));
+      // The ascent setpoint stages this leg breathes (#5923): none off a CCR
+      // loop, before the final ascent, or on a setpoint of its own.
+      final legStages =
+          leg.onFinalAscent &&
+              segment.setpointBar == null &&
+              _modeFor(plan, segment) == domain.PlanMode.ccr
+          ? config.ascentSetpointStagesFor(plan)
+          : const <SetpointStage>[];
       // Where the leg's maxPpO2 was taken: a loop can peak above its
       // deeper end, at an ascent setpoint stage (#5923).
       final ppO2PeakDepth = segmentIsLoop
           ? _loopPeak(plan, leg, environment).depth
           : deeperEnd;
 
-      // Where on this leg a depth limit is first passed (#3738). A loop on
-      // its final ascent changes setpoint at each ascent stage, where a
-      // ppO2 limit can be broken and kept again within the leg (#5923).
-      final onsetBreaks =
-          segmentIsLoop &&
-              leg.onFinalAscent &&
-              _modeFor(plan, segment) == domain.PlanMode.ccr
-          ? [
-              for (final stage in config.ascentSetpointStagesFor(plan))
-                stage.depthMeters,
-            ]
-          : const <double>[];
+      // Where on this leg a depth limit is first passed (#3738). A loop
+      // changes setpoint at each ascent stage, where a ppO2 limit can be
+      // broken and kept again within the leg (#5923).
+      final onsetBreaks = [for (final stage in legStages) stage.depthMeters];
       int onset(bool Function(double depth) exceeds) =>
           _legOnset(leg, outcome, exceeds, breaks: onsetBreaks);
       // The same ppO2 the leg's maxPpO2 was taken from, at any depth.
@@ -2432,10 +2424,15 @@ class PlanEngine {
               environment: environment,
             );
 
-      // The same working limit check as workingLimitExceeded, at any depth.
+      // A stage is held to the deco limit only: a diver raises the setpoint
+      // to decompress, and may run it above the working limit (#5923). The
+      // rest of the leg, below its first stage, is held to both.
       bool workingLimitExceededAt(double depth) => segmentIsLoop
-          ? ppO2At(depth) > config.ppO2Working
+          ? SetpointStage.inForceAt(legStages, depth) == null &&
+                ppO2At(depth) > config.ppO2Working
           : ppO2OverLimit(ppO2At(depth), config.ppO2Working);
+      // Off its stages a leg's ppO2 peaks at its deeper end.
+      final workingPpO2 = ppO2At(deeperEnd);
 
       if (decoCeilingBreached) {
         issues.add(
@@ -2452,18 +2449,18 @@ class PlanEngine {
             threshold: segmentDecoPpO2,
           ),
         );
-      } else if (workingLimitExceeded) {
+      } else if (workingLimitExceededAt(deeperEnd)) {
         issues.add(
           PlanIssue(
             type: PlanIssueType.ppO2High,
             severity: PlanIssueSeverity.warning,
             message:
-                'ppO2 ${outcome.maxPpO2.toStringAsFixed(2)} bar exceeds the '
+                'ppO2 ${workingPpO2.toStringAsFixed(2)} bar exceeds the '
                 'working limit',
             atRuntime: onset(workingLimitExceededAt),
-            atDepth: ppO2PeakDepth,
+            atDepth: deeperEnd,
             segmentId: segment.id,
-            value: outcome.maxPpO2,
+            value: workingPpO2,
             threshold: config.ppO2Working,
           ),
         );
@@ -3501,12 +3498,20 @@ class PlanEngine {
         // ascent setpoint stage crossed, as the tissue walk does, so a
         // change with no stop line after it still shows (#5923). A
         // semi-closed loop has no switch depths, so it stays one line.
+        //
+        // Every line prints at least a minute, so on the way to a stop a
+        // shorter stretch would take that minute from the stop. It shares
+        // the deeper stretch's line there, and the stop's own line shows the
+        // change.
         var legArrival = arrival - duration;
-        for (final span in splitAscentLeg(
-          ascentPlan,
-          fromDepth: from,
-          toDepth: to,
-          seconds: duration,
+        for (final span in _foldShortSpans(
+          splitAscentLeg(
+            ascentPlan,
+            fromDepth: from,
+            toDepth: to,
+            seconds: duration,
+          ),
+          minSeconds: to > 0 ? 60 : 1,
         )) {
           legArrival += span.seconds;
           add(
@@ -3618,6 +3623,34 @@ class PlanEngine {
       addTravel(depth, 0, travel, end + travel);
     }
     return rows;
+  }
+
+  /// [spans] of one leg, deepest first, with each one shorter than
+  /// [minSeconds] sharing a line with its neighbour, on what the deeper of
+  /// the two breathes. A span rounded away to no time is breathed by nobody,
+  /// so it never decides that.
+  static List<AscentLeg> _foldShortSpans(
+    List<AscentLeg> spans, {
+    required int minSeconds,
+  }) {
+    final lines = <AscentLeg>[];
+    for (final span in spans) {
+      final below = lines.lastOrNull;
+      if (below == null) {
+        lines.add(span);
+      } else if (below.seconds == 0) {
+        lines.last = span;
+      } else if (below.seconds < minSeconds || span.seconds < minSeconds) {
+        lines.last = (
+          fromDepth: below.fromDepth,
+          toDepth: span.toDepth,
+          seconds: below.seconds + span.seconds,
+        );
+      } else {
+        lines.add(span);
+      }
+    }
+    return lines;
   }
 
   /// The carried tank whose mix matches the stop gas (deco/stage roles win

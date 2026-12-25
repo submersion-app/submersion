@@ -56,6 +56,24 @@ void main() {
     test('is null with no stages', () {
       expect(SetpointStage.inForceAt(const [], 3), isNull);
     });
+
+    test('a stop in feet takes a stage stored on the millimeter grid', () {
+      // Settings store a stage's depth to the millimeter, a plan holds its
+      // stop's exactly: 33 ft is 10.058 m in the one, 10.0584 m in the other.
+      for (var feet = 4; feet <= 328; feet++) {
+        final exact = feet * 0.3048;
+        final stored = (exact * 1000).round() / 1000;
+        expect(
+          SetpointStage.inForceAt([
+            SetpointStage(depthMeters: stored, setpointBar: 1.5),
+          ], exact),
+          1.5,
+          reason: '$feet ft',
+        );
+      }
+      // The slack covers rounding only, not a depth a diver would tell apart.
+      expect(SetpointStage.inForceAt(stages, 21.01), isNull);
+    });
   });
 
   group('JSON', () {
@@ -83,6 +101,20 @@ void main() {
         ),
         const [SetpointStage(depthMeters: 6, setpointBar: 1.5)],
       );
+    });
+
+    test('skips an entry no loop could run', () {
+      // 1e999 decodes as infinity, which could not be saved again.
+      final stages = SetpointStage.listFromJson(
+        '[{"depthM": 1e999, "setpointBar": 1.4},'
+        ' {"depthM": 6, "setpointBar": 1e999},'
+        ' {"depthM": 0, "setpointBar": 1.4},'
+        ' {"depthM": -3, "setpointBar": 1.4},'
+        ' {"depthM": 9, "setpointBar": -1},'
+        ' {"depthM": 6, "setpointBar": 1.5}]',
+      );
+      expect(stages, const [SetpointStage(depthMeters: 6, setpointBar: 1.5)]);
+      expect(SetpointStage.listToJson(stages!), isNotEmpty);
     });
 
     test('reads an empty list as an empty list, not null', () {

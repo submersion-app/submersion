@@ -56,11 +56,17 @@ high one is lifted to the low (`setpointHighFor`), and a per-segment
   gives less than the stage on the stops above. On the computed ascent a
   stage whose ppO2 exceeds the deco limit is critical (`ppO2Critical`), the
   limit the computed OC ascent is held to as well; authored legs keep their
-  own per-leg check, which reports the depth the ppO2 peaks at. A loop leg
-  on the final ascent is held to the deco limit only, not the working one.
+  own per-leg check, which reports the depth the ppO2 peaks at. Where a
+  stage is in force a loop leg is held to the deco limit only, not the
+  working one. Everywhere else on the final ascent both limits apply: below
+  the first stage, on a leg with its own `setpointBar`, on a plan without
+  stages and on a semi-closed loop.
 - **Display.** The runtime table highlights the ppO2 of a line whose setpoint
   differs from the line before (`PlanScheduleRow.setpointChange`), which also
-  marks the existing switch. The chart has no setpoint line yet (#3716).
+  marks the existing switch. The travel to the first stop gets a line per
+  setpoint only where each lasts a minute: a line prints at least one, and a
+  shorter stretch would take it from the stop, whose own line shows the change
+  instead. The chart has no setpoint line yet (#3716).
   The agent plan result reports the same mark as `setpoint_change` on each
   schedule row.
 - **Log.** A planned CCR dive written to the log keeps the shallowest stage's
@@ -78,7 +84,9 @@ high one is lifted to the low (`setpointHighFor`), and a per-segment
   stage with no positive depth or setpoint.
 - Settings: `diver_settings.ccr_ascent_setpoint_stages`, JSON text, null or
   empty for none (v630). Stored on the 0.1 bar setpoint grid and the switch
-  depth's millimeter grid.
+  depth's millimeter grid. A stage counts as in force up to a millimeter
+  below its depth, so one stored on that grid still meets a stop entered at
+  the same depth in feet.
 - Plan: `dive_plans.ascent_setpoint_stages`, JSON text (v630). Null follows
   Settings, an empty list is Off. Resolved through
   `PlanEngineConfig.ascentSetpointStagesFor`.

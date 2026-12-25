@@ -62,7 +62,8 @@ class CcrLoopAscentGas extends LoopAscentGas {
   List<double> switchDepthsBetween(double deeperDepth, double shallowerDepth) {
     // A setpoint change is a gas change: split ascent legs at the switch
     // and at every stage that changes the setpoint. From the first stage up
-    // the stages decide, so a switch there changes nothing.
+    // the stages decide, so a switch there changes nothing, and neither does
+    // one between two equal setpoints.
     bool crossed(double depth) => crossesSwitch(
       depth,
       deeperDepth: deeperDepth,
@@ -72,16 +73,20 @@ class CcrLoopAscentGas extends LoopAscentGas {
         ? null
         : ascentStages.first.depthMeters;
     return [
-      if ((firstStage == null || switchDepth > firstStage) &&
+      if (setpointLow != setpointHigh &&
+          (firstStage == null || switchDepth > firstStage) &&
           crossed(switchDepth))
         switchDepth,
       for (final stage in ascentStages)
-        if (crossed(stage.depthMeters) &&
+        // A leg leaving from the stage's own depth is on it already.
+        if (stage.depthMeters + SetpointStage.depthSlackMeters < deeperDepth &&
+            crossed(stage.depthMeters) &&
             setpointAt(stage.depthMeters + _justDeeper) != stage.setpointBar)
           stage.depthMeters,
     ];
   }
 
-  /// How far below a stage to read the setpoint it takes over from.
-  static const double _justDeeper = 1e-6;
+  /// How far below a stage to read the setpoint it takes over from: past the
+  /// slack within which the stage itself is still in force.
+  static const double _justDeeper = 2 * SetpointStage.depthSlackMeters;
 }
