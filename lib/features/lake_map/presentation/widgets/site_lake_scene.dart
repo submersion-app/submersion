@@ -15,6 +15,7 @@ import 'package:submersion/features/lake_map/application/lake_pack_providers.dar
 import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_overlay.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
+import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.dart';
 import 'package:submersion/features/lake_map/domain/terrain/lake_terrain_look.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
 import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
@@ -55,7 +56,10 @@ class SiteLakeScene extends ConsumerStatefulWidget {
   final Set<SceneOverlay> visible;
   final ValueListenable<double> scrub;
   final SiteActivePathOverlayRequest? activePath;
-  final ValueChanged<LakeViewStatus>? onStatus;
+
+  /// Told each new status, and the water the view reporting it was given:
+  /// an older offline copy, or one a release has just replaced.
+  final void Function(LakeViewStatus status, LakeWater drawn)? onStatus;
 
   /// See [LakeTerrainView.insideScrollingPage].
   final bool insideScrollingPage;
@@ -71,6 +75,9 @@ class SiteLakeScene extends ConsumerStatefulWidget {
 
 class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
   LakeViewStatus _status = LakeViewStatus.starting;
+
+  /// The archive and level [_status] is about.
+  String? _revision;
   double? _exaggeration;
   Timer? _settle;
 
@@ -102,10 +109,10 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     return current;
   }
 
-  void _setStatus(LakeViewStatus status) {
+  void _setStatus(LakeViewStatus status, LakeWater drawn) {
     if (_status == status) return;
     setState(() => _status = status);
-    widget.onStatus?.call(status);
+    widget.onStatus?.call(status, drawn);
   }
 
   @override
@@ -142,9 +149,9 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
       );
     }
     // A copy downloaded for offline use is read instead of the published
-    // archive, whatever its revision, and drawn with its own box, zoom range
-    // and water level. Waited for: the view would read over the network
-    // first, or start over and lose the camera once the copy is known.
+    // archive, whatever its revision (see [lakeToDraw]). Waited for: the view
+    // would read over the network first, or start over and lose the camera
+    // once the copy is known.
     final copy = ref.watch(offlineLakeCopyProvider(widget.water.id));
     if (overlay == null || repository == null || !copy.hasSettled) {
       return const Center(child: CircularProgressIndicator());
@@ -175,7 +182,14 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
     final paths = [...overlay.paths, ?active];
     final manifest = ref.watch(lakePackManifestProvider).value;
     final water = widget.water;
-    final read = copy.value?.waters.single ?? water;
+    final read = lakeToDraw(water, copy.value);
+    final revision = LakePackCoverage.revisionOf(read);
+    if (_revision != revision) {
+      // A new view starts for it: what the last one said is about another
+      // archive, and the same answer from this one is news.
+      _revision = revision;
+      _status = LakeViewStatus.starting;
+    }
     final staticMarkers = _markers(overlay, paths);
     final imagery = ref.watch(lakeImageryClientProvider);
 
@@ -187,9 +201,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
           builder: (context, scrub, _) {
             final diver = active?.pointAt(scrub);
             return LakeTerrainView(
-              key: ValueKey(
-                'siteLake_${water.id}_${read.asset.sha256}_$exaggeration',
-              ),
+              key: ValueKey('siteLake_${water.id}_${revision}_$exaggeration'),
               water: read,
               readTile: (z, x, y) => repository.tile(read, z, x, y),
               rejectTile: (z, x, y) => repository.forget(read, z, x, y),
@@ -220,7 +232,7 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
                     kind: LakeMarkerKind.diver,
                   ),
               ],
-              onStatus: _setStatus,
+              onStatus: (status) => _setStatus(status, read),
               insideScrollingPage: widget.insideScrollingPage,
               markerBuilder: (context, marker) =>
                   _marker(context, marker, overlay.features),

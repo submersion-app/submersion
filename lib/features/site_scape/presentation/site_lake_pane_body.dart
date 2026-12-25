@@ -88,18 +88,18 @@ class SiteLakePaneBody extends ConsumerWidget {
                 scrub: scrub,
                 activePath: request,
                 insideScrollingPage: insideScrollingPage,
-                onStatus: (status) {
+                onStatus: (status, drawn) {
                   if (status == LakeViewStatus.unsupported) {
                     ref.read(lakeRendererUnsupportedProvider.notifier).state =
                         true;
-                  } else if (status == LakeViewStatus.failed) {
+                  } else if (status == LakeViewStatus.failed ||
+                      status == LakeViewStatus.empty) {
                     // The pane shows its seascape for this lake instead.
                     ref
-                            .read(
-                              lakeTerrainUnavailableProvider(water.id).notifier,
-                            )
-                            .state =
-                        true;
+                        .read(
+                          lakeTerrainMissNotifierProvider(water.id).notifier,
+                        )
+                        .report(drawn, blank: status == LakeViewStatus.empty);
                   }
                 },
               ),

@@ -41,10 +41,11 @@ class LakeFlyRequests extends ChangeNotifier {
 }
 
 /// Where the view stands: still starting (until the first terrain shows),
-/// drawing, stuck because its first tiles keep failing (the archive out of
-/// reach; the view keeps retrying and moves on to [ready] if they arrive),
-/// or unable to draw at all.
-enum LakeViewStatus { starting, ready, failed, unsupported }
+/// drawing, without any terrain to draw where the camera looks, stuck because
+/// its first tiles keep failing (the archive out of reach; the view keeps
+/// retrying), or unable to draw at all. From [empty] and [failed] it moves on
+/// to [ready] if terrain turns up.
+enum LakeViewStatus { starting, ready, empty, failed, unsupported }
 
 /// Free flight over one lake of the lake pack (issue #5327).
 ///
@@ -408,6 +409,8 @@ class _LakeTerrainViewState extends State<LakeTerrainView>
       switch (t.firstView) {
         case FirstViewState.drawn:
           _setStatus(LakeViewStatus.ready);
+        case FirstViewState.empty:
+          _setStatus(LakeViewStatus.empty);
         case FirstViewState.stalled:
           _setStatus(LakeViewStatus.failed);
         case FirstViewState.loading:
