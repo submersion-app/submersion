@@ -51,6 +51,8 @@ import 'package:submersion/features/weather/presentation/widgets/fetch_condition
 import 'package:submersion/features/weather/presentation/widgets/fetch_conditions_menu_item.dart';
 import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/export_destination_sheet.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
 import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
@@ -1497,6 +1499,16 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
     );
   }
 
+  /// Marks [id] as the record last opened, as a tap on its row does, so a
+  /// hold that opened it for editing leaves its row marked on return. A
+  /// detail pane beside the list already marks its own record: marking the
+  /// held one as well would leave two rows marked.
+  void _markOpenedForEdit(String id) {
+    if (widget.selectedId != null) return;
+    ref.read(highlightedDiveIdProvider.notifier).state = id;
+    forgetClosedPane(ref, RecordListSection.dives);
+  }
+
   @override
   Widget build(BuildContext context) {
     final viewMode = ref.watch(diveListViewModeProvider);
@@ -2471,7 +2483,24 @@ class _DiveListContentState extends ConsumerState<DiveListContent> {
         isHighlighted: isMasterSelected || isHighlighted,
         onTap: () => _handleRowTap(dive.id, visibleDives),
       );
-      return KeyboardListItem(navigationKey: dive.id, child: item);
+      return KeyboardListItem(
+        navigationKey: dive.id,
+        child: HoldToEdit(
+          onEdit:
+              _isSelectionMode ||
+                  // The pane, not the map, holds a sitting for it.
+                  (!widget.isMapMode && dive.id == widget.selectedId)
+              ? null
+              : () => openForEdit(
+                  context,
+                  ref,
+                  '/dives/${dive.id}',
+                  onLeave: () => _markOpenedForEdit(dive.id),
+                  onRefused: () => _refusedOpen.value++,
+                ),
+          child: item,
+        ),
+      );
     }
 
     Widget sliverForEntries(List<DiveListEntry> entries) {

@@ -47583,6 +47583,13 @@ class AppLocalizationsZh extends AppLocalizations {
   String get settings_security_appLock_subtitle => '打开应用时需要密码或生物识别';
 
   @override
+  String get settings_security_holdToEdit => '长按编辑';
+
+  @override
+  String get settings_security_holdToEdit_subtitle =>
+      '长按某一行或卡片即可直接打开记录进行编辑，无需先解锁';
+
+  @override
   String get settings_security_biometrics => '使用生物识别解锁';
 
   @override

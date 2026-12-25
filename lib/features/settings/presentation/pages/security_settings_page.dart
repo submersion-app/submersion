@@ -8,6 +8,7 @@ import 'package:submersion/core/services/sync/crypto/sync_encryption_service.dar
     show WrongPassphraseException;
 import 'package:submersion/features/settings/presentation/widgets/enable_encryption_dialog.dart'
     show RecoveryCodeDisplay;
+import 'package:submersion/features/settings/presentation/widgets/hold_to_edit_tile.dart';
 import 'package:submersion/features/settings/presentation/widgets/security_setup_dialog.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/demo_mode/presentation/demo_seal_guard.dart';
@@ -132,6 +133,8 @@ class _SecuritySettingsPageState extends State<SecuritySettingsPage> {
             await _enableEncryption(clearCredentialOnCancel: !hasCredential);
           },
         ),
+        const Divider(),
+        const HoldToEditTile(),
       ],
     );
   }

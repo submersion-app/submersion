@@ -50319,6 +50319,13 @@ class AppLocalizationsHu extends AppLocalizations {
       'Jelszó vagy biometria szükséges az alkalmazás megnyitásához';
 
   @override
+  String get settings_security_holdToEdit => 'Nyomva tartás a szerkesztéshez';
+
+  @override
+  String get settings_security_holdToEdit_subtitle =>
+      'Egy sor vagy kártya nyomva tartása szerkesztésre nyitja meg a bejegyzést, előzetes feloldás nélkül';
+
+  @override
   String get settings_security_biometrics => 'Feloldás biometriával';
 
   @override

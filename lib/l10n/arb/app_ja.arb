@@ -15146,6 +15146,8 @@
   "settings_section_trimixMixer_subtitle": "充填ガス、条件、請求のデフォルト",
   "settings_security_appLock": "アプリロック",
   "settings_security_appLock_subtitle": "アプリを開くときにパスワードまたは生体認証を要求",
+  "settings_security_holdToEdit": "長押しで編集",
+  "settings_security_holdToEdit_subtitle": "行やカードを長押しすると、ロックを解除せずに記録を編集用に開きます",
   "settings_security_biometrics": "生体認証でロック解除",
   "settings_security_autoLock": "自動ロック",
   "settings_security_autoLock_immediately": "すぐに",

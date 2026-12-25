@@ -28,6 +28,8 @@ import 'package:submersion/shared/haptics/app_haptics.dart';
 import 'package:submersion/shared/widgets/entity_list_item.dart';
 import 'package:submersion/shared/selection/bulk_action.dart';
 import 'package:submersion/shared/selection/select_items_menu_entries.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/open_for_edit.dart';
 import 'package:submersion/shared/widgets/master_detail/estimated_row_scroll.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/widgets/entity_table/entity_table_view.dart';
@@ -272,6 +274,16 @@ class _TripListContentState extends ConsumerState<TripListContent> {
     onChanged: _setQuery,
     child: child,
   );
+
+  /// Marks [id] as the record last opened, as a tap on its row does, so a
+  /// hold that opened it for editing leaves its row marked on return. A
+  /// detail pane beside the list already marks its own record: marking the
+  /// held one as well would leave two rows marked.
+  void _markOpenedForEdit(String id) {
+    if (widget.selectedId != null) return;
+    ref.read(highlightedTripIdProvider.notifier).state = id;
+    forgetClosedPane(ref, RecordListSection.trips);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -1052,9 +1064,23 @@ class _TripListContentState extends ConsumerState<TripListContent> {
                                   ),
                                 )
                               : null,
-                          child: listRow.isSideTrip
-                              ? SideTripIndent(child: selectableTile)
-                              : selectableTile,
+                          child: HoldToEdit(
+                            onEdit:
+                                _isSelectionMode ||
+                                    tripWithStats.trip.id == widget.selectedId
+                                ? null
+                                : () => openForEdit(
+                                    context,
+                                    ref,
+                                    '/trips/${tripWithStats.trip.id}',
+                                    onLeave: () => _markOpenedForEdit(
+                                      tripWithStats.trip.id,
+                                    ),
+                                  ),
+                            child: listRow.isSideTrip
+                                ? SideTripIndent(child: selectableTile)
+                                : selectableTile,
+                          ),
                         );
                       },
                     ),
@@ -1354,13 +1380,15 @@ class TripListTile extends ConsumerWidget {
                 ),
                 if (showSharedBadge) ...[
                   const SizedBox(width: Spacing.s6),
-                  Tooltip(
-                    message:
-                        context.l10n.accessibility_label_sharedWithProfiles,
-                    child: Icon(
-                      Icons.people_outline,
-                      size: 16,
-                      color: statColor,
+                  HoldToEditExclusion(
+                    child: Tooltip(
+                      message:
+                          context.l10n.accessibility_label_sharedWithProfiles,
+                      child: Icon(
+                        Icons.people_outline,
+                        size: 16,
+                        color: statColor,
+                      ),
                     ),
                   ),
                 ],

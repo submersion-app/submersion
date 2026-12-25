@@ -15075,6 +15075,8 @@
   "settings_section_trimixMixer_subtitle": "Gaz de remplissage, conditions & réglages par défaut de facturation",
   "settings_security_appLock": "Verrouillage de l'app",
   "settings_security_appLock_subtitle": "Exiger votre mot de passe ou la biométrie pour ouvrir l'app",
+  "settings_security_holdToEdit": "Maintenir pour modifier",
+  "settings_security_holdToEdit_subtitle": "Maintenir une ligne ou une carte ouvre l'entrée en modification sans la déverrouiller d'abord",
   "settings_security_biometrics": "Déverrouiller par biométrie",
   "settings_security_autoLock": "Verrouillage automatique",
   "settings_security_autoLock_immediately": "Immédiatement",

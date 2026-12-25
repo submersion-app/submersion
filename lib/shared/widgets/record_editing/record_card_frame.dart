@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/shared/widgets/hold_to_edit/hold_to_edit.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_card.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_header.dart';
@@ -60,8 +61,22 @@ class _RecordCardFrameState<T> extends State<RecordCardFrame<T>>
     final card = widget.card;
     final controller = RecordEditScope.maybeOf<T>(context);
     final session = controller?.session;
+    // Held on a locked page, the card unlocks it and opens itself (issue
+    // #5746), only where the page's own lock would unlock it. The wrapper
+    // stays in every state, so unlocking never remounts the card; unlocked,
+    // the pencil is the way and the hold is off.
+    final unlock = RecordEditScope.cardUnlockOf<T>(context);
+    final held = HoldToEdit(
+      delay: HoldToEdit.cardHoldDelay,
+      // The Edit action named after its card; the rows read on their own.
+      cardLabel: card.title(context),
+      onEdit: controller != null && !controller.isUnlocked && unlock != null
+          ? () => controller.unlockAndOpen(card.id, unlock)
+          : null,
+      child: widget.child,
+    );
     if (controller == null || session == null) {
-      return RecordCardFrameScope(data: null, child: widget.child);
+      return RecordCardFrameScope(data: null, child: held);
     }
 
     final isOpen = controller.openCardIds.contains(card.id);
@@ -75,7 +90,7 @@ class _RecordCardFrameState<T> extends State<RecordCardFrame<T>>
       ),
       child: isOpen
           ? _OpenCard<T>(card: card, session: session, topGap: widget.topGap)
-          : widget.child,
+          : held,
     );
   }
 }

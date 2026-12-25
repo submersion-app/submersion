@@ -50578,6 +50578,13 @@ class AppLocalizationsPt extends AppLocalizations {
       'Exigir sua senha ou biometria para abrir o app';
 
   @override
+  String get settings_security_holdToEdit => 'Pressione e segure para editar';
+
+  @override
+  String get settings_security_holdToEdit_subtitle =>
+      'Pressionar e segurar uma linha ou um cartão abre o registro para edição sem desbloqueá-lo antes';
+
+  @override
   String get settings_security_biometrics => 'Desbloquear com biometria';
 
   @override

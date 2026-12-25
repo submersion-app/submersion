@@ -45,6 +45,23 @@ A dive's page is where you read the dive and where you change it. It opens
 4. Tap **Save** (or press Cmd+S / Ctrl+S) to write everything at once. **Save**
    stays greyed out until something has changed.
 
+**Straight from the list.** This skips the lock, so it is off until you turn
+it on: **Settings > App Security > Hold to edit** (not in the browser
+version). Then, on a phone or tablet, hold a dive in the list. A
+ring fills under your finger, with a vibration that grows as it fills; when it
+is full, the dive opens already unlocked. Let go or move your finger before
+then and nothing happens, and a quick tap still just opens the dive. The same
+hold works in the lists of sites, trips, equipment and sets, buddies,
+certifications, courses, dive centers, documents, species and tracks, but not
+while you are selecting rows. With a screen reader, each row offers an **Edit**
+action instead.
+
+**Straight from a card.** On a locked page, hold a card the same way: the ring
+fills, and when it is full the page unlocks with that card's editor already
+open. The ring starts a little later than in a list, so anything on the card
+with a long press of its own, such as a serial number you copy, the profile's
+cursor or a map, keeps working as before.
+
 To leave without saving, tap **Cancel** (or press Esc). If you changed
 something, Submersion asks first (**Discard changes?**), with **Keep editing**
 and **Discard**. It asks the same when you go back, pick another dive in the

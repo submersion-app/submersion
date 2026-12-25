@@ -15075,6 +15075,8 @@
   "settings_section_trimixMixer_subtitle": "גזי מילוי, תנאים וברירות מחדל לחיוב",
   "settings_security_appLock": "נעילת אפליקציה",
   "settings_security_appLock_subtitle": "דרישת סיסמה או ביומטריה לפתיחת האפליקציה",
+  "settings_security_holdToEdit": "החזקה לעריכה",
+  "settings_security_holdToEdit_subtitle": "החזקת שורה או כרטיס פותחת את הרשומה לעריכה בלי לבטל את הנעילה קודם",
   "settings_security_biometrics": "ביטול נעילה באמצעות ביומטריה",
   "settings_security_autoLock": "נעילה אוטומטית",
   "settings_security_autoLock_immediately": "מיד",

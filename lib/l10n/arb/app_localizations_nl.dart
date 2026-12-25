@@ -50283,6 +50283,13 @@ class AppLocalizationsNl extends AppLocalizations {
       'Vereis je wachtwoord of biometrie om de app te openen';
 
   @override
+  String get settings_security_holdToEdit => 'Vasthouden om te bewerken';
+
+  @override
+  String get settings_security_holdToEdit_subtitle =>
+      'Een rij of kaart vasthouden opent het item om te bewerken zonder het eerst te ontgrendelen';
+
+  @override
   String get settings_security_biometrics => 'Ontgrendelen met biometrie';
 
   @override

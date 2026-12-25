@@ -24,7 +24,7 @@ light or dark mode, the navigation layout, and service reminders.
 | **Manage** | Dive types, presets, catalogs and other reusable lists |
 | **Data** | Backup, sync, storage, import preferences and data tools |
 | **Safety** | The post-dive review, flying after diving, the iPhone and iPad Live Activity after a dive, and equipment condition; see [Safety](safety.md) |
-| **App Security** | App lock and database encryption |
+| **App Security** | App lock, database encryption and hold to edit |
 | **Shared data** | Sharing sites, trips and gear between profiles (with two or more profiles) |
 | **Apple HealthKit** | Importing dives from Apple Health, and saving dives to it (iPhone and iPad only) |
 | **Debug** | Logs and diagnostics (when debug mode is on); see [Debug Mode](debug-mode.md) |
@@ -323,6 +323,7 @@ which opens that step of Set up this device.
 | **Auto-lock** | Lock **Immediately**, after a number of minutes, or **Never** |
 | **Change password** / **New recovery code** | Manage the password and recovery code |
 | **Encrypt database** | Encrypt your dive log file on disk. A safety backup is made first, then the file is re-encrypted in place, which can take a while for a large log. Encryption may affect performance. |
+| **Hold to edit** | Off by default. When on, holding a row in a list, or a card on a record page, opens the record for editing without unlocking it first (touch and stylus; see [Logging Dives](dive-logging.md)). Applies to this device only. |
 
 ## Shared data
 
