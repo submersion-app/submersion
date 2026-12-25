@@ -22064,5 +22064,7 @@
   "voiceActions_demoMode": "يعرض Submersion السجل التجريبي. افتح التطبيق لرؤية غطساتك.",
   "voiceActions_unreadable": "لا يستطيع Submersion قراءة سجلك الآن. افتح التطبيق وحاول مرة أخرى.",
   "voiceActions_folderUnreachable": "لا يستطيع Siri قراءة سجل محفوظ في مجلد اخترته. افتح التطبيق لرؤية غطساتك.",
-  "voiceActions_upgradePending": "افتح Submersion مرة واحدة لإكمال التحديث، ثم اسأل مجددًا."
+  "voiceActions_upgradePending": "افتح Submersion مرة واحدة لإكمال التحديث، ثم اسأل مجددًا.",
+  "plannerCanvas_setpointFlag": "SP {setpoint}",
+  "divePlanner_segmentList_setpointChange": "تغيير نقطة الضبط إلى {setpoint} bar"
 }
