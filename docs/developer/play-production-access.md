@@ -65,6 +65,7 @@ backup". What actually leaves the device:
 | `www.googleapis.com`, `oauth2.googleapis.com` | Google account OAuth for Drive scope | User connects Google Drive |
 | iNaturalist, GBIF, NOAA, EMODnet, GMRT and similar | Coordinates, for nearby species and bathymetry | User opens those features |
 | `api.github.com` | Nothing user-specific; update check | Automatic |
+| `raw.githubusercontent.com` | Nothing user-specific; which server place lookups go to | User makes one of the Nominatim lookups above |
 
 That table is a summary. The complete inventory, built by enumerating
 transport primitives rather than endpoint strings, is in Appendix A. The short
@@ -1037,6 +1038,7 @@ dive site's coordinates to any of these:
 | Destination | Feature |
 |---|---|
 | `nominatim.openstreetmap.org` | Reverse and forward geocoding, and Search for details on a dive center, which sends its name, city and country |
+| `raw.githubusercontent.com` | Receives no coordinates: which server the Nominatim lookups above go to (`nominatim_host.dart`), asked before one, at most once an hour |
 | `tile.openstreetmap.org`, `tile.opentopomap.org`, `server.arcgisonline.com`, `data.geo.admin.ch` | Map tiles, which imply the viewed area |
 | `archive-api.open-meteo.com` | Historical weather for a dive's date and place |
 | `api.open-meteo.com` | Elevation lookup, and the forecast on a dive site's page |

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 
 import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/core/services/geocoding/nominatim_host.dart';
 import 'package:submersion/core/services/geocoding/nominatim_throttle.dart';
 import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -81,17 +82,20 @@ class OsmPlaceSearchService {
   }
 
   Future<List<OsmPlace>> _placesFor(String query, String languageCode) async {
+    final url = await NominatimHost.current.resolve(
+      Uri.https('nominatim.openstreetmap.org', '/search', {
+        'q': query,
+        'format': 'jsonv2',
+        'addressdetails': '1',
+        'extratags': '1',
+        'limit': '20',
+        'accept-language': languageCode,
+      }),
+    );
     await (_throttle ?? LocationService.throttle).wait();
     final response = await _client
         .get(
-          Uri.https('nominatim.openstreetmap.org', '/search', {
-            'q': query,
-            'format': 'jsonv2',
-            'addressdetails': '1',
-            'extratags': '1',
-            'limit': '20',
-            'accept-language': languageCode,
-          }),
+          url,
           // A browser names itself, and one that let this through would ask
           // the server's leave first, which Nominatim need not give.
           headers: HostPlatform.isWeb
@@ -114,6 +118,7 @@ class OsmPlaceSearchService {
   /// diver searched for, in a file attached to public bug reports.
   static String _reasonOf(Exception e) => switch (e) {
     _Refused(:final status) => 'status $status',
+    NominatimSwitchedOff() => 'switched off',
     TimeoutException() => 'no answer in time',
     FormatException() => 'unreadable answer',
     http.ClientException() => 'no connection',

@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
+import 'package:submersion/core/services/geocoding/nominatim_host.dart';
 import 'package:submersion/core/services/geocoding/nominatim_throttle.dart';
 import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -228,6 +229,40 @@ void main() {
       ).search('Pro Dive', fallbackQuery: 'Pro Dive', languageCode: 'en');
 
       expect(requests, hasLength(1));
+    });
+  });
+
+  group('the hosted settings', () {
+    void host(String settings) {
+      final shared = NominatimHost.current;
+      addTearDown(() => NominatimHost.current = shared);
+      NominatimHost.current = NominatimHost.hosted(
+        createClient: () =>
+            MockClient((_) async => http.Response(settings, 200)),
+      );
+    }
+
+    test('move the search to another server', () async {
+      host('{"nominatim":{"enabled":true,"baseUrl":"https://geo.example"}}');
+
+      await serviceOf(
+        (_) => _answer([]),
+      ).search('Pro Dive, Cairns', languageCode: 'en');
+
+      expect(requests.single.url.host, 'geo.example');
+      expect(requests.single.url.queryParameters['q'], 'Pro Dive, Cairns');
+    });
+
+    test('switch the search off', () async {
+      host('{"nominatim":{"enabled":false}}');
+
+      final result = await serviceOf(
+        (_) => _answer([]),
+      ).search('Pro Dive', languageCode: 'en');
+
+      expect(result, isA<OsmPlaceSearchFailed>());
+      expect(requests, isEmpty);
+      expect(throttle.waits, 0);
     });
   });
 

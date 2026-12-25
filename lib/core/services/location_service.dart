@@ -8,6 +8,7 @@ import 'package:geolocator/geolocator.dart';
 import 'package:geocoding/geocoding.dart';
 
 import 'package:submersion/core/platform/host_platform.dart';
+import 'package:submersion/core/services/geocoding/nominatim_host.dart';
 import 'package:submersion/core/services/geocoding/nominatim_throttle.dart';
 import 'package:submersion/core/services/geocoding/place_lookup.dart';
 import 'package:submersion/core/services/geocoding/sea_area_service.dart';
@@ -453,6 +454,9 @@ class LocationService {
     } on _NominatimStatusException catch (e) {
       _log.warning('Web reverse geocoding refused: $e');
       return const PlaceLookup.unavailable();
+    } on NominatimSwitchedOff catch (e) {
+      _log.warning('Web reverse geocoding refused: $e');
+      return const PlaceLookup.unavailable();
     } catch (e) {
       // Not "nothing here": a TLS error, a malformed body or a stalled
       // response. Callers that remember answers must not remember this one
@@ -521,18 +525,21 @@ class LocationService {
   /// the reach of its Cancel button, which is only checked between sites.
   static const Duration requestTimeout = Duration(seconds: 20);
 
-  /// One Nominatim GET, decoded. Throws [_NominatimStatusException] on a
-  /// non-200 status and lets socket errors propagate, so callers can tell
-  /// "offline" and "refused" from "nothing there"; a request that outlives
+  /// One Nominatim GET, decoded, from the server [NominatimHost] names for
+  /// [publicUrl]. Throws [_NominatimStatusException] on a non-200 status and
+  /// [NominatimSwitchedOff] when lookups are off, and lets socket errors
+  /// propagate, so callers can tell "offline" and "refused" from "nothing
+  /// there"; a request that outlives
   /// [requestTimeout] throws a [TimeoutException]. The client is closed in a
   /// finally so its sockets are released even when the body or the JSON
   /// decode throws. On any failure it is closed with force: a plain close
   /// lets an outstanding request run on, so a stalled connection that just
   /// timed out would keep its socket open until the server gave up.
   Future<Map<String, dynamic>> _fetchNominatimJson(
-    Uri url,
+    Uri publicUrl,
     String languageCode,
   ) async {
+    final url = await NominatimHost.current.resolve(publicUrl);
     await throttle.wait();
     final client = HttpClient()..connectionTimeout = requestTimeout;
     client.userAgent = userAgent;
@@ -566,7 +573,9 @@ class LocationService {
     try {
       _log.info('Forward geocoding address: $address');
 
-      final url = buildForwardGeocodeUri(address);
+      final url = await NominatimHost.current.resolve(
+        buildForwardGeocodeUri(address),
+      );
 
       await throttle.wait();
       final client = HttpClient();
@@ -632,7 +641,7 @@ class LocationService {
         client.close();
       }
 
-      _log.warning('Forward geocoding returned no results for: $address');
+      _log.warning('Forward geocoding returned no results');
       return null;
     } catch (e, stackTrace) {
       _log.error('Forward geocoding failed', error: e, stackTrace: stackTrace);

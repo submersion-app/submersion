@@ -137,6 +137,10 @@ details.
   (`placeNameLanguageProvider`).
 - It waits its turn on the shared `LocationService.throttle`, so every
   Nominatim request in the app still keeps to one per second.
+- Its address, like that of every other Nominatim request in the app, can be
+  changed or switched off without an update: see
+  [Place Lookup Service](../../developer/place-lookup-service.md). Added after
+  review, since Nominatim's usage policy requires it.
 - It sends the app's existing user agent and nothing about the diver. Only
   the text in the box is sent, and only on a search.
 - It must work in the web app too, so it uses `package:http` rather than

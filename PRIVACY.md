@@ -1,7 +1,7 @@
 # Privacy Policy
 
 **App:** Submersion
-**Last Updated:** 2026-12-24
+**Last Updated:** 2026-12-25
 
 ## Data Collection
 
@@ -178,6 +178,15 @@ whatever you type there instead. It also sends the language you want place
 names in. Nothing about you or your dives is sent, and nothing is sent while
 you type. OpenStreetMap sees that text and the IP address the request came
 from.
+
+### Where place lookups are sent
+
+Before it looks up a place or a dive center, Submersion asks GitHub which
+server to use, at most about once an hour. OpenStreetMap requires that we can
+move the app off its service without an update, and this is how we do it. Like
+the update check, it sends nothing about you or your diving; GitHub sees a
+request from your IP address. If the server ever changes, we will name the
+new one here.
 
 ### Downloading the marine life identification model
 
