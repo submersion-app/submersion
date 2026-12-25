@@ -49,6 +49,7 @@ import 'package:submersion/features/dive_roles/domain/entities/dive_role.dart';
 import 'package:submersion/features/dive_sites/domain/entities/site_dive_statistics.dart';
 import 'package:submersion/features/dive_sites/query/site_query_entity.dart'
     show dartWhitespaceSqlChars;
+import 'package:submersion/features/equipment/data/kit_status_sql.dart';
 import 'package:submersion/features/equipment/data/repositories/dive_gear_usage_sql.dart';
 import 'package:submersion/features/gps_log/domain/gps_track_matcher.dart';
 import 'package:submersion/features/insights/data/repositories/site_entry_method_sql.dart';
@@ -2561,7 +2562,9 @@ class InsightsRepository with InsightsChartDives {
 
   /// Get most used gear
   ///
-  /// A null [limit] returns every item. `value` holds the item's hours.
+  /// A null [limit] returns every item. `value` holds the item's hours. The
+  /// ranking is about the diver's kit, so a rental not kept with their gear
+  /// (#3326) is left out, and one that is kept counts like the rest.
   ///
   /// An assembly put on a dive brings a row for itself and one per part, so
   /// on a dive where any row hangs beneath it the assembly's own row is left
@@ -2601,7 +2604,7 @@ class InsightsRepository with InsightsChartDives {
         FROM equipment e
         JOIN ($distinctDiveGearPairsSql) u ON u.equipment_id = e.id
         JOIN dives d ON d.id = u.dive_id
-        WHERE (NOT EXISTS (
+        WHERE NOT ${rentalNotKeptSql('e')} AND (NOT EXISTS (
             SELECT 1 FROM dive_equipment part
             WHERE part.dive_id = u.dive_id
               AND part.via_equipment_id = u.equipment_id

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_arrangement.dart';
@@ -12,6 +13,7 @@ import 'package:submersion/features/equipment/presentation/providers/equipment_a
 import 'package:submersion/features/equipment/presentation/providers/equipment_component_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_share_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/not_owned_gear_provider.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_owner_sections.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_row_labels_of.dart';
@@ -24,13 +26,16 @@ import 'package:submersion/features/equipment/presentation/widgets/equipment_typ
 import 'package:submersion/shared/widgets/collapsible_group_header.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_owner_chip.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_picker_filter_sheet.dart';
+import 'package:submersion/features/equipment/presentation/widgets/not_owned_badge.dart';
 import 'package:submersion/features/equipment/presentation/widgets/service_status_indicator.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/max_width_fraction.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/pickers/add_not_owned_gear_sheet.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/pickers/picker_header_layout.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/shared_gear_note_line.dart';
 
 part 'equipment_picker_folds.dart';
+part 'equipment_picker_not_owned.dart';
 
 /// Equipment picker bottom sheet.
 ///
@@ -70,6 +75,16 @@ class EquipmentPickerSheet extends ConsumerStatefulWidget {
   /// single tanks.
   final bool hideAssemblyParts;
 
+  /// Offer gear the diver used without owning it (issue #3326): a row that
+  /// adds a new one, and a Not owned section with those used before. Set by
+  /// the callers that log what a dive used; the rest pick from the diver's
+  /// own gear. Needs [onEquipmentConfirmed].
+  final bool offerNotOwned;
+
+  /// Whose gear not owned is offered, and whose a new one becomes: the dive's
+  /// diver. Null is the active one.
+  final String? notOwnedDiverId;
+
   /// Called with the row that was tapped. The caller closes the sheet.
   final void Function(EquipmentItem)? onEquipmentSelected;
 
@@ -99,6 +114,8 @@ class EquipmentPickerSheet extends ConsumerStatefulWidget {
     this.hideRental = false,
     this.offerLeftKit = false,
     this.hideAssemblyParts = false,
+    this.offerNotOwned = false,
+    this.notOwnedDiverId,
     this.onEquipmentSelected,
     this.onEquipmentConfirmed,
     this.title,
@@ -107,6 +124,10 @@ class EquipmentPickerSheet extends ConsumerStatefulWidget {
   }) : assert(
          (onEquipmentSelected == null) != (onEquipmentConfirmed == null),
          'Pass onEquipmentSelected or onEquipmentConfirmed, not both',
+       ),
+       assert(
+         !offerNotOwned || onEquipmentConfirmed != null,
+         'offerNotOwned hands its item over with the ticks',
        );
 
   /// The caller's own constraints on what may be offered, before the
@@ -123,7 +144,7 @@ class EquipmentPickerSheet extends ConsumerStatefulWidget {
 }
 
 class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
-    with _PickerFolds {
+    with _PickerFolds, _PickerNotOwned {
   /// The ticked items by id, in the order ticked. Kept as items, not ids, so
   /// a tick outlives its row being filtered out of the list.
   @override
@@ -132,6 +153,7 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
   @override
   bool get _multiSelect => widget.onEquipmentConfirmed != null;
 
+  @override
   void _toggle(EquipmentItem item, bool checked) {
     setState(() {
       _picked = checked
@@ -168,13 +190,15 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
       subtitle: subtitle,
       // Capped so a rollup label naming a long part cannot take the row
       // from the title (issue #1981).
-      trailing: MaxWidthFraction(
-        fraction: kListTileTrailingMaxWidthFraction,
-        child: ServiceStatusIndicatorFor(
-          equipmentId: item.id,
-          density: ServiceIndicatorDensity.compact,
-        ),
-      ),
+      trailing: item.isRental
+          ? null
+          : MaxWidthFraction(
+              fraction: kListTileTrailingMaxWidthFraction,
+              child: ServiceStatusIndicatorFor(
+                equipmentId: item.id,
+                density: ServiceIndicatorDensity.compact,
+              ),
+            ),
       onTap: () => widget.onEquipmentSelected!(item),
     );
   }
@@ -187,6 +211,7 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
     EquipmentItem item, {
     required bool showTypeLabel,
     required bool showOwner,
+    bool inNotOwnedSection = false,
   }) {
     final overlapNote = widget.overlapNote;
     final all = [
@@ -197,7 +222,11 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
     ];
     final text = all.isEmpty ? null : Text(all.join(' · '));
     final note = overlapNote?.call(item.id);
-    if (!showOwner && note == null && !_multiSelect) return text;
+    // Its service is its owner's business (#3326), and its section's title
+    // says it is not owned.
+    final serviceBelow = _multiSelect && !item.isRental;
+    final badge = item.isRental && !inNotOwnedSection;
+    if (!showOwner && note == null && !serviceBelow && !badge) return text;
     // Another profile's shared gear names its owner (issue #2046). Below the
     // text, as on the equipment list, so the width-capped trailing column
     // keeps only the service indicator (issue #1981).
@@ -205,10 +234,11 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (badge) const NotOwnedBadge(),
         ?text,
         // The checkbox has the trailing slot, so the service status sits
         // under the name, as in the add-components sheet.
-        if (_multiSelect)
+        if (serviceBelow)
           ServiceStatusIndicatorFor(
             equipmentId: item.id,
             density: ServiceIndicatorDensity.compact,
@@ -303,6 +333,7 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
           for (final e in callerOffered)
             if (partIds.contains(e.id)) e,
         ]).isNotEmpty;
+    final offeredNotOwned = _offeredNotOwned();
     // Shared gear (issue #2046) gets its own section and an owner chip.
     final multipleDivers = ref.watch(hasMultipleDiversProvider);
     final activeDiverId = ref.watch(validatedCurrentDiverIdProvider).value;
@@ -317,7 +348,10 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
           child: const Icon(Icons.filter_list),
         ),
         tooltip: context.l10n.equipment_filter_title,
-        onPressed: () => _showFilter(context, ref, offerable),
+        onPressed: () => _showFilter(context, ref, [
+          ...offerable,
+          for (final gear in offeredNotOwned) gear.item,
+        ]),
       ),
       IconButton(
         icon: const Icon(Icons.sort),
@@ -409,8 +443,10 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
           ),
         const Divider(height: 1),
         Expanded(
-          child: equipmentAsync.when(
-            data: (equipmentList) {
+          child: _whenLoaded(
+            context,
+            equipmentAsync,
+            list: (equipmentList, {notice}) {
               // Three narrowings, kept separate because each empties the list
               // for a different reason and the diver deserves to be told
               // which: gear already on the dive (unselected), the caller's
@@ -459,8 +495,23 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
                   if (hiddenPartIds.contains(e.id)) e,
               ]).isNotEmpty;
 
-              if (available.isEmpty) {
-                return _EmptyState(
+              // Rentals are listed below whatever happens to the diver's own
+              // gear (issue #3326), so an empty list is one of its rows.
+              final notOwned = {
+                for (final item in filter.apply([
+                  for (final gear in offeredNotOwned) gear.item,
+                ]))
+                  item.id,
+              };
+              final shownNotOwned = [
+                for (final gear in offeredNotOwned)
+                  if (notOwned.contains(gear.item.id)) gear,
+              ];
+
+              // Why none of it can be shown, if the gear is not here yet.
+              Widget? empty = notice;
+              if (empty == null && available.isEmpty) {
+                empty = _EmptyState(
                   message: equipmentList.isEmpty
                       ? context.l10n.diveLog_equipmentPicker_noEquipment
                       : unselected.isEmpty
@@ -492,6 +543,7 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
                                 .none
                       : null,
                 );
+                if (!widget.offerNotOwned) return empty;
               }
 
               // Filtering happens before arranging, so a type whose every
@@ -506,7 +558,10 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
               // cost anything.
               // Labelled as one list, because telling identical items apart
               // means comparing the rows the diver is looking at (#1549).
-              final labels = equipmentRowLabelsOf(context, ref, available);
+              final labels = equipmentRowLabelsOf(context, ref, [
+                ...available,
+                for (final gear in shownNotOwned) gear.item,
+              ]);
               // The diver's own gear first, then what other profiles share
               // with it, one section per owner (issue #2046).
               String ownerName(String id) =>
@@ -519,18 +574,27 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
                     )
                   : [(ownerId: null, items: available)];
               final filtered = filter.hasActiveFilters;
-              final rows = _pickerRows(
-                context,
-                sections: sections,
-                arrangement: arrangement,
-                available: available,
-                filter: filter,
-                indexSettled:
-                    componentsAsync == null ||
-                    componentsAsync.hasValue ||
-                    componentsAsync.hasError,
-                ownerName: ownerName,
-              );
+              final rows = [
+                if (widget.offerNotOwned) const _AddNotOwnedRow(),
+                if (empty == null)
+                  ..._pickerRows(
+                    context,
+                    sections: sections,
+                    arrangement: arrangement,
+                    available: available,
+                    filter: filter,
+                    indexSettled:
+                        componentsAsync == null ||
+                        componentsAsync.hasValue ||
+                        componentsAsync.hasError,
+                    ownerName: ownerName,
+                  )
+                // Under a filter, rentals that match are the answer; no need
+                // to say the diver's own gear has none.
+                else if (notice != null || !filtered || shownNotOwned.isEmpty)
+                  _EmptyRow(empty),
+                ..._notOwnedRows(context, shownNotOwned, filtered: filtered),
+              ];
 
               return ListView.builder(
                 controller: widget.scrollController,
@@ -543,6 +607,41 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
                       style: Theme.of(context).textTheme.titleSmall?.copyWith(
                         color: Theme.of(context).colorScheme.primary,
                       ),
+                    ),
+                  ),
+                  _AddNotOwnedRow() => _addNotOwnedTile(
+                    context,
+                    filter.type ?? typeFilter,
+                  ),
+                  _EmptyRow(:final message) => Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Spacing.s16,
+                      vertical: Spacing.s24,
+                    ),
+                    child: message,
+                  ),
+                  _ShowAllNotOwnedRow(:final count) => _showAllNotOwnedTile(
+                    context,
+                    count,
+                  ),
+                  _NotOwnedRow(:final gear) => _itemTile(
+                    context,
+                    gear.item,
+                    _subtitle(
+                      context,
+                      _notOwnedDetails(
+                        context,
+                        gear,
+                        labels[gear.item.id]?.subtitleParts ?? const [],
+                      ),
+                      gear.item,
+                      showTypeLabel: true,
+                      showOwner: showsOwnerChip(
+                        gear.item,
+                        activeDiverId,
+                        multipleDivers: multipleDivers,
+                      ),
+                      inNotOwnedSection: true,
                     ),
                   ),
                   _OwnerHeaderRow() || _HeaderRow() => _foldHeader(
@@ -568,14 +667,6 @@ class _EquipmentPickerSheetState extends ConsumerState<EquipmentPickerSheet>
                 },
               );
             },
-            loading: () => const Center(child: CircularProgressIndicator()),
-            error: (error, _) => Center(
-              child: Text(
-                context.l10n.diveLog_equipmentPicker_errorLoading(
-                  error.toString(),
-                ),
-              ),
-            ),
           ),
         ),
       ],

@@ -20,6 +20,7 @@ import 'package:submersion/features/lake_map/presentation/widgets/lake_map_contr
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_legend.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_map_message.dart';
 import 'package:submersion/features/lake_map/presentation/widgets/lake_site_marker.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../helpers/mock_providers.dart';
@@ -389,25 +390,20 @@ void main() {
       expect(credit.bottom, lessThanOrEqualTo(760));
     });
 
-    testWidgets('the legend and the credit let touches through', (
-      tester,
-    ) async {
+    testWidgets('the legend lets touches through, the credit opens its '
+        'sources', (tester) async {
       await show(tester);
       view(tester).onStatus!(LakeViewStatus.ready);
       await tester.pump();
-      for (final key in ['lakeMapLegend', 'lakeMapAttribution']) {
-        final overlay = find.byKey(ValueKey(key));
-        final hits = tester
-            .hitTestOnBinding(tester.getCenter(overlay))
-            .path
-            .map((entry) => entry.target);
-        expect(
-          hits,
-          isNot(contains(tester.renderObject(overlay))),
-          reason: key,
-        );
-      }
-      expect(find.text('Depth data: Survey A, Survey B'), findsOneWidget);
+      final legend = find.byKey(const ValueKey('lakeMapLegend'));
+      final hits = tester
+          .hitTestOnBinding(tester.getCenter(legend))
+          .path
+          .map((entry) => entry.target);
+      expect(hits, isNot(contains(tester.renderObject(legend))));
+      await tester.tap(find.text('Depth data: Survey A, Survey B'));
+      await settle(tester);
+      expect(find.byType(LakeSourceSheet), findsOneWidget);
     });
 
     testWidgets('a short credit is no wider than its text', (tester) async {

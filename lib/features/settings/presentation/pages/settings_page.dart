@@ -1640,7 +1640,9 @@ Future<void> _confirmAndBulkShareEquipment(
   final diverId = await ref.read(validatedCurrentDiverIdProvider.future);
   if (diverId == null) return;
   final visible = await ref.read(allEquipmentProvider.future);
-  final ownedCount = visible.where((e) => e.diverId == diverId).length;
+  final ownedCount = visible
+      .where((e) => e.diverId == diverId && !e.isRental)
+      .length;
   if (ownedCount == 0) {
     if (!context.mounted) return;
     messenger.showSnackBar(
