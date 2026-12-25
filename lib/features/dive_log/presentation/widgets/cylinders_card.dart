@@ -33,6 +33,7 @@ import 'package:submersion/features/dive_log/presentation/widgets/cylinder_block
 import 'package:submersion/features/dive_log/presentation/widgets/cylinder_hose_note.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cylinders_card_figures.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_series_exchange.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/dive_fill_card_lines.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dot_joined_wrap.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/field_attribution_badge.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/gas_colors.dart';
@@ -671,6 +672,7 @@ class CylindersCard extends ConsumerWidget {
             tripCylinderTankLine(l10n, slotLabel),
             key: Key('tank-trip-cylinder-${tank.id}'),
           ),
+        if (tank.fillCardId != null) TankFillCardLine(tank: tank),
         if (nameDerivedRole) _roleFromTransmitterNameLine(context, tank),
         if (serial != null)
           Wrap(
