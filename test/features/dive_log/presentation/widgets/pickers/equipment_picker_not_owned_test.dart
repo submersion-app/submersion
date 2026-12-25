@@ -104,6 +104,7 @@ void main() {
     bool rentalsFail = false,
     bool ownedFail = false,
     bool offer = true,
+    EquipmentType? typeFilter,
     Set<String> selected = const {},
     EquipmentPickerFilter filter = EquipmentPickerFilter.none,
     List<Diver> divers = const [],
@@ -153,6 +154,7 @@ void main() {
                     scrollController: ScrollController(),
                     selectedEquipmentIds: selected,
                     offerNotOwned: offer,
+                    typeFilter: typeFilter,
                     notOwnedDiverId: 'reed',
                     onEquipmentConfirmed: (items) {
                       Navigator.of(sheetContext).pop();
@@ -348,6 +350,21 @@ void main() {
     await open(tester, rentals: _rentals(2), selected: {'Rental 1'});
     expect(find.text('Rental 1'), findsNothing);
     expect(find.text('Rental 2'), findsOneWidget);
+  });
+
+  testWidgets('a caller after one type is offered only that type', (
+    tester,
+  ) async {
+    await open(
+      tester,
+      rentals: [
+        _used(_rental('Rental fins')),
+        _used(_rental('Rental wing', type: EquipmentType.bcd)),
+      ],
+      typeFilter: EquipmentType.fins,
+    );
+    expect(find.text('Rental fins'), findsOneWidget);
+    expect(find.text('Rental wing'), findsNothing);
   });
 
   testWidgets('a diver who owns nothing sees what they rented', (tester) async {

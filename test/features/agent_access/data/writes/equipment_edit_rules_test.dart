@@ -112,6 +112,31 @@ void main() {
     }
   });
 
+  test(
+    'a rental part is fitted only while kept with the gear (#3326)',
+    () async {
+      await gear('torch', 'light');
+      await gear('kept', 'battery', status: 'rental');
+      await gear('hired', 'battery', status: 'rental', active: false);
+      await gear('mine', 'battery');
+
+      final plan = await h.preview([
+        updateOp('equipment', 'kept', {'parent_equipment_id': 'torch'}),
+        updateOp('equipment', 'hired', {'parent_equipment_id': 'torch'}),
+        // Becoming a rental leaves the switch on, so it may be fitted.
+        updateOp('equipment', 'mine', {
+          'status': 'rental',
+          'parent_equipment_id': 'torch',
+        }),
+      ]);
+
+      expect(
+        [for (final item in plan.items) item.block?.reason],
+        [null, BlockReason.invalidValue, null],
+      );
+    },
+  );
+
   // The apply saves the part after its parent, so the preview reads the
   // parent as the set leaves it and lists the fitting the save drops.
   test('a part lists the fitting an earlier change ends', () async {

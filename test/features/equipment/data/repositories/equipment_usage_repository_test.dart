@@ -276,6 +276,15 @@ void main() {
       expect(use.keys, ['rental']);
     });
 
+    test('a failed read is thrown, not read as never dived', () async {
+      await db.customStatement('ALTER TABLE dives RENAME TO dives_gone');
+
+      await expectLater(
+        repository.getDiveUse(diverId: 'me'),
+        throwsA(isA<Exception>()),
+      );
+    });
+
     test('agrees with the item page\'s Dives row', () async {
       await item('rental');
       for (var day = 1; day <= 4; day++) {
