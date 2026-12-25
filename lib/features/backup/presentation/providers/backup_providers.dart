@@ -20,6 +20,7 @@ import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/restore_source_missing_exception.dart';
 import 'package:submersion/core/services/sync/library_epoch_store.dart';
 import 'package:submersion/core/services/sync/post_restore_sync_store.dart';
+import 'package:submersion/core/services/sync/synced_google_project.dart';
 import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
 import 'package:submersion/features/backup/data/services/backup_encryption_key_store.dart';
 import 'package:submersion/features/backup/data/services/backup_copy_destination.dart';
@@ -45,6 +46,7 @@ import 'package:submersion/features/divers/presentation/providers/diver_provider
 import 'package:submersion/features/equipment/data/services/sensor_summary_scheduler.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/synced_google_project_provider.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/features/marine_life/data/services/builtin_species_seed_version_store.dart';
@@ -60,12 +62,35 @@ final backupPreferencesProvider = Provider<BackupPreferences>((ref) {
   return BackupPreferences(ref.watch(sharedPreferencesProvider));
 });
 
-/// Backup service with all dependencies injected
-final backupServiceProvider = Provider<BackupService>((ref) {
+/// What a restore runs just before it replaces the database.
+final beforeRestoreProvider = Provider<Future<void> Function(DateTime at)>((
+  ref,
+) {
   // Captured now, not read through ref inside the hook: a restore can run
   // for minutes, and a rebuild of this provider meanwhile would leave the
   // hook holding an unmounted Ref that throws, failing the restore.
   final prefs = ref.watch(sharedPreferencesProvider);
+  final project = ref.watch(syncedGoogleProjectProvider);
+  return (at) async {
+    await StorageGcStore.markRestored(prefs, at);
+    // Before the restore records its Replace or Merge for the next sync,
+    // which is dropped with another Google project's sync records (issue
+    // #4167). Not the waiting check: a browser's restore holds every tab's
+    // sync lock already. Without it the sync only asks once more.
+    try {
+      await project.settle();
+    } catch (e, st) {
+      LoggerService.forClass(SyncedGoogleProject).warning(
+        'Could not check the Google project before a restore',
+        error: e,
+        stackTrace: st,
+      );
+    }
+  };
+});
+
+/// Backup service with all dependencies injected
+final backupServiceProvider = Provider<BackupService>((ref) {
   return BackupService(
     dbAdapter: DefaultBackupDatabaseAdapter(DatabaseService.instance),
     preferences: ref.watch(backupPreferencesProvider),
@@ -78,7 +103,7 @@ final backupServiceProvider = Provider<BackupService>((ref) {
     postRestoreSyncStore: PostRestoreSyncStore(
       ref.watch(sharedPreferencesProvider),
     ),
-    onRestoring: (at) => StorageGcStore.markRestored(prefs, at),
+    onRestoring: ref.watch(beforeRestoreProvider),
     encryptionKeyStore: ref.watch(encryptionKeyStoreProvider),
     syncPreferences: ref.watch(syncPreferencesProvider),
     backupEncryptionKeyStore: ref.watch(backupEncryptionKeyStoreProvider),
@@ -677,7 +702,8 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
     );
   }
 
-  /// Runs the desktop schedule's backup when one is due. It is in progress
+  /// Runs the desktop schedule's backup when one is due, or makes the copies
+  /// of the last one if the app was closed before it did. It is in progress
   /// for as long as it runs, like a manual one, so nothing that prunes the
   /// same history (a lower Keep number, issue #5304) starts meanwhile; the
   /// state it found is put back afterwards.
@@ -685,7 +711,11 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
   Future<void> checkDesktopBackup() async {
     if (DemoModeGate.instance.isActive) return;
     final settings = _ref.read(backupSettingsProvider);
-    if (!settings.enabled || !settings.isBackupDue) return;
+    if (!settings.enabled) return;
+    final due = settings.isBackupDue;
+    final unfinished =
+        _ref.read(backupPreferencesProvider).unfinishedCopiesOf != null;
+    if (!due && !unfinished) return;
     if (state.status == BackupOperationStatus.inProgress) return;
 
     final before = state;
@@ -694,7 +724,11 @@ class BackupOperationNotifier extends StateNotifier<BackupOperationState> {
       message: _l10n.backup_backingUp,
     );
     try {
-      await _service.performBackup(isAutomatic: true);
+      if (due) {
+        await _service.performBackup(isAutomatic: true);
+      } else {
+        await _service.finishCopies();
+      }
       _ref.read(backupSettingsProvider.notifier).refresh();
       _ref.invalidate(backupHistoryProvider);
     } catch (e) {

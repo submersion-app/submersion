@@ -1333,6 +1333,41 @@ void main() {
       ]);
     });
 
+    test('each chunk logs how long pass 1 took and what it ran', () async {
+      engine.videoDurationMs = 20000;
+      final lines = <String>[];
+      final sub = LoggerService.logStream.listen((e) {
+        if (e.message.startsWith('Pass 1 ')) lines.add(e.message);
+      });
+      addTearDown(sub.cancel);
+      await runAll(
+        scan(
+          memoryReadout: MemoryReadout(engine: engine, enabled: () => true),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(lines, hasLength(2));
+      expect(
+        lines.first,
+        matches(RegExp(r'^Pass 1 \(0:00 to 0:10\): \d+ ms, fish$')),
+      );
+    });
+
+    test('no pass 1 time is logged with readings off', () async {
+      final lines = <String>[];
+      final sub = LoggerService.logStream.listen((e) {
+        if (e.message.startsWith('Pass 1 ')) lines.add(e.message);
+      });
+      addTearDown(sub.cancel);
+      await runAll(
+        scan(
+          memoryReadout: MemoryReadout(engine: engine, enabled: () => false),
+        ),
+      );
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      expect(lines, isEmpty);
+    });
+
     test('a failing memory reading leaves the video scanned', () async {
       engine.memoryFailure = const VisionEngineException('unsupported');
       engine.videoFrames = _fish(1000, 4000);

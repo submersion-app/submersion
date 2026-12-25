@@ -145,9 +145,9 @@ mixin _DocumentDetailPageEditing
       _documentOperationBlock,
       plural: true,
     );
-    return [
+    return logbookMenuEntries([
       if (reason != null) recordOperationCaption<String>(context, reason),
-    ];
+    ]);
   }
 
   /// Delete, through the sitting.

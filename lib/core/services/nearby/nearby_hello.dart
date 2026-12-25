@@ -1,6 +1,8 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
+import 'package:submersion/core/services/nearby/nearby_frame.dart';
+
 /// What a session is for. `card` is the buddy card swap (issue #3728): an
 /// unpaired exchange between strangers, carried at [NearbyHello.cardProtocolVersion].
 enum NearbyIntent { sync, pair, card }
@@ -211,6 +213,25 @@ class NearbyHello {
 
   factory NearbyHello.fromBytes(Uint8List bytes) =>
       NearbyHello.fromJson(_object(bytes, 'hello'));
+
+  /// How a hello's text starts in every build: with its version.
+  static final _start = ascii.encode('{"v":');
+
+  /// Whether a frame with a hello starts in [chunk], a whole Bluetooth write.
+  /// Only the first write of a session does: the frames after the handshake
+  /// are sealed under other types, and a later piece of one looks like this
+  /// once in 2^56. The shortest write (20 bytes) holds all that is compared.
+  static bool startsIn(Uint8List chunk) {
+    const header = FrameEncoder.headerBytes;
+    if (chunk.length < header + _start.length) return false;
+    if (chunk[0] != 0 || chunk[header - 1] != NearbyMessageType.hello.code) {
+      return false;
+    }
+    for (final (index, byte) in _start.indexed) {
+      if (chunk[header + index] != byte) return false;
+    }
+    return true;
+  }
 
   /// The protocol version a hello announces, read on its own so a newer
   /// hello this build cannot parse still says what it is; null when

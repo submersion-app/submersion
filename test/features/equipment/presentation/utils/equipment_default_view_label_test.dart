@@ -20,7 +20,7 @@ void main() {
     );
     expect(
       equipmentDefaultStatusesLabel(factoryDefaultEquipmentStatuses, en),
-      'Active, Spare, Needs Service, In Service, Loaned Out, Lost',
+      'Active, Spare, Rental, Needs Service, In Service, Loaned Out, Lost',
     );
   });
 

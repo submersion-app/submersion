@@ -22,6 +22,7 @@ import 'package:submersion/features/settings/presentation/widgets/ppo2_limit_dia
 import 'package:submersion/features/settings/presentation/widgets/settings_section_helpers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/label_with_control.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// Reference URLs for the CNS calculation methods, opened from the CNS method
 /// picker dialog's "Sources" section.
@@ -47,6 +48,7 @@ class DecompressionSettingsContent extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          const ViewOnlySettingsNote(),
           buildSettingsSectionHeader(
             context,
             context.l10n.settings_decompression_header_gradientFactors,
@@ -57,18 +59,22 @@ class DecompressionSettingsContent extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.timeline),
-              title: Text(context.l10n.settings_decompression_currentSettings),
-              subtitle: Text(
-                context.l10n.settings_decompression_gfValue(
-                  settings.gfLow,
-                  settings.gfHigh,
+          ViewOnlyLock(
+            child: Card(
+              child: ListTile(
+                leading: const Icon(Icons.timeline),
+                title: Text(
+                  context.l10n.settings_decompression_currentSettings,
                 ),
+                subtitle: Text(
+                  context.l10n.settings_decompression_gfValue(
+                    settings.gfLow,
+                    settings.gfHigh,
+                  ),
+                ),
+                trailing: const Icon(Icons.edit),
+                onTap: () => _showGradientFactorPicker(context, ref, settings),
               ),
-              trailing: const Icon(Icons.edit),
-              onTap: () => _showGradientFactorPicker(context, ref, settings),
             ),
           ),
           const SizedBox(height: 24),
@@ -82,40 +88,42 @@ class DecompressionSettingsContent extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.percent),
-                  title: Text(
-                    context.l10n.settings_decompression_cnsMethodTitle,
-                  ),
-                  subtitle: Text(
-                    _cnsMethodLabel(context, settings.cnsCalculationMethod),
-                  ),
-                  trailing: const Icon(Icons.edit),
-                  onTap: () => _showCnsMethodPicker(context, ref, settings),
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.speed),
-                  title: Text(
-                    context.l10n.settings_decompression_ppO2LimitsTitle,
-                  ),
-                  subtitle: Text(
-                    context.l10n.settings_decompression_ppO2LimitsSubtitle(
-                      formatRoundedForInput(settings.ppO2MaxWorking, 1),
-                      formatRoundedForInput(settings.ppO2MaxDeco, 1),
+          ViewOnlyLock(
+            child: Card(
+              child: Column(
+                children: [
+                  ListTile(
+                    leading: const Icon(Icons.percent),
+                    title: Text(
+                      context.l10n.settings_decompression_cnsMethodTitle,
                     ),
+                    subtitle: Text(
+                      _cnsMethodLabel(context, settings.cnsCalculationMethod),
+                    ),
+                    trailing: const Icon(Icons.edit),
+                    onTap: () => _showCnsMethodPicker(context, ref, settings),
                   ),
-                  trailing: const Icon(Icons.edit),
-                  onTap: () => _showPpO2LimitPicker(context, ref, settings),
-                ),
-                const Divider(height: 1),
-                const CcrPpO2LimitTile(),
-                const Divider(height: 1),
-                const CcrAscentStagesTile(),
-              ],
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.speed),
+                    title: Text(
+                      context.l10n.settings_decompression_ppO2LimitsTitle,
+                    ),
+                    subtitle: Text(
+                      context.l10n.settings_decompression_ppO2LimitsSubtitle(
+                        formatRoundedForInput(settings.ppO2MaxWorking, 1),
+                        formatRoundedForInput(settings.ppO2MaxDeco, 1),
+                      ),
+                    ),
+                    trailing: const Icon(Icons.edit),
+                    onTap: () => _showPpO2LimitPicker(context, ref, settings),
+                  ),
+                  const Divider(height: 1),
+                  const CcrPpO2LimitTile(),
+                  const Divider(height: 1),
+                  const CcrAscentStagesTile(),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 24),
@@ -139,59 +147,61 @@ class DecompressionSettingsContent extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Card(
-            child: Column(
-              children: [
-                _buildSourceDropdownTile(
-                  context,
-                  title: context.l10n.settings_decompression_ndlSource,
-                  value: settings.defaultNdlSource,
-                  onChanged: (source) => ref
-                      .read(settingsProvider.notifier)
-                      .setDefaultNdlSource(source),
-                ),
-                const Divider(height: 1),
-                // No Ceiling Source tile: the ceiling line always renders the
-                // exact calculated curve (issue #755). The Computer/Calculated
-                // choice remains meaningful for the deco stop schedule below.
-                _buildSourceDropdownTile(
-                  context,
-                  title: context.l10n.settings_decompression_decoStopSource,
-                  value: settings.defaultDecoStopSource,
-                  onChanged: (source) => ref
-                      .read(settingsProvider.notifier)
-                      .setDefaultDecoStopSource(source),
-                ),
-                const Divider(height: 1),
-                _buildSourceDropdownTile(
-                  context,
-                  title: context.l10n.settings_decompression_ttsSource,
-                  value: settings.defaultTtsSource,
-                  onChanged: (source) => ref
-                      .read(settingsProvider.notifier)
-                      .setDefaultTtsSource(source),
-                ),
-                const Divider(height: 1),
-                _buildSourceDropdownTile(
-                  context,
-                  title: context.l10n.settings_decompression_gtrSource,
-                  value: settings.defaultGtrSource,
-                  onChanged: (source) => ref
-                      .read(settingsProvider.notifier)
-                      .setDefaultGtrSource(source),
-                ),
-                const Divider(height: 1),
-                _buildGtrReserveTile(context, ref, settings),
-                const Divider(height: 1),
-                _buildSourceDropdownTile(
-                  context,
-                  title: context.l10n.settings_decompression_cnsSource,
-                  value: settings.defaultCnsSource,
-                  onChanged: (source) => ref
-                      .read(settingsProvider.notifier)
-                      .setDefaultCnsSource(source),
-                ),
-              ],
+          ViewOnlyLock(
+            child: Card(
+              child: Column(
+                children: [
+                  _buildSourceDropdownTile(
+                    context,
+                    title: context.l10n.settings_decompression_ndlSource,
+                    value: settings.defaultNdlSource,
+                    onChanged: (source) => ref
+                        .read(settingsProvider.notifier)
+                        .setDefaultNdlSource(source),
+                  ),
+                  const Divider(height: 1),
+                  // No Ceiling Source tile: the ceiling line always renders the
+                  // exact calculated curve (issue #755). The Computer/Calculated
+                  // choice remains meaningful for the deco stop schedule below.
+                  _buildSourceDropdownTile(
+                    context,
+                    title: context.l10n.settings_decompression_decoStopSource,
+                    value: settings.defaultDecoStopSource,
+                    onChanged: (source) => ref
+                        .read(settingsProvider.notifier)
+                        .setDefaultDecoStopSource(source),
+                  ),
+                  const Divider(height: 1),
+                  _buildSourceDropdownTile(
+                    context,
+                    title: context.l10n.settings_decompression_ttsSource,
+                    value: settings.defaultTtsSource,
+                    onChanged: (source) => ref
+                        .read(settingsProvider.notifier)
+                        .setDefaultTtsSource(source),
+                  ),
+                  const Divider(height: 1),
+                  _buildSourceDropdownTile(
+                    context,
+                    title: context.l10n.settings_decompression_gtrSource,
+                    value: settings.defaultGtrSource,
+                    onChanged: (source) => ref
+                        .read(settingsProvider.notifier)
+                        .setDefaultGtrSource(source),
+                  ),
+                  const Divider(height: 1),
+                  _buildGtrReserveTile(context, ref, settings),
+                  const Divider(height: 1),
+                  _buildSourceDropdownTile(
+                    context,
+                    title: context.l10n.settings_decompression_cnsSource,
+                    value: settings.defaultCnsSource,
+                    onChanged: (source) => ref
+                        .read(settingsProvider.notifier)
+                        .setDefaultCnsSource(source),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 24),
@@ -205,36 +215,38 @@ class DecompressionSettingsContent extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Card(
-            child: Column(
-              children: [
-                SwitchListTile(
-                  secondary: const Icon(Icons.air),
-                  title: Text(context.l10n.settings_decompression_o2Narcotic),
-                  subtitle: Text(
-                    context.l10n.settings_decompression_o2Narcotic_subtitle,
+          ViewOnlyLock(
+            child: Card(
+              child: Column(
+                children: [
+                  SwitchListTile(
+                    secondary: const Icon(Icons.air),
+                    title: Text(context.l10n.settings_decompression_o2Narcotic),
+                    subtitle: Text(
+                      context.l10n.settings_decompression_o2Narcotic_subtitle,
+                    ),
+                    value: settings.o2Narcotic,
+                    onChanged: (value) {
+                      ref.read(settingsProvider.notifier).setO2Narcotic(value);
+                    },
                   ),
-                  value: settings.o2Narcotic,
-                  onChanged: (value) {
-                    ref.read(settingsProvider.notifier).setO2Narcotic(value);
-                  },
-                ),
-                const Divider(height: 1),
-                ListTile(
-                  leading: const Icon(Icons.vertical_align_bottom),
-                  title: Text(context.l10n.settings_decompression_endLimit),
-                  subtitle: Text(
-                    context.l10n.settings_decompression_endLimit_subtitle,
+                  const Divider(height: 1),
+                  ListTile(
+                    leading: const Icon(Icons.vertical_align_bottom),
+                    title: Text(context.l10n.settings_decompression_endLimit),
+                    subtitle: Text(
+                      context.l10n.settings_decompression_endLimit_subtitle,
+                    ),
+                    trailing: Text(
+                      UnitFormatter(
+                        settings,
+                      ).formatDepth(settings.endLimit, decimals: 0),
+                      style: Theme.of(context).textTheme.titleMedium,
+                    ),
+                    onTap: () => _showEndLimitDialog(context, ref, settings),
                   ),
-                  trailing: Text(
-                    UnitFormatter(
-                      settings,
-                    ).formatDepth(settings.endLimit, decimals: 0),
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  onTap: () => _showEndLimitDialog(context, ref, settings),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 24),
@@ -248,19 +260,21 @@ class DecompressionSettingsContent extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Card(
-            child: SwitchListTile(
-              secondary: const Icon(Icons.compare_arrows),
-              title: Text(context.l10n.settings_decompression_icdWarnings),
-              subtitle: Text(
-                context.l10n.settings_decompression_icdWarnings_subtitle,
+          ViewOnlyLock(
+            child: Card(
+              child: SwitchListTile(
+                secondary: const Icon(Icons.compare_arrows),
+                title: Text(context.l10n.settings_decompression_icdWarnings),
+                subtitle: Text(
+                  context.l10n.settings_decompression_icdWarnings_subtitle,
+                ),
+                value: settings.icdWarningsEnabled,
+                onChanged: (value) {
+                  ref
+                      .read(settingsProvider.notifier)
+                      .setIcdWarningsEnabled(value);
+                },
               ),
-              value: settings.icdWarningsEnabled,
-              onChanged: (value) {
-                ref
-                    .read(settingsProvider.notifier)
-                    .setIcdWarningsEnabled(value);
-              },
             ),
           ),
           const SizedBox(height: 24),
@@ -284,40 +298,46 @@ class DecompressionSettingsContent extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 8),
-          Card(
-            child: ListTile(
-              leading: const Icon(Icons.swap_vert),
-              title: LabelWithControl(
-                label: Text(context.l10n.settings_decompression_ascentGasLabel),
-                control: DropdownButton<AscentGasSet>(
-                  value: settings.ascentGasSet,
-                  underline: const SizedBox.shrink(),
-                  items: [
-                    DropdownMenuItem(
-                      value: AscentGasSet.allCarried,
-                      child: Text(
-                        context
-                            .l10n
-                            .settings_decompression_ascentGas_allCarried,
+          ViewOnlyLock(
+            child: Card(
+              child: ListTile(
+                leading: const Icon(Icons.swap_vert),
+                title: LabelWithControl(
+                  label: Text(
+                    context.l10n.settings_decompression_ascentGasLabel,
+                  ),
+                  control: DropdownButton<AscentGasSet>(
+                    value: settings.ascentGasSet,
+                    underline: const SizedBox.shrink(),
+                    items: [
+                      DropdownMenuItem(
+                        value: AscentGasSet.allCarried,
+                        child: Text(
+                          context
+                              .l10n
+                              .settings_decompression_ascentGas_allCarried,
+                        ),
                       ),
-                    ),
-                    DropdownMenuItem(
-                      value: AscentGasSet.decoStageOnly,
-                      child: Text(
-                        context.l10n.settings_decompression_ascentGas_decoStage,
+                      DropdownMenuItem(
+                        value: AscentGasSet.decoStageOnly,
+                        child: Text(
+                          context
+                              .l10n
+                              .settings_decompression_ascentGas_decoStage,
+                        ),
                       ),
-                    ),
-                  ],
-                  onChanged: (value) {
-                    if (value != null) {
-                      ref
-                          .read(settingsProvider.notifier)
-                          .setAscentGasSet(value);
-                    }
-                  },
+                    ],
+                    onChanged: (value) {
+                      if (value != null) {
+                        ref
+                            .read(settingsProvider.notifier)
+                            .setAscentGasSet(value);
+                      }
+                    },
+                  ),
                 ),
+                dense: true,
               ),
-              dense: true,
             ),
           ),
           const SizedBox(height: 24),

@@ -150,4 +150,42 @@ void main() {
       );
     });
   });
+
+  group('intersection and changes (issue #5887)', () {
+    test('intersection keeps what both cover', () {
+      final a = ScannedRanges.of([(startMs: 0, endMs: 10000)]);
+      final b = ScannedRanges.of([(startMs: 5000, endMs: 20000)]);
+      expect(
+        a.intersection(b),
+        ScannedRanges.of([(startMs: 5000, endMs: 10000)]),
+      );
+      expect(a.intersection(const ScannedRanges()), const ScannedRanges());
+    });
+
+    test('intersection of several stretches', () {
+      final a = ScannedRanges.of([
+        (startMs: 0, endMs: 3000),
+        (startMs: 5000, endMs: 9000),
+      ]);
+      final b = ScannedRanges.of([(startMs: 2000, endMs: 6000)]);
+      expect(
+        a.intersection(b),
+        ScannedRanges.of([
+          (startMs: 2000, endMs: 3000),
+          (startMs: 5000, endMs: 6000),
+        ]),
+      );
+    });
+
+    test('nextChangeAfter is the first start or end after a moment', () {
+      final r = ScannedRanges.of([
+        (startMs: 0, endMs: 5000),
+        (startMs: 8000, endMs: 9000),
+      ]);
+      expect(r.nextChangeAfter(3000), 5000);
+      expect(r.nextChangeAfter(5000), 8000);
+      expect(r.nextChangeAfter(8500), 9000);
+      expect(r.nextChangeAfter(9000), isNull);
+    });
+  });
 }

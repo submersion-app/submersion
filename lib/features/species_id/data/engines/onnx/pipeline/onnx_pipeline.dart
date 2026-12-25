@@ -163,13 +163,26 @@ class OnnxPipeline {
     );
   }
 
-  /// The detectors over a video frame, merged when there are two. The
-  /// people detector does not run (issue #5887): no video tracker reads
-  /// its boxes yet, and each sampled frame would pay for one more
-  /// inference.
-  FrameBoxes detectFrame(RgbaImage frame) {
-    final (runs, _) = _detectEach(frame, withPeople: false);
-    return FrameBoxes(boxes: _combined(runs), peopleFailure: _peopleFailure);
+  /// The detectors over a video frame, merged when there are two. With
+  /// [animals] false no animal detector runs and the boxes are empty. The
+  /// people detector runs only when [people] asks for it (issue #5887):
+  /// each sampled frame pays for one more inference.
+  FrameBoxes detectFrame(
+    RgbaImage frame, {
+    bool animals = true,
+    bool people = false,
+  }) {
+    final (runs, peopleInput) = _detectEach(
+      frame,
+      withAnimals: animals,
+      withPeople: people,
+    );
+    final found = people ? _detectPeople(peopleInput) : null;
+    return FrameBoxes(
+      boxes: animals ? _combined(runs) : const [],
+      people: found,
+      peopleFailure: _peopleFailure,
+    );
   }
 
   /// [box] of a video frame [image] cropped and embedded; null when too
@@ -192,12 +205,15 @@ class OnnxPipeline {
   /// it is to run ([withPeople] and a people detector loaded).
   (List<List<PipelineBox>>, RgbaImage?) _detectEach(
     RgbaImage image, {
+    bool withAnimals = true,
     bool withPeople = true,
   }) {
     final (inputs, peopleInput) = _detectorInputs(
       image,
+      withAnimals: withAnimals,
       withPeople: withPeople,
     );
+    if (!withAnimals) return (const <List<PipelineBox>>[], peopleInput);
     return (
       [
         for (var i = 0; i < _detectors.length; i++)
@@ -213,6 +229,7 @@ class OnnxPipeline {
   /// is drawn too, when it is to run.
   (List<RgbaImage>, RgbaImage?) _detectorInputs(
     RgbaImage image, {
+    bool withAnimals = true,
     required bool withPeople,
   }) {
     final drawer = CanvasDrawer(image);
@@ -220,25 +237,26 @@ class OnnxPipeline {
         ? null
         : models.peopleDetector;
     final animals = [
-      for (final detector in models.detectors)
-        detector.format == DetectorFormat.yolo
-            ? drawer.draw(
-                letterboxRect(image.width, image.height, detector.inputSize),
-                canvas: detector.inputSize,
-                fill: const [
-                  letterboxGrey / 255,
-                  letterboxGrey / 255,
-                  letterboxGrey / 255,
-                ],
-              )
-            // Resized straight to the square input, no letterbox, as the
-            // detector was trained.
-            : drawer.draw((
-                left: 0,
-                top: 0,
-                width: detector.inputSize.toDouble(),
-                height: detector.inputSize.toDouble(),
-              ), canvas: detector.inputSize),
+      if (withAnimals)
+        for (final detector in models.detectors)
+          detector.format == DetectorFormat.yolo
+              ? drawer.draw(
+                  letterboxRect(image.width, image.height, detector.inputSize),
+                  canvas: detector.inputSize,
+                  fill: const [
+                    letterboxGrey / 255,
+                    letterboxGrey / 255,
+                    letterboxGrey / 255,
+                  ],
+                )
+              // Resized straight to the square input, no letterbox, as the
+              // detector was trained.
+              : drawer.draw((
+                  left: 0,
+                  top: 0,
+                  width: detector.inputSize.toDouble(),
+                  height: detector.inputSize.toDouble(),
+                ), canvas: detector.inputSize),
     ];
     return (animals, people == null ? null : _peopleInput(drawer, people));
   }

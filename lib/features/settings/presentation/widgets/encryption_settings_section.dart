@@ -10,6 +10,7 @@ import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/git_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/sync_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/synced_google_project_provider.dart';
 import 'package:submersion/features/settings/presentation/widgets/enable_encryption_dialog.dart';
 import 'package:submersion/features/settings/presentation/widgets/encryption_passphrase_dialog.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -221,6 +222,7 @@ class _EncryptionSettingsSectionState
         onEnable: (passphrase) async {
           final provider = ref.read(cloudStorageProviderProvider)!;
           final identity = await _markerIdentity();
+          await ref.read(settleBeforeReplaceProvider)();
           final result = await ref
               .read(syncEncryptionServiceProvider)
               .enable(
@@ -345,6 +347,7 @@ class _EncryptionSettingsSectionState
     if (confirmed != true) return;
 
     final identity = await _markerIdentity();
+    await ref.read(settleBeforeReplaceProvider)();
     final service = ref.read(syncEncryptionServiceProvider);
     await service.disable(
       epochStore: ref.read(libraryEpochStoreProvider),

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy.dart';
 import 'package:submersion/features/buddies/domain/entities/buddy_group.dart';
 import 'package:submersion/features/buddies/presentation/providers/buddy_group_providers.dart';
@@ -7,6 +8,7 @@ import 'package:submersion/features/buddies/presentation/providers/buddy_provide
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_people_section.dart';
 import 'package:submersion/features/divers/presentation/providers/diver_providers.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/test_app.dart';
 import '../../../buddies/presentation/fake_buddy_group_repository.dart';
 
@@ -134,5 +136,30 @@ void main() {
       size: const Size(375, 812),
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('a view-only browser names the groups and links to none '
+      '(issue #4165)', (tester) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pump(tester, [
+      group('g1', 'Staff', ['b0']),
+    ]);
+    expect(find.text('Buddy 0'), findsOneWidget);
+    expect(find.byType(TextButton), findsNothing);
+
+    await pump(tester, [
+      group('g1', 'Staff', ['b0']),
+      group('g2', 'Tuesday crew', ['b1']),
+    ]);
+    final heading = tester.widget<ListTile>(
+      find.widgetWithText(ListTile, 'Staff'),
+    );
+    expect(heading.onTap, isNull);
+    expect(heading.trailing, isNull);
+    expect(
+      tester.widget<ListTile>(find.widgetWithText(ListTile, 'Buddy 0')).onTap,
+      isNotNull,
+    );
   });
 }

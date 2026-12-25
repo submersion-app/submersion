@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/feature_flags.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/marine_life/presentation/providers/species_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_providers.dart';
@@ -22,6 +23,7 @@ import 'package:submersion/features/species_id/presentation/providers/species_re
 import 'package:submersion/features/species_id/presentation/widgets/species_review_banner.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 
+import '../../../helpers/global_test_defaults.dart';
 import '../../media/presentation/support/media_widget_harness.dart';
 import '../domain/manifest_fixture.dart';
 
@@ -86,6 +88,7 @@ void main() {
     InstalledPack? installed,
     Map<String, DiveSpeciesRunState> runs = const {},
     bool checked = false,
+    bool diversNeeded = false,
     bool unlocked = false,
     DiveSpeciesRun? run,
     List<MediaItem>? media,
@@ -119,6 +122,9 @@ void main() {
             libraryOriginalHere ?? (_) async => true,
           ),
           diveSpeciesCheckedProvider('d1').overrideWith((ref) async => checked),
+          diveDiversNeededProvider(
+            'd1',
+          ).overrideWith((ref) async => diversNeeded),
           diveSpeciesRunProvider.overrideWith((ref) => run ?? _FixedRun(runs)),
           speciesDownloadPromptProvider.overrideWithValue(promptWanted),
         ],
@@ -252,6 +258,14 @@ void main() {
       autoApply: true,
     );
     expect(find.text('Find species in photos'), findsOneWidget);
+  });
+
+  testWidgets('offers Find when only divers are missing (issue #5887)', (
+    tester,
+  ) async {
+    await pumpCard(tester, installed: pack, checked: true, diversNeeded: true);
+    expect(find.text('Find species in photos'), findsOneWidget);
+    expect(find.text('Check again'), findsNothing);
   });
 
   testWidgets('all checked with something to review, but auto-apply off: '
@@ -574,5 +588,19 @@ void main() {
       expect(find.byType(AlertDialog), findsNothing);
       expect(run.started, ['d1']);
     });
+  });
+
+  testWidgets('a view-only browser reviews no species (issue #4165)', (
+    tester,
+  ) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pumpCard(tester, toReview: 3, installed: pack);
+
+    expect(
+      find.byKey(const ValueKey('dive_species_review_link')),
+      findsNothing,
+    );
+    expect(find.byKey(const ValueKey('dive_species_find')), findsNothing);
   });
 }

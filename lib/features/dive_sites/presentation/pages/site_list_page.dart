@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/query/domain/query_subject.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_action.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/sort_options.dart';
@@ -19,6 +20,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/selection/table_selection_owner.dart';
 import 'package:submersion/shared/widgets/entity_table/entity_table_column_picker.dart';
 import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/master_detail_scaffold.dart';
 import 'package:submersion/shared/widgets/master_detail/remembered_selection.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
@@ -81,22 +83,24 @@ class _SiteListPageState extends ConsumerState<SiteListPage>
 
   @override
   Widget build(BuildContext context) {
-    final fab = FloatingActionButton.extended(
-      onPressed: () {
-        final isDesktop = ResponsiveBreakpoints.isMasterDetail(context);
-        final viewMode = ref.read(siteListViewModeProvider);
-        if (isDesktop && viewMode != ListViewMode.table) {
-          final state = GoRouterState.of(context);
-          final currentPath = state.uri.path;
-          context.go('$currentPath?mode=new');
-        } else {
-          openNewSite(context);
-        }
-      },
-      tooltip: context.l10n.diveSites_fab_tooltip,
-      icon: const Icon(Icons.add_location),
-      label: Text(context.l10n.diveSites_fab_label),
-    );
+    final fab = !offersLogbookChanges
+        ? null
+        : FloatingActionButton.extended(
+            onPressed: () {
+              final isDesktop = ResponsiveBreakpoints.isMasterDetail(context);
+              final viewMode = ref.read(siteListViewModeProvider);
+              if (isDesktop && viewMode != ListViewMode.table) {
+                final state = GoRouterState.of(context);
+                final currentPath = state.uri.path;
+                context.go('$currentPath?mode=new');
+              } else {
+                openNewSite(context);
+              }
+            },
+            tooltip: context.l10n.diveSites_fab_tooltip,
+            icon: const Icon(Icons.add_location),
+            label: Text(context.l10n.diveSites_fab_label),
+          );
 
     resetTableSelectionOffTable(siteListViewModeProvider);
 
@@ -225,40 +229,47 @@ class _SiteListPageState extends ConsumerState<SiteListPage>
             },
             itemBuilder: (context) {
               final currentMode = ref.read(siteListViewModeProvider);
-              return [
-                ...tableSelectItemsEntries(context),
-                ...ListViewModeToggle.menuItems(
-                  context,
-                  currentMode: currentMode,
-                  modes: const [
-                    ListViewMode.detailed,
-                    ListViewMode.compact,
-                    ListViewMode.table,
-                  ],
-                ),
-                const PopupMenuDivider(),
-                PopupMenuItem(
-                  value: 'fill_location_details',
-                  child: ListTile(
-                    leading: const Icon(Icons.travel_explore),
-                    title: Text(
-                      context.l10n.diveSites_list_menu_fillLocationDetails,
-                    ),
-                    contentPadding: EdgeInsets.zero,
+              return logbookMenuEntries(
+                [
+                  ...tableSelectItemsEntries(context),
+                  ...ListViewModeToggle.menuItems(
+                    context,
+                    currentMode: currentMode,
+                    modes: const [
+                      ListViewMode.detailed,
+                      ListViewMode.compact,
+                      ListViewMode.table,
+                    ],
                   ),
-                ),
-                PopupMenuItem(
-                  value: 'refresh_place_names',
-                  child: ListTile(
-                    leading: const Icon(Icons.translate),
-                    title: Text(
-                      context.l10n.diveSites_list_menu_refreshPlaceNames,
+                  const PopupMenuDivider(),
+                  PopupMenuItem(
+                    value: 'fill_location_details',
+                    child: ListTile(
+                      leading: const Icon(Icons.travel_explore),
+                      title: Text(
+                        context.l10n.diveSites_list_menu_fillLocationDetails,
+                      ),
+                      contentPadding: EdgeInsets.zero,
                     ),
-                    contentPadding: EdgeInsets.zero,
                   ),
-                ),
-                catalogueReviewMenuItem(context),
-              ];
+                  PopupMenuItem(
+                    value: 'refresh_place_names',
+                    child: ListTile(
+                      leading: const Icon(Icons.translate),
+                      title: Text(
+                        context.l10n.diveSites_list_menu_refreshPlaceNames,
+                      ),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                  catalogueReviewMenuItem(context),
+                ],
+                changing: const {
+                  'fill_location_details',
+                  'refresh_place_names',
+                  kCatalogueReviewMenuValue,
+                },
+              );
             },
           ),
         ],

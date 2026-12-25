@@ -199,6 +199,28 @@ void main() {
     expect(await bottomTimeOf(db, 'd6'), 540);
   });
 
+  test(
+    'corrects every dive of a library longer than one yield batch',
+    () async {
+      // The recompute yields to the event loop at every 25th dive; the dives on
+      // both sides of that yield have to be corrected alike.
+      const diveCount = 30;
+      final db = AppDatabase(
+        setupDb((rawDb) {
+          for (var i = 0; i < diveCount; i++) {
+            insertDive(rawDb, 'many$i', bottomTime: 540, runtime: 3600);
+            insertMultilevelProfile(rawDb, 'many$i', isPrimary: true);
+          }
+        }),
+      );
+      addTearDown(db.close);
+
+      for (var i = 0; i < diveCount; i++) {
+        expect(await bottomTimeOf(db, 'many$i'), 3060, reason: 'dive $i');
+      }
+    },
+  );
+
   test('schema version is at least 146 and the migration list includes it', () {
     expect(AppDatabase.currentSchemaVersion, greaterThanOrEqualTo(146));
     expect(AppDatabase.migrationVersions, contains(146));

@@ -77,9 +77,9 @@ high one is lifted to the low (`setpointHighFor`), and a per-segment
   sorts deepest first, keeps one stage per depth (the later one) and drops a
   stage with no positive depth or setpoint.
 - Settings: `diver_settings.ccr_ascent_setpoint_stages`, JSON text, null or
-  empty for none (v464). Stored on the 0.1 bar setpoint grid and the switch
+  empty for none (v630). Stored on the 0.1 bar setpoint grid and the switch
   depth's millimeter grid.
-- Plan: `dive_plans.ascent_setpoint_stages`, JSON text (v464). Null follows
+- Plan: `dive_plans.ascent_setpoint_stages`, JSON text (v630). Null follows
   Settings, an empty list is Off. Resolved through
   `PlanEngineConfig.ascentSetpointStagesFor`.
 - Both columns are nullable with no backfill, so the sync floor does not move.

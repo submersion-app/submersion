@@ -12,6 +12,7 @@ class PlannedDive extends Equatable {
     required this.toLookAt,
     this.videos = 0,
     this.only,
+    this.diversOnly = 0,
   });
 
   final String diveId;
@@ -31,22 +32,35 @@ class PlannedDive extends Equatable {
   /// both: a dive as planned, or one without videos.
   final MediaType? only;
 
+  /// Those among [toLookAt] whose species are found already and that are
+  /// only checked for divers (issue #5887).
+  final int diversOnly;
+
   PlannedDive copyWith({
     String? diveId,
     int? items,
     int? toLookAt,
     int? videos,
     MediaType? Function()? only,
+    int? diversOnly,
   }) => PlannedDive(
     diveId: diveId ?? this.diveId,
     items: items ?? this.items,
     toLookAt: toLookAt ?? this.toLookAt,
     videos: videos ?? this.videos,
     only: only == null ? this.only : only(),
+    diversOnly: diversOnly ?? this.diversOnly,
   );
 
   @override
-  List<Object?> get props => [diveId, items, toLookAt, videos, only];
+  List<Object?> get props => [
+    diveId,
+    items,
+    toLookAt,
+    videos,
+    only,
+    diversOnly,
+  ];
 }
 
 /// The steps a run over many dives takes through [dives] (issue #5406): the
@@ -118,6 +132,9 @@ class SpeciesBatchPlan extends Equatable {
   final int recheckNotOnDevice;
 
   int get toLookAt => dives.fold(0, (sum, d) => sum + d.toLookAt);
+
+  /// Those among [toLookAt] only checked for divers (issue #5887).
+  int get diversOnly => dives.fold(0, (sum, d) => sum + d.diversOnly);
   int get items => dives.fold(0, (sum, d) => sum + d.items);
   bool get isEmpty => dives.isEmpty;
 

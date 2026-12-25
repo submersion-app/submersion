@@ -35,6 +35,7 @@ class DiverDataQuery {
       buddies: count('buddy_count'),
       tags: count('tag_count'),
       sightings: count('sighting_count'),
+      groups: count('group_count'),
       photosAndVideos: count('photo_video_count'),
       attachments: count('attachment_count'),
       customFields: count('custom_field_count'),

@@ -1,9 +1,11 @@
 import 'package:drift/drift.dart';
 
+import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/core/view_only/trusted_writes.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_observation.dart';
 
@@ -91,10 +93,17 @@ class EquipmentFindingsRepository {
   /// drops it.
   Future<List<FindingSummary>> getUndismissedSummaries() async {
     final t = _db.equipmentFindings;
+    // A rental's findings (issue #5838) are from before it was one: kept,
+    // and not shown while it is not the diver's to maintain.
+    final rentals = _db.selectOnly(_db.equipment)
+      ..addColumns([_db.equipment.id])
+      ..where(_db.equipment.status.equals(EquipmentStatus.rental.name));
     final rows =
         await (_db.selectOnly(t)
               ..addColumns([t.equipmentId, t.ruleId, t.severity])
-              ..where(t.dismissedAt.isNull()))
+              ..where(
+                t.dismissedAt.isNull() & t.equipmentId.isNotInQuery(rentals),
+              ))
             .get();
     final summaries = <FindingSummary>[];
     for (final row in rows) {
@@ -125,7 +134,7 @@ class EquipmentFindingsRepository {
     Set<ConditionRuleId> keepIfNotEmitted = const {},
     bool recordMarker = true,
     required DateTime now,
-  }) async {
+  }) => trustedWrites(TrustedWriter.computedResult, () async {
     final nowMs = now.millisecondsSinceEpoch;
     // Only `equipment_findings` syncs; the review marker is device-local.
     // A review that writes and deletes nothing has changed nothing a peer
@@ -297,7 +306,7 @@ class EquipmentFindingsRepository {
       }
     });
     if (syncedRowsChanged) SyncEventBus.notifyLocalChange();
-  }
+  });
 
   Future<void> setDismissed({
     required String findingId,

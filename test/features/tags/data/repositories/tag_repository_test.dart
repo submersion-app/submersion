@@ -460,4 +460,45 @@ void main() {
       expect(tagsForDive.first.id, 'tag2');
     });
   });
+
+  group('getDiveOwners', () {
+    test('maps each dive to its diver', () async {
+      await insertTestDive(id: 'd1', diverId: 'diver-1');
+      await insertTestDive(id: 'd2', diverId: 'diver-2');
+
+      final owners = await repository.getDiveOwners(['d1', 'd2']);
+
+      expect(owners, {'d1': 'diver-1', 'd2': 'diver-2'});
+    });
+
+    test('leaves out dives that do not exist', () async {
+      await insertTestDive(id: 'd1', diverId: 'diver-1');
+
+      final owners = await repository.getDiveOwners(['d1', 'gone']);
+
+      expect(owners, {'d1': 'diver-1'});
+    });
+
+    test('returns an empty map for no ids', () async {
+      expect(await repository.getDiveOwners(const []), isEmpty);
+    });
+
+    test('keeps a dive that has no owner, with a null owner', () async {
+      await insertTestDive(id: 'd1');
+
+      final owners = await repository.getDiveOwners(['d1']);
+
+      expect(owners, {'d1': null});
+    });
+
+    test('reads more ids than one statement can bind', () async {
+      await insertTestDive(id: 'd1', diverId: 'diver-1');
+      // Past SQLite's 32,766 bound-variable ceiling, so one IN (...) fails.
+      final ids = ['d1', for (var i = 0; i < 33000; i++) 'missing-$i'];
+
+      final owners = await repository.getDiveOwners(ids);
+
+      expect(owners, {'d1': 'diver-1'});
+    });
+  });
 }
