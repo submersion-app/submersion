@@ -4,6 +4,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     as domain;
+import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/bailout_solver.dart';
 
 const _air = GasMix();
@@ -82,5 +83,36 @@ void main() {
         if (row.setpointChange) row.depthMeters,
     ];
     expect(changes, [30.0]);
+  });
+
+  test('a descent straight through the switch is marked too', () {
+    final plan = _plan();
+    final outcome = const BailoutSolver().solve(
+      plan.copyWith(
+        segments: [
+          PlanSegment.travel(
+            id: 'down',
+            fromDepth: 0,
+            targetDepth: 30,
+            tankId: 'dil',
+            gasMix: _air,
+            order: 0,
+            ratePerMinute: 18,
+          ),
+          plan.segments.last.copyWith(order: 1),
+        ],
+      ),
+    )!;
+    expect(
+      [for (final row in outcome.ccrRows) (row.kind, row.setpointChange)],
+      [(PlanScheduleRowKind.descent, true), (PlanScheduleRowKind.level, false)],
+    );
+    // A bailout has left the loop: nothing after the failure is marked.
+    expect(
+      outcome.worstCaseRows
+          .skip(outcome.ccrRows.length)
+          .any((row) => row.setpointChange),
+      isFalse,
+    );
   });
 }

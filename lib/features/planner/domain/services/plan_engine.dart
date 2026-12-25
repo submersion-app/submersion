@@ -25,6 +25,7 @@ import 'package:submersion/features/dive_log/domain/services/deco_zone_entry.dar
 import 'package:submersion/features/dive_planner/domain/entities/plan_segment.dart';
 import 'package:submersion/features/planner/domain/entities/segment_phase.dart';
 import 'package:submersion/features/planner/domain/services/air_break_runs.dart';
+import 'package:submersion/features/planner/domain/services/ascent_line_folding.dart';
 import 'package:submersion/features/planner/domain/services/diluent_switch_time.dart';
 import 'package:submersion/features/planner/domain/services/issue_onset.dart';
 import 'package:submersion/features/planner/domain/services/esot_issue.dart';
@@ -32,8 +33,8 @@ import 'package:submersion/features/planner/domain/services/otu_issue.dart';
 import 'package:submersion/features/planner/domain/services/plan_ascent_start.dart';
 import 'package:submersion/features/planner/domain/services/segment_chain.dart';
 import 'package:submersion/features/planner/domain/services/same_mix_share.dart';
+import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
 import 'package:submersion/features/planner/domain/services/segment_rate_split.dart';
-import 'package:submersion/features/planner/domain/services/setpoint_change_tracker.dart';
 import 'package:submersion/features/planner/domain/services/setpoint_stage_issues.dart';
 import 'package:submersion/features/planner/domain/services/setpoint_switch_split.dart';
 import 'package:submersion/features/planner/domain/services/tank_mod.dart';
@@ -1405,7 +1406,7 @@ class PlanEngine {
       ttsAtBottom: tts,
       authoredDecoSeconds: authoredDecoSeconds,
       stops: stops,
-      schedule: scheduleRows,
+      schedule: withSetpointChanges(scheduleRows, setpointChanges),
       segmentOutcomes: segmentOutcomes,
       // Listed in the order the table above breathes them, not the order
       // the diver happened to add the cylinders.
@@ -3391,11 +3392,6 @@ class PlanEngine {
     final isCcr = plan.mode == domain.PlanMode.ccr;
     double? previousFO2;
     double? previousFHe;
-    final setpoints = SetpointChangeTracker();
-
-    // The setpoint a computed-ascent line breathes, or null off a CCR loop.
-    double? ascentSetpointAt(double atDepth) =>
-        ascentPlan is CcrLoopAscentGas ? ascentPlan.setpointAt(atDepth) : null;
 
     // The loop's real inspired ppO2 at a depth: on CCR always the setpoint
     // (clamped to alveolar pressure where the diluent can no longer dilute
@@ -3443,11 +3439,7 @@ class PlanEngine {
       // the same convention so the two tables read alike.
       double? physicsDepth,
       List<PlanFoldedTravel> foldedTravel = const [],
-      // The CCR setpoint the line breathes, null off the loop: a line whose
-      // setpoint differs from the last loop line's is marked (#5923).
-      double? setpoint,
     }) {
-      final setpointChanged = setpoints.changesTo(setpoint);
       final lastFO2 = previousFO2;
       final lastFHe = previousFHe;
       final switched =
@@ -3466,7 +3458,6 @@ class PlanEngine {
           gasFHe: fHe,
           tankId: tankId,
           gasSwitch: switched,
-          setpointChange: setpointChanged,
           airBreakSeconds: airBreakSeconds,
           airBreakTankId: airBreakTankId,
           ppO2: ppO2Override ?? environment.pressureAtDepth(pDepth) * fO2,
@@ -3514,15 +3505,6 @@ class PlanEngine {
                 onFinalAscent: leg.onFinalAscent,
               ).inspiredAt(environment.pressureAtDepth(leg.endDepth)).pO2
             : null,
-        setpoint: _modeFor(plan, segment) == domain.PlanMode.ccr
-            ? setpointAt(
-                plan,
-                legEndSetpointDepth(plan, leg, leg.endDepth, config: config),
-                config: config,
-                segment: segment,
-                onFinalAscent: leg.onFinalAscent,
-              )
-            : null,
       );
     }
 
@@ -3553,21 +3535,28 @@ class PlanEngine {
         // most, and the table names that on the one line (#6017).
         //
         // Every line prints at least a minute, so on the way to a stop a
-        // shorter stretch would take that minute from the stop. It shares
-        // the deeper stretch's line there, and the stop's own line shows the
-        // change.
+        // shorter stretch would take that minute from the stop, and on the
+        // way to the surface it would add one to the dive. It shares its
+        // neighbour's line instead, which is marked with the change.
         var legArrival = arrival - duration;
-        for (final span in _foldShortSpans(
-          ascentPlan is CcrLoopAscentGas && ascentPlan.ascentStages.isNotEmpty
-              ? splitAscentLeg(
-                  ascentPlan,
-                  fromDepth: from,
-                  toDepth: to,
-                  seconds: duration,
-                )
-              : [(fromDepth: from, toDepth: to, seconds: duration)],
-          minSeconds: to > 0 ? 60 : 1,
-        )) {
+        final spans =
+            ascentPlan is CcrLoopAscentGas && ascentPlan.ascentStages.isNotEmpty
+            ? splitAscentLeg(
+                ascentPlan,
+                fromDepth: from,
+                toDepth: to,
+                seconds: duration,
+              )
+            : [(fromDepth: from, toDepth: to, seconds: duration)];
+        final lines = to > 0
+            ? foldShortSpans(spans, minSeconds: 60)
+            : foldSurfacingSpans(
+                spans,
+                startSeconds: legArrival,
+                previousMinutes:
+                    scheduleLines(rows).lastOrNull?.runtimeMinutes ?? 0,
+              );
+        for (final span in lines) {
           legArrival += span.seconds;
           add(
             kind: PlanScheduleRowKind.ascent,
@@ -3579,7 +3568,6 @@ class PlanEngine {
             tankId: travelTankId(span.fromDepth),
             physicsDepth: span.fromDepth,
             ppO2Override: loopPpO2At(span.fromDepth),
-            setpoint: ascentSetpointAt(span.fromDepth),
           );
         }
         return;
@@ -3661,7 +3649,6 @@ class PlanEngine {
         airBreakSeconds: stop.airBreakSeconds,
         airBreakTankId: stop.airBreakTankId,
         ppO2Override: loopPpO2At(stop.depthMeters),
-        setpoint: ascentSetpointAt(stop.depthMeters),
         foldedTravel: i > 0 && travel > 0
             ? foldTravel(depth, stop.depthMeters, travel)
             : const [],
@@ -3678,34 +3665,6 @@ class PlanEngine {
       addTravel(depth, 0, travel, end + travel);
     }
     return rows;
-  }
-
-  /// [spans] of one leg, deepest first, with each one shorter than
-  /// [minSeconds] sharing a line with its neighbour, on what the deeper of
-  /// the two breathes. A span rounded away to no time is breathed by nobody,
-  /// so it never decides that.
-  static List<AscentLeg> _foldShortSpans(
-    List<AscentLeg> spans, {
-    required int minSeconds,
-  }) {
-    final lines = <AscentLeg>[];
-    for (final span in spans) {
-      final below = lines.lastOrNull;
-      if (below == null) {
-        lines.add(span);
-      } else if (below.seconds == 0) {
-        lines.last = span;
-      } else if (below.seconds < minSeconds || span.seconds < minSeconds) {
-        lines.last = (
-          fromDepth: below.fromDepth,
-          toDepth: span.toDepth,
-          seconds: below.seconds + span.seconds,
-        );
-      } else {
-        lines.add(span);
-      }
-    }
-    return lines;
   }
 
   /// The carried tank whose mix matches the stop gas (deco/stage roles win

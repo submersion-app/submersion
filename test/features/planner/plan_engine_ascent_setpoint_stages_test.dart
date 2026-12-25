@@ -9,6 +9,7 @@ import 'package:submersion/features/planner/domain/entities/plan_outcome.dart';
 import 'package:submersion/features/planner/domain/services/plan_engine.dart';
 import 'package:submersion/features/planner/domain/services/plan_setpoint_changes.dart';
 import 'package:submersion/features/planner/domain/services/schedule_lines.dart';
+import 'package:submersion/features/planner/domain/services/schedule_minutes.dart';
 
 /// A CCR plan raises its setpoint in steps on the ascent (#5923): 1.2 bar at
 /// the bottom, 1.4 bar from 21 m, 1.5 bar from 6 m.
@@ -167,11 +168,36 @@ void main() {
       final staged = const PlanEngine().compute(_plan(stages: _stages));
       final changes = [
         for (final row in staged.schedule)
-          if (row.setpointChange) row.depthMeters,
+          if (row.setpointChange) (row.kind, row.depthMeters),
       ];
-      // The 20 s from 21 m to 18 m share the travel's line, so the first
-      // line on 1.4 bar is the 18 m stop itself.
-      expect(changes, [18.0, 6.0]);
+      // The 20 s from 21 m to 18 m share the travel's line, so the change
+      // to 1.4 bar is that line's.
+      expect(changes, [
+        (PlanScheduleRowKind.ascent, 18.0),
+        (PlanScheduleRowKind.stop, 6.0),
+      ]);
+    });
+
+    test('a line is marked wherever the loop changes setpoint on it', () {
+      // The plain low/high switch on a no-stop dive: up to 1.3 bar on the
+      // one descent line, down to 0.7 bar on the one ascent line.
+      final outcome = const PlanEngine().compute(
+        _plan(depth: 18, minutes: 10).copyWith(
+          setpointLow: 0.7,
+          setpointHigh: 1.3,
+          setpointSwitchOff: false,
+          setpointSwitchDepth: 10,
+        ),
+      );
+      expect(outcome.stops, isEmpty);
+      expect(
+        [for (final row in outcome.schedule) (row.kind, row.setpointChange)],
+        [
+          (PlanScheduleRowKind.descent, true),
+          (PlanScheduleRowKind.level, false),
+          (PlanScheduleRowKind.ascent, true),
+        ],
+      );
     });
 
     test('a change just below the first stop takes no minute from it', () {
@@ -193,7 +219,8 @@ void main() {
         [(PlanScheduleRowKind.ascent, 9.0), (PlanScheduleRowKind.stop, 9.0)],
       );
       expect(ascent.first.row.ppO2, closeTo(1.3, 1e-9));
-      expect(ascent.last.row.setpointChange, isTrue);
+      expect(ascent.first.row.setpointChange, isTrue);
+      expect(ascent.last.row.setpointChange, isFalse);
       expect(ascent.last.row.durationSeconds, 120);
       expect(ascent.last.durationMinutes, 2);
     });
@@ -231,7 +258,9 @@ void main() {
 
     test('a split ascent is marked on the line that starts at the change', () {
       // Whatever whole second the split rounds to: at 3 to 18 m/min the 6 m
-      // crossing falls before, on and after it.
+      // crossing falls before, on and after it. A rate too fast for two
+      // lines within the leg's own minutes keeps it one, which is marked.
+      var split = 0;
       for (var rate = 3.0; rate <= 18; rate += 0.7) {
         final outcome = PlanEngine(config: PlanEngineConfig(ascentRate: rate))
             .compute(
@@ -248,8 +277,45 @@ void main() {
         expect(marked.values, [1.5], reason: '$rate m/min');
         final row = outcome.schedule[marked.keys.single];
         expect(row.depthMeters, 0, reason: '$rate m/min');
+        final ascent = outcome.schedule.where(
+          (row) => row.kind == PlanScheduleRowKind.ascent,
+        );
+        if (ascent.length == 1) continue;
+        split++;
         expect(row.ppO2, closeTo(1.5, 1e-9), reason: '$rate m/min');
       }
+      expect(split, greaterThan(5));
+    });
+
+    test('switches on the way up add no minute to the printed runtime', () {
+      // Four stretches of 60, 20, 20 and 20 s: a line each would print 16
+      // min for a dive of 14.
+      final outcome = const PlanEngine().compute(
+        _plan(
+          depth: 18,
+          minutes: 10,
+          stages: const [
+            SetpointStage(depthMeters: 9, setpointBar: 1.3),
+            SetpointStage(depthMeters: 6, setpointBar: 1.4),
+            SetpointStage(depthMeters: 3, setpointBar: 1.2),
+          ],
+        ),
+      );
+      final unstaged = const PlanEngine().compute(
+        _plan(depth: 18, minutes: 10),
+      );
+      expect(outcome.stops, isEmpty);
+      expect(outcome.runtimeSeconds, unstaged.runtimeSeconds);
+      final printed = planScheduleMinutes(outcome);
+      expect(printed.runtime, planScheduleMinutes(unstaged).runtime);
+      expect(printed.tts, planScheduleMinutes(unstaged).tts);
+      expect(
+        [
+          for (final row in outcome.schedule)
+            if (row.kind == PlanScheduleRowKind.ascent) row.depthMeters,
+        ],
+        [9.0, 0.0],
+      );
     });
 
     test('an authored leg ending on a stage reads the setpoint it was on', () {
@@ -317,14 +383,13 @@ void main() {
     });
 
     test('a stage shallower than the last stop shows on the surfacing', () {
-      final outcome = const PlanEngine().compute(
-        _plan(
-          stages: const [
-            ..._stages,
-            SetpointStage(depthMeters: 2, setpointBar: 1.0),
-          ],
-        ),
+      final staged = _plan(
+        stages: const [
+          ..._stages,
+          SetpointStage(depthMeters: 2, setpointBar: 1.0),
+        ],
       );
+      final outcome = const PlanEngine().compute(staged);
       expect(outcome.stops.last.depthMeters, 3);
       final surfacing = outcome.schedule.reversed
           .takeWhile((row) => row.kind == PlanScheduleRowKind.ascent)
@@ -334,6 +399,15 @@ void main() {
       expect([for (final row in surfacing) row.depthMeters], [2.0, 0.0]);
       expect(surfacing.last.setpointChange, isTrue);
       expect(surfacing.last.ppO2, closeTo(1.0, 1e-9));
+      // The slow final leg has a minute for each line, so neither is extra.
+      expect(
+        planScheduleMinutes(outcome).runtime,
+        planScheduleMinutes(
+          const PlanEngine().compute(
+            staged.copyWith(ascentSetpointStages: _stages),
+          ),
+        ).runtime,
+      );
     });
 
     test('an authored ascent leg takes the stages as well', () {
@@ -470,6 +544,71 @@ void main() {
       expect(issue.atDepth, 45);
       expect(issue.value, 1.3);
       expect(issue.threshold, closeTo(1.66, 0.03));
+    });
+
+    PlanSegment up(
+      String id,
+      double from,
+      double to,
+      int order, {
+      double? sp,
+    }) => PlanSegment.travel(
+      id: id,
+      fromDepth: from,
+      targetDepth: to,
+      tankId: 'dil',
+      gasMix: _diluent,
+      order: order,
+      ratePerMinute: 9,
+      setpointBar: sp,
+    );
+    PlanSegment stop6(int order, {double? sp}) => PlanSegment.hold(
+      id: 'stop6',
+      depth: 6,
+      durationMinutes: 20,
+      tankId: 'dil',
+      gasMix: _diluent,
+      order: order,
+      setpointBar: sp,
+    );
+    const from6 = [SetpointStage(depthMeters: 6, setpointBar: 1.6)];
+
+    test('warn at an authored stop held at the stage\'s own depth', () {
+      // Only the stop breathes the stage: the way up from it holds 1.2 bar.
+      final outcome = const PlanEngine().compute(
+        _plan(
+          stages: from6,
+          extraSegments: [
+            up('to6', 50, 6, 2),
+            stop6(3),
+            up('out', 6, 0, 4, sp: 1.2),
+          ],
+        ),
+      );
+      final issue = outcome.issues.singleWhere(
+        (i) => i.type == PlanIssueType.setpointStageUnreachable,
+      );
+      expect(issue.severity, PlanIssueSeverity.warning);
+      expect(issue.atDepth, 6);
+      expect(issue.value, 1.6);
+      expect(issue.threshold, closeTo(1.54, 0.02));
+    });
+
+    test('skip a leg that only ends at the stage', () {
+      final outcome = const PlanEngine().compute(
+        _plan(
+          stages: from6,
+          extraSegments: [
+            up('to6', 50, 6, 2),
+            stop6(3, sp: 1.2),
+            up('out', 6, 0, 4, sp: 1.2),
+          ],
+        ),
+      );
+      expect(
+        outcome.issues.map((i) => i.type),
+        isNot(contains(PlanIssueType.setpointStageUnreachable)),
+      );
     });
 
     test('skip an authored leg whose own setpoint wins over the stage', () {
@@ -716,6 +855,42 @@ void main() {
       final reaches21 =
           leaves + (up.endRuntime - up.startRuntime) * (50 - 21) / (50 - 3);
       expect(issue.atRuntime, closeTo(reaches21, 1));
+    });
+
+    test('a leg that ends on a stage is not charged its ppO2', () {
+      // The leg is on 1.2 bar all the way to 6 m, and so is the stop there;
+      // the 1.6 bar stage starts for nobody.
+      final outcome = const PlanEngine().compute(
+        _plan(
+          stages: const [SetpointStage(depthMeters: 6, setpointBar: 1.6)],
+          extraSegments: [
+            PlanSegment.travel(
+              id: 'up',
+              fromDepth: 50,
+              targetDepth: 6,
+              tankId: 'dil',
+              gasMix: _diluent,
+              order: 2,
+              ratePerMinute: 9,
+            ),
+            PlanSegment.hold(
+              id: 'stop6',
+              depth: 6,
+              durationMinutes: 20,
+              tankId: 'dil',
+              gasMix: _diluent,
+              order: 3,
+              setpointBar: 1.2,
+            ),
+          ],
+        ).copyWith(ppO2Deco: 1.5),
+      );
+      final up = outcome.segmentOutcomes.firstWhere((s) => s.segmentId == 'up');
+      expect(up.maxPpO2, closeTo(1.2, 1e-9));
+      expect([
+        for (final issue in outcome.issues)
+          if (issue.segmentId == 'up') issue.type,
+      ], isNot(contains(PlanIssueType.ppO2Critical)));
     });
 
     test('an authored ascent leg names the depth its ppO2 peaks at', () {

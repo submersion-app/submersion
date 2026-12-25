@@ -68,11 +68,13 @@ high one is lifted to the low (`setpointHighFor`), and a per-segment
   computed ascent gets a line per setpoint, since one line can name only one
   change. The travel to a stop is split only where each part lasts a minute: a
   line prints at least one, and a shorter stretch would take it from the stop,
-  so the travel line names the change instead. Without stages the ascent stays
-  one line. The chart has no setpoint line yet (#3716).
-  The bailout table and the agent plan result (`setpoint_change`) mark the
-  first line whose setpoint differs from the line before
-  (`PlanScheduleRow.setpointChange`).
+  so the travel line names the change instead. The leg to the surface has no
+  stop after it to give a minute back, so its shortest stretches share a line
+  until the table ends on the minute it would with the leg on one line; the
+  printed runtime and TTS never grow with the number of stages. Without stages
+  the ascent stays one line. The chart has no setpoint line yet (#3716).
+  The bailout table and the agent plan result (`setpoint_change`) mark the same
+  lines (`PlanScheduleRow.setpointChange`), from the same list of changes.
 - **Log.** A planned CCR dive written to the log keeps the shallowest stage's
   setpoint as its deco setpoint (`Dive.setpointDeco`); none without stages.
 - **Bailout.** The bailout ascent is open circuit and ignores the stages. Its

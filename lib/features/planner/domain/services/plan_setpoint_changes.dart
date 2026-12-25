@@ -179,6 +179,36 @@ Map<int, double> setpointChangesByRow(
   return byRow;
 }
 
+/// [rows] with [PlanScheduleRow.setpointChange] set on each line one of
+/// [changes] falls on, as [setpointChangesByRow] places them.
+List<PlanScheduleRow> withSetpointChanges(
+  List<PlanScheduleRow> rows,
+  List<PlanSetpointChange> changes,
+) {
+  final marked = setpointChangesByRow(rows, changes);
+  return [
+    for (final (i, row) in rows.indexed)
+      marked.containsKey(i) ? _marked(row) : row,
+  ];
+}
+
+PlanScheduleRow _marked(PlanScheduleRow row) => PlanScheduleRow(
+  kind: row.kind,
+  depthMeters: row.depthMeters,
+  durationSeconds: row.durationSeconds,
+  runtimeSeconds: row.runtimeSeconds,
+  gasFO2: row.gasFO2,
+  gasFHe: row.gasFHe,
+  tankId: row.tankId,
+  gasSwitch: row.gasSwitch,
+  setpointChange: true,
+  airBreakSeconds: row.airBreakSeconds,
+  airBreakTankId: row.airBreakTankId,
+  ppO2: row.ppO2,
+  endMeters: row.endMeters,
+  foldedTravel: row.foldedTravel,
+);
+
 bool _endsAtChange(PlanScheduleRow row, PlanSetpointChange change) =>
     row.kind == PlanScheduleRowKind.ascent &&
     (row.depthMeters - change.depthMeters).abs() < 1e-6;

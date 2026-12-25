@@ -82,7 +82,7 @@ Iterable<PlanIssue> setpointStageIssues(
     // Where on each stretch the stage is breathed, in ascent order.
     final inForce = [
       for (final stretch in stretches)
-        if (stretch.shallowest < stage.depthMeters && stretch.deepest > until)
+        if (_breathes(stretch, from: stage.depthMeters, until: until))
           (
             deepest: math.min(stage.depthMeters, stretch.deepest),
             shallowest: math.max(until, stretch.shallowest),
@@ -133,6 +133,23 @@ Iterable<PlanIssue> setpointStageIssues(
   }
 }
 
+/// Whether [stretch] breathes a stage in force [from] its depth up to
+/// [until]. A stretch the diver travels takes the stage where it passes
+/// [from], so one that only ends there does not breathe it; one held at that
+/// depth does.
+bool _breathes(
+  StagedStretch stretch, {
+  required double from,
+  required double until,
+}) {
+  const slack = SetpointStage.depthSlackMeters;
+  if (stretch.deepest <= until + slack) return false;
+  final held = stretch.deepest - stretch.shallowest <= slack;
+  return held
+      ? stretch.shallowest <= from + slack
+      : stretch.shallowest < from - slack;
+}
+
 /// The issue [stage] raises at [depth] when the loop cannot hold it there
 /// on a diluent of [diluentFO2].
 PlanIssue? _reachIssue(
@@ -177,7 +194,9 @@ PlanIssue? _reachIssue(
 
 /// Where the loop's ppO2 peaks on [leg] and how high: at its deeper end, or,
 /// on a final ascent whose [stages] raise the setpoint, at a stage's depth
-/// further up the leg. [stages] is empty off a CCR loop.
+/// further up the leg. A stage at the leg's shallower end is the next leg's:
+/// the diver arrives there on the setpoint before it. [stages] is empty off
+/// a CCR loop.
 ({double ppO2, double depth}) loopLegPeak(
   ResolvedLeg leg, {
   required List<SetpointStage> stages,
@@ -188,7 +207,10 @@ PlanIssue? _reachIssue(
   final shallowerEnd = math.min(leg.startDepth, leg.endDepth);
   for (final stage in stages) {
     final depth = stage.depthMeters;
-    if (depth >= leg.deeperEnd || depth < shallowerEnd) continue;
+    if (depth >= leg.deeperEnd ||
+        depth <= shallowerEnd + SetpointStage.depthSlackMeters) {
+      continue;
+    }
     final ppO2 = ppO2At(depth);
     if (ppO2 > peak.ppO2) peak = (ppO2: ppO2, depth: depth);
   }

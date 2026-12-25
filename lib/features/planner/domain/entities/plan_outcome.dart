@@ -547,9 +547,9 @@ class PlanScheduleRow extends Equatable {
   /// switches, not for the gas repeated on every line.
   final bool gasSwitch;
 
-  /// True where a CCR loop's setpoint differs from the line before's (the
-  /// switch by depth, or an ascent setpoint stage, #5923), which the table
-  /// highlights the way it does a gas switch.
+  /// True on a line where a CCR loop changes setpoint (the switch by depth,
+  /// or an ascent setpoint stage, #5923), which the table highlights the way
+  /// it does a gas switch.
   final bool setpointChange;
   final int airBreakSeconds;
 
