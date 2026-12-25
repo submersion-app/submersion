@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:submersion/features/equipment/domain/entities/overdue_service_entry.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
 import 'package:submersion/features/equipment/domain/entities/service_kind.dart';
 import 'package:submersion/features/equipment/domain/entities/service_schedule.dart';
 import 'package:submersion/features/pre_dive/data/repositories/pre_dive_session_repository.dart';
+import 'package:submersion/features/pre_dive/domain/checklist_recheck_pause.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_checklist_template.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.dart';
 import 'package:submersion/features/pre_dive/presentation/pages/pre_dive_session_runner_page.dart';
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
+import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
+import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
 
 /// Records the write-through calls the page makes. Only the members the page
@@ -30,6 +34,20 @@ class _FakeSessionRepo implements PreDiveSessionRepository {
   final completed = <String>[];
   final aborted = <String>[];
 
+  PreDiveSession? session;
+  List<PreDiveSessionItem> items = const [];
+  List<PreDiveSessionSection> sections = const [];
+
+  @override
+  Future<PreDiveSession?> getSessionById(String id) async => session;
+
+  @override
+  Future<List<PreDiveSessionItem>> getItemsForSession(String id) async => items;
+
+  @override
+  Future<List<PreDiveSessionSection>> getSectionsForSession(String id) async =>
+      sections;
+
   @override
   Future<void> updateItemState({
     required String sessionId,
@@ -40,6 +58,7 @@ class _FakeSessionRepo implements PreDiveSessionRepository {
     String? note,
     List<OverdueServiceEntry>? overdueServices,
     double? sourceValueNumber,
+    bool clearsReading = false,
   }) async {
     calls.add((
       itemId: itemId,
@@ -52,7 +71,10 @@ class _FakeSessionRepo implements PreDiveSessionRepository {
   }
 
   @override
-  Future<void> completeSession(String id) async => completed.add(id);
+  Future<bool> completeSession(String id) async {
+    completed.add(id);
+    return true;
+  }
 
   @override
   Future<void> abortSession(String id) async => aborted.add(id);
@@ -127,11 +149,26 @@ void main() {
     List<dynamic> extraOverrides = const [],
     Locale locale = const Locale('en'),
   }) async {
-    final repo = _FakeSessionRepo();
+    final repo = _FakeSessionRepo()
+      ..session = s
+      ..items = items
+      ..sections = sections;
+    SharedPreferences.setMockInitialValues({});
+    final prefs = await SharedPreferences.getInstance();
     await tester.pumpWidget(
       testApp(
         locale: locale,
         overrides: [
+          sharedPreferencesProvider.overrideWithValue(prefs),
+          // These ticks are years old and these tests are not about the
+          // pause re-check; pre_dive_runner_recheck_test.dart covers it.
+          settingsProvider.overrideWith(
+            (ref) => MockSettingsNotifier(
+              const AppSettings(
+                checklistRecheckPause: ChecklistRecheckPause.off,
+              ),
+            ),
+          ),
           preDiveSessionRepositoryProvider.overrideWithValue(repo),
           preDiveSessionProvider('s1').overrideWith((ref) async => s),
           preDiveSessionItemsProvider('s1').overrideWith((ref) async => items),

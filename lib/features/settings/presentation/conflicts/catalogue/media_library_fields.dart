@@ -49,6 +49,11 @@ final Map<String, ConflictField> mediaLibraryFields = {
     (l) => l.settings_conflict_field_compressedSizeBytes,
     FieldKind.number,
   ),
+  // A chart preset's switches, axis and rule (issue #5504).
+  'config': ConflictField(
+    (l) => l.settings_conflict_field_configJson,
+    FieldKind.opaque,
+  ),
   'configJson': ConflictField(
     (l) => l.settings_conflict_field_configJson,
     FieldKind.opaque,

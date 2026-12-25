@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/trips/domain/entities/itinerary_day.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_itinerary_sitting.dart';
@@ -42,7 +43,9 @@ class TripItineraryGenerateButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!_anyMissing()) return const SizedBox.shrink();
+    if (!offersLogbookChanges || !_anyMissing()) {
+      return const SizedBox.shrink();
+    }
     final l10n = context.l10n;
     final label = days.isEmpty
         ? l10n.trips_story_generateItinerary

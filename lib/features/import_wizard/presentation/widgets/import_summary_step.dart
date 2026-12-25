@@ -76,6 +76,11 @@ class ImportSummaryStep extends ConsumerWidget {
       return _ErrorView(errorMessage: result.errorMessage!, onDone: onDone);
     }
 
+    // Beside a result, state.error is the tagging failure (issue #5731): the
+    // dives landed, so it joins what did not finish instead of replacing the
+    // counts.
+    final unfinished = [?result.errorMessage, ?state.error];
+
     return _SuccessView(
       importedCounts: result.importedCounts,
       consolidatedCount: result.consolidatedCount,
@@ -90,7 +95,7 @@ class ImportSummaryStep extends ConsumerWidget {
       fileOutcomes: result.fileOutcomes,
       notices: result.notices,
       diverOutcomes: result.diverOutcomes,
-      partialError: result.errorMessage,
+      partialError: unfinished.isEmpty ? null : unfinished.join('\n'),
       onDone: onDone,
       onViewDives: onViewDives,
     );
@@ -590,6 +595,11 @@ _FileNoticeWording? _fileNoticeWording(
       title:
           l10n.universalImport_summary_noticeProfileUndecodableOnPlatformTitle,
       body: l10n.universalImport_summary_noticeProfileUndecodableOnPlatformBody,
+      action: null,
+    ),
+    ImportNoticeKind.macdiveLogKept => (
+      title: l10n.universalImport_summary_noticeMacdiveLogKeptTitle,
+      body: l10n.universalImport_summary_noticeMacdiveLogKeptBody,
       action: null,
     ),
     ImportNoticeKind.noTankPressure => (

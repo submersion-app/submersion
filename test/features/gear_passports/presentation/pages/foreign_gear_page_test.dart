@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/cylinder_passports/data/repositories/cylinder_passport_repository.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
@@ -18,6 +19,7 @@ import 'package:submersion/features/gear_passports/presentation/providers/gear_p
 import 'package:submersion/features/gear_passports/presentation/utils/gear_routes.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
 
+import '../../../../helpers/global_test_defaults.dart';
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_database.dart';
 
@@ -237,6 +239,19 @@ void main() {
       adoption: _FakeAdoption(),
     );
     expect(find.text(l10n.gearPassport_tag_linkInvalid), findsOneWidget);
+    expect(find.text(l10n.passport_foreign_addToGear), findsNothing);
+  });
+
+  testWidgets('a view-only browser shows the tag without Add to my gear '
+      '(issue #4165)', (tester) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    final l10n = await pump(
+      tester,
+      location: foreignGearLocation(tag),
+      adoption: _FakeAdoption(),
+    );
+    expect(find.text('Club reg 4'), findsOneWidget);
     expect(find.text(l10n.passport_foreign_addToGear), findsNothing);
   });
 }

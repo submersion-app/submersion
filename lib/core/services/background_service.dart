@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
 
@@ -23,8 +24,8 @@ import 'package:submersion/features/backup/data/repositories/backup_preferences.
 import 'package:submersion/features/backup/data/services/backup_encryption_key_store.dart';
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/backup/domain/entities/backup_record.dart';
-import 'package:submersion/features/equipment/data/repositories/equipment_repository_impl.dart';
-import 'package:submersion/features/notifications/data/repositories/scheduled_notification_repository.dart';
+import 'package:submersion/features/divers/presentation/providers/diver_providers.dart'
+    show loadActiveDiverId;
 import 'package:submersion/features/notifications/data/services/notification_scheduler.dart';
 import 'package:submersion/features/settings/data/repositories/diver_settings_repository.dart';
 import 'package:submersion/features/demo_mode/data/demo_paths.dart';
@@ -172,6 +173,10 @@ void callbackDispatcher() {
       // First, so everything below reaches the debug log (issue #4572).
       await attachHeadlessFileLogging(prefs);
       log.info('Background task started: $task');
+      // Pinned by background_task_registration_test.
+      // coverage:ignore-start
+      await scheduleNextBackupCheck(task, isIOS: HostPlatform.isIOS, log: log);
+      // coverage:ignore-end
 
       // Demo mode (issue #3708): the open database may be the sample logbook,
       // and nothing in it may be backed up or raise a reminder. Checked before
@@ -214,7 +219,7 @@ void callbackDispatcher() {
       await NotificationService.instance.initialize();
 
       if (task == kNotificationRefreshTask) {
-        await _refreshNotifications(log);
+        await refreshNotifications(prefs: prefs, log: log);
       } else if (task == kBackupTask) {
         await runScheduledBackup(
           prefs: prefs,
@@ -238,28 +243,38 @@ void callbackDispatcher() {
   Workmanager().executeTask(flushingLogs(runTask));
 }
 
-Future<void> _refreshNotifications(LoggerService log) async {
+/// Schedules the active diver's reminders again, as the open app does, so
+/// those that came into range while it was closed are set.
+///
+/// [scheduler] is a seam for tests; production passes none.
+@visibleForTesting
+Future<void> refreshNotifications({
+  required SharedPreferences prefs,
+  required LoggerService log,
+  NotificationScheduler? scheduler,
+}) async {
   log.info('Refreshing notification schedule');
 
-  final settingsRepository = DiverSettingsRepository();
-  final equipmentRepository = EquipmentRepository();
-  final scheduledNotificationRepository = ScheduledNotificationRepository();
+  final diverId = await loadActiveDiverId(prefs);
+  if (diverId == null) {
+    log.info('No diver yet, skipping refresh');
+    return;
+  }
 
-  // Get the default diver's settings
-  // In background, we use the most recently active diver
-  final settings = await settingsRepository.getSettingsForDiver('default');
-  if (settings == null || !settings.notificationsEnabled) {
+  final settings = await DiverSettingsRepository().getSettingsForDiver(diverId);
+  if (settings == null) {
+    log.info('The active diver has no settings yet, skipping refresh');
+    return;
+  }
+  if (!settings.notificationsEnabled) {
     log.info('Notifications disabled, skipping refresh');
     return;
   }
 
-  final scheduler = NotificationScheduler(
-    notificationService: NotificationService.instance,
-    equipmentRepository: equipmentRepository,
-    scheduledNotificationRepository: scheduledNotificationRepository,
+  await (scheduler ?? NotificationScheduler()).scheduleAll(
+    settings: settings,
+    diverId: diverId,
   );
-
-  await scheduler.scheduleAll(settings: settings);
 }
 
 /// The [BackupService] the scheduled backup runs on.
@@ -311,6 +326,7 @@ Future<BackupService> buildScheduledBackupService({
     encryptionKeyStore: encryptionKeyStore,
     syncPreferences: SyncPreferences(prefs),
     backupEncryptionKeyStore: BackupEncryptionKeyStore(),
+    keepUnresolvedBookmark: true,
   );
 }
 
@@ -349,7 +365,9 @@ typedef BackupNotifier =
 /// them with debug mode off, so a diver can see why one ran or not (#5462).
 const _backup = LogCategory.backup;
 
-/// Run the scheduled backup if one is due, then report the outcome.
+/// Run the scheduled backup if one is due, then report the outcome. When none
+/// is, but the last one was stopped before its copies left the device, those
+/// are made instead (issue #6088).
 ///
 /// [notify] and [instanceFor] are seams for tests; production passes neither.
 Future<void> runScheduledBackup({
@@ -363,19 +381,26 @@ Future<void> runScheduledBackup({
 
   final notifier =
       notify ?? NotificationService.instance.showBackupNotification;
-  final settings = BackupPreferences(prefs).getSettings();
+  final preferences = BackupPreferences(prefs);
+  final settings = preferences.getSettings();
 
   if (!settings.enabled) {
     log.info('Automatic backups disabled, skipping', category: _backup);
     return;
   }
 
-  if (!settings.isBackupDue) {
+  final due = settings.isBackupDue;
+  if (!due && preferences.unfinishedCopiesOf == null) {
     log.info('Backup not yet due, skipping', category: _backup);
     return;
   }
 
-  log.info('Backup is due, starting automatic backup', category: _backup);
+  log.info(
+    due
+        ? 'Backup is due, starting automatic backup'
+        : 'Backup not yet due, but the last one still has copies to make',
+    category: _backup,
+  );
 
   final service = await buildScheduledBackupService(
     prefs: prefs,
@@ -384,7 +409,11 @@ Future<void> runScheduledBackup({
   );
 
   try {
-    final record = await service.performBackup(isAutomatic: true);
+    final record = due
+        ? await service.performBackup(isAutomatic: true)
+        : await service.finishCopies();
+    // Nothing could be finished this time, and the service has logged why.
+    if (record == null) return;
     // The record's location is the only honest signal: the upload swallows
     // its own failures to protect the local artifact, so a cloud copy the
     // user asked for can be missing from an otherwise successful backup.
@@ -392,9 +421,7 @@ Future<void> runScheduledBackup({
     final (:cloudCopyMissing, :extraCopyMissing) = scheduledBackupCopyGaps(
       cloudBackupEnabled: settings.cloudBackupEnabled,
       record: record,
-      missedExtraIds: BackupPreferences(
-        prefs,
-      ).getSettings().lastExtraCopyMissingIds,
+      missedExtraIds: preferences.getSettings().lastExtraCopyMissingIds,
     );
     log.info(
       'Automatic backup completed: ${record.filename} '
@@ -417,9 +444,7 @@ Future<void> runScheduledBackup({
     // isolate long after this one is gone.
     // A failed write here must not cost the diver the notification.
     try {
-      await BackupPreferences(
-        prefs,
-      ).setLastScheduledFailure(DateTime.now(), e.toString());
+      await preferences.setLastScheduledFailure(DateTime.now(), e.toString());
     } catch (writeError, writeStack) {
       log.error(
         'Could not record the failed backup',
@@ -440,12 +465,34 @@ Future<void> initializeBackgroundService() async {
   }
 
   await Workmanager().initialize(callbackDispatcher);
+  // Only a phone gets here. Pinned by background_task_registration_test.
+  // coverage:ignore-start
+  await registerBackgroundTasks(isIOS: HostPlatform.isIOS);
+  // coverage:ignore-end
+}
 
+/// The Android unique names. WorkManager stores periodic work under them, so
+/// renaming one would leave the old task running beside the new one.
+const _androidNotificationRefreshName = 'notification-refresh';
+const _androidBackupName = 'backup-task';
+
+/// Schedules the background tasks with the system.
+///
+/// On iOS a task is scheduled under its task name, for two reasons: the plugin
+/// hands [callbackDispatcher] the unique name instead of the task name, and
+/// iOS refuses a name that is not in `BGTaskSchedulerPermittedIdentifiers`
+/// (Info.plist) without the refusal ever reaching Dart. Every iOS name also
+/// needs a launch handler in AppDelegate.swift: submitting a permitted name
+/// that has none crashes the app. `background_task_registration_test.dart`
+/// holds the three together (issue #6088).
+@visibleForTesting
+Future<void> registerBackgroundTasks({required bool isIOS}) async {
   // Register periodic task for notification refresh
   await Workmanager().registerPeriodicTask(
-    'notification-refresh',
+    isIOS ? kNotificationRefreshTask : _androidNotificationRefreshName,
     kNotificationRefreshTask,
-    frequency: const Duration(hours: 6), // Refresh every 6 hours
+    // Refresh every 6 hours. iOS takes its interval from AppDelegate.swift.
+    frequency: const Duration(hours: 6),
     constraints: Constraints(
       networkType: NetworkType.notRequired,
       requiresBatteryNotLow: false,
@@ -455,10 +502,18 @@ Future<void> initializeBackgroundService() async {
     ),
   );
 
+  if (isIOS) {
+    // No delay: each launch replaces the pending request, so a delay would
+    // keep pushing the check back. BackupSettings.isBackupDue decides whether
+    // the run backs anything up.
+    await _submitIosBackupCheck();
+    return;
+  }
+
   // Register periodic task for automatic backups
   // Checks every 12 hours; actual frequency managed by BackupSettings.isBackupDue
   await Workmanager().registerPeriodicTask(
-    'backup-task',
+    _androidBackupName,
     kBackupTask,
     frequency: const Duration(hours: 12),
     constraints: Constraints(
@@ -469,4 +524,47 @@ Future<void> initializeBackgroundService() async {
       requiresStorageNotLow: true,
     ),
   );
+}
+
+/// How long after one iOS backup check the next may start. Short enough for a
+/// second chance in the same night: a daily backup is not yet due when tonight's
+/// run comes a few minutes earlier than last night's.
+const _iosBackupCheckInterval = Duration(hours: 4);
+
+/// Asks iOS for one backup check, no earlier than [initialDelay] from now.
+///
+/// A processing task, not the periodic (refresh) task Android uses: iOS keeps
+/// one refresh request per app, which the notification refresh takes, and
+/// gives a refresh about 30 seconds, too short to copy and upload a large
+/// logbook.
+Future<void> _submitIosBackupCheck({Duration initialDelay = Duration.zero}) =>
+    Workmanager().registerProcessingTask(
+      kBackupTask,
+      kBackupTask,
+      initialDelay: initialDelay,
+      constraints: Constraints(networkType: NetworkType.notRequired),
+    );
+
+/// Asks iOS for the backup check after the one now running as [task].
+///
+/// An iOS processing task runs once. Android repeats its own, and the plugin
+/// repeats the notification refresh. Called before the task does any work, so
+/// a run that skips, fails or is stopped by iOS still has a successor.
+@visibleForTesting
+Future<void> scheduleNextBackupCheck(
+  String task, {
+  required bool isIOS,
+  required LoggerService log,
+}) async {
+  if (!isIOS || task != kBackupTask) return;
+  try {
+    await _submitIosBackupCheck(initialDelay: _iosBackupCheckInterval);
+  } catch (e, stack) {
+    // The next launch asks again; this backup must still run.
+    log.error(
+      'Could not schedule the next backup check',
+      error: e,
+      stackTrace: stack,
+    );
+  }
 }

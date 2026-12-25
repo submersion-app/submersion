@@ -184,4 +184,80 @@ void main() {
         .single;
     expect(i.deltaSeconds, -360);
   });
+
+  group('the cylinder menus are in gas order (issue #5806)', () {
+    Future<List<String?>> menu(
+      WidgetTester tester,
+      String kind,
+      DiveMode mode,
+    ) async {
+      tester.view.physicalSize = const Size(600, 1400);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(tester.view.reset);
+      final base = _inputs();
+      DiveTank tank(String id, double o2, int order) => DiveTank(
+        id: id,
+        gasMix: GasMix(o2: o2),
+        role: mode == DiveMode.oc ? TankRole.stage : TankRole.bailout,
+        volume: 11,
+        startPressure: 200,
+        endPressure: 100,
+        order: order,
+      );
+      await tester.pumpWidget(
+        testApp(
+          overrides: [
+            settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+          ],
+          locale: const Locale('en'),
+          child: _Host(
+            LabRequestInputs(
+              dive: base.dive,
+              profile: base.profile,
+              depths: base.depths,
+              timestamps: base.timestamps,
+              diveMode: mode,
+              tanks: [tank('rich', 50, 0), tank('lean', 21, 1)],
+              gasSwitches: const [],
+              tankPressures: const {},
+              startCns: 0,
+              startOtu: 0,
+              settings: const ScenarioSettings(),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('open'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(kind));
+      await tester.pumpAndSettle();
+      return [
+        for (final item
+            in tester
+                .widget<DropdownButton<String>>(
+                  find.byType(DropdownButton<String>),
+                )
+                .items!)
+          if (item.value == 'lean' || item.value == 'rich') item.value,
+      ];
+    }
+
+    testWidgets('to switch gas', (tester) async {
+      expect(await menu(tester, 'Switch gas', DiveMode.oc), ['lean', 'rich']);
+    });
+
+    testWidgets('to lose one', (tester) async {
+      expect(await menu(tester, 'Lose a cylinder', DiveMode.oc), [
+        'lean',
+        'rich',
+      ]);
+    });
+
+    testWidgets('to bail out to', (tester) async {
+      expect(await menu(tester, 'Bail out to open circuit', DiveMode.ccr), [
+        'lean',
+        'rich',
+      ]);
+    });
+  });
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_action.dart';
 import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/sort_options.dart';
@@ -52,22 +53,24 @@ class _TripListPageState extends ConsumerState<TripListPage>
       ListReturnScope(returnTo: widget.returnTo, child: _buildPage(context));
 
   Widget _buildPage(BuildContext context) {
-    final fab = FloatingActionButton.extended(
-      onPressed: () {
-        final isDesktop = ResponsiveBreakpoints.isMasterDetail(context);
-        final viewMode = ref.read(tripListViewModeProvider);
-        if (isDesktop && viewMode != ListViewMode.table) {
-          final state = GoRouterState.of(context);
-          final currentPath = state.uri.path;
-          context.goInPlace('$currentPath?mode=new');
-        } else {
-          openNewTrip(context);
-        }
-      },
-      icon: const Icon(Icons.add),
-      label: Text(context.l10n.trips_list_fab_addTrip),
-      tooltip: context.l10n.trips_list_tooltip_addTrip,
-    );
+    final fab = !offersLogbookChanges
+        ? null
+        : FloatingActionButton.extended(
+            onPressed: () {
+              final isDesktop = ResponsiveBreakpoints.isMasterDetail(context);
+              final viewMode = ref.read(tripListViewModeProvider);
+              if (isDesktop && viewMode != ListViewMode.table) {
+                final state = GoRouterState.of(context);
+                final currentPath = state.uri.path;
+                context.goInPlace('$currentPath?mode=new');
+              } else {
+                openNewTrip(context);
+              }
+            },
+            icon: const Icon(Icons.add),
+            label: Text(context.l10n.trips_list_fab_addTrip),
+            tooltip: context.l10n.trips_list_tooltip_addTrip,
+          );
 
     resetTableSelectionOffTable(tripListViewModeProvider);
 

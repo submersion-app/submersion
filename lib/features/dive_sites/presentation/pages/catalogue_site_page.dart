@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_sites/domain/entities/catalogue_site.dart';
 import 'package:submersion/features/dive_sites/domain/services/catalogue_nearby.dart';
 import 'package:submersion/features/dive_sites/domain/services/inland_site_types.dart';
@@ -159,12 +160,13 @@ class _CatalogueSitePageState extends ConsumerState<CatalogueSitePage> {
       appBar: AppBar(
         title: Text(site.name),
         actions: [
-          IconButton(
-            key: const ValueKey('catalogueAddAction'),
-            icon: const Icon(Icons.add_location_alt),
-            tooltip: addLabel,
-            onPressed: onAdd,
-          ),
+          if (offersLogbookChanges)
+            IconButton(
+              key: const ValueKey('catalogueAddAction'),
+              icon: const Icon(Icons.add_location_alt),
+              tooltip: addLabel,
+              onPressed: onAdd,
+            ),
         ],
       ),
       body: SingleChildScrollView(
@@ -245,15 +247,16 @@ class _CatalogueSiteContent extends ConsumerWidget {
       if (!nearby.isEmpty) CatalogueNearbyCard(nearby: nearby),
       if (CatalogueSourceCard.hasContent(site, source))
         CatalogueSourceCard(site: site, source: source),
-      SizedBox(
-        width: double.infinity,
-        child: FilledButton.icon(
-          key: const ValueKey('catalogueAddButton'),
-          icon: const Icon(Icons.add_location_alt),
-          label: Text(addLabel),
-          onPressed: onAdd,
+      if (offersLogbookChanges)
+        SizedBox(
+          width: double.infinity,
+          child: FilledButton.icon(
+            key: const ValueKey('catalogueAddButton'),
+            icon: const Icon(Icons.add_location_alt),
+            label: Text(addLabel),
+            onPressed: onAdd,
+          ),
         ),
-      ),
     ];
 
     return Column(

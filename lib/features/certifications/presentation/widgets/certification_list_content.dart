@@ -778,6 +778,8 @@ class _CertificationListContentState
             _handleRowTap(ordered.firstWhere((c) => c.id == id)),
         child: ListView(
           controller: _scrollController,
+          // Lets rows that all fit still be pulled to refresh.
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 80),
           children: groupBy == CertificationGroupBy.none
               ? [for (final cert in certifications) buildTile(cert)]
@@ -894,7 +896,7 @@ class _CertificationListContentState
           ),
           // Hidden beside an open form: it reads as the form's submit button
           // but only reopens the create form (issue #3192).
-          if (!MasterDetailFormScope.isFormOpenOf(context)) ...[
+          if (!MasterDetailFormScope.hidesCreateOf(context)) ...[
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: () {

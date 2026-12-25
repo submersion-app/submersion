@@ -92,6 +92,17 @@ void main() {
     expect(peripheral.database, hasLength(1));
   });
 
+  test('stopping withdraws the advertisement and keeps the service', () async {
+    peripheral.powerOn();
+    final carrier = newCarrier();
+    await carrier.startAdvertising();
+    expect(peripheral.advertising, isTrue);
+
+    await carrier.stopAdvertising();
+    expect(peripheral.advertising, isFalse);
+    expect(peripheral.database, hasLength(1));
+  });
+
   test('a new carrier after a provider-scope restart does not host the '
       'service twice', () async {
     peripheral.powerOn();

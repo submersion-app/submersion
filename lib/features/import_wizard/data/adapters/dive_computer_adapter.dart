@@ -972,6 +972,9 @@ class DiveComputerAdapter
     final importedDiveIds = <String>[];
     // Dives already in the log that a download was merged into.
     final updatedExistingDiveIds = <String>[];
+    // The subset whose dives now hold this import's data (merged into or
+    // source replaced), which take the import's tags (issue #5731).
+    final mergedOrReplacedDiveIds = <String>[];
 
     for (var i = 0; i < allIndices.length; i++) {
       if (cancelToken?.isCancelled ?? false) break;
@@ -1046,6 +1049,7 @@ class DiveComputerAdapter
               consolidated++;
               writtenDives.add(dive);
               updatedExistingDiveIds.add(matchResult.diveId);
+              mergedOrReplacedDiveIds.add(matchResult.diveId);
             case _ConsolidateOutcome.keptStandalone:
               // The fold refused, but the download survived as its own dive,
               // so it counts as imported. Reporting it as skipped would hide
@@ -1087,6 +1091,7 @@ class DiveComputerAdapter
           updated++;
           writtenDives.add(dive);
           updatedExistingDiveIds.add(matchResult.diveId);
+          mergedOrReplacedDiveIds.add(matchResult.diveId);
         }
       } else {
         // Import as new dive. Use importSingleDiveAsNew to bypass the
@@ -1172,6 +1177,7 @@ class DiveComputerAdapter
       // diverOutcomes, as a multi-profile file import does (issue #2050).
       importedDiveIds: diverOutcomes.isEmpty ? importedDiveIds : const [],
       updatedExistingDiveIds: updatedExistingDiveIds,
+      mergedOrReplacedDiveIds: mergedOrReplacedDiveIds,
       diverOutcomes: diverOutcomes,
       notices: [
         // Counted over this download's dives: a transmitter not set up that

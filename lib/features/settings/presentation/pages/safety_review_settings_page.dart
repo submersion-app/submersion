@@ -13,9 +13,11 @@ import 'package:submersion/features/safety/domain/services/no_fly_service.dart';
 import 'package:submersion/features/safety/presentation/info/no_fly_info.dart';
 import 'package:submersion/features/settings/presentation/info/settings_info.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
+import 'package:submersion/features/settings/presentation/widgets/live_activity_switch_tile.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
+import 'package:submersion/shared/widgets/view_only_lock.dart';
 
 /// Settings > Safety > Safety review: master toggle, per-rule visibility
 /// toggles, the no-fly preset, and the two sweeps over the whole logbook
@@ -76,15 +78,18 @@ class _SafetyReviewSettingsPageState
       ),
       body: ListView(
         children: [
-          SwitchListTile(
-            title: Text(l10n.safetySettings_masterToggle),
-            subtitle: Text(l10n.safetySettings_masterToggle_subtitle),
-            value: enabled,
-            // Locked during a backfill sweep: toggling off mid-run would leave
-            // the progress UI counting to a misleading "Analysis complete".
-            onChanged: _busy
-                ? null
-                : (value) => notifier.setSafetyReviewEnabled(value),
+          const ViewOnlySettingsNote(),
+          ViewOnlyLock(
+            child: SwitchListTile(
+              title: Text(l10n.safetySettings_masterToggle),
+              subtitle: Text(l10n.safetySettings_masterToggle_subtitle),
+              value: enabled,
+              // Locked during a backfill sweep: toggling off mid-run would leave
+              // the progress UI counting to a misleading "Analysis complete".
+              onChanged: _busy
+                  ? null
+                  : (value) => notifier.setSafetyReviewEnabled(value),
+            ),
           ),
           const Divider(height: 1),
           Padding(
@@ -106,14 +111,18 @@ class _SafetyReviewSettingsPageState
             ),
           ),
           for (final rule in SafetyRuleId.values)
-            SwitchListTile(
-              title: Text(safetyRuleLabel(rule, l10n)),
-              value: !settings.safetyReviewDisabledRules.contains(rule.dbValue),
-              // Same gating as the master toggle: keep the active rule set
-              // fixed while a sweep is computing over it.
-              onChanged: enabled && !_busy
-                  ? (value) => notifier.setSafetyRuleEnabled(rule, value)
-                  : null,
+            ViewOnlyLock(
+              child: SwitchListTile(
+                title: Text(safetyRuleLabel(rule, l10n)),
+                value: !settings.safetyReviewDisabledRules.contains(
+                  rule.dbValue,
+                ),
+                // Same gating as the master toggle: keep the active rule set
+                // fixed while a sweep is computing over it.
+                onChanged: enabled && !_busy
+                    ? (value) => notifier.setSafetyRuleEnabled(rule, value)
+                    : null,
+              ),
             ),
           const Divider(height: 1),
           Padding(
@@ -132,20 +141,22 @@ class _SafetyReviewSettingsPageState
           ),
           Padding(
             padding: const EdgeInsets.all(16),
-            child: SegmentedButton<NoFlyPreset>(
-              segments: [
-                ButtonSegment(
-                  value: NoFlyPreset.standard,
-                  label: Text(l10n.safetySettings_noFlyPreset_standard),
-                ),
-                ButtonSegment(
-                  value: NoFlyPreset.strict,
-                  label: Text(l10n.safetySettings_noFlyPreset_strict),
-                ),
-              ],
-              selected: {settings.noFlyPreset},
-              onSelectionChanged: (selection) =>
-                  notifier.setNoFlyPreset(selection.first),
+            child: ViewOnlyLock(
+              child: SegmentedButton<NoFlyPreset>(
+                segments: [
+                  ButtonSegment(
+                    value: NoFlyPreset.standard,
+                    label: Text(l10n.safetySettings_noFlyPreset_standard),
+                  ),
+                  ButtonSegment(
+                    value: NoFlyPreset.strict,
+                    label: Text(l10n.safetySettings_noFlyPreset_strict),
+                  ),
+                ],
+                selected: {settings.noFlyPreset},
+                onSelectionChanged: (selection) =>
+                    notifier.setNoFlyPreset(selection.first),
+              ),
             ),
           ),
           Padding(
@@ -158,56 +169,61 @@ class _SafetyReviewSettingsPageState
             ),
           ),
           const SizedBox(height: 8),
+          const LiveActivitySwitchTile(),
           const Divider(height: 1),
-          ListTile(
-            leading: const Icon(Icons.manage_search),
-            title: Text(l10n.safetySettings_analyzeAll),
-            subtitle: _analyzing
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.safetySettings_analyzeAll_progress(
-                          _analyzeDone,
-                          _analyzeTotal,
+          ViewOnlyLock(
+            child: ListTile(
+              leading: const Icon(Icons.manage_search),
+              title: Text(l10n.safetySettings_analyzeAll),
+              subtitle: _analyzing
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.safetySettings_analyzeAll_progress(
+                            _analyzeDone,
+                            _analyzeTotal,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      LinearProgressIndicator(
-                        value: _analyzeTotal == 0
-                            ? null
-                            : _analyzeDone / _analyzeTotal,
-                      ),
-                    ],
-                  )
-                : Text(l10n.safetySettings_analyzeAll_subtitle),
-            enabled: enabled && !_busy,
-            onTap: enabled && !_busy ? _analyzeAllDives : null,
+                        const SizedBox(height: 4),
+                        LinearProgressIndicator(
+                          value: _analyzeTotal == 0
+                              ? null
+                              : _analyzeDone / _analyzeTotal,
+                        ),
+                      ],
+                    )
+                  : Text(l10n.safetySettings_analyzeAll_subtitle),
+              enabled: enabled && !_busy,
+              onTap: enabled && !_busy ? _analyzeAllDives : null,
+            ),
           ),
-          ListTile(
-            leading: const Icon(Icons.done_all),
-            title: Text(l10n.safetySettings_dismissAll),
-            subtitle: _dismissing
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.safetySettings_dismissAll_progress(
-                          _dismissDone,
-                          _dismissTotal,
+          ViewOnlyLock(
+            child: ListTile(
+              leading: const Icon(Icons.done_all),
+              title: Text(l10n.safetySettings_dismissAll),
+              subtitle: _dismissing
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          l10n.safetySettings_dismissAll_progress(
+                            _dismissDone,
+                            _dismissTotal,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: 4),
-                      LinearProgressIndicator(
-                        value: _dismissTotal == 0
-                            ? null
-                            : _dismissDone / _dismissTotal,
-                      ),
-                    ],
-                  )
-                : Text(l10n.safetySettings_dismissAll_subtitle),
-            enabled: enabled && !_busy,
-            onTap: enabled && !_busy ? _dismissAllFindings : null,
+                        const SizedBox(height: 4),
+                        LinearProgressIndicator(
+                          value: _dismissTotal == 0
+                              ? null
+                              : _dismissDone / _dismissTotal,
+                        ),
+                      ],
+                    )
+                  : Text(l10n.safetySettings_dismissAll_subtitle),
+              enabled: enabled && !_busy,
+              onTap: enabled && !_busy ? _dismissAllFindings : null,
+            ),
           ),
         ],
       ),

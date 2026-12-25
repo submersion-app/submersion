@@ -7,6 +7,7 @@ import 'package:submersion/features/agent_access/data/records/record_repositorie
 import 'package:submersion/features/agent_access/data/writes/families/service_ledger_rules.dart';
 import 'package:submersion/features/agent_access/data/writes/families/write_reach.dart';
 import 'package:submersion/features/agent_access/data/writes/field_codec.dart';
+import 'package:submersion/features/agent_access/data/writes/opening_hours_field.dart';
 import 'package:submersion/features/agent_access/data/writes/writable_entity.dart';
 import 'package:submersion/features/agent_access/domain/agent_tool_error.dart';
 import 'package:submersion/features/media/data/repositories/dive_center_media_repository.dart';
@@ -61,6 +62,7 @@ class CenterWrites extends WritableEntry {
       max: 1439,
       nullable: true,
     ),
+    'opening_hours': openingHoursField,
     'is_permanently_closed': const FieldCodec.flag(),
     // When the diver last checked the price list (issue #5286).
     'prices_as_of': const FieldCodec.calendarDate(nullable: true),
@@ -236,14 +238,21 @@ class CenterWrites extends WritableEntry {
       affiliations: affiliations is String
           ? [for (final a in jsonDecode(affiliations) as List) '$a']
           : center.affiliations,
+      // Agents read the numbers but do not set them (issue #5661).
+      affiliationNumbers: center.affiliationNumbers,
       rating: kept('rating', center.rating),
       notes: v['notes'] as String? ?? center.notes,
       fillOpensAt: kept('fill_opens_at_min', center.fillOpensAt),
       fillClosesAt: kept('fill_closes_at_min', center.fillClosesAt),
+      openingHours: v.containsKey('opening_hours')
+          ? openingHoursFromWrite(v['opening_hours'])
+          : center.openingHours,
       isPermanentlyClosed:
           v['is_permanently_closed'] as bool? ?? center.isPermanentlyClosed,
       // Agents cannot set a logo; an edit keeps the one the diver picked.
       logo: center.logo,
+      // Nor a stamp; an edit keeps the one the diver made.
+      stampSvg: center.stampSvg,
       // The codec hands the day over as YYYY-MM-DD, not as a DateTime.
       pricesAsOf: v.containsKey('prices_as_of')
           ? utcCalendarDay(v['prices_as_of'])

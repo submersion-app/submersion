@@ -396,6 +396,35 @@ void main() {
       });
     }
 
+    test('a tank carries the number the dive page shows it under, beside its '
+        'stored order (issue #5806)', () async {
+      // Stored first, listed after the seeded air cylinder.
+      await db
+          .into(db.diveTanks)
+          .insert(
+            DiveTanksCompanion.insert(
+              id: 'ean50-a1',
+              diveId: 'a1',
+              o2Percent: const Value(50),
+            ),
+          );
+      await (db.update(db.diveTanks)..where((row) => row.id.equals('tank-a1')))
+          .write(const DiveTanksCompanion(tankOrder: Value(1)));
+      List<(Object?, Object?)> numbers(Object? tanks) => [
+        for (final tank in (tanks as List).cast<Map<String, Object?>>())
+          (tank['id'], tank['number']),
+      ];
+      const expected = [('ean50-a1', 2), ('tank-a1', 1)];
+
+      final dive = (await h.one('dives', 'a1', include: ['tanks']))!;
+      expect(numbers(dive['tanks']), expected);
+      final listed = await h.listing('dive_tanks', parentId: 'a1');
+      expect(numbers(listed['records']), expected);
+      // One read alone still counts the dive's other cylinder.
+      final alone = (await h.one('dive_tanks', 'ean50-a1'))!;
+      expect((alone['number'], alone['order']), (2, 0));
+    });
+
     test('safety findings read with their dismissal, by profile', () async {
       for (final dive in const ['a1', 'b1']) {
         await db

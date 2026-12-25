@@ -7,6 +7,7 @@ import 'package:submersion/features/settings/presentation/providers/account_grou
 import 'package:submersion/features/settings/presentation/widgets/accounts/account_chooser.dart';
 import 'package:submersion/features/settings/presentation/widgets/accounts/own_server_form.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/sheet_messenger_scope.dart';
 
 export 'package:submersion/features/settings/presentation/widgets/accounts/account_chooser.dart'
     show AccountSheetChoice, ChoseAccount, ChoseNone;
@@ -90,18 +91,23 @@ Future<AccountSheetChoice?> _showSheet(
     expand: false,
     initialChildSize: 0.75,
     maxChildSize: 0.95,
-    builder: (sheetContext, controller) => AccountChooser(
-      controller: controller,
-      allowedKinds: allowedKinds,
-      currentKey: currentKey,
-      addOnly: addOnly,
-      consequenceOf: consequenceOf,
-      webdavCheck: webdavCheck,
-      noneLabel: noneLabel,
-      noneSelected: noneSelected,
-      excludedKeys: excludedKeys,
-      onChosen: (choice) => Navigator.of(sheetContext).pop(choice),
-      onCancel: () => Navigator.of(sheetContext).pop(),
+    // A sign-in that fails leaves the sheet open. The first-run wizard has no
+    // navigation frame to show the reason over it, so the sheet shows it
+    // itself (issue #4168).
+    builder: (sheetContext, controller) => SheetMessengerScope(
+      child: AccountChooser(
+        controller: controller,
+        allowedKinds: allowedKinds,
+        currentKey: currentKey,
+        addOnly: addOnly,
+        consequenceOf: consequenceOf,
+        webdavCheck: webdavCheck,
+        noneLabel: noneLabel,
+        noneSelected: noneSelected,
+        excludedKeys: excludedKeys,
+        onChosen: (choice) => Navigator.of(sheetContext).pop(choice),
+        onCancel: () => Navigator.of(sheetContext).pop(),
+      ),
     ),
   ),
 );

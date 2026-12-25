@@ -4,6 +4,7 @@ import 'package:submersion/core/domain/entities/storage_config.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/platform/web_database_status.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/backup/presentation/providers/backup_providers.dart';
 import 'package:submersion/features/settings/domain/data_health/data_row_status.dart';
 import 'package:submersion/features/settings/domain/data_health/feature_health.dart';
@@ -137,6 +138,9 @@ class _DataSectionContentState extends ConsumerState<DataSectionContent> {
       );
     }
 
+    // A view-only browser lists only where the logbook comes from and how to
+    // take it off this browser (issue #4165).
+    final changes = offersLogbookChanges;
     final caps = ref.watch(deviceCapabilitiesProvider);
     // Null natively and before a browser's database is open.
     final webStorage = ref.watch(webDatabaseStatusProvider);
@@ -161,21 +165,22 @@ class _DataSectionContentState extends ConsumerState<DataSectionContent> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // In demo mode the card could only set up sealed backups and sync.
-          if (!demoActive)
+          if (!demoActive && changes)
             const SetUpDeviceCard(margin: EdgeInsets.only(bottom: 12)),
           const DataFactsLine(),
           const SizedBox(height: 12),
           const Divider(height: 1),
           const SizedBox(height: 16),
           _header(context, l10n.settings_data_header_yourData),
-          feature(
-            icon: Icons.backup,
-            title: l10n.settings_backups_title,
-            status: ref.watch(backupsRowStatusProvider),
-            route: '/settings/backup',
-            healthOf: DataFeature.backup,
-            setUpStep: SetUpStep.backups,
-          ),
+          if (changes)
+            feature(
+              icon: Icons.backup,
+              title: l10n.settings_backups_title,
+              status: ref.watch(backupsRowStatusProvider),
+              route: '/settings/backup',
+              healthOf: DataFeature.backup,
+              setUpStep: SetUpStep.backups,
+            ),
           // Available on every platform (iCloud on Apple devices, other
           // accounts everywhere); the sync page gates which each one sees.
           feature(
@@ -186,32 +191,34 @@ class _DataSectionContentState extends ConsumerState<DataSectionContent> {
             healthOf: DataFeature.sync,
             // Offered only while sync is off, when step 2 has no account to
             // read: the account step starts from the current one.
-            setUpStep: SetUpStep.account,
+            setUpStep: changes ? SetUpStep.account : null,
           ),
-          feature(
-            icon: Icons.perm_media_outlined,
-            title: l10n.settings_photosVideos_title,
-            status: ref.watch(photosRowStatusProvider),
-            route: '/settings/photos-media',
-            healthOf: DataFeature.media,
-            setUpStep: SetUpStep.photos,
-          ),
-          // Shared site libraries (issue #2567).
-          feature(
-            icon: Icons.groups_outlined,
-            title: l10n.sharedLibrary_settings_title,
-            status: ref.watch(librariesRowStatusProvider),
-            route: '/settings/shared-libraries',
-            healthOf: DataFeature.sharedLibraries,
-          ),
-          // The accounts behind sync, media storage and shared libraries;
-          // its own entry so it is not filed under one of them (#3388).
-          feature(
-            icon: Icons.account_circle_outlined,
-            title: l10n.settings_connectedAccounts_title,
-            status: ref.watch(accountsRowStatusProvider),
-            route: '/settings/connected-accounts',
-          ),
+          if (changes) ...[
+            feature(
+              icon: Icons.perm_media_outlined,
+              title: l10n.settings_photosVideos_title,
+              status: ref.watch(photosRowStatusProvider),
+              route: '/settings/photos-media',
+              healthOf: DataFeature.media,
+              setUpStep: SetUpStep.photos,
+            ),
+            // Shared site libraries (issue #2567).
+            feature(
+              icon: Icons.groups_outlined,
+              title: l10n.sharedLibrary_settings_title,
+              status: ref.watch(librariesRowStatusProvider),
+              route: '/settings/shared-libraries',
+              healthOf: DataFeature.sharedLibraries,
+            ),
+            // The accounts behind sync, media storage and shared libraries;
+            // its own entry so it is not filed under one of them (#3388).
+            feature(
+              icon: Icons.account_circle_outlined,
+              title: l10n.settings_connectedAccounts_title,
+              status: ref.watch(accountsRowStatusProvider),
+              route: '/settings/connected-accounts',
+            ),
+          ],
           DataRowTile(
             icon: Icons.history,
             title: l10n.changeLog_title,
@@ -262,21 +269,23 @@ class _DataSectionContentState extends ConsumerState<DataSectionContent> {
               l10n.settings_data_offlineMaps_subtitle,
               '/settings/offline-maps',
             ),
-          advanced(
-            Icons.input,
-            l10n.settings_data_importOptions,
-            l10n.settings_data_importOptions_subtitle,
-            '/settings/import-options',
-          ),
-          advanced(
-            Icons.build_outlined,
-            l10n.settings_data_dataTools,
-            l10n.settings_data_dataTools_subtitle,
-            '/settings/data-tools',
-          ),
+          if (changes) ...[
+            advanced(
+              Icons.input,
+              l10n.settings_data_importOptions,
+              l10n.settings_data_importOptions_subtitle,
+              '/settings/import-options',
+            ),
+            advanced(
+              Icons.build_outlined,
+              l10n.settings_data_dataTools,
+              l10n.settings_data_dataTools_subtitle,
+              '/settings/data-tools',
+            ),
+          ],
           // Reopens the flow from its first step once the card is hidden or
           // complete; a hidden card shows again.
-          if (offerSetUpAgain && !demoActive)
+          if (offerSetUpAgain && !demoActive && changes)
             DataRowTile(
               icon: Icons.restart_alt,
               title: l10n.settings_setUpDevice_again(

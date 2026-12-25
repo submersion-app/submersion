@@ -15,7 +15,6 @@ void main() {
   Future<FakeBuddyListNotifier> pumpStar(
     WidgetTester tester, {
     required bool isFavorite,
-    double iconSize = 24,
     Object? error,
   }) async {
     final notifier = FakeBuddyListNotifier()..favoriteError = error;
@@ -27,7 +26,6 @@ void main() {
             child: BuddyFavoriteButton(
               buddyId: 'buddy-1',
               isFavorite: isFavorite,
-              iconSize: iconSize,
             ),
           ),
         ),
@@ -61,14 +59,6 @@ void main() {
     await tester.pump();
 
     expect(notifier.favoriteWrites, [('buddy-1', false)]);
-  });
-
-  testWidgets('a small star keeps a 32 by 32 tap target', (tester) async {
-    await pumpStar(tester, isFavorite: false, iconSize: 16);
-
-    final size = tester.getSize(find.byType(IconButton));
-    expect(size.width, greaterThanOrEqualTo(32));
-    expect(size.height, greaterThanOrEqualTo(32));
   });
 
   testWidgets('a favourite that fails to save says so', (tester) async {

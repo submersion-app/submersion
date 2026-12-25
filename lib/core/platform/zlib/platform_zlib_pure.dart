@@ -86,8 +86,11 @@ Uint8List pureInflateBounded(
   } on ArgumentError catch (e) {
     throw ZlibFormatException('corrupt deflate stream: ${e.message}');
   }
-  _verifyTrailer(framing, input, output.getBytes());
-  return output.getBytes();
+  final body = output.getBytes();
+  _verifyTrailer(framing, input, body);
+  // A view of the work buffer, which starts at 32 KiB and doubles: copied, so
+  // that a caller keeping many small bodies does not keep their buffers too.
+  return Uint8List.fromList(body);
 }
 
 void _readZlibHeader(_GuardedInput input) {

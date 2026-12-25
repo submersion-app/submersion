@@ -307,6 +307,44 @@ class Courses extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// v610: everyone who taught a course (issue #5728), in order. Each entry is
+/// a buddy and/or a typed name, an instructor number and a role. Since v610
+/// this is the truth; courses.instructor_* only copy the first Instructor
+/// entry for older versions. The id is random, except for the entry made
+/// from a course's single-instructor columns, which is deterministic
+/// (courseInstructorLegacyId) so every device makes the same row.
+@DataClassName('CourseInstructorRow')
+class CourseInstructors extends Table {
+  TextColumn get id => text()();
+  TextColumn get courseId =>
+      text().references(Courses, #id, onDelete: KeyAction.cascade)();
+
+  /// The buddy picked; cleared when the buddy is deleted, leaving [name].
+  TextColumn get buddyId =>
+      text().nullable().references(Buddies, #id, onDelete: KeyAction.setNull)();
+
+  /// The name written down, the snapshot that survives a buddy delete.
+  TextColumn get name => text().nullable()();
+
+  /// The instructor's certification number.
+  TextColumn get number => text().nullable()();
+
+  /// A CourseInstructorRole name: instructor, assistantInstructor or
+  /// diveMaster. An unknown value reads as instructor.
+  TextColumn get role => text().withDefault(const Constant('instructor'))();
+  IntColumn get sortOrder => integer().withDefault(const Constant(0))();
+  IntColumn get createdAt => integer()();
+  IntColumn get updatedAt => integer()();
+
+  /// Hybrid Logical Clock for cross-device conflict resolution. Null on an
+  /// entry the migration made and nobody edited since, which then resolves
+  /// by updatedAt, so it cannot undo an edit made on another device.
+  TextColumn get hlc => text().nullable()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// Countable requirements for a training course (requirement tracker spec,
 /// docs/design/specs/2026-07-16-course-requirement-tracker-design.md).
 /// kind is a RequirementKind enum name: 'dive' rows derive progress from
