@@ -134,6 +134,9 @@ final reachedThrough = <String, String>{
   // Saving the newest firmware record sets the item's version (#5104).
   'lib/features/equipment/data/repositories/equipment_firmware_version.dart:setRecordedFirmwareVersion':
       'createRecord',
+  // One of the item's attributes, which an equipment edit writes (#6093).
+  'lib/features/equipment/data/repositories/fill_card_other_fills.dart:setOtherFillsUsed':
+      'updateEquipment',
   'lib/features/equipment/data/repositories/service_schedule_repository.dart:applyBaselines':
       'createEquipment',
   'lib/features/planner/data/repositories/dive_plan_mission_store.dart:deleteAll':
@@ -442,6 +445,7 @@ final covered = <String, String>{
     '$gear/service_record_repository.dart:$method': 'service_records',
   '$gear/equipment_firmware_version.dart:setRecordedFirmwareVersion':
       'service_records',
+  '$gear/fill_card_other_fills.dart:setOtherFillsUsed': 'equipment',
   '$gear/equipment_repository_impl.dart:replaceChild': 'equipment',
   for (final method in const ['create', 'update', 'delete'])
     '$gear/equipment_observation_repository.dart:$method':
