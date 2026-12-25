@@ -168,6 +168,10 @@ class PlanResultsSummary extends StatelessWidget {
   void _showWarnings(BuildContext context) {
     showModalBottomSheet<void>(
       context: context,
+      // Over the whole app, as the info sheet beside it opens: the shell's own
+      // navigator ends above the bottom navigation bar, where a sheet sized to
+      // the screen would cover the page and leave the bar live.
+      useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
       showDragHandle: true,
@@ -242,14 +246,17 @@ class _Metric extends StatelessWidget {
   /// sizes, and Android's leaves large ones alone, so it cannot scale a width.
   double minWidth(BuildContext context) {
     final theme = Theme.of(context);
+    // As [Text] applies the system's bold text setting, and the text spacing
+    // a browser sets.
+    final system = TextStyle(
+      fontWeight: MediaQuery.boldTextOf(context) ? FontWeight.bold : null,
+      letterSpacing: MediaQuery.maybeLetterSpacingOverrideOf(context),
+      wordSpacing: MediaQuery.maybeWordSpacingOverrideOf(context),
+    );
     double measure(String text, TextStyle? style) {
-      final merged = DefaultTextStyle.of(context).style.merge(style);
       return measureSingleLine(
         text,
-        // As [Text] applies the system's bold text setting.
-        MediaQuery.boldTextOf(context)
-            ? merged.copyWith(fontWeight: FontWeight.bold)
-            : merged,
+        DefaultTextStyle.of(context).style.merge(style).merge(system),
         direction: Directionality.of(context),
         scaler: MediaQuery.textScalerOf(context),
       ).width;

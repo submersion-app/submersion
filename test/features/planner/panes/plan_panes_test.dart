@@ -9,6 +9,7 @@ import 'package:submersion/features/planner/presentation/panes/plan_editor_pane.
 import 'package:submersion/features/planner/presentation/panes/plan_results_pane.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_setup_accordion.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_kit.dart';
+import 'package:submersion/features/planner/presentation/widgets/plan_results_sheet.dart';
 import 'package:submersion/features/planner/presentation/widgets/plan_results_summary.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
@@ -140,6 +141,48 @@ void main() {
       ),
       findsOneWidget,
     );
+  });
+
+  testWidgets('large text leaves the results half of the side pane', (
+    tester,
+  ) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('fr'),
+        overrides: overrides,
+        child: MediaQuery(
+          data: const MediaQueryData(textScaler: TextScaler.linear(3.1)),
+          child: Align(
+            alignment: Alignment.topLeft,
+            child: SizedBox(
+              width: 320,
+              height: 500,
+              child: PlanResultsPane(controller: controller),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    final sheet = find.byType(PlanResultsSheet);
+    expect(tester.getSize(sheet).height, greaterThanOrEqualTo(250));
+
+    // The figures that do not fit scroll into view above the results.
+    final summary = find.byType(PlanResultsSummary);
+    expect(tester.getSize(summary).height, greaterThan(250));
+    await tester.dragFrom(
+      tester.getTopLeft(summary) + const Offset(40, 40),
+      const Offset(0, -2000),
+    );
+    await tester.pump();
+    expect(
+      tester.getBottomLeft(summary).dy,
+      lessThanOrEqualTo(tester.getTopLeft(sheet).dy),
+    );
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('every info icon on the results opens its sheet', (tester) async {

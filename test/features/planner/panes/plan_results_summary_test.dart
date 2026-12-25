@@ -113,12 +113,24 @@ PlanOutcome _outcome({
   ceilingTrace: const [],
 );
 
+List<dynamic> _overrides(PlanOutcome outcome) => [
+  _shownOutcomeProvider.overrideWith((ref) => outcome),
+  activePlanOutcomeProvider.overrideWith(
+    (ref) => ref.watch(_shownOutcomeProvider),
+  ),
+  planIssueMarkersProvider.overrideWithValue(const []),
+  highlightedPlanIssuesProvider.overrideWith((ref) => const {}),
+  unitFormatterProvider.overrideWithValue(const UnitFormatter(AppSettings())),
+];
+
 Future<void> _pump(
   WidgetTester tester, {
   double width = 390,
   double textScale = 1,
   TextScaler? textScaler,
   bool boldText = false,
+  double? letterSpacing,
+  double? wordSpacing,
   Locale locale = const Locale('en'),
   bool deco = true,
   bool warnings = true,
@@ -128,21 +140,13 @@ Future<void> _pump(
   await tester.pumpWidget(
     testApp(
       locale: locale,
-      overrides: [
-        _shownOutcomeProvider.overrideWith((ref) => outcome),
-        activePlanOutcomeProvider.overrideWith(
-          (ref) => ref.watch(_shownOutcomeProvider),
-        ),
-        planIssueMarkersProvider.overrideWithValue(const []),
-        highlightedPlanIssuesProvider.overrideWith((ref) => const {}),
-        unitFormatterProvider.overrideWithValue(
-          const UnitFormatter(AppSettings()),
-        ),
-      ],
+      overrides: _overrides(outcome),
       child: MediaQuery(
         data: MediaQueryData(
           textScaler: textScaler ?? TextScaler.linear(textScale),
           boldText: boldText,
+          letterSpacingOverride: letterSpacing,
+          wordSpacingOverride: wordSpacing,
         ),
         child: Theme(
           data: ThemeData(fontFamily: _family),
@@ -292,6 +296,26 @@ void main() {
     expect(_brokenWords(tester), isEmpty);
   });
 
+  // A browser's own text spacing, at the size WCAG 1.4.12 asks pages to bear.
+  for (final width in [296.0, 366.0]) {
+    testWidgets('text spacing from the browser is measured as it is drawn '
+        'at width $width', (tester) async {
+      for (final locale in AppLocalizations.supportedLocales) {
+        await _pump(
+          tester,
+          width: width,
+          locale: locale,
+          letterSpacing: 0.12 * 16,
+          wordSpacing: 0.16 * 16,
+        );
+        await tester.pumpAndSettle();
+
+        expect(tester.takeException(), isNull, reason: '$locale');
+        expect(_brokenWords(tester), isEmpty, reason: '$locale');
+      }
+    });
+  }
+
   testWidgets('no-deco plans show NDL and an unaccented zero warning count', (
     tester,
   ) async {
@@ -365,6 +389,55 @@ void main() {
       tester.getTopLeft(sheet) + Offset(tester.getSize(sheet).width / 2, 16),
       const Offset(0, 600),
     );
+    await tester.pumpAndSettle();
+    expect(sheet, findsNothing);
+  });
+
+  testWidgets("a long warnings list leaves some of the page to tap in the "
+      "app's phone shell", (tester) async {
+    tester.view.physicalSize = const Size(390, 844);
+    tester.view.devicePixelRatio = 1;
+    tester.view.padding = const FakeViewPadding(top: 47, bottom: 34);
+    tester.view.viewPadding = const FakeViewPadding(top: 47, bottom: 34);
+    addTearDown(tester.view.reset);
+    final outcome = _outcome(issues: _everyIssue);
+    await tester.pumpWidget(
+      testApp(
+        locale: const Locale('en'),
+        overrides: _overrides(outcome),
+        // The shell's own navigator, which ends above the navigation bar.
+        child: Scaffold(
+          body: Navigator(
+            onGenerateRoute: (_) => MaterialPageRoute<void>(
+              builder: (_) => Scaffold(
+                appBar: AppBar(),
+                body: PlanResultsSummary(outcome: outcome),
+              ),
+            ),
+          ),
+          bottomNavigationBar: NavigationBar(
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.home), label: 'Home'),
+              NavigationDestination(icon: Icon(Icons.map), label: 'Dives'),
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.chevron_right));
+    await tester.pumpAndSettle();
+
+    final sheet = find.byType(BottomSheet);
+    expect(tester.getTopLeft(sheet).dy, greaterThan(70));
+    expect(
+      find.text('Dives').hitTestable(),
+      findsNothing,
+      reason: 'the sheet covers the navigation bar',
+    );
+
+    // Just under the status bar, on the page above the sheet.
+    await tester.tapAt(const Offset(195, 60));
     await tester.pumpAndSettle();
     expect(sheet, findsNothing);
   });

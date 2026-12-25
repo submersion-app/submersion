@@ -28,18 +28,33 @@ class PlanResultsPane extends ConsumerWidget {
     final outcome = ref.watch(activePlanOutcomeProvider);
     final figures = ref.watch(planHeadlineFiguresProvider);
 
-    return Column(
-      children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
-          child: PlanResultsSummary(outcome: outcome, figures: figures),
-        ),
-        const PlanSourceDiveCompareStrip(),
-        if (shrinkWrap)
-          PlanResultsSheet(controller: controller, shrinkWrap: true)
-        else
+    final summary = Padding(
+      padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
+      child: PlanResultsSummary(outcome: outcome, figures: figures),
+    );
+
+    if (shrinkWrap) {
+      return Column(
+        children: [
+          summary,
+          const PlanSourceDiveCompareStrip(),
+          PlanResultsSheet(controller: controller, shrinkWrap: true),
+        ],
+      );
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) => Column(
+        children: [
+          // Large text stacks the summary's figures in rows. It scrolls past
+          // half the pane, so the results under it always keep some room.
+          ConstrainedBox(
+            constraints: BoxConstraints(maxHeight: constraints.maxHeight / 2),
+            child: SingleChildScrollView(primary: false, child: summary),
+          ),
+          const PlanSourceDiveCompareStrip(),
           Expanded(child: PlanResultsSheet(controller: controller)),
-      ],
+        ],
+      ),
     );
   }
 }
