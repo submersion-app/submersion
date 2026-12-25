@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_map/flutter_map.dart' show TranslucentPointer;
 
 import 'package:submersion/core/theme/spacing.dart';
 import 'package:submersion/features/lake_map/domain/entities/lake_pack_manifest.dart';
@@ -8,7 +9,9 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// Credit for the data on screen: the depth survey and its licence holder,
 /// as the manifest names them (swisstopo, Land Kaernten, ...), and below it
 /// the map imagery's own credit while the terrain drapes it. A tap opens
-/// the source sheet with each survey's licence and dataset (issue #6003).
+/// the source sheet with each survey's licence and dataset (issue #6003);
+/// drags, pinches and the wheel go through to the terrain, since a long
+/// credit covers a good part of it on a phone.
 class LakeMapAttribution extends StatelessWidget {
   const LakeMapAttribution({
     super.key,
@@ -76,7 +79,10 @@ class LakeMapAttribution extends StatelessWidget {
               ),
             ),
     );
-    // With no source to open, touches go through to the terrain.
-    return sources.isEmpty ? IgnorePointer(child: credit) : credit;
+    // With no source to open, every touch goes through to the terrain; else
+    // the terrain below gets them as well, and only a tap stays here.
+    return sources.isEmpty
+        ? IgnorePointer(child: credit)
+        : TranslucentPointer(child: credit);
   }
 }

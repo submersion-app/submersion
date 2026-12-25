@@ -22,7 +22,7 @@ final lakeSourceLinkLauncherProvider = Provider<LakeSourceLinkLauncher>(
 );
 
 /// The sources of the depth data on screen (issue #6003): per source the
-/// dataset, its credit, the licence with a link to its text, the note on
+/// dataset, its credit, the licence with links to its text, the note on
 /// what was changed and a link to the dataset. Nothing opens for an empty
 /// list.
 Future<void> showLakeSourceSheet(
@@ -112,8 +112,13 @@ class _LakeSourceEntryState extends ConsumerState<_LakeSourceEntry> {
     final theme = Theme.of(context);
     final l10n = context.l10n;
     final licence = LakeSourceLicence.parse(source.license);
-    // The link the pack names, else the one in the licence text.
-    final licenceUrl = source.licenseUrl ?? licence.url;
+    // The link the pack names, else the one in the licence text. A text with
+    // several gets a row for each: the name naming them all would open one.
+    final several = licence.urls.length > 1;
+    final licenceUrl = several ? null : source.licenseUrl ?? licence.url;
+    final licenceTexts = several
+        ? {?source.licenseUrl, ...licence.urls}
+        : const <Uri>{};
     final changes = licence.changes;
     return Column(
       key: ValueKey('lakeSource_${source.id}'),
@@ -147,6 +152,15 @@ class _LakeSourceEntryState extends ConsumerState<_LakeSourceEntry> {
                 ? null
                 : const Icon(Icons.open_in_new, size: 18),
             onTap: licenceUrl == null ? null : () => _open(licenceUrl),
+          ),
+        for (final (i, uri) in licenceTexts.indexed)
+          ListTile(
+            key: ValueKey('lakeSourceLicenceText${i}_${source.id}'),
+            // In line with the licence it belongs to.
+            leading: const SizedBox.shrink(),
+            title: Text(_displayUrl(uri), style: theme.textTheme.bodyMedium),
+            trailing: const Icon(Icons.open_in_new, size: 18),
+            onTap: () => _open(uri),
           ),
         if (changes != null)
           ListTile(

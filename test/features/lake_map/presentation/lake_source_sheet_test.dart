@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 
 import 'package:submersion/core/constants/units.dart';
 import 'package:submersion/features/bathymetry/domain/bathymetry_lod.dart';
@@ -13,6 +15,7 @@ import 'package:submersion/features/lake_map/presentation/widgets/lake_map_attri
 import 'package:submersion/features/lake_map/presentation/widgets/lake_source_sheet.dart';
 import 'package:submersion/features/site_scape/presentation/seascape_source_chip.dart';
 
+import '../../../helpers/recording_url_launcher.dart';
 import '../../../helpers/test_app.dart';
 import 'lake_map_fixtures.dart';
 
@@ -136,6 +139,29 @@ void main() {
       expect(opened, [Uri.parse('https://example.org/official-text')]);
     });
 
+    testWidgets('a licence with two texts offers a link to each, and its '
+        'name opens neither', (tester) async {
+      final by4 = Uri.parse('https://example.org/by/4.0/');
+      final by3 = Uri.parse('https://example.org/by/3.0/at/');
+      final source = _ogd.copyWith(
+        license: 'Both are given: CC BY 4.0, $by4, or CC BY 3.0 AT, $by3',
+        licenseUrl: by4,
+      );
+      await tester.pumpWidget(app(LakeSourceSheet(sources: [source])));
+      final name = tester.widget<ListTile>(
+        find.byKey(const ValueKey('lakeSourceLicence_ogd')),
+      );
+      expect(name.onTap, isNull);
+      expect(
+        find.text('Licence: Both are given: CC BY 4.0, or CC BY 3.0 AT'),
+        findsOneWidget,
+      );
+      await tester.tap(find.text('example.org/by/4.0'));
+      await tester.tap(find.text('example.org/by/3.0/at'));
+      await tester.pump();
+      expect(opened, [by4, by3]);
+    });
+
     testWidgets('a web address in the licence text opens only when it is '
         'https', (tester) async {
       final source = _ogd.copyWith(
@@ -205,6 +231,20 @@ void main() {
       await tester.pumpWidget(app(LakeSourceSheet(sources: [odd])));
       expect(tester.takeException(), isNull);
       expect(find.text('example.org/data%FF.zip'), findsOneWidget);
+    });
+
+    testWidgets('opens a link in the browser, outside the app', (tester) async {
+      final launcher = useRecordingUrlLauncher();
+      await tester.pumpWidget(
+        testApp(
+          locale: _english,
+          child: LakeSourceSheet(sources: [_dlde]),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('lakeSourceDataset_dlde')));
+      await tester.pump();
+      expect(launcher.launched, ['https://example.org/seenvermessung.zip']);
+      expect(launcher.modes, [PreferredLaunchMode.externalApplication]);
     });
 
     testWidgets('says so when opening a link throws', (tester) async {
@@ -279,6 +319,64 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(LakeSourceSheet), findsOneWidget);
       expect(find.text('Data sources'), findsOneWidget);
+    });
+
+    testWidgets('drags, pinches and the wheel over the credit reach the '
+        'terrain below, a tap does not', (tester) async {
+      var moved = Offset.zero, scale = 1.0, wheel = 0, taps = 0;
+      await tester.pumpWidget(
+        app(
+          Stack(
+            fit: StackFit.expand,
+            children: [
+              // Stands for the terrain.
+              Listener(
+                onPointerSignal: (e) =>
+                    wheel += e is PointerScrollEvent ? 1 : 0,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => taps++,
+                  onScaleUpdate: (d) {
+                    moved += d.focalPointDelta;
+                    scale = d.scale;
+                  },
+                ),
+              ),
+              Align(
+                alignment: Alignment.bottomLeft,
+                child: LakeMapAttribution(
+                  sources: [lakeSource('a', 'Survey A, ' * 30)],
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+      final credit = find.byKey(const ValueKey('lakeMapAttribution'));
+      final at = tester.getCenter(credit);
+      await tester.dragFrom(at, const Offset(0, -80));
+      await tester.pumpAndSettle();
+      expect(moved.dy, lessThan(0));
+
+      final one = await tester.startGesture(at);
+      final two = await tester.startGesture(at - const Offset(0, 200));
+      await two.moveBy(const Offset(0, -100));
+      await two.moveBy(const Offset(0, -100));
+      await one.up();
+      await two.up();
+      await tester.pumpAndSettle();
+      expect(scale, greaterThan(1));
+
+      await tester.sendEventToBinding(
+        PointerScrollEvent(position: at, scrollDelta: const Offset(0, 20)),
+      );
+      expect(wheel, 1);
+      expect(find.byType(LakeSourceSheet), findsNothing);
+
+      await tester.tapAt(at);
+      await tester.pumpAndSettle();
+      expect(find.byType(LakeSourceSheet), findsOneWidget);
+      expect(taps, 0);
     });
 
     testWidgets('an imagery credit alone opens nothing', (tester) async {

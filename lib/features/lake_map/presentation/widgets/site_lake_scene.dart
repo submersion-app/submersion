@@ -241,8 +241,8 @@ class _SiteLakeSceneState extends ConsumerState<SiteLakeScene> {
             bottom: Spacing.s8,
             // Clear of a notch in landscape where the view fills the screen;
             // the card of a scrolling page is not at its edges.
-            // On the legend, touches and the wheel go through to the
-            // terrain, as on the full lake map; a tap on the credit opens
+            // Touches and the wheel go through to the terrain, as on the
+            // full lake map; only a tap on the credit stays there and opens
             // its sources (issue #6003).
             child: SafeArea(
               left: !widget.insideScrollingPage,

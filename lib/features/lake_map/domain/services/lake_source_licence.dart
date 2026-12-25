@@ -1,45 +1,52 @@
 import 'package:equatable/equatable.dart';
 
 /// A lake pack source's `license` text taken apart for display (issue
-/// #6003): the licence's name, the link to its text and the note on what
+/// #6003): the licence's name, the links to its text and the note on what
 /// was changed. The pack writes `<licence>, <licence url>; <changes>`, and
 /// the link and the note are both optional ("Open Government Data (OGD),
-/// free use with attribution" has neither).
+/// free use with attribution" has neither). A licence whose publisher left
+/// the version open names a text for each candidate.
 class LakeSourceLicence extends Equatable {
-  const LakeSourceLicence({required this.name, this.url, this.changes});
+  const LakeSourceLicence({
+    required this.name,
+    this.urls = const [],
+    this.changes,
+  });
 
-  /// Reads [license] as the pack writes it. The first https address anywhere
-  /// in the text is the licence link (any other address stays in the text,
-  /// so it is still shown); the text after the first `;` is the
-  /// note on what was changed; what is left before it is the licence name.
+  /// Reads [license] as the pack writes it. The text after the first `;` is
+  /// the note on what was changed. The https addresses before it are the
+  /// licence links, and what is left there is the licence name; without one
+  /// the first address of the note is the link. Any other address stays in
+  /// the text, so it is still shown.
   factory LakeSourceLicence.parse(String license) {
-    final match = _url.firstMatch(license);
-    Uri? url;
-    var text = license;
-    if (match != null) {
-      final raw = match.group(0)!.replaceFirst(_urlTrail, '');
-      final parsed = Uri.tryParse(raw);
-      if (parsed != null && parsed.host.isNotEmpty) {
-        url = parsed;
-        text = license.replaceFirst(raw, '');
-      }
+    final split = license.indexOf(';');
+    var head = split < 0 ? license : license.substring(0, split);
+    var tail = split < 0 ? '' : license.substring(split + 1);
+    // Keyed by the address as written, so one given twice is one link.
+    final links = _linksIn(head);
+    if (links.isNotEmpty) {
+      head = _without(head, links.keys);
+    } else if (_linksIn(tail).entries.firstOrNull case final link?) {
+      links[link.key] = link.value;
+      tail = tail.replaceFirst(link.key, '');
     }
-    final split = text.indexOf(';');
-    final head = split < 0 ? text : text.substring(0, split);
-    final tail = split < 0 ? '' : text.substring(split + 1);
     final name = _tidy(head);
     final changes = _tidy(tail);
     return LakeSourceLicence(
       name: name.isEmpty ? _tidy(license) : name,
-      url: url,
+      urls: List.unmodifiable(links.values),
       changes: changes.isEmpty ? null : changes,
     );
   }
 
   final String name;
 
-  /// The licence text, when the pack names one.
-  final Uri? url;
+  /// The licence texts the pack names, in its order.
+  final List<Uri> urls;
+
+  /// The licence text, when the pack names exactly one: with several, none
+  /// of them stands for the licence.
+  Uri? get url => urls.length == 1 ? urls.single : null;
 
   /// What was done to the data ("modified: reprojected, resampled, tiled").
   final String? changes;
@@ -49,6 +56,22 @@ class LakeSourceLicence extends Equatable {
   /// Punctuation that closes the prose around a link, not part of it: a
   /// link in brackets or at the end of a sentence.
   static final _urlTrail = RegExp(r'[.)\]]+$');
+
+  /// The https addresses in [text], by how they are written there.
+  static Map<String, Uri> _linksIn(String text) => {
+    for (final match in _url.allMatches(text))
+      if (match.group(0)!.replaceFirst(_urlTrail, '') case final raw)
+        if (Uri.tryParse(raw) case final uri? when uri.host.isNotEmpty)
+          raw: uri,
+  };
+
+  /// [text] without [addresses]; the longest go first, since one may start
+  /// with another.
+  static String _without(String text, Iterable<String> addresses) =>
+      (addresses.toList()..sort((a, b) => b.length.compareTo(a.length))).fold(
+        text,
+        (left, address) => left.replaceAll(address, ''),
+      );
 
   /// Drops what a removed link leaves behind (empty brackets, ", ;",
   /// ", ,", a lone full stop) and the spaces around the text.
@@ -61,5 +84,5 @@ class LakeSourceLicence extends Equatable {
       .replaceFirst(RegExp(r'^[,;]\s*'), '');
 
   @override
-  List<Object?> get props => [name, url, changes];
+  List<Object?> get props => [name, urls, changes];
 }

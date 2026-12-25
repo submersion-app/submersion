@@ -265,9 +265,8 @@ class _LakeMapPageState extends ConsumerState<LakeMapPage> {
             }),
             opaque: true,
           ),
-        // The legend lets touches and the wheel through to the terrain: there
-        // is nothing to tap on it, and a drag may well start there. The
-        // credit takes them, since a tap opens its sources (issue #6003).
+        // Both let drags and the wheel through to the terrain, which may well
+        // start there; a tap on the credit opens its sources (issue #6003).
         if (_status == LakeViewStatus.ready) ...[
           Positioned(
             right: Spacing.s8,

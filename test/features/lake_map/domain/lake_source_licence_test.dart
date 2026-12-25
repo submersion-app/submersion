@@ -75,6 +75,58 @@ void main() {
       expect(l.name, 'CC BY 4.0');
     });
 
+    test('every address of a licence with several is a link of its own', () {
+      // As the pack words the Woerthersee survey.
+      final l = LakeSourceLicence.parse(
+        'CC BY, version not stated by the publisher (data.gv.at lists only '
+        'CC BY), so both candidate texts are given: CC BY 4.0, '
+        'https://creativecommons.org/licenses/by/4.0/, or CC BY 3.0 AT, '
+        'https://creativecommons.org/licenses/by/3.0/at/; modified: '
+        'reprojected, resampled, tiled',
+      );
+      expect(
+        l.name,
+        'CC BY, version not stated by the publisher (data.gv.at lists only '
+        'CC BY), so both candidate texts are given: CC BY 4.0, or CC BY 3.0 AT',
+      );
+      expect(l.urls, [
+        Uri.parse('https://creativecommons.org/licenses/by/4.0/'),
+        Uri.parse('https://creativecommons.org/licenses/by/3.0/at/'),
+      ]);
+      expect(l.url, isNull, reason: 'no single text to open');
+      expect(l.changes, 'modified: reprojected, resampled, tiled');
+    });
+
+    test('an address given twice is one link', () {
+      final l = LakeSourceLicence.parse(
+        'CC BY 4.0, https://example.org/by, in full: https://example.org/by',
+      );
+      expect(l.url, Uri.parse('https://example.org/by'));
+    });
+
+    test('an address in the note stays there next to the licence link', () {
+      final l = LakeSourceLicence.parse(
+        'CC BY 4.0, https://example.org/by; cite as: Albers (2026), '
+        'https://doi.org/10.1594/PANGAEA.997464; modified',
+      );
+      expect(l.url, Uri.parse('https://example.org/by'));
+      expect(l.name, 'CC BY 4.0');
+      expect(
+        l.changes,
+        'cite as: Albers (2026), https://doi.org/10.1594/PANGAEA.997464; '
+        'modified',
+      );
+    });
+
+    test('an address only the note holds is the licence link', () {
+      final l = LakeSourceLicence.parse(
+        'CC BY 4.0; see https://example.org/by',
+      );
+      expect(l.name, 'CC BY 4.0');
+      expect(l.url, Uri.parse('https://example.org/by'));
+      expect(l.changes, 'see');
+    });
+
     test('a link alone still leaves a name to show', () {
       final l = LakeSourceLicence.parse('https://example.org/licence');
       expect(l.url, Uri.parse('https://example.org/licence'));

@@ -17,6 +17,14 @@ import 'package:submersion/features/lake_map/domain/services/lake_pack_coverage.
 
 const _log = LoggerService('lakePackSource');
 
+/// The offline copy a grid was read from was updated or removed meanwhile.
+/// Another read gets the archive now served; without one it is a failure for
+/// now, never "no data".
+class _CopyChangedException extends BathymetryFetchException {
+  const _CopyChangedException()
+    : super('the offline copy changed while it was read');
+}
+
 /// The lake pack (issue #1511) as a bathymetry source: depth grids for dive
 /// sites in its lakes, from the same tiles the lake map reads.
 ///
@@ -161,6 +169,29 @@ class LakePackSource implements BathymetrySource {
     if (repo == null) {
       throw const BathymetryFetchException('lake tiles unavailable');
     }
+    // Failing at the first change would hand the site a coarser source, which
+    // is kept for the session: the change itself already asked for the grid
+    // again, and that request joined this one.
+    for (var attempt = 1; ; attempt++) {
+      try {
+        return await _fetchFrom(repo, water, center, spanMeters: spanMeters);
+      } on _CopyChangedException {
+        if (attempt == _maxCopyReads) rethrow;
+      }
+    }
+  }
+
+  /// How often a grid is started over because the offline copy it was read
+  /// from changed, the first read included.
+  static const _maxCopyReads = 3;
+
+  /// One read of the grid, from the archive serving [water] now.
+  Future<BathymetryGrid> _fetchFrom(
+    LakeTileRepository repo,
+    LakeWater water,
+    GeoPoint center, {
+    required double spanMeters,
+  }) async {
     final half = spanMeters / 2;
     // The span in degrees, and the tile range covering it.
     final dLat = half / _metresPerDegree;
@@ -335,9 +366,10 @@ class LakePackSource implements BathymetrySource {
     );
   }
 
-  /// Fails for now when an older offline copy, [served], stopped serving
-  /// [water] while its tiles were read: once the copy is removed they are
-  /// asked of its URL, where the pack may have put the current archive.
+  /// Throws [_CopyChangedException] when an older offline copy, [served],
+  /// stopped serving [water] while its tiles were read: once the copy is
+  /// removed they are asked of its URL, where the pack may have put the
+  /// current archive.
   static Future<void> _expectStillServed(
     LakeTileRepository repo,
     LakeWater water,
@@ -346,9 +378,7 @@ class LakePackSource implements BathymetrySource {
     if (served.asset.sha256 == water.asset.sha256) return;
     final now = await repo.servedAs(water);
     if (now.asset.sha256 != served.asset.sha256) {
-      throw const BathymetryFetchException(
-        'the offline copy changed while it was read',
-      );
+      throw const _CopyChangedException();
     }
   }
 
