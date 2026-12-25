@@ -9641,6 +9641,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String diveLog_edit_saveAsSetDialog_leftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'سيُستبعد $count عنصر لا تملكها.',
+      many: 'سيُستبعد $count عنصرًا لا تملكها.',
+      few: 'ستُستبعد $count عناصر لا تملكها.',
+      two: 'سيُستبعد عنصران لا تملكهما.',
+      one: 'سيُستبعد عنصر واحد لا تملكه.',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get diveLog_edit_saveAsSetDialog_setName => 'اسم الطقم';
 
   @override
@@ -16142,7 +16156,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enum_equipmentStatus_spare => 'احتياطي';
 
   @override
-  String get enum_equipmentStatus_rental => 'مستأجر';
+  String get enum_equipmentStatus_rental => 'ليست ملكي';
 
   @override
   String get enum_equipmentStatus_wanted => 'مرغوب';
@@ -17453,6 +17467,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String gearPassport_scan_notOwned(String name) {
+    return 'حالة $name: ليست ملكي';
+  }
+
+  @override
   String gearPassport_scan_retired(String name) {
     return 'حالة $name: متقاعد';
   }
@@ -18184,6 +18203,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get equipment_detail_markPurchased => 'تحديد كمُشترى';
 
   @override
+  String get equipment_detail_ownItNow => 'أصبحت ملكي';
+
+  @override
+  String equipment_notOwned_from(String name) {
+    return 'من $name';
+  }
+
+  @override
+  String get equipment_notOwned_addTitle => 'إضافة معدات لا تملكها';
+
+  @override
+  String get equipment_notOwned_addToDive => 'إضافة إلى الغوصة';
+
+  @override
+  String get equipment_notOwned_addFailed =>
+      'تعذّرت إضافة المعدات. حاول مرة أخرى.';
+
+  @override
+  String get equipment_notOwned_typeValidation => 'يرجى اختيار نوع';
+
+  @override
   String get equipment_detail_serialNumberLabel => 'الرقم التسلسلي';
 
   @override
@@ -18824,7 +18864,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get equipment_edit_statusRentalHelper =>
-      'معدات تغوص بها لكنها ليست ملكك. ليس لها عدادات صيانة ولا موقع ولا بيانات شراء.';
+      'ليس لها عدادات صيانة ولا موقع ولا بيانات شراء.';
+
+  @override
+  String get equipment_edit_keepWithMyGear => 'الاحتفاظ بها مع معداتي';
+
+  @override
+  String get equipment_edit_keepWithMyGear_caption =>
+      'تظهر في قائمة معداتك ومجموعاتك ورحلاتك. عند الإيقاف، تُعرض فقط عند تسجيل غوصة.';
 
   @override
   String get equipment_edit_tagsLabel => 'الوسوم';
@@ -48695,6 +48742,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get attrLabel_ownership_end_date => 'تاريخ انتهاء الملكية';
 
   @override
+  String get attrLabel_borrowed_from => 'من';
+
+  @override
   String get attrLabel_rechargeable => 'قابلة لإعادة الشحن';
 
   @override
@@ -59711,6 +59761,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get media_cache_cardTitle => 'إدارة التخزين المؤقت';
 
   @override
+  String get media_cache_cardDescription =>
+      'صور محمّلة من عناوين URL وخلاصات البيان ومشاركات Synology. تُحذف الإدخالات القديمة تلقائيًا بعد مدة، لذا لا يوجد حجم لضبطه هنا.';
+
+  @override
   String get media_cache_clearAction => 'مسح التخزين المؤقت';
 
   @override
@@ -64990,7 +65044,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_mediaCache_memory_subtitle =>
-      'الصور المفكوكة المحفوظة في الذاكرة للمعارض والعارض بملء الشاشة. يسري فورا وعلى هذا الجهاز فقط.';
+      'الصور المفكوكة المحفوظة في الذاكرة للمعارض والعارض بملء الشاشة. يسري فورا وعلى هذا الجهاز فقط. يُفرَّغ عند إغلاق التطبيق.';
 
   @override
   String get settings_mediaCache_disk_title =>
@@ -64998,7 +65052,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settings_mediaCache_disk_subtitle =>
-      'الصور المصغرة المحفوظة على هذا الجهاز. لا تحتسب الملفات الأصلية والنسخ المضغوطة.';
+      'الصور المصغرة المحفوظة على هذا الجهاز. لا تحتسب الملفات الأصلية والنسخ المضغوطة والصور من مصادر الشبكة مثل Synology؛ لصور الشبكة تخزين مؤقت خاص بها ضمن مصادر الشبكة.';
 
   @override
   String get settings_mediaCache_disk_empty => 'إفراغ التخزين المؤقت';
@@ -65010,6 +65064,28 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settings_mediaCache_disk_emptyFailed =>
       'تعذر إفراغ التخزين المؤقت للصور المصغرة';
+
+  @override
+  String get settings_mediaCache_disk_partlyEmptied =>
+      'بعض الصور المصغرة لا تزال قيد الاستخدام وتعذّر حذفها. حاول مرة أخرى لاحقًا.';
+
+  @override
+  String settings_mediaCache_inUse(String size) {
+    return 'المستخدم: $size';
+  }
+
+  @override
+  String settings_mediaCache_disk_emptiedFreed(String size) {
+    return 'تم إفراغ التخزين المؤقت للصور المصغرة وتحرير $size';
+  }
+
+  @override
+  String get settings_mediaCache_storageUsage_title =>
+      'عرض استخدام التخزين بالكامل';
+
+  @override
+  String get settings_mediaCache_storageUsage_subtitle =>
+      'الملفات الأصلية والنسخ المضغوطة وصور الشبكة وكل ما سواها على هذا الجهاز';
 
   @override
   String get media_status_transferFailed => 'فشل الرفع';
@@ -69870,6 +69946,48 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get rules_picker_appendDescription => 'إلحاق بالوصف';
+
+  @override
+  String get rules_pickerGroup_lists => 'القوائم';
+
+  @override
+  String get rules_pickerGroup_diveStats => 'الغوصة والإحصاءات';
+
+  @override
+  String get rules_pickerGroup_organization => 'التنظيم';
+
+  @override
+  String get rules_pickerGroup_waterConditions => 'المياه والظروف';
+
+  @override
+  String get rules_pickerGroup_weather => 'الطقس';
+
+  @override
+  String get rules_pickerGroup_decoComputer => 'تخفيف الضغط وحاسوب الغوص';
+
+  @override
+  String get rules_pickerGroup_rebreather => 'وضع الغوص وجهاز إعادة التنفس';
+
+  @override
+  String get rules_pickerGroup_equipment => 'المعدات';
+
+  @override
+  String get rules_pickerGroup_notes => 'الملاحظات';
+
+  @override
+  String get rules_pickerGroup_location => 'الموقع';
+
+  @override
+  String get rules_pickerGroup_site => 'موقع الغوص';
+
+  @override
+  String get rules_pickerGroup_accessSafety => 'الوصول والسلامة';
+
+  @override
+  String get rules_pickerGroup_description => 'الوصف';
+
+  @override
+  String get rules_picker_noMatch => 'لا يوجد إجراء مطابق';
 
   @override
   String get rules_actionEditor_value => 'القيمة';
@@ -78156,6 +78274,23 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get lakeMap_action_sites => 'الانتقال إلى موقع غوص';
+
+  @override
+  String get lakeMap_sources_title => 'مصادر البيانات';
+
+  @override
+  String get lakeMap_sources_show => 'يعرض مصادر البيانات';
+
+  @override
+  String lakeMap_sources_licence(String licence) {
+    return 'الترخيص: $licence';
+  }
+
+  @override
+  String get lakeMap_sources_dataset => 'مجموعة البيانات';
+
+  @override
+  String get lakeMap_sources_linkFailed => 'تعذّر فتح الرابط.';
 
   @override
   String get buddies_list_groupBy_none => 'بلا';

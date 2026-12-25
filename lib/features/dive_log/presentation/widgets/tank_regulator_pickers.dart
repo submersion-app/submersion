@@ -4,6 +4,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
+import 'package:submersion/features/equipment/presentation/providers/not_owned_gear_provider.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_enum_display.dart';
 import 'package:submersion/features/equipment/presentation/utils/equipment_row_labels_of.dart';
 import 'package:submersion/features/equipment/presentation/widgets/equipment_dropdown_label.dart';
@@ -71,15 +72,25 @@ class _TankRegulatorPickersState extends ConsumerState<TankRegulatorPickers> {
         (ref.watch(leftKitEquipmentProvider).value ?? const <EquipmentItem>[])
             .where((e) => e.type == EquipmentType.regulator)
             .toList();
+    // Rented and borrowed ones not kept with the diver's own, after it
+    // (#3326). They are added through the dive's gear picker, not here.
+    final rentals = [
+      for (final gear
+          in ref.watch(notOwnedGearProvider(null)).value ??
+              const <NotOwnedGear>[])
+        if (gear.item.type == EquipmentType.regulator) gear.item,
+    ];
     // Retired and sold regulators only on request (#3210), except one this
     // tank already uses, so a dive breathing from a regulator since retired
     // never reads "None".
     final all = [
       ...regs,
+      ...rentals,
       for (final r in leftKit)
         if (_showLeftKit || ids.contains(r.id)) r,
     ];
-    final offerShowLeftKit = all.length < regs.length + leftKit.length;
+    final offerShowLeftKit =
+        all.length < regs.length + rentals.length + leftKit.length;
     // Labelled as one list, so regulators sharing a name show their ID and,
     // if that is not enough, the next detail that differs (#1549, #3191).
     final labels = equipmentRowLabelsOf(context, ref, all);
@@ -88,7 +99,7 @@ class _TankRegulatorPickersState extends ConsumerState<TankRegulatorPickers> {
     final canAdd =
         ids.isNotEmpty &&
         !_adding &&
-        [...regs, ...leftKit].any((r) => !ids.contains(r.id));
+        [...regs, ...rentals, ...leftKit].any((r) => !ids.contains(r.id));
 
     Widget picker(int index) {
       final value = index < ids.length ? ids[index] : null;
@@ -126,7 +137,7 @@ class _TankRegulatorPickersState extends ConsumerState<TankRegulatorPickers> {
               child: EquipmentDropdownLabel(
                 item: r,
                 label: labels[r.id],
-                note: r.hasLeftKit
+                note: r.hasLeftKit || r.isRental
                     ? r.effectiveStatus.localizedName(context.l10n)
                     : null,
               ),
