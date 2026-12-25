@@ -6,7 +6,6 @@ import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
-import 'package:submersion/features/gas_calculators/domain/blending/top_up.dart';
 import 'package:submersion/features/gas_calculators/presentation/info/calculator_info.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/fill_calculators_providers.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/gas_blender_providers.dart';
@@ -14,9 +13,7 @@ import 'package:submersion/features/gas_calculators/presentation/widgets/blender
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_field_parsing.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_formatting.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_mix_row.dart';
-import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_number_field.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_section_title.dart';
-import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_step_table.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_calculator_frame.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_cylinder_card.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_notices.dart';
@@ -25,7 +22,7 @@ import 'package:submersion/features/settings/presentation/providers/settings_pro
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 
-/// Partial-pressure nitrox: oxygen first, then the top-up gas.
+/// Partial-pressure nitrox: oxygen first, then air.
 class NitroxFillCalculator extends StatelessWidget {
   const NitroxFillCalculator({super.key});
 
@@ -44,7 +41,6 @@ class _NitroxFillForm extends ConsumerStatefulWidget {
 class _NitroxFillFormState extends ConsumerState<_NitroxFillForm> {
   late final TextEditingController _targetPressure;
   late final TextEditingController _targetO2;
-  late final TextEditingController _topUpO2;
 
   @override
   void initState() {
@@ -60,14 +56,12 @@ class _NitroxFillFormState extends ConsumerState<_NitroxFillForm> {
     _targetO2 = TextEditingController(
       text: formatDecimalForInput(fill.targetO2),
     );
-    _topUpO2 = TextEditingController(text: formatDecimalForInput(fill.topUpO2));
   }
 
   @override
   void dispose() {
     _targetPressure.dispose();
     _targetO2.dispose();
-    _topUpO2.dispose();
     super.dispose();
   }
 
@@ -84,7 +78,7 @@ class _NitroxFillFormState extends ConsumerState<_NitroxFillForm> {
     return FillCalculatorLayout(
       children: [
         FillCylinderCard(
-          title: l10n.gasCalculators_blender_startCylinder,
+          title: l10n.gasBlender_start,
           value: fill.start,
           showHelium: false,
           onChanged: (start) => _update((f) => f.copyWith(start: start)),
@@ -98,7 +92,7 @@ class _NitroxFillFormState extends ConsumerState<_NitroxFillForm> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                BlenderSectionTitle(l10n.gasCalculators_blender_targetFill),
+                BlenderSectionTitle(l10n.gasBlender_end),
                 BlenderMixRow(
                   pressureSymbol: units.pressureSymbol,
                   pressureMaxIntDigits: fillPressureDigits(
@@ -121,17 +115,6 @@ class _NitroxFillFormState extends ConsumerState<_NitroxFillForm> {
                     ),
                   ),
                 ),
-                const SizedBox(height: Spacing.s12),
-                BlenderNumberField(
-                  controller: _topUpO2,
-                  label:
-                      '${l10n.gasBlender_topUpGas}: '
-                      '${l10n.gasCalculators_blender_o2} (%)',
-                  onChanged: (text) => _update(
-                    (f) =>
-                        f.copyWith(topUpO2: mixPercentOrKeep(text, f.topUpO2)),
-                  ),
-                ),
               ],
             ),
           ),
@@ -152,14 +135,12 @@ class _NitroxFillFormState extends ConsumerState<_NitroxFillForm> {
     if (result == null) {
       return [
         BlenderErrorCard(
-          text: isPureNitrogen(GasMix(o2: fill.topUpO2))
-              ? l10n.gasBlender_error_topUpGasNitrogen
-              : blendErrorText(
-                  l10n,
-                  units,
-                  outcome.error!,
-                  drainToBar: outcome.drainToBar,
-                ),
+          text: blendErrorText(
+            l10n,
+            units,
+            outcome.error!,
+            drainToBar: outcome.drainToBar,
+          ),
         ),
       ];
     }
@@ -170,16 +151,35 @@ class _NitroxFillFormState extends ConsumerState<_NitroxFillForm> {
     final decimals = pressureDecimalsFor(units.settings.pressureUnit);
     final settledTemp = ref.watch(blenderSettledTempProvider);
     final color = Theme.of(context).colorScheme.onPrimaryContainer;
+    String pressure(double bar) =>
+        units.formatPressure(bar, decimals: decimals);
+    final fills = [
+      for (final step in result.steps)
+        if (step.fillGas != null) step,
+    ];
+    // Oxygen is bank 0 and air bank 1, see [nitroxFillResultProvider].
+    double added(int bank) => [
+      for (final step in fills)
+        if (step.fillGasIndex == bank) step.addedBar,
+    ].fold(0.0, (sum, bar) => sum + bar);
 
     return [
       FillResultCard(
-        title: l10n.gasCalculators_blender_procedure,
+        title: l10n.gasBlender_result,
+        rows: [
+          (l10n.gasBlender_addOxygen, pressure(added(0))),
+          (l10n.gasBlender_addAir, pressure(added(1))),
+        ],
         children: [
-          BlenderStepTable(
-            steps: result.steps,
-            units: units,
-            decimals: decimals,
-          ),
+          // Only the gases that are needed, in the order they go in.
+          for (final (index, step) in fills.indexed)
+            Text(
+              '${index + 1}. '
+              '${l10n.gasBlender_fillStep(formatPreciseGasName(context, step.fillGas!), pressure(step.pressureBar))}',
+              style: Theme.of(
+                context,
+              ).textTheme.bodyMedium?.copyWith(color: color),
+            ),
           if (ref.watch(blenderFillTempProvider) != settledTemp)
             Padding(
               padding: const EdgeInsets.only(top: Spacing.s8),

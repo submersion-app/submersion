@@ -68871,10 +68871,27 @@ class AppLocalizationsZh extends AppLocalizations {
   String get navShortcut_short_nitrox => '高氧';
 
   @override
+  String get gasBlender_start => '起始';
+
+  @override
+  String get gasBlender_end => '终止';
+
+  @override
+  String get gasBlender_addOxygen => '加入氧气';
+
+  @override
+  String get gasBlender_addAir => '加入空气';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas充至 $pressure';
+  }
+
+  @override
   String get gasBlender_nitrox_title => '高氧配气器';
 
   @override
-  String get gasBlender_nitrox_desc => '达到目标高氧所需的氧气和补充气';
+  String get gasBlender_nitrox_desc => '达到目标高氧所需的氧气和空气';
 
   @override
   String get gasBlender_topUp_title => '补气';
@@ -68960,14 +68977,14 @@ class AppLocalizationsZh extends AppLocalizations {
       '补充气既不含氧气也不含氦气，即为纯氮气。请检查其混合比。';
 
   @override
-  String get gasBlender_info_nitrox_summary => '分压法配制高氧：先加入多少氧气，再用补充气充到什么压力。';
+  String get gasBlender_info_nitrox_summary => '分压法配制高氧：先加入多少氧气，再加入多少空气。';
 
   @override
   String get gasBlender_info_nitrox_background => '气体模型和温度与三混气配气器相同，在其设置中更改。';
 
   @override
   String get gasBlender_info_nitrox_howToUse =>
-      '输入气瓶中已有的气体、所需的高氧和补充气（空气或现成的高氧）。每次混气的最后一步都是分析最终混合气。';
+      '输入起始和终止时的压力与氧含量。结果显示需要加入多少氧气和多少空气。每次混气的最后一步都是分析最终混合气。';
 
   @override
   String get gasBlender_info_topUp_summary => '用一种气体补气后瓶内的混合气，例如在剩余的三混气上补空气。';

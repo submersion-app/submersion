@@ -73434,11 +73434,27 @@ class AppLocalizationsPt extends AppLocalizations {
   String get navShortcut_short_nitrox => 'Nitrox';
 
   @override
+  String get gasBlender_start => 'Início';
+
+  @override
+  String get gasBlender_end => 'Fim';
+
+  @override
+  String get gasBlender_addOxygen => 'Adicionar oxigénio';
+
+  @override
+  String get gasBlender_addAir => 'Adicionar ar';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas até $pressure';
+  }
+
+  @override
   String get gasBlender_nitrox_title => 'Misturador de nitrox';
 
   @override
-  String get gasBlender_nitrox_desc =>
-      'Oxigénio e gás de complemento para um nitrox alvo';
+  String get gasBlender_nitrox_desc => 'Oxigénio e ar para um nitrox alvo';
 
   @override
   String get gasBlender_topUp_title => 'Complemento';
@@ -73530,7 +73546,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_summary =>
-      'Nitrox por pressões parciais: quanto oxigénio adicionar primeiro e até que pressão completar com o gás de complemento.';
+      'Nitrox por pressões parciais: quanto oxigénio adicionar primeiro e quanto ar depois.';
 
   @override
   String get gasBlender_info_nitrox_background =>
@@ -73538,7 +73554,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_howToUse =>
-      'Introduza o que já está no cilindro, o nitrox pretendido e o gás de complemento, ar ou um nitrox já pronto. O último passo de cada mistura é analisar a mistura final.';
+      'Introduza a pressão e o teor de oxigénio no início e no fim. O resultado indica quanto oxigénio e quanto ar adicionar. O último passo de cada mistura é analisar a mistura final.';
 
   @override
   String get gasBlender_info_topUp_summary =>
@@ -73546,7 +73562,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get gasBlender_info_topUp_howToUse =>
-      'Introduza o que está no cilindro, o gás de complemento e a pressão final. Analise a mistura final.';
+      'Introduza o que está no cilindro, o gás de complemento e a pressão final. No fim, é preciso analisar a mistura.';
 
   @override
   String get gasBlender_info_transfill_summary =>

@@ -73023,11 +73023,27 @@ class AppLocalizationsNl extends AppLocalizations {
   String get navShortcut_short_nitrox => 'Nitrox';
 
   @override
+  String get gasBlender_start => 'Start';
+
+  @override
+  String get gasBlender_end => 'Einde';
+
+  @override
+  String get gasBlender_addOxygen => 'Zuurstof toevoegen';
+
+  @override
+  String get gasBlender_addAir => 'Lucht toevoegen';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas tot $pressure';
+  }
+
+  @override
   String get gasBlender_nitrox_title => 'Nitrox-menger';
 
   @override
-  String get gasBlender_nitrox_desc =>
-      'Zuurstof en aanvulgas voor een doelnitrox';
+  String get gasBlender_nitrox_desc => 'Zuurstof en lucht voor een doelnitrox';
 
   @override
   String get gasBlender_topUp_title => 'Aanvullen';
@@ -73119,7 +73135,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_summary =>
-      'Nitrox via partiële drukken: hoeveel zuurstof er eerst in gaat en tot welke druk je met het aanvulgas vult.';
+      'Nitrox via partiële drukken: hoeveel zuurstof er eerst in gaat en hoeveel lucht daarna.';
 
   @override
   String get gasBlender_info_nitrox_background =>
@@ -73127,7 +73143,7 @@ class AppLocalizationsNl extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_howToUse =>
-      'Vul in wat al in de fles zit, de gewenste nitrox en het aanvulgas, lucht of kant-en-klare nitrox. De laatste stap van elke menging is het analyseren van het eindmengsel.';
+      'Vul druk en zuurstofgehalte in aan het begin en aan het einde. Het resultaat is hoeveel zuurstof en hoeveel lucht je toevoegt. De laatste stap van elke menging is het analyseren van het eindmengsel.';
 
   @override
   String get gasBlender_info_topUp_summary =>

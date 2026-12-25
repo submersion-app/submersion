@@ -71969,10 +71969,27 @@ class AppLocalizationsHe extends AppLocalizations {
   String get navShortcut_short_nitrox => 'ניטרוקס';
 
   @override
+  String get gasBlender_start => 'התחלה';
+
+  @override
+  String get gasBlender_end => 'סוף';
+
+  @override
+  String get gasBlender_addOxygen => 'הוספת חמצן';
+
+  @override
+  String get gasBlender_addAir => 'הוספת אוויר';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas עד $pressure';
+  }
+
+  @override
   String get gasBlender_nitrox_title => 'מערבל ניטרוקס';
 
   @override
-  String get gasBlender_nitrox_desc => 'חמצן וגז השלמה לניטרוקס היעד';
+  String get gasBlender_nitrox_desc => 'חמצן ואוויר לניטרוקס היעד';
 
   @override
   String get gasBlender_topUp_title => 'השלמה';
@@ -72062,7 +72079,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_summary =>
-      'ניטרוקס בלחצים חלקיים: כמה חמצן להוסיף תחילה, ועד איזה לחץ למלא בגז ההשלמה.';
+      'ניטרוקס בלחצים חלקיים: כמה חמצן להוסיף תחילה, וכמה אוויר אחריו.';
 
   @override
   String get gasBlender_info_nitrox_background =>
@@ -72070,7 +72087,7 @@ class AppLocalizationsHe extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_howToUse =>
-      'הזינו מה כבר נמצא בבלון, את הניטרוקס הרצוי ואת גז ההשלמה, אוויר או ניטרוקס מוכן. השלב האחרון בכל ערבול הוא ניתוח התערובת המוגמרת.';
+      'הזינו את הלחץ ואת תכולת החמצן בהתחלה ובסוף. התוצאה מראה כמה חמצן וכמה אוויר להוסיף. השלב האחרון בכל ערבול הוא ניתוח התערובת המוגמרת.';
 
   @override
   String get gasBlender_info_topUp_summary =>

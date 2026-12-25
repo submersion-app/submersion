@@ -72359,11 +72359,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get navShortcut_short_nitrox => 'Nitrox';
 
   @override
+  String get gasBlender_start => 'Start';
+
+  @override
+  String get gasBlender_end => 'End';
+
+  @override
+  String get gasBlender_addOxygen => 'Add oxygen';
+
+  @override
+  String get gasBlender_addAir => 'Add air';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas up to $pressure';
+  }
+
+  @override
   String get gasBlender_nitrox_title => 'Nitrox blender';
 
   @override
-  String get gasBlender_nitrox_desc =>
-      'Oxygen and top-up gas for a target nitrox';
+  String get gasBlender_nitrox_desc => 'Oxygen and air for a target nitrox';
 
   @override
   String get gasBlender_topUp_title => 'Top-up';
@@ -72454,7 +72470,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_summary =>
-      'Nitrox by partial pressure: how much oxygen to add first, and where to stop with the top-up gas.';
+      'Nitrox by partial pressure: how much oxygen to add first, and how much air after that.';
 
   @override
   String get gasBlender_info_nitrox_background =>
@@ -72462,7 +72478,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_howToUse =>
-      'Enter what is already in the cylinder, the nitrox you want and the gas you top up with, air or a ready-made nitrox. The last step of every blend is analyzing the finished mix.';
+      'Enter pressure and oxygen content at the start and at the end. The result is how much oxygen and how much air to add. The last step of every blend is analyzing the finished mix.';
 
   @override
   String get gasBlender_info_topUp_summary =>

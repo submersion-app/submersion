@@ -70405,10 +70405,27 @@ class AppLocalizationsJa extends AppLocalizations {
   String get navShortcut_short_nitrox => 'ナイトロックス';
 
   @override
+  String get gasBlender_start => '開始';
+
+  @override
+  String get gasBlender_end => '終了';
+
+  @override
+  String get gasBlender_addOxygen => '酸素を追加';
+
+  @override
+  String get gasBlender_addAir => '空気を追加';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gasを$pressureまで';
+  }
+
+  @override
   String get gasBlender_nitrox_title => 'ナイトロックスブレンダー';
 
   @override
-  String get gasBlender_nitrox_desc => '目標のナイトロックスに必要な酸素と補充ガス';
+  String get gasBlender_nitrox_desc => '目標のナイトロックスに必要な酸素と空気';
 
   @override
   String get gasBlender_topUp_title => 'トップアップ';
@@ -70497,7 +70514,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_summary =>
-      '分圧法によるナイトロックスで、最初に加える酸素の量と、補充ガスをどの圧力まで入れるかを示します。';
+      '分圧法によるナイトロックスで、最初に加える酸素の量と、その後に加える空気の量を示します。';
 
   @override
   String get gasBlender_info_nitrox_background =>
@@ -70505,7 +70522,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_howToUse =>
-      'タンクにすでに入っているガス、目標のナイトロックス、補充ガス（空気または調合済みのナイトロックス）を入力します。すべてのブレンドの最後の手順は、できあがった混合ガスの分析です。';
+      '開始時と終了時の圧力と酸素濃度を入力します。結果には、追加する酸素と空気の量が表示されます。すべてのブレンドの最後の手順は、できあがった混合ガスの分析です。';
 
   @override
   String get gasBlender_info_topUp_summary =>

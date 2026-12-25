@@ -79,7 +79,14 @@ void main() {
       tester,
     ) async {
       await pump(tester, const NitroxFillCalculator());
-      expect(find.textContaining('27.8'), findsWidgets);
+      expect(find.text('Start'), findsOneWidget);
+      expect(find.text('End'), findsOneWidget);
+      expect(find.text('Add oxygen'), findsOneWidget);
+      expect(find.text('27.8 bar'), findsOneWidget);
+      expect(find.text('Add air'), findsOneWidget);
+      expect(find.text('172.2 bar'), findsOneWidget);
+      expect(find.text('1. O₂ up to 27.8 bar'), findsOneWidget);
+      expect(find.text('2. Air up to 200.0 bar'), findsOneWidget);
       expect(find.textContaining('MOD at ppO₂ 1.40: 33.7m'), findsOneWidget);
       expect(find.textContaining('100% O₂ goes into'), findsOneWidget);
       expect(find.text(analyse), findsOneWidget);
@@ -117,15 +124,23 @@ void main() {
       expect(find.textContaining('Drain to'), findsNothing);
     });
 
-    testWidgets('refuses pure nitrogen as the top-up gas', (tester) async {
+    testWidgets('lists only the gases that are needed', (tester) async {
       await pump(tester, const NitroxFillCalculator());
-      await tester.enterText(field('Top-up gas: O₂ (%)'), '0');
+      await tester.enterText(field('O₂ (%)', 1), '21');
       await tester.pump();
-      expect(
-        find.textContaining('top-up gas has neither oxygen'),
-        findsOneWidget,
-      );
-      expect(find.text('Fill procedure'), findsNothing);
+      expect(find.text('0.0 bar'), findsOneWidget);
+      expect(find.text('1. Air up to 200.0 bar'), findsOneWidget);
+      expect(find.textContaining('2. '), findsNothing);
+    });
+
+    testWidgets('adds to what is left in the cylinder', (tester) async {
+      await pump(tester, const NitroxFillCalculator());
+      await tester.enterText(field('Pressure (bar)'), '50');
+      await tester.pump();
+      // 200 x 0.32 = 50 x 0.21 + x + (150 - x) x 0.21
+      expect(find.text('27.8 bar'), findsOneWidget);
+      expect(find.text('122.2 bar'), findsOneWidget);
+      expect(find.text('1. O₂ up to 77.8 bar'), findsOneWidget);
     });
 
     testWidgets('refuses a cylinder last filled with trimix, until it is '

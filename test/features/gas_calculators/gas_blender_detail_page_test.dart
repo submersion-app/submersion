@@ -61,13 +61,16 @@ void main() {
   });
 
   for (final MapEntry(key: id, value: type) in widgetForId.entries) {
-    testWidgets('$id has its title, the settings gear and one info sheet', (
+    testWidgets('$id has its title, its actions and one info sheet', (
       tester,
     ) async {
       await pump(tester, GasBlenderDetailPage(toolId: id));
       expect(find.byType(type), findsOneWidget);
       expect(find.byType(AppBar), findsOneWidget);
-      expect(find.byKey(const Key('blender-settings')), findsOneWidget);
+      expect(
+        find.byKey(const Key('blender-settings')),
+        id == 'nitrox' ? findsNothing : findsOneWidget,
+      );
 
       await pump(tester, GasBlenderDetailPage(toolId: id, embedded: true));
       expect(find.byType(type), findsOneWidget);

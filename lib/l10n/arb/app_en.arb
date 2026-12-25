@@ -42739,8 +42739,24 @@
   },
   "planning_card_gasBlender_subtitle": "Mixing, topping up and transfilling cylinders",
   "navShortcut_short_nitrox": "Nitrox",
+  "gasBlender_start": "Start",
+  "gasBlender_end": "End",
+  "gasBlender_addOxygen": "Add oxygen",
+  "gasBlender_addAir": "Add air",
+  "gasBlender_fillStep": "{gas} up to {pressure}",
+  "@gasBlender_fillStep": {
+    "description": "A numbered step of the nitrox blender: which gas goes in, and the gauge reading to stop at.",
+    "placeholders": {
+      "gas": {
+        "type": "String"
+      },
+      "pressure": {
+        "type": "String"
+      }
+    }
+  },
   "gasBlender_nitrox_title": "Nitrox blender",
-  "gasBlender_nitrox_desc": "Oxygen and top-up gas for a target nitrox",
+  "gasBlender_nitrox_desc": "Oxygen and air for a target nitrox",
   "gasBlender_topUp_title": "Top-up",
   "gasBlender_topUp_desc": "The mix after topping up a cylinder",
   "gasBlender_transfill_title": "Transfill",
@@ -42831,9 +42847,9 @@
     }
   },
   "gasBlender_error_topUpGasNitrogen": "The top-up gas has neither oxygen nor helium, which would be pure nitrogen. Check its mix.",
-  "gasBlender_info_nitrox_summary": "Nitrox by partial pressure: how much oxygen to add first, and where to stop with the top-up gas.",
+  "gasBlender_info_nitrox_summary": "Nitrox by partial pressure: how much oxygen to add first, and how much air after that.",
   "gasBlender_info_nitrox_background": "The gas model and the temperatures are the Trimix blender's own, set in the Trimix Mixer settings.",
-  "gasBlender_info_nitrox_howToUse": "Enter what is already in the cylinder, the nitrox you want and the gas you top up with, air or a ready-made nitrox. The last step of every blend is analyzing the finished mix.",
+  "gasBlender_info_nitrox_howToUse": "Enter pressure and oxygen content at the start and at the end. The result is how much oxygen and how much air to add. The last step of every blend is analyzing the finished mix.",
   "gasBlender_info_topUp_summary": "Which mix is in the cylinder after topping it up with one gas, such as air on leftover trimix.",
   "gasBlender_info_topUp_howToUse": "Enter what is in the cylinder, the gas you top up with and the pressure you fill to. Analyze the finished mix.",
   "gasBlender_info_transfill_summary": "What both cylinders read, and which mix is in the receiving one, after gas has flowed over from a storage cylinder.",

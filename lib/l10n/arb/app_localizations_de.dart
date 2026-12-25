@@ -73313,11 +73313,28 @@ class AppLocalizationsDe extends AppLocalizations {
   String get navShortcut_short_nitrox => 'Nitrox';
 
   @override
+  String get gasBlender_start => 'Start';
+
+  @override
+  String get gasBlender_end => 'Ende';
+
+  @override
+  String get gasBlender_addOxygen => 'Sauerstoff hinzufügen';
+
+  @override
+  String get gasBlender_addAir => 'Luft hinzufügen';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas bis $pressure';
+  }
+
+  @override
   String get gasBlender_nitrox_title => 'Nitrox-Mischer';
 
   @override
   String get gasBlender_nitrox_desc =>
-      'Sauerstoff und Topup-Gas für ein Nitrox-Zielgemisch';
+      'Sauerstoff und Luft für ein Nitrox-Zielgemisch';
 
   @override
   String get gasBlender_topUp_title => 'Auffüllen';
@@ -73409,7 +73426,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_summary =>
-      'Nitrox nach der Partialdruckmethode: wie viel Sauerstoff zuerst hinzukommt und bis zu welchem Druck das Topup-Gas folgt.';
+      'Nitrox nach der Partialdruckmethode: wie viel Sauerstoff zuerst hinzukommt und wie viel Luft danach.';
 
   @override
   String get gasBlender_info_nitrox_background =>
@@ -73417,7 +73434,7 @@ class AppLocalizationsDe extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_howToUse =>
-      'Eingeben, was bereits in der Flasche ist, das gewünschte Nitrox und das Topup-Gas, Luft oder ein fertiges Nitrox. Der letzte Schritt jeder Mischung ist die Analyse des fertigen Gemischs.';
+      'Druck und Sauerstoffgehalt am Start und am Ende eingeben. Das Ergebnis zeigt, wie viel Sauerstoff und wie viel Luft hinzukommen. Der letzte Schritt jeder Mischung ist die Analyse des fertigen Gemischs.';
 
   @override
   String get gasBlender_info_topUp_summary =>

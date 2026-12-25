@@ -44,9 +44,10 @@ class GasBlenderDetailPage extends StatelessWidget {
             );
     }
 
-    // On every calculator: the gas model and the temperatures set there apply
-    // to all of them.
-    const actions = [BlenderSettingsAction()];
+    // The gas model and the temperatures set there apply to every calculator.
+    // The nitrox blender goes without: the rest of that page, fill gases and
+    // prices, has nothing to do with it.
+    final actions = [if (toolId != 'nitrox') const BlenderSettingsAction()];
     if (embedded) {
       return PlanningToolPane(
         title: tool.title,

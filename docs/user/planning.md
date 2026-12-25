@@ -497,7 +497,7 @@ Four calculators for filling cylinders.
 | Calculator | What it does |
 |------------|--------------|
 | **Trimix blender** | The fill procedure for a trimix blend, with billing and a record of past fills |
-| **Nitrox blender** | How much oxygen to add first and where to stop with the top-up gas (air or a ready-made nitrox) to reach a nitrox, with the MOD of the result. When the cylinder already holds too much, it says how far to drain it. |
+| **Nitrox blender** | Enter pressure and oxygen content at the start and at the end. It shows how much oxygen and how much air to add, and the MOD of the result. When the cylinder already holds too much, it says how far to drain it. |
 | **Top-up** | Which mix you get when you top up a part-filled cylinder with one gas, such as air on leftover trimix |
 | **Transfill** | What both cylinders read, and which mix is in the receiving one, after gas flows over from a storage cylinder. Nitrox and trimix work in both. **Equalize** lets the pressures meet; **Raise pressure by** stops after a fixed increase. **Carry over storage pressure** sets up the next cylinder. |
 
@@ -510,7 +510,7 @@ mix that is not breathable at the surface, and gas rich enough in oxygen that
 the cylinder must be oxygen clean. These notes never stop you from calculating.
 
 All four use the gas model and the temperatures from **Settings > Manage >
-Trimix Mixer**, which the gear at the top opens. Transfill results are for
+Trimix Mixer**, which the gear at the top opens (not in the Nitrox blender). Transfill results are for
 cylinders that have settled at the settled temperature: right after filling, the
 receiving cylinder is warm and reads higher.
 

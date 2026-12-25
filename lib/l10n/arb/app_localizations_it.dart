@@ -73476,11 +73476,28 @@ class AppLocalizationsIt extends AppLocalizations {
   String get navShortcut_short_nitrox => 'Nitrox';
 
   @override
+  String get gasBlender_start => 'Inizio';
+
+  @override
+  String get gasBlender_end => 'Fine';
+
+  @override
+  String get gasBlender_addOxygen => 'Aggiungi ossigeno';
+
+  @override
+  String get gasBlender_addAir => 'Aggiungi aria';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas fino a $pressure';
+  }
+
+  @override
   String get gasBlender_nitrox_title => 'Miscelatore nitrox';
 
   @override
   String get gasBlender_nitrox_desc =>
-      'Ossigeno e gas di rabbocco per un nitrox obiettivo';
+      'Ossigeno e aria per un nitrox obiettivo';
 
   @override
   String get gasBlender_topUp_title => 'Rabbocco';
@@ -73572,7 +73589,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_summary =>
-      'Nitrox a pressioni parziali: quanto ossigeno aggiungere prima e fino a che pressione completare con il gas di rabbocco.';
+      'Nitrox a pressioni parziali: quanto ossigeno aggiungere prima e quanta aria dopo.';
 
   @override
   String get gasBlender_info_nitrox_background =>
@@ -73580,7 +73597,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_howToUse =>
-      'Inserisci ciò che è già nella bombola, il nitrox desiderato e il gas di rabbocco, aria o un nitrox già pronto. L\'ultimo passo di ogni miscelazione è analizzare la miscela finita.';
+      'Inserisci la pressione e il contenuto di ossigeno all\'inizio e alla fine. Il risultato indica quanto ossigeno e quanta aria aggiungere. L\'ultimo passo di ogni miscelazione è analizzare la miscela finita.';
 
   @override
   String get gasBlender_info_topUp_summary =>

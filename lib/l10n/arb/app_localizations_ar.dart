@@ -74683,11 +74683,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get navShortcut_short_nitrox => 'نيتروكس';
 
   @override
+  String get gasBlender_start => 'البداية';
+
+  @override
+  String get gasBlender_end => 'النهاية';
+
+  @override
+  String get gasBlender_addOxygen => 'إضافة الأكسجين';
+
+  @override
+  String get gasBlender_addAir => 'إضافة الهواء';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas حتى $pressure';
+  }
+
+  @override
   String get gasBlender_nitrox_title => 'خلاط نيتروكس';
 
   @override
-  String get gasBlender_nitrox_desc =>
-      'الأكسجين وغاز التعبئة الإضافية للنيتروكس المستهدف';
+  String get gasBlender_nitrox_desc => 'الأكسجين والهواء للنيتروكس المستهدف';
 
   @override
   String get gasBlender_topUp_title => 'تعبئة إضافية';
@@ -74777,7 +74793,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_summary =>
-      'نيتروكس بالضغط الجزئي: كمية الأكسجين التي تُضاف أولًا، والضغط الذي تتوقف عنده بغاز التعبئة الإضافية.';
+      'نيتروكس بالضغط الجزئي: كمية الأكسجين التي تُضاف أولًا، ثم كمية الهواء.';
 
   @override
   String get gasBlender_info_nitrox_background =>
@@ -74785,7 +74801,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_howToUse =>
-      'أدخل ما في الأسطوانة حاليًا والنيتروكس المطلوب وغاز التعبئة الإضافية، هواء أو نيتروكس جاهز. الخطوة الأخيرة في كل مزج هي تحليل الخليط النهائي.';
+      'أدخل الضغط ونسبة الأكسجين في البداية وفي النهاية. تُظهر النتيجة كمية الأكسجين وكمية الهواء المطلوب إضافتهما. الخطوة الأخيرة في كل مزج هي تحليل الخليط النهائي.';
 
   @override
   String get gasBlender_info_topUp_summary =>

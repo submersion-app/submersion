@@ -73608,11 +73608,27 @@ class AppLocalizationsFr extends AppLocalizations {
   String get navShortcut_short_nitrox => 'Nitrox';
 
   @override
+  String get gasBlender_start => 'Début';
+
+  @override
+  String get gasBlender_end => 'Fin';
+
+  @override
+  String get gasBlender_addOxygen => 'Ajouter de l\'oxygène';
+
+  @override
+  String get gasBlender_addAir => 'Ajouter de l\'air';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas jusqu\'à $pressure';
+  }
+
+  @override
   String get gasBlender_nitrox_title => 'Mélangeur nitrox';
 
   @override
-  String get gasBlender_nitrox_desc =>
-      'Oxygène et gaz d\'appoint pour un nitrox cible';
+  String get gasBlender_nitrox_desc => 'Oxygène et air pour un nitrox cible';
 
   @override
   String get gasBlender_topUp_title => 'Appoint';
@@ -73703,7 +73719,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_summary =>
-      'Nitrox par pressions partielles : la quantité d\'oxygène à ajouter d\'abord, puis la pression à atteindre avec le gaz d\'appoint.';
+      'Nitrox par pressions partielles : la quantité d\'oxygène à ajouter d\'abord, puis la quantité d\'air.';
 
   @override
   String get gasBlender_info_nitrox_background =>
@@ -73711,7 +73727,7 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_howToUse =>
-      'Saisissez ce qui est déjà dans le bloc, le nitrox souhaité et le gaz d\'appoint, air ou nitrox prêt à l\'emploi. La dernière étape de tout mélange est l\'analyse du mélange obtenu.';
+      'Saisissez la pression et la teneur en oxygène au début et à la fin. Le résultat indique la quantité d\'oxygène et la quantité d\'air à ajouter. La dernière étape de tout mélange est l\'analyse du mélange obtenu.';
 
   @override
   String get gasBlender_info_topUp_summary =>

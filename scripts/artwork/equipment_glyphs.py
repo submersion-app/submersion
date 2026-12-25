@@ -831,6 +831,57 @@ add(
     _surface_supply(),
 )
 
+# Nitrox (#6157): what tells a nitrox cylinder apart is the wide band round it
+# that names the gas. Colour is not available to a glyph, so the band is set
+# off by a gap above and below and carries an N. "EAN" closes up at 24 px. The
+# cylinder is cut into three solids, because a gap as wide as the cylinder
+# would leave hairlines at its edges. Appended last: code points are assigned
+# in declaration order.
+def _between(pts, top, bottom):
+    """The part of a convex outline between two horizontal lines."""
+    for limit, sign in ((top, 1), (bottom, -1)):
+        out = []
+        for (x1, y1), (x2, y2) in zip(pts, pts[1:] + pts[:1]):
+            in1, in2 = sign * (y1 - limit) >= 0, sign * (y2 - limit) >= 0
+            if in1:
+                out.append((x1, y1))
+            if in1 != in2:
+                t = (limit - y1) / (y2 - y1)
+                out.append((x1 + t * (x2 - x1), limit))
+        pts = out
+    return pts
+
+
+def _nitrox():
+    x, y, w, h = 5.0, 5.6, 14.0, 18.4
+    band_top, band_bottom, gap = 11.4, 20.6, 1.1
+    left, right, top, bottom = 8.2, 15.8, 12.8, 19.2
+    stem, slant = 2.0, 2.6
+    body = list(_cylinder_pts(x, y, w, h))
+    return g(
+        _polys(_valve_pts(x + w / 2, y, 1.0, -1)),
+        poly(_between(body, y, band_top - gap)),       # shoulder
+        poly(_between(body, band_top, band_bottom)),   # band
+        poly(_between(body, band_bottom + gap, y + h)),  # foot
+        poly(
+            [
+                (left, bottom), (left, top), (left + stem, top),
+                (right - stem, bottom - slant), (right - stem, top),
+                (right, top), (right, bottom), (right - stem, bottom),
+                (left + stem, top + slant), (left + stem, bottom),
+            ],
+            solid=False,
+        ),
+    )
+
+
+add(
+    "nitrox",
+    "Nitrox",
+    "An upright cylinder with a wide contents band that carries an N.",
+    _nitrox(),
+)
+
 # Private Use Area code points, assigned in declaration order and never
 # renumbered: they are baked into the committed font and into
 # lib/core/icons/submersion_icons.dart.

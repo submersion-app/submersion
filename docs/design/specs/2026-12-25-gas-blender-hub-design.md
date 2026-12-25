@@ -18,7 +18,7 @@ A Planning card "Gas blender" beside "Gas Calculators", with four calculators:
 | id | Calculator | Answers |
 | --- | --- | --- |
 | `trimix` | Trimix blender (moved, unchanged) | Fill procedure, billing, invoices |
-| `nitrox` | Nitrox blender | Oxygen first, then top-up gas; MOD; drain hint |
+| `nitrox` | Nitrox blender | From a start and an end state: how much oxygen, then how much air; MOD; drain hint |
 | `top-up` | Top-up | The mix after adding one gas up to a pressure |
 | `transfill` | Transfill | End pressures and mix after gas flows over |
 
@@ -26,7 +26,12 @@ A Planning card "Gas blender" beside "Gas Calculators", with four calculators:
 
 - **One gas model for all four.** Real-gas model, fill temperature and settled
   temperature come from the Trimix Mixer settings, so the same cylinder never
-  gets two answers. The settings gear is on every calculator.
+  gets two answers. The settings gear is on every calculator but the nitrox
+  blender, which uses nothing else from that page.
+- **The nitrox blender mixes oxygen and air only.** Its form is a start and an
+  end, and the result is the two amounts. Other top-up gases belong to the
+  trimix blender. Its icon is a cylinder with a contents band, the way nitrox
+  cylinders are marked.
 - **Transfill uses the settled temperature only.** How warm the receiving
   cylinder gets depends on the fill rate, which nobody enters. The info sheet
   says that it reads higher right after filling.

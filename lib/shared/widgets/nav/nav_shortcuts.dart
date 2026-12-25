@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/core/icons/mdi_icons.dart';
 import 'package:submersion/core/router/shortcut_locations.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -263,7 +264,7 @@ final List<NavShortcut> kNavShortcuts = List.unmodifiable([
   _gasBlenderTool(
     'gas-blender-nitrox',
     'nitrox',
-    Icons.bubble_chart,
+    SubmersionIcons.nitrox,
     (l10n) => l10n.gasBlender_nitrox_title,
     navLabel: (l10n) => l10n.navShortcut_short_nitrox,
   ),

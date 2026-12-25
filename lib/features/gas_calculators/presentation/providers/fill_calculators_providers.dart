@@ -80,7 +80,6 @@ class NitroxFill {
     this.start = const FillCylinderInput(pressureBar: 0),
     this.targetPressureBar = 200,
     this.targetO2 = 32,
-    this.topUpO2 = 21,
   });
 
   /// The form shows only the O2 share. Helium from the last fill of a chosen
@@ -89,18 +88,15 @@ class NitroxFill {
   final FillCylinderInput start;
   final double targetPressureBar;
   final double targetO2;
-  final double topUpO2;
 
   NitroxFill copyWith({
     FillCylinderInput? start,
     double? targetPressureBar,
     double? targetO2,
-    double? topUpO2,
   }) => NitroxFill(
     start: start ?? this.start,
     targetPressureBar: targetPressureBar ?? this.targetPressureBar,
     targetO2: targetO2 ?? this.targetO2,
-    topUpO2: topUpO2 ?? this.topUpO2,
   );
 }
 
@@ -166,11 +162,6 @@ final fillCalculatorsEpochProvider = StateProvider<int>((ref) => 0);
 
 final nitroxFillResultProvider = Provider<BlenderOutcome>((ref) {
   final fill = ref.watch(nitroxFillProvider);
-  // [computeBlend] checks only the start mix for this; the Trimix blender's
-  // fill gases are set up once, while this one is typed on the form.
-  if (isPureNitrogen(GasMix(o2: fill.topUpO2))) {
-    return const BlenderOutcome(error: BlendError.implausibleStartMix);
-  }
   try {
     return BlenderOutcome(
       result: computeBlend(
@@ -181,7 +172,7 @@ final nitroxFillResultProvider = Provider<BlenderOutcome>((ref) {
           target: GasMix(o2: fill.targetO2),
           // Oxygen goes in first, while the pressure is low.
           fillGas1: const GasMix(o2: 100),
-          fillGas2: GasMix(o2: fill.topUpO2),
+          fillGas2: const GasMix(o2: 21),
           // Never drawn on: a helium-free target skips the helium source.
           fillGas3: const GasMix(o2: 0, he: 100),
           model: ref.watch(blenderGasModelProvider),

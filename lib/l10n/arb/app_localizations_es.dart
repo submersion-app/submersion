@@ -73504,11 +73504,27 @@ class AppLocalizationsEs extends AppLocalizations {
   String get navShortcut_short_nitrox => 'Nitrox';
 
   @override
+  String get gasBlender_start => 'Inicio';
+
+  @override
+  String get gasBlender_end => 'Fin';
+
+  @override
+  String get gasBlender_addOxygen => 'Añadir oxígeno';
+
+  @override
+  String get gasBlender_addAir => 'Añadir aire';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas hasta $pressure';
+  }
+
+  @override
   String get gasBlender_nitrox_title => 'Mezclador de nitrox';
 
   @override
-  String get gasBlender_nitrox_desc =>
-      'Oxígeno y gas de recarga para un nitrox objetivo';
+  String get gasBlender_nitrox_desc => 'Oxígeno y aire para un nitrox objetivo';
 
   @override
   String get gasBlender_topUp_title => 'Recarga';
@@ -73585,7 +73601,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String gasBlender_notice_oxygenClean(String o2) {
-    return 'En esta botella entra gas con $o2 de O₂. La botella y su grifería deben estar limpias para oxígeno, sea cual sea la mezcla final.';
+    return 'En esta botella entra gas con $o2 de O₂. La botella y su grifería deben estar limpias para oxígeno, aunque la mezcla final sea más pobre.';
   }
 
   @override
@@ -73599,7 +73615,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_summary =>
-      'Nitrox por presiones parciales: cuánto oxígeno añadir primero y hasta qué presión completar con el gas de recarga.';
+      'Nitrox por presiones parciales: cuánto oxígeno añadir primero y cuánto aire después.';
 
   @override
   String get gasBlender_info_nitrox_background =>
@@ -73607,7 +73623,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_howToUse =>
-      'Introduce lo que ya hay en la botella, el nitrox deseado y el gas de recarga, aire o un nitrox ya preparado. La última etapa de toda mezcla es analizar la mezcla terminada.';
+      'Introduce la presión y el contenido de oxígeno al inicio y al final. El resultado indica cuánto oxígeno y cuánto aire añadir. La última etapa de toda mezcla es analizar la mezcla terminada.';
 
   @override
   String get gasBlender_info_topUp_summary =>

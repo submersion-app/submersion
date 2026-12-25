@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import 'package:submersion/core/icons/submersion_icons.dart';
 import 'package:submersion/features/planning/presentation/planning_tools.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -148,7 +149,7 @@ List<PlanningTool> gasBlenderToolsOf(BuildContext context) {
     ),
     PlanningTool(
       id: 'nitrox',
-      icon: Icons.bubble_chart,
+      icon: SubmersionIcons.nitrox,
       color: colorScheme.tertiary,
       title: l10n.gasBlender_nitrox_title,
       subtitle: l10n.gasBlender_nitrox_desc,

@@ -73037,11 +73037,27 @@ class AppLocalizationsHu extends AppLocalizations {
   String get navShortcut_short_nitrox => 'Nitrox';
 
   @override
+  String get gasBlender_start => 'Kezdet';
+
+  @override
+  String get gasBlender_end => 'Vég';
+
+  @override
+  String get gasBlender_addOxygen => 'Oxigén hozzáadása';
+
+  @override
+  String get gasBlender_addAir => 'Levegő hozzáadása';
+
+  @override
+  String gasBlender_fillStep(String gas, String pressure) {
+    return '$gas eddig: $pressure';
+  }
+
+  @override
   String get gasBlender_nitrox_title => 'Nitrox keverő';
 
   @override
-  String get gasBlender_nitrox_desc =>
-      'Oxigén és feltöltő gáz a kívánt nitroxhoz';
+  String get gasBlender_nitrox_desc => 'Oxigén és levegő a kívánt nitroxhoz';
 
   @override
   String get gasBlender_topUp_title => 'Feltöltés';
@@ -73132,7 +73148,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_summary =>
-      'Nitrox parciális nyomással: mennyi oxigén kerül be először, és milyen nyomásig kell a feltöltő gázzal tölteni.';
+      'Nitrox parciális nyomással: mennyi oxigén kerül be először, és utána mennyi levegő.';
 
   @override
   String get gasBlender_info_nitrox_background =>
@@ -73140,7 +73156,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get gasBlender_info_nitrox_howToUse =>
-      'Adja meg, mi van már a palackban, a kívánt nitroxot és a feltöltő gázt, amely levegő vagy kész nitrox. Minden keverés utolsó lépése a kész keverék elemzése.';
+      'Adja meg a nyomást és az oxigéntartalmat a kezdetnél és a végnél. Az eredmény megmutatja, mennyi oxigént és mennyi levegőt kell hozzáadni. Minden keverés utolsó lépése a kész keverék elemzése.';
 
   @override
   String get gasBlender_info_topUp_summary =>

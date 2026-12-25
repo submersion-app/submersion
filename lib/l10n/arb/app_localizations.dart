@@ -114234,6 +114234,36 @@ abstract class AppLocalizations {
   /// **'Nitrox'**
   String get navShortcut_short_nitrox;
 
+  /// No description provided for @gasBlender_start.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get gasBlender_start;
+
+  /// No description provided for @gasBlender_end.
+  ///
+  /// In en, this message translates to:
+  /// **'End'**
+  String get gasBlender_end;
+
+  /// No description provided for @gasBlender_addOxygen.
+  ///
+  /// In en, this message translates to:
+  /// **'Add oxygen'**
+  String get gasBlender_addOxygen;
+
+  /// No description provided for @gasBlender_addAir.
+  ///
+  /// In en, this message translates to:
+  /// **'Add air'**
+  String get gasBlender_addAir;
+
+  /// A numbered step of the nitrox blender: which gas goes in, and the gauge reading to stop at.
+  ///
+  /// In en, this message translates to:
+  /// **'{gas} up to {pressure}'**
+  String gasBlender_fillStep(String gas, String pressure);
+
   /// No description provided for @gasBlender_nitrox_title.
   ///
   /// In en, this message translates to:
@@ -114243,7 +114273,7 @@ abstract class AppLocalizations {
   /// No description provided for @gasBlender_nitrox_desc.
   ///
   /// In en, this message translates to:
-  /// **'Oxygen and top-up gas for a target nitrox'**
+  /// **'Oxygen and air for a target nitrox'**
   String get gasBlender_nitrox_desc;
 
   /// No description provided for @gasBlender_topUp_title.
@@ -114385,7 +114415,7 @@ abstract class AppLocalizations {
   /// No description provided for @gasBlender_info_nitrox_summary.
   ///
   /// In en, this message translates to:
-  /// **'Nitrox by partial pressure: how much oxygen to add first, and where to stop with the top-up gas.'**
+  /// **'Nitrox by partial pressure: how much oxygen to add first, and how much air after that.'**
   String get gasBlender_info_nitrox_summary;
 
   /// No description provided for @gasBlender_info_nitrox_background.
@@ -114397,7 +114427,7 @@ abstract class AppLocalizations {
   /// No description provided for @gasBlender_info_nitrox_howToUse.
   ///
   /// In en, this message translates to:
-  /// **'Enter what is already in the cylinder, the nitrox you want and the gas you top up with, air or a ready-made nitrox. The last step of every blend is analyzing the finished mix.'**
+  /// **'Enter pressure and oxygen content at the start and at the end. The result is how much oxygen and how much air to add. The last step of every blend is analyzing the finished mix.'**
   String get gasBlender_info_nitrox_howToUse;
 
   /// No description provided for @gasBlender_info_topUp_summary.
