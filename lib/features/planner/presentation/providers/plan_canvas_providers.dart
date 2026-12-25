@@ -147,6 +147,10 @@ class CanvasMarker {
   /// language (issue #5744); [label] is its English name. Null on stops.
   final GasMix? gas;
 
+  /// The setpoint a setpoint-change flag names (#6017); null on every other
+  /// marker.
+  final double? setpointBar;
+
   const CanvasMarker(
     this.timeSeconds,
     this.depth,
@@ -155,6 +159,7 @@ class CanvasMarker {
     this.isGasSwitchOnly = false,
     this.minutes = 0,
     this.gas,
+    this.setpointBar,
   }) : assert(
          durationSeconds == 0 || minutes > 0,
          'A stop held for any time needs the minutes its table line prints',
@@ -183,6 +188,10 @@ class PlanCanvasSeries {
   /// Where the ascent enters the deco zone.
   final CanvasPoint? decoZoneEntry;
   final List<CanvasMarker> gasSwitches;
+
+  /// Where the CCR loop changes setpoint (#6017), flagged like [gasSwitches].
+  /// Empty off the loop and on the bailout picture.
+  final List<CanvasMarker> setpointChanges;
   final List<CanvasMarker> stopLabels;
   final double maxTimeSeconds;
   final double maxDepth;
@@ -197,6 +206,7 @@ class PlanCanvasSeries {
     this.decoZone = const [],
     this.decoZoneEntry,
     required this.gasSwitches,
+    this.setpointChanges = const [],
     required this.stopLabels,
     required this.maxTimeSeconds,
     required this.maxDepth,
@@ -506,6 +516,15 @@ PlanCanvasSeries buildCanvasSeries({
     decoZone: _decoZonePoints(outcome.decoZoneTrace),
     decoZoneEntry: _decoZoneEntryPoint(outcome.decoZoneEntry),
     gasSwitches: gasSwitches,
+    setpointChanges: [
+      for (final change in outcome.setpointChanges)
+        CanvasMarker(
+          change.seconds,
+          change.depthMeters,
+          'SP ${change.setpointBar}',
+          setpointBar: change.setpointBar,
+        ),
+    ],
     stopLabels: stopLabels,
     maxTimeSeconds: outcome.runtimeSeconds.toDouble(),
     maxDepth: outcome.maxDepth,
