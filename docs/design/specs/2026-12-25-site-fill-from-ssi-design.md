@@ -117,7 +117,8 @@ one of those is busy, as they are for each other. It is not built on the web.
 - Three outcomes stay in the sheet, each in its own words: that one; "SSI
   has no dive site with that number" (the redirect to the 404 page); and
   "Couldn't read the page from SSI" with Try again (no connection, a timeout
-  of 10 seconds, a status other than 200, or a page with no readable place).
+  of 10 seconds, a status other than 200, a redirect off the locator, or a
+  page with no readable place, which includes a page about another site).
 - A place that was read closes the sheet and fills the site.
 
 ## The read
@@ -150,7 +151,7 @@ The fill changes the sitting only; nothing is saved until the diver saves.
 | Name | it is blank |
 | Position | the site has none, and no half-typed coordinates are in the rows |
 | Website | it is blank |
-| Country, region, city, island, body of water | each is blank, and the position was filled |
+| Country, region, city, body of water | each is blank, and the position was filled |
 
 - The position goes through `moveSiteTo` and `scheduleAltitudeAfterMove`, so
   place names, the country's code and an empty altitude behave exactly as
@@ -162,6 +163,8 @@ The fill changes the sitting only; nothing is saved until the diver saves.
   position counts as one detail.
 - Undo puts back each field the fill set, except any the diver has changed
   since.
+- A filled Website opens the Contact card, without moving the diver to it:
+  a new site does not lay that card out, and the fill should be in view.
 
 ## Also changed
 
