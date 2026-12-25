@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:latlong2/latlong.dart';
 
 import 'package:submersion/core/geography/country_code.dart';
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -35,7 +36,6 @@ class SiteLocationCardEditor extends ConsumerStatefulWidget {
     required this.session,
     this.pickLocation = pickSiteLocationOnMap,
     this.isPhone,
-    this.offerSsiFill,
   });
 
   final EditSession<DiveSite> session;
@@ -43,11 +43,6 @@ class SiteLocationCardEditor extends ConsumerStatefulWidget {
   /// Whether the device is a phone, whose location settings the diver can
   /// be sent to; null asks the platform. A test says which.
   final bool? isPhone;
-
-  /// Whether From SSI is offered; null offers it wherever SSI's page can be
-  /// read, which a browser may not do (the page allows no other site's
-  /// script to read it). A test says which.
-  final bool? offerSsiFill;
 
   /// Asks the diver for a point on the map, starting at [initial]; null when
   /// they backed out. A test hands in its own answer.
@@ -281,6 +276,10 @@ class _SiteLocationCardEditorState
     final l10n = context.l10n;
     final allSites = ref.watch(sitesProvider).value ?? const <DiveSite>[];
     final language = ref.watch(placeNameLanguageProvider);
+    // Not in a browser, which may not read SSI's pages.
+    final offersSsiFill = ref.watch(
+      deviceCapabilitiesProvider.select((device) => device.ssiSiteFill),
+    );
     // Only what depends on other values is rebuilt as they change: the
     // suggestion lists follow the country and region rows, and the lookup
     // follows the position.
@@ -338,7 +337,7 @@ class _SiteLocationCardEditorState
                     icon: const Icon(Icons.map, size: 16),
                     label: Text(l10n.diveSites_edit_gps_pickFromMap),
                   ),
-                  if (widget.offerSsiFill ?? !HostPlatform.isWeb)
+                  if (offersSsiFill)
                     SiteSsiFillButton(
                       session: _session,
                       // As Pick from map: not on top of a position on its way.

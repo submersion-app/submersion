@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/core/services/geocoding/place_lookup.dart';
 import 'package:submersion/core/services/location_service.dart';
@@ -86,7 +87,7 @@ void main() {
   Future<SiteEditorHarness> pump(
     WidgetTester tester, {
     DiveSite site = const DiveSite(id: 's1', name: ''),
-    bool? offerSsiFill,
+    DeviceCapabilities? device,
     LocationService? location,
     Size size = const Size(800, 1200),
   }) {
@@ -99,12 +100,13 @@ void main() {
       (session) => SiteLocationCardEditor(
         session: session,
         pickLocation: (_, _) async => null,
-        offerSsiFill: offerSsiFill,
       ),
       overrides: [
         ssiSiteFetchServiceProvider.overrideWithValue(ssi),
         locationServiceProvider.overrideWithValue(location ?? places),
         elevationServiceProvider.overrideWithValue(elevation),
+        if (device != null)
+          deviceCapabilitiesProvider.overrideWithValue(device),
       ],
     );
   }
@@ -146,8 +148,10 @@ void main() {
     );
   });
 
-  testWidgets('is left out where the page cannot be read', (tester) async {
-    await pump(tester, offerSsiFill: false);
+  testWidgets('is left out in a browser, which may not read the page', (
+    tester,
+  ) async {
+    await pump(tester, device: DeviceCapabilities.web);
 
     expect(fromSsi, findsNothing);
     expect(find.text(l.diveSites_edit_gps_pickFromMap), findsOneWidget);
