@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:submersion/core/icons/mdi_icons.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/plan_tank_chip.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_follow_providers.dart';
@@ -58,7 +59,7 @@ class LoggedDiveTanksCard extends ConsumerWidget {
               spacing: 8,
               runSpacing: 8,
               children: [
-                for (final tank in tanks)
+                for (final tank in tanks.inGasOrder)
                   PlanTankChip(
                     tank: tank,
                     role: tank.role,

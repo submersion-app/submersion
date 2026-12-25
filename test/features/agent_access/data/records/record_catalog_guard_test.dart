@@ -19,6 +19,8 @@ const _linkTables = {
   'buddy_group_members',
   'buddy_tags',
   'course_requirement_dives',
+  // The dives that used a trip cost line (issue #5959).
+  'trip_cost_dives',
   'dive_buddies',
   'dive_buddy_roles',
   'dive_center_tags',
@@ -73,6 +75,8 @@ const _foldedTables = {
 const _unexposedTables = {
   // A host's own connection details, device-local by design.
   'dive_computer_connections',
+  // Which lines the dive profile chart draws (issue #5504): screen state.
+  'chart_presets',
   // A history the app writes; a diver does not edit it.
   'equipment_ownership_events',
   // Layout presets for the app's own lists.

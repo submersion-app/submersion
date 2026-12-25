@@ -59,6 +59,30 @@ void main() {
     expect(await h.one('dives', 'd1'), isNotNull);
   });
 
+  // Issue #5661.
+  test(
+    'an agent reads affiliation numbers, and an update keeps them',
+    () async {
+      final id = await center({
+        'name': 'Reef Divers',
+        'affiliations': ['SSI'],
+      });
+      await (db.update(db.diveCenters)..where((c) => c.id.equals(id))).write(
+        const DiveCentersCompanion(
+          affiliationNumbers: Value('{"SSI":"810100"}'),
+        ),
+      );
+
+      await h.run([
+        updateOp('centers', id, {'city': 'Sharm'}),
+      ]);
+
+      final doc = (await h.one('centers', id))!;
+      expect(doc['city'], 'Sharm');
+      expect(doc['affiliation_numbers'], {'SSI': '810100'});
+    },
+  );
+
   test('an agent update keeps the center logo', () async {
     final id = await center({'name': 'Reef Divers', 'city': 'Dahab'});
     await (db.update(db.diveCenters)..where((c) => c.id.equals(id))).write(
@@ -74,6 +98,75 @@ void main() {
     )..where((c) => c.id.equals(id))).getSingle();
     expect(row.city, 'Sharm');
     expect(row.logo, [7, 7, 7]);
+  });
+
+  test('an agent update keeps the center stamp', () async {
+    final id = await center({'name': 'Reef Divers', 'city': 'Dahab'});
+    await (db.update(db.diveCenters)..where((c) => c.id.equals(id))).write(
+      const DiveCentersCompanion(stampSvg: Value('<svg/>')),
+    );
+
+    await h.run([
+      updateOp('centers', id, {'city': 'Sharm'}),
+    ]);
+
+    final row = await (db.select(
+      db.diveCenters,
+    )..where((c) => c.id.equals(id))).getSingle();
+    expect(row.city, 'Sharm');
+    expect(row.stampSvg, '<svg/>');
+  });
+
+  test('opening hours are written, kept by another edit and cleared '
+      '(#4667)', () async {
+    const hours = {
+      'v': 1,
+      'alwaysOpen': false,
+      'schedules': [
+        {
+          'days': {
+            'sat': [
+              [600, 840],
+            ],
+          },
+        },
+      ],
+    };
+    final id = await center({'name': 'Reef Divers', 'opening_hours': hours});
+    expect((await h.one('centers', id))!['opening_hours'], hours);
+
+    await h.run([
+      updateOp('centers', id, {'city': 'Sharm'}),
+    ]);
+    expect((await h.one('centers', id))!['opening_hours'], hours);
+
+    await h.run([
+      updateOp('centers', id, {'opening_hours': null}),
+    ]);
+    expect((await h.one('centers', id))!['opening_hours'], isNull);
+  });
+
+  test('opening hours that overlap are blocked (#4667)', () async {
+    final plan = await h.preview([
+      createOp('centers', {
+        'name': 'Reef Divers',
+        'opening_hours': {
+          'v': 1,
+          'schedules': [
+            {
+              'days': {
+                'mon': [
+                  [480, 720],
+                  [660, 1020],
+                ],
+              },
+            },
+          ],
+        },
+      }),
+    ]);
+
+    expect(plan.items.single.block?.reason, BlockReason.invalidValue);
   });
 
   test('a center needs both coordinates or neither, and both fill hours or '

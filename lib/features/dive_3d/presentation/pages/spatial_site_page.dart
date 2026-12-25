@@ -28,6 +28,8 @@ import 'package:submersion/features/dive_3d/domain/spatial/seascape_playback_con
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/nav_track/presentation/providers/nav_track_providers.dart';
 import 'package:submersion/features/site_scape/presentation/path_provenance_chip.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
@@ -46,6 +48,8 @@ import 'package:submersion/l10n/l10n_extension.dart';
 ///   seascape was one kilometres-wide grid, but the inner detail grid and
 ///   zoom now read it fine, and the standalone scene lacked the detail
 ///   levels, markers and features (#3219).
+///   A site in a lake of the lake pack (issue #5327) goes there directly:
+///   the pane draws it with the lake renderer, whatever the seascape has.
 /// - no site, or one with no coordinates or bathymetry ->
 ///   [_DiveSeascapeStandalone], this page's original
 ///   self-contained implementation (own terrain fetch centered on the
@@ -74,6 +78,33 @@ class SpatialSitePage extends ConsumerWidget {
     if (siteId == null) {
       return _DiveSeascapeStandalone(diveId: diveId);
     }
+    final pane = Scaffold(
+      appBar: AppBar(title: Text(context.l10n.dive3d_spatial_title)),
+      body: SiteTerrainPane(
+        siteId: siteId,
+        playbackContext: DivePlaybackContext(diveId),
+      ),
+    );
+    // A device that cannot draw the lake keeps the rule below: the pane
+    // would fall back to a seascape that may have no data for the dive.
+    if (ref.watch(lakeMapOfferedProvider) &&
+        !ref.watch(lakeRendererUnsupportedProvider)) {
+      final lakeAsync = ref.watch(siteLakeProvider(siteId));
+      if (!lakeAsync.hasSettled) {
+        return Scaffold(
+          appBar: AppBar(title: Text(context.l10n.dive3d_spatial_title)),
+          body: const Center(child: CircularProgressIndicator()),
+        );
+      }
+      // The value kept through a reload (its site or the pack changed):
+      // valueOrNull is null then, and the lake would give way to the
+      // seascape until the reload ends.
+      final lake = lakeAsync.value;
+      // A lake whose terrain could not be loaded keeps the rule below too.
+      if (lake != null && !ref.watch(lakeTerrainUnavailableProvider(lake.id))) {
+        return pane;
+      }
+    }
     // A site that cannot render terrain (no coordinates, or no bathymetry
     // reachable) would leave SiteTerrainPane showing only a message, with
     // no path or timeline at all; the standalone view still shows the
@@ -95,13 +126,7 @@ class SpatialSitePage extends ConsumerWidget {
     if (siteSceneAsync.valueOrNull is! SiteSeascapeReady) {
       return _DiveSeascapeStandalone(diveId: diveId);
     }
-    return Scaffold(
-      appBar: AppBar(title: Text(context.l10n.dive3d_spatial_title)),
-      body: SiteTerrainPane(
-        siteId: siteId,
-        playbackContext: DivePlaybackContext(diveId),
-      ),
-    );
+    return pane;
   }
 }
 

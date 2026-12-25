@@ -4,7 +4,7 @@ part of '../app_database_migrations.dart';
 extension EquipmentLocationMigrations on AppDatabase {
   /// Idempotent creation of `equipment_locations` and
   /// `equipment_location_moves`. Their indexes are in the canonical
-  /// performance set, which beforeOpen asserts on every open. Skipped on a
+  /// performance set, which beforeOpen asserts on a full pass. Skipped on a
   /// partial fixture without the parent tables, so its foreign keys never
   /// point nowhere. Safe from both the v268 rung and the beforeOpen
   /// backstop.

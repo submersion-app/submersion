@@ -7,6 +7,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/core/view_only/trusted_writes.dart';
 import 'package:submersion/features/trips/domain/entities/trip_day_weather.dart'
     as domain;
 import 'package:submersion/features/trips/domain/entities/trip_day_weather.dart'
@@ -74,7 +75,9 @@ class TripDayWeatherRepository {
   }
 
   /// Insert or replace one day's weather.
-  Future<void> upsert(domain.TripDayWeather weather) async {
+  Future<void> upsert(
+    domain.TripDayWeather weather,
+  ) => trustedWrites(TrustedWriter.computedResult, () async {
     try {
       final now = DateTime.now().millisecondsSinceEpoch;
       final dateMillis = _dayKey(weather.date);
@@ -169,7 +172,7 @@ class TripDayWeatherRepository {
       );
       rethrow;
     }
-  }
+  });
 
   /// Delete every stored day for a trip, logging each id for sync.
   Future<void> deleteByTripId(String tripId) async {

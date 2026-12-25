@@ -136,6 +136,41 @@ void main() {
       }
     });
 
+    test('takes a loopback test server over http only when allowed', () {
+      Map<String, Object?> at(String url) {
+        final water = _water();
+        water['asset'] = {'url': url, 'size': 1, 'sha256': _sha};
+        return _manifest(
+          waters: [water],
+          outlines: {'url': url, 'size': 1, 'sha256': _sha},
+        );
+      }
+
+      for (final url in [
+        'http://127.0.0.1:8765/a.pmtiles',
+        'http://localhost:8765/a.pmtiles',
+      ]) {
+        final manifest = LakePackManifest.parse(
+          jsonEncode(at(url)),
+          allowLoopbackHttp: true,
+        );
+        expect(manifest.waters.single.asset.url, Uri.parse(url));
+        expect(manifest.outlines!.url, Uri.parse(url));
+        expect(
+          () => _parse(at(url)),
+          _fails(LakePackManifestFailure.malformed),
+          reason: 'release builds stay on https: $url',
+        );
+      }
+      expect(
+        () => LakePackManifest.parse(
+          jsonEncode(at('http://example.org/a.pmtiles')),
+          allowLoopbackHttp: true,
+        ),
+        _fails(LakePackManifestFailure.malformed),
+      );
+    });
+
     test('rejects an asset that is not https or has a bad checksum', () {
       final plain = _water();
       plain['asset'] = {
@@ -177,6 +212,17 @@ void main() {
       final json = _manifest();
       final sources = json['sources']! as List<Object?>;
       json['sources'] = [...sources, sources.first];
+      expect(() => _parse(json), _fails(LakePackManifestFailure.malformed));
+    });
+
+    test('rejects a source id that would break a grid id', () {
+      // Grid ids are lakepack:<source>:<water>:<revision>, split on ':'.
+      final json = _manifest(waters: [_water(sourceId: 'bev:lakes')]);
+      final sources = json['sources']! as List<Object?>;
+      json['sources'] = [
+        ...sources,
+        {...sources.first! as Map<String, Object?>, 'id': 'bev:lakes'},
+      ];
       expect(() => _parse(json), _fails(LakePackManifestFailure.malformed));
     });
 

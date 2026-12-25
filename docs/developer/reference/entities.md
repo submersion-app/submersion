@@ -229,6 +229,7 @@ Dive operator/shop.
 | `phone` | String? | Phone number |
 | `email` | String? | Email address |
 | `website` | String? | Website URL |
+| `openingHours` | OpeningHours? | Schedules, seasons, 24/7 flag and note |
 | `notes` | String | Additional notes |
 
 ---

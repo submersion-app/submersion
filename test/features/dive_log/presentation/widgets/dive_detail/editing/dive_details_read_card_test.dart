@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/trips/domain/entities/trip.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/constants/gas_consumption_display.dart';
@@ -29,6 +30,7 @@ import 'package:submersion/shared/widgets/record_editing/record_card_header.dart
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 import 'package:submersion/shared/widgets/record_editing/record_card_pencil.dart';
 
+import '../../../../../../helpers/global_test_defaults.dart';
 import '../../../../../../helpers/mock_providers.dart';
 import '../../../../../../helpers/test_database.dart';
 
@@ -547,6 +549,40 @@ void main() {
         findsOneWidget,
       );
     });
+
+    // Only a computer with a gear item has a page a view-only browser opens
+    // (issue #4165).
+    for (final gear in [null, 'gear']) {
+      testWidgets('in a view-only browser a computer '
+          '${gear == null ? 'with no gear item is no link' : 'in the gear '
+                    'list still leads there'}', (tester) async {
+        ViewOnlyMode.instance.debugActive = true;
+        addTearDown(applyGlobalTestDefaults);
+        await pumpDerived(
+          tester,
+          bare,
+          computers: [
+            DiveComputer(
+              id: 'pc',
+              name: 'Perdix 2',
+              equipmentId: gear,
+              createdAt: DateTime(2024),
+              updatedAt: DateTime(2024),
+            ),
+          ],
+        );
+
+        expect(find.text('Perdix 2'), findsOneWidget);
+        expect(
+          find.byType(InkWell),
+          gear == null ? findsNothing : findsOneWidget,
+        );
+        expect(
+          find.byIcon(Icons.chevron_right),
+          gear == null ? findsNothing : findsOneWidget,
+        );
+      });
+    }
 
     // A link row is a node of its own: in the Card it would otherwise merge
     // into the card's, one button named for everything the card says.

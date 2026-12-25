@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:submersion/core/opening_hours/opening_hours.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
 
 void main() {
@@ -63,6 +64,14 @@ void main() {
     expect(center.copyWith(fillClosesAt: 1080), isNot(center));
   });
 
+  test('opening hours copy, clear and compare (#4667)', () {
+    final hours = OpeningHours(alwaysOpen: true);
+    final center = buildCenter().copyWith(openingHours: hours);
+    expect(center.copyWith(name: 'x').openingHours, hours);
+    expect(center.copyWith(openingHours: null).openingHours, isNull);
+    expect(center, isNot(buildCenter()));
+  });
+
   group('isPermanentlyClosed (#3379)', () {
     test('defaults to open', () {
       expect(buildCenter().isPermanentlyClosed, isFalse);
@@ -88,6 +97,22 @@ void main() {
 
       expect(withLogo.copyWith(name: 'Renamed').logo, [9, 8, 7]);
       expect(withLogo.copyWith(logo: null).logo, isNull);
+    });
+  });
+
+  group('stampSvg', () {
+    test('copyWith(stampSvg: null) clears it and omitting it keeps it', () {
+      final withStamp = buildCenter().copyWith(stampSvg: '<svg/>');
+
+      expect(withStamp.copyWith(name: 'Renamed').stampSvg, '<svg/>');
+      expect(withStamp.copyWith(stampSvg: null).stampSvg, isNull);
+    });
+
+    test('a different stamp makes a different center', () {
+      final a = buildCenter().copyWith(stampSvg: '<svg>a</svg>');
+      final b = buildCenter().copyWith(stampSvg: '<svg>b</svg>');
+
+      expect(a, isNot(equals(b)));
     });
   });
 }

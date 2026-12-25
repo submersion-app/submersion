@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import 'package:submersion/core/query/domain/query_subject.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_sites/query/site_query_entity.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_action.dart';
 import 'package:submersion/features/query/presentation/widgets/entity_search_header.dart';
@@ -28,6 +29,7 @@ import 'package:submersion/core/models/sort_state.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/shared/widgets/entity_table/entity_table_view.dart';
 import 'package:submersion/shared/widgets/list_view_mode_toggle.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 import 'package:submersion/shared/widgets/master_detail/list_position_restorer.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_nav_stops.dart';
@@ -1020,57 +1022,65 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
                       },
                       itemBuilder: (context) {
                         final currentMode = ref.read(siteListViewModeProvider);
-                        return [
-                          ...selectItemsMenuEntries(
-                            context,
-                            onSelect: _selection.enterExplicit,
-                          ),
-                          ...ListViewModeToggle.menuItems(
-                            context,
-                            currentMode: currentMode,
-                            modes: const [
-                              ListViewMode.detailed,
-                              ListViewMode.compact,
-                              ListViewMode.table,
-                            ],
-                          ),
-                          const PopupMenuDivider(),
-                          PopupMenuItem(
-                            value: 'import',
-                            child: ListTile(
-                              leading: const Icon(Icons.download),
-                              title: Text(
-                                context.l10n.diveSites_list_menu_import,
-                              ),
-                              contentPadding: EdgeInsets.zero,
+                        return logbookMenuEntries(
+                          [
+                            ...selectItemsMenuEntries(
+                              context,
+                              onSelect: _selection.enterExplicit,
                             ),
-                          ),
-                          PopupMenuItem(
-                            value: 'fill_location_details',
-                            child: ListTile(
-                              leading: const Icon(Icons.travel_explore),
-                              title: Text(
-                                context
-                                    .l10n
-                                    .diveSites_list_menu_fillLocationDetails,
-                              ),
-                              contentPadding: EdgeInsets.zero,
+                            ...ListViewModeToggle.menuItems(
+                              context,
+                              currentMode: currentMode,
+                              modes: const [
+                                ListViewMode.detailed,
+                                ListViewMode.compact,
+                                ListViewMode.table,
+                              ],
                             ),
-                          ),
-                          PopupMenuItem(
-                            value: 'refresh_place_names',
-                            child: ListTile(
-                              leading: const Icon(Icons.translate),
-                              title: Text(
-                                context
-                                    .l10n
-                                    .diveSites_list_menu_refreshPlaceNames,
+                            const PopupMenuDivider(),
+                            PopupMenuItem(
+                              value: 'import',
+                              child: ListTile(
+                                leading: const Icon(Icons.download),
+                                title: Text(
+                                  context.l10n.diveSites_list_menu_import,
+                                ),
+                                contentPadding: EdgeInsets.zero,
                               ),
-                              contentPadding: EdgeInsets.zero,
                             ),
-                          ),
-                          catalogueReviewMenuItem(context),
-                        ];
+                            PopupMenuItem(
+                              value: 'fill_location_details',
+                              child: ListTile(
+                                leading: const Icon(Icons.travel_explore),
+                                title: Text(
+                                  context
+                                      .l10n
+                                      .diveSites_list_menu_fillLocationDetails,
+                                ),
+                                contentPadding: EdgeInsets.zero,
+                              ),
+                            ),
+                            PopupMenuItem(
+                              value: 'refresh_place_names',
+                              child: ListTile(
+                                leading: const Icon(Icons.translate),
+                                title: Text(
+                                  context
+                                      .l10n
+                                      .diveSites_list_menu_refreshPlaceNames,
+                                ),
+                                contentPadding: EdgeInsets.zero,
+                              ),
+                            ),
+                            catalogueReviewMenuItem(context),
+                          ],
+                          changing: const {
+                            'import',
+                            'fill_location_details',
+                            'refresh_place_names',
+                            kCatalogueReviewMenuValue,
+                          },
+                        );
                       },
                     ),
                   ],
@@ -1330,51 +1340,59 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
             },
             itemBuilder: (context) {
               final currentMode = ref.read(siteListViewModeProvider);
-              return [
-                ...selectItemsMenuEntries(
-                  context,
-                  onSelect: _selection.enterExplicit,
-                ),
-                ...ListViewModeToggle.menuItems(
-                  context,
-                  currentMode: currentMode,
-                  modes: const [
-                    ListViewMode.detailed,
-                    ListViewMode.compact,
-                    ListViewMode.table,
-                  ],
-                ),
-                const PopupMenuDivider(),
-                PopupMenuItem(
-                  value: 'import',
-                  child: ListTile(
-                    leading: const Icon(Icons.download),
-                    title: Text(context.l10n.diveSites_list_menu_import),
-                    contentPadding: EdgeInsets.zero,
+              return logbookMenuEntries(
+                [
+                  ...selectItemsMenuEntries(
+                    context,
+                    onSelect: _selection.enterExplicit,
                   ),
-                ),
-                PopupMenuItem(
-                  value: 'fill_location_details',
-                  child: ListTile(
-                    leading: const Icon(Icons.travel_explore),
-                    title: Text(
-                      context.l10n.diveSites_list_menu_fillLocationDetails,
+                  ...ListViewModeToggle.menuItems(
+                    context,
+                    currentMode: currentMode,
+                    modes: const [
+                      ListViewMode.detailed,
+                      ListViewMode.compact,
+                      ListViewMode.table,
+                    ],
+                  ),
+                  const PopupMenuDivider(),
+                  PopupMenuItem(
+                    value: 'import',
+                    child: ListTile(
+                      leading: const Icon(Icons.download),
+                      title: Text(context.l10n.diveSites_list_menu_import),
+                      contentPadding: EdgeInsets.zero,
                     ),
-                    contentPadding: EdgeInsets.zero,
                   ),
-                ),
-                PopupMenuItem(
-                  value: 'refresh_place_names',
-                  child: ListTile(
-                    leading: const Icon(Icons.translate),
-                    title: Text(
-                      context.l10n.diveSites_list_menu_refreshPlaceNames,
+                  PopupMenuItem(
+                    value: 'fill_location_details',
+                    child: ListTile(
+                      leading: const Icon(Icons.travel_explore),
+                      title: Text(
+                        context.l10n.diveSites_list_menu_fillLocationDetails,
+                      ),
+                      contentPadding: EdgeInsets.zero,
                     ),
-                    contentPadding: EdgeInsets.zero,
                   ),
-                ),
-                catalogueReviewMenuItem(context),
-              ];
+                  PopupMenuItem(
+                    value: 'refresh_place_names',
+                    child: ListTile(
+                      leading: const Icon(Icons.translate),
+                      title: Text(
+                        context.l10n.diveSites_list_menu_refreshPlaceNames,
+                      ),
+                      contentPadding: EdgeInsets.zero,
+                    ),
+                  ),
+                  catalogueReviewMenuItem(context),
+                ],
+                changing: const {
+                  'import',
+                  'fill_location_details',
+                  'refresh_place_names',
+                  kCatalogueReviewMenuValue,
+                },
+              );
             },
           ),
         ],
@@ -1610,7 +1628,7 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
 
     return RefreshIndicator(
       onRefresh: AppHaptics.of(context).refreshing(() async {
-        ref.invalidate(sortedSitesWithCountsProvider);
+        _readSitesAgain();
       }),
       child: KeyboardListNavigator(
         keys: navStops.keys,
@@ -1653,6 +1671,8 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
         },
         child: ListView.builder(
           controller: _scrollController,
+          // Lets rows that all fit still be pulled to refresh.
+          physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.only(bottom: 80),
           itemCount: rows?.length ?? sites.length,
           itemBuilder: (context, index) {
@@ -1825,7 +1845,7 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
           const SizedBox(height: 24),
           // Hidden beside an open form: it reads as the form's submit button
           // but only reopens the create form (issue #3192).
-          if (!MasterDetailFormScope.isFormOpenOf(context)) ...[
+          if (!MasterDetailFormScope.hidesCreateOf(context)) ...[
             FilledButton.icon(
               onPressed: () {
                 if (ResponsiveBreakpoints.isMasterDetail(context)) {
@@ -1840,14 +1860,23 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
             ),
             const SizedBox(height: 12),
           ],
-          OutlinedButton.icon(
-            onPressed: () => context.push('/sites/import'),
-            icon: const Icon(Icons.download),
-            label: Text(context.l10n.diveSites_list_empty_import),
-          ),
+          if (offersLogbookChanges)
+            OutlinedButton.icon(
+              onPressed: () => context.push('/sites/import'),
+              icon: const Icon(Icons.download),
+              label: Text(context.l10n.diveSites_list_empty_import),
+            ),
         ],
       ),
     );
+  }
+
+  /// Reads the sites from the database again, and the ids an active filter
+  /// narrows them to. [sortedSitesWithCountsProvider] only narrows and sorts
+  /// what these two read, so invalidating it alone would reload nothing.
+  void _readSitesAgain() {
+    ref.invalidate(queryFilteredSiteIdsProvider);
+    ref.invalidate(sitesWithCountsProvider);
   }
 
   Widget _buildErrorState(BuildContext context, Object error) {
@@ -1862,7 +1891,7 @@ class _SiteListContentState extends ConsumerState<SiteListContent> {
           ),
           const SizedBox(height: 16),
           FilledButton(
-            onPressed: () => ref.invalidate(sortedSitesWithCountsProvider),
+            onPressed: _readSitesAgain,
             child: Text(context.l10n.diveSites_list_error_retry),
           ),
         ],

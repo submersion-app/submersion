@@ -74,5 +74,117 @@ extension RungsFromV454 on AppDatabase {
     // never runs it. Numbered 462: open #5962 claims 460 and #5975 461.
     if (from < 462) await _assertMediaDiverDismissalSchema();
     if (from < 462) await reportProgress();
+
+    // v465 (issue #6053): the device-local open_check table, what launch
+    // remembers about the last full check. Never synced; re-asserted in
+    // beforeOpen. The floor does not move. Numbered 465: open #6014, #6043,
+    // #6045 and #6048 claim 463 and #6018 464.
+    if (from < 465) await _assertOpenCheckSchema();
+    if (from < 465) await reportProgress();
+
+    // v468 (issue #5887): media_diver_dismissals.video_position_ms, a
+    // dismissed diver's moment in a video, re-asserted in beforeOpen. A
+    // nullable column: the floor does not move. Numbered 468: open PRs
+    // claim 463, 464, 466 and 467.
+    if (from < 468) await _assertMediaDiverDismissalVideoPosition();
+    if (from < 468) await reportProgress();
+
+    // v477 (issue #5959): trip_costs.dives_each and course_id, and
+    // trip_cost_dives, the dives that used a cost line. Nullable columns and
+    // a new synced table, no backfill, re-asserted in beforeOpen. The floor
+    // does not move. Renumbered from 467 as main passed it.
+    if (from < 477) await _assertTripCostDivesSchema();
+    if (from < 477) await reportProgress();
+
+    // v480 (issue #6075): the diver's two answers at a checklist pause
+    // re-check, pre_dive_session_items.reconfirmed_at and
+    // recheck_failed_at, nullable with no backfill; and
+    // diver_settings.checklist_recheck_minutes, not null, default 10.
+    // Re-asserted in beforeOpen; the floor does not move. Renumbered
+    // from 471 as main passed it.
+    if (from < 480) await _assertSessionItemRecheckColumns();
+    if (from < 480) await _assertChecklistRecheckMinutesColumn();
+    if (from < 480) await reportProgress();
+
+    // v491 (issue #6026): diver_settings.buddy_picker_sort, the order the
+    // diver left the Select Buddies sheet in. Nullable, no backfill (null
+    // reads as the sheet's starting order), re-asserted in beforeOpen with
+    // the other list arrangement columns. The floor does not move.
+    // Numbered 491: main is at 480, and open #6110 claims 492.
+    if (from < 491) await _assertListArrangementColumns();
+    if (from < 491) await reportProgress();
+
+    // v500 (issue #6013): dive_centers.stamp_svg, a center's stamp as a
+    // one-colour SVG. Nullable, no backfill, so the floor does not move.
+    // Re-asserted in beforeOpen. Renumbered five times as main passed it,
+    // last from 485 (#6065): a database past a rung never runs it. Numbered
+    // 500: open pull requests claim 492 to 495, and others that main has
+    // passed will take the next few.
+    if (from < 500) await _assertDiveCenterStampColumn();
+    if (from < 500) await reportProgress();
+
+    // v513 (issue #6062): diver_settings.auto_trip_cover, whether a trip
+    // with no chosen cover shows one of its own photos. Not null, default
+    // true, re-asserted in beforeOpen; the floor does not move. Numbered
+    // 513: main holds 500, and open PRs that main has passed will take the
+    // next few.
+    if (from < 513) await _assertAutoTripCoverColumn();
+    if (from < 513) await reportProgress();
+
+    // v520 (issue #5913): trip_courses, the courses a diver takes on a trip
+    // and the days they run. A new synced table, re-asserted in beforeOpen.
+    // The floor does not move. Renumbered from 493 as main passed it.
+    if (from < 520) await _assertTripCoursesTable();
+    if (from < 520) await reportProgress();
+
+    // v533 (issue #5838): transmitters.on_rental_cylinders, whether the
+    // diver moves a transmitter between rented cylinders. Not null, default
+    // false, no backfill, re-asserted in beforeOpen. The floor does not
+    // move. Renumbered from 475 and then 492 as main passed them: a
+    // database past a rung never runs it.
+    if (from < 533) await _assertTransmitterRentalCylindersColumn();
+    if (from < 533) await reportProgress();
+
+    // v540 (issue #5692): species.is_group, whether an entry stands for a
+    // kind of animal rather than one species. Not null, default false, no
+    // backfill, re-asserted in beforeOpen. The floor moves to 540: an older
+    // reader would drop the flag and later publish it as false. Numbered
+    // 540: main is at 533, and open PRs it has passed took lower numbers.
+    if (from < 540) await _assertSpeciesGroupColumn();
+    if (from < 540) await reportProgress();
+
+    // v570 (issue #4667): dive_centers.opening_hours, when a center is open.
+    // Nullable, no backfill, re-asserted in beforeOpen. The floor does not
+    // move. Renumbered from 474 as main passed it.
+    if (from < 570) await _assertDiveCenterOpeningHoursColumn();
+    if (from < 570) await reportProgress();
+
+    // v590 (issue #5661): dive_centers.affiliation_numbers, the number each
+    // agency gives a center. Nullable, no backfill, re-asserted in
+    // beforeOpen. The floor moves to 590: an older reader would drop the
+    // numbers and later publish them as null. Renumbered from 550 when #6087
+    // passed it.
+    if (from < 590) await _assertAffiliationNumbersColumn();
+    if (from < 590) await reportProgress();
+
+    // v610 (issue #5728): course_instructors, everyone who taught a course.
+    // A new synced table, seeded with each course's single instructor under
+    // a deterministic id (courseInstructorLegacyId), so every device makes
+    // the same row. The schema is re-asserted in beforeOpen; the seed runs
+    // here only. The floor does not move. Renumbered from 476, 478, 540 and
+    // then 580 as main passed them: a database past a rung never runs it.
+    // Numbered 610: main holds 590, and an open PR claims 600.
+    if (from < 610) {
+      await _assertCourseInstructorSchema();
+      await _seedCourseInstructorsFromLegacy();
+    }
+    if (from < 610) await reportProgress();
+
+    // v620 (issue #5504): chart_presets, a diver's named dive profile chart
+    // presets. A new synced table, re-asserted in beforeOpen. The floor
+    // does not move. Renumbered from 477, 494, 560 and then 600 as main
+    // passed them.
+    if (from < 620) await _assertChartPresetSchema();
+    if (from < 620) await reportProgress();
   }
 }

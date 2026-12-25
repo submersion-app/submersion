@@ -82,6 +82,10 @@ class LakePackAsset extends Equatable {
   /// Lower-case hex; changes whenever the file changes.
   final String sha256;
 
+  /// The start of [sha256]: names this revision of the file in cache
+  /// paths, offline copies and bathymetry grid ids.
+  String get revision => sha256.substring(0, 12);
+
   LakePackAsset copyWith({Uri? url, int? size, String? sha256}) =>
       LakePackAsset(
         url: url ?? this.url,
@@ -274,7 +278,15 @@ class LakePackManifest extends Equatable {
 
   /// Throws [LakePackManifestException] when [source] is not a manifest
   /// this build can use.
-  static LakePackManifest parse(String source) {
+  ///
+  /// Assets must be served over https. With [allowLoopbackHttp], which only
+  /// debug builds pass, an asset may also come over plain http from this
+  /// device (127.0.0.1 or localhost), so a locally built pack can be tested
+  /// with the pipeline's test server before it is published.
+  static LakePackManifest parse(
+    String source, {
+    bool allowLoopbackHttp = false,
+  }) {
     final Object? json;
     try {
       json = jsonDecode(source);
@@ -302,7 +314,7 @@ class LakePackManifest extends Equatable {
     final waters = <LakeWater>[];
     final ids = <String>{};
     for (final entry in _list(root, 'waters')) {
-      final water = _water(_map(entry, 'water'), sourceIds);
+      final water = _water(_map(entry, 'water'), sourceIds, allowLoopbackHttp);
       if (!ids.add(water.id)) _malformed('duplicate water ${water.id}');
       waters.add(water);
     }
@@ -314,13 +326,18 @@ class LakePackManifest extends Equatable {
       waters: waters,
       outlines: root['outlines'] == null
           ? null
-          : _asset(_map(root['outlines'], 'outlines')),
+          : _asset(_map(root['outlines'], 'outlines'), allowLoopbackHttp),
     );
   }
 }
 
 final _idPattern = RegExp(r'^[a-z]{2}-[a-z0-9-]+$');
 final _shaPattern = RegExp(r'^[0-9a-f]{64}$');
+
+/// Source ids end up in grid ids
+/// (`lakepack:<source>:<water>:<revision>`), which are split on ':',
+/// so they hold no ':' (nor anything but plain lower-case words).
+final _sourceIdPattern = RegExp(r'^[a-z0-9][a-z0-9._-]*$');
 
 Never _malformed(String detail) =>
     throw LakePackManifestException(LakePackManifestFailure.malformed, detail);
@@ -354,29 +371,48 @@ double _double(Map<String, Object?> json, String key) {
   _malformed('$key is not a number');
 }
 
-Uri _httpsUrl(Map<String, Object?> json, String key) {
+Uri _httpsUrl(
+  Map<String, Object?> json,
+  String key, {
+  bool allowLoopbackHttp = false,
+}) {
   final url = Uri.tryParse(_string(json, key));
-  if (url == null || url.scheme != 'https' || url.host.isEmpty) {
+  final loopbackHttp =
+      allowLoopbackHttp &&
+      url != null &&
+      url.scheme == 'http' &&
+      (url.host == '127.0.0.1' || url.host == 'localhost');
+  if (url == null ||
+      (url.scheme != 'https' && !loopbackHttp) ||
+      url.host.isEmpty) {
     _malformed('$key is not an https URL');
   }
   return url;
 }
 
-LakePackAsset _asset(Map<String, Object?> json) {
+LakePackAsset _asset(Map<String, Object?> json, bool allowLoopbackHttp) {
   final size = _int(json, 'size');
   final sha = _string(json, 'sha256');
   if (size <= 0) _malformed('asset size $size');
   if (!_shaPattern.hasMatch(sha)) _malformed('asset sha256 $sha');
-  return LakePackAsset(url: _httpsUrl(json, 'url'), size: size, sha256: sha);
+  return LakePackAsset(
+    url: _httpsUrl(json, 'url', allowLoopbackHttp: allowLoopbackHttp),
+    size: size,
+    sha256: sha,
+  );
 }
 
-LakeSource _source(Map<String, Object?> json) => LakeSource(
-  id: _string(json, 'id'),
-  name: _string(json, 'name'),
-  attribution: _string(json, 'attribution'),
-  license: _string(json, 'license'),
-  url: _httpsUrl(json, 'url'),
-);
+LakeSource _source(Map<String, Object?> json) {
+  final id = _string(json, 'id');
+  if (!_sourceIdPattern.hasMatch(id)) _malformed('source id $id');
+  return LakeSource(
+    id: id,
+    name: _string(json, 'name'),
+    attribution: _string(json, 'attribution'),
+    license: _string(json, 'license'),
+    url: _httpsUrl(json, 'url'),
+  );
+}
 
 LakeBbox _bbox(Map<String, Object?> json) {
   final value = json['bbox'];
@@ -392,7 +428,11 @@ LakeBbox _bbox(Map<String, Object?> json) {
   return LakeBbox(west: w, south: s, east: e, north: n);
 }
 
-LakeWater _water(Map<String, Object?> json, Set<String> sourceIds) {
+LakeWater _water(
+  Map<String, Object?> json,
+  Set<String> sourceIds,
+  bool allowLoopbackHttp,
+) {
   final id = _string(json, 'id');
   if (!_idPattern.hasMatch(id)) _malformed('water id $id');
   final country = _string(json, 'country');
@@ -422,6 +462,6 @@ LakeWater _water(Map<String, Object?> json, Set<String> sourceIds) {
     sourceDatetime: datetime is String && datetime.isNotEmpty ? datetime : null,
     minZoom: minZoom,
     maxZoom: maxZoom,
-    asset: _asset(_map(json['asset'], 'asset')),
+    asset: _asset(_map(json['asset'], 'asset'), allowLoopbackHttp),
   );
 }

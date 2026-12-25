@@ -315,4 +315,21 @@ void main() {
       'grouper': 'p2',
     });
   });
+
+  test('the practice pool never asks about a group (issue #5692)', () async {
+    await insertTestTag(mediaId: 'p1', speciesId: 'grouper');
+    await insertTestIdentification(
+      id: 'i1',
+      mediaId: 'p1',
+      speciesId: 'grouper',
+    );
+    expect((await repository.practicePool(diverId: 'diver-a')).keys, [
+      'grouper',
+    ]);
+
+    await DatabaseService.instance.database.customStatement(
+      "UPDATE species SET is_group = 1 WHERE id = 'grouper'",
+    );
+    expect(await repository.practicePool(diverId: 'diver-a'), isEmpty);
+  });
 }

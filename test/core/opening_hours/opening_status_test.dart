@@ -196,4 +196,27 @@ void main() {
       expect(openingStatusAt(hours, _sat(11)), OpenNow(closesAt: _sat(13, 20)));
     });
   });
+
+  group('overlapping ranges, as a sync or an import can leave', () {
+    OpenNow openAt(List<TimeRange> ranges, DateTime now) =>
+        openingStatusAt(
+              OpeningHours(
+                schedules: [
+                  _week({DateTime.saturday: DayHours.ranges(ranges)}),
+                ],
+              ),
+              now,
+            )
+            as OpenNow;
+
+    test('a range that starts inside another carries on from it', () {
+      const ranges = [TimeRange(480, 720), TimeRange(660, 1020)];
+      expect(openAt(ranges, _sat(11, 30)).closesAt, _sat(17));
+    });
+
+    test('a range wholly inside another does not end it early', () {
+      const ranges = [TimeRange(480, 1020), TimeRange(600, 660)];
+      expect(openAt(ranges, _sat(10, 30)).closesAt, _sat(17));
+    });
+  });
 }

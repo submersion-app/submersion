@@ -62,7 +62,7 @@ typedef ProfilePackReport = ({
 /// the same id: the insert is `INSERT OR IGNORE`.
 ///
 /// Only dives with legacy rows and no series row are visited, which is what
-/// lets the beforeOpen backstop call this on every open. Exact duplicate
+/// lets the beforeOpen backstop call this on a full pass. Exact duplicate
 /// samples (a repeated import) are dropped before packing, which is what
 /// every read did on the way out until now.
 ///
@@ -93,7 +93,7 @@ typedef ProfilePackReport = ({
 ///
 /// A dive whose legacy rows are ALL malformed (no readable timestamp or
 /// depth) gets
-/// no series row and is rescanned on every open; that is a bounded per-open
+/// no series row and is rescanned on a full pass; that is a bounded per-open
 /// cost on a damaged database, not a retry bug.
 Future<ProfilePackReport> packLegacyProfileRows(
   DatabaseConnectionUser db, {
@@ -149,7 +149,7 @@ Future<ProfilePackReport> packLegacyProfileRows(
   final unpackedTankDives = tankScan.unpacked;
   final alreadyPacked = profileScan.alreadyPacked + tankScan.alreadyPacked;
   if (unpackedProfileDives.isEmpty && unpackedTankDives.isEmpty) {
-    // The common case on every open once a database is packed: nothing to
+    // The common case on a full pass once a database is packed: nothing to
     // do, so nothing else is loaded. The already-packed count still rides
     // out, because this is the branch a late legacy row for a packed dive
     // takes.
@@ -555,7 +555,7 @@ const _LegacyDiveScan _emptyScan = (unpacked: <String>[], alreadyPacked: 0);
 /// One pass over [legacyTable]'s distinct dive ids, marking each with
 /// whether [seriesTable] already holds a row for it. Cheap once a database
 /// is packed (an indexed EXISTS per legacy dive), which is what lets the
-/// beforeOpen backstop call the packer on every open. Empty when the series
+/// beforeOpen backstop call the packer on a full pass. Empty when the series
 /// table is absent: `_assertProfileSeriesSchema` waits for that table's
 /// foreign-key parents, so there is nothing to pack into yet.
 ///

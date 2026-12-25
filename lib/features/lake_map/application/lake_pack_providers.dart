@@ -60,10 +60,14 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
   /// When the published release last answered.
   DateTime? _answeredAt;
   DateTime? _failedAt;
+
+  /// When a fetch was last refused (a 403 from a proxy, say).
+  DateTime? _refusedAt;
   Future<void>? _running;
 
-  /// Whether the last check found the release absent or half replaced.
-  bool _absent = false;
+  /// When the checks began to find the release absent or half replaced;
+  /// null while they do not.
+  DateTime? _absentSince;
 
   /// What this notifier last made the process-wide coverage.
   LakeLocator? _published;
@@ -95,18 +99,18 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
   /// Fetches the published release in the background, unless it answered
   /// within [lakePackRecheckIntervalProvider] or a failed fetch is more
   /// recent than [lakePackRetryIntervalProvider]. Returns at once.
-  void refreshIfDue() {
+  ///
+  /// [retryNow] skips the wait after a failed or refused fetch: for a
+  /// screen whose diver asked for the lakes, or tapped retry.
+  void refreshIfDue({bool retryNow = false}) {
     if (kIsWeb || _running != null) return;
     final now = DateTime.now();
-    final answeredAt = _answeredAt;
-    if (answeredAt != null &&
-        now.difference(answeredAt) <
-            ref.read(lakePackRecheckIntervalProvider)) {
-      return;
-    }
-    final failedAt = _failedAt;
-    if (failedAt != null &&
-        now.difference(failedAt) < ref.read(lakePackRetryIntervalProvider)) {
+    bool within(DateTime? at, Provider<Duration> wait) =>
+        at != null && now.difference(at) < ref.read(wait);
+    if (within(_answeredAt, lakePackRecheckIntervalProvider)) return;
+    if (!retryNow &&
+        (within(_refusedAt, lakePackRecheckIntervalProvider) ||
+            within(_failedAt, lakePackRetryIntervalProvider))) {
       return;
     }
     _running = _refresh().whenComplete(() => _running = null);
@@ -114,9 +118,20 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
 
   /// [refreshIfDue], and the fetch it started (or the one running) to wait
   /// on.
-  Future<void> refresh() {
-    refreshIfDue();
+  Future<void> refresh({bool retryNow = false}) {
+    refreshIfDue(retryNow: retryNow);
     return _running ?? Future<void>.value();
+  }
+
+  /// Whether the latest fetch of the published release failed to get an
+  /// answer (no connection, a server error, a refusal, or a release being
+  /// replaced), as opposed to one that answered or none tried yet. Lets a
+  /// screen tell "could not reach the pack" from "no lake data published".
+  bool get lastFetchFailed {
+    final answeredAt = _answeredAt;
+    bool sinceAnswer(DateTime? at) =>
+        at != null && (answeredAt == null || at.isAfter(answeredAt));
+    return sinceAnswer(_failedAt) || sinceAnswer(_refusedAt);
   }
 
   Future<void> _refresh() async {
@@ -129,7 +144,7 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
         return;
       }
       _answeredAt = DateTime.now();
-      _absent = false;
+      _absentSince = null;
       final locator = _locatorOf(release);
       _publish(locator);
       try {
@@ -151,14 +166,15 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
         await _absentOnce('outlines unusable: $e');
         return;
       }
-      _answeredAt = DateTime.now();
       if (e.reason == LakePackFailure.httpStatus) {
         // Refused (a 403 from a proxy, say), which says nothing about the
         // pack: the known coverage stays, and asking again waits for the
-        // next recheck.
+        // next recheck, or for the diver to ask.
+        _refusedAt = DateTime.now();
         _log.warning('Lake pack refused: $e');
         return;
       }
+      _answeredAt = DateTime.now();
       await _forget('unusable: $e');
     } on Object catch (e) {
       _failedAt = DateTime.now();
@@ -168,18 +184,22 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
 
   /// The release is absent, or its outlines are missing or do not match:
   /// what a release answers for a few minutes while the pack re-uploads it
-  /// in place. The first time, the known coverage stays and the release is
-  /// asked for again after [lakePackRetryIntervalProvider]; when the next
-  /// check answers the same, the pack is gone and is forgotten.
+  /// in place. The known coverage stays and the release is asked for again
+  /// after [lakePackRetryIntervalProvider]; when a check that much later
+  /// answers the same, the pack is gone and is forgotten. A diver who taps
+  /// retry asks sooner, which says nothing new.
   Future<void> _absentOnce(String why) async {
-    if (!_absent) {
-      _absent = true;
-      _failedAt = DateTime.now();
+    if (!ref.mounted) return;
+    final now = DateTime.now();
+    final since = _absentSince ??= now;
+    if (identical(since, now) ||
+        now.difference(since) < ref.read(lakePackRetryIntervalProvider)) {
+      _failedAt = now;
       _log.info('Lake pack $why; asking again later');
       return;
     }
-    _absent = false;
-    _answeredAt = DateTime.now();
+    _absentSince = null;
+    _answeredAt = now;
     await _forget(why);
   }
 
@@ -202,6 +222,61 @@ class LakeCoverageNotifier extends AsyncNotifier<LakeLocator?> {
 
   static LakeLocator _locatorOf(LakePackRelease release) =>
       LakeLocator(manifest: release.manifest, outlines: release.outlines);
+}
+
+/// The lake pack manifest this device knows, for what outlives one lake
+/// screen (the offline lakes, a site's lake view): the coverage's manifest.
+/// The lake list and the lake map watch `lakeScreenManifestProvider`. While no coverage is known yet
+/// (a first launch) it waits for a fetch of the published release, so a
+/// screen shows its loading state rather than no lakes, and fails when that
+/// fetch did, so the screen offers to try again ([retryLakePackManifest]).
+/// Null when nothing is published, and on the web.
+///
+/// Each screen that starts listening asks for a due fetch as well: this
+/// provider is kept, so a first fetch that failed would otherwise leave the
+/// lakes unknown for the whole session (review on #5739).
+final lakePackManifestProvider = FutureProvider<LakePackManifest?>((ref) async {
+  final coverage = ref.read(lakeLocatorProvider.notifier);
+  // After the listener is added, not inside its callback, where Riverpod
+  // allows no provider to be read.
+  ref.onAddListener(
+    () => scheduleMicrotask(() {
+      try {
+        coverage.refreshIfDue();
+      } on Object catch (e) {
+        _log.debug('Lake pack refresh not started', error: e);
+      }
+    }),
+  );
+  if (await ref.read(lakeLocatorProvider.future) == null) {
+    await coverage.refresh();
+  } else {
+    coverage.refreshIfDue();
+  }
+  // Watched only now: watched before, the fetch this waits on would rebuild
+  // it mid-load as it changes the coverage, and that load never completes.
+  final known = await ref.watch(lakeLocatorProvider.future);
+  if (known == null && coverage.lastFetchFailed) {
+    throw const LakePackException(
+      LakePackFailure.network,
+      'lake pack unreachable',
+    );
+  }
+  return known?.manifest;
+}, retry: noLakePackRetry);
+
+/// For the providers that need the pack's manifest: an automatic retry would
+/// only meet the interval a failed check waits ([lakePackRetryIntervalProvider])
+/// and hold the failure back from the screen, which offers its own retry.
+Duration? noLakePackRetry(int retryCount, Object error) => null;
+
+/// A diver's retry after [lakePackManifestProvider] failed: checks the
+/// published release now, not after the interval a failed check waits, and
+/// shows the outcome. Invalidating the coverage would not do: a notifier
+/// keeps its state through a rebuild.
+void retryLakePackManifest(WidgetRef ref) {
+  unawaited(ref.read(lakeLocatorProvider.notifier).refresh(retryNow: true));
+  ref.invalidate(lakePackManifestProvider);
 }
 
 /// The lake pack water a point (a dive site) lies in or next to.

@@ -14,6 +14,10 @@ const _log = LoggerService('lakeTileRepository');
 /// Opens a byte source for a remote archive; tests replace it.
 typedef RemoteSourceFactory = RangeSource Function(Uri url);
 
+/// A tile's bytes (null where the archive has none) and the revision
+/// ([LakePackAsset.revision]) of the archive they came from.
+typedef LakeTileRead = ({Uint8List? bytes, String revision});
+
 /// The tiles of the lake pack's waters: from the disk cache, else from an
 /// offline copy of the lake, else over the network (and then cached).
 ///
@@ -33,6 +37,10 @@ class LakeTileRepository {
   final RemoteSourceFactory _remote;
   final Map<String, Future<_Open>> _readers = {};
 
+  /// Lakes whose files are being changed ([whileClosed]), by water id: reads
+  /// of them wait until the change is done.
+  final Map<String, Future<void>> _paused = {};
+
   /// Removals in progress, by water id: readers opened meanwhile read over
   /// the network, not the offline copy being deleted.
   final Map<String, int> _removing = {};
@@ -43,10 +51,29 @@ class LakeTileRepository {
   /// The tile's bytes (WebP, Terrarium-encoded elevation), or null when the
   /// archive has no tile there. Throws [RangeReadException] or
   /// [PmTilesException] when the archive cannot be read.
-  Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async {
+  Future<Uint8List?> tile(LakeWater water, int z, int x, int y) async =>
+      (await tileWithRevision(water, z, x, y)).bytes;
+
+  /// [tile], with the revision of the archive the bytes come from: the
+  /// current one for cached and network tiles, an older one where an
+  /// outdated offline copy still serves the lake.
+  Future<LakeTileRead> tileWithRevision(
+    LakeWater water,
+    int z,
+    int x,
+    int y,
+  ) async {
+    // The cache only holds network tiles, which are the current revision.
     final cached = await cache.get(water, z, x, y);
     // An empty entry: the archive has no tile there.
-    if (cached != null) return cached.isEmpty ? null : cached;
+    if (cached != null) {
+      return (
+        bytes: cached.isEmpty ? null : cached,
+        revision: water.asset.revision,
+      );
+    }
+    final paused = _paused[water.id];
+    if (paused != null) await paused;
     final opening = _reader(water);
     var open = await opening;
     Uint8List? bytes;
@@ -75,12 +102,35 @@ class LakeTileRepository {
             ),
       );
     }
-    return bytes;
+    return (bytes: bytes, revision: open.revision);
   }
 
+  /// [water] as its tiles are read: the older offline copy where that still
+  /// serves the lake, with its own zoom range, else [water] itself.
+  Future<LakeWater> servedAs(LakeWater water) async {
+    final paused = _paused[water.id];
+    if (paused != null) await paused;
+    return await _copyFor(water) ?? water;
+  }
+
+  /// The water whose offline copy serves [water]. An older revision still
+  /// beats the network: it is there without a connection, and the settings
+  /// offer the update. None during a removal: the copy being deleted must not
+  /// be opened again.
+  Future<LakeWater?> _copyFor(LakeWater water) async =>
+      _removing.containsKey(water.id) ? null : await offline?.copyFor(water);
+
+  /// Drops [water]'s cached tile at z/x/y, one that would not decode, so
+  /// the next read fetches it again instead of serving the bad bytes.
+  Future<void> forget(LakeWater water, int z, int x, int y) =>
+      cache.remove(water, z, x, y);
+
   /// The archive header of [water] (zoom range, bounds).
-  Future<PmTilesHeader> header(LakeWater water) async =>
-      (await _reader(water)).reader.header;
+  Future<PmTilesHeader> header(LakeWater water) async {
+    final paused = _paused[water.id];
+    if (paused != null) await paused;
+    return (await _reader(water)).reader.header;
+  }
 
   /// Drops the open reader of [water], so the next read picks up a new
   /// offline copy. Remove an offline copy with [removeOffline] instead,
@@ -90,10 +140,39 @@ class LakeTileRepository {
     if (open != null) await _closeQuietly(open);
   }
 
+  /// Runs [change] (removing or replacing [water]'s offline files) with no
+  /// reader of that lake open, in any revision. Reads that start meanwhile
+  /// wait for it, so none reopens a file being deleted, which on Windows
+  /// would keep it on disk.
+  Future<void> whileClosed(
+    LakeWater water,
+    Future<void> Function() change,
+  ) async {
+    final previous = _paused[water.id];
+    final done = Completer<void>();
+    _paused[water.id] = done.future;
+    try {
+      await previous;
+      final keys = [
+        for (final k in _readers.keys)
+          if (k.startsWith('${water.id}@')) k,
+      ];
+      for (final k in keys) {
+        // A reader that failed to open meanwhile has removed its own key.
+        final open = _readers.remove(k);
+        if (open != null) await _closeQuietly(open);
+      }
+      await change();
+    } finally {
+      if (identical(_paused[water.id], done.future)) _paused.remove(water.id);
+      done.complete();
+    }
+  }
+
   /// Downloads [water], a water of [manifest], for offline use (see
   /// [LakeOfflineStore.download]) and moves reading over to the copy: the
-  /// lake's reader of this revision is closed if it reads over the network,
-  /// and its readers of other revisions' copies are closed before their
+  /// lake's reader of this revision is closed if it reads over the network
+  /// or from an older revision's copy, and its readers of other revisions' copies are closed before their
   /// files are removed. The store tries that removal itself, but Windows
   /// cannot delete an archive a reader holds open. Null where the device
   /// keeps no offline copies.
@@ -124,7 +203,12 @@ class LakeTileRepository {
         onError: (Object _) => null,
       );
       if (open == null) continue;
-      final drop = k == current ? !open.local : open.local;
+      // This revision's reader stays only on its own copy: one on the
+      // network, or on an older revision's copy (which serves the lake until
+      // it is updated, see [_openReader]), moves over to the new file.
+      final drop = k == current
+          ? !open.local || open.revision != water.asset.revision
+          : open.local;
       if (drop && identical(_readers[k], opening)) {
         _readers.remove(k);
         await _closeQuietly(opening);
@@ -214,14 +298,17 @@ class LakeTileRepository {
   }
 
   Future<_Open> _openReader(LakeWater water) async {
-    final File? file = _removing.containsKey(water.id)
-        ? null
-        : await offline?.fileFor(water);
+    final copy = await _copyFor(water);
+    final file = copy == null ? null : await offline?.fileFor(copy);
     final source = file != null
         ? FileRangeSource(file)
         : _remote(water.asset.url);
     try {
-      return _Open(await PmTilesReader.open(source), local: file != null);
+      return _Open(
+        await PmTilesReader.open(source),
+        local: file != null,
+        revision: (file == null ? water : copy ?? water).asset.revision,
+      );
     } on Object {
       await source.close(); // its HTTP client, or its file handle
       rethrow;
@@ -230,8 +317,11 @@ class LakeTileRepository {
 }
 
 class _Open {
-  const _Open(this.reader, {required this.local});
+  const _Open(this.reader, {required this.local, required this.revision});
 
   final PmTilesReader reader;
   final bool local;
+
+  /// The revision of the archive read.
+  final String revision;
 }

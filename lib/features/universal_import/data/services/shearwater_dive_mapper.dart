@@ -10,6 +10,8 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/universal_import/data/models/import_enums.dart';
 import 'package:submersion/features/universal_import/data/models/import_warning.dart';
+import 'package:submersion/features/universal_import/data/models/undecoded_dive_log.dart';
+import 'package:submersion/features/universal_import/data/services/dive_computer_descriptor_index.dart';
 import 'package:submersion/features/universal_import/data/services/import_site_location.dart';
 import 'package:submersion/features/universal_import/data/services/parsed_dive_profile_mapper.dart';
 import 'package:submersion/features/universal_import/data/services/shearwater_db_reader.dart';
@@ -32,6 +34,64 @@ class ShearwaterDiveMapper {
   /// This is the fallback when FFI parsing fails or binary log data is absent.
   static Map<String, dynamic> mapDiveMetadata(ShearwaterRawDive rawDive) =>
       _withNamedSupplyGases(_exportedDive(rawDive));
+
+  /// Produces a dive entity map on a device with no decoder: the metadata,
+  /// and the raw log under [UndecodedDiveLog.mapKey] for a device that has
+  /// one (issue #4165).
+  ///
+  /// A log from a computer the app does not know keeps nothing, because
+  /// nothing could decode it, and is added to [warnings] as [mapDive] does.
+  /// So does one that is cut short: it would decode to part of the dive.
+  static Map<String, dynamic> mapUndecodedDive(
+    ShearwaterRawDive rawDive, {
+    List<ImportWarning>? warnings,
+  }) {
+    final metadata = mapDiveMetadata(rawDive);
+    final log = rawDive.decompressedLogData;
+    if (log == null || log.isEmpty) return metadata;
+    if (rawDive.logCutShort) {
+      warnings?.add(_damagedLog);
+      return metadata;
+    }
+
+    final name = _decoderName(rawDive);
+    final computer = name == null
+        ? null
+        : DiveComputerDescriptorIndex.bundled
+              .resolve('${name.$1} ${name.$2}')
+              .firstOrNull;
+    if (computer == null) {
+      warnings?.add(_unknownComputer);
+      return metadata;
+    }
+    return {
+      ...metadata,
+      UndecodedDiveLog.mapKey: UndecodedDiveLog(computer: computer, bytes: log),
+    };
+  }
+
+  /// The vendor and product libdivecomputer knows [rawDive]'s computer by, or
+  /// null when its file name names none the app knows.
+  static (String, String)? _decoderName(ShearwaterRawDive rawDive) {
+    final fileName = rawDive.fileName;
+    if (fileName == null) return null;
+    final model = ShearwaterFilenameParser.parse(fileName).model;
+    return model == null ? null : ShearwaterFilenameParser.vendorProduct(model);
+  }
+
+  static const _unknownComputer = ImportWarning(
+    severity: ImportWarningSeverity.warning,
+    code: ImportWarningCode.profileUnreadable,
+    message: 'Could not determine dive computer model for profile parsing',
+    entityType: ImportEntityType.dives,
+  );
+
+  static const _damagedLog = ImportWarning(
+    severity: ImportWarningSeverity.warning,
+    code: ImportWarningCode.profileUnreadable,
+    message: 'The dive computer log is damaged: it ends before the dive does',
+    entityType: ImportEntityType.dives,
+  );
 
   /// [dive] with a rebreather's oxygen and diluent cylinders read by their
   /// transmitter names, for a dive no raw log speaks for: every row of the
@@ -144,24 +204,9 @@ class ShearwaterDiveMapper {
       return metadataOnly;
     }
 
-    final filenameInfo = rawDive.fileName != null
-        ? ShearwaterFilenameParser.parse(rawDive.fileName!)
-        : const ShearwaterFilenameInfo();
-
-    final vendorProduct = filenameInfo.model != null
-        ? ShearwaterFilenameParser.vendorProduct(filenameInfo.model!)
-        : null;
-
+    final vendorProduct = _decoderName(rawDive);
     if (vendorProduct == null) {
-      warnings?.add(
-        const ImportWarning(
-          severity: ImportWarningSeverity.warning,
-          code: ImportWarningCode.profileUnreadable,
-          message:
-              'Could not determine dive computer model for profile parsing',
-          entityType: ImportEntityType.dives,
-        ),
-      );
+      warnings?.add(_unknownComputer);
       return metadataOnly;
     }
 
@@ -486,7 +531,13 @@ class ShearwaterDiveMapper {
     // Look up the libdivecomputer model number. For now, pass 0 as a
     // placeholder -- the native side resolves by vendor + product name.
     final api = pigeon.DiveComputerHostApi();
-    return api.parseRawDiveData(vendor, product, 0, data);
+    try {
+      return await api.parseRawDiveData(vendor, product, 0, data);
+    } on UnsupportedError catch (e) {
+      // A browser has no decoder to call, and its message codec cannot write
+      // the model number either, which fails first and says so this way.
+      throw MissingPluginException(e.message);
+    }
   }
 
   /// Merges parsed profile and deco data into the base metadata map.

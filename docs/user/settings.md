@@ -23,7 +23,7 @@ light or dark mode, the navigation layout, and service reminders.
 | **Notifications** | Service reminders, firmware update checks and, on iPhone and Android, haptic feedback; see [Equipment](equipment.md#service-reminders) |
 | **Manage** | Dive types, presets, catalogs and other reusable lists |
 | **Data** | Backup, sync, storage, import preferences and data tools |
-| **Safety** | The post-dive review, flying after diving and equipment condition; see [Safety](safety.md) |
+| **Safety** | The post-dive review, flying after diving, the iPhone and iPad Live Activity after a dive, and equipment condition; see [Safety](safety.md) |
 | **App Security** | App lock and database encryption |
 | **Shared data** | Sharing sites, trips and gear between profiles (with two or more profiles) |
 | **Apple HealthKit** | Importing dives from Apple Health, and saving dives to it (iPhone and iPad only) |
@@ -245,6 +245,7 @@ where you'll run into them:
 |------|-----------------|
 | **Trip Checklist Templates** | Reusable to-do lists for trip planning |
 | **Pre-Dive Checklists** | Buddy checks, CCR build lists, gear packing |
+| **Re-check after a pause** | How long a strict-order checklist can sit before you are asked whether the last step was really done: **Off**, 5, 10, 15 or 30 minutes. Default 10 minutes. |
 
 **Organization**
 
@@ -310,6 +311,7 @@ which opens that step of Set up this device.
 | **Retype gear marked Other** | Give imported gear the type its name states |
 | **Data quality** | Choose which checks the [Data Quality Assistant](data-quality-assistant.md) runs |
 | **Raw dive computer data** | How much download data is kept so dives can be re-parsed after a parser update, in total and per dive computer. **Discard all**, or **Discard** one computer's, once you trust the parsed dives: they can no longer be re-parsed, and your other synced devices drop the data too |
+| **Repair database** | Check your dive log and fix problems left by older versions, imports or sync, after making a backup. Dives, notes and photos are not deleted. It then says what it fixed; **Change log** lists the corrections |
 | **Agent access** | Let an AI agent on this computer read and change your logbook (desktop only; see [Agent Access](agent-access.md)) |
 
 ## App Security

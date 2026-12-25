@@ -60,5 +60,6 @@ SiteSpeciesEntry newSiteSpeciesEntry(String siteId, Species species) =>
       speciesId: species.id,
       speciesName: species.commonName,
       category: species.category,
+      isGroup: species.isGroup,
       createdAt: DateTime.now(),
     );

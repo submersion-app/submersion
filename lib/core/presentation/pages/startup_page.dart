@@ -14,6 +14,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:submersion/app.dart' show resolveAppLocale;
 import 'package:submersion/app.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
+import 'package:submersion/core/platform/browser_downloads.dart';
 import 'package:submersion/core/platform/host_platform.dart';
 import 'package:submersion/core/services/sync/changeset_log/local_only_tombstone_gc.dart';
 import 'package:submersion/core/services/sync/changeset_log/peer_cursor_store.dart';
@@ -25,6 +26,7 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/database/database_engine_preflight.dart';
 import 'package:submersion/core/database/database_version_exception.dart';
 import 'package:submersion/core/domain/entities/migration_progress.dart';
+import 'package:submersion/core/platform/data_isolation/release_library_guard.dart';
 import 'package:submersion/core/presentation/pages/lock_escape_dialogs.dart';
 import 'package:submersion/core/presentation/pages/lock_screen_view.dart';
 import 'package:submersion/core/presentation/startup_brightness.dart';
@@ -60,6 +62,7 @@ import 'package:submersion/core/services/restore_journal.dart';
 import 'package:submersion/core/theme/app_theme_registry.dart';
 import 'package:submersion/core/theme/brand_typography.dart';
 import 'package:submersion/core/utils/app_version.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/backup/data/repositories/backup_preferences.dart';
 import 'package:submersion/features/backup/data/services/backup_service.dart';
 import 'package:submersion/features/backup/data/services/backup_schema_probe.dart';
@@ -431,6 +434,10 @@ class _StartupWrapperState extends State<StartupWrapper>
 
       // Determine if migration is needed before opening the database
       final dbPath = await widget.locationService.getDatabasePath();
+      // Before anything reads it. An isolated dev run checked the folder it
+      // had stored, but a macOS bookmark may have led on from there to one
+      // the release app uses by now.
+      await refuseReleaseLibrary(dbPath);
       final journal = _restoreJournal(dbPath);
 
       // A dive log that is not on this device has to stop startup here,
@@ -1133,6 +1140,9 @@ class _StartupWrapperState extends State<StartupWrapper>
     // covers one that starts while the listing runs. Not awaited, and no
     // try/catch: the sweep logs and swallows every failure itself.
     unawaited(sweepLeftoverSyncTempFiles());
+    // Videos an earlier visit staged to download (issue #4169); nothing in
+    // the installed apps. It logs and swallows its own failures too.
+    unawaited(createBrowserDownloads().sweep());
 
     // The foreground launch is the one open allowed to compact: a rewrite
     // takes a while, and only here is there a screen to say so.
@@ -1166,6 +1176,9 @@ class _StartupWrapperState extends State<StartupWrapper>
     );
     await timeStartupStep('accountMigration', () async {
       final prefs = await SharedPreferences.getInstance();
+      // Repairs of the account list are for a device that can publish them
+      // (issue #4165).
+      if (ViewOnlyMode.instance.isActive) return;
       await AccountStartupMigration(prefs: prefs).run();
       // After the migration, so rows it seeds are already at their
       // deterministic ids and the pass finds nothing to do on a fresh
@@ -1216,6 +1229,10 @@ class _StartupWrapperState extends State<StartupWrapper>
         ),
       );
     });
+
+    // The repairs below change the logbook, which a view-only browser leaves
+    // to the diver's other devices (issue #4165).
+    if (ViewOnlyMode.instance.isActive) return;
 
     // Unlinked-media sweep, every launch. Fire-and-forget: it must not delay
     // first frame and runs against the now-open databases. Empty on a

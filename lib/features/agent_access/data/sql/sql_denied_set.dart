@@ -26,6 +26,7 @@ const Set<String> kSqlDeniedTables = {
   'media_subscription_state',
   'nearby_peers',
   'network_credential_hosts',
+  'open_check',
   'pending_photo_suggestions',
   'scheduled_notifications',
   'shared_libraries',

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,10 +13,20 @@ import 'package:submersion/features/dive_3d/presentation/widgets/dive_3d_interac
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
+import 'package:submersion/features/lake_map/application/lake_pack_providers.dart';
+import 'package:submersion/features/lake_map/application/lake_tile_providers.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_cache.dart';
+import 'package:submersion/features/lake_map/data/tiles/lake_tile_repository.dart';
+import 'package:submersion/features/lake_map/presentation/lake_map_availability.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_map_providers.dart';
+import 'package:submersion/features/lake_map/presentation/providers/lake_site_providers.dart';
+import 'package:submersion/features/lake_map/presentation/render/lake_terrain_view.dart';
+import 'package:submersion/features/lake_map/presentation/widgets/site_lake_scene.dart';
 import 'package:submersion/features/site_scape/presentation/site_terrain_pane.dart';
 
 import '../../../../helpers/mock_providers.dart';
 import '../../../../helpers/test_app.dart';
+import '../../../lake_map/presentation/lake_map_fixtures.dart';
 import '../../../site_scape/presentation/site_terrain_pane_test_support.dart'
     show readyState;
 
@@ -139,6 +150,68 @@ void main() {
     final pane = tester.widget<SiteTerrainPane>(find.byType(SiteTerrainPane));
     expect(pane.siteId, 'site-1');
     expect((pane.playbackContext as DivePlaybackContext).diveId, 'd1');
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump(const Duration(seconds: 1));
+  });
+
+  testWidgets('a lake dive whose lake cannot be read, at a site whose '
+      'seascape has no terrain either, falls back to the standalone view', (
+    tester,
+  ) async {
+    final overrides = await getBaseOverrides();
+    final water = lakeWater();
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          ...overrides,
+          diveProvider('d1').overrideWith(
+            (ref) async => Dive(
+              id: 'd1',
+              dateTime: DateTime.utc(2026, 7, 28),
+              site: _site,
+            ),
+          ),
+          lakeMapOfferedProvider.overrideWithValue(true),
+          siteLakeProvider.overrideWith((ref, id) async => water),
+          lakeSiteOverlayProvider.overrideWith(
+            (ref, request) async => LakeSiteOverlay(
+              water: water,
+              center: const GeoPoint(47.05, 9.05),
+              paths: const [],
+              sites: const [],
+              features: const [],
+            ),
+          ),
+          lakeActivePathProvider.overrideWith((ref, request) async => null),
+          lakePackManifestProvider.overrideWith((ref) async => lakeManifest()),
+          lakeTileRepositoryProvider.overrideWith(
+            (ref) async =>
+                LakeTileRepository(cache: LakeTileCache(Directory.systemTemp)),
+          ),
+          lakeMeshPoolProvider.overrideWith((ref) async => null),
+          // The real offline store would reach the device's cache folder.
+          offlineLakeCopyProvider.overrideWith((ref, id) async => null),
+          siteSeascapeProvider((
+            siteId: 'site-1',
+            isolatePaths: true,
+          )).overrideWith((ref) async => const SiteSeascapeNoData()),
+          siteFeaturesProvider('site-1').overrideWith((ref) async => []),
+          spatialReckonedPathProvider('d1').overrideWith((ref) async => null),
+        ],
+        child: const SpatialSitePage(diveId: 'd1'),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+    expect(find.byType(SiteLakeScene), findsOneWidget);
+
+    tester.widget<SiteLakeScene>(find.byType(SiteLakeScene)).onStatus!(
+      LakeViewStatus.failed,
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 50));
+    expect(find.byType(SiteTerrainPane), findsNothing);
 
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(const Duration(seconds: 1));

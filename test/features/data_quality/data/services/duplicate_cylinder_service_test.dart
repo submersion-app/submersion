@@ -275,7 +275,7 @@ void main() {
   });
 
   test(
-    'cylinders are numbered by position and named as the card names them',
+    'cylinders are numbered by place and named as the card names them',
     () async {
       await db.customStatement(
         "UPDATE dive_tanks SET tank_order = 0 WHERE id = 'a2'",
@@ -290,11 +290,28 @@ void main() {
       final preview = (await service.previewFor(finding))!;
 
       final byId = {for (final c in preview.cylinders) c.id: c};
-      expect(byId['a2']!.number, 1);
-      expect(byId['b2']!.number, 2);
+      // By gas, whatever the stored order: b2 is air, a2 EAN32.
+      expect(byId['b2']!.number, 1);
+      expect(byId['a2']!.number, 2);
       expect(byId['b2']!.name, isNull);
     },
   );
+
+  test('cylinders are numbered in gas order (issue #5806)', () async {
+    // The leanest cylinder on the dive is stored last and is no duplicate.
+    await insertTank('lean', 'd2', o2: 18);
+    await db.customStatement(
+      "UPDATE dive_tanks SET tank_order = 9 WHERE id = 'lean'",
+    );
+    final seeded = await seed(allFindings());
+    final finding = seeded.singleWhere((f) => f.diveId == 'd2');
+
+    final preview = (await service.previewFor(finding))!;
+
+    // Listed by those numbers, though EAN32 is stored before air.
+    expect([for (final c in preview.cylinders) c.number], [2, 3]);
+    expect([for (final c in preview.cylinders) c.id], ['b2', 'a2']);
+  });
 
   test('two serial groups on one dive count as one dive', () async {
     await insertTank('a6', 'd3', serial: 'S6');

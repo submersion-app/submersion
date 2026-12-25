@@ -54,6 +54,11 @@ enum ImportWarningCode {
   /// dives.
   profileUndecodableOnPlatform,
 
+  /// A dive came in with MacDive's own profile, and the dive computer's log
+  /// beside it was kept because this platform could not decode it.
+  /// [ImportWarning.count] is the number of dives.
+  macdiveLogKept,
+
   /// An auto-mapped CSV column was left out because an earlier column
   /// already fills the same field. [ImportWarning.names] holds the column.
   columnsNotImported,

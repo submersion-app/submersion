@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -21,6 +22,7 @@ import 'package:submersion/features/media/presentation/pages/photo_viewer_page.d
 import 'package:submersion/features/media/presentation/widgets/color_adjust/color_adjust_panel.dart';
 import 'package:submersion/features/media/presentation/widgets/media_item_view.dart';
 import 'package:submersion/features/media/presentation/widgets/mini_dive_profile_overlay.dart';
+import 'package:submersion/features/media/presentation/providers/media_providers.dart';
 import 'package:submersion/features/media/presentation/providers/media_resolver_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
@@ -420,6 +422,23 @@ void main() {
   });
 
   group('the list changing under a sitting', () {
+    /// Waits until the viewer's dive lists exactly [ids], in any order, then
+    /// lets the page take them in. The list hears of a write only once its
+    /// debounce has run, so a fixed wait may end before it does (issue #6079),
+    /// and a test that expects nothing to change would then pass without
+    /// testing it.
+    Future<void> diveLists(WidgetTester tester, Set<String> ids) async {
+      final container = ProviderScope.containerOf(
+        tester.element(find.byType(PhotoViewerPage)),
+      );
+      await settleViewerUntil(tester, () {
+        final listed = container.read(mediaForDiveProvider('d1'));
+        return !listed.isLoading &&
+            setEquals({for (final item in listed.value!) item.id}, ids);
+      }, reason: 'dive d1 lists $ids');
+      await settleViewer(tester);
+    }
+
     testWidgets('a photo removed before the current one: the sitting stays on '
         'its photo', (tester) async {
       await pumpViewerApp(
@@ -430,7 +449,7 @@ void main() {
       await change(tester);
 
       await databaseCall(tester, () => MediaRepository().deleteMedia('p1'));
-      await settleViewer(tester, rounds: 10);
+      await diveLists(tester, {'p2', 'p3'});
 
       final controller = photoController(tester);
       expect(controller.isDirty, isTrue);
@@ -452,7 +471,7 @@ void main() {
         tester,
         () => MediaRepository().unlinkFromDive(['p2'], 'd1'),
       );
-      await settleViewer(tester, rounds: 10);
+      await diveLists(tester, {'p1', 'p3'});
 
       final controller = photoController(tester);
       expect(controller.isUnlocked, isTrue);
@@ -483,7 +502,7 @@ void main() {
         tester,
         () => MediaRepository().unlinkFromDive(['p2'], 'd1'),
       );
-      await settleViewer(tester, rounds: 10);
+      await diveLists(tester, {'p1', 'p3', 'p4'});
 
       await tester.tap(find.byTooltip('Next media'));
       await settleViewer(tester, rounds: 10);

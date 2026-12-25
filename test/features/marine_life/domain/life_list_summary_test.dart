@@ -33,4 +33,15 @@ void main() {
     expect(summary.newThisYear, 0);
     expect(summary.growth, isEmpty);
   });
+
+  test('groups count in no figure (issue #5692)', () {
+    final day = DateTime.utc(2026, 3, 1);
+    final summary = summarizeLifeList([
+      seenEntry('hawksbill', first: day),
+      seenEntry('turtle', first: DateTime.utc(2026, 2, 1), isGroup: true),
+    ], now: DateTime(2026, 6, 1));
+    expect(summary.total, 1);
+    expect(summary.newThisYear, 1);
+    expect(summary.growth, [(date: day, cumulative: 1)]);
+  });
 }
