@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:equatable/equatable.dart';
 
+import 'package:submersion/features/planner/domain/entities/overhead/route_entry.dart';
+
 /// A diver on an overhead plan besides the active diver (issue #5534). The
 /// active diver is the plan itself: its back-gas cylinders and its SAC.
 class OverheadBuddy extends Equatable {
@@ -96,10 +98,20 @@ class PassageInfo extends Equatable {
   final double? headingDeg;
 
   /// Metres per minute. Positive flows towards the entrance, against the
-  /// team on the way in; negative flows away from it.
+  /// team on the way in; negative flows away from it. With [asSwum],
+  /// positive flows against the team the way it first swam the passage.
   final double? currentMetersPerMinute;
 
-  const PassageInfo({this.headingDeg, this.currentMetersPerMinute});
+  /// Whether the current is given along the direction the passage is swum,
+  /// as the diver enters it (issue #6156), rather than towards the entrance.
+  /// Never stored: only markers from before that change are.
+  final bool asSwum;
+
+  const PassageInfo({
+    this.headingDeg,
+    this.currentMetersPerMinute,
+    this.asSwum = false,
+  });
 
   static const empty = PassageInfo();
 
@@ -115,6 +127,7 @@ class PassageInfo extends Equatable {
     currentMetersPerMinute: clearCurrent
         ? null
         : (currentMetersPerMinute ?? this.currentMetersPerMinute),
+    asSwum: asSwum,
   );
 
   Map<String, Object?> toJson() => {
@@ -137,7 +150,7 @@ class PassageInfo extends Equatable {
   }
 
   @override
-  List<Object?> get props => [headingDeg, currentMetersPerMinute];
+  List<Object?> get props => [headingDeg, currentMetersPerMinute, asSwum];
 }
 
 /// What a route marker says about the place the team has reached.
@@ -156,6 +169,9 @@ enum RouteMarkerKind {
 /// A marker between two of the diver's segments, after [afterSegmentId]
 /// (issue #5534). [label] names the junction; [next] describes the passage
 /// that follows the marker.
+///
+/// The route is built from these. The diver enters a [RouteEntry] instead,
+/// which is compiled into them (issue #6156).
 class RouteMarker extends Equatable {
   /// The longest junction label the editor accepts: it is drawn on the route
   /// sketch and printed on the slate.
@@ -245,9 +261,17 @@ class PlanOverhead extends Equatable {
 
   final bool enabled;
   final List<OverheadBuddy> team;
+
+  /// The route as the diver enters it (issue #6156). Null only for settings
+  /// stored before it, until they are migrated on load; the route then comes
+  /// from [markers] and [entrancePassage].
+  final RouteEntry? entry;
+
+  /// The route in the form older builds store and read. Beside an [entry]
+  /// these are written for those builds only and never read back.
   final List<RouteMarker> markers;
 
-  /// The passage from the entrance to the first marker.
+  /// The passage from the entrance to the first marker, in the older form.
   final PassageInfo entrancePassage;
 
   /// The slowest diver's swim speed, metres per minute. Only current uses it.
@@ -256,6 +280,7 @@ class PlanOverhead extends Equatable {
   const PlanOverhead({
     this.enabled = true,
     this.team = const [],
+    this.entry,
     this.markers = const [],
     this.entrancePassage = PassageInfo.empty,
     this.teamPaceMetersPerMinute,
@@ -264,14 +289,19 @@ class PlanOverhead extends Equatable {
   double get teamPace =>
       teamPaceMetersPerMinute ?? defaultTeamPaceMetersPerMinute;
 
+  /// The route the diver entered, empty when there is none.
+  RouteEntry get route => entry ?? RouteEntry.empty;
+
   /// Whether any passage carries a current: only then does the pace matter.
   bool get hasCurrent =>
-      (entrancePassage.currentMetersPerMinute ?? 0) != 0 ||
-      markers.any((m) => (m.next.currentMetersPerMinute ?? 0) != 0);
+      entry?.hasCurrent ??
+      ((entrancePassage.currentMetersPerMinute ?? 0) != 0 ||
+          markers.any((m) => (m.next.currentMetersPerMinute ?? 0) != 0));
 
   PlanOverhead copyWith({
     bool? enabled,
     List<OverheadBuddy>? team,
+    RouteEntry? entry,
     List<RouteMarker>? markers,
     PassageInfo? entrancePassage,
     double? teamPaceMetersPerMinute,
@@ -279,6 +309,7 @@ class PlanOverhead extends Equatable {
   }) => PlanOverhead(
     enabled: enabled ?? this.enabled,
     team: team ?? this.team,
+    entry: entry ?? this.entry,
     markers: markers ?? this.markers,
     entrancePassage: entrancePassage ?? this.entrancePassage,
     teamPaceMetersPerMinute: clearTeamPace
@@ -286,107 +317,26 @@ class PlanOverhead extends Equatable {
         : (teamPaceMetersPerMinute ?? this.teamPaceMetersPerMinute),
   );
 
-  /// These settings with the marker of [edited]'s id replaced by [edited].
-  ///
-  /// When the marker was the junction that first used its name, in the
-  /// diver's [segmentOrder], a new name renames the junction itself: every
-  /// later marker that named it, a "back to" or a return to the same
-  /// junction, follows. A later junction that only reused the name is just
-  /// that marker taking another name.
-  PlanOverhead withMarkerEdited(
-    RouteMarker edited, {
-    required List<String> segmentOrder,
-  }) {
-    final old = markers.where((m) => m.id == edited.id).firstOrNull;
-    final renamed =
-        old != null &&
-        old.kind == RouteMarkerKind.junction &&
-        edited.kind == RouteMarkerKind.junction &&
-        old.label != edited.label &&
-        _firstJunctionNamed(old.label, segmentOrder)?.id == old.id;
-    return copyWith(
-      markers: [
-        for (final m in markers)
-          if (m.id == edited.id)
-            edited
-          else if (renamed &&
-              m.kind != RouteMarkerKind.bend &&
-              m.label == old.label)
-            m.copyWith(label: edited.label)
-          else
-            m,
-      ],
-    );
-  }
-
-  /// The "back to" markers that find their junction among these markers
-  /// but would not among [after]: a junction removed, or turned into a bend
-  /// or a "back to", leaves them pointing at a name the route no longer
-  /// reaches before them. In the order of [markers].
-  ///
-  /// [afterSegmentOrder] is the segments' order for [after] when it differs
-  /// from [segmentOrder]: segments dragged into a new order can move a
-  /// junction past the "back to" that leads to it.
-  List<RouteMarker> markersCutOff(
-    List<RouteMarker> after, {
-    required List<String> segmentOrder,
-    List<String>? afterSegmentOrder,
-  }) {
-    Map<String, int> indexOf(List<String> order) => {
-      for (final (i, id) in order.indexed) id: i,
-    };
-    final index = indexOf(segmentOrder);
-    final afterIndex = afterSegmentOrder == null
-        ? index
-        : indexOf(afterSegmentOrder);
-    // The route reads the markers after one segment in list order, so a
-    // junction listed before its return on the same segment leads to it.
-    bool reaches(
-      List<RouteMarker> all,
-      RouteMarker back,
-      Map<String, int> index,
-    ) {
-      final at = index[back.afterSegmentId];
-      if (at == null) return false;
-      final backPosition = all.indexOf(back);
-      return all.indexed.any((entry) {
-        final (position, m) = entry;
-        if (m.kind != RouteMarkerKind.junction || m.label != back.label) {
-          return false;
-        }
-        final segment = index[m.afterSegmentId];
-        if (segment == null) return false;
-        return segment < at || (segment == at && position < backPosition);
-      });
-    }
-
-    return [
+  /// These settings with segment ids renamed by [ids], for a copy of the
+  /// plan. A segment [ids] does not name keeps its id, or with [dropOthers]
+  /// is left out.
+  PlanOverhead withSegmentIds(
+    Map<String, String> ids, {
+    bool dropOthers = false,
+  }) => copyWith(
+    entry: entry?.withSegmentIds(ids, dropOthers: dropOthers),
+    markers: [
       for (final m in markers)
-        if (m.kind == RouteMarkerKind.turnBack && reaches(markers, m, index))
-          if (after.where((a) => a.id == m.id).firstOrNull case final kept?
-              when kept.kind == RouteMarkerKind.turnBack &&
-                  !reaches(after, kept, afterIndex))
-            m,
-    ];
-  }
-
-  /// The junction marker that first uses [label], in [segmentOrder].
-  RouteMarker? _firstJunctionNamed(String label, List<String> segmentOrder) {
-    for (final segmentId in segmentOrder) {
-      for (final m in markers) {
-        if (m.afterSegmentId == segmentId &&
-            m.kind == RouteMarkerKind.junction &&
-            m.label == label) {
-          return m;
-        }
-      }
-    }
-    return null;
-  }
+        if (ids[m.afterSegmentId] ?? (dropOthers ? null : m.afterSegmentId)
+            case final after?)
+          m.copyWith(afterSegmentId: after),
+    ],
+  );
 
   Map<String, Object?> toJson() => {
     'enabled': enabled,
     if (team.isNotEmpty) 'team': [for (final b in team) b.toJson()],
+    if (entry != null) 'route': entry!.toJson(),
     if (markers.isNotEmpty) 'markers': [for (final m in markers) m.toJson()],
     if (!entrancePassage.isEmpty) 'entrance': entrancePassage.toJson(),
     if (teamPaceMetersPerMinute != null) 'pace': teamPaceMetersPerMinute,
@@ -400,17 +350,21 @@ class PlanOverhead extends Equatable {
     final team = json['team'];
     final markers = json['markers'];
     final pace = json['pace'];
+    final entry = RouteEntry.tryFromJson(json['route']);
     return PlanOverhead(
       enabled: enabled is bool ? enabled : false,
       team: [
         if (team is List)
           for (final entry in team) ?OverheadBuddy.tryFromJson(entry),
       ],
+      entry: entry,
       markers: [
-        if (markers is List)
+        if (entry == null && markers is List)
           for (final entry in markers) ?RouteMarker.tryFromJson(entry),
       ],
-      entrancePassage: PassageInfo.fromJson(json['entrance']),
+      entrancePassage: entry == null
+          ? PassageInfo.fromJson(json['entrance'])
+          : PassageInfo.empty,
       teamPaceMetersPerMinute: pace is num && pace.isFinite && pace > 0
           ? pace.toDouble()
           : null,
@@ -421,6 +375,7 @@ class PlanOverhead extends Equatable {
   List<Object?> get props => [
     enabled,
     team,
+    entry,
     markers,
     entrancePassage,
     teamPaceMetersPerMinute,
@@ -441,12 +396,17 @@ class PlanOverhead extends Equatable {
 bool overheadMapIsWhole(
   Object? raw, {
   required bool Function(Object? after) placed,
+  required bool Function(Object? after) atStart,
   bool idsStored = false,
 }) {
   if (raw is! Map || raw['enabled'] is! bool) return false;
   final pace = raw['pace'];
   if (pace != null && !(pace is num && pace.isFinite && pace > 0)) {
     return false;
+  }
+  // The older form beside a route entry is for older builds only.
+  if (raw['route'] case final route?) {
+    return routeEntryMapIsWhole(route, placed: placed, atStart: atStart);
   }
   if (!_passageIsWhole(raw['entrance'])) return false;
   final markers = raw['markers'];
@@ -484,6 +444,7 @@ bool storedOverheadIsWhole(String? json) {
     return overheadMapIsWhole(
       jsonDecode(json),
       placed: (after) => after is String && after.isNotEmpty,
+      atStart: (after) => after == RouteJunction.atStart,
       idsStored: true,
     );
   } on FormatException {

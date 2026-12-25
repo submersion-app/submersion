@@ -12,6 +12,7 @@ import 'package:submersion/features/equipment/domain/entities/equipment_item.dar
 import 'package:submersion/features/equipment/presentation/providers/equipment_providers.dart';
 import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart';
 import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/route_entry.dart';
 import 'package:submersion/features/planner/domain/entities/plan_annotation.dart';
 import 'package:submersion/features/planner/domain/services/mission/mission_edits.dart';
 import 'package:submersion/features/planner/domain/services/mission/mission_engine.dart';
@@ -388,25 +389,36 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   // Segment CRUD
   // --------------------------------------------------------------------------
 
-  /// Add a new segment to the plan.
-  void addSegment(PlanSegment segment) {
+  /// Add a new segment to the plan. On an overhead plan [route] is what it
+  /// carries of the route (issue #6156).
+  void addSegment(PlanSegment segment, {SegmentRoute? route}) {
     final segments = [...state.segments, _onDiluent(segment)];
     _updateSegmentOrders(segments);
     state = state.copyWith(
       segments: segments,
+      overhead: _overheadWithSegment(segment.id, route),
       isDirty: true,
       updatedAt: DateTime.now(),
     );
   }
 
-  /// Update an existing segment.
-  void updateSegment(String id, PlanSegment segment) {
+  PlanOverhead? _overheadWithSegment(String id, SegmentRoute? route) {
+    final overhead = state.overhead;
+    return overhead == null || route == null
+        ? overhead
+        : overhead.copyWith(entry: overhead.route.withSegment(id, route));
+  }
+
+  /// Update an existing segment, and with [route] what it carries of an
+  /// overhead plan's route.
+  void updateSegment(String id, PlanSegment segment, {SegmentRoute? route}) {
     final updated = _onDiluent(segment);
     final segments = state.segments.map((s) {
       return s.id == id ? updated : s;
     }).toList();
     state = state.copyWith(
       segments: segments,
+      overhead: _overheadWithSegment(id, route),
       isDirty: true,
       updatedAt: DateTime.now(),
     );
@@ -422,46 +434,34 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       ..removeAt(index)
       ..insertAll(index, replacements);
     _updateSegmentOrders(segments);
-    // An overhead marker after the segment stays where the segment ended:
-    // after the last replacement (issue #5534).
+    // A T after the segment stays where the segment ended: after the last
+    // replacement (issue #5534).
     final overhead = state.overhead;
-    final lastId = replacements.isEmpty ? null : replacements.last.id;
     state = state.copyWith(
       segments: segments,
-      overhead: overhead == null || lastId == null || lastId == id
-          ? overhead
-          : overhead.copyWith(
-              markers: [
-                for (final m in overhead.markers)
-                  m.afterSegmentId == id
-                      ? m.copyWith(afterSegmentId: lastId)
-                      : m,
-              ],
-            ),
+      overhead: overhead?.copyWith(
+        entry: overhead.route.withSegmentReplaced(id, [
+          for (final r in replacements) r.id,
+        ], _segmentOrder),
+      ),
       isDirty: true,
       updatedAt: DateTime.now(),
     );
   }
 
-  /// Remove a segment from the plan.
-  ///
-  /// [alsoRemoveMarkerIds] names overhead markers to remove with it: the
-  /// "back to" markers that led to a junction on the segment, when the diver
-  /// chose to remove them too (issue #5534).
-  void removeSegment(String id, {Set<String> alsoRemoveMarkerIds = const {}}) {
+  /// The diver's segments by id, in order.
+  List<String> get _segmentOrder => [for (final s in state.segments) s.id];
+
+  /// Remove a segment from the plan. On an overhead plan a T after it stays,
+  /// reached that much earlier (issue #6156).
+  void removeSegment(String id) {
     final segments = state.segments.where((s) => s.id != id).toList();
     _updateSegmentOrders(segments);
-    // An overhead marker on the segment goes with it: nothing could show or
-    // remove it afterwards (issue #5534).
     final overhead = state.overhead;
     state = state.copyWith(
       segments: segments,
       overhead: overhead?.copyWith(
-        markers: [
-          for (final m in overhead.markers)
-            if (m.afterSegmentId != id && !alsoRemoveMarkerIds.contains(m.id))
-              m,
-        ],
+        entry: overhead.route.withoutSegment(id, _segmentOrder),
       ),
       isDirty: true,
       updatedAt: DateTime.now(),
@@ -479,6 +479,39 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
       isDirty: true,
       updatedAt: DateTime.now(),
     );
+  }
+
+  /// Moves the row at [oldIndex] of an overhead plan's list, a segment or a
+  /// T, to [newIndex]; only that row moves (issue #6156). Returns the T a
+  /// segment starts at that the move would put after that segment: then
+  /// nothing moves. Null when the row moved.
+  String? moveOverheadRow(int oldIndex, int newIndex) {
+    final overhead = state.overhead;
+    if (overhead == null) return null;
+    final order = _segmentOrder;
+    final rows = overhead.route.rows(order);
+    if (oldIndex < 0 || oldIndex >= rows.length) return null;
+    rows.insert(newIndex.clamp(0, rows.length - 1), rows.removeAt(oldIndex));
+    final entry = overhead.route.withRows(rows);
+    final moved = [
+      for (final row in rows)
+        if (row is SegmentRow) row.segmentId,
+    ];
+    // One already without its T, as a file can bring, bars no move.
+    final before = overhead.route.strandedSegments(order).toSet();
+    for (final id in entry.strandedSegments(moved)) {
+      if (!before.contains(id)) return entry.segment(id).startsAt;
+    }
+    final byId = {for (final s in state.segments) s.id: s};
+    final segments = [for (final id in moved) byId[id]!];
+    _updateSegmentOrders(segments);
+    state = state.copyWith(
+      segments: segments,
+      overhead: overhead.copyWith(entry: entry),
+      isDirty: true,
+      updatedAt: DateTime.now(),
+    );
+    return null;
   }
 
   void _updateSegmentOrders(List<PlanSegment> segments) {
@@ -524,12 +557,12 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
     ];
 
     // A quick plan replaces the whole profile, so it also ends a DPV mission
-    // that was generating the old one, and the overhead markers between its
-    // segments go with them (issue #5534).
+    // that was generating the old one, and the overhead route through its
+    // segments goes with them (issue #5534).
     final overhead = state.overhead;
     state = state.copyWith(
       segments: segments,
-      overhead: overhead?.copyWith(markers: const []),
+      overhead: overhead?.copyWith(entry: RouteEntry.empty),
       clearMission: true,
       isDirty: true,
       updatedAt: DateTime.now(),
@@ -1155,11 +1188,15 @@ class DivePlanNotifier extends StateNotifier<DivePlanState> {
   // --------------------------------------------------------------------------
 
   /// Switches overhead planning on or off. Switching off keeps the team and
-  /// the markers, so switching on again restores them.
+  /// the route, so switching on again restores them.
   void setOverheadEnabled(bool enabled) {
     final current = state.overhead;
     if ((current?.enabled ?? false) == enabled) return;
-    _setOverhead((current ?? const PlanOverhead()).copyWith(enabled: enabled));
+    _setOverhead(
+      (current ?? const PlanOverhead(entry: RouteEntry.empty)).copyWith(
+        enabled: enabled,
+      ),
+    );
   }
 
   /// Applies [edit] to the overhead settings as they are now. Does nothing

@@ -75980,7 +75980,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      'La regla de retorno, el factor de estrés y el tiempo de resolución del problema vienen de las contingencias y los ajustes de gas del plan. Añade a tus compañeros en Equipo. Marca cruces entre los tramos para planificar galerías laterales y bucles. Añade un rumbo o una corriente a una galería donde los conozcas.';
+      'La regla de retorno, el factor de estrés y el tiempo de resolución del problema vienen de las contingencias y los ajustes de gas del plan. Añade a tus compañeros en Equipo. Introduce los segmentos en el orden en que los buceas, con su rumbo y su corriente donde los conozcas, y añade un cruce donde llegues a uno. Si un segmento empieza en un cruce anterior, el planificador calcula el camino de vuelta.';
 
   @override
   String get plannerOverhead_enable =>
@@ -76052,19 +76052,110 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => 'Reserva';
 
   @override
-  String get plannerOverhead_entrance => 'Galería desde la entrada';
-
-  @override
   String get plannerOverhead_heading => 'Rumbo de brújula';
 
   @override
   String get plannerOverhead_current => 'Corriente';
 
   @override
-  String get plannerOverhead_currentOut => 'Sale';
+  String get plannerOverhead_t_add => 'Cruce alcanzado';
 
   @override
-  String get plannerOverhead_currentIn => 'Entra';
+  String plannerOverhead_t_row(String label) {
+    return '$label alcanzado';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return 'De vuelta en $label';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => 'Editar cruce';
+
+  @override
+  String get plannerOverhead_t_delete => 'Quitar cruce';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return 'Hay segmentos que empiezan en $label';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count segmentos empiezan en $label. Sin este cruce continúan desde el último punto.',
+      one:
+          'Un segmento empieza en $label. Sin este cruce continúa desde el último punto.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => 'Empieza en';
+
+  @override
+  String get plannerOverhead_startsLast => 'Último punto';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return 'Vacío: $heading, como antes';
+  }
+
+  @override
+  String get plannerOverhead_current_none => 'Sin corriente';
+
+  @override
+  String get plannerOverhead_current_against => 'En contra';
+
+  @override
+  String get plannerOverhead_current_with => 'A favor';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '$speed en contra';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '$speed a favor';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return 'Como antes: $current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => 'Comprueba la corriente';
+
+  @override
+  String get plannerOverhead_current_ok => 'Correcto';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return 'No se llega a $label antes de este segmento, así que continúa desde el último punto';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return 'No se ha movido: un segmento empieza en $label, así que antes hay que llegar a $label';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count corrientes tras un cruce son solo sugerencias: compruébalas',
+      one: '1 corriente tras un cruce es solo una sugerencia: compruébala',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => 'Ritmo del equipo';
@@ -76074,34 +76165,11 @@ class AppLocalizationsEs extends AppLocalizations {
       'La velocidad de nado del buceador más lento. Solo se usa donde una galería tiene corriente.';
 
   @override
-  String get plannerOverhead_marker_add => 'Añadir cruce o retorno';
-
-  @override
-  String get plannerOverhead_marker_title => 'Marcador de ruta';
-
-  @override
-  String get plannerOverhead_marker_junction => 'Cruce';
-
-  @override
-  String get plannerOverhead_marker_turnBack => 'Volver a';
-
-  @override
   String get plannerOverhead_marker_label => 'Nombre del cruce';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       'Un nombre nuevo marca un cruce nuevo. Un nombre ya usado significa que vuelves a ese cruce por otra galería.';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp =>
-      'El planificador recorre en sentido inverso, por el mismo camino, las galerías desde ese cruce.';
-
-  @override
-  String get plannerOverhead_marker_nextPassage =>
-      'Galería después de este marcador';
-
-  @override
-  String get plannerOverhead_marker_delete => 'Quitar marcador';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -76117,41 +76185,9 @@ class AppLocalizationsEs extends AppLocalizations {
   String get plannerOverhead_marker_bend => 'Giro';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      'La galería cambia de dirección aquí, sin bifurcación. El rumbo y la corriente de abajo se aplican desde aquí.';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return 'Giro, rumbo de brújula $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored =>
-      'Este cruce no se alcanza antes de este punto, así que el marcador se ignora';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return 'Hay marcadores que vuelven a $label';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count marcadores vuelven a $label. Sin este cruce no encuentran el camino y se ignoran.',
-      one:
-          'Un marcador vuelve a $label. Sin este cruce no encuentra el camino y se ignora.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => 'Quitarlos también';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => 'Conservarlos';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -76332,7 +76368,7 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get plannerOverhead_sheet_f6 =>
-      'Salida: el camino más corto en tiempo por galerías recorridas en esta inmersión.';
+      'Salida: el camino que menos gas necesita, por galerías recorridas en esta inmersión.';
 
   @override
   String get plannerOverhead_sheet_f7 =>

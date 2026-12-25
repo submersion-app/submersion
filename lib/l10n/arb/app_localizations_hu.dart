@@ -75459,7 +75459,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      'A visszafordulási szabály, a stresszfaktor és a problémamegoldási idő a terv vészhelyzeti tervéből és gázbeállításaiból jön. Add hozzá a társaidat a Csapat alatt. Jelölj elágazásokat a szakaszok között oldalágak és hurkok tervezéséhez. Adj meg irányt vagy áramlást egy járathoz, ha ismered.';
+      'A visszafordulási szabály, a stresszfaktor és a problémamegoldási idő a terv vészhelyzeti tervéből és gázbeállításaiból jön. Add hozzá a társaidat a Csapat alatt. A szegmenseket a merülés sorrendjében add meg, iránnyal és áramlással, ha ismered, és adj hozzá egy elágazást ott, ahol elérsz egyet. Ha egy szegmens egy korábbi elágazásból indul, a tervező kiszámolja a visszautat.';
 
   @override
   String get plannerOverhead_enable => 'Tervezés fedett környezetű merülésként';
@@ -75530,19 +75530,110 @@ class AppLocalizationsHu extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => 'Tartalék';
 
   @override
-  String get plannerOverhead_entrance => 'Járat a bejárattól';
-
-  @override
   String get plannerOverhead_heading => 'Iránytű-irány';
 
   @override
   String get plannerOverhead_current => 'Áramlás';
 
   @override
-  String get plannerOverhead_currentOut => 'Kifelé áramlik';
+  String get plannerOverhead_t_add => 'Elágazás elérve';
 
   @override
-  String get plannerOverhead_currentIn => 'Befelé áramlik';
+  String plannerOverhead_t_row(String label) {
+    return '$label elérve';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return 'Újra itt: $label';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => 'Elágazás szerkesztése';
+
+  @override
+  String get plannerOverhead_t_delete => 'Elágazás eltávolítása';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return 'Szegmensek indulnak innen: $label';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count szegmens innen indul: $label. Enélkül az elágazás nélkül az utolsó ponttól folytatódnak.',
+      one:
+          'Egy szegmens innen indul: $label. Enélkül az elágazás nélkül az utolsó ponttól folytatódik.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => 'Kezdőpont';
+
+  @override
+  String get plannerOverhead_startsLast => 'Utolsó pont';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return 'Üresen: $heading, mint eddig';
+  }
+
+  @override
+  String get plannerOverhead_current_none => 'Nincs áramlás';
+
+  @override
+  String get plannerOverhead_current_against => 'Velem szemben';
+
+  @override
+  String get plannerOverhead_current_with => 'Velem egy irányban';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '$speed velem szemben';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '$speed velem egy irányban';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return 'Mint eddig: $current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => 'Ellenőrizd az áramlást';
+
+  @override
+  String get plannerOverhead_current_ok => 'Rendben';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return 'Ezt az elágazást a szegmens előtt nem éred el: $label, ezért az utolsó ponttól folytatódik';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return 'Nem került át: egy szegmens innen indul: $label, ezért ezt előbb el kell érni';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count áramlás egy-egy elágazás után csak javaslat: ellenőrizd őket',
+      one: '1 áramlás egy elágazás után csak javaslat: ellenőrizd',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => 'Csapat tempója';
@@ -75552,34 +75643,11 @@ class AppLocalizationsHu extends AppLocalizations {
       'A leglassabb búvár úszási sebessége. Csak ott számít, ahol a járatban áramlás van.';
 
   @override
-  String get plannerOverhead_marker_add =>
-      'Elágazás vagy visszafordulás hozzáadása';
-
-  @override
-  String get plannerOverhead_marker_title => 'Útvonaljelölő';
-
-  @override
-  String get plannerOverhead_marker_junction => 'Elágazás';
-
-  @override
-  String get plannerOverhead_marker_turnBack => 'Vissza ide';
-
-  @override
   String get plannerOverhead_marker_label => 'Az elágazás neve';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       'Új név új elágazást jelöl. Egy már használt név azt jelenti, hogy másik járaton át újra ennél az elágazásnál vagy.';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp =>
-      'A tervező az elágazás óta megtett járatokat ugyanazon az úton úszza vissza.';
-
-  @override
-  String get plannerOverhead_marker_nextPassage => 'Járat a jelölő után';
-
-  @override
-  String get plannerOverhead_marker_delete => 'Jelölő eltávolítása';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -75595,41 +75663,9 @@ class AppLocalizationsHu extends AppLocalizations {
   String get plannerOverhead_marker_bend => 'Kanyar';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      'A járat itt irányt vált, elágazás nélkül. Az alábbi irány és áramlás innentől érvényes.';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return 'Kanyar, iránytű-irány $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored =>
-      'Ezt az elágazást ez előtt a pont előtt nem éri el a terv, ezért a jelölőt figyelmen kívül hagyja';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return 'Jelölők vezetnek vissza ide: $label';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count jelölő vezet vissza ide: $label. Ezen elágazás nélkül nem találnak oda utat, ezért figyelmen kívül maradnak.',
-      one:
-          'Egy jelölő vezet vissza ide: $label. Ezen elágazás nélkül nem talál oda utat, ezért figyelmen kívül marad.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => 'Ezeket is törli';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => 'Megtartja';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -75810,7 +75846,7 @@ class AppLocalizationsHu extends AppLocalizations {
 
   @override
   String get plannerOverhead_sheet_f6 =>
-      'Kijutás: a legrövidebb idejű út az ezen a merülésen bejárt járatokon át.';
+      'Kijutás: a legkevesebb gázt igénylő út az ezen a merülésen bejárt járatokon át.';
 
   @override
   String get plannerOverhead_sheet_f7 =>

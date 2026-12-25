@@ -8,9 +8,10 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_segment.da
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/planner/domain/entities/dive_plan.dart'
     show PlanMode;
-import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/route_entry.dart';
 import 'package:submersion/features/planner/domain/entities/mission/dpv_mission.dart';
 import 'package:submersion/features/planner/presentation/mission/mission_toggle_row.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_route_rows.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_editor_pane.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_hover.dart';
@@ -69,6 +70,20 @@ void _addWayIn(ProviderContainer container) {
     ),
   );
 }
+
+/// Adds a T after each segment of [labels], by id.
+void _reach(DivePlanNotifier notifier, Map<String, String> labels) =>
+    notifier.editOverhead(
+      (o) => o.copyWith(
+        entry: RouteEntry(
+          junctions: [
+            for (final MapEntry(key: after, value: label) in labels.entries)
+              RouteJunction(id: label, afterSegmentId: after, label: label),
+          ],
+          segments: o.route.segments,
+        ),
+      ),
+    );
 
 Future<void> _turnOn(WidgetTester tester) async {
   await tester.tap(
@@ -159,29 +174,31 @@ void main() {
     expect(container.read(divePlanNotifierProvider).isDirty, isFalse);
   });
 
-  testWidgets('a turn back makes the chart read-only, a junction does not', (
+  testWidgets('a way back makes the chart read-only, a T does not', (
     tester,
   ) async {
     final container = await _open(tester);
     _addWayIn(container);
     final notifier = container.read(divePlanNotifierProvider.notifier);
     notifier.setOverheadEnabled(true);
-    RouteMarker marker(RouteMarkerKind kind) => RouteMarker(
-      id: kind.name,
-      afterSegmentId: 'passage',
-      kind: kind,
-      label: 'T1',
-    );
-    notifier.editOverhead(
-      (o) => o.copyWith(markers: [marker(RouteMarkerKind.junction)]),
-    );
+    _reach(notifier, const {'descent': 'T1'});
     expect(
       container.read(divePlanNotifierProvider).overheadReturnsInProfile,
       isFalse,
     );
-    notifier.editOverhead(
-      (o) =>
-          o.copyWith(markers: [...o.markers, marker(RouteMarkerKind.turnBack)]),
+    // Straight on from T1 there is nothing to swim back; after more of the
+    // passage there is.
+    final tank = container.read(divePlanNotifierProvider).tanks.first;
+    notifier.addSegment(
+      PlanSegment.hold(
+        id: 'side',
+        depth: 20,
+        durationMinutes: 5,
+        tankId: tank.id,
+        gasMix: tank.gasMix,
+        order: 2,
+      ),
+      route: const SegmentRoute(startsAt: 'T1'),
     );
     expect(
       container.read(divePlanNotifierProvider).overheadReturnsInProfile,
@@ -194,68 +211,54 @@ void main() {
     );
   });
 
-  testWidgets('removing a junction asks about the returns that lead to it', (
+  testWidgets('removing a T asks about the segments that start at it', (
     tester,
   ) async {
     final container = await _open(tester);
     _addWayIn(container);
     final notifier = container.read(divePlanNotifierProvider.notifier);
     final tank = container.read(divePlanNotifierProvider).tanks.first;
-    notifier.addSegment(
-      PlanSegment.hold(
-        id: 'side',
-        depth: 20,
-        durationMinutes: 5,
-        tankId: tank.id,
-        gasMix: tank.gasMix,
-        order: 2,
-      ),
+    PlanSegment hold(String id, int order) => PlanSegment.hold(
+      id: id,
+      depth: 20,
+      durationMinutes: 5,
+      tankId: tank.id,
+      gasMix: tank.gasMix,
+      order: order,
     );
-    notifier.setOverheadEnabled(true);
-    notifier.editOverhead(
-      (o) => o.copyWith(
-        markers: const [
-          RouteMarker(
-            id: 'j',
-            afterSegmentId: 'passage',
-            kind: RouteMarkerKind.junction,
-            label: 'T1',
-          ),
-          RouteMarker(
-            id: 'b',
-            afterSegmentId: 'side',
-            kind: RouteMarkerKind.turnBack,
-            label: 'T1',
-          ),
-        ],
-      ),
-    );
+    notifier
+      ..setOverheadEnabled(true)
+      ..addSegment(hold('side', 2))
+      ..addSegment(
+        hold('on', 3),
+        route: const SegmentRoute(startsAt: 'T1', headingDeg: 90),
+      );
+    _reach(notifier, const {'passage': 'T1'});
     await tester.pumpAndSettle();
+    RouteEntry entry() =>
+        container.read(divePlanNotifierProvider).overhead!.route;
 
-    Future<void> deleteJunction() async {
-      await tester.tap(find.byKey(const ValueKey('overheadMarker-j')));
+    Future<void> deleteT() async {
+      final delete = find.byTooltip('Remove T');
+      await tester.ensureVisible(delete);
+      await tester.tap(delete);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Remove marker'));
-      await tester.pumpAndSettle();
+      expect(find.text('Segments start at T1'), findsOneWidget);
     }
 
     // Cancel leaves both.
-    await deleteJunction();
-    expect(find.byKey(const Key('overheadCutOffDialog')), findsOneWidget);
+    await deleteT();
     await tester.tap(find.text('Cancel'));
     await tester.pumpAndSettle();
-    List<String> ids() => [
-      for (final m
-          in container.read(divePlanNotifierProvider).overhead!.markers)
-        m.id,
-    ];
-    expect(ids(), ['j', 'b']);
+    expect(entry().junctions, hasLength(1));
+    expect(entry().segment('on').startsAt, 'T1');
 
-    // "Remove them too" takes the return along.
-    await deleteJunction();
-    await tester.tap(find.text('Remove them too'));
+    // Without the T the segment carries on, with its own heading.
+    await deleteT();
+    await tester.tap(find.widgetWithText(FilledButton, 'Remove T'));
     await tester.pumpAndSettle();
-    expect(ids(), isEmpty);
+    expect(entry().junctions, isEmpty);
+    expect(entry().segment('on'), const SegmentRoute(headingDeg: 90));
   });
 
   testWidgets('the deco schedule marks junctions and the turn (#5540)', (
@@ -276,18 +279,7 @@ void main() {
       ),
     );
     notifier.setOverheadEnabled(true);
-    notifier.editOverhead(
-      (o) => o.copyWith(
-        markers: const [
-          RouteMarker(
-            id: 'j',
-            afterSegmentId: 'passage',
-            kind: RouteMarkerKind.junction,
-            label: 'T1',
-          ),
-        ],
-      ),
-    );
+    _reach(notifier, const {'passage': 'T1'});
     await tester.pumpAndSettle();
     final outcome = container.read(planOutcomeProvider);
     expect(outcome.overhead, isNotNull);
@@ -382,22 +374,10 @@ void main() {
       ),
     );
     notifier.setOverheadEnabled(true);
+    _reach(notifier, const {'passage': 'T1'});
     notifier.editOverhead(
       (o) => o.copyWith(
-        markers: const [
-          RouteMarker(
-            id: 'j',
-            afterSegmentId: 'passage',
-            kind: RouteMarkerKind.junction,
-            label: 'T1',
-          ),
-          RouteMarker(
-            id: 'b',
-            afterSegmentId: 'up',
-            kind: RouteMarkerKind.turnBack,
-            label: 'T1',
-          ),
-        ],
+        entry: o.route.withSegment('on', const SegmentRoute(startsAt: 'T1')),
       ),
     );
     await tester.pumpAndSettle();
@@ -407,29 +387,37 @@ void main() {
     final on = RegExp(r'Descent 20(\.0)?m → 25(\.0)?m');
     expect(find.textContaining(on), findsOneWidget);
 
-    // The "back to" chip stands for its return in the shared hover.
-    final chip = find.byKey(const ValueKey('overheadMarker-b'));
+    // The way back has a row of its own, which takes no edits and joins the
+    // shared hover.
+    final row = find.byType(OverheadReturnRow);
+    expect(row, findsOneWidget);
+    expect(find.textContaining('Back to T1'), findsOneWidget);
+    Color? fill() => tester
+        .widget<Container>(
+          find.descendant(of: row, matching: find.byType(Container)).first,
+        )
+        .color;
     final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
     addTearDown(mouse.removePointer);
     await mouse.addPointer(location: Offset.zero);
-    await mouse.moveTo(tester.getCenter(chip));
+    await mouse.moveTo(tester.getCenter(row));
     await tester.pump();
     final ranges = container.read(planHoverRangeProvider);
     expect(ranges, isNotNull);
     final range = ranges!.first;
     expect(range.end, greaterThan(range.start));
-    expect(tester.widget<ActionChip>(chip).backgroundColor, isNotNull);
+    expect(fill(), isNotNull);
 
     await mouse.moveTo(Offset.zero);
     await tester.pump();
     expect(container.read(planHoverRangeProvider), isNull);
-    expect(tester.widget<ActionChip>(chip).backgroundColor, isNull);
+    expect(fill(), isNull);
 
-    // The profile pointer inside the return lights the chip as well.
+    // The profile pointer inside the return lights the row as well.
     container.read(scrubTimeProvider.notifier).state = (range.start + 1)
         .toDouble();
     await tester.pump();
-    expect(tester.widget<ActionChip>(chip).backgroundColor, isNotNull);
+    expect(fill(), isNotNull);
     container.read(scrubTimeProvider.notifier).state = null;
     await tester.pump();
 
@@ -447,25 +435,23 @@ void main() {
     await tester.pump();
   });
 
-  testWidgets('a deleted segment takes its markers with it', (tester) async {
+  testWidgets('a deleted segment leaves the T after it', (tester) async {
     final container = await _open(tester);
     _addWayIn(container);
     final notifier = container.read(divePlanNotifierProvider.notifier);
     notifier.setOverheadEnabled(true);
-    notifier.editOverhead(
-      (o) => o.copyWith(
-        markers: const [
-          RouteMarker(
-            id: 'm',
-            afterSegmentId: 'passage',
-            kind: RouteMarkerKind.junction,
-            label: 'T1',
-          ),
-        ],
-      ),
-    );
+    _reach(notifier, const {'passage': 'T1'});
     notifier.removeSegment('passage');
-    expect(container.read(divePlanNotifierProvider).overhead!.markers, isEmpty);
+    expect(
+      container
+          .read(divePlanNotifierProvider)
+          .overhead!
+          .route
+          .junctions
+          .single
+          .afterSegmentId,
+      'descent',
+    );
   });
 
   testWidgets('a buddy added through the editor joins the team', (
@@ -486,99 +472,57 @@ void main() {
     expect(_keyStartsWith('overheadBuddy-'), findsOneWidget);
   });
 
-  testWidgets('a segment marker names a junction and shows as a chip', (
+  testWidgets('a T is added at the end of the list, named for the diver', (
     tester,
   ) async {
     final container = await _open(tester);
     _addWayIn(container);
     await _turnOn(tester);
-    final segments = container.read(divePlanNotifierProvider).segments;
-    expect(segments, hasLength(2));
 
-    final add = find.byKey(Key('overheadAddMarker-${segments.first.id}'));
-    await tester.ensureVisible(add);
-    await tester.tap(add);
-    await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsOneWidget);
-    await tester.enterText(find.byKey(const Key('overheadMarkerLabel')), 'T1');
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('overheadMarkerSave')));
-    await tester.pumpAndSettle();
-    expect(find.byType(AlertDialog), findsNothing);
+    final add = find.byKey(const Key('overheadAddJunction'));
+    Future<void> reach({String? named}) async {
+      await tester.ensureVisible(add);
+      await tester.tap(add);
+      await tester.pumpAndSettle();
+      if (named != null) {
+        await tester.enterText(
+          find.byKey(const Key('overheadJunctionLabel')),
+          named,
+        );
+        await tester.pump();
+      }
+      await tester.tap(find.byKey(const Key('overheadJunctionSave')));
+      await tester.pumpAndSettle();
+    }
 
-    final markers = container.read(divePlanNotifierProvider).overhead!.markers;
-    expect(markers, hasLength(1));
-    expect(markers.single.label, 'T1');
-    expect(markers.single.afterSegmentId, segments.first.id);
-    expect(_keyStartsWith('overheadMarker-'), findsOneWidget);
-    // One marker per segment: the add action is gone for that segment.
-    expect(add, findsNothing);
-  });
-
-  testWidgets('a bend needs no name and shows its heading as a chip', (
-    tester,
-  ) async {
-    final container = await _open(tester);
-    _addWayIn(container);
-    await _turnOn(tester);
-    final segments = container.read(divePlanNotifierProvider).segments;
-
-    final add = find.byKey(Key('overheadAddMarker-${segments.first.id}'));
-    await tester.ensureVisible(add);
-    await tester.tap(add);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Bend'));
-    await tester.pumpAndSettle();
-    // No name for a bend, and it can be saved straight away.
-    expect(find.byKey(const Key('overheadMarkerLabel')), findsNothing);
-    await tester.enterText(
-      find
-          .descendant(
-            of: find.byType(AlertDialog),
-            matching: find.byType(TextField),
-          )
-          .first,
-      '45',
-    );
-    await tester.pump();
-    await tester.tap(find.byKey(const Key('overheadMarkerSave')));
-    await tester.pumpAndSettle();
-
-    final marker = container
+    await reach();
+    await reach();
+    await reach(named: 'T1');
+    final junctions = container
         .read(divePlanNotifierProvider)
         .overhead!
-        .markers
-        .single;
-    expect(marker.kind, RouteMarkerKind.bend);
-    expect(marker.label, isEmpty);
-    expect(marker.next.headingDeg, 45);
-    expect(find.text('Bend, compass heading 45°'), findsOneWidget);
+        .route
+        .junctions;
+    expect(junctions.map((j) => j.label), ['T1', 'T2', 'T1']);
+    expect(junctions.every((j) => j.afterSegmentId == 'passage'), isTrue);
+    expect(find.text('T1 reached'), findsOneWidget);
+    expect(find.text('T2 reached'), findsOneWidget);
+    // The name used again closes a loop.
+    expect(find.text('Back at T1'), findsOneWidget);
   });
 
-  testWidgets('a segment with marker chips shows one drag handle on desktop', (
-    tester,
-  ) async {
+  testWidgets('every row has one drag handle on desktop', (tester) async {
     debugDefaultTargetPlatformOverride = TargetPlatform.windows;
     try {
       final container = await _open(tester);
       _addWayIn(container);
       await _turnOn(tester);
-      container
-          .read(divePlanNotifierProvider.notifier)
-          .editOverhead(
-            (o) => o.copyWith(
-              markers: [
-                const RouteMarker(
-                  id: 'm1',
-                  afterSegmentId: 'descent',
-                  kind: RouteMarkerKind.junction,
-                  label: 'T1',
-                ),
-              ],
-            ),
-          );
+      _reach(container.read(divePlanNotifierProvider.notifier), const {
+        'descent': 'T1',
+      });
       await tester.pumpAndSettle();
-      expect(find.byIcon(Icons.drag_handle), findsNWidgets(2));
+      // Two segments and a T.
+      expect(find.byIcon(Icons.drag_handle), findsNWidgets(3));
     } finally {
       debugDefaultTargetPlatformOverride = null;
     }
@@ -606,31 +550,22 @@ void main() {
     expect(find.byKey(const Key('overheadAssumptionsSheet')), findsOneWidget);
   });
 
-  testWidgets('two bends the exit passes at once each get a schedule row', (
+  testWidgets('two Ts the exit passes at once each get a schedule row', (
     tester,
   ) async {
     final container = await _open(tester);
     _addWayIn(container);
     final notifier = container.read(divePlanNotifierProvider.notifier);
     notifier.setOverheadEnabled(true);
-    // Two markers after one segment, as a plan file can hold: nothing is
-    // swum between them, so the exit passes both at the same moment.
+    // Two Ts after one segment: nothing is swum between them, so the exit passes both at the same moment.
     notifier.editOverhead(
       (o) => o.copyWith(
-        markers: const [
-          RouteMarker(
-            id: 'b1',
-            afterSegmentId: 'passage',
-            kind: RouteMarkerKind.bend,
-            label: '',
-          ),
-          RouteMarker(
-            id: 'b2',
-            afterSegmentId: 'passage',
-            kind: RouteMarkerKind.bend,
-            label: '',
-          ),
-        ],
+        entry: const RouteEntry(
+          junctions: [
+            RouteJunction(id: 'a', afterSegmentId: 'passage', label: 'A'),
+            RouteJunction(id: 'b', afterSegmentId: 'passage', label: 'B'),
+          ],
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -653,60 +588,8 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    expect(_keyStartsWith('planRouteMark-bend-'), findsNWidgets(2));
-  });
-
-  testWidgets('removing a segment names the junction its returns lead to', (
-    tester,
-  ) async {
-    final container = await _open(tester);
-    _addWayIn(container);
-    final notifier = container.read(divePlanNotifierProvider.notifier);
-    final tank = container.read(divePlanNotifierProvider).tanks.first;
-    notifier.addSegment(
-      PlanSegment.hold(
-        id: 'side',
-        depth: 20,
-        durationMinutes: 5,
-        tankId: tank.id,
-        gasMix: tank.gasMix,
-        order: 2,
-      ),
-    );
-    notifier.setOverheadEnabled(true);
-    // Two junctions after one segment, as a plan file can hold; only B has
-    // a return leading to it.
-    notifier.editOverhead(
-      (o) => o.copyWith(
-        markers: const [
-          RouteMarker(
-            id: 'a',
-            afterSegmentId: 'passage',
-            kind: RouteMarkerKind.junction,
-            label: 'A',
-          ),
-          RouteMarker(
-            id: 'b',
-            afterSegmentId: 'passage',
-            kind: RouteMarkerKind.junction,
-            label: 'B',
-          ),
-          RouteMarker(
-            id: 'back',
-            afterSegmentId: 'side',
-            kind: RouteMarkerKind.turnBack,
-            label: 'B',
-          ),
-        ],
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.byIcon(Icons.delete).at(1));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('overheadCutOffDialog')), findsOneWidget);
-    expect(find.text('Markers lead back to B'), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
+    expect(_keyStartsWith('planRouteMark-junction-'), findsWidgets);
+    expect(find.text('At A'), findsWidgets);
+    expect(find.text('At B'), findsWidgets);
   });
 }

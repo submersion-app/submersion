@@ -72749,7 +72749,7 @@ class AppLocalizationsJa extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      'ターンルール、ストレス係数、問題対処時間は、プランのコンティンジェンシーとガス設定から取得されます。チームにバディを追加してください。区間の間にジャンクションを付けると、側方通路やループを計画できます。方位や流れがわかっている通路には、それを追加してください。';
+      'ターンルール、ストレス係数、問題対処時間は、プランのコンティンジェンシーとガス設定から取得されます。チームにバディを追加してください。セグメントは潜る順に、わかっていれば方位と流れとともに入力し、ジャンクションに着いたらそこに追加します。前のジャンクションから始まるセグメントには、プランナーが戻り道を計算します。';
 
   @override
   String get plannerOverhead_enable => 'オーバーヘッドダイブとして計画';
@@ -72819,19 +72819,105 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => 'リザーブ';
 
   @override
-  String get plannerOverhead_entrance => '入口からの通路';
-
-  @override
   String get plannerOverhead_heading => 'コンパス方位';
 
   @override
   String get plannerOverhead_current => '流れ';
 
   @override
-  String get plannerOverhead_currentOut => '外向きに流れる';
+  String get plannerOverhead_t_add => 'ジャンクション到達';
 
   @override
-  String get plannerOverhead_currentIn => '内向きに流れる';
+  String plannerOverhead_t_row(String label) {
+    return '$labelに到達';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return '$labelに戻った';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => 'ジャンクションを編集';
+
+  @override
+  String get plannerOverhead_t_delete => 'ジャンクションを削除';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return '$labelから始まるセグメントがあります';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count個のセグメントが$labelから始まります。このジャンクションがないと、最後の地点から続きます。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => '開始地点';
+
+  @override
+  String get plannerOverhead_startsLast => '最後の地点';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return '空欄：これまでと同じ$heading';
+  }
+
+  @override
+  String get plannerOverhead_current_none => '流れなし';
+
+  @override
+  String get plannerOverhead_current_against => '向かい流れ';
+
+  @override
+  String get plannerOverhead_current_with => '追い流れ';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '$speedの向かい流れ';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '$speedの追い流れ';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return 'これまでと同じ：$current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => '流れを確認';
+
+  @override
+  String get plannerOverhead_current_ok => '正しい';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return 'このセグメントの前に$labelに到達しないため、最後の地点から続きます';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return '移動できません：$labelから始まるセグメントがあるため、先に$labelに到達する必要があります';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ジャンクション後の流れ$count件は推定値です。確認してください',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => 'チームのペース';
@@ -72840,33 +72926,11 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerOverhead_paceHelp => '最も遅いダイバーの泳速です。通路に流れがある場合のみ使用します。';
 
   @override
-  String get plannerOverhead_marker_add => 'ジャンクションまたはターンを追加';
-
-  @override
-  String get plannerOverhead_marker_title => 'ルートマーカー';
-
-  @override
-  String get plannerOverhead_marker_junction => 'ジャンクション';
-
-  @override
-  String get plannerOverhead_marker_turnBack => '戻る先';
-
-  @override
   String get plannerOverhead_marker_label => 'ジャンクション名';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       '新しい名前は新しいジャンクションを示します。すでに使われている名前は、別の通路からそのジャンクションに戻ったことを意味します。';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp =>
-      'プランナーは、そのジャンクション以降の通路を同じ経路で泳いで戻ります。';
-
-  @override
-  String get plannerOverhead_marker_nextPassage => 'このマーカーの後の通路';
-
-  @override
-  String get plannerOverhead_marker_delete => 'マーカーを削除';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -72882,38 +72946,9 @@ class AppLocalizationsJa extends AppLocalizations {
   String get plannerOverhead_marker_bend => '曲がり角';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      'ここで通路が分岐なしに向きを変えます。下の方位と流れはここから適用されます。';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return '曲がり角・コンパス方位 $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored =>
-      'このジャンクションはこの地点より前に到達しないため、マーカーは無視されます';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return '$labelへ戻るマーカーがあります';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count個のマーカーが$labelへ戻ります。このジャンクションがないとそこへの経路がなくなり、無視されます。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => 'それらも削除';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => '残す';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -73087,7 +73122,7 @@ class AppLocalizationsJa extends AppLocalizations {
       '最悪の場合、ターンまでのすべての地点で：下限を上回るガス ≥ ドナーと最も必要としているパートナーの脱出ガス（RMV × ストレス係数）＋問題対処時間。';
 
   @override
-  String get plannerOverhead_sheet_f6 => '脱出：このダイブで潜った通路を通る、時間が最短の経路。';
+  String get plannerOverhead_sheet_f6 => '脱出：このダイブで潜った通路を通る、必要なガスが最も少ない経路。';
 
   @override
   String get plannerOverhead_sheet_f7 =>

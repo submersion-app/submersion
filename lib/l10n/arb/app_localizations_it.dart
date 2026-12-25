@@ -75955,7 +75955,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      'La regola di inversione, il fattore di stress e il tempo di risoluzione del problema derivano dalle contingenze e dalle impostazioni del gas del piano. Aggiungi i tuoi compagni sotto Team. Segna i bivi tra i segmenti per pianificare gallerie laterali e anelli. Aggiungi una rotta o una corrente a un passaggio dove le conosci.';
+      'La regola di inversione, il fattore di stress e il tempo di risoluzione del problema derivano dalle contingenze e dalle impostazioni del gas del piano. Aggiungi i tuoi compagni sotto Team. Inserisci i segmenti nell\'ordine in cui li percorri, con rotta e corrente dove le conosci, e aggiungi un bivio dove ne raggiungi uno. Se un segmento parte da un bivio precedente, il pianificatore calcola il rientro.';
 
   @override
   String get plannerOverhead_enable =>
@@ -76027,19 +76027,109 @@ class AppLocalizationsIt extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => 'Riserva';
 
   @override
-  String get plannerOverhead_entrance => 'Passaggio dall\'ingresso';
-
-  @override
   String get plannerOverhead_heading => 'Rotta bussola';
 
   @override
   String get plannerOverhead_current => 'Corrente';
 
   @override
-  String get plannerOverhead_currentOut => 'Esce';
+  String get plannerOverhead_t_add => 'Bivio raggiunto';
 
   @override
-  String get plannerOverhead_currentIn => 'Entra';
+  String plannerOverhead_t_row(String label) {
+    return '$label raggiunto';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return 'Di nuovo a $label';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => 'Modifica bivio';
+
+  @override
+  String get plannerOverhead_t_delete => 'Rimuovi bivio';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return 'Alcuni segmenti partono da $label';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count segmenti partono da $label. Senza questo bivio proseguono dall\'ultimo punto.',
+      one:
+          'Un segmento parte da $label. Senza questo bivio prosegue dall\'ultimo punto.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => 'Parte da';
+
+  @override
+  String get plannerOverhead_startsLast => 'Ultimo punto';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return 'Vuoto: $heading, come prima';
+  }
+
+  @override
+  String get plannerOverhead_current_none => 'Nessuna corrente';
+
+  @override
+  String get plannerOverhead_current_against => 'Contro di me';
+
+  @override
+  String get plannerOverhead_current_with => 'A favore';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '$speed contro di me';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '$speed a favore';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return 'Come prima: $current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => 'Controlla la corrente';
+
+  @override
+  String get plannerOverhead_current_ok => 'Corretta';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return '$label non viene raggiunto prima di questo segmento, che quindi prosegue dall\'ultimo punto';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return 'Non spostato: un segmento parte da $label, quindi $label va raggiunto prima';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count correnti dopo un bivio sono solo suggerite: controllale',
+      one: '1 corrente dopo un bivio è solo suggerita: controllala',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => 'Ritmo del team';
@@ -76049,34 +76139,11 @@ class AppLocalizationsIt extends AppLocalizations {
       'La velocità di nuoto del subacqueo più lento. Usata solo dove un passaggio ha una corrente.';
 
   @override
-  String get plannerOverhead_marker_add => 'Aggiungi bivio o inversione';
-
-  @override
-  String get plannerOverhead_marker_title => 'Segnaposto del percorso';
-
-  @override
-  String get plannerOverhead_marker_junction => 'Bivio';
-
-  @override
-  String get plannerOverhead_marker_turnBack => 'Rientro a';
-
-  @override
   String get plannerOverhead_marker_label => 'Nome del bivio';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       'Un nuovo nome segna un nuovo bivio. Un nome già usato significa che sei di nuovo a quel bivio da un altro passaggio.';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp =>
-      'Il pianificatore ripercorre a ritroso, per la stessa via, i passaggi dopo quel bivio.';
-
-  @override
-  String get plannerOverhead_marker_nextPassage =>
-      'Passaggio dopo questo segnaposto';
-
-  @override
-  String get plannerOverhead_marker_delete => 'Rimuovi segnaposto';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -76092,41 +76159,9 @@ class AppLocalizationsIt extends AppLocalizations {
   String get plannerOverhead_marker_bend => 'Curva';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      'La galleria cambia direzione qui, senza bivio. La rotta e la corrente qui sotto valgono da qui in poi.';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return 'Curva, rotta bussola $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored =>
-      'Questo bivio non viene raggiunto prima di questo punto, quindi il segnaposto viene ignorato';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return 'Alcuni segnaposto riportano a $label';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count segnaposto riportano a $label. Senza questo bivio non trovano più la strada e vengono ignorati.',
-      one:
-          'Un segnaposto riporta a $label. Senza questo bivio non trova più la strada e viene ignorato.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => 'Rimuovi anche questi';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => 'Mantienili';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -76307,7 +76342,7 @@ class AppLocalizationsIt extends AppLocalizations {
 
   @override
   String get plannerOverhead_sheet_f6 =>
-      'Uscita: la via più breve per tempo attraverso passaggi percorsi in questa immersione.';
+      'Uscita: la via che richiede meno gas, attraverso passaggi percorsi in questa immersione.';
 
   @override
   String get plannerOverhead_sheet_f7 =>

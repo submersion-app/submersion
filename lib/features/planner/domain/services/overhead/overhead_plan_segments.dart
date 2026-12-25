@@ -7,11 +7,11 @@ import 'package:submersion/features/planner/domain/services/overhead/overhead_ro
 
 /// The descent rate the planner flies a rate-split segment with when the
 /// plan sets none, metres per minute.
-const _defaultDescentRate = 18.0;
+const overheadDefaultDescentRate = 18.0;
 
 /// The ascent rate the planner flies a rate-split segment with when the
 /// plan sets none, metres per minute.
-const _defaultAscentRate = 9.0;
+const overheadDefaultAscentRate = 9.0;
 
 /// Whether [plan] is planned as an overhead dive (issue #5534): settings
 /// switched on, open circuit (D13) and no DPV mission (D14).
@@ -37,8 +37,8 @@ OverheadRoute? overheadRouteFor(
     segments: plan.segments,
     overhead: plan.overhead!,
     plan: plan,
-    descentRate: descentRate ?? plan.descentRate ?? _defaultDescentRate,
-    ascentRate: ascentRate ?? plan.ascentRate ?? _defaultAscentRate,
+    descentRate: descentRate ?? plan.descentRate ?? overheadDefaultDescentRate,
+    ascentRate: ascentRate ?? plan.ascentRate ?? overheadDefaultAscentRate,
   );
 }
 

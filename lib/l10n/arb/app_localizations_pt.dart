@@ -75917,7 +75917,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      'A regra de retorno, o fator de estresse e o tempo de resolução do problema vêm das contingências e das configurações de gás do plano. Adicione seus parceiros em Equipe. Marque junções entre os trechos para planejar galerias laterais e circuitos. Adicione um rumo ou uma corrente a uma passagem quando os conhecer.';
+      'A regra de retorno, o fator de estresse e o tempo de resolução do problema vêm das contingências e das configurações de gás do plano. Adicione seus parceiros em Equipe. Insira os segmentos na ordem em que os mergulha, com rumo e corrente quando os conhecer, e adicione uma junção onde alcançar uma. Se um segmento começa em uma junção anterior, o planejador calcula o caminho de volta.';
 
   @override
   String get plannerOverhead_enable =>
@@ -75989,19 +75989,110 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => 'Reserva';
 
   @override
-  String get plannerOverhead_entrance => 'Passagem desde a entrada';
-
-  @override
   String get plannerOverhead_heading => 'Rumo da bússola';
 
   @override
   String get plannerOverhead_current => 'Corrente';
 
   @override
-  String get plannerOverhead_currentOut => 'Sai';
+  String get plannerOverhead_t_add => 'Junção alcançada';
 
   @override
-  String get plannerOverhead_currentIn => 'Entra';
+  String plannerOverhead_t_row(String label) {
+    return '$label alcançada';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return 'De volta a $label';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => 'Editar junção';
+
+  @override
+  String get plannerOverhead_t_delete => 'Remover junção';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return 'Há segmentos que começam em $label';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count segmentos começam em $label. Sem esta junção eles continuam a partir do último ponto.',
+      one:
+          'Um segmento começa em $label. Sem esta junção ele continua a partir do último ponto.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => 'Começa em';
+
+  @override
+  String get plannerOverhead_startsLast => 'Último ponto';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return 'Vazio: $heading, como antes';
+  }
+
+  @override
+  String get plannerOverhead_current_none => 'Sem corrente';
+
+  @override
+  String get plannerOverhead_current_against => 'Contra mim';
+
+  @override
+  String get plannerOverhead_current_with => 'A favor';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '$speed contra mim';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '$speed a favor';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return 'Como antes: $current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => 'Verifique a corrente';
+
+  @override
+  String get plannerOverhead_current_ok => 'Correta';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return '$label não é alcançada antes deste segmento, por isso ele continua a partir do último ponto';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return 'Não movido: um segmento começa em $label, por isso $label precisa ser alcançada antes';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          '$count correntes depois de uma junção são apenas sugeridas: verifique-as',
+      one: '1 corrente depois de uma junção é apenas sugerida: verifique-a',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => 'Ritmo da equipe';
@@ -76011,34 +76102,11 @@ class AppLocalizationsPt extends AppLocalizations {
       'A velocidade de nado do mergulhador mais lento. Usada apenas onde uma passagem tem corrente.';
 
   @override
-  String get plannerOverhead_marker_add => 'Adicionar junção ou retorno';
-
-  @override
-  String get plannerOverhead_marker_title => 'Marcador de rota';
-
-  @override
-  String get plannerOverhead_marker_junction => 'Junção';
-
-  @override
-  String get plannerOverhead_marker_turnBack => 'Voltar para';
-
-  @override
   String get plannerOverhead_marker_label => 'Nome da junção';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       'Um nome novo marca uma nova junção. Um nome já usado significa que você voltou a essa junção por outra passagem.';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp =>
-      'O planejador nada de volta, pelo mesmo caminho, as passagens desde essa junção.';
-
-  @override
-  String get plannerOverhead_marker_nextPassage =>
-      'Passagem depois deste marcador';
-
-  @override
-  String get plannerOverhead_marker_delete => 'Remover marcador';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -76054,41 +76122,9 @@ class AppLocalizationsPt extends AppLocalizations {
   String get plannerOverhead_marker_bend => 'Curva';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      'A galeria muda de direção aqui, sem bifurcação. O rumo e a corrente abaixo valem a partir daqui.';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return 'Curva, rumo da bússola $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored =>
-      'Esta junção não é alcançada antes deste ponto, por isso o marcador é ignorado';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return 'Há marcadores que voltam para $label';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count marcadores voltam para $label. Sem esta junção não encontram caminho e são ignorados.',
-      one:
-          'Um marcador volta para $label. Sem esta junção não encontra caminho e é ignorado.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => 'Remover também';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => 'Manter';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -76269,7 +76305,7 @@ class AppLocalizationsPt extends AppLocalizations {
 
   @override
   String get plannerOverhead_sheet_f6 =>
-      'Saída: o caminho mais curto em tempo por passagens percorridas neste mergulho.';
+      'Saída: o caminho que precisa de menos gás, por passagens percorridas neste mergulho.';
 
   @override
   String get plannerOverhead_sheet_f7 =>

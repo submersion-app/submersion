@@ -2,39 +2,71 @@ import 'dart:collection';
 
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
 
-/// The shortest way by time from every node of [passages] to the entrance,
-/// as the legs swum. Nodes current cuts off are left out.
-Map<String, ({int seconds, List<RouteLeg> legs})> shortestExits(
+/// Ambient pressure in bar at a depth in metres.
+typedef PressureAt = double Function(double depthMeters);
+
+/// A way out: how long it takes, what it costs (see [legsCost]), and its
+/// legs as swum.
+typedef WayOut = ({int seconds, double cost, List<RouteLeg> legs});
+
+/// What swimming [legs] costs: seconds times ambient pressure, so the
+/// cheapest way is the one that needs the least gas (issue #6156). Without
+/// [pressureAt], seconds.
+double legsCost(Iterable<RouteLeg> legs, PressureAt? pressureAt) => legs.fold(
+  0,
+  (sum, l) =>
+      sum +
+      l.durationSeconds * (pressureAt == null ? 1 : pressureAt(l.avgDepth)),
+);
+
+/// What swimming [passage] costs one way, null when its current bars it.
+double? _stepCost(
+  RoutePassage passage,
+  double pace, {
+  required bool forward,
+  required bool withCurrent,
+  required PressureAt? pressureAt,
+}) {
+  final factor = forward
+      ? (withCurrent && passage.forwardBlocked(pace) ? null : 1.0)
+      : passage.backwardFactor(pace, withCurrent: withCurrent);
+  return factor == null ? null : legsCost(passage.legs, pressureAt) * factor;
+}
+
+/// The cheapest way from every node of [passages] to the entrance: the one
+/// that needs the least gas at [pressureAt], or without it the least time.
+/// Nodes current cuts off are left out.
+Map<String, WayOut> cheapestExits(
   List<RoutePassage> passages,
   double pace, {
+  PressureAt? pressureAt,
   bool withCurrent = true,
 }) {
-  final result = <String, ({int seconds, List<RouteLeg> legs})>{};
+  final result = <String, WayOut>{};
   final nodes = {
     overheadEntranceNode,
     for (final p in passages) ...[p.fromNode, p.toNode],
   };
   for (final node in nodes) {
-    final path = shortestPath(
+    final path = cheapestPath(
       passages,
       pace,
       from: node,
       to: overheadEntranceNode,
+      pressureAt: pressureAt,
       withCurrent: withCurrent,
     );
     if (path == null) continue;
     var seconds = 0.0;
+    var cost = 0.0;
     final legs = <RouteLeg>[];
-    var blocked = false;
     for (final step in path) {
+      // The path holds no barred step, so the factor is known.
       final factor = step.forward
           ? 1.0
-          : step.passage.backwardFactor(pace, withCurrent: withCurrent);
-      if (factor == null) {
-        blocked = true;
-        break;
-      }
+          : step.passage.backwardFactor(pace, withCurrent: withCurrent)!;
       seconds += step.passage.forwardSeconds * factor;
+      cost += legsCost(step.passage.legs, pressureAt) * factor;
       if (step.forward) {
         legs.addAll(step.passage.legs);
       } else {
@@ -44,18 +76,20 @@ Map<String, ({int seconds, List<RouteLeg> legs})> shortestExits(
         ]);
       }
     }
-    if (!blocked) result[node] = (seconds: seconds.round(), legs: legs);
+    result[node] = (seconds: seconds.round(), cost: cost, legs: legs);
   }
   return result;
 }
 
-/// The shortest way by time from [from] to [to] through [passages], or null
-/// when there is none. A passage swum the other way takes its current.
-List<PassageStep>? shortestPath(
+/// The cheapest way from [from] to [to] through [passages] (see
+/// [cheapestExits]), or null when there is none. A passage swum the other
+/// way takes its current.
+List<PassageStep>? cheapestPath(
   List<RoutePassage> passages,
   double pace, {
   required String from,
   required String to,
+  PressureAt? pressureAt,
   bool withCurrent = true,
 }) {
   if (from == to) return const [];
@@ -74,12 +108,16 @@ List<PassageStep>? shortestPath(
       for (final forward in const [true, false]) {
         final start = forward ? p.fromNode : p.toNode;
         if (start != node) continue;
-        final factor = forward
-            ? (p.forwardBlocked(pace) && withCurrent ? null : 1.0)
-            : p.backwardFactor(pace, withCurrent: withCurrent);
-        if (factor == null) continue;
+        final step = _stepCost(
+          p,
+          pace,
+          forward: forward,
+          withCurrent: withCurrent,
+          pressureAt: pressureAt,
+        );
+        if (step == null) continue;
         final end = forward ? p.toNode : p.fromNode;
-        final next = cost + p.forwardSeconds * factor;
+        final next = cost + step;
         if (next < (best[end] ?? double.infinity)) {
           best[end] = next;
           via[end] = PassageStep(p, forward: forward);
@@ -114,46 +152,11 @@ bool passageLeadsOut(
     for (final p in passages) ...[p.fromNode, p.toNode],
   };
   if (!known.contains(to)) return false;
-  final exits = shortestExits(passages, pace, withCurrent: false);
+  final exits = cheapestExits(passages, pace, withCurrent: false);
   final toSeconds = exits[to]?.seconds;
   final fromSeconds = exits[from]?.seconds;
   if (toSeconds == null || fromSeconds == null) return false;
   return toSeconds < fromSeconds;
-}
-
-/// The way back to [label] the same way, as the spec has it ("back to T1
-/// the same way"): every step since the team was last at [label], swum
-/// the other way round in reverse order. Null when the team was never
-/// there, or current bars a step of it.
-List<PassageStep>? retraceTo(
-  List<PassageStep> traversal,
-  String label,
-  double pace,
-) {
-  var start = -1;
-  for (var i = traversal.length - 1; i >= 0; i--) {
-    if (traversal[i].endNode == label) {
-      start = i + 1;
-      break;
-    }
-  }
-  if (start < 0) {
-    if (traversal.isEmpty || traversal.first.startNode != label) {
-      return null;
-    }
-    start = 0;
-  }
-  final path = [
-    for (final step in traversal.sublist(start).reversed)
-      PassageStep(step.passage, forward: !step.forward),
-  ];
-  for (final step in path) {
-    final blocked = step.forward
-        ? step.passage.forwardBlocked(pace)
-        : step.passage.backwardFactor(pace) == null;
-    if (blocked) return null;
-  }
-  return path;
 }
 
 /// The legs of [step] behind (towards its start) or ahead of the team,

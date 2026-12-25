@@ -77231,7 +77231,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      'تأتي قاعدة الاستدارة وعامل الإجهاد وزمن حل المشكلة من خطط الطوارئ وإعدادات الغاز في الخطة. أضف زملاءك ضمن الفريق. ضع علامات على التقاطعات بين المقاطع لتخطيط الممرات الجانبية والحلقات. أضف اتجاهًا أو تيارًا إلى ممر تعرفه.';
+      'تأتي قاعدة الاستدارة وعامل الإجهاد وزمن حل المشكلة من خطط الطوارئ وإعدادات الغاز في الخطة. أضف زملاءك ضمن الفريق. أدخل المقاطع بالترتيب الذي تغوصها به، مع الاتجاه والتيار حيث تعرفهما، وأضف تقاطعًا حيث تبلغه. إذا بدأ مقطع من تقاطع سابق، يحسب المخطط طريق العودة إليه.';
 
   @override
   String get plannerOverhead_enable => 'التخطيط كغطسة في بيئة مغلقة';
@@ -77301,19 +77301,108 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => 'الاحتياطي';
 
   @override
-  String get plannerOverhead_entrance => 'الممر من المدخل';
-
-  @override
   String get plannerOverhead_heading => 'اتجاه البوصلة';
 
   @override
   String get plannerOverhead_current => 'التيار';
 
   @override
-  String get plannerOverhead_currentOut => 'يتدفق إلى الخارج';
+  String get plannerOverhead_t_add => 'تم بلوغ تقاطع';
 
   @override
-  String get plannerOverhead_currentIn => 'يتدفق إلى الداخل';
+  String plannerOverhead_t_row(String label) {
+    return 'تم بلوغ $label';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return 'العودة عند $label';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => 'تعديل التقاطع';
+
+  @override
+  String get plannerOverhead_t_delete => 'إزالة التقاطع';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return 'مقاطع تبدأ من $label';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other:
+          'عدد المقاطع التي تبدأ من $label: $count. بدون هذا التقاطع تُكمل من آخر نقطة.',
+      one: 'مقطع واحد يبدأ من $label. بدون هذا التقاطع يُكمل من آخر نقطة.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => 'يبدأ من';
+
+  @override
+  String get plannerOverhead_startsLast => 'آخر نقطة';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return 'فارغ: $heading كما سبق';
+  }
+
+  @override
+  String get plannerOverhead_current_none => 'لا تيار';
+
+  @override
+  String get plannerOverhead_current_against => 'عكس اتجاهي';
+
+  @override
+  String get plannerOverhead_current_with => 'مع اتجاهي';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '$speed عكس اتجاهي';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '$speed مع اتجاهي';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return 'كما سبق: $current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => 'تحقق من التيار';
+
+  @override
+  String get plannerOverhead_current_ok => 'صحيح';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return 'لا يُبلغ $label قبل هذا المقطع، لذا يُكمل من آخر نقطة';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return 'لم يُنقل: يبدأ مقطع من $label، لذا يجب بلوغ $label أولًا';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'عدد التيارات المقترحة فقط بعد التقاطعات: $count. تحقق منها',
+      one: 'تيار واحد بعد تقاطع مقترح فقط: تحقق منه',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => 'سرعة الفريق';
@@ -77323,33 +77412,11 @@ class AppLocalizationsAr extends AppLocalizations {
       'سرعة سباحة أبطأ غواص. تُستخدم فقط حيث يكون في الممر تيار.';
 
   @override
-  String get plannerOverhead_marker_add => 'إضافة تقاطع أو استدارة';
-
-  @override
-  String get plannerOverhead_marker_title => 'علامة المسار';
-
-  @override
-  String get plannerOverhead_marker_junction => 'تقاطع';
-
-  @override
-  String get plannerOverhead_marker_turnBack => 'العودة إلى';
-
-  @override
   String get plannerOverhead_marker_label => 'اسم التقاطع';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       'الاسم الجديد يحدد تقاطعًا جديدًا. الاسم المستخدم سابقًا يعني أنك عدت إلى ذلك التقاطع عبر ممر آخر.';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp =>
-      'يسبح المخطط عائدًا عبر الممرات منذ ذلك التقاطع بالطريق نفسه.';
-
-  @override
-  String get plannerOverhead_marker_nextPassage => 'الممر بعد هذه العلامة';
-
-  @override
-  String get plannerOverhead_marker_delete => 'إزالة العلامة';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -77365,47 +77432,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get plannerOverhead_marker_bend => 'انعطاف';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      'يغيّر الممر اتجاهه هنا دون تفرّع. ينطبق الاتجاه والتيار أدناه من هنا فصاعدًا.';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return 'انعطاف، اتجاه البوصلة $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored =>
-      'لا يُبلغ هذا التقاطع قبل هذه النقطة، لذا تُتجاهل العلامة';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return 'علامات تعود إلى $label';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other:
-          '$count علامة تعود إلى $label. من دون هذا التقاطع لا تجد طريقًا إليه فتُتجاهل.',
-      many:
-          '$count علامة تعود إلى $label. من دون هذا التقاطع لا تجد طريقًا إليه فتُتجاهل.',
-      few:
-          '$count علامات تعود إلى $label. من دون هذا التقاطع لا تجد طريقًا إليه فتُتجاهل.',
-      two:
-          'علامتان تعودان إلى $label. من دون هذا التقاطع لا تجدان طريقًا إليه فتُتجاهلان.',
-      one:
-          'علامة واحدة تعود إلى $label. من دون هذا التقاطع لا تجد طريقًا إليه فتُتجاهل.',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => 'إزالتها أيضًا';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => 'الإبقاء عليها';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -77586,7 +77615,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get plannerOverhead_sheet_f6 =>
-      'الخروج: أقصر طريق زمنًا عبر ممرات جرى الغوص فيها في هذه الغطسة.';
+      'الخروج: الطريق الذي يحتاج أقل كمية غاز عبر ممرات جرى الغوص فيها في هذه الغطسة.';
 
   @override
   String get plannerOverhead_sheet_f7 =>

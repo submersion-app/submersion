@@ -301,7 +301,7 @@ void main() {
       );
       expect(
         find.textContaining(
-          'Passage 1, Entrance to End of the way in: Flows out, 3',
+          'Passage 1, Entrance to End of the way in: Against me, 3',
         ),
         findsOneWidget,
       );
@@ -312,7 +312,7 @@ void main() {
     ) async {
       await open(tester, -3);
       expect(find.textContaining("f' = f / k"), findsOneWidget);
-      expect(find.textContaining('Flows in, 3'), findsOneWidget);
+      expect(find.textContaining('With me, 3'), findsOneWidget);
     });
   });
 

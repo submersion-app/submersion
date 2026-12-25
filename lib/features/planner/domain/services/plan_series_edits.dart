@@ -43,21 +43,14 @@ PlanSeries appendDive(
         tankId: tankIds[segment.tankId] ?? segment.tankId,
       ),
   ];
-  // An overhead plan's markers name the segment they follow: they follow
-  // the copies (issue #5534).
-  final overhead = previous.overhead;
 
   final state = previous.copyWith(
     id: newId(),
     tanks: tanks,
     segments: segments,
-    overhead: overhead?.copyWith(
-      markers: [
-        for (final m in overhead.markers)
-          if (segmentIds[m.afterSegmentId] case final id?)
-            m.copyWith(afterSegmentId: id),
-      ],
-    ),
+    // An overhead route names the segments it runs through: it follows the
+    // copies (issue #5534).
+    overhead: previous.overhead?.withSegmentIds(segmentIds, dropOthers: true),
     surfaceInterval: defaultSeriesSurfaceInterval,
     clearInitialTissueState: true,
     clearInitialExposure: true,

@@ -11,15 +11,16 @@ import 'package:submersion/features/planner/domain/services/overhead/overhead_ca
 import 'package:submersion/features/planner/domain/services/overhead/overhead_route_times.dart';
 import 'package:submersion/features/planner/domain/services/overhead/overhead_sketch.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_buddy_editor.dart';
-import 'package:submersion/features/planner/presentation/overhead/overhead_passage_fields.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_result_card.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_route_actions.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_route_sketch.dart';
 import 'package:submersion/features/planner/presentation/overhead/overhead_units.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_canvas_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 
-/// The overhead card of the plan editor (issue #5534): the team, the passage
-/// from the entrance and the team pace, the result and the route sketch.
+/// The overhead card of the plan editor (issue #5534): the team and its pace,
+/// the result and the route sketch. The route itself is entered in the
+/// segment list (issue #6156).
 class OverheadSection extends ConsumerWidget {
   const OverheadSection({super.key});
 
@@ -33,6 +34,9 @@ class OverheadSection extends ConsumerWidget {
     final theme = Theme.of(context);
     final units = OverheadUnits(ref.watch(unitFormatterProvider));
     final notifier = ref.read(divePlanNotifierProvider.notifier);
+    final toCheck = ref.watch(
+      divePlanNotifierProvider.select(overheadCurrentsToCheck),
+    );
     final result = ref.watch(planOutcomeProvider).overhead;
     final active = result?.divers
         .where((d) => d.diver.isActive)
@@ -153,14 +157,7 @@ class OverheadSection extends ConsumerWidget {
                 ),
               ),
             ),
-            title(l10n.plannerOverhead_entrance),
-            OverheadPassageFields(
-              info: overhead.entrancePassage,
-              units: units,
-              onEdit: (edit) => notifier.editOverhead(
-                (o) => o.copyWith(entrancePassage: edit(o.entrancePassage)),
-              ),
-            ),
+            const SizedBox(height: Spacing.s12),
             PlanNumberField(
               label: l10n.plannerOverhead_pace,
               value: overhead.teamPaceMetersPerMinute == null
@@ -188,7 +185,11 @@ class OverheadSection extends ConsumerWidget {
             ),
             if (result != null) ...[
               const Divider(height: Spacing.s24),
-              OverheadResultCard(outcome: result, units: units),
+              OverheadResultCard(
+                outcome: result,
+                units: units,
+                currentsToCheck: toCheck,
+              ),
               if (result.route.passages.isNotEmpty) ...[
                 title(l10n.plannerOverhead_sketch_title),
                 OverheadRouteSketch(

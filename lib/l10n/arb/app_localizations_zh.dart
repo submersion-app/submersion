@@ -71150,7 +71150,7 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get info_plannerOverhead_howToUse =>
-      '折返规则、压力系数和问题处理时间来自计划的应急计划和气体设置。在团队中添加你的潜伴。在各段之间标记岔口，以规划支洞和环路。已知某条通道的航向或水流时，可为其添加。';
+      '折返规则、压力系数和问题处理时间来自计划的应急计划和气体设置。在团队中添加你的潜伴。按下潜顺序输入各段落，已知航向和水流时一并填写，并在到达岔口处添加岔口。若某段落从之前的岔口开始，计划器会计算返回的路程。';
 
   @override
   String get plannerOverhead_enable => '按头顶环境潜水规划';
@@ -71218,19 +71218,105 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerOverhead_buddy_reserve => '储备';
 
   @override
-  String get plannerOverhead_entrance => '入口起的通道';
-
-  @override
   String get plannerOverhead_heading => '罗盘航向';
 
   @override
   String get plannerOverhead_current => '水流';
 
   @override
-  String get plannerOverhead_currentOut => '向外流';
+  String get plannerOverhead_t_add => '到达岔口';
 
   @override
-  String get plannerOverhead_currentIn => '向内流';
+  String plannerOverhead_t_row(String label) {
+    return '到达 $label';
+  }
+
+  @override
+  String plannerOverhead_t_rowBack(String label) {
+    return '回到 $label';
+  }
+
+  @override
+  String get plannerOverhead_t_edit => '编辑岔口';
+
+  @override
+  String get plannerOverhead_t_delete => '移除岔口';
+
+  @override
+  String plannerOverhead_t_deleteTitle(String label) {
+    return '有段落从 $label 开始';
+  }
+
+  @override
+  String plannerOverhead_t_deleteBody(String label, int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count 个段落从 $label 开始。没有这个岔口，它们将从上一个点继续。',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get plannerOverhead_startsAt => '起点';
+
+  @override
+  String get plannerOverhead_startsLast => '上一个点';
+
+  @override
+  String plannerOverhead_headingAsBefore(String heading) {
+    return '留空：$heading，与之前相同';
+  }
+
+  @override
+  String get plannerOverhead_current_none => '无水流';
+
+  @override
+  String get plannerOverhead_current_against => '逆流';
+
+  @override
+  String get plannerOverhead_current_with => '顺流';
+
+  @override
+  String plannerOverhead_current_againstValue(String speed) {
+    return '逆流 $speed';
+  }
+
+  @override
+  String plannerOverhead_current_withValue(String speed) {
+    return '顺流 $speed';
+  }
+
+  @override
+  String plannerOverhead_current_asBefore(String current) {
+    return '与之前相同：$current';
+  }
+
+  @override
+  String get plannerOverhead_current_check => '检查水流';
+
+  @override
+  String get plannerOverhead_current_ok => '正确';
+
+  @override
+  String plannerOverhead_start_ignored(String label) {
+    return '在此段落之前不会到达 $label，因此从上一个点继续';
+  }
+
+  @override
+  String plannerOverhead_move_blocked(String label) {
+    return '未移动：有段落从 $label 开始，因此必须先到达 $label';
+  }
+
+  @override
+  String plannerOverhead_result_checkCurrents(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '岔口后有 $count 处水流仅为建议值，请检查',
+    );
+    return '$_temp0';
+  }
 
   @override
   String get plannerOverhead_pace => '团队速度';
@@ -71239,32 +71325,11 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerOverhead_paceHelp => '最慢潜水员的游速。仅用于有水流的通道。';
 
   @override
-  String get plannerOverhead_marker_add => '添加岔口或折返';
-
-  @override
-  String get plannerOverhead_marker_title => '路线标记';
-
-  @override
-  String get plannerOverhead_marker_junction => '岔口';
-
-  @override
-  String get plannerOverhead_marker_turnBack => '返回至';
-
-  @override
   String get plannerOverhead_marker_label => '岔口名称';
 
   @override
   String get plannerOverhead_marker_labelHelp =>
       '新名称表示新岔口。已使用的名称表示你经由另一条通道回到了该岔口。';
-
-  @override
-  String get plannerOverhead_marker_turnBackHelp => '规划器按原路游回自该岔口起的各条通道。';
-
-  @override
-  String get plannerOverhead_marker_nextPassage => '此标记之后的通道';
-
-  @override
-  String get plannerOverhead_marker_delete => '移除标记';
 
   @override
   String plannerOverhead_marker_junctionChip(String label) {
@@ -71280,37 +71345,9 @@ class AppLocalizationsZh extends AppLocalizations {
   String get plannerOverhead_marker_bend => '转弯';
 
   @override
-  String get plannerOverhead_marker_bendHelp =>
-      '通道在此改变方向，没有岔路。下方的航向和水流从此处开始适用。';
-
-  @override
   String plannerOverhead_marker_bendChip(String heading) {
     return '转弯，罗盘航向 $heading°';
   }
-
-  @override
-  String get plannerOverhead_marker_ignored => '在此点之前不会到达这个岔口，因此该标记被忽略';
-
-  @override
-  String plannerOverhead_marker_dependentsTitle(String label) {
-    return '有标记返回至 $label';
-  }
-
-  @override
-  String plannerOverhead_marker_dependentsBody(int count, String label) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count 个标记返回至 $label。没有这个岔口，它们无法到达那里，将被忽略。',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get plannerOverhead_marker_dependentsRemove => '一并删除';
-
-  @override
-  String get plannerOverhead_marker_dependentsKeep => '保留';
 
   @override
   String plannerOverhead_result_turnAt(String minutes) {
@@ -71484,7 +71521,7 @@ class AppLocalizationsZh extends AppLocalizations {
       '最坏情况，折返前的每个点：下限之上的气体 ≥ 供气者和最需要的潜伴的脱出气体，按 RMV × 压力系数计算，再加问题处理时间。';
 
   @override
-  String get plannerOverhead_sheet_f6 => '脱出：经由本次潜水所走通道的耗时最短路径。';
+  String get plannerOverhead_sheet_f6 => '脱出：经由本次潜水所走通道、所需气体最少的路径。';
 
   @override
   String get plannerOverhead_sheet_f7 =>

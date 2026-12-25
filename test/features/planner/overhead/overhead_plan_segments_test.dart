@@ -154,18 +154,18 @@ void main() {
       expect(imported.segments.any(isOverheadGeneratedSegment), isTrue);
     });
 
-    test('markers follow the imported segments by position', () {
+    test('a file from before #6156 is migrated by position', () {
       final imported = subplanFromJson(
         planToSubplanJson(withOverheadSegments(_plan())),
       );
       final overhead = imported.overhead!;
       final own = withoutOverheadSegments(imported.segments);
-      expect(overhead.markers.map((m) => m.afterSegmentId), [
-        own[1].id,
-        own[2].id,
-      ]);
-      expect(overhead.markers.map((m) => m.label), ['T1', 'T1']);
-      expect(overhead.markers.map((m) => m.id), isNot(contains('m1')));
+      final entry = overhead.route;
+      expect(overhead.markers, isEmpty);
+      expect(entry.junctions.single.afterSegmentId, own[1].id);
+      expect(entry.junctions.single.label, 'T1');
+      expect(entry.junctions.single.id, isNot('m1'));
+      expect(entry.segment(own[3].id).startsAt, 'T1');
     });
 
     test('a file without an overhead block imports without one', () {

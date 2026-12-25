@@ -1,0 +1,121 @@
+import 'package:submersion/features/planner/domain/entities/dive_plan.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/route_entry.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_plan_segments.dart';
+import 'package:submersion/features/planner/domain/services/overhead/overhead_route.dart';
+import 'package:submersion/features/planner/domain/services/overhead/route_entry_resolver.dart';
+
+OverheadRoute _routeOf(DivePlan plan, PlanOverhead overhead) =>
+    OverheadRoute.build(
+      segments: plan.segments,
+      overhead: overhead,
+      plan: plan,
+      descentRate: plan.descentRate ?? overheadDefaultDescentRate,
+      ascentRate: plan.ascentRate ?? overheadDefaultAscentRate,
+    );
+
+/// Whether the passage the segment [id] lies in was swum towards the
+/// entrance, where a current that flows out is with the team.
+bool _swumOut(OverheadRoute route, String id) {
+  final index = route.passageOfSegment[id];
+  return index != null &&
+      route.passages.any((p) => p.index == index && p.swumOut);
+}
+
+/// [plan] with its overhead route as the diver enters it since issue #6156.
+///
+/// Settings stored before it hold markers between the segments, whose heading
+/// and current belong to the passage after them. Each segment takes the
+/// heading of its passage; the first of a passage takes its current, turned
+/// from "flows out" into "against" or "with" the way it was swum; a "back to"
+/// becomes the start of the segment after it. One with no segment after it is
+/// dropped: the exit swims that way back itself. Settings that already hold a
+/// [RouteEntry] are left as they are.
+///
+/// The result depends on the stored plan alone, so two devices that migrate
+/// it agree.
+DivePlan withRouteEntry(DivePlan plan) {
+  final overhead = plan.overhead;
+  if (overhead == null || overhead.entry != null) return plan;
+  final route = _routeOf(plan, overhead);
+  final hasCurrent = overhead.hasCurrent;
+  final junctions = <RouteJunction>[];
+  final segments = <String, SegmentRoute>{};
+  var info = overhead.entrancePassage;
+  var firstOfPassage = true;
+  String? startsAt;
+  for (final segment in route.userSegments) {
+    final flowsOut = info.currentMetersPerMinute ?? 0;
+    final entered = SegmentRoute(
+      headingDeg: info.headingDeg,
+      // On a plan with a current, a passage without one had none.
+      againstMetersPerMinute: hasCurrent && firstOfPassage
+          ? (flowsOut != 0 && _swumOut(route, segment.id)
+                ? -flowsOut
+                : flowsOut)
+          : null,
+      startsAt: startsAt,
+    );
+    if (!entered.isEmpty) segments[segment.id] = entered;
+    firstOfPassage = false;
+    startsAt = null;
+    for (final m in overhead.markers) {
+      if (m.afterSegmentId != segment.id) continue;
+      info = m.next;
+      firstOfPassage = true;
+      switch (m.kind) {
+        case RouteMarkerKind.junction:
+          junctions.add(
+            RouteJunction(id: m.id, afterSegmentId: segment.id, label: m.label),
+          );
+        case RouteMarkerKind.turnBack:
+          startsAt = m.label;
+        case RouteMarkerKind.bend:
+      }
+    }
+  }
+  return plan.copyWith(
+    overhead: overhead.copyWith(
+      entry: RouteEntry(junctions: junctions, segments: segments),
+      markers: const [],
+      entrancePassage: PassageInfo.empty,
+    ),
+  );
+}
+
+/// The overhead settings of [plan] as stored and written to a file: the route
+/// entry, and beside it the markers it stands for in the form older builds
+/// read, so a device not updated yet still plans the same passages. Such a
+/// build drops the entry when it saves, and its markers are migrated again.
+PlanOverhead? overheadForStorage(DivePlan plan) {
+  final overhead = plan.overhead;
+  final entry = overhead?.entry;
+  if (overhead == null || entry == null) return overhead;
+  final route = _routeOf(plan, overhead);
+  final order = [for (final s in route.userSegments) s.id];
+  final compiled = compileRouteEntry(entry, order);
+  PassageInfo stored(PassageInfo info, String? segmentId) {
+    final against = info.currentMetersPerMinute;
+    return PassageInfo(
+      headingDeg: info.headingDeg,
+      currentMetersPerMinute: against == null || against == 0
+          ? null
+          : segmentId != null && _swumOut(route, segmentId)
+          ? -against
+          : against,
+    );
+  }
+
+  final next = {
+    for (var i = 0; i + 1 < order.length; i++) order[i]: order[i + 1],
+  };
+  return overhead.copyWith(
+    entrancePassage: stored(compiled.entrance, order.firstOrNull),
+    markers: [
+      for (final m in compiled.markers)
+        // The older form has no place before the first segment.
+        if (m.afterSegmentId != RouteJunction.atStart)
+          m.copyWith(next: stored(m.next, next[m.afterSegmentId])),
+    ],
+  );
+}

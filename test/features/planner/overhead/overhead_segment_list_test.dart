@@ -5,14 +5,16 @@ import 'package:submersion/features/dive_planner/domain/entities/plan_segment.da
 import 'package:submersion/features/dive_planner/presentation/providers/dive_planner_providers.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/segment_editor.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/segment_list.dart';
-import 'package:submersion/features/planner/domain/entities/overhead/plan_overhead.dart';
+import 'package:submersion/features/planner/domain/entities/overhead/route_entry.dart';
+import 'package:submersion/features/planner/presentation/overhead/overhead_route_rows.dart';
 import 'package:submersion/features/planner/presentation/panes/plan_editor_pane.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../helpers/test_app.dart';
 
-/// The segment list of an overhead plan: where a new or edited segment
-/// starts after a return, and a drag that strands a "back to" (issue #5534).
+/// The segment list of an overhead plan, entered in the order it is dived
+/// (issue #6156): where a new or edited segment starts, what it takes over
+/// from before it, and what a drag moves.
 class _TestSettingsNotifier extends StateNotifier<AppSettings>
     implements SettingsNotifier {
   _TestSettingsNotifier() : super(const AppSettings());
@@ -40,7 +42,7 @@ Future<ProviderContainer> _open(WidgetTester tester) async {
 }
 
 /// In to 20 m along a passage to T1, up a side passage to 15 m, then back
-/// to T1: the team is at 20 m again after the side passage.
+/// to T1 for the segment after it: the team is at 20 m again there.
 Future<ProviderContainer> _sidePassage(
   WidgetTester tester, {
   bool withSegmentAfter = false,
@@ -96,20 +98,14 @@ Future<ProviderContainer> _sidePassage(
     ..setOverheadEnabled(true)
     ..editOverhead(
       (o) => o.copyWith(
-        markers: const [
-          RouteMarker(
-            id: 'j',
-            afterSegmentId: 'passage',
-            kind: RouteMarkerKind.junction,
-            label: 'T1',
-          ),
-          RouteMarker(
-            id: 'b',
-            afterSegmentId: 'up',
-            kind: RouteMarkerKind.turnBack,
-            label: 'T1',
-          ),
-        ],
+        entry: RouteEntry(
+          junctions: const [
+            RouteJunction(id: 'j', afterSegmentId: 'passage', label: 'T1'),
+          ],
+          segments: {
+            if (withSegmentAfter) 'on': const SegmentRoute(startsAt: 'T1'),
+          },
+        ),
       ),
     );
   await tester.pumpAndSettle();
@@ -117,106 +113,222 @@ Future<ProviderContainer> _sidePassage(
 }
 
 void main() {
-  testWidgets('a segment added after a return starts at the junction', (
+  Finder field(String key) => find.descendant(
+    of: find.byKey(Key(key)),
+    matching: find.byType(TextField),
+  );
+  RouteEntry entryOf(ProviderContainer container) =>
+      container.read(divePlanNotifierProvider).overhead!.route;
+  Future<void> openNew(WidgetTester tester) async {
+    final add = find.byKey(const Key('overheadAddSegment'));
+    await tester.ensureVisible(add);
+    await tester.tap(add);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> startAt(WidgetTester tester, String label) async {
+    await tester.tap(find.byKey(const Key('overheadStartsAt')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(label).last);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> save(WidgetTester tester) async {
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a new segment carries on, or starts at a T reached before', (
     tester,
   ) async {
+    final container = await _sidePassage(tester);
+    await openNew(tester);
+    // Level at 15 m, where the side passage ended.
+    expect(find.textContaining('15'), findsWidgets);
+    final depth = find
+        .descendant(
+          of: find.byType(SegmentEditor),
+          matching: find.byType(TextField),
+        )
+        .at(1);
+    expect(tester.widget<TextField>(depth).controller!.text, '15');
+
+    // From T1 it starts at 20 m, and stays level there.
+    await startAt(tester, 'T1');
+    expect(tester.widget<TextField>(depth).controller!.text, '20');
+    await tester.enterText(field('overheadHeading'), '270');
+    await tester.pump();
+    await save(tester);
+
+    final state = container.read(divePlanNotifierProvider);
+    expect(state.segments.last.targetDepth, 20);
+    expect(
+      entryOf(container).segment(state.segments.last.id),
+      const SegmentRoute(startsAt: 'T1', headingDeg: 270),
+    );
+    expect(find.byType(OverheadReturnRow), findsOneWidget);
+  });
+
+  testWidgets('a current is entered from the diver\'s side and carries on', (
+    tester,
+  ) async {
+    final container = await _sidePassage(tester);
+    await tester.tap(find.byTooltip('Edit segment').first);
+    await tester.pumpAndSettle();
+    // Nothing before it to take over, and no speed to ask for yet.
+    expect(find.byKey(const Key('overheadCurrent-asBefore')), findsNothing);
+    expect(find.byKey(const Key('overheadCurrentSpeed')), findsNothing);
+
+    await tester.tap(find.text('Against me'));
+    await tester.pumpAndSettle();
+    // A direction without a speed is no current: it is asked for.
+    await save(tester);
+    expect(find.byType(SegmentEditor), findsOneWidget);
+    await tester.enterText(field('overheadCurrentSpeed'), '6');
+    await tester.pump();
+    await save(tester);
+    expect(entryOf(container).segment('descent').againstMetersPerMinute, 6);
+    // Taken over by the next segment, and suggested after T1.
+    expect(find.textContaining('6m/min against me'), findsNWidgets(3));
+    expect(find.textContaining('Check the current'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('overheadCurrentOk-up')));
+    await tester.pumpAndSettle();
+    expect(entryOf(container).segment('up').againstMetersPerMinute, 6);
+    expect(find.textContaining('Check the current'), findsNothing);
+  });
+
+  testWidgets('a current after a T can be changed or ruled out', (
+    tester,
+  ) async {
+    final container = await _sidePassage(tester);
+    final notifier = container.read(divePlanNotifierProvider.notifier);
+    notifier.editOverhead(
+      (o) => o.copyWith(
+        entry: o.route.withSegment(
+          'descent',
+          const SegmentRoute(againstMetersPerMinute: 6),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> editUp() async {
+      final edit = find.byTooltip('Edit segment').at(2);
+      await tester.ensureVisible(edit);
+      await tester.tap(edit);
+      await tester.pumpAndSettle();
+    }
+
+    await editUp();
+    expect(find.text('As before: 6m/min against me'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('overheadCurrent-none')));
+    await tester.pumpAndSettle();
+    await save(tester);
+    expect(entryOf(container).segment('up').againstMetersPerMinute, 0);
+    expect(find.textContaining('Check the current'), findsNothing);
+
+    await editUp();
+    await tester.tap(find.byKey(const Key('overheadCurrent-withMe')));
+    await tester.pumpAndSettle();
+    await tester.enterText(field('overheadCurrentSpeed'), '4');
+    await tester.pump();
+    await save(tester);
+    expect(entryOf(container).segment('up').againstMetersPerMinute, -4);
+    expect(find.textContaining('4m/min with me'), findsOneWidget);
+
+    // And handed back to the plan.
+    await editUp();
+    await tester.tap(find.byKey(const Key('overheadCurrent-asBefore')));
+    await tester.pumpAndSettle();
+    await save(tester);
+    expect(entryOf(container).segment('up'), SegmentRoute.empty);
+  });
+
+  testWidgets('a heading past the compass is refused', (tester) async {
     await _sidePassage(tester);
-    await tester.tap(find.byTooltip('Add Segment'));
+    await openNew(tester);
+    await tester.enterText(field('overheadHeading'), '400');
+    await tester.pump();
+    await save(tester);
+    expect(find.byType(SegmentEditor), findsOneWidget);
+  });
+
+  testWidgets('a T moves alone, and never past a segment that starts at it', (
+    tester,
+  ) async {
+    final container = await _sidePassage(tester, withSegmentAfter: true);
+    List<String> rows() {
+      final state = container.read(divePlanNotifierProvider);
+      return [
+        for (final row in state.overhead!.route.rows([
+          for (final s in state.segments) s.id,
+        ]))
+          switch (row) {
+            SegmentRow(:final segmentId) => segmentId,
+            JunctionRow(:final junction) => junction.label,
+          },
+      ];
+    }
+
+    Future<void> drag(int from, int to) async {
+      tester
+          .widget<ReorderableListView>(find.byType(ReorderableListView))
+          .onReorderItem!(from, to);
+      await tester.pumpAndSettle();
+    }
+
+    expect(rows(), ['descent', 'passage', 'T1', 'up', 'on']);
+    await drag(2, 1);
+    expect(rows(), ['descent', 'T1', 'passage', 'up', 'on']);
+
+    // "on" starts at T1: neither can pass the other.
+    await drag(1, 4);
+    expect(rows(), ['descent', 'T1', 'passage', 'up', 'on']);
+    expect(
+      find.textContaining('a segment starts at T1, so T1 has to be reached'),
+      findsOneWidget,
+    );
+    await drag(4, 0);
+    expect(rows(), ['descent', 'T1', 'passage', 'up', 'on']);
+
+    // A segment moves alone and keeps what it carries.
+    await drag(3, 0);
+    expect(rows(), ['up', 'descent', 'T1', 'passage', 'on']);
+    expect(entryOf(container).segment('on').startsAt, 'T1');
+  });
+
+  testWidgets('a segment that starts at a T not reached says so', (
+    tester,
+  ) async {
+    final container = await _sidePassage(tester, withSegmentAfter: true);
+    container
+        .read(divePlanNotifierProvider.notifier)
+        .editOverhead(
+          (o) => o.copyWith(entry: RouteEntry(segments: o.route.segments)),
+        );
     await tester.pumpAndSettle();
     expect(
-      tester.widget<SegmentEditor>(find.byType(SegmentEditor)).startDepth,
-      20,
+      find.textContaining('T1 is not reached before this segment'),
+      findsOneWidget,
     );
+    expect(find.byType(OverheadReturnRow), findsNothing);
   });
 
-  testWidgets('a segment edited after a return starts at the junction', (
+  testWidgets('a T is renamed with the segments that start at it', (
     tester,
   ) async {
-    await _sidePassage(tester, withSegmentAfter: true);
-    final edit = find.byTooltip('Edit segment').at(3);
-    await tester.ensureVisible(edit);
+    final container = await _sidePassage(tester, withSegmentAfter: true);
+    await tester.tap(find.text('T1 reached'));
     await tester.pumpAndSettle();
-    await tester.tap(edit);
+    await tester.enterText(find.byKey(const Key('overheadJunctionLabel')), 'A');
+    await tester.pump();
+    await tester.tap(find.byKey(const Key('overheadJunctionSave')));
     await tester.pumpAndSettle();
-    final editor = tester.widget<SegmentEditor>(find.byType(SegmentEditor));
-    expect(editor.segment?.id, 'on');
-    expect(editor.startDepth, 20);
+    expect(find.text('A reached'), findsOneWidget);
+    expect(entryOf(container).segment('on').startsAt, 'A');
+    expect(find.textContaining('Back to A'), findsOneWidget);
   });
 
-  testWidgets('dragging a junction past its "back to" asks first', (
-    tester,
-  ) async {
-    final container = await _sidePassage(tester);
-    List<String> order() => [
-      for (final s in container.read(divePlanNotifierProvider).segments) s.id,
-    ];
-    void drag(int from, int to) => tester
-        .widget<ReorderableListView>(find.byType(ReorderableListView))
-        .onReorderItem!(from, to);
-
-    // The passage, and the junction after it, moved past the side passage.
-    drag(1, 2);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('overheadCutOffDialog')), findsOneWidget);
-    await tester.tap(find.text('Cancel'));
-    await tester.pumpAndSettle();
-    expect(order(), ['descent', 'passage', 'up']);
-
-    drag(1, 2);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Remove them too'));
-    await tester.pumpAndSettle();
-    expect(order(), ['descent', 'up', 'passage']);
-    final markers = container.read(divePlanNotifierProvider).overhead!.markers;
-    expect(markers.map((m) => m.id), ['j']);
-  });
-
-  testWidgets('a drag the list moved under while asking moves nothing', (
-    tester,
-  ) async {
-    final container = await _sidePassage(tester);
-    List<String> order() => [
-      for (final s in container.read(divePlanNotifierProvider).segments) s.id,
-    ];
-    tester
-        .widget<ReorderableListView>(find.byType(ReorderableListView))
-        .onReorderItem!(1, 2);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('overheadCutOffDialog')), findsOneWidget);
-
-    // The list changes while the question is open.
-    container.read(divePlanNotifierProvider.notifier).reorderSegments(0, 2);
-    await tester.pumpAndSettle();
-    expect(order(), ['passage', 'up', 'descent']);
-
-    await tester.tap(find.text('Remove them too'));
-    await tester.pumpAndSettle();
-    // The answer was about another order: nothing moves or goes.
-    expect(order(), ['passage', 'up', 'descent']);
-    expect(
-      container
-          .read(divePlanNotifierProvider)
-          .overhead!
-          .markers
-          .map((m) => m.id),
-      ['j', 'b'],
-    );
-  });
-
-  testWidgets('a drag that keeps the junction first moves without asking', (
-    tester,
-  ) async {
-    final container = await _sidePassage(tester);
-    tester
-        .widget<ReorderableListView>(find.byType(ReorderableListView))
-        .onReorderItem!(0, 1);
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('overheadCutOffDialog')), findsNothing);
-    expect(
-      [for (final s in container.read(divePlanNotifierProvider).segments) s.id],
-      ['passage', 'descent', 'up'],
-    );
-  });
   testWidgets('a flat leg the way in ends on is no stop on an overhead plan', (
     tester,
   ) async {
