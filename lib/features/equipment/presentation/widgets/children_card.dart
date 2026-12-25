@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/record_editing/record_operation_gate.dart';
 import 'package:submersion/shared/widgets/record_editing/record_edit_controller.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -63,7 +65,7 @@ class ChildrenCard extends ConsumerWidget {
                 ),
                 // A retired or sold host cannot take a new part: the editor
                 // only accepts a fitted parent and would save it loose.
-                if (equipment.isFitted)
+                if (equipment.isFitted && offersLogbookChanges)
                   TextButton.icon(
                     // Already fitted to this host: without the parent the new
                     // part saved loose, and the diver had to pick it again.
@@ -128,7 +130,7 @@ class ChildrenCard extends ConsumerWidget {
                                     ),
                                   ),
                                 );
-                                return [
+                                return logbookMenuEntries([
                                   PopupMenuItem(
                                     value: _ChildAction.open,
                                     child: Text(
@@ -147,7 +149,7 @@ class ChildrenCard extends ConsumerWidget {
                                       l10n.equipmentCondition_children_replace,
                                     ),
                                   ),
-                                ];
+                                ]);
                               },
                             ),
                           ],

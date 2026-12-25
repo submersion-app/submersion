@@ -30,6 +30,11 @@ enum ImportNoticeKind {
   /// imported dives affected.
   profileUndecodableOnPlatform,
 
+  /// Dives with MacDive's own profile whose dive computer log was kept too,
+  /// because this platform could not decode it. [ImportNotice.count] is the
+  /// number of imported dives affected.
+  macdiveLogKept,
+
   /// No tank pressure in the source, so gas consumption and SAC are
   /// unavailable. [ImportNotice.count] is the number of imported dives
   /// affected.
@@ -148,6 +153,7 @@ enum ImportNoticeKind {
     profileUnreadable ||
     macdiveProfileUndecodable ||
     profileUndecodableOnPlatform ||
+    macdiveLogKept ||
     noTankPressure ||
     unknownTransmitter ||
     transmitterNameRoles ||

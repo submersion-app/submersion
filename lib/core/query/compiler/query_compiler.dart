@@ -518,8 +518,14 @@ class _Ctx {
     for (final v in items) {
       params.add(_bind(f, v));
     }
-    final marks = List.filled(items.length, '?').join(', ');
-    final hit = 'EXISTS (SELECT 1 FROM ($rows) WHERE value IN ($marks))';
+    // A text member compares as text `=` does, folding case (#5728).
+    final text = f.type == FieldType.text;
+    final marks = List.filled(
+      items.length,
+      text ? 'unicode_lower(?)' : '?',
+    ).join(', ');
+    final member = text ? 'unicode_lower(value)' : 'value';
+    final hit = 'EXISTS (SELECT 1 FROM ($rows) WHERE $member IN ($marks))';
     return present == null ? '($hit)' : '($present AND NOT $hit)';
   }
 

@@ -16,7 +16,9 @@ import 'package:submersion/core/services/cloud_storage/google_drive/google_drive
 import 'package:submersion/core/services/cloud_storage/google_drive/google_drive_client_config.dart';
 import 'package:submersion/core/services/cloud_storage/google_drive/google_drive_errors.dart';
 import 'package:submersion/core/services/cloud_storage/google_drive/keychain_gated_authenticator.dart';
+import 'package:submersion/core/services/cloud_storage/store_write_seal.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/demo_mode/data/demo_mode_gate.dart';
 import 'package:submersion/features/demo_mode/domain/demo_sealed_feature.dart';
 
@@ -329,6 +331,7 @@ class GoogleDriveStorageProvider
     String? folderId,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     try {
       return await _run(() async {
@@ -421,6 +424,7 @@ class GoogleDriveStorageProvider
     String? folderId,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     try {
       return await _run(() async {
@@ -576,6 +580,7 @@ class GoogleDriveStorageProvider
   @override
   Future<void> deleteFile(String fileId) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     try {
       await _run(() => _requireApi.files.delete(fileId));
@@ -616,6 +621,7 @@ class GoogleDriveStorageProvider
     String? parentFolderId,
   }) async {
     DemoModeGate.instance.ensureNotDemo(DemoSealedFeature.sync);
+    ensureStoreWritable();
 
     final parent = parentFolderId ?? 'appDataFolder';
     try {
@@ -705,6 +711,11 @@ class GoogleDriveStorageProvider
           _log.info('Found existing sync folder: $_syncFolderId');
           return _syncFolderId!;
         }
+
+        // A view-only browser makes none (issue #4165). The parent holds no
+        // sync files, so it reads as a store without a logbook, and it is
+        // not remembered, so a folder made later is found.
+        if (ViewOnlyMode.instance.isActive) return 'appDataFolder';
 
         // Create new sync folder (the lookup above already found none)
         _syncFolderId = await _createFolderNow(

@@ -40,23 +40,28 @@ class MapSightingSite {
     required this.dives,
     required this.top,
     required this.speciesCount,
+    this.groupCount = 0,
   });
 
   final String siteId;
   final String name;
   final LatLng position;
 
-  /// Distinct (dive, species) pairs.
+  /// Distinct (dive, species) pairs, those of a group of animals included.
   final int sightings;
 
   /// Dives that had at least one.
   final int dives;
 
-  /// The most sighted species, at most [kMapTopSpecies].
+  /// The most sighted species, then the most sighted groups (issue #5692):
+  /// at most [kMapTopSpecies] together.
   final List<MapSpeciesCount> top;
 
-  /// How many different species were sighted there.
+  /// How many different species were sighted there, groups left out.
   final int speciesCount;
+
+  /// How many different groups of animals were sighted there.
+  final int groupCount;
 }
 
 /// The sites with sightings the map can draw, and how many sightings it

@@ -124,6 +124,30 @@ void main() {
       expect(mapped.top.single.name, 'Turtle');
     });
 
+    test('a group is a sighting and not a species, and is listed after '
+        'the species', () async {
+      final site = await seed.site();
+      final turtles = await seed.species('Turtle', isGroup: true);
+      final tarpon = await seed.species('Tarpon');
+      final a = await seed.dive(siteId: site);
+      final b = await seed.dive(siteId: site);
+      await seed.sighting(a, turtles);
+      await seed.sighting(b, turtles);
+      await seed.sighting(a, tarpon);
+
+      final mapped = (await repository.getMapSightings()).sites.single;
+      expect(mapped.sightings, 3);
+      expect(mapped.speciesCount, 1);
+      expect(mapped.groupCount, 1);
+      expect([for (final s in mapped.top) s.name], ['Tarpon', 'Turtle']);
+
+      final picked = (await repository.getMapSightings(
+        speciesId: turtles,
+      )).sites.single;
+      expect(picked.sightings, 2);
+      expect(picked.top.single.name, 'Turtle');
+    });
+
     test('sightings on a dive with no drawable site count as '
         'unplaced', () async {
       final turtle = await seed.species('Turtle');
@@ -173,6 +197,21 @@ void main() {
   });
 
   group('getMapSightedSpecies', () {
+    test('lists groups after the species, however often seen', () async {
+      final turtles = await seed.species('Turtle', isGroup: true);
+      final tarpon = await seed.species('Tarpon');
+      final a = await seed.dive(siteId: null);
+      await seed.sighting(a, turtles);
+      await seed.sighting(await seed.dive(siteId: null), turtles);
+      await seed.sighting(a, tarpon);
+
+      final species = await repository.getMapSightedSpecies();
+      expect(
+        [for (final s in species) (s.name, s.sightings)],
+        [('Tarpon', 1), ('Turtle', 2)],
+      );
+    });
+
     test('lists only species sighted in scope, most sighted first, then '
         'by name', () async {
       final site = await seed.site();

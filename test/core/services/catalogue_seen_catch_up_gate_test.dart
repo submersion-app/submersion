@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/services/catalogue_seen_catch_up_gate.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
+
+import '../../helpers/global_test_defaults.dart';
 
 /// When the one-time catch-up of what the diver saw may run (issue #5218):
 /// once the catalogue is read and the sync the device is on is known, and
@@ -22,6 +25,15 @@ void main() {
     gate.catalogueRead('v1');
     await gate.idle;
     expect(runs, ['v1']);
+  });
+
+  test('never runs in a view-only browser', () async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    gate.syncIdentity('');
+    gate.catalogueRead('v1');
+    await gate.idle;
+    expect(runs, isEmpty);
   });
 
   test('waits until the sync is known', () async {

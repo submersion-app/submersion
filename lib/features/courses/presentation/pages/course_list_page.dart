@@ -6,6 +6,7 @@ import 'package:submersion/core/constants/list_view_mode.dart';
 import 'package:submersion/core/constants/sort_options.dart';
 import 'package:submersion/core/constants/sort_options_display.dart';
 import 'package:submersion/core/models/sort_state.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/courses/domain/constants/course_field.dart';
 import 'package:submersion/features/courses/presentation/providers/course_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -48,22 +49,24 @@ class _CourseListPageState extends ConsumerState<CourseListPage>
   @override
   Widget build(BuildContext context) {
     ref.watch(certificationCatalogSyncProvider);
-    final fab = FloatingActionButton.extended(
-      onPressed: () {
-        final isDesktop = ResponsiveBreakpoints.isMasterDetail(context);
-        final viewMode = ref.read(courseListViewModeProvider);
-        if (isDesktop && viewMode != ListViewMode.table) {
-          final state = GoRouterState.of(context);
-          final currentPath = state.uri.path;
-          context.go('$currentPath?mode=new');
-        } else {
-          openNewCourse(context);
-        }
-      },
-      tooltip: context.l10n.courses_action_add,
-      icon: const Icon(Icons.add),
-      label: Text(context.l10n.courses_action_add),
-    );
+    final fab = !offersLogbookChanges
+        ? null
+        : FloatingActionButton.extended(
+            onPressed: () {
+              final isDesktop = ResponsiveBreakpoints.isMasterDetail(context);
+              final viewMode = ref.read(courseListViewModeProvider);
+              if (isDesktop && viewMode != ListViewMode.table) {
+                final state = GoRouterState.of(context);
+                final currentPath = state.uri.path;
+                context.go('$currentPath?mode=new');
+              } else {
+                openNewCourse(context);
+              }
+            },
+            tooltip: context.l10n.courses_action_add,
+            icon: const Icon(Icons.add),
+            label: Text(context.l10n.courses_action_add),
+          );
 
     resetTableSelectionOffTable(courseListViewModeProvider);
 
