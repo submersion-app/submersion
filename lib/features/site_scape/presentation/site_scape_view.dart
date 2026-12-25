@@ -46,8 +46,13 @@ class SiteScapeModeToggle extends ConsumerWidget {
         : ref.watch(
             bathymetryGridProvider(BathymetryRepository.quantize(location)),
           );
+    // A reload keeps the old null until it answers. The lake pack's arrival
+    // starts one, and the lake's tiles are still on their way then.
     final gridKnownAbsent =
-        gridAsync != null && gridAsync.hasValue && gridAsync.value == null;
+        gridAsync != null &&
+        !gridAsync.isLoading &&
+        gridAsync.hasValue &&
+        gridAsync.value == null;
     // A grid missing while the lake pack is still on its way may be a lake
     // the pack brings (issue #6036): 3D stays open and says it is loading.
     // A failed load does not: without the pack nothing says the site is in

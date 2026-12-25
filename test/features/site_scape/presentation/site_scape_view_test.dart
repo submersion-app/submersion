@@ -144,6 +144,49 @@ void main() {
     );
   });
 
+  testWidgets('once the lake pack arrives, 3D stays open while the grid '
+      'reloads, and closes only if there is still none', (tester) async {
+    // The first answer predates the pack; the second waits for its tiles.
+    final reloaded = Completer<BathymetryGrid?>();
+    var reads = 0;
+    final overrides = [
+      bathymetryGridProvider.overrideWith(
+        (ref, key) => reads++ == 0 ? Future.value() : reloaded.future,
+      ),
+    ];
+    Widget app(LakePackCheck lakePack) => _app(
+      const _Host(selectedSiteId: 'site-1', selectedSiteLocation: _loc),
+      overrides: overrides,
+      lakePack: lakePack,
+    );
+    IconButton button() => tester.widget<IconButton>(
+      find.byKey(const ValueKey('siteScape3dButton')),
+    );
+    await tester.pumpWidget(app(LakePackCheck.running));
+    await tester.pump();
+    await tester.pump();
+    expect(button().tooltip, 'Loading lake data…');
+
+    // New coverage ends the wait for the pack and drops the grids in memory.
+    ProviderScope.containerOf(
+      tester.element(find.byType(SiteScapeModeToggle)),
+    ).invalidate(bathymetryGridProvider);
+    await tester.pumpWidget(app(LakePackCheck.idle));
+    await tester.pump();
+    expect(reads, 2);
+    expect(button().onPressed, isNotNull);
+    expect(
+      button().tooltip,
+      isNot('No bathymetry available for this location'),
+    );
+
+    reloaded.complete(null);
+    await tester.pump();
+    await tester.pump();
+    expect(button().onPressed, isNull);
+    expect(button().tooltip, 'No bathymetry available for this location');
+  });
+
   testWidgets('after a failed load, 3D stays closed: no pack, no lake known', (
     tester,
   ) async {
