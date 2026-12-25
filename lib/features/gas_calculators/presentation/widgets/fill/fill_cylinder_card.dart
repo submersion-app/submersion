@@ -16,10 +16,8 @@ import 'package:submersion/features/gas_calculators/presentation/widgets/blender
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_section_title.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/blender/blender_volume_conversion.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_cylinder_picker.dart';
-import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_button.dart';
-import 'package:submersion/shared/widgets/info_sheet/info_content.dart';
 
 /// Bar fill pressures never reach four digits; psi ones commonly do.
 int fillPressureDigits(PressureUnit unit) => unit == PressureUnit.bar ? 3 : 4;

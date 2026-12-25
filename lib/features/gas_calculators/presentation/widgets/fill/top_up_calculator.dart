@@ -20,7 +20,6 @@ import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fi
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_cylinder_card.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_notices.dart';
 import 'package:submersion/features/gas_calculators/presentation/widgets/fill/fill_result_card.dart';
-import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/info_sheet/info_units.dart';
 

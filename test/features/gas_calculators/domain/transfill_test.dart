@@ -3,7 +3,6 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
 import 'package:submersion/features/gas_calculators/domain/blending/transfill.dart';
 import 'package:submersion/features/gas_calculators/domain/blending/equation_of_state.dart';
-import 'package:submersion/features/gas_calculators/domain/gas_blender.dart';
 
 void main() {
   const air = GasMix(o2: 21);
