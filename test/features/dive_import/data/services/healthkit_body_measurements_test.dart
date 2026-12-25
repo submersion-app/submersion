@@ -21,9 +21,10 @@ void main() {
     HealthDataUnit unit,
     DateTime at, {
     String uuid = 'sample-1',
+    HealthValue? healthValue,
   }) => HealthDataPoint(
     uuid: uuid,
-    value: NumericHealthValue(numericValue: value),
+    value: healthValue ?? NumericHealthValue(numericValue: value),
     type: type,
     unit: unit,
     dateFrom: at,
@@ -94,6 +95,33 @@ void main() {
     expect(result.first.measuredAt, at);
   });
 
+  test('normalizes imperial height units', () async {
+    final at = DateTime.utc(2026, 12, 20, 8);
+    answer(HealthDataType.HEIGHT, [
+      point(
+        HealthDataType.HEIGHT,
+        70,
+        HealthDataUnit.INCH,
+        at,
+        uuid: 'height-inches',
+      ),
+      point(
+        HealthDataType.HEIGHT,
+        6,
+        HealthDataUnit.FOOT,
+        at,
+        uuid: 'height-feet',
+      ),
+    ]);
+
+    final result = await service.fetchBodyMeasurements(
+      start: at.subtract(const Duration(days: 1)),
+      end: at.add(const Duration(days: 1)),
+    );
+
+    expect(result.map((m) => m.value), [182.88, 177.8]);
+  });
+
   test('requests only the four body-composition read types', () async {
     when(health.configure()).thenAnswer((_) async {});
     when(
@@ -148,4 +176,55 @@ void main() {
     );
     expect(await unsupported.requestBodyCompositionPermissions(), isFalse);
   });
+
+  test(
+    'unavailable HealthKit skips body-composition reads and permissions',
+    () async {
+      final unavailable = HealthKitService(
+        health: health,
+        isPlatformSupported: true,
+        healthDataAvailable: () async => false,
+      );
+
+      expect(
+        await unavailable.fetchBodyMeasurements(
+          start: DateTime.utc(2026),
+          end: DateTime.utc(2026, 1, 2),
+        ),
+        isEmpty,
+      );
+      expect(await unavailable.requestBodyCompositionPermissions(), isFalse);
+      verifyNever(health.configure());
+    },
+  );
+
+  test(
+    'skips nonnumeric samples and isolates a failed body-type read',
+    () async {
+      final at = DateTime.utc(2026, 12, 20, 8);
+      answer(HealthDataType.WEIGHT, [
+        point(
+          HealthDataType.WEIGHT,
+          0,
+          HealthDataUnit.KILOGRAM,
+          at,
+          healthValue: HealthValue(),
+        ),
+      ]);
+      when(
+        health.getHealthDataFromTypes(
+          types: [HealthDataType.BODY_FAT_PERCENTAGE],
+          startTime: anyNamed('startTime'),
+          endTime: anyNamed('endTime'),
+        ),
+      ).thenThrow(StateError('body fat unavailable'));
+
+      final result = await service.fetchBodyMeasurements(
+        start: at.subtract(const Duration(days: 1)),
+        end: at.add(const Duration(days: 1)),
+      );
+
+      expect(result, isEmpty);
+    },
+  );
 }

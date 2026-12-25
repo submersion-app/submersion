@@ -212,6 +212,18 @@ void main() {
     expect(find.text('For: Alex'), findsOneWidget);
   }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
 
+  testWidgets('turning body composition off unbinds the diver', (tester) async {
+    final health = await pump(tester);
+
+    await tester.tap(find.text('Body composition from Apple Health'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Body composition from Apple Health'));
+    await tester.pumpAndSettle();
+
+    expect(health.asked, ['bodyComposition']);
+    expect(find.text('For: Alex'), findsNothing);
+  }, variant: TargetPlatformVariant.only(TargetPlatform.iOS));
+
   testWidgets('a request that fails leaves the switch off', (tester) async {
     await pump(tester, completes: false);
 
