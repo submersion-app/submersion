@@ -73562,6 +73562,15 @@ class AppLocalizationsIt extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'La miscela finale contiene $o2 di O₂. La bombola e la rubinetteria devono essere pulite per ossigeno.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'Il gas di rabbocco non contiene né ossigeno né elio, sarebbe azoto puro. Controlla la sua miscela.';
+
+  @override
   String get gasBlender_info_nitrox_summary =>
       'Nitrox a pressioni parziali: quanto ossigeno aggiungere prima e fino a che pressione completare con il gas di rabbocco.';
 

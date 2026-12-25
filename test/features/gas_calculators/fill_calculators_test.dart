@@ -67,7 +67,8 @@ void main() {
   Future<void> choose(WidgetTester tester, String name, [int card = 0]) async {
     await tester.tap(find.text('Choose cylinder').at(card));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(name));
+    // The sheet is on top of a chip that may carry the same name.
+    await tester.tap(find.text(name).last);
     await tester.pumpAndSettle();
   }
 
@@ -102,6 +103,31 @@ void main() {
       expect(find.text(analyse), findsNothing);
     });
 
+    testWidgets('names a drain pressure at which the blend works', (
+      tester,
+    ) async {
+      await pump(tester, const NitroxFillCalculator());
+      await tester.enterText(field('Pressure (bar)'), '150');
+      await tester.enterText(field('O₂ (%)'), '40');
+      await tester.pump();
+      // The limit is 115.8 bar.
+      expect(find.textContaining('Drain to 115 bar'), findsOneWidget);
+      await tester.enterText(field('Pressure (bar)'), '115');
+      await tester.pump();
+      expect(find.textContaining('Drain to'), findsNothing);
+    });
+
+    testWidgets('refuses pure nitrogen as the top-up gas', (tester) async {
+      await pump(tester, const NitroxFillCalculator());
+      await tester.enterText(field('Top-up gas: O₂ (%)'), '0');
+      await tester.pump();
+      expect(
+        find.textContaining('top-up gas has neither oxygen'),
+        findsOneWidget,
+      );
+      expect(find.text('Fill procedure'), findsNothing);
+    });
+
     testWidgets('refuses a cylinder last filled with trimix, until it is '
         'cleared', (tester) async {
       final t = DateTime(2026, 1, 2);
@@ -133,6 +159,16 @@ void main() {
       expect(container.read(nitroxFillProvider).start.mix.he, 0);
       await choose(tester, 'Twin');
       expect(container.read(nitroxFillProvider).start.mix.he, 45);
+
+      // Neither does a share the diver types: the tank was refilled since.
+      await tester.enterText(field('O₂ (%)'), '32');
+      await tester.pump();
+      expect(
+        container.read(nitroxFillProvider).start.mix,
+        const GasMix(o2: 32),
+      );
+      expect(find.textContaining('holds helium'), findsNothing);
+      await choose(tester, 'Twin');
 
       await tester.tap(find.byTooltip('Delete'));
       await tester.pumpAndSettle();
@@ -174,6 +210,36 @@ void main() {
       await tester.enterText(field('He (%)'), '90');
       await tester.pump();
       expect(find.textContaining('cannot exceed 100%'), findsWidgets);
+    });
+
+    testWidgets('says Air only for air', (tester) async {
+      await pump(tester, const TopUpCalculator());
+      expect(find.text('Air'), findsOneWidget);
+      await tester.enterText(field('Pressure (bar)'), '15');
+      await tester.enterText(field('O₂ (%)'), '32');
+      await tester.pump();
+      expect(find.text('EAN21.8'), findsOneWidget);
+    });
+
+    testWidgets('asks for a clean cylinder when only the finished mix is '
+        'rich', (tester) async {
+      await pump(tester, const TopUpCalculator());
+      await tester.enterText(field('O₂ (%)'), '80');
+      await tester.pump();
+      expect(
+        find.textContaining('finished mix holds 50.5% O₂'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('refuses pure nitrogen as the top-up gas', (tester) async {
+      await pump(tester, const TopUpCalculator());
+      await tester.enterText(field('O₂ (%)', 1), '0');
+      await tester.pump();
+      expect(
+        find.textContaining('top-up gas has neither oxygen'),
+        findsOneWidget,
+      );
     });
 
     testWidgets('gives the warm gauge reading when temperatures differ', (
@@ -238,6 +304,31 @@ void main() {
       expect(container.read(transfillProvider).storage.volumeLiters, 12);
       expect(container.read(transfillProvider).receiver.cylinder, isNull);
     });
+  });
+
+  test('a new cylinder does not inherit what the last one filled in', () {
+    const typed = FillCylinderInput(
+      pressureBar: 60,
+      mix: GasMix(o2: 30),
+      volumeLiters: 7,
+    );
+    const bare = FillCylinder(name: 'Bare');
+    // Typed values describe the cylinder at hand, so they stay.
+    expect(typed.withCylinder(bare).mix, const GasMix(o2: 30));
+    expect(typed.withCylinder(bare).volumeLiters, 7);
+
+    final after = typed
+        .withCylinder(
+          const FillCylinder(
+            name: 'Full',
+            volumeLiters: 24,
+            mix: GasMix(o2: 18, he: 45),
+          ),
+        )
+        .withCylinder(bare);
+    expect(after.mix, const GasMix(o2: 21));
+    expect(after.volumeLiters, 0);
+    expect(after.pressureBar, 60);
   });
 
   testWidgets('the hub lists and resets its calculators', (tester) async {

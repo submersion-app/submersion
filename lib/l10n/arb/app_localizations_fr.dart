@@ -73693,6 +73693,15 @@ class AppLocalizationsFr extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'Le mélange final contient $o2 d\'O₂. Le bloc et sa robinetterie doivent être propres pour l\'oxygène.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'Le gaz d\'appoint ne contient ni oxygène ni hélium, ce serait de l\'azote pur. Vérifiez son mélange.';
+
+  @override
   String get gasBlender_info_nitrox_summary =>
       'Nitrox par pressions partielles : la quantité d\'oxygène à ajouter d\'abord, puis la pression à atteindre avec le gaz d\'appoint.';
 

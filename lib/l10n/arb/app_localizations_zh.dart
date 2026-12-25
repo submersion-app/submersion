@@ -68951,6 +68951,15 @@ class AppLocalizationsZh extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return '最终混合气含 $o2 O₂。气瓶和瓶阀必须经过氧清洁。';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      '补充气既不含氧气也不含氦气，即为纯氮气。请检查其混合比。';
+
+  @override
   String get gasBlender_info_nitrox_summary => '分压法配制高氧：先加入多少氧气，再用补充气充到什么压力。';
 
   @override

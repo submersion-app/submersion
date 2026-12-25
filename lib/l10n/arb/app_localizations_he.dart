@@ -72052,6 +72052,15 @@ class AppLocalizationsHe extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'התערובת הסופית מכילה $o2 O₂. הבלון והברז חייבים להיות נקיים לחמצן.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'גז ההשלמה אינו מכיל חמצן או הליום, כלומר חנקן טהור. בדקו את התערובת שלו.';
+
+  @override
   String get gasBlender_info_nitrox_summary =>
       'ניטרוקס בלחצים חלקיים: כמה חמצן להוסיף תחילה, ועד איזה לחץ למלא בגז ההשלמה.';
 

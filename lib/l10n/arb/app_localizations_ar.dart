@@ -74767,6 +74767,15 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'يحتوي الخليط النهائي على $o2 من O₂. يجب أن تكون الأسطوانة وصمامها نظيفين للأكسجين.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'غاز التعبئة الإضافية لا يحتوي على أكسجين ولا هيليوم، أي أنه نيتروجين نقي. تحقق من خليطه.';
+
+  @override
   String get gasBlender_info_nitrox_summary =>
       'نيتروكس بالضغط الجزئي: كمية الأكسجين التي تُضاف أولًا، والضغط الذي تتوقف عنده بغاز التعبئة الإضافية.';
 

@@ -21024,6 +21024,8 @@
   "gasBlender_notice_overPressure": "{pressure} supera la pressione di esercizio di {name} ({workingPressure}).",
   "gasBlender_notice_hypoxic": "Questa miscela non è respirabile in superficie: lì la sua ppO₂ è inferiore a {limit}.",
   "gasBlender_notice_oxygenClean": "In questa bombola entra gas con {o2} di O₂. La bombola e la rubinetteria devono essere pulite per ossigeno, qualunque sia la miscela finale.",
+  "gasBlender_notice_oxygenCleanMix": "La miscela finale contiene {o2} di O₂. La bombola e la rubinetteria devono essere pulite per ossigeno.",
+  "gasBlender_error_topUpGasNitrogen": "Il gas di rabbocco non contiene né ossigeno né elio, sarebbe azoto puro. Controlla la sua miscela.",
   "gasBlender_info_nitrox_summary": "Nitrox a pressioni parziali: quanto ossigeno aggiungere prima e fino a che pressione completare con il gas di rabbocco.",
   "gasBlender_info_nitrox_background": "Il modello di gas e le temperature sono quelli del miscelatore trimix e si definiscono nelle sue impostazioni.",
   "gasBlender_info_nitrox_howToUse": "Inserisci ciò che è già nella bombola, il nitrox desiderato e il gas di rabbocco, aria o un nitrox già pronto. L'ultimo passo di ogni miscelazione è analizzare la miscela finita.",

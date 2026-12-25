@@ -21024,6 +21024,8 @@
   "gasBlender_notice_overPressure": "{pressure} גבוה מלחץ העבודה של {name} ({workingPressure}).",
   "gasBlender_notice_hypoxic": "אי אפשר לנשום את התערובת הזו על פני המים: ה-ppO₂ שלה שם נמוך מ-{limit}.",
   "gasBlender_notice_oxygenClean": "לבלון הזה נכנס גז עם {o2} O₂. הבלון והברז חייבים להיות נקיים לחמצן, בלי קשר לתערובת הסופית.",
+  "gasBlender_notice_oxygenCleanMix": "התערובת הסופית מכילה {o2} O₂. הבלון והברז חייבים להיות נקיים לחמצן.",
+  "gasBlender_error_topUpGasNitrogen": "גז ההשלמה אינו מכיל חמצן או הליום, כלומר חנקן טהור. בדקו את התערובת שלו.",
   "gasBlender_info_nitrox_summary": "ניטרוקס בלחצים חלקיים: כמה חמצן להוסיף תחילה, ועד איזה לחץ למלא בגז ההשלמה.",
   "gasBlender_info_nitrox_background": "מודל הגז והטמפרטורות זהים לאלה של מערבל הטרימיקס, ונקבעים בהגדרות שלו.",
   "gasBlender_info_nitrox_howToUse": "הזינו מה כבר נמצא בבלון, את הניטרוקס הרצוי ואת גז ההשלמה, אוויר או ניטרוקס מוכן. השלב האחרון בכל ערבול הוא ניתוח התערובת המוגמרת.",

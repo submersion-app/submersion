@@ -114370,6 +114370,18 @@ abstract class AppLocalizations {
   /// **'Gas with {o2} O₂ goes into this cylinder. The cylinder and its valve must be oxygen clean, whatever the finished mix is.'**
   String gasBlender_notice_oxygenClean(String o2);
 
+  /// No description provided for @gasBlender_notice_oxygenCleanMix.
+  ///
+  /// In en, this message translates to:
+  /// **'The finished mix holds {o2} O₂. The cylinder and its valve must be oxygen clean.'**
+  String gasBlender_notice_oxygenCleanMix(String o2);
+
+  /// No description provided for @gasBlender_error_topUpGasNitrogen.
+  ///
+  /// In en, this message translates to:
+  /// **'The top-up gas has neither oxygen nor helium, which would be pure nitrogen. Check its mix.'**
+  String get gasBlender_error_topUpGasNitrogen;
+
   /// No description provided for @gasBlender_info_nitrox_summary.
   ///
   /// In en, this message translates to:

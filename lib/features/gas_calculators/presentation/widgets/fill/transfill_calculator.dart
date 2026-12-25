@@ -151,7 +151,7 @@ class _TransfillFormState extends ConsumerState<_TransfillForm> {
         (l10n.gasBlender_receiver, pressure(result.receiverEndBar)),
         (
           l10n.gasBlender_finishedMix,
-          formatPreciseMix(context, result.receiverMix),
+          formatFinishedMix(context, result.receiverMix),
         ),
         (l10n.gasBlender_storage, pressure(result.storageEndBar)),
       ],

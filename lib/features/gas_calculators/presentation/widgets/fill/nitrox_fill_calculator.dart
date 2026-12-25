@@ -6,6 +6,7 @@ import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
+import 'package:submersion/features/gas_calculators/domain/blending/top_up.dart';
 import 'package:submersion/features/gas_calculators/presentation/info/calculator_info.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/fill_calculators_providers.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/gas_blender_providers.dart';
@@ -151,12 +152,14 @@ class _NitroxFillFormState extends ConsumerState<_NitroxFillForm> {
     if (result == null) {
       return [
         BlenderErrorCard(
-          text: blendErrorText(
-            l10n,
-            units,
-            outcome.error!,
-            drainToBar: outcome.drainToBar,
-          ),
+          text: isPureNitrogen(GasMix(o2: fill.topUpO2))
+              ? l10n.gasBlender_error_topUpGasNitrogen
+              : blendErrorText(
+                  l10n,
+                  units,
+                  outcome.error!,
+                  drainToBar: outcome.drainToBar,
+                ),
         ),
       ];
     }

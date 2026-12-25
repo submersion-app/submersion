@@ -73122,6 +73122,15 @@ class AppLocalizationsHu extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'A kész keverék $o2 O₂-t tartalmaz. A palacknak és a szelepnek oxigéntisztának kell lennie.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'A feltöltő gáz sem oxigént, sem héliumot nem tartalmaz, ez tiszta nitrogén lenne. Ellenőrizze a keverékét.';
+
+  @override
   String get gasBlender_info_nitrox_summary =>
       'Nitrox parciális nyomással: mennyi oxigén kerül be először, és milyen nyomásig kell a feltöltő gázzal tölteni.';
 

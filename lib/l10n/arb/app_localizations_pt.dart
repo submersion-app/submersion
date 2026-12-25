@@ -73520,6 +73520,15 @@ class AppLocalizationsPt extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'A mistura final contém $o2 de O₂. O cilindro e a torneira têm de estar limpos para oxigénio.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'O gás de complemento não contém oxigénio nem hélio, ou seja, seria azoto puro. Verifique a mistura.';
+
+  @override
   String get gasBlender_info_nitrox_summary =>
       'Nitrox por pressões parciais: quanto oxigénio adicionar primeiro e até que pressão completar com o gás de complemento.';
 

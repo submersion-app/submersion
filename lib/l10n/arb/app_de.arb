@@ -21149,6 +21149,8 @@
   "gasBlender_notice_overPressure": "{pressure} liegt über dem Betriebsdruck von {name} ({workingPressure}).",
   "gasBlender_notice_hypoxic": "Dieses Gemisch ist an der Oberfläche nicht atembar: Sein ppO₂ liegt dort unter {limit}.",
   "gasBlender_notice_oxygenClean": "In diese Flasche kommt Gas mit {o2} O₂. Flasche und Ventil müssen sauerstoffrein sein, unabhängig vom fertigen Gemisch.",
+  "gasBlender_notice_oxygenCleanMix": "Das fertige Gemisch enthält {o2} O₂. Flasche und Ventil müssen sauerstoffrein sein.",
+  "gasBlender_error_topUpGasNitrogen": "Das Topup-Gas enthält weder Sauerstoff noch Helium, das wäre reiner Stickstoff. Prüfe sein Gemisch.",
   "gasBlender_info_nitrox_summary": "Nitrox nach der Partialdruckmethode: wie viel Sauerstoff zuerst hinzukommt und bis zu welchem Druck das Topup-Gas folgt.",
   "gasBlender_info_nitrox_background": "Gasmodell und Temperaturen sind dieselben wie beim Trimix-Mischer und werden in den Einstellungen des Trimix-Mischers festgelegt.",
   "gasBlender_info_nitrox_howToUse": "Eingeben, was bereits in der Flasche ist, das gewünschte Nitrox und das Topup-Gas, Luft oder ein fertiges Nitrox. Der letzte Schritt jeder Mischung ist die Analyse des fertigen Gemischs.",

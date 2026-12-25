@@ -203,9 +203,10 @@ class _FillCylinderCardState extends ConsumerState<FillCylinderCard> {
                   widget.value.copyWith(
                     mix: GasMix(
                       o2: mixPercentOrKeep(_o2.text, current.o2),
+                      // A share typed on a form without He is a nitrox.
                       he: widget.showHelium
                           ? mixPercentOrKeep(_he.text, current.he)
-                          : current.he,
+                          : 0,
                     ),
                   ),
                 );

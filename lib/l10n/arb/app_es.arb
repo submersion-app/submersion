@@ -21024,6 +21024,8 @@
   "gasBlender_notice_overPressure": "{pressure} supera la presión de trabajo de {name} ({workingPressure}).",
   "gasBlender_notice_hypoxic": "Esta mezcla no es respirable en la superficie: allí su ppO₂ es inferior a {limit}.",
   "gasBlender_notice_oxygenClean": "En esta botella entra gas con {o2} de O₂. La botella y su grifería deben estar limpias para oxígeno, sea cual sea la mezcla final.",
+  "gasBlender_notice_oxygenCleanMix": "La mezcla final contiene {o2} de O₂. La botella y su grifería deben estar limpias para oxígeno.",
+  "gasBlender_error_topUpGasNitrogen": "El gas de recarga no contiene oxígeno ni helio, es decir, sería nitrógeno puro. Comprueba su mezcla.",
   "gasBlender_info_nitrox_summary": "Nitrox por presiones parciales: cuánto oxígeno añadir primero y hasta qué presión completar con el gas de recarga.",
   "gasBlender_info_nitrox_background": "El modelo de gas y las temperaturas son los del mezclador de trimix y se definen en sus ajustes.",
   "gasBlender_info_nitrox_howToUse": "Introduce lo que ya hay en la botella, el nitrox deseado y el gas de recarga, aire o un nitrox ya preparado. La última etapa de toda mezcla es analizar la mezcla terminada.",

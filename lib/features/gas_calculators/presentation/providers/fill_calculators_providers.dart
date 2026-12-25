@@ -56,10 +56,15 @@ class FillCylinderInput {
 
   /// Takes over what [chosen] knows about itself. The pressure stays: the
   /// last fill says what the cylinder held then, not what is in it now.
+  ///
+  /// What the previously chosen cylinder filled in goes with it: the mix falls
+  /// back to air, and the volume to none, which the calculator asks for.
   FillCylinderInput withCylinder(FillCylinder chosen) => FillCylinderInput(
     pressureBar: pressureBar,
-    mix: chosen.mix ?? mix,
-    volumeLiters: chosen.volumeLiters ?? volumeLiters,
+    mix: chosen.mix ?? (cylinder?.mix == null ? mix : const GasMix(o2: 21)),
+    volumeLiters:
+        chosen.volumeLiters ??
+        (cylinder?.volumeLiters == null ? volumeLiters : 0),
     cylinder: chosen,
   );
 
@@ -79,7 +84,8 @@ class NitroxFill {
   });
 
   /// The form shows only the O2 share. Helium from the last fill of a chosen
-  /// cylinder is kept, so the blend is refused rather than mislabelled.
+  /// cylinder is kept, so the blend is refused rather than mislabelled, until
+  /// the diver enters an O2 share of their own.
   final FillCylinderInput start;
   final double targetPressureBar;
   final double targetO2;
@@ -160,6 +166,11 @@ final fillCalculatorsEpochProvider = StateProvider<int>((ref) => 0);
 
 final nitroxFillResultProvider = Provider<BlenderOutcome>((ref) {
   final fill = ref.watch(nitroxFillProvider);
+  // [computeBlend] checks only the start mix for this; the Trimix blender's
+  // fill gases are set up once, while this one is typed on the form.
+  if (isPureNitrogen(GasMix(o2: fill.topUpO2))) {
+    return const BlenderOutcome(error: BlendError.implausibleStartMix);
+  }
   try {
     return BlenderOutcome(
       result: computeBlend(

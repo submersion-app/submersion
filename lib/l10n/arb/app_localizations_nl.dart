@@ -73109,6 +73109,15 @@ class AppLocalizationsNl extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'Het eindmengsel bevat $o2 O₂. De fles en de kraan moeten zuurstofschoon zijn.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'Het aanvulgas bevat geen zuurstof en geen helium, dat zou zuivere stikstof zijn. Controleer het mengsel.';
+
+  @override
   String get gasBlender_info_nitrox_summary =>
       'Nitrox via partiële drukken: hoeveel zuurstof er eerst in gaat en tot welke druk je met het aanvulgas vult.';
 

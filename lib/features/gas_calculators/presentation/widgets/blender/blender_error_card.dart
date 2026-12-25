@@ -70,7 +70,8 @@ String blendErrorText(
         return l10n.gasCalculators_blender_error_drainEmpty;
       }
       return l10n.gasCalculators_blender_error_drainTo(
-        units.formatPressure(drainToBar),
+        // Rounded up, the blend would still be refused at the pressure shown.
+        units.formatPressureFloor(drainToBar),
       );
   }
 }

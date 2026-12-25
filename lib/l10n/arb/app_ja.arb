@@ -21114,6 +21114,8 @@
   "gasBlender_notice_overPressure": "{pressure}は{name}の常用圧力（{workingPressure}）を超えています。",
   "gasBlender_notice_hypoxic": "この混合ガスは水面では呼吸できません。水面でのppO₂が{limit}を下回ります。",
   "gasBlender_notice_oxygenClean": "このタンクにはO₂ {o2}のガスが入ります。完成した混合ガスにかかわらず、タンクとバルブは酸素クリーンでなければなりません。",
+  "gasBlender_notice_oxygenCleanMix": "完成した混合ガスのO₂は{o2}です。タンクとバルブは酸素クリーンでなければなりません。",
+  "gasBlender_error_topUpGasNitrogen": "補充ガスに酸素もヘリウムも含まれておらず、純窒素になります。混合比を確認してください。",
   "gasBlender_info_nitrox_summary": "分圧法によるナイトロックスで、最初に加える酸素の量と、補充ガスをどの圧力まで入れるかを示します。",
   "gasBlender_info_nitrox_background": "ガスモデルと温度はトライミックスブレンダーと共通で、その設定で変更します。",
   "gasBlender_info_nitrox_howToUse": "タンクにすでに入っているガス、目標のナイトロックス、補充ガス（空気または調合済みのナイトロックス）を入力します。すべてのブレンドの最後の手順は、できあがった混合ガスの分析です。",

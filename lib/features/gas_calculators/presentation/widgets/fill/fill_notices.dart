@@ -59,7 +59,9 @@ class FillNotices extends ConsumerWidget {
       // The threshold elsewhere judges the finished mix. Here it judges what
       // flows through the valve, which for a blend is often pure oxygen.
       if (richest > highO2 || richest >= 99)
-        l10n.gasBlender_notice_oxygenClean(formatGasPercent(richest)),
+        l10n.gasBlender_notice_oxygenClean(formatGasPercent(richest))
+      else if (finishedMix.o2 > highO2)
+        l10n.gasBlender_notice_oxygenCleanMix(formatGasPercent(finishedMix.o2)),
       l10n.gasCalculators_blender_analyseNote,
     ];
 

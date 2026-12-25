@@ -73589,6 +73589,15 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'La mezcla final contiene $o2 de O₂. La botella y su grifería deben estar limpias para oxígeno.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'El gas de recarga no contiene oxígeno ni helio, es decir, sería nitrógeno puro. Comprueba su mezcla.';
+
+  @override
   String get gasBlender_info_nitrox_summary =>
       'Nitrox por presiones parciales: cuánto oxígeno añadir primero y hasta qué presión completar con el gas de recarga.';
 

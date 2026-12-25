@@ -21024,6 +21024,8 @@
   "gasBlender_notice_overPressure": "{pressure} dépasse la pression de service de {name} ({workingPressure}).",
   "gasBlender_notice_hypoxic": "Ce mélange n'est pas respirable en surface : sa ppO₂ y est inférieure à {limit}.",
   "gasBlender_notice_oxygenClean": "Un gaz à {o2} d'O₂ entre dans ce bloc. Le bloc et sa robinetterie doivent être propres pour l'oxygène, quel que soit le mélange final.",
+  "gasBlender_notice_oxygenCleanMix": "Le mélange final contient {o2} d'O₂. Le bloc et sa robinetterie doivent être propres pour l'oxygène.",
+  "gasBlender_error_topUpGasNitrogen": "Le gaz d'appoint ne contient ni oxygène ni hélium, ce serait de l'azote pur. Vérifiez son mélange.",
   "gasBlender_info_nitrox_summary": "Nitrox par pressions partielles : la quantité d'oxygène à ajouter d'abord, puis la pression à atteindre avec le gaz d'appoint.",
   "gasBlender_info_nitrox_background": "Le modèle de gaz et les températures sont ceux du mélangeur trimix et se définissent dans ses réglages.",
   "gasBlender_info_nitrox_howToUse": "Saisissez ce qui est déjà dans le bloc, le nitrox souhaité et le gaz d'appoint, air ou nitrox prêt à l'emploi. La dernière étape de tout mélange est l'analyse du mélange obtenu.",

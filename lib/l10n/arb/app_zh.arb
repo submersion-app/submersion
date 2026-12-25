@@ -21024,6 +21024,8 @@
   "gasBlender_notice_overPressure": "{pressure} 超过了 {name} 的工作压力（{workingPressure}）。",
   "gasBlender_notice_hypoxic": "此混合气在水面不可呼吸：其水面 ppO₂ 低于 {limit}。",
   "gasBlender_notice_oxygenClean": "有含 {o2} O₂ 的气体进入此气瓶。无论最终混合气是什么，气瓶和瓶阀都必须经过氧清洁。",
+  "gasBlender_notice_oxygenCleanMix": "最终混合气含 {o2} O₂。气瓶和瓶阀必须经过氧清洁。",
+  "gasBlender_error_topUpGasNitrogen": "补充气既不含氧气也不含氦气，即为纯氮气。请检查其混合比。",
   "gasBlender_info_nitrox_summary": "分压法配制高氧：先加入多少氧气，再用补充气充到什么压力。",
   "gasBlender_info_nitrox_background": "气体模型和温度与三混气配气器相同，在其设置中更改。",
   "gasBlender_info_nitrox_howToUse": "输入气瓶中已有的气体、所需的高氧和补充气（空气或现成的高氧）。每次混气的最后一步都是分析最终混合气。",

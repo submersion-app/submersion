@@ -5,6 +5,7 @@ import 'package:submersion/core/utils/number_input.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart'
     show GasMix;
+import 'package:submersion/features/gas_calculators/domain/blending/top_up.dart';
 import 'package:submersion/features/gas_calculators/domain/gas_blender.dart';
 import 'package:submersion/features/gas_calculators/presentation/info/calculator_info.dart';
 import 'package:submersion/features/gas_calculators/presentation/providers/fill_calculators_providers.dart';
@@ -138,14 +139,18 @@ class _TopUpFormState extends ConsumerState<_TopUpForm> {
           ),
         ),
         if (result == null)
-          BlenderErrorCard(text: blendErrorText(l10n, units, error!))
+          BlenderErrorCard(
+            text: isPureNitrogen(fill.fillGas)
+                ? l10n.gasBlender_error_topUpGasNitrogen
+                : blendErrorText(l10n, units, error!),
+          )
         else ...[
           FillResultCard(
             title: l10n.gasBlender_result,
             rows: [
               (
                 l10n.gasBlender_finishedMix,
-                formatPreciseMix(context, result.mix),
+                formatFinishedMix(context, result.mix),
               ),
               if (warm)
                 (

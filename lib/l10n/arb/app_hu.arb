@@ -21024,6 +21024,8 @@
   "gasBlender_notice_overPressure": "{pressure} meghaladja a(z) {name} üzemi nyomását ({workingPressure}).",
   "gasBlender_notice_hypoxic": "Ez a keverék a felszínen nem lélegezhető: ppO₂-je ott {limit} alatt van.",
   "gasBlender_notice_oxygenClean": "Ebbe a palackba {o2} O₂-tartalmú gáz kerül. A palacknak és a szelepnek oxigéntisztának kell lennie, bármi is a kész keverék.",
+  "gasBlender_notice_oxygenCleanMix": "A kész keverék {o2} O₂-t tartalmaz. A palacknak és a szelepnek oxigéntisztának kell lennie.",
+  "gasBlender_error_topUpGasNitrogen": "A feltöltő gáz sem oxigént, sem héliumot nem tartalmaz, ez tiszta nitrogén lenne. Ellenőrizze a keverékét.",
   "gasBlender_info_nitrox_summary": "Nitrox parciális nyomással: mennyi oxigén kerül be először, és milyen nyomásig kell a feltöltő gázzal tölteni.",
   "gasBlender_info_nitrox_background": "A gázmodell és a hőmérsékletek azonosak a trimix keverőével, és annak beállításaiban adhatók meg.",
   "gasBlender_info_nitrox_howToUse": "Adja meg, mi van már a palackban, a kívánt nitroxot és a feltöltő gázt, amely levegő vagy kész nitrox. Minden keverés utolsó lépése a kész keverék elemzése.",

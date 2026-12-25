@@ -70487,6 +70487,15 @@ class AppLocalizationsJa extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return '完成した混合ガスのO₂は$o2です。タンクとバルブは酸素クリーンでなければなりません。';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      '補充ガスに酸素もヘリウムも含まれておらず、純窒素になります。混合比を確認してください。';
+
+  @override
   String get gasBlender_info_nitrox_summary =>
       '分圧法によるナイトロックスで、最初に加える酸素の量と、補充ガスをどの圧力まで入れるかを示します。';
 

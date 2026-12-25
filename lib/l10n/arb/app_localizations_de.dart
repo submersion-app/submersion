@@ -73399,6 +73399,15 @@ class AppLocalizationsDe extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'Das fertige Gemisch enthält $o2 O₂. Flasche und Ventil müssen sauerstoffrein sein.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'Das Topup-Gas enthält weder Sauerstoff noch Helium, das wäre reiner Stickstoff. Prüfe sein Gemisch.';
+
+  @override
   String get gasBlender_info_nitrox_summary =>
       'Nitrox nach der Partialdruckmethode: wie viel Sauerstoff zuerst hinzukommt und bis zu welchem Druck das Topup-Gas folgt.';
 

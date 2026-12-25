@@ -21024,6 +21024,8 @@
   "gasBlender_notice_overPressure": "{pressure} está acima da pressão de trabalho de {name} ({workingPressure}).",
   "gasBlender_notice_hypoxic": "Esta mistura não é respirável à superfície: a sua ppO₂ aí é inferior a {limit}.",
   "gasBlender_notice_oxygenClean": "Entra gás com {o2} de O₂ neste cilindro. O cilindro e a torneira têm de estar limpos para oxigénio, seja qual for a mistura final.",
+  "gasBlender_notice_oxygenCleanMix": "A mistura final contém {o2} de O₂. O cilindro e a torneira têm de estar limpos para oxigénio.",
+  "gasBlender_error_topUpGasNitrogen": "O gás de complemento não contém oxigénio nem hélio, ou seja, seria azoto puro. Verifique a mistura.",
   "gasBlender_info_nitrox_summary": "Nitrox por pressões parciais: quanto oxigénio adicionar primeiro e até que pressão completar com o gás de complemento.",
   "gasBlender_info_nitrox_background": "O modelo de gás e as temperaturas são os do misturador de trimix e definem-se nas definições dele.",
   "gasBlender_info_nitrox_howToUse": "Introduza o que já está no cilindro, o nitrox pretendido e o gás de complemento, ar ou um nitrox já pronto. O último passo de cada mistura é analisar a mistura final.",

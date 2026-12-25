@@ -72444,6 +72444,15 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String gasBlender_notice_oxygenCleanMix(String o2) {
+    return 'The finished mix holds $o2 O₂. The cylinder and its valve must be oxygen clean.';
+  }
+
+  @override
+  String get gasBlender_error_topUpGasNitrogen =>
+      'The top-up gas has neither oxygen nor helium, which would be pure nitrogen. Check its mix.';
+
+  @override
   String get gasBlender_info_nitrox_summary =>
       'Nitrox by partial pressure: how much oxygen to add first, and where to stop with the top-up gas.';
 
