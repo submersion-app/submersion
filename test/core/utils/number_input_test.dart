@@ -486,4 +486,31 @@ void main() {
       expect(typedDecimalSeparator(''), isFalse);
     });
   });
+
+  group('readsAsSeeded (#6173)', () {
+    test('accepts another spelling of the same number', () {
+      Intl.defaultLocale = 'en_US';
+      for (final text in ['1', '1.', '1.0', '01']) {
+        expect(readsAsSeeded(text, '1'), isTrue, reason: text);
+      }
+      Intl.defaultLocale = 'de';
+      expect(readsAsSeeded('1,', '1'), isTrue);
+      expect(readsAsSeeded('1,30', '1,3'), isTrue);
+    });
+
+    test('rejects a different number', () {
+      Intl.defaultLocale = 'en_US';
+      expect(readsAsSeeded('1.', '1.3'), isFalse);
+      expect(readsAsSeeded('1.35', '1.4'), isFalse);
+    });
+
+    test('rejects blank and unreadable text, on either side', () {
+      Intl.defaultLocale = 'en_US';
+      expect(readsAsSeeded('', '1'), isFalse);
+      expect(readsAsSeeded('1..8', '1'), isFalse);
+      expect(readsAsSeeded('1', ''), isFalse);
+      expect(readsAsSeeded('', ''), isFalse);
+      expect(readsAsSeeded('1..8', ''), isFalse);
+    });
+  });
 }

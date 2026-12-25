@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:submersion/features/dive_planner/presentation/widgets/setup/plan_number_field.dart';
 
 import '../../../../../helpers/test_app.dart';
@@ -375,5 +376,139 @@ void main() {
     key.currentState!.commit();
     await tester.pumpAndSettle();
     expect(reported, 30);
+  });
+
+  group('text that already reads as the new value (#6173)', () {
+    /// Hosts a box that is handed back every number it reports, as the plan
+    /// does. Returns a setter for a value or a band changed from outside.
+    Future<void Function(double? value, {double max})> pumpHeld(
+      WidgetTester tester, {
+      required double value,
+      double perStoredUnit = 1,
+    }) async {
+      double? stored = value / perStoredUnit;
+      var band = 100.0;
+      late StateSetter setOuter;
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          child: StatefulBuilder(
+            builder: (context, setState) {
+              setOuter = setState;
+              return Column(
+                children: [
+                  PlanNumberField(
+                    label: 'Setpoint',
+                    value: stored == null ? null : stored! * perStoredUnit,
+                    hintValue: 1.3,
+                    suffixText: 'bar',
+                    min: 0.4,
+                    max: band,
+                    onChanged: (v) => setState(
+                      () => stored = v == null ? null : v / perStoredUnit,
+                    ),
+                  ),
+                  const TextField(key: Key('elsewhere')),
+                ],
+              );
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return (double? next, {double max = 100}) => setOuter(() {
+        stored = next == null ? null : next / perStoredUnit;
+        band = max;
+      });
+    }
+
+    String text(WidgetTester tester) => _field(tester).controller!.text;
+
+    Future<void> type(WidgetTester tester, String text) async {
+      await tester.enterText(find.byType(TextField).first, text);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('backspacing the last decimal keeps the separator', (
+      tester,
+    ) async {
+      await pumpHeld(tester, value: 1.3);
+
+      await type(tester, '1.');
+      expect(text(tester), '1.');
+      expect(_field(tester).controller!.selection.baseOffset, 2);
+
+      await type(tester, '1.5');
+      expect(text(tester), '1.5');
+    });
+
+    testWidgets('keeps a comma in a comma-decimal locale', (tester) async {
+      final previous = Intl.defaultLocale;
+      addTearDown(() => Intl.defaultLocale = previous);
+      Intl.defaultLocale = 'de';
+      await pumpHeld(tester, value: 1.3);
+      expect(text(tester), '1,3');
+
+      await type(tester, '1,');
+      expect(text(tester), '1,');
+    });
+
+    testWidgets('keeps it for a depth in feet the plan stores in metres', (
+      tester,
+    ) async {
+      await pumpHeld(tester, value: 20.5, perStoredUnit: 3.28084);
+      expect(text(tester), '20.5');
+
+      await type(tester, '20.');
+      expect(text(tester), '20.');
+    });
+
+    testWidgets('leaving the box drops the unfinished separator', (
+      tester,
+    ) async {
+      await pumpHeld(tester, value: 1.3);
+      await type(tester, '1.');
+
+      await tester.tap(find.byKey(const Key('elsewhere')));
+      await tester.pumpAndSettle();
+      expect(text(tester), '1');
+    });
+
+    testWidgets('a different value from outside still replaces the text', (
+      tester,
+    ) async {
+      final setHeld = await pumpHeld(tester, value: 1.3);
+      await type(tester, '1.');
+
+      setHeld(1.4);
+      await tester.pumpAndSettle();
+      expect(text(tester), '1.4');
+    });
+
+    testWidgets('a cleared value empties even an unreadable box', (
+      tester,
+    ) async {
+      final setHeld = await pumpHeld(tester, value: 1.3);
+      await type(tester, '1..8');
+      expect(_hasError(tester), isTrue);
+
+      setHeld(null);
+      await tester.pumpAndSettle();
+      expect(text(tester), '');
+      expect(_hasError(tester), isFalse);
+    });
+
+    testWidgets('text the plan now holds loses its out-of-range mark', (
+      tester,
+    ) async {
+      final setHeld = await pumpHeld(tester, value: 1.3);
+      await type(tester, '120.');
+      expect(_hasError(tester), isTrue);
+
+      setHeld(120, max: 200);
+      await tester.pumpAndSettle();
+      expect(text(tester), '120.');
+      expect(_hasError(tester), isFalse);
+    });
   });
 }

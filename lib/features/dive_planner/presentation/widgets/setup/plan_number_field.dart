@@ -101,13 +101,14 @@ class PlanNumberFieldState extends State<PlanNumberField> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.value != widget.value) {
       final newText = widget.value != null ? _seed(widget.value!) : '';
-      if (_controller.text != newText) {
+      if (!readsAsSeeded(_controller.text, newText)) {
         _controller.text = newText;
-        // The red border belonged to the text just replaced; a value from the
-        // parent is one the plan holds. build() follows, so no setState.
-        _outOfRange = false;
-        _unreadable = false;
       }
+      // A red border belonged to the text before this value; what the box
+      // shows now is the value the plan holds. build() follows, so no
+      // setState.
+      _outOfRange = false;
+      _unreadable = false;
     }
   }
 
@@ -192,7 +193,15 @@ class PlanNumberFieldState extends State<PlanNumberField> {
       _setUnreadable(false);
       return;
     }
-    if (_inRange(parsed)) return;
+    if (_inRange(parsed)) {
+      // Text left half-typed ("1.") settles on the usual spelling. Text with
+      // more decimals than the box shows is a different number, and stays.
+      final settled = _seed(parsed);
+      if (text != settled && readsAsSeeded(text, settled)) {
+        _controller.text = settled;
+      }
+      return;
+    }
 
     // A missing bound is open, not the typed value: clamp(min, parsed)
     // throws when the text is below a field that has only a minimum.

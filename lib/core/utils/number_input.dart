@@ -165,6 +165,19 @@ int? parseUserInt(String text) {
   return value.toInt();
 }
 
+/// Whether [text] already reads as the number [seeded] shows, in another
+/// spelling: "1." or "1.0" for a seeded "1".
+///
+/// A field that is handed back every number it reports has to ask this before
+/// it rewrites its own text. Comparing the two strings takes the separator
+/// away from a diver who has backspaced 1.3 to "1." and is about to type a 5,
+/// which then makes 15 (#6173). False when either side is blank or unreadable,
+/// so such text is always replaced.
+bool readsAsSeeded(String text, String seeded) {
+  final typed = smartParseUserDecimal(text);
+  return typed != null && typed == smartParseUserDecimal(seeded);
+}
+
 /// [parseUserInt], with [smartParseUserDecimal]'s correction of one
 /// unambiguous wrong-separator keystroke. A fraction is still rejected, not
 /// rounded, for the same reason as [parseUserInt].

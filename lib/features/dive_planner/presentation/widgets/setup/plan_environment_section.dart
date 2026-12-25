@@ -54,7 +54,7 @@ class _SalinityInputState extends State<_SalinityInput> {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.salinityPpt != widget.salinityPpt) {
       final newText = _seed(widget.salinityPpt);
-      if (_controller.text != newText) {
+      if (!readsAsSeeded(_controller.text, newText)) {
         _controller.text = newText;
       }
     }
