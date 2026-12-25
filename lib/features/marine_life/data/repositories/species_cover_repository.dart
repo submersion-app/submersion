@@ -6,12 +6,15 @@ import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
+import 'package:submersion/features/dive_log/data/repositories/series_id_chunks.dart';
+import 'package:submersion/features/marine_life/data/species_photo_scope_sql.dart';
 import 'package:submersion/features/marine_life/domain/entities/species_cover.dart';
 import 'package:submersion/features/marine_life/domain/species_revamp_ids.dart';
 
 /// The covers divers chose for species (issue #5027). Rows are keyed by
 /// [speciesCoverId] and never deleted here: removing a cover nulls its
-/// media, so a later choice never races a tombstone.
+/// media, so a later choice never races a tombstone. Only undoing a change
+/// deletes one, and the next choice clears that deletion.
 class SpeciesCoverRepository {
   AppDatabase get _db => DatabaseService.instance.database;
   final SyncRepository _syncRepository = SyncRepository();
@@ -35,6 +38,54 @@ class SpeciesCoverRepository {
           identificationId: r.identificationId,
         ),
     };
+  }
+
+  /// The stored covers among [ids], a cleared one included, by id.
+  Future<Map<String, SpeciesCoverRecord>> recordsByIds(List<String> ids) async {
+    final covers = _db.speciesCovers;
+    final species = _db.species;
+    final records = <String, SpeciesCoverRecord>{};
+    for (final chunk in seriesIdChunks(ids)) {
+      final rows = await (_db.select(covers).join([
+        innerJoin(species, species.id.equalsExp(covers.speciesId)),
+      ])..where(covers.id.isIn(chunk))).get();
+      for (final row in rows) {
+        final cover = row.readTable(covers);
+        records[cover.id] = SpeciesCoverRecord(
+          id: cover.id,
+          diverId: cover.diverId,
+          speciesId: cover.speciesId,
+          speciesName: row.readTable(species).commonName,
+          mediaId: cover.mediaId,
+          identificationId: cover.identificationId,
+        );
+      }
+    }
+    return records;
+  }
+
+  /// Whether [mediaId] is a photo of [speciesId] that [diverId]'s species
+  /// pages would show as its cover: tagged with the species and in scope.
+  Future<bool> mayStandFor({
+    required String diverId,
+    required String speciesId,
+    required String mediaId,
+  }) async {
+    final row = await _db
+        .customSelect(
+          '''
+      SELECT 1 FROM media m
+      JOIN media_species ms ON ms.media_id = m.id AND ms.species_id = ?
+      WHERE m.id = ? AND m.file_type = 'photo' AND $speciesPhotoInScopeSql
+      LIMIT 1
+    ''',
+          variables: [
+            for (final value in [speciesId, mediaId, diverId, diverId])
+              Variable.withString(value),
+          ],
+        )
+        .getSingleOrNull();
+    return row != null;
   }
 
   /// Makes [mediaId] (cropped to [identificationId] when given) the cover.
@@ -81,6 +132,14 @@ class SpeciesCoverRepository {
         _db.speciesCovers,
       )..where((t) => t.id.equals(id))).getSingleOrNull();
       if (existing == null && mediaId == null) return;
+      if (existing == null) {
+        // The id is derived, so a row a revert took away comes back under
+        // the id its deletion names, which would take it off other devices.
+        await _syncRepository.removeDeletion(
+          entityType: entityType,
+          recordId: id,
+        );
+      }
       await _db
           .into(_db.speciesCovers)
           .insertOnConflictUpdate(

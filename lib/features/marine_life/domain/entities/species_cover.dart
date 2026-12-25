@@ -26,3 +26,33 @@ class SpeciesCover extends Equatable {
   @override
   List<Object?> get props => [speciesId, mediaId, identificationId];
 }
+
+/// One stored cover as a record of its own (issue #5694): whose it is, the
+/// species' name, and no [mediaId] once the diver cleared it.
+class SpeciesCoverRecord extends Equatable {
+  const SpeciesCoverRecord({
+    required this.id,
+    required this.diverId,
+    required this.speciesId,
+    required this.speciesName,
+    this.mediaId,
+    this.identificationId,
+  });
+
+  final String id;
+  final String diverId;
+  final String speciesId;
+  final String speciesName;
+  final String? mediaId;
+  final String? identificationId;
+
+  @override
+  List<Object?> get props => [
+    id,
+    diverId,
+    speciesId,
+    speciesName,
+    mediaId,
+    identificationId,
+  ];
+}
