@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -39,6 +41,7 @@ void main() {
     WidgetTester tester, {
     DiverBodyProfile bodyProfile = (sex: null, ageYears: null),
     Diver? diver,
+    Future<List<DiverHealthMeasurement>> Function()? importedMeasurements,
   }) async {
     final base = await getBaseOverrides();
     await tester.pumpWidget(
@@ -47,6 +50,10 @@ void main() {
           ...base,
           validatedCurrentDiverIdProvider.overrideWith((ref) async => diverId),
           diverBodyProfileProvider.overrideWith((ref) async => bodyProfile),
+          if (importedMeasurements != null)
+            diverHealthMeasurementsProvider.overrideWith(
+              (ref) => importedMeasurements(),
+            ),
           if (diver != null)
             currentDiverProvider.overrideWith((ref) async => diver),
         ],
@@ -74,6 +81,41 @@ void main() {
       diverId,
     );
     expect(entries.single.weightKg, 82.5);
+  });
+
+  testWidgets('keeps manual history visible when imported history fails', (
+    tester,
+  ) async {
+    await pumpPage(
+      tester,
+      importedMeasurements: () async => throw StateError('Health unavailable'),
+    );
+
+    expect(find.text('Not recorded'), findsOneWidget);
+  });
+
+  testWidgets('keeps the history shell visible while imported history loads', (
+    tester,
+  ) async {
+    final pending = Completer<List<DiverHealthMeasurement>>();
+    final base = await getBaseOverrides();
+    await tester.pumpWidget(
+      testApp(
+        overrides: [
+          ...base,
+          validatedCurrentDiverIdProvider.overrideWith((ref) async => diverId),
+          diverWeightEntriesProvider.overrideWith((ref) async => const []),
+          diverHealthMeasurementsProvider.overrideWith((ref) => pending.future),
+        ],
+        child: const BodyWeightEditPage(),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 100));
+
+    expect(find.byType(BodyWeightEditPage), findsOneWidget);
+    pending.complete(const []);
+    await tester.pumpAndSettle();
   });
 
   testWidgets('an unreadable weight keeps the dialog open and says why '

@@ -143,6 +143,83 @@ void main() {
     expect(await c.read(latestDiverLeanBodyMassProvider.future), 65);
   });
 
+  test('manual values win when imported measurements are older', () async {
+    final manualAt = DateTime(2026, 8, 2);
+    final importedAt = DateTime(2026, 8, 1);
+    final c = ProviderContainer(
+      overrides: [
+        validatedCurrentDiverIdProvider.overrideWith((ref) async => 'diver-1'),
+        diverWeightEntriesProvider.overrideWith(
+          (ref) async => [
+            entry('manual', manualAt, heightCm: 181, bodyFatPercent: 21),
+          ],
+        ),
+        diverHealthMeasurementRepositoryProvider.overrideWithValue(
+          _FakeHealthRepository(
+            _measurement(HealthBodyMeasurementType.bodyMass, 82, importedAt),
+            values: {
+              HealthBodyMeasurementType.height: _measurement(
+                HealthBodyMeasurementType.height,
+                180,
+                importedAt,
+              ),
+              HealthBodyMeasurementType.bodyFatPercentage: _measurement(
+                HealthBodyMeasurementType.bodyFatPercentage,
+                22,
+                importedAt,
+              ),
+            },
+          ),
+        ),
+      ],
+    );
+    addTearDown(c.dispose);
+
+    expect((await c.read(latestDiverWeightProvider.future))?.weightKg, 80);
+    expect(await c.read(latestDiverHeightProvider.future), 181);
+    expect(await c.read(latestDiverBodyFatProvider.future), 21);
+  });
+
+  test(
+    'implausible imported values do not replace valid manual values',
+    () async {
+      final at = DateTime(2026, 8, 1);
+      final c = ProviderContainer(
+        overrides: [
+          validatedCurrentDiverIdProvider.overrideWith(
+            (ref) async => 'diver-1',
+          ),
+          diverWeightEntriesProvider.overrideWith(
+            (ref) async => [
+              entry('manual', at, heightCm: 181, bodyFatPercent: 21),
+            ],
+          ),
+          diverHealthMeasurementRepositoryProvider.overrideWithValue(
+            _FakeHealthRepository(
+              _measurement(HealthBodyMeasurementType.bodyMass, 82, at),
+              values: {
+                HealthBodyMeasurementType.height: _measurement(
+                  HealthBodyMeasurementType.height,
+                  1810,
+                  at.add(const Duration(days: 1)),
+                ),
+                HealthBodyMeasurementType.bodyFatPercentage: _measurement(
+                  HealthBodyMeasurementType.bodyFatPercentage,
+                  210,
+                  at.add(const Duration(days: 1)),
+                ),
+              },
+            ),
+          ),
+        ],
+      );
+      addTearDown(c.dispose);
+
+      expect(await c.read(latestDiverHeightProvider.future), 181);
+      expect(await c.read(latestDiverBodyFatProvider.future), 21);
+    },
+  );
+
   group('body fat, sex and age (issue #4525)', () {
     test('the latest body fat carries forward past an entry without '
         'one', () async {
