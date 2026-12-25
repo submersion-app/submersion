@@ -14,6 +14,7 @@ import 'package:submersion/features/documents/presentation/widgets/document_deta
 import 'package:submersion/features/documents/presentation/widgets/document_library_card.dart';
 import 'package:submersion/features/documents/presentation/widgets/document_page_viewer.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/master_detail/responsive_breakpoints.dart';
 import 'package:submersion/features/documents/data/repositories/document_repository.dart';
 import 'package:submersion/features/documents/data/services/document_edit_save_service.dart';

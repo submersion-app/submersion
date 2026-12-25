@@ -1,10 +1,13 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image/image.dart' as img;
 import 'package:path/path.dart' as p;
 import 'package:submersion/features/media_store/data/image_resize_job.dart';
 import 'package:submersion/features/media_store/data/native_image_resize.dart';
+
+import '../../helpers/media_container_fixtures.dart';
 
 /// Thumbnail production through Flutter's own decoder (issue #3337), with
 /// the Dart decoder kept behind it for the formats the engine rejects.
@@ -140,7 +143,7 @@ void main() {
           declaredName: 'dated.jpg',
           maxDimension: 512,
           jpegQuality: 80,
-          keepJpegMetadata: true,
+          keepMetadata: true,
         ),
         fallback: neverFallBack,
       );
@@ -150,7 +153,7 @@ void main() {
         exif.exifIfd['DateTimeOriginal']?.toString(),
         '2026:01:02 03:04:05',
       );
-      expect(exif.imageIfd['Orientation'], isNull);
+      expect(exif.imageIfd.orientation ?? 1, 1);
     });
 
     test('is carried over from bytes too', () async {
@@ -164,7 +167,7 @@ void main() {
           declaredName: 'dated.jpg',
           maxDimension: 512,
           jpegQuality: 80,
-          keepJpegMetadata: true,
+          keepMetadata: true,
         ),
         fallback: neverFallBack,
       );
@@ -174,6 +177,80 @@ void main() {
         exif.exifIfd['DateTimeOriginal']?.toString(),
         '2026:01:02 03:04:05',
       );
+    });
+
+    test('is carried over from a HEIC source as well (#5985)', () async {
+      // A compressed upload of a HEIC used to send the original, because
+      // only a JPEG's EXIF could reach the rendition. The decode is faked:
+      // only Apple's engines read HEIC, and the EXIF is the point here.
+      final source = File(out('IMG_0001.HEIC'))
+        ..writeAsBytesSync(
+          heicFile((e) {
+            e.exifIfd['DateTimeOriginal'] = img.IfdValueAscii(
+              '2026:05:06 17:35:39',
+            );
+            e.gpsIfd['GPSLatitudeRef'] = img.IfdValueAscii('S');
+            e.imageIfd['Orientation'] = img.IfdValueShort(6);
+          }),
+        );
+      final destination = out('rendition.jpg');
+
+      final result = await resizeToJpegFileNative(
+        ImageResizeRequest.fromFile(
+          sourcePath: source.path,
+          destinationPath: destination,
+          declaredName: 'IMG_0001.HEIC',
+          maxDimension: 512,
+          jpegQuality: 80,
+          keepMetadata: true,
+        ),
+        decode: (_) async =>
+            DecodedRgba(rgba: Uint8List(8 * 6 * 4), width: 8, height: 6),
+        fallback: neverFallBack,
+      );
+
+      expect(result.outcome, ImageResizeOutcome.written);
+      final exif = img.decodeJpgExif(File(destination).readAsBytesSync())!;
+      expect(
+        exif.exifIfd['DateTimeOriginal']?.toString(),
+        '2026:05:06 17:35:39',
+      );
+      expect(exif.gpsIfd['GPSLatitudeRef']?.toString(), 'S');
+      // The engine turned the pixels upright as it decoded them.
+      expect(exif.imageIfd.orientation ?? 1, 1);
+    });
+
+    test('drops the maker notes, whose offsets point at bytes the '
+        'rendition does not have', () async {
+      final image = img.Image(width: 1200, height: 900);
+      image.exif.exifIfd['DateTimeOriginal'] = img.IfdValueAscii(
+        '2026:01:02 03:04:05',
+      );
+      image.exif.exifIfd[0x927c] = img.IfdValueUndefined.list(
+        List.filled(40, 1),
+      );
+      final source = File(out('noted.jpg'))
+        ..writeAsBytesSync(img.encodeJpg(image));
+      final destination = out('rendition.jpg');
+
+      await resizeToJpegFileNative(
+        ImageResizeRequest.fromFile(
+          sourcePath: source.path,
+          destinationPath: destination,
+          declaredName: 'noted.jpg',
+          maxDimension: 512,
+          jpegQuality: 80,
+          keepMetadata: true,
+        ),
+        fallback: neverFallBack,
+      );
+
+      final exif = img.decodeJpgExif(File(destination).readAsBytesSync())!;
+      expect(
+        exif.exifIfd['DateTimeOriginal']?.toString(),
+        '2026:01:02 03:04:05',
+      );
+      expect(exif.exifIfd.containsKey(0x927c), isFalse);
     });
 
     test('is left behind for a thumbnail', () async {

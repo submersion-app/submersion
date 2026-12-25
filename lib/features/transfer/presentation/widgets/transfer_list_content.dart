@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/master_detail/keyboard_list_navigator.dart';
 
@@ -78,13 +79,15 @@ const _deviceSections = {'computers', 'navConsoles'};
 
 /// The sections this device offers: every one natively, and no dive
 /// computers or navigation consoles in a browser, which has no Bluetooth or
-/// USB to reach them.
+/// USB to reach them. A view-only browser only takes the logbook out.
 final transferSectionsProvider = Provider<List<TransferSection>>((ref) {
   final caps = ref.watch(deviceCapabilitiesProvider);
-  if (caps.diveComputerDownload) return transferSections;
   return [
     for (final section in transferSections)
-      if (!_deviceSections.contains(section.id)) section,
+      if ((caps.diveComputerDownload ||
+              !_deviceSections.contains(section.id)) &&
+          (offersLogbookChanges || section.id == 'export'))
+        section,
   ];
 });
 

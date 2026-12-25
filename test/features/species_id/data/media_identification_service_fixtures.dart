@@ -47,6 +47,7 @@ LoadedPack pack({
   String classifier = 'clf-a',
   String? cropFit,
   bool people = false,
+  bool? peopleModel,
 }) {
   void common(Map<String, Object?> m) {
     m['packVersion'] = version;
@@ -81,7 +82,7 @@ LoadedPack pack({
           '/pack/$version/${d.file}/${d.file}.mlpackage',
       ],
       classifierPath: '/pack/$version/classifier/classifier.mlpackage',
-      peopleDetectorPath: people
+      peopleDetectorPath: peopleModel ?? people
           ? '/pack/$version/detector-people/detector-people.mlpackage'
           : null,
     ),

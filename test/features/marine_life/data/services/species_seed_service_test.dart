@@ -26,6 +26,19 @@ void main() {
     expect(catalog.species.last.scientificName, isNull);
   });
 
+  test('parseCatalog reads isGroup, absent meaning a species', () {
+    final catalog = SpeciesSeedService.parseCatalog('''
+{"version": 6, "species": [
+  {"id": "sp_a", "commonName": "A", "scientificName": "Aus aus",
+   "category": "fish"},
+  {"id": "sp_group_turtle", "commonName": "Turtle", "category": "turtle",
+   "isGroup": true}
+]}
+''');
+
+    expect(catalog.species.map((s) => s.isGroup), [false, true]);
+  });
+
   test('a catalog without a version is version 1', () {
     final catalog = SpeciesSeedService.parseCatalog('{"species": []}');
 

@@ -45,6 +45,10 @@ class LocalCacheSweepReport {
     required this.reefRows,
     this.identificationEmbeddingRows = 0,
     this.mediaAspectRows = 0,
+    this.diverCheckRows = 0,
+    this.diverMarkRows = 0,
+    this.diverVideoCheckRows = 0,
+    this.diverTrackRows = 0,
     required this.vacuumed,
   });
 
@@ -61,6 +65,16 @@ class LocalCacheSweepReport {
   /// Learned thumbnail shapes whose media item is gone (issue #4738).
   final int mediaAspectRows;
 
+  /// Photos' diver checks, and the divers they found, whose photo is gone
+  /// (issue #5887).
+  final int diverCheckRows;
+  final int diverMarkRows;
+
+  /// Videos' diver checks, and the diver tracks they followed, whose video
+  /// is gone (issue #5887).
+  final int diverVideoCheckRows;
+  final int diverTrackRows;
+
   /// Whether the pass ran VACUUM to give freed pages back to the filesystem.
   final bool vacuumed;
 
@@ -72,7 +86,11 @@ class LocalCacheSweepReport {
       assetRows +
       reefRows +
       identificationEmbeddingRows +
-      mediaAspectRows;
+      mediaAspectRows +
+      diverCheckRows +
+      diverMarkRows +
+      diverVideoCheckRows +
+      diverTrackRows;
 
   @override
   String toString() =>
@@ -82,6 +100,8 @@ class LocalCacheSweepReport {
       'asset: $assetRows, reef: $reefRows, '
       'identificationEmbedding: $identificationEmbeddingRows, '
       'mediaAspect: $mediaAspectRows, '
+      'diverCheck: $diverCheckRows, diverMark: $diverMarkRows, '
+      'diverVideoCheck: $diverVideoCheckRows, diverTrack: $diverTrackRows, '
       'vacuumed: $vacuumed)';
 }
 
@@ -101,6 +121,9 @@ class LocalCacheSweepReport {
 ///   path that never learned about these caches, does not.
 /// - Marine life crop embeddings whose identification is gone.
 /// - Learned thumbnail shapes whose media item is gone.
+/// - Photos' diver checks and the divers they found, whose photo is gone: a
+///   delete applied by sync drops the photo's fish rows itself, which is
+///   how every other path finds a check to remove.
 /// - Reef rows past their lifetime, which reads ignore but never remove.
 ///
 /// Everything here is derived data that is rebuilt on demand, so the cost of
@@ -167,6 +190,30 @@ class LocalCacheSweep {
       libraryTable: _library.media,
       libraryId: _library.media.id,
     );
+    final diverCheckRows = await _sweepOrphans(
+      localTable: _local.diverChecks,
+      localId: _local.diverChecks.mediaId,
+      libraryTable: _library.media,
+      libraryId: _library.media.id,
+    );
+    final diverMarkRows = await _sweepOrphans(
+      localTable: _local.diverMarks,
+      localId: _local.diverMarks.mediaId,
+      libraryTable: _library.media,
+      libraryId: _library.media.id,
+    );
+    final diverVideoCheckRows = await _sweepOrphans(
+      localTable: _local.diverVideoChecks,
+      localId: _local.diverVideoChecks.mediaId,
+      libraryTable: _library.media,
+      libraryId: _library.media.id,
+    );
+    final diverTrackRows = await _sweepOrphans(
+      localTable: _local.diverTracks,
+      localId: _local.diverTracks.mediaId,
+      libraryTable: _library.media,
+      libraryId: _library.media.id,
+    );
     final reefRows = await ReefCacheDao(_local, now: () => at).deleteExpired();
     final vacuumed = await _vacuumIfWorthIt();
 
@@ -179,6 +226,10 @@ class LocalCacheSweep {
       reefRows: reefRows,
       identificationEmbeddingRows: identificationEmbeddingRows,
       mediaAspectRows: mediaAspectRows,
+      diverCheckRows: diverCheckRows,
+      diverMarkRows: diverMarkRows,
+      diverVideoCheckRows: diverVideoCheckRows,
+      diverTrackRows: diverTrackRows,
       vacuumed: vacuumed,
     );
     if (report.rowsDeleted > 0 || vacuumed) {

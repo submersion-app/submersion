@@ -51,6 +51,20 @@ extension PdfTemplateExtension on PdfTemplate {
     }
   }
 
+  /// Whether this template prints each dive's surface interval, so the
+  /// export fills in the computed gap a dive does not store (issue #5999
+  /// follow-up).
+  bool get printsSurfaceInterval {
+    switch (this) {
+      case PdfTemplate.detailed:
+      case PdfTemplate.nauiStyle:
+        return true;
+      case PdfTemplate.simple:
+      case PdfTemplate.padiStyle:
+        return false;
+    }
+  }
+
   /// Whether this template supports certification cards.
   bool get supportsCertificationCards {
     switch (this) {
@@ -105,6 +119,13 @@ class PdfExportOptions {
   /// detailed template renders these.
   final bool includeVerificationAreas;
 
+  /// Whether each stamp box holds the stamp saved for the dive's center.
+  ///
+  /// Off unless the diver asks for it: a filled box reads as the center
+  /// confirming the dive, and an empty one is there to be stamped by hand
+  /// (#6013). Needs [includeVerificationAreas], which draws the box.
+  final bool printCenterStamps;
+
   /// Whether to include certification card images in the PDF.
   ///
   /// Only applicable for templates that support certification cards.
@@ -127,6 +148,7 @@ class PdfExportOptions {
     this.pageSize = PdfPageSize.a4,
     this.includeCertificationCards = false,
     this.includeVerificationAreas = false,
+    this.printCenterStamps = false,
     this.languageCode,
   });
 
@@ -136,6 +158,7 @@ class PdfExportOptions {
     PdfPageSize? pageSize,
     bool? includeCertificationCards,
     bool? includeVerificationAreas,
+    bool? printCenterStamps,
     String? languageCode,
   }) {
     return PdfExportOptions(
@@ -145,6 +168,7 @@ class PdfExportOptions {
           includeCertificationCards ?? this.includeCertificationCards,
       includeVerificationAreas:
           includeVerificationAreas ?? this.includeVerificationAreas,
+      printCenterStamps: printCenterStamps ?? this.printCenterStamps,
       languageCode: languageCode ?? this.languageCode,
     );
   }
@@ -157,6 +181,7 @@ class PdfExportOptions {
         other.pageSize == pageSize &&
         other.includeCertificationCards == includeCertificationCards &&
         other.includeVerificationAreas == includeVerificationAreas &&
+        other.printCenterStamps == printCenterStamps &&
         other.languageCode == languageCode;
   }
 
@@ -167,6 +192,7 @@ class PdfExportOptions {
       pageSize,
       includeCertificationCards,
       includeVerificationAreas,
+      printCenterStamps,
       languageCode,
     );
   }
@@ -178,6 +204,7 @@ class PdfExportOptions {
         'pageSize: $pageSize, '
         'includeCertificationCards: $includeCertificationCards, '
         'includeVerificationAreas: $includeVerificationAreas, '
+        'printCenterStamps: $printCenterStamps, '
         'languageCode: $languageCode)';
   }
 }

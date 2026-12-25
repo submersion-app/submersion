@@ -32,6 +32,7 @@ import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/core/services/change_log/record_sitting_writer.dart';
 import 'package:submersion/features/transmitters/presentation/pages/transmitter_key_after_save.dart';
 import 'package:submersion/features/transmitters/presentation/pages/transmitter_key_draft.dart';
+import 'package:submersion/features/transmitters/presentation/widgets/transmitter_cylinder_fields.dart';
 import 'package:submersion/features/transmitters/presentation/widgets/transmitter_field_note.dart';
 import 'package:submersion/features/transmitters/presentation/pages/transmitter_key_saved.dart';
 import 'package:submersion/shared/widgets/record_editing/record_editor_host.dart';
@@ -89,6 +90,7 @@ class _TransmitterEditPageState extends ConsumerState<TransmitterEditPage>
   String? _presetName;
   String? _equipmentId;
   String? _equipmentName;
+  bool _onRentalCylinders = false;
 
   /// The item's name, the label every key carries, and its serial, which a
   /// key with no serial of its own starts from.
@@ -188,6 +190,7 @@ class _TransmitterEditPageState extends ConsumerState<TransmitterEditPage>
         _material = setup.material;
         _presetName = setup.presetName;
         _equipmentId = setup.equipmentId;
+        _onRentalCylinders = setup.onRentalCylinders;
         _fillSpecFields(
           units,
           settings,
@@ -240,6 +243,7 @@ class _TransmitterEditPageState extends ConsumerState<TransmitterEditPage>
     volume: _volumeController.text,
     pressure: _workingPressureController.text,
     material: _material,
+    onRentalCylinders: _onRentalCylinders,
     configured: configured,
   );
 
@@ -295,6 +299,13 @@ class _TransmitterEditPageState extends ConsumerState<TransmitterEditPage>
         preset.workingPressureBar,
       );
     });
+  }
+
+  /// Drops the linked cylinder; called inside a [_change].
+  void _clearGear() {
+    _equipmentId = null;
+    _equipmentName = null;
+    _missingSizeHint = false;
   }
 
   Future<void> _applyGear(EquipmentItem item) async {
@@ -459,6 +470,7 @@ class _TransmitterEditPageState extends ConsumerState<TransmitterEditPage>
       workingPressureBar: saved.workingPressureBar,
       material: saved.material,
       presetName: saved.presetName,
+      onRentalCylinders: saved.onRentalCylinders,
       exceptKeyId: saved.id,
     );
     _written = write;
@@ -613,11 +625,13 @@ class _TransmitterEditPageState extends ConsumerState<TransmitterEditPage>
                       labelText: l10n.transmitters_field_role,
                     ),
                     items: [
+                      // A surface supply hose has no transmitter (#5753).
                       for (final role in TankRole.values)
-                        DropdownMenuItem(
-                          value: role,
-                          child: Text(role.localizedName(l10n)),
-                        ),
+                        if (role.isCylinder)
+                          DropdownMenuItem(
+                            value: role,
+                            child: Text(role.localizedName(l10n)),
+                          ),
                     ],
                     onChanged: (role) => _change(() {
                       _role = role ?? _role;
@@ -625,25 +639,18 @@ class _TransmitterEditPageState extends ConsumerState<TransmitterEditPage>
                     }),
                   ),
                   const SizedBox(height: 16),
-                  TransmitterFieldNote(l10n.transmitters_field_gear_subtitle),
-                  ListTile(
-                    key: const Key('transmitter_gear'),
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(l10n.transmitters_field_gear),
-                    subtitle: Text(
-                      _equipmentName ?? l10n.transmitters_gear_none,
-                    ),
-                    trailing: _equipmentId == null
-                        ? const Icon(Icons.chevron_right)
-                        : IconButton(
-                            icon: const Icon(Icons.clear),
-                            onPressed: () => _change(() {
-                              _equipmentId = null;
-                              _equipmentName = null;
-                              _missingSizeHint = false;
-                            }),
-                          ),
-                    onTap: _pickGear,
+                  TransmitterCylinderFields(
+                    onRentalCylinders: _onRentalCylinders,
+                    offerRentalSwitch: !_onConfiguration,
+                    cylinderName: _equipmentId == null
+                        ? null
+                        : _equipmentName ?? l10n.transmitters_gear_none,
+                    onRentalChanged: (on) => _change(() {
+                      _onRentalCylinders = on;
+                      if (on) _clearGear();
+                    }),
+                    onPickGear: _pickGear,
+                    onClearGear: () => _change(_clearGear),
                   ),
                   const SizedBox(height: 8),
                   presets.when(
@@ -748,23 +755,8 @@ class _TransmitterEditPageState extends ConsumerState<TransmitterEditPage>
                     )
                   else
                     const SizedBox(height: 16),
-                  DropdownButtonFormField<TankMaterial?>(
-                    key: const Key('transmitter_material'),
-                    initialValue: _material,
-                    decoration: InputDecoration(
-                      labelText: l10n.transmitters_field_material,
-                    ),
-                    items: [
-                      DropdownMenuItem<TankMaterial?>(
-                        value: null,
-                        child: Text(l10n.transmitters_gear_none),
-                      ),
-                      for (final m in TankMaterial.values)
-                        DropdownMenuItem<TankMaterial?>(
-                          value: m,
-                          child: Text(m.localizedName(l10n)),
-                        ),
-                    ],
+                  TransmitterMaterialField(
+                    material: _material,
                     onChanged: (m) => _change(() => _material = m),
                   ),
                 ],

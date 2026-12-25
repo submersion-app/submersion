@@ -146,14 +146,41 @@ class OnnxPipeline {
     );
   }
 
-  /// The detectors over a video frame, merged when there are two, and the
-  /// people in it.
-  FrameBoxes detectFrame(RgbaImage frame) {
-    final (runs, peopleInput) = _detectEach(frame);
-    final boxes = _combined(runs);
+  /// The people in [photo] and nothing else (issue #5887), in sRGB as
+  /// [analyze] reads it: no animal detector, classifier or crop runs.
+  PeopleAnalysis detectPeopleOnly(RgbaImage photo) {
+    final image = inSrgb(photo);
+    final people = _people == null ? null : models.peopleDetector;
+    final input = people == null
+        ? null
+        : _peopleInput(CanvasDrawer(image), people);
+    final found = _detectPeople(input);
+    return PeopleAnalysis(
+      imageWidth: image.width,
+      imageHeight: image.height,
+      people: found == null ? null : [for (final b in found) b.detected],
+      peopleFailure: _peopleFailure,
+    );
+  }
+
+  /// The detectors over a video frame, merged when there are two. With
+  /// [animals] false no animal detector runs and the boxes are empty. The
+  /// people detector runs only when [people] asks for it (issue #5887):
+  /// each sampled frame pays for one more inference.
+  FrameBoxes detectFrame(
+    RgbaImage frame, {
+    bool animals = true,
+    bool people = false,
+  }) {
+    final (runs, peopleInput) = _detectEach(
+      frame,
+      withAnimals: animals,
+      withPeople: people,
+    );
+    final found = people ? _detectPeople(peopleInput) : null;
     return FrameBoxes(
-      boxes: boxes,
-      people: _detectPeople(peopleInput),
+      boxes: animals ? _combined(runs) : const [],
+      people: found,
       peopleFailure: _peopleFailure,
     );
   }
@@ -175,9 +202,18 @@ class OnnxPipeline {
       );
 
   /// Each animal detector's boxes, and the people detector's input when
-  /// it is to run.
-  (List<List<PipelineBox>>, RgbaImage?) _detectEach(RgbaImage image) {
-    final (inputs, peopleInput) = _detectorInputs(image);
+  /// it is to run ([withPeople] and a people detector loaded).
+  (List<List<PipelineBox>>, RgbaImage?) _detectEach(
+    RgbaImage image, {
+    bool withAnimals = true,
+    bool withPeople = true,
+  }) {
+    final (inputs, peopleInput) = _detectorInputs(
+      image,
+      withAnimals: withAnimals,
+      withPeople: withPeople,
+    );
+    if (!withAnimals) return (const <List<PipelineBox>>[], peopleInput);
     return (
       [
         for (var i = 0; i < _detectors.length; i++)
@@ -191,29 +227,36 @@ class OnnxPipeline {
   /// the square and the letterbox share most of their resampling, and the
   /// shared work is let go before inference. The people detector's square
   /// is drawn too, when it is to run.
-  (List<RgbaImage>, RgbaImage?) _detectorInputs(RgbaImage image) {
+  (List<RgbaImage>, RgbaImage?) _detectorInputs(
+    RgbaImage image, {
+    bool withAnimals = true,
+    required bool withPeople,
+  }) {
     final drawer = CanvasDrawer(image);
-    final people = _people == null ? null : models.peopleDetector;
+    final people = !withPeople || _people == null
+        ? null
+        : models.peopleDetector;
     final animals = [
-      for (final detector in models.detectors)
-        detector.format == DetectorFormat.yolo
-            ? drawer.draw(
-                letterboxRect(image.width, image.height, detector.inputSize),
-                canvas: detector.inputSize,
-                fill: const [
-                  letterboxGrey / 255,
-                  letterboxGrey / 255,
-                  letterboxGrey / 255,
-                ],
-              )
-            // Resized straight to the square input, no letterbox, as the
-            // detector was trained.
-            : drawer.draw((
-                left: 0,
-                top: 0,
-                width: detector.inputSize.toDouble(),
-                height: detector.inputSize.toDouble(),
-              ), canvas: detector.inputSize),
+      if (withAnimals)
+        for (final detector in models.detectors)
+          detector.format == DetectorFormat.yolo
+              ? drawer.draw(
+                  letterboxRect(image.width, image.height, detector.inputSize),
+                  canvas: detector.inputSize,
+                  fill: const [
+                    letterboxGrey / 255,
+                    letterboxGrey / 255,
+                    letterboxGrey / 255,
+                  ],
+                )
+              // Resized straight to the square input, no letterbox, as the
+              // detector was trained.
+              : drawer.draw((
+                  left: 0,
+                  top: 0,
+                  width: detector.inputSize.toDouble(),
+                  height: detector.inputSize.toDouble(),
+                ), canvas: detector.inputSize),
     ];
     return (animals, people == null ? null : _peopleInput(drawer, people));
   }

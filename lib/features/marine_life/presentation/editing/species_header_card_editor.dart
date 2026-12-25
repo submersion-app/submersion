@@ -25,8 +25,10 @@ final speciesLookupLauncherProvider = Provider<SpeciesLookupLauncher>(
 
 /// The species header block's editor (issue #4527, phase 3): the common
 /// name, which is required, the online lookup, the scientific name, the
-/// category and the taxonomy class. It edits the stored text, not the
-/// translation a built-in species shows.
+/// category and the taxonomy class. A diver's own entry can be marked a
+/// group of animals (issue #5692), which has no scientific name, class or
+/// lookup. It edits the stored text, not the translation a built-in species
+/// shows.
 class SpeciesHeaderCardEditor extends ConsumerStatefulWidget {
   const SpeciesHeaderCardEditor({super.key, required this.session});
 
@@ -93,6 +95,7 @@ class _SpeciesHeaderCardEditorState
             .valueOf(speciesCommonNameField)
             .trim()
             .isEmpty;
+        final isGroup = widget.session.valueOf(speciesIsGroupField);
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -108,21 +111,33 @@ class _SpeciesHeaderCardEditorState
                     : null,
               ),
             ),
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: TextButton.icon(
-                key: const ValueKey('species_lookup_online'),
-                icon: const Icon(Icons.travel_explore),
-                label: Text(l10n.marineLife_lookup_button),
-                onPressed: _lookUp,
+            // A built-in species stays a species, a built-in group a group.
+            if (!widget.session.stored.isBuiltIn)
+              SwitchListTile(
+                key: const ValueKey('species_header_is_group'),
+                contentPadding: EdgeInsets.zero,
+                title: Text(l10n.marineLife_speciesEdit_isGroupLabel),
+                value: isGroup,
+                onChanged: (value) =>
+                    widget.session.set(speciesIsGroupField, value),
               ),
-            ),
-            TextField(
-              controller: _scientific.controller,
-              decoration: InputDecoration(
-                labelText: l10n.marineLife_speciesEdit_scientificNameLabel,
+            if (!isGroup) ...[
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton.icon(
+                  key: const ValueKey('species_lookup_online'),
+                  icon: const Icon(Icons.travel_explore),
+                  label: Text(l10n.marineLife_lookup_button),
+                  onPressed: _lookUp,
+                ),
               ),
-            ),
+              TextField(
+                controller: _scientific.controller,
+                decoration: InputDecoration(
+                  labelText: l10n.marineLife_speciesEdit_scientificNameLabel,
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             DropdownButtonFormField<SpeciesCategory>(
               key: ValueKey(
@@ -146,13 +161,15 @@ class _SpeciesHeaderCardEditorState
                 }
               },
             ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _taxonomy.controller,
-              decoration: InputDecoration(
-                labelText: l10n.marineLife_speciesEdit_taxonomyClassLabel,
+            if (!isGroup) ...[
+              const SizedBox(height: 12),
+              TextField(
+                controller: _taxonomy.controller,
+                decoration: InputDecoration(
+                  labelText: l10n.marineLife_speciesEdit_taxonomyClassLabel,
+                ),
               ),
-            ),
+            ],
           ],
         );
       },

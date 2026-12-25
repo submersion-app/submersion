@@ -802,6 +802,14 @@ class Dive extends Equatable {
   /// [tanks] is what the dive lists.
   List<DiveTank> get breathingTanks => multi.breathingTanks(tanks);
 
+  /// The cylinders a plan may hold, in order: breathed, and a cylinder the
+  /// planner can size gas from, so neither a suit inflation bottle nor a
+  /// surface supply hose (issue #5753). See [TankRole.isPlannable].
+  List<DiveTank> get plannableTanks => [
+    for (final tank in tanks)
+      if (tank.role.isPlannable) tank,
+  ];
+
   /// The cylinder whose bar the pressure lane ([sac]) is expressed in, and
   /// the one whose volume converts an unattributed SAC segment to L/min:
   /// on a multi-tank dive the back gas, else the first cylinder; the only
@@ -1622,6 +1630,11 @@ class MarineSighting extends Equatable {
   final String speciesId;
   final String speciesName;
 
+  /// Whether it names a group of animals, not a species (issue #5692). Read
+  /// for documents that list what was seen; false where the species entry
+  /// was not read.
+  final bool isGroup;
+
   /// Seen, a REEF group, or [SightingAbundance.exact] with [count].
   final SightingAbundance abundance;
 
@@ -1637,6 +1650,7 @@ class MarineSighting extends Equatable {
     required this.id,
     required this.speciesId,
     required this.speciesName,
+    this.isGroup = false,
     this.abundance = SightingAbundance.seen,
     this.count = 1,
     this.notes = '',
@@ -1650,6 +1664,7 @@ class MarineSighting extends Equatable {
     String? id,
     String? speciesId,
     String? speciesName,
+    bool? isGroup,
     SightingAbundance? abundance,
     int? count,
     String? notes,
@@ -1659,6 +1674,7 @@ class MarineSighting extends Equatable {
       id: id ?? this.id,
       speciesId: speciesId ?? this.speciesId,
       speciesName: speciesName ?? this.speciesName,
+      isGroup: isGroup ?? this.isGroup,
       abundance: abundance ?? this.abundance,
       count: count ?? this.count,
       notes: notes ?? this.notes,
@@ -1671,6 +1687,7 @@ class MarineSighting extends Equatable {
     id,
     speciesId,
     speciesName,
+    isGroup,
     abundance,
     count,
     notes,

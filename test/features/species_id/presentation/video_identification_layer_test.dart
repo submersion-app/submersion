@@ -19,6 +19,7 @@ import 'package:submersion/features/media/domain/entities/photo_record.dart';
 import 'package:submersion/features/media/domain/value_objects/photo_tag_edits.dart';
 import 'package:submersion/features/media/presentation/editing/photo_edit_fields.dart';
 import 'package:submersion/features/media/domain/entities/species_tag_chip.dart';
+import 'package:submersion/features/media/presentation/widgets/media_change_species_section.dart';
 import 'package:submersion/features/media/presentation/helpers/playhead_interpolator.dart';
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/media/presentation/widgets/media_species_sheet.dart';
@@ -31,7 +32,10 @@ import 'package:submersion/features/species_id/presentation/widgets/identificati
 import 'package:submersion/features/species_id/presentation/widgets/track_label_view.dart';
 import 'package:submersion/features/species_id/presentation/widgets/video_identification_layer.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
+import 'package:submersion/features/species_id/presentation/providers/video_diver_providers.dart';
+import 'package:submersion/features/species_id/domain/entities/diver_track.dart';
 
+import '../data/media_identification_service_fixtures.dart';
 import '../../../helpers/mock_providers.dart';
 import '../../../helpers/test_app.dart';
 import '../../media/presentation/support/media_widget_harness.dart';
@@ -82,6 +86,12 @@ const _rockBeauty = Species(
   category: SpeciesCategory.fish,
 );
 
+const _blueTang = Species(
+  id: 'sp_blue_tang',
+  commonName: 'Blue Tang',
+  category: SpeciesCategory.fish,
+);
+
 void main() {
   late RecordingIdentificationService service;
   late _Tagging tagging;
@@ -121,6 +131,7 @@ void main() {
     EditSession<PhotoRecord>? sitting,
     double bottomInset = 0,
     LabelMode mode = LabelMode.names,
+    List<DiverTrack> diverTracks = const [],
   }) async {
     playerTaps = 0;
     // Playing, the labels' playhead glides up to maxLead on from the last
@@ -142,11 +153,19 @@ void main() {
           videoTracksProvider('v1').overrideWith(
             (ref) async => tracks ?? [confident, suggestion, unnamed],
           ),
+          videoDiverTracksProvider(
+            'v1',
+          ).overrideWith((ref) async => diverTracks),
+          installedSpeciesPackProvider.overrideWith(
+            (ref) async => pack(people: true).pack,
+          ),
           mediaTagChipsProvider('v1').overrideWith(
             (ref) =>
                 tagsLoading ? Completer<List<SpeciesTagChip>>().future : chips,
           ),
-          allSpeciesProvider.overrideWith((ref) async => const [_rockBeauty]),
+          allSpeciesProvider.overrideWith(
+            (ref) async => const [_rockBeauty, _blueTang],
+          ),
           mediaIdentificationServiceProvider.overrideWithValue(service),
           speciesTaggingServiceProvider.overrideWithValue(tagging),
           suggestionAcceptorProvider.overrideWithValue(FakeAcceptor()),
@@ -199,6 +218,35 @@ void main() {
 
   Finder pill(String id) => find.byKey(ValueKey('video_label_pill_$id'));
   Finder dot(String id) => find.byKey(ValueKey('video_label_dot_$id'));
+
+  group('divers (issue #5887)', () {
+    testWidgets('an unnamed fish dot under a diver is hidden', (tester) async {
+      diverDetectionEnabled = true;
+      addTearDown(resetDiverDetectionEnabled);
+      await pump(
+        tester,
+        diverTracks: [
+          DiverTrack(
+            id: 'd',
+            mediaId: 'v1',
+            startMs: unnamed.startMs!,
+            endMs: unnamed.endMs!,
+            score: 0.8,
+            path: unnamed.path,
+          ),
+        ],
+      );
+      expect(dot('c'), findsNothing);
+      expect(pill('a'), findsOneWidget);
+    });
+
+    testWidgets('without a diver there the dot shows', (tester) async {
+      diverDetectionEnabled = true;
+      addTearDown(resetDiverDetectionEnabled);
+      await pump(tester);
+      expect(dot('c'), findsOneWidget);
+    });
+  });
 
   group('by labels mode (issue #4825)', () {
     testWidgets('all life dots an unnamed fish while the video plays', (
@@ -527,6 +575,39 @@ void main() {
     expect(find.bySemanticsLabel('Unnamed fish'), findsOneWidget);
     expect(find.bySemanticsLabel('Unnamed fish, tap to name'), findsNothing);
     semantics.dispose();
+  });
+
+  testWidgets('a species change held in the sitting names the pill at once', (
+    tester,
+  ) async {
+    final session = EditSession<PhotoRecord>(
+      PhotoRecord(
+        item: testMediaItem(id: 'v1', mediaType: MediaType.video),
+        species: const [_rockBeautyTag],
+        people: const [],
+      ),
+    );
+    addTearDown(session.dispose);
+    await pump(
+      tester,
+      tracks: [
+        track(
+          'a',
+          decision: IdentificationDecision.accepted,
+          decidedSpeciesId: 'sp_rock_beauty',
+        ),
+      ],
+      chips: const [_rockBeautyTag],
+      playing: true,
+      sitting: session,
+    );
+    expect(find.text('Rock Beauty'), findsOneWidget);
+
+    holdSpeciesChanged(session, _rockBeautyTag, _blueTang);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Blue Tang'), findsOneWidget);
+    expect(find.text('Rock Beauty'), findsNothing);
   });
 
   testWidgets('labels follow a sitting\'s held tags, and Cancel puts them '

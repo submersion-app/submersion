@@ -7,6 +7,8 @@ import 'package:submersion/core/providers/location_service_provider.dart';
 import 'package:submersion/core/services/geocoding/place_lookup.dart';
 import 'package:submersion/core/services/location_service.dart';
 import 'package:submersion/features/dive_centers/domain/entities/dive_center.dart';
+import 'package:submersion/features/dive_centers/domain/entities/osm_place.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_autofill.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_cards.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_card_ids.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_fields.dart';
@@ -214,6 +216,197 @@ void main() {
     await tester.pumpAndSettle();
     expect(session.isSettled, isTrue);
     expect(session.valueOf(diveCenterCoordinatesField), isNull);
+  });
+
+  group('a match from Search for details', () {
+    const place = OsmPlace(
+      name: 'Reef Divers',
+      isDiveBusiness: true,
+      latitude: 28.5,
+      longitude: 34.5,
+    );
+    const matched = (latitude: 28.5, longitude: 34.5);
+
+    Future<EditSession<DiveCenter>> pump(
+      WidgetTester tester, {
+      LocationService? locations,
+      DiveCenterLocationPicker? pickLocation,
+    }) async {
+      tester.view.physicalSize = const Size(700, 1200);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final session = EditSession(centre().copyWith(city: 'Dahab'));
+      addTearDown(session.dispose);
+      final overrides = await getBaseOverrides();
+      await tester.pumpWidget(
+        testApp(
+          overrides: [
+            ...overrides,
+            if (locations != null)
+              locationServiceProvider.overrideWithValue(locations),
+          ],
+          child: SingleChildScrollView(
+            child: pickLocation == null
+                ? DiveCenterMapCardEditor(session: session)
+                : DiveCenterMapCardEditor(
+                    session: session,
+                    pickLocation: pickLocation,
+                  ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return session;
+    }
+
+    testWidgets('leaves a half-typed latitude alone', (tester) async {
+      final session = await pump(tester);
+      final latitude = find.byType(TextField).at(0);
+      await tester.enterText(latitude, '48.1');
+      await tester.pump();
+
+      fillDiveCenterFrom(session, place);
+      await tester.pump();
+
+      expect(session.valueOf(diveCenterCoordinatesField), isNull);
+      expect(tester.widget<TextField>(latitude).controller!.text, '48.1');
+    });
+
+    testWidgets('leaves a longitude being retyped over a looked-up place', (
+      tester,
+    ) async {
+      final session = await pump(tester);
+      // OpenStreetMap gives seven decimals and the card shows six.
+      const lookedUp = (latitude: 28.1234567, longitude: 34.7654321);
+      rememberAddressCoordinates(session, lookedUp);
+      session.set(diveCenterCoordinatesField, lookedUp);
+      await tester.pumpAndSettle();
+      final longitude = find.byType(TextField).at(1);
+      await tester.enterText(longitude, '');
+      await tester.pump();
+
+      fillDiveCenterFrom(
+        session,
+        const OsmPlace(
+          name: 'Reef Divers',
+          isDiveBusiness: true,
+          street: 'Lagoon Road',
+          latitude: 28.5,
+          longitude: 34.5,
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(session.valueOf(diveCenterStreetField), 'Lagoon Road');
+      expect(session.valueOf(diveCenterCoordinatesField), lookedUp);
+      expect(tester.widget<TextField>(longitude).controller!.text, isEmpty);
+    });
+
+    testWidgets('replaces a looked-up place shown again over that text', (
+      tester,
+    ) async {
+      final locations = _SlowLocations()..answer.complete();
+      final session = await pump(tester, locations: locations);
+      final lookUp = find.text(
+        AppLocalizationsEn().diveCenters_action_lookupFromAddress,
+      );
+      await tester.tap(lookUp);
+      await tester.pumpAndSettle();
+      final longitude = find.byType(TextField).at(1);
+      await tester.enterText(longitude, '');
+      await tester.pump();
+      await tester.tap(lookUp);
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(longitude).controller!.text, '2.000000');
+
+      fillDiveCenterFrom(session, place);
+
+      expect(session.valueOf(diveCenterCoordinatesField), matched);
+    });
+
+    testWidgets('leaves a looked-up place the diver confirmed on the map', (
+      tester,
+    ) async {
+      final locations = _SlowLocations()..answer.complete();
+      final session = await pump(
+        tester,
+        locations: locations,
+        pickLocation: (_, initial) async => PickedLocation(
+          latitude: initial!.latitude,
+          longitude: initial.longitude,
+          place: const PlaceLookup.empty(),
+        ),
+      );
+      await tester.tap(
+        find.text(AppLocalizationsEn().diveCenters_action_lookupFromAddress),
+      );
+      await tester.pumpAndSettle();
+      final lookedUp = session.valueOf(diveCenterCoordinatesField);
+      expect(lookedUp, isNotNull);
+      await tester.tap(find.byKey(const ValueKey('dive-center-edit-pick-map')));
+      await tester.pumpAndSettle();
+
+      fillDiveCenterFrom(session, place);
+
+      expect(session.valueOf(diveCenterCoordinatesField), lookedUp);
+    });
+
+    testWidgets('taken back keeps a longitude being retyped', (tester) async {
+      final session = await pump(tester);
+      final fill = fillDiveCenterFrom(session, place);
+      await tester.pumpAndSettle();
+      final longitude = find.byType(TextField).at(1);
+      await tester.enterText(longitude, '');
+      await tester.pump();
+
+      fill.undo();
+      await tester.pumpAndSettle();
+
+      expect(session.valueOf(diveCenterCoordinatesField), matched);
+      expect(tester.widget<TextField>(longitude).controller!.text, isEmpty);
+      final latitude = find.byType(TextField).at(0);
+      expect(tester.widget<TextField>(latitude).controller!.text, '28.500000');
+    });
+
+    testWidgets('fills them once that latitude is cleared', (tester) async {
+      final session = await pump(tester);
+      final latitude = find.byType(TextField).at(0);
+      await tester.enterText(latitude, '48.1');
+      await tester.enterText(latitude, '');
+      await tester.pump();
+
+      fillDiveCenterFrom(session, place);
+
+      expect(session.valueOf(diveCenterCoordinatesField), matched);
+    });
+
+    testWidgets('fills them once the card with that text has closed', (
+      tester,
+    ) async {
+      final session = await pump(tester);
+      await tester.enterText(find.byType(TextField).at(0), '48.1');
+      await tester.pumpWidget(const SizedBox());
+
+      fillDiveCenterFrom(session, place);
+
+      expect(session.valueOf(diveCenterCoordinatesField), matched);
+    });
+
+    testWidgets('replaces what the card looked up from the address', (
+      tester,
+    ) async {
+      final locations = _SlowLocations()..answer.complete();
+      final session = await pump(tester, locations: locations);
+      await tester.tap(
+        find.text(AppLocalizationsEn().diveCenters_action_lookupFromAddress),
+      );
+      await tester.pumpAndSettle();
+      expect(session.valueOf(diveCenterCoordinatesField), isNotNull);
+
+      fillDiveCenterFrom(session, place);
+
+      expect(session.valueOf(diveCenterCoordinatesField), matched);
+    });
   });
 
   testWidgets('a pick clears the error left by unreadable text', (

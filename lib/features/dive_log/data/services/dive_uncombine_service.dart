@@ -7,6 +7,7 @@ import 'package:submersion/features/dive_log/domain/entities/computer_tissue_sna
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_repair/unlinked_dives.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/logger_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
@@ -312,6 +313,7 @@ class DiveUncombineService {
           now: now,
         );
         await repairStartAfterSourceLeft(_db, diveId);
+        await leaveUnlinkedDivesToNextOpen(_db, [diveId, ...newDiveIds]);
       });
     } catch (e, stackTrace) {
       _log.error(

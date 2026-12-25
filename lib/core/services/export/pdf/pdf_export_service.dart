@@ -8,6 +8,7 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:submersion/core/services/export/shared/export_file_name.dart';
 import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/features/dive_log/data/services/dive_sightings_hydration.dart';
+import 'package:submersion/features/dive_log/data/services/dive_surface_interval_hydration.dart';
 import 'package:submersion/features/equipment/data/repositories/equipment_set_repository_impl.dart';
 import 'package:submersion/features/equipment/domain/models/equipment_arrangement.dart';
 import 'package:submersion/core/services/export/pdf/pdf_annotation_times.dart';
@@ -248,9 +249,14 @@ class PdfExportService {
   }) async {
     // The detailed logbook prints marine life, which the dive list does not
     // load (issue #4337 follow-up).
-    final exported = options.template == PdfTemplate.detailed
+    final withSightings = options.template == PdfTemplate.detailed
         ? await hydrateMarineSightings(dives)
         : dives;
+    // A dive carries only a stored surface interval; the templates that
+    // print one show the gap the dive page shows (issue #5999 follow-up).
+    final exported = options.template.printsSurfaceInterval
+        ? await hydrateSurfaceIntervals(withSightings)
+        : withSightings;
     final diveSignatures = await SignatureStorageService()
         .getSignaturesForDives([for (final dive in exported) dive.id]);
 
@@ -291,6 +297,7 @@ class PdfExportService {
       diver: diver,
       diverPhoto: diverPhoto,
       includeVerificationAreas: options.includeVerificationAreas,
+      printCenterStamps: options.printCenterStamps,
       diveTypesById: diveTypesById,
       diveRolesById: diveRolesById,
       localization: localization,

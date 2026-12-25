@@ -6,15 +6,19 @@ import 'package:submersion/features/dive_centers/presentation/editing/dive_cente
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_edit_fields.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_header_card_editor.dart';
 import 'package:submersion/features/dive_centers/presentation/editing/dive_center_map_card_editor.dart';
+import 'package:submersion/features/dive_centers/presentation/editing/dive_center_stamp_card_editor.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_fill_hours_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_photos_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/dive_center_tags_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/prices_section.dart';
 import 'package:submersion/features/dive_centers/presentation/widgets/rental_gear_section.dart';
+import 'package:submersion/features/dive_centers/presentation/widgets/stamp_view.dart';
 import 'package:submersion/features/documents/domain/entities/document.dart';
 import 'package:submersion/features/documents/presentation/widgets/documents_section.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/markdown_notes/markdown_notes_field.dart';
+import 'package:submersion/shared/widgets/opening_hours/opening_hours_card_editor.dart';
+import 'package:submersion/shared/widgets/opening_hours/opening_hours_validation.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_card.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 import 'package:submersion/shared/widgets/record_editing/field_text_binding.dart';
@@ -60,6 +64,20 @@ final Map<DiveCenterCardId, EditCard<DiveCenter>> diveCenterEditCards = {
     editorBuilder: (context, session) =>
         DiveCenterContactCardEditor(session: session),
   ),
+  // When the center is open, day by day (issue #4667).
+  DiveCenterCardId.openingHours: EditCard<DiveCenter>(
+    id: DiveCenterCardId.openingHours.name,
+    title: (context) =>
+        DiveCenterCardId.openingHours.localizedDisplayName(context.l10n),
+    // Hours from a newer version can hold nothing this one shows.
+    isEmpty: (c) => c.openingHours?.isEmpty ?? true,
+    isValid: (session) =>
+        openingHoursCanBeSaved(session, diveCenterOpeningHoursField),
+    editorBuilder: (context, session) => OpeningHoursCardEditor(
+      session: session,
+      field: diveCenterOpeningHoursField,
+    ),
+  ),
   DiveCenterCardId.notes: EditCard<DiveCenter>(
     id: DiveCenterCardId.notes.name,
     title: (context) =>
@@ -104,6 +122,16 @@ final Map<DiveCenterCardId, EditCard<DiveCenter>> diveCenterEditCards = {
     editorBuilder: (context, session) =>
         DiveCenterPhotosSection(center: session.working, editing: session),
   ),
+  // The center's stamp (issue #6013); empty while there is none it can
+  // draw.
+  DiveCenterCardId.stamp: EditCard<DiveCenter>(
+    id: DiveCenterCardId.stamp.name,
+    title: (context) =>
+        DiveCenterCardId.stamp.localizedDisplayName(context.l10n),
+    isEmpty: (c) => drawableStamp(c.stampSvg) == null,
+    editorBuilder: (context, session) =>
+        DiveCenterStampCardEditor(session: session),
+  ),
   DiveCenterCardId.documents: EditCard<DiveCenter>(
     id: DiveCenterCardId.documents.name,
     title: (context) =>
@@ -122,7 +150,9 @@ final Map<DiveCenterCardId, EditCard<DiveCenter>> diveCenterEditCards = {
 const List<DiveCenterCardId> diveCenterOptionalCards = [
   DiveCenterCardId.map,
   DiveCenterCardId.contact,
+  DiveCenterCardId.openingHours,
   DiveCenterCardId.notes,
+  DiveCenterCardId.stamp,
 ];
 
 /// The Notes card's editor, as Markdown.

@@ -134,6 +134,7 @@ Tap **Add Course** on the Courses list. The new course opens on its own page, un
 | **Completed** / **Completion Date** | Switch on and set the date when you finish |
 | **Instructor** | Pick a buddy, or type the **Instructor Name** and **Instructor Number** |
 | **Location** | The dive center or shop |
+| **Cost** / **Currency** | What you paid for the course. With no currency picked, it is in your default currency; the picker's default entry takes a chosen currency back to it. It is not counted in Dive spending |
 | **Notes** | Anything else |
 | **Earned Certification** | The certification you received for this course |
 
@@ -157,6 +158,17 @@ On the dive's page, unlock it (**Unlock to edit**) and pick the course under
 **Training Courses** on the **Details** card to make the dive one of its
 training dives. The course's **Training Dives** section lists them all.
 
+### Trips a course is taken on
+
+The **Trips** section lists the trips you take the course on, with their dates
+and the course's days there. To plan one, unlock the course, tap **Trips** in
+the row of sections you can add, then **Add trip**. Trips with no dates yet can
+be picked too. You choose the days on the trip; see
+[Courses on a trip](trips.md#courses-on-a-trip).
+
+A trip is also listed, marked **From your dives**, once you log a training dive
+of the course on it.
+
 ### Instructor signatures
 
 A dive that belongs to a course shows a **Training Signature** section on its
@@ -173,7 +185,10 @@ and its training dives.
 
 The Courses list can show **All**, **In Progress** or **Completed** courses.
 A course whose start date is still to come reads **Upcoming** and is listed with
-the courses in progress.
+the courses in progress. Each status has its own icon: a check mark for
+completed, a calendar for upcoming and a cap for in progress. On a phone the
+status word opens the line under the course name, so the name and the date
+keep the room; on a wider screen it sits at the end of the row.
 
 ---
 

@@ -22,6 +22,7 @@ List<DiveTerm> _termsFor(SafetyRuleId rule) => switch (rule) {
     DiveTerm.isobaricCounterdiffusion,
     DiveTerm.counterdiffusionProfile,
   ],
+  SafetyRuleId.gasSharing => const [DiveTerm.gasSharing],
 };
 
 /// The Safety review section, listing the rules behind its [rules] findings

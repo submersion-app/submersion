@@ -298,4 +298,132 @@ void main() {
     ).thenAnswer((_) async => {'/photos/x.jpg'});
     expect(await service().linkedPathsForDive('dive-1'), {'/photos/x.jpg'});
   });
+
+  group('linkFileForOwner (#5944)', () {
+    test('links a photo in place to a site', () async {
+      final path = photo('site.jpg');
+      final linked = <String>{};
+      final item = await service().linkFileForOwner(
+        path: path,
+        siteId: 'site-1',
+        linkedPaths: linked,
+        caption: 'entry point',
+      );
+      expect(item, isNotNull);
+      final saved =
+          verify(repo.createMedia(captureAny)).captured.single as MediaItem;
+      expect(saved.siteId, 'site-1');
+      expect(saved.equipmentId, isNull);
+      expect(saved.diveId, isNull);
+      expect(saved.mediaType, MediaType.photo);
+      expect(saved.sourceType, MediaSourceType.localFile);
+      expect(saved.caption, 'entry point');
+      expect(linked, {path});
+      expect(created, hasLength(1));
+    });
+
+    test('links a PDF to gear as a document', () async {
+      await service().linkFileForOwner(
+        path: photo('manual.pdf'),
+        equipmentId: 'gear-1',
+        linkedPaths: <String>{},
+      );
+      final saved =
+          verify(repo.createMedia(captureAny)).captured.single as MediaItem;
+      expect(saved.equipmentId, 'gear-1');
+      expect(saved.mediaType, MediaType.document);
+    });
+
+    Future<MediaType> ownerTypeOf(
+      String name, {
+      MediaSourceMetadata? metadata,
+    }) async {
+      await service(metadata: metadata).linkFileForOwner(
+        path: photo(name),
+        siteId: 'site-1',
+        linkedPaths: <String>{},
+      );
+      final saved =
+          verify(repo.createMedia(captureAny)).captured.single as MediaItem;
+      return saved.mediaType;
+    }
+
+    test('links a GPX track, a document the app attaches, as a '
+        'document', () async {
+      expect(await ownerTypeOf('route.gpx'), MediaType.document);
+    });
+
+    test('links a file that is neither an image nor a video as a '
+        'document', () async {
+      // A receipt kept as a spreadsheet would otherwise be a photo that
+      // never renders.
+      expect(await ownerTypeOf('receipt.xlsx'), MediaType.document);
+      expect(await ownerTypeOf('notes.rtf'), MediaType.document);
+    });
+
+    test('links what the metadata calls an image as a photo', () async {
+      expect(
+        await ownerTypeOf(
+          'scan',
+          metadata: const MediaSourceMetadata(mimeType: 'image/jpeg'),
+        ),
+        MediaType.photo,
+      );
+    });
+
+    test('links a known photo or video extension by it', () async {
+      expect(await ownerTypeOf('reef.heic'), MediaType.photo);
+      expect(await ownerTypeOf('wreck.mov'), MediaType.video);
+    });
+
+    test('skips a path already linked to the owner', () async {
+      final path = photo('site.jpg');
+      final item = await service().linkFileForOwner(
+        path: path,
+        siteId: 'site-1',
+        linkedPaths: {path},
+      );
+      expect(item, isNull);
+      verifyNever(repo.createMedia(any));
+    });
+
+    test('refuses no owner and two owners', () async {
+      final path = photo('site.jpg');
+      await expectLater(
+        service().linkFileForOwner(path: path, linkedPaths: <String>{}),
+        throwsArgumentError,
+      );
+      await expectLater(
+        service().linkFileForOwner(
+          path: path,
+          siteId: 's',
+          equipmentId: 'e',
+          linkedPaths: <String>{},
+        ),
+        throwsArgumentError,
+      );
+    });
+
+    test('throws for a file that is gone', () async {
+      await expectLater(
+        service().linkFileForOwner(
+          path: p.join(tmp.path, 'missing.jpg'),
+          siteId: 'site-1',
+          linkedPaths: <String>{},
+        ),
+        throwsA(isA<FileSystemException>()),
+      );
+    });
+
+    test('the dedupe sets read the repository', () async {
+      when(
+        repo.getLinkedLocalPathsForSite('site-1'),
+      ).thenAnswer((_) async => {'/a.jpg'});
+      when(
+        repo.getLinkedLocalPathsForEquipment('gear-1'),
+      ).thenAnswer((_) async => {'/b.pdf'});
+      expect(await service().linkedPathsForSite('site-1'), {'/a.jpg'});
+      expect(await service().linkedPathsForEquipment('gear-1'), {'/b.pdf'});
+    });
+  });
 }

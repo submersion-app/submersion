@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/theme/spacing.dart';
+import 'package:submersion/core/utils/elapsed_duration_format.dart';
 import 'package:submersion/core/utils/number_display.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_finding.dart';
 import 'package:submersion/features/equipment/domain/entities/overdue_service_entry.dart';
 import 'package:submersion/features/equipment/domain/entities/service_clock_status.dart';
@@ -13,6 +16,7 @@ import 'package:submersion/features/equipment/presentation/widgets/service_trigg
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_checklist_template.dart';
 import 'package:submersion/features/pre_dive/domain/entities/pre_dive_session.dart';
 import 'package:submersion/features/pre_dive/domain/services/checklist_session_engine.dart';
+import 'package:submersion/features/pre_dive/presentation/helpers/reading_range_text.dart';
 import 'package:submersion/features/pre_dive/presentation/providers/pre_dive_providers.dart';
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -142,15 +146,15 @@ class SessionItemTile extends ConsumerWidget {
       (entry) => entry.severity == ServiceClockSeverity.overdue,
     );
     final significantFindings = _significantFindings(ref);
-    final actionable = ChecklistSessionEngine.isItemActionable(
-      session,
-      sortedItems,
-      item,
-    );
+    // A view-only browser shows how far the run got (issue #4165).
+    final readOnly = session.isLocked || !offersLogbookChanges;
+    final actionable =
+        !readOnly &&
+        ChecklistSessionEngine.isItemActionable(session, sortedItems, item);
     // The overflow menu must respect strict-order gating too: a pending item
     // that is not yet actionable cannot be skipped/flagged/noted out of order.
     // Resolved items keep their menu so Reset/Note stay reachable.
-    final showMenu = !session.isLocked && (actionable || item.isResolved);
+    final showMenu = !readOnly && (actionable || item.isResolved);
 
     final (stateIcon, stateColor) = switch (item.state) {
       PreDiveItemState.pending => (
@@ -209,6 +213,11 @@ class SessionItemTile extends ConsumerWidget {
     // applies to.
     final primaryOutOfRange = item.valueOutOfRange && !item.isCellLinearity;
 
+    // What to aim for, while the reading is still to be taken.
+    final expectedRange = isValueLike && !item.isResolved
+        ? expectedRangeLine(l10n, item)
+        : null;
+
     final subtitleChildren = <Widget>[
       if (valueLine != null && valueLine.isNotEmpty)
         Text(
@@ -218,6 +227,13 @@ class SessionItemTile extends ConsumerWidget {
                 ? Colors.amber.shade700
                 : theme.colorScheme.onSurfaceVariant,
             fontWeight: primaryOutOfRange ? FontWeight.bold : null,
+          ),
+        ),
+      if (expectedRange != null)
+        Text(
+          expectedRange,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
           ),
         ),
       if (linearityLine != null)
@@ -320,6 +336,25 @@ class SessionItemTile extends ConsumerWidget {
           units.formatTime(item.completedAt),
           style: theme.textTheme.bodySmall,
         ),
+      // What the diver answered at a pause re-check (issue #6075). A step
+      // caught not done keeps saying so after it is ticked again.
+      if (item.recheckFailedAt != null)
+        _RecheckLine(
+          icon: Icons.undo,
+          color: theme.colorScheme.error,
+          text: l10n.preDive_runner_recheckFailedLine(
+            units.formatTime(item.recheckFailedAt),
+          ),
+        ),
+      if (item.reconfirmedAfter case final pause?)
+        _RecheckLine(
+          icon: Icons.done_all,
+          color: theme.colorScheme.onSurfaceVariant,
+          text: l10n.preDive_runner_reconfirmedLine(
+            units.formatTime(item.validReconfirmedAt),
+            formatElapsed(l10n, pause),
+          ),
+        ),
     ];
 
     final dimmed = !actionable && item.state == PreDiveItemState.pending;
@@ -377,4 +412,38 @@ class SessionItemTile extends ConsumerWidget {
 
     return dimmed ? Opacity(opacity: 0.4, child: tile) : tile;
   }
+}
+
+/// One re-check answer under a step: an icon beside the words, so it does not
+/// rest on colour alone.
+class _RecheckLine extends StatelessWidget {
+  const _RecheckLine({
+    required this.icon,
+    required this.color,
+    required this.text,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: Spacing.s2),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 16, color: color),
+        const SizedBox(width: Spacing.s4),
+        Expanded(
+          child: Text(
+            text,
+            style: Theme.of(
+              context,
+            ).textTheme.bodySmall?.copyWith(color: color),
+          ),
+        ),
+      ],
+    ),
+  );
 }

@@ -14,6 +14,7 @@ import 'package:submersion/features/dive_log/domain/entities/cylinder_sac.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/dive_data_source.dart';
 import 'package:submersion/features/dive_log/domain/services/avelo_summary.dart';
+import 'package:submersion/features/dive_log/domain/services/cylinder_gas_order.dart';
 import 'package:submersion/features/dive_log/domain/services/hydrotank_contents.dart';
 import 'package:submersion/features/dive_log/domain/services/logged_tank_mod.dart';
 import 'package:submersion/features/dive_log/domain/services/shared_window_rmv.dart';
@@ -29,6 +30,7 @@ import 'package:submersion/features/dive_log/presentation/providers/profile_trac
 import 'package:submersion/features/dive_log/presentation/utils/cylinder_namer.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/avelo_summary_block.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cylinder_block.dart';
+import 'package:submersion/features/dive_log/presentation/widgets/cylinder_hose_note.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/cylinders_card_figures.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dive_detail/editing/dive_tank_series_exchange.dart';
 import 'package:submersion/features/dive_log/presentation/widgets/dot_joined_wrap.dart';
@@ -200,41 +202,41 @@ class CylindersCard extends ConsumerWidget {
         ),
     };
     List<Widget> rowsAt(BuildContext context, double figureWidth) => [
-      for (final entry in dive.tanks.asMap().entries)
+      for (final tank in dive.tanks.inGasOrder)
         _tankRow(
           context,
-          tank: entry.value,
-          figureLabels: figureLabels[entry.value.id]!,
+          tank: tank,
+          figureLabels: figureLabels[tank.id]!,
           figureWidth: figureWidth,
           namer: namer,
-          aveloSummary: entry.value.id == aveloTank?.id ? aveloSummary : null,
-          cylinderSac: sacByTankId[entry.value.id],
-          sharedRmv: sharedRmvs[entry.value.id],
-          cursorLine: cursorLines[entry.value.id],
-          series: seriesByTank[entry.value.id],
+          aveloSummary: tank.id == aveloTank?.id ? aveloSummary : null,
+          cylinderSac: sacByTankId[tank.id],
+          sharedRmv: sharedRmvs[tank.id],
+          cursorLine: cursorLines[tank.id],
+          series: seriesByTank[tank.id],
           sourceNames: [
             ...tankRecorderNames(
-              computerId: entry.value.computerId,
-              sharedComputerIds: entry.value.sharedComputerIds,
+              computerId: tank.computerId,
+              sharedComputerIds: tank.sharedComputerIds,
               sources: dataSources,
               labels: sourceLabels,
             ),
             // A row of a source that names no computer is named by that
             // source, as the trip gaps name it (issue #2716).
-            if (entry.value.computerId == null && entry.value.sourceId != null)
+            if (tank.computerId == null && tank.sourceId != null)
               ?tankSourceName(
                 computerId: null,
-                sourceId: entry.value.sourceId,
+                sourceId: tank.sourceId,
                 sources: dataSources,
                 labels: sourceLabels,
               ),
           ],
           knownSerials: knownSerials,
-          slotLabel: slotLabels[entry.value.tripCylinderId],
+          slotLabel: slotLabels[tank.tripCylinderId],
           showRole: showRoles,
           operationReason: operationReason,
           runAsOperation: runAsOperation,
-          checkInReadOnly: checkInReadOnly(entry.value),
+          checkInReadOnly: checkInReadOnly(tank),
         ),
     ];
 
@@ -246,7 +248,11 @@ class CylindersCard extends ConsumerWidget {
           builder: (context) {
             final rows = rowsAt(
               context,
-              sharedFigureWidth(context, figureLabels.values),
+              // A hose draws no figure (issue #5753), so no width of its own.
+              sharedFigureWidth(context, [
+                for (final tank in dive.tanks)
+                  if (tank.role.isCylinder) figureLabels[tank.id]!,
+              ]),
             );
             return Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -455,7 +461,10 @@ class CylindersCard extends ConsumerWidget {
     // An Avelo Hydrotank is breathed, but its pressure rises and falls with
     // the water pumped in for buoyancy (issue #4657): its drop is no gas
     // used, so the card shows its pressures and says why it has no figures.
-    final waterDriven = tank.role.isUnmeasuredBreathingGas;
+    // A surface supply hose is breathed and unmeasured too (issue #5753),
+    // but holds no water: only the Hydrotank gets the water figure and note.
+    final unmeasured = tank.role.isUnmeasuredBreathingGas;
+    final waterDriven = tank.role == TankRole.hydrotank;
 
     // Kept under the shown water label, so the card keeps its size while
     // the cursor moves (see [cylinderFigureLabels]).
@@ -565,7 +574,17 @@ class CylindersCard extends ConsumerWidget {
     final breathing = tank.role.isBreathingGas;
 
     return CylinderBlock(
-      figure: figure,
+      // A surface supply hose is no cylinder (issue #5753): its role's glyph
+      // stands in the figure column, at the smallest cylinder's height and
+      // in its gas colour, and the block keeps the column so rows align.
+      figure: tank.role.isCylinder
+          ? figure
+          : Icon(
+              key: Key('tank-hose-figure-${tank.id}'),
+              tank.role.icon,
+              size: tankFigureMinHeight,
+              color: GasColors.forGasMix(tank.gasMix),
+            ),
       figureWidth: figureWidth,
       icon: tank.role.icon,
       title: title,
@@ -594,21 +613,21 @@ class CylindersCard extends ConsumerWidget {
                     FieldAttributionBadge(sourceName: name),
                 ],
               ),
-            if (breathing && !waterDriven && hasUsed && gasUsedLiters != null)
+            if (breathing && !unmeasured && hasUsed && gasUsedLiters != null)
               Text(
                 l10n.diveLog_cylinders_gasUsed(
                   '${units.convertVolume(gasUsedLiters).round()} '
                   '${units.volumeSymbol}',
                 ),
               ),
-            if (breathing && !waterDriven)
+            if (breathing && !unmeasured)
               if (loopUseRate(units, cylinderSac) case final loopUse?)
                 Text(
                   key: Key('tank-loop-use-${tank.id}'),
                   l10n.diveLog_cylinders_loopUse(loopUse),
                 ),
             if (breathing &&
-                !waterDriven &&
+                !unmeasured &&
                 cylinderSac != null &&
                 cylinderSac.hasValidSac)
               for (final line in cylinderConsumptionItems(
@@ -625,7 +644,7 @@ class CylindersCard extends ConsumerWidget {
             ],
           ],
         ),
-        if (breathing && !waterDriven)
+        if (breathing && !unmeasured)
           ?partialSeriesNote(
             context,
             tankId: tank.id,
@@ -639,6 +658,8 @@ class CylindersCard extends ConsumerWidget {
               color: theme.colorScheme.onSurfaceVariant,
             ),
           ),
+        if (!tank.role.isCylinder)
+          CylinderHoseNote(key: Key('tank-surface-supply-note-${tank.id}')),
         if (aveloSummary != null)
           AveloSummaryBlock(
             key: Key('tank-avelo-summary-${tank.id}'),

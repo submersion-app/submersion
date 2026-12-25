@@ -423,13 +423,16 @@ class EquipmentRepository {
       // added manually later; log and continue.
       // Each step is caught on its own so one failing does not skip the
       // other, and so the log names the step that actually failed.
+      // A rental is not the diver's to service, so it gets none (#5838).
       try {
-        await ServiceScheduleRepository().autoAttachForEquipment(
-          equipmentId: id,
-          type: equipment.type,
-          diverId: equipment.diverId,
-          notify: notify,
-        );
+        if (equipment.status != EquipmentStatus.rental) {
+          await ServiceScheduleRepository().autoAttachForEquipment(
+            equipmentId: id,
+            type: equipment.type,
+            diverId: equipment.diverId,
+            notify: notify,
+          );
+        }
       } catch (e, stackTrace) {
         _log.error(
           'Auto-attach of default service clocks failed for equipment $id; '
@@ -984,7 +987,12 @@ class EquipmentRepository {
             )..where((t) => t.id.equals(id))).write(
               EquipmentCompanion(
                 isActive: const Value(false),
-                status: Value(EquipmentStatus.retired.name),
+                // A rental keeps its status (issue #5838), as a row retired
+                // by is_active alone does: it reads Retired, and
+                // reactivating it brings back a rental, not owned gear.
+                status: before.status == EquipmentStatus.rental.name
+                    ? const Value.absent()
+                    : Value(EquipmentStatus.retired.name),
                 updatedAt: Value(now),
               ),
             );

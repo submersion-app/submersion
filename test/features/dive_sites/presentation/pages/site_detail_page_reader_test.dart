@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:submersion/core/services/shared_library/shared_library_models.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/features/dive_sites/domain/entities/dive_site.dart';
 import 'package:submersion/features/shared_library/presentation/providers/shared_library_providers.dart';
 import 'package:submersion/l10n/arb/app_localizations_en.dart';
@@ -122,6 +123,16 @@ void main() {
 
     expect(find.byIcon(Icons.lock_outline), findsOneWidget);
     expect(find.byKey(suggestKey), findsNothing);
+  });
+
+  testWidgets('a view-only browser connects no library (issue #4165)', (
+    tester,
+  ) async {
+    ViewOnlyMode.instance.debugActive = true;
+    addTearDown(applyGlobalTestDefaults);
+    await pumpReader(tester, connected: false);
+
+    expect(find.text(l.sharedLibrary_site_connectHere), findsNothing);
   });
 
   testWidgets('a library not connected here offers no unlock', (tester) async {

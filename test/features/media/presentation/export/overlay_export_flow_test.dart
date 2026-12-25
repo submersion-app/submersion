@@ -7,12 +7,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:share_plus/share_plus.dart';
 
+import 'package:submersion/core/services/export/shared/file_export_utils.dart';
 import 'package:submersion/features/media/domain/entities/media_item.dart';
 import 'package:submersion/features/media/domain/entities/media_source_type.dart';
 import 'package:submersion/features/media/domain/overlay_export/overlay_export_choices.dart';
 import 'package:submersion/features/media/presentation/export/overlay_export_flow.dart';
 import 'package:submersion/features/media/presentation/export/overlay_export_prepare.dart';
 import 'package:submersion/l10n/arb/app_localizations.dart';
+
+import '../../../../helpers/global_test_defaults.dart';
 
 MediaItem _photo(String id) => MediaItem(
   id: id,
@@ -32,6 +35,7 @@ void main() {
     required OverlayExportPreparation outcome,
     bool saveSucceeds = true,
     bool saveThrows = false,
+    void Function(List<XFile> files)? whileSaving,
   }) async {
     final shared = <List<XFile>>[];
     final saved = <List<XFile>>[];
@@ -66,6 +70,7 @@ void main() {
       save: (files) async {
         if (saveThrows) throw StateError('photo library access denied');
         saved.add(files);
+        whileSaving?.call(files);
         return saveSucceeds;
       },
     );
@@ -98,6 +103,26 @@ void main() {
     );
     expect(result.shared.single.single.path, file.path);
     expect(result.saved, isEmpty);
+  });
+
+  testWidgets('Share saves where the share sheet takes no files', (
+    tester,
+  ) async {
+    debugCanShareFiles = false;
+    addTearDown(applyGlobalTestDefaults);
+    final result = await run(
+      tester,
+      destination: OverlayExportDestination.share,
+      outcome: OverlayExportReady(
+        files: [file],
+        written: const [],
+        failed: 0,
+        skipped: 0,
+      ),
+    );
+    expect(result.shared, isEmpty);
+    expect(result.saved.single.single.path, file.path);
+    expect(find.text('Saved'), findsOneWidget);
   });
 
   testWidgets('Save saves them and says so', (tester) async {
@@ -247,6 +272,32 @@ void main() {
         ),
       );
       expect(await tester.runAsync(written.exists), isFalse);
+    });
+
+    // The folder picker does not block the app on Linux, so the same item can
+    // be exported again, to the same path, while one is being saved.
+    testWidgets('of another export of the same item are left alone', (
+      tester,
+    ) async {
+      final written = await copy(tester);
+      String? saving;
+      await run(
+        tester,
+        destination: OverlayExportDestination.save,
+        whileSaving: (files) {
+          written.writeAsStringSync('another export');
+          saving = File(files.single.path).readAsStringSync();
+        },
+        outcome: OverlayExportReady(
+          files: [XFile(written.path)],
+          written: [written],
+          failed: 0,
+          skipped: 0,
+        ),
+      );
+      expect(saving, 'mp4');
+      expect(written.existsSync(), isTrue);
+      expect(dir.listSync(), hasLength(1));
     });
 
     testWidgets('are deleted when the save is called off', (tester) async {

@@ -1,4 +1,5 @@
 import 'package:extension_google_sign_in_as_googleapis_auth/extension_google_sign_in_as_googleapis_auth.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:googleapis/drive/v3.dart' as drive;
 import 'package:googleapis_auth/googleapis_auth.dart';
@@ -12,6 +13,7 @@ import 'package:submersion/core/services/cloud_storage/google_drive/google_drive
 import 'package:submersion/core/services/cloud_storage/google_drive/google_drive_errors.dart';
 import 'package:submersion/core/services/cloud_storage/http_timeouts.dart';
 import 'package:submersion/core/services/logger_service.dart';
+import 'package:submersion_google_sign_in_web/deferred_google_sign_in.dart';
 
 /// google_sign_in-backed authenticator for iOS, macOS, and Android.
 ///
@@ -48,6 +50,15 @@ class GoogleSignInAuthenticator implements GoogleDriveAuthenticator {
   final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
   bool _initialized = false;
 
+  /// The client id Google's web sign-in started with on this page, or null
+  /// before it has, and always in an installed app. The SDK takes one id for
+  /// the life of the page, so a changed one needs a reload (issue #4167).
+  static String? get pageClientId => _pageClientId;
+  static String? _pageClientId;
+
+  @visibleForTesting
+  static void resetPageClientId() => _pageClientId = null;
+
   /// The authorized client, wrapped in [TimeoutHttpClient]. Held as a plain
   /// [http.Client] because that wrapper is what everything downstream uses:
   /// the provider builds its DriveApi from it and the media store sends raw
@@ -65,8 +76,19 @@ class GoogleSignInAuthenticator implements GoogleDriveAuthenticator {
   @override
   Future<String?> get userEmail async => _email;
 
-  Future<void> _ensureInitialized() async {
-    if (_initialized) return;
+  /// Single-flights [_initialize]: the SDK accepts one initialization, and in
+  /// a browser it waits for Google's script, long enough for a tap to arrive
+  /// while the launch's silent sign-in is still inside it (issue #4168).
+  Future<void>? _initInFlight;
+
+  Future<void> _ensureInitialized() {
+    if (_initialized) return Future.value();
+    return _initInFlight ??= _initialize().whenComplete(
+      () => _initInFlight = null,
+    );
+  }
+
+  Future<void> _initialize() async {
     if (_isWeb) {
       // A page signs in with the user's own web client; the compiled-in
       // desktop and Android clients do not apply (issue #4121).
@@ -74,7 +96,18 @@ class GoogleSignInAuthenticator implements GoogleDriveAuthenticator {
       if (clientId == null) {
         throw const CloudStorageException(googleDriveWebClientIdMissing);
       }
-      await _googleSignIn.initialize(clientId: clientId);
+      // Recorded before the call: a tap while Google's script loads shares
+      // this start, so an id changed meanwhile already needs a reload. A
+      // second authenticator on the page does not change the id the SDK holds.
+      final starting = _pageClientId == null;
+      _pageClientId ??= clientId;
+      try {
+        await _googleSignIn.initialize(clientId: clientId);
+      } catch (_) {
+        // The next try starts anew, with the id stored by then (#4168).
+        if (starting) _pageClientId = null;
+        rethrow;
+      }
       _initialized = true;
       return;
     }
@@ -174,7 +207,14 @@ class GoogleSignInAuthenticator implements GoogleDriveAuthenticator {
       _log.info('Authenticated with Google Drive as ${account.email}');
     } on CloudStorageException {
       rethrow;
+    } on GoogleScriptNotLoaded catch (_, stackTrace) {
+      _log.warning("Google's sign-in script did not load");
+      throw CloudStorageException(googleScriptNotLoaded, null, stackTrace);
     } on GoogleSignInException catch (e, stackTrace) {
+      if (_isWeb && e.code == GoogleSignInExceptionCode.uiUnavailable) {
+        _log.warning('The browser blocked the Google sign-in popup');
+        throw CloudStorageException(googlePopupBlocked, null, stackTrace);
+      }
       if (e.code == GoogleSignInExceptionCode.canceled) {
         if (_isPlatformRefusal(e.description)) {
           _log.error(

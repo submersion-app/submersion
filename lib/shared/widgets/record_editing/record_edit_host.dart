@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/misc.dart' show ProviderListenable;
 
 import 'package:submersion/core/app/app_exit_guard.dart';
 import 'package:submersion/core/providers/provider.dart';
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
 import 'package:submersion/shared/widgets/record_editing/add_strip.dart';
 import 'package:submersion/shared/widgets/record_editing/add_strip_layout.dart';
@@ -428,8 +429,10 @@ mixin RecordEditHost<W extends ConsumerStatefulWidget, T> on ConsumerState<W> {
   /// the list pane's smaller header.
   ///
   /// A page that joined its record's sitting ([joinedSitting]) has no lock
-  /// of its own: once that sitting ends it only reads.
-  Widget lockButton(T shown, {bool compact = false}) => _joined != null
+  /// of its own: once that sitting ends it only reads. Nor does a page in a
+  /// view-only browser.
+  Widget lockButton(T shown, {bool compact = false}) =>
+      _joined != null || !offersLogbookChanges
       ? const SizedBox.shrink()
       : IconButton(
           icon: Icon(Icons.lock_outline, size: compact ? 20 : null),

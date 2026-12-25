@@ -70,4 +70,34 @@ void main() {
     expect(counts.byCategory, isEmpty);
     expect(counts.withoutPhoto, 0);
   });
+
+  group('groups (issue #5692)', () {
+    final mixed = [
+      seenEntry('grouper'),
+      seenEntry('butterflyfish', isGroup: true),
+      seenEntry('turtle', category: SpeciesCategory.turtle, isGroup: true),
+      seenEntry('nurse', category: SpeciesCategory.shark),
+    ];
+
+    test('are in no number', () {
+      final counts = count(of: mixed);
+      expect(counts.all, 2);
+      expect(counts.byCategory, {
+        SpeciesCategory.fish: 1,
+        SpeciesCategory.shark: 1,
+      });
+      expect(counts.withoutPhoto, 0);
+      // The group is the one entry without a picture: still not a species.
+      expect(count(of: [seenEntry('coney', isGroup: true)]).withoutPhoto, 0);
+    });
+
+    test('a category holding only groups is named, not counted', () {
+      expect(count(of: mixed).groupOnlyCategories, {SpeciesCategory.turtle});
+      expect(count().groupOnlyCategories, isEmpty);
+    });
+
+    test('a group the photo filter hides keeps no category', () {
+      expect(count(of: mixed, noPhotoOnly: true).groupOnlyCategories, isEmpty);
+    });
+  });
 }

@@ -31,6 +31,7 @@ Future<List<String>> applyDiveRouteLinkDraft(
       sourceFile: update.sourceFile,
       anchorIfMissing: update.anchor,
       sourceMetadata: update.sourceMetadata,
+      sourceRef: update.sourceRef,
     );
     if (!updated) skipped.add(routeId);
   }

@@ -58,6 +58,10 @@ class FakeHardware implements HardwareEngines {
 /// describes it.
 class QuietWorker implements OnnxWorkerHandle {
   @override
+  Future<PeopleAnalysis> detectPeople(RgbaImage image) =>
+      throw UnimplementedError();
+
+  @override
   Future<String?> load(VisionModels models) async =>
       'hardware: TestExecutionProvider on gpu 10de:2684';
 
@@ -71,7 +75,11 @@ class QuietWorker implements OnnxWorkerHandle {
   );
 
   @override
-  Future<FrameBoxes> detect(RgbaImage frame) => throw UnimplementedError();
+  Future<FrameBoxes> detect(
+    RgbaImage frame, {
+    bool animals = true,
+    bool people = false,
+  }) => throw UnimplementedError();
 
   @override
   Future<VisionMomentCrop?> cropAndEmbed(

@@ -932,6 +932,8 @@ class _TripListContentState extends ConsumerState<TripListContent> {
               onActivate: (id) => _handleRowTap(tripsById[id]!),
               child: CustomScrollView(
                 controller: _scrollController,
+                // Lets rows that all fit still be pulled to refresh.
+                physics: const AlwaysScrollableScrollPhysics(),
                 slivers: [
                   // The world map leads every layout but the table (issue
                   // #5886). A sliver of its own, not a row: the rows' scroll
@@ -1150,7 +1152,7 @@ class _TripListContentState extends ConsumerState<TripListContent> {
           ),
           // Hidden beside an open form: it reads as the form's submit button
           // but only reopens the create form (issue #3192).
-          if (!MasterDetailFormScope.isFormOpenOf(context)) ...[
+          if (!MasterDetailFormScope.hidesCreateOf(context)) ...[
             const SizedBox(height: 24),
             FilledButton.icon(
               onPressed: () {

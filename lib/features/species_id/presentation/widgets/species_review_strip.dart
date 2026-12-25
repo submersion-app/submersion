@@ -13,6 +13,11 @@ import 'package:submersion/l10n/l10n_extension.dart';
 /// How large a crop in a review row's strip is (issue #5340).
 const double kReviewCrop = 56;
 
+/// How large a crop on a species card of Species to review is (issue
+/// #5996): the photos are what the diver judges by, so they lead the card
+/// at a size that shows the animal, three across a phone.
+const double kReviewCardCrop = 96;
+
 /// How large the answer badge on a decided crop is.
 const double kReviewBadge = 20;
 
@@ -57,9 +62,13 @@ class SpeciesReviewStrip extends StatelessWidget {
     required this.edits,
     required this.onOpen,
     this.nameOf,
+    this.tile = kReviewCrop,
   });
 
   final ReviewRow row;
+
+  /// How large each crop is.
+  final double tile;
 
   /// A species the diver named instead (issue #5854), as shown; its stored
   /// name when null.
@@ -76,22 +85,24 @@ class SpeciesReviewStrip extends StatelessWidget {
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
       final items = reviewOrder(row);
-      final slots = stripSlots(constraints.maxWidth, items.length);
+      final slots = stripSlots(constraints.maxWidth, items.length, tile: tile);
       return Row(
         children: [
           for (var i = 0; i < slots.crops; i++) ...[
             if (i > 0) const SizedBox(width: kReviewCropGap),
-            _Crop(
+            SpeciesReviewCrop(
+              size: tile,
               key: ValueKey(
                 'species_review_crop_${row.key}_${items[i].media.id}',
               ),
               item: items[i],
-              label: _label(
+              label: reviewCropLabel(
                 context,
-                i,
-                items.length,
-                edits.decisionFor(row.key, items[i].media.id),
-                edits.namedFor(row.key, items[i].media.id),
+                row: row,
+                name: name,
+                edits: edits,
+                index: i,
+                nameOf: nameOf,
               ),
               decision: edits.decisionFor(row.key, items[i].media.id),
               onTap: () => onOpen(i),
@@ -100,6 +111,7 @@ class SpeciesReviewStrip extends StatelessWidget {
           if (slots.more > 0) ...[
             if (slots.crops > 0) const SizedBox(width: kReviewCropGap),
             _More(
+              size: tile,
               key: ValueKey('species_review_more_${row.key}'),
               count: slots.more,
               onTap: () => onOpen(slots.crops),
@@ -109,41 +121,53 @@ class SpeciesReviewStrip extends StatelessWidget {
       );
     },
   );
-
-  /// What a crop reads out: the species and its place, then its answer
-  /// once it has one, since the badge alone is only seen.
-  String _label(
-    BuildContext context,
-    int index,
-    int total,
-    ReviewDecision? decision,
-    NamedSpecies? named,
-  ) {
-    final l10n = context.l10n;
-    final place = l10n.speciesReview_photoOf(name, index + 1, total);
-    if (decision == null) return place;
-    final answer = named != null
-        ? l10n.speciesReview_resultNamedAs(
-            nameOf?.call(named) ??
-                named.species?.commonName ??
-                named.candidate!.commonName,
-          )
-        : decision.keeps
-        ? l10n.speciesReview_resultTagged
-        : l10n.speciesReview_resultNotTagged;
-    return l10n.speciesReview_photoAnswered(place, answer);
-  }
 }
 
-class _Crop extends StatelessWidget {
-  const _Crop({
+/// What the crop of [row]'s photo at [index] of [reviewOrder] reads out:
+/// the species as [name] says it and the photo's place, then its answer
+/// once it has one, since the badge alone is only seen. [nameOf] names a
+/// species the diver named instead (issue #5854).
+String reviewCropLabel(
+  BuildContext context, {
+  required ReviewRow row,
+  required String name,
+  required SpeciesReviewEdits edits,
+  required int index,
+  String Function(NamedSpecies named)? nameOf,
+}) {
+  final l10n = context.l10n;
+  final items = reviewOrder(row);
+  final mediaId = items[index].media.id;
+  final place = l10n.speciesReview_photoOf(name, index + 1, items.length);
+  final decision = edits.decisionFor(row.key, mediaId);
+  if (decision == null) return place;
+  final named = edits.namedFor(row.key, mediaId);
+  final answer = named != null
+      ? l10n.speciesReview_resultNamedAs(
+          nameOf?.call(named) ??
+              named.species?.commonName ??
+              named.candidate!.commonName,
+        )
+      : decision.keeps
+      ? l10n.speciesReview_resultTagged
+      : l10n.speciesReview_resultNotTagged;
+  return l10n.speciesReview_photoAnswered(place, answer);
+}
+
+/// One photo of a review row as its crop, with its answer's badge, opening
+/// the preview on a tap or from the keyboard.
+class SpeciesReviewCrop extends StatelessWidget {
+  const SpeciesReviewCrop({
     super.key,
     required this.item,
     required this.label,
     required this.decision,
     required this.onTap,
+    this.size = kReviewCrop,
   });
 
+  /// How large the crop is.
+  final double size;
   final ReviewItem item;
   final String label;
   final ReviewDecision? decision;
@@ -159,7 +183,7 @@ class _Crop extends StatelessWidget {
       onTap: onTap,
       excludeSemantics: true,
       child: SizedBox.square(
-        dimension: kReviewCrop,
+        dimension: size,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -228,8 +252,14 @@ class _Badge extends StatelessWidget {
 }
 
 class _More extends StatelessWidget {
-  const _More({super.key, required this.count, required this.onTap});
+  const _More({
+    super.key,
+    required this.count,
+    required this.onTap,
+    required this.size,
+  });
 
+  final double size;
   final int count;
   final VoidCallback onTap;
 
@@ -248,7 +278,7 @@ class _More extends StatelessWidget {
           borderRadius: BorderRadius.circular(Radii.r6),
           onTap: onTap,
           child: SizedBox.square(
-            dimension: kReviewCrop,
+            dimension: size,
             // Scaled down rather than broken over lines: a species on
             // hundreds of photos, or large text, still reads "+496".
             child: Padding(

@@ -6,6 +6,7 @@ import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/utils/unit_formatter.dart';
 import 'package:submersion/features/planner/domain/utils/saved_plan_rows.dart';
 import 'package:submersion/features/planner/presentation/providers/plan_repository_providers.dart';
+import 'package:submersion/features/planner/presentation/start_new_plan.dart';
 import 'package:submersion/features/planner/presentation/widgets/saved_series_dive_lines.dart';
 import 'package:submersion/features/planning/presentation/planning_tools.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
@@ -345,6 +346,12 @@ class PlanningTile extends StatelessWidget {
     PlanningTool tool,
     void Function(String?)? onToolSelected,
   ) {
+    // The planner opens as a fresh start rather than on whatever plan the
+    // editor last held (#5872).
+    if (tool.id == kDivePlannerToolId) {
+      openNewDivePlan(context);
+      return;
+    }
     if (!tool.isFullPage && onToolSelected != null) {
       onToolSelected(tool.id);
     } else {

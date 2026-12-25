@@ -37,6 +37,7 @@ import 'package:submersion/features/trips/presentation/widgets/part_of_trip_link
 import 'package:submersion/features/trips/presentation/widgets/story/trip_story_view.dart';
 import 'package:submersion/features/trips/presentation/widgets/trip_detail_tabs.dart';
 import 'package:submersion/l10n/l10n_extension.dart';
+import 'package:submersion/shared/widgets/logbook_menu.dart';
 import 'package:submersion/shared/widgets/shared_items/shared_by_banner.dart';
 import 'package:submersion/shared/widgets/shared_items/shared_item_dialogs.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_card_ids.dart';
@@ -45,6 +46,8 @@ import 'package:submersion/features/trips/presentation/editing/trip_edit_cards.d
 import 'package:submersion/features/trips/presentation/editing/trip_new_sitting.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_overview_card_editors.dart';
 import 'package:submersion/features/trips/presentation/editing/trip_sitting_host.dart';
+import 'package:submersion/features/trips/presentation/providers/trip_course_providers.dart';
+import 'package:submersion/features/trips/presentation/widgets/courses/trip_courses_builder.dart';
 import 'package:submersion/shared/widgets/record_editing/add_strip.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_card.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
@@ -257,6 +260,8 @@ class _TripDetailPageState extends ConsumerState<TripDetailPage>
 
     final tripAsync = ref.watch(tripWithStatsProvider(widget.tripId));
     followStored(tripByIdProvider(widget.tripId));
+    // The strip offers Courses while there are none ([_offered]).
+    if (isSittingOpen) ref.watch(tripCourseInputsProvider(widget.tripId));
 
     return tripAsync.when(
       data: (tripWithStats) {

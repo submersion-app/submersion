@@ -9,6 +9,7 @@ import 'package:video_player/video_player.dart';
 
 import 'package:submersion/core/constants/feature_flags.dart';
 import 'package:submersion/core/models/log_entry.dart';
+import 'package:submersion/core/platform/immersive_system_ui.dart';
 import 'package:submersion/core/providers/provider.dart';
 import 'package:submersion/core/router/section_navigation.dart';
 import 'package:submersion/core/services/logger_service.dart';
@@ -70,6 +71,7 @@ import 'package:submersion/features/media/presentation/widgets/people_tags/peopl
 import 'package:submersion/features/media/presentation/widgets/people_tags/people_tag_viewer_mixin.dart';
 import 'package:submersion/features/media/presentation/widgets/people_tags/video_people_layer.dart';
 import 'package:submersion/features/media/presentation/widgets/media_viewer_caption.dart';
+import 'package:submersion/features/media/presentation/widgets/media_viewer_photo.dart';
 import 'package:submersion/features/media/presentation/widgets/media_species_list_sheet.dart';
 import 'package:submersion/features/media/presentation/widgets/media_viewer_toolbar.dart';
 import 'package:submersion/features/media/presentation/widgets/media_viewer_unlink_strip.dart';
@@ -96,8 +98,11 @@ import 'package:submersion/features/species_id/presentation/widgets/identificati
 import 'package:submersion/features/species_id/presentation/providers/video_sighting_providers.dart';
 import 'package:submersion/features/species_id/presentation/widgets/identification_trigger.dart';
 import 'package:submersion/features/species_id/presentation/widgets/labels_menu.dart';
+import 'package:submersion/features/species_id/presentation/widgets/photo_diver_layer.dart';
 import 'package:submersion/features/species_id/presentation/widgets/photo_identification_layer.dart';
 import 'package:submersion/features/species_id/presentation/widgets/video_identification_layer.dart';
+import 'package:submersion/features/species_id/presentation/providers/diver_providers.dart';
+import 'package:submersion/features/species_id/presentation/widgets/video_diver_layer.dart';
 import 'package:submersion/features/species_id/presentation/widgets/video_playhead_reporter.dart';
 
 part 'media_viewer_actions.dart';
@@ -303,25 +308,19 @@ class _MediaViewerPageState extends ConsumerState<MediaViewerPage>
     _pageController = PageController(initialPage: _currentIndex);
 
     // Set immersive mode for full-screen experience
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.immersiveSticky,
-      overlays: [],
-    );
+    enterImmersiveSystemUi(this);
   }
 
   @override
   void dispose() {
+    // First, so a failing step below cannot leave the bars held hidden.
+    leaveImmersiveSystemUi(this);
     for (final sitting in _scratchSittings.values) {
       sitting.dispose();
     }
     disposePhotoEditing();
     _pageController.dispose();
     _audio.dispose();
-    // Restore system UI
-    SystemChrome.setEnabledSystemUIMode(
-      SystemUiMode.edgeToEdge,
-      overlays: SystemUiOverlay.values,
-    );
     super.dispose();
   }
 

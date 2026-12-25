@@ -183,6 +183,7 @@ Future<NewDiveCenterHarness> pumpNewDiveCenterPage(
   LocationService? locations,
   Brightness brightness = Brightness.light,
   Size size = const Size(700, 1600),
+  List<Object> extraOverrides = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -207,6 +208,7 @@ Future<NewDiveCenterHarness> pumpNewDiveCenterPage(
             ref.watch(_storedProvider.notifier),
           ),
         ),
+        ...extraOverrides,
       ],
       child: Theme(
         data: AppThemeRegistry.resolveTheme(

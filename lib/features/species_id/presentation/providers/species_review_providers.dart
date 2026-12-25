@@ -9,6 +9,7 @@ import 'package:submersion/features/media/presentation/providers/media_providers
 import 'package:submersion/features/media/presentation/providers/species_media_providers.dart';
 import 'package:submersion/features/species_id/data/repositories/species_review_repository.dart';
 import 'package:submersion/features/species_id/data/services/media_identification_service.dart';
+import 'package:submersion/features/species_id/data/services/review_save_gate.dart';
 import 'package:submersion/features/species_id/data/services/species_review_saver.dart';
 import 'package:submersion/features/species_id/domain/entities/media_identification.dart';
 import 'package:submersion/features/species_id/domain/entities/species_review.dart';
@@ -25,12 +26,21 @@ final speciesReviewRepositoryProvider = Provider<SpeciesReviewRepository>(
   ),
 );
 
+/// Shared by the saver and the review it reloads (issue #5996).
+final reviewSaveGateProvider = Provider<ReviewSaveGate>(
+  (ref) => ReviewSaveGate(),
+);
+
 /// What Species to review lists for [scope] (issue #4727). Suggestions
 /// only where marine life identification runs; the app's tags everywhere.
 final speciesReviewProvider = FutureProvider.autoDispose
     .family<List<ReviewGroup>, ReviewScope>((ref, scope) async {
       final repository = ref.watch(speciesReviewRepositoryProvider);
-      ref.invalidateSelfWhen(repository.watchChanges());
+      // A save's writes come back as one reload once it is over, not one
+      // per write while it runs (issue #5996).
+      ref.invalidateSelfWhen(
+        ref.watch(reviewSaveGateProvider).quiet(repository.watchChanges()),
+      );
       return repository.load(
         scope,
         withSuggestions: marineLifeLabelsShown,
@@ -56,6 +66,7 @@ final speciesReviewCountProvider = FutureProvider.autoDispose
 /// runs: elsewhere there are none on this device.
 final speciesReviewSaverProvider = Provider<SpeciesReviewSaver>(
   (ref) => SpeciesReviewSaver(
+    gate: ref.watch(reviewSaveGateProvider),
     tagging: ref.watch(speciesTaggingServiceProvider),
     acceptor: ref.watch(suggestionAcceptorProvider),
     dismiss: (mediaId, ids) =>
@@ -130,6 +141,31 @@ final diveSpeciesCheckedProvider = FutureProvider.autoDispose
     });
 
 /// Whether marine life identification looks at [item]: photos and videos.
+/// Whether some photo or video of [diveId] still needs finding divers
+/// (issue #5887), though its species may all be found: the dive's panel
+/// then offers a Find species run, not Check again. False with no diver
+/// model installed.
+final diveDiversNeededProvider = FutureProvider.autoDispose
+    .family<bool, String>((ref, diveId) async {
+      ref.invalidateSelfWhen(
+        ref.watch(diverMarkRepositoryProvider).watchChanges(),
+      );
+      ref.invalidateSelfWhen(
+        ref.watch(diverTrackRepositoryProvider).watchChanges(),
+      );
+      if (await ref.watch(installedSpeciesPackProvider.future) == null) {
+        return false;
+      }
+      final media = [
+        for (final m in await ref.watch(mediaForDiveProvider(diveId).future))
+          if (_looksAt(m)) m,
+      ];
+      final needed = await ref
+          .watch(mediaIdentificationServiceProvider)
+          .diversNeeded(media);
+      return needed.isNotEmpty;
+    });
+
 bool _looksAt(MediaItem item) =>
     item.mediaType == MediaType.photo || item.mediaType == MediaType.video;
 

@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
+import 'package:submersion/core/view_only/view_only_mode.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// Writes one sitting. Throws when nothing could be written.
@@ -222,7 +223,9 @@ class RecordEditController<T> extends ChangeNotifier {
   /// first notification, brought in as [addCard] brings a card in but not
   /// scrolled to: a new record's starter cards (issue #4527).
   void unlock(T stored, {Iterable<String> laidOut = const []}) {
-    if (isUnlocked) return;
+    // No record unlocks in a view-only browser, whichever way it is asked
+    // (issue #4165).
+    if (isUnlocked || !offersLogbookChanges) return;
     _toldChangedCardIds = const {};
     _toldRevisions = {};
     final session = _session = EditSession<T>(stored, isNew: creating)

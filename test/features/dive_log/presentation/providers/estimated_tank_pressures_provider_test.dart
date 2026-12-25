@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/providers/provider.dart';
@@ -5,6 +7,7 @@ import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 import 'package:submersion/features/dive_log/domain/entities/gas_switch.dart';
 import 'package:submersion/features/dive_log/data/services/estimated_tank_pressure_synthesizer.dart';
 import 'package:submersion/features/dive_log/domain/entities/source_profile.dart';
+import 'package:submersion/features/dive_log/data/repositories/tank_pressure_repository.dart';
 import 'package:submersion/features/dive_log/presentation/providers/active_source_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/chart_tank_pressures_provider.dart';
 import 'package:submersion/features/dive_log/presentation/providers/dive_providers.dart';
@@ -12,6 +15,7 @@ import 'package:submersion/features/dive_log/presentation/providers/gas_switch_p
 import 'package:submersion/features/settings/presentation/providers/settings_providers.dart';
 
 import '../../../../helpers/mock_providers.dart';
+import '../../../../helpers/test_database.dart';
 
 void main() {
   test('augments real map with an estimated line for a manual tank', () async {
@@ -145,55 +149,9 @@ void main() {
     expect(result.pressures['t1'], hasLength(2));
   });
 
-  test(
-    'does not estimate pressures when the diver turned estimates off',
-    () async {
-      // Issue #731: the estimated line had no off switch. With the preference
-      // off the series is never synthesized, so no legend chip, tooltip row, or
-      // "(est.)" label appears anywhere.
-      final dive = Dive(
-        id: 'd1',
-        dateTime: DateTime(2026, 1, 1),
-        tanks: const [
-          DiveTank(
-            id: 't1',
-            gasMix: GasMix(o2: 21),
-            startPressure: 200,
-            endPressure: 60,
-          ),
-        ],
-        profile: const [
-          DiveProfilePoint(timestamp: 0, depth: 0),
-          DiveProfilePoint(timestamp: 1800, depth: 0),
-        ],
-      );
-
-      final container = ProviderContainer(
-        overrides: [
-          settingsProvider.overrideWith(
-            (ref) => MockSettingsNotifier(
-              const AppSettings(defaultShowEstimatedTankPressure: false),
-            ),
-          ),
-          tankPressuresProvider(
-            'd1',
-          ).overrideWith((ref) async => <String, List<TankPressurePoint>>{}),
-          diveProvider('d1').overrideWith((ref) async => dive),
-          gasSwitchesProvider(
-            'd1',
-          ).overrideWith((ref) async => <GasSwitchWithTank>[]),
-        ],
-      );
-      addTearDown(container.dispose);
-
-      final result = await container.read(
-        estimatedTankPressuresProvider('d1').future,
-      );
-
-      expect(result.estimatedTankIds, isEmpty);
-      expect(result.pressures, isEmpty);
-    },
-  );
+  // Whether the estimates are drawn is the chart's own switch (issue #731,
+  // then #5504), applied where a chart reads its series:
+  // chart_tank_series_reader_test.dart.
 
   test('estimates pressures when the preference is left on', () async {
     final dive = Dive(
@@ -510,4 +468,97 @@ void main() {
       },
     );
   });
+
+  test('draws no pressure line for a hose row (#5753)', () async {
+    // A downloaded cylinder the diver made a surface supply hose keeps its
+    // recorded series in the database, but a hose has no pressure to draw.
+    final dive = Dive(
+      id: 'd1',
+      dateTime: DateTime(2026, 1, 1),
+      tanks: const [
+        DiveTank(id: 'h', gasMix: GasMix(o2: 21), role: TankRole.surfaceSupply),
+        DiveTank(
+          id: 'b',
+          gasMix: GasMix(o2: 21),
+          role: TankRole.bailout,
+          startPressure: 200,
+          endPressure: 195,
+        ),
+      ],
+      profile: const [
+        DiveProfilePoint(timestamp: 0, depth: 0),
+        DiveProfilePoint(timestamp: 1800, depth: 0),
+      ],
+    );
+    const series = <String, List<TankPressurePoint>>{
+      'h': [
+        TankPressurePoint(tankId: 'h', timestamp: 0, pressure: 200),
+        TankPressurePoint(tankId: 'h', timestamp: 1800, pressure: 170),
+      ],
+    };
+    final container = ProviderContainer(
+      overrides: [
+        settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+        tankPressuresProvider('d1').overrideWith((ref) async => series),
+        diveProvider('d1').overrideWith((ref) async => dive),
+        gasSwitchesProvider(
+          'd1',
+        ).overrideWith((ref) async => <GasSwitchWithTank>[]),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final measured = await container.read(
+      activeSourceTankPressuresProvider('d1').future,
+    );
+    expect(measured.containsKey('h'), isFalse);
+    final result = await container.read(
+      estimatedTankPressuresProvider('d1').future,
+    );
+    expect(result.pressures.containsKey('h'), isFalse);
+    expect(result.estimatedTankIds, {'b'});
+  });
+
+  test('a failed pressure read is the provider\'s error, not an unhandled '
+      'one (#5753)', () async {
+    // The query fails while the dive's hose ids are still loading: its
+    // error must reach the provider, not escape as an unhandled one.
+    await setUpTestDatabase();
+    addTearDown(tearDownTestDatabase);
+    final dive = Completer<Dive?>();
+    final container = ProviderContainer(
+      overrides: [
+        settingsProvider.overrideWith((ref) => MockSettingsNotifier()),
+        diveProvider('d1').overrideWith((ref) => dive.future),
+        activeSourceProfileProvider('d1').overrideWith(
+          (ref) => const SourceProfile(
+            sourceId: 's1',
+            computerId: 'c1',
+            isEdited: false,
+            points: [],
+          ),
+        ),
+        tankPressureRepositoryProvider.overrideWithValue(_FailingPressures()),
+      ],
+    );
+    addTearDown(container.dispose);
+
+    final read = container.read(activeSourceTankPressuresProvider('d1').future);
+    await Future<void>.delayed(Duration.zero);
+    dive.complete(null);
+
+    await expectLater(read, throwsA(isA<StateError>()));
+  });
+}
+
+class _FailingPressures implements TankPressureRepository {
+  @override
+  Future<Map<String, List<TankPressurePoint>>> getTankPressuresForComputer(
+    String diveId,
+    String? computerId, {
+    String? sourceId,
+  }) => Future.error(StateError('read failed'));
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }

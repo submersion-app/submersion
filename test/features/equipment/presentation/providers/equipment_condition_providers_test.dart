@@ -168,6 +168,18 @@ void main() {
     expect(review, isNotNull);
   });
 
+  // Issue #5838: gear that is not the diver's to maintain gets no findings,
+  // whoever reads them (the pre-dive checklist reads this provider).
+  test('a rental is never computed, and nothing is stored for it', () async {
+    await (db.update(db.equipment)..where((t) => t.id.equals('reg'))).write(
+      const EquipmentCompanion(status: Value('rental')),
+    );
+
+    expect(await read(), isEmpty);
+    expect(engine.calls, 0);
+    expect(await EquipmentFindingsRepository(db: db).getReview('reg'), isNull);
+  });
+
   test('a rewritten marker alone does not recompute an open item', () async {
     final sub = container.listen(equipmentConditionProvider('reg'), (_, _) {});
     addTearDown(sub.close);

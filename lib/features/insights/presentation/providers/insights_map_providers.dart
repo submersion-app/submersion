@@ -111,9 +111,6 @@ final siteMapClockProvider = Provider<DateTime Function()>((ref) {
   };
 });
 
-/// The site whose card is open, if any.
-final selectedMapSiteIdProvider = StateProvider<String?>((ref) => null);
-
 /// Whether the legend is open where it collapses to a button (a phone's
 /// map). Kept here, not in the legend, because the legend leaves the map
 /// while a site card is open and would forget it.

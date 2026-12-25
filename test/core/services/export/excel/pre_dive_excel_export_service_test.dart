@@ -221,6 +221,42 @@ void main() {
     expect(cell('Completed At'), isNotEmpty);
   });
 
+  test('items sheet carries both re-check times by header (#6075)', () {
+    final reconfirmed = completed.add(const Duration(minutes: 14));
+    final caught = completed.subtract(const Duration(minutes: 3));
+    final bytes = service.generateBytes(
+      sessions: [session()],
+      itemsBySession: {
+        's1': [
+          item(
+            id: 'i1',
+            completedAt: completed,
+            required: true,
+          ).copyWith(reconfirmedAt: reconfirmed, recheckFailedAt: caught),
+          // Older than its tick: another device re-ticked the step since.
+          item(
+            id: 'i2',
+            completedAt: completed,
+          ).copyWith(reconfirmedAt: caught),
+        ],
+      },
+      sectionsBySession: const {},
+      dateFormat: DateFormatPreference.yyyymmdd,
+    );
+
+    final rows = rowsOf(decode(bytes), PreDiveExcelExportService.itemsSheet);
+    final header = rows.first;
+    String cell(int row, String column) => rows[row][header.indexOf(column)];
+
+    expect(cell(1, 'Completed At'), contains('8:52'));
+    expect(cell(1, 'Reconfirmed At'), contains('9:06'));
+    expect(cell(1, 'Recheck Failed At'), contains('8:49'));
+    expect(cell(1, 'Required'), 'Yes', reason: 'later columns did not shift');
+    expect(cell(2, 'Reconfirmed At'), isEmpty);
+    expect(cell(2, 'Recheck Failed At'), isEmpty);
+    expect(cell(2, 'Required'), 'No');
+  });
+
   test('a session with no items still appears on the runs sheet', () {
     final bytes = service.generateBytes(
       sessions: [session()],

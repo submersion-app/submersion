@@ -89,8 +89,8 @@ mixin _DiveCenterDetailPageEditing
     return container.read(diveCenterByIdProvider(stored.id).future);
   }
 
-  /// The cards the page leaves out while they are empty: Map, Contact and
-  /// Notes.
+  /// The cards the page leaves out while they are empty
+  /// ([diveCenterOptionalCards]).
   @override
   List<AddStripEntry> addStripEntries(DiveCenter working) {
     final session = maybeEditController?.session;
@@ -216,7 +216,7 @@ mixin _DiveCenterDetailPageEditing
         }
         if (value == 'delete') _requestDelete(context, center);
       },
-      itemBuilder: (context) => [
+      itemBuilder: (context) => logbookMenuEntries([
         changeLogHistoryMenuItem(
           context,
           rootTable: 'dive_centers',
@@ -242,7 +242,7 @@ mixin _DiveCenterDetailPageEditing
             ],
           ),
         ),
-      ],
+      ]),
     );
   }
 

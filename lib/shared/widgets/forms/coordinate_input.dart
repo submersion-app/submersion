@@ -53,6 +53,7 @@ class CoordinateInput extends StatefulWidget {
     required this.latitude,
     required this.longitude,
     required this.onChanged,
+    this.onReseeded,
     this.latitudeLabel,
     this.longitudeLabel,
     this.errorText,
@@ -65,6 +66,10 @@ class CoordinateInput extends StatefulWidget {
 
   /// Reports what the sub-fields currently hold.
   final void Function(CoordinateInputValue value) onChanged;
+
+  /// Told when the sub-fields go back to [latitude] and [longitude] without
+  /// an edit, dropping whatever was typed in them.
+  final VoidCallback? onReseeded;
 
   final String? latitudeLabel;
   final String? longitudeLabel;
@@ -116,7 +121,9 @@ class _CoordinateInputState extends State<CoordinateInput> {
     // didUpdateWidget is a setState during build, so re-seed after the frame.
     // initState is safe because no field has bound to the controllers yet.
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) _seed();
+      if (!mounted) return;
+      _seed();
+      widget.onReseeded?.call();
     });
   }
 

@@ -43,6 +43,22 @@ void main() {
   });
   tearDown(tearDownTestDatabase);
 
+  testWidgets('the role picker leaves out Surface Supply (#5753)', (
+    tester,
+  ) async {
+    // A surface supply hose has no transmitter.
+    await pumpTransmitterPage(
+      tester,
+      buildTransmitterPage(diverIdNotifier, prefs, results: results),
+    );
+    final roles = tester
+        .widget<DropdownButton<TankRole>>(find.byType(DropdownButton<TankRole>))
+        .items!
+        .map((i) => i.value);
+    expect(roles, isNot(contains(TankRole.surfaceSupply)));
+    expect(roles, contains(TankRole.backGas));
+  });
+
   testWidgets('refuses an entry with neither serial nor channel', (
     tester,
   ) async {

@@ -175,4 +175,19 @@ void main() {
       ['favorites: fav,maria', 'all: ana,bo,javier'],
     );
   });
+
+  // The Last Dive order is one list, newest first (issue #6026): neither a
+  // favourite nor the shop's people may come before whoever dived last.
+  test('flat keeps the given order in one section', () {
+    final sections = buildBuddyPickerSections(
+      ordered: [entry('ana'), entry('maria', favorite: true), entry('bo')],
+      linkedGroups: [
+        group('g1', 'Staff', ['bo']),
+      ],
+      foldedGroupIds: const {'g1'},
+      searching: false,
+      flat: true,
+    );
+    expect(describe(sections), ['all: ana,maria,bo']);
+  });
 }

@@ -5,6 +5,7 @@ import 'package:submersion/core/constants/enums.dart';
 import 'package:submersion/core/data/repositories/sync_repository.dart';
 import 'package:submersion/core/database/database.dart';
 import 'package:submersion/core/services/change_log/change_log_scope.dart';
+import 'package:submersion/core/services/database_repair/repair_debt.dart';
 import 'package:submersion/core/services/database_service.dart';
 import 'package:submersion/core/services/sync/sync_event_bus.dart';
 import 'package:submersion/core/text/text_sort.dart';
@@ -104,6 +105,7 @@ class TransmitterRepository {
     double? workingPressureBar,
     TankMaterial? material,
     String? presetName,
+    bool onRentalCylinders = false,
     String? exceptKeyId,
   }) async {
     for (final key in await getForEquipment(equipmentId)) {
@@ -116,6 +118,7 @@ class TransmitterRepository {
           workingPressureBar: workingPressureBar,
           material: material,
           presetName: presetName,
+          onRentalCylinders: onRentalCylinders,
         ),
       );
     }
@@ -190,6 +193,11 @@ class TransmitterRepository {
       t,
     ).copyWith(id: t.id.isEmpty ? _uuid.v4() : t.id);
     await _checkConflicts(normalized);
+    // A transmitter is shown through its Equipment item. One saved without
+    // it gets the item from the data repairs (issue #6053).
+    if (normalized.transmitterEquipmentId == null) {
+      await RepairDebt.leaveToNextOpen(_db);
+    }
     final now = DateTime.now().millisecondsSinceEpoch;
     await _insertRow(normalized, now);
     SyncEventBus.notifyLocalChange();
@@ -722,9 +730,11 @@ class TransmitterRepository {
     workingPressureBar: Value(t.workingPressureBar),
     tankMaterial: Value(t.material?.name),
     presetName: Value(t.presetName),
-    equipmentId: Value(t.equipmentId),
+    // On rental cylinders (issue #5838) the entry names no cylinder.
+    equipmentId: Value(t.onRentalCylinders ? null : t.equipmentId),
     transmitterEquipmentId: Value(t.transmitterEquipmentId),
     isConfigured: Value(t.isConfigured),
+    onRentalCylinders: Value(t.onRentalCylinders),
     createdAt: createdAt != null ? Value(createdAt) : const Value.absent(),
     updatedAt: Value(now),
   );
@@ -752,9 +762,12 @@ class TransmitterRepository {
             orElse: () => TankMaterial.aluminum,
           ),
     presetName: r.presetName,
-    equipmentId: r.equipmentId,
+    // The switch wins over a link stored beside it (issue #5838): an older
+    // app version on another device can still write one through sync.
+    equipmentId: r.onRentalCylinders ? null : r.equipmentId,
     transmitterEquipmentId: r.transmitterEquipmentId,
     isConfigured: r.isConfigured,
+    onRentalCylinders: r.onRentalCylinders,
     onConfiguration:
         placed[r.diverId]?.contains(r.transmitterEquipmentId) ?? false,
     createdAt: DateTime.fromMillisecondsSinceEpoch(r.createdAt),

@@ -43,6 +43,20 @@ void main() {
       expect(s.intervals, hasLength(2));
     });
 
+    test('a hose listed after a bailout is the start (#5753)', () {
+      const bailout = DiveTank(
+        id: 'bail',
+        gasMix: GasMix(o2: 32),
+        role: TankRole.bailout,
+      );
+      const hose = DiveTank(id: 'hose', order: 1, role: TankRole.surfaceSupply);
+      final s = TankSchedule.fromDive(
+        tanks: const [bailout, hose],
+        switches: const [],
+      );
+      expect(s.tankIdAt(0), 'hose');
+    });
+
     test('no tanks yields an air schedule', () {
       final s = TankSchedule.fromDive(tanks: const [], switches: const []);
       expect(s.tankIdAt(100), isNull);

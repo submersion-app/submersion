@@ -9,6 +9,7 @@ import 'package:submersion/features/dive_lab/domain/entities/scenario_outcome.da
 import 'package:submersion/features/dive_lab/domain/entities/scenario_request.dart';
 import 'package:submersion/features/dive_lab/domain/entities/scenario_settings.dart';
 import 'package:submersion/features/dive_lab/domain/services/scenario_engine.dart';
+import 'package:submersion/features/dive_log/domain/entities/dive.dart';
 
 import '../support/synthetic_dives.dart';
 
@@ -256,6 +257,44 @@ void main() {
       expect(back.endPressureBar!, lessThan(back.startPressureBar!));
       expect(o.consumption.counterfactualFor('deco50'), isNotNull);
     });
+  });
+
+  test('a hose row raises no volume or pressure flag (#5753)', () {
+    // A surface supply hose has no size or pressure for Dive Lab to miss.
+    final dive = squareDive(depth: 12, bottomMinutes: 30);
+    final back = dive.tanks.first;
+    final hose = DiveTank(
+      id: back.id,
+      gasMix: back.gasMix,
+      role: TankRole.surfaceSupply,
+    );
+    final r = _request(dive, branchSeconds: 900);
+    final o = _run(
+      ScenarioRequest(
+        diveId: r.diveId,
+        depths: r.depths,
+        timestamps: r.timestamps,
+        diveMode: r.diveMode,
+        tanks: [hose, ...dive.tanks.skip(1)],
+        gasSwitches: r.gasSwitches,
+        tankPressures: {
+          for (final MapEntry(:key, :value) in r.tankPressures.entries)
+            if (key != hose.id) key: value,
+        },
+        settings: r.settings,
+        scenario: r.scenario,
+      ),
+    );
+
+    expect(
+      o.flags.where(
+        (f) =>
+            f.tankId == hose.id &&
+            (f.kind == ScenarioFlagKind.tankVolumeAssumed ||
+                f.kind == ScenarioFlagKind.pressureUnknown),
+      ),
+      isEmpty,
+    );
   });
 
   test('runScenarioEngine is the top-level compute entry', () {

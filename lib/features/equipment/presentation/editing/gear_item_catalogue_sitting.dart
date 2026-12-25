@@ -2,7 +2,10 @@ import 'package:submersion/features/equipment/domain/catalogue/equipment_catalog
 import 'package:submersion/features/equipment/domain/catalogue/gear_value_estimate.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_attribute.dart';
 import 'package:submersion/features/equipment/domain/entities/equipment_item.dart';
+import 'package:submersion/features/equipment/domain/services/first_stage_spec_move.dart';
+import 'package:submersion/features/equipment/domain/services/first_stage_specs.dart';
 import 'package:submersion/features/equipment/presentation/editing/gear_item_edit_fields.dart';
+import 'package:submersion/features/equipment/presentation/editing/gear_item_first_stage_sitting.dart';
 import 'package:submersion/shared/widgets/record_editing/edit_session.dart';
 
 /// What the diver chose in an equipment catalogue review (issue #5118).
@@ -51,12 +54,21 @@ int gearCatalogueRevision(EditSession<EquipmentItem> session) =>
 ///
 /// What the diver saw of the record is remembered with each answer (issue
 /// #5218, [gearAnswersSeeing]); Not this model forgets it.
+///
+/// [firstStage] is the one first stage of a regulator set (issue #5807):
+/// the first-stage values are read from it and held for it, while the link
+/// and the answers stay the set's.
 void holdGearCatalogueReview(
   EditSession<EquipmentItem> session,
   CatalogueOffer offer,
-  GearCatalogueReviewResult result,
-) {
+  GearCatalogueReviewResult result, {
+  EquipmentItem? firstStage,
+}) {
   if (session.isDisposed || session.isFrozen) return;
+  EquipmentAttribute? attributeNow(String key) =>
+      firstStage != null && kFirstStageSpecKeys.contains(key)
+      ? firstStageInSitting(session, firstStage).attr(key)
+      : session.valueOf(gearAttributeField(key));
   final record = offer.record;
   final answers = session.valueOf(gearCatalogueAnswersField);
   switch (result) {
@@ -75,12 +87,13 @@ void holdGearCatalogueReview(
         gearAnswersSeeing(
           answers.withDeclined(record.id, [
             for (final row in offer.rows)
-              if (row.startTicked && !row.isUpdate) row.fieldName,
+              if (row.isDeclinable) row.fieldName,
           ]),
           offer,
         ),
       );
     case GearCatalogueApply(:final ticked):
+      final forFirstStage = <EquipmentAttribute>[];
       for (final row in offer.rows) {
         if (!ticked.contains(row.fieldName)) continue;
         switch (row.kind) {
@@ -95,15 +108,19 @@ void holdGearCatalogueReview(
               session.set(gearModelField, record.model);
             }
           case CatalogueOfferFieldKind.attribute:
-            final field = gearAttributeField(row.fieldName);
-            final current = session.valueOf(field);
+            final current = attributeNow(row.fieldName);
             final value = record.attributeFor(row.fieldName);
             if (value == null ||
                 catalogueComparableValue(current) != row.itemValue) {
               continue;
             }
+            if (firstStage != null &&
+                kFirstStageSpecKeys.contains(row.fieldName)) {
+              forFirstStage.add(value);
+              continue;
+            }
             session.set(
-              field,
+              gearAttributeField(row.fieldName),
               value.copyWith(
                 id: current?.id ?? '',
                 equipmentId: session.stored.id,
@@ -111,11 +128,17 @@ void holdGearCatalogueReview(
             );
         }
       }
+      if (firstStage != null) {
+        final shown = firstStageInSitting(session, firstStage);
+        holdFirstStageSpecs(
+          session,
+          shown: shown,
+          next: withFirstStageValues(shown, forFirstStage),
+        );
+      }
       final declined = [
         for (final row in offer.rows)
-          if (row.startTicked &&
-              !row.isUpdate &&
-              !ticked.contains(row.fieldName))
+          if (row.isDeclinable && !ticked.contains(row.fieldName))
             row.fieldName,
       ];
       // A ticked update the sitting no longer holds the shown value for was
@@ -128,7 +151,7 @@ void holdGearCatalogueReview(
           session.valueOf(gearModelField),
         ),
         CatalogueOfferFieldKind.attribute => catalogueComparableValue(
-          session.valueOf(gearAttributeField(row.fieldName)),
+          attributeNow(row.fieldName),
         ),
       };
       final unsettled = {
@@ -143,9 +166,7 @@ void holdGearCatalogueReview(
           .where(
             (key) =>
                 catalogueComparableValue(record.attributeFor(key)) ==
-                catalogueComparableValue(
-                  session.valueOf(gearAttributeField(key)),
-                ),
+                catalogueComparableValue(attributeNow(key)),
           )
           .fold(answers, (kept, key) => kept.withoutEstimate(key));
       session

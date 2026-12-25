@@ -140,4 +140,22 @@ void main() {
 
     expect(find.textContaining('Hydrotank'), findsNothing);
   });
+
+  testWidgets('a hose row gets no water label or Hydrotank note (#5753)', (
+    tester,
+  ) async {
+    // Breathed and unmeasured like a Hydrotank, but no water is pumped into
+    // a hose: only the Hydrotank keeps the note.
+    const hose = DiveTank(
+      id: 'hose',
+      gasMix: GasMix(o2: 21),
+      role: TankRole.surfaceSupply,
+    );
+    await tester.pumpWidget(_card(const [_hydrotank, hose]));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('tank-hydrotank-note-hydro')), findsOneWidget);
+    expect(find.byKey(const Key('tank-hydrotank-note-hose')), findsNothing);
+    expect(find.byKey(const Key('tank-water-label-hose')), findsNothing);
+  });
 }

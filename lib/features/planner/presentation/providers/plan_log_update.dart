@@ -87,10 +87,30 @@ PlannedDivesWriter plannedDivesWriterOf(ProviderContainer container) =>
 /// again with [moveDivedLink] once the diver agrees.
 ///
 /// Takes the container rather than a `WidgetRef`: the writes outlive a page
-/// the diver leaves during them.
+/// the diver leaves during them. While they run,
+/// [plannedDivesUpdatesInFlightProvider] counts them.
 Future<PlannedDivesUpdate> updatePlannedDives(
   ProviderContainer container, {
   bool moveDivedLink = false,
+}) async {
+  final inFlight = container.read(plannedDivesUpdatesInFlightProvider.notifier);
+  inFlight.state++;
+  try {
+    return await _updatePlannedDives(container, moveDivedLink: moveDivedLink);
+  } finally {
+    if (inFlight.mounted) inFlight.state--;
+  }
+}
+
+/// How many planned-dives updates are still writing. Each saves the plan
+/// the editor holds once its entries are written, so a new plan swapped in
+/// meanwhile would be saved in its place: a fresh start waits for them
+/// (issue #5872).
+final plannedDivesUpdatesInFlightProvider = StateProvider<int>((ref) => 0);
+
+Future<PlannedDivesUpdate> _updatePlannedDives(
+  ProviderContainer container, {
+  required bool moveDivedLink,
 }) async {
   final notifier = container.read(planSeriesNotifierProvider.notifier);
   final writer = plannedDivesWriterOf(container);

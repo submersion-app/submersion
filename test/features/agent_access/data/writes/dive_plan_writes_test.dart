@@ -316,6 +316,20 @@ void main() {
     expect(plan.items.single.block!.reason, BlockReason.invalidValue);
   });
 
+  test('a plan tank in the surface supply role is refused (#5753)', () async {
+    final plan = await h.preview([
+      createOp('dive_plans', {
+        'name': 'Hookah',
+        'tanks': [
+          {'volume_l': 11.1, 'o2_fraction': 0.21},
+          {'volume_l': 1, 'o2_fraction': 0.21, 'role': 'surfaceSupply'},
+        ],
+      }),
+    ]);
+
+    expect(plan.items.single.block!.reason, BlockReason.invalidValue);
+  });
+
   test(
     "a plan's summary is worked out with its owner's planner settings",
     () async {

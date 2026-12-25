@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:submersion/core/platform/device_capabilities.dart';
 import 'package:submersion/core/router/web_unavailable_routes.dart';
 import 'package:submersion/features/transfer/presentation/widgets/transfer_list_content.dart';
+import 'package:submersion/l10n/arb/app_localizations.dart';
 
 import '../../../../helpers/keyboard_navigation_contract.dart';
 import '../../../../helpers/test_app.dart';
@@ -88,5 +89,38 @@ void main() {
     expect(find.text('File Import'), findsOneWidget);
     expect(find.text('Dive Computers'), findsNothing);
     expect(find.text('Navigation consoles'), findsNothing);
+  });
+
+  group("the Import row's subtitle (issue #5945)", () {
+    final en = lookupAppLocalizations(const Locale('en'));
+
+    testWidgets('natively names logbooks from other apps', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          child: TransferListContent(showAppBar: false, onItemSelected: (_) {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(en.transfer_section_importSubtitle), findsOneWidget);
+    });
+
+    testWidgets('names them in a browser too', (tester) async {
+      await tester.pumpWidget(
+        testApp(
+          locale: const Locale('en'),
+          overrides: [
+            deviceCapabilitiesProvider.overrideWithValue(
+              DeviceCapabilities.web,
+            ),
+          ],
+          child: TransferListContent(showAppBar: false, onItemSelected: (_) {}),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text(en.transfer_section_importSubtitle), findsOneWidget);
+    });
   });
 }
